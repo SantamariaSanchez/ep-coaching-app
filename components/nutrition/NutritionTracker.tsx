@@ -399,17 +399,23 @@ export default function NutritionTracker({
   }
 
   // ── Actions ────────────────────────────────────────────────────────────
-  async function addFoods(slot: string, items: { food: Food; grams: number; planMealId?: string | null }[]) {
+  // keepOpen (C82, 01/12) : l'ajout d'un aliment seul garde le panneau ouvert
+  // pour enchaîner le suivant ; un repas entier (plan, repas type, hier) le ferme.
+  async function addFoods(slot: string, items: { food: Food; grams: number; planMealId?: string | null }[], keepOpen = false): Promise<boolean> {
     const res = await run(() => addTrackerItems(items.map((i) => ({ foodId: i.food.id, quantityG: i.grams, planMealId: i.planMealId ?? null })), slot, date));
-    if (!res) return;
-    if (res.error) return setError(res.error);
+    if (!res) return false;
+    if (res.error) {
+      setError(res.error);
+      return false;
+    }
     rememberFoods(res.logs);
     const next = [...logs, ...res.logs];
     // Mise à jour fonctionnelle : plusieurs repas peuvent être cochés d'affilée.
     setDayLogs(date, (prev) => [...prev, ...res.logs]);
-    setSheet(null);
+    if (!keepOpen) setSheet(null);
     notifyGateRefresh();
     await rebalanceAfter(slot, next);
+    return true;
   }
 
   async function addPortion(slot: string, input: Parameters<typeof logPortion>[0]) {
@@ -994,7 +1000,10 @@ export default function NutritionTracker({
           savedMeals={savedMeals}
           busy={busy}
           error={error}
-          onAddFoods={(items) => addFoods(sheet.slot, items)}
+          yesterdayItems={(logsByDate[shiftDate(date, -1)] ?? [])
+            .filter((l) => l.meal_slot === sheet.slot && l.food_id && foodById.has(l.food_id))
+            .map((l) => ({ food: foodById.get(l.food_id!)!, grams: Number(l.quantity_g) }))}
+          onAddFoods={(items, opts) => addFoods(sheet.slot, items, opts?.keepOpen)}
           onAddPortion={(input) => addPortion(sheet.slot, input)}
           onCreateFood={async (f) => {
             const res = await createCustomFood({
