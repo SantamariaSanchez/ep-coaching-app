@@ -842,3 +842,10 @@ export function suggestedTrainingDays(n: number): number[] {
   };
   return patterns[Math.max(1, Math.min(7, n))] ?? [];
 }
+
+/** Nouvelle heure de fin quand le début bouge : la durée est gardée (bornée à minuit). */
+export function shiftEnd(oldStart: string, oldEnd: string, newStart: string): string {
+  const dur = toMin(oldEnd === "24:00" ? "24:00" : oldEnd) - toMin(oldStart);
+  if (!(dur > 0)) return oldEnd;
+  return hhmm(Math.min(1440, toMin(newStart) + dur));
+}

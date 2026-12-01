@@ -9,7 +9,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import Sheet from "@/components/nutrition/Sheet";
 import { AlertTriangle, Plus, Trash2, X } from "lucide-react";
 import { AGENDA_PRESETS } from "@/lib/agenda-presets";
-import { ALL_DAYS, DAY_LABELS, DAY_SHORT, hhmm, toMin } from "@/lib/agenda-engine";
+import { ALL_DAYS, DAY_LABELS, DAY_SHORT, durationLabel, hhmm, shiftEnd, toMin } from "@/lib/agenda-engine";
 import { withAlpha } from "@/lib/theme-color";
 import type { BlockFormData } from "./types";
 import { Chip, DayPicker, ErrorText, PrimaryButton, SectionLabel, ToggleRow } from "./ui";
@@ -117,17 +117,18 @@ export default function BlockFormSheet({
         )}
 
         <section>
-          <SectionLabel>{t("Horaires")}</SectionLabel>
-          <div className="flex flex-wrap gap-1.5 mb-2">
+          <SectionLabel>{t("Heure et durée")}</SectionLabel>
+          <div className="grid grid-cols-2 gap-3 mb-2">
+            {/* Changer le début garde la durée : la fin suit (01/12). */}
+            <input aria-label={t("Début")} type="time" value={form.start_time} onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, start_time: v, end_time: v ? shiftEnd(f.start_time, f.end_time, v) : f.end_time })); }} className={inputClass} />
+            <input aria-label={t("Fin")} type="time" value={form.end_time === "24:00" ? "00:00" : form.end_time} onChange={(e) => setForm((f) => ({ ...f, end_time: e.target.value }))} className={inputClass} />
+          </div>
+          <div className="flex flex-wrap gap-1.5">
             {[15, 30, 60, 90, 120].map((m) => (
-              <Chip key={m} onClick={() => setForm((f) => ({ ...f, end_time: hhmm(Math.min(1440, toMin(f.start_time) + m)) }))}>
-                {m < 60 ? `${m} min` : `${m / 60}h${m % 60 ? "30" : ""}`}
+              <Chip key={m} active={toMin(form.end_time === "00:00" ? "24:00" : form.end_time) - toMin(form.start_time) === m} onClick={() => setForm((f) => ({ ...f, end_time: hhmm(Math.min(1440, toMin(f.start_time) + m)) }))}>
+                {durationLabel(m)}
               </Chip>
             ))}
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <input aria-label={t("Début")} type="time" value={form.start_time} onChange={(e) => setForm((f) => ({ ...f, start_time: e.target.value }))} className={inputClass} />
-            <input aria-label={t("Fin")} type="time" value={form.end_time === "24:00" ? "00:00" : form.end_time} onChange={(e) => setForm((f) => ({ ...f, end_time: e.target.value }))} className={inputClass} />
           </div>
         </section>
 
