@@ -1,4 +1,5 @@
 "use client";
+import { durationLabel } from "@/lib/agenda-engine";
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useEffect } from "react";
@@ -185,7 +186,7 @@ export default function CoachClientTasksView({
             >
               {NAG_OPTIONS.map((m) => (
                 <option key={m} value={m}>
-                  {m < 60 ? `${m} min` : `${m / 60}h`}
+                  {durationLabel(m)}
                 </option>
               ))}
             </select>
