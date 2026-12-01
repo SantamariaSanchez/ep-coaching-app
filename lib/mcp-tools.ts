@@ -2,6 +2,7 @@
 // un client ou un membre peut faire en parlant à Claude, sans clé d'API ni
 // code. Chaque outil n'agit que sur les données du propriétaire de la clé
 // (et, pour un coach, sur ses propres clients).
+import { splitInternalNote } from "@/lib/internal-note";
 import { claudeFormatRefusal, MISSING_POINTS_REFUSAL } from "@/lib/claude-writing-policy";
 import { sanitizeBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
@@ -567,11 +568,12 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const row = {
         coach_id: ownerId, title, content, status: "a_tourner", platform, format: platform === "youtube" ? "long" : "court",
         hook: typeof args.accroche === "string" ? args.accroche.slice(0, 500) : null,
-        cta: typeof args.cta === "string" ? args.cta.slice(0, 500) : null,
+        cta: typeof args.cta === "string" ? splitInternalNote(args.cta).clean?.slice(0, 500) ?? null : null,
         pillar: typeof args.pilier === "string" ? args.pilier.slice(0, 100) : null,
         source_reference: "Claude",
       };
-      let { error } = await admin.from("coach_scripts").insert({ ...row, content_format: contentFormat, ...(caption ? { instagram_caption: caption } : {}), ...(bullets ? { bullets } : {}) });
+      const ctaNote = typeof args.cta === "string" ? splitInternalNote(args.cta).note : null;
+      let { error } = await admin.from("coach_scripts").insert({ ...row, ...(ctaNote ? { draft: ctaNote } : {}), content_format: contentFormat, ...(caption ? { instagram_caption: caption } : {}), ...(bullets ? { bullets } : {}) });
       // Colonne bullets absente (migration 20261125 non passée) : sans les points.
       if (bullets && isMissingColumnError(error)) ({ error } = await admin.from("coach_scripts").insert({ ...row, content_format: contentFormat, ...(caption ? { instagram_caption: caption } : {}) }));
       // Migration 20261021 pas encore passée : le script s'ajoute sans son format.

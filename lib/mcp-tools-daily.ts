@@ -4,6 +4,7 @@
 // règles que lib/mcp-tools.ts : chaque outil n'agit que sur les données du
 // propriétaire de la clé et, pour un coach, sur SES clients (coach_id), jamais
 // ceux d'un autre coach. Toutes les entrées sont bornées et validées ici.
+import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
 import { claudeFormatRefusal } from "@/lib/claude-writing-policy";
 import { sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
@@ -389,7 +390,15 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       }
       if (typeof args.accroche === "string") patch.hook = str(args.accroche, 500) || null;
       if (typeof args.contenu === "string") patch.content = str(args.contenu, SCRIPT_CONTENT_MAX) || null;
-      if (typeof args.cta === "string") patch.cta = str(args.cta, 500) || null;
+      if (typeof args.cta === "string") {
+        // Notes de production collées au CTA : elles vont dans le brouillon (01/12).
+        const split = splitInternalNote(args.cta);
+        patch.cta = str(split.clean ?? "", 500) || null;
+        if (split.note) {
+          const { data: cur } = await admin.from("coach_scripts").select("draft").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
+          patch.draft = appendToDraft((cur as { draft?: string | null } | null)?.draft ?? null, split.note);
+        }
+      }
       if (typeof args.description === "string") patch.instagram_caption = str(args.description, 5000) || null;
       if (typeof args.statut === "string") {
         if (!["a_tourner", "tourne"].includes(args.statut)) return text("Statut invalide : a_tourner ou tourne (pour publier, utilise publier_script).");
