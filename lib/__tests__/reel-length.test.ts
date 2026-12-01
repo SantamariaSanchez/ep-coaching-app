@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reelLengthRefusal, wordCount, REEL_MAX_WORDS } from "../claude-writing-policy";
+import { reelLengthRefusal, wordCount, spokenWordCount, REEL_MAX_WORDS } from "../claude-writing-policy";
 
 test("un reel de plus de 180 mots est refusé, YouTube et LinkedIn ne sont pas concernés", () => {
   const long = Array.from({ length: REEL_MAX_WORDS + 1 }, () => "mot").join(" ");
@@ -10,4 +10,11 @@ test("un reel de plus de 180 mots est refusé, YouTube et LinkedIn ne sont pas c
   assert.equal(reelLengthRefusal("youtube", long), null);
   assert.equal(reelLengthRefusal("linkedin", long), null);
   assert.equal(wordCount("  un  deux\ntrois "), 3);
+});
+
+test("en B-roll, seules les lignes Voix off comptent", () => {
+  const plan = Array.from({ length: 30 }, () => "Plan : un long plan descriptif de la scène\nÉcran : texte\nVoix off : quatre mots prononcés ici").join("\n\n");
+  assert.equal(spokenWordCount(plan), 30 * 4);
+  assert.equal(reelLengthRefusal("reel", plan), null);
+  assert.equal(spokenWordCount("Voix off : un deux"), 2);
 });

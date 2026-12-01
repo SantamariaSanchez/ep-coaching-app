@@ -36,9 +36,17 @@ export function wordCount(text: string): number {
   return text.trim() ? text.trim().split(/\s+/).length : 0;
 }
 
+/** Mots prononcés : en B-roll, seules les lignes « Voix off : » comptent (les lignes Plan et Écran ne se disent pas). */
+export function spokenWordCount(text: string): number {
+  const lines = text.split("\n");
+  const voice = lines.filter((l) => /^\s*voix off\s*:/i.test(l));
+  if (voice.length === 0) return wordCount(text);
+  return voice.reduce((sum, l) => sum + wordCount(l.replace(/^\s*voix off\s*:/i, "")), 0);
+}
+
 export function reelLengthRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
   if (platform !== "reel" || !content) return null;
-  const n = wordCount(content);
+  const n = spokenWordCount(content);
   if (n <= REEL_MAX_WORDS) return null;
   return `Refusé : ${n} mots, c'est trop long pour un reel (cible 90 à 160 mots, 35 à 60 secondes, maximum ${REEL_MAX_WORDS}). Une seule idée, le hook dans la première phrase, coupe les explications. Rien n'a été enregistré.`;
 }
