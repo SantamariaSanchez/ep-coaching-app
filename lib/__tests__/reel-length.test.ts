@@ -18,3 +18,8 @@ test("en B-roll, seules les lignes Voix off comptent", () => {
   assert.equal(reelLengthRefusal("reel", plan), null);
   assert.equal(spokenWordCount("Voix off : un deux"), 2);
 });
+
+test("en clone, la distribution et les étiquettes A : / B : ne comptent pas", () => {
+  assert.equal(spokenWordCount("A = moi, le coach\nB = une débutante\nB : un deux trois\nA : quatre cinq"), 5);
+  assert.equal(spokenWordCount("Une phrase normale : avec deux-points."), 6);
+});

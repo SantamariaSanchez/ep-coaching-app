@@ -36,12 +36,19 @@ export function wordCount(text: string): number {
   return text.trim() ? text.trim().split(/\s+/).length : 0;
 }
 
-/** Mots prononcés : en B-roll, seules les lignes « Voix off : » comptent (les lignes Plan et Écran ne se disent pas). */
+/**
+ * Mots prononcés. B-roll : seules les lignes « Voix off : » comptent (Plan et Écran ne se disent pas).
+ * Clone : les lignes de distribution (« A = moi, le coach ») et les étiquettes « A : » / « B : » ne se disent pas.
+ */
 export function spokenWordCount(text: string): number {
   const lines = text.split("\n");
   const voice = lines.filter((l) => /^\s*voix off\s*:/i.test(l));
-  if (voice.length === 0) return wordCount(text);
-  return voice.reduce((sum, l) => sum + wordCount(l.replace(/^\s*voix off\s*:/i, "")), 0);
+  if (voice.length > 0) {
+    return voice.reduce((sum, l) => sum + wordCount(l.replace(/^\s*voix off\s*:/i, "")), 0);
+  }
+  return lines
+    .filter((l) => !/^\s*[A-Z]\s*=/.test(l))
+    .reduce((sum, l) => sum + wordCount(l.replace(/^\s*[A-Z]\s*:\s*/, "")), 0);
 }
 
 export function reelLengthRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
