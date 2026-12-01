@@ -26,3 +26,19 @@ export function claudeFormatRefusal(platform: string, format: string | null | un
 
 export const MISSING_POINTS_REFUSAL =
   "Refusé : un reel a aussi sa version « Points clés » (champ points_cles : idee, points, cta). L'idée principale (ou la question, ou le cas à résoudre), 4 à 8 points courts, puis le CTA. Rien n'a été enregistré.";
+
+// Longueur d'un reel (01/12, Emmanuel : « l'algorithme Insta est rapide ») :
+// tout le stock faisait plus de 200 mots (moyenne 299, environ 2 min). Cible
+// 90 à 160 mots, soit 35 à 60 secondes à l'oral ; refus au-delà de 180.
+export const REEL_MAX_WORDS = 180;
+
+export function wordCount(text: string): number {
+  return text.trim() ? text.trim().split(/\s+/).length : 0;
+}
+
+export function reelLengthRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
+  if (platform !== "reel" || !content) return null;
+  const n = wordCount(content);
+  if (n <= REEL_MAX_WORDS) return null;
+  return `Refusé : ${n} mots, c'est trop long pour un reel (cible 90 à 160 mots, 35 à 60 secondes, maximum ${REEL_MAX_WORDS}). Une seule idée, le hook dans la première phrase, coupe les explications. Rien n'a été enregistré.`;
+}
