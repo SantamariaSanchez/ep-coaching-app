@@ -48,12 +48,7 @@ export default async function CoachPrioritairesPage() {
 
   return (
     <div className="px-6 py-8 max-w-3xl mx-auto pb-24 md:pb-8 page-transition">
-      <div className="mb-6">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
-          {t("Espace Coach")}
-        </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{t("Qui a besoin de moi")}</h1>
-      </div>
+      <h1 className="sr-only">{t("Qui a besoin de moi")}</h1>
 
       {flagged.length === 0 && quiet.length === 0 && onTrack.length === 0 ? (
         <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-16 text-center">

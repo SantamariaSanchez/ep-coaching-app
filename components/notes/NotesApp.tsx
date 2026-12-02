@@ -156,7 +156,7 @@ export default function NotesApp({ initialNotes, tags, connect }: { initialNotes
 
   return (
     <div className="page-transition" style={{ padding: "22px 16px 120px", maxWidth: 820, margin: "0 auto" }}>
-      <h1 className="ep-h1" style={{ marginBottom: 4 }}>{tr("Notes")}</h1>
+      <h1 className="sr-only">{tr("Notes")}</h1>
       <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 14px" }}>
         {tr("Jette tout ici : idées, liens, captures, dictées. Ajoute des #tags pour ranger, relie des notes avec [[Titre]].")}
       </p>

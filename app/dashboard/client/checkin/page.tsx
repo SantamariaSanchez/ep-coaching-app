@@ -233,7 +233,7 @@ export default async function CheckinPage() {
       {/* Header */}
       <div className="animate-fade-up" style={{ marginBottom: 28 }}>
         <p className="ep-section-title" style={{ marginBottom: 4 }}>{t("Semaine")}{" "}{weekNum}</p>
-        <h1 className="ep-h1">{t("Check-in")}</h1>
+        <h1 className="sr-only">{t("Check-in")}</h1>
       </div>
       <PageLinks links={[{ kind: "photos", label: "Photos", href: "/dashboard/client/photos" }]} />
 

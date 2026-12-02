@@ -127,12 +127,7 @@ export default function PersonalPhotosView({
   return (
     <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
       {/* Header */}
-      <div className="mb-6">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
-          {t("Suivi")}
-        </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{t("Photos")}</h1>
-      </div>
+      <h1 className="sr-only">{t("Photos")}</h1>
 
       {/* Nouveau : competition_category/competition_date sont déjà remplis
           (via Ma Road Map) mais n'étaient exploités que côté client, jamais

@@ -70,12 +70,7 @@ export default async function ClientProgramPage() {
             />
           </>
         ) : (
-          <div className="mb-6">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
-              {t("Training")}
-            </p>
-            <h1 className="text-3xl font-black uppercase tracking-tight">{t("Mon programme")}</h1>
-          </div>
+          <h1 className="sr-only">{t("Mon programme")}</h1>
         )}
 
         {/* Retour direct 2026-09-01 : "dans programme c'est encore tout la
@@ -110,10 +105,7 @@ export default async function ClientProgramPage() {
     <div className="page-transition px-4 pt-5 pb-24 md:pb-8 max-w-2xl lg:max-w-4xl mx-auto">
       <PageLinks links={[{ kind: "logbook", label: "Logbook", href: "/dashboard/client/logbook" }, { kind: "performances", label: "Performances", href: "/dashboard/client/performances" }]} />
       {(!program || !weekCtx) && (
-        <div className="animate-fade-up" style={{ marginBottom: 28 }}>
-          <p className="ep-section-title" style={{ marginBottom: 4 }}>{t("Entraînement")}</p>
-          <h1 className="ep-h1">{t("Mon programme")}</h1>
-        </div>
+        <h1 className="sr-only">{t("Mon programme")}</h1>
       )}
 
       {!program || !weekCtx ? (

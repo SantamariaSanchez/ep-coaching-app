@@ -322,15 +322,7 @@ export default function LogbookClient({
 
   return (
     <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      {/* Header */}
-      <div className="mb-8">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
-          {t("Logbook")}
-        </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight">
-          {t("Entraînement")}
-        </h1>
-      </div>
+      <h1 className="sr-only">{t("Logbook")}</h1>
 
       <HighlightsStrip records={records} />
 
