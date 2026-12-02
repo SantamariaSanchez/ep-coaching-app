@@ -16,6 +16,9 @@ export const PREP_QUESTIONS: PrepQuestion[] = [
   { key: "salle", label: "Où tu t'entraînes (ou voudrais t'entraîner)", placeholder: "Nom de la salle, ou à la maison avec quel matériel", max: 300 },
   { key: "deja_essaye", label: "Ce que tu as déjà essayé", placeholder: "Programmes, régimes, applis… et ce qui a coincé", max: 600 },
   { key: "hesitation", label: "Ce qui te fait hésiter", placeholder: "Le prix, le temps, la peur de ne pas tenir… tout se dit", max: 400 },
+  // Quel contenu amène des appels : sert à refaire ce qui marche (Hamza Skali,
+  // « pourquoi moi et quelle vidéo t'a donné envie »).
+  { key: "declic", label: "La vidéo ou le post qui t'a donné envie de réserver", placeholder: "Le sujet, ou ce qui t'a parlé", max: 300 },
 ];
 
 /** Ce qui se passe pendant les 30 minutes, dit simplement. */

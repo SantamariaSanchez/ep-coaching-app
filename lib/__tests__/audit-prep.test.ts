@@ -29,3 +29,10 @@ test("auditMail ajoute le lien de préparation quand il est donné", () => {
   assert.match(auditMail({ ...base, prepUrl: "https://ep-coaching.vercel.app/audit/x" })!.html, /Préparer mon audit/);
   assert.doesNotMatch(auditMail(base)!.html, /Préparer mon audit/);
 });
+
+test("la question « déclic » est gardée et affichée en dernier au coach", () => {
+  const out = cleanPrepAnswers({ declic: "  le reel sur le shaker  ", objectif: "perdre du gras" });
+  assert.equal(out.declic, "le reel sur le shaker");
+  const lines = prepLines(out);
+  assert.equal(lines[lines.length - 1].value, "le reel sur le shaker");
+});
