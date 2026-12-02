@@ -29,10 +29,7 @@ export default function SettingsShell({ sections, backHref = "/dashboard/client/
   return (
     <div className="px-4 sm:px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
       <BackLink fallback={backHref} />
-      <div className="mb-5">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">{t("Mon espace")}</p>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{t("Paramètres")}</h1>
-      </div>
+      <h1 className="sr-only">{t("Paramètres")}</h1>
 
       <div style={{ position: "relative", marginBottom: 12 }}>
         <Search size={16} style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "rgba(var(--ep-ink-rgb),0.4)" }} />

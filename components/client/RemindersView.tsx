@@ -483,10 +483,7 @@ export default function RemindersView() {
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 24 }}>
         <div>
-          <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", margin: "0 0 4px" }}>
-            {t("Notifications")}
-          </p>
-          <h1 className="ep-h1" style={{ fontSize: 28 }}>{t("Mes rappels")}</h1>
+          <h1 className="sr-only">{t("Mes rappels")}</h1>
         </div>
         {!showForm && (
           <button

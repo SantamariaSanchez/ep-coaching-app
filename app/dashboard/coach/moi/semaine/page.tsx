@@ -40,7 +40,7 @@ export default async function CoachMoiSemainePage({
         <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1 flex items-center gap-1.5">
           <CalendarCheck size={11} />{" "}{t("Mon suivi")}
         </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{t("Ma semaine")}</h1>
+        <h1 className="sr-only">{t("Ma semaine")}</h1>
       </div>
 
       {data ? (

@@ -180,7 +180,7 @@ export default async function OrganisationAdminPage() {
         <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
           {t("Administration")}
         </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{t("Organisation")}</h1>
+        <h1 className="sr-only">{t("Organisation")}</h1>
         <p className="text-sm text-(--ep-ink)/45 mt-2 leading-relaxed">
           {t("Qui fait quoi, qui rapporte à qui, et ce qu'il faut régler avant d'embaucher.")}
         </p>

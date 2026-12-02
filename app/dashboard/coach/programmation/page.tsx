@@ -34,7 +34,7 @@ export default async function ProgrammationPage() {
         <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
           {t("Programmation")}
         </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{t("Bibliothèque de modèles")}</h1>
+        <h1 className="sr-only">{t("Bibliothèque de modèles")}</h1>
         <p className="mt-1 text-xs text-(--ep-ink)/30 max-w-2xl">
           {t("Tes modèles de programme, diète et road map, à reprendre dans chaque fiche client.")}
         </p>

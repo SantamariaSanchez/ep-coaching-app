@@ -31,7 +31,7 @@ export default async function FeedbackPage() {
     <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
       <BackButton fallbackHref="/dashboard/coach/admin" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-6" />
       <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">{t("Administration")}</p>
-      <h1 className="text-3xl font-black uppercase tracking-tight mb-2">{t("Avis des membres")}</h1>
+      <h1 className="sr-only">{t("Avis des membres")}</h1>
       <p className="text-[12.5px] text-(--ep-ink)/55 mb-5 leading-relaxed">
         {t("Avis volontaires laissés depuis l'accueil (3 questions, au plus tous les 60 jours). Peu de réponses = tendance, pas une preuve.")}
       </p>

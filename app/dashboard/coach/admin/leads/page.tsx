@@ -127,12 +127,7 @@ export default async function LeadsAdminPage() {
       <BackButton fallbackHref="/dashboard/coach/plus" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors mb-6" />
 
       <div className="mb-6 flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
-            {t("Marketing")}
-          </p>
-          <h1 className="text-3xl font-black uppercase tracking-tight">{t("Leads")}</h1>
-        </div>
+        <h1 className="sr-only">{t("Leads")}</h1>
         <LeadsExportButton leads={leads} originLabelById={origin.labelById} />
       </div>
 

@@ -51,12 +51,7 @@ export default async function CoachMonProgrammePage() {
           eyebrow={t("Mon entraînement")}
         />
       ) : (
-        <div className="mb-6">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
-            {t("Mon entraînement")}
-          </p>
-          <h1 className="text-3xl font-black uppercase tracking-tight">{t("Mon programme")}</h1>
-        </div>
+        <h1 className="sr-only">{t("Mon programme")}</h1>
       )}
 
       <div style={{ marginTop: program && program.days.length > 0 ? 24 : 0 }}>

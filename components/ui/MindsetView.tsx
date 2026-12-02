@@ -686,15 +686,7 @@ export default function MindsetView({
 
   return (
     <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <div className="mb-6">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
-          {tr("Mental & comportement")}
-        </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight flex items-center gap-3">
-          <Brain size={26} className="text-(--ep-accent)" strokeWidth={1.8} />
-          {tr("Mindset")}
-        </h1>
-      </div>
+      <h1 className="sr-only">{tr("Mindset")}</h1>
 
       <div className="flex gap-1 mb-6 border-b border-(--ep-line)/20 overflow-x-auto">
         {tabs.map(({ key, label, icon: Icon }) => (

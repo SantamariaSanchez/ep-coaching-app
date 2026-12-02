@@ -29,12 +29,7 @@ export default async function CoachAvailabilityPage() {
   return (
     <div className="px-6 py-8 ep-page-medium pb-24 md:pb-8 page-transition">
       <BackButton fallbackHref="/dashboard/coach/live" />
-      <div className="mb-6">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
-          {t("Live")}
-        </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{t("Mes disponibilités")}</h1>
-      </div>
+      <h1 className="sr-only">{t("Mes disponibilités")}</h1>
 
       {rules.length > 0 && (
         <div className="ep-card" style={{ padding: "14px 16px", marginBottom: 20 }}>

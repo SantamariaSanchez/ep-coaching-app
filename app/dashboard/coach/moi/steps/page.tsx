@@ -28,12 +28,7 @@ export default async function CoachMoiStepsPage() {
 
   return (
     <div className="px-4 sm:px-6 py-6 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <div className="mb-4">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
-          {t("Mon suivi")}
-        </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{t("Steps")}</h1>
-      </div>
+      <h1 className="sr-only">{t("Steps")}</h1>
 
       <StepsClient
         settings={settings}

@@ -26,7 +26,7 @@ export default function PlusMenu({ space, hidden, isFounder, isFreeTier }: { spa
 
   return (
     <div className="page-transition" style={{ padding: "24px 16px 110px", maxWidth: 720, margin: "0 auto" }}>
-      <h1 className="ep-h1" style={{ marginBottom: 14 }}>{t("Plus")}</h1>
+      <h1 className="sr-only">{t("Plus")}</h1>
 
       <button
         type="button"

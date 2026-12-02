@@ -37,7 +37,7 @@ export default async function CoachInboxPage() {
     <div className="page-transition ep-page-wide" style={{ padding: "32px 24px 48px", maxWidth: 720 }}>
       <div className="animate-fade-up" style={{ marginBottom: 28 }}>
         <p className="ep-section-title" style={{ marginBottom: 4 }}>{t("Gestion")}</p>
-        <h1 className="ep-h1">{t("Boîte de réception")}</h1>
+        <h1 className="sr-only">{t("Boîte de réception")}</h1>
         <p style={{ marginTop: 6, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.3)", fontWeight: 500 }}>
           {items.length === 0 ? t("Rien en attente") : `${items.length} point${items.length > 1 ? "s" : ""} à traiter`}
         </p>

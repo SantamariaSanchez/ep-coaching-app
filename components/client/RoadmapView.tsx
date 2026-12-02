@@ -57,10 +57,7 @@ export default function RoadmapView({
     return (
       <div className="page-transition" style={{ padding: "24px 20px 80px", maxWidth: 900, margin: "0 auto" }}>
         <div style={{ marginBottom: 20 }}>
-          <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)" }}>
-            {t("Road Map : Communauté")}
-          </span>
-          <h1 className="ep-h1" style={{ margin: "4px 0 6px" }}>{t("Ma Road Map")}</h1>
+          <h1 className="sr-only">{t("Ma Road Map")}</h1>
           <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "0 0 6px" }}>
             {t("Construis toi-même tes phases et tes objectifs, en autonomie, sans suivi coach.")}
           </p>
@@ -84,7 +81,7 @@ export default function RoadmapView({
   if (error) {
     return (
       <div className="page-transition" style={{ padding: "32px 20px", maxWidth: 700, margin: "0 auto" }}>
-        <h1 className="ep-h1" style={{ fontSize: 28, margin: "0 0 16px" }}>{t("Ma Road Map")}</h1>
+        <h1 className="sr-only">{t("Ma Road Map")}</h1>
         <RoadmapLoadError message="Impossible de charger ta road map pour l'instant." />
       </div>
     );
@@ -108,10 +105,7 @@ export default function RoadmapView({
     <div className="page-transition" style={{ padding: "24px 20px 80px", maxWidth: 700, margin: "0 auto" }}>
       {/* Header */}
       <div style={{ marginBottom: 20 }}>
-        <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)" }}>
-          {t("Road Map")}
-        </span>
-        <h1 className="ep-h1" style={{ fontSize: 28, margin: "4px 0 6px" }}>{t("Ma Road Map")}</h1>
+        <h1 className="sr-only">{t("Ma Road Map")}</h1>
         <RoadmapStatusLine roadmap={roadmap} phases={phases} today={today} />
       </div>
 

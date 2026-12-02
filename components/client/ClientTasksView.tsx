@@ -65,10 +65,7 @@ export default function ClientTasksView() {
   return (
     <div className="page-transition" style={{ padding: "24px 20px 80px", maxWidth: 600, margin: "0 auto" }}>
       <div style={{ marginBottom: 24 }}>
-        <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", margin: "0 0 4px" }}>
-          {tr("Coach")}
-        </p>
-        <h1 className="ep-h1" style={{ fontSize: 28 }}>{tr("Mes tâches")}</h1>
+        <h1 className="sr-only">{tr("Mes tâches")}</h1>
       </div>
 
       {pending.length === 0 ? (
