@@ -3,7 +3,7 @@
 // code. Chaque outil n'agit que sur les données du propriétaire de la clé
 // (et, pour un coach, sur ses propres clients).
 import { splitInternalNote } from "@/lib/internal-note";
-import { claudeFormatRefusal, MISSING_POINTS_REFUSAL, reelLengthRefusal, readyStockRefusal } from "@/lib/claude-writing-policy";
+import { claudeFormatRefusal, MISSING_POINTS_REFUSAL, reelLengthRefusal, readyStockRefusal, READY_SCRIPTS_CAP } from "@/lib/claude-writing-policy";
 import { sanitizeBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
 import { findRepeatedForms, findSaturatedThemes, repeatedFormsRefusal, saturatedRefusal, subjectText } from "@/lib/saturated-themes";
@@ -511,7 +511,12 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const head = Object.keys(targets).length
         ? "Objectifs du jour fixés par le coach (Studio créatif) :"
         : "Aucun objectif fixé dans le Studio. Ne produis pas en volume : demande au coach ses objectifs (Studio créatif, Objectifs du jour) ou produis seulement ce qu'il demande.";
-      return text(`${head}\n${targetsSummary(targets, progressByTarget(counts), stock, written)}\nRègle des routines d'écriture : écris tant que « encore à écrire aujourd'hui » n'est pas à 0, même si le stock est suffisant.`)
+      const ready = ((scriptsRes.data ?? []) as { status: string | null }[]).filter((r) => r.status === "a_tourner").length;
+      const full = ready >= READY_SCRIPTS_CAP;
+      const rule = full
+        ? `Stock plein : ${ready} scripts prêts à tourner (plafond ${READY_SCRIPTS_CAP}). Aucune écriture nouvelle : améliore les scripts existants avec modifier_script.`
+        : "Règle des routines d'écriture : écris tant que « encore à écrire aujourd'hui » n'est pas à 0, même si le stock est suffisant.";
+      return text(`${head}\n${targetsSummary(targets, progressByTarget(counts), stock, written, full)}\n${rule}`)
     }
 
     case "ajouter_script": {

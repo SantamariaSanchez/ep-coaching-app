@@ -110,7 +110,8 @@ export function targetsSummary(
   targets: ContentTargets,
   done: Record<string, number>,
   stock: Record<string, number>,
-  written?: Record<string, number>
+  written?: Record<string, number>,
+  stockFull = false
 ): string {
   const lines = CONTENT_TARGET_DEFS.map((d) => {
     const t = targets[d.key];
@@ -119,7 +120,8 @@ export function targetsSummary(
     const w = written ? ` ; écrits aujourd'hui ${written[d.key] ?? 0}` : "";
     if (!t) return `- ${d.label} : pas d'objectif fixé (publié aujourd'hui ${p}, en stock ${s}${w})`;
     const missing = Math.max(0, t - p - s);
-    const toWrite = written ? `, encore à écrire aujourd'hui ${Math.max(0, t - (written[d.key] ?? 0))}` : "";
+    // Plafond de scripts prêts atteint (règle du 02/12) : plus rien à écrire.
+    const toWrite = written ? `, encore à écrire aujourd'hui ${stockFull ? 0 : Math.max(0, t - (written[d.key] ?? 0))}` : "";
     return `- ${d.label} : objectif ${t} par jour, publié aujourd'hui ${p}, en stock ${s}${missing ? `, il en manque ${missing}` : ", stock suffisant"}${w}${toWrite}`;
   });
   return lines.join("\n");
