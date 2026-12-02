@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reelLengthRefusal, wordCount, spokenWordCount, REEL_MAX_WORDS, readyStockRefusal, READY_SCRIPTS_CAP } from "../claude-writing-policy";
+import { reelLengthRefusal, wordCount, spokenWordCount, REEL_MAX_WORDS, readyStockRefusal, READY_SCRIPTS_CAP, hookFromContent } from "../claude-writing-policy";
 
 test("un reel de plus de 180 mots est refusé, YouTube et LinkedIn ne sont pas concernés", () => {
   const long = Array.from({ length: REEL_MAX_WORDS + 1 }, () => "mot").join(" ");
@@ -28,4 +28,16 @@ test("à 200 scripts prêts, plus de création", () => {
   assert.equal(readyStockRefusal(READY_SCRIPTS_CAP - 1), null);
   assert.match(readyStockRefusal(READY_SCRIPTS_CAP) ?? "", /plafond 200/);
   assert.match(readyStockRefusal(261) ?? "", /modifier_script/);
+});
+
+test("hookFromContent : première ligne dite, jamais une étiquette de format", () => {
+  assert.equal(hookFromContent("T'as raté ta séance hier ? Personne te punit.\n\nLa suite."), "T'as raté ta séance hier ? Personne te punit.");
+  assert.equal(hookFromContent("\n\n  Tu crois qu'il faut cinquante exercices pour commencer ?\nSuite"), "Tu crois qu'il faut cinquante exercices pour commencer ?");
+  assert.equal(hookFromContent("Plan : la salle\nVoix off : bonjour"), null);
+  assert.equal(hookFromContent("Exercice : la presse à cuisses pour tes fessiers"), null);
+  assert.equal(hookFromContent("A = moi, le coach\nB : la cliente"), null);
+  assert.equal(hookFromContent("S : chaussures plates | stables"), null);
+  assert.equal(hookFromContent("Trop court."), null);
+  assert.equal(hookFromContent("mot ".repeat(30)), null);
+  assert.equal(hookFromContent(null), null);
 });

@@ -51,6 +51,21 @@ export function spokenWordCount(text: string): number {
     .reduce((sum, l) => sum + wordCount(l.replace(/^\s*[A-Z]\s*:\s*/, "")), 0);
 }
 
+/**
+ * Accroche déduite du texte : la première ligne dite, quand elle n'est pas une
+ * étiquette de format (Plan, Écran, Voix off, Exercice, Question, S :, A = …).
+ * Sert à garder l'accroche alignée quand le contenu est raccourci sans que
+ * l'accroche soit repassée (02/12 : 68 accroches restées sur l'ancienne version).
+ */
+export function hookFromContent(content: string | null | undefined): string | null {
+  if (!content) return null;
+  const first = content.split("\n").map((l) => l.trim()).find((l) => l.length > 0);
+  if (!first) return null;
+  if (/^(plan|écran|ecran|voix off|exercice|erreur fréquente|bonne exécution|consigne clé|question|réponse|mythe|réalité|commentaire|slide \d+|story \d+|visuel|[A-Z])\s*[:=]/i.test(first)) return null;
+  const n = wordCount(first);
+  return n >= 5 && n <= 25 ? first : null;
+}
+
 export function reelLengthRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
   if (platform !== "reel" || !content) return null;
   const n = spokenWordCount(content);

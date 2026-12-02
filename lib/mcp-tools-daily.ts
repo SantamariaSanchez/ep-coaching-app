@@ -5,7 +5,7 @@
 // propriétaire de la clé et, pour un coach, sur SES clients (coach_id), jamais
 // ceux d'un autre coach. Toutes les entrées sont bornées et validées ici.
 import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
-import { claudeFormatRefusal, reelLengthRefusal } from "@/lib/claude-writing-policy";
+import { claudeFormatRefusal, hookFromContent, reelLengthRefusal } from "@/lib/claude-writing-policy";
 import { sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -393,6 +393,11 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         patch.content = str(args.contenu, SCRIPT_CONTENT_MAX) || null;
         const tooLong = reelLengthRefusal(script.platform, patch.content);
         if (tooLong) return text(tooLong);
+        // Contenu réécrit sans nouvelle accroche : l'accroche suit la première ligne dite.
+        if (typeof args.accroche !== "string") {
+          const derived = hookFromContent(patch.content);
+          if (derived) patch.hook = derived;
+        }
       }
       if (typeof args.cta === "string") {
         // Notes de production collées au CTA : elles vont dans le brouillon (01/12).
