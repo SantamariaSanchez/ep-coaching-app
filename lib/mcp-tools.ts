@@ -3,7 +3,7 @@
 // code. Chaque outil n'agit que sur les données du propriétaire de la clé
 // (et, pour un coach, sur ses propres clients).
 import { splitInternalNote } from "@/lib/internal-note";
-import { claudeFormatRefusal, MISSING_POINTS_REFUSAL, reelLengthRefusal } from "@/lib/claude-writing-policy";
+import { claudeFormatRefusal, MISSING_POINTS_REFUSAL, reelLengthRefusal, readyStockRefusal } from "@/lib/claude-writing-policy";
 import { sanitizeBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
 import { findRepeatedForms, findSaturatedThemes, repeatedFormsRefusal, saturatedRefusal, subjectText } from "@/lib/saturated-themes";
@@ -536,6 +536,9 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (policy) return text(policy);
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
+      const { count: readyCount } = await admin.from("coach_scripts").select("id", { count: "exact", head: true }).eq("coach_id", ownerId).eq("status", "a_tourner");
+      const stockFull = readyStockRefusal(readyCount ?? 0);
+      if (stockFull) return text(stockFull);
       const bullets = sanitizeBullets(
         args.points_cles && typeof args.points_cles === "object"
           ? { main: (args.points_cles as Record<string, unknown>).idee, points: (args.points_cles as Record<string, unknown>).points, cta: (args.points_cles as Record<string, unknown>).cta }

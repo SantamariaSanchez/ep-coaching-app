@@ -57,3 +57,15 @@ export function reelLengthRefusal(platform: string | null | undefined, content: 
   if (n <= REEL_MAX_WORDS) return null;
   return `Refusé : ${n} mots, c'est trop long pour un reel (cible 90 à 160 mots, 35 à 60 secondes, maximum ${REEL_MAX_WORDS}). Une seule idée, le hook dans la première phrase, coupe les explications. Rien n'a été enregistré.`;
 }
+
+/**
+ * Plafond du stock (règle d'Emmanuel du 02/12) : à partir de 200 scripts prêts
+ * (statut a_tourner, toutes plateformes), on n'en crée plus, on perfectionne
+ * ceux qui existent.
+ */
+export const READY_SCRIPTS_CAP = 200;
+
+export function readyStockRefusal(readyCount: number): string | null {
+  if (readyCount < READY_SCRIPTS_CAP) return null;
+  return `Refusé : ${readyCount} scripts sont déjà prêts à tourner (plafond ${READY_SCRIPTS_CAP}). Pas de nouveau script : améliore un script existant avec modifier_script (hook, longueur, clarté). Rien n'a été enregistré.`;
+}

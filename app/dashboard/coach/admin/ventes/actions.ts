@@ -8,6 +8,7 @@ import { todayInParis } from "@/lib/dates";
 import { SALES_CALL_KIND_LABEL, type SalesCallKind } from "@/lib/sales-call-kinds";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { stripProtected } from "@/lib/safe-row";
+import { TRANSCRIPT_MAX, transcriptSideEffects } from "@/lib/sales-call-transcript";
 
 const PATH = "/dashboard/coach/admin/ventes";
 
@@ -52,6 +53,7 @@ export async function updateSalesCall(
     recording_consent: boolean | null;
     followup_url: string | null;
     prospect_questions: string | null;
+    transcript: string | null;
   }>
 ): Promise<{ error?: string }> {
   const guard = await requireCoach();
@@ -71,8 +73,20 @@ export async function updateSalesCall(
   if (clean.call_kind && !(clean.call_kind in SALES_CALL_KIND_LABEL)) return { error: "Type d'appel inconnu." };
   if (typeof clean.prospect_questions === "string") clean.prospect_questions = clean.prospect_questions.slice(0, 4000) || null;
   if (typeof clean.notes === "string") clean.notes = clean.notes.slice(0, 4000);
+  if (typeof clean.transcript === "string") clean.transcript = clean.transcript.slice(0, TRANSCRIPT_MAX).trim() || null;
 
   const supabase = await createServerSupabase();
+  // Un transcript collé = l'appel a eu lieu ; ses questions deviennent des
+  // idées de contenu à relire (seulement si le champ questions est vide).
+  if (clean.transcript) {
+    const { data: current } = await supabase
+      .from("sales_calls")
+      .select("show_up, prospect_questions")
+      .eq("id", id)
+      .eq("coach_id", guard.userId)
+      .maybeSingle();
+    if (current) Object.assign(clean, transcriptSideEffects(clean.transcript, current as { show_up: boolean | null; prospect_questions: string | null }));
+  }
   const { error } = await supabase
     .from("sales_calls")
     .update({ ...clean, updated_at: new Date().toISOString() })

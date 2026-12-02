@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reelLengthRefusal, wordCount, spokenWordCount, REEL_MAX_WORDS } from "../claude-writing-policy";
+import { reelLengthRefusal, wordCount, spokenWordCount, REEL_MAX_WORDS, readyStockRefusal, READY_SCRIPTS_CAP } from "../claude-writing-policy";
 
 test("un reel de plus de 180 mots est refusé, YouTube et LinkedIn ne sont pas concernés", () => {
   const long = Array.from({ length: REEL_MAX_WORDS + 1 }, () => "mot").join(" ");
@@ -22,4 +22,10 @@ test("en B-roll, seules les lignes Voix off comptent", () => {
 test("en clone, la distribution et les étiquettes A : / B : ne comptent pas", () => {
   assert.equal(spokenWordCount("A = moi, le coach\nB = une débutante\nB : un deux trois\nA : quatre cinq"), 5);
   assert.equal(spokenWordCount("Une phrase normale : avec deux-points."), 6);
+});
+
+test("à 200 scripts prêts, plus de création", () => {
+  assert.equal(readyStockRefusal(READY_SCRIPTS_CAP - 1), null);
+  assert.match(readyStockRefusal(READY_SCRIPTS_CAP) ?? "", /plafond 200/);
+  assert.match(readyStockRefusal(261) ?? "", /modifier_script/);
 });
