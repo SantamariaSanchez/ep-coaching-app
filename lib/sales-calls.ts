@@ -15,6 +15,7 @@ export interface SalesCall {
   recording_consent: boolean | null;
   followup_url: string | null;
   prospect_questions: string | null;
+  transcript: string | null;
   created_at: string;
 }
 

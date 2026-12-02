@@ -55,6 +55,7 @@ function CallDetails({ call, patch }: { call: SalesCall; patch: (p: CallPatch) =
   const [followup, setFollowup] = useState(call.followup_url ?? "");
   const [questions, setQuestions] = useState(call.prospect_questions ?? "");
   const [notes, setNotes] = useState(call.notes ?? "");
+  const [transcript, setTranscript] = useState(call.transcript ?? "");
   const [info, setInfo] = useState<string | null>(null);
   const labelCls = "text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1 block";
 
@@ -111,6 +112,18 @@ function CallDetails({ call, patch }: { call: SalesCall; patch: (p: CallPatch) =
           value={followup}
           onChange={(e) => setFollowup(e.target.value)}
           onBlur={() => patch({ followup_url: followup.trim() || null })}
+        />
+      </div>
+      <div style={{ gridColumn: "1 / -1" }}>
+        <label className={labelCls}>{t("Transcript de l'appel")}</label>
+        <textarea
+          className="ep-input"
+          rows={3}
+          placeholder={t("Colle le transcript : l'appel compte comme fait et ses questions arrivent juste en dessous.")}
+          aria-label={t("Transcript de l'appel")}
+          value={transcript}
+          onChange={(e) => setTranscript(e.target.value)}
+          onBlur={() => transcript !== (call.transcript ?? "") && patch({ transcript: transcript.trim() || null })}
         />
       </div>
       <div style={{ gridColumn: "1 / -1" }}>
@@ -195,7 +208,7 @@ function CallRow({ call }: { call: SalesCall }) {
       >
         <Trash2 size={14} />
       </button>
-      {open && <CallDetails call={call} patch={patch} />}
+      {open && <CallDetails key={call.prospect_questions ?? ""} call={call} patch={patch} />}
     </div>
   );
 }
