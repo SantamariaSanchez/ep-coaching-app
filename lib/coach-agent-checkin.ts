@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getAgentByKey } from "@/lib/ai-agents";
+import { relaunchContext } from "@/lib/relaunch-context";
 
 // Action réellement autonome d'un agent IA interne SUR un vrai client
 // (demande directe 2026-08-19 : "les agents IA doivent gérer EP Coaching...
@@ -23,7 +24,7 @@ export async function sendCoachAgentCheckin(
     const admin = createAdminClient();
     const { data: client } = await admin
       .from("profiles")
-      .select("id, full_name, coach_id, start_date")
+      .select("id, full_name, coach_id, start_date, goal, level, eating_relationship")
       .eq("id", clientId)
       .maybeSingle();
     if (!client) return { error: "Client introuvable." };
@@ -34,11 +35,19 @@ export async function sendCoachAgentCheckin(
 
     if (!process.env.ANTHROPIC_API_KEY) return { error: "Assistant IA indisponible pour le moment. Tu peux préparer ta réponse avec Claude : Plus, Claude et Notion." };
 
-    const [bilanCountRes, lastLogRes, programCountRes] = await Promise.all([
+    const [bilanCountRes, lastLogRes, programCountRes, prefsRes] = await Promise.all([
       admin.from("daily_logs").select("id", { count: "exact", head: true }).eq("client_id", clientId),
       admin.from("daily_logs").select("log_date").eq("client_id", clientId).order("log_date", { ascending: false }).limit(1).maybeSingle(),
       admin.from("programs").select("id", { count: "exact", head: true }).eq("client_id", clientId),
+      admin.from("member_preferences").select("primary_goal, experience_level").eq("id", clientId).maybeSingle(),
     ]);
+    // Objectif et niveau de la personne (préférences, sinon profil) : le
+    // message s'adapte à chacun, pas à une seule cible.
+    const personal = relaunchContext({
+      goal: (prefsRes.data?.primary_goal as string | null) ?? (client.goal as string | null),
+      level: (prefsRes.data?.experience_level as string | null) ?? (client.level as string | null),
+      eatingRelationship: client.eating_relationship,
+    });
 
     const bilanCount = bilanCountRes.count ?? 0;
     const programCount = programCountRes.count ?? 0;
@@ -59,7 +68,7 @@ export async function sendCoachAgentCheckin(
       messages: [
         {
           role: "user",
-          content: `Rédige un message de relance pour ${firstName || "ce client"}, inscrit depuis ${daysSinceStart ?? "un nombre inconnu de"} jours, ${bilanCount} bilan${bilanCount > 1 ? "s" : ""} fait${bilanCount > 1 ? "s" : ""} au total, dernier bilan ${daysSinceLastBilan != null ? `il y a ${daysSinceLastBilan} jour${daysSinceLastBilan > 1 ? "s" : ""}` : "jamais fait"}, ${programCount} programme${programCount > 1 ? "s" : ""} créé${programCount > 1 ? "s" : ""}. Message court (3-4 phrases), chaleureux, jamais culpabilisant, qui reconnaît où il/elle en est réellement et donne une seule action concrète à faire maintenant. Réponds uniquement avec le message, rien d'autre.`,
+          content: `Rédige un message de relance pour ${firstName || "ce client"}, inscrit depuis ${daysSinceStart ?? "un nombre inconnu de"} jours, ${bilanCount} bilan${bilanCount > 1 ? "s" : ""} fait${bilanCount > 1 ? "s" : ""} au total, dernier bilan ${daysSinceLastBilan != null ? `il y a ${daysSinceLastBilan} jour${daysSinceLastBilan > 1 ? "s" : ""}` : "jamais fait"}, ${programCount} programme${programCount > 1 ? "s" : ""} créé${programCount > 1 ? "s" : ""}.${personal ? " " + personal : ""} Message court (3-4 phrases), chaleureux, jamais culpabilisant, qui reconnaît où il/elle en est réellement et donne une seule action concrète à faire maintenant. Réponds uniquement avec le message, rien d'autre.`,
         },
       ],
     });
