@@ -5505,7 +5505,7 @@ export const EN: Record<string, string> = {
   "Tester un titre": "Test a title",
   "Écris un titre": "Write a title",
   "Titres gardés pour le test": "Titles kept for testing",
-  "Contrôle contre le modèle d'Emmanuel": "Check against Emmanuel's template",
+  "Contrôle de la description": "Description check",
   "Modèle : lien du guide en première ligne, faux problème et vrai problème, phrase règle, question en commentaire, abonnement, liens, qui je suis, hashtags. Les titres alternatifs et l'idée de miniature ne vont jamais dans la description.": "Template: guide link on the first line, false problem and real problem, rule sentence, comment question, subscribe, links, who I am, hashtags. Alternative titles and the thumbnail idea never go in the description.",
   "Émotion": "Emotion",
   "Contraste": "Contrast",

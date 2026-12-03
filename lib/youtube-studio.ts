@@ -46,7 +46,7 @@ export const YT_STRUCTURES: YtStructure[] = [
   { id: "Y12", name: "La méthode nommée", steps: ["Le nom de la méthode (Road map)", "Une partie par phase", "Ce qu'on y fait", "Comment savoir qu'on en sort"], bestFor: "Expliquer le cycle prise de muscle, perte de gras, maintenance." },
   { id: "Y13", name: "La contrainte principale", steps: ["Il y a que 3 raisons pour lesquelles...", "Le test pour trouver la tienne", "La solution pour chaque cas"], bestFor: "Un blocage (stagnation, motivation, ventre qui ne part pas) avec peu de causes." },
   { id: "Y14", name: "Copier ce qui marche ailleurs", steps: ["Ce que font ceux qui progressent", "Ce que tu peux copier dès demain"], bestFor: "Un sujet de méthode et d'organisation." },
-  { id: "Y15", name: "Une semaine de prépa", steps: ["La vraie semaine d'Emmanuel", "Chaque scène donne une leçon"], bestFor: "Preuve par l'exécution. Vécu documenté uniquement." },
+  { id: "Y15", name: "Une semaine de prépa", steps: ["Ta vraie semaine de coach", "Chaque scène donne une leçon"], bestFor: "Preuve par l'exécution. Vécu documenté uniquement." },
   { id: "Y16", name: "Classement des conseils des réseaux", steps: ["Les conseils qu'on voit partout", "Notés sur 5 (utile, simple, durable)", "Le meilleur à la fin"], bestFor: "Trier les conseils viraux." },
 ];
 
@@ -309,8 +309,8 @@ export function thumbnailIdeas(input: { title: string; subject?: string }): Thum
     {
       id: "face_objet",
       label: "Visage et objet",
-      composition: `Emmanuel à gauche, buste cadré serré, regard caméra ; à droite ${obj}. Un seul sujet par côté, rien d'autre dans le cadre.`,
-      emotion: "Doute ou agacement franc, sourcil levé : il sait quelque chose que le spectateur ignore.",
+      composition: `Toi à gauche, buste cadré serré, regard caméra ; à droite ${obj}. Un seul sujet par côté, rien d'autre dans le cadre.`,
+      emotion: "Doute ou agacement franc, sourcil levé : tu sais quelque chose que le spectateur ignore.",
       contrast: "Fond sombre uni, une seule couleur d'accent sur l'objet, visage bien éclairé.",
       textOptions,
     },
@@ -458,7 +458,7 @@ function wordCount(s: string): number {
   return (s.match(/[\p{L}\p{N}'’-]+/gu) ?? []).length;
 }
 
-// ── Description YouTube (modèle d'Emmanuel, Centre de commandes A4) ──────
+// ── Description YouTube (modèle du Centre de commandes A4) ──────
 
 export const YT_LINKS = {
   app: "https://ep-coaching.vercel.app/auth/client",
@@ -487,7 +487,16 @@ export interface DescriptionInput {
   hashtags: string[];
 }
 
-export function buildYoutubeDescription(d: DescriptionInput): string {
+/** Liens et présentation du coach qui publie (l'appli sert à plusieurs
+ * coachs) ; sans réglage, ceux du compte fondateur. */
+export interface DescriptionBrand {
+  links?: Partial<typeof YT_LINKS>;
+  who?: string;
+}
+
+export function buildYoutubeDescription(d: DescriptionInput, brand: DescriptionBrand = {}): string {
+  const links = { ...YT_LINKS, ...Object.fromEntries(Object.entries(brand.links ?? {}).filter(([, v]) => typeof v === "string" && v.trim())) };
+  const who = brand.who?.trim() || YT_WHO;
   const first = d.firstLine?.trim() || "Je t'ai préparé un guide gratuit que tu peux appliquer dès maintenant, clique ici pour y accéder :";
   const lines: string[] = [
     `${first}\nhttps://ep-coaching.vercel.app/ressources/${d.guideSlug}`,
@@ -497,11 +506,11 @@ export function buildYoutubeDescription(d: DescriptionInput): string {
     `Abonne-toi si tu veux plus de vidéos sur ${d.themes}. Bon visionnage !`,
   ];
   lines.push(
-    `Mon application, avec essai gratuit :\n${YT_LINKS.app}`,
-    `Réserver ton audit stratégique (offert) :\n${YT_LINKS.call}`,
-    `Mon site :\n${YT_LINKS.site}`,
-    `Mon Instagram :\n${YT_LINKS.instagram}`,
-    YT_WHO,
+    `Mon application, avec essai gratuit :\n${links.app}`,
+    `Réserver ton audit stratégique (offert) :\n${links.call}`,
+    `Mon site :\n${links.site}`,
+    `Mon Instagram :\n${links.instagram}`,
+    who,
     d.hashtags.slice(0, 5).map((h) => (h.startsWith("#") ? h : `#${h}`)).join(" "),
   );
   return lines.join("\n\n");
@@ -513,7 +522,7 @@ export interface DescriptionIssue {
   text: string;
 }
 
-/** Contrôle d'une description YouTube contre le modèle d'Emmanuel. */
+/** Contrôle d'une description YouTube contre le modèle de description. */
 export function checkDescription(desc: string | null | undefined): DescriptionIssue[] {
   const d = (desc ?? "").trim();
   const firstLines = d.split("\n").slice(0, 3).join("\n");
@@ -525,7 +534,7 @@ export function checkDescription(desc: string | null | undefined): DescriptionIs
     { id: "subscribe", ok: /abonne/i.test(d), text: "Une phrase d'abonnement." },
     { id: "question", ok: /\?/.test(d), text: "Une question pour les commentaires." },
     { id: "links_block", ok: ["ep-coaching.vercel.app/auth/client", "prequalification", "santamariasanchez.github.io/EPCoaching", "instagram.com/santamariasanchezep_"].every((l) => d.includes(l)), text: "Le bloc de liens est complet (appli, appel, site, Instagram)." },
-    { id: "who", ok: /Emmanuel Santamaria Sanchéz/.test(d), text: "Le « qui je suis » avec le nom public." },
+    { id: "who", ok: /\bje suis\b/i.test(d), text: "Le « qui je suis » avec ton nom public." },
     { id: "hashtags", ok: (d.match(/#[\p{L}\p{N}_]+/gu) ?? []).length >= 3 && (d.match(/#[\p{L}\p{N}_]+/gu) ?? []).length <= 5, text: "3 à 5 hashtags." },
     { id: "forbidden", ok: !/[—–]/.test(d) && !/lien en bio/i.test(d) && !/commente\s+\d{3}/i.test(d) && !/\b\d{1,2}:\d{2}\b/.test(d), text: "Pas de tiret cadratin, de « lien en bio », de « commente un numéro » ni de chapitres horodatés." },
   ];

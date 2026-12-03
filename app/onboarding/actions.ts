@@ -218,6 +218,15 @@ async function announceOnboardingDone(userId: string): Promise<void> {
   const accompanied = getAccessType(profile as Parameters<typeof getAccessType>[0]) === "client_accompagne";
   const checkinDay = accompanied ? CHECKIN_DAYS[(profile.checkin_day as number | null) ?? 0] || null : null;
 
+  // Le mail est signé par le coach de la cliente (l'appli sert à plusieurs
+  // coachs) ; coach IA ou sans coach : signature de l'équipe.
+  const coachId = (profile.coach_id as string | null) ?? null;
+  const { data: coach } = coachId
+    ? await admin.from("profiles").select("full_name, is_platform_owner, is_ai_coach").eq("id", coachId).maybeSingle()
+    : { data: null };
+  const coachFirst = !coach || coach.is_ai_coach ? null : (((coach.full_name as string | null) ?? "").trim().split(/\s+/)[0] || null);
+  const signature = coachFirst ?? "L'équipe EP Coaching";
+
   const tasks: Promise<unknown>[] = [];
   if (profile.email) {
     tasks.push(sendBrevoEmail({
@@ -232,15 +241,13 @@ async function announceOnboardingDone(userId: string): Promise<void> {
         ${checkinDay ? `<p style="margin:0 0 14px;">Et chaque ${checkinDay}, ton check-in de la semaine : 5 minutes pour faire le point, ton coach s'en sert pour ajuster la suite.</p>` : ""}
         <p style="margin:0 0 18px;">Le meilleur plan, c'est celui que tu suis. Pas besoin d'être parfait, juste régulier.</p>
         <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px;"><tr><td style="border-radius:10px;background:#E01E1E;"><a href="${appUrl}/dashboard/client" style="display:inline-block;padding:13px 30px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#ffffff;text-decoration:none;border-radius:10px;">Ouvrir mon espace</a></td></tr></table>
-        <p style="margin:0;">Emmanuel</p>
+        <p style="margin:0;">${escapeHtml(signature)}</p>
       `),
     }));
   }
 
-  const coachId = (profile.coach_id as string | null) ?? null;
   let coachIsOwner = false;
   if (coachId) {
-    const { data: coach } = await admin.from("profiles").select("is_platform_owner, is_ai_coach").eq("id", coachId).maybeSingle();
     coachIsOwner = !!coach?.is_platform_owner;
     if (!coach?.is_ai_coach) {
       tasks.push(notifyUser(coachId, {
