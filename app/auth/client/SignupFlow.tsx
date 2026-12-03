@@ -48,6 +48,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
   // qui a invité.
   const refCode = searchParams.get("ref") ?? undefined;
   const [step, setStep] = useState<Step>("info");
+  const [coachBookingUrl, setCoachBookingUrl] = useState<string | null>(null);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -109,6 +110,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
         setCreatingAccount(false);
         return;
       }
+      setCoachBookingUrl(result.bookingUrl ?? null);
       setStep("choix");
     } catch {
       setError("Une erreur est survenue. Réessaie.");
@@ -123,7 +125,8 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
     if (choice === "coaching") {
       // Coordonnées déjà saisies : transmises dans le fragment (jamais envoyé
       // à un serveur ni journalisé) pour ne pas les redemander au formulaire.
-      window.location.href = `${PREQUALIFICATION_URL}#${prequalPrefill(fullName, email, phone)}`;
+      // Invitée par un coach qui a son lien d'appel : on l'y envoie.
+      window.location.href = coachBookingUrl ?? `${PREQUALIFICATION_URL}#${prequalPrefill(fullName, email, phone)}`;
     } else {
       router.push("/dashboard/client");
       router.refresh();
