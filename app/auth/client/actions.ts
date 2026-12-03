@@ -11,6 +11,7 @@ import { isPasswordPwned, PWNED_PASSWORD_MESSAGE } from "@/lib/pwned-password";
 import { cleanText, LIMITS } from "@/lib/sanitize";
 import { checkRateLimit, PRESETS } from "@/lib/rate-limit";
 import { CGU_VERSION } from "@/lib/legal";
+import { DEFAULT_BOOKING_URL, resolveBooking, type BookingCoach } from "@/lib/coach-booking";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -51,7 +52,9 @@ export interface SelfSignupInput {
   acceptedTerms?: boolean;
 }
 
-export type SelfSignupResult = { error: string } | { success: true; userId: string };
+// bookingUrl : lien d'appel du coach qui a invité la cliente, s'il en a un
+// (sinon le choix « coaching » mène à la préqualification EP Coaching).
+export type SelfSignupResult = { error: string } | { success: true; userId: string; bookingUrl?: string | null };
 
 // Repère un compte auth.users existant pour cet email qui n'a jamais reçu de
 // ligne profiles (inscription précédente interrompue entre la création du
@@ -209,7 +212,14 @@ export async function selfSignup(input: SelfSignupInput): Promise<SelfSignupResu
     wantsNewsletter: input.acceptedTerms === true,
   });
 
-  return { success: true, userId: authData.user.id };
+  let bookingUrl: string | null = null;
+  if (coach?.id) {
+    const { data: c } = await admin.from("profiles").select("booking_url, full_name, is_platform_owner, is_ai_coach").eq("id", coach.id).maybeSingle();
+    const r = resolveBooking((c as BookingCoach | null) ?? null);
+    bookingUrl = r.url === DEFAULT_BOOKING_URL ? null : r.url;
+  }
+
+  return { success: true, userId: authData.user.id, bookingUrl };
 }
 
 export async function loginClient(
