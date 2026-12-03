@@ -200,7 +200,7 @@ export default async function CheckinPage() {
   if (profile?.role === "coach") redirect("/dashboard/coach");
   // Bilan hebdo lu et repondu par un vrai coach, sans coach personne pour le
   // lire de l'autre cote — reserve aux clients coaches (voir CoachOnlyGate).
-  if (!isSubscribed(profile)) return <CoachOnlyGate icon={CalendarDays} title={t("Check-in hebdomadaire")} />;
+  if (!isSubscribed(profile)) return <CoachOnlyGate icon={CalendarDays} title={t("Check-in hebdomadaire")} coachId={profile?.coach_id ?? null} />;
 
   const [existing, pastCheckins, recentLogs] = await Promise.all([
     getThisWeekCheckin(user.id),

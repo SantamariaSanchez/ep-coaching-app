@@ -1,21 +1,36 @@
 import Link from "next/link";
 import { PhoneCall } from "lucide-react";
 
-// Avant de reserver un appel, le prospect passe par un questionnaire de
-// prequalification — plus de lien Calendly direct.
-const PREQUALIFICATION_URL = "https://ep-coaching-formulaires.vercel.app/prequalification";
+import { createAdminClient } from "@/lib/supabase-admin";
+import { DEFAULT_BOOKING_URL, resolveBooking, type BookingCoach } from "@/lib/coach-booking";
+
+// Le bouton mène au lien d'appel du coach de la cliente (Paramètres du
+// coach), sinon à la préqualification EP Coaching (lib/coach-booking.ts).
+async function bookingFor(coachId: string | null | undefined) {
+  if (!coachId) return resolveBooking(null);
+  try {
+    const { data } = await createAdminClient()
+      .from("profiles").select("booking_url, full_name, is_platform_owner, is_ai_coach").eq("id", coachId).maybeSingle();
+    return resolveBooking((data as BookingCoach | null) ?? null);
+  } catch {
+    return resolveBooking(null);
+  }
+}
 
 // Remplace un ancien redirect() silencieux vers /abonnement : l'onglet reste
 // visible et cliquable dans la nav, et au clic la personne comprend tout de
 // suite pourquoi elle est bloquée au lieu d'atterrir sans explication sur
 // une autre page.
-export default function CoachOnlyGate({
+export default async function CoachOnlyGate({
   icon: Icon,
   title,
+  coachId,
 }: {
   icon: React.ElementType;
   title: string;
+  coachId?: string | null;
 }) {
+  const booking = await bookingFor(coachId);
   return (
     <div style={{ position: "relative", minHeight: "70vh" }}>
       {/* Fond flouté suggérant le contenu, purement décoratif */}
@@ -55,17 +70,17 @@ export default function CoachOnlyGate({
             {title}
           </h2>
           <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.6, margin: "0 0 22px" }}>
-            Cette section est réservée aux membres coaching. Tu veux en discuter avec le fondateur ?
+            Cette section est réservée aux membres coaching. Tu veux en discuter avec {booking.withWho} ?
           </p>
           <a
-            href={PREQUALIFICATION_URL}
+            href={booking.url}
             target="_blank"
             rel="noopener noreferrer"
             className="ep-btn-primary"
             style={{ width: "100%", height: 48, fontSize: 13, textDecoration: "none" }}
           >
             <PhoneCall size={16} />
-            Réserve ton audit stratégique offert
+            {booking.url === DEFAULT_BOOKING_URL ? "Réserve ton audit stratégique offert" : "Réserve ton appel"}
           </a>
           {/* Brainstorm "2 avatars" (2026-09-10) : avant ce lien, cette
               modale ne proposait que l'appel externe, sans jamais montrer

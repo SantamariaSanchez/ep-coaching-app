@@ -19,6 +19,8 @@ import {
   Watch,
 } from "lucide-react";
 import PointsProgressCard from "@/components/ui/PointsProgressCard";
+import { createAdminClient } from "@/lib/supabase-admin";
+import { resolveBooking, type BookingCoach } from "@/lib/coach-booking";
 
 const COACHING_PILLARS = [
   {
@@ -74,9 +76,12 @@ export default async function AbonnementPage() {
   ]);
   const showWaitlist = !alreadySubscribed && !coachAccepting;
 
-  // Avant de prendre rendez-vous, le prospect passe par un questionnaire de
-  // préqualification — plus de lien Calendly direct.
-  const prequalificationUrl = "https://ep-coaching-formulaires.vercel.app/prequalification";
+  // Lien d'appel du coach de la cliente s'il l'a réglé, sinon la
+  // préqualification EP Coaching (lib/coach-booking.ts).
+  const { data: bookingCoach } = profile?.coach_id
+    ? await createAdminClient().from("profiles").select("booking_url, full_name, is_platform_owner, is_ai_coach").eq("id", profile.coach_id).maybeSingle()
+    : { data: null };
+  const prequalificationUrl = resolveBooking((bookingCoach as BookingCoach | null) ?? null).url;
 
   return (
     <div

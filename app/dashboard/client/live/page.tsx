@@ -59,7 +59,7 @@ export default async function ClientLivePage() {
   // jamais soumis à ce paywall entre professionnels (voir Lot 1). Message
   // explicite au lieu d'un redirect silencieux vers /abonnement.
   if (profile?.role !== "coach" && !isSubscribed(profile)) {
-    return <CoachOnlyGate icon={Video} title={tr("Coaching live")} />;
+    return <CoachOnlyGate icon={Video} title={tr("Coaching live")} coachId={profile?.coach_id ?? null} />;
   }
 
   // Les lives passés étaient invisibles côté client — seuls les "à venir"

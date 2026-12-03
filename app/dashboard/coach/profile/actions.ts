@@ -4,6 +4,7 @@ import { requireCoach } from "@/lib/auth-guards";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { revalidatePath } from "next/cache";
 import { COACH_SPECIALIZATIONS } from "@/lib/coach-specializations";
+import { cleanBookingUrl } from "@/lib/coach-booking";
 
 function generateInviteCode(): string {
   return Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 5);
@@ -101,6 +102,20 @@ export async function updateExternalPaymentLink(
   if (error) return { error: "Erreur lors de l'enregistrement." };
 
   revalidatePath("/dashboard/coach/profile");
+  return { success: true };
+}
+
+// Lien « réserver un appel » que voient ses clientes (Calendly, formulaire…).
+// Vide : préqualification EP Coaching (lib/coach-booking.ts).
+export async function updateBookingUrl(url: string): Promise<{ error?: string; success?: boolean }> {
+  const guard = await requireCoach();
+  if (!guard.ok) return { error: guard.error };
+  const trimmed = url.trim();
+  const clean = cleanBookingUrl(trimmed);
+  if (trimmed && !clean) return { error: "Le lien doit commencer par https://" };
+  const { error } = await createAdminClient().from("profiles").update({ booking_url: clean }).eq("id", guard.userId);
+  if (error) return { error: "Erreur lors de l'enregistrement." };
+  revalidatePath("/dashboard/coach/parametres");
   return { success: true };
 }
 

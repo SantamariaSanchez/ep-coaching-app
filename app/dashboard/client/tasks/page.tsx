@@ -14,7 +14,7 @@ export default async function ClientTasksPage() {
   if (profile?.role === "coach") redirect("/dashboard/coach");
   // Taches assignees par le coach, lecture seule cote client — sans coach il
   // n'y a jamais rien a afficher (voir CoachOnlyGate).
-  if (!isSubscribed(profile)) return <CoachOnlyGate icon={ListChecks} title={t("Mes tâches")} />;
+  if (!isSubscribed(profile)) return <CoachOnlyGate icon={ListChecks} title={t("Mes tâches")} coachId={profile?.coach_id ?? null} />;
 
   return <ClientTasksView />;
 }
