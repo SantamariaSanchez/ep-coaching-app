@@ -19,6 +19,7 @@ import { getNewsletterSubscriptionStatus } from "@/app/actions/newsletter";
 import InviteLinkCard from "@/components/coach/InviteLinkCard";
 import PersonalCoachCard from "@/components/coach/PersonalCoachCard";
 import PaymentLinkCard from "@/components/coach/PaymentLinkCard";
+import BookingLinkCard from "@/components/coach/BookingLinkCard";
 import MyPlatformSubscriptionCard from "@/components/coach/MyPlatformSubscriptionCard";
 import LegalLinksCard from "@/components/settings/LegalLinksCard";
 import TwoFactorCard from "@/components/settings/TwoFactorCard";
@@ -115,6 +116,7 @@ export default async function CoachParametresPage() {
           node: (
             <>
               <AcceptingClientsCard initialAccepting={accepting} waitlist={waitlist} />
+              <BookingLinkCard initialLink={profile.booking_url ?? null} />
               <CoachSpecializationsCard initialSpecializations={specializations} />
               <PrivacyCard initialVisible={directoryVisible} />
             </>

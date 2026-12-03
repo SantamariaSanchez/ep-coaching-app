@@ -46,6 +46,7 @@ export interface Profile {
   instagram_handle: string | null;
   next_billing_date: string | null;
   external_payment_link: string | null;
+  booking_url?: string | null;
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   // Date à laquelle la personne a cliqué sur le lien de confirmation envoyé
