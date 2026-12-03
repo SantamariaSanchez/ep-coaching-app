@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  analyzeYoutubeScript, buildVideoBlueprint, buildYoutubeDescription, checkDescription, cleanVideoPlan, clipHooks,
+  YT_LINKS, analyzeYoutubeScript, buildVideoBlueprint, buildYoutubeDescription, checkDescription, cleanVideoPlan, clipHooks,
   deriveClips, generateTitles, scoreTitle, thumbnailIdeas, thumbnailTextOptions, YT_STRUCTURES, CLIP_CTA,
 } from "../youtube-studio";
 
@@ -83,7 +83,7 @@ test("analyse : repère ouverture générique, vouvoiement, tiret et chapitre é
   assert.equal(a.checks.find((c) => c.id === "relances")!.ok, false);
 });
 
-test("description : modèle d'Emmanuel, conforme au contrôle", () => {
+test("description : modèle par défaut, conforme au contrôle", () => {
   const d = buildYoutubeDescription({
     guideSlug: "guide-motivation", falseProblem: "tu as perdu ta motivation", trueProblem: "le problème est en amont : tu n'as aucun repère.",
     promise: "le check-in d'une minute par semaine.", rule: "La motivation, c'est ce qui te lance. C'est pas ce qui te fait progresser.",
@@ -93,6 +93,19 @@ test("description : modèle d'Emmanuel, conforme au contrôle", () => {
   assert.ok(d.startsWith("Je t'ai préparé"));
   assert.ok(!/00:00/.test(d));
   assert.equal(checkDescription(d + "\n\n00:00 Intro\n01:10 Partie 1").find((c) => c.id === "forbidden")!.ok, false);
+});
+
+test("description : un autre coach garde ses liens et sa présentation, le contrôle reste vert", () => {
+  const d = buildYoutubeDescription({
+    guideSlug: "guide-motivation", falseProblem: "tu as perdu ta motivation", trueProblem: "le problème est en amont : tu n'as aucun repère.",
+    promise: "le check-in d'une minute par semaine.", rule: "La motivation, c'est ce qui te lance.",
+    question: "Depuis combien de semaines tu t'entraînes sans te peser ? Écris-moi le chiffre en commentaire !", themes: "la motivation", hashtags: ["motivation"],
+  }, { who: "Je suis Léa, coach à Lyon.", links: { instagram: "https://www.instagram.com/lea_coach/", site: "  " } });
+  assert.ok(d.includes("Je suis Léa, coach à Lyon."));
+  assert.ok(!d.includes("Emmanuel"));
+  assert.ok(d.includes("https://www.instagram.com/lea_coach/"));
+  assert.ok(d.includes(YT_LINKS.site), "un lien vide garde la valeur par défaut");
+  assert.ok(checkDescription(d).find((c) => c.id === "who")!.ok);
 });
 
 test("clips : passages courts, 4 titres hook, CTA exact", () => {

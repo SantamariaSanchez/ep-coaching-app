@@ -303,7 +303,7 @@ function DescriptionTab({ script }: { script: CoachScript }) {
   const checks = checkDescription(script.instagram_caption);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      <span style={label}>{tr("Contrôle contre le modèle d'Emmanuel")}</span>
+      <span style={label}>{tr("Contrôle de la description")}</span>
       {checks.map((c) => <Pill key={c.id} ok={c.ok}>{tr(c.text)}</Pill>)}
       <p style={{ margin: 0, fontSize: 11, color: ink(0.5) }}>
         {tr("Modèle : lien du guide en première ligne, faux problème et vrai problème, phrase règle, question en commentaire, abonnement, liens, qui je suis, hashtags. Les titres alternatifs et l'idée de miniature ne vont jamais dans la description.")}

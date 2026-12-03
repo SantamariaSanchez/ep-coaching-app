@@ -45,7 +45,7 @@ export default function PrepForm({ token, initial }: { token: string; initial: R
         className="h-12 rounded-full font-extrabold text-[14px]"
         style={{ background: state === "done" ? "var(--ep-ok)" : "var(--ep-accent)", color: "#fff", opacity: state === "saving" ? 0.6 : 1 }}
       >
-        {state === "saving" ? "Envoi…" : state === "done" ? "C'est envoyé, merci" : "Envoyer à Emmanuel"}
+        {state === "saving" ? "Envoi…" : state === "done" ? "C'est envoyé, merci" : "Envoyer avant l'appel"}
       </button>
       {error && <p className="text-[13px]" style={{ color: "var(--ep-accent)" }}>{error}</p>}
       {state === "done" && <p className="text-[13px] opacity-75">Tu peux encore modifier tes réponses jusqu&apos;à l&apos;appel.</p>}
