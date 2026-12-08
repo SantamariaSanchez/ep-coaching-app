@@ -524,7 +524,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const content = String(args.contenu ?? "").trim().slice(0, SCRIPT_CONTENT_MAX);
       if (!title || !content) return text("Titre et contenu obligatoires.");
       // Tournures d'IA absentes des transcripts : refusées, rien n'est enregistré.
-      const tics = findAiTics([title, content, args.accroche, args.description].filter((x) => typeof x === "string").join("\n"));
+      const tics = findAiTics([title, content, args.accroche, args.cta, args.description].filter((x) => typeof x === "string").join("\n"));
       if (tics.length) return text(aiTicsRefusal(tics));
       // Accroches interdites (Bible J2) : refusées, rien n'est enregistré.
       const weak = findWeakHooks(typeof args.accroche === "string" ? args.accroche : null, content);

@@ -44,6 +44,17 @@ const PATTERNS: Pattern[] = [
     why: "« Pas ta X mais ta Y » : tournure d'IA, absente des transcripts",
   },
   {
+    // Contraste elliptique (2026-12-08, retour d'Emmanuel : « Ton corps a pas
+    // tant changé. Ton regard sur lui, si. » « c'est nul, c'est trop IA »).
+    re: /\b(?:a|as|ai|est|es|fait|fais|font|ont|n['’]a|n['’]as|n['’]est|n['’]es)\s+pas\b[^.!?\n]{0,60}[.!]\s+[^.!?\n]{1,50},\s*(?:si|oui|lui si|elle si)\s*[.!]/gi,
+    why: "« X a pas changé. Y, si. » : contraste elliptique d'IA, absent des transcripts",
+  },
+  {
+    // Aucun lien dans un reel, ni à l'oral ni à l'écran (Guide Reels) : toutes les variantes.
+    re: /\blien\b[^.!?\n]{0,20}\b(?:en|dans|sur)\s+(?:ma |la |mon |le )?(?:bio|profil)\b|\b(?:check|regarde)\s+(?:la|ma)\s+bio\b/gi,
+    why: "Lien en bio ou sur le profil : interdit dans un reel, fais commenter un numéro de guide ou COACHING",
+  },
+  {
     // Les transcripts disent « logbook ».
     re: /\bcarnets? d['’]entra[iî]nement\b|\bcarnets? de s[ée]ances?\b|\b(?:ton|tes|ce) carnets?\b/gi,
     why: "Les transcripts disent « logbook », pas « carnet »",
