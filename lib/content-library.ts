@@ -322,7 +322,7 @@ export const HOOK_BANK: Hook[] = [
   { text: "Je suis désolé, mais je me dois de te dire quelque chose.", kind: "texte", category: "Direct" },
   // Promesse
   { text: "[Perdre du poids] et [perdre du gras], c'est pas la même chose. Et je vais t'expliquer pourquoi.", kind: "texte", category: "Promesse" },
-  { text: "Tu vas plus jamais regarder [ta balance] de la même manière.", kind: "texte", category: "Promesse" },
+  { text: "Tu vas plus jamais regarder [ton poids] de la même manière.", kind: "texte", category: "Promesse" },
   { text: "On va pas se soucier des opinions. On va regarder ce qui marche.", kind: "texte", category: "Promesse" },
   // Visuel — action immédiate
   { text: "Commencer le geste technique dès la 1re seconde, sans intro parlée.", kind: "visuel", category: "Action" },
@@ -341,7 +341,7 @@ export const HOOK_BANK: Hook[] = [
   // Visuel — objet, preuve
   { text: "Filmer le téléphone avec un autre téléphone : l'appli en vrai, un hook par-dessus (jamais un enregistrement d'écran collé).", kind: "visuel", category: "Preuve" },
   { text: "Montrer l'assiette pesée en gros plan avant de montrer ton visage.", kind: "visuel", category: "Objet" },
-  { text: "Écrire à la main sur un carnet ce qui va être expliqué, filmé en train de s'écrire.", kind: "visuel", category: "Objet" },
+  { text: "Écrire à la main sur une feuille ce qui va être expliqué, filmé en train de s'écrire.", kind: "visuel", category: "Objet" },
   { text: "Green screen sur une actu ou un post qui tourne, puis ta réponse face cam.", kind: "visuel", category: "Actu" },
   // Passe du 2026-10-29 : structures observées sur des reels et vidéos FR qui
   // dépassent nettement la moyenne de leur chaîne (musculation, perte de gras),
@@ -364,7 +364,7 @@ export const HOOK_BANK: Hook[] = [
   { text: "Le plus gros problème de [la surcharge progressive], c'est d'en être obnubilé.", kind: "texte", category: "Paradoxe" },
   // Titres YouTube (formules observées)
   { text: "[Pourquoi il faut arrêter de] [te comparer aux autres à la salle]", kind: "texte", category: "Titre YouTube" },
-  { text: "[6] leviers pour [passer un plateau de perte de gras]", kind: "texte", category: "Titre YouTube" },
+  { text: "[6] leviers pour [débloquer ta perte de gras quand tu stagnes]", kind: "texte", category: "Titre YouTube" },
   { text: "[Déficit calorique] en musculation : [perdre du gras sans perdre de muscle]", kind: "texte", category: "Titre YouTube" },
   { text: "Comment [créer ta diète en musculation] : [les étapes dans l'ordre]", kind: "texte", category: "Titre YouTube" },
   // Visuel — premières secondes, calcul, démonstration

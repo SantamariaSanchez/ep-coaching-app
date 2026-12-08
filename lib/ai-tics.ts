@@ -59,6 +59,29 @@ const PATTERNS: Pattern[] = [
     re: /\bcarnets? d['’]entra[iî]nement\b|\bcarnets? de s[ée]ances?\b|\b(?:ton|tes|ce) carnets?\b/gi,
     why: "Les transcripts disent « logbook », pas « carnet »",
   },
+  // Mots que les créateurs de référence ne disent jamais (2026-12-08, Emmanuel :
+  // « Marvin ne dit jamais balance », « Matis Clouet ou Denis Gallois ne disent
+  // jamais lundi ou plateau », « ne dis pas feuille de route mais roadmap »).
+  {
+    re: /\bcarnets?\b/gi,
+    why: "Les transcripts disent « logbook », pas « carnet »",
+  },
+  {
+    re: /\bfeuilles? de route\b/gi,
+    why: "Les créateurs disent « roadmap », pas « feuille de route »",
+  },
+  {
+    re: /\bbalances?\b|\bp[eè]se-personnes?\b/gi,
+    why: "Marvin ne dit jamais « balance » : parle de ton poids, de la pesée, de ton tour de taille",
+  },
+  {
+    re: /\bplateaux?\b/gi,
+    why: "Matis Clouet et Denis Gallois ne disent jamais « plateau » : dis « tu stagnes », « ça bouge plus »",
+  },
+  {
+    re: /\blundis?\b/gi,
+    why: "Matis Clouet et Denis Gallois ne disent jamais « lundi » : dis « demain », « ta prochaine séance », « cette semaine »",
+  },
 ];
 
 /** Tics d'IA trouvés dans un texte (un seul signalement par passage). */

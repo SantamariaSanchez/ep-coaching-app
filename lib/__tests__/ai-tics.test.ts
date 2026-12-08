@@ -16,6 +16,11 @@ test("tics d'IA : les tournures signalées par Emmanuel sont trouvées", () => {
     "Réserve ton audit gratuit, le lien est dans ma bio.",
     "Audit gratuit de trente minutes, le lien est sur mon profil.",
     "Audit gratuit, lien sur mon profil.",
+    "Note-le dans un carnet.",
+    "Voici ta feuille de route.",
+    "Monte sur la balance.",
+    "Tu es sur un plateau.",
+    "Je reprends lundi.",
   ];
   for (const c of cas) assert.ok(findAiTics(c).length > 0, c);
 });
