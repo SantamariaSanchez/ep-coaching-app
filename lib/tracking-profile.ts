@@ -110,7 +110,7 @@ export interface TrackingInput {
   bilanDays14?: number | null;
   /** Jours avec bilan sur les 28 derniers jours (0 à 28), null si inconnu. */
   bilanDays28?: number | null;
-  /** Jours avec au moins un repas noté sur les 14 derniers jours (0 à 14), null si inconnu. */
+  /** Jours avec au moins un repas noté ou un repas du plan validé (14 derniers jours, 0 à 14), null si inconnu. */
   foodDays14?: number | null;
   /** Heures visées (profil), "HH:MM". */
   wakeTime?: string | null;
@@ -131,7 +131,7 @@ export interface TrackingProfile {
   eatingSafety: EatingSafetyLevel;
   weighIn: { mode: WeighMode; perWeek: number; days: number[]; trend: boolean; weeklyAverage: boolean };
   /**
-   * lowAdherence : repas notés `foodDays14` jours sur 14 (3 ou moins, après
+   * lowAdherence : repas notés ou validés (plan coché) `foodDays14` jours sur 14 (3 ou moins, après
    * 2 semaines, hors choix du coach et hors signal alimentaire). La page
    * Nutrition s'en sert pour proposer une façon plus légère de suivre (cocher
    * son plan en un tap, repas enregistrés) au lieu de rester sur la pesée
