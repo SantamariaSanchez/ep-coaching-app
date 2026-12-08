@@ -158,7 +158,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
   {
     name: "notes_vecues",
     roles: ["coach"],
-    description: "Les notes « vécu » d'Emmanuel (journal, anecdotes, sa semaine, tagguées #vécu) avec les règles du storytelling. À lire AVANT d'écrire un script story, un reel « je raconte ma journée », un post LinkedIn ou un mail personnel. Si rien n'a été noté cette semaine, l'outil le dit : demande-lui alors ce qui s'est passé, ne comble jamais le vide.",
+    description: "Les notes « vécu » du coach (journal, anecdotes, sa semaine, tagguées #vécu) avec les règles du storytelling. À lire AVANT d'écrire un script story, un reel « je raconte ma journée », un post LinkedIn ou un mail personnel. Si rien n'a été noté cette semaine, l'outil le dit : demande-lui alors ce qui s'est passé, ne comble jamais le vide.",
     inputSchema: { type: "object", properties: { jours: { type: "number", description: "Fenêtre en jours, 30 par défaut (max 180)" } } },
   },
   {
@@ -605,7 +605,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const days = Math.min(180, Math.max(1, Number(args.jours ?? 30) || 30));
       const [notes, done] = await Promise.all([getLivedNotes(ownerId, days, 25), hasLivedThisWeek(ownerId)]);
       const head = ["Règles du storytelling :", ...STORY_RULES.map((r) => `- ${r}`), "", `Supports possibles : ${LIVED_FORMAT_HINTS.map((h) => h.label).join(", ")}.`, ""];
-      if (!done) head.push("Aucune note vécu cette semaine. Demande à Emmanuel, une question à la fois : " + WEEKLY_QUESTIONS.map((q) => q.label).join(" / ") + " Puis range sa réponse avec ajouter_note (tag vécu).", "");
+      if (!done) head.push("Aucune note vécu cette semaine. Demande au coach, une question à la fois : " + WEEKLY_QUESTIONS.map((q) => q.label).join(" / ") + " Puis range sa réponse avec ajouter_note (tag vécu).", "");
       if (!notes.length) return text(head.join("\n") + "\nAucune note vécu sur la période : ne propose aucun script story, demande-lui d'abord.");
       return text(head.join("\n") + notes.map((n) => `### ${n.title || "Sans titre"} (${n.created_at.slice(0, 10)})\n${n.body.replace(/#[\p{L}\p{N}_-]+/gu, "").trim().slice(0, 1500)}`).join("\n\n"));
     }
