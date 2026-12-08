@@ -15,6 +15,7 @@ import {
 import CoachMoiNutritionTabs from "@/components/ui/CoachMoiNutritionTabs";
 import { addFoodLog, removeFoodLog, createCustomFood, logMealItems, createSavedMeal, deleteSavedMeal, importPlanMealsAsSavedMeals } from "@/app/dashboard/client/nutrition/actions";
 import { getSavedMeals } from "@/utils/saved-meals";
+import { getTrackingProfile } from "@/lib/tracking-profile-server";
 import {
   saveNutritionProfile,
   suggestSupplement,
@@ -41,7 +42,7 @@ export default async function CoachMonNutritionPage() {
 
   const today = todayInParis();
 
-  const [nutritionProfile, todayLogs, historyLogs, foods, activePlan, allPlans, supplements, savedMeals] = await Promise.all([
+  const [nutritionProfile, todayLogs, historyLogs, foods, activePlan, allPlans, supplements, savedMeals, lowAdherence] = await Promise.all([
     getNutritionProfile(user.id),
     getTodayLogs(user.id, today),
     getLast30DaysLogs(user.id),
@@ -56,6 +57,11 @@ export default async function CoachMonNutritionPage() {
     // nutrition (onSaveAsMeal exige createSavedMeal). Voir aussi le
     // correctif requireClient() → requireAuth() dans les actions elles-mêmes.
     getSavedMeals(user.id),
+    // Repas peu notés ces 14 jours (retour 08/12 : « si je track pas mes
+    // calories c'est le signe qu'il faut itérer ») : suivi plus léger proposé.
+    getTrackingProfile(user.id)
+      .then((p) => p.nutrition.lowAdherence)
+      .catch(() => null),
   ]);
 
   return (
@@ -102,6 +108,7 @@ export default async function CoachMonNutritionPage() {
           // bas. Réutilise updateDietPlanMode déjà importé pour manageProps,
           // lié à son propre id (le coach agit sur SON PROPRE plan ici).
           updatePlanMode: updateDietPlanMode.bind(null, user.id),
+          lowAdherence,
         }}
         manageProps={{
           clientId: user.id,

@@ -130,7 +130,14 @@ export interface TrackingProfile {
   safeguards: string[];
   eatingSafety: EatingSafetyLevel;
   weighIn: { mode: WeighMode; perWeek: number; days: number[]; trend: boolean; weeklyAverage: boolean };
-  nutrition: { detail: NutritionDetail; showNumbers: boolean };
+  /**
+   * lowAdherence : repas notés `foodDays14` jours sur 14 (3 ou moins, après
+   * 2 semaines, hors choix du coach et hors signal alimentaire). La page
+   * Nutrition s'en sert pour proposer une façon plus légère de suivre (cocher
+   * son plan en un tap, repas enregistrés) au lieu de rester sur la pesée
+   * au gramme que la personne ne tient plus.
+   */
+  nutrition: { detail: NutritionDetail; showNumbers: boolean; lowAdherence: { foodDays14: number } | null };
   /** Bague ou montre connectée : le sommeil se lit dans son appli, on ne demande que la durée et la qualité. */
   wearable: boolean;
   /** Champs du bilan du jour, dans l'ordre d'affichage. */
@@ -304,6 +311,8 @@ export function deriveTrackingProfile(input: TrackingInput): TrackingProfile {
   // remonte tout seul dès que la régularité revient. Jamais contre un choix
   // du coach.
   const settledFood = (input.weeksSinceStart ?? 0) >= 2;
+  const lowAdherence =
+    !coachDecided && eating !== "stop" && settledFood && input.foodDays14 != null && input.foodDays14 <= 3 ? { foodDays14: input.foodDays14 } : null;
   if (!coachDecided && settledFood && input.foodDays14 != null && input.foodDays14 <= 3 && nutritionDetail !== "habits") {
     const from = nutritionDetail;
     nutritionDetail = nutritionDetail === "macros" ? "calories" : "habits";
@@ -421,7 +430,7 @@ export function deriveTrackingProfile(input: TrackingInput): TrackingProfile {
     eatingSafety: eating,
     wearable: !!input.hasWearable,
     weighIn,
-    nutrition: { detail: nutritionDetail, showNumbers },
+    nutrition: { detail: nutritionDetail, showNumbers, lowAdherence },
     bilan: { fields, minimum, sleep, targetSeconds: level === "simple" ? 10 : level === "standard" ? 20 : 45 },
     minimumViable,
     gate,

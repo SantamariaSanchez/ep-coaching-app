@@ -340,6 +340,8 @@ interface Props {
   trainingDays?: TrainingDay[];
   /** Ancre de création de plan (membre gratuit sans diète). */
   planHref?: string;
+  /** Repas peu notés sur 14 jours (TrackingProfile.nutrition.lowAdherence). */
+  lowAdherence?: { foodDays14: number } | null;
 }
 
 export default function ClientNutritionView({
@@ -368,6 +370,7 @@ export default function ClientNutritionView({
   agendaMealTimes,
   trainingDays,
   planHref,
+  lowAdherence = null,
 }: Props) {
   const tr = useT();
   // ── State ──────────────────────────────────────────────────────────────────
@@ -1710,6 +1713,7 @@ export default function ClientNutritionView({
           agendaMealTimes={agendaMealTimes}
           trainingDays={trainingDays}
           planHref={planHref}
+          lowAdherence={lowAdherence}
         />
       )}
 

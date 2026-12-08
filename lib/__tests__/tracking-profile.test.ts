@@ -223,9 +223,20 @@ test("repas peu notés : le détail nutritionnel descend d'un cran, puis remonte
   assert.ok(ignored.reasons.some((r) => /Repas notés 1 jour sur 14/.test(r)));
   const tooEarly = deriveTrackingProfile({ ...base, weeksSinceStart: 1, foodDays14: 0 });
   assert.equal(tooEarly.nutrition.detail, "calories");
+  // Signal transmis à la page Nutrition pour proposer un suivi plus léger.
+  assert.deepEqual(ignored.nutrition.lowAdherence, { foodDays14: 1 });
+  assert.equal(regular.nutrition.lowAdherence, null);
+  assert.equal(tooEarly.nutrition.lowAdherence, null);
+});
+
+test("repas peu notés : pas de relance nutrition quand la relation à l'alimentation est signalée", () => {
+  const p = deriveTrackingProfile({ experience: "intermediaire", weeksSinceStart: 4, foodDays14: 0, eatingRelation: "actuel" });
+  assert.equal(p.eatingSafety, "stop");
+  assert.equal(p.nutrition.lowAdherence, null);
 });
 
 test("repas peu notés : jamais contre un choix du coach", () => {
   const p = deriveTrackingProfile({ experience: "intermediaire", weeksSinceStart: 4, foodDays14: 0, override: { level: "avance", by: "coach" } });
   assert.equal(p.nutrition.detail, "macros");
+  assert.equal(p.nutrition.lowAdherence, null);
 });
