@@ -81,6 +81,7 @@ function writeLS(key: string, value: unknown) {
 const noopSubscribe = () => () => {};
 const CHECKS_KEY = "ep-meal-checks";
 const DETAIL_KEY = "ep-diet-detail-open";
+const LIGHT_DISMISS_KEY = "ep-nutrition-light-dismissed";
 const WEEK_LETTERS = ["L", "M", "M", "J", "V", "S", "D"];
 
 function weekOf(today: string): string[] {
@@ -128,7 +129,14 @@ export default function NutritionTracker({
   agendaMealTimes,
   trainingDays = [],
   planHref,
+  lowAdherence = null,
 }: {
+  /**
+   * Repas peu notés ces 14 derniers jours (voir TrackingProfile.nutrition) :
+   * on propose une façon plus légère de suivre au lieu de laisser la
+   * personne face au journal au gramme qu'elle ne tient plus.
+   */
+  lowAdherence?: { foodDays14: number } | null;
   /** Heures des blocs repas de l'agenda pour aujourd'hui, lues au rendu serveur. */
   agendaMealTimes?: Record<string, string>;
   /** Séances du programme par jour de semaine (jour entraînement ou repos). */
@@ -841,6 +849,9 @@ export default function NutritionTracker({
   const sheetLog = sheet?.kind === "log" ? logs.find((l) => l.id === sheet.logId) : undefined;
   const sheetSuggest = sheet?.kind === "suggest" ? suggestions.find((s) => s.planMealId === sheet.planMealId) : undefined;
 
+  // Suivi allégé : date du dernier « Garder » (voir lightBanner plus bas).
+  const [lightDismissedAt, setLightDismissedAt] = useState<string | null>(() => readLS<string | null>(LIGHT_DISMISS_KEY, null));
+
   if (!mounted) {
     return <div className="h-64 rounded-2xl border border-(--ep-line)/20 bg-(--ep-s5)/60 animate-pulse" aria-busy="true" />;
   }
@@ -879,6 +890,54 @@ export default function NutritionTracker({
       {loadingDay && <p className="text-xs text-(--ep-ink)/45 text-center">{tr("Chargement…")}</p>}
     </>
   );
+
+  // Suivi allégé proposé (08/12, « si je track pas mes calories c'est le
+  // signe qu'il faut itérer ») : masqué 14 jours après « Garder ».
+  const showLight =
+    !readOnly &&
+    !!lowAdherence &&
+    mode === "flexible" &&
+    date === today &&
+    !(lightDismissedAt && lightDismissedAt > shiftDate(today, -14));
+  const lightBanner = showLight ? (
+    <section role="note" className="rounded-2xl border border-(--ep-accent)/35 bg-(--ep-accent)/8 p-3.5">
+      <p className="text-[13px] font-bold text-(--ep-strong) leading-snug">
+        {lowAdherence!.foodDays14 === 0
+          ? tr("Aucun repas noté ces 14 derniers jours.")
+          : `${tr("Repas notés")} ${lowAdherence!.foodDays14} ${tr(lowAdherence!.foodDays14 > 1 ? "jours sur 14." : "jour sur 14.")}`}{" "}
+        {tr("Tout peser ne colle pas à ton rythme en ce moment, et c'est normal : on simplifie.")}
+      </p>
+      <p className="text-[12px] text-(--ep-ink)/65 mt-1.5 leading-snug">
+        {plan && onChangeMode
+          ? tr("En suivi fixe, ta journée se remplit avec ton plan : tu coches juste ce que tu as mangé, en un tap.")
+          : plan
+            ? tr("Coche juste tes repas du plan (mangé, remplacé, sauté) : c'est assez pour suivre ta semaine.")
+            : tr("Enregistre une fois tes 3 ou 4 repas habituels, puis ajoute-les en un tap au lieu de tout peser.")}
+      </p>
+      <div className="flex flex-wrap gap-2 mt-2.5">
+        {plan && onChangeMode && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => changeMode("fixed")}
+            className="min-h-[44px] px-3.5 rounded-xl bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-[11px] font-black uppercase tracking-wider"
+          >
+            {tr("Passer en suivi fixe")}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            writeLS(LIGHT_DISMISS_KEY, today);
+            setLightDismissedAt(today);
+          }}
+          className="min-h-[44px] px-3.5 rounded-xl border border-(--ep-line)/35 text-(--ep-ink)/60 text-[11px] font-black uppercase tracking-wider"
+        >
+          {tr(plan && onChangeMode ? "Garder le suivi détaillé" : "Compris")}
+        </button>
+      </div>
+    </section>
+  ) : null;
 
   const footer = plan ? (
     <section className="rounded-2xl border border-(--ep-line)/25 bg-(--ep-s1) overflow-hidden">
@@ -944,6 +1003,7 @@ export default function NutritionTracker({
     <div className="space-y-3">
       {notice && <p role="status" className="text-xs text-(--ep-ok) text-center">{tr(notice)}</p>}
       {error && <p role="alert" className="text-xs text-(--ep-bad) text-center">{tr(error)}</p>}
+      {lightBanner}
 
       <DietToday
         isToday={date === today}

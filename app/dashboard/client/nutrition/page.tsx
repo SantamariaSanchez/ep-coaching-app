@@ -16,6 +16,7 @@ import { getCommunityRecipes } from "@/utils/community-recipes";
 import { getSavedMeals } from "@/utils/saved-meals";
 import { getClientIntake } from "@/utils/client-intake";
 import { getEatingRelation } from "@/lib/eating-safety-server";
+import { getTrackingProfile } from "@/lib/tracking-profile-server";
 import { getClientSupplements } from "@/utils/supplements";
 import { getScheduleBlocks } from "@/utils/agenda";
 import { getTrainingDays } from "@/utils/training-days";
@@ -64,6 +65,11 @@ export default async function ClientNutritionPage() {
   // Heures des repas posées dans l'agenda aujourd'hui et jours de séance du
   // programme : le repas du moment affiche tout de suite le bon « quand », et
   // la journée dit si c'est un jour d'entraînement ou de repos.
+  // Repas peu notés ces 14 jours : la page propose un suivi plus léger
+  // (voir TrackingProfile.nutrition.lowAdherence).
+  const lowAdherenceP = getTrackingProfile(user.id)
+    .then((p) => p.nutrition.lowAdherence)
+    .catch(() => null);
   const agendaAndTraining = Promise.all([
     getScheduleBlocks(user.id).then((blocks) => mealTimesForDate(blocks, today)).catch(() => ({}) as Record<string, string>),
     getTrainingDays(user.id),
@@ -91,6 +97,7 @@ export default async function ClientNutritionPage() {
         agendaAndTraining,
         getEatingRelation(user.id),
       ]);
+    const lowAdherence = await lowAdherenceP;
 
     // Calculateur : en tête tant qu'aucun besoin n'est enregistré (c'est
     // la première chose à faire), replié sous la journée ensuite.
@@ -150,6 +157,7 @@ export default async function ClientNutritionPage() {
           agendaMealTimes={agendaMealTimes}
           trainingDays={trainingDays}
           planHref="#mes-plans"
+          lowAdherence={lowAdherence}
         />
 
         {nutritionProfile && (
@@ -211,6 +219,7 @@ export default async function ClientNutritionPage() {
       getClientSupplements(user.id),
       agendaAndTraining,
     ]);
+  const lowAdherence = await lowAdherenceP;
 
   return (
     <div className="pb-24 md:pb-8">
@@ -236,6 +245,7 @@ export default async function ClientNutritionPage() {
         logMealItems={logMealItems}
         agendaMealTimes={agendaMealTimes}
         trainingDays={trainingDays}
+        lowAdherence={lowAdherence}
       />
       <div className="px-4 ep-page-medium mt-6">
         <SupplementsSection
