@@ -200,7 +200,12 @@ export const CONTENT_FORMATS: ContentFormat[] = [
     color: "var(--ep-pink)",
     description: "Tu réagis à une vidéo d'un autre créateur (fond vert ou écran partagé) : tu valides, tu nuances ou tu corriges.",
     structure: ["La vidéo et pourquoi tu réagis", "Extrait, puis ta réaction (à répéter)", "Ce qu'il faut retenir"],
-    tips: ["Fond vert ou écran partagé, la vidéo d'origine en haut.", "Coupe l'extrait court (3 à 5 s), puis réagis.", "Reste respectueux : tu corriges une idée, pas une personne."],
+    tips: [
+      "Fond vert ou écran partagé, la vidéo d'origine en haut.",
+      "Coupe l'extrait court (3 à 5 s), puis réagis.",
+      "Reste respectueux : tu corriges une idée, pas une personne.",
+      "Variante qui marche très bien : réagir à TES anciennes vidéos ou photos (« je corrige mes erreurs de débutant »). Ce que tu faisais, pourquoi ça ne marchait pas, ce que tu ferais aujourd'hui : tu montres ta progression sans rien inventer.",
+    ],
     shape: "paires",
     pairLabels: ["Extrait", "Ma réaction"],
     shapeHint: "La vidéo en 1re ligne, puis « Extrait : ce qui est dit » et « Ma réaction : ce que tu en penses », à répéter.",

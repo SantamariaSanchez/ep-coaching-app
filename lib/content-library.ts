@@ -135,6 +135,12 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
       "Pour cette vidéo YouTube : [SUJET ET DOULEUR DU SPECTATEUR]. Écris 3 hooks parlés de 30 secondes maximum, de 3 types différents parmi : faux problème (« tu penses que ton problème, c'est X, en réalité c'est Y »), paradoxe (« tu peux X et ne jamais Y »), vérité qui dérange, mythe, ciblage (« si tu X mais que Y, t'es sur la bonne vidéo »), question directe, mise en garde, chiffre fermé (« il y a que trois raisons, pas dix »), comparaison visuelle, prédiction et choix, boucle ouverte. Chaque hook nomme la douleur la plus précise en moins de 2 secondes avec les mots du spectateur, sans « aujourd'hui on va parler de », sans « salut c'est », sans chiffre de résultat inventé. Indique le type de chacun, garde le plus fort et dis pourquoi.",
   },
   {
+    title: "Ouverture teaser d'une vidéo longue ou d'un podcast",
+    category: "YouTube",
+    prompt:
+      "Voici le script ou la transcription de ma vidéo longue : [SCRIPT]. Choisis les 4 à 6 phrases les plus fortes, prononcées telles quelles dans la vidéo (une vérité qui dérange, une phrase choc, une image concrète, un moment drôle ou émouvant), à monter bout à bout en 15 à 25 secondes avant le vrai début. Ordre : la plus intrigante d'abord, la plus forte en dernier, sans jamais donner la réponse de la boucle ouverte. Recopie chaque phrase mot pour mot avec son repère dans le script, n'en écris aucune nouvelle, aucune phrase qui puisse choquer hors contexte ou parler du corps de quelqu'un. Puis propose la première phrase du vrai début, qui enchaîne directement sur la promesse de la vidéo.",
+  },
+  {
     title: "Audit de rétention d'un script YouTube",
     category: "YouTube",
     prompt:
