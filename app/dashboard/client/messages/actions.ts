@@ -7,6 +7,7 @@ import { checkRateLimit, PRESETS } from "@/lib/rate-limit";
 import { getAICoachByKey, buildAICoachSystemPrompt, extractEscalation } from "@/lib/ai-coaches";
 import { getEatingRelation } from "@/lib/eating-safety-server";
 import { eatingSafetyLevel } from "@/lib/eating-safety";
+import { getPersonalContext } from "@/lib/personal-context-server";
 import { escalateToHumanCoach } from "@/lib/ai-coach-escalation";
 import { revalidatePath } from "next/cache";
 
@@ -86,14 +87,14 @@ export async function triggerAICoachReply(aiCoachId: string): Promise<{ error?: 
 
     // Relation à l'alimentation pas renseignée = traitée comme « stop » :
     // aucun chiffre de déficit tant qu'on ne sait pas (règle 5).
-    const relation = await getEatingRelation(guard.userId);
+    const [relation, personal] = await Promise.all([getEatingRelation(guard.userId), getPersonalContext(guard.userId)]);
     const eatingSafety = relation ? eatingSafetyLevel(relation) : "stop";
 
     const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     const response = await anthropic.messages.create({
       model: "claude-haiku-4-5-20251001",
       max_tokens: 600,
-      system: buildAICoachSystemPrompt(persona, eatingSafety),
+      system: buildAICoachSystemPrompt(persona, eatingSafety) + (personal ? `\n\nCe que tu sais de la personne : ${personal}` : ""),
       messages: textHistory,
     });
 
