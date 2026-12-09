@@ -19,6 +19,7 @@ test("tics d'IA : les tournures signalées par Emmanuel sont trouvées", () => {
     "Note-le dans un carnet.",
     "Voici ta feuille de route.",
     "Monte sur la balance.",
+    "Sors ta balance de cuisine.",
     "Tu es sur un plateau.",
     "Je reprends lundi.",
   ];
@@ -28,6 +29,7 @@ test("tics d'IA : les tournures signalées par Emmanuel sont trouvées", () => {
 test("tics d'IA : une phrase normale passe", () => {
   const ok = [
     "Ouvre ton logbook et regarde ta dernière séance.",
+    "Si tu te balances pour monter la charge, enlève du poids.",
     "Ce n'est pas grave.",
     "Tu manges à ta faim, avec des protéines à chaque repas.",
     "C'est pas magique. Il faut du temps.",

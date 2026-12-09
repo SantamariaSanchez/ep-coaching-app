@@ -71,7 +71,7 @@ const PATTERNS: Pattern[] = [
     why: "Les créateurs disent « roadmap », pas « feuille de route »",
   },
   {
-    re: /\bbalances?\b|\bp[eè]se-personnes?\b/gi,
+    re: /\b(?:la|ta|ma|sa|une|les|tes|des|cette|sur|de)\s+balances?\b|\bbalances? (?:de cuisine|de salle de bain|connect[ée]es?)\b|\bp[eè]se-personnes?\b/gi,
     why: "Marvin ne dit jamais « balance » : parle de ton poids, de la pesée, de ton tour de taille",
   },
   {
