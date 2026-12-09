@@ -82,6 +82,18 @@ const PATTERNS: Pattern[] = [
     re: /\blundis?\b/gi,
     why: "Matis Clouet et Denis Gallois ne disent jamais « lundi » : dis « demain », « ta prochaine séance », « cette semaine »",
   },
+  // Connecteurs de rédaction (2026-12-09, Emmanuel : « c'est trop IA ») : une
+  // vingtaine de reels finissaient sur « Résultat, la première… La deuxième… ».
+  // Les créateurs disent « du coup », « au final », « et là », jamais ça en
+  // début de phrase.
+  {
+    re: /(?:^|[.!?…]\s+|\n\s*)(?:R[ée]sultat\s*[,:]|Autrement dit\b|En r[ée]sum[ée]\b|Maintenant,)/g,
+    why: "Connecteur de rédaction (« Résultat, », « Autrement dit », « En résumé », « Maintenant, ») : à l'oral, dis « du coup », « au final », « et là »",
+  },
+  {
+    re: /\ble plus fou,? c['’]est\b|\bc['’]est dingue\b/gi,
+    why: "« Le plus fou, c'est » / « c'est dingue » : formule d'IA pour relancer, raconte directement la suite",
+  },
 ];
 
 /** Tics d'IA trouvés dans un texte (un seul signalement par passage). */

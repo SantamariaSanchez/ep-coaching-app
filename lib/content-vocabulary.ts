@@ -118,7 +118,7 @@ export const DICTIONARY_HOOKS = [
 
 export const DICTIONARY_TRANSITIONS = [
   "Premier point... Deuxième point... Et le dernier point, c'est...",
-  "Maintenant, passons au deuxième point.",
+  "Bon, on passe au deuxième point.",
   "Ça, c'est la première chose à retenir. Mais c'est pas tout.",
   "Dernier point, et pas des moindres.",
   "Jusqu'ici on a parlé de [A]. Maintenant on attaque le nerf de la guerre : [B].",
@@ -150,7 +150,7 @@ export const DICTIONARY_ENDINGS = [
 export const SCRIPT_VOICE_POINTS = [
   "- Ouverture : une question qui revient (« C'est une question qui revient extrêmement souvent »), un faux problème (« La majorité des gens pensent... C'est pas du tout le cas »), un paradoxe ou une règle courte. Jamais une scène inventée (« Il y a deux mois, t'étais à fond... »), jamais « aujourd'hui on va parler de ».",
   "- Ensuite : une phrase de présentation, la promesse (« je vais t'expliquer pourquoi »), une nuance honnête (« c'est ma vision et c'est pas la vision »), le lien du guide en description.",
-  "- Les parties s'annoncent à l'oral : « Premier point, ... », « Maintenant, passons au deuxième point », « Dernier point et pas des moindres ». Aucun titre de partie écrit, AUCUN chapitre, AUCUN timecode.",
+  "- Les parties s'annoncent à l'oral : « Premier point, ... », « Bon, on passe au deuxième point », « Dernier point et pas des moindres ». Aucun titre de partie écrit, AUCUN chapitre, AUCUN timecode.",
   "- Dans chaque partie : l'idée, pourquoi c'est vrai, un exemple chiffré refaisable (« Pour te donner un ordre d'idée, imaginons que tu pèses 80 kg »), la nuance (« ça dépend »), puis la règle courte.",
   "- Phrases courtes qui posent (« Non. », « C'est pas du tout le cas. »), d'autres plus longues qui expliquent. Une relance toutes les deux ou trois minutes, pas à chaque paragraphe.",
   "- Fin : « Donc si je devais récapituler cette vidéo... », puis deux ou trois demandes simples (s'abonner, le guide en description, l'appel en description).",

@@ -22,6 +22,11 @@ test("tics d'IA : les tournures signalées par Emmanuel sont trouvées", () => {
     "Sors ta balance de cuisine.",
     "Tu es sur un plateau.",
     "Je reprends lundi.",
+    "Elle mange pareil. Résultat, la première lâche.",
+    "Résultat : elle stagne.",
+    "Autrement dit, tu t'arrêtes trop tôt.",
+    "Ça brûle.\nMaintenant, tu veux perdre du gras.",
+    "Mais le plus fou, c'est que ça marche.",
   ];
   for (const c of cas) assert.ok(findAiTics(c).length > 0, c);
 });
@@ -36,6 +41,9 @@ test("tics d'IA : une phrase normale passe", () => {
     "Le legging que t'osais pas mettre au début, si aujourd'hui tu le mets, c'est que t'as pris confiance.",
     "Commente COACHING et je t'envoie de quoi réserver ton audit gratuit.",
     "Va sur ton profil dans l'appli et regarde ta dernière séance.",
+    "Maintenant ta copine, elle fait six mille pas.",
+    "Le résultat, tu le vois au bout d'un mois.",
+    "Au final, la deuxième a changé.",
   ];
   for (const c of ok) assert.deepEqual(findAiTics(c), [], c);
 });

@@ -74,7 +74,7 @@ export const HOOK_TYPES: HookType[] = [
   { id: "RC", label: "Règle courte", example: "La meilleure diète, c'est celle que tu arriveras à suivre." },
   { id: "CH", label: "Chiffre fermé", example: "Il y a que trois raisons pour lesquelles tu stagnes. Pas dix. Trois." },
   { id: "CV", label: "Comparaison visuelle", example: "Ça, c'est... Ça, c'est... Et ça, c'est..." },
-  { id: "PR", label: "Prédiction, choix", example: "Si tu continues comme ça, dans 6 mois t'auras le même physique. Maintenant, tu dois faire un choix." },
+  { id: "PR", label: "Prédiction, choix", example: "Si tu continues comme ça, dans 6 mois t'auras le même physique. Du coup, tu dois faire un choix." },
   { id: "BC", label: "Boucle, révélation", example: "Je te le montre dans 20 secondes, mais avant, faut que tu comprennes un truc." },
   { id: "HI", label: "Histoire, point commun", example: "Ceux qui tiennent leur diète un an ont un point commun, et c'est pas la motivation." },
   { id: "AN", label: "Analogie", example: "Ton corps, c'est un peu comme un nouveau stagiaire." },
@@ -406,7 +406,7 @@ const RELANCE_IDEAS = [
   "Retiens bien ça, c'est là que la plupart des gens décrochent.",
   "Et là, tu dois te dire : pourquoi ? Je m'explique.",
   "Mets pause et fais-le maintenant, je t'attends.",
-  "Jusqu'ici on a parlé de A. Maintenant, le nerf de la guerre : B.",
+  "Jusqu'ici on a parlé de A. Et là, le nerf de la guerre : B.",
   "Et ça, ça change tout.",
   "Dernière pièce du puzzle.",
 ];
