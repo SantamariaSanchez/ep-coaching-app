@@ -29,6 +29,7 @@ import { YOUTUBE_TOOLS, youtubeToolsForRole, callYoutubeTool } from "@/lib/mcp-t
 import { SCRIPT_CONTENT_MAX } from "@/lib/script-limits";
 import { getLeadMagnetTitleByAnyKeyword } from "@/lib/lead-magnets";
 import { ctaGuideRecap } from "@/lib/cta-keywords";
+import { reelTitleRefusal } from "@/lib/reel-title";
 import { voiceMarkdown } from "@/lib/client-voice";
 import { getClientVoice } from "@/lib/client-voice-server";
 
@@ -134,7 +135,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
     inputSchema: {
       type: "object",
       properties: {
-        titre: { type: "string" },
+        titre: { type: "string", description: "Reel : le titre hook à l'écran, une ligne, 3 à 7 mots, aucune ponctuation (ex. « Ta routine fessiers TikTok »). YouTube : moule « Tu + situation mais … ? + promesse »." },
         accroche: { type: "string", description: "La première phrase dite (ou le premier texte à l'écran)" },
         contenu: { type: "string", description: "Le script complet, dans la forme du format choisi" },
         format_contenu: { type: "string", enum: CONTENT_FORMAT_IDS, description: "Format de contenu, face_cam par défaut" },
@@ -541,6 +542,10 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (policy) return text(policy);
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
+      if (platform === "reel") {
+        const badTitle = reelTitleRefusal(title);
+        if (badTitle) return text(badTitle);
+      }
       const { count: readyCount } = await admin.from("coach_scripts").select("id", { count: "exact", head: true }).eq("coach_id", ownerId).eq("status", "a_tourner");
       const stockFull = readyStockRefusal(readyCount ?? 0);
       if (stockFull) return text(stockFull);

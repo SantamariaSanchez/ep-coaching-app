@@ -4,6 +4,7 @@
 // règles que lib/mcp-tools.ts : chaque outil n'agit que sur les données du
 // propriétaire de la clé et, pour un coach, sur SES clients (coach_id), jamais
 // ceux d'un autre coach. Toutes les entrées sont bornées et validées ici.
+import { reelTitleRefusal } from "@/lib/reel-title";
 import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
 import { claudeFormatRefusal, hookFromContent, reelLengthRefusal } from "@/lib/claude-writing-policy";
 import { sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
@@ -386,6 +387,10 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       if (typeof args.titre === "string") {
         const t = str(args.titre, 200);
         if (!t) return text("Le titre ne peut pas être vide.");
+        if (script.platform === "reel") {
+          const badTitle = reelTitleRefusal(t);
+          if (badTitle) return text(badTitle);
+        }
         patch.title = t;
       }
       if (typeof args.accroche === "string") patch.hook = str(args.accroche, 500) || null;
