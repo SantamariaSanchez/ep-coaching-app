@@ -45,7 +45,7 @@ export default function AutoGeneratePlanButton({
   return (
     <div className="bg-gradient-to-br from-(--ep-s1) to-(--ep-s2) border border-(--ep-accent)/25 rounded-xl p-4 mb-6">
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-lg bg-(--ep-accent)/15 border border-(--ep-accent)/30 flex items-center justify-center flex-shrink-0">
+        <div className="w-9 h-9 rounded-lg bg-(--ep-ink)/6 flex items-center justify-center flex-shrink-0">
           <Wand2 size={16} className="text-(--ep-accent)" />
         </div>
         <div className="flex-1 min-w-0">

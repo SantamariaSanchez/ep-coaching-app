@@ -95,7 +95,7 @@ export default function IntentLauncher({ intents, focus, hints, count = 6, varia
             const Icon = ICONS[i.icon] ?? Sparkles;
             return (
               <Link key={i.id} href={i.href} onClick={() => { recordUse(i.id); setOpen(false); }} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 8px", minHeight: 52, borderRadius: 12, textDecoration: "none", color: "var(--ep-ink)" }}>
-                <span style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(var(--ep-accent-rgb),0.12)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <span style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(var(--ep-ink-rgb),0.06)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                   <Icon size={16} style={{ color: "var(--ep-accent)" }} />
                 </span>
                 <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 700 }}>{t(i.label)}</span>
@@ -152,7 +152,7 @@ export default function IntentLauncher({ intents, focus, hints, count = 6, varia
                 const Icon = ICONS[i.icon] ?? Sparkles;
                 return (
                   <Link key={i.id} href={i.href} onClick={() => { recordUse(i.id); setOpen(false); }} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 8px", minHeight: 52, borderRadius: 12, textDecoration: "none", color: "var(--ep-ink)" }}>
-                    <span style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(var(--ep-accent-rgb),0.12)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <span style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(var(--ep-ink-rgb),0.06)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                       <Icon size={16} style={{ color: "var(--ep-accent)" }} />
                     </span>
                     <span style={{ flex: 1, minWidth: 0 }}>
@@ -181,7 +181,7 @@ function Tile({ intent, hint, label, onUse }: { intent: LauncherIntent; hint?: s
       className="ep-card ep-press"
       style={{ display: "flex", flexDirection: "column", gap: 6, padding: "12px 12px", minHeight: 92, textDecoration: "none", color: "var(--ep-ink)" }}
     >
-      <span style={{ width: 30, height: 30, borderRadius: 9, background: "rgba(var(--ep-accent-rgb),0.14)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <span style={{ width: 30, height: 30, borderRadius: 9, background: "rgba(var(--ep-ink-rgb),0.06)", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <Icon size={15} style={{ color: "var(--ep-accent)" }} />
       </span>
       <span style={{ fontSize: 13, fontWeight: 800, lineHeight: 1.25 }}>{label}</span>

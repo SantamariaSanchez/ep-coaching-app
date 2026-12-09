@@ -52,7 +52,7 @@ export default function PlusMenu({ space, hidden, isFounder, isFreeTier }: { spa
                     href={href}
                     style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 14px", minHeight: 52, textDecoration: "none", color: "var(--ep-ink)", borderTop: idx ? "1px solid rgba(var(--ep-ink-rgb),0.06)" : "none" }}
                   >
-                    <span style={{ width: 32, height: 32, borderRadius: 10, background: "rgba(var(--ep-accent-rgb),0.12)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <span style={{ width: 32, height: 32, borderRadius: 10, background: "rgba(var(--ep-ink-rgb),0.06)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                       <Icon size={16} style={{ color: "var(--ep-accent)" }} />
                     </span>
                     <span style={{ flex: 1, fontSize: 14.5, fontWeight: 700 }}>{t(item.label)}</span>

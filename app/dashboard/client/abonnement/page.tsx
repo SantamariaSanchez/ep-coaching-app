@@ -298,7 +298,7 @@ export default async function AbonnementPage() {
         <div
           style={{
             width: 40, height: 40, borderRadius: 12, flexShrink: 0,
-            background: "rgba(var(--ep-accent-rgb),0.12)", border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
+            background: "rgba(var(--ep-ink-rgb),0.06)",
             display: "flex", alignItems: "center", justifyContent: "center",
           }}
         >

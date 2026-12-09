@@ -116,7 +116,7 @@ export default function LiveEventCard({
   return (
     <div ref={cardRef} className={`bg-(--ep-s1) border rounded-xl p-4 ${cancelled ? "border-(--ep-line)/10 opacity-50" : "border-(--ep-line)/20"}`}>
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-(--ep-accent)/10 border border-(--ep-accent)/20 flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-(--ep-ink)/6 flex items-center justify-center flex-shrink-0">
           <Icon size={17} className="text-(--ep-accent)" strokeWidth={1.8} />
         </div>
         <div className="flex-1 min-w-0">

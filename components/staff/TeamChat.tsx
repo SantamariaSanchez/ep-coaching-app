@@ -159,7 +159,7 @@ export default function TeamChat({
           href={`${basePath}general`}
           style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 10px", borderRadius: 10, textDecoration: "none", background: active === "general" ? "rgba(var(--ep-accent-rgb),0.14)" : "transparent" }}
         >
-          <span style={{ width: 32, height: 32, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(var(--ep-accent-rgb),0.12)", color: "var(--ep-accent)", flexShrink: 0 }}>
+          <span style={{ width: 32, height: 32, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(var(--ep-ink-rgb),0.06)", color: "var(--ep-accent)", flexShrink: 0 }}>
             <Hash size={15} />
           </span>
           <span style={{ fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>{tr("Canal équipe")}</span>

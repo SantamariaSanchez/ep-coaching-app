@@ -36,7 +36,7 @@ function KpiCard({
   return (
     <button onClick={onClick} className="ep-card text-left w-full group" style={{ padding: "16px 18px" }}>
       <div className="flex items-center justify-between mb-2">
-        <div className="w-8 h-8 rounded-lg bg-(--ep-accent)/12 flex items-center justify-center flex-shrink-0">
+        <div className="w-8 h-8 rounded-lg bg-(--ep-ink)/6 flex items-center justify-center flex-shrink-0">
           <Icon size={15} className="text-(--ep-accent)" strokeWidth={2} />
         </div>
         <ArrowRight size={13} className="text-(--ep-ink)/15 group-hover:text-(--ep-accent) transition-colors" />

@@ -94,8 +94,7 @@ export default async function CoachFormationsPage() {
           >
             <div style={{
               width: 48, height: 48, borderRadius: 13,
-              background: "rgba(var(--ep-accent-rgb),0.10)",
-              border: "1px solid rgba(var(--ep-accent-rgb),0.18)",
+              background: "rgba(var(--ep-ink-rgb),0.06)",
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: 22, flexShrink: 0,
             }}>

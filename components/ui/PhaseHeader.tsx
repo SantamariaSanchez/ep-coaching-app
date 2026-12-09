@@ -43,7 +43,7 @@ export default function PhaseHeader({
       aria-expanded={collapsible ? open : undefined}
       className={`w-full flex items-center gap-3 pt-4 scroll-mt-4 text-left ${collapsible ? "cursor-pointer" : ""}`}
     >
-      <span className="flex-shrink-0 w-9 h-9 rounded-full bg-(--ep-accent)/15 border border-(--ep-accent)/40 flex items-center justify-center text-sm font-black text-(--ep-accent)">
+      <span className="flex-shrink-0 w-9 h-9 rounded-full bg-(--ep-ink)/6 flex items-center justify-center text-sm font-black text-(--ep-accent)">
         {n}
       </span>
       <div className="min-w-0 flex-1">

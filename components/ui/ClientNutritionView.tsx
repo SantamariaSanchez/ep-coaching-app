@@ -2133,7 +2133,7 @@ export default function ClientNutritionView({
                                 onClick={() => handleLogSavedMeal(meal)}
                                 className="flex-1 min-w-0 text-left flex items-center gap-3"
                               >
-                                <div className="w-8 h-8 rounded-lg bg-(--ep-accent)/10 border border-(--ep-accent)/20 flex items-center justify-center flex-shrink-0">
+                                <div className="w-8 h-8 rounded-lg bg-(--ep-ink)/6 flex items-center justify-center flex-shrink-0">
                                   <UtensilsCrossed size={14} className="text-(--ep-accent)" strokeWidth={1.8} />
                                 </div>
                                 <div className="min-w-0">

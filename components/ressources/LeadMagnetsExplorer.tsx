@@ -124,7 +124,7 @@ function MagnetCard({
         <div
           style={{
             width: 34, height: 34, borderRadius: 10, flexShrink: 0,
-            background: "rgba(var(--ep-accent-rgb),0.12)", display: "flex", alignItems: "center", justifyContent: "center",
+            background: "rgba(var(--ep-ink-rgb),0.06)", display: "flex", alignItems: "center", justifyContent: "center",
           }}
         >
           <Icon size={16} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />

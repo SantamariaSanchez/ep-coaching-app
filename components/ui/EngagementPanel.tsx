@@ -89,7 +89,7 @@ export default function EngagementPanel({
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4">
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-lg bg-(--ep-accent)/12 border border-(--ep-accent)/25 flex items-center justify-center flex-shrink-0">
+        <div className="w-9 h-9 rounded-lg bg-(--ep-ink)/6 flex items-center justify-center flex-shrink-0">
           <CalendarClock size={16} className="text-(--ep-accent)" />
         </div>
         <div className="flex-1 min-w-0">

@@ -74,7 +74,7 @@ function StartSessionButton({
       disabled={loading}
       className="w-full flex items-center gap-3 bg-(--ep-s1) border border-(--ep-line)/25 hover:border-(--ep-accent)/50 rounded-xl px-4 py-4 transition-all group disabled:opacity-50 text-left"
     >
-      <div className="w-10 h-10 rounded-xl bg-(--ep-accent)/10 border border-(--ep-accent)/20 flex items-center justify-center flex-shrink-0">
+      <div className="w-10 h-10 rounded-xl bg-(--ep-ink)/6 flex items-center justify-center flex-shrink-0">
         <Dumbbell size={18} className="text-(--ep-accent)" strokeWidth={1.8} />
       </div>
       <div className="flex-1 min-w-0">

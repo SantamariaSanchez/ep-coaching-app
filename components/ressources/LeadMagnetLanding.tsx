@@ -158,7 +158,7 @@ function RelatedMagnets({ items }: { items: LeadMagnetSummary[] }) {
               <div
                 style={{
                   width: 34, height: 34, borderRadius: 10, flexShrink: 0,
-                  background: "rgba(var(--ep-accent-rgb),0.12)", border: "1px solid rgba(var(--ep-accent-rgb),0.22)",
+                  background: "rgba(var(--ep-ink-rgb),0.06)",
                   display: "flex", alignItems: "center", justifyContent: "center",
                 }}
               >
@@ -270,7 +270,7 @@ function Header({ magnet, Icon, showKeyword }: { magnet: LeadMagnet; Icon: Lucid
         <div
           style={{
             width: 48, height: 48, borderRadius: 14, flexShrink: 0,
-            background: "rgba(var(--ep-accent-rgb),0.12)", border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
+            background: "rgba(var(--ep-ink-rgb),0.06)",
             display: "flex", alignItems: "center", justifyContent: "center",
           }}
         >

@@ -108,7 +108,7 @@ export default async function FormationsPage() {
         >
           <div style={{
             width: 40, height: 40, borderRadius: "50%", flexShrink: 0,
-            background: "rgba(var(--ep-accent-rgb),0.15)", border: "1px solid rgba(var(--ep-accent-rgb),0.3)",
+            background: "rgba(var(--ep-ink-rgb),0.06)",
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>
             <Play size={16} style={{ color: "var(--ep-accent)" }} strokeWidth={2} fill="var(--ep-accent)" />

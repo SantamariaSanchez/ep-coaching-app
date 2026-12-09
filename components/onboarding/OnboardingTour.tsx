@@ -101,7 +101,7 @@ function TabsMap() {
     <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 8, textAlign: "left" }}>
       {TABS.map(({ icon: I, label, body }) => (
         <div key={label} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderRadius: 14, background: "rgba(var(--ep-ink-rgb),0.04)", border: "1px solid rgba(var(--ep-line-rgb),0.25)" }}>
-          <span style={{ width: 36, height: 36, borderRadius: 11, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(var(--ep-accent-rgb),0.12)" }}>
+          <span style={{ width: 36, height: 36, borderRadius: 11, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(var(--ep-ink-rgb),0.06)" }}>
             <I size={17} style={{ color: "var(--ep-accent)" }} />
           </span>
           <span style={{ minWidth: 0 }}>

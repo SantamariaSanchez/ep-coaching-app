@@ -97,7 +97,7 @@ export default async function ClientMessagesPage() {
 
       {/* Header */}
       <div className="px-5 py-4 border-b border-(--ep-line)/20 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-full bg-(--ep-accent)/20 border border-(--ep-accent)/30 flex items-center justify-center flex-shrink-0">
+        <div className="w-9 h-9 rounded-full bg-(--ep-ink)/6 flex items-center justify-center flex-shrink-0">
           <span className="text-xs font-black text-(--ep-accent)">{coachInitials}</span>
         </div>
         <div>

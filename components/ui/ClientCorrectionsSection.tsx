@@ -170,7 +170,7 @@ export default function ClientCorrectionsSection({
           aria-expanded={formOpen || !!state?.error}
           className="w-full min-h-14 flex items-center gap-3 px-4 py-3 text-left"
         >
-          <span className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center bg-(--ep-accent)/12 text-(--ep-accent)">
+          <span className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center bg-(--ep-ink)/6 text-(--ep-accent)">
             <Video size={16} />
           </span>
           <span className="min-w-0 flex-1">

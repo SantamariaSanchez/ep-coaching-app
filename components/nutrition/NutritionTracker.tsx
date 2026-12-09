@@ -862,7 +862,7 @@ export default function NutritionTracker({
       {!plan && (
         <section className="rounded-2xl border border-dashed border-(--ep-line)/40 bg-(--ep-s1)/60 p-4">
           <div className="flex items-start gap-3">
-            <span className="w-10 h-10 rounded-xl bg-(--ep-accent)/12 text-(--ep-accent-hi2) flex items-center justify-center flex-shrink-0">
+            <span className="w-10 h-10 rounded-xl bg-(--ep-ink)/6 text-(--ep-accent-hi2) flex items-center justify-center flex-shrink-0">
               <UtensilsCrossed size={18} />
             </span>
             <div className="min-w-0">
