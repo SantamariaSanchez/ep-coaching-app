@@ -52,16 +52,16 @@ const FEATURES = [
   // Pas de "5 formations complètes" (audit de cohérence 2026-09-01) : aucune
   // n'est publiée, on annonce le statut réel ("à venir").
   { title: "Formations (à venir)", desc: "Nutrition, entraînement, régularité" },
-  { title: "Messagerie coach", desc: "Contact direct, réponses personnalisées" },
+  { title: "Messagerie coach", desc: "Tu poses ta question, ton coach te répond" },
   { title: "Suivi & progression", desc: "Mesures, photos, pesée, courbes d'évolution" },
   { title: "Programmes", desc: "Plans de musculation sur mesure, adaptés à ton niveau" },
-  { title: "Nutrition", desc: "Plans alimentaires et calcul de macros personnalisé" },
+  { title: "Nutrition", desc: "Tes calories et tes protéines calculées pour toi" },
   { title: "Logbook séances", desc: "Enregistre tes performances en temps réel" },
   { title: "Tracker quotidien", desc: "Pas, sommeil, biométrie au jour le jour" },
-  { title: "Communauté", desc: "Échange avec des membres aussi motivés que toi" },
+  { title: "Communauté", desc: "Des filles qui débutent, comme toi" },
   { title: "Science & recherche", desc: "Études et actualité sourcées, sans blabla" },
   { title: "Road map", desc: "Tes objectifs et les étapes pour les atteindre" },
-  { title: "Recettes", desc: "Des idées de repas healthy et gourmands" },
+  { title: "Recettes", desc: "Des repas simples, que tu manges déjà" },
 ];
 
 // JSON-LD (retour direct 2026-09-17 : "je veux que quand on cherche mon
@@ -89,7 +89,7 @@ const FEATURES = [
 const FAQS = [
   {
     q: "Qu'est-ce qu'EP Coaching ?",
-    a: "EP Coaching est un coaching sportif en ligne (bodybuilding, nutrition, performance) : accompagnement live, audits, suivi quotidien, programmes personnalisés et communauté, fondé par Emmanuel Santamaria Sanchéz.",
+    a: "EP Coaching est un coaching sportif en ligne pour les débutantes qui veulent perdre du gras (musculation et nutrition) : accompagnement live, audits, suivi quotidien, programmes sur mesure et communauté, fondé par Emmanuel Santamaria Sanchéz.",
   },
   {
     q: "Est-ce qu'EP Coaching est gratuit ?",
@@ -229,6 +229,9 @@ export default async function HomePage() {
               <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--ghost lp-btn--lg">Réserver mon audit offert</a>
             </div>
             <p className="lp-hero-note animate-fade-up stagger-2">60 jours gratuits · sans carte bancaire · audit de 30 min en tête-à-tête</p>
+            <p className="lp-already animate-fade-up stagger-2">
+              <Link href="/diagnostic">Tu sais pas ce qui te bloque ? Fais le diagnostic gratuit</Link>
+            </p>
             <div className="lp-hero-mobile animate-fade-up stagger-2">
               <GoogleAppleCta />
               <p className="lp-already">
