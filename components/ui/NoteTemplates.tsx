@@ -24,76 +24,66 @@ function buildTemplates(clientName: string): Template[] {
       icon: BarChart2,
       color: "var(--ep-info)",
       subject: "Check-in semaine",
-      body: `Salut ${first} 👋
+      body: `Salut ${first},
 
-C'est l'heure du check-in hebdo !
+C'est le check-in de la semaine. Envoie-moi :
+- ton poids moyen de la semaine
+- ton énergie sur 10
+- comment se passent tes séances
+- ta nutrition sur 10, honnêtement
+- ce qui a coincé (sommeil, stress, une douleur, un resto)
 
-Merci de me transmettre :
-- Ton poids (moyenne de la semaine ou mesure du matin à jeun)
-- Ton niveau d'énergie sur 10
-- Tes sensations à l'entraînement
-- Ton observance nutrition (sur 10)
-- Des points particuliers à signaler (stress, sommeil, douleurs…)
-
-Prends le temps de répondre précisément, c'est ce qui me permet d'ajuster au mieux ton suivi 🎯`,
+Plus c'est précis, mieux j'ajuste.`,
     },
     {
       id: "positif",
       label: "Retour positif",
       icon: TrendingUp,
       color: "var(--ep-ok)",
-      subject: "Excellent travail cette semaine",
-      body: `${first} 💪
+      subject: "Ta semaine",
+      body: `${first},
 
-Je viens de regarder tes données de la semaine et je voulais te dire : excellent travail.
+J'ai regardé ta semaine. Elle est bonne.
 
-Les chiffres parlent d'eux-mêmes, tu es dans la bonne direction. Continue comme ça, la régularité est la clé et tu le prouves semaine après semaine.
-
-On reste sur le même cap, keep going 🔥`,
+Ta moyenne descend, tes séances sont toutes faites. On change rien, on garde exactement le même plan la semaine prochaine.`,
     },
     {
       id: "recadrage",
       label: "Retour à recadrer",
       icon: Zap,
       color: "#f97316",
-      subject: "Point important cette semaine",
+      subject: "On fait le point",
       body: `${first},
 
-Je voulais revenir sur cette semaine. Les résultats ne sont pas au niveau de ce qu'on a prévu ensemble, et je pense qu'on doit en parler.
+Cette semaine, on est loin de ce qu'on avait prévu. Je te le dis parce que c'est mon job.
 
-Mon rôle, c'est de te signaler quand on dévie du plan. Ce qui compte, c'est ce qu'on fait maintenant.
-
-Qu'est-ce qui s'est passé cette semaine ? Dis-moi franchement, qu'on puisse ajuster ensemble si nécessaire.`,
+Ce qui m'intéresse, c'est ce qui s'est passé. Dis-moi franchement ce qui a coincé, et on adapte le plan à ta vraie semaine.`,
     },
     {
       id: "calories",
       label: "Ajustement calorique",
       icon: Flame,
       color: "var(--ep-accent)",
-      subject: "Ajustement de tes calories",
-      body: `${first} 👋
+      subject: "On change tes calories",
+      body: `${first},
 
-Suite à ton check-in et à l'analyse de tes données sur ces dernières semaines, on va ajuster ton apport calorique.
+J'ai regardé tes dernières semaines, et on change tes calories.
 
-Je t'envoie le détail dans les notes de suivi. En résumé :
-- Nouvel objectif calorique
-- Ajustement des macros si nécessaire
+Tout est dans tes notes de suivi : ton nouvel objectif, et tes macros si elles bougent.
 
-N'hésite pas si tu as des questions sur ces changements. L'objectif est toujours de progresser de façon régulière et durable 💯`,
+Une question sur ce qui change ? Tu me l'écris ici.`,
     },
     {
       id: "motivation",
       label: "Motivation milieu de programme",
       icon: Heart,
       color: "#fb7185",
-      subject: "Tu es à mi-chemin",
-      body: `${first} 🔥
+      subject: "La moitié est faite",
+      body: `${first},
 
-Tu es exactement à mi-chemin du programme. C'est souvent là que c'est le plus dur mentalement, les premiers résultats sont là mais la fin semble encore loin.
+T'es à la moitié du programme. C'est souvent là que ça devient dur dans la tête : les premiers résultats sont là, et la fin paraît encore loin.
 
-Je voulais juste te rappeler pourquoi tu as commencé. Tu as déjà accompli énormément et chaque semaine te rapproche de là où tu veux être.
-
-Reste concentré, reste régulier. Le reste suivra. On est ensemble dans cette aventure 💪`,
+Regarde le chemin déjà fait. Et garde le même rythme, c'est lui qui fait le résultat.`,
     },
     {
       id: "refeed",
@@ -101,17 +91,13 @@ Reste concentré, reste régulier. Le reste suivra. On est ensemble dans cette a
       icon: MessageCircle,
       color: "var(--ep-warn)",
       subject: "Refeed cette semaine",
-      body: `${first} 👋
+      body: `${first},
 
-Cette semaine, on met en place un refeed. Voici ce que ça signifie :
+Cette semaine, on fait un refeed. En gros, tu remontes tes calories, surtout avec des glucides.
 
-📈 On remonte les calories (principalement via les glucides)
-🛌 Objectif : recharger les réserves de glycogène et relancer les hormones
-⚡ Tu devrais te sentir plus énergique à l'entraînement
+Tu devrais avoir plus d'énergie à la salle. C'est prévu dans ton plan, rien à rattraper derrière.
 
-C'est une stratégie réfléchie pour tes résultats sur le long terme.
-
-Je t'ai mis les détails dans les notes. On reprend le déficit la semaine suivante 🎯`,
+Le détail est dans tes notes. On repart en déficit la semaine d'après.`,
     },
   ];
 }

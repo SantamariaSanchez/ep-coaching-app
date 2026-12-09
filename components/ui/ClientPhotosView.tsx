@@ -699,7 +699,7 @@ export default function ClientPhotosView({
               )}
               {daysLeft != null && daysLeft <= 0 && (
                 <p className="text-[10px] text-green-400/70 mt-0.5">
-                  {tr("Jour J. Bonne chance ! 💪")}
+                  {tr("Jour J. C'est ton moment.")}
                 </p>
               )}
             </div>

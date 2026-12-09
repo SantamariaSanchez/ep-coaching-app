@@ -18,10 +18,10 @@ const TASK_SUGGESTIONS = [
 const NAG_OPTIONS = [15, 30, 60, 120];
 
 const MOTIVATION_SUGGESTIONS = [
-  "💪 Allez, dernière ligne droite aujourd'hui !",
-  "🔥 Continue comme ça, tu progresses bien !",
-  "🚀 Une séance de plus, une version de toi en plus !",
-  "👊 Pense à pourquoi tu as commencé.",
+  "Dernière tâche de la journée, et t'as fini.",
+  "Ta semaine est bonne, garde le rythme.",
+  "Juste ta séance aujourd'hui, le reste attendra.",
+  "Même courte, ta séance compte.",
 ];
 
 const inputCls =

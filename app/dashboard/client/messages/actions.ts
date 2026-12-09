@@ -1,5 +1,6 @@
 "use server";
 
+import { HUMAN_VOICE_RULES, humanizeGenerated } from "@/lib/human-voice";
 import Anthropic from "@anthropic-ai/sdk";
 import { requireClient } from "@/lib/auth-guards";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -94,7 +95,7 @@ export async function triggerAICoachReply(aiCoachId: string): Promise<{ error?: 
     const response = await anthropic.messages.create({
       model: "claude-haiku-4-5-20251001",
       max_tokens: 600,
-      system: buildAICoachSystemPrompt(persona, eatingSafety) + (personal ? `\n\nCe que tu sais de la personne : ${personal}` : ""),
+      system: buildAICoachSystemPrompt(persona, eatingSafety) + (personal ? `\n\nCe que tu sais de la personne : ${personal}` : "") + `\n\n${HUMAN_VOICE_RULES}`,
       messages: textHistory,
     });
 
@@ -102,7 +103,8 @@ export async function triggerAICoachReply(aiCoachId: string): Promise<{ error?: 
     // Escalade réelle (voir lib/ai-coach-escalation.ts) : le marqueur est lu
     // où qu'il soit et ne doit jamais atteindre le client. Un marqueur seul,
     // sans texte, déclenche quand même l'escalade avec une réponse de repli.
-    const { escalate: shouldEscalate, text } = extractEscalation(raw);
+    const { escalate: shouldEscalate, text: rawText } = extractEscalation(raw);
+    const text = humanizeGenerated(rawText);
     const reply = text || (shouldEscalate
       ? "Ce sujet mérite l'avis d'un humain. Je transmets à Santamaria, qui revient vers toi ici. Si c'est urgent ou médical, parles-en à ton médecin."
       : "");

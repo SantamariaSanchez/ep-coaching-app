@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { HUMAN_VOICE_RULES, humanizeGenerated } from "@/lib/human-voice";
 import { sendBrevoEmail } from "@/utils/brevo";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getAgentByKey } from "@/lib/ai-agents";
@@ -50,7 +51,7 @@ export async function maybeSendLeadQualification(
     const response = await anthropic.messages.create({
       model: "claude-haiku-4-5-20251001",
       max_tokens: 400,
-      system: setter.systemPrompt,
+      system: `${setter.systemPrompt}\n\n${HUMAN_VOICE_RULES}`,
       messages: [
         {
           role: "user",
@@ -59,7 +60,7 @@ export async function maybeSendLeadQualification(
       ],
     });
 
-    const body = (response.content[0] as { type: string; text: string }).text?.trim();
+    const body = humanizeGenerated((response.content[0] as { type: string; text: string }).text ?? "");
     if (!body) return;
 
     const sent = await sendBrevoEmail({

@@ -205,7 +205,7 @@ function CoachReplyForm({ checkin, onDone, onCancel }: { checkin: CheckIn; onDon
             onClick={() => {
               const el = notesRef.current;
               if (!el) return;
-              const scaffold = t("✅ Ce qui est top cette semaine :\n\n🎯 Ce qu'on ajuste :\n\n📌 Ton focus pour la semaine :\n");
+              const scaffold = t("Ce qui va bien cette semaine :\n\nCe qu'on change :\n\nTa priorité pour la semaine :\n");
               el.value = el.value.trim() ? `${el.value.trimEnd()}\n\n${scaffold}` : scaffold;
               el.focus();
             }}

@@ -271,7 +271,7 @@ export function TrainingCard({ today, existing, action, onSaved, logbookHref = "
         {isRestDay ? (
           <>
             <input type="hidden" name="training_name" value="Repos" />
-            <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>{t("Profite du repos. 💪")}</p>
+            <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>{t("Aujourd'hui, ton corps récupère.")}</p>
           </>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>

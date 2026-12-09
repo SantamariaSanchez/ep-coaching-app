@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { HUMAN_VOICE_RULES, humanizeGenerated } from "@/lib/human-voice";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getAgentByKey } from "@/lib/ai-agents";
 import { relaunchContext } from "@/lib/relaunch-context";
@@ -64,7 +65,7 @@ export async function sendCoachAgentCheckin(
     const response = await anthropic.messages.create({
       model: "claude-haiku-4-5-20251001",
       max_tokens: 300,
-      system: agent.systemPrompt,
+      system: `${agent.systemPrompt}\n\n${HUMAN_VOICE_RULES}`,
       messages: [
         {
           role: "user",
@@ -73,7 +74,7 @@ export async function sendCoachAgentCheckin(
       ],
     });
 
-    const text = (response.content[0] as { type: string; text: string }).text?.trim();
+    const text = humanizeGenerated((response.content[0] as { type: string; text: string }).text ?? "");
     if (!text) return { error: "Réponse vide." };
 
     await admin.from("messages").insert({

@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { HUMAN_VOICE_RULES, humanizeGenerated } from "@/lib/human-voice";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getAICoachByKey, buildAICoachSystemPrompt } from "@/lib/ai-coaches";
 import { getEatingRelation } from "@/lib/eating-safety-server";
@@ -48,7 +49,7 @@ export async function maybeSendAICoachWelcome(clientId: string, coachId: string)
     const response = await anthropic.messages.create({
       model: "claude-haiku-4-5-20251001",
       max_tokens: 300,
-      system: buildAICoachSystemPrompt(persona, eatingSafety),
+      system: `${buildAICoachSystemPrompt(persona, eatingSafety)}\n\n${HUMAN_VOICE_RULES}`,
       messages: [
         {
           role: "user",
@@ -57,7 +58,7 @@ export async function maybeSendAICoachWelcome(clientId: string, coachId: string)
       ],
     });
 
-    const text = (response.content[0] as { type: string; text: string }).text?.trim();
+    const text = humanizeGenerated((response.content[0] as { type: string; text: string }).text ?? "");
     if (!text) return;
 
     await admin.from("messages").insert({

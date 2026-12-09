@@ -1062,7 +1062,7 @@ export default function SessionView({
       if (document.visibilityState !== "hidden") return;
       if (Notification.permission !== "granted") return;
       try {
-        new Notification("Séance en cours 💪", {
+        new Notification("Séance en cours", {
           body: "Reviens dans l'app pour continuer. Seul \"Terminer\" y met fin.",
           tag: "ep-active-session",
           icon: "/icon-192.png",
