@@ -33,3 +33,8 @@ export function humanizeGenerated(raw: string): string {
   t = t.replace(/,\s*([.!?])/g, "$1").replace(/\n{3,}/g, "\n\n").trim();
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 }
+
+/** Retire les emojis d'un titre ou d'un texte court (notifications) sans toucher au reste. */
+export function stripEmoji(raw: string): string {
+  return (raw ?? "").replace(EMOJI, "").replace(/[ \t]{2,}/g, " ").replace(/^[ \t]+|[ \t]+$/gm, "").trim();
+}

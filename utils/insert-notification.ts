@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase-admin";
 import { startOfTodayInParis } from "@/lib/dates";
 import { localizeForRecipient } from "@/lib/notification-i18n";
+import { stripEmoji } from "@/lib/human-voice";
 
 interface NotificationPayload {
   userId: string;
@@ -24,7 +25,10 @@ export async function insertNotification({
 }: NotificationPayload): Promise<void> {
   const supabase = createAdminClient();
   // Enregistrée dans la langue du destinataire (voir lib/notification-i18n.ts).
-  const text = await localizeForRecipient(userId, title, body ?? "");
+  const localized = await localizeForRecipient(userId, title, body ?? "");
+  // Plus d'emoji dans la cloche (09/12) : « 🎉 », « 💪 » en tête de titre
+  // faisaient appli générée. Retirés après la traduction, dont les clés en ont.
+  const text = { title: stripEmoji(localized.title), body: stripEmoji(localized.body) };
   await supabase.from("notifications").insert({
     user_id: userId,
     type,
