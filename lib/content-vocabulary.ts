@@ -10,6 +10,7 @@
 //  2. le bloc de règles collé devant chaque prompt copié depuis le Studio.
 // Fichier pur (aucun import serveur), utilisable côté client.
 
+import { REEL_TITLE_MAX_CHARS, REEL_TITLE_MAX_WORDS, REEL_TITLE_MIN_WORDS } from "@/lib/reel-title";
 import { findAiTics } from "./ai-tics";
 
 export interface VocabularyIssue {
@@ -169,9 +170,13 @@ export const SCRIPT_VOICE_NOTES = [
 export const VOCABULARY_PROMPT_BLOCK = [
   "RÈGLES D'ÉCRITURE (vocabulaire des créateurs de la niche, à respecter à la lettre) :",
   "- Tutoiement, phrases courtes, ton direct de coach. Écris comme on parle, pas comme un article.",
-  "- Mots à utiliser : en fait, tout simplement, concrètement, en gros, du coup, la vérité c'est que, je m'explique, regarde bien, c'est aussi simple que ça, le nerf de la guerre, la base des bases, c'est du cas par cas. Métier : diète, déficit, surplus, maintenance, macros, adhésion, séance, monter en charge, proche de l'échec, check-in, suivi, Road map. Dis « prise de muscle » et « perte de gras » ; « prise de masse » et « sèche » seulement quand le sujet reprend le mot que les gens tapent.",
+  "- Mots à utiliser : en fait, tout simplement, en gros, du coup, ouais mais, je m'explique, regarde bien, c'est aussi simple que ça, le nerf de la guerre, la base des bases, c'est du cas par cas. Métier : diète, déficit, surplus, maintenance, macros, adhésion, séance, monter en charge, proche de l'échec, check-in, suivi, roadmap, logbook. Dis « prise de muscle » et « perte de gras » ; « prise de masse » et « sèche » seulement quand le sujet reprend le mot que les gens tapent.",
   "- Hooks types : « C'est une question qui revient extrêmement souvent. » « La majorité des gens pensent qu'ils ont un problème de X. C'est pas du tout le cas. » « J'aimerais casser un petit peu un mythe. »",
   "- Fins types : « Donc si je devais récapituler cette vidéo... » « Ce que tu dois retenir, c'est que... » « Le plus important, c'est de passer à l'action. »",
   "- INTERDITS : citer une étude ou un chercheur, inventer un chiffre ou un témoignage, le tiret cadratin, tout chapitre ou timecode, « lien en bio », « aujourd'hui on va parler de », « j'accompagne les gens qui », adhérence (dis adhésion), Trajectoire (dis Road map), mindset, game changer, booster, hack, scaler, littéralement, tension mécanique, périodisation, macronutriments, « barre » (dire « monter en charge »), l'âge d'Emmanuel.",
+  "- Jamais : « concrètement », « sauf que », « la vérité, c'est que », les contrastes « ce n'est pas X, c'est Y », « le problème c'est pas X », « tu ne manques pas de X, tu manques de Y », « X a pas changé. Y, si. ». Mots que les créateurs ne disent jamais : balance (l'objet), lundi, plateau, carnet, feuille de route.",
+  "- Méthode MATRICE : un seul contenu réel lu dans Notion par script, recopié phrase par phrase, seul le sujet change. Si tu ne peux pas dire de quel créateur vient la phrase, réécris-la.",
+  "- Cible : filles de 16 à 25 ans qui débutent la muscu et veulent perdre du gras sans culpabiliser.",
+  `- Titre d'un reel (texte à l'écran) : une ligne, ${REEL_TITLE_MIN_WORDS} à ${REEL_TITLE_MAX_WORDS} mots, ${REEL_TITLE_MAX_CHARS} caractères au plus, aucune ponctuation (ex. « Ta routine fessiers TikTok »).`,
   "- Appel à l'action : reel = faire commenter un numéro de guide ou un mot clé (PROG, DIETE, COACHING, APPLI...) ; YouTube = « le lien est dans la description » ; LinkedIn et Threads = un lien OU une question, jamais les deux.",
 ].join("\n");
