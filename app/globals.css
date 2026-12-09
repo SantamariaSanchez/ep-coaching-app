@@ -535,7 +535,7 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
      et pour chaque carte à l'affichage — plusieurs dizaines de fois par
      session. Une trajectoire plus courte se sent instantanée plutôt que
      "flottante" sans perdre l'effet de contenu qui "arrive". */
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
@@ -590,7 +590,7 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
    lente plutôt qu'élégante — voir page-transition ci-dessous, qui partage
    ce même arbitrage. La courbe elle-même (cubic-bezier(0.16,1,0.3,1), un
    ease-out prononcé) reste inchangée, c'était déjà le bon choix. */
-.animate-fade-up    { animation: fadeUp   0.40s cubic-bezier(0.16,1,0.3,1) both; }
+.animate-fade-up    { animation: fadeUp   0.24s cubic-bezier(0.16,1,0.3,1) both; }
 .animate-fade-in    { animation: fadeIn   0.35s ease both; }
 .animate-scale-in   { animation: scaleIn  0.35s cubic-bezier(0.16,1,0.3,1) both; }
 .animate-slide-up   { animation: slideUp  0.35s cubic-bezier(0.16,1,0.3,1) both; }
@@ -598,12 +598,12 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
 .animate-pulse-glow { animation: none; }
 .animate-badge-pop  { animation: badgePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 
-.stagger-1 { animation-delay: 0.06s; }
-.stagger-2 { animation-delay: 0.12s; }
-.stagger-3 { animation-delay: 0.18s; }
-.stagger-4 { animation-delay: 0.24s; }
-.stagger-5 { animation-delay: 0.30s; }
-.stagger-6 { animation-delay: 0.36s; }
+.stagger-1 { animation-delay: 0.02s; }
+.stagger-2 { animation-delay: 0.04s; }
+.stagger-3 { animation-delay: 0.06s; }
+.stagger-4 { animation-delay: 0.08s; }
+.stagger-5 { animation-delay: 0.10s; }
+.stagger-6 { animation-delay: 0.12s; }
 
 /* ── Base ────────────────────────────────────────────────────────────────── */
 
