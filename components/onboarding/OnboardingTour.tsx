@@ -412,7 +412,7 @@ export default function OnboardingTour({
             <div
               style={{
                 width: 72, height: 72, borderRadius: 22, margin: "0 auto 24px",
-                background: "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.18), rgba(var(--ep-line-rgb),0.1))",
+                background: "var(--ep-s1)",
                 border: "1px solid rgba(var(--ep-accent-rgb),0.3)",
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}

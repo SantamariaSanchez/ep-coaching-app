@@ -88,7 +88,7 @@ export default function ClientTasksView() {
                 gap: 12,
                 width: "100%",
                 textAlign: "left",
-                background: "linear-gradient(135deg,var(--ep-s3) 0%,var(--ep-bg) 100%)",
+                background: "var(--ep-s2)",
                 border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
                 borderRadius: 14,
                 padding: "14px 16px",

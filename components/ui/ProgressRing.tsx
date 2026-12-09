@@ -90,7 +90,6 @@ export default function ProgressRing({
             transform={`rotate(-90 ${cx} ${cy})`}
             style={{
               transition: `stroke-dashoffset 1s cubic-bezier(0.34,1.56,0.64,1) ${delay}ms`,
-              filter: `drop-shadow(0 0 6px ${withAlpha(color, "60")})`,
             }}
           />
         </svg>

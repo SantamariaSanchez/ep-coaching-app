@@ -219,7 +219,7 @@ export function BulkVideoImport({
         margin: "0 12px 12px 28px",
         padding: "14px 14px 16px",
         borderRadius: 12,
-        background: "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.07) 0%, rgba(var(--ep-line-rgb),0.03) 100%)",
+        background: "var(--ep-s1)",
         border: "1px solid rgba(var(--ep-accent-rgb),0.22)",
         display: "flex",
         flexDirection: "column",

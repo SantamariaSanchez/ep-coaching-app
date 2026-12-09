@@ -96,7 +96,7 @@ export default function CoachOnboardingFlow({
           <div
             style={{
               width: 64, height: 64, borderRadius: 20, margin: "0 auto 20px",
-              background: "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.22), rgba(var(--ep-line-rgb),0.12))",
+              background: "var(--ep-s1)",
               border: "1px solid rgba(var(--ep-accent-rgb),0.35)",
               display: "flex", alignItems: "center", justifyContent: "center",
             }}

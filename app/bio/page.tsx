@@ -147,7 +147,7 @@ export default async function BioPage({ searchParams }: { searchParams: Promise<
                   justifyContent: "center",
                   background: primary
                     ? "rgba(var(--ep-hi-rgb),0.16)"
-                    : "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.18) 0%, rgba(var(--ep-line-rgb),0.10) 100%)",
+                    : "var(--ep-s1)",
                   border: primary ? "none" : "1px solid rgba(var(--ep-accent-rgb),0.22)",
                 }}
               >

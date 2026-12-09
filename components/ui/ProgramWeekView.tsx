@@ -139,7 +139,7 @@ function StartButton({
         className={`w-full min-h-12 flex items-center justify-center gap-2 rounded-xl text-[13px] font-black uppercase tracking-wider transition-colors disabled:opacity-50 ${
           secondary
             ? "border border-(--ep-line)/35 bg-(--ep-s2) text-(--ep-ink)/80"
-            : "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) shadow-[0_0_18px_rgba(var(--ep-accent-rgb),0.25)]"
+            : "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong)"
         }`}
       >
         {loading ? (

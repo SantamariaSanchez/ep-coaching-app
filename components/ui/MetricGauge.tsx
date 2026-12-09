@@ -68,7 +68,6 @@ export default function MetricGauge({
               transform={`rotate(-90 ${cx} ${cy})`}
               style={{
                 transition: "stroke-dashoffset 0.9s cubic-bezier(0.34,1.56,0.64,1)",
-                filter: `drop-shadow(0 0 5px ${withAlpha(color, "60")})`,
               }}
             />
           )}

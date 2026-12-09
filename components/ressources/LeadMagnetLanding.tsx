@@ -85,7 +85,7 @@ function AppCta({ isLoggedIn, isCoach }: { isLoggedIn: boolean; isCoach: boolean
         marginTop: 32,
         padding: "24px 20px",
         borderRadius: 16,
-        background: "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.12), rgba(var(--ep-accent-rgb),0.03))",
+        background: "var(--ep-s1)",
         border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
         textAlign: "center",
       }}
@@ -590,7 +590,7 @@ function QuizFlow({
       <div
         style={{
           padding: "24px 20px", borderRadius: 16, marginBottom: 8,
-          background: "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.1), rgba(var(--ep-accent-rgb),0.02))",
+          background: "var(--ep-s1)",
           border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
         }}
       >

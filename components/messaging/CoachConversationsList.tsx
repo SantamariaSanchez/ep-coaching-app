@@ -155,7 +155,7 @@ export default function CoachConversationsList({ rows }: { rows: ConversationRow
                   width: 42,
                   height: 42,
                   borderRadius: 14,
-                  background: "linear-gradient(135deg, var(--ep-accent), var(--ep-line))",
+                  background: "var(--ep-accent)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",

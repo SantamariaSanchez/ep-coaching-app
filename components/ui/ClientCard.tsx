@@ -192,7 +192,7 @@ export function ClientCard({
           width: 46,
           height: 46,
           borderRadius: 14,
-          background: "linear-gradient(135deg, var(--ep-accent), var(--ep-line))",
+          background: "var(--ep-accent)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

@@ -50,7 +50,7 @@ export default async function ClientMonCoachPage() {
           ) : (
             <div
               className="w-16 h-16 rounded-2xl flex-shrink-0 flex items-center justify-center text-xl font-black text-(--ep-strong)"
-              style={{ background: "linear-gradient(135deg, var(--ep-accent), var(--ep-line))" }}
+              style={{ background: "var(--ep-accent)" }}
             >
               {initials}
             </div>

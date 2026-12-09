@@ -56,7 +56,7 @@ export async function AgendaW({ userId, href, hideEmpty = false }: { userId: str
       {a.current && (
         <span style={{ display: "block", marginBottom: a.upcoming.length ? 9 : 0 }}>
           <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ width: 7, height: 7, borderRadius: 99, background: "var(--ep-accent)", boxShadow: "0 0 8px rgba(var(--ep-accent-rgb),0.8)", flexShrink: 0 }} />
+            <span style={{ width: 7, height: 7, borderRadius: 99, background: "var(--ep-accent)", flexShrink: 0 }} />
             <span style={{ ...big, WebkitLineClamp: 1, flex: 1, minWidth: 0 }}>{a.current.label}</span>
             <span style={{ fontSize: 12, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.5)", flexShrink: 0 }}>{t("jusqu'à")} {a.current.end}</span>
           </span>

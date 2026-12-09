@@ -343,7 +343,7 @@ async function PremiumCta({ pitch }: { pitch: { title: string; subtitle: string 
       style={{
         display: "flex", alignItems: "center", gap: 14, marginBottom: 16,
         padding: "16px 18px", borderRadius: 14,
-        background: "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.14) 0%, rgba(var(--ep-line-rgb),0.08) 100%)",
+        background: "var(--ep-s1)",
         border: "1px solid rgba(var(--ep-accent-rgb),0.3)", textDecoration: "none",
       }}
     >

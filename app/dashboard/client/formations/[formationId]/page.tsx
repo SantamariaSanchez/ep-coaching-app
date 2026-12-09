@@ -137,7 +137,7 @@ export default async function FormationDetailPage({
 
       {/* Formation payante d'un coach, pas encore achetée */}
       {locked && coachFormation && (
-        <div className="ep-card animate-fade-up" style={{ padding: "16px 18px", marginBottom: 20, background: "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.1) 0%, rgba(var(--ep-line-rgb),0.04) 100%)", border: "1px solid rgba(var(--ep-accent-rgb),0.25)" }}>
+        <div className="ep-card animate-fade-up" style={{ padding: "16px 18px", marginBottom: 20, background: "var(--ep-s1)", border: "1px solid rgba(var(--ep-accent-rgb),0.25)" }}>
           <p style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 6px", display: "flex", alignItems: "center", gap: 8 }}>
             <Lock size={13} style={{ color: "var(--ep-accent)" }} />{" "}{t("Formation proposée par ton coach")}{formation.price_eur ? ` · ${formation.price_eur} €` : ""}
           </p>
@@ -161,7 +161,7 @@ export default async function FormationDetailPage({
           style={{
             padding: "16px 18px",
             marginBottom: 20,
-            background: "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.1) 0%, rgba(var(--ep-line-rgb),0.04) 100%)",
+            background: "var(--ep-s1)",
             border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
           }}
         >

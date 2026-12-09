@@ -134,7 +134,7 @@ function FieldControl({
                 style={{
                   width: 32, height: 32, borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center",
                   border: `1px solid ${checked ? "var(--ep-accent)" : "rgba(var(--ep-hi-rgb),0.15)"}`,
-                  background: checked ? "linear-gradient(135deg, var(--ep-accent), var(--ep-line))" : "rgba(var(--ep-hi-rgb),0.02)",
+                  background: checked ? "var(--ep-accent)" : "rgba(var(--ep-hi-rgb),0.02)",
                   color: checked ? "#fff" : "#ccb", fontSize: 12.5, fontWeight: 700, cursor: "pointer",
                   boxShadow: checked ? "0 0 12px rgba(var(--ep-accent-rgb),0.6)" : "none",
                 }}
@@ -381,7 +381,7 @@ export default function ClientOnboardingIntake() {
       {current.kind !== "final" && (
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
           <div style={{ flex: 1, height: 3, background: "rgba(var(--ep-hi-rgb),0.08)", borderRadius: 2, overflow: "hidden" }}>
-            <div style={{ height: "100%", width: `${pct}%`, background: "linear-gradient(90deg, var(--ep-line), var(--ep-accent))", boxShadow: "0 0 10px rgba(var(--ep-accent-rgb),0.7)", transition: "width 0.3s ease" }} />
+            <div style={{ height: "100%", width: `${pct}%`, background: "linear-gradient(90deg, var(--ep-line), var(--ep-accent))", transition: "width 0.3s ease" }} />
           </div>
           <span style={{ fontSize: 11, fontWeight: 800, color: "#c99", whiteSpace: "nowrap" }}>
             {String(displayStep).padStart(2, "0")} / {String(totalCountable).padStart(2, "0")}

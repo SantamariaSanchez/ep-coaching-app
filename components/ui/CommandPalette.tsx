@@ -302,7 +302,7 @@ export default function CommandPalette({
             <button
               key={`qa-${a.key}`}
               onClick={() => go(a.href)}
-              style={{ display: "block", width: "100%", textAlign: "left", padding: "12px 14px", marginBottom: 6, borderRadius: 10, border: "1px solid rgba(var(--ep-accent-rgb),0.35)", background: "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.14), rgba(var(--ep-line-rgb),0.06))", cursor: "pointer", color: "var(--ep-ink)" }}
+              style={{ display: "block", width: "100%", textAlign: "left", padding: "12px 14px", marginBottom: 6, borderRadius: 10, border: "1px solid rgba(var(--ep-accent-rgb),0.35)", background: "var(--ep-s1)", cursor: "pointer", color: "var(--ep-ink)" }}
             >
               <span style={{ display: "block", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.5)" }}>{a.title}</span>
               <span style={{ display: "block", fontSize: 17, fontWeight: 900, marginTop: 2 }}>{a.value}</span>

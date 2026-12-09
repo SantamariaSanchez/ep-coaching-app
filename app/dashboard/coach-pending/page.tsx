@@ -56,7 +56,7 @@ export default async function CoachPendingPage() {
         <div style={{ textAlign: "center", maxWidth: 520, margin: "0 auto 24px" }}>
           <div style={{
             width: 56, height: 56, borderRadius: 16, margin: "0 auto 16px",
-            background: "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.18), rgba(var(--ep-line-rgb),0.1))",
+            background: "var(--ep-s1)",
             border: "1px solid rgba(var(--ep-accent-rgb),0.3)",
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>

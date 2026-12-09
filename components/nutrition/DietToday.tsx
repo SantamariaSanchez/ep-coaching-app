@@ -347,7 +347,7 @@ export default function DietToday({
         <section
           aria-label={t("Repas du moment")}
           className="order-2 lg:order-none lg:col-start-1 lg:row-start-4 rounded-2xl border bg-(--ep-s1) p-3.5"
-          style={{ borderColor: "rgba(var(--ep-accent-rgb),0.45)", boxShadow: "0 0 28px rgba(var(--ep-accent-rgb),0.10)" }}
+          style={{ borderColor: "rgba(var(--ep-accent-rgb),0.45)" }}
         >
           <div className="flex items-start gap-2">
             <div className="flex-1 min-w-0">

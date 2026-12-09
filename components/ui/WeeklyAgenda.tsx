@@ -1122,7 +1122,7 @@ export default function WeeklyAgenda({
 
         {isNowCol && nowAbs !== null && nowAbs >= range.from && nowAbs <= range.to && (
           <div data-now-line className="absolute left-0 right-0 pointer-events-none" style={{ top: y(nowAbs), zIndex: 20 }}>
-            <div style={{ height: 2, background: "var(--ep-accent)", boxShadow: "0 0 6px rgba(var(--ep-accent-rgb),0.7)" }} />
+            <div style={{ height: 2, background: "var(--ep-accent)" }} />
             <div style={{ position: "absolute", left: -3, top: -3, width: 8, height: 8, borderRadius: "50%", background: "var(--ep-accent)" }} />
           </div>
         )}

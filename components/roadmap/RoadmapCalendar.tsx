@@ -218,7 +218,7 @@ function WeekDetailModal({
         style={{
           width: "100%",
           maxWidth: 520,
-          background: "linear-gradient(135deg, var(--ep-s3) 0%, var(--ep-bg) 100%)",
+          background: "var(--ep-s2)",
           border: "1px solid rgba(var(--ep-accent-rgb),0.2)",
           borderRadius: "16px 16px 0 0",
           padding: "24px 20px 32px",

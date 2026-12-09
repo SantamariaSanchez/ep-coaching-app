@@ -60,7 +60,7 @@ export default async function CoachFormationsPage() {
           style={{
             padding: "14px 18px",
             marginBottom: 16,
-            background: "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.1) 0%, rgba(var(--ep-line-rgb),0.04) 100%)",
+            background: "var(--ep-s1)",
             border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
           }}
         >

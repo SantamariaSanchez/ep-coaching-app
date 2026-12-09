@@ -141,7 +141,7 @@ export default function DailyGateOverlay({
         <div
           style={{
             width: 38, height: 38, borderRadius: 12, flexShrink: 0,
-            background: "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.22), rgba(var(--ep-line-rgb),0.12))",
+            background: "var(--ep-s1)",
             border: "1px solid rgba(var(--ep-accent-rgb),0.35)",
             display: "flex", alignItems: "center", justifyContent: "center",
           }}

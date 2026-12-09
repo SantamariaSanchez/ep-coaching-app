@@ -102,7 +102,7 @@ export default async function FormationsPage() {
             padding: "16px 18px",
             marginBottom: 20,
             textDecoration: "none",
-            background: "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.12) 0%, rgba(var(--ep-line-rgb),0.05) 100%)",
+            background: "var(--ep-s1)",
             border: "1px solid rgba(var(--ep-accent-rgb),0.3)",
           }}
         >
@@ -132,7 +132,7 @@ export default async function FormationsPage() {
           style={{
             padding: "18px 20px",
             marginBottom: 24,
-            background: "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.1) 0%, rgba(var(--ep-line-rgb),0.04) 100%)",
+            background: "var(--ep-s1)",
             border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
           }}
         >

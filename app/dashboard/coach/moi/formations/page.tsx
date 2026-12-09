@@ -95,7 +95,7 @@ export default async function CoachMoiFormationsPage() {
             padding: "16px 18px",
             marginBottom: 20,
             textDecoration: "none",
-            background: "linear-gradient(135deg, rgba(var(--ep-accent-rgb),0.12) 0%, rgba(var(--ep-line-rgb),0.05) 100%)",
+            background: "var(--ep-s1)",
             border: "1px solid rgba(var(--ep-accent-rgb),0.3)",
           }}
         >

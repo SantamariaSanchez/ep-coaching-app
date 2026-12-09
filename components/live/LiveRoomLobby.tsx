@@ -217,7 +217,7 @@ export default function LiveRoomLobby({
                 {live && (
                   <span
                     aria-hidden
-                    style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--ep-accent)", boxShadow: "0 0 10px rgba(var(--ep-accent-rgb),0.8)", flexShrink: 0 }}
+                    style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--ep-accent)", flexShrink: 0 }}
                   />
                 )}
                 {statusLabel}

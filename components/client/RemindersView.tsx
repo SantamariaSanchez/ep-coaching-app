@@ -166,7 +166,7 @@ function ReminderForm({
 
   return (
     <div style={{
-      background: "linear-gradient(135deg,var(--ep-s3) 0%,var(--ep-bg) 100%)",
+      background: "var(--ep-s2)",
       border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
       borderRadius: 14,
       padding: 20,
@@ -255,7 +255,7 @@ function ReminderCard({
   return (
     <div
       style={{
-        background: "linear-gradient(135deg,var(--ep-s3) 0%,var(--ep-bg) 100%)",
+        background: "var(--ep-s2)",
         border: `1px solid ${reminder.is_active ? "rgba(var(--ep-accent-rgb),0.2)" : "rgba(var(--ep-ink-rgb),0.06)"}`,
         borderRadius: 14,
         padding: 16,
@@ -595,7 +595,7 @@ export default function RemindersView() {
                   alignItems: "center",
                   justifyContent: "space-between",
                   padding: "14px 16px",
-                  background: "linear-gradient(135deg,var(--ep-s3) 0%,var(--ep-bg) 100%)",
+                  background: "var(--ep-s2)",
                   border: "1px solid rgba(var(--ep-accent-rgb),0.1)",
                   borderRadius: 12,
                   cursor: "pointer",

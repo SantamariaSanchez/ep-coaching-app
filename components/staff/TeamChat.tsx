@@ -104,7 +104,7 @@ export default function TeamChat({
                   style={{
                     padding: "8px 12px",
                     borderRadius: 14,
-                    background: mine ? "linear-gradient(135deg, var(--ep-accent-2), var(--ep-accent))" : "rgba(var(--ep-ink-rgb),0.06)",
+                    background: mine ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.06)",
                     border: mine ? "none" : "1px solid rgba(var(--ep-ink-rgb),0.08)",
                     color: "var(--ep-ink)",
                     fontSize: 13,

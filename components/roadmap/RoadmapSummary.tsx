@@ -125,7 +125,7 @@ export function ObjectiveCard({
   return (
     <div
       style={{
-        background: "linear-gradient(135deg, var(--ep-s3) 0%, var(--ep-bg) 100%)",
+        background: "var(--ep-s2)",
         border: `1px solid ${obj.is_achieved ? "rgba(var(--ep-ok-rgb),0.2)" : "rgba(var(--ep-accent-rgb),0.12)"}`,
         borderRadius: 12,
         padding: 16,
