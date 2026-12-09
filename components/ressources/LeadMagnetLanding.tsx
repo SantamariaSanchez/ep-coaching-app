@@ -90,7 +90,6 @@ function AppCta({ isLoggedIn, isCoach }: { isLoggedIn: boolean; isCoach: boolean
         textAlign: "center",
       }}
     >
-      <Sparkles size={20} style={{ color: "var(--ep-accent)", marginBottom: 10 }} />
       {isLoggedIn ? (
         <>
           <p style={{ fontSize: 15, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 6px" }}>
@@ -110,18 +109,23 @@ function AppCta({ isLoggedIn, isCoach }: { isLoggedIn: boolean; isCoach: boolean
       ) : (
         <>
           <p style={{ fontSize: 15, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 6px" }}>
-            {t("Prêt(e) à passer à la vitesse supérieure ?")}
+            {t("Tu sais pas encore ce qui te bloque, toi ?")}
           </p>
           <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.6, margin: "0 0 18px" }}>
-            {t("L'appli EP Coaching va plus loin : suivi nutrition, programme adapté, road map de progression et vrai accompagnement, gratuit pour commencer.")}
+            {t("Six questions, et tu sais si ça vient de ton programme, de ton suivi ou de ton assiette. Et quoi changer en premier.")}
           </p>
           <Link
-            href="/auth/client"
+            href="/diagnostic"
             className="ep-btn-primary"
             style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 48, padding: "0 28px", fontSize: 13 }}
           >
-            {t("Créer mon compte gratuit")}{" "}<ArrowRight size={15} />
+            {t("Faire mon diagnostic")}{" "}<ArrowRight size={15} />
           </Link>
+          <p style={{ fontSize: 12, margin: "14px 0 0" }}>
+            <Link href="/auth/client" style={{ color: "rgba(var(--ep-ink-rgb),0.5)", textDecoration: "underline" }}>
+              {t("Ou crée directement ton compte gratuit")}
+            </Link>
+          </p>
         </>
       )}
     </div>
