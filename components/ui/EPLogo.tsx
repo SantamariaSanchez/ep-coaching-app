@@ -40,11 +40,11 @@ export function EPLogo({ size = "md", showCoaching = true }: EPLogoProps) {
             color: "var(--ep-accent)",
             fontSize: s.dot,
             lineHeight: 1,
-            filter: "drop-shadow(0 0 4px rgba(var(--ep-accent-rgb),0.6))",
           }}>
             ◆
           </span>
           <span
+            className="ep-keep-caps"
             style={{
               fontFamily: "var(--font-montserrat, 'Montserrat'), sans-serif",
               fontWeight: 700,

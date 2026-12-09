@@ -490,13 +490,6 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
   & [class~="bg-red-950/40"] { background-color: #FEF2F2; }
   & [class~="bg-green-800/60"] { background-color: #DCFCE7; }
 
-  & body::before {
-    background:
-      radial-gradient(ellipse 80% 55% at 50% -10%, rgba(var(--ep-accent-rgb), 0.10) 0%, transparent 60%),
-      radial-gradient(ellipse 50% 40% at 105% 85%, rgba(var(--ep-pink-rgb), 0.10) 0%, transparent 55%),
-      var(--ep-page);
-  }
-  & body::after { opacity: 0.015; }
   & img, & video { color-scheme: normal; }
 }
 
@@ -602,7 +595,7 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
 .animate-scale-in   { animation: scaleIn  0.35s cubic-bezier(0.16,1,0.3,1) both; }
 .animate-slide-up   { animation: slideUp  0.35s cubic-bezier(0.16,1,0.3,1) both; }
 .animate-slide-in   { animation: slideIn  0.30s ease both; }
-.animate-pulse-glow { animation: pulseGlow 2.8s ease infinite; }
+.animate-pulse-glow { animation: none; }
 .animate-badge-pop  { animation: badgePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 
 .stagger-1 { animation-delay: 0.06s; }
@@ -650,39 +643,17 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     overscroll-behavior-y: contain;
   }
 
-  /* ── Atmospheric ambient background (identité de marque : noir profond +
-     brume rouge) ── */
+  /* Fond uni (2026-12-09) : les 5 halos rouges flous faisaient « design
+     généré ». L'identité tient dans la couleur et la typo, pas dans la brume. */
   body::before {
     content: '';
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    background:
-      /* Main top-center signature glow */
-      radial-gradient(ellipse 80% 60% at 50% -8%,   rgba(var(--ep-accent-rgb), 0.32)  0%,  transparent 60%),
-      /* Top-left side orb */
-      radial-gradient(ellipse 55% 45% at -5% 20%,   rgba(var(--ep-accent-2-rgb), 0.25)  0%,  transparent 55%),
-      /* Bottom-right corner orb */
-      radial-gradient(ellipse 50% 40% at 108% 88%,  rgba(var(--ep-accent-rgb), 0.20)  0%,  transparent 52%),
-      /* Mid-screen warm depth */
-      radial-gradient(ellipse 70% 35% at 50% 55%,   rgba(var(--ep-s4-rgb), 0.40)   0%,  transparent 68%),
-      /* Bottom-left subtle */
-      radial-gradient(ellipse 40% 30% at 10% 92%,   rgba(var(--ep-line-rgb), 0.12)  0%,  transparent 50%),
-      var(--ep-page);
+    background: var(--ep-page);
   }
 
-  /* ── Grain film ── */
-  body::after {
-    content: '';
-    position: fixed;
-    inset: -10%;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-    opacity: 0.03;
-    pointer-events: none;
-    z-index: 9999;
-    animation: grain 0.65s steps(2) infinite;
-  }
 
   input, select, textarea { font-size: max(16px, 1em); }
 
@@ -711,99 +682,39 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
 
   /* ────────────────────────────── CARDS ─────────────────────────────────── */
 
+  /* Cartes sobres (2026-12-09) : aplat + filet neutre. Plus de verre
+     dépoli, de liseré dégradé ni d'ombre portée lumineuse. */
   .ep-card {
-    background: var(--ep-glass);
-    backdrop-filter: var(--blur-card);
-    -webkit-backdrop-filter: var(--blur-card);
-    border: 1px solid rgba(var(--ep-accent-rgb), 0.13);
-    border-radius: var(--radius-lg);
+    background: var(--ep-s2);
+    border: 1px solid rgba(var(--ep-ink-rgb), 0.08);
+    border-radius: var(--radius-md);
     position: relative;
     overflow: hidden;
-    transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
-    box-shadow:
-      inset 0 1px 0 rgba(var(--ep-hi-rgb), 0.05),
-      inset 0 0 0 1px rgba(var(--ep-accent-rgb), 0.06),
-      0 4px 32px rgba(var(--ep-shade-rgb), 0.45);
-  }
-  .ep-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 10%; right: 10%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(var(--ep-accent-rgb), 0.45), transparent);
-    pointer-events: none;
+    transition: border-color 0.2s, transform 0.16s var(--ep-ease-out);
   }
   @media (hover: hover) and (pointer: fine) {
-    /* Sans ce garde-fou, :hover se déclenche au tap sur mobile — usage
-       principal de cette appli en PWA installée — et la carte reste
-       "soulevée" jusqu'au tap suivant plutôt que de retomber aussitôt. */
-    .ep-card:hover {
-      border-color: rgba(var(--ep-accent-rgb), 0.28);
-      transform: translateY(-2px);
-      box-shadow:
-        inset 0 1px 0 rgba(var(--ep-hi-rgb), 0.07),
-        0 16px 48px rgba(var(--ep-shade-rgb), 0.55),
-        0 0 40px rgba(var(--ep-line-rgb), 0.06);
+    a.ep-card:hover, button.ep-card:hover {
+      border-color: rgba(var(--ep-ink-rgb), 0.18);
     }
   }
-  /* Beaucoup de .ep-card sont en réalité des <Link> (lignes de liste,
-     raccourcis) — celles qui ne le sont pas ne reçoivent jamais d'event de
-     pression, donc cette règle est sans risque pour les cartes statiques. */
   a.ep-card:active, button.ep-card:active {
     transform: scale(0.985);
   }
 
   .ep-card-highlighted {
-    background: rgba(var(--ep-s1-rgb), 0.72);
-    backdrop-filter: var(--blur-card);
-    -webkit-backdrop-filter: var(--blur-card);
-    border: 1px solid rgba(var(--ep-accent-rgb), 0.32);
-    border-radius: var(--radius-lg);
+    background: var(--ep-s2);
+    border: 1px solid rgba(var(--ep-accent-rgb), 0.45);
+    border-radius: var(--radius-md);
     position: relative;
     overflow: hidden;
-    box-shadow:
-      0 0 60px rgba(var(--ep-accent-rgb), 0.08),
-      inset 0 1px 0 rgba(var(--ep-accent-rgb), 0.2),
-      0 6px 32px rgba(var(--ep-shade-rgb), 0.5);
-  }
-  .ep-card-highlighted::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(var(--ep-accent-rgb), 0.9), transparent);
-    pointer-events: none;
   }
 
   .ep-card-hero {
-    background: rgba(var(--ep-s3-rgb), 0.65);
-    backdrop-filter: blur(32px);
-    -webkit-backdrop-filter: blur(32px);
-    border: 1px solid rgba(var(--ep-accent-rgb), 0.18);
-    border-radius: var(--radius-xl);
+    background: var(--ep-s1);
+    border: 1px solid rgba(var(--ep-ink-rgb), 0.10);
+    border-radius: var(--radius-lg);
     position: relative;
     overflow: hidden;
-    box-shadow:
-      inset 0 1px 0 rgba(var(--ep-hi-rgb), 0.05),
-      inset 0 -1px 0 rgba(var(--ep-accent-rgb), 0.05),
-      0 12px 48px rgba(var(--ep-shade-rgb), 0.55),
-      0 0 80px rgba(var(--ep-line-rgb), 0.05);
-  }
-  .ep-card-hero::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 15%; right: 15%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(var(--ep-accent-rgb), 0.6), transparent);
-    pointer-events: none;
-  }
-  .ep-card-hero::after {
-    content: '';
-    position: absolute;
-    top: -120px; right: -100px;
-    width: 320px; height: 320px;
-    background: radial-gradient(circle, rgba(var(--ep-line-rgb), 0.15) 0%, transparent 70%);
-    pointer-events: none;
   }
 
   /* Cartes des formules coach (components/coach/CoachPlanCards.tsx) : une
@@ -819,12 +730,11 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
   }
 
   .ep-card-flat {
-    background: rgba(var(--ep-bg-rgb), 0.90);
-    border: 1px solid rgba(var(--ep-accent-rgb), 0.10);
-    border-radius: var(--radius-lg);
+    background: var(--ep-s2);
+    border: 1px solid rgba(var(--ep-ink-rgb), 0.06);
+    border-radius: var(--radius-md);
     position: relative;
     overflow: hidden;
-    box-shadow: inset 0 1px 0 rgba(var(--ep-hi-rgb), 0.03);
   }
 
   /* Message row (CSS-only hover, no JS event handlers) */
@@ -849,10 +759,8 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
   /* ────────────────────────────── INPUTS ─────────────────────────────────── */
 
   .ep-input {
-    background: rgba(var(--ep-shade-rgb), 0.50);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(var(--ep-accent-rgb), 0.14);
+    background: var(--ep-s2);
+    border: 1px solid rgba(var(--ep-ink-rgb), 0.12);
     border-radius: var(--radius-sm);
     color: var(--ep-light);
     padding: 14px 16px;
@@ -865,78 +773,50 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
   .ep-input:focus {
     outline: none;
     border-color: var(--ep-red);
-    box-shadow: 0 0 0 3px rgba(var(--ep-accent-rgb), 0.12), 0 4px 20px rgba(var(--ep-shade-rgb), 0.35);
-    background: rgba(var(--ep-page-rgb), 0.65);
+    box-shadow: 0 0 0 3px rgba(var(--ep-accent-rgb), 0.14);
   }
-  .ep-input::placeholder { color: rgba(var(--ep-ink-rgb), 0.16); }
+  .ep-input::placeholder { color: rgba(var(--ep-ink-rgb), 0.40); }
 
   /* ────────────────────────────── BUTTONS ─────────────────────────────────── */
 
+  /* Boutons (2026-12-09) : aplat de couleur, texte en casse normale.
+     Plus de dégradé, de halo rouge ni de reflet qui balaie au survol. */
   .ep-btn-primary {
-    background: linear-gradient(135deg, var(--ep-accent) 0%, var(--ep-accent-2) 100%);
-    color: #FFF8F8;
+    background: var(--ep-accent);
+    color: #FFFFFF;
     border: none;
-    border-radius: var(--radius-sm);
-    padding: 13px 24px;
+    border-radius: 12px;
+    padding: 14px 22px;
     font-family: var(--font-montserrat, 'Montserrat'), sans-serif;
-    font-weight: 800;
-    font-size: 12px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
     cursor: pointer;
-    /* Propriétés explicites, pas "all" : "all" force le navigateur à
-       surveiller chaque propriété CSS pour un changement, plus cher, et
-       transitionne aussi des propriétés qu'on ne veut pas voir glisser
-       (ex. un changement de couleur de texte hérité). */
-    transition: transform 0.16s var(--ep-ease-out), filter 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.16s var(--ep-ease-out), background 0.15s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    box-shadow:
-      0 4px 24px rgba(var(--ep-accent-rgb), 0.35),
-      inset 0 1px 0 rgba(var(--ep-hi-rgb), 0.12),
-      inset 0 -1px 0 rgba(var(--ep-shade-rgb), 0.2);
     position: relative;
-    overflow: hidden;
-  }
-  .ep-btn-primary::before {
-    content: '';
-    position: absolute;
-    top: 0; left: -100%;
-    width: 100%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
-    transition: left 0.45s ease;
   }
   @media (hover: hover) and (pointer: fine) {
-    .ep-btn-primary:hover::before { left: 100%; }
-    .ep-btn-primary:hover {
-      filter: brightness(1.15);
-      box-shadow: 0 8px 32px rgba(var(--ep-accent-rgb), 0.50), inset 0 1px 0 rgba(var(--ep-hi-rgb), 0.14);
-      transform: translateY(-2px);
-    }
+    .ep-btn-primary:hover { background: var(--ep-accent-2); }
   }
-  /* scale(0.97) au clic : le retour tactile qui manquait sur CE bouton
-     partagé par toute l'appli — sans ça un tap ne "sent" jamais que
-     l'interface a bien entendu l'utilisateur. */
   .ep-btn-primary:active  { transform: scale(0.97); }
-  .ep-btn-primary:disabled{ opacity: 0.38; cursor: not-allowed; transform: none; box-shadow: none; }
+  .ep-btn-primary:disabled{ opacity: 0.4; cursor: not-allowed; transform: none; }
 
   .ep-btn-secondary {
-    background: rgba(var(--ep-accent-rgb), 0.07);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    color: rgba(var(--ep-ink-rgb), 0.70);
-    border: 1px solid rgba(var(--ep-accent-rgb), 0.20);
-    border-radius: var(--radius-sm);
-    padding: 12px 24px;
+    background: transparent;
+    color: var(--ep-ink);
+    border: 1px solid rgba(var(--ep-ink-rgb), 0.18);
+    border-radius: 12px;
+    padding: 13px 22px;
     font-family: var(--font-montserrat, 'Montserrat'), sans-serif;
-    font-weight: 700;
-    font-size: 12px;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.01em;
     cursor: pointer;
-    transition: transform 0.16s var(--ep-ease-out), border-color 0.2s ease, color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.16s var(--ep-ease-out), border-color 0.15s ease, background 0.15s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -944,19 +824,15 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
   }
   @media (hover: hover) and (pointer: fine) {
     .ep-btn-secondary:hover {
-      border-color: rgba(var(--ep-accent-rgb), 0.50);
-      color: var(--ep-ink);
-      background: rgba(var(--ep-accent-rgb), 0.13);
-      box-shadow: 0 0 24px rgba(var(--ep-accent-rgb), 0.12);
+      border-color: rgba(var(--ep-ink-rgb), 0.35);
+      background: rgba(var(--ep-ink-rgb), 0.04);
     }
   }
   .ep-btn-secondary:active { transform: scale(0.97); }
 
   .ep-btn-icon {
-    background: rgba(var(--ep-hi-rgb), 0.04);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(var(--ep-accent-rgb), 0.12);
+    background: transparent;
+    border: 1px solid rgba(var(--ep-ink-rgb), 0.12);
     border-radius: var(--radius-sm);
     color: rgba(var(--ep-ink-rgb), 0.45);
     display: inline-flex;
@@ -967,8 +843,8 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
   }
   @media (hover: hover) and (pointer: fine) {
     .ep-btn-icon:hover {
-      background: rgba(var(--ep-accent-rgb), 0.12);
-      border-color: rgba(var(--ep-accent-rgb), 0.30);
+      background: rgba(var(--ep-ink-rgb), 0.06);
+      border-color: rgba(var(--ep-ink-rgb), 0.25);
       color: var(--ep-light);
     }
   }
@@ -985,14 +861,9 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     border: 1px solid rgba(var(--ep-accent-rgb), 0.30);
     border-radius: 20px;
     padding: 3px 11px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 600;
     display: inline-block;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow: inset 0 1px 0 rgba(var(--ep-accent-rgb), 0.2);
   }
   .ep-badge-green {
     background: rgba(var(--ep-ok-rgb), 0.10);
@@ -1000,10 +871,8 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     border: 1px solid rgba(var(--ep-ok-rgb), 0.22);
     border-radius: 20px;
     padding: 3px 11px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 600;
     display: inline-block;
   }
   .ep-badge-orange {
@@ -1012,10 +881,8 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     border: 1px solid rgba(251,146,60,0.22);
     border-radius: 20px;
     padding: 3px 11px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 600;
     display: inline-block;
   }
   .ep-badge-amber {
@@ -1024,10 +891,8 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     border: 1px solid rgba(var(--ep-warn-rgb), 0.22);
     border-radius: 20px;
     padding: 3px 11px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 600;
     display: inline-block;
   }
   .ep-badge-subtle {
@@ -1036,30 +901,27 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     border: 1px solid rgba(var(--ep-ink-rgb), 0.10);
     border-radius: 20px;
     padding: 3px 11px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 600;
     display: inline-block;
   }
 
   /* ────────────────────────────── TYPOGRAPHY ─────────────────────────────── */
 
+  /* Titres de section (2026-12-09) : fini les micro-majuscules rouges
+     espacées, marque n°1 d'une interface générée. Casse normale, lisible. */
   .ep-section-title {
-    font-size: 10px;
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(var(--ep-accent-rgb), 0.65);
-    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+    color: var(--ep-strong);
+    margin-bottom: 10px;
     display: block;
   }
   .ep-label {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgba(var(--ep-ink-rgb), 0.28);
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(var(--ep-ink-rgb), 0.62);
   }
   .ep-metric-value {
     font-size: 42px;
@@ -1238,47 +1100,15 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     position: relative;
     display: inline-block;
   }
-  .ep-logo-glow::before {
-    content: '';
-    position: absolute;
-    inset: -40px;
-    background: radial-gradient(ellipse 80% 80% at 50% 50%, rgba(var(--ep-accent-rgb), 0.22) 0%, transparent 70%);
-    pointer-events: none;
-    z-index: -1;
-  }
 
   /* ────────────────────────────── AUTH CARD ─────────────────────────────── */
 
   .ep-auth-card {
-    background: rgba(var(--ep-s3-rgb), 0.75);
-    backdrop-filter: blur(40px);
-    -webkit-backdrop-filter: blur(40px);
-    border: 1px solid rgba(var(--ep-accent-rgb), 0.16);
-    border-radius: var(--radius-xl);
-    box-shadow:
-      inset 0 1px 0 rgba(var(--ep-hi-rgb), 0.04),
-      inset 0 0 0 1px rgba(var(--ep-accent-rgb), 0.05),
-      0 32px 80px rgba(var(--ep-shade-rgb), 0.70),
-      0 0 120px rgba(var(--ep-line-rgb), 0.08);
+    background: var(--ep-s2);
+    border: 1px solid rgba(var(--ep-ink-rgb), 0.08);
+    border-radius: var(--radius-lg);
     position: relative;
     overflow: hidden;
-  }
-  .ep-auth-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 20%; right: 20%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(var(--ep-accent-rgb), 0.7), transparent);
-    pointer-events: none;
-  }
-  .ep-auth-card::after {
-    content: '';
-    position: absolute;
-    top: -80px; left: 50%;
-    transform: translateX(-50%);
-    width: 240px; height: 240px;
-    background: radial-gradient(circle, rgba(var(--ep-accent-2-rgb), 0.14) 0%, transparent 70%);
-    pointer-events: none;
   }
 
   /* ────────────────────────────── TYPOGRAPHIE ────────────────────────────── */
@@ -1422,7 +1252,6 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     transform: none;
   }
   .animate-badge-pop { animation: none; opacity: 1; }
-  body::after { animation: none; }
   html { scroll-behavior: auto; }
 }
 
@@ -1455,7 +1284,6 @@ html[data-reduce-motion="true"] .ep-press:active {
   transform: none;
 }
 html[data-reduce-motion="true"] .animate-badge-pop { animation: none; opacity: 1; }
-html[data-reduce-motion="true"] body::after { animation: none; }
 html[data-reduce-motion="true"] { scroll-behavior: auto; }
 
 /* Taille du texte : le zoom à deux doigts est coupé (viewport
@@ -1527,7 +1355,7 @@ html.ep-native .ep-selectable {
   font-size: 15px; font-weight: 700; letter-spacing: -0.005em; cursor: pointer;
   transition: transform 0.12s var(--ep-ease-out), opacity 0.15s, box-shadow 0.15s;
 }
-.ep-social-btn:hover { box-shadow: 0 6px 24px rgba(var(--ep-accent-rgb), 0.22); }
+.ep-social-btn:hover { filter: brightness(0.96); }
 .ep-social-btn:active { transform: scale(0.98); }
 .ep-social-btn:focus-visible { outline: 2px solid var(--ep-accent); outline-offset: 3px; }
 .ep-social-btn:disabled { opacity: 0.6; cursor: default; }
@@ -1543,7 +1371,7 @@ html.ep-native .ep-selectable {
   color: var(--ep-ink); background: rgba(var(--ep-accent-rgb), 0.1);
   border: 1px solid rgba(var(--ep-accent-rgb), 0.3);
 }
-.ep-social-sep { display: flex; align-items: center; gap: 12px; margin: 16px 0 2px; color: rgba(var(--ep-ink-rgb), 0.5); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; }
+.ep-social-sep { display: flex; align-items: center; gap: 12px; margin: 16px 0 2px; color: rgba(var(--ep-ink-rgb), 0.5); font-size: 13px; font-weight: 600; }
 .ep-social-sep::before, .ep-social-sep::after { content: ""; flex: 1; height: 1px; background: rgba(var(--ep-ink-rgb), 0.14); }
 @media (prefers-reduced-motion: reduce) { .ep-social-spin { animation-duration: 1.6s; } .ep-social-btn:active { transform: none; } }
 
@@ -1571,3 +1399,22 @@ html.ep-native .ep-selectable {
 .ep-topbar-logo > div { flex-direction: row !important; }
 .ep-topbar-cta { justify-self: end; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 12px; background: var(--ep-accent); color: var(--ep-strong); font-size: 13.5px; font-weight: 800; text-decoration: none; }
 .ep-topbar-back:focus-visible, .ep-topbar-cta:focus-visible, .ep-topbar-logo:focus-visible { outline: 2px solid var(--ep-accent); outline-offset: 2px; }
+
+/* ── Sobriété typographique (2026-12-09) ──────────────────────────────────
+   Retour d'Emmanuel : « le design est toujours IA ». Le marqueur n°1 : des
+   centaines de micro-titres en MAJUSCULES très espacées (souvent rouges,
+   9 à 11px). Plutôt que réécrire ~1 700 occurrences d'un coup, cette règle
+   les ramène tous en casse normale, lisible. Les écrans retouchés à la main
+   enlèvent ensuite les classes à la source. Exception : .ep-keep-caps
+   (logo). Les styles inline (style={{ textTransform: "uppercase" }}) sont
+   visés par sélecteur d'attribut (React écrit « text-transform:uppercase »
+   sans espace au rendu serveur), d'où le !important. */
+.uppercase[class*="tracking-"]:not(.ep-keep-caps),
+[style*="uppercase"][style*="letter-spacing"]:not(.ep-keep-caps) {
+  text-transform: none !important;
+  letter-spacing: -0.005em !important;
+}
+.uppercase[class*="tracking-"]:is([class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"]):not(.ep-keep-caps),
+[style*="uppercase"][style*="letter-spacing"]:is([style*="font-size:9px"], [style*="font-size:10px"], [style*="font-size:11px"], [style*="font-size: 9px"], [style*="font-size: 10px"], [style*="font-size: 11px"]):not(.ep-keep-caps) {
+  font-size: 12.5px !important;
+}

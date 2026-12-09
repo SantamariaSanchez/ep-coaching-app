@@ -28,11 +28,9 @@ const inputStyle: React.CSSProperties = {
 
 const labelStyle: React.CSSProperties = {
   display: "block",
-  fontSize: 10,
-  fontWeight: 700,
-  letterSpacing: "0.18em",
-  textTransform: "uppercase",
-  color: "rgba(var(--ep-accent-rgb),0.8)",
+  fontSize: 13,
+  fontWeight: 600,
+  color: "rgba(var(--ep-ink-rgb),0.75)",
   marginBottom: 7,
 };
 

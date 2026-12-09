@@ -5,7 +5,7 @@ import { requestPasswordReset } from "@/app/auth/password-reset-action";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Suspense, useActionState, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, Heart } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { EPLogo } from "@/components/ui/EPLogo";
 import SocialAuthButtons from "@/components/auth/SocialAuthButtons";
 import PasswordInput from "@/components/ui/PasswordInput";
@@ -227,12 +227,6 @@ export default function ClientAuthPage() {
         <div className="animate-fade-up" style={{ textAlign: "center", marginBottom: 24 }}>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
             <EPLogo size="md" showCoaching />
-          </div>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-            <Heart size={13} style={{ color: "rgba(var(--ep-accent-rgb),0.7)" }} strokeWidth={2} />
-            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)" }}>
-              {t("Communauté")}
-            </span>
           </div>
         </div>
 
