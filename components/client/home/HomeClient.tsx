@@ -48,8 +48,8 @@ export function HomeStartSession({
     return (
       <Link
         href={doneHref}
-        className="w-full flex items-center justify-center gap-1.5 rounded-xl font-black uppercase tracking-wider"
-        style={{ height: h, fontSize: compact ? 11 : 12.5, color: "var(--ep-ok)", background: "rgba(var(--ep-ok-rgb),0.1)", border: "1px solid rgba(var(--ep-ok-rgb),0.3)", textDecoration: "none" }}
+        className="w-full flex items-center justify-center gap-1.5 rounded-xl font-bold"
+        style={{ height: h, fontSize: compact ? 13 : 15, color: "var(--ep-ok)", background: "rgba(var(--ep-ok-rgb),0.1)", border: "1px solid rgba(var(--ep-ok-rgb),0.3)", textDecoration: "none" }}
       >
         <Check size={compact ? 13 : 15} strokeWidth={3} />
         {t("Séance faite")}
@@ -63,8 +63,8 @@ export function HomeStartSession({
         type="button"
         disabled={loading}
         onClick={() => start({ dayLabel: session.dayLabel, programId: session.programId, muscleGroups: session.muscleGroups })}
-        className="w-full flex items-center justify-center gap-2 rounded-xl font-black uppercase tracking-wider bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) disabled:opacity-50 transition-colors"
-        style={{ height: h, fontSize: compact ? 11 : 12.5, boxShadow: compact ? undefined : "0 0 18px rgba(var(--ep-accent-rgb),0.25)" }}
+        className="w-full flex items-center justify-center gap-2 rounded-xl font-bold bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) disabled:opacity-50 transition-colors"
+        style={{ height: h, fontSize: compact ? 13 : 15 }}
       >
         {loading ? (
           <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />

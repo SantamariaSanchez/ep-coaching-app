@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getT } from "@/lib/i18n-server";
 import { AGENDA_PRESETS, AGENDA_ICON_MAP } from "@/lib/agenda-presets";
 import { KIND_STYLE, formatSteps } from "@/lib/agenda-engine";
-import { withAlpha } from "@/lib/theme-color";
 import { shortHour } from "@/lib/program-week";
 import { dayStrip, minutesLabel, pickNow, type HomeBlock, type HomeDayData, type HomeTodo } from "@/lib/client-home";
 import { HomeStartSession } from "@/components/client/home/HomeClient";
@@ -47,10 +46,12 @@ function IconTile({ icon: Icon, color, size = 34 }: { icon: LucideIcon; color: s
       style={{
         width: size, height: size, borderRadius: 10, flexShrink: 0,
         display: "flex", alignItems: "center", justifyContent: "center",
-        background: withAlpha(color, "1f"), border: `1px solid ${withAlpha(color, "38")}`,
+        background: "rgba(var(--ep-ink-rgb),0.06)",
       }}
     >
-      <Icon size={Math.round(size * 0.47)} strokeWidth={1.9} style={{ color }} />
+      {/* Tuile neutre (2026-12-09) : une couleur par type d'élément faisait
+          « palette générée ». La forme de l'icône suffit à reconnaître. */}
+      <Icon size={Math.round(size * 0.47)} strokeWidth={1.9} style={{ color: color === "var(--ep-accent)" ? color : "rgba(var(--ep-ink-rgb),0.8)" }} />
     </span>
   );
 }
@@ -270,7 +271,7 @@ export async function NowCard({ day, agendaHref = `${C}/agenda` }: { day: HomeDa
     <section className="animate-fade-up stagger-1" style={{ marginBottom: 16 }}>
       <div className="ep-card-hero" style={{ padding: 16 }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
-          <p className="ep-label" style={{ margin: 0, color: "rgba(var(--ep-accent-rgb),0.75)" }}>{t("Ta journée")}</p>
+          <p className="ep-label" style={{ margin: 0 }}>{t("Ta journée")}</p>
           <Link href={agendaHref} style={{ display: "inline-flex", alignItems: "center", gap: 2, fontSize: 11.5, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.5)", textDecoration: "none", minHeight: 24 }}>
             {t("Agenda")}
             <ChevronRight size={13} />
@@ -364,8 +365,8 @@ export async function NowCard({ day, agendaHref = `${C}/agenda` }: { day: HomeDa
 
 function MiniHead({ icon: Icon, label, color }: { icon: LucideIcon; label: string; color: string }) {
   return (
-    <p style={{ margin: "0 0 8px", display: "flex", alignItems: "center", gap: 6, fontSize: 10, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.45)" }}>
-      <Icon size={13} strokeWidth={2} style={{ color }} />
+    <p style={{ margin: "0 0 8px", display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.62)" }}>
+      <Icon size={14} strokeWidth={2} style={{ color: color === "var(--ep-accent)" ? color : "rgba(var(--ep-ink-rgb),0.62)" }} />
       {label}
     </p>
   );
@@ -477,14 +478,14 @@ export async function NutritionMini({ day, coached = false, habits = false }: { 
             <span style={{ fontSize: 11.5, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.45)", letterSpacing: 0 }}> / {fmt(n.target.kcal)} kcal</span>
           </p>
           <div style={{ margin: "6px 0 8px" }}>
-            <Meter value={n.eaten.kcal} max={n.target.kcal} color="var(--ep-warn)" />
+            <Meter value={n.eaten.kcal} max={n.target.kcal} color="var(--ep-accent)" />
           </div>
           {n.target.prot > 0 && (
             <>
               <p style={{ margin: "0 0 4px", fontSize: 11.5, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.6)", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
                 {t("Prot.")} {fmt(n.eaten.prot)} / {fmt(n.target.prot)} g
               </p>
-              <Meter value={n.eaten.prot} max={n.target.prot} color="var(--ep-ok)" height={4} />
+              <Meter value={n.eaten.prot} max={n.target.prot} color="rgba(var(--ep-ink-rgb),0.55)" height={4} />
             </>
           )}
           <p style={{ ...miniMeta, marginTop: "auto", paddingTop: 10, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
@@ -557,7 +558,7 @@ export async function TodoList({ todos }: { todos: HomeTodo[] }) {
                 <IconTile icon={st.icon} color={st.color} size={32} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: 13, fontWeight: 800, lineHeight: 1.3, color: "var(--ep-ink)", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{t(todo.label)}</p>
-                  {todo.sub && <p style={{ margin: "1px 0 0", fontSize: 11.5, color: todo.urgent ? st.color : "rgba(var(--ep-ink-rgb),0.45)", fontWeight: todo.urgent ? 700 : 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t(todo.sub)}</p>}
+                  {todo.sub && <p style={{ margin: "1px 0 0", fontSize: 11.5, color: todo.urgent ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.55)", fontWeight: todo.urgent ? 700 : 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t(todo.sub)}</p>}
                 </div>
                 <ChevronRight size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.25)", flexShrink: 0 }} />
               </Link>
