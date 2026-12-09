@@ -94,6 +94,10 @@ const PATTERNS: Pattern[] = [
     re: /\ble plus fou,? c['’]est\b|\bc['’]est dingue\b/gi,
     why: "« Le plus fou, c'est » / « c'est dingue » : formule d'IA pour relancer, raconte directement la suite",
   },
+  {
+    re: /\breste sous cette vid[ée]o\b/gi,
+    why: "« Reste sous cette vidéo » : consigne lourde dans le CTA, garde un seul geste (commente le mot)",
+  },
 ];
 
 /** Tics d'IA trouvés dans un texte (un seul signalement par passage). */

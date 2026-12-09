@@ -27,6 +27,7 @@ test("tics d'IA : les tournures signalées par Emmanuel sont trouvées", () => {
     "Autrement dit, tu t'arrêtes trop tôt.",
     "Ça brûle.\nMaintenant, tu veux perdre du gras.",
     "Mais le plus fou, c'est que ça marche.",
+    "Commente 762, reste sous cette vidéo et je t'envoie le guide.",
   ];
   for (const c of cas) assert.ok(findAiTics(c).length > 0, c);
 });
