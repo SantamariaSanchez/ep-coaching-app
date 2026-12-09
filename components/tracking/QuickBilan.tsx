@@ -357,7 +357,7 @@ export default function QuickBilan(props: QuickBilanProps) {
     }
   };
 
-  const message = props.tone === "encourageant" ? t("Bravo, c'est fait. Chaque jour compte.") : props.doneNote ?? t("Bilan du jour terminé.");
+  const message = props.tone === "encourageant" ? t("C'est noté pour aujourd'hui.") : props.doneNote ?? t("Bilan du jour terminé.");
   const saveLabel = status === "saving" ? t("Enregistrement…")
     : dirty ? (complete ? t("Enregistrer le bilan") : t("Enregistrer pour l'instant"))
     : status === "saved" ? t("Enregistré") : t("Rien à enregistrer");

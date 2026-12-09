@@ -747,7 +747,7 @@ export function PlanBuilder({
     return (
       <div className="flex flex-col items-center gap-3 py-10">
         <CheckCircle2 size={40} className="text-green-400" />
-        <p className="text-sm font-bold text-(--ep-strong)">{tr("Plan activé avec succès !")}</p>
+        <p className="text-sm font-bold text-(--ep-strong)">{tr("Plan activé.")}</p>
         <button onClick={() => setSuccess(false)} className="text-xs text-(--ep-accent) hover:underline">
           {tr("Créer un autre plan")}
         </button>

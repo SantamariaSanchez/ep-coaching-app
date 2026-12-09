@@ -632,7 +632,7 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
     category: "anniversaire",
     name: "Anniversaire EP Coaching (marque)",
     subject: "EP Coaching fête un anniversaire",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>EP Coaching fête un anniversaire aujourd'hui. L'occasion de te remercier de faire partie de cette aventure, que tu sois client depuis le premier jour ou récemment arrivé.</p><p>Merci pour ta confiance.</p>",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>EP Coaching fête un anniversaire aujourd'hui. Que tu sois là depuis le début ou depuis la semaine dernière, merci d'être là.</p>",
   },
 
   // ─────────────────────────── PAIEMENT ───────────────────────────

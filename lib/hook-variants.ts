@@ -56,7 +56,7 @@ export const HOOK_VARIANTS: Record<string, string[]> = {
   "49949752": ["Une minute dure une heure sur l'écran du tapis de course.", "Trois astuces pour que ton cardio passe plus vite.", "Le jour où tu as hâte de ton cardio, tu as gagné."],
   ed61866b: ["Dix kilos garantis en deux mois ? Celui qui te le promet, méfie-toi.", "Ce que je te garantis, c'est un cadre.", "Ton résultat dépend de ce que tu coches cette semaine."],
   "49995cfe": ["Enrhumé : au-dessus ou en dessous du cou ?", "Trois jours de repos ne t'ont jamais fait perdre tes progrès.", "Forcer avec de la fièvre peut te coûter bien plus."],
-  f2588460: ["Plus deux kilos après un resto ? Fais le calcul avant de paniquer.", "Un kilo de gras, c'est 7 700 calories en trop.", "Un écart ne te fait pas grossir. La panique d'après, si."],
+  f2588460: ["Plus deux kilos après un resto ? Fais le calcul avant de paniquer.", "Un kilo de gras, c'est 7 700 calories en trop.", "Après un écart, le pire réflexe, c'est de tout lâcher."],
   "4ae4376e": ["Tes bras brûlent au tirage et ton dos rien ? Regarde tes mains.", "Pense coudes, pas mains.", "Si tes avant-bras lâchent avant ton dos, c'est ta prise qui arrête ta série."],
   "5ae3e254": ["Tu te vois tous les jours dans le miroir, donc tu ne vois rien.", "Vu de ton suivi, ton tour de taille a peut-être déjà perdu deux centimètres.", "Mesures et photos, même jour, même heure, chaque semaine."],
   "92e3978b": ["Épaules enroulées, dos rond, tête en avant ? Ça se rééduque.", "Pour chaque série de développé couché, une série de tirage.", "Dix minutes, trois fois par semaine, pour ta posture."],

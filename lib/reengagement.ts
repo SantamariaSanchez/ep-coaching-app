@@ -149,7 +149,7 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
         pushBody: "2 minutes pour voir où tu en es vraiment.",
         pushUrl: "/dashboard/client",
         html: wrapBrandedEmail(`
-          <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi} 👋</h2>
+          <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi}</h2>
           <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Tu as créé ton compte, et je ne t'ai pas encore montré grand-chose. Je répare ça tout de suite, sans rien te demander en retour.</p>
           ${goalLine}
           ${guideBlock(guide, appUrl)}
@@ -168,7 +168,7 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
         pushUrl: guide ? `/ressources/${encodeURIComponent(guide.slug)}` : "/dashboard/client",
         html: wrapBrandedEmail(`
           <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi}</h2>
-          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">La plupart des gens qui décrochent au début ne manquent pas de motivation. Ils manquent d'un point de repère : ils ne savent pas si ce qu'ils font marche, donc ils arrêtent.</p>
+          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Au début, la plupart des gens qui décrochent ont un seul souci : ils savent pas si ce qu'ils font marche. Du coup, ils arrêtent.</p>
           <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">C'est exactement le trou que ton espace remplit : un chiffre de départ, puis une comparaison honnête semaine après semaine.</p>
           ${guideBlock(guide, appUrl)}
           ${ctaBlock(appUrl, "Poser mon point de départ", "/dashboard/client/bilan")}
@@ -204,7 +204,7 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
         pushUrl: "/dashboard/client/messages",
         html: wrapBrandedEmail(`
           <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi}</h2>
-          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Tu t'es inscrit et tu n'es pas revenu. Je ne le prends pas mal, mais j'aimerais comprendre, parce que si quelque chose ne va pas dans l'appli je préfère le corriger.</p>
+          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Tu as créé ton compte, et depuis, plus de nouvelles. Je le prends pas mal, mais j'aimerais comprendre, parce que si quelque chose ne va pas dans l'appli je préfère le corriger.</p>
           <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Réponds juste à cet email en un mot si tu veux : trop compliqué, pas le temps, pas ce que j'attendais, autre chose. Ça prend dix secondes et ça m'aide énormément.</p>
           ${guideBlock(guide, appUrl)}
           ${ctaBlock(appUrl, "M'écrire dans l'appli", "/dashboard/client/messages")}

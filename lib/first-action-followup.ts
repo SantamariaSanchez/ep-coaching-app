@@ -111,7 +111,7 @@ export function buildFollowupMessage(ctx: FollowupContext): FollowupMessage {
     pushBody: next.pitch,
     pushUrl: next.href,
     html: wrapBrandedEmail(`
-      <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi} 👋</h2>
+      <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi}</h2>
       ${doneLine}
       <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Un geste isolé ne change rien, c'est la répétition qui construit une habitude. La suite logique aujourd'hui :</p>
       <div style="background:#1f0101;border:1px solid rgba(137,4,4,0.35);border-radius:12px;padding:16px;margin:0 0 20px;">
