@@ -134,7 +134,7 @@ export default function ProfileSetupStep({
                 maxLength={280}
                 style={{
                   width: "100%", background: "rgba(var(--ep-shade-rgb),0.4)", border: "1px solid rgba(var(--ep-accent-rgb),0.15)",
-                  borderRadius: 8, color: "var(--ep-ink)", padding: "11px 14px", fontFamily: "var(--font-montserrat,'Montserrat'),sans-serif",
+                  borderRadius: 8, color: "var(--ep-ink)", padding: "11px 14px", fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
                   fontWeight: 500, fontSize: 14, outline: "none", resize: "none",
                 }}
               />
@@ -152,7 +152,7 @@ export default function ProfileSetupStep({
                 placeholder={t("tonpseudo")} aria-label={t("tonpseudo")}
                 style={{
                   width: "100%", background: "rgba(var(--ep-shade-rgb),0.4)", border: "1px solid rgba(var(--ep-accent-rgb),0.15)",
-                  borderRadius: 8, color: "var(--ep-ink)", padding: "11px 14px", fontFamily: "var(--font-montserrat,'Montserrat'),sans-serif",
+                  borderRadius: 8, color: "var(--ep-ink)", padding: "11px 14px", fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
                   fontWeight: 500, fontSize: 14, outline: "none",
                 }}
               />

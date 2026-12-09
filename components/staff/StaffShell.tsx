@@ -172,7 +172,7 @@ export default function StaffShell({
           <EPLogo size="sm" showCoaching />
           {unlocked && isDesktop === true && <NotificationBell variant="desktop" />}
         </div>
-        <div style={{ padding: "10px 12px", borderRadius: 12, background: "rgba(var(--ep-accent-rgb),0.06)", border: "1px solid rgba(var(--ep-line-rgb),0.3)", marginBottom: 16 }}>
+        <div style={{ padding: "10px 12px", borderRadius: 12, background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-line-rgb),0.3)", marginBottom: 16 }}>
           <p style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: poleColor, margin: "0 0 3px" }}>{poleName}</p>
           <p style={{ fontSize: 13, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 2px", lineHeight: 1.25 }}>{roleTitle}</p>
           <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)", margin: 0 }}>{fullName}</p>

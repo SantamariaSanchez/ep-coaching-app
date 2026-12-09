@@ -77,7 +77,7 @@ export default function ScreenshotFill({ onValues }: { onValues: (values: Screen
   }
 
   return (
-    <div style={{ marginBottom: 12, padding: "10px 12px", borderRadius: 10, border: "1px dashed rgba(var(--ep-accent-rgb),0.45)", background: "rgba(var(--ep-accent-rgb),0.05)" }}>
+    <div style={{ marginBottom: 12, padding: "10px 12px", borderRadius: 10, border: "1px dashed rgba(var(--ep-accent-rgb),0.45)", background: "rgba(var(--ep-ink-rgb),0.05)" }}>
       <input
         ref={inputRef}
         type="file"

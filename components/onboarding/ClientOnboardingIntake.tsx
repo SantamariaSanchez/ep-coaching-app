@@ -228,7 +228,7 @@ function PhotoSlot({
           onClick={() => ref.current?.click()}
           style={{
             width: "100%", height: 140, borderRadius: 12, border: "1px dashed rgba(var(--ep-accent-rgb),0.35)",
-            background: "rgba(var(--ep-accent-rgb),0.04)", display: "flex", flexDirection: "column", alignItems: "center",
+            background: "rgba(var(--ep-ink-rgb),0.04)", display: "flex", flexDirection: "column", alignItems: "center",
             justifyContent: "center", gap: 8, cursor: "pointer", color: "rgba(var(--ep-ink-rgb),0.4)",
           }}
         >
@@ -473,7 +473,7 @@ export default function ClientOnboardingIntake() {
                 onClick={() => gymInputRef.current?.click()}
                 style={{
                   height: 140, borderRadius: 12, border: "1px dashed rgba(var(--ep-accent-rgb),0.35)",
-                  background: "rgba(var(--ep-accent-rgb),0.04)", display: "flex", flexDirection: "column", alignItems: "center",
+                  background: "rgba(var(--ep-ink-rgb),0.04)", display: "flex", flexDirection: "column", alignItems: "center",
                   justifyContent: "center", gap: 8, cursor: "pointer", color: "rgba(var(--ep-ink-rgb),0.4)",
                 }}
               >

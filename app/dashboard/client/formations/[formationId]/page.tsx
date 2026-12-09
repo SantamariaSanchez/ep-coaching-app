@@ -244,7 +244,7 @@ export default async function FormationDetailPage({
                     const secPublished = sec.lessons.filter((l) => l.is_published && l.has_video);
                     if (secPublished.length === 0 && sec.lessons.length > 0) {
                       return (
-                        <div key={sec.id} style={{ padding: "10px 18px", borderTop: si > 0 ? "1px solid rgba(var(--ep-accent-rgb),0.05)" : "none" }}>
+                        <div key={sec.id} style={{ padding: "10px 18px", borderTop: si > 0 ? "1px solid rgba(var(--ep-ink-rgb),0.05)" : "none" }}>
                           <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.35)", margin: "0 0 6px" }}>
                             {sec.title}
                           </p>
@@ -257,7 +257,7 @@ export default async function FormationDetailPage({
                     if (secPublished.length === 0) return null;
 
                     return (
-                      <div key={sec.id} style={{ borderTop: si > 0 ? "1px solid rgba(var(--ep-accent-rgb),0.06)" : "none" }}>
+                      <div key={sec.id} style={{ borderTop: si > 0 ? "1px solid rgba(var(--ep-ink-rgb),0.06)" : "none" }}>
                         {/* Section label */}
                         <div style={{ padding: "10px 18px 4px" }}>
                           <p style={{
@@ -279,7 +279,7 @@ export default async function FormationDetailPage({
                           return (
                             <div key={lesson.id}>
                               {li > 0 && (
-                                <div style={{ height: 1, background: "rgba(var(--ep-accent-rgb),0.04)", margin: "0 18px" }} />
+                                <div style={{ height: 1, background: "rgba(var(--ep-ink-rgb),0.04)", margin: "0 18px" }} />
                               )}
                               {isAvailable ? (
                                 <Link

@@ -17,7 +17,7 @@ const inputStyle: React.CSSProperties = {
   borderRadius: 8,
   color: "var(--ep-ink)",
   padding: "11px 14px",
-  fontFamily: "var(--font-montserrat,'Montserrat'),sans-serif",
+  fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
   fontWeight: 500,
   fontSize: 14,
   outline: "none",

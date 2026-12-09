@@ -213,7 +213,7 @@ export default function NotificationBell({
                 style={{
                   display: "block",
                   padding: "10px 14px",
-                  borderBottom: "1px solid rgba(var(--ep-accent-rgb),0.06)",
+                  borderBottom: "1px solid rgba(var(--ep-ink-rgb),0.06)",
                   textDecoration: "none",
                 }}
               >

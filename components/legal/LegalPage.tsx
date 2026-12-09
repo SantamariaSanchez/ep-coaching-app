@@ -69,7 +69,7 @@ export function LegalPage({
 
         <h1
           style={{
-            fontFamily: "var(--font-montserrat,'Montserrat'),sans-serif",
+            fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
             fontWeight: 900,
             fontSize: "clamp(24px, 6vw, 34px)",
             letterSpacing: "-0.03em",

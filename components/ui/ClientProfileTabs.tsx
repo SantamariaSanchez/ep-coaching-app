@@ -703,7 +703,7 @@ export default function ClientProfileTabs({
           <Card title={t("Points & rang")}>
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-bold text-(--ep-strong)">
-                {rank.emoji} {rank.label}
+                {rank.label}
               </span>
               <span className="text-xs text-(--ep-ink)/40">{points}{" "}{t("pts")}</span>
             </div>
@@ -716,7 +716,7 @@ export default function ClientProfileTabs({
                   />
                 </div>
                 <p className="text-[10px] text-(--ep-ink)/35">
-                  {t("Encore")}{" "}{next.minPoints - points}{" "}{t("pts avant")}{" "}{next.emoji} {next.label}
+                  {t("Encore")}{" "}{next.minPoints - points}{" "}{t("pts avant")}{" "}{next.label}
                 </p>
               </>
             )}

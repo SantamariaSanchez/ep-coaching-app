@@ -110,7 +110,7 @@ export default function VideoPlayer({
               padding: "10px 16px",
               borderRadius: 10,
               border: `1px solid ${completed ? "rgba(var(--ep-ok-rgb),0.3)" : "rgba(var(--ep-accent-rgb),0.2)"}`,
-              background: completed ? "rgba(var(--ep-ok-rgb),0.08)" : "rgba(var(--ep-accent-rgb),0.06)",
+              background: completed ? "rgba(var(--ep-ok-rgb),0.08)" : "rgba(var(--ep-ink-rgb),0.06)",
               color: completed ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.5)",
               fontSize: 11,
               fontWeight: 700,

@@ -275,14 +275,14 @@ export default async function LessonPage({
 
             return (
               <div key={l.id}>
-                {i > 0 && <div style={{ height: 1, background: "rgba(var(--ep-accent-rgb),0.05)", margin: "0 16px" }} />}
+                {i > 0 && <div style={{ height: 1, background: "rgba(var(--ep-ink-rgb),0.05)", margin: "0 16px" }} />}
                 {isAvail ? (
                   <Link
                     href={`/dashboard/client/formations/${formationId}/${l.id}`}
                     style={{
                       display: "flex", alignItems: "center", gap: 10,
                       padding: "11px 16px", textDecoration: "none",
-                      background: isCurrent ? "rgba(var(--ep-accent-rgb),0.06)" : "transparent",
+                      background: isCurrent ? "rgba(var(--ep-ink-rgb),0.06)" : "transparent",
                       borderLeft: isCurrent ? "2px solid var(--ep-accent)" : "2px solid transparent",
                     }}
                   >

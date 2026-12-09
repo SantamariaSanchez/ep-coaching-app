@@ -18,6 +18,14 @@ const montserrat = localFont({
   weight: "400 900",
 });
 
+// Inter : police du texte de l'appli (lisibilité des petits corps sur mobile).
+// Montserrat reste pour le logo et quelques titres de marque.
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
+});
+
 const playfair = localFont({
   src: [
     { path: "./fonts/playfair-latin.woff2", style: "normal", weight: "400 700" },
@@ -88,7 +96,7 @@ export default function RootLayout({
     // suppressHydrationWarning : le script de <head> peut poser
     // data-text-scale / data-reduce-motion sur <html> avant l'hydratation
     // (Paramètres > Accessibilité), le DOM doit alors l'emporter.
-    <html lang="fr" className={`${montserrat.variable} ${playfair.variable} h-full`} suppressHydrationWarning>
+    <html lang="fr" className={`${montserrat.variable} ${inter.variable} ${playfair.variable} h-full`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: ACCESSIBILITY_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: AMBIANCE_INIT_SCRIPT }} />

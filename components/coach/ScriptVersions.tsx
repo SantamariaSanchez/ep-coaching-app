@@ -17,7 +17,7 @@ export type ScriptVersionMode = "script" | "points";
 
 const box: React.CSSProperties = {
   marginTop: 10,
-  background: "rgba(var(--ep-accent-rgb),0.06)",
+  background: "rgba(var(--ep-ink-rgb),0.06)",
   border: "1px solid rgba(var(--ep-accent-rgb),0.2)",
   borderRadius: 10,
   padding: "10px 12px",

@@ -242,7 +242,7 @@ export default function CheckinForm({
             semaine, ce qui manque quand on prend juste une photo au hasard. */}
         <div style={{
           display: "flex", alignItems: "flex-start", gap: 8,
-          background: "rgba(var(--ep-accent-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.15)",
+          background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.15)",
           borderRadius: 10, padding: "10px 12px", marginBottom: 14,
         }}>
           <Sparkles size={13} style={{ color: "var(--ep-accent)", flexShrink: 0, marginTop: 1 }} />

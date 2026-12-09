@@ -133,7 +133,7 @@ export default function CoachLoginPage() {
             </div>
             <h1
               style={{
-                fontFamily: "var(--font-montserrat,'Montserrat'),sans-serif",
+                fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
                 fontWeight: 900,
                 fontSize: 26,
                 letterSpacing: "-0.05em",

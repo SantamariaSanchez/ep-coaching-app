@@ -819,7 +819,7 @@ export default function WeeklyAgenda({
     return (
       <div
         className="relative"
-        style={{ height, background: isNowCol ? "rgba(var(--ep-accent-rgb),0.03)" : "transparent", borderLeft: "1px solid rgba(var(--ep-line-rgb),0.12)", cursor: editable ? (editing ? "copy" : "pointer") : "default" }}
+        style={{ height, background: isNowCol ? "rgba(var(--ep-ink-rgb),0.03)" : "transparent", borderLeft: "1px solid rgba(var(--ep-line-rgb),0.12)", cursor: editable ? (editing ? "copy" : "pointer") : "default" }}
         onClick={(e) => {
           if (suppressClickRef.current) {
             suppressClickRef.current = false;
@@ -847,7 +847,7 @@ export default function WeeklyAgenda({
               key={`gap-${g.s}`}
               className="absolute left-0.5 right-0.5 rounded-md flex items-center justify-center gap-1 pointer-events-none"
               // Lecture : un créneau libre reste discret, les blocs passent devant.
-              style={{ top: top + 1, height: Math.max(3, h - 2), border: editing ? "1.5px dashed rgba(var(--ep-accent-rgb),0.35)" : "1px dashed rgba(var(--ep-line-rgb),0.22)", background: editing ? "rgba(var(--ep-accent-rgb),0.04)" : "transparent" }}
+              style={{ top: top + 1, height: Math.max(3, h - 2), border: editing ? "1.5px dashed rgba(var(--ep-accent-rgb),0.35)" : "1px dashed rgba(var(--ep-line-rgb),0.22)", background: editing ? "rgba(var(--ep-ink-rgb),0.04)" : "transparent" }}
             >
               {h >= 18 && (
                 <span className="flex items-center gap-1 text-[10px] font-bold" style={{ color: editing ? "rgba(var(--ep-accent-rgb),0.85)" : "rgba(var(--ep-ink-rgb),0.32)" }}>

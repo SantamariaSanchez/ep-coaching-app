@@ -532,7 +532,7 @@ export default function RoadmapCalendar({
   const totalDays = Math.max(1, diffDaysIso(roadmap.start_date, roadmap.end_date));
 
   return (
-    <div style={{ fontFamily: "var(--font-montserrat, 'Montserrat'), sans-serif" }}>
+    <div style={{ fontFamily: "var(--font-inter, 'Inter'), system-ui, sans-serif" }}>
 
       {/* ── Legend ────────────────────────────────────────────────────────── */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>

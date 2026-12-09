@@ -291,7 +291,7 @@ export default async function AbonnementPage() {
           padding: "20px",
           marginBottom: 28,
           borderRadius: "var(--radius-xl)",
-          background: "rgba(var(--ep-accent-rgb),0.05)",
+          background: "rgba(var(--ep-ink-rgb),0.05)",
           border: "1px solid rgba(var(--ep-accent-rgb),0.16)",
         }}
       >
@@ -396,7 +396,7 @@ export default async function AbonnementPage() {
         <section style={{ marginBottom: 28 }}>
           <div
             style={{
-              background: "rgba(var(--ep-accent-rgb),0.05)",
+              background: "rgba(var(--ep-ink-rgb),0.05)",
               border: "1px solid rgba(var(--ep-accent-rgb),0.18)",
               borderRadius: "var(--radius-xl)",
               padding: "22px 20px",

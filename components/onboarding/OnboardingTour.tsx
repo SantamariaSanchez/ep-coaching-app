@@ -208,7 +208,7 @@ function BenefitCards({ items }: { items: { title: string; body: string }[] }) {
           key={b.title}
           style={{
             padding: "12px 14px", borderRadius: 12,
-            background: "rgba(var(--ep-accent-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.22)",
+            background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.22)",
           }}
         >
           <p style={{ fontSize: 13, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 3px" }}>{b.title}</p>
@@ -248,7 +248,7 @@ function StarterCard({ starter }: { starter: PresetRecommendation }) {
       <div
         style={{
           padding: "14px 16px", borderRadius: 14,
-          background: "rgba(var(--ep-accent-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.22)",
+          background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.22)",
         }}
       >
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 8 }}>

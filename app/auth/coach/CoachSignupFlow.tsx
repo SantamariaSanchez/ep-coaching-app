@@ -15,7 +15,7 @@ const inputStyle: React.CSSProperties = {
   borderRadius: 8,
   color: "var(--ep-ink)",
   padding: "11px 14px",
-  fontFamily: "var(--font-montserrat,'Montserrat'),sans-serif",
+  fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
   fontWeight: 500,
   fontSize: 14,
   outline: "none",
@@ -87,7 +87,7 @@ export default function CoachSignupFlow() {
     <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <div style={{
         padding: "14px 16px", borderRadius: 10,
-        background: "rgba(var(--ep-accent-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.2)",
+        background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.2)",
       }}>
         <p style={{ fontSize: 13, color: "var(--ep-ink)", margin: 0, fontWeight: 700 }}>
           {t("Utilise EP Coaching pour suivre tes propres clients")}

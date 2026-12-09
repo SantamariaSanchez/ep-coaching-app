@@ -85,7 +85,7 @@ function EditableTitle({
           borderRadius: 6,
           color: "var(--ep-ink)",
           padding: "3px 8px",
-          fontFamily: "var(--font-montserrat,'Montserrat'),sans-serif",
+          fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
           outline: "none",
           ...textStyle,
           ...inputStyle,
@@ -188,7 +188,7 @@ function AddItemButton({
           color: "var(--ep-ink)",
           padding: dashed ? "5px 10px" : "7px 14px",
           fontSize: dashed ? 11 : 12,
-          fontFamily: "var(--font-montserrat,'Montserrat'),sans-serif",
+          fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
           outline: "none",
           width: "100%",
           maxWidth: 260,
@@ -582,7 +582,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
             {openModules.has(mod.id) && (
               <div>
                 {mod.sections.map((sec, si) => (
-                  <div key={sec.id} style={{ borderBottom: "1px solid rgba(var(--ep-accent-rgb),0.06)" }}>
+                  <div key={sec.id} style={{ borderBottom: "1px solid rgba(var(--ep-ink-rgb),0.06)" }}>
                     {/* Module header */}
                     <div
                       onClick={() => toggleSection(sec.id)}
@@ -596,9 +596,9 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                         alignItems: "center",
                         justifyContent: "space-between",
                         padding: "10px 18px 10px 28px",
-                        background: "rgba(var(--ep-accent-rgb),0.03)",
+                        background: "rgba(var(--ep-ink-rgb),0.03)",
                         border: "none",
-                        borderBottom: openSections.has(sec.id) ? "1px solid rgba(var(--ep-accent-rgb),0.06)" : "none",
+                        borderBottom: openSections.has(sec.id) ? "1px solid rgba(var(--ep-ink-rgb),0.06)" : "none",
                         cursor: "pointer",
                       }}
                     >
@@ -799,7 +799,7 @@ function LessonEditor({
   return (
     <div style={{
       padding: "10px 18px 10px 36px",
-      borderBottom: "1px solid rgba(var(--ep-accent-rgb),0.04)",
+      borderBottom: "1px solid rgba(var(--ep-ink-rgb),0.04)",
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.18)", fontWeight: 700, width: 18, flexShrink: 0 }}>
@@ -858,7 +858,7 @@ function LessonEditor({
                   color: "var(--ep-ink)",
                   padding: "7px 10px 7px 30px",
                   fontSize: 12,
-                  fontFamily: "var(--font-montserrat,'Montserrat'),sans-serif",
+                  fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
                   outline: "none",
                 }}
               />
@@ -946,7 +946,7 @@ function LessonEditor({
                 style={{
                   width: "100%", background: "rgba(var(--ep-shade-rgb),0.4)", border: "1px solid rgba(var(--ep-hi-rgb),0.07)",
                   borderRadius: 8, color: "var(--ep-ink)", padding: "7px 10px", fontSize: 11.5,
-                  fontFamily: "var(--font-montserrat,'Montserrat'),sans-serif", outline: "none", resize: "vertical",
+                  fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif", outline: "none", resize: "vertical",
                 }}
               />
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

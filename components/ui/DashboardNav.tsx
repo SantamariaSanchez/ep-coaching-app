@@ -963,7 +963,7 @@ export default function DashboardNav({
                     onMouseEnter={(e) => {
                       if (active) return;
                       const el = e.currentTarget as HTMLAnchorElement;
-                      el.style.background = "rgba(var(--ep-accent-rgb),0.05)";
+                      el.style.background = "rgba(var(--ep-ink-rgb),0.05)";
                       el.style.color = "rgba(var(--ep-ink-rgb),0.65)";
                     }}
                     onMouseLeave={(e) => {
@@ -1322,7 +1322,7 @@ export default function DashboardNav({
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 6, padding: "10px 12px 0", position: "relative", zIndex: 2 }}>{mobileTools}</div>
         )}
 
-        {appSetup && !appSetup.completed && !pathname.includes("/mon-appli") && <AppSetupPrompt href={`${base}/mon-appli`} />}
+        {appSetup && !appSetup.completed && pathname === base && <AppSetupPrompt href={`${base}/mon-appli`} />}
         {children}
       </main>
 

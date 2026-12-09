@@ -189,7 +189,7 @@ export default function StaffAuthCard({
                 {t("Équipe ·")}{" "}{poleName}
               </span>
             </div>
-            <h1 style={{ fontFamily: "var(--font-montserrat,'Montserrat'),sans-serif", fontWeight: 900, fontSize: 24, letterSpacing: "-0.04em", color: "var(--ep-ink)", margin: "0 0 10px", lineHeight: 1.15 }}>
+            <h1 style={{ fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif", fontWeight: 900, fontSize: 24, letterSpacing: "-0.04em", color: "var(--ep-ink)", margin: "0 0 10px", lineHeight: 1.15 }}>
               {t("Espace")}{" "}{roleTitle}
             </h1>
             <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.5)", margin: 0, lineHeight: 1.6 }}>{mission}</p>

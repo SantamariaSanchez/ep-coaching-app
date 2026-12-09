@@ -88,7 +88,7 @@ export default function TrainingView({ lessons, done }: { lessons: Lesson[]; don
                           ))}
                         </ul>
                         {l.actions.length > 0 && (
-                          <div style={{ padding: "10px 12px", borderRadius: 10, background: "rgba(var(--ep-accent-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.18)", marginBottom: 12 }}>
+                          <div style={{ padding: "10px 12px", borderRadius: 10, background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.18)", marginBottom: 12 }}>
                             <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-accent)", margin: "0 0 6px" }}>{t("À faire")}</p>
                             {l.actions.map((a) => (
                               <p key={a} style={{ fontSize: 12.5, color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.55 }}>{a}</p>

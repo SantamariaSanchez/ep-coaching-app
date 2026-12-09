@@ -573,7 +573,7 @@ export default function AujourdhuiView({
                         onClick={() => chooseFocusHabit(key)}
                         style={{
                           display: "flex", alignItems: "center", gap: 10, textAlign: "left", cursor: "pointer",
-                          padding: "10px 12px", borderRadius: 10, background: "rgba(var(--ep-accent-rgb),0.06)",
+                          padding: "10px 12px", borderRadius: 10, background: "rgba(var(--ep-ink-rgb),0.06)",
                           border: "1px solid rgba(var(--ep-accent-rgb),0.2)", color: "var(--ep-ink)",
                         }}
                       >

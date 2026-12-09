@@ -275,7 +275,7 @@ function MetricsEditForm({
   const fieldStyle = "bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-strong) placeholder-(--ep-ink)/20 outline-none focus:border-(--ep-accent)/60 w-full";
 
   return (
-    <div style={{ marginTop: 10, background: "rgba(var(--ep-accent-rgb),0.05)", border: "1px solid rgba(var(--ep-accent-rgb),0.18)", borderRadius: 10, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+    <div style={{ marginTop: 10, background: "rgba(var(--ep-ink-rgb),0.05)", border: "1px solid rgba(var(--ep-accent-rgb),0.18)", borderRadius: 10, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/35 block mb-1">{t("Dépense totale (€)")}</label>

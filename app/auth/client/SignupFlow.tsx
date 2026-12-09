@@ -20,7 +20,7 @@ const inputStyle: React.CSSProperties = {
   borderRadius: 8,
   color: "var(--ep-ink)",
   padding: "11px 14px",
-  fontFamily: "var(--font-montserrat,'Montserrat'),sans-serif",
+  fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
   fontWeight: 500,
   fontSize: 14,
   outline: "none",
@@ -180,7 +180,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
             style={{
               display: "flex", alignItems: "flex-start", gap: 10, cursor: "pointer",
               padding: "12px 14px", borderRadius: 8,
-              background: acceptedTerms ? "rgba(var(--ep-accent-rgb),0.06)" : "rgba(var(--ep-ink-rgb),0.03)",
+              background: acceptedTerms ? "rgba(var(--ep-ink-rgb),0.06)" : "rgba(var(--ep-ink-rgb),0.03)",
               border: `1px solid ${acceptedTerms ? "rgba(var(--ep-accent-rgb),0.3)" : "rgba(var(--ep-ink-rgb),0.08)"}`,
               transition: "background 160ms ease, border-color 160ms ease",
             }}

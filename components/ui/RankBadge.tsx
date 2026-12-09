@@ -19,7 +19,6 @@ export default function RankBadge({
         isSm ? "text-[9px] px-1.5 py-0.5" : "text-[10px] px-2 py-1"
       }`}
     >
-      <span>{rank.emoji}</span>
       {rank.label}
     </span>
   );

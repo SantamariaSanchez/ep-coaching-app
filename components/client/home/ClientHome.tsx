@@ -299,7 +299,7 @@ async function GuideGrid({ items }: { items: typeof GUIDE_ITEMS }) {
           style={{
             display: "flex", alignItems: "center", gap: 12,
             padding: "14px 16px", borderRadius: 12,
-            background: locked ? "rgba(var(--ep-accent-rgb),0.06)" : "rgba(var(--ep-s1-rgb),0.7)",
+            background: locked ? "rgba(var(--ep-ink-rgb),0.06)" : "rgba(var(--ep-s1-rgb),0.7)",
             border: locked ? "1px solid rgba(var(--ep-accent-rgb),0.25)" : "1px solid rgba(var(--ep-line-rgb),0.25)",
             textDecoration: "none",
           }}

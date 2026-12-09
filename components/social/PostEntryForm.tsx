@@ -179,7 +179,7 @@ export default function PostEntryForm({
         {error && <span style={{ fontSize: 10.5, color: "#fca5a5" }}>{tr(error)}</span>}
       </span>
     ) : (
-      <button type="button" onClick={() => setOpen(true)} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "12px 14px", borderRadius: 12, border: "1px dashed rgba(var(--ep-accent-rgb),0.55)", background: "rgba(var(--ep-accent-rgb),0.06)", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 900, letterSpacing: "0.04em", textTransform: "uppercase", cursor: "pointer" }}>
+      <button type="button" onClick={() => setOpen(true)} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "12px 14px", borderRadius: 12, border: "1px dashed rgba(var(--ep-accent-rgb),0.55)", background: "rgba(var(--ep-ink-rgb),0.06)", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 900, letterSpacing: "0.04em", textTransform: "uppercase", cursor: "pointer" }}>
         <Plus size={15} />{" "}{tr(label)}
       </button>
     );

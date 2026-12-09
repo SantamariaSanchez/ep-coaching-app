@@ -53,7 +53,7 @@ export default function ProgressRing({
   const cx = size / 2;
   const cy = size / 2;
 
-  const track = trackColor ?? "rgba(var(--ep-accent-rgb),0.06)";
+  const track = trackColor ?? "rgba(var(--ep-ink-rgb),0.06)";
   const displayValue = asPercent ? Math.round(rawPct * 100) : value;
   const displayUnit = asPercent ? "%" : unit;
 

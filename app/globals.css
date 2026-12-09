@@ -21,7 +21,7 @@
   --ep-glass-med:  rgba(var(--ep-s1-rgb), 0.72);
   --ep-glass-dark: rgba(var(--ep-page-rgb), 0.88);
 
-  --ep-border:         rgba(var(--ep-accent-rgb), 0.12);
+  --ep-border:         rgba(var(--ep-ink-rgb), 0.08);
   --ep-border-accent:  rgba(var(--ep-accent-rgb), 0.35);
   --ep-muted:          rgba(var(--ep-ink-rgb), 0.35);
 
@@ -59,8 +59,8 @@
    data-theme> avant l'affichage (script de app/layout.tsx). Chaque couleur a
    sa version -rgb pour les opacités : rgba(var(--ep-accent-rgb), 0.3). */
 :root {
-  --ep-ink: #F5EDED;
-  --ep-ink-rgb: 245, 237, 237;
+  --ep-ink: #F2F2F4;
+  --ep-ink-rgb: 242, 242, 244;
   --ep-strong: #FFFFFF;
   --ep-strong-rgb: 255, 255, 255;
   --ep-accent: #E01E1E;
@@ -73,29 +73,29 @@
   --ep-accent-hi2-rgb: 255, 107, 107;
   --ep-pink: #FDC4C4;
   --ep-pink-rgb: 253, 196, 196;
-  --ep-line: #890404;
-  --ep-line-rgb: 137, 4, 4;
-  --ep-page: #080000;
-  --ep-page-rgb: 8, 0, 0;
-  --ep-bg: #0D0000;
-  --ep-bg-rgb: 13, 0, 0;
-  --ep-s1: #1F0101;
-  --ep-s1-rgb: 31, 1, 1;
-  --ep-s2: #150000;
-  --ep-s2-rgb: 21, 0, 0;
-  --ep-s3: #1A0000;
-  --ep-s3-rgb: 26, 0, 0;
-  --ep-s4: #270101;
-  --ep-s4-rgb: 39, 1, 1;
-  --ep-s5: #140000;
-  --ep-s5-rgb: 20, 0, 0;
+  --ep-line: #4A4A52;
+  --ep-line-rgb: 74, 74, 82;
+  --ep-page: #09090B;
+  --ep-page-rgb: 9, 9, 11;
+  --ep-bg: #0B0B0D;
+  --ep-bg-rgb: 11, 11, 13;
+  --ep-s1: #18181B;
+  --ep-s1-rgb: 24, 24, 27;
+  --ep-s2: #131316;
+  --ep-s2-rgb: 19, 19, 22;
+  --ep-s3: #1C1C20;
+  --ep-s3-rgb: 28, 28, 32;
+  --ep-s4: #222226;
+  --ep-s4-rgb: 34, 34, 38;
+  --ep-s5: #0F0F11;
+  --ep-s5-rgb: 15, 15, 17;
   --ep-shade: #000000;
   --ep-shade-rgb: 0, 0, 0;
   --ep-hi: #FFFFFF;
   --ep-hi-rgb: 255, 255, 255;
   --ep-ok: #4ADE80;
   --ep-ok-rgb: 74, 222, 128;
-  --ep-okbg: #0A1F0A;
+  --ep-okbg: #0E1A12;
   --ep-okbg-rgb: 10, 31, 10;
   --ep-warn: #FBBF24;
   --ep-warn-rgb: 251, 191, 36;
@@ -128,8 +128,8 @@ html[data-theme="claire"] {
   --ep-accent-hi2-rgb: 207, 54, 64;
   --ep-pink: #A9455A;
   --ep-pink-rgb: 169, 69, 90;
-  --ep-line: #C48088;
-  --ep-line-rgb: 196, 128, 136;
+  --ep-line: #CFC8C7;
+  --ep-line-rgb: 207, 200, 199;
   --ep-page: #F7F3F2;
   --ep-page-rgb: 247, 243, 242;
   --ep-bg: #F7F3F2;
@@ -511,9 +511,11 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
   --color-light-pink:  var(--ep-ink);
   --color-soft-pink:   var(--ep-pink);
 
-  --font-sans:       var(--font-montserrat, 'Montserrat'), sans-serif;
+  --font-sans:       var(--font-inter, 'Inter'), system-ui, sans-serif;
   --font-display:    var(--font-playfair, 'Playfair Display'), serif;
   --font-montserrat: var(--font-montserrat);
+  /* Inter à 900 est pâteux : le « black » de l'appli plafonne à 800. */
+  --font-weight-black: 800;
 }
 
 /* ── Keyframes ────────────────────────────────────────────────────────────── */
@@ -637,7 +639,7 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
   body {
     background: var(--ep-page);
     color: var(--ep-light);
-    font-family: var(--font-montserrat, 'Montserrat'), sans-serif;
+    font-family: var(--font-inter, 'Inter'), system-ui, sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
     overscroll-behavior-y: contain;
@@ -756,7 +758,7 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     border-radius: var(--radius-sm);
     color: var(--ep-light);
     padding: 14px 16px;
-    font-family: var(--font-montserrat, 'Montserrat'), sans-serif;
+    font-family: var(--font-inter, 'Inter'), system-ui, sans-serif;
     font-size: 14px;
     font-weight: 500;
     transition: border-color 0.15s, box-shadow 0.15s;
@@ -779,7 +781,7 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     border: none;
     border-radius: 12px;
     padding: 14px 22px;
-    font-family: var(--font-montserrat, 'Montserrat'), sans-serif;
+    font-family: var(--font-inter, 'Inter'), system-ui, sans-serif;
     font-weight: 700;
     font-size: 15px;
     letter-spacing: -0.01em;
@@ -803,7 +805,7 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     border: 1px solid rgba(var(--ep-ink-rgb), 0.18);
     border-radius: 12px;
     padding: 13px 22px;
-    font-family: var(--font-montserrat, 'Montserrat'), sans-serif;
+    font-family: var(--font-inter, 'Inter'), system-ui, sans-serif;
     font-weight: 600;
     font-size: 15px;
     letter-spacing: -0.01em;
@@ -1103,9 +1105,9 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
      redéfinir une taille de titre au cas par cas. */
 
   .ep-h1 {
-    font-size: 34px;
-    font-weight: 900;
-    letter-spacing: -0.04em;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
     line-height: 1.05;
     color: var(--ep-ink);
     margin: 0;
@@ -1338,7 +1340,7 @@ html.ep-native .ep-selectable {
   width: 100%; min-height: 52px; padding: 0 18px;
   border-radius: var(--radius-xl); border: 1px solid rgba(var(--ep-strong-rgb), 0.9);
   background: var(--ep-strong); color: var(--ep-bg);
-  font-family: var(--font-montserrat, 'Montserrat'), sans-serif;
+  font-family: var(--font-inter, 'Inter'), system-ui, sans-serif;
   font-size: 15px; font-weight: 700; letter-spacing: -0.005em; cursor: pointer;
   transition: transform 0.12s var(--ep-ease-out), opacity 0.15s, box-shadow 0.15s;
 }
@@ -1372,7 +1374,7 @@ html.ep-native .ep-selectable {
   .ep-input { min-height: 48px; }
 }
 @media (max-width: 480px) {
-  .ep-h1 { font-size: 28px; }
+  .ep-h1 { font-size: 26px; }
   .ep-tagline { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 }
 .ep-input::placeholder { color: rgba(var(--ep-ink-rgb), 0.42); }
@@ -1405,3 +1407,7 @@ html.ep-native .ep-selectable {
 [style*="uppercase"][style*="letter-spacing"]:is([style*="font-size:9px"], [style*="font-size:10px"], [style*="font-size:11px"], [style*="font-size: 9px"], [style*="font-size: 10px"], [style*="font-size: 11px"]):not(.ep-keep-caps) {
   font-size: 12.5px !important;
 }
+
+/* Titres en phrase, pas en capitales (2026-12) : les gros titres tout en
+   majuscules faisaient « template ». .ep-keep-caps garde les capitales. */
+:is(h1, h2, h3, .ep-h1, .ep-h2).uppercase:not(.ep-keep-caps) { text-transform: none !important; letter-spacing: -0.025em !important; }

@@ -1360,7 +1360,7 @@ function MyScripts({
                   là en base, mais noyé sous la description Instagram et
                   tronqué à 80px sans le moindre libellé. Maintenant en
                   premier, en entier, clairement identifié. */}
-              <div style={{ marginTop: 10, background: "rgba(var(--ep-accent-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.2)", borderRadius: 10, padding: "10px 12px" }}>
+              <div style={{ marginTop: 10, background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.2)", borderRadius: 10, padding: "10px 12px" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
                   <span />
                   {script.content && (
@@ -1788,7 +1788,7 @@ function PromptLibrary({ canvas }: { canvas: BusinessCanvas | null }) {
           </p>
         </div>
       ) : (
-        <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(var(--ep-accent-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.18)", borderRadius: 10, padding: "10px 12px", marginBottom: 14 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.18)", borderRadius: 10, padding: "10px 12px", marginBottom: 14 }}>
           <Sparkles size={13} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
           <p style={{ margin: 0, fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.5, flex: 1 }}>
             {tr("Remplis ton")}{" "}

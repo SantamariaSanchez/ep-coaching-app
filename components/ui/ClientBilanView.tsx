@@ -237,7 +237,7 @@ export default function ClientBilanView({ weeks, clientId }: { weeks: WeekGroup[
 
               {/* Averages card */}
               <div style={{
-                background: "rgba(var(--ep-accent-rgb),0.04)",
+                background: "rgba(var(--ep-ink-rgb),0.04)",
                 border: "1px solid rgba(var(--ep-line-rgb),0.15)",
                 borderRadius: 12,
                 padding: "14px 16px",

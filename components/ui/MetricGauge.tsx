@@ -52,7 +52,7 @@ export default function MetricGauge({
           <circle
             cx={cx} cy={cy} r={R}
             fill="none"
-            stroke="rgba(var(--ep-accent-rgb),0.06)"
+            stroke="rgba(var(--ep-ink-rgb),0.06)"
             strokeWidth={strokeWidth}
           />
           {/* Fill */}

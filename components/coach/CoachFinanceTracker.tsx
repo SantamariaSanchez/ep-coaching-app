@@ -237,7 +237,7 @@ export default function CoachFinanceTracker({ initialEntries, settings }: { init
           type="button"
           onClick={carryRecurring}
           disabled={isPending}
-          style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 46, marginBottom: 14, borderRadius: 12, border: "1px dashed rgba(var(--ep-accent-rgb),0.45)", background: "rgba(var(--ep-accent-rgb),0.06)", color: "var(--ep-ink)", fontSize: 13, fontWeight: 800, cursor: "pointer" }}
+          style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 46, marginBottom: 14, borderRadius: 12, border: "1px dashed rgba(var(--ep-accent-rgb),0.45)", background: "rgba(var(--ep-ink-rgb),0.06)", color: "var(--ep-ink)", fontSize: 13, fontWeight: 800, cursor: "pointer" }}
         >
           <Repeat size={15} style={{ color: "var(--ep-accent)" }} />
           {t("Reporter les dépenses fixes")} ({toCarry.length} · {eur(toCarry.reduce((s, x) => s + x.amount, 0))})

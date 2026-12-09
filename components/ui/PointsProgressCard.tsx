@@ -21,7 +21,6 @@ export default function PointsProgressCard({
     <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4">
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-2">
-          <span className="text-2xl leading-none">{rank.emoji}</span>
           <div>
             <p className="text-sm font-black text-(--ep-strong)">{rank.label}</p>
             <p className="text-[10px] text-(--ep-ink)/35">{points} pts cumulés</p>
@@ -39,7 +38,7 @@ export default function PointsProgressCard({
           <ProgressBar
             value={progressPct}
             color="red"
-            label={`Vers ${next.label} ${next.emoji}`}
+            label={`Vers ${next.label}`}
             showPercent
             height={5}
           />
@@ -66,7 +65,7 @@ export default function PointsProgressCard({
                   <Lock size={11} className="text-(--ep-ink)/20 flex-shrink-0 mt-0.5" />
                 )}
                 <p className={`text-[11px] leading-snug ${reached ? "text-(--ep-ink)/60" : "text-(--ep-ink)/30"}`}>
-                  <span className="font-bold">{r.emoji} {r.label}</span>
+                  <span className="font-bold">{r.label}</span>
                   {" : "}
                   {r.unlocks?.join(", ")}
                   {r.reward ? (r.unlocks ? " + " : "") + r.reward : ""}
