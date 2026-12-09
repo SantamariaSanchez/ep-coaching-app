@@ -20,7 +20,8 @@ import { checkVocabulary, usesVous } from "@/lib/content-vocabulary";
 
 /** Mots par seconde en voix off de vidéo longue (guide de production YouTube). */
 export const WORDS_PER_SECOND = 2.3;
-export const TITLE_MAX_CHARS = 60;
+/** Moule des titres de référence d'Emmanuel (Notion, Prompts v2) : 60 à 85 caractères. */
+export const TITLE_MAX_CHARS = 85;
 
 export interface YtStructure {
   id: string;
@@ -132,15 +133,17 @@ export function scoreTitle(raw: string): TitleScore {
   const criteria: TitleCriterion[] = [];
   const add = (id: string, label: string, ok: boolean, points: number, hint: string) => criteria.push({ id, label, ok, points: ok ? points : 0, hint });
 
-  add("length", `Moins de ${TITLE_MAX_CHARS} caractères`, len > 0 && len <= TITLE_MAX_CHARS, 20, len > TITLE_MAX_CHARS ? `Trop long (${len} caractères) : il sera coupé sur mobile.` : len === 0 ? "Titre vide." : "");
+  add("length", `${TITLE_MAX_CHARS} caractères maximum`, len > 0 && len <= TITLE_MAX_CHARS, 20, len > TITLE_MAX_CHARS ? `Trop long (${len} caractères) : il sera coupé sur mobile.` : len === 0 ? "Titre vide." : "");
+  add("mould", "Moule : « Tu » + situation, une question, puis une promesse courte", /^(tu|tes|ton|ta)\b/i.test(title) && /\?\s+\S/.test(title), 15, "Commence par « Tu » et une situation concrète, pose la question (« mais … ? »), puis promets : « Voici ce qui te bloque », « Tout part de là… ».");
   add("not_short", "Assez précis (25 caractères ou plus)", len >= 25, 5, "Trop court pour porter une promesse.");
   add("sentence", "Vraie phrase ou vraie question, sans deux-points", !/:/.test(title) && /[a-zéèêàùç]{3,}\s+[a-zéèêàùç]{2,}/i.test(title), 15, "Pas de fragment coupé par deux-points : écris une phrase que tu dirais à voix haute.");
   add("you", "Parle à « tu » ou pose une question", /\b(tu|ton|ta|tes|t'|toi|te)\b/i.test(title) || /\?\s*$/.test(title), 15, "Le titre doit parler à une personne précise.");
   add("curiosity", "Un contraste ou un manque à combler", CONTRAST.test(title) || /\?\s*$/.test(title), 15, "Ajoute une tension : un « mais », un « pourquoi », un « pas X, mais Y ».");
-  add("specific", "Un élément concret (chiffre ou objet du quotidien)", /\d/.test(title) || /\b(balance|assiette|ventre|week-end|carnet|logbook|séance|séries?|protéines?|créatine|muscle|gras|poids|salle|diète|sèche|pas|repas|soir|matin)\b/i.test(title), 10, "Un chiffre ou un objet du quotidien rend le titre précis.");
+  add("specific", "Un élément concret (chiffre ou objet du quotidien)", /\d/.test(title) || /\b(assiette|ventre|week-end|logbook|fessiers?|faim|charges?|séance|séries?|protéines?|créatine|muscle|gras|poids|salle|diète|sèche|pas|repas|soir|matin)\b/i.test(title), 10, "Un chiffre ou un objet du quotidien rend le titre précis.");
   add("simple_words", "Mots simples, aucun mot technique en tête", !TECH_WORDS.test(title) && !JARGON_BANNED.test(title), 10, "Remplace le mot technique par le mot du quotidien.");
   add("no_clickbait", "Aucune promesse mensongère ni mot d'appât", !CLICKBAIT.test(title), 10, "Retire les mots d'appât : le titre doit être tenu dans la vidéo.");
-  add("clean", "Pas de tiret cadratin, pas de MAJUSCULES criées", !/[—–]/.test(title) && !/\b[A-ZÉÈÀ]{6,}\b/.test(title), 0, "Pas de tiret cadratin, pas de mot entier en majuscules.");
+  const capsWords = (title.match(/\b[A-ZÉÈÀ]{2,}\b/g) ?? []).length;
+  add("clean", "Pas de tiret cadratin, un seul mot en MAJUSCULES au plus", !/[—–]/.test(title) && capsWords <= 1, 0, "Pas de tiret cadratin, et un seul mot en majuscules (VRAIMENT, ET, BEAUCOUP).");
 
   let score = criteria.reduce((n, c) => n + c.points, 0);
   const clean = criteria.find((c) => c.id === "clean");
@@ -203,6 +206,18 @@ export function generateTitles(input: TitleInput): TitleCandidate[] {
     if (t) out.push({ angle, text: t });
   };
 
+  // Moule des titres de référence : « Tu + situation, mais blocage ? + promesse courte ».
+  // Les fins tournent pour ne jamais répéter la même deux fois de suite.
+  if (pain) {
+    const p = cap(pain);
+    push("curiosite", `${p} mais rien ne bouge ? Voici ce qui te bloque`);
+    push("curiosite", `${p} mais rien ne change ? Tout part de là…`);
+    push("curiosite", `${p} mais ça ne marche pas ? Voici ce qui te manque`);
+  }
+  if (pain && mistake) push("erreur", `${cap(pain)} ? Tu appliques probablement mal ${mistake.replace(/^(?:de |d')/, "")}`);
+  if (result) push("resultat", `Tu veux ${result} ? Voici comment faire VRAIMENT`);
+  if (result && n) push("resultat", `Tu veux ${result} ? Fais-le comme ça (${n} étapes)`);
+
   // Curiosité
   if (pain) push("curiosite", `${cap(pain)} et rien ne change ? Voilà pourquoi`);
   if (pain && truth) push("curiosite", `${cap(pain)}, et pourtant ${truth}`);
@@ -251,7 +266,15 @@ export function generateTitles(input: TitleInput): TitleCandidate[] {
     seen.add(key);
     scored.push({ ...c, score: scoreTitle(c.text).score });
   }
-  return scored.sort((a, b) => b.score - a.score).slice(0, 10);
+  scored.sort((a, b) => b.score - a.score);
+  // Le meilleur de chaque angle d'abord, pour garder un candidat par angle, puis le reste par note.
+  const picked = new Set<TitleCandidate>();
+  for (const a of TITLE_ANGLES) {
+    const best = scored.find((c) => c.angle === a.id);
+    if (best) picked.add(best);
+  }
+  for (const c of scored) if (picked.size < 10) picked.add(c);
+  return [...picked].sort((a, b) => b.score - a.score).slice(0, 10);
 }
 
 // ── Miniatures ───────────────────────────────────────────────────────────

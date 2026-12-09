@@ -22,7 +22,7 @@ export const YOUTUBE_TOOLS: ToolDef[] = [
   {
     name: "titres_youtube",
     roles: ["coach"],
-    description: "Titres YouTube relus selon les critères du guide titres (moins de 60 caractères, vraie phrase, contraste, mots simples, aucun appât), sans note chiffrée, un candidat par angle : curiosité, résultat, erreur, contre-pied, chiffre fermé, filtre d'audience. Donne ce que tu sais (sujet, douleur, résultat, erreur, idée reçue, vérité, nombre) ; ou passe `titre` pour noter un titre existant. Montre les meilleurs au coach et garde la liste pour un test.",
+    description: "Titres YouTube au moule des titres de référence (« Tu » + situation, « mais … ? », promesse courte ; 85 caractères max, un seul mot en majuscules, aucun appât), sans note chiffrée, un candidat par angle : curiosité, résultat, erreur, contre-pied, chiffre fermé, filtre d'audience. Donne ce que tu sais (sujet, douleur, résultat, erreur, idée reçue, vérité, nombre) ; ou passe `titre` pour noter un titre existant. Montre les meilleurs au coach et garde la liste pour un test.",
     inputSchema: {
       type: "object",
       properties: {
@@ -131,7 +131,7 @@ export async function callYoutubeTool(ownerId: string, role: Role, name: string,
       const list = generateTitles(input);
       if (!list.length) return text("Donne au moins un élément : sujet, douleur, résultat, erreur, idée reçue ou public.");
       const angle = (id: string) => TITLE_ANGLES.find((a) => a.id === id)?.label ?? id;
-      return text(["Titres candidats (moins de 60 caractères). Relis-les : ce sont des gabarits à ajuster avec les mots du coach, la promesse doit être tenue dans la vidéo.", ...list.map((c) => `- [${angle(c.angle)}] ${c.text}`)].join("\n"));
+      return text(["Titres candidats (moule : Tu + situation, question, promesse courte ; 85 caractères max). Relis-les : ce sont des gabarits à ajuster avec les mots du coach, la promesse doit être tenue dans la vidéo.", ...list.map((c) => `- [${angle(c.angle)}] ${c.text}`)].join("\n"));
     }
 
     case "structure_video_youtube": {

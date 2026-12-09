@@ -26,7 +26,7 @@ test("titre : un bon titre dépasse un titre technique coupé par deux-points", 
   const good = scoreTitle("Tu fais des abdos tous les soirs, pourquoi ton ventre ne part pas ?");
   const bad = scoreTitle("Hypertrophie : périodisation et catabolisme");
   assert.ok(good.score > bad.score);
-  assert.equal(scoreTitle("a".repeat(70)).criteria.find((c) => c.id === "length")!.ok, false);
+  assert.equal(scoreTitle("a".repeat(90)).criteria.find((c) => c.id === "length")!.ok, false);
 });
 
 test("titre : pas de tiret cadratin ni d'appât", () => {
@@ -123,4 +123,21 @@ test("plan enregistré : valeurs inconnues écartées", () => {
   const p = cleanVideoPlan({ structure: "Y03", hookType: "ZZ", hookId: "H12", titles: ["a", 3], checklist: { titre_choisi: true, inconnu: true } });
   assert.deepEqual(p, { structure: "Y03", hookId: "H12", titles: ["a"], checklist: { titre_choisi: true } });
   assert.equal(YT_STRUCTURES.length, 16);
+});
+
+test("titre : les titres de référence d'Emmanuel tiennent le moule", () => {
+  for (const t of [
+    "Tu tiens toute la journée mais tu craques le soir ? Tout part de là…",
+    "Tu es en déficit mais ton poids ne bouge plus ? Voici ce qui te bloque",
+    "Tu fais tous les exercices fessiers mais rien ne bouge ? Voici ce qui te manque",
+  ]) {
+    const s = scoreTitle(t);
+    assert.ok(s.criteria.find((c) => c.id === "mould")!.ok, t);
+    assert.ok(s.criteria.find((c) => c.id === "length")!.ok, t);
+  }
+  assert.ok(scoreTitle("Tu as peur de perdre tes muscles en sèche ? Voici ce qui les protège VRAIMENT").criteria.find((c) => c.id === "clean")!.ok);
+  assert.equal(scoreTitle("Tu VEUX perdre du gras VRAIMENT ?").criteria.find((c) => c.id === "clean")!.ok, false);
+  const gen = generateTitles({ pain: "tu es en déficit", mistake: "la surcharge progressive" });
+  assert.ok(gen.some((x) => /^Tu es en déficit mais .+\? Voici ce qui te bloque$/.test(x.text)));
+  assert.ok(gen.every((x) => !/\b(lien en bio|bio|profil|balance|carnet|plateau)\b/i.test(x.text)));
 });
