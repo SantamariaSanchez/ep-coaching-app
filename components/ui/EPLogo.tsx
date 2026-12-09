@@ -25,11 +25,7 @@ export function EPLogo({ size = "md", showCoaching = true }: EPLogoProps) {
           textShadow: [
             "2px 2px 0 var(--ep-accent)",
             "4px 4px 0 var(--ep-line)",
-            "6px 6px 16px rgba(var(--ep-shade-rgb),0.9)",
-            "0 0 40px rgba(var(--ep-accent-rgb),0.25)",
-            "0 0 80px rgba(var(--ep-line-rgb),0.12)",
           ].join(", "),
-          animation: size === "lg" ? "logoBreathe 4s ease-in-out infinite" : undefined,
         }}
       >
         EP

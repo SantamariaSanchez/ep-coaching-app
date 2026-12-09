@@ -643,16 +643,8 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     overscroll-behavior-y: contain;
   }
 
-  /* Fond uni (2026-12-09) : les 5 halos rouges flous faisaient « design
-     généré ». L'identité tient dans la couleur et la typo, pas dans la brume. */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    background: var(--ep-page);
-  }
+  /* Fond uni (2026-12-09) : les 5 halos rouges flous (body::before)
+     faisaient « design généré ». Le fond de body suffit. */
 
 
   input, select, textarea { font-size: max(16px, 1em); }

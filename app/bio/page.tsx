@@ -99,7 +99,7 @@ export default async function BioPage({ searchParams }: { searchParams: Promise<
     >
       <div style={{ width: "100%", maxWidth: 420 }}>
         <div
-          className="ep-logo-glow animate-fade-up"
+          className="animate-fade-up"
           style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}
         >
           <EPLogo size="lg" showCoaching />
@@ -136,28 +136,12 @@ export default async function BioPage({ searchParams }: { searchParams: Promise<
                 justifyContent: "flex-start",
               }}
             >
-              <div
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 11,
-                  flexShrink: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  background: primary
-                    ? "rgba(var(--ep-hi-rgb),0.16)"
-                    : "var(--ep-s1)",
-                  border: primary ? "none" : "1px solid rgba(var(--ep-accent-rgb),0.22)",
-                }}
-              >
-                <Icon size={18} strokeWidth={1.9} style={{ color: primary ? "var(--ep-strong)" : "var(--ep-accent)" }} />
-              </div>
+              <Icon size={20} strokeWidth={1.9} style={{ flexShrink: 0, color: primary ? "var(--ep-strong)" : "var(--ep-ink)" }} />
               <div style={{ textAlign: "left" }}>
                 <p
                   style={{
-                    fontSize: 13.5,
-                    fontWeight: 800,
+                    fontSize: 15,
+                    fontWeight: 700,
                     color: primary ? "var(--ep-strong)" : "var(--ep-ink)",
                     margin: 0,
                     letterSpacing: "-0.01em",
@@ -168,8 +152,8 @@ export default async function BioPage({ searchParams }: { searchParams: Promise<
                 </p>
                 <p
                   style={{
-                    fontSize: 11,
-                    color: primary ? "rgba(var(--ep-hi-rgb),0.75)" : "rgba(var(--ep-ink-rgb),0.35)",
+                    fontSize: 13,
+                    color: primary ? "rgba(var(--ep-hi-rgb),0.8)" : "rgba(var(--ep-ink-rgb),0.6)",
                     margin: "2px 0 0",
                     fontWeight: 500,
                     letterSpacing: "normal",
