@@ -860,11 +860,8 @@ export default function DashboardNav({
           width: sidebarW,
           transition: "width 0.2s var(--ep-ease-out)",
           overflow: "hidden",
-          background: "rgba(var(--ep-bg-rgb),0.88)",
-          backdropFilter: "blur(32px)",
-          WebkitBackdropFilter: "blur(32px)",
-          borderRight: "1px solid rgba(var(--ep-accent-rgb),0.1)",
-          boxShadow: "4px 0 32px rgba(var(--ep-shade-rgb),0.5)",
+          background: "var(--ep-bg)",
+          borderRight: "1px solid rgba(var(--ep-ink-rgb),0.08)",
         }}
       >
         {/* Logo */}
@@ -1053,7 +1050,6 @@ export default function DashboardNav({
               fontWeight: 800,
               color: "var(--ep-ink)",
               flexShrink: 0,
-              boxShadow: "0 2px 8px rgba(var(--ep-accent-rgb),0.25)",
             }}>
               {initials}
             </div>
@@ -1239,10 +1235,8 @@ export default function DashboardNav({
               zIndex: 30,
               display: "flex",
               alignItems: "center",
-              background: "rgba(var(--ep-bg-rgb),0.92)",
-              backdropFilter: "blur(20px)",
-              WebkitBackdropFilter: "blur(20px)",
-              borderBottom: "1px solid rgba(var(--ep-accent-rgb),0.1)",
+              background: "var(--ep-bg)",
+              borderBottom: "1px solid rgba(var(--ep-ink-rgb),0.08)",
             }}
           >
           <nav
