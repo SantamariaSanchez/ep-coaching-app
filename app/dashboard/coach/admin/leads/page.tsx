@@ -119,6 +119,14 @@ export default async function LeadsAdminPage() {
     return ageMs >= 7 * DAY_MS && ageMs < 14 * DAY_MS;
   }).length;
   const weeklyDelta = leadsThisWeek - leadsLastWeek;
+  // Vitesse de réponse (chantier « réponse instantanée », 09/12, tiré des
+  // transcripts business : un lead contacté dans l'heure convertit bien
+  // mieux qu'un lead rappelé le lendemain). Leads encore « nouveau » et
+  // âge du plus ancien, pour ne jamais en laisser un refroidir.
+  const waitingLeads = leads.filter((l) => (l.status ?? "nouveau") === "nouveau");
+  const oldestWaitingHours = waitingLeads.length
+    ? hoursSinceOldest(waitingLeads.map((l) => l.created_at))
+    : 0;
   const WeeklyTrendIcon = weeklyDelta > 0 ? ArrowUp : weeklyDelta < 0 ? ArrowDown : Minus;
   const weeklyTrendColor = weeklyDelta > 0 ? "var(--ep-ok)" : weeklyDelta < 0 ? "var(--ep-orange)" : "rgba(var(--ep-ink-rgb),0.35)";
 
@@ -162,6 +170,19 @@ export default async function LeadsAdminPage() {
               <WeeklyTrendIcon size={10} strokeWidth={2.5} />
               {weeklyDelta !== 0 && Math.abs(weeklyDelta)}
             </span>
+          </span>
+        </div>
+        <div className="ep-card" style={{ padding: "10px 16px", display: "flex", flexDirection: "column", flexShrink: 0 }}>
+          <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: waitingLeads.length > 0 && oldestWaitingHours >= 1 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
+            {t("À contacter")}
+          </span>
+          <span style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>
+            {waitingLeads.length}
+            {waitingLeads.length > 0 && (
+              <span style={{ fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
+                {" "}{oldestWaitingHours < 1 ? t("depuis moins d'1 h") : `${t("le plus ancien")} ${oldestWaitingHours < 48 ? `${oldestWaitingHours} h` : `${Math.floor(oldestWaitingHours / 24)} j`}`}
+              </span>
+            )}
           </span>
         </div>
         {topMagnets.map(([slug, count]) => {
@@ -374,4 +395,9 @@ export default async function LeadsAdminPage() {
       />
     </div>
   );
+}
+
+/** Heures écoulées depuis la date la plus ancienne (hors rendu : lit l'horloge). */
+function hoursSinceOldest(dates: string[]): number {
+  return Math.floor((Date.now() - Math.min(...dates.map((d) => new Date(d).getTime()))) / 3_600_000);
 }
