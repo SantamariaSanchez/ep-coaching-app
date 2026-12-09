@@ -162,7 +162,7 @@ function ProfileTab({
     setSaving(false);
     // Ne ferme le quiz que si l'enregistrement a réussi — sinon les
     // réponses étaient silencieusement perdues et l'utilisateur retombait
-    // sur l'état "Découvre ton profil mindset" sans explication.
+    // sur l'état "Fais ton profil mindset" sans explication.
     if (res.error) {
       setError(res.error);
     } else {

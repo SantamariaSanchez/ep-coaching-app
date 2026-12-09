@@ -36,7 +36,7 @@ export default function SeasonModeToggle({
     <div className="flex gap-2 mb-4">
       {[
         { value: "off_season" as const, label: t("🧘 Off-season") },
-        { value: "prep" as const, label: t("🔥 Prep") },
+        { value: "prep" as const, label: t("Prep") },
       ].map((opt) => (
         <button
           key={opt.value}

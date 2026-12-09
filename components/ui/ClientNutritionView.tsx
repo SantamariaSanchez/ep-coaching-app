@@ -3006,7 +3006,7 @@ function DietPlanCard({
                 : "border-(--ep-line)/25 text-(--ep-ink)/35"
             }`}
           >
-            {tr("🔥 Aujourd'hui = jour high")}
+            {tr("Aujourd'hui, c'est jour high")}
           </button>
         </div>
       )}

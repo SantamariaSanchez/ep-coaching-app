@@ -8,7 +8,7 @@ export default function SeasonModeBadge({ mode }: { mode: "off_season" | "prep" 
           : "bg-(--ep-ink)/5 border-(--ep-ink)/15 text-(--ep-ink)/45"
       }`}
     >
-      {isPrep ? "🔥 Prep" : "🧘 Off-season"}
+      {isPrep ? "Prep" : "Off-season"}
     </span>
   );
 }

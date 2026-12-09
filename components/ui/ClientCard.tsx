@@ -330,7 +330,7 @@ export function ClientCard({
                   textTransform: "uppercase",
                 }}
               >
-                {t("🎉 Semaine")}{" "}{weekNum}
+                {t("Semaine")}{" "}{weekNum}
               </span>
             )}
           </div>

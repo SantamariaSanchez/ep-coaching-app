@@ -512,7 +512,6 @@ export default function ClientOnboardingIntake() {
 
         {current.kind === "final" && (
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 34, marginBottom: 14 }}>🔥</div>
             <h2 style={{ fontSize: 23, fontWeight: 900, color: "var(--ep-strong)", letterSpacing: "-0.02em", marginBottom: 12 }}>
               {t("C'est parti.")}
             </h2>

@@ -44,7 +44,7 @@ export default function HabitScoreTrend({
               borderRadius: 999, padding: "2px 8px",
             }}
           >
-            🔥 {streak}j de suite
+            {streak} jours de suite
           </span>
         )}
       </div>

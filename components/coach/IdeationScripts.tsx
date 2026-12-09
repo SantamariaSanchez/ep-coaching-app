@@ -986,7 +986,7 @@ function MyScripts({
               remonter ce qui traîne et débloquer le pipeline. */}
           {activeScripts.length === 0 && publishedScripts.length > 0 ? (
             <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-10 text-center mb-3">
-              <p className="text-sm text-(--ep-ink)/35">{tr("Tout ce qui était à produire est posté. 🎉")}</p>
+              <p className="text-sm text-(--ep-ink)/35">{tr("Tout est posté, rien en attente.")}</p>
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -1073,7 +1073,7 @@ function MyScripts({
                   <div style={{ minWidth: 0 }}>
                     <p style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "var(--ep-ok)" }}>{weeklyPerf.best.views!.toLocaleString("fr-FR")}</p>
                     <p style={{ margin: 0, fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.4)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 220 }}>
-                      {tr("🔥 meilleur :")}{" "}{weeklyPerf.best.title}
+                      {tr("Meilleur :")}{" "}{weeklyPerf.best.title}
                     </p>
                   </div>
                 )}
@@ -1671,7 +1671,7 @@ function MyScripts({
                       {script.saves != null && <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{script.saves.toLocaleString("fr-FR")}{" "}{tr("enreg.")}</span>}
                       {avgViews != null && script.views > avgViews && (
                         <span style={{ fontSize: 9.5, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--ep-yellow)", background: "rgba(var(--ep-yellow-rgb),0.12)", padding: "2px 7px", borderRadius: 999 }}>
-                          {tr("🔥 Au-dessus de la moyenne")}
+                          {tr("Au-dessus de la moyenne")}
                         </span>
                       )}
                       <span style={{ marginLeft: "auto", fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.25)", fontWeight: 700 }}>{tr("Modifier")}</span>

@@ -230,7 +230,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
         <div className="animate-fade-up" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div>
             <h2 style={{ fontWeight: 800, fontSize: 19, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: "0 0 4px" }}>
-              {t("Compte créé 🎉")}
+              {t("Compte créé")}
             </h2>
             <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>
               {t("Rejoins la communauté gratuitement, ou passe directement en coaching premium.")}

@@ -304,7 +304,7 @@ export const DAY_TABS: { key: DayOfWeek; label: string }[] = [
   { key: "ven", label: "Ven" },
   { key: "sam", label: "Sam" },
   { key: "dim", label: "Dim" },
-  { key: "high", label: "🔥 High" },
+  { key: "high", label: "High" },
 ];
 
 const MODES: { key: DietMode; label: string; icon: React.ElementType; desc: string }[] = [

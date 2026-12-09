@@ -72,7 +72,7 @@ export default function ClientTasksView() {
         <div style={{ textAlign: "center", padding: "48px 20px" }}>
           <ClipboardList size={32} style={{ color: "rgba(var(--ep-accent-rgb),0.3)", margin: "0 auto 12px" }} strokeWidth={1.5} />
           <p style={{ color: "rgba(var(--ep-ink-rgb),0.4)", fontSize: 13 }}>
-            {tr("Aucune tâche en attente. 🎉")}
+            {tr("Rien à faire pour l'instant.")}
           </p>
         </div>
       ) : (
