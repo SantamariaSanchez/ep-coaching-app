@@ -3144,7 +3144,7 @@ function DietPlanCard({
                               : "border-(--ep-line)/40 bg-transparent"
                           }`}
                         >
-                          {isChecked && <Check size={12} className="text-(--ep-strong)" strokeWidth={3} />}
+                          {isChecked && <Check size={12} className="text-(--ep-on-accent)" strokeWidth={3} />}
                         </span>
                       )}
                       <div className="flex-1 flex items-center justify-between min-w-0">

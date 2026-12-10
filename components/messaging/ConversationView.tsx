@@ -297,7 +297,7 @@ function MessageBubble({
       <div
         className={`rounded-2xl px-3.5 py-2.5 ${
           isOwn
-            ? "bg-(--ep-accent) rounded-br-sm"
+            ? "bg-(--ep-accent) rounded-br-sm [--ep-strong:var(--ep-on-accent)]"
             : "bg-(--ep-s4) border border-(--ep-line)/30 rounded-bl-sm"
         }`}
       >

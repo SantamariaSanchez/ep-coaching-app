@@ -332,10 +332,10 @@ export default function LogbookClient({
       {activeSession && (
         <Link
           href={`${sessionBasePath}/session/${activeSession.id}`}
-          className="flex items-center gap-4 bg-(--ep-accent) rounded-2xl px-5 py-4 mb-6 active:scale-[0.98] transition-transform"
+          className="flex items-center gap-4 bg-(--ep-accent) [--ep-strong:var(--ep-on-accent)] rounded-2xl px-5 py-4 mb-6 active:scale-[0.98] transition-transform"
         >
           <div className="w-10 h-10 rounded-xl bg-(--ep-hi)/15 flex items-center justify-center flex-shrink-0">
-            <Play size={18} className="text-(--ep-strong) fill-white" />
+            <Play size={18} className="text-(--ep-strong) fill-(--ep-on-accent)" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-strong)/70 mb-0.5">
