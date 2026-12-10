@@ -1467,18 +1467,3 @@ html:not([data-theme]):not([data-accent]) body {
 
 /* Sélection de texte et focus aux couleurs de la marque. */
 ::selection { background: rgba(var(--ep-accent-rgb), 0.35); color: var(--ep-strong); }
-
-/* Aperçu de la destination pendant un glissé entre onglets (SwipeNavigator). */
-.ep-swipe-hint {
-  position: fixed; top: 50%; z-index: 60; pointer-events: none;
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 10px 14px; border-radius: 999px;
-  background: rgba(var(--ep-s1-rgb), 0.92);
-  border: 1px solid rgba(var(--ep-accent-rgb), 0.35);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  color: var(--ep-strong); font-size: 13px; font-weight: 700; letter-spacing: -0.01em;
-  transition: opacity 0.08s linear;
-}
-.ep-swipe-hint[data-side="right"] { right: 12px; }
-.ep-swipe-hint[data-side="left"] { left: 12px; }
