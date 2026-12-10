@@ -120,20 +120,21 @@
   --ep-gold-rgb: 217, 169, 78;
   color-scheme: dark;
 }
+/* Clair : rose EP approfondi (#B84A62) pour rester lisible sur fond blanc. */
 html[data-theme="claire"] {
   --ep-on-accent: #FFFFFF;
   --ep-ink: #2A1B1F;
   --ep-ink-rgb: 42, 27, 31;
   --ep-strong: #170D10;
   --ep-strong-rgb: 23, 13, 16;
-  --ep-accent: #D7262E;
-  --ep-accent-rgb: 215, 38, 46;
-  --ep-accent-2: #B01C23;
-  --ep-accent-2-rgb: 176, 28, 35;
-  --ep-accent-hi: #C8202A;
-  --ep-accent-hi-rgb: 200, 32, 42;
-  --ep-accent-hi2: #CF3640;
-  --ep-accent-hi2-rgb: 207, 54, 64;
+  --ep-accent: #B84A62;
+  --ep-accent-rgb: 184, 74, 98;
+  --ep-accent-2: #9C3A51;
+  --ep-accent-2-rgb: 156, 58, 81;
+  --ep-accent-hi: #A9425A;
+  --ep-accent-hi-rgb: 169, 66, 90;
+  --ep-accent-hi2: #C25A72;
+  --ep-accent-hi2-rgb: 194, 90, 114;
   --ep-pink: #A9455A;
   --ep-pink-rgb: 169, 69, 90;
   --ep-line: #CFC8C7;

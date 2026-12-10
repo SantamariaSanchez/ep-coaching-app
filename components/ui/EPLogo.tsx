@@ -23,8 +23,12 @@ export function EPLogo({ size = "md", showCoaching = true }: EPLogoProps) {
           lineHeight: 1,
           letterSpacing: "-0.02em",
           textShadow: [
+            // Extrusion 3D du logo, dégradée dans la couleur signature.
+            "1px 1px 0 var(--ep-accent)",
             "2px 2px 0 var(--ep-accent)",
-            "4px 4px 0 var(--ep-line)",
+            "3px 3px 0 rgba(var(--ep-accent-rgb),0.7)",
+            "4px 4px 0 rgba(var(--ep-accent-rgb),0.45)",
+            "5px 5px 0 rgba(var(--ep-accent-rgb),0.25)",
           ].join(", "),
         }}
       >
@@ -32,13 +36,7 @@ export function EPLogo({ size = "md", showCoaching = true }: EPLogoProps) {
       </span>
       {showCoaching && (
         <>
-          <span style={{
-            color: "var(--ep-accent)",
-            fontSize: s.dot,
-            lineHeight: 1,
-          }}>
-            ◆
-          </span>
+          <span aria-hidden className="ep-diamond" style={{ width: s.dot * 0.7, height: s.dot * 0.7, margin: `${s.dot * 0.25}px 0` }} />
           <span
             className="ep-keep-caps"
             style={{
