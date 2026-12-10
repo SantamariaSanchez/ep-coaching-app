@@ -597,34 +597,46 @@ function WarmupStep({
 
   return (
     <div className="px-6 py-8 max-w-2xl mx-auto pb-24 page-transition">
-      {/* Timer */}
+      {/* Timer : gros chrono façon Strava, zone idéale 5 à 15 min dessinée
+          sur la barre (10/12/2026). */}
       <div className="mb-6">
-        <div className="flex items-center justify-between mb-2">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
-            {tr("Échauffement :")}{" "}{dayLabel}
-          </p>
-          <div className="flex items-center gap-2">
-            <Timer size={14} className="text-(--ep-accent)" />
-            <span className="text-2xl font-black text-(--ep-strong) tabular-nums">
-              {formatTime(elapsed)}
-            </span>
-          </div>
+        <p className="text-[13px] font-semibold text-(--ep-ink)/55">
+          {tr("Échauffement :")}{" "}{dayLabel}
+        </p>
+        <div className="flex items-end justify-between gap-3 mt-1 mb-3">
+          <span
+            className="tabular-nums text-(--ep-strong)"
+            style={{ fontFamily: "var(--font-montserrat), Montserrat, sans-serif", fontWeight: 900, fontStyle: "italic", fontSize: 56, lineHeight: 1, letterSpacing: "-0.04em" }}
+          >
+            {formatTime(elapsed)}
+          </span>
+          <span
+            className="mb-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold"
+            style={{
+              background: isOptimal ? "rgba(var(--ep-ok-rgb),0.14)" : isLate ? "rgba(var(--ep-warn-rgb),0.14)" : "rgba(var(--ep-accent-rgb),0.14)",
+              color: isOptimal ? "var(--ep-ok)" : isLate ? "var(--ep-warn)" : "var(--ep-accent)",
+            }}
+          >
+            <Timer size={13} /> {isOptimal ? tr("Zone idéale") : isLate ? tr("C'est long") : tr("Ça chauffe")}
+          </span>
         </div>
 
-        {/* Progress bar 0 → 15 min */}
-        <div className="h-2 bg-(--ep-line)/15 rounded-full overflow-hidden">
+        {/* Barre 0 → 15 min, zone 5-15 min marquée */}
+        <div className="relative h-3 rounded-full overflow-hidden" style={{ background: "rgba(var(--ep-ink-rgb),0.07)" }}>
+          <div className="absolute inset-y-0" style={{ left: "33.33%", right: 0, background: "rgba(var(--ep-ok-rgb),0.12)" }} />
           <div
-            className="h-full rounded-full transition-all"
+            className="relative h-full rounded-full"
             style={{
               width: `${Math.min((elapsed / 900) * 100, 100)}%`,
-              backgroundColor: isOptimal ? "var(--ep-ok)" : isLate ? "var(--ep-warn)" : "var(--ep-accent)",
+              background: isOptimal ? "var(--ep-ok)" : isLate ? "var(--ep-warn)" : "linear-gradient(90deg, #890404, var(--ep-accent))",
+              transition: "width 1s linear, background .3s",
             }}
           />
         </div>
-        <div className="flex justify-between mt-1">
-          <span className="text-[11px] text-(--ep-ink)/35">{tr("0 min")}</span>
-          <span className="text-[11px] text-(--ep-ink)/55">{tr("5 min")}</span>
-          <span className="text-[11px] text-(--ep-ink)/35">{tr("15 min")}</span>
+        <div className="relative mt-1.5 h-4 text-[11px]">
+          <span className="absolute left-0 text-(--ep-ink)/35">{tr("0 min")}</span>
+          <span className="absolute font-semibold text-(--ep-ink)/60" style={{ left: "33.33%", transform: "translateX(-50%)" }}>{tr("5 min")}</span>
+          <span className="absolute right-0 text-(--ep-ink)/35">{tr("15 min")}</span>
         </div>
       </div>
 
@@ -1940,10 +1952,10 @@ export default function SessionView({
       <div className="px-6 py-8 max-w-2xl mx-auto pb-24 page-transition">
         {/* Header */}
         <div className="mb-6">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+          <p className="text-[13px] font-semibold text-(--ep-accent) mb-1">
             {tr("Récap de séance")}
           </p>
-          <h1 className="text-2xl font-black uppercase">{session.day_label}</h1>
+          <h1 style={{ fontFamily: "var(--font-montserrat), Montserrat, sans-serif", fontWeight: 900, fontStyle: "italic", fontSize: 30, lineHeight: 1.05, letterSpacing: "-0.035em", color: "var(--ep-strong)" }}>{session.day_label}</h1>
           <p className="text-xs text-(--ep-ink)/35 mt-1">
             {/* Séance passée : SA date et SA durée enregistrée. Avant, le
                 récap d'une séance terminée affichait la date du jour et
@@ -1971,11 +1983,12 @@ export default function SessionView({
           ].map(({ label, value, icon: Icon, color }) => (
             <div
               key={label}
-              className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-3 flex flex-col items-center gap-1.5"
+              className="rounded-2xl p-3 flex flex-col items-start gap-1"
+              style={{ background: "rgba(var(--ep-ink-rgb),0.04)", border: "1px solid rgba(var(--ep-line-rgb),0.2)" }}
             >
-              <Icon size={16} style={{ color }} strokeWidth={1.8} />
-              <p className="text-xl font-black text-(--ep-strong)">{value}</p>
-              <p className="text-[9px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
+              <Icon size={16} style={{ color }} strokeWidth={2.2} />
+              <p className="tabular-nums text-(--ep-strong)" style={{ fontFamily: "var(--font-montserrat), Montserrat, sans-serif", fontWeight: 900, fontStyle: "italic", fontSize: 24, letterSpacing: "-0.03em", lineHeight: 1.1 }}>{value}</p>
+              <p className="text-[11.5px] font-semibold text-(--ep-ink)/50">
                 {label}
               </p>
             </div>
