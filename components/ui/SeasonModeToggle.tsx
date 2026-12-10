@@ -35,7 +35,7 @@ export default function SeasonModeToggle({
   return (
     <div className="flex gap-2 mb-4">
       {[
-        { value: "off_season" as const, label: t("🧘 Off-season") },
+        { value: "off_season" as const, label: t("Off-season") },
         { value: "prep" as const, label: t("Prep") },
       ].map((opt) => (
         <button
@@ -44,7 +44,7 @@ export default function SeasonModeToggle({
           disabled={saving}
           className={`flex-1 py-2 text-xs font-bold uppercase tracking-widest rounded-lg border transition-colors disabled:opacity-60 ${
             mode === opt.value
-              ? "bg-(--ep-accent)/15 border-(--ep-accent)/45 text-(--ep-accent)"
+              ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
               : "border-(--ep-line)/25 text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
           }`}
         >

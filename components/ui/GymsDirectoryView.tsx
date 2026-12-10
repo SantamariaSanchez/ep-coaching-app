@@ -119,7 +119,7 @@ function GymForm({
               type="button"
               onClick={() => setType(t)}
               className={`flex-1 py-2 rounded-lg border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                type === t ? "bg-(--ep-accent)/15 border-(--ep-accent)/40 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+                type === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
               }`}
             >
               {GYM_TYPE_LABELS[t]}
@@ -137,7 +137,7 @@ function GymForm({
               onClick={() => toggleType(t)}
               className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-bold uppercase tracking-widest transition-colors ${
                 equipmentTypes.includes(t)
-                  ? "bg-(--ep-accent)/15 border-(--ep-accent)/40 text-(--ep-accent)"
+                  ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                   : "border-(--ep-line)/25 text-(--ep-ink)/40"
               }`}
             >
@@ -506,7 +506,7 @@ export default function GymsDirectoryView({
         <button
           onClick={() => setActiveType(null)}
           className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-            activeType === null ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+            activeType === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
           }`}
         >
           {tr("Toutes (")}{gyms.length})
@@ -516,7 +516,7 @@ export default function GymsDirectoryView({
             key={t}
             onClick={() => setActiveType(t)}
             className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-              activeType === t ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+              activeType === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
             }`}
           >
             {GYM_TYPE_LABELS[t]} ({typeCounts[t]})
@@ -529,7 +529,7 @@ export default function GymsDirectoryView({
           <button
             onClick={() => setActiveEquipment(null)}
             className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-              activeEquipment === null ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+              activeEquipment === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
             }`}
           >
             {tr("Tout matériel")}
@@ -539,7 +539,7 @@ export default function GymsDirectoryView({
               key={t}
               onClick={() => setActiveEquipment(t)}
               className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                activeEquipment === t ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+                activeEquipment === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
               }`}
             >
               {EQUIPMENT_TYPE_LABELS[t]} ({equipmentCounts[t]})

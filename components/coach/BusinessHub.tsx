@@ -83,7 +83,7 @@ export default function BusinessHub({
             onClick={() => setActiveTab(key)}
             className={`flex-shrink-0 inline-flex items-center gap-1.5 min-h-10 px-3 rounded-full border whitespace-nowrap transition-colors ${
               activeTab === key
-                ? "bg-(--ep-accent)/12 border-(--ep-accent)/40 text-(--ep-accent)"
+                ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                 : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-ink)/45 hover:border-(--ep-line)/40 hover:text-(--ep-ink)/70"
             }`}
           >

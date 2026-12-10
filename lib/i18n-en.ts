@@ -4324,7 +4324,6 @@ export const EN: Record<string, string> = {
   "Phase 1": "Phase 1",
   "Objectif final": "Final goal",
   "Nouvelle phase": "New phase",
-  "🧘 Off-season": "🧘 Off-season",
   "Lancer le minuteur": "Start the timer",
   "Heure de réveil, cliquer pour la changer (alarme réelle, pas un simple rappel)": "Wake-up time, click to change it (real alarm, not just a reminder)",
   "Heure de réveil (alarme réelle, pas un simple rappel)": "Wake-up time (real alarm, not just a reminder)",

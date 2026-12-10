@@ -879,7 +879,7 @@ export function PlanBuilder({
                 onClick={() => setMode(key)}
                 className={`flex-1 flex flex-col items-center gap-1 py-2 rounded-lg border text-[9px] font-bold uppercase tracking-widest transition-colors ${
                   mode === key
-                    ? "bg-(--ep-accent)/15 border-(--ep-accent)/40 text-(--ep-accent)"
+                    ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                     : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-ink)/30 hover:border-(--ep-line)/40"
                 }`}
               >
@@ -938,7 +938,7 @@ export function PlanBuilder({
                 onClick={() => setStructure(key)}
                 className={`flex-1 py-2 rounded-lg border text-[10px] font-bold uppercase tracking-widest transition-colors ${
                   structure === key
-                    ? "bg-(--ep-accent)/15 border-(--ep-accent)/40 text-(--ep-accent)"
+                    ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                     : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-ink)/30 hover:border-(--ep-line)/40"
                 }`}
               >
@@ -965,7 +965,7 @@ export function PlanBuilder({
                 onClick={() => setActiveDay(d.key)}
                 className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
                   activeDay === d.key
-                    ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)"
+                    ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                     : "border-(--ep-line)/25 text-(--ep-ink)/40"
                 }`}
               >
@@ -1697,7 +1697,7 @@ function PlanDetailRow({
                   onClick={() => setViewDay(d.key)}
                   className={`flex-shrink-0 px-2.5 py-1 rounded-full border text-[9px] font-bold uppercase tracking-widest transition-colors ${
                     viewDay === d.key
-                      ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)"
+                      ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                       : "border-(--ep-line)/25 text-(--ep-ink)/35"
                   }`}
                 >

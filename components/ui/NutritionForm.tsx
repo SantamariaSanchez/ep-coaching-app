@@ -501,7 +501,7 @@ export default function NutritionForm({
                 onClick={() => set("gender", g)}
                 className={`flex-1 py-2 text-xs font-bold uppercase tracking-widest rounded-lg border transition-colors ${
                   form.gender === g
-                    ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)"
+                    ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                     : "border-(--ep-line)/30 text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
                 }`}
               >
@@ -652,7 +652,7 @@ export default function NutritionForm({
               disabled={p === "deficit" && deficitBlocked}
               className={`py-2.5 text-xs font-bold uppercase tracking-widest rounded-lg border transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${
                 form.phase === p
-                  ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)"
+                  ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                   : "border-(--ep-line)/30 text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
               }`}
             >

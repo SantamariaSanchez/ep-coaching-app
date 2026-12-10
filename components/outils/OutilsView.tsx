@@ -149,7 +149,7 @@ function CaloriesCalculator() {
         <button
           onClick={() => setGender("Femme")}
           className={`py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border transition-colors ${
-            gender === "Femme" ? "bg-(--ep-accent)/15 border-(--ep-accent)/40 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+            gender === "Femme" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
           }`}
         >
           {t("Femme")}
@@ -157,7 +157,7 @@ function CaloriesCalculator() {
         <button
           onClick={() => setGender("Homme")}
           className={`py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border transition-colors ${
-            gender === "Homme" ? "bg-(--ep-accent)/15 border-(--ep-accent)/40 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+            gender === "Homme" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
           }`}
         >
           {t("Homme")}

@@ -264,7 +264,7 @@ export default function ExercisePicker({ onAdd }: Props) {
                 onClick={() => setActiveGroup(null)}
                 className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
                   activeGroup === null
-                    ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)"
+                    ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                     : "border-(--ep-line)/25 text-(--ep-ink)/40"
                 }`}
               >
@@ -276,7 +276,7 @@ export default function ExercisePicker({ onAdd }: Props) {
                   onClick={() => setActiveGroup(g)}
                   className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
                     activeGroup === g
-                      ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)"
+                      ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                       : "border-(--ep-line)/25 text-(--ep-ink)/40"
                   }`}
                 >

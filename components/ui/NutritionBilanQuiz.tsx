@@ -556,7 +556,7 @@ export default function NutritionBilanQuiz({
                       onClick={() => setQty(sf.food.id, q)}
                       className={`text-[9px] font-bold uppercase tracking-widest px-2 py-1 rounded-lg border transition-colors ${
                         sf.qty === q
-                          ? "bg-(--ep-accent)/15 border-(--ep-accent)/40 text-(--ep-accent)"
+                          ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                           : "border-(--ep-line)/25 text-(--ep-ink)/35 hover:border-(--ep-line)/50"
                       }`}
                     >

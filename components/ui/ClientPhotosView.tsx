@@ -256,7 +256,7 @@ function SubmissionForm({
             onClick={() => setType(key)}
             className={`flex flex-col items-center gap-1.5 px-2 py-3 rounded-xl border transition-all text-center ${
               type === key
-                ? "bg-(--ep-accent)/12 border-(--ep-accent)/40 text-(--ep-accent)"
+                ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                 : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-ink)/35 hover:border-(--ep-line)/50"
             }`}
           >

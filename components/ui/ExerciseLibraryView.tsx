@@ -782,7 +782,7 @@ export default function ExerciseLibraryView({
               aria-selected={scope === key}
               onClick={() => setScope(key)}
               className={`min-h-11 px-3.5 rounded-full border text-[11px] font-black uppercase tracking-widest transition-colors ${
-                scope === key ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/45"
+                scope === key ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/45"
               }`}
             >
               {label} ({count})
@@ -847,7 +847,7 @@ export default function ExerciseLibraryView({
         <button
           onClick={() => setActiveGroup(null)}
           className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-            activeGroup === null ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+            activeGroup === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
           }`}
         >
           {tr("Tout (")}{exercises.length})
@@ -857,7 +857,7 @@ export default function ExerciseLibraryView({
             key={g}
             onClick={() => setActiveGroup(g)}
             className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-              activeGroup === g ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+              activeGroup === g ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
             }`}
           >
             {g} ({groupCounts[g]})
@@ -875,7 +875,7 @@ export default function ExerciseLibraryView({
               key={g.id ?? "all"}
               onClick={() => setGymId(g.id)}
               className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                gymId === g.id ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+                gymId === g.id ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
               }`}
             >
               {g.name}
@@ -891,7 +891,7 @@ export default function ExerciseLibraryView({
         <button
           onClick={() => setActiveEquipmentType(null)}
           className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-            activeEquipmentType === null ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+            activeEquipmentType === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
           }`}
         >
           {tr("Tout")}
@@ -901,7 +901,7 @@ export default function ExerciseLibraryView({
             key={t}
             onClick={() => setActiveEquipmentType(t)}
             className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-              activeEquipmentType === t ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+              activeEquipmentType === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
             }`}
           >
             {EQUIPMENT_TYPE_LABELS[t]} ({equipmentTypeCounts[t]})

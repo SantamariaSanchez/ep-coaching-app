@@ -119,7 +119,7 @@ export default function ArticleListView({ articles: initial, isCoach, emptyLabel
         <button
           onClick={() => setActiveTopic(null)}
           className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-            activeTopic === null ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+            activeTopic === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
           }`}
         >
           {tr("Tout (")}{articles.length})
@@ -129,7 +129,7 @@ export default function ArticleListView({ articles: initial, isCoach, emptyLabel
             key={t}
             onClick={() => setActiveTopic(t)}
             className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-              activeTopic === t ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+              activeTopic === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
             }`}
           >
             {t} ({topicCounts[t]})

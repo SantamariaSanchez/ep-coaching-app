@@ -411,7 +411,7 @@ export default function CoachClientNutritionTabs({
                     }}
                     className={`text-[9px] font-bold uppercase tracking-widest px-2 py-1 rounded-md border transition-colors disabled:cursor-default ${
                       activePlan.mode === m
-                        ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)"
+                        ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                         : "border-(--ep-line)/25 text-(--ep-ink)/35 hover:text-(--ep-ink)/70"
                     }`}
                   >

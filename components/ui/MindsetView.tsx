@@ -421,7 +421,7 @@ function TipsTab({ profile }: { profile: MindsetProfile | null }) {
             onClick={() => setActiveCategory("pour_toi")}
             className={`flex-shrink-0 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-full border transition-colors ${
               activeCategory === "pour_toi"
-                ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)"
+                ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                 : "border-(--ep-line)/25 text-(--ep-ink)/40"
             }`}
           >
@@ -431,7 +431,7 @@ function TipsTab({ profile }: { profile: MindsetProfile | null }) {
         <button
           onClick={() => setActiveCategory("all")}
           className={`flex-shrink-0 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-full border transition-colors ${
-            activeCategory === "all" ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+            activeCategory === "all" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
           }`}
         >
           {tr("Tout")}
@@ -441,7 +441,7 @@ function TipsTab({ profile }: { profile: MindsetProfile | null }) {
             key={c}
             onClick={() => setActiveCategory(c)}
             className={`flex-shrink-0 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-full border transition-colors ${
-              activeCategory === c ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+              activeCategory === c ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
             }`}
           >
             {CATEGORY_LABELS[c]}
@@ -561,7 +561,7 @@ function JournalTab({
               key={p.key}
               onClick={() => setSelectedPrompt(p.key)}
               className={`flex-shrink-0 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-full border transition-colors ${
-                selectedPrompt === p.key ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+                selectedPrompt === p.key ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
               }`}
             >
               {p.label}

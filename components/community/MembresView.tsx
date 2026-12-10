@@ -61,7 +61,7 @@ function MemberRow({
           <div className="flex items-center gap-1.5 flex-wrap">
             <p className="text-sm font-bold text-(--ep-strong) truncate">{member.full_name}</p>
             {member.memberKind && (
-              <span className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${member.memberKind === "coach" ? "bg-(--ep-violet)/10 border-(--ep-violet)/30 text-(--ep-violet)" : member.memberKind === "client" ? "bg-(--ep-accent)/10 border-(--ep-accent)/30 text-(--ep-accent)" : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/50"}`}>
+              <span className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${member.memberKind === "coach" ? "bg-(--ep-violet)/10 border-(--ep-violet)/30 text-(--ep-violet)" : member.memberKind === "client" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/50"}`}>
                 {member.memberKind === "coach" ? t("Coach") : member.memberKind === "client" ? t("Client suivi") : t("Membre gratuit")}
               </span>
             )}
@@ -271,7 +271,7 @@ export default function MembresView({
             key={key}
             onClick={() => setFilter(key)}
             className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-              filter === key ? "bg-(--ep-accent)/20 border-(--ep-accent)/50 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+              filter === key ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
             }`}
           >
             {label}

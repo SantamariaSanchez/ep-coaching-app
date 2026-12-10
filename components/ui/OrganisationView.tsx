@@ -693,7 +693,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             onClick={() => setActiveSection(key)}
             className={`relative flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border text-center transition-colors ${
               activeSection === key
-                ? "bg-(--ep-accent)/12 border-(--ep-accent)/40 text-(--ep-accent)"
+                ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                 : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-ink)/45 hover:border-(--ep-line)/40 hover:text-(--ep-ink)/70"
             }`}
           >

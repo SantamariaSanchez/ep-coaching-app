@@ -2312,7 +2312,7 @@ export default function ClientNutritionView({
                         onClick={() => setQuantityInput(String(preset))}
                         className={`text-[11px] font-bold px-3 py-1.5 rounded-full border transition-colors ${
                           parseFloat(quantityInput) === preset
-                            ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-accent)"
+                            ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                             : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/45 hover:text-(--ep-ink)/75 hover:border-(--ep-line)/50"
                         }`}
                       >

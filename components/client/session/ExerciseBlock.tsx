@@ -429,7 +429,7 @@ function SetEditor({
               onClick={() => onChange({ mode: m.key })}
               className={`flex-1 min-h-11 rounded-xl border text-[11px] font-black uppercase tracking-wide ${
                 loadMode === m.key
-                  ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-accent)"
+                  ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                   : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/60"
               }`}
             >

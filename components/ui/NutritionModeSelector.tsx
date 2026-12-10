@@ -54,7 +54,7 @@ export default function NutritionModeSelector({ activeMode, onChange, changing =
             disabled={onChange ? changing || isActive : undefined}
             className={`flex-1 flex flex-col items-center gap-1.5 px-3 py-2.5 rounded-xl border transition-all ${
               isActive
-                ? "bg-(--ep-accent)/12 border-(--ep-accent)/40 text-(--ep-accent)"
+                ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                 : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-ink)/30"
             } ${onChange && !isActive ? "hover:border-(--ep-accent)/30 hover:text-(--ep-ink)/60 cursor-pointer disabled:opacity-40" : ""}`}
           >
