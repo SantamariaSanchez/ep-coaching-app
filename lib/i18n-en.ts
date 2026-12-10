@@ -5190,6 +5190,8 @@ export const EN: Record<string, string> = {
   "{n} à monter": "{n} to edit",
   "Bilan du jour": "Daily check-in",
   "Tout est rempli": "All filled in",
+  "Tes charges, séance après séance": "Your weights, session after session",
+  "Tes check-ins en courbes": "Your check-ins as charts",
   "info(s) à remplir": "item(s) left",
   "Fait ✓": "Done ✓",
   "sur 7 jours (moyenne)": "over 7 days (average)",

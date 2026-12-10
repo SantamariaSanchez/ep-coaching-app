@@ -16,7 +16,7 @@ import { useStartSession } from "@/hooks/useStartSession";
 import type { ProgramWithDays } from "@/utils/programs";
 import type { Session, SessionWithSets, PersonalRecord } from "@/utils/sessions";
 import type { CheckIn } from "@/utils/checkins";
-import { Play } from "lucide-react";
+import { Play, TrendingUp, Scale, ChevronDown } from "lucide-react";
 import ExerciseProgressionChart from "@/components/ui/ExerciseProgressionChart";
 import HighlightsStrip from "@/components/ui/HighlightsStrip";
 import ClientProgressCharts from "@/components/ui/ClientProgressCharts";
@@ -41,9 +41,9 @@ interface Props {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+    <h2 className="ep-section-title">
       {children}
-    </p>
+    </h2>
   );
 }
 
@@ -473,16 +473,24 @@ export default function LogbookClient({
 
       {/* ── Ma progression ── */}
       {/* Replié (audit 2026-11-13) : la progression ne s'ouvre qu'à la demande. */}
-      <details className="mb-4 rounded-xl border border-(--ep-ink)/8 bg-(--ep-s1) px-4">
-        <summary className="cursor-pointer min-h-12 flex items-center text-sm font-semibold text-(--ep-ink)/80">{t("Progression par exercice")}</summary>
+      <details className="ep-disclosure mb-3">
+        <summary>
+          <span className="ep-disclosure-icon" style={{ background: "linear-gradient(150deg, #FDC4C4 0%, #E9A3A8 38%, #890404 100%)", color: "#270101" }} aria-hidden><TrendingUp size={17} strokeWidth={2.4} /></span>
+          <span className="ep-disclosure-text">{t("Progression par exercice")}<small>{t("Tes charges, séance après séance")}</small></span>
+          <ChevronDown size={16} className="ep-disclosure-chev" aria-hidden />
+        </summary>
         <div className="pb-4">
           <ExerciseProgressionChart sessions={sessions} records={records} />
         </div>
       </details>
 
       {checkins.length > 0 && (
-        <details className="rounded-xl border border-(--ep-line)/25 bg-(--ep-s1) px-4">
-          <summary className="cursor-pointer min-h-12 flex items-center text-sm font-semibold text-(--ep-ink)/80">{t("Poids et nutrition")}</summary>
+        <details className="ep-disclosure">
+          <summary>
+            <span className="ep-disclosure-icon" style={{ background: "linear-gradient(160deg, #3A0B0E 0%, #890404 55%, #E01E1E 100%)", color: "#F5EDED" }} aria-hidden><Scale size={17} strokeWidth={2.4} /></span>
+            <span className="ep-disclosure-text">{t("Poids et nutrition")}<small>{t("Tes check-ins en courbes")}</small></span>
+            <ChevronDown size={16} className="ep-disclosure-chev" aria-hidden />
+          </summary>
           <div className="pb-4">
             <ClientProgressCharts checkins={checkins} />
           </div>
