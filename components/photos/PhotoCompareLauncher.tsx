@@ -52,7 +52,7 @@ export default function PhotoCompareLauncher({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={`w-full min-h-12 px-4 rounded-xl bg-(--ep-accent) text-(--ep-strong) text-[12px] font-black uppercase tracking-widest inline-flex items-center justify-center gap-2 ${className ?? ""}`}
+          className={`w-full min-h-12 px-4 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[12px] font-black uppercase tracking-widest inline-flex items-center justify-center gap-2 ${className ?? ""}`}
         >
           <Columns2 size={16} />
           {t("Comparateur plein écran")}
@@ -77,7 +77,7 @@ export default function PhotoCompareLauncher({
               <img src={s.urls[0]} alt="" loading="lazy" className="w-full h-full object-cover" />
               <span
                 className={`absolute bottom-0 inset-x-0 text-center text-[8px] font-black uppercase tracking-wider py-0.5 ${
-                  i === 1 ? "bg-(--ep-accent) text-(--ep-strong)" : "bg-(--ep-page)/75 text-(--ep-ink)"
+                  i === 1 ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-page)/75 text-(--ep-ink)"
                 }`}
               >
                 {i === 0 ? t("Avant") : t("Après")}
@@ -98,7 +98,7 @@ export default function PhotoCompareLauncher({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-3 w-full h-12 rounded-xl bg-(--ep-accent) text-(--ep-strong) text-[12px] font-black uppercase tracking-widest inline-flex items-center justify-center gap-2"
+        className="mt-3 w-full h-12 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[12px] font-black uppercase tracking-widest inline-flex items-center justify-center gap-2"
       >
         <Columns2 size={16} />
         {audience === "coach" ? t("Comparer ses photos") : t("Comparer mes photos")}

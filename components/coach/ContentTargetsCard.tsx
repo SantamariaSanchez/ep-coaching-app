@@ -155,7 +155,7 @@ export default function ContentTargetsCard({
                   <button
                     type="button"
                     onClick={() => setDraft((p) => ({ ...p, reel: String(suggested), ...(time.youtubePerDay ? { youtube: String(time.youtubePerDay) } : {}) }))}
-                    style={{ padding: "6px 10px", borderRadius: 9, border: "none", background: "var(--ep-accent)", color: "#fff", fontSize: 11.5, fontWeight: 800, cursor: "pointer" }}
+                    style={{ padding: "6px 10px", borderRadius: 9, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11.5, fontWeight: 800, cursor: "pointer" }}
                   >
                     {t("Utiliser")}
                   </button>
@@ -166,7 +166,7 @@ export default function ContentTargetsCard({
 
           {error && <p style={{ margin: 0, fontSize: 12, color: "#fca5a5" }}>{t(error)}</p>}
           <div style={{ display: "flex", gap: 8 }}>
-            <button type="button" onClick={save} disabled={pending} style={{ padding: "9px 16px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "#fff", fontSize: 12.5, fontWeight: 900, cursor: "pointer" }}>
+            <button type="button" onClick={save} disabled={pending} style={{ padding: "9px 16px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 900, cursor: "pointer" }}>
               {t("Enregistrer")}
             </button>
             <button type="button" onClick={() => setEditing(false)} style={{ padding: "9px 14px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "transparent", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 800, cursor: "pointer" }}>

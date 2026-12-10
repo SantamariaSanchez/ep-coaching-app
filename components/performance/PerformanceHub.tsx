@@ -81,7 +81,7 @@ export default function PerformanceHub({
               role="tab"
               aria-selected={k === discipline.key}
               onClick={() => setActive(k)}
-              className={`shrink-0 min-h-[40px] px-4 rounded-full text-xs font-bold border ${k === discipline.key ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-strong)" : "border-(--ep-line)/40 text-(--ep-ink)/65"}`}
+              className={`shrink-0 min-h-[40px] px-4 rounded-full text-xs font-bold border ${k === discipline.key ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)" : "border-(--ep-line)/40 text-(--ep-ink)/65"}`}
             >
               {t(DISCIPLINE_BY_KEY[k].menuLabel)}
             </button>
@@ -101,7 +101,7 @@ export default function PerformanceHub({
       </div>
 
       {!readOnly && (
-        <button onClick={() => setAdding(true)} className="w-full min-h-[46px] rounded-xl bg-(--ep-accent) text-(--ep-strong) text-sm font-bold flex items-center justify-center gap-2">
+        <button onClick={() => setAdding(true)} className="w-full min-h-[46px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold flex items-center justify-center gap-2">
           <Plus size={16} />{" "}{t("Nouvelle saisie")}
         </button>
       )}
@@ -252,7 +252,7 @@ function PracticePicker({ current, onSave, pending, error }: { current: string[]
       <button
         disabled={pending || sel.length === 0}
         onClick={() => onSave([...new Set([...current.filter((c) => !practices.has(c)), ...sel])])}
-        className="w-full min-h-[46px] rounded-xl bg-(--ep-accent) disabled:opacity-40 text-(--ep-strong) text-sm font-bold"
+        className="w-full min-h-[46px] rounded-xl bg-(--ep-accent) disabled:opacity-40 text-(--ep-on-accent) text-sm font-bold"
       >
         {t("Activer")}
       </button>
@@ -278,7 +278,7 @@ function EntrySheet({ kinds, title, onClose, onSubmit, pending, error }: { kinds
         {kinds.length > 1 && (
           <div className="flex gap-1.5 mb-3 flex-wrap" role="radiogroup" aria-label={t("Type de saisie")}>
             {kinds.map((k) => (
-              <button key={k.key} role="radio" aria-checked={k.key === kindKey} onClick={() => { setKindKey(k.key); setValues({}); }} className={`min-h-[38px] px-3 rounded-full text-xs font-bold border ${k.key === kindKey ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-strong)" : "border-(--ep-line)/40 text-(--ep-ink)/65"}`}>
+              <button key={k.key} role="radio" aria-checked={k.key === kindKey} onClick={() => { setKindKey(k.key); setValues({}); }} className={`min-h-[38px] px-3 rounded-full text-xs font-bold border ${k.key === kindKey ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)" : "border-(--ep-line)/40 text-(--ep-ink)/65"}`}>
                 {t(k.label)}
               </button>
             ))}
@@ -293,7 +293,7 @@ function EntrySheet({ kinds, title, onClose, onSubmit, pending, error }: { kinds
             <FieldInput key={f.key} field={f} value={values[f.key] ?? ""} onChange={(v) => set(f.key, v)} />
           ))}
           {error && <p role="alert" className="text-xs text-red-400">{t(error)}</p>}
-          <button disabled={pending} onClick={() => onSubmit(kind.key, date, values)} className="w-full min-h-[46px] rounded-xl bg-(--ep-accent) disabled:opacity-50 text-(--ep-strong) text-sm font-bold">
+          <button disabled={pending} onClick={() => onSubmit(kind.key, date, values)} className="w-full min-h-[46px] rounded-xl bg-(--ep-accent) disabled:opacity-50 text-(--ep-on-accent) text-sm font-bold">
             {pending ? t("Enregistrement...") : t("Enregistrer")}
           </button>
         </div>
@@ -334,7 +334,7 @@ function FieldInput({ field, value, onChange }: { field: FieldDef; value: string
         {label}
         <div className="mt-1 flex flex-wrap gap-1">
           {Array.from({ length: max - min + 1 }, (_, i) => String(min + i)).map((n) => (
-            <button key={n} type="button" aria-pressed={value === n} onClick={() => onChange(value === n ? "" : n)} className={`w-9 h-9 rounded-lg text-xs font-bold border ${value === n ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-strong)" : "border-(--ep-line)/40 text-(--ep-ink)/65"}`}>
+            <button key={n} type="button" aria-pressed={value === n} onClick={() => onChange(value === n ? "" : n)} className={`w-9 h-9 rounded-lg text-xs font-bold border ${value === n ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)" : "border-(--ep-line)/40 text-(--ep-ink)/65"}`}>
               {n}
             </button>
           ))}

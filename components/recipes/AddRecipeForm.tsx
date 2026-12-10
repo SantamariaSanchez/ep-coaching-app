@@ -34,7 +34,7 @@ function Chip<T extends string>({
             onClick={() => toggle(opt)}
             className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
               active
-                ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-strong)"
+                ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
                 : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/50 hover:border-(--ep-line)/50"
             }`}
           >
@@ -271,7 +271,7 @@ export default function AddRecipeForm({
         <button
           onClick={handleSubmit}
           disabled={submitting}
-          className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+          className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
         >
           {submitting ? <Loader2 size={13} className="animate-spin" /> : t("Publier ma recette")}
         </button>

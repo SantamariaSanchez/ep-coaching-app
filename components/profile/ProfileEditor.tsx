@@ -157,7 +157,7 @@ export default function ProfileEditor({
       <button
         onClick={handleSave}
         disabled={isPending}
-        className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors mt-4"
+        className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors mt-4"
       >
         {isPending ? t("Enregistrement…") : t("Enregistrer")}
       </button>

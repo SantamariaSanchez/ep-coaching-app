@@ -75,7 +75,7 @@ export default function BrandingCard({ initial, premium }: { initial: { name: st
               </button>
             )}
           </div>
-          <button type="button" disabled={pending} onClick={save} style={{ alignSelf: "flex-start", padding: "10px 16px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "#fff", fontSize: 13, fontWeight: 900, cursor: "pointer" }}>
+          <button type="button" disabled={pending} onClick={save} style={{ alignSelf: "flex-start", padding: "10px 16px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 13, fontWeight: 900, cursor: "pointer" }}>
             {t("Enregistrer")}
           </button>
         </>

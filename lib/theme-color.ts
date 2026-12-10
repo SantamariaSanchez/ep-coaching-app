@@ -30,7 +30,7 @@ export const MODES: { key: Mode; label: string }[] = [
 
 /** [couleur sur fond sombre, couleur sur fond clair, fond sombre, fond clair] */
 export const ACCENTS: { key: Accent; label: string; dark: string; light: string; bgDark: string; bgLight: string }[] = [
-  { key: "rouge", label: "Rouge", dark: "#E01E1E", light: "#D7262E", bgDark: "#0D0000", bgLight: "#F7F3F2" },
+  { key: "rouge", label: "Signature EP", dark: "#FDC4C4", light: "#D7262E", bgDark: "#0D0000", bgLight: "#F7F3F2" },
   { key: "rose", label: "Rose", dark: "#EC4899", light: "#D64F7F", bgDark: "#0D0008", bgLight: "#FDF5F6" },
   { key: "bleu", label: "Bleu", dark: "#2F7BF6", light: "#1F63D6", bgDark: "#00040D", bgLight: "#F4F6FA" },
   { key: "vert", label: "Vert", dark: "#19B36B", light: "#138A52", bgDark: "#000D05", bgLight: "#F3F7F4" },

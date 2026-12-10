@@ -79,7 +79,7 @@ export default function ItemSheet({
             type="button"
             onClick={() => onSave({ food: current, grams: roundGrams(g) || g })}
             disabled={busy || !changed || g <= 0}
-            className="flex-1 px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-strong) text-xs font-black uppercase tracking-widest disabled:opacity-40"
+            className="flex-1 px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-black uppercase tracking-widest disabled:opacity-40"
           >
             {busy ? "..." : t("Enregistrer")}
           </button>

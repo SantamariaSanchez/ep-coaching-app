@@ -195,7 +195,7 @@ export default function NotesApp({ initialNotes, tags, connect }: { initialNotes
               e.target.value = "";
             }}
           />
-          <button type="button" disabled={pending || !draft.trim()} onClick={save} data-haptic style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "#fff", fontSize: 12, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.04em", cursor: "pointer", opacity: pending || !draft.trim() ? 0.5 : 1 }}>
+          <button type="button" disabled={pending || !draft.trim()} onClick={save} data-haptic style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.04em", cursor: "pointer", opacity: pending || !draft.trim() ? 0.5 : 1 }}>
             <Send size={13} />{" "}{tr("Ranger")}
           </button>
         </div>

@@ -39,7 +39,7 @@ export default function ClaudePrompt({ title, hint, prompt, compact }: { title: 
         <button type="button" onClick={copy} className="ep-press" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.12)", background: "rgba(var(--ep-ink-rgb),0.05)", color: "var(--ep-ink)", fontSize: 12, fontWeight: 800, cursor: "pointer" }}>
           {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? t("Copié") : t("Copier")}
         </button>
-        <a href={href} target="_blank" rel="noopener noreferrer" onClick={copy} className="ep-press" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 10, background: "var(--ep-accent)", color: "#fff", fontSize: 12, fontWeight: 900, textDecoration: "none" }}>
+        <a href={href} target="_blank" rel="noopener noreferrer" onClick={copy} className="ep-press" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 10, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 900, textDecoration: "none" }}>
           <ExternalLink size={13} /> {t("Ouvrir dans Claude")}
         </a>
       </div>

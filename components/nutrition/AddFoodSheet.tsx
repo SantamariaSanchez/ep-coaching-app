@@ -197,7 +197,7 @@ export default function AddFoodSheet({
               type="button"
               disabled={busy || g <= 0}
               onClick={() => addOne(picked, g)}
-              className="flex-1 px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-strong) text-xs font-black uppercase tracking-widest disabled:opacity-40"
+              className="flex-1 px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-black uppercase tracking-widest disabled:opacity-40"
             >
               {busy ? "..." : `Ajouter ${g} g`}
             </button>
@@ -227,7 +227,7 @@ export default function AddFoodSheet({
       onClose={onClose}
       footer={
         added.length > 0 ? (
-          <button type="button" onClick={onClose} className="w-full px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-strong) text-xs font-black uppercase tracking-widest">
+          <button type="button" onClick={onClose} className="w-full px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-black uppercase tracking-widest">
             {tr("Terminé")} ({added.length})
           </button>
         ) : undefined
@@ -390,7 +390,7 @@ export default function AddFoodSheet({
                 type="button"
                 disabled={busy}
                 onClick={() => onAddPortion({ name: recipe.name, kind: "recette", kcal: recipe.kcal, protein: recipe.protein, carbs: recipe.carbs, fat: recipe.fat, servings })}
-                className="flex-1 px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-strong) text-xs font-black uppercase tracking-widest disabled:opacity-40"
+                className="flex-1 px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-black uppercase tracking-widest disabled:opacity-40"
               >
                 {busy ? "..." : `Ajouter · ${Math.round(recipe.kcal * servings)} kcal`}
               </button>
@@ -479,7 +479,7 @@ export default function AddFoodSheet({
                 servings: 1,
               })
             }
-            className="w-full px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-strong) text-xs font-black uppercase tracking-widest disabled:opacity-40"
+            className="w-full px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-black uppercase tracking-widest disabled:opacity-40"
           >
             {busy ? "..." : tr("Ajouter")}
           </button>

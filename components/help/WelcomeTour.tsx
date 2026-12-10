@@ -88,7 +88,7 @@ export default function WelcomeTour() {
             type="button"
             data-haptic
             onClick={() => (last ? close() : setI((v) => v + 1))}
-            style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, padding: "12px 18px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "#fff", fontSize: 13, fontWeight: 900, cursor: "pointer" }}
+            style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, padding: "12px 18px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 13, fontWeight: 900, cursor: "pointer" }}
           >
             {last ? tr("C'est parti") : tr("Suivant")} {!last && <ChevronRight size={15} />}
           </button>

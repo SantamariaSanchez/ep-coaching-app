@@ -235,7 +235,7 @@ export default async function LeadsAdminPage() {
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {a.join_url && (
-                      <a href={a.join_url} target="_blank" rel="noopener noreferrer" className="h-9 px-3 rounded-full inline-flex items-center text-[12px] font-extrabold" style={{ background: "var(--ep-accent)", color: "#fff" }}>
+                      <a href={a.join_url} target="_blank" rel="noopener noreferrer" className="h-9 px-3 rounded-full inline-flex items-center text-[12px] font-extrabold" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
                         {t("Rejoindre la visio")}
                       </a>
                     )}

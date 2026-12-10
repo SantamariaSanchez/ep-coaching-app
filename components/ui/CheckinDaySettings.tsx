@@ -54,7 +54,7 @@ export default function CheckinDaySettings({
           type="submit"
           disabled={isPending}
           style={{
-            background: "var(--ep-accent)", color: "#fff", border: "none", borderRadius: 8,
+            background: "var(--ep-accent)", color: "var(--ep-on-accent)", border: "none", borderRadius: 8,
             padding: "6px 12px", fontSize: 11, fontWeight: 700, textTransform: "uppercase",
             cursor: isPending ? "wait" : "pointer", opacity: isPending ? 0.6 : 1,
           }}

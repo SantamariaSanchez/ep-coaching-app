@@ -84,7 +84,7 @@ export default function DayTemplatesSheet({
                 aria-label={t("Nom de la journée type")}
                 className="flex-1 min-w-0 bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) outline-none"
               />
-              <button type="button" onClick={save} disabled={busy || !ready} className="px-4 rounded-lg text-xs font-black uppercase tracking-widest disabled:opacity-40" style={{ background: "var(--ep-accent)", color: "var(--ep-strong)" }}>
+              <button type="button" onClick={save} disabled={busy || !ready} className="px-4 rounded-lg text-xs font-black uppercase tracking-widest disabled:opacity-40" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
                 {t("Enregistrer")}
               </button>
             </div>

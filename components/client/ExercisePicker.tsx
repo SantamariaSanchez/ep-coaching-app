@@ -101,7 +101,7 @@ function CreateExerciseForm({
         <button
           onClick={submit}
           disabled={saving || !name.trim()}
-          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
         >
           {saving ? t("Création…") : t("Créer et ajouter à la séance")}
         </button>

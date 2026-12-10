@@ -59,7 +59,7 @@ export default async function ClientRessourcesPage() {
           </p>
           <Link
             href="/dashboard/client/abonnement"
-            className="inline-flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) text-[11px] font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+            className="inline-flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
           >
             {t("Voir l'accompagnement")}{" "}<ArrowRight size={13} />
           </Link>

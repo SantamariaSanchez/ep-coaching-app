@@ -25,7 +25,7 @@ export default function CopyField({ label, value }: { label: string; value: stri
           }
         }}
         aria-label={`Copier : ${label}`}
-        style={{ display: "inline-flex", alignItems: "center", gap: 5, background: "var(--ep-accent)", border: "none", borderRadius: 8, color: "#fff", fontSize: 11, fontWeight: 700, padding: "7px 10px", cursor: "pointer", flexShrink: 0 }}
+        style={{ display: "inline-flex", alignItems: "center", gap: 5, background: "var(--ep-accent)", border: "none", borderRadius: 8, color: "var(--ep-on-accent)", fontSize: 11, fontWeight: 700, padding: "7px 10px", cursor: "pointer", flexShrink: 0 }}
       >
         {copied ? <Check size={12} /> : <Copy size={12} />}
         {copied ? t("Copié") : t("Copier")}

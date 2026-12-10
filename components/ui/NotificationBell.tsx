@@ -140,7 +140,7 @@ export default function NotificationBell({
               top: -4,
               right: -4,
               background: "var(--ep-accent)",
-              color: "#fff",
+              color: "var(--ep-on-accent)",
               borderRadius: "50%",
               minWidth: 16,
               height: 16,

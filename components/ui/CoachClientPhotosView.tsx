@@ -124,7 +124,7 @@ function CompetitionSettings({
         <button
           type="submit"
           disabled={isPending}
-          className="px-5 py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) rounded-lg disabled:opacity-50 transition-colors"
+          className="px-5 py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg disabled:opacity-50 transition-colors"
         >
           {isPending ? t("Sauvegarde…") : t("Sauvegarder")}
         </button>
@@ -177,7 +177,7 @@ function PhotoFeedbackForm({
       <button
         type="submit"
         disabled={isPending}
-        className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-5 py-2.5 rounded-lg transition-colors"
+        className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-5 py-2.5 rounded-lg transition-colors"
       >
         {isPending ? t("Envoi…") : t("Envoyer le retour")}
       </button>

@@ -200,7 +200,7 @@ function RoleRow({
               aria-label={`Autoriser un email pour ${role.title}`}
               className="flex-1 bg-(--ep-shade)/30 border border-(--ep-line)/30 rounded-lg px-3 py-2 text-xs text-(--ep-strong) placeholder-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/50"
             />
-            <button type="submit" disabled={pending || !email.trim()} className="inline-flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) text-[10.5px] font-bold uppercase tracking-widest px-3 rounded-lg disabled:opacity-50">
+            <button type="submit" disabled={pending || !email.trim()} className="inline-flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[10.5px] font-bold uppercase tracking-widest px-3 rounded-lg disabled:opacity-50">
               <UserPlus size={12} />{" "}{t("Autoriser")}
             </button>
           </form>

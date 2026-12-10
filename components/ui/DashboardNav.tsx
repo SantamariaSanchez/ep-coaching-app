@@ -1294,7 +1294,7 @@ export default function DashboardNav({
                       className="animate-badge-pop"
                       style={{
                         background: "var(--ep-accent)",
-                        color: "#fff",
+                        color: "var(--ep-on-accent)",
                         borderRadius: "50%",
                         width: 14,
                         height: 14,
@@ -1379,14 +1379,11 @@ export default function DashboardNav({
                   {active && (
                     <motion.div
                       layoutId="bottom-nav-active-pill"
-                      transition={{ type: "spring", bounce: 0, duration: 0.35 }}
-                      style={{
-                        position: "absolute",
-                        inset: 0,
-                        zIndex: -1,
-                        borderRadius: 15,
-                        background: "rgba(var(--ep-ink-rgb),0.08)",
-                      }}
+                      transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
+                      aria-hidden
+                      className="ep-diamond"
+                      // Signature EP : le losange du logo marque l'onglet actif.
+                      style={{ position: "absolute", top: -9, left: "50%", marginLeft: -3.5, width: 7, height: 7 }}
                     />
                   )}
                   <Icon
@@ -1403,7 +1400,7 @@ export default function DashboardNav({
                       top: 1,
                       right: 3,
                       background: "var(--ep-accent)",
-                      color: "#fff",
+                      color: "var(--ep-on-accent)",
                       borderRadius: "50%",
                       width: 15,
                       height: 15,

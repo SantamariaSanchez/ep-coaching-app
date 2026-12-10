@@ -171,7 +171,7 @@ export default function ClientPeriodTracking({
                   key={s}
                   onClick={() => toggleSymptom(s)}
                   className={`px-2.5 py-1.5 rounded-full text-[10px] font-bold border transition-colors ${
-                    symptoms.has(s) ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/45"
+                    symptoms.has(s) ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/45"
                   }`}
                 >
                   {s}
@@ -191,7 +191,7 @@ export default function ClientPeriodTracking({
             <button
               onClick={handleAdd}
               disabled={saving}
-              className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-xs font-bold uppercase tracking-widest rounded-lg py-2.5 transition-colors"
+              className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest rounded-lg py-2.5 transition-colors"
             >
               {saving ? t("Enregistrement…") : t("Enregistrer")}
             </button>

@@ -263,7 +263,7 @@ export default async function AbonnementPage() {
                   alignItems: "center",
                   gap: 8,
                   background: "var(--ep-accent)",
-                  color: "#fff",
+                  color: "var(--ep-on-accent)",
                   padding: "14px 28px",
                   borderRadius: "var(--radius-lg)",
                   fontWeight: 800,

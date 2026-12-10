@@ -873,7 +873,7 @@ export default function NutritionTracker({
                   : tr("Ton coach prépare ton plan alimentaire : tes repas, leurs grammages et leurs heures s'afficheront ici. En attendant, note ce que tu manges, ça l'aide à le construire.")}
               </p>
               {isOwnPlan && planHref && (
-                <a href={planHref} className="mt-2.5 inline-flex items-center min-h-[40px] px-3.5 rounded-xl bg-(--ep-accent) text-(--ep-strong) text-[12px] font-black uppercase tracking-wider">
+                <a href={planHref} className="mt-2.5 inline-flex items-center min-h-[40px] px-3.5 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[12px] font-black uppercase tracking-wider">
                   {tr("Créer mon plan")}
                 </a>
               )}
@@ -920,7 +920,7 @@ export default function NutritionTracker({
             type="button"
             disabled={busy}
             onClick={() => changeMode("fixed")}
-            className="min-h-[44px] px-3.5 rounded-xl bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-[11px] font-black uppercase tracking-wider"
+            className="min-h-[44px] px-3.5 rounded-xl bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-black uppercase tracking-wider"
           >
             {tr("Passer en suivi fixe")}
           </button>

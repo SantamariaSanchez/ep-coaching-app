@@ -142,7 +142,7 @@ export default function VoiceNoteRecorder({ onSend }: { onSend: (blob: Blob) => 
           type="button"
           onClick={stop}
           aria-label={t("Arrêter l'enregistrement")}
-          style={{ ...pill, border: "none", background: "var(--ep-accent)", color: "var(--ep-strong)" }}
+          style={{ ...pill, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}
         >
           <span aria-hidden className="animate-pulse" style={{ width: 8, height: 8, borderRadius: 999, background: "currentColor" }} />
           {formatDuration(elapsed)} <Square size={13} /> {t("Arrêter")}
@@ -156,7 +156,7 @@ export default function VoiceNoteRecorder({ onSend }: { onSend: (blob: Blob) => 
             type="button"
             onClick={send}
             disabled={phase === "sending"}
-            style={{ ...pill, border: "none", background: "var(--ep-accent)", color: "var(--ep-strong)", opacity: phase === "sending" ? 0.7 : 1 }}
+            style={{ ...pill, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", opacity: phase === "sending" ? 0.7 : 1 }}
           >
             {phase === "sending" ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
             {phase === "sending" ? t("Envoi…") : t("Joindre le vocal")}

@@ -211,7 +211,7 @@ export async function DeskW({ userId, isOwner, includeDemo, href }: { userId: st
   if (!d) return null;
   const todo = d.unread + d.pendingBilans;
   return (
-    <Card href={href} icon={Users} title={t("Clients")} aside={todo ? <span style={{ fontSize: 11, fontWeight: 900, color: "#fff", background: "var(--ep-accent)", borderRadius: 99, padding: "1px 7px" }}>{todo}</span> : undefined}>
+    <Card href={href} icon={Users} title={t("Clients")} aside={todo ? <span style={{ fontSize: 11, fontWeight: 900, color: "var(--ep-on-accent)", background: "var(--ep-accent)", borderRadius: 99, padding: "1px 7px" }}>{todo}</span> : undefined}>
       <span style={{ display: "block", fontSize: 24, fontWeight: 900, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{fr(d.members)}</span>
       <span style={sub}>{isOwner ? t("membres") : t("clients")}{d.newMembers7 ? ` · +${d.newMembers7} ${t("en 7 j")}` : ""}</span>
       {isOwner && <span style={sub}>{t("{n} lead(s) en 7 j", { n: d.leads7 })} · {t("{n} au total", { n: d.leadsTotal })}</span>}

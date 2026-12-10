@@ -63,7 +63,7 @@ export function HomeStartSession({
         type="button"
         disabled={loading}
         onClick={() => start({ dayLabel: session.dayLabel, programId: session.programId, muscleGroups: session.muscleGroups })}
-        className="w-full flex items-center justify-center gap-2 rounded-xl font-bold bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) disabled:opacity-50 transition-colors"
+        className="w-full flex items-center justify-center gap-2 rounded-xl font-bold bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) disabled:opacity-50 transition-colors"
         style={{ height: h, fontSize: compact ? 13 : 15 }}
       >
         {loading ? (

@@ -203,7 +203,7 @@ function ProfileTab({
         </p>
         <button
           onClick={() => setShowQuiz(true)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) rounded-xl transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-xl transition-colors"
         >
           {tr("Commencer le quiz")}
         </button>
@@ -599,7 +599,7 @@ function JournalTab({
           <button
             onClick={handleSubmit}
             disabled={!content.trim() || saving}
-            className="px-4 py-2 text-[10px] font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-strong) rounded-lg transition-colors"
+            className="px-4 py-2 text-[10px] font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) rounded-lg transition-colors"
           >
             {saving ? "…" : tr("Enregistrer")}
           </button>

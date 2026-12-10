@@ -159,7 +159,7 @@ export default function SocialProofSheet({
           type="button"
           onClick={share}
           disabled={!ready || sharing}
-          className="mt-3 w-full h-12 rounded-xl bg-(--ep-accent) text-(--ep-strong) text-[12px] font-black uppercase tracking-widest inline-flex items-center justify-center gap-2 disabled:opacity-50"
+          className="mt-3 w-full h-12 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[12px] font-black uppercase tracking-widest inline-flex items-center justify-center gap-2 disabled:opacity-50"
         >
           {sharing ? <Loader2 size={16} className="animate-spin" /> : <Share2 size={16} />}
           {t("Partager ou enregistrer")}

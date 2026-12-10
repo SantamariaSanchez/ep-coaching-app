@@ -99,7 +99,7 @@ export default async function TeamCockpitPage() {
       <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">{founder ? t("Administration") : t("Mon équipe")}</p>
       <h1 className="sr-only">{t("Pilotage de l'équipe")}</h1>
       <div className="flex flex-wrap gap-2 mt-4">
-        <Link href="/dashboard/coach/admin/equipe/messages" className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-strong) bg-(--ep-accent) rounded-lg px-3 py-2">
+        <Link href="/dashboard/coach/admin/equipe/messages" className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-on-accent) bg-(--ep-accent) rounded-lg px-3 py-2">
           <MessagesSquare size={13} />{" "}{t("Messagerie")}{unreadTotal > 0 ? ` (${unreadTotal})` : ""}
         </Link>
         <Link href="/dashboard/coach/admin/equipe/documents" className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink) border border-(--ep-accent)/35 rounded-lg px-3 py-2">
@@ -171,7 +171,7 @@ export default async function TeamCockpitPage() {
               <Link key={m.user_id} href={`/dashboard/coach/admin/equipe/${m.user_id}`} style={{ display: "block", padding: "10px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)", textDecoration: "none" }}>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline" }}>
                   <span style={{ fontSize: 13.5, fontWeight: 800, color: "var(--ep-ink)" }}>{m.full_name}</span>
-                  {unreadBySender[m.user_id] ? <span style={{ fontSize: 10.5, fontWeight: 800, color: "#fff", background: "var(--ep-accent)", borderRadius: 999, padding: "1px 7px" }}>{unreadBySender[m.user_id]}{" "}{t("message(s)")}</span> : null}
+                  {unreadBySender[m.user_id] ? <span style={{ fontSize: 10.5, fontWeight: 800, color: "var(--ep-on-accent)", background: "var(--ep-accent)", borderRadius: 999, padding: "1px 7px" }}>{unreadBySender[m.user_id]}{" "}{t("message(s)")}</span> : null}
                   <span style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{getRoleCard(m.role_key)?.role.title ?? m.role_key}</span>
                   {m.status !== "actif" && <span style={{ fontSize: 10.5, color: "var(--ep-bad)", fontWeight: 700 }}>{m.status}</span>}
                   {!signed && <span style={{ fontSize: 10.5, color: "var(--ep-yellow)", fontWeight: 700 }}>{t("contrat pas signé")}</span>}

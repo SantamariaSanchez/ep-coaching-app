@@ -114,7 +114,7 @@ export default function FormationSalesPanel({
         type="button"
         disabled={pending}
         onClick={() => run(() => updateFormation(formationId, { access_mode: mode, price_eur: mode === "payant" && p.trim() ? Number(p.replace(",", ".")) : null, payment_url: mode === "payant" ? url : null }), "Réglages enregistrés.")}
-        style={{ width: "100%", padding: "11px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "#fff", fontSize: 12, fontWeight: 900, letterSpacing: "0.04em", textTransform: "uppercase", cursor: "pointer", opacity: pending ? 0.6 : 1 }}
+        style={{ width: "100%", padding: "11px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 900, letterSpacing: "0.04em", textTransform: "uppercase", cursor: "pointer", opacity: pending ? 0.6 : 1 }}
       >
         {t("Enregistrer")}
       </button>

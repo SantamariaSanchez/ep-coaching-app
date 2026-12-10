@@ -289,7 +289,7 @@ export default function ClientCorrectionsSection({
           <button
             type="submit"
             disabled={isPending || uploading || !videoPath}
-            className="w-full bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 disabled:cursor-not-allowed text-(--ep-strong) text-xs font-bold uppercase tracking-widest py-3 rounded-lg transition-colors"
+            className="w-full bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 disabled:cursor-not-allowed text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest py-3 rounded-lg transition-colors"
           >
             {isPending ? t("Envoi…") : t("Envoyer")}
           </button>

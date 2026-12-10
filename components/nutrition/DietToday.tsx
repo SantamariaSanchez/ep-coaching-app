@@ -328,7 +328,7 @@ export default function DietToday({
               >
                 <span className={`text-[9.5px] font-black ${d.isToday ? "text-(--ep-accent)" : "text-(--ep-ink)/45"}`}>{d.letter}</span>
                 <span
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[12.5px] font-black tabular-nums ${d.isToday ? "bg-(--ep-accent) text-(--ep-strong)" : "text-(--ep-ink)/80"}`}
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[12.5px] font-black tabular-nums ${d.isToday ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/80"}`}
                 >
                   {num}
                 </span>
@@ -408,7 +408,7 @@ export default function DietToday({
               type="button"
               disabled={locked}
               onClick={() => onSetStatus(focusMeal.slot, "mange")}
-              className="min-h-[48px] rounded-xl bg-(--ep-accent) text-(--ep-strong) text-[13px] font-black uppercase tracking-wider inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+              className="min-h-[48px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[13px] font-black uppercase tracking-wider inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
             >
               <Check size={17} strokeWidth={3} /> {t("Mangé")}
             </button>
@@ -712,7 +712,7 @@ export default function DietToday({
                             disabled={locked}
                             onClick={() => (st ? onToggle(m.slot) : onSetStatus(m.slot, "mange"))}
                             className={`flex-1 min-h-[44px] rounded-xl text-[12px] font-black uppercase tracking-wider inline-flex items-center justify-center gap-1.5 disabled:opacity-50 ${
-                              st ? "border border-(--ep-line)/40 text-(--ep-ink)/70" : "bg-(--ep-accent) text-(--ep-strong)"
+                              st ? "border border-(--ep-line)/40 text-(--ep-ink)/70" : "bg-(--ep-accent) text-(--ep-on-accent)"
                             }`}
                           >
                             {st ? (

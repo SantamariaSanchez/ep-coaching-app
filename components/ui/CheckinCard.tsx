@@ -599,7 +599,7 @@ export default function CheckinCard({ checkin, dailyAverages }: { checkin: Check
               href={`/dashboard/coach/clients/${checkin.client_id}/checkins/${checkin.id}`}
               style={{
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 48, marginTop: 16,
-                borderRadius: 12, background: "var(--ep-accent)", color: "var(--ep-strong)", fontWeight: 800, fontSize: 14, textDecoration: "none",
+                borderRadius: 12, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 800, fontSize: 14, textDecoration: "none",
               }}
             >
               <PlayCircle size={18} /> {t("Faire le check-in")}

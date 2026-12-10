@@ -192,7 +192,7 @@ export default function ContentStudio({
             alignItems: "center",
             gap: 6,
             background: "var(--ep-accent)",
-            color: "#fff",
+            color: "var(--ep-on-accent)",
             padding: "8px 14px",
             borderRadius: 999,
             fontWeight: 800,
@@ -247,7 +247,7 @@ export default function ContentStudio({
             style={{
               marginTop: 10,
               background: "var(--ep-accent)",
-              color: "#fff",
+              color: "var(--ep-on-accent)",
               padding: "9px 18px",
               borderRadius: "var(--radius-lg)",
               fontWeight: 800,

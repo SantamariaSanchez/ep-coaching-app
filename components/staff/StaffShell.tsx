@@ -198,7 +198,7 @@ export default function StaffShell({
               >
                 <Icon size={15} style={{ color: active ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.4)" }} />
                 <span style={{ flex: 1 }}>{label}</span>
-                {badge ? <span style={{ minWidth: 18, height: 18, borderRadius: 999, background: "var(--ep-accent)", color: "#fff", fontSize: 10, fontWeight: 800, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 5px" }}>{badge}</span> : null}
+                {badge ? <span style={{ minWidth: 18, height: 18, borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 10, fontWeight: 800, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 5px" }}>{badge}</span> : null}
               </Link>
             );
           })}
@@ -247,7 +247,7 @@ export default function StaffShell({
                 >
                   <Icon size={12} />
                   {label}
-                  {badge ? <span style={{ minWidth: 16, height: 16, borderRadius: 999, background: "var(--ep-accent)", color: "#fff", fontSize: 9.5, fontWeight: 800, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>{badge}</span> : null}
+                  {badge ? <span style={{ minWidth: 16, height: 16, borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 9.5, fontWeight: 800, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>{badge}</span> : null}
                 </Link>
               );
             })}

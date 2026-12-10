@@ -99,7 +99,7 @@ export default function RoadmapPlanner({
               onClick={() => setHorizon(h)}
               className={`flex-shrink-0 px-4 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition-colors ${
                 active
-                  ? "bg-(--ep-accent) text-(--ep-strong)"
+                  ? "bg-(--ep-accent) text-(--ep-on-accent)"
                   : "bg-(--ep-s2) text-(--ep-ink)/40 border border-(--ep-line)/25 hover:text-(--ep-ink)/70"
               }`}
             >
@@ -194,7 +194,7 @@ export default function RoadmapPlanner({
             type="button"
             onClick={addMilestone}
             disabled={!newMilestone.trim() || isPending}
-            className="flex-shrink-0 flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-strong) text-[11px] font-bold uppercase tracking-widest px-4 rounded-lg transition-colors"
+            className="flex-shrink-0 flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-4 rounded-lg transition-colors"
           >
             <Plus size={13} />{" "}{t("Ajouter")}
           </button>

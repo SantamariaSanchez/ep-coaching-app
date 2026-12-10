@@ -172,7 +172,7 @@ export function ClientCard({
             position: "absolute",
             top: 14, right: 14,
             background: "var(--ep-accent)",
-            color: "#fff",
+            color: "var(--ep-on-accent)",
             borderRadius: "50%",
             width: 20, height: 20,
             display: "flex",

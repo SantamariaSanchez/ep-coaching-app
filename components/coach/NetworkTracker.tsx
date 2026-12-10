@@ -131,7 +131,7 @@ function ContactRow({ contact }: { contact: NetworkContact }) {
               type="button"
               onClick={handleSaveNote}
               disabled={savingNote}
-              className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-[10px] font-bold uppercase tracking-widest rounded-lg px-3 py-1.5"
+              className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest rounded-lg px-3 py-1.5"
             >
               {savingNote ? t("Enregistrement…") : t("Enregistrer")}
             </button>
@@ -212,7 +212,7 @@ function NewContactForm({ onClose }: { onClose: () => void }) {
         <button
           onClick={handleSubmit}
           disabled={saving || !name.trim()}
-          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-[10px] font-bold uppercase tracking-widest rounded-lg py-2.5"
+          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest rounded-lg py-2.5"
         >
           {saving ? t("Ajout…") : t("Ajouter")}
         </button>

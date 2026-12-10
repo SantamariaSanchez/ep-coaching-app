@@ -102,7 +102,7 @@ function ImportForm({ result, onImport, onCancel }: {
           }}
           disabled={saving || !canImport}
           title={canImport ? undefined : tr("Le titre FR et le résumé sont obligatoires")} aria-label={canImport ? undefined : tr("Le titre FR et le résumé sont obligatoires")}
-          className="flex-1 py-2 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) rounded-lg transition-colors"
+          className="flex-1 py-2 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
         >
           {saving ? tr("Ajout…") : tr("Confirmer l'ajout")}
         </button>
@@ -215,7 +215,7 @@ export default function SearchView({ isCoach, importArticle }: {
         <button
           onClick={() => handleSearch()}
           disabled={!query.trim() || loading}
-          className="px-4 py-2 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-strong) rounded-lg transition-colors flex-shrink-0"
+          className="px-4 py-2 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) rounded-lg transition-colors flex-shrink-0"
         >
           {loading ? "…" : tr("Rechercher")}
         </button>

@@ -163,7 +163,7 @@ function NewCampaignForm({
         onChange={(e) => setName(e.target.value)}
         placeholder={t("Nom de la campagne (ex : Meta, leads programme été)")}
         aria-label={t("Nom de la campagne")}
-        className="w-full bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder-(--ep-ink)/20 outline-none focus:border-(--ep-accent)/60"
+        className="w-full bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-on-accent) placeholder-(--ep-ink)/20 outline-none focus:border-(--ep-accent)/60"
         autoFocus
       />
       <div>
@@ -181,7 +181,7 @@ function NewCampaignForm({
           placeholder={t("Budget quotidien (€, optionnel)")}
           aria-label={t("Budget quotidien")}
           inputMode="decimal"
-          className="flex-1 min-w-[160px] bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder-(--ep-ink)/20 outline-none focus:border-(--ep-accent)/60"
+          className="flex-1 min-w-[160px] bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-on-accent) placeholder-(--ep-ink)/20 outline-none focus:border-(--ep-accent)/60"
         />
         <input
           value={budgetTotal}
@@ -189,14 +189,14 @@ function NewCampaignForm({
           placeholder={t("Budget total (€, optionnel)")}
           aria-label={t("Budget total")}
           inputMode="decimal"
-          className="flex-1 min-w-[160px] bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder-(--ep-ink)/20 outline-none focus:border-(--ep-accent)/60"
+          className="flex-1 min-w-[160px] bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-on-accent) placeholder-(--ep-ink)/20 outline-none focus:border-(--ep-accent)/60"
         />
         <input
           type="date"
           value={startDate}
           onChange={(e) => setStartDate(e.target.value)}
           aria-label={t("Date de début")}
-          className="bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) outline-none focus:border-(--ep-accent)/60"
+          className="bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-on-accent) outline-none focus:border-(--ep-accent)/60"
         />
       </div>
       <textarea
@@ -205,7 +205,7 @@ function NewCampaignForm({
         placeholder={t("Notes (ciblage, créa testée, angle...), optionnel")}
         rows={2}
         aria-label={t("Notes")}
-        className="w-full bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder-(--ep-ink)/20 outline-none focus:border-(--ep-accent)/60 resize-none"
+        className="w-full bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-on-accent) placeholder-(--ep-ink)/20 outline-none focus:border-(--ep-accent)/60 resize-none"
       />
       {error && <p style={{ color: "#fb7185", fontSize: 12 }}>{t(error)}</p>}
       <div className="flex gap-2">
@@ -220,7 +220,7 @@ function NewCampaignForm({
           type="button"
           onClick={submit}
           disabled={isPending}
-          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-[10px] font-bold uppercase tracking-widest rounded-lg py-2.5"
+          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest rounded-lg py-2.5"
         >
           {isPending ? t("Création…") : t("Créer la campagne")}
         </button>
@@ -272,7 +272,7 @@ function MetricsEditForm({
     });
   }
 
-  const fieldStyle = "bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-strong) placeholder-(--ep-ink)/20 outline-none focus:border-(--ep-accent)/60 w-full";
+  const fieldStyle = "bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-on-accent) placeholder-(--ep-ink)/20 outline-none focus:border-(--ep-accent)/60 w-full";
 
   return (
     <div style={{ marginTop: 10, background: "rgba(var(--ep-ink-rgb),0.05)", border: "1px solid rgba(var(--ep-accent-rgb),0.18)", borderRadius: 10, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
@@ -307,7 +307,7 @@ function MetricsEditForm({
           type="button"
           onClick={submit}
           disabled={isPending}
-          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-[10px] font-bold uppercase tracking-widest rounded-lg py-2"
+          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest rounded-lg py-2"
         >
           {isPending ? t("Enregistrement…") : t("Enregistrer")}
         </button>
@@ -366,7 +366,7 @@ function CampaignCard({
       <div className="flex items-start gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
-            <p className="text-sm font-bold text-(--ep-strong) truncate" style={{ margin: 0 }}>{campaign.name}</p>
+            <p className="text-sm font-bold text-(--ep-on-accent) truncate" style={{ margin: 0 }}>{campaign.name}</p>
             {decision && (
               <span title={decision.reason} className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full flex-shrink-0" style={{ color: DECISION_COLOR[decision.kind], background: `color-mix(in srgb, ${DECISION_COLOR[decision.kind]} 16%, transparent)` }}>
                 {DECISION_LABEL[decision.kind]}
@@ -465,7 +465,7 @@ function CampaignCard({
               placeholder={t("Pourquoi as-tu coupé cette campagne ? (ex : coût par lead trop élevé, jamais rentable après 200€)")}
               rows={2}
               aria-label={t("Raison de l'arrêt")}
-              className="w-full bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-strong) placeholder-(--ep-ink)/20 outline-none focus:border-(--ep-accent)/60 resize-none"
+              className="w-full bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-on-accent) placeholder-(--ep-ink)/20 outline-none focus:border-(--ep-accent)/60 resize-none"
             />
             <div className="flex gap-2">
               <button type="button" onClick={() => setReasonOpen(false)} className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-strong) px-2">
@@ -475,7 +475,7 @@ function CampaignCard({
                 type="button"
                 onClick={saveReason}
                 disabled={savingReason}
-                className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-[10px] font-bold uppercase tracking-widest rounded-lg px-3 py-1.5"
+                className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest rounded-lg px-3 py-1.5"
               >
                 {savingReason ? t("Enregistrement…") : t("Enregistrer")}
               </button>
@@ -673,7 +673,7 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
           type="button"
           onClick={() => setShowForm(true)}
           style={{
-            display: "inline-flex", alignItems: "center", gap: 6, background: "var(--ep-accent)", color: "#fff",
+            display: "inline-flex", alignItems: "center", gap: 6, background: "var(--ep-accent)", color: "var(--ep-on-accent)",
             padding: "9px 16px", borderRadius: 999, fontWeight: 800, fontSize: 12.5, border: "none", cursor: "pointer",
             marginBottom: 16,
           }}

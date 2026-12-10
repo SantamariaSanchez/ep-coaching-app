@@ -103,7 +103,7 @@ export default function GroceryHub({ needs, source, foods, plan = null, today }:
               role="tab"
               aria-selected={view === v}
               onClick={() => setView(v)}
-              className={`min-h-[40px] rounded-md text-[11px] font-bold transition-colors ${view === v ? "bg-(--ep-accent) text-(--ep-strong)" : "text-(--ep-ink)/55"}`}
+              className={`min-h-[40px] rounded-md text-[11px] font-bold transition-colors ${view === v ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/55"}`}
             >
               {label}
             </button>
@@ -119,7 +119,7 @@ export default function GroceryHub({ needs, source, foods, plan = null, today }:
 
       {view === "stock" && (
         <div className="space-y-3">
-          <button onClick={() => setAdding(true)} className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-(--ep-accent) text-(--ep-strong) text-sm font-bold">
+          <button onClick={() => setAdding(true)} className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold">
             <Plus size={16} />{" "}{t("Ajouter des courses")}
           </button>
           {items && items.length === 0 && (
@@ -321,7 +321,7 @@ function AddSheet({ foods, onClose, onAdd }: { foods: Food[]; onClose: () => voi
         <div className="space-y-3">
           <div className="grid grid-cols-3 gap-1 bg-(--ep-s2) rounded-lg p-1" role="radiogroup" aria-label={t("Unité")}>
             {(Object.keys(UNIT_LABELS) as PantryUnit[]).map((u) => (
-              <button key={u} role="radio" aria-checked={unit === u} onClick={() => setUnit(u)} className={`min-h-[40px] rounded-md text-xs font-bold ${unit === u ? "bg-(--ep-accent) text-(--ep-strong)" : "text-(--ep-ink)/55"}`}>{UNIT_LABELS[u]}</button>
+              <button key={u} role="radio" aria-checked={unit === u} onClick={() => setUnit(u)} className={`min-h-[40px] rounded-md text-xs font-bold ${unit === u ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/55"}`}>{UNIT_LABELS[u]}</button>
             ))}
           </div>
           <NumberField label={unit === "piece" ? t("Combien de pièces ?") : unit === "ml" ? t("Combien de ml ?") : t("Combien de grammes ?")} value={quantity} onChange={setQuantity} />
@@ -329,7 +329,7 @@ function AddSheet({ foods, onClose, onAdd }: { foods: Food[]; onClose: () => voi
           <NumberField label={t("Me prévenir sous (facultatif)")} value={threshold} onChange={setThreshold} hint={`En ${unit === "piece" ? "pièces" : unit}. Sinon, l'alerte se base sur ta consommation.`} />
           <button
             onClick={() => onAdd({ ...picked, unit, quantity: Number(quantity) || 0, gramsPerUnit: unit === "piece" ? Number(gpu) || 100 : null, lowThreshold: threshold === "" ? null : Number(threshold) })}
-            className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-strong) text-sm font-bold"
+            className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold"
           >
             {t("Mettre en stock")}
           </button>
@@ -351,7 +351,7 @@ function EditSheet({ item, onClose, onSave, onDelete }: { item: PantryItem; onCl
         <NumberField label={`Quantité en stock (${unit === "piece" ? "pièces" : unit})`} value={quantity} onChange={setQuantity} />
         {unit === "piece" && <NumberField label={t("Poids d'une pièce (g)")} value={gpu} onChange={setGpu} />}
         <NumberField label={t("Me prévenir sous (facultatif)")} value={threshold} onChange={setThreshold} />
-        <button onClick={() => onSave(Number(quantity) || 0, { unit, gramsPerUnit: unit === "piece" ? Number(gpu) || 100 : null, lowThreshold: threshold === "" ? null : Number(threshold) })} className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-strong) text-sm font-bold">
+        <button onClick={() => onSave(Number(quantity) || 0, { unit, gramsPerUnit: unit === "piece" ? Number(gpu) || 100 : null, lowThreshold: threshold === "" ? null : Number(threshold) })} className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold">
           {t("Enregistrer")}
         </button>
         <button onClick={onDelete} className="w-full min-h-[44px] rounded-xl border border-red-500/40 text-red-300 text-sm font-bold flex items-center justify-center gap-2">

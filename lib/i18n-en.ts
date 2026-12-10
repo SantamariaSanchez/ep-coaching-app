@@ -5431,6 +5431,7 @@ export const EN: Record<string, string> = {
   "Vert": "Green",
   "Orange": "Orange",
   "Rouge": "Red",
+  "Signature EP": "EP signature",
   "Il avance : célèbre sa victoire de la semaine.": "Making progress: celebrate this week's win.",
   "Il stagne : demande-lui ce qui a changé.": "Stalling: ask what has changed.",
   "Il a du mal à suivre : demande-lui comment on simplifie le plan.": "Struggling to follow: ask how we can simplify the plan.",

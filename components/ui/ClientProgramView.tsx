@@ -42,7 +42,7 @@ export default function ClientProgramView({
         </div>
         <Link
           href={`/dashboard/coach/clients/${clientId}/program/edit`}
-          className="inline-flex items-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors flex-shrink-0 ml-auto"
+          className="inline-flex items-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors flex-shrink-0 ml-auto"
         >
           {program ? (
             <>

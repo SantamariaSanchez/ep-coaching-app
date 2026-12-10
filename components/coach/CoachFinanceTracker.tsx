@@ -267,7 +267,7 @@ export default function CoachFinanceTracker({ initialEntries, settings }: { init
           type="button"
           onClick={() => setShowForm((v) => !v)}
           style={{
-            display: "inline-flex", alignItems: "center", gap: 6, background: "var(--ep-accent)", color: "#fff",
+            display: "inline-flex", alignItems: "center", gap: 6, background: "var(--ep-accent)", color: "var(--ep-on-accent)",
             padding: "9px 16px", borderRadius: 999, fontWeight: 800, fontSize: 12.5, border: "none", cursor: "pointer",
           }}
         >
@@ -331,7 +331,7 @@ export default function CoachFinanceTracker({ initialEntries, settings }: { init
             onClick={submit}
             disabled={isPending}
             style={{
-              marginTop: 10, background: "var(--ep-accent)", color: "#fff", padding: "9px 18px", borderRadius: "var(--radius-lg)",
+              marginTop: 10, background: "var(--ep-accent)", color: "var(--ep-on-accent)", padding: "9px 18px", borderRadius: "var(--radius-lg)",
               fontWeight: 800, fontSize: 12.5, border: "none", cursor: "pointer", opacity: isPending ? 0.6 : 1,
             }}
           >

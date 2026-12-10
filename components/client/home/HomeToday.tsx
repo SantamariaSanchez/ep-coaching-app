@@ -134,7 +134,7 @@ async function BlockCta({ block, day, primary }: { block: HomeBlock; day: HomeDa
       style={{
         height: 44, fontSize: 12, textDecoration: "none",
         ...(strong
-          ? { background: "var(--ep-accent)", color: "var(--ep-strong)" }
+          ? { background: "var(--ep-accent)", color: "var(--ep-on-accent)" }
           : { background: "rgba(var(--ep-ink-rgb),0.05)", color: "rgba(var(--ep-ink-rgb),0.8)", border: "1px solid rgba(var(--ep-line-rgb),0.3)" }),
       }}
     >
@@ -249,7 +249,7 @@ export async function NowCard({ day, agendaHref = `${C}/agenda` }: { day: HomeDa
               <p style={{ margin: "6px 0 14px", fontSize: 12.5, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.6)" }}>
                 {fmt(meal.kcal)} kcal · {fmt(meal.prot)} g {t("de protéines")}
               </p>
-              <Link href={`${C}/nutrition?repas=${meal.slot}`} className="w-full flex items-center justify-center gap-2 rounded-xl font-black uppercase tracking-wider" style={{ height: 44, fontSize: 12, textDecoration: "none", background: "var(--ep-accent)", color: "var(--ep-strong)" }}>
+              <Link href={`${C}/nutrition?repas=${meal.slot}`} className="w-full flex items-center justify-center gap-2 rounded-xl font-black uppercase tracking-wider" style={{ height: 44, fontSize: 12, textDecoration: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
                 {t("Ouvrir le repas")}
                 <ArrowRight size={14} />
               </Link>

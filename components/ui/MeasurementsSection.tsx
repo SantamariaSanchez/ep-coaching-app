@@ -244,7 +244,7 @@ export default function MeasurementsSection({
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex-1 py-2.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-xs font-bold uppercase tracking-widest rounded-lg transition-colors"
+              className="flex-1 py-2.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest rounded-lg transition-colors"
             >
               {saving ? "…" : t("Enregistrer")}
             </button>

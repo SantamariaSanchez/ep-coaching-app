@@ -527,7 +527,7 @@ function SubmissionForm({
       <button
         type="submit"
         disabled={submitting || mediaUploading}
-        className="w-full py-3 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) rounded-xl disabled:opacity-50 transition-colors"
+        className="w-full py-3 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-xl disabled:opacity-50 transition-colors"
       >
         {submitting ? tr("Envoi…") : mediaUploading ? tr("Envoi des médias…") : tr("Envoyer")}
       </button>

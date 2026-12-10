@@ -37,7 +37,7 @@ export default function ContractPdf({ viewUrl, downloadUrl, title, downloadLabel
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         <span className="md:hidden" style={{ flex: "1 1 200px" }}>
-          <a href={viewUrl} target="_blank" rel="noopener noreferrer" style={{ ...btn, width: "100%", background: "var(--ep-accent)", color: "#fff" }}>
+          <a href={viewUrl} target="_blank" rel="noopener noreferrer" style={{ ...btn, width: "100%", background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
             <ExternalLink size={14} /> Lire le contrat
           </a>
         </span>

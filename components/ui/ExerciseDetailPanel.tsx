@@ -498,7 +498,7 @@ export default function ExerciseDetailPanel({
             <button
               type="button"
               onClick={onClose}
-              className="w-full py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) rounded-lg transition-colors"
+              className="w-full py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg transition-colors"
             >
               {t("Terminé pour cet exercice")}
             </button>

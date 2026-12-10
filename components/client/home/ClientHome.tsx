@@ -152,7 +152,7 @@ async function NoCoachBanner() {
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
           <div style={{
             width: 44, height: 44, borderRadius: 999, flexShrink: 0,
-            background: "var(--ep-accent)", color: "#fff",
+            background: "var(--ep-accent)", color: "var(--ep-on-accent)",
             display: "flex", alignItems: "center", justifyContent: "center",
             fontSize: 15, fontWeight: 800, letterSpacing: "-0.02em",
           }}>EP</div>

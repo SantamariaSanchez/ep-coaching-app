@@ -183,7 +183,7 @@ function CoachCard({ coach }: { coach: CoachDirectoryEntry }) {
                 href={`/auth/client?coach=${coach.invite_code}`}
                 style={{
                   display: "inline-flex", alignItems: "center", gap: 6,
-                  background: "var(--ep-accent)", color: "#fff", padding: "10px 18px", borderRadius: "var(--radius-lg)",
+                  background: "var(--ep-accent)", color: "var(--ep-on-accent)", padding: "10px 18px", borderRadius: "var(--radius-lg)",
                   fontWeight: 800, fontSize: 12.5, letterSpacing: "0.02em", textDecoration: "none",
                 }}
               >

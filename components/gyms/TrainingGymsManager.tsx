@@ -107,7 +107,7 @@ function PhotoAdder({ gymId, onDone }: { gymId: string; onDone: () => void }) {
             ))}
           </div>
           <div className="flex gap-2">
-            <button type="button" disabled={busy} onClick={save} className="min-h-11 flex-1 rounded-xl bg-(--ep-accent) text-[12.5px] font-black uppercase tracking-wider text-(--ep-strong) disabled:opacity-50">
+            <button type="button" disabled={busy} onClick={save} className="min-h-11 flex-1 rounded-xl bg-(--ep-accent) text-[12.5px] font-black uppercase tracking-wider text-(--ep-on-accent) disabled:opacity-50">
               {busy ? t("Envoi…") : t("Enregistrer la photo")}
             </button>
             <button type="button" onClick={() => pick(null)} className="min-h-11 rounded-xl border border-(--ep-line)/35 px-3 text-(--ep-ink)/60" aria-label={t("Annuler")}>
@@ -297,7 +297,7 @@ export default function TrainingGymsManager({ ownerId, gyms }: { ownerId: string
               }
             })
           }
-          className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-(--ep-accent) text-[12.5px] font-black uppercase tracking-wider text-(--ep-strong) disabled:opacity-50"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-(--ep-accent) text-[12.5px] font-black uppercase tracking-wider text-(--ep-on-accent) disabled:opacity-50"
         >
           <Plus size={14} /> {t("Créer la salle")}
         </button>

@@ -1367,7 +1367,7 @@ export default function WeeklyAgenda({
         <b>{t("Modification de ta semaine type")}</b>
         <span className="block text-(--ep-ink)/60">{t("Poignée pour déplacer, bas du bloc pour allonger. Se ferme seul après 1 min sans action.")}</span>
       </p>
-      <button type="button" onClick={toggleEditing} className="flex-shrink-0 h-8 px-3 rounded-lg text-[11px] font-black uppercase tracking-wider" style={{ background: "var(--ep-accent)", color: "var(--ep-strong)" }}>
+      <button type="button" onClick={toggleEditing} className="flex-shrink-0 h-8 px-3 rounded-lg text-[11px] font-black uppercase tracking-wider" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
         {t("Terminé")}
       </button>
     </div>
@@ -1477,7 +1477,7 @@ export default function WeeklyAgenda({
               c'est aujourd'hui. Un appel est ponctuel par défaut. */}
           {editable && actions.addScheduleBlock && !editing && (
             <>
-              <button type="button" onClick={() => openQuickNow(false)} className="flex items-center gap-1 h-9 px-2.5 rounded-lg text-[11px] font-black uppercase tracking-wider whitespace-nowrap" style={{ background: "var(--ep-accent)", color: "var(--ep-strong)" }} aria-label={t("Ajouter un bloc")}>
+              <button type="button" onClick={() => openQuickNow(false)} className="flex items-center gap-1 h-9 px-2.5 rounded-lg text-[11px] font-black uppercase tracking-wider whitespace-nowrap" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }} aria-label={t("Ajouter un bloc")}>
                 <Plus size={13} /> {t("Ajouter")}
               </button>
               <button type="button" onClick={() => openQuickNow(true)} className="flex items-center gap-1 h-9 px-2.5 rounded-lg text-[11px] font-black uppercase tracking-wider whitespace-nowrap" style={{ border: "1px solid rgba(var(--ep-pink-rgb),0.55)", color: "var(--ep-strong)" }} aria-label={t("Ajouter un appel")}>
@@ -1498,7 +1498,7 @@ export default function WeeklyAgenda({
       {/* Construire : en mode « Modifier », ou d'office tant que l'agenda est vide. */}
       {editable && actions.placeColumnBlocks && (editing || placed.length === 0) && (
         <div className="grid grid-cols-[1fr_auto] gap-2">
-          <button type="button" onClick={() => setBuilder({ scopeCol: null })} className="flex items-center justify-center gap-2 h-11 px-2 rounded-xl text-[11px] font-black uppercase tracking-wider whitespace-nowrap" style={{ background: "var(--ep-accent)", color: "var(--ep-strong)" }}>
+          <button type="button" onClick={() => setBuilder({ scopeCol: null })} className="flex items-center justify-center gap-2 h-11 px-2 rounded-xl text-[11px] font-black uppercase tracking-wider whitespace-nowrap" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
             <Wand2 size={15} /> {t("Construire ma semaine")}
           </button>
           <button type="button" onClick={() => setTemplatesFor(sel)} className="flex items-center justify-center gap-1.5 h-11 px-3 rounded-xl border border-(--ep-line)/35 text-[11px] font-bold text-(--ep-ink)/80">
@@ -2037,7 +2037,7 @@ function DayOptionsSheet({
                 if (e) setErr(e);
               }}
               className="mt-2 w-full flex items-center justify-center gap-1.5 h-11 rounded-xl text-xs font-black uppercase tracking-widest disabled:opacity-40"
-              style={{ background: "var(--ep-accent)", color: "var(--ep-strong)" }}
+              style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}
             >
               <Copy size={13} /> {busy ? "…" : `${t("Copier")} (${targets.length})`}
             </button>

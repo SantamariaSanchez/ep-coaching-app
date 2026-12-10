@@ -76,7 +76,7 @@ export default function ActiveSessionBanner() {
         background: "var(--ep-accent)",
         border: "1px solid rgba(var(--ep-hi-rgb),0.15)",
         boxShadow: "0 6px 24px rgba(var(--ep-accent-rgb),0.45)",
-        color: "#fff",
+        color: "var(--ep-on-accent)",
         cursor: "pointer",
       }}
     >

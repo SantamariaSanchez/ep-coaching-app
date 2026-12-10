@@ -114,7 +114,7 @@ export default function AppFeedbackCard() {
 
           {error && <p style={{ margin: "8px 0 0", fontSize: 12, color: "#fca5a5" }}>{t(error)}</p>}
           <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-            <button type="button" onClick={send} disabled={!usefulness || pending} style={{ minHeight: 42, padding: "0 16px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "#fff", fontSize: 13, fontWeight: 900, cursor: usefulness ? "pointer" : "default", opacity: usefulness ? 1 : 0.5 }}>
+            <button type="button" onClick={send} disabled={!usefulness || pending} style={{ minHeight: 42, padding: "0 16px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 13, fontWeight: 900, cursor: usefulness ? "pointer" : "default", opacity: usefulness ? 1 : 0.5 }}>
               {t("Envoyer")}
             </button>
             <button type="button" onClick={later} style={{ minHeight: 42, padding: "0 14px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "transparent", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 800, cursor: "pointer" }}>

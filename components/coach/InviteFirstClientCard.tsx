@@ -42,7 +42,7 @@ const btn: React.CSSProperties = {
   textDecoration: "none",
   whiteSpace: "nowrap",
 };
-const primary: React.CSSProperties = { ...btn, border: "none", background: "var(--ep-accent)", color: "var(--ep-strong)" };
+const primary: React.CSSProperties = { ...btn, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)" };
 const ghost: React.CSSProperties = {
   ...btn,
   border: "1px solid rgba(var(--ep-line-rgb),0.35)",

@@ -330,7 +330,7 @@ function GuideSection({ s }: { s: GuideMagnet["sections"][number] }) {
                   <span
                     style={{
                       flexShrink: 0, width: 22, height: 22, borderRadius: "50%",
-                      background: "var(--ep-accent)", color: "#fff", fontSize: 11, fontWeight: 800,
+                      background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11, fontWeight: 800,
                       display: "flex", alignItems: "center", justifyContent: "center",
                     }}
                   >

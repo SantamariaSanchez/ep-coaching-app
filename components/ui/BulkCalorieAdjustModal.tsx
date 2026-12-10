@@ -160,7 +160,7 @@ export default function BulkCalorieAdjustModal({
               <button
                 onClick={handleApply}
                 disabled={busy || selected.size === 0}
-                className="w-full py-3 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) rounded-xl disabled:opacity-50 transition-colors"
+                className="w-full py-3 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-xl disabled:opacity-50 transition-colors"
               >
                 {busy ? t("Application…") : `Ajuster pour ${selected.size || ""} client${selected.size !== 1 ? "s" : ""}`.replace("  ", " ")}
               </button>

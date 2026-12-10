@@ -131,7 +131,7 @@ export default async function CoachMessagesPage() {
           {totalUnread > 0 && (
             <span className="animate-pulse-glow" style={{
               background: "var(--ep-accent)",
-              color: "#fff",
+              color: "var(--ep-on-accent)",
               borderRadius: 20,
               padding: "3px 10px",
               fontSize: 12,

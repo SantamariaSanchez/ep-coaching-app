@@ -2062,7 +2062,7 @@ export default function ClientNutritionView({
                           </p>
                           <button
                             onClick={() => openCreateFood(searchQuery, addingToSlot)}
-                            className="w-full inline-flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) text-[11px] font-black uppercase tracking-widest px-4 py-3 rounded-xl transition-colors"
+                            className="w-full inline-flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-black uppercase tracking-widest px-4 py-3 rounded-xl transition-colors"
                           >
                             <Plus size={13} />
                             {tr("Créer «")}{" "}{searchQuery.trim()} »
@@ -2247,7 +2247,7 @@ export default function ClientNutritionView({
                 )}
                 <div className="flex gap-2">
                   <button onClick={() => setSelectedRecipe(null)} className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-ink)/60">{tr("Retour")}</button>
-                  <button onClick={handleAddRecipe} disabled={!recipeServings || parseFloat(recipeServings) <= 0} className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest bg-(--ep-accent) text-(--ep-strong) rounded-lg disabled:opacity-40">{tr("Ajouter")}</button>
+                  <button onClick={handleAddRecipe} disabled={!recipeServings || parseFloat(recipeServings) <= 0} className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest bg-(--ep-accent) text-(--ep-on-accent) rounded-lg disabled:opacity-40">{tr("Ajouter")}</button>
                 </div>
               </div>
             ) : selectedFood ? (
@@ -2366,7 +2366,7 @@ export default function ClientNutritionView({
                   <button
                     onClick={handleAddFood}
                     disabled={!quantityInput || parseFloat(quantityInput) <= 0}
-                    className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) rounded-lg disabled:opacity-40 transition-colors"
+                    className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg disabled:opacity-40 transition-colors"
                   >
                     {tr("Confirmer")}
                   </button>
@@ -2406,7 +2406,7 @@ export default function ClientNutritionView({
             <button
               onClick={handleSaveSlotAsMeal}
               disabled={savingMealBusy || !savingMealName.trim()}
-              className="w-full mt-4 py-2.5 text-xs font-bold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-strong) rounded-lg transition-colors"
+              className="w-full mt-4 py-2.5 text-xs font-bold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) rounded-lg transition-colors"
             >
               {savingMealBusy ? "…" : tr("Enregistrer")}
             </button>
@@ -2519,7 +2519,7 @@ export default function ClientNutritionView({
               <button
                 onClick={handleCreateFood}
                 disabled={creating}
-                className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) rounded-lg disabled:opacity-50 transition-colors"
+                className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg disabled:opacity-50 transition-colors"
               >
                 {creating ? tr("Création…") : tr("Créer")}
               </button>

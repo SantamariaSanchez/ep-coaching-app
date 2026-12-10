@@ -180,7 +180,7 @@ export default function TeamChat({
               <span style={{ display: "block", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{p.subtitle}</span>
             </span>
             {unread[p.id] ? (
-              <span style={{ minWidth: 20, height: 20, borderRadius: 999, background: "var(--ep-accent)", color: "#fff", fontSize: 10.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 6px" }}>{unread[p.id]}</span>
+              <span style={{ minWidth: 20, height: 20, borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 10.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 6px" }}>{unread[p.id]}</span>
             ) : null}
           </Link>
         ))}

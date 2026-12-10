@@ -191,7 +191,7 @@ export default function SubscriptionToggle({
             className={`w-full text-[11px] font-bold uppercase tracking-widest px-3.5 py-2.5 rounded-lg transition-colors disabled:opacity-50 ${
               isActive
                 ? "border border-(--ep-line)/40 text-(--ep-ink)/60 hover:text-(--ep-strong)"
-                : "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong)"
+                : "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent)"
             }`}
           >
             {isPending ? "..." : isActive ? t("Repasser gratuit") : t("Activer le coaching")}

@@ -602,7 +602,7 @@ export default function ProgramBuilder({
                     aria-pressed={sessionCount === n}
                     title={suggestedCount === n ? tr("Ce que le client souhaite") : undefined}
                     className={`relative w-8 h-8 text-[13px] font-bold transition-colors ${
-                      sessionCount === n ? "bg-(--ep-accent) text-(--ep-strong)" : "bg-(--ep-shade)/25 text-(--ep-ink)/50 hover:text-(--ep-strong) hover:bg-(--ep-line)/30"
+                      sessionCount === n ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-shade)/25 text-(--ep-ink)/50 hover:text-(--ep-strong) hover:bg-(--ep-line)/30"
                     }`}
                   >
                     {n}
@@ -697,7 +697,7 @@ export default function ProgramBuilder({
                   key={n}
                   type="button"
                   onClick={() => setSessionCount(n)}
-                  className={`w-11 h-11 text-base font-black ${suggestedCount === n ? "bg-(--ep-accent) text-(--ep-strong)" : "bg-(--ep-shade)/30 text-(--ep-ink)/60 hover:bg-(--ep-line)/30 hover:text-(--ep-strong)"}`}
+                  className={`w-11 h-11 text-base font-black ${suggestedCount === n ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-shade)/30 text-(--ep-ink)/60 hover:bg-(--ep-line)/30 hover:text-(--ep-strong)"}`}
                 >
                   {n}
                 </button>
@@ -837,7 +837,7 @@ export default function ProgramBuilder({
                 onClick={deliver}
                 disabled={saving}
                 title="Ctrl+S"
-                className="inline-flex items-center gap-2 rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60 px-4 py-2.5 text-[12px] font-black uppercase tracking-widest text-(--ep-strong)"
+                className="inline-flex items-center gap-2 rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60 px-4 py-2.5 text-[12px] font-black uppercase tracking-widest text-(--ep-on-accent)"
               >
                 {saving ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                 {mode === "self" ? tr("Enregistrer") : program ? tr("Mettre à jour") : tr("Livrer à {name}", { name: firstName })}
@@ -967,7 +967,7 @@ function RowDetailsDialog({ row, onChange, onClose }: { row: SheetRow; onChange:
             </label>
           ))}
         </div>
-        <button type="button" onClick={onClose} className="mt-4 w-full rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) py-2.5 text-[12px] font-black uppercase tracking-widest text-(--ep-strong)">
+        <button type="button" onClick={onClose} className="mt-4 w-full rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) py-2.5 text-[12px] font-black uppercase tracking-widest text-(--ep-on-accent)">
           {tr("OK")}
         </button>
       </div>

@@ -105,7 +105,7 @@ export default function ConfirmDialogProvider({ children }: { children: React.Re
               </button>
               <button
                 onClick={() => settle(true)}
-                className="flex-1 py-3 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) rounded-xl transition-colors"
+                className="flex-1 py-3 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-xl transition-colors"
               >
                 {pending.options.confirmLabel ?? t("Confirmer")}
               </button>

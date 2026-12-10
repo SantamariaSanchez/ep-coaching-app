@@ -46,7 +46,7 @@ export default function JotformSign({ url, waiting, expectedName }: { url: strin
       </p>
       <a
         href={url}
-        style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", padding: "13px 16px", borderRadius: 12, background: "var(--ep-accent)", color: "#fff", fontSize: 13, fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", textDecoration: "none" }}
+        style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", padding: "13px 16px", borderRadius: 12, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 13, fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", textDecoration: "none" }}
       >
         <PenLine size={15} />{" "}{tr("Signer mon contrat")}{" "}<ExternalLink size={13} />
       </a>

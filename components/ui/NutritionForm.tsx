@@ -817,7 +817,7 @@ export default function NutritionForm({
         <button
           onClick={handleSave}
           disabled={!calc || saving || saved}
-          className={`inline-flex items-center gap-2 text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-6 py-2.5 rounded-lg transition-colors ${
+          className={`inline-flex items-center gap-2 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-6 py-2.5 rounded-lg transition-colors ${
             saved
               ? "bg-green-800/60 border border-green-600/30"
               : "bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50"

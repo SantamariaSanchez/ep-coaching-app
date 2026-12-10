@@ -513,7 +513,7 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
               aria-label={label}
               aria-pressed={view === key}
               title={label}
-              className={`w-11 h-10 rounded-[10px] flex items-center justify-center transition-colors ${view === key ? "bg-(--ep-accent) text-(--ep-strong)" : "text-(--ep-ink)/60"}`}
+              className={`w-11 h-10 rounded-[10px] flex items-center justify-center transition-colors ${view === key ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/60"}`}
             >
               <Icon size={18} />
             </button>
@@ -548,7 +548,7 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
           <button
             type="button"
             onClick={() => setFlipSide((s) => (s === "after" ? "before" : "after"))}
-            className="absolute left-1/2 -translate-x-1/2 bottom-3 z-10 h-12 px-5 rounded-full flex items-center gap-2 text-[12px] font-black uppercase tracking-wider bg-(--ep-accent) text-(--ep-strong) shadow-lg"
+            className="absolute left-1/2 -translate-x-1/2 bottom-3 z-10 h-12 px-5 rounded-full flex items-center gap-2 text-[12px] font-black uppercase tracking-wider bg-(--ep-accent) text-(--ep-on-accent) shadow-lg"
           >
             <ArrowLeftRight size={16} /> {flipSide === "after" ? t("Voir avant") : t("Voir après")}
           </button>
@@ -644,7 +644,7 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
         <button
           type="button"
           onClick={() => { setTool(null); setShareOpen(true); }}
-          className="ml-auto inline-flex items-center justify-center gap-1.5 h-11 px-3.5 rounded-xl bg-(--ep-accent) text-(--ep-strong) text-[11px] font-black uppercase tracking-wider"
+          className="ml-auto inline-flex items-center justify-center gap-1.5 h-11 px-3.5 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[11px] font-black uppercase tracking-wider"
         >
           <Share2 size={16} /> {t("Post preuve sociale")}
         </button>

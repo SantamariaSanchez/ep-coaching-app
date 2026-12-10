@@ -186,7 +186,7 @@ export default function PermissionsCard({
             <button
               onClick={enablePush}
               disabled={pushLoading}
-              className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-[11px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg transition-colors flex-shrink-0"
+              className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg transition-colors flex-shrink-0"
             >
               <Bell size={12} /> {pushLoading ? tr("Activation…") : tr("Activer")}
             </button>

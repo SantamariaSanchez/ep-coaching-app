@@ -267,7 +267,7 @@ export default function PostEntryForm({
       <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "6px 0 0" }}>{tr("Un Reel à 2 000 vues avec 2 conversations qualifiées peut valoir plus qu'un Reel à 50 000 vues mal ciblées.")}</p>
 
       {error && <p style={{ fontSize: 12, color: "#fca5a5", margin: "10px 0 0" }}>{tr(error)}</p>}
-      <button type="button" disabled={pending} onClick={save} style={{ marginTop: 14, width: "100%", padding: "12px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "#fff", fontSize: 12.5, fontWeight: 900, letterSpacing: "0.04em", textTransform: "uppercase", cursor: "pointer", opacity: pending ? 0.6 : 1 }}>
+      <button type="button" disabled={pending} onClick={save} style={{ marginTop: 14, width: "100%", padding: "12px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 900, letterSpacing: "0.04em", textTransform: "uppercase", cursor: "pointer", opacity: pending ? 0.6 : 1 }}>
         {pending ? "..." : post ? tr("Enregistrer les chiffres") : tr("Ajouter")}
       </button>
     </div>

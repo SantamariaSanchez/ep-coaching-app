@@ -834,7 +834,7 @@ function AssignmentOnlyPanel({
           <button
             type="button"
             onClick={onClose}
-            className="mt-4 w-full py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) rounded-lg transition-colors"
+            className="mt-4 w-full py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg transition-colors"
           >
             {tr("Terminé pour cet exercice")}
           </button>
@@ -2092,7 +2092,7 @@ export default function ProgramEditor({
         <button
           onClick={handleSave}
           disabled={saving || saved}
-          className={`inline-flex items-center gap-2 text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-6 py-2.5 rounded-lg transition-colors ${
+          className={`inline-flex items-center gap-2 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-6 py-2.5 rounded-lg transition-colors ${
             saved
               ? "bg-green-800/60 border border-green-600/30"
               : "bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60"

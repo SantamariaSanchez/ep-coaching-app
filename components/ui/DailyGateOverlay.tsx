@@ -163,7 +163,7 @@ export default function DailyGateOverlay({
         <a
           href={href}
           onClick={dismiss}
-          style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", height: 34, padding: "0 14px", borderRadius: 999, background: "var(--ep-accent)", color: "#fff", fontSize: 13.5, fontWeight: 700, textDecoration: "none" }}
+          style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", height: 34, padding: "0 14px", borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 13.5, fontWeight: 700, textDecoration: "none" }}
         >
           {t("Y aller")}
         </a>

@@ -237,7 +237,7 @@ export default function CoachVideoRecorder({
               className={`w-full py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-colors ${
                 phase === "recording"
                   ? "bg-(--ep-s1) border border-red-500/40 text-red-400"
-                  : "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong)"
+                  : "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent)"
               }`}
             >
               {phase === "recording" ? (
@@ -263,7 +263,7 @@ export default function CoachVideoRecorder({
               <button
                 onClick={handleSend}
                 disabled={sending}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-3 rounded-xl bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-xs font-bold uppercase tracking-widest transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 py-3 rounded-xl bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest transition-colors"
               >
                 {sending ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
                 {sending ? tr("Envoi…") : tr("Envoyer")}

@@ -141,7 +141,7 @@ export default function SupplementsSection({
             <button
               onClick={handleAdd}
               disabled={!name.trim() || saving}
-              className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
+              className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
             >
               {saving ? tr("Ajout…") : isCoachView ? tr("Suggérer") : tr("Ajouter")}
             </button>

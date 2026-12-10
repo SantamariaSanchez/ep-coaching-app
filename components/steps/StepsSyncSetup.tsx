@@ -155,7 +155,7 @@ export default function StepsSyncSetup({
         <button
           onClick={create}
           disabled={pending || !status.available}
-          className={`w-full min-h-[44px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 ${hasKey ? "border border-(--ep-line)/40 text-(--ep-ink)/75" : "bg-(--ep-accent) text-(--ep-strong)"}`}
+          className={`w-full min-h-[44px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 ${hasKey ? "border border-(--ep-line)/40 text-(--ep-ink)/75" : "bg-(--ep-accent) text-(--ep-on-accent)"}`}
         >
           <KeyRound size={15} /> {hasKey ? t("Créer une nouvelle clé") : t("Créer ma clé")}
         </button>
@@ -198,7 +198,7 @@ export default function StepsSyncSetup({
             role="tab"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={`min-h-[44px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${tab === k ? "bg-(--ep-accent) text-(--ep-strong)" : "text-(--ep-ink)/55"}`}
+            className={`min-h-[44px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${tab === k ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/55"}`}
           >
             <Icon size={14} /> {label}
           </button>
@@ -215,7 +215,7 @@ export default function StepsSyncSetup({
             {shortcutUrl ? (
               <>
                 <p>{t("Ouvre le lien sur ton iPhone, touche « Ajouter le raccourci », puis colle ta clé quand il te la demande.")}</p>
-                <a href={shortcutUrl} target="_blank" rel="noopener noreferrer" className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-strong) text-sm font-bold flex items-center justify-center gap-2">
+                <a href={shortcutUrl} target="_blank" rel="noopener noreferrer" className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold flex items-center justify-center gap-2">
                   <ExternalLink size={15} /> {t("Ajouter le raccourci « Mes pas EP »")}
                 </a>
                 <p className="text-xs text-(--ep-ink)/50">{t("La première fois, autorise l'accès à Santé (nombre de pas) quand l'iPhone le demande.")}</p>
@@ -301,7 +301,7 @@ export default function StepsSyncSetup({
               : t("Connecté : pas, sommeil et récupération arrivent chaque matin.")}
           </p>
           {!hasOura && (
-            <Link href={ouraHref} className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-strong) text-sm font-bold flex items-center justify-center">
+            <Link href={ouraHref} className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold flex items-center justify-center">
               {t("Connecter Oura")}
             </Link>
           )}

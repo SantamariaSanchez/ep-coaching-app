@@ -419,7 +419,7 @@ function ExerciseForm({
         <button
           onClick={handleSubmit}
           disabled={saving}
-          className="flex-1 py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) rounded-lg transition-colors"
+          className="flex-1 py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
         >
           {saving ? tr("Enregistrement…") : initial ? tr("Mettre à jour") : tr("Ajouter à la bibliothèque")}
         </button>
@@ -815,7 +815,7 @@ export default function ExerciseLibraryView({
         </div>
         <button
           onClick={() => setShowCreate((v) => !v)}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) rounded-lg transition-colors flex-shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg transition-colors flex-shrink-0"
         >
           <Plus size={13} /> {showCreate ? tr("Fermer") : tr("Créer un exercice")}
         </button>

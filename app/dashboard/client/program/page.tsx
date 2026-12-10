@@ -140,7 +140,7 @@ export default async function ClientProgramPage() {
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginTop: 8 }}>
             <Link
               href={SESSION_BASE_PATH}
-              className="inline-flex items-center gap-2 rounded-xl bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) text-[11px] font-bold uppercase tracking-widest px-4 py-2.5 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-4 py-2.5 transition-colors"
             >
               <Play size={12} fill="currentColor" />{" "}{t("Séance libre")}
             </Link>

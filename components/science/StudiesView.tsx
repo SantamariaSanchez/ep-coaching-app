@@ -111,7 +111,7 @@ function StudyForm({ initial, onSave, onCancel }: {
         <button
           onClick={handleSubmit}
           disabled={saving}
-          className="flex-1 py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) rounded-lg transition-colors"
+          className="flex-1 py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
         >
           {saving ? t("Enregistrement…") : initial ? t("Mettre à jour") : t("Créer l'étude")}
         </button>
@@ -189,7 +189,7 @@ function StudyCard({ study, isCoach, participationUnlocked, onUpdate, onDelete, 
             <button
               onClick={async () => { setJoining(true); await onJoin(); setJoining(false); }}
               disabled={joining}
-              className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) px-3 py-1.5 rounded-lg transition-colors"
+              className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) px-3 py-1.5 rounded-lg transition-colors"
             >
               <Users size={11} /> {joining ? "…" : t("Rejoindre l'étude")}
             </button>
@@ -277,7 +277,7 @@ export default function StudiesView({
       {isCoach && (
         <button
           onClick={() => setShowCreate((v) => !v)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) rounded-lg transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg transition-colors"
         >
           <Plus size={13} /> {showCreate ? t("Fermer") : t("Nouvelle étude")}
         </button>

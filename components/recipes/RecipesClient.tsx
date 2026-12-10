@@ -151,7 +151,7 @@ function Chip({
       onClick={onClick}
       className={`flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border transition-colors ${
         active
-          ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-strong)"
+          ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
           : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-ink)/50 hover:border-(--ep-line)/50 hover:text-(--ep-ink)/75"
       }`}
     >

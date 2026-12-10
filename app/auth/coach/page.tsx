@@ -53,7 +53,7 @@ function ForgotPassword({ initialEmail, onDone }: { initialEmail: string; onDone
               disabled={sending}
               style={{
                 flex: 1, height: 40, borderRadius: 8, border: "none",
-                background: "var(--ep-accent)", color: "#fff", fontWeight: 700, fontSize: 12,
+                background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 700, fontSize: 12,
                 textTransform: "uppercase", letterSpacing: "0.05em", cursor: "pointer",
               }}
             >

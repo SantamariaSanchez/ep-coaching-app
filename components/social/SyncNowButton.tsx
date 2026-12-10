@@ -32,7 +32,7 @@ export default function SyncNowButton({ platform }: { platform: string | null })
   return (
     <div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button type="button" disabled={pending} onClick={() => run(false)} style={{ ...btn, background: "var(--ep-accent)", color: "#fff", border: "none", opacity: pending ? 0.6 : 1 }}>
+        <button type="button" disabled={pending} onClick={() => run(false)} style={{ ...btn, background: "var(--ep-accent)", color: "var(--ep-on-accent)", border: "none", opacity: pending ? 0.6 : 1 }}>
           <RefreshCw size={13} className={pending ? "animate-spin" : ""} /> {pending ? t("Synchro en cours...") : t("Synchroniser maintenant")}
         </button>
         <button type="button" disabled={pending} onClick={() => run(true)} style={{ ...btn, background: "transparent", color: "rgba(var(--ep-ink-rgb),0.75)", border: "1px solid rgba(var(--ep-line-rgb),0.45)", opacity: pending ? 0.6 : 1 }}>

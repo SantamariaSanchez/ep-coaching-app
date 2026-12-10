@@ -49,7 +49,7 @@ function chip(active: boolean): React.CSSProperties {
   };
 }
 
-const btn: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "#fff", fontSize: 12, fontWeight: 900, letterSpacing: "0.03em", textTransform: "uppercase", cursor: "pointer" };
+const btn: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 900, letterSpacing: "0.03em", textTransform: "uppercase", cursor: "pointer" };
 const ghost: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 13px", borderRadius: 12, border: "1px solid rgba(var(--ep-line-rgb),0.45)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.8)", fontSize: 12, fontWeight: 800, cursor: "pointer" };
 
 export default function TournageWorkspace({ formations }: { formations: FormationGroup[] }) {

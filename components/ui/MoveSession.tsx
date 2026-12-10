@@ -182,7 +182,7 @@ export default function MoveSession({
               type="button"
               onClick={confirm}
               disabled={!target || pending}
-              className="mt-3 w-full min-h-12 flex items-center justify-center gap-2 rounded-xl bg-(--ep-accent) text-(--ep-strong) text-[12px] font-black uppercase tracking-wider disabled:opacity-40"
+              className="mt-3 w-full min-h-12 flex items-center justify-center gap-2 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[12px] font-black uppercase tracking-wider disabled:opacity-40"
             >
               <Check size={15} aria-hidden />
               {pending ? t("Un instant") : occupant ? t("Échanger") : t("Décaler")}

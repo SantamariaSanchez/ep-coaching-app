@@ -38,7 +38,7 @@ function TriScale({ name, defaultValue }: { name: string; defaultValue?: string 
             cursor: "pointer",
             transition: "background 0.15s, border-color 0.15s, color 0.15s",
           }}
-          className="peer-checked:bg-(--ep-accent) peer-checked:border-(--ep-accent) peer-checked:text-(--ep-strong)"
+          className="peer-checked:bg-(--ep-accent) peer-checked:border-(--ep-accent) peer-checked:text-(--ep-on-accent)"
           >
             {fr}
           </span>
@@ -58,7 +58,7 @@ function FiveScale({ name, defaultValue, low, high }: { name: string; defaultVal
             <input type="radio" name={name} value={v} defaultChecked={defaultValue === v} className="sr-only peer" />
             <span
               style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 38, borderRadius: 8, border: "1px solid rgba(var(--ep-line-rgb),0.3)", fontSize: 13, fontWeight: 800, color: "rgba(var(--ep-ink-rgb),0.45)", cursor: "pointer", transition: "background 0.15s, border-color 0.15s, color 0.15s" }}
-              className="peer-checked:bg-(--ep-accent) peer-checked:border-(--ep-accent) peer-checked:text-(--ep-strong)"
+              className="peer-checked:bg-(--ep-accent) peer-checked:border-(--ep-accent) peer-checked:text-(--ep-on-accent)"
             >
               {v}
             </span>

@@ -554,7 +554,7 @@ export default function StepsClient({
               ? t("Ta clé est prête, il reste à installer le raccourci. Une minute, et tu n'auras plus rien à taper.")
               : t("Relie Santé (iPhone) ou Health Connect (Android) en une minute. Plus rien à taper, le chiffre se met à jour tout seul.")}
           </p>
-          <span className="mt-3 inline-flex items-center justify-center w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-strong) text-sm font-bold">
+          <span className="mt-3 inline-flex items-center justify-center w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold">
             {syncStatus?.hasToken ? t("Terminer l'installation") : t("Activer la synchro auto")}
           </span>
         </Link>
@@ -593,7 +593,7 @@ export default function StepsClient({
                 aria-label={t("Total de pas aujourd'hui")}
                 className="flex-1 min-w-0 h-11 bg-(--ep-s2) border border-(--ep-line)/30 rounded-xl px-3 text-base text-(--ep-strong) tabular-nums focus:outline-none focus:border-(--ep-accent)/60"
               />
-              <button type="submit" disabled={quickBusy} className="h-11 px-4 rounded-xl bg-(--ep-accent) text-(--ep-strong) text-sm font-bold disabled:opacity-50">{t("OK")}</button>
+              <button type="submit" disabled={quickBusy} className="h-11 px-4 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold disabled:opacity-50">{t("OK")}</button>
               <button type="button" aria-label={t("Fermer")} onClick={() => setTyping(false)} className="h-11 w-11 rounded-xl border border-(--ep-line)/30 flex items-center justify-center text-(--ep-ink)/60">
                 <X size={16} />
               </button>
@@ -664,7 +664,7 @@ export default function StepsClient({
                 </div>
                 <button
                   onClick={handlePedometerToggle}
-                  className={`min-h-[44px] px-3 rounded-lg text-xs font-bold flex-shrink-0 ${pedometerOn ? "text-(--ep-ink)/50 border border-(--ep-line)/30" : "bg-(--ep-accent) text-(--ep-strong)"}`}
+                  className={`min-h-[44px] px-3 rounded-lg text-xs font-bold flex-shrink-0 ${pedometerOn ? "text-(--ep-ink)/50 border border-(--ep-line)/30" : "bg-(--ep-accent) text-(--ep-on-accent)"}`}
                 >
                   {pedometerOn ? t("Arrêter") : t("Activer")}
                 </button>

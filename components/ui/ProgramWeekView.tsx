@@ -139,7 +139,7 @@ function StartButton({
         className={`w-full min-h-12 flex items-center justify-center gap-2 rounded-xl text-[13px] font-black uppercase tracking-wider transition-colors disabled:opacity-50 ${
           secondary
             ? "border border-(--ep-line)/35 bg-(--ep-s2) text-(--ep-ink)/80"
-            : "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong)"
+            : "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent)"
         }`}
       >
         {loading ? (
@@ -375,7 +375,7 @@ function WeekStrip({
               <span className={`text-[9.5px] font-black ${isToday ? "text-(--ep-accent)" : "text-(--ep-ink)/45"}`}>{t(WEEKDAY_LETTER[wd])}</span>
               <span
                 className={`mt-0.5 w-6 h-6 rounded-full flex items-center justify-center text-[12.5px] font-black tabular-nums ${
-                  isToday ? "bg-(--ep-accent) text-(--ep-strong)" : "text-(--ep-ink)/75"
+                  isToday ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/75"
                 }`}
               >
                 {parseInt(date.slice(8, 10), 10)}

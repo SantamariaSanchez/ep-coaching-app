@@ -89,7 +89,7 @@ function ArticleEditForm({
             if (result.error) setError(result.error);
           }}
           disabled={saving}
-          className="flex-1 py-2 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) rounded-lg transition-colors"
+          className="flex-1 py-2 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
         >
           {saving ? tr("Enregistrement…") : tr("Enregistrer")}
         </button>

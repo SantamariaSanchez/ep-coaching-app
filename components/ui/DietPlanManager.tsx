@@ -1345,7 +1345,7 @@ export function PlanBuilder({
       <button
         onClick={handleSave}
         disabled={saving}
-        className="w-full py-3 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) rounded-xl disabled:opacity-50 transition-colors"
+        className="w-full py-3 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-xl disabled:opacity-50 transition-colors"
       >
         {saving ? tr("Activation…") : tr("Activer ce plan")}
       </button>
@@ -1582,7 +1582,7 @@ export function PlanBuilder({
                   </button>
                   <button
                     onClick={addMeal}
-                    className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest bg-(--ep-accent) text-(--ep-strong) rounded-lg"
+                    className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest bg-(--ep-accent) text-(--ep-on-accent) rounded-lg"
                   >
                     {tr("Ajouter")}
                   </button>

@@ -438,7 +438,7 @@ export default function NutritionBilanQuiz({
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="flex-1 flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-4 py-3.5 rounded-xl disabled:opacity-40 transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-3.5 rounded-xl disabled:opacity-40 transition-colors"
           >
             {submitting ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -493,7 +493,7 @@ export default function NutritionBilanQuiz({
         <button
           onClick={() => { setCurrentSlotIdx(0); setPhase("meal"); }}
           disabled={selectedSlots.length === 0}
-          className="w-full flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-4 py-3.5 rounded-xl disabled:opacity-40 transition-colors"
+          className="w-full flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-3.5 rounded-xl disabled:opacity-40 transition-colors"
         >
           {t("Commencer le détail")}{" "}<ChevronRight size={15} />
         </button>
@@ -706,7 +706,7 @@ export default function NutritionBilanQuiz({
                 <button
                   onClick={handleCreateFood}
                   disabled={creatingFood}
-                  className="w-full flex items-center justify-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-[10px] font-bold uppercase tracking-widest py-2.5 rounded-lg transition-colors"
+                  className="w-full flex items-center justify-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest py-2.5 rounded-lg transition-colors"
                 >
                   {creatingFood ? t("Création…") : t("Créer et ajouter au repas")}
                 </button>
@@ -733,7 +733,7 @@ export default function NutritionBilanQuiz({
           </button>
           <button
             onClick={goNextMeal}
-            className="flex-1 flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-4 py-3 rounded-xl transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-3 rounded-xl transition-colors"
           >
             {currentSlotIdx < activeMealKeys.length - 1 ? (
               <><span>{t("Repas suivant")}</span> <ChevronRight size={15} /></>

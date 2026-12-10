@@ -54,7 +54,7 @@ export default function ClaudeConnect({ tokens, defaultOpen = false }: { tokens:
                     router.refresh();
                   });
                 }}
-                style={{ marginTop: 6, padding: "9px 13px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "#fff", fontSize: 12, fontWeight: 900, cursor: "pointer" }}
+                style={{ marginTop: 6, padding: "9px 13px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 900, cursor: "pointer" }}
               >
                 {pending ? "..." : tr("Générer mon adresse de connecteur")}
               </button>

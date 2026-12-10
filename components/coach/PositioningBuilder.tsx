@@ -210,7 +210,7 @@ export default function PositioningBuilder({ initial, hasClaudeKey }: { initial:
             <button type="button" disabled={step === 0} onClick={() => setStep((s) => s - 1)} style={{ padding: "11px 16px", borderRadius: 12, border: "1px solid rgba(var(--ep-ink-rgb),0.12)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.7)", fontWeight: 800, fontSize: 13, cursor: "pointer", opacity: step === 0 ? 0.4 : 1 }}>
               {t("Retour")}
             </button>
-            <button type="button" onClick={() => { setStep((s) => s + 1); window.scrollTo({ top: 0, behavior: "smooth" }); }} style={{ padding: "11px 18px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "#fff", fontWeight: 900, fontSize: 13, cursor: "pointer" }}>
+            <button type="button" onClick={() => { setStep((s) => s + 1); window.scrollTo({ top: 0, behavior: "smooth" }); }} style={{ padding: "11px 18px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 900, fontSize: 13, cursor: "pointer" }}>
               {step === STEPS.length - 1 ? t("Voir ma fiche") : t("Suivant")}
             </button>
           </div>

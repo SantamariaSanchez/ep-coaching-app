@@ -71,7 +71,7 @@ export default function InviteLinkCard({ inviteCode }: { inviteCode: string | nu
             disabled={loading}
             style={{
               height: 40, padding: "0 18px", borderRadius: 8, border: "none",
-              background: "var(--ep-accent)", color: "#fff", fontWeight: 700, fontSize: 12,
+              background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 700, fontSize: 12,
               textTransform: "uppercase", letterSpacing: "0.05em", cursor: "pointer",
             }}
           >

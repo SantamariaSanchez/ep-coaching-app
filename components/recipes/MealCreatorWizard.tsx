@@ -78,7 +78,7 @@ function MultiChips<T extends string>({
             onClick={() => toggle(opt)}
             className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-colors ${
               active
-                ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-strong)"
+                ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
                 : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-ink)/50 hover:border-(--ep-line)/50"
             }`}
           >
@@ -235,7 +235,7 @@ function FoodGroupPicker({
             <button
               onClick={handleCreate}
               disabled={creating}
-              className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-[10px] font-bold uppercase tracking-widest rounded-lg py-2 transition-colors"
+              className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest rounded-lg py-2 transition-colors"
             >
               {creating ? tr("Création…") : tr("Créer et ajouter")}
             </button>
@@ -733,7 +733,7 @@ export default function MealCreatorWizard({
                       <button
                         onClick={handleSave}
                         disabled={saveStatus === "saving" || saveStatus === "saved"}
-                        className="flex-1 flex items-center justify-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60 text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+                        className="flex-1 flex items-center justify-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
                       >
                         {saveStatus === "saving" ? (
                           <Loader2 size={13} className="animate-spin" />
@@ -778,7 +778,7 @@ export default function MealCreatorWizard({
             <button
               onClick={handleNext}
               disabled={!canAdvance() || checkingQuota}
-              className="flex-1 flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-strong) text-sm font-bold uppercase tracking-widest h-12 rounded-xl transition-colors"
+              className="flex-1 flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-sm font-bold uppercase tracking-widest h-12 rounded-xl transition-colors"
             >
               {checkingQuota ? (
                 <Loader2 size={15} className="animate-spin" />

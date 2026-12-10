@@ -58,7 +58,7 @@ export default function HelpCenter({ space }: { space: HelpSpace }) {
                     ))}
                   </ol>
                   {href && (
-                    <Link href={href} style={{ display: "inline-block", marginTop: 12, padding: "10px 14px", borderRadius: 12, background: "var(--ep-accent)", color: "#fff", fontSize: 12, fontWeight: 900, textDecoration: "none" }}>
+                    <Link href={href} style={{ display: "inline-block", marginTop: 12, padding: "10px 14px", borderRadius: 12, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 900, textDecoration: "none" }}>
                       {g.cta ?? t("Y aller")}
                     </Link>
                   )}

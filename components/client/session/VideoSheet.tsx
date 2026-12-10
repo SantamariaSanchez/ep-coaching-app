@@ -46,7 +46,7 @@ export default function VideoSheet({
             <button
               type="button"
               onClick={() => onConfirm(true, question)}
-              className="w-full min-h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-black uppercase tracking-wider text-(--ep-strong) bg-(--ep-accent)"
+              className="w-full min-h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-black uppercase tracking-wider text-(--ep-on-accent) bg-(--ep-accent)"
             >
               <Send size={16} />
               {t("Envoyer au coach")}
@@ -58,7 +58,7 @@ export default function VideoSheet({
             className={`w-full min-h-11 rounded-xl flex items-center justify-center gap-2 text-xs font-black uppercase tracking-wider ${
               hasCoach
                 ? "text-(--ep-ink)/70 border border-(--ep-line)/30 bg-(--ep-s2)"
-                : "text-(--ep-strong) bg-(--ep-accent)"
+                : "text-(--ep-on-accent) bg-(--ep-accent)"
             }`}
           >
             <Save size={14} />

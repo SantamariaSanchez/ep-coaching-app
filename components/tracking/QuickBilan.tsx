@@ -56,7 +56,7 @@ const chipBase: React.CSSProperties = {
   border: "1px solid rgba(var(--ep-line-rgb),0.3)", background: "rgba(var(--ep-shade-rgb),0.3)", color: "rgba(var(--ep-ink-rgb),0.7)",
   display: "flex", alignItems: "center", justifyContent: "center", padding: "0 8px", flex: 1,
 };
-const chipOn: React.CSSProperties = { background: "var(--ep-accent)", borderColor: "var(--ep-accent)", color: "var(--ep-strong)" };
+const chipOn: React.CSSProperties = { background: "var(--ep-accent)", borderColor: "var(--ep-accent)", color: "var(--ep-on-accent)" };
 const labelStyle: React.CSSProperties = { fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 6px" };
 
 function Chips<T extends string | number>({ value, options, onPick, label }: { value: T | null; options: { v: T; label: string }[]; onPick: (v: T) => void; label: string }) {
@@ -420,7 +420,7 @@ export default function QuickBilan(props: QuickBilanProps) {
           marginTop: 14, width: "100%", minHeight: 50, borderRadius: 14, fontSize: 15, fontWeight: 900, cursor: dirty ? "pointer" : "default",
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8, transition: "background .2s ease, color .2s ease",
           ...(dirty
-            ? { background: "var(--ep-accent)", color: "var(--ep-strong)", border: "1px solid var(--ep-accent)" }
+            ? { background: "var(--ep-accent)", color: "var(--ep-on-accent)", border: "1px solid var(--ep-accent)" }
             : { background: "rgba(var(--ep-ok-rgb),0.1)", color: status === "saved" ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.4)", border: "1px solid rgba(var(--ep-line-rgb),0.25)" }),
         }}
       >

@@ -661,7 +661,7 @@ function SetEditor({
                   onClick={() => onChange(selected ? { rpe: "", rirActual: "" } : { rpe: String(v), rirActual: String(rpeToRir(v)) })}
                   className={`h-11 rounded-lg border text-[12px] font-black tabular-nums ${
                     selected
-                      ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-strong)"
+                      ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
                       : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/60"
                   }`}
                 >
@@ -683,7 +683,7 @@ function SetEditor({
                 onClick={() => onChange({ rirActual: selected ? "" : String(v) })}
                 className={`h-11 rounded-lg border text-sm font-black tabular-nums ${
                   selected
-                    ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-strong)"
+                    ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
                     : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/60"
                 }`}
               >
@@ -744,7 +744,7 @@ function SetEditor({
                 : {}),
             })
           }
-          className="flex-1 min-h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-black uppercase tracking-wider text-(--ep-strong) bg-(--ep-accent) disabled:opacity-60"
+          className="flex-1 min-h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-black uppercase tracking-wider text-(--ep-on-accent) bg-(--ep-accent) disabled:opacity-60"
         >
           {set.saving ? <Loader2 size={16} className="animate-spin" /> : <Check size={18} strokeWidth={3} />}
           {editing ? t("Mettre à jour") : t("Valider")}

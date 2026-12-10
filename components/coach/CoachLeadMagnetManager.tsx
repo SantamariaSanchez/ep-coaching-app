@@ -144,7 +144,7 @@ export default function CoachLeadMagnetManager({ ownMagnets }: { ownMagnets: Coa
               <button
                 onClick={() => setFormat("guide")}
                 className={`flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-md transition-colors ${
-                  format === "guide" ? "bg-(--ep-accent) text-(--ep-strong)" : "text-(--ep-ink)/45"
+                  format === "guide" ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/45"
                 }`}
               >
                 <BookOpen size={12} />{" "}{t("Guide")}
@@ -152,7 +152,7 @@ export default function CoachLeadMagnetManager({ ownMagnets }: { ownMagnets: Coa
               <button
                 onClick={() => setFormat("checklist")}
                 className={`flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-md transition-colors ${
-                  format === "checklist" ? "bg-(--ep-accent) text-(--ep-strong)" : "text-(--ep-ink)/45"
+                  format === "checklist" ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/45"
                 }`}
               >
                 <ListChecks size={12} />{" "}{t("Checklist")}
@@ -190,7 +190,7 @@ export default function CoachLeadMagnetManager({ ownMagnets }: { ownMagnets: Coa
             <button
               onClick={handleCreate}
               disabled={!title.trim() || !hook.trim() || !body.trim() || saving}
-              className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
             >
               {saving ? (
                 <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />

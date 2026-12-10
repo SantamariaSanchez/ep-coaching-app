@@ -251,7 +251,7 @@ export default function ClientIntakeForm({
               type="button"
               onClick={handleSaveGoal}
               disabled={goalSaving}
-              className="ml-auto bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-[10px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg transition-colors"
+              className="ml-auto bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg transition-colors"
             >
               {goalSaving ? "…" : goalSaved ? t("✓ Enregistré") : t("Enregistrer")}
             </button>
@@ -349,7 +349,7 @@ export default function ClientIntakeForm({
               onClick={() => set("diet_type", form.diet_type === d ? null : d)}
               className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
                 form.diet_type === d
-                  ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-strong)"
+                  ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
                   : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/50 hover:border-(--ep-line)/50"
               }`}
             >
@@ -368,7 +368,7 @@ export default function ClientIntakeForm({
               onClick={() => toggleAllergen(a)}
               className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
                 form.allergens.includes(a)
-                  ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-strong)"
+                  ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
                   : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/50 hover:border-(--ep-line)/50"
               }`}
             >
@@ -468,7 +468,7 @@ export default function ClientIntakeForm({
         <button
           onClick={handleSave}
           disabled={saving}
-          className="w-full flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-xs font-bold uppercase tracking-widest py-3.5 rounded-xl transition-colors"
+          className="w-full flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest py-3.5 rounded-xl transition-colors"
         >
           {saving ? t("Enregistrement…") : saved ? <><Check size={14} />{" "}{t("Enregistré")}</> : <><Save size={14} /> {isSelf ? t("Enregistrer ma fiche") : t("Enregistrer la fiche client")}</>}
         </button>

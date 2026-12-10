@@ -141,7 +141,7 @@ export default function PostComposer({ platforms, onSaved }: {
       {msg && <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: msg.startsWith("Copié") || msg.startsWith("Gardé") ? "var(--ep-ok)" : "var(--ep-bad)" }}>{t(msg)}</p>}
 
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button type="button" disabled={!ready || pending} onClick={() => save(true)} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 14px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "#fff", fontSize: 13, fontWeight: 900, cursor: "pointer", minHeight: 42, opacity: ready ? 1 : 0.45 }}>
+        <button type="button" disabled={!ready || pending} onClick={() => save(true)} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 14px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 13, fontWeight: 900, cursor: "pointer", minHeight: 42, opacity: ready ? 1 : 0.45 }}>
           <Copy size={14} /><Send size={14} /> {t("Copier et publier")}
         </button>
         <button type="button" disabled={!len || over || pending} onClick={() => save(false)} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 14px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "transparent", color: "var(--ep-ink)", fontSize: 13, fontWeight: 800, cursor: "pointer", minHeight: 42, opacity: len && !over ? 1 : 0.45 }}>

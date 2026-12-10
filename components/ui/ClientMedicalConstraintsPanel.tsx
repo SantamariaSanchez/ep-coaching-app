@@ -174,7 +174,7 @@ function RecoveryLogTool({
               type="button"
               onClick={handleSubmit}
               disabled={saving || !zone.trim()}
-              className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-[10px] font-bold uppercase tracking-widest rounded-lg py-2"
+              className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest rounded-lg py-2"
             >
               {saving ? t("Enregistrement…") : t("Enregistrer")}
             </button>

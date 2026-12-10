@@ -175,7 +175,7 @@ export default function CoachConversationsList({ rows }: { rows: ConversationRow
                       borderRadius: "50%",
                       width: 16, height: 16,
                       display: "flex", alignItems: "center", justifyContent: "center",
-                      fontSize: 8, fontWeight: 800, color: "var(--ep-strong)",
+                      fontSize: 8, fontWeight: 800, color: "var(--ep-on-accent)",
                     }}>
                       {row.unread > 9 ? "9+" : row.unread}
                     </span>

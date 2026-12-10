@@ -105,7 +105,7 @@ export default function NewFormationModal({
           <button
             onClick={handleCreate}
             disabled={creating || !title.trim()}
-            className="flex-1 py-3 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) rounded-xl disabled:opacity-50 transition-colors"
+            className="flex-1 py-3 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-xl disabled:opacity-50 transition-colors"
           >
             {creating ? t("Création…") : t("Créer")}
           </button>

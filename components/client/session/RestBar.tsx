@@ -172,7 +172,7 @@ export default function RestBar({
             <button
               type="button"
               onClick={onSkip}
-              className="h-11 min-w-11 px-2.5 rounded-xl flex items-center justify-center gap-1 text-xs font-black text-(--ep-strong) bg-(--ep-accent)"
+              className="h-11 min-w-11 px-2.5 rounded-xl flex items-center justify-center gap-1 text-xs font-black text-(--ep-on-accent) bg-(--ep-accent)"
               aria-label={finished ? t("Fermer le repos") : t("Passer le repos")}
             >
               {finished ? t("OK") : <SkipForward size={16} />}
@@ -190,7 +190,7 @@ export default function RestBar({
             <button
               type="button"
               onClick={onFinish}
-              className="h-11 px-3.5 rounded-xl flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-(--ep-strong) bg-(--ep-accent) shrink-0"
+              className="h-11 px-3.5 rounded-xl flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-(--ep-on-accent) bg-(--ep-accent) shrink-0"
             >
               <Flag size={13} />
               {t("Terminer la séance")}

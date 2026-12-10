@@ -204,7 +204,7 @@ export default function BlockSheet({
                 disabled={starting}
                 onClick={() => start({ dayLabel: session.label, programId: ctx.programId!, muscleGroups: session.muscleGroups })}
                 className="mt-3 w-full flex items-center justify-center gap-2 rounded-xl text-xs font-black uppercase tracking-widest py-3 disabled:opacity-50"
-                style={{ background: "var(--ep-accent)", color: "var(--ep-strong)" }}
+                style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}
               >
                 <Play size={14} /> {starting ? t("Démarrage…") : t("Démarrer cette séance")}
               </button>
@@ -360,7 +360,7 @@ export default function BlockSheet({
                 disabled={busy}
                 onClick={() => run(() => handlers.onDuplicateAfter!()).then((e) => (e ? setErr(e) : setMsg(t("Dupliqué juste après."))))}
                 className="w-full h-11 rounded-xl text-[12.5px] font-black disabled:opacity-40"
-                style={{ background: "var(--ep-accent)", color: "var(--ep-strong)" }}
+                style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}
               >
                 {t("Juste après")} ({clockLabel(placed.e)} – {clockLabel(placed.e + (placed.e - placed.s))})
               </button>
@@ -432,7 +432,7 @@ export default function BlockSheet({
 
         {linked}
         {!linked && destination && (
-          <Link href={destination.href} onClick={onClose} className="w-full flex items-center justify-center gap-2 rounded-xl text-xs font-black uppercase tracking-widest py-3" style={{ background: "var(--ep-accent)", color: "var(--ep-strong)" }}>
+          <Link href={destination.href} onClick={onClose} className="w-full flex items-center justify-center gap-2 rounded-xl text-xs font-black uppercase tracking-widest py-3" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
             {t(destination.label)} <ChevronRight size={14} />
           </Link>
         )}

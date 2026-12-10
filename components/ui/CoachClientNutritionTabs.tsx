@@ -498,7 +498,7 @@ export default function CoachClientNutritionTabs({
               )}
               <button
                 onClick={() => { setEditPlan(null); setShowBuilder((v) => !v); }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-(--ep-accent) px-3 py-2 text-[11px] font-bold uppercase tracking-widest text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-(--ep-accent) px-3 py-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-on-accent)"
               >
                 <Plus size={12} />
                 {showBuilder ? tr("Fermer") : tr("Nouveau plan")}

@@ -174,7 +174,7 @@ export default function CoachingPhasePanel({
           <button
             onClick={handleInit}
             disabled={isPending}
-            className="flex-shrink-0 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) text-[11px] font-bold uppercase tracking-widest px-3.5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
+            className="flex-shrink-0 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-3.5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
           >
             {isPending ? "..." : t("Démarrer le calibrage")}
           </button>
@@ -342,7 +342,7 @@ export default function CoachingPhasePanel({
               <button
                 onClick={handleConfirm}
                 disabled={isPending}
-                className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) text-[11px] font-bold uppercase tracking-widest px-3.5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
+                className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-3.5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
               >
                 {isPending ? "..." : t("Confirmer")}
               </button>
@@ -398,7 +398,7 @@ export default function CoachingPhasePanel({
               <button
                 onClick={handleSaveEdit}
                 disabled={isPending}
-                className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) text-[11px] font-bold uppercase tracking-widest px-3.5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
+                className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-3.5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
               >
                 {isPending ? "..." : t("Enregistrer")}
               </button>

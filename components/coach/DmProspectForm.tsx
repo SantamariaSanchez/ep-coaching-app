@@ -52,7 +52,7 @@ export default function DmProspectForm({ scriptId, guideSlug }: { scriptId: stri
           <input value={difficulty} onChange={(e) => setDifficulty(e.target.value)} placeholder={t("Ce qui coince pour elle (si elle l'a dit)")} aria-label={t("Difficulté")} style={input} />
           {error && <p style={{ margin: 0, fontSize: 11, color: "var(--ep-bad)" }}>{t(error)}</p>}
           <div style={{ display: "flex", gap: 6 }}>
-            <button type="button" onClick={submit} disabled={isPending} style={{ background: "var(--ep-accent)", color: "#fff", border: "none", borderRadius: 999, padding: "7px 14px", fontSize: 12, fontWeight: 800, cursor: "pointer", minHeight: 32 }}>
+            <button type="button" onClick={submit} disabled={isPending} style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)", border: "none", borderRadius: 999, padding: "7px 14px", fontSize: 12, fontWeight: 800, cursor: "pointer", minHeight: 32 }}>
               {isPending ? "..." : t("Ajouter aux leads")}
             </button>
             <button type="button" onClick={() => setOpen(false)} style={{ background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.5)", fontSize: 12, cursor: "pointer" }}>

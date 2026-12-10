@@ -72,7 +72,7 @@ export default function CoachAdjustmentsPanel({
                     type="button"
                     disabled={pending}
                     onClick={() => apply(s)}
-                    className="px-2.5 py-1 rounded-lg bg-(--ep-accent) text-(--ep-strong) text-[11px] font-bold disabled:opacity-50"
+                    className="px-2.5 py-1 rounded-lg bg-(--ep-accent) text-(--ep-on-accent) text-[11px] font-bold disabled:opacity-50"
                   >
                     {t(s.action.label)}
                   </button>

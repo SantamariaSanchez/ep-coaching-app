@@ -238,7 +238,7 @@ function RoleCardView({
             <p className="text-[9.5px] text-(--ep-ink)/35 truncate">{tr("Discuter · assigner une tâche")}</p>
           </div>
           {openTaskCount > 0 && (
-            <span className="text-[9px] font-black text-(--ep-strong) bg-(--ep-accent) rounded-full px-1.5 py-0.5 min-w-[16px] text-center flex-shrink-0">
+            <span className="text-[9px] font-black text-(--ep-on-accent) bg-(--ep-accent) rounded-full px-1.5 py-0.5 min-w-[16px] text-center flex-shrink-0">
               {openTaskCount}
             </span>
           )}
@@ -700,7 +700,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             <Icon size={17} strokeWidth={activeSection === key ? 2.2 : 1.7} />
             <span className="text-[9px] font-bold uppercase tracking-wider leading-tight">{label}</span>
             {!!badge && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[8px] font-black bg-(--ep-accent) text-(--ep-strong)">
+              <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[8px] font-black bg-(--ep-accent) text-(--ep-on-accent)">
                 {badge}
               </span>
             )}
@@ -782,7 +782,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             <Inbox size={14} className="text-(--ep-accent)" />
             <h2 className="text-base font-black uppercase tracking-tight">{tr("Candidatures reçues")}</h2>
             {newApplications > 0 && (
-              <span className="text-[9px] font-black text-(--ep-strong) bg-(--ep-accent) rounded-full px-1.5 py-0.5 min-w-[16px] text-center">
+              <span className="text-[9px] font-black text-(--ep-on-accent) bg-(--ep-accent) rounded-full px-1.5 py-0.5 min-w-[16px] text-center">
                 {newApplications}
               </span>
             )}

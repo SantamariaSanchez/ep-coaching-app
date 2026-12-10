@@ -194,7 +194,7 @@ export default function CoachClientTasksView({
           <button
             onClick={handleCreate}
             disabled={!label.trim() || creating}
-            className="inline-flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg disabled:opacity-40 transition-colors"
+            className="inline-flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg disabled:opacity-40 transition-colors"
           >
             <Plus size={13} />
             {creating ? tr("Envoi…") : tr("Envoyer")}
@@ -292,7 +292,7 @@ export default function CoachClientTasksView({
             onClick={() => handleSendMotivation(motivationText)}
             disabled={!motivationText.trim() || sendingMotivation}
             aria-label={tr("Envoyer le message")}
-            className="inline-flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg disabled:opacity-40 transition-colors flex-shrink-0"
+            className="inline-flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg disabled:opacity-40 transition-colors flex-shrink-0"
           >
             <Send size={13} />
           </button>

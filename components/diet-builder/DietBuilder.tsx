@@ -490,7 +490,7 @@ export default function DietBuilder({
                   title={tr(self ? m.selfHint : m.hint)}
                   onClick={() => setMode(m.key)}
                   aria-pressed={mode === m.key}
-                  className={`px-2.5 h-8 text-[11.5px] font-semibold ${mode === m.key ? "bg-(--ep-accent) text-white" : "bg-(--ep-shade)/15 text-(--ep-ink)/60 hover:text-(--ep-strong)"}`}
+                  className={`px-2.5 h-8 text-[11.5px] font-semibold ${mode === m.key ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-shade)/15 text-(--ep-ink)/60 hover:text-(--ep-strong)"}`}
                 >
                   {tr(m.label)}
                 </button>
@@ -509,7 +509,7 @@ export default function DietBuilder({
                     type="button"
                     onClick={() => switchStructure(k)}
                     aria-pressed={structure === k}
-                    className={`px-2.5 h-8 text-[11.5px] font-semibold ${structure === k ? "bg-(--ep-accent) text-white" : "bg-(--ep-shade)/15 text-(--ep-ink)/60 hover:text-(--ep-strong)"}`}
+                    className={`px-2.5 h-8 text-[11.5px] font-semibold ${structure === k ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-shade)/15 text-(--ep-ink)/60 hover:text-(--ep-strong)"}`}
                   >
                     {tr(l)}
                   </button>
@@ -598,7 +598,7 @@ export default function DietBuilder({
                       type="button"
                       onClick={() => setActiveDay(d.key)}
                       aria-pressed={activeDay === d.key}
-                      className={`px-3 py-1.5 rounded-full text-[12px] font-bold border ${activeDay === d.key ? "border-(--ep-accent) bg-(--ep-accent) text-white" : "border-(--ep-line)/30 text-(--ep-ink)/55"}`}
+                      className={`px-3 py-1.5 rounded-full text-[12px] font-bold border ${activeDay === d.key ? "border-(--ep-accent) bg-(--ep-accent) text-(--ep-on-accent)" : "border-(--ep-line)/30 text-(--ep-ink)/55"}`}
                     >
                       {d.label}
                       {n > 0 && <span className="ml-1 opacity-70">· {n}</span>}
@@ -919,7 +919,7 @@ export default function DietBuilder({
               {rows.length} {tr("aliments")}
               {!self && !template && ` · ${tr("{name} reçoit une notification", { name: firstName })}`}
             </span>
-            <button type="button" onClick={activate} disabled={saving} title="Ctrl+S" className="inline-flex items-center gap-2 rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60 px-4 py-2.5 text-[12px] font-black uppercase tracking-widest text-white">
+            <button type="button" onClick={activate} disabled={saving} title="Ctrl+S" className="inline-flex items-center gap-2 rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60 px-4 py-2.5 text-[12px] font-black uppercase tracking-widest text-(--ep-on-accent)">
               {saving ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
               {template ? tr("Enregistrer le modèle") : self ? tr("Activer") : tr("Activer pour {name}", { name: firstName })}
             </button>

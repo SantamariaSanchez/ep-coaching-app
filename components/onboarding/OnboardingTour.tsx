@@ -127,7 +127,7 @@ function BilansSteps({ coached }: { coached: boolean }) {
     <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 8, textAlign: "left" }}>
       {steps.map((s) => (
         <div key={s.n} style={{ display: "flex", gap: 12, padding: "11px 12px", borderRadius: 14, background: "rgba(var(--ep-ink-rgb),0.04)", border: "1px solid rgba(var(--ep-line-rgb),0.25)" }}>
-          <span style={{ width: 26, height: 26, borderRadius: 99, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--ep-accent)", color: "#fff", fontSize: 12.5, fontWeight: 900 }}>
+          <span style={{ width: 26, height: 26, borderRadius: 99, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 900 }}>
             {s.n}
           </span>
           <span>

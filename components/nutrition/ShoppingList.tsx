@@ -188,7 +188,7 @@ export default function ShoppingList({
               role="radio"
               aria-checked={stored.days === d}
               onClick={() => update({ days: d })}
-              className={`min-h-[44px] rounded-lg text-xs font-bold ${stored.days === d ? "bg-(--ep-accent) text-(--ep-strong)" : "text-(--ep-ink)/60"}`}
+              className={`min-h-[44px] rounded-lg text-xs font-bold ${stored.days === d ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/60"}`}
             >
               {d === 1 ? t("1 jour") : `${d} ${t("jours")}`}
             </button>
@@ -217,7 +217,7 @@ export default function ShoppingList({
       ) : (
         <>
           <div className="flex gap-2">
-            <button onClick={share} className="flex-1 min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-strong) text-sm font-bold inline-flex items-center justify-center gap-2">
+            <button onClick={share} className="flex-1 min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold inline-flex items-center justify-center gap-2">
               {copied ? <Check size={16} /> : typeof navigator !== "undefined" && mounted && typeof navigator.share === "function" ? <Share2 size={16} /> : <Copy size={16} />}
               {copied ? t("Liste copiée") : t("Partager la liste")}
             </button>

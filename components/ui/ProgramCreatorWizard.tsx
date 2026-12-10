@@ -230,7 +230,7 @@ export default function ProgramCreatorWizard({
                       onClick={() => togglePriority(g)}
                       className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-colors ${
                         active
-                          ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-strong)"
+                          ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
                           : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-ink)/50 hover:border-(--ep-line)/50"
                       }`}
                     >
@@ -289,7 +289,7 @@ export default function ProgramCreatorWizard({
                     <button
                       onClick={handleSave}
                       disabled={saveStatus === "saving" || saveStatus === "saved"}
-                      className="flex-1 flex items-center justify-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60 text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+                      className="flex-1 flex items-center justify-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
                     >
                       {saveStatus === "saving" ? (
                         <Loader2 size={13} className="animate-spin" />
@@ -331,7 +331,7 @@ export default function ProgramCreatorWizard({
           <button
             onClick={handleNext}
             disabled={!canAdvance()}
-            className="flex-1 flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-strong) text-sm font-bold uppercase tracking-widest h-12 rounded-xl transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-sm font-bold uppercase tracking-widest h-12 rounded-xl transition-colors"
           >
             {step === "priority" ? t("Créer mon programme") : t("Suivant")} <ArrowRight size={15} />
           </button>

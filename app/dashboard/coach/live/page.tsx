@@ -144,7 +144,7 @@ export default async function CoachLivePage({
               {nextJoinable && (
                 <Link
                   href={`/dashboard/coach/live/${next.id}`}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-strong) bg-(--ep-accent) hover:bg-(--ep-accent-2) rounded-lg px-3 py-1.5 mt-2 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-on-accent) bg-(--ep-accent) hover:bg-(--ep-accent-2) rounded-lg px-3 py-1.5 mt-2 transition-colors"
                 >
                   {tr("Ouvrir la salle")}
                 </Link>

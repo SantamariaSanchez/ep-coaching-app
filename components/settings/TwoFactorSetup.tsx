@@ -156,7 +156,7 @@ export default function TwoFactorSetup({
         <button
           onClick={start}
           disabled={busy}
-          className="flex items-center justify-center gap-2 w-full bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 rounded-lg py-3 text-(--ep-strong) font-bold text-xs uppercase tracking-widest transition-colors"
+          className="flex items-center justify-center gap-2 w-full bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 rounded-lg py-3 text-(--ep-on-accent) font-bold text-xs uppercase tracking-widest transition-colors"
         >
           {busy ? <Loader2 size={13} className="animate-spin" /> : <ShieldCheck size={13} />}
           {busy ? t("Préparation…") : t("Activer la double authentification")}
@@ -213,7 +213,7 @@ export default function TwoFactorSetup({
       <button
         onClick={confirm}
         disabled={busy || code.length < 6}
-        className="flex items-center justify-center gap-2 w-full bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 rounded-lg py-3 text-(--ep-strong) font-bold text-xs uppercase tracking-widest transition-colors"
+        className="flex items-center justify-center gap-2 w-full bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 rounded-lg py-3 text-(--ep-on-accent) font-bold text-xs uppercase tracking-widest transition-colors"
       >
         {busy ? <Loader2 size={13} className="animate-spin" /> : <ShieldCheck size={13} />}
         {busy ? t("Vérification…") : t("Confirmer et activer")}

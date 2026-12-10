@@ -228,7 +228,7 @@ export default function LiveEventCard({
                 aria-disabled={!canJoin}
                 className={`text-[11px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg transition-colors ${
                   canJoin
-                    ? "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong)"
+                    ? "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent)"
                     : "bg-(--ep-line)/10 text-(--ep-ink)/30 cursor-not-allowed pointer-events-none"
                 }`}
               >

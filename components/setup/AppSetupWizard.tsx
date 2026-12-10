@@ -107,7 +107,7 @@ export default function AppSetupWizard({ role, initialAnswers, doneHref }: { rol
           type="button"
           disabled={!canNext || pending}
           onClick={next}
-          style={{ flex: 1, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "12px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "#fff", fontSize: 12.5, fontWeight: 900, letterSpacing: "0.04em", textTransform: "uppercase", cursor: "pointer", opacity: !canNext || pending ? 0.5 : 1 }}
+          style={{ flex: 1, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "12px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 900, letterSpacing: "0.04em", textTransform: "uppercase", cursor: "pointer", opacity: !canNext || pending ? 0.5 : 1 }}
         >
           {pending ? "..." : isLast ? t("Terminer") : t("Suivant")} {!pending && !isLast && <ChevronRight size={14} />}
         </button>

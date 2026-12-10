@@ -759,7 +759,7 @@ function WarmupStep({
         disabled={!canValidate}
         className={`w-full py-4 rounded-xl text-sm font-black uppercase tracking-widest transition-all ${
           canValidate
-            ? "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong)"
+            ? "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent)"
             : "bg-(--ep-line)/20 text-(--ep-ink)/20 cursor-not-allowed"
         }`}
       >
@@ -2100,7 +2100,7 @@ export default function SessionView({
             <button
               onClick={handleCompleteSession}
               disabled={saving || canceling}
-              className="w-full py-4 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) text-sm font-black uppercase tracking-widest rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-4 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-sm font-black uppercase tracking-widest rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {saving ? (
                 <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -2388,7 +2388,7 @@ export default function SessionView({
               onClick={goToRecap}
               className={`w-full min-h-12 rounded-xl flex items-center justify-center gap-2 text-[12px] font-black uppercase tracking-wider transition-colors ${
                 allSetsDone
-                  ? "bg-(--ep-accent) text-(--ep-strong)"
+                  ? "bg-(--ep-accent) text-(--ep-on-accent)"
                   : "border border-(--ep-line)/35 bg-(--ep-s1) text-(--ep-ink)/75"
               }`}
             >

@@ -148,7 +148,7 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
           <button
             onClick={handleStart}
             disabled={loading}
-            className="px-4 rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-white text-sm font-bold transition-colors"
+            className="px-4 rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-sm font-bold transition-colors"
           >
             {loading ? "…" : t("Démarrer")}
           </button>

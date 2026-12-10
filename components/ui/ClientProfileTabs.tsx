@@ -525,7 +525,7 @@ export default function ClientProfileTabs({
             {badge && (
               <span
                 className={`absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[8px] font-black ${
-                  badge.hasWarning ? "bg-(--ep-accent) text-(--ep-strong)" : "bg-amber-500/90 text-black"
+                  badge.hasWarning ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-amber-500/90 text-black"
                 }`}
               >
                 {badge.count}
@@ -854,7 +854,7 @@ export default function ClientProfileTabs({
             <p className="text-xs text-(--ep-ink)/40 uppercase tracking-widest font-semibold">{t("Road Map client")}</p>
             <Link
               href={`/dashboard/coach/clients/${client.id}/roadmap`}
-              className="inline-flex items-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-strong) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
             >
               <ExternalLink size={12} />
               {roadmapData ? t("Modifier") : t("Configurer")}

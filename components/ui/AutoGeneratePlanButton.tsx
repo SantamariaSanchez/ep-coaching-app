@@ -59,7 +59,7 @@ export default function AutoGeneratePlanButton({
           <button
             onClick={handleRun}
             disabled={running || !hasIntake}
-            className="mt-3 flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-strong) text-[10px] font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+            className="mt-3 flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
           >
             {running ? <Loader2 size={13} className="animate-spin" /> : <Wand2 size={13} />}
             {running ? t("Calcul…") : t("Voir des suggestions")}

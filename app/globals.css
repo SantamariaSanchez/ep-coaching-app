@@ -59,36 +59,43 @@
    data-theme> avant l'affichage (script de app/layout.tsx). Chaque couleur a
    sa version -rgb pour les opacités : rgba(var(--ep-accent-rgb), 0.3). */
 :root {
-  --ep-ink: #F2F2F4;
-  --ep-ink-rgb: 242, 242, 244;
+  /* Identité EP (charte Notion, décision du 03/12/2026) : le rose est la
+     signature. Rose maître #FDC4C4 (kit Canva), noir profond #0D0000, blanc
+     cassé #F5EDED. Gris de surface légèrement chauds pour s'accorder au rose.
+     Le texte posé sur l'accent passe par --ep-on-accent (noir sur rose). */
+  --ep-ink: #F5EDED;
+  --ep-ink-rgb: 245, 237, 237;
   --ep-strong: #FFFFFF;
   --ep-strong-rgb: 255, 255, 255;
-  --ep-accent: #E01E1E;
-  --ep-accent-rgb: 224, 30, 30;
-  --ep-accent-2: #B00202;
-  --ep-accent-2-rgb: 176, 2, 2;
-  --ep-accent-hi: #FF4444;
-  --ep-accent-hi-rgb: 255, 68, 68;
-  --ep-accent-hi2: #FF6B6B;
-  --ep-accent-hi2-rgb: 255, 107, 107;
+  --ep-accent: #FDC4C4;
+  --ep-accent-rgb: 253, 196, 196;
+  --ep-accent-2: #F3ABAE;
+  --ep-accent-2-rgb: 243, 171, 174;
+  --ep-accent-hi: #FDC4C4;
+  --ep-accent-hi-rgb: 253, 196, 196;
+  --ep-accent-hi2: #FFD8D8;
+  --ep-accent-hi2-rgb: 255, 216, 216;
+  --ep-on-accent: #0D0000;
+  --ep-brand-red: #E01E1E;
+  --ep-brand-red-rgb: 224, 30, 30;
   --ep-pink: #FDC4C4;
   --ep-pink-rgb: 253, 196, 196;
-  --ep-line: #4A4A52;
-  --ep-line-rgb: 74, 74, 82;
-  --ep-page: #09090B;
-  --ep-page-rgb: 9, 9, 11;
-  --ep-bg: #0B0B0D;
-  --ep-bg-rgb: 11, 11, 13;
-  --ep-s1: #18181B;
-  --ep-s1-rgb: 24, 24, 27;
-  --ep-s2: #131316;
-  --ep-s2-rgb: 19, 19, 22;
-  --ep-s3: #1C1C20;
-  --ep-s3-rgb: 28, 28, 32;
-  --ep-s4: #222226;
-  --ep-s4-rgb: 34, 34, 38;
-  --ep-s5: #0F0F11;
-  --ep-s5-rgb: 15, 15, 17;
+  --ep-line: #4D4446;
+  --ep-line-rgb: 77, 68, 70;
+  --ep-page: #0D0000;
+  --ep-page-rgb: 13, 0, 0;
+  --ep-bg: #0F0A0B;
+  --ep-bg-rgb: 15, 10, 11;
+  --ep-s1: #1A1617;
+  --ep-s1-rgb: 26, 22, 23;
+  --ep-s2: #151213;
+  --ep-s2-rgb: 21, 18, 19;
+  --ep-s3: #211C1D;
+  --ep-s3-rgb: 33, 28, 29;
+  --ep-s4: #282223;
+  --ep-s4-rgb: 40, 34, 35;
+  --ep-s5: #110E0F;
+  --ep-s5-rgb: 17, 14, 15;
   --ep-shade: #000000;
   --ep-shade-rgb: 0, 0, 0;
   --ep-hi: #FFFFFF;
@@ -114,6 +121,7 @@
   color-scheme: dark;
 }
 html[data-theme="claire"] {
+  --ep-on-accent: #FFFFFF;
   --ep-ink: #2A1B1F;
   --ep-ink-rgb: 42, 27, 31;
   --ep-strong: #170D10;
@@ -169,6 +177,7 @@ html[data-theme="claire"] {
   color-scheme: light;
 }
 html[data-theme="douce"] {
+  --ep-on-accent: #FFFFFF;
   --ep-ink: #3B2530;
   --ep-ink-rgb: 59, 37, 48;
   --ep-strong: #29141E;
@@ -230,6 +239,7 @@ html[data-theme="douce"] {
    d'origine (aucun attribut). En sombre, les fonds prennent une teinte de
    la couleur choisie ; en clair, seuls l'accent et les traits changent. */
 html:not([data-theme])[data-accent="rose"] {
+  --ep-on-accent: #FFFFFF;
   --ep-accent: #EC4899;
   --ep-accent-rgb: 236, 72, 153;
   --ep-accent-2: #BE2B76;
@@ -258,6 +268,7 @@ html:not([data-theme])[data-accent="rose"] {
   --ep-s5-rgb: 20, 0, 12;
 }
 html:not([data-theme])[data-accent="bleu"] {
+  --ep-on-accent: #FFFFFF;
   --ep-accent: #2F7BF6;
   --ep-accent-rgb: 47, 123, 246;
   --ep-accent-2: #1D5FD1;
@@ -286,6 +297,7 @@ html:not([data-theme])[data-accent="bleu"] {
   --ep-s5-rgb: 1, 5, 20;
 }
 html:not([data-theme])[data-accent="vert"] {
+  --ep-on-accent: #FFFFFF;
   --ep-accent: #19B36B;
   --ep-accent-rgb: 25, 179, 107;
   --ep-accent-2: #0E8A50;
@@ -314,6 +326,7 @@ html:not([data-theme])[data-accent="vert"] {
   --ep-s5-rgb: 0, 20, 9;
 }
 html:not([data-theme])[data-accent="violet"] {
+  --ep-on-accent: #FFFFFF;
   --ep-accent: #8B5CF6;
   --ep-accent-rgb: 139, 92, 246;
   --ep-accent-2: #6D3FD9;
@@ -342,6 +355,7 @@ html:not([data-theme])[data-accent="violet"] {
   --ep-s5-rgb: 9, 1, 20;
 }
 html:not([data-theme])[data-accent="orange"] {
+  --ep-on-accent: #FFFFFF;
   --ep-accent: #F97316;
   --ep-accent-rgb: 249, 115, 22;
   --ep-accent-2: #C2560C;
@@ -370,6 +384,7 @@ html:not([data-theme])[data-accent="orange"] {
   --ep-s5-rgb: 20, 7, 0;
 }
 html[data-theme="claire"][data-accent="bleu"] {
+  --ep-on-accent: #FFFFFF;
   --ep-accent: #1F63D6;
   --ep-accent-rgb: 31, 99, 214;
   --ep-accent-2: #174FB0;
@@ -394,6 +409,7 @@ html[data-theme="claire"][data-accent="bleu"] {
   --ep-shade-rgb: 166, 177, 196;
 }
 html[data-theme="claire"][data-accent="vert"] {
+  --ep-on-accent: #FFFFFF;
   --ep-accent: #138A52;
   --ep-accent-rgb: 19, 138, 82;
   --ep-accent-2: #0E6E41;
@@ -418,6 +434,7 @@ html[data-theme="claire"][data-accent="vert"] {
   --ep-shade-rgb: 163, 184, 170;
 }
 html[data-theme="claire"][data-accent="violet"] {
+  --ep-on-accent: #FFFFFF;
   --ep-accent: #6D3FD9;
   --ep-accent-rgb: 109, 63, 217;
   --ep-accent-2: #5A2FC0;
@@ -442,6 +459,7 @@ html[data-theme="claire"][data-accent="violet"] {
   --ep-shade-rgb: 177, 168, 198;
 }
 html[data-theme="claire"][data-accent="orange"] {
+  --ep-on-accent: #FFFFFF;
   --ep-accent: #D9600C;
   --ep-accent-rgb: 217, 96, 12;
   --ep-accent-2: #B44E08;
@@ -777,9 +795,9 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
      Plus de dégradé, de halo rouge ni de reflet qui balaie au survol. */
   .ep-btn-primary {
     background: var(--ep-accent);
-    color: #FFFFFF;
+    color: var(--ep-on-accent);
     border: none;
-    border-radius: 12px;
+    border-radius: 999px;
     padding: 14px 22px;
     font-family: var(--font-inter, 'Inter'), system-ui, sans-serif;
     font-weight: 700;
@@ -1417,3 +1435,34 @@ html.ep-native .ep-selectable {
 .ep-row-link { transition: background-color 0.15s, transform 0.12s var(--ep-ease-out); }
 .ep-row-link:hover { background: rgba(var(--ep-ink-rgb), 0.04); }
 .ep-row-link:active { background: rgba(var(--ep-ink-rgb), 0.07); }
+
+/* ───────────── IDENTITÉ EP (2026-12-10) : rose signature ─────────────
+   Charte Notion « Identité visuelle » : rose = couleur signature (décision
+   du 03/12), titres Montserrat gras à interlettrage négatif, losange du logo
+   comme motif. Le rouge #E01E1E reste rare (records, alertes). */
+:is(h1, h2, .ep-h1, .ep-h2) {
+  font-family: var(--font-montserrat, 'Montserrat'), var(--font-inter, 'Inter'), sans-serif;
+  letter-spacing: -0.035em;
+}
+/* Titre de page : Montserrat 800 italique, la voix du logo. */
+:is(h1, .ep-h1) { font-style: italic; font-weight: 800; }
+:is(h1, .ep-h1).not-italic { font-style: normal; }
+
+/* Losange du logo EP, réutilisable (onglet actif, puces, jalons). */
+.ep-diamond {
+  display: inline-block;
+  background: var(--ep-accent);
+  transform: rotate(45deg);
+  border-radius: 1.5px;
+  box-shadow: 0 0 10px rgba(var(--ep-accent-rgb), 0.55);
+}
+
+/* Halo rose discret en haut de page, thème sombre par défaut uniquement. */
+html:not([data-theme]):not([data-accent]) body {
+  background-image: radial-gradient(120% 340px at 50% -120px, rgba(var(--ep-accent-rgb), 0.10), transparent 70%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Sélection de texte et focus aux couleurs de la marque. */
+::selection { background: rgba(var(--ep-accent-rgb), 0.35); color: var(--ep-strong); }

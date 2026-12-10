@@ -781,7 +781,7 @@ function MyScripts({
           onClick={() => setShowForm((v) => !v)}
           style={{
             display: "inline-flex", alignItems: "center", gap: 6,
-            background: "var(--ep-accent)", color: "#fff", padding: "8px 14px",
+            background: "var(--ep-accent)", color: "var(--ep-on-accent)", padding: "8px 14px",
             borderRadius: 999, fontWeight: 800, fontSize: 12, border: "none", cursor: "pointer",
           }}
         >
@@ -861,7 +861,7 @@ function MyScripts({
             onClick={submitNew}
             disabled={isPending}
             style={{
-              marginTop: 10, background: "var(--ep-accent)", color: "#fff", padding: "9px 18px",
+              marginTop: 10, background: "var(--ep-accent)", color: "var(--ep-on-accent)", padding: "9px 18px",
               borderRadius: "var(--radius-lg)", fontWeight: 800, fontSize: 12.5, border: "none",
               cursor: "pointer", opacity: isPending ? 0.6 : 1,
             }}
@@ -1141,7 +1141,7 @@ function MyScripts({
                   <button
                     type="button"
                     onClick={() => remove(deleteTarget.id, "autre", deleteDetail)}
-                    style={{ padding: "10px 12px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "#fff", fontSize: 12.5, fontWeight: 800, cursor: "pointer" }}
+                    style={{ padding: "10px 12px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 800, cursor: "pointer" }}
                   >
                     {tr("Confirmer la suppression")}
                   </button>
@@ -1405,7 +1405,7 @@ function MyScripts({
                         type="button"
                         onClick={() => saveContent(script.id)}
                         style={{
-                          background: "var(--ep-accent)", color: "#fff", padding: "9px 18px", borderRadius: "var(--radius-lg)",
+                          background: "var(--ep-accent)", color: "var(--ep-on-accent)", padding: "9px 18px", borderRadius: "var(--radius-lg)",
                           fontWeight: 800, fontSize: 12.5, border: "none", cursor: "pointer",
                         }}
                       >

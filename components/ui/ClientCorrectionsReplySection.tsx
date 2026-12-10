@@ -240,7 +240,7 @@ function ReplyForm({
       <button
         type="submit"
         disabled={isPending || uploading}
-        className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-[10px] font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
+        className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
       >
         {isPending ? tr("Envoi…") : tr("Envoyer le retour")}
       </button>

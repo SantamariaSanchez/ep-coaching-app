@@ -203,7 +203,7 @@ export default function CookMode({
                 role="radio"
                 aria-checked={portions === n}
                 onClick={() => setPortions(n)}
-                className={`min-h-[48px] rounded-xl text-base font-black border ${portions === n ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-strong)" : "border-(--ep-line)/30 text-(--ep-ink)/70"}`}
+                className={`min-h-[48px] rounded-xl text-base font-black border ${portions === n ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)" : "border-(--ep-line)/30 text-(--ep-ink)/70"}`}
               >
                 {n === 1 ? t("1 repas") : `× ${n}`}
               </button>
@@ -280,7 +280,7 @@ export default function CookMode({
               writeCookSession(null);
               onDone();
             }}
-            className={`flex-1 min-h-[52px] rounded-2xl text-base font-black flex items-center justify-center gap-2 ${allChecked ? "bg-(--ep-accent) text-(--ep-strong)" : "border border-(--ep-accent)/50 text-(--ep-strong)"}`}
+            className={`flex-1 min-h-[52px] rounded-2xl text-base font-black flex items-center justify-center gap-2 ${allChecked ? "bg-(--ep-accent) text-(--ep-on-accent)" : "border border-(--ep-accent)/50 text-(--ep-on-accent)"}`}
           >
             <Check size={18} /> {t("C'est prêt, j'ai mangé")}
           </button>

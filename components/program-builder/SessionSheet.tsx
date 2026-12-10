@@ -259,7 +259,7 @@ export default function SessionSheet({
       {/* En-tête de séance */}
       <div className="px-3 sm:px-4 pt-3 pb-2.5 border-b border-(--ep-line)/25 bg-(--ep-s3)">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="w-7 h-7 rounded-lg bg-(--ep-accent) text-(--ep-strong) text-[11px] font-black flex items-center justify-center flex-shrink-0">
+          <span className="w-7 h-7 rounded-lg bg-(--ep-accent) text-(--ep-on-accent) text-[11px] font-black flex items-center justify-center flex-shrink-0">
             {index + 1}
           </span>
           <input
@@ -281,7 +281,7 @@ export default function SessionSheet({
                   aria-pressed={on}
                   aria-label={WEEKDAY_LONG[wd]}
                   className={`relative w-7 h-7 rounded-md text-[11px] font-bold transition-colors ${
-                    on ? "bg-(--ep-accent) text-(--ep-strong)" : "bg-(--ep-shade)/30 text-(--ep-ink)/45 hover:text-(--ep-strong) hover:bg-(--ep-line)/30"
+                    on ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-shade)/30 text-(--ep-ink)/45 hover:text-(--ep-strong) hover:bg-(--ep-line)/30"
                   }`}
                 >
                   {WEEKDAY_SHORT[wd]}

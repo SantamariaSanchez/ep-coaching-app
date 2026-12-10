@@ -198,7 +198,7 @@ export default function AccountEntryForm({
       {msg && <p style={{ fontSize: 12, color: msg.ok ? "var(--ep-ok)" : "#fca5a5", margin: "10px 0 0", display: "flex", alignItems: "center", gap: 5 }}>{msg.ok && <Check size={13} />} {msg.text}</p>}
 
       <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
-        <button type="button" disabled={pending} onClick={save} style={{ flex: 1, minWidth: 160, padding: "12px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "#fff", fontSize: 12.5, fontWeight: 900, letterSpacing: "0.04em", textTransform: "uppercase", cursor: "pointer", opacity: pending ? 0.6 : 1 }}>
+        <button type="button" disabled={pending} onClick={save} style={{ flex: 1, minWidth: 160, padding: "12px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 900, letterSpacing: "0.04em", textTransform: "uppercase", cursor: "pointer", opacity: pending ? 0.6 : 1 }}>
           {pending ? "..." : `Enregistrer ${LABELS[platform] ?? ""}`}
         </button>
         <button type="button" onClick={() => setShowGoal((v) => !v)} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "12px 14px", borderRadius: 12, border: "1px solid rgba(var(--ep-line-rgb),0.45)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.75)", fontSize: 12, fontWeight: 800, cursor: "pointer" }}>

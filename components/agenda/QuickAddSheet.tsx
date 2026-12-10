@@ -373,7 +373,7 @@ export default function QuickAddSheet({
                   type="button"
                   onClick={() => onCreate(blockFor(type, free), once)}
                   className="col-span-3 h-11 rounded-xl text-xs font-black uppercase tracking-widest"
-                  style={{ background: "var(--ep-accent)", color: "var(--ep-strong)" }}
+                  style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}
                 >
                   {t("Tout le créneau")} · {durationLabel(free)}
                 </button>

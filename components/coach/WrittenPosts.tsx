@@ -239,7 +239,7 @@ function PostCard({ post, platform, copied, onCopy, onPublished, onRemove, onEdi
           <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={10} aria-label={t("Texte du post")} style={{ width: "100%", minHeight: 180, padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "rgba(var(--ep-shade-rgb),0.3)", color: "var(--ep-ink)", fontSize: 14.5, lineHeight: 1.6, resize: "vertical", fontFamily: "inherit" }} />
           {saveError && <p style={{ margin: 0, fontSize: 12, color: "var(--ep-bad)" }}>{t(saveError)}</p>}
           <div style={{ display: "flex", gap: 8 }}>
-            <button type="button" disabled={saving} onClick={saveEdit} style={{ padding: "9px 14px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "#fff", fontSize: 12.5, fontWeight: 900, cursor: "pointer" }}>{t("Enregistrer")}</button>
+            <button type="button" disabled={saving} onClick={saveEdit} style={{ padding: "9px 14px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 900, cursor: "pointer" }}>{t("Enregistrer")}</button>
             <button type="button" onClick={() => { setDraft(content); setEditing(false); }} style={{ padding: "9px 12px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "transparent", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 800, cursor: "pointer" }}>{t("Annuler")}</button>
           </div>
         </div>
