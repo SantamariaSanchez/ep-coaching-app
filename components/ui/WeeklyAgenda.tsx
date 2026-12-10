@@ -1632,7 +1632,7 @@ export default function WeeklyAgenda({
           )}
 
           {zoomBar}
-          <div ref={zoneRef} onPointerDownCapture={onZonePointerDown} className="flex" style={{ touchAction: "pan-y", ...zoneEditStyle }}>
+          <div ref={zoneRef} data-no-swipe onPointerDownCapture={onZonePointerDown} className="flex" style={{ touchAction: "pan-y", ...zoneEditStyle }}>
             <div style={{ width: 34, flexShrink: 0 }}>{renderHourLabels(row, dayRange)}</div>
             <div style={{ flex: 1, minWidth: 0 }}>{renderColumn(sel, row, dayRange, false, reveilSel)}</div>
           </div>

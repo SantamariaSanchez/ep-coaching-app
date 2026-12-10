@@ -232,6 +232,7 @@ function VoiceRecorderButton({
 
   return (
     <button
+      data-no-swipe
       onMouseDown={startRecording}
       onMouseUp={stopRecording}
       onTouchStart={(e) => {

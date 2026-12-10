@@ -34,6 +34,7 @@ export default function PhotoCompareSlider({
   return (
     <div
       ref={containerRef}
+      data-no-swipe
       onPointerDown={(e) => {
         draggingRef.current = true;
         (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);

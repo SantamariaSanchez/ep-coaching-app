@@ -22,6 +22,8 @@ import {
 import { createClientSupabase } from "@/lib/supabase-client";
 import { EPLogo } from "@/components/ui/EPLogo";
 import ActiveSessionBanner from "@/components/ui/ActiveSessionBanner";
+import SwipeNavigator from "@/components/ui/SwipeNavigator";
+import type { SwipeContext } from "@/lib/swipe-nav";
 import InstallAppHint from "@/components/ui/InstallAppHint";
 import CommandPalette from "@/components/ui/CommandPalette";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -525,6 +527,22 @@ export default function DashboardNav({
   );
   const pathname = usePathname();
   const onSessionPage = pathname.includes("/logbook/session/");
+
+  // Ordre du glissé entre onglets : sous-onglets de la rubrique, puis
+  // rubriques de la barre du bas (lib/swipe-nav.ts). Les pages verrouillées
+  // sont sautées.
+  const swipeCtx: SwipeContext = useMemo(() => {
+    const subs = mobileSubItems
+      .filter((i) => !i.locked)
+      .map((i) => ({ segment: i.segment, href: i.href ?? (i.segment ? `${base}/${i.segment}` : base), label: t(i.label) }));
+    return {
+      tabs: tabs.map((tab) => ({ href: tab.href, label: t(tab.label) })),
+      activeTab: tabs.findIndex(isTabActive),
+      subs: subs.map(({ href, label }) => ({ href, label })),
+      activeSub: subs.findIndex((i) => isSidebarActive(i.segment)),
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, tabs, mobileSubItems, base, t]);
   const [isDesktop, setIsDesktop] = useState(false);
   // Version ordinateur : barre latérale de 240 px à partir de 1024 px, rail
   // d'icônes de 68 px en dessous (tablette) ou à la demande (touche « [ » ou
@@ -1323,7 +1341,9 @@ export default function DashboardNav({
         )}
 
         {appSetup && !appSetup.completed && pathname === base && <AppSetupPrompt href={`${base}/mon-appli`} />}
-        {children}
+        <SwipeNavigator enabled={!isDesktop && !onSessionPage} ctx={swipeCtx}>
+          {children}
+        </SwipeNavigator>
       </main>
 
       {/* ── Mobile bottom nav — Oura style ─────────────────────────────────── */}
