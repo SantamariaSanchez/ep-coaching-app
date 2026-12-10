@@ -117,7 +117,7 @@ function StartSessionButton({
   );
 }
 
-function FreeSessionButton({ sessionBasePath }: { sessionBasePath: string }) {
+function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePath: string; primary?: boolean }) {
   const t = useT();
   const [asking, setAsking] = useState(false);
   const [dayLabel, setDayLabel] = useState("");
@@ -148,12 +148,12 @@ function FreeSessionButton({ sessionBasePath }: { sessionBasePath: string }) {
           <button
             onClick={handleStart}
             disabled={loading}
-            className="px-4 rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-strong) text-xs font-bold uppercase tracking-widest transition-colors"
+            className="px-4 rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-white text-sm font-bold transition-colors"
           >
             {loading ? "…" : t("Démarrer")}
           </button>
         </div>
-        <p className="text-[9px] text-(--ep-ink)/25 mt-2">
+        <p className="text-xs text-(--ep-ink)/45 mt-2">
           {t("Sert à proposer un échauffement adapté, modifiable ensuite si besoin.")}
         </p>
         {startError && (
@@ -166,10 +166,12 @@ function FreeSessionButton({ sessionBasePath }: { sessionBasePath: string }) {
   return (
     <button
       onClick={() => setAsking(true)}
-      className="w-full flex items-center justify-center gap-2 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/60 rounded-xl px-4 py-3.5 text-sm text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors"
+      className={primary
+        ? "ep-btn-primary w-full flex items-center justify-center gap-2"
+        : "w-full flex items-center justify-center gap-2 border border-(--ep-ink)/10 hover:border-(--ep-ink)/25 rounded-xl px-4 py-3.5 text-sm font-semibold text-(--ep-ink)/70 hover:text-(--ep-ink) transition-colors"}
     >
-      <Plus size={15} strokeWidth={1.8} />
-      {t("Séance libre")}
+      <Plus size={16} strokeWidth={2} />
+      {primary ? t("Démarrer une séance libre") : t("Séance libre")}
     </button>
   );
 }
@@ -244,7 +246,7 @@ function ImportLogbookButton() {
       <button
         onClick={() => inputRef.current?.click()}
         disabled={importing}
-        className="w-full flex items-center justify-center gap-2 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/60 rounded-xl px-4 py-3 text-xs font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors disabled:opacity-50"
+        className="w-full flex items-center justify-center gap-2 min-h-11 px-4 text-sm font-medium text-(--ep-ink)/50 hover:text-(--ep-ink)/80 transition-colors disabled:opacity-50"
       >
         {importing ? (
           <div className="w-4 h-4 border-2 border-(--ep-ink)/40 border-t-transparent rounded-full animate-spin" />
@@ -326,8 +328,6 @@ export default function LogbookClient({
 
       <HighlightsStrip records={records} />
 
-      <ImportLogbookButton />
-
       {/* ── Séance en cours ── */}
       {activeSession && (
         <Link
@@ -380,8 +380,8 @@ export default function LogbookClient({
           })}
 
           {(!program || program.days.length === 0) && (
-            <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl px-5 py-4 mb-2">
-              <p className="text-xs text-(--ep-ink)/40">
+            <div className="px-1 pb-2">
+              <p className="text-sm leading-relaxed text-(--ep-ink)/60">
                 {isFree
                   ? t("Aucun programme actif. Crée ton programme ou démarre une séance libre.")
                   : t("Aucun programme actif. Démarre une séance libre ou contacte ton coach.")}
@@ -389,7 +389,7 @@ export default function LogbookClient({
             </div>
           )}
 
-          <FreeSessionButton sessionBasePath={sessionBasePath} />
+          <FreeSessionButton sessionBasePath={sessionBasePath} primary={!program || program.days.length === 0} />
         </div>
       </section>
 
@@ -460,8 +460,8 @@ export default function LogbookClient({
 
       {/* ── Ma progression ── */}
       {/* Replié (audit 2026-11-13) : la progression ne s'ouvre qu'à la demande. */}
-      <details className="mb-4 rounded-xl border border-(--ep-line)/25 bg-(--ep-s1) px-4">
-        <summary className="cursor-pointer min-h-12 flex items-center text-[12px] font-black uppercase tracking-wider text-(--ep-ink)/60">{t("Progression par exercice")}</summary>
+      <details className="mb-4 rounded-xl border border-(--ep-ink)/8 bg-(--ep-s1) px-4">
+        <summary className="cursor-pointer min-h-12 flex items-center text-sm font-semibold text-(--ep-ink)/80">{t("Progression par exercice")}</summary>
         <div className="pb-4">
           <ExerciseProgressionChart sessions={sessions} records={records} />
         </div>
@@ -469,12 +469,16 @@ export default function LogbookClient({
 
       {checkins.length > 0 && (
         <details className="rounded-xl border border-(--ep-line)/25 bg-(--ep-s1) px-4">
-          <summary className="cursor-pointer min-h-12 flex items-center text-[12px] font-black uppercase tracking-wider text-(--ep-ink)/60">{t("Poids et nutrition")}</summary>
+          <summary className="cursor-pointer min-h-12 flex items-center text-sm font-semibold text-(--ep-ink)/80">{t("Poids et nutrition")}</summary>
           <div className="pb-4">
             <ClientProgressCharts checkins={checkins} />
           </div>
         </details>
       )}
+
+      <div className="mt-6">
+        <ImportLogbookButton />
+      </div>
     </div>
   );
 }

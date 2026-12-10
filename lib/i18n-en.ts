@@ -713,6 +713,7 @@ export const EN: Record<string, string> = {
   "Ex. Dos triceps quad": "E.g. Back triceps quads",
   "Nom de la séance": "Workout name",
   "Sert à proposer un échauffement adapté, modifiable ensuite si besoin.": "Used to suggest a matching warm-up, editable later.",
+  "Démarrer une séance libre": "Start a free session",
   "Séance libre": "Free workout",
   "Importer un fichier CSV": "Import a CSV file",
   "Importer mon historique (Hevy / Strong)": "Import my history (Hevy / Strong)",

@@ -1276,13 +1276,13 @@ export default function DashboardNav({
                     padding: "0 14px",
                     alignSelf: "center",
                     borderRadius: 999,
-                    background: active ? "rgba(var(--ep-accent-rgb),0.14)" : "rgba(var(--ep-ink-rgb),0.04)",
-                    color: active ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.55)",
+                    background: active ? "rgba(var(--ep-ink-rgb),0.10)" : "rgba(var(--ep-ink-rgb),0.04)",
+                    color: active ? "var(--ep-strong)" : "rgba(var(--ep-ink-rgb),0.55)",
                     fontWeight: active ? 700 : 600,
                     fontSize: 12,
                     whiteSpace: "nowrap",
                     textDecoration: "none",
-                    border: active ? "1px solid rgba(var(--ep-accent-rgb),0.3)" : "1px solid transparent",
+                    border: "1px solid transparent",
                     position: "relative",
                   }}
                 >
@@ -1384,7 +1384,7 @@ export default function DashboardNav({
                         inset: 0,
                         zIndex: -1,
                         borderRadius: 15,
-                        background: "rgba(var(--ep-accent-rgb),0.14)",
+                        background: "rgba(var(--ep-ink-rgb),0.08)",
                       }}
                     />
                   )}
@@ -1422,8 +1422,8 @@ export default function DashboardNav({
                 <span style={{
                   fontSize: 10,
                   fontWeight: active ? 700 : 600,
-                  letterSpacing: "0.02em",
-                  color: active ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.55)",
+                  letterSpacing: "0.01em",
+                  color: active ? "var(--ep-strong)" : "rgba(var(--ep-ink-rgb),0.5)",
                   transition: "color 0.2s",
                   lineHeight: 1,
                   whiteSpace: "nowrap",
