@@ -123,10 +123,9 @@ export default async function ClientNutritionPage() {
       <div className="pb-24 md:pb-8 page-transition">
         {!nutritionProfile && (
           <div className="px-4 pt-5 ep-page-medium">
-            <p className="ep-section-title" style={{ marginBottom: 2 }}>{t("Nutrition")}</p>
-            <h1 className="ep-h1 uppercase" style={{ fontSize: 30 }}>{t("Calculateur calorique")}</h1>
-            <p className="text-sm text-(--ep-ink)/55 mt-2 mb-4 leading-relaxed">
-              {t("Calcule tes besoins caloriques et tes macros selon ton profil et ton objectif. Sauvegarde le résultat pour le conserver.")}
+            <h1 className="ep-h1" style={{ fontSize: 26 }}>{t("Calcule tes besoins")}</h1>
+            <p className="text-[15px] text-(--ep-ink)/60 mt-1.5 mb-5 leading-relaxed">
+              {t("Tes calories et tes macros selon ton profil et ton objectif. Enregistre le résultat pour le garder.")}
             </p>
             {calculator}
           </div>
@@ -162,15 +161,15 @@ export default async function ClientNutritionPage() {
 
         {nutritionProfile && (
           <div className="px-4 ep-page-medium">
-            <details className="group rounded-2xl border border-(--ep-line)/25 bg-(--ep-s1)">
+            <details className="group rounded-2xl border border-(--ep-ink)/8 bg-(--ep-s1)">
               <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer min-h-[52px] px-3.5 flex items-center gap-2.5">
                 <span className="flex-1 min-w-0">
-                  <span className="block text-[10px] font-black uppercase tracking-widest text-(--ep-ink)/45">{t("Mes besoins")}</span>
+                  <span className="block text-xs font-medium text-(--ep-ink)/50">{t("Mes besoins")}</span>
                   <span className="block text-[13px] font-bold text-(--ep-strong) truncate">
                     {nutritionProfile.calories_target ? `${nutritionProfile.calories_target} kcal · P ${nutritionProfile.proteins_target ?? 0} g · G ${nutritionProfile.carbs_target ?? 0} g · L ${nutritionProfile.fats_target ?? 0} g` : t("Calculateur calorique")}
                   </span>
                 </span>
-                <span className="text-[10.5px] font-black uppercase tracking-wider text-(--ep-accent-hi2) whitespace-nowrap">{t("Recalculer")}</span>
+                <span className="text-[13px] font-semibold text-(--ep-accent-hi2) whitespace-nowrap">{t("Recalculer")}</span>
                 <ChevronDown size={16} className="text-(--ep-ink)/40 transition-transform group-open:rotate-180" />
               </summary>
               <div className="px-3.5 pb-4">{calculator}</div>
@@ -179,6 +178,9 @@ export default async function ClientNutritionPage() {
         )}
 
         <div id="mes-plans" className="scroll-mt-20" />
+        {/* Sans besoins enregistrés, plans et compléments attendent repliés :
+            la page reste centrée sur la première chose à faire. */}
+        <MaybeFold folded={!nutritionProfile && ownPlans.length === 0 && supplements.length === 0} label={t("Plans alimentaires et compléments")}>
         <OwnDietPlansSection
           foods={foods}
           plans={ownPlans}
@@ -201,6 +203,7 @@ export default async function ClientNutritionPage() {
             onDelete={deleteOwnSupplement}
           />
         </div>
+        </MaybeFold>
       </div>
     );
   }
@@ -255,6 +258,21 @@ export default async function ClientNutritionPage() {
           onDelete={deleteOwnSupplement}
         />
       </div>
+    </div>
+  );
+}
+
+function MaybeFold({ folded, label, children }: { folded: boolean; label: string; children: React.ReactNode }) {
+  if (!folded) return <>{children}</>;
+  return (
+    <div className="px-4 ep-page-medium mt-6">
+      <details className="group rounded-2xl border border-(--ep-ink)/8 bg-(--ep-s1)">
+        <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer min-h-[52px] px-4 flex items-center gap-2.5 text-[15px] font-semibold text-(--ep-strong)">
+          <span className="flex-1">{label}</span>
+          <ChevronDown size={16} className="text-(--ep-ink)/40 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="-mx-4 pb-4">{children}</div>
+      </details>
     </div>
   );
 }

@@ -2,6 +2,9 @@
 // Pour traduire un nouvel écran : entourer le texte de t("...") puis
 // ajouter la ligne ici. Rangé par écran pour s'y retrouver.
 export const EN: Record<string, string> = {
+  "Calcule tes besoins": "Work out your needs",
+  "Tes calories et tes macros selon ton profil et ton objectif. Enregistre le résultat pour le garder.": "Your calories and macros based on your profile and goal. Save the result to keep it.",
+  "Plans alimentaires et compléments": "Meal plans and supplements",
   "Pas encore de coach": "No coach yet",
   "Écris à Santamaria sur Instagram, ou choisis un autre coach.": "Message Santamaria on Instagram, or pick another coach.",
   "Voir les coachs": "See coaches",
