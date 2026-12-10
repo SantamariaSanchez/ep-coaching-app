@@ -199,8 +199,10 @@ async function StartChecklist({ items, hide = [] }: { items: OnboardingChecklist
         <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "16px 16px 14px" }}>
           <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden style={{ flexShrink: 0 }}>
             <circle cx="22" cy="22" r={R} fill="none" stroke="rgba(var(--ep-ink-rgb),0.1)" strokeWidth="4" />
-            <circle cx="22" cy="22" r={R} fill="none" stroke="var(--ep-accent)" strokeWidth="4" strokeLinecap="round"
-              strokeDasharray={`${Math.max(pct * C, pct > 0 ? 4 : 0)} ${C}`} transform="rotate(-90 22 22)" />
+            {pct > 0 && (
+              <circle cx="22" cy="22" r={R} fill="none" stroke="var(--ep-accent)" strokeWidth="4" strokeLinecap="round"
+                strokeDasharray={`${pct * C} ${C}`} transform="rotate(-90 22 22)" />
+            )}
             <text x="22" y="26.5" textAnchor="middle" style={{ fontSize: 12.5, fontWeight: 800, fill: "var(--ep-strong)", fontVariantNumeric: "tabular-nums" }}>
               {doneCount}/{items.length}
             </text>
