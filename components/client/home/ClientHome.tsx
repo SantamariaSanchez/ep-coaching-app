@@ -17,12 +17,13 @@ import HomeQuickBilan from "@/components/tracking/HomeQuickBilan";
 import type { HomeQuickData } from "@/lib/tracking-home-server";
 import type { QuickAction } from "@/components/tracking/QuickBilan";
 import { HomeAutoRefresh, HomeHeaderTools } from "@/components/client/home/HomeClient";
-import { HomeHeader, NowCard, NutritionMini, Shortcuts, TodayPair, TodoList, TrainingMini } from "@/components/client/home/HomeToday";
+import { HomeHeader, NowCard, NutritionMini, TodayPair, TodoList, TrainingMini } from "@/components/client/home/HomeToday";
+import { ExploreShelf, QuickActions, type QuickActionItem } from "@/components/client/home/HomeSignature";
 import {
   TrendingDown, TrendingUp, Minus, Star, ChevronRight, Flame,
-  Dumbbell, Apple, Trophy, HelpCircle, BookOpen, Crown, GraduationCap, Lock,
+  Dumbbell, Apple, Trophy, HelpCircle, BookOpen, Crown, GraduationCap,
   Map, ClipboardCheck, Image as ImageIcon, UtensilsCrossed, Video, Lightbulb, Sunrise, CheckCircle2, Circle,
-  Gift, Award, ChevronDown,
+  Gift, Award, MessageCircle, LineChart, Plus,
 } from "lucide-react";
 
 // Accueil « Aujourd'hui » de l'espace client (gratuit et coaché), rendu à
@@ -45,6 +46,18 @@ const SHORTCUTS = [
   { href: "/dashboard/client/communaute/classement", icon: Award, label: "Classement" },
   { href: "/dashboard/client/live", icon: Video, label: "Lives" },
 ];
+
+// Actions rondes sous l'en-tête : les gestes du quotidien (voir HomeSignature).
+function quickActions(show: { nutrition: boolean; entrainement: boolean }, coached: boolean): QuickActionItem[] {
+  const C = "/dashboard/client";
+  return [
+    show.entrainement ? { href: `${C}/logbook`, label: "Séance", icon: Plus, primary: true } : null,
+    show.nutrition ? { href: `${C}/nutrition`, label: "Repas", icon: UtensilsCrossed, primary: !show.entrainement } : null,
+    { href: `${C}/bilan`, label: "Bilan", icon: ClipboardCheck },
+    coached ? { href: `${C}/messages`, label: "Coach", icon: MessageCircle } : { href: `${C}/progress`, label: "Progrès", icon: LineChart },
+    !show.entrainement || !show.nutrition ? { href: `${C}/photos`, label: "Photos", icon: ImageIcon } : null,
+  ].filter((x): x is QuickActionItem => x !== null).slice(0, 4);
+}
 
 // ── Free-tier welcome guide ──────────────────────────────────────────────────
 
@@ -297,52 +310,6 @@ async function StreakMeta({ streakDays }: { streakDays: number }) {
   );
 }
 
-async function GuideGrid({ items }: { items: typeof GUIDE_ITEMS }) {
-  const t = await getT();
-  return (
-    <div className="ep-cols-2" style={{ gap: 8 }}>
-      {items.map(({ href, icon: Icon, title, desc, locked }) => (
-        <Link
-          key={href}
-          href={href}
-          style={{
-            display: "flex", alignItems: "center", gap: 12,
-            padding: "12px 14px", borderRadius: 14, minHeight: 64,
-            background: "var(--ep-s2)",
-            border: "1px solid rgba(var(--ep-ink-rgb),0.06)",
-            textDecoration: "none",
-          }}
-        >
-          <div style={{
-            width: 36, height: 36, borderRadius: 10, flexShrink: 0,
-            background: "rgba(var(--ep-ink-rgb),0.07)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-          }}>
-            <Icon size={18} style={{ color: locked ? "rgba(var(--ep-ink-rgb),0.45)" : "var(--ep-strong)" }} strokeWidth={1.8} />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "var(--ep-strong)" }}>{t(title)}</p>
-              {locked && (
-                <span style={{
-                  display: "inline-flex", alignItems: "center", gap: 3,
-                  fontSize: 9, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase",
-                  color: "rgba(var(--ep-ink-rgb),0.4)", border: "1px solid rgba(var(--ep-ink-rgb),0.2)",
-                  borderRadius: 999, padding: "1px 7px",
-                }}>
-                  <Lock size={9} strokeWidth={2} />{" "}{t("Coaching")}
-                </span>
-              )}
-            </div>
-            <p style={{ margin: "1px 0 0", fontSize: 12.5, lineHeight: 1.4, color: "rgba(var(--ep-ink-rgb),0.5)" }}>{t(desc)}</p>
-          </div>
-          <ChevronRight size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.2)", flexShrink: 0 }} />
-        </Link>
-      ))}
-    </div>
-  );
-}
-
 async function PremiumCta({ pitch }: { pitch: { title: string; subtitle: string } }) {
   const t = await getT();
   return (
@@ -419,6 +386,8 @@ export async function WelcomeGuide({
         tools={<HomeHeaderTools />}
       />
 
+      <QuickActions items={quickActions(show, hasCoach)} />
+
       {!hasCoach && <NoCoachBanner />}
       {hasCoach && !preview && <StagnationBanner />}
 
@@ -463,14 +432,11 @@ export async function WelcomeGuide({
         </>
       )}
 
-      {/* Le catalogue de l'appli : ouvert pour un nouveau, replié ensuite. */}
-      <details className="animate-fade-up stagger-3 ep-home-details" style={{ marginBottom: 16 }}>
-        <summary style={{ listStyle: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 36, marginBottom: 8 }}>
-          <span className="ep-section-title" style={{ margin: 0 }}>{t("Ce qui est disponible")}</span>
-          <ChevronDown size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.4)" }} />
-        </summary>
-        <GuideGrid items={items} />
-      </details>
+      {/* Le catalogue de l'appli, en étagère façon Spotify. */}
+      <ExploreShelf
+        title="Explorer l'appli"
+        items={items.map(({ href, icon, title, desc, locked }) => ({ href, icon, title, desc, locked }))}
+      />
 
       {!hasStarted && <PremiumCta pitch={pitch} />}
       {askFeedback && !preview && <AppFeedbackCard />}
@@ -647,6 +613,8 @@ export async function CoachedHome({
         tools={<HomeHeaderTools />}
       />
 
+      <QuickActions items={quickActions({ entrainement: showTraining, nutrition: showNutrition }, true)} />
+
       {/* Grand écran : la journée à gauche, séance, nutrition et à faire à
           droite. Téléphone : dans l'ordre de lecture. */}
       <div className="ep-cols-main">
@@ -667,7 +635,7 @@ export async function CoachedHome({
           <FirstMonthCard data={firstMonth} />
           <StartChecklist items={checklist} hide={visibleTodos(day).some((x) => x.kind === "bilan") ? ["bilan"] : []} />
           <ProgressRow start={profile?.weight_start ?? null} current={thisWeekCheckin?.weight ?? null} goal={profile?.goal ?? null} />
-          <Shortcuts title="Raccourcis" items={SHORTCUTS} />
+          <ExploreShelf title="Communauté et plus" items={SHORTCUTS.map(({ href, icon, label }) => ({ href, icon, title: label }))} />
         </div>
       </div>
     </div>

@@ -1467,3 +1467,67 @@ html:not([data-theme]):not([data-accent]) body {
 
 /* Sélection de texte et focus aux couleurs de la marque. */
 ::selection { background: rgba(var(--ep-accent-rgb), 0.35); color: var(--ep-strong); }
+
+/* ───── Accueil : actions rapides (façon appli bancaire) ───── */
+.ep-quick-actions {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  margin: 4px 0 22px;
+}
+.ep-quick-action {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  text-decoration: none; padding: 4px 0; border-radius: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+.ep-quick-action-disc {
+  width: 58px; height: 58px; border-radius: 999px;
+  display: grid; place-items: center;
+  background: rgba(var(--ep-ink-rgb), 0.07);
+  border: 1px solid rgba(var(--ep-ink-rgb), 0.08);
+  color: var(--ep-strong);
+  transition: transform 0.14s var(--ep-ease-out), background 0.2s;
+}
+.ep-quick-action[data-primary] .ep-quick-action-disc {
+  background: var(--ep-accent); border-color: var(--ep-accent); color: var(--ep-on-accent);
+  box-shadow: 0 8px 24px rgba(var(--ep-accent-rgb), 0.28);
+}
+.ep-quick-action:active .ep-quick-action-disc { transform: scale(0.92); }
+@media (hover: hover) { .ep-quick-action:hover .ep-quick-action-disc { background: rgba(var(--ep-ink-rgb), 0.12); } .ep-quick-action[data-primary]:hover .ep-quick-action-disc { background: var(--ep-accent-2); } }
+.ep-quick-action-label { font-size: 12.5px; font-weight: 600; color: rgba(var(--ep-ink-rgb), 0.78); letter-spacing: -0.01em; white-space: nowrap; }
+
+/* ───── Accueil : étagère horizontale (façon Spotify) ───── */
+.ep-shelf-title {
+  margin: 0; font-family: var(--font-montserrat, 'Montserrat'), sans-serif;
+  font-size: 20px; font-weight: 800; font-style: normal; letter-spacing: -0.03em; color: var(--ep-strong);
+}
+.ep-shelf {
+  display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+  margin: 0 -16px; padding: 2px 16px 6px; scroll-padding: 0 16px;
+  overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+}
+.ep-shelf-card {
+  flex: 0 0 auto; width: 148px; scroll-snap-align: start;
+  display: flex; flex-direction: column; gap: 8px; text-decoration: none;
+}
+.ep-shelf-cover {
+  position: relative; overflow: hidden; display: block;
+  width: 148px; height: 148px; border-radius: 14px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  transition: transform 0.16s var(--ep-ease-out);
+}
+.ep-shelf-card:active .ep-shelf-cover { transform: scale(0.96); }
+@media (hover: hover) { .ep-shelf-card:hover .ep-shelf-cover { transform: translateY(-2px); } }
+.ep-shelf-icon { position: absolute; right: -16px; bottom: -14px; opacity: 0.22; transform: rotate(-12deg); }
+.ep-shelf-cover-title {
+  position: absolute; left: 12px; right: 12px; top: 12px;
+  font-family: var(--font-montserrat, 'Montserrat'), sans-serif;
+  font-size: 17px; line-height: 1.05; font-weight: 900; font-style: italic; letter-spacing: -0.035em;
+}
+.ep-shelf-diamond { position: absolute; left: 14px; bottom: 14px; width: 7px; height: 7px; transform: rotate(45deg); border-radius: 1px; opacity: 0.9; }
+.ep-shelf-lock {
+  position: absolute; right: 10px; top: 10px; padding: 2px 8px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; background: rgba(13, 0, 0, 0.55); color: #F5EDED;
+}
+.ep-shelf-desc {
+  font-size: 12.5px; line-height: 1.35; color: rgba(var(--ep-ink-rgb), 0.55);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
