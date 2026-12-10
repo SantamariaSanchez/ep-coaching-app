@@ -3,7 +3,6 @@
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X } from "lucide-react";
 import { PREFERENCE_QUESTIONS, type MemberPreferences } from "@/lib/personalization";
 
 // Question de parcours, posée seulement à qui ne débute pas : elle règle le
@@ -68,16 +67,17 @@ export default function PersonalizationQuiz({
       }}
     >
       {/* Progress dots + skip global */}
-      <div style={{ padding: "24px 24px 0", display: "flex", alignItems: "center", gap: 10 }}>
+      {/* À droite, la place du sélecteur FR / EN (fixe, voir app/onboarding/layout.tsx). */}
+      <div style={{ padding: "22px 112px 0 24px", display: "flex", alignItems: "center", gap: 12, minHeight: 66 }}>
         <div style={{ display: "flex", gap: 6, flex: 1 }}>
           {QUESTIONS.map((_, i) => (
             <div
               key={i}
               style={{
                 flex: 1,
-                height: 3,
-                borderRadius: 2,
-                background: i <= step ? "var(--ep-accent)" : "rgba(var(--ep-accent-rgb),0.15)",
+                height: 4,
+                borderRadius: 999,
+                background: i <= step ? "var(--ep-strong)" : "rgba(var(--ep-ink-rgb),0.12)",
                 transition: "background 0.3s",
               }}
             />
@@ -88,41 +88,36 @@ export default function PersonalizationQuiz({
           disabled={finishing}
           style={{
             display: "flex", alignItems: "center", gap: 5,
-            background: "rgba(var(--ep-ink-rgb),0.06)",
-            border: "1px solid rgba(var(--ep-ink-rgb),0.18)",
-            borderRadius: 999,
+            background: "none",
+            border: "none",
             cursor: "pointer",
-            color: "rgba(var(--ep-ink-rgb),0.75)", fontSize: 12, fontWeight: 700,
-            textTransform: "uppercase", letterSpacing: "0.06em",
-            flexShrink: 0, padding: "7px 12px", whiteSpace: "nowrap",
+            color: "rgba(var(--ep-ink-rgb),0.6)", fontSize: 14, fontWeight: 600,
+            flexShrink: 0, padding: "10px 0", minHeight: 44, whiteSpace: "nowrap",
             opacity: finishing ? 0.6 : 1,
           }}
         >
           {finishing ? (
             <div style={{ width: 12, height: 12, border: "2px solid rgba(var(--ep-ink-rgb),0.75)", borderTopColor: "transparent", borderRadius: "50%" }} className="animate-spin" />
           ) : (
-            <>{t("Passer, accéder à l'appli")}{" "}<X size={13} /></>
+            <>{t("Passer")}</>
           )}
         </button>
       </div>
 
       {/* Header */}
-      <div style={{ padding: "20px 24px 0", maxWidth: 460, margin: "0 auto", width: "100%" }}>
-        <p style={{
-          fontSize: 11, fontWeight: 800, letterSpacing: "0.18em",
-          textTransform: "uppercase", color: "var(--ep-accent)", margin: "0 0 6px", textAlign: "center",
-        }}>
-          {t("Personnalisation ·")}{" "}{step + 1}/{QUESTIONS.length}
+      <div style={{ padding: "28px 24px 0", maxWidth: 460, margin: "0 auto", width: "100%" }}>
+        <p style={{ fontSize: 13, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 2px" }}>
+          {t("Question")}{" "}{step + 1}{" "}{t("sur")}{" "}{QUESTIONS.length}
         </p>
-        <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.4)", textAlign: "center", margin: "0 0 8px" }}>
+        <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>
           {t("5 minutes pour adapter l'appli à toi. 100% optionnel.")}
         </p>
       </div>
 
       {/* Question */}
       <div style={{
-        flex: 1, display: "flex", alignItems: "center", justifyContent: "center",
-        padding: "16px 24px", overflow: "hidden",
+        flex: 1, display: "flex", alignItems: "flex-start", justifyContent: "center",
+        padding: "20px 24px", overflow: "hidden",
       }}>
         <AnimatePresence mode="wait">
           <motion.div
@@ -135,9 +130,9 @@ export default function PersonalizationQuiz({
             style={{ width: "100%", maxWidth: 460 }}
           >
             <h1 style={{
-              fontSize: "clamp(20px, 5vw, 26px)", fontWeight: 900,
-              letterSpacing: "-0.03em", color: "var(--ep-ink)", margin: "0 0 20px",
-              lineHeight: 1.2, textAlign: "center",
+              fontSize: 28, fontWeight: 800,
+              letterSpacing: "-0.03em", color: "var(--ep-strong)", margin: "0 0 24px",
+              lineHeight: 1.15,
             }}>
               {question.title}
             </h1>
@@ -152,18 +147,26 @@ export default function PersonalizationQuiz({
                     className="ep-press"
                     style={{
                       textAlign: "left",
+                      display: "flex", alignItems: "center", gap: 14,
                       padding: "16px 18px",
-                      borderRadius: 14,
+                      minHeight: 60,
+                      borderRadius: 16,
                       cursor: "pointer",
-                      background: selected ? "rgba(var(--ep-accent-rgb),0.14)" : "rgba(var(--ep-s1-rgb),0.5)",
-                      border: selected ? "1px solid rgba(var(--ep-accent-rgb),0.5)" : "1px solid rgba(var(--ep-ink-rgb),0.1)",
-                      color: "var(--ep-ink)",
-                      fontSize: 14,
+                      background: selected ? "rgba(var(--ep-ink-rgb),0.10)" : "var(--ep-s1)",
+                      border: selected ? "1.5px solid var(--ep-strong)" : "1.5px solid rgba(var(--ep-ink-rgb),0.08)",
+                      color: "var(--ep-strong)",
+                      fontSize: 15.5,
+                      lineHeight: 1.35,
                       fontWeight: 600,
                       transition: "background 0.15s, border-color 0.15s, transform 0.12s var(--ep-ease-out)",
                     }}
                   >
-                    {opt.label}
+                    <span style={{ flex: 1 }}>{opt.label}</span>
+                    <span aria-hidden style={{
+                      width: 22, height: 22, borderRadius: 999, flexShrink: 0,
+                      border: selected ? "6.5px solid var(--ep-strong)" : "1.5px solid rgba(var(--ep-ink-rgb),0.25)",
+                      transition: "border 0.15s",
+                    }} />
                   </button>
                 );
               })}
@@ -178,8 +181,8 @@ export default function PersonalizationQuiz({
           <button
             onClick={() => setStep((s) => s - 1)}
             style={{
-              background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.35)",
-              fontSize: 12, fontWeight: 600, cursor: "pointer", padding: 0,
+              background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.55)",
+              fontSize: 14, fontWeight: 600, cursor: "pointer", padding: "10px 0", minHeight: 44,
             }}
           >
             {t("← Question précédente")}
