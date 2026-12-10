@@ -2,7 +2,7 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useRef, useState } from "react";
-import { Camera, User, X, ArrowRight } from "lucide-react";
+import { Camera, User, ArrowRight } from "lucide-react";
 import { updateMyProfile, uploadAvatar } from "@/utils/profile-actions";
 
 export default function ProfileSetupStep({
@@ -51,30 +51,27 @@ export default function ProfileSetupStep({
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", position: "relative", zIndex: 1 }}>
       {/* Skip */}
-      <div style={{ padding: "24px 24px 0", display: "flex", justifyContent: "flex-end" }}>
+      {/* À gauche : la droite est au sélecteur FR / EN (fixe). */}
+      <div style={{ padding: "16px 24px 0", display: "flex", justifyContent: "flex-start", minHeight: 60 }}>
         <button
           onClick={onDone}
           disabled={busy}
           style={{
             display: "flex", alignItems: "center", gap: 5,
-            background: "rgba(var(--ep-ink-rgb),0.06)",
-            border: "1px solid rgba(var(--ep-ink-rgb),0.18)",
-            borderRadius: 999,
+            background: "none", border: "none",
             cursor: "pointer",
-            color: "rgba(var(--ep-ink-rgb),0.75)", fontSize: 12, fontWeight: 700,
-            textTransform: "uppercase", letterSpacing: "0.06em",
-            flexShrink: 0, padding: "7px 12px", whiteSpace: "nowrap",
+            color: "rgba(var(--ep-ink-rgb),0.6)", fontSize: 14, fontWeight: 600,
+            flexShrink: 0, padding: "10px 0", minHeight: 44, whiteSpace: "nowrap",
           }}
         >
-          {t("Passer")}{" "}<X size={13} />
+          {t("Passer")}
         </button>
       </div>
 
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px 24px" }}>
         <div className="animate-fade-up" style={{ width: "100%", maxWidth: 420 }}>
           <p style={{
-            fontSize: 11, fontWeight: 800, letterSpacing: "0.18em",
-            textTransform: "uppercase", color: "var(--ep-accent)", margin: "0 0 6px", textAlign: "center",
+            fontSize: 13, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 4px", textAlign: "center",
           }}>
             {t("Ton profil")}
           </p>
@@ -97,8 +94,8 @@ export default function ProfileSetupStep({
               disabled={uploading}
               style={{
                 position: "relative", width: 84, height: 84, borderRadius: "50%",
-                border: "1px dashed rgba(var(--ep-accent-rgb),0.4)",
-                background: avatarUrl ? `url(${avatarUrl}) center/cover no-repeat` : "rgba(var(--ep-accent-rgb),0.08)",
+                border: "1.5px dashed rgba(var(--ep-ink-rgb),0.25)",
+                background: avatarUrl ? `url(${avatarUrl}) center/cover no-repeat` : "var(--ep-s1)",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 cursor: "pointer", flexShrink: 0,
               }}
@@ -106,7 +103,7 @@ export default function ProfileSetupStep({
               {!avatarUrl && (
                 uploading
                   ? <div style={{ width: 18, height: 18, border: "2px solid var(--ep-accent)", borderTopColor: "transparent", borderRadius: "50%" }} className="animate-spin" />
-                  : <User size={28} style={{ color: "rgba(var(--ep-accent-rgb),0.6)" }} strokeWidth={1.6} />
+                  : <User size={28} style={{ color: "rgba(var(--ep-ink-rgb),0.45)" }} strokeWidth={1.6} />
               )}
               <div style={{
                 position: "absolute", bottom: -2, right: -2, width: 26, height: 26, borderRadius: "50%",
@@ -121,8 +118,7 @@ export default function ProfileSetupStep({
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <div>
               <label style={{
-                display: "block", fontSize: 10, fontWeight: 700, letterSpacing: "0.18em",
-                textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.8)", marginBottom: 7,
+                display: "block", fontSize: 13.5, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.75)", marginBottom: 7,
               }}>
                 {t("Bio")}
               </label>
@@ -133,16 +129,15 @@ export default function ProfileSetupStep({
                 rows={3}
                 maxLength={280}
                 style={{
-                  width: "100%", background: "rgba(var(--ep-shade-rgb),0.4)", border: "1px solid rgba(var(--ep-accent-rgb),0.15)",
-                  borderRadius: 8, color: "var(--ep-ink)", padding: "11px 14px", fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
-                  fontWeight: 500, fontSize: 14, outline: "none", resize: "none",
+                  width: "100%", background: "var(--ep-s1)", border: "1px solid rgba(var(--ep-ink-rgb),0.1)",
+                  borderRadius: 12, color: "var(--ep-ink)", padding: "11px 14px", fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
+                  fontWeight: 500, fontSize: 16, outline: "none", resize: "none",
                 }}
               />
             </div>
             <div>
               <label style={{
-                display: "block", fontSize: 10, fontWeight: 700, letterSpacing: "0.18em",
-                textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.8)", marginBottom: 7,
+                display: "block", fontSize: 13.5, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.75)", marginBottom: 7,
               }}>
                 {t("Instagram")}
               </label>
@@ -151,9 +146,9 @@ export default function ProfileSetupStep({
                 onChange={(e) => setInstagram(e.target.value)}
                 placeholder={t("tonpseudo")} aria-label={t("tonpseudo")}
                 style={{
-                  width: "100%", background: "rgba(var(--ep-shade-rgb),0.4)", border: "1px solid rgba(var(--ep-accent-rgb),0.15)",
-                  borderRadius: 8, color: "var(--ep-ink)", padding: "11px 14px", fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
-                  fontWeight: 500, fontSize: 14, outline: "none",
+                  width: "100%", background: "var(--ep-s1)", border: "1px solid rgba(var(--ep-ink-rgb),0.1)",
+                  borderRadius: 12, color: "var(--ep-ink)", padding: "11px 14px", fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
+                  fontWeight: 500, fontSize: 16, outline: "none",
                 }}
               />
             </div>
