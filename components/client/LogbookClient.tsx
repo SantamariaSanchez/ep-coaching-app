@@ -47,6 +47,21 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Pochette de séance (façon Spotify) : un dégradé de la palette EP, choisi
+// d'après le nom du jour pour qu'une même séance garde toujours sa couleur.
+const SESSION_COVERS = [
+  "linear-gradient(140deg, #FDC4C4, #C9787F)",
+  "linear-gradient(140deg, #890404, #E01E1E)",
+  "linear-gradient(140deg, #3A0B0E, #B00202)",
+  "linear-gradient(140deg, #F5EDED, #FDC4C4)",
+  "linear-gradient(140deg, #270101, #890404)",
+];
+function coverFor(label: string): string {
+  let h = 0;
+  for (let i = 0; i < label.length; i++) h = (h * 31 + label.charCodeAt(i)) >>> 0;
+  return SESSION_COVERS[h % SESSION_COVERS.length];
+}
+
 function StartSessionButton({
   dayLabel,
   programId,
@@ -72,43 +87,28 @@ function StartSessionButton({
     <button
       onClick={handleStart}
       disabled={loading}
-      className="w-full flex items-center gap-3 bg-(--ep-s1) border border-(--ep-line)/25 hover:border-(--ep-accent)/50 rounded-xl px-4 py-4 transition-all group disabled:opacity-50 text-left"
+      className="ep-play-row group disabled:opacity-50"
     >
-      <div className="w-10 h-10 rounded-xl bg-(--ep-ink)/6 flex items-center justify-center flex-shrink-0">
-        <Dumbbell size={18} className="text-(--ep-accent)" strokeWidth={1.8} />
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-black text-(--ep-strong)">{dayLabel}</p>
+      <span className="ep-play-cover" style={{ background: coverFor(dayLabel) }} aria-hidden>
+        <Dumbbell size={20} strokeWidth={1.8} />
+      </span>
+      <span className="flex-1 min-w-0 text-left">
+        <span className="block text-[15px] font-bold text-(--ep-strong) truncate">{dayLabel}</span>
         {muscleGroups.length > 0 && (
-          <p className="text-[10px] text-(--ep-ink)/40 truncate">
-            {muscleGroups.join(" · ")}
-          </p>
+          <span className="block text-xs text-(--ep-ink)/50 truncate">{muscleGroups.join(" · ")}</span>
         )}
         {lastSession && (
-          <p className="text-[9px] text-(--ep-ink)/25 mt-0.5">
+          <span className="block text-[11px] text-(--ep-ink)/35 mt-0.5">
             {t("Dernier passage :")}{" "}
-            {new Intl.DateTimeFormat("fr-FR", {
-              day: "numeric",
-              month: "short",
-            }).format(new Date(lastSession.session_date + "T12:00:00"))}
-          </p>
+            {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(lastSession.session_date + "T12:00:00"))}
+          </span>
         )}
-      </div>
-      <div className="flex items-center gap-2">
-        {loading ? (
-          <div className="w-4 h-4 border-2 border-(--ep-accent) border-t-transparent rounded-full animate-spin" />
-        ) : (
-          <>
-            <span className="text-[9px] font-bold uppercase tracking-widest text-(--ep-accent) opacity-0 group-hover:opacity-100 transition-opacity">
-              {t("Démarrer")}
-            </span>
-            <ChevronRight
-              size={14}
-              className="text-(--ep-ink)/25 group-hover:text-(--ep-accent) transition-colors"
-            />
-          </>
-        )}
-      </div>
+      </span>
+      <span className="ep-play-btn" aria-label={t("Démarrer")}>
+        {loading
+          ? <span className="w-4 h-4 border-2 border-(--ep-on-accent) border-t-transparent rounded-full animate-spin" />
+          : <Play size={16} fill="currentColor" strokeWidth={0} style={{ marginLeft: 2 }} />}
+      </span>
     </button>
     {startError && (
       <p className="text-xs text-red-400 mt-1.5 px-1">{startError}</p>
@@ -160,6 +160,23 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
           <p className="text-xs text-red-400 mt-1.5">{startError}</p>
         )}
       </div>
+    );
+  }
+
+  if (primary) {
+    return (
+      <button onClick={() => setAsking(true)} className="ep-play-hero">
+        <span className="ep-play-hero-cover" aria-hidden>
+          <Dumbbell size={30} strokeWidth={1.6} />
+        </span>
+        <span className="flex-1 min-w-0 text-left">
+          <span className="ep-play-hero-title">{t("Séance libre")}</span>
+          <span className="block text-[13px] text-(--ep-ink)/55 mt-1">{t("Tu choisis tes exercices au fil de la séance.")}</span>
+        </span>
+        <span className="ep-play-btn ep-play-btn--lg" aria-hidden>
+          <Play size={20} fill="currentColor" strokeWidth={0} style={{ marginLeft: 3 }} />
+        </span>
+      </button>
     );
   }
 
@@ -332,25 +349,21 @@ export default function LogbookClient({
       {activeSession && (
         <Link
           href={`${sessionBasePath}/session/${activeSession.id}`}
-          className="flex items-center gap-4 bg-(--ep-accent) [--ep-strong:var(--ep-on-accent)] rounded-2xl px-5 py-4 mb-6 active:scale-[0.98] transition-transform"
+          className="ep-now-playing mb-6"
         >
-          <div className="w-10 h-10 rounded-xl bg-(--ep-hi)/15 flex items-center justify-center flex-shrink-0">
-            <Play size={18} className="text-(--ep-strong) fill-(--ep-on-accent)" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-strong)/70 mb-0.5">
-              {t("Séance en cours")}
-            </p>
-            <p className="text-sm font-black text-(--ep-strong) truncate">
-              {activeSession.day_label}
-            </p>
+          <span className="ep-play-cover" style={{ background: coverFor(activeSession.day_label ?? "") }} aria-hidden>
+            <span className="ep-eq"><i /><i /><i /></span>
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-[11px] font-bold text-(--ep-accent) mb-0.5">{t("Séance en cours")}</span>
+            <span className="block text-[15px] font-bold text-(--ep-strong) truncate">{activeSession.day_label}</span>
             {activeSession.muscle_groups && activeSession.muscle_groups.length > 0 && (
-              <p className="text-[10px] text-(--ep-strong)/60 truncate">
-                {activeSession.muscle_groups.join(" · ")}
-              </p>
+              <span className="block text-xs text-(--ep-ink)/50 truncate">{activeSession.muscle_groups.join(" · ")}</span>
             )}
-          </div>
-          <ChevronRight size={20} className="text-(--ep-strong)/70 flex-shrink-0" />
+          </span>
+          <span className="ep-play-btn" aria-hidden>
+            <ChevronRight size={18} strokeWidth={2.4} />
+          </span>
         </Link>
       )}
 

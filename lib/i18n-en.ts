@@ -1342,6 +1342,7 @@ export const EN: Record<string, string> = {
   "Progrès": "Progress",
   "Explorer l'appli": "Explore the app",
   "Communauté et plus": "Community and more",
+  "Tu choisis tes exercices au fil de la séance.": "Pick your exercises as you go.",
   "Séance": "Workout",
   "Douleur sur 10": "Pain out of 10",
   "Douleur /10": "Pain /10",
