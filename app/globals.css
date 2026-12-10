@@ -107,8 +107,8 @@
   --ep-info-rgb: 96, 165, 250;
   --ep-orange: #FB923C;
   --ep-orange-rgb: 251, 146, 60;
-  --ep-violet: #A78BFA;
-  --ep-violet-rgb: 167, 139, 250;
+  --ep-violet: #8FA3BF;
+  --ep-violet-rgb: 143, 163, 191;
   --ep-gold: #D9A94E;
   --ep-gold-rgb: 217, 169, 78;
   color-scheme: dark;
@@ -162,8 +162,8 @@ html[data-theme="claire"] {
   --ep-info-rgb: 29, 78, 216;
   --ep-orange: #C2410C;
   --ep-orange-rgb: 194, 65, 12;
-  --ep-violet: #6D28D9;
-  --ep-violet-rgb: 109, 40, 217;
+  --ep-violet: #4B5E7A;
+  --ep-violet-rgb: 75, 94, 122;
   --ep-gold: #A47722;
   --ep-gold-rgb: 164, 119, 34;
   color-scheme: light;
@@ -217,8 +217,8 @@ html[data-theme="douce"] {
   --ep-info-rgb: 29, 78, 216;
   --ep-orange: #C2410C;
   --ep-orange-rgb: 194, 65, 12;
-  --ep-violet: #7E22CE;
-  --ep-violet-rgb: 126, 34, 206;
+  --ep-violet: #5B6B85;
+  --ep-violet-rgb: 91, 107, 133;
   --ep-gold: #A47722;
   --ep-gold-rgb: 164, 119, 34;
   color-scheme: light;
