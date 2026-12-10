@@ -44,9 +44,9 @@ export default function ChannelRail({ space, unread = 0 }: { space: "client" | "
             className="ep-press"
             style={{
               position: "relative", flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 5, minHeight: 36, padding: "0 11px",
-              borderRadius: 10, fontSize: 12.5, fontWeight: 800, textDecoration: "none", whiteSpace: "nowrap",
-              background: active ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent",
-              color: active ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.55)",
+              borderRadius: 999, fontSize: 13.5, fontWeight: active ? 700 : 600, textDecoration: "none", whiteSpace: "nowrap",
+              background: active ? "var(--ep-strong)" : "rgba(var(--ep-ink-rgb),0.06)",
+              color: active ? "var(--ep-page)" : "rgba(var(--ep-ink-rgb),0.7)",
             }}
           >
             {i === 0 ? <Icon size={13} /> : <Hash size={13} style={{ opacity: 0.6 }} />}
