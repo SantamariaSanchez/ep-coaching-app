@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BilanOtherDay from "./BilanOtherDay";
 import type { DailyLog } from "@/utils/daily-logs";
 
 // Choisir le jour du bilan (demande directe 2026-09-27 : "on peut pas faire
@@ -45,17 +46,18 @@ export default function BilanDayPicker({ basePath, today, selected, logs }: { ba
                 alignItems: "center",
                 gap: 3,
                 padding: "8px 0",
-                borderRadius: 12,
-                border: `1px solid ${active ? "rgba(var(--ep-accent-rgb),0.6)" : "rgba(var(--ep-line-rgb),0.3)"}`,
-                background: active ? "rgba(var(--ep-accent-rgb),0.14)" : "rgba(var(--ep-shade-rgb),0.25)",
+                borderRadius: 99,
+                border: `1px solid ${active ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.22)"}`,
+                background: active ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.04)",
+                boxShadow: active ? "0 6px 18px rgba(var(--ep-accent-rgb),0.35)" : "none",
                 textDecoration: "none",
               }}
             >
-              <span style={{ fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(var(--ep-ink-rgb),0.45)" }}>
+              <span style={{ fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em", color: active ? "var(--ep-on-accent)" : "rgba(var(--ep-ink-rgb),0.45)", opacity: active ? 0.75 : 1 }}>
                 {d === today ? "Auj." : new Intl.DateTimeFormat("fr-FR", { weekday: "short" }).format(dt).replace(".", "")}
               </span>
-              <span style={{ fontSize: 15, fontWeight: 900, color: active ? "var(--ep-strong)" : "rgba(var(--ep-ink-rgb),0.8)" }}>{dt.getDate()}</span>
-              <span style={{ width: 6, height: 6, borderRadius: 99, background: color }} />
+              <span style={{ fontSize: 15, fontWeight: 900, fontFamily: "var(--font-montserrat), Montserrat, sans-serif", color: active ? "var(--ep-on-accent)" : "rgba(var(--ep-ink-rgb),0.8)" }}>{dt.getDate()}</span>
+              <span style={{ width: 6, height: 6, borderRadius: 99, background: active ? "var(--ep-on-accent)" : color, opacity: active && st === "vide" ? 0.3 : 1 }} />
             </Link>
           );
         })}
@@ -64,20 +66,7 @@ export default function BilanDayPicker({ basePath, today, selected, logs }: { ba
         <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)", margin: 0 }}>
           {missing > 0 ? `${missing} bilan${missing > 1 ? "s" : ""} à compléter cette semaine, touche un jour pour le rattraper.` : "Semaine à jour."}
         </p>
-        <form action={basePath} method="get" style={{ display: "flex", gap: 6, alignItems: "center" }}>
-          <input
-            type="date"
-            name="jour"
-            min={shift(today, -30)}
-            max={today}
-            defaultValue={selected}
-            aria-label="Choisir un autre jour"
-            style={{ background: "rgba(var(--ep-shade-rgb),0.4)", border: "1px solid rgba(var(--ep-line-rgb),0.3)", borderRadius: 8, padding: "5px 8px", fontSize: 12, color: "var(--ep-ink)", colorScheme: "dark" }}
-          />
-          <button type="submit" style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-accent-hi2)", background: "none", border: "none", cursor: "pointer" }}>
-            Ouvrir
-          </button>
-        </form>
+        <BilanOtherDay basePath={basePath} min={shift(today, -30)} max={today} value={selected} />
       </div>
     </div>
   );

@@ -5189,6 +5189,8 @@ export const EN: Record<string, string> = {
   "+{n} aujourd'hui": "+{n} today",
   "{n} à monter": "{n} to edit",
   "Bilan du jour": "Daily check-in",
+  "Tout est rempli": "All filled in",
+  "info(s) à remplir": "item(s) left",
   "Fait ✓": "Done ✓",
   "sur 7 jours (moyenne)": "over 7 days (average)",
   "30 secondes": "30 seconds",

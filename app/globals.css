@@ -1582,3 +1582,60 @@ html:not([data-theme]):not([data-accent]) body {
 @keyframes ep-eq { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 .ep-eq i { transform-origin: bottom; }
 @media (prefers-reduced-motion: reduce) { .ep-eq i { animation: none; } }
+
+/* Onglet Plus : grille d'applis façon Canva / écran d'accueil (10/12/2026). */
+.ep-app-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 8px;
+  padding: 14px 10px;
+  border-radius: 20px;
+  background: rgba(var(--ep-ink-rgb), 0.035);
+  border: 1px solid rgba(var(--ep-line-rgb), 0.18);
+}
+.ep-app-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  color: var(--ep-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.ep-app-icon {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ep-app-tile:hover .ep-app-icon { transform: translateY(-2px); }
+.ep-app-tile:active .ep-app-icon { transform: scale(0.92); }
+.ep-app-lock {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 99px;
+  display: grid;
+  place-items: center;
+  background: var(--ep-page);
+  color: var(--ep-ink);
+  border: 1px solid rgba(var(--ep-line-rgb), 0.4);
+}
+.ep-app-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+@media (min-width: 640px) { .ep-app-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }

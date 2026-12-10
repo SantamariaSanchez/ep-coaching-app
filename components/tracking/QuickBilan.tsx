@@ -364,14 +364,10 @@ export default function QuickBilan(props: QuickBilanProps) {
 
   return (
     <section className="ep-card" aria-label={t("Bilan du jour")} style={{ padding: "14px 14px 12px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-        <p style={{ ...labelStyle, margin: 0, flex: 1 }}>{t("Bilan du jour")}</p>
-        {dirty && status !== "saving" && <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-warn, #d97706)" }}>{t("Non enregistré")}</span>}
-        <span style={{ fontSize: 11, fontWeight: 800, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{doneCount}/{required.length}</span>
-      </div>
-      <div style={{ height: 4, borderRadius: 99, background: "rgba(var(--ep-ink-rgb),0.07)", marginBottom: 12, overflow: "hidden" }}>
-        <div style={{ width: `${required.length ? (doneCount / required.length) * 100 : 0}%`, height: "100%", background: "var(--ep-accent)", transition: "width .25s ease" }} />
-      </div>
+      <BilanRing done={doneCount} total={required.length} complete={complete}
+        title={t("Bilan du jour")}
+        sub={dirty && status !== "saving" ? t("Non enregistré") : complete ? t("Tout est rempli") : `${required.length - doneCount} ${t("info(s) à remplir")}`}
+        warn={dirty && status !== "saving"} />
 
       {savedComplete && !dirty && (
         <p style={{ margin: "0 0 12px", fontSize: 13, fontWeight: 700, color: "var(--ep-ok)", display: "flex", alignItems: "center", gap: 6 }}>
@@ -421,7 +417,7 @@ export default function QuickBilan(props: QuickBilanProps) {
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8, transition: "background .2s ease, color .2s ease",
           ...(dirty
             ? { background: "var(--ep-accent)", color: "var(--ep-on-accent)", border: "1px solid var(--ep-accent)" }
-            : { background: "rgba(var(--ep-ok-rgb),0.1)", color: status === "saved" ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.4)", border: "1px solid rgba(var(--ep-line-rgb),0.25)" }),
+            : { background: "rgba(var(--ep-ink-rgb),0.05)", color: status === "saved" ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.4)", border: "1px dashed rgba(var(--ep-line-rgb),0.35)" }),
         }}
       >
         {!dirty && status === "saved" && <Check size={17} strokeWidth={3} />}
@@ -431,6 +427,30 @@ export default function QuickBilan(props: QuickBilanProps) {
         {status === "error" ? errorText ?? t("Erreur, réessaie") : ""}
       </p>
     </section>
+  );
+}
+
+// Anneau de progression façon Apple Fitness : le chiffre se lit d'un coup d'œil.
+function BilanRing({ done, total, complete, title, sub, warn }: { done: number; total: number; complete: boolean; title: string; sub: string; warn: boolean }) {
+  const r = 26, c = 2 * Math.PI * r;
+  const pct = total ? Math.min(1, done / total) : 0;
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
+      <div style={{ position: "relative", width: 64, height: 64, flexShrink: 0 }}>
+        <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden style={{ transform: "rotate(-90deg)" }}>
+          <circle cx="32" cy="32" r={r} fill="none" stroke="rgba(var(--ep-ink-rgb),0.08)" strokeWidth="7" />
+          <circle cx="32" cy="32" r={r} fill="none" stroke={complete ? "var(--ep-ok)" : "var(--ep-accent)"} strokeWidth="7" strokeLinecap="round"
+            strokeDasharray={c} strokeDashoffset={c * (1 - pct)} style={{ transition: "stroke-dashoffset .5s cubic-bezier(.2,.8,.2,1), stroke .3s" }} />
+        </svg>
+        <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontFamily: "var(--font-montserrat), Montserrat, sans-serif", fontWeight: 900, fontStyle: "italic", fontSize: 17, letterSpacing: "-0.03em", color: "var(--ep-strong)" }}>
+          {complete ? <Check size={22} strokeWidth={3} color="var(--ep-ok)" /> : <span>{done}<span style={{ opacity: 0.4, fontSize: 12 }}>/{total}</span></span>}
+        </div>
+      </div>
+      <div style={{ minWidth: 0 }}>
+        <p style={{ margin: 0, fontFamily: "var(--font-montserrat), Montserrat, sans-serif", fontWeight: 800, fontStyle: "italic", fontSize: 19, letterSpacing: "-0.02em", color: "var(--ep-strong)" }}>{title}</p>
+        <p style={{ margin: "2px 0 0", fontSize: 12.5, fontWeight: 700, color: warn ? "var(--ep-warn, #d97706)" : "rgba(var(--ep-ink-rgb),0.55)" }}>{sub}</p>
+      </div>
+    </div>
   );
 }
 

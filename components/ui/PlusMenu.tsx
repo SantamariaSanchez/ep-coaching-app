@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Search, ChevronRight, Lock } from "lucide-react";
+import { Search, Lock } from "lucide-react";
+import { COVERS, COVER_INK } from "@/lib/ep-covers";
 import { useT } from "@/components/i18n/I18nProvider";
 import { COACH_SIDEBAR, CLIENT_SIDEBAR, ADMIN_SIDEBAR_ITEMS, type SidebarGroup } from "@/components/ui/DashboardNav";
 
 // Onglet « Plus » (navigation téléphone, 2026-09-30) : tout ce qui n'a pas
 // son propre onglet, rangé par rubrique, avec la recherche en tête.
+// 10/12/2026 : grille de tuiles façon Canva / écran d'accueil, icônes sur
+// les dégradés de la charte au lieu d'une liste de réglages.
 
 const COACH_GROUPS = ["Mes notes", "Bibliothèque", "Science", "Communauté", "Compte"];
 const CLIENT_GROUPS = ["Mes notes", "Contenu", "Science", "Communauté", "Compte"];
@@ -38,26 +41,22 @@ export default function PlusMenu({ space, hidden, isFounder, isFreeTier }: { spa
       </button>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        {groups.map((g) => (
+        {groups.map((g, gi) => (
           <section key={g.group}>
             <p className="ep-label" style={{ margin: "0 0 8px 2px" }}>{t(g.group)}</p>
-            <div className="ep-card" style={{ padding: 0, overflow: "hidden" }}>
+            <div className="ep-app-grid">
               {g.items.map((item, idx) => {
                 const Icon = item.icon;
                 const href = item.href ?? (item.segment ? `${base}/${item.segment}` : base);
                 const locked = item.locked || (item.freeLocked && isFreeTier);
+                const k = (gi + idx) % COVERS.length;
                 return (
-                  <Link
-                    key={href}
-                    href={href}
-                    style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 14px", minHeight: 52, textDecoration: "none", color: "var(--ep-ink)", borderTop: idx ? "1px solid rgba(var(--ep-ink-rgb),0.06)" : "none" }}
-                  >
-                    <span style={{ width: 32, height: 32, borderRadius: 10, background: "rgba(var(--ep-ink-rgb),0.06)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                      <Icon size={16} style={{ color: "var(--ep-accent)" }} />
+                  <Link key={href} href={href} className="ep-app-tile">
+                    <span className="ep-app-icon" style={{ background: COVERS[k], color: COVER_INK[k] }} aria-hidden>
+                      <Icon size={20} strokeWidth={2.2} />
+                      {locked && <span className="ep-app-lock"><Lock size={9} strokeWidth={3} /></span>}
                     </span>
-                    <span style={{ flex: 1, fontSize: 14.5, fontWeight: 700 }}>{t(item.label)}</span>
-                    {locked && <Lock size={13} style={{ color: "rgba(var(--ep-ink-rgb),0.35)" }} />}
-                    <ChevronRight size={16} style={{ color: "rgba(var(--ep-ink-rgb),0.25)" }} />
+                    <span className="ep-app-label">{t(item.label)}</span>
                   </Link>
                 );
               })}
