@@ -1405,7 +1405,7 @@ html.ep-native .ep-selectable {
 .ep-topbar-back:hover { background: rgba(var(--ep-ink-rgb), 0.06); }
 .ep-topbar-logo { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .ep-topbar-logo > div { flex-direction: row !important; }
-.ep-topbar-cta { justify-self: end; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 12px; background: var(--ep-accent); color: var(--ep-strong); font-size: 13.5px; font-weight: 800; text-decoration: none; }
+.ep-topbar-cta { justify-self: end; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 12px; background: var(--ep-accent); color: var(--ep-on-accent); font-size: 13.5px; font-weight: 800; text-decoration: none; }
 .ep-topbar-back:focus-visible, .ep-topbar-cta:focus-visible, .ep-topbar-logo:focus-visible { outline: 2px solid var(--ep-accent); outline-offset: 2px; }
 
 /* ── Sobriété typographique (2026-12-09) ──────────────────────────────────
