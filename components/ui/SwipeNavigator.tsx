@@ -9,6 +9,8 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { usePathname, useRouter } from "next/navigation";
 import { dragOffset, lockAxis, shouldCommit, swipeTarget, SWIPE, type SwipeContext, type SwipeItem, type GestureAxis } from "@/lib/swipe-nav";
 
+const PULL = { k: 0.45, max: 96, trigger: 64, hold: 52 } as const;
+
 const SKIP_SELECTOR =
   "input, textarea, select, button[role=slider], [role=slider], [contenteditable=true], [data-no-swipe], canvas, video, audio, iframe";
 
@@ -69,6 +71,10 @@ export default function SwipeNavigator({
   ctxRef.current = ctx;
   const enter = useRef<1 | -1 | 0>(0);
   const [hint, setHint] = useState<{ item: SwipeItem; dir: 1 | -1; p: number } | null>(null);
+  // Tirer pour actualiser : l'appli installée n'a pas de bouton recharger
+  // (le geste natif est coupé dans globals.css), on le remplace par le nôtre.
+  const [pull, setPull] = useState<{ y: number; refreshing: boolean } | null>(null);
+  const spinRef = useRef<HTMLSpanElement>(null);
 
   // Arrivée sur la nouvelle page : elle glisse depuis le côté du geste.
   useEffect(() => {
@@ -92,9 +98,15 @@ export default function SwipeNavigator({
   }, [pathname]);
 
   useEffect(() => {
+    if (!pull?.refreshing || !spinRef.current) return;
+    const a = spinRef.current.animate([{ transform: "rotate(45deg)" }, { transform: "rotate(405deg)" }], { duration: 700, iterations: Infinity, easing: "cubic-bezier(0.65,0,0.35,1)" });
+    return () => a.cancel();
+  }, [pull?.refreshing]);
+
+  useEffect(() => {
     const root = wrapRef.current;
     if (!root || !enabled) return;
-    let x0 = 0, y0 = 0, t0 = 0, axis: GestureAxis = "none", active = false;
+    let x0 = 0, y0 = 0, t0 = 0, axis: GestureAxis | "pull" = "none", active = false, atTop = false, pullY = 0, busy = false;
     let target: SwipeItem | null = null, dir: 1 | -1 = 1, lastDx = 0;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -113,7 +125,8 @@ export default function SwipeNavigator({
       if (t.clientX < SWIPE.edge || t.clientX > w - SWIPE.edge) return;
       if (startsInOwnGesture(e.target, root)) return;
       x0 = t.clientX; y0 = t.clientY; t0 = performance.now();
-      axis = "none"; active = true; target = null; lastDx = 0;
+      axis = "none"; active = true; target = null; lastDx = 0; pullY = 0;
+      atTop = window.scrollY <= 0 && !busy;
       root.style.transition = "none";
     };
 
@@ -122,9 +135,20 @@ export default function SwipeNavigator({
       const t = e.touches[0];
       const dx = t.clientX - x0, dy = t.clientY - y0;
       if (axis === "none") {
-        axis = lockAxis(dx, dy);
-        if (axis === "y") { active = false; return; }
-        if (axis === "none") return;
+        const a = lockAxis(dx, dy);
+        if (a === "y") {
+          if (atTop && dy > 0) axis = "pull";
+          else { active = false; return; }
+        } else if (a === "none") return;
+        else axis = a;
+      }
+      if (axis === "pull") {
+        if (dy <= 0) { pullY = 0; root.style.transform = ""; setPull(null); return; }
+        if (e.cancelable) e.preventDefault();
+        pullY = Math.min(dy * PULL.k, PULL.max);
+        if (!reduce) root.style.transform = `translate3d(0,${pullY}px,0)`;
+        setPull({ y: pullY, refreshing: false });
+        return;
       }
       if (e.cancelable) e.preventDefault();
       lastDx = dx;
@@ -140,6 +164,19 @@ export default function SwipeNavigator({
     };
 
     const onEnd = () => {
+      if (active && axis === "pull") {
+        active = false;
+        if (pullY >= PULL.trigger) {
+          busy = true;
+          navigator.vibrate?.(8);
+          root.style.transition = "transform 200ms cubic-bezier(0.22,1,0.36,1)";
+          if (!reduce) root.style.transform = `translate3d(0,${PULL.hold}px,0)`;
+          setPull({ y: PULL.hold, refreshing: true });
+          router.refresh();
+          window.setTimeout(() => { busy = false; reset(true); setPull(null); }, 900);
+        } else { reset(true); setPull(null); }
+        return;
+      }
       if (!active || axis !== "x") { active = false; return; }
       active = false;
       if (target && shouldCommit(lastDx, performance.now() - t0)) {
@@ -161,8 +198,10 @@ export default function SwipeNavigator({
     root.addEventListener("touchstart", onStart, { passive: true });
     root.addEventListener("touchmove", onMove, { passive: false });
     root.addEventListener("touchend", onEnd, { passive: true });
-    root.addEventListener("touchcancel", () => { active = false; reset(true); }, { passive: true });
+    const onCancel = () => { active = false; if (!busy) { reset(true); setPull(null); } };
+    root.addEventListener("touchcancel", onCancel, { passive: true });
     return () => {
+      root.removeEventListener("touchcancel", onCancel);
       root.removeEventListener("touchstart", onStart);
       root.removeEventListener("touchmove", onMove);
       root.removeEventListener("touchend", onEnd);
@@ -176,6 +215,29 @@ export default function SwipeNavigator({
         style={{ touchAction: enabled ? "pan-y pinch-zoom" : undefined }}>
         {children}
       </div>
+      {pull && (
+        <div
+          aria-hidden
+          style={{
+            position: "fixed", left: "50%", zIndex: 60, pointerEvents: "none",
+            top: `calc(env(safe-area-inset-top, 0px) + ${Math.max(pull.y * 0.5 - 6, 6)}px)`,
+            transform: "translateX(-50%)",
+            width: 34, height: 34, borderRadius: 999, display: "grid", placeItems: "center",
+            background: "rgba(var(--ep-s1-rgb), 0.92)", border: "1px solid rgba(var(--ep-accent-rgb), 0.3)",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
+            opacity: pull.refreshing ? 1 : Math.min(pull.y / PULL.trigger, 1),
+          }}
+        >
+          <span
+            ref={spinRef}
+            style={{
+              ...DIAMOND, width: 11, height: 11,
+              transform: `rotate(${45 + (pull.refreshing ? 0 : (pull.y / PULL.trigger) * 180)}deg)`,
+              opacity: pull.refreshing || pull.y >= PULL.trigger ? 1 : 0.55,
+            }}
+          />
+        </div>
+      )}
       {hint && (
         <div
           aria-hidden

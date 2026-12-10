@@ -1368,6 +1368,14 @@ export default function DashboardNav({
               <Link prefetch={false}
                 key={tab.href}
                 href={tab.href}
+                // Toucher l'onglet déjà ouvert remonte en haut de la page,
+                // comme sur Instagram.
+                onClick={(e) => {
+                  if (pathname === tab.href) {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }
+                }}
                 className="ep-nav-tab"
                 style={{
                   flex: 1,

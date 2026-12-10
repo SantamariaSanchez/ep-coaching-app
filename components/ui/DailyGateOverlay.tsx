@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Sun, Moon as MoonIcon, UtensilsCrossed, X } from "lucide-react";
 
@@ -96,6 +96,44 @@ export default function DailyGateOverlay({
     }
   });
 
+  // Balayer la notification (côté ou bas) la ferme, comme sur iPhone.
+  const drag = useRef<{ x: number; y: number; dx: number; dy: number; on: boolean } | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  function onTouchStart(e: React.TouchEvent) {
+    const t = e.touches[0];
+    drag.current = { x: t.clientX, y: t.clientY, dx: 0, dy: 0, on: false };
+    if (cardRef.current) cardRef.current.style.transition = "none";
+  }
+  function onTouchMove(e: React.TouchEvent) {
+    const d = drag.current, el = cardRef.current;
+    if (!d || !el) return;
+    const t = e.touches[0];
+    d.dx = t.clientX - d.x;
+    d.dy = Math.max(0, t.clientY - d.y);
+    if (!d.on && Math.max(Math.abs(d.dx), d.dy) > 8) d.on = true;
+    if (!d.on) return;
+    const out = Math.max(Math.abs(d.dx) / 160, d.dy / 90);
+    el.style.transform = `translate3d(${d.dx}px, ${d.dy}px, 0)`;
+    el.style.opacity = String(Math.max(0.2, 1 - out * 0.6));
+  }
+  function onTouchEnd() {
+    const d = drag.current, el = cardRef.current;
+    drag.current = null;
+    if (!d || !el || !d.on) return;
+    const gone = Math.abs(d.dx) > 90 || d.dy > 48;
+    el.style.transition = "transform 220ms cubic-bezier(0.22,1,0.36,1), opacity 220ms";
+    if (gone) {
+      const x = Math.abs(d.dx) > 90 ? Math.sign(d.dx) * window.innerWidth : d.dx;
+      el.style.transform = `translate3d(${x}px, ${Math.abs(d.dx) > 90 ? d.dy : 140}px, 0)`;
+      el.style.opacity = "0";
+      navigator.vibrate?.(6);
+      window.setTimeout(dismiss, 200);
+    } else {
+      el.style.transform = "";
+      el.style.opacity = "";
+    }
+  }
+
   function dismiss() {
     setDismissed(true);
     if (!storageKey) return;
@@ -138,10 +176,17 @@ export default function DailyGateOverlay({
         margin: "0 auto",
       }}
       className="bottom-[calc(84px+env(safe-area-inset-bottom))] md:bottom-4"
+      data-no-swipe
     >
       {/* Rappel compact sur une ligne, façon notification iOS : icône, texte,
           action, fermer. Assez discret pour ne pas masquer l'écran. */}
-      <div style={{
+      <div
+        ref={cardRef}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        style={{
+        touchAction: "none",
         display: "flex", alignItems: "center", gap: 12, padding: "10px 8px 10px 12px",
         background: "var(--ep-s3)", borderRadius: 18,
         border: "1px solid rgba(var(--ep-ink-rgb),0.08)",
