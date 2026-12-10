@@ -5,7 +5,7 @@
 // nom de la destination apparaît sur le bord, précédé du losange EP : on sait
 // où on va avant de lâcher. Un geste vertical reste un simple défilement.
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { dragOffset, lockAxis, shouldCommit, swipeTarget, SWIPE, type SwipeContext, type SwipeItem, type GestureAxis } from "@/lib/swipe-nav";
 
@@ -34,6 +34,24 @@ function overlayOpen(): boolean {
     !!document.querySelector('[role="dialog"][aria-modal="true"], [data-sheet-open="true"]')
   );
 }
+
+// Styles en ligne : la pastille ne dépend d'aucune feuille CSS.
+const HINT_STYLE: CSSProperties = {
+  position: "fixed", top: "50%", zIndex: 60, pointerEvents: "none",
+  display: "inline-flex", alignItems: "center", gap: 8,
+  padding: "10px 14px", borderRadius: 999,
+  background: "rgba(var(--ep-s1-rgb), 0.92)",
+  border: "1px solid rgba(var(--ep-accent-rgb), 0.35)",
+  boxShadow: "0 10px 30px rgba(0, 0, 0, 0.35)",
+  WebkitBackdropFilter: "blur(12px)", backdropFilter: "blur(12px)",
+  color: "var(--ep-strong)", fontSize: 13, fontWeight: 700, letterSpacing: "-0.01em",
+  whiteSpace: "nowrap",
+};
+
+const DIAMOND: CSSProperties = {
+  display: "inline-block", width: 7, height: 7, borderRadius: 1.5, transform: "rotate(45deg)",
+  background: "var(--ep-accent)", boxShadow: "0 0 10px rgba(var(--ep-accent-rgb), 0.55)",
+};
 
 export default function SwipeNavigator({
   enabled,
@@ -163,11 +181,16 @@ export default function SwipeNavigator({
           aria-hidden
           className="ep-swipe-hint"
           data-side={hint.dir === 1 ? "right" : "left"}
-          style={{ opacity: 0.25 + hint.p * 0.75, transform: `translateY(-50%) scale(${0.92 + hint.p * 0.08})` }}
+          style={{
+            ...HINT_STYLE,
+            ...(hint.dir === 1 ? { right: 12 } : { left: 12 }),
+            opacity: 0.25 + hint.p * 0.75,
+            transform: `translateY(-50%) scale(${0.92 + hint.p * 0.08})`,
+          }}
         >
-          {hint.dir === -1 && <span className="ep-diamond" style={{ width: 7, height: 7 }} />}
+          {hint.dir === -1 && <span style={DIAMOND} />}
           <span>{hint.item.label}</span>
-          {hint.dir === 1 && <span className="ep-diamond" style={{ width: 7, height: 7 }} />}
+          {hint.dir === 1 && <span style={DIAMOND} />}
         </div>
       )}
     </>
