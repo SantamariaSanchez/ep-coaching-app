@@ -1,4 +1,4 @@
-import { Crown, ShieldCheck, Heart, Calendar } from "lucide-react";
+import { Crown, ShieldCheck, Heart } from "lucide-react";
 import type { Profile } from "@/utils/auth";
 import { roleBadge, isSubscribed } from "@/utils/auth";
 import PointsProgressCard from "@/components/ui/PointsProgressCard";
@@ -15,7 +15,7 @@ function BadgePill({ badge }: { badge: ReturnType<typeof roleBadge> }) {
   const { bg, border, color, Icon } = styles;
   return (
     <span
-      className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full"
+      className="inline-flex items-center gap-1.5 text-[12px] font-semibold px-2.5 py-1 rounded-full"
       style={{ background: bg, border: `1px solid ${border}`, color }}
     >
       <Icon size={11} strokeWidth={2} />
@@ -51,38 +51,41 @@ export default function ProfileHeader({
       )
     : null;
 
+  const joinedShort = profile.start_date
+    ? new Intl.DateTimeFormat("fr-FR", { month: "short", year: "numeric" }).format(new Date(profile.start_date + "T12:00:00"))
+    : null;
+  const stats: { value: string; label: string }[] = [
+    { value: String(postCount), label: postCount > 1 ? "publications" : "publication" },
+    ...(points != null ? [{ value: String(points), label: "points" }] : []),
+    ...(joinedShort ? [{ value: joinedShort.replace(".", ""), label: "membre depuis" }] : []),
+  ];
+
+  // Façon profil Instagram : avatar centré, nom, statut, une rangée de
+  // chiffres. Pas de carte autour : l'en-tête pose l'écran.
   return (
-    <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-2xl p-6 mb-6">
-      <div className="flex items-start gap-4 flex-wrap">
+    <div className="mb-6 pt-2" title={joined ? `Membre depuis ${joined}` : undefined}>
+      <div className="flex flex-col items-center text-center">
         {avatarSrc ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={avatarSrc}
-            alt=""
-            className="w-20 h-20 rounded-full object-cover flex-shrink-0"
-          />
+          <img src={avatarSrc} alt="" className="w-[88px] h-[88px] rounded-full object-cover" style={{ boxShadow: "0 0 0 3px var(--ep-page), 0 0 0 4.5px rgba(var(--ep-ink-rgb),0.14)" }} />
         ) : (
-          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-(--ep-accent) to-(--ep-line) flex items-center justify-center text-2xl font-black text-(--ep-strong) flex-shrink-0">
+          <div className="w-[88px] h-[88px] rounded-full flex items-center justify-center text-[30px] font-bold text-(--ep-strong)" style={{ background: "var(--ep-s3)", boxShadow: "0 0 0 3px var(--ep-page), 0 0 0 4.5px rgba(var(--ep-ink-rgb),0.14)", letterSpacing: "-0.02em" }}>
             {initials}
           </div>
         )}
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-black text-(--ep-strong) truncate">{profile.full_name ?? "Membre"}</h1>
-          <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-            <BadgePill badge={badge} />
-            {joined && (
-              <span className="inline-flex items-center gap-1 text-[10px] text-(--ep-ink)/35">
-                <Calendar size={11} strokeWidth={1.8} /> Membre depuis {joined}
-              </span>
-            )}
+        <h1 className="mt-3.5 text-[22px] font-bold tracking-[-0.02em] text-(--ep-strong) max-w-full truncate">{profile.full_name ?? "Membre"}</h1>
+        <div className="mt-1.5"><BadgePill badge={badge} /></div>
+        {profile.bio && (
+          <p className="text-[14px] text-(--ep-ink)/70 mt-3 leading-relaxed whitespace-pre-wrap max-w-sm">{profile.bio}</p>
+        )}
+      </div>
+      <div className="mt-5 grid border-y border-(--ep-ink)/8" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
+        {stats.map((st, k) => (
+          <div key={st.label} className={`py-3 text-center ${k ? "border-l border-(--ep-ink)/8" : ""}`}>
+            <p className="text-[17px] font-bold text-(--ep-strong) tabular-nums tracking-[-0.01em] capitalize">{st.value}</p>
+            <p className="text-[12px] text-(--ep-ink)/50 mt-0.5">{st.label}</p>
           </div>
-          {profile.bio && (
-            <p className="text-sm text-(--ep-ink)/65 mt-3 leading-relaxed whitespace-pre-wrap">{profile.bio}</p>
-          )}
-          <p className="text-[11px] text-(--ep-ink)/30 mt-3">
-            {postCount} publication{postCount !== 1 ? "s" : ""} dans la communauté
-          </p>
-        </div>
+        ))}
       </div>
       {points != null && (
         <div className="mt-4">
