@@ -74,14 +74,20 @@ export function HomeHeader({
   // de 44 px) passent sur la ligne de la date, le titre prend toute la largeur
   // et tient sur une ligne : ~35 px de plus pour la carte du jour.
   return (
-    <header className="animate-fade-up" style={{ marginBottom: 12 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: tools ? 44 : undefined, marginTop: tools ? -8 : 0 }}>
-        <p className="ep-section-title" style={{ margin: 0, flex: 1, minWidth: 0, lineHeight: "16px" }}>{eyebrow}</p>
+    <header className="animate-fade-up" style={{ marginBottom: 20 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: tools ? 44 : undefined, marginTop: tools ? -6 : 0 }}>
+        {/* Sans titre, la date EST le titre de l'écran (façon « Aujourd'hui »
+            d'Apple Forme ou Things) : grande, nette, une ligne. */}
+        {title ? (
+          <p className="ep-section-title" style={{ margin: 0, flex: 1, minWidth: 0, lineHeight: "16px" }}>{eyebrow}</p>
+        ) : (
+          <h1 style={{ margin: 0, flex: 1, minWidth: 0, fontSize: 26, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.15, color: "var(--ep-strong)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{eyebrow}</h1>
+        )}
         {tools && <div style={{ marginRight: -8 }}>{tools}</div>}
       </div>
       {title && <h1 className="ep-h1" style={{ fontSize: 26, overflowWrap: "anywhere", lineHeight: 1.12, marginTop: tools ? -2 : 4 }}>{title}</h1>}
       {meta && (
-        <div style={{ marginTop: 5, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 10px", fontSize: 12, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.5)" }}>
+        <div style={{ marginTop: 4, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 10px", fontSize: 13.5, fontWeight: 500, lineHeight: 1.45, color: "rgba(var(--ep-ink-rgb),0.55)" }}>
           {meta}
         </div>
       )}

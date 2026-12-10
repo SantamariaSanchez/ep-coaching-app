@@ -2,6 +2,13 @@
 // Pour traduire un nouvel écran : entourer le texte de t("...") puis
 // ajouter la ligne ici. Rangé par écran pour s'y retrouver.
 export const EN: Record<string, string> = {
+  "Pas encore de coach": "No coach yet",
+  "Écris à Santamaria sur Instagram, ou choisis un autre coach.": "Message Santamaria on Instagram, or pick another coach.",
+  "Voir les coachs": "See coaches",
+  "Tes premiers pas": "Your first steps",
+  "Quatre gestes pour prendre l'appli en main.": "Four steps to get started.",
+  "Continue, tu y es presque.": "Keep going, almost there.",
+  "Envie d'un coach rien que pour toi ?": "Want a coach just for you?",
   // ── Navigation ───────────────────────────────────────────────────────────
   "Aujourd'hui": "Today",
   "Séance courte (2 séries max)": "Short session (2 sets max)",

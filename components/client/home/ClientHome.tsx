@@ -20,7 +20,7 @@ import { HomeAutoRefresh, HomeHeaderTools } from "@/components/client/home/HomeC
 import { HomeHeader, NowCard, NutritionMini, Shortcuts, TodayPair, TodoList, TrainingMini } from "@/components/client/home/HomeToday";
 import {
   TrendingDown, TrendingUp, Minus, Star, ChevronRight, Flame,
-  Dumbbell, Apple, Trophy, HelpCircle, BookOpen, Crown, ArrowRight, GraduationCap, Lock,
+  Dumbbell, Apple, Trophy, HelpCircle, BookOpen, Crown, GraduationCap, Lock,
   Map, ClipboardCheck, Image as ImageIcon, UtensilsCrossed, Video, Lightbulb, Sunrise, CheckCircle2, Circle,
   Gift, Award, ChevronDown,
 } from "lucide-react";
@@ -144,36 +144,33 @@ const GUIDE_ITEMS = [
 
 async function NoCoachBanner() {
   const t = await getT();
+  // Pas une alerte : une proposition. Carte neutre, un seul bouton plein
+  // (le contact direct), le reste en lien.
   return (
-    <section className="animate-fade-up stagger-1" style={{ marginBottom: 24 }}>
-      <div
-        className="ep-card-highlighted"
-        style={{ padding: "20px 20px", display: "flex", flexDirection: "column", gap: 12 }}
-      >
-        <div>
-          <p style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>
-            {t("Tu n'as plus de coach attitré")}
-          </p>
-          <p style={{ margin: 0, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.6 }}>
-            {t("Envie que Santamaria devienne ton coach ? Écris-lui sur Instagram, ou choisis un autre coach.")}
-          </p>
+    <section className="animate-fade-up stagger-1" style={{ marginBottom: 20 }}>
+      <div className="ep-card" style={{ padding: 18 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
+          <div style={{
+            width: 44, height: 44, borderRadius: 999, flexShrink: 0,
+            background: "var(--ep-accent)", color: "#fff",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            fontSize: 15, fontWeight: 800, letterSpacing: "-0.02em",
+          }}>EP</div>
+          <div style={{ minWidth: 0 }}>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "var(--ep-strong)", letterSpacing: "-0.01em" }}>
+              {t("Pas encore de coach")}
+            </p>
+            <p style={{ margin: "2px 0 0", fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.45 }}>
+              {t("Écris à Santamaria sur Instagram, ou choisis un autre coach.")}
+            </p>
+          </div>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          <a
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ep-btn-primary"
-            style={{ textDecoration: "none", fontSize: 10.5, padding: "10px 16px" }}
-          >
-            {t("Contacter Santamaria")}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="ep-btn-primary" style={{ textDecoration: "none", fontSize: 14, padding: "11px 12px" }}>
+            {t("Lui écrire")}
           </a>
-          <Link
-            href="/dashboard/client/coachs"
-            className="ep-btn-secondary"
-            style={{ textDecoration: "none", fontSize: 10.5, padding: "10px 16px" }}
-          >
-            {t("Voir les coachs actifs")}
+          <Link href="/dashboard/client/coachs" className="ep-btn-secondary" style={{ textDecoration: "none", fontSize: 14, padding: "11px 12px" }}>
+            {t("Voir les coachs")}
           </Link>
         </div>
       </div>
@@ -193,48 +190,58 @@ async function StartChecklist({ items, hide = [] }: { items: OnboardingChecklist
   // Tout fait : plus rien à montrer (la carte « bien joué » restait à vie).
   if (doneCount === items.length) return null;
   const shown = items.filter((i) => i.done || !hide.includes(i.key));
+  // Anneau de progression : 44 px, trait de 4, départ en haut.
+  const R = 18, C = 2 * Math.PI * R, pct = doneCount / items.length;
 
   return (
-    <section className="animate-fade-up stagger-3" style={{ marginBottom: 16 }}>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
-        <p className="ep-section-title" style={{ marginBottom: 0 }}>{t("Pour bien démarrer")}</p>
-        <p style={{ margin: 0, fontSize: 11, fontWeight: 800, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
-          {doneCount}/{items.length}
-        </p>
-      </div>
-      <div className="ep-card" style={{ padding: "4px 0", overflow: "hidden" }}>
-        <div style={{ height: 3, margin: "0 14px 2px", borderRadius: 999, background: "rgba(var(--ep-ink-rgb),0.07)", overflow: "hidden" }}>
-          <div style={{ height: "100%", borderRadius: 999, background: "var(--ep-accent)", width: `${(doneCount / items.length) * 100}%` }} />
+    <section className="animate-fade-up stagger-3" style={{ marginBottom: 20 }}>
+      <div className="ep-card" style={{ padding: 0, overflow: "hidden" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "16px 16px 14px" }}>
+          <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden style={{ flexShrink: 0 }}>
+            <circle cx="22" cy="22" r={R} fill="none" stroke="rgba(var(--ep-ink-rgb),0.1)" strokeWidth="4" />
+            <circle cx="22" cy="22" r={R} fill="none" stroke="var(--ep-accent)" strokeWidth="4" strokeLinecap="round"
+              strokeDasharray={`${Math.max(pct * C, pct > 0 ? 4 : 0)} ${C}`} transform="rotate(-90 22 22)" />
+            <text x="22" y="26.5" textAnchor="middle" style={{ fontSize: 12.5, fontWeight: 800, fill: "var(--ep-strong)", fontVariantNumeric: "tabular-nums" }}>
+              {doneCount}/{items.length}
+            </text>
+          </svg>
+          <div style={{ minWidth: 0 }}>
+            <p style={{ margin: 0, fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em", color: "var(--ep-strong)" }}>{t("Tes premiers pas")}</p>
+            <p style={{ margin: "2px 0 0", fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.55)" }}>
+              {doneCount === 0 ? t("Quatre gestes pour prendre l'appli en main.") : t("Continue, tu y es presque.")}
+            </p>
+          </div>
         </div>
-        {shown.map(({ key, href, title, description, done }, i) => (
+        {shown.map(({ key, href, title, description, done }) => (
           <Link
             key={key}
             href={href}
+            className="ep-row-link"
             style={{
-              display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", minHeight: 48,
-              textDecoration: "none", borderTop: i ? "1px solid rgba(var(--ep-line-rgb),0.14)" : "none",
+              display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", minHeight: 56,
+              textDecoration: "none", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.06)",
             }}
           >
             {done ? (
-              <CheckCircle2 size={18} style={{ color: "var(--ep-ok)", flexShrink: 0 }} strokeWidth={1.9} />
+              <CheckCircle2 size={22} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={2} />
             ) : (
-              <Circle size={18} style={{ color: "rgba(var(--ep-ink-rgb),0.25)", flexShrink: 0 }} strokeWidth={1.8} />
+              <Circle size={22} style={{ color: "rgba(var(--ep-ink-rgb),0.22)", flexShrink: 0 }} strokeWidth={1.6} />
             )}
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{
-                margin: 0, fontSize: 13, fontWeight: 800,
-                color: done ? "rgba(var(--ep-ink-rgb),0.45)" : "var(--ep-ink)",
+                margin: 0, fontSize: 14.5, fontWeight: 600, letterSpacing: "-0.01em",
+                color: done ? "rgba(var(--ep-ink-rgb),0.4)" : "var(--ep-strong)",
                 textDecoration: done ? "line-through" : "none",
               }}>
                 {t(title)}
               </p>
               {!done && (
-                <p style={{ margin: "1px 0 0", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <p style={{ margin: "2px 0 0", fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.5)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {t(description)}
                 </p>
               )}
             </div>
-            {!done && <ChevronRight size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.25)", flexShrink: 0 }} />}
+            {!done && <ChevronRight size={16} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }} />}
           </Link>
         ))}
       </div>
@@ -264,7 +271,7 @@ function upsellPitch(
     };
   }
   return {
-    title: "Envie d'un vrai coach, en plus ? (optionnel)",
+    title: "Envie d'un coach rien que pour toi ?",
     subtitle: "Un appel de 30 min, sans engagement, pour voir si ça peut t'aider.",
   };
 }
@@ -298,22 +305,22 @@ async function GuideGrid({ items }: { items: typeof GUIDE_ITEMS }) {
           href={href}
           style={{
             display: "flex", alignItems: "center", gap: 12,
-            padding: "14px 16px", borderRadius: 12,
-            background: locked ? "rgba(var(--ep-ink-rgb),0.06)" : "rgba(var(--ep-s1-rgb),0.7)",
-            border: locked ? "1px solid rgba(var(--ep-accent-rgb),0.25)" : "1px solid rgba(var(--ep-line-rgb),0.25)",
+            padding: "12px 14px", borderRadius: 14, minHeight: 64,
+            background: "var(--ep-s2)",
+            border: "1px solid rgba(var(--ep-ink-rgb),0.06)",
             textDecoration: "none",
           }}
         >
           <div style={{
-            width: 38, height: 38, borderRadius: 10, flexShrink: 0,
-            background: "rgba(var(--ep-accent-rgb),0.1)", border: "1px solid rgba(var(--ep-accent-rgb),0.2)",
+            width: 36, height: 36, borderRadius: 10, flexShrink: 0,
+            background: "rgba(var(--ep-ink-rgb),0.07)",
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>
-            <Icon size={17} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
+            <Icon size={18} style={{ color: locked ? "rgba(var(--ep-ink-rgb),0.45)" : "var(--ep-strong)" }} strokeWidth={1.8} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>{t(title)}</p>
+              <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "var(--ep-strong)" }}>{t(title)}</p>
               {locked && (
                 <span style={{
                   display: "inline-flex", alignItems: "center", gap: 3,
@@ -325,7 +332,7 @@ async function GuideGrid({ items }: { items: typeof GUIDE_ITEMS }) {
                 </span>
               )}
             </div>
-            <p style={{ margin: 0, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{t(desc)}</p>
+            <p style={{ margin: "1px 0 0", fontSize: 12.5, lineHeight: 1.4, color: "rgba(var(--ep-ink-rgb),0.5)" }}>{t(desc)}</p>
           </div>
           <ChevronRight size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.2)", flexShrink: 0 }} />
         </Link>
@@ -342,17 +349,19 @@ async function PremiumCta({ pitch }: { pitch: { title: string; subtitle: string 
       className="animate-fade-up stagger-4"
       style={{
         display: "flex", alignItems: "center", gap: 14, marginBottom: 16,
-        padding: "16px 18px", borderRadius: 14,
-        background: "var(--ep-s1)",
-        border: "1px solid rgba(var(--ep-accent-rgb),0.3)", textDecoration: "none",
+        padding: "16px", borderRadius: "var(--radius-md)",
+        background: "var(--ep-s2)",
+        border: "1px solid rgba(var(--ep-ink-rgb),0.08)", textDecoration: "none",
       }}
     >
-      <Crown size={22} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={1.8} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>{t(pitch.title)}</p>
-        <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)" }}>{t(pitch.subtitle)}</p>
+      <div style={{ width: 40, height: 40, borderRadius: 12, flexShrink: 0, background: "rgba(var(--ep-gold-rgb),0.14)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <Crown size={19} style={{ color: "var(--ep-gold)" }} strokeWidth={1.9} />
       </div>
-      <ArrowRight size={16} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, letterSpacing: "-0.01em", color: "var(--ep-strong)" }}>{t(pitch.title)}</p>
+        <p style={{ margin: "2px 0 0", fontSize: 12.5, lineHeight: 1.45, color: "rgba(var(--ep-ink-rgb),0.55)" }}>{t(pitch.subtitle)}</p>
+      </div>
+      <ChevronRight size={16} style={{ color: "rgba(var(--ep-ink-rgb),0.35)", flexShrink: 0 }} />
     </Link>
   );
 }

@@ -826,8 +826,8 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
 
   .ep-btn-icon {
     background: transparent;
-    border: 1px solid rgba(var(--ep-ink-rgb), 0.12);
-    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    border-radius: 999px;
     color: rgba(var(--ep-ink-rgb), 0.45);
     display: inline-flex;
     align-items: center;
@@ -1411,3 +1411,9 @@ html.ep-native .ep-selectable {
 /* Titres en phrase, pas en capitales (2026-12) : les gros titres tout en
    majuscules faisaient « template ». .ep-keep-caps garde les capitales. */
 :is(h1, h2, h3, .ep-h1, .ep-h2).uppercase:not(.ep-keep-caps) { text-transform: none !important; letter-spacing: -0.025em !important; }
+
+/* Ligne de liste cliquable (accueil, réglages) : fond au survol, enfoncement
+   au toucher, comme une cellule iOS. */
+.ep-row-link { transition: background-color 0.15s, transform 0.12s var(--ep-ease-out); }
+.ep-row-link:hover { background: rgba(var(--ep-ink-rgb), 0.04); }
+.ep-row-link:active { background: rgba(var(--ep-ink-rgb), 0.07); }
