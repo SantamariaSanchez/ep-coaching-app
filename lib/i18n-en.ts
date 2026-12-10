@@ -779,6 +779,7 @@ export const EN: Record<string, string> = {
   "Échauffement :": "Warm-up:",
   "0 min": "0 min",
   "5 min ✓": "5 min ✓",
+  "5 min": "5 min",
   "15 min": "15 min",
   "Minimum 5 minutes d'échauffement requis pour préparer tes articulations": "At least 5 minutes of warm-up required to prepare your joints",
   "Durée recommandée atteinte ✓": "Recommended duration reached ✓",

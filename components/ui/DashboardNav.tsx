@@ -1329,7 +1329,8 @@ export default function DashboardNav({
       {/* ── Mobile bottom nav — Oura style ─────────────────────────────────── */}
       <nav
         className="ep-bottom-nav"
-        style={{ display: isDesktop ? "none" : "block" }}
+        // Séance en cours : plein écran, la barre reviendra à la sortie.
+        style={{ display: isDesktop || onSessionPage ? "none" : "block" }}
       >
         <div style={{
           display: "flex",

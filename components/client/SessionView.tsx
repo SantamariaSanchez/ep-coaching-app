@@ -24,7 +24,6 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import {
-  EQUIPMENT_COLORS,
   detectWarmupTypes,
   combineWarmupRecommendations,
   buildMovementPreps,
@@ -41,7 +40,6 @@ import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
 import { SessionSetsBreakdown } from "@/components/ui/SessionHistoryCard";
 import { getDeviceSettings } from "@/lib/device-settings";
 import { isLastOfSuperset, supersetLabels } from "@/lib/program-sheet";
-import { withAlpha } from "@/lib/theme-color";
 import {
   emptyPlan,
   exerciseKey,
@@ -624,17 +622,17 @@ function WarmupStep({
           />
         </div>
         <div className="flex justify-between mt-1">
-          <span className="text-[8px] text-(--ep-ink)/25">{tr("0 min")}</span>
-          <span className="text-[8px] text-(--ep-ok)">{tr("5 min ✓")}</span>
-          <span className="text-[8px] text-(--ep-ink)/25">{tr("15 min")}</span>
+          <span className="text-[11px] text-(--ep-ink)/35">{tr("0 min")}</span>
+          <span className="text-[11px] text-(--ep-ink)/55">{tr("5 min")}</span>
+          <span className="text-[11px] text-(--ep-ink)/35">{tr("15 min")}</span>
         </div>
       </div>
 
       {/* Status message */}
       {!canValidate && (
-        <div className="flex items-start gap-2.5 bg-(--ep-bad)/10 border border-(--ep-bad)/25 rounded-xl px-4 py-3 mb-5">
-          <AlertCircle size={14} className="text-(--ep-bad) flex-shrink-0 mt-0.5" />
-          <p className="text-xs text-(--ep-bad)">
+        <div className="flex items-start gap-2 mb-5">
+          <AlertCircle size={15} className="text-(--ep-ink)/45 flex-shrink-0 mt-px" />
+          <p className="text-[13px] leading-snug text-(--ep-ink)/60">
             {tr("Minimum 5 minutes d'échauffement requis pour préparer tes articulations")}
           </p>
         </div>
@@ -661,7 +659,7 @@ function WarmupStep({
         {suggested.articulations.map((a) => (
           <span
             key={a}
-            className="text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-line)/15 text-(--ep-ink)/50 border border-(--ep-line)/20"
+            className="text-[12.5px] font-medium px-3 py-1 rounded-full bg-(--ep-ink)/6 text-(--ep-ink)/70"
           >
             {a}
           </span>
@@ -669,8 +667,8 @@ function WarmupStep({
       </div>
 
       {/* Tip */}
-      <p className="text-xs text-(--ep-ink)/50 italic mb-5 leading-relaxed">
-        💡 {suggested.tips}
+      <p className="text-[13.5px] text-(--ep-ink)/60 mb-6 leading-relaxed">
+        {suggested.tips}
       </p>
 
       {/* Montée sur les mouvements réels du jour (retour direct 2026-09-01 :
@@ -679,7 +677,7 @@ function WarmupStep({
           poids de travail connu pour chaque mouvement. */}
       {movementPreps.length > 0 && (
         <div className="mb-5">
-          <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/25 mb-2">
+          <p className="text-[13px] font-semibold text-(--ep-ink)/55 mb-2">
             {tr("Montée sur tes mouvements du jour")}
           </p>
           <div className="space-y-2">
@@ -704,27 +702,20 @@ function WarmupStep({
 
       {/* Exercises list — suggestions éditables : retire ce que tu ne veux
           pas, ajoute les tiens. */}
-      <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/25 mb-2">
+      <p className="text-[13px] font-semibold text-(--ep-ink)/55 mb-2">
         {tr("Suggestions, modifie librement")}
       </p>
       <div className="space-y-2 mb-3">
         {exercises.map((ex, i) => (
           <div
             key={i}
-            className="flex items-center gap-3 bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl px-4 py-3"
+            className="flex items-center gap-3 bg-(--ep-s1) border border-(--ep-ink)/6 rounded-xl px-4 py-3"
           >
             <div className="flex-1">
               <p className="text-sm font-semibold text-(--ep-strong)">{ex.name}</p>
-              {ex.sets && <p className="text-[10px] text-(--ep-ink)/40">{ex.sets}</p>}
+              {ex.sets && <p className="text-[12.5px] text-(--ep-ink)/50 mt-0.5">{ex.sets}</p>}
             </div>
-            <span
-              className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border"
-              style={{
-                color: EQUIPMENT_COLORS[ex.equipment],
-                borderColor: `${withAlpha(EQUIPMENT_COLORS[ex.equipment], "30")}`,
-                backgroundColor: `${withAlpha(EQUIPMENT_COLORS[ex.equipment], "10")}`,
-              }}
-            >
+            <span className="text-[12px] font-medium px-2.5 py-0.5 rounded-full bg-(--ep-ink)/6 text-(--ep-ink)/60">
               {ex.equipment}
             </span>
             <button
