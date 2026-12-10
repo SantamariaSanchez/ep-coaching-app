@@ -3,7 +3,7 @@
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { Sun, Moon as MoonIcon, UtensilsCrossed, X, ChevronRight } from "lucide-react";
+import { Sun, Moon as MoonIcon, UtensilsCrossed, X } from "lucide-react";
 
 // REFONTE COMPLÈTE 2026-08-19 (retour direct, après DEUX correctifs
 // distincts qui n'ont pas suffi — remontage stable puis sessionStorage —
@@ -137,47 +137,49 @@ export default function DailyGateOverlay({
         maxWidth: 420,
         margin: "0 auto",
       }}
-      className="ep-card bottom-[calc(84px+env(safe-area-inset-bottom))] md:bottom-4"
+      className="bottom-[calc(84px+env(safe-area-inset-bottom))] md:bottom-4"
     >
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "14px 14px" }}>
-        <div
-          style={{
-            width: 38, height: 38, borderRadius: 12, flexShrink: 0,
-            background: "var(--ep-s1)",
-            border: "1px solid rgba(var(--ep-accent-rgb),0.35)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-          }}
-        >
-          <Icon size={17} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
+      {/* Rappel compact sur une ligne, façon notification iOS : icône, texte,
+          action, fermer. Assez discret pour ne pas masquer l'écran. */}
+      <div style={{
+        display: "flex", alignItems: "center", gap: 12, padding: "10px 8px 10px 12px",
+        background: "var(--ep-s3)", borderRadius: 18,
+        border: "1px solid rgba(var(--ep-ink-rgb),0.08)",
+        boxShadow: "0 12px 32px rgba(var(--ep-shade-rgb),0.45)",
+      }}>
+        <div style={{
+          width: 36, height: 36, borderRadius: 10, flexShrink: 0,
+          background: "rgba(var(--ep-ink-rgb),0.08)",
+          display: "flex", alignItems: "center", justifyContent: "center",
+        }}>
+          <Icon size={18} style={{ color: "var(--ep-strong)" }} strokeWidth={1.8} />
         </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ fontSize: 12.5, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>{meta.title}</p>
-          <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "3px 0 10px", lineHeight: 1.4 }}>
+        <a href={href} onClick={dismiss} style={{ flex: 1, minWidth: 0, textDecoration: "none" }}>
+          <p style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-strong)", margin: 0, letterSpacing: "-0.01em" }}>{meta.title}</p>
+          <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.55)", margin: "1px 0 0", lineHeight: 1.35, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {subtitle}
           </p>
-          <a
-            href={href}
-            onClick={dismiss}
-            className="ep-btn-primary"
-            style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, padding: "7px 12px", textDecoration: "none" }}
-          >
-            {t("Y aller")}{" "}<ChevronRight size={12} />
-          </a>
-        </div>
+        </a>
+        <a
+          href={href}
+          onClick={dismiss}
+          style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", height: 34, padding: "0 14px", borderRadius: 999, background: "var(--ep-accent)", color: "#fff", fontSize: 13.5, fontWeight: 700, textDecoration: "none" }}
+        >
+          {t("Y aller")}
+        </a>
         <button
           type="button"
           onClick={dismiss}
           aria-label={t("Fermer")}
           title={t("Fermer")}
           style={{
-            flexShrink: 0,
-            width: 26, height: 26, borderRadius: "50%",
+            flexShrink: 0, width: 36, height: 44,
             display: "flex", alignItems: "center", justifyContent: "center",
-            background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-ink-rgb),0.12)",
-            color: "rgba(var(--ep-ink-rgb),0.4)", cursor: "pointer",
+            background: "none", border: "none",
+            color: "rgba(var(--ep-ink-rgb),0.45)", cursor: "pointer",
           }}
         >
-          <X size={13} />
+          <X size={16} />
         </button>
       </div>
     </div>

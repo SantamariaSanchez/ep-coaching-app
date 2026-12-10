@@ -379,8 +379,8 @@ export default function NutritionForm({
     <div className="space-y-5">
       {/* Dépistage de la relation à l'alimentation, avant tout chiffre de déficit. */}
       {mustAskRelation && (
-        <div className="bg-(--ep-s1) border border-(--ep-warn)/30 rounded-xl p-5">
-          <p className="text-sm font-bold text-(--ep-strong) mb-1">{tr(EATING_RELATION_QUESTION)}</p>
+        <div className="bg-(--ep-s1) border border-(--ep-ink)/10 rounded-2xl p-5">
+          <p className="text-[15px] font-semibold leading-snug text-(--ep-strong) mb-1.5">{tr(EATING_RELATION_QUESTION)}</p>
           <p className="text-[11px] text-(--ep-ink)/45 mb-3 leading-relaxed">
             {tr("Une seule question, pour te proposer un objectif qui respecte ta santé. Ta réponse reste privée.")}
           </p>
