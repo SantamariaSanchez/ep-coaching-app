@@ -77,9 +77,15 @@ export default function SwipeNavigator({
   const spinRef = useRef<HTMLSpanElement>(null);
 
   // Arrivée sur la nouvelle page : elle glisse depuis le côté du geste.
+  // Rubrique précédente : un tap dans la barre du bas fait aussi arriver la
+  // page depuis le côté de l'onglet choisi, même logique spatiale que le swipe.
+  const prevTab = useRef(ctx.activeTab);
   useEffect(() => {
     const el = wrapRef.current;
-    const dir = enter.current;
+    let dir = enter.current;
+    const from = prevTab.current, to = ctxRef.current.activeTab;
+    prevTab.current = to;
+    if (!dir && enabled && from >= 0 && to >= 0 && from !== to) dir = to > from ? 1 : -1;
     enter.current = 0;
     setHint(null);
     if (!el || !dir) return;
