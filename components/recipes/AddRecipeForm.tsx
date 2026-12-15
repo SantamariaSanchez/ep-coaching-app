@@ -50,14 +50,17 @@ export default function AddRecipeForm({
   onCreate,
   onDone,
   initial,
+  mode,
 }: {
   onCreate: (input: CommunityRecipeInput) => Promise<{ error?: string; id?: string }>;
   onDone: () => void;
   /** Recette existante à modifier : pré-remplit le formulaire. */
   initial?: CommunityRecipeInput;
+  /** « create » avec initial = faire sa version d'une recette existante. Par défaut : edit si initial est fourni. */
+  mode?: "create" | "edit";
 }) {
   const t = useT();
-  const editing = Boolean(initial);
+  const editing = (mode ?? (initial ? "edit" : "create")) === "edit";
   const numStr = (n: number | undefined) => (n ? String(n) : "");
   const [name, setName] = useState(initial?.name ?? "");
   const [meal, setMeal] = useState<MealType>(initial?.meal ?? "dejeuner");

@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Search, Clock, MapPin, Flame, ChevronDown, X, UtensilsCrossed,
-  Plus, Heart, Trash2, Wand2, BookOpen, Lock, Sparkles, CalendarPlus, Check, Pencil,
+  Plus, Heart, Trash2, Wand2, BookOpen, Lock, Sparkles, CalendarPlus, Check, Pencil, Copy,
 } from "lucide-react";
 import { hasUnlocked, FEATURE_UNLOCK_POINTS } from "@/lib/gamification-types";
 import {
@@ -199,6 +199,7 @@ function RecipeCard({
   canDelete,
   onDelete,
   onEdit,
+  onCopy,
   locked,
   recommended,
   onLogToday,
@@ -211,6 +212,8 @@ function RecipeCard({
   onDelete: () => void;
   /** Fourni seulement à l'auteur de la recette. */
   onEdit?: () => void;
+  /** Crée sa propre version à partir de cette recette (formulaire pré-rempli, nouvelle recette). */
+  onCopy?: () => void;
   locked: boolean;
   recommended: boolean;
   /** Fourni + recipe.foodsUsed non vide = bouton "Loguer aujourd'hui" affiché. */
@@ -420,6 +423,18 @@ function RecipeCard({
                 <Pencil size={11} />{" "}{tr("Modifier")}
               </button>
             )}
+            {onCopy && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onCopy();
+                }}
+                title={tr("Copie cette recette dans un formulaire pour l'adapter et la publier à ton nom")}
+                className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-accent) transition-colors"
+              >
+                <Copy size={11} />{" "}{tr("Faire ma version")}
+              </button>
+            )}
             {canDelete && (
               <button
                 onClick={(e) => {
@@ -439,6 +454,30 @@ function RecipeCard({
 }
 
 // ── Main client component ──────────────────────────────────────────────────
+
+/** Champs du formulaire à partir d'une recette affichée (modifier ou faire sa version). */
+function recipeToInput(r: DisplayRecipe): CommunityRecipeInput {
+  return {
+    name: r.name,
+    meal: r.meal,
+    diet: r.diet,
+    phases: r.phases,
+    season: r.season,
+    temp: r.temp,
+    texture: r.texture,
+    price: r.price,
+    region: r.region,
+    prep_minutes: r.prepMinutes,
+    kcal: r.kcal,
+    protein: r.protein,
+    carbs: r.carbs,
+    fat: r.fat,
+    allergens: r.allergens,
+    ingredients: r.ingredients,
+    steps: r.steps,
+    tip: r.tip,
+  };
+}
 
 export default function RecipesClient({
   communityRecipes,
@@ -531,6 +570,8 @@ export default function RecipesClient({
   const [foods, setFoods] = useState<Food[]>(initialFoods);
   const [tab, setTab] = useState<"bibliotheque" | "creer">("bibliotheque");
   const [showAddForm, setShowAddForm] = useState(false);
+  /** Recette de départ quand on fait sa version d'une recette existante. */
+  const [addSeed, setAddSeed] = useState<CommunityRecipeInput | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const initialRecipes: DisplayRecipe[] = [
     ...communityRecipes.map(communityToDisplay),
@@ -729,26 +770,7 @@ export default function RecipesClient({
             <div className="mb-4">
               <AddRecipeForm
                 key={editingRecipe.id}
-                initial={{
-                  name: editingRecipe.name,
-                  meal: editingRecipe.meal,
-                  diet: editingRecipe.diet,
-                  phases: editingRecipe.phases,
-                  season: editingRecipe.season,
-                  temp: editingRecipe.temp,
-                  texture: editingRecipe.texture,
-                  price: editingRecipe.price,
-                  region: editingRecipe.region,
-                  prep_minutes: editingRecipe.prepMinutes,
-                  kcal: editingRecipe.kcal,
-                  protein: editingRecipe.protein,
-                  carbs: editingRecipe.carbs,
-                  fat: editingRecipe.fat,
-                  allergens: editingRecipe.allergens,
-                  ingredients: editingRecipe.ingredients,
-                  steps: editingRecipe.steps,
-                  tip: editingRecipe.tip,
-                }}
+                initial={recipeToInput(editingRecipe)}
                 onCreate={async (input) => {
                   const res = await updateRecipe(editingRecipe.id, input);
                   if (!res.error) {
@@ -777,6 +799,9 @@ export default function RecipesClient({
           {showAddForm && (
             <div className="mb-4">
               <AddRecipeForm
+                key={addSeed ? `copie-${addSeed.name}` : "nouvelle"}
+                initial={addSeed ?? undefined}
+                mode="create"
                 onCreate={async (input) => {
                   const res = await createRecipe(input);
                   if (!res.error && res.id) {
@@ -795,7 +820,10 @@ export default function RecipesClient({
                   }
                   return res;
                 }}
-                onDone={() => setShowAddForm(false)}
+                onDone={() => {
+                  setShowAddForm(false);
+                  setAddSeed(null);
+                }}
               />
             </div>
           )}
@@ -826,7 +854,11 @@ export default function RecipesClient({
             )}
             {!showAddForm && (
               <button
-                onClick={() => setShowAddForm(true)}
+                onClick={() => {
+                  setAddSeed(null);
+                  setEditingId(null);
+                  setShowAddForm(true);
+                }}
                 className="flex items-center gap-1.5 min-h-[44px] rounded-xl border border-(--ep-accent)/40 px-3.5 text-xs font-bold text-(--ep-accent) whitespace-nowrap"
               >
                 <Plus size={14} />
@@ -884,6 +916,16 @@ export default function RecipesClient({
                       ? () => {
                           setShowAddForm(false);
                           setEditingId(r.id);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }
+                      : undefined
+                  }
+                  onCopy={
+                    !(r.isCommunity && r.authorId === currentUserId) && !(r.exclusive && !recipesUnlocked)
+                      ? () => {
+                          setEditingId(null);
+                          setAddSeed({ ...recipeToInput(r), name: `${r.name} (ma version)`.slice(0, 120) });
+                          setShowAddForm(true);
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }
                       : undefined

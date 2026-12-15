@@ -924,6 +924,8 @@ export const EN: Record<string, string> = {
   "kcal": "kcal",
   "kcal (calculées si vide)": "kcal (auto if empty)",
   "Modifier ma recette": "Edit my recipe",
+  "Faire ma version": "Make my version",
+  "Copie cette recette dans un formulaire pour l'adapter et la publier à ton nom": "Copies this recipe into a form so you can adapt it and publish it as yours",
   "Recette mise à jour !": "Recipe updated!",
   "Riz, poulet, skyr...": "Rice, chicken, skyr...",
   "Chercher un aliment": "Search a food",
