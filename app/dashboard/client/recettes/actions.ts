@@ -8,6 +8,7 @@ import { getUser, getProfile } from "@/utils/auth";
 import { getAccessType } from "@/utils/auth-client";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { FREE_RECIPE_GENERATIONS_PER_MONTH } from "@/lib/free-tier";
+import { validateRecipeDraft } from "@/lib/recipe-validation";
 import type {
   Allergen,
   Diet,
@@ -80,34 +81,19 @@ export async function createCommunityRecipe(
     if (!guard.ok) return { error: guard.error };
     const supabase = await createServerSupabase();
 
-    if (!input.name.trim()) return { error: "Le nom de la recette est requis." };
-    if (input.ingredients.filter((i) => i.trim()).length === 0) {
-      return { error: "Ajoute au moins un ingrédient." };
-    }
+    const hasFoods = Boolean(input.foods_used && input.foods_used.length > 0);
+    const checked = validateRecipeDraft(input, { kcalFromCatalog: hasFoods });
+    if (!checked.ok) return { error: checked.error };
+    const r = checked.value;
 
     const { data, error } = await supabase
       .from("community_recipes")
       .insert({
         author_id: guard.userId,
-        name: input.name.trim(),
-        meal: input.meal,
-        diet: input.diet,
-        phases: input.phases,
-        season: input.season,
-        temp: input.temp,
-        texture: input.texture,
-        price: input.price,
-        region: input.region.trim() || null,
-        prep_minutes: input.prep_minutes,
-        kcal: input.kcal,
-        protein: input.protein,
-        carbs: input.carbs,
-        fat: input.fat,
-        allergens: input.allergens,
-        ingredients: input.ingredients.filter((i) => i.trim()),
-        steps: input.steps.filter((s) => s.trim()),
-        tip: input.tip.trim() || null,
-        foods_used: input.foods_used && input.foods_used.length > 0 ? input.foods_used : null,
+        ...r,
+        region: r.region || null,
+        tip: r.tip || null,
+        foods_used: hasFoods ? input.foods_used : null,
       })
       .select("id")
       .single();

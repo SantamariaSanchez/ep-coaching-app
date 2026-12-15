@@ -194,7 +194,7 @@ export default function AddRecipeForm({
       <div>
         <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">{t("Valeurs nutritionnelles (optionnel)")}</p>
         <div className="grid grid-cols-4 gap-2">
-          <input type="number" value={kcal} onChange={(e) => setKcal(e.target.value)} placeholder={t("kcal")} aria-label={t("kcal")} className={inputCls} />
+          <input type="number" value={kcal} onChange={(e) => setKcal(e.target.value)} placeholder={t("kcal (calculées si vide)")} aria-label={t("kcal")} className={inputCls} />
           <input type="number" value={protein} onChange={(e) => setProtein(e.target.value)} placeholder={t("Prot. (g)")} aria-label={t("Prot. (g)")} className={inputCls} />
           <input type="number" value={carbs} onChange={(e) => setCarbs(e.target.value)} placeholder={t("Gluc. (g)")} aria-label={t("Gluc. (g)")} className={inputCls} />
           <input type="number" value={fat} onChange={(e) => setFat(e.target.value)} placeholder={t("Lip. (g)")} aria-label={t("Lip. (g)")} className={inputCls} />

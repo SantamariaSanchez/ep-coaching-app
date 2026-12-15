@@ -151,6 +151,14 @@ export function fatGPerKgFor(phase: NutritionPhase): number {
   return phase === "deficit" ? 0.9 : 1.0;
 }
 
+/** Énergie par gramme de macronutriment (coefficients d'Atwater, fait établi). */
+export const KCAL_PER_GRAM = { protein: 4, carbs: 4, fat: 9 } as const;
+
+/** Calories apportées par des macros en grammes. */
+export function macrosToKcal(m: { protein: number; carbs: number; fat: number }): number {
+  return Math.round(m.protein * KCAL_PER_GRAM.protein + m.carbs * KCAL_PER_GRAM.carbs + m.fat * KCAL_PER_GRAM.fat);
+}
+
 /** Objectifs journaliers : protéines et lipides d'abord, glucides = le reste. */
 export function computeMacroTargets(params: { weightKg: number; tdee: number; phase: NutritionPhase; level?: TrainingLevel }): MacroTargets {
   const { weightKg: w, tdee, phase } = params;
