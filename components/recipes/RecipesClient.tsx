@@ -26,6 +26,7 @@ import {
   type Allergen,
 } from "@/lib/recipes-data";
 import type { CommunityRecipe } from "@/utils/community-recipes";
+import { scaleIngredient, clampPortions, PORTIONS_MAX } from "@/lib/recipe-portions";
 import type { CommunityRecipeInput } from "@/app/dashboard/client/recettes/actions";
 import type { Food } from "@/utils/nutrition";
 import { calculateNutrients } from "@/utils/nutrition-utils";
@@ -221,6 +222,7 @@ function RecipeCard({
 }) {
   const tr = useT();
   const [logging, setLogging] = useState(false);
+  const [portions, setPortions] = useState(1);
   const [logged, setLogged] = useState(false);
   const [logError, setLogError] = useState<string | null>(null);
 
@@ -365,13 +367,37 @@ function RecipeCard({
             </p>
           )}
 
+          <div className="flex items-center gap-2 flex-wrap mb-3">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">{tr("Portions")}</span>
+            <div className="flex items-center rounded-lg border border-(--ep-line)/25">
+              <button
+                onClick={(e) => { e.stopPropagation(); setPortions((n) => clampPortions(n - 1)); }}
+                disabled={portions <= 1}
+                aria-label={tr("Une portion de moins")}
+                className="min-w-[36px] min-h-[36px] text-sm font-bold text-(--ep-ink)/60 disabled:opacity-30"
+              >−</button>
+              <span className="min-w-[24px] text-center text-xs font-bold text-(--ep-strong)" aria-live="polite">{portions}</span>
+              <button
+                onClick={(e) => { e.stopPropagation(); setPortions((n) => clampPortions(n + 1)); }}
+                disabled={portions >= PORTIONS_MAX}
+                aria-label={tr("Une portion de plus")}
+                className="min-w-[36px] min-h-[36px] text-sm font-bold text-(--ep-ink)/60 disabled:opacity-30"
+              >+</button>
+            </div>
+            {portions > 1 && (
+              <span className="text-[10px] text-(--ep-ink)/50">
+                {tr("Total :")}{" "}{recipe.kcal * portions}{" "}{tr("kcal")} · P {recipe.protein * portions}g · G {recipe.carbs * portions}g · L {recipe.fat * portions}g
+              </span>
+            )}
+          </div>
+
           <div className="grid md:grid-cols-2 gap-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5">{tr("Ingrédients")}</p>
               <ul className="space-y-1">
                 {recipe.ingredients.map((ing, i) => (
                   <li key={i} className="text-xs text-(--ep-ink)/65 flex gap-2">
-                    <span className="text-(--ep-accent)">•</span> {ing}
+                    <span className="text-(--ep-accent)">•</span> {scaleIngredient(ing, portions)}
                   </li>
                 ))}
               </ul>
