@@ -57,3 +57,16 @@ test("pas de doublon d'adresse ni plus de 4 gestes", () => {
   assert.equal(new Set(a.map((x) => x.href)).size, a.length);
   assert.ok(a.length <= 4);
 });
+
+test("profil : « je débute » dans Mon appli suffit pour être guidée", () => {
+  const setup = { completed: true, answers: { pratique: ["perte_gras"], annees: "jamais" }, modules: {} } as unknown as AppSetup;
+  const p = derivePersona({ role: "client", setup, prefs: null });
+  assert.equal(p.key, "debutant_perte_gras");
+  assert.equal(p.guided, true);
+});
+
+test("profil : hybride reçoit les records et les pas", () => {
+  const p = derivePersona({ role: "client", setup: setupWith(["hybride"]), prefs: null });
+  assert.equal(p.key, "endurance");
+  assert.ok(p.focus.includes("records"));
+});

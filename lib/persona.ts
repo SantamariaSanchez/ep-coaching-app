@@ -52,7 +52,8 @@ export function derivePersona(input: {
   const practices = arr(answers.pratique);
   const has = (p: string) => practices.includes(p);
   const prefs = input.prefs;
-  const beginner = prefs?.experience_level === "debutant";
+  // Débutant : déclaré dans les préférences, ou « je débute » dans Mon appli.
+  const beginner = prefs?.experience_level === "debutant" || answers.annees === "jamais";
   const sedentary = prefs?.training_frequency === "0";
   const guided = beginner || sedentary;
   const goal = prefs?.primary_goal ?? null;
@@ -101,7 +102,7 @@ export function derivePersona(input: {
   if (has("force") || has("calisthenics") || has("halterophilie")) {
     return { key: "force", role: "client", guided: false, learn: null, practices, focus: ["seance", "records", "manger", "bilan", "agenda", "message_coach"] };
   }
-  if (has("course") || has("hyrox") || has("crossfit")) {
+  if (has("course") || has("hyrox") || has("crossfit") || has("hybride")) {
     return { key: "endurance", role: "client", guided: false, learn: null, practices, focus: ["seance", "records", "manger", "bilan", "agenda", "pas"] };
   }
   if (has("sante")) {
