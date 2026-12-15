@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { sendCoachCampaign, wrapBrandedEmail } from "@/lib/brevo-mailing";
 import { cronBearer } from "@/lib/cron-auth";
+import { isMemberFacingGuide } from "@/lib/resource-categories";
 
 // Newsletter quotidienne "valeur app" pour tous les membres EP Coaching
 // (demande explicite 2026-08-30 : "que le mailing des membres soit
@@ -122,20 +123,25 @@ interface LeadMagnetRow {
 
 async function pickLeadMagnet(): Promise<LeadMagnetRow | null> {
   const admin = createAdminClient();
+  // Jamais un guide écrit pour les coachs (Entrepreneuriat, « ton client »...) :
+  // le 10/12, « Ton client t'avoue qu'il prend des SARMs » est parti aux membres.
   const { count } = await admin
     .from("lead_magnets")
     .select("*", { count: "exact", head: true })
-    .eq("published", true);
+    .eq("published", true)
+    .neq("category", "Entrepreneuriat");
   if (!count || count === 0) return null;
 
-  const offset = Math.floor(Math.random() * count);
+  const batch = 20;
+  const offset = Math.floor(Math.random() * Math.max(1, count - batch));
   const { data } = await admin
     .from("lead_magnets")
     .select("slug, title, hook, category")
     .eq("published", true)
+    .neq("category", "Entrepreneuriat")
     .order("keyword", { ascending: true })
-    .range(offset, offset);
-  return (data as LeadMagnetRow[] | null)?.[0] ?? null;
+    .range(offset, offset + batch - 1);
+  return ((data as LeadMagnetRow[] | null) ?? []).find(isMemberFacingGuide) ?? null;
 }
 
 function featureEmailBody(f: FeatureSpot): string {

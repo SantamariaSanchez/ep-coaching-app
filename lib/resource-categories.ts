@@ -67,3 +67,13 @@ export const RESOURCE_SUBCATEGORIES: Record<ResourceCategory, readonly string[]>
   ],
   "Général": [],
 };
+
+// Guides écrits pour les coachs (catégorie Entrepreneuriat, ou titre qui parle
+// de « ton client », de prospects...). Jamais envoyés aux membres : la cible
+// publique est B2C (débutantes en musculation).
+const COACH_TITLE = /\b(ton|tes|ta|un|une|ses|son|des|tous tes) clients?\b|\bclientèle\b|\bprospects?\b|\bcoachs?\b|\bcoaching en ligne\b/i;
+
+export function isMemberFacingGuide(guide: { category?: string | null; title?: string | null }): boolean {
+  if (guide.category === "Entrepreneuriat") return false;
+  return !COACH_TITLE.test(guide.title ?? "");
+}

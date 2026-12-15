@@ -14,6 +14,7 @@ import {
   type GuideRef,
 } from "@/lib/reengagement";
 import { cronBearer } from "@/lib/cron-auth";
+import { isMemberFacingGuide } from "@/lib/resource-categories";
 
 // Relance des membres dormants, en séquence (voir lib/reengagement.ts
 // pour le contenu et le raisonnement derrière chaque étape). Le nom de la
@@ -159,7 +160,7 @@ export async function GET(req: Request) {
       .eq("published", true)
       .eq("category", categoryForGoal(goal))
       .limit(60);
-    const guide = pickGuide((guides as GuideRef[] | null) ?? [], client.id, step);
+    const guide = pickGuide(((guides as GuideRef[] | null) ?? []).filter((g) => isMemberFacingGuide({ title: g.title })), client.id, step);
 
     const message = buildMessage(step, {
       firstName: client.full_name?.split(" ")[0] ?? "",

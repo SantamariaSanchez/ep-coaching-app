@@ -14,6 +14,8 @@ export function internalAccountKind(p: { email?: string | null; is_ai_coach?: bo
   if (p.is_ai_coach || email.endsWith(AI_COACH_EMAIL_DOMAIN)) return "ia";
   if (/^demo(\.[a-z0-9]+)*@epcoaching\.app$/.test(email)) return "demo";
   if (FOUNDER_TEST_EMAILS.includes(email)) return "test";
+  // Domaines réservés aux tests (RFC 2606) : jamais de vraie boîte mail derrière.
+  if (/\.(test|example|invalid|localhost)$/.test(email)) return "test";
   return null;
 }
 
