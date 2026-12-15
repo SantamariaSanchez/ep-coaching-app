@@ -137,7 +137,7 @@ export async function sendMailingToClients(
   const admin = createAdminClient();
   const { data: profile } = await admin.from("profiles").select("full_name").eq("id", guard.userId).maybeSingle();
   const coachName = (profile as { full_name: string | null } | null)?.full_name ?? "Coach";
-  const brandedHtml = wrapBrandedEmail(htmlContent);
+  const brandedHtml = wrapBrandedEmail(htmlContent, { unsubscribe: true });
 
   try {
     const { recipientCount, campaignId, failedSyncCount, scheduled } = await sendCoachCampaign(

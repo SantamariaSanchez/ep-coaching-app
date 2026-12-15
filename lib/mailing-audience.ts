@@ -90,7 +90,15 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.a
 // tables + styles inline (aucun CSS externe possible dans un client mail),
 // et toujours l'identité rouge sombre "red-brume" de l'appli, jamais
 // aplatie en gris/blanc neutre.
-export function wrapBrandedEmail(bodyHtml: string): string {
+// Lien de désinscription Brevo : la balise {{ unsubscribe }} n'est remplacée
+// que dans une CAMPAGNE (sendCoachCampaign). Ne pas l'activer pour un envoi
+// transactionnel (test, 1-1, emails de service), où elle resterait en clair.
+export const BREVO_UNSUBSCRIBE_TAG = "{{ unsubscribe }}";
+
+export function wrapBrandedEmail(bodyHtml: string, opts: { unsubscribe?: boolean } = {}): string {
+  const unsubscribe = opts.unsubscribe
+    ? `<br /><a href="${BREVO_UNSUBSCRIBE_TAG}" style="color:rgba(245,237,237,0.5);text-decoration:underline;">Ne plus recevoir ces emails</a>`
+    : "";
   return `<!DOCTYPE html>
 <html>
   <body style="margin:0;padding:0;background:#0D0000;font-family:Arial,Helvetica,sans-serif;">
@@ -121,10 +129,24 @@ export function wrapBrandedEmail(bodyHtml: string): string {
       </tr>
       <tr>
         <td align="center" style="padding:4px 16px 32px;color:rgba(245,237,237,0.35);font-size:11px;letter-spacing:0.03em;">
-          EP Coaching
+          EP Coaching${unsubscribe}
         </td>
       </tr>
     </table>
   </body>
 </html>`;
+}
+
+// Utilisé par lib/brevo-mailing.ts (nettoyage des listes avant envoi) ; pur, donc testable.
+export function emailsToRemoveFromList(listEmails: string[], keepEmails: string[]): string[] {
+  const keep = new Set(keepEmails.map((e) => e.trim().toLowerCase()).filter(Boolean));
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of listEmails) {
+    const e = raw.trim().toLowerCase();
+    if (!e || keep.has(e) || seen.has(e)) continue;
+    seen.add(e);
+    out.push(raw.trim());
+  }
+  return out;
 }

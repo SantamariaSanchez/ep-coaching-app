@@ -200,7 +200,7 @@ export async function GET(req: Request) {
       OWNER_ID,
       OWNER_NAME,
       subject,
-      wrapBrandedEmail(bodyHtml),
+      wrapBrandedEmail(bodyHtml, { unsubscribe: true }),
       { type: "tous_les_membres" }
     );
     return NextResponse.json({ ok: true, ...result, subject });

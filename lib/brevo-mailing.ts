@@ -1,6 +1,6 @@
 import { isRealAccount } from "@/lib/internal-accounts";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { MAX_RECIPIENTS_PER_SEND, type MailingAudience } from "@/lib/mailing-audience";
+import { MAX_RECIPIENTS_PER_SEND, emailsToRemoveFromList, type MailingAudience } from "@/lib/mailing-audience";
 import { todayInParis } from "@/lib/dates";
 
 // Axe 2 (VISION.md) : mailing par coach — décision retenue avec
@@ -145,6 +145,47 @@ async function syncClientsToList(listId: number, clients: CoachClient[]): Promis
   return { failedEmails };
 }
 
+// Hygiène de liste : les listes Brevo ne faisaient que grossir. Un ancien
+// client, un membre qui a supprimé son compte ou un coach parti restait dans
+// la liste et recevait encore chaque campagne (dont la newsletter
+// quotidienne). Avant chaque envoi, on retire de la liste toute adresse qui
+// ne fait plus partie de l'audience calculée par l'appli.
+async function getListEmails(listId: number): Promise<string[] | null> {
+  const emails: string[] = [];
+  const limit = 500;
+  for (let offset = 0; offset < 20000; offset += limit) {
+    const res = await fetch(`${BREVO_API}/contacts/lists/${listId}/contacts?limit=${limit}&offset=${offset}`, {
+      headers: brevoHeaders(),
+    }).catch(() => null);
+    if (!res || !res.ok) return null;
+    const data = (await res.json()) as { contacts?: { email?: string }[]; count?: number };
+    const page = (data.contacts ?? []).map((c) => c.email ?? "").filter(Boolean);
+    emails.push(...page);
+    if (page.length < limit) break;
+  }
+  return emails;
+}
+
+// Renvoie le nombre d'adresses retirées, ou null si Brevo n'a pas répondu
+// (l'envoi continue alors comme avant : on ne bloque pas une campagne pour ça).
+async function pruneList(listId: number, keep: CoachClient[]): Promise<number | null> {
+  const current = await getListEmails(listId);
+  if (current === null) return null;
+  const toRemove = emailsToRemoveFromList(current, keep.map((c) => c.email));
+  let removed = 0;
+  for (let i = 0; i < toRemove.length; i += 150) {
+    const batch = toRemove.slice(i, i + 150);
+    const res = await fetch(`${BREVO_API}/contacts/lists/${listId}/contacts/remove`, {
+      method: "POST",
+      headers: brevoHeaders(),
+      body: JSON.stringify({ emails: batch }),
+    }).catch(() => null);
+    if (!res || !res.ok) return removed > 0 ? removed : null;
+    removed += batch.length;
+  }
+  return removed;
+}
+
 // Nombre réel de contacts dans la liste Brevo au moment de l'envoi — la
 // vérité terrain, plutôt que de recompter nous-mêmes qui a été synchronisé
 // avec succès (ça inclut aussi les contacts déjà présents d'un envoi
@@ -250,6 +291,8 @@ export async function sendCoachCampaign(
         `Trop de destinataires (${clientsToSync.length}, max ${MAX_RECIPIENTS_PER_SEND} par envoi). Le compte Brevo est sur le plan gratuit, partagé avec les emails critiques de l'app.`
       );
     }
+    const pruned = await pruneList(listId, clientsToSync);
+    if (pruned === null) console.warn(`[mailing] nettoyage de la liste Brevo ${listId} impossible, envoi maintenu`);
     const { failedEmails } = await syncClientsToList(listId, clientsToSync);
     failedSyncCount = failedEmails.length;
     fallbackCount = clientsToSync.length - failedEmails.length;
