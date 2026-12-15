@@ -13,16 +13,16 @@ export const SHOWCASE_URL = "https://santamariasanchez.github.io/EPCoaching/";
 // Nom public : « Emmanuel Santamaria Sanchéz » (avec l'accent). Le nom légal
 // n'apparaît que dans les mentions légales, CGU, CGV et factures.
 // Faits publics (2026-11-16, demande d'Emmanuel : être trouvé sur son nom,
-// « Emmanuel Peccoux » compris, et qu'on sache qu'il est colombien, a 17 ans,
-// vit à Annecy et part bientôt à Paris).
+// « Emmanuel Peccoux » compris, et qu'on sache qu'il est colombien, vit à
+// Annecy et part bientôt à Paris). Âge retiré le 15/12/2026 : la page Notion
+// « Personal brand Emmanuel » interdit de le mentionner, nulle part.
 export const FOUNDER = {
   name: "Emmanuel Santamaria Sanchéz",
   alternateName: ["Emmanuel Santamaria Sanchez", "Emmanuel Santamaria", "Santamaria Sanchéz", "Santamaria Sanchez", "Emmanuel Peccoux", "Peccoux Emmanuel"],
   jobTitle: "Coach sportif en musculation et nutrition, fondateur d'EP Coaching",
-  age: 17,
   birthPlace: { city: "Girardota", region: "Antioquia", country: "Colombie", countryCode: "CO" },
   nextCity: "Paris",
-  bio: "Coach sportif de 17 ans né à Girardota (Colombie), basé à Annecy et bientôt à Paris. Il aide les débutantes à perdre du gras et à atteindre leurs objectifs en 6 mois.",
+  bio: "Coach sportif né à Girardota (Colombie), basé à Annecy et bientôt à Paris. Il aide les débutantes à perdre du gras et à atteindre leurs objectifs en 6 mois.",
 };
 
 export const PLACE = {
@@ -121,14 +121,13 @@ export function entityGraph(extra: object[] = []) {
         url: SITE_URL,
         inLanguage: "fr-FR",
         description:
-          "Appli de coaching sportif : programme de musculation, plan nutrition, bilans, messagerie avec le coach et suivi des progrès. Pour les coachs : suivi de leurs propres clients, contenu, ventes et équipe.",
+          "Appli de coaching sportif : programme de musculation, plan nutrition, bilans, messagerie avec le coach et suivi des progrès.",
         featureList: APP_FEATURES,
-        // Seuls prix publics (grille 2026-09-16) : appli gratuite pour
-        // commencer, formules coach Standard et Premium.
+        // Site public = coaching B2C (décision Notion 15/12/2026) : les
+        // formules pour coachs ne sont plus annoncées ici, seul l'accès
+        // gratuit pour commencer.
         offers: [
           { "@type": "Offer", name: "Accès gratuit", price: "0", priceCurrency: "EUR" },
-          { "@type": "Offer", name: "Coach Standard", price: "20", priceCurrency: "EUR", category: "Abonnement mensuel, sans engagement" },
-          { "@type": "Offer", name: "Coach Premium", price: "200", priceCurrency: "EUR", category: "Abonnement mensuel, sans engagement" },
         ],
         publisher: { "@id": `${SITE_URL}/#entreprise` },
       },

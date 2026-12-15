@@ -45,7 +45,6 @@ export default function PublicPage({
           <Link href="/ressources" style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "none" }}>Guides gratuits</Link>
           <Link href="/coachs" style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "none" }}>Les coachs</Link>
           <Link href="/outils" style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "none" }}>Calculateurs gratuits</Link>
-          <Link href="/carrieres" style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "none" }}>Tu es coach ?</Link>
           <a href={SHOWCASE_URL} target="_blank" rel="noopener" style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "none" }}>Le site EP Coaching</a>
         </nav>
       </article>

@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 // pertinente pour une recherche sur son nom propre.
 const TITLE = "Emmanuel Santamaria Sanchéz, coach EP Coaching";
 const DESCRIPTION =
-  "Qui t'accompagne chez EP Coaching : Emmanuel Santamaria Sanchéz, coach en bodybuilding et coach pour les coachs, et sur quoi il peut t'aider.";
+  "Qui t'accompagne chez EP Coaching : Emmanuel Santamaria Sanchéz, coach en musculation et nutrition, et sur quoi il peut t'aider.";
 
 export const metadata: Metadata = {
   title: TITLE,

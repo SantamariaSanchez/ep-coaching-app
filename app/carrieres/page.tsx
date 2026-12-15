@@ -24,6 +24,9 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/carrieres" },
+  // Hors du parcours public B2C (décision Notion 15/12/2026) : la page reste
+  // accessible par lien direct, mais n'est plus indexée ni dans le sitemap.
+  robots: { index: false, follow: true },
   openGraph: { url: "/carrieres", title: TITLE, description: DESCRIPTION },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };

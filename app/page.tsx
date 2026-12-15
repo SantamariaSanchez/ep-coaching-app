@@ -16,7 +16,6 @@ import InstallAppHint from "@/components/ui/InstallAppHint";
 import NewsletterSignupForm from "@/components/newsletter/NewsletterSignupForm";
 import SocialAuthButtons from "@/components/auth/SocialAuthButtons";
 import AppMock from "@/components/landing/AppMock";
-import { COACH_PLATFORM_PLANS, COACH_PLAN_DETAILS, COACH_TESTER_PLAN } from "@/lib/coach-platform-plan";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/brand-links";
 import { entityGraph, faqNode, SHOWCASE_URL } from "@/lib/seo-entity";
 import { FREE_TIER_DAYS } from "@/lib/free-tier";
@@ -24,7 +23,7 @@ import "./landing.css";
 
 const TITLE = "EP Coaching : coach sportif à Annecy et en ligne, appli musculation et nutrition";
 const DESCRIPTION =
-  "EP Coaching aide les débutantes à perdre du gras et atteindre leurs objectifs en 6 mois : programme sur mesure, alimentation sans privation, check-in chaque semaine et suivi dans l'appli. 60 jours gratuits, audit offert.";
+  "EP Coaching aide les débutantes à perdre du gras et atteindre leurs objectifs en 6 mois : programme sur mesure, alimentation sans privation, check-in chaque semaine et suivi dans l'appli. 60 jours gratuits, Audit Stratégique de 30 minutes sans frais.";
 
 // Sans openGraph/twitter dédiés ici, un partage de la page d'accueil (lien
 // en bio Instagram, la destination la plus partagée du site) retombait sur
@@ -97,7 +96,7 @@ const FAQS = [
   },
   {
     q: "Qui est Emmanuel Santamaria Sanchéz ?",
-    a: "Emmanuel Santamaria Sanchéz est le fondateur d'EP Coaching, coach sportif de 17 ans né à Girardota en Colombie, basé à Annecy et bientôt à Paris. Il aide les débutantes à perdre du gras en 6 mois.",
+    a: "Emmanuel Santamaria Sanchéz est le fondateur d'EP Coaching, coach sportif né à Girardota en Colombie, basé à Annecy et bientôt à Paris. Il aide les débutantes à perdre du gras en 6 mois.",
   },
   {
     q: "Où est basé EP Coaching ?",
@@ -108,8 +107,8 @@ const FAQS = [
     a: `EP Coaching inclut ${FEATURES.filter((f) => !f.title.includes("à venir")).map((f) => f.title.toLowerCase()).join(", ")}.`,
   },
   {
-    q: "EP Coaching existe-t-il pour les coachs sportifs ?",
-    a: "Oui. Un coach suit ses propres clients dans l'appli EP Coaching : accès gratuit en échange de ses retours, ou formule Standard à 20 € par mois et Premium à 200 € par mois, sans engagement et sans limite de clients.",
+    q: "C'est quoi l'Audit Stratégique ?",
+    a: "Un appel de 30 minutes en visio avec Emmanuel, sans frais. On regarde ta situation, tes objectifs, ton alimentation et ton entraînement, et tu repars avec tes priorités et les premières étapes, que tu continues avec lui ou seule.",
   },
   {
     q: "Comment rejoindre EP Coaching ?",
@@ -128,8 +127,6 @@ const BENEFITS = [
   { n: "05", t: "Tu comprends chaque choix", d: "Des guides simples, expliqués pour débuter." },
   { n: "06", t: "Une communauté qui avance", d: "Victoires et questions, sans pression." },
 ] as const;
-
-const PLAN_PICKS = { standard: [0, 1, 2], premium: [0, 3, 4] } as const;
 
 const AUDIT_URL = "https://calendly.com/peccoux-manu/audit-strategique";
 
@@ -159,7 +156,7 @@ const ROWS = [
   { img: "entrainement", alt: "Écran Mon programme de l'appli EP Coaching", kicker: "Entraînement", t: "La séance du jour, prête à lancer", d: "Tu notes chaque série, ton logbook se remplit tout seul.", pts: ["Adapté à ton niveau", "Exercices expliqués"] },
   { img: "nutrition", alt: "Écran Nutrition de l'appli EP Coaching", kicker: "Nutrition", t: "Manger à ta faim, et perdre du gras", d: "Des repas que tu aimes déjà, calculés pour toi.", pts: ["Pas besoin de tout peser", "Un repas raté ? Le suivant s'adapte"] },
   { img: "road-map", alt: "Écran Road Map de l'appli EP Coaching", kicker: "Roadmap", t: "Six mois, découpés en étapes", d: "Tu sais où tu en es et ce qui vient ensuite.", pts: ["Tendance sur plusieurs semaines", "Ajustée à chaque check-in"] },
-  { img: "messages", alt: "Écran Messages avec le coach dans l'appli EP Coaching", kicker: "Ton coach", t: "Quelqu'un te répond, vraiment", d: "Check-in chaque semaine, corrections en vidéo.", pts: ["Réponse à toute heure"] },
+  { img: "messages", alt: "Écran Messages avec le coach dans l'appli EP Coaching", kicker: "Ton coach", t: "Quelqu'un te répond, vraiment", d: "Check-in chaque semaine, corrections en vidéo.", pts: ["Tes questions directement dans l'appli"] },
 ] as const;
 
 function GoogleAppleCta({ coach = false }: { coach?: boolean }) {
@@ -195,7 +192,6 @@ export default async function HomePage() {
             <a href="#comment">Comment ça marche</a>
             <a href="#demo">L&apos;appli</a>
             <a href="#coaching">Coaching</a>
-            <a href="#coachs">Pour les coachs</a>
             <a href="#faq">Questions</a>
           </nav>
           <div className="lp-header-actions">
@@ -226,21 +222,20 @@ export default async function HomePage() {
             </p>
             <div className="lp-hero-actions animate-fade-up stagger-2">
               <Link href="/auth/client" className="lp-btn lp-btn--primary lp-btn--lg">Commencer gratuitement</Link>
-              <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--ghost lp-btn--lg">Réserver mon audit offert</a>
+              <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--ghost lp-btn--lg">Réserver mon Audit Stratégique</a>
             </div>
-            <p className="lp-hero-note animate-fade-up stagger-2">60 jours gratuits · sans carte bancaire · audit de 30 min en tête-à-tête</p>
+            <p className="lp-hero-note animate-fade-up stagger-2">60 jours gratuits · sans carte bancaire · Audit Stratégique de 30 min, sans frais</p>
             <p className="lp-already animate-fade-up stagger-2">
               <Link href="/diagnostic">Tu sais pas ce qui te bloque ? Fais le diagnostic gratuit</Link>
             </p>
             <div className="lp-hero-mobile animate-fade-up stagger-2">
               <GoogleAppleCta />
               <p className="lp-already">
-                <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer">Réserver mon audit gratuit de 30 minutes</a>
+                <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer">Réserver mon Audit Stratégique (30 min)</a>
               </p>
               <p className="lp-already">
                 Déjà un compte ? <Link href="/auth/client?mode=login">Se connecter</Link>
               </p>
-              <Link href="/auth/coach" className="lp-coach-link">Tu es coach ? Ouvre ton espace gratuit</Link>
             </div>
           </div>
         </section>
@@ -340,55 +335,14 @@ export default async function HomePage() {
           <div className="lp-offer lp-reveal">
             <div>
               <h2 id="lp-coaching" className="lp-h2">Six mois avec un coach</h2>
-              <p className="lp-lead">On commence par un audit de 30 minutes, offert.</p>
+              <p className="lp-lead">On commence par un Audit Stratégique de 30 minutes, sans frais.</p>
               <div className="lp-hero-actions lp-hero-actions--left">
-                <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--primary lp-btn--lg">Réserver mon audit offert</a>
+                <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--primary lp-btn--lg">Réserver mon Audit Stratégique</a>
               </div>
             </div>
             <ul className="lp-offer-list">
-              {["Programme, diète et roadmap faits pour toi", "Un check-in chaque semaine, photos et corrections vidéo", "Un suivi à toute heure", "7 formats de live à réserver", "5 formations", "Toute l'appli EP Coaching"].map((x) => <li key={x}>{x}</li>)}
+              {["Programme, diète et roadmap faits pour toi", "Un check-in chaque semaine, photos et corrections vidéo", "Tes questions à ton coach dans l'appli", "Les formations dès leur sortie", "Toute l'appli EP Coaching"].map((x) => <li key={x}>{x}</li>)}
             </ul>
-          </div>
-        </section>
-
-        {/* ── Pour les coachs : les offres réelles, depuis la source unique ── */}
-        <section id="coachs" className="lp-wrap lp-section" aria-labelledby="lp-coach">
-          <div className="lp-reveal">
-            <h2 id="lp-coach" className="lp-h2">Tu es coach ? Suis tous tes clients au même endroit</h2>
-            <p className="lp-lead">
-              Gratuit pour les membres. Pour les coachs : un accès gratuit en échange de tes retours, ou une formule sans engagement et sans limite de clients.
-            </p>
-          </div>
-          <div className="lp-plans">
-            <article className="lp-plan lp-reveal">
-              <h3>{COACH_TESTER_PLAN.label}</h3>
-              <p className="lp-price">0 € <small>/ mois</small></p>
-              <p>{COACH_TESTER_PLAN.sublabel}.</p>
-              <ul>
-                <li>Suivi de tes clients dans l&apos;appli</li>
-                <li>Clients illimités</li>
-                <li>Sans carte bancaire</li>
-              </ul>
-              <Link href="/auth/coach" className="lp-btn lp-btn--ghost">Ouvrir mon espace coach</Link>
-            </article>
-            {COACH_PLATFORM_PLANS.map((plan) => {
-              const d = COACH_PLAN_DETAILS[plan.id];
-              const picks = PLAN_PICKS[plan.id].map((n) => d.includes[n]?.title).filter(Boolean);
-              const hi = plan.id === "premium";
-              return (
-                <article key={plan.id} className={`lp-plan lp-reveal${hi ? " lp-plan--hi" : ""}`}>
-                  {d.badge && <span className="lp-badge">{d.badge}</span>}
-                  <h3>{plan.label}</h3>
-                  <p className="lp-price">{plan.amount} € <small>/ mois</small></p>
-                  <p>{d.promise}</p>
-                  <ul>
-                    {d.includesIntro && <li>{d.includesIntro.replace(/\s*:\s*$/, "")}</li>}
-                    {picks.map((t) => <li key={t}>{t}</li>)}
-                  </ul>
-                  <Link href="/auth/coach" className={`lp-btn ${hi ? "lp-btn--primary" : "lp-btn--ghost"}`}>{d.ctaLabel}</Link>
-                </article>
-              );
-            })}
           </div>
         </section>
 
@@ -427,10 +381,10 @@ export default async function HomePage() {
         <section className="lp-wrap lp-section" aria-labelledby="lp-final">
           <div className="lp-final lp-reveal">
             <h2 id="lp-final" className="lp-h2" style={{ marginBottom: 6 }}>Cette fois, on le fait bien</h2>
-            <p className="lp-lead" style={{ margin: "0 auto" }}>60 jours gratuits, sans carte. Ou un audit de 30 minutes offert.</p>
+            <p className="lp-lead" style={{ margin: "0 auto" }}>60 jours gratuits, sans carte. Ou un Audit Stratégique de 30 minutes, sans frais.</p>
             <div className="lp-hero-actions lp-final-desk">
               <Link href="/auth/client" className="lp-btn lp-btn--primary lp-btn--lg">Commencer gratuitement</Link>
-              <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--ghost lp-btn--lg">Réserver mon audit offert</a>
+              <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--ghost lp-btn--lg">Réserver mon Audit Stratégique</a>
             </div>
             <div className="lp-final-mobile"><GoogleAppleCta /></div>
           </div>
@@ -450,7 +404,6 @@ export default async function HomePage() {
               <Link href="/ressources">Guides gratuits</Link>
               <Link href="/outils">Calculateurs</Link>
               <Link href="/coachs">Les coachs</Link>
-              <Link href="/carrieres">Carrières</Link>
               <a href={SHOWCASE_URL} target="_blank" rel="noopener">Le site EP Coaching</a>
             </nav>
             <nav aria-label="Informations légales">

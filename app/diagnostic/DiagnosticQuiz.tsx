@@ -183,7 +183,7 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
                 30 minutes en visio, offertes. On regarde où t&apos;en es, ce qui te bloque, et tu repars avec ta roadmap, que tu bosses avec moi ou pas.
               </p>
               <a href={auditHref()} className="ep-btn-primary" style={{ height: 46, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}>
-                Réserver mon audit offert
+                Réserver mon Audit Stratégique
               </a>
             </div>
           )}

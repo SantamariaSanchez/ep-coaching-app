@@ -9,7 +9,7 @@ import { SANTAMARIA_SOCIALS } from "@/lib/brand-links";
 
 const TITLE = "Emmanuel Santamaria Sanchéz, coach sportif et fondateur d'EP Coaching";
 const DESCRIPTION =
-  "Coach sportif de 17 ans né à Girardota en Colombie, basé à Annecy et bientôt à Paris, fondateur d'EP Coaching et de son appli.";
+  "Coach sportif né à Girardota en Colombie, basé à Annecy et bientôt à Paris, fondateur d'EP Coaching et de son appli.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -43,7 +43,7 @@ export default function AProposPage() {
     <PublicPage
       eyebrow="À propos"
       title="Emmanuel Santamaria Sanchéz, coach sportif et fondateur d'EP Coaching"
-      intro="17 ans, né à Girardota en Colombie, coach à Annecy et bientôt à Paris. J'aide les débutantes à perdre du gras et à atteindre leurs objectifs en 6 mois."
+      intro="Né à Girardota en Colombie, coach à Annecy et bientôt à Paris. J'aide les débutantes à perdre du gras et à atteindre leurs objectifs en 6 mois."
       jsonLd={entityGraph([
         { "@type": "AboutPage", name: TITLE, url: `${SITE_URL}/a-propos`, about: { "@id": `${SITE_URL}/a-propos#fondateur` } },
         breadcrumbNode([
@@ -55,7 +55,7 @@ export default function AProposPage() {
     >
       <Section title="Mon parcours">
         <p>
-          Je suis né à Girardota, en Colombie. J&apos;ai 17 ans, je vis à Annecy et je pars bientôt à Paris.
+          Je suis né à Girardota, en Colombie. Je vis à Annecy et je pars bientôt à Paris.
         </p>
       </Section>
       <Section title="Ma méthode">
@@ -67,8 +67,7 @@ export default function AProposPage() {
       <Section title="EP Coaching, né à Annecy">
         <p>
           EP Coaching est né à Annecy, en Haute-Savoie. Aujourd&apos;hui c&apos;est un accompagnement en ligne et une appli qui
-          réunit tout : entraînement, nutrition, bilans, messages avec ton coach. Pour les coachs, la même appli sert à suivre
-          leurs clients et à développer leur activité. Si tu es à Annecy ou autour, voir aussi{" "}
+          réunit tout : entraînement, nutrition, bilans, messages avec ton coach. Si tu es à Annecy ou autour, voir aussi{" "}
           <Link href="/coach-sportif-annecy" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>
             coach sportif à Annecy
           </Link>
