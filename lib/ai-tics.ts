@@ -94,6 +94,15 @@ const PATTERNS: Pattern[] = [
     re: /\ble plus fou,? c['’]est\b|\bc['’]est dingue\b/gi,
     why: "« Le plus fou, c'est » / « c'est dingue » : formule d'IA pour relancer, raconte directement la suite",
   },
+  // Moule « je garde ou je vire » (2026-12-15, Emmanuel : « c'est en parlant
+  // d'un employé, j'ai pas d'employé ! Réfléchis plus »). Chez Marvin, on
+  // garde ou on vire un salarié : la situation n'existe ni pour Emmanuel ni
+  // pour une débutante, la transposer à des exercices ou des aliments sonne
+  // faux. On garde le principe du verdict par cas, avec des mots de la salle.
+  {
+    re: /\bje garde ou je vire\b|\bje vire\b(?:\s+direct)?|\bje garde totalement\b/gi,
+    why: "« Je garde / je vire » : moule de Marvin pensé pour un employé, Emmanuel n'en a pas. Donne le verdict avec des mots de la salle (« tu le gardes », « tu l'enlèves », « tu le fais », « tu le laisses »)",
+  },
   {
     re: /\breste sous cette vid[ée]o\b/gi,
     why: "« Reste sous cette vidéo » : consigne lourde dans le CTA, garde un seul geste (commente le mot)",

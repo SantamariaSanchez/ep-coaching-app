@@ -28,6 +28,9 @@ test("tics d'IA : les tournures signalées par Emmanuel sont trouvées", () => {
     "Ça brûle.\nMaintenant, tu veux perdre du gras.",
     "Mais le plus fou, c'est que ça marche.",
     "Commente 762, reste sous cette vidéo et je t'envoie le guide.",
+    "Tes abdos pour perdre ton ventre, je garde ou je vire ?",
+    "Cent crunchs tous les soirs. Non, je vire. Je vire direct.",
+    "Ta charge qui monte. Je garde totalement.",
   ];
   for (const c of cas) assert.ok(findAiTics(c).length > 0, c);
 });
@@ -37,6 +40,8 @@ test("tics d'IA : une phrase normale passe", () => {
     "Ouvre ton logbook et regarde ta dernière séance.",
     "Si tu te balances pour monter la charge, enlève du poids.",
     "Ce n'est pas grave.",
+    "Tu le gardes, et tu enlèves le reste.",
+    "Je garde mes notes dans mon logbook.",
     "Tu manges à ta faim, avec des protéines à chaque repas.",
     "C'est pas magique. Il faut du temps.",
     "Le legging que t'osais pas mettre au début, si aujourd'hui tu le mets, c'est que t'as pris confiance.",
