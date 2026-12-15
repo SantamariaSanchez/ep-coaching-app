@@ -30,7 +30,8 @@ const PATTERNS: Pattern[] = [
   },
   {
     // « … n'est pas X. C'est Y. » sur deux phrases.
-    re: /\bn['’]est pas\b[^.!?\n]{1,60}[.!]\s+(?:C['’]est|Ce sont)\b/g,
+    // Aussi à l'oral : « c'est pas une soirée. C'est les dix jours… » (15/12/2026).
+    re: /\b(?:n['’]est|[cC]['’]est) pas\b[^.!?\n]{1,60}[.!]\s+(?:C['’]est|Ce sont)\b/g,
     why: "« X n'est pas Y. C'est Z. » : tournure d'IA, absente des transcripts",
   },
   {

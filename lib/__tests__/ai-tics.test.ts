@@ -60,3 +60,15 @@ test("tics d'IA : le refus dit quoi réécrire et que rien n'est enregistré", (
   assert.match(msg, /transcripts/);
   assert.match(msg, /Rien n'a été enregistré/);
 });
+
+test("tics d'IA : « c'est pas X. C'est Y. » à l'oral, sur deux phrases", () => {
+  for (const t of [
+    "Ce qui compte, c'est pas une soirée. C'est les dix jours de picorage autour.",
+    "C'est pas la machine. C'est ton réglage.",
+    "Ce que je te demande, c'est pas de te lever à huit heures. C'est deux trucs tout bêtes.",
+  ]) assert.ok(findAiTics(t).length > 0, t);
+  for (const t of [
+    "C'est pas grave. Tu reprends demain.",
+    "C'est pas facile au début. Tu notes tout dans ton logbook.",
+  ]) assert.equal(findAiTics(t).length, 0, t);
+});
