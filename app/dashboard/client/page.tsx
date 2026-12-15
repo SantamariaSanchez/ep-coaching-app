@@ -95,6 +95,8 @@ export default async function ClientDashboard({
           locale={locale}
           askFeedback={askFeedback}
           firstMonth={firstMonth}
+          appSetup={appSetup}
+          prefs={preferences}
         />
       </>
     );
@@ -104,7 +106,7 @@ export default async function ClientDashboard({
   // fois, avant de voir le dashboard coaché — remplace l'ancien passage par
   // formulaire externe + email, les réponses vont directement dans sa fiche.
   // Fiche lue en même temps que le reste (perf 2026-10-13), redirection juste après.
-  const [intake, thisWeekCheckin, latestNote, victoryPostedThisWeek, activityStreak, periodLogsCount, trialDaysLeft, appSetup] = await Promise.all([
+  const [intake, thisWeekCheckin, latestNote, victoryPostedThisWeek, activityStreak, periodLogsCount, trialDaysLeft, appSetup, preferences] = await Promise.all([
     getClientIntake(user.id),
     getThisWeekCheckin(user.id),
     getLatestCoachNote(user.id),
@@ -131,6 +133,7 @@ export default async function ClientDashboard({
     // classique, pas d'essai en cours) — juste une lecture ciblée en plus.
     getTrialDaysLeft(user.id),
     getAppSetup(user.id),
+    getMemberPreferences(user.id).catch(() => null),
   ]);
   if (!intake) redirect("/onboarding/intake");
 
@@ -167,6 +170,7 @@ export default async function ClientDashboard({
         day={day}
         checklist={checklist}
         firstMonth={firstMonth}
+        prefs={preferences}
       />
     </>
   );

@@ -116,6 +116,8 @@ export default async function ClientPreviewPage({
           show={{ nutrition: isOn(appSetup, "nutrition"), entrainement: isOn(appSetup, "entrainement") }}
           day={day}
           locale={locale}
+          appSetup={appSetup}
+          prefs={preferences}
           preview
         />
       );

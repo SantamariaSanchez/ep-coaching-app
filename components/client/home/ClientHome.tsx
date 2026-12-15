@@ -2,7 +2,10 @@ import { getT } from "@/lib/i18n-server";
 import AppFeedbackCard from "@/components/client/AppFeedbackCard";
 import { intlLocale, type Locale } from "@/lib/i18n";
 import { INSTAGRAM_URL } from "@/lib/brand-links";
-import { isOn, type AppSetup } from "@/lib/app-setup";
+import { hiddenSegments, isOn, type AppSetup } from "@/lib/app-setup";
+import { derivePersona } from "@/lib/persona";
+import { homeQuickActions, type HomeActionIcon } from "@/lib/home-actions";
+import type { MemberPreferences } from "@/lib/personalization";
 import Link from "next/link";
 import type { Profile } from "@/utils/auth";
 import type { CheckIn } from "@/utils/checkins";
@@ -24,6 +27,8 @@ import {
   Dumbbell, Apple, Trophy, HelpCircle, BookOpen, Crown, GraduationCap,
   Map, ClipboardCheck, Image as ImageIcon, UtensilsCrossed, Video, Lightbulb, Sunrise, CheckCircle2, Circle,
   Gift, Award, MessageCircle, LineChart, Plus,
+  Medal, HeartHandshake, Activity, HeartPulse, Footprints, ShoppingBasket, CalendarDays,
+  type LucideIcon,
 } from "lucide-react";
 
 // Accueil « Aujourd'hui » de l'espace client (gratuit et coaché), rendu à
@@ -47,16 +52,25 @@ const SHORTCUTS = [
   { href: "/dashboard/client/live", icon: Video, label: "Lives" },
 ];
 
-// Actions rondes sous l'en-tête : les gestes du quotidien (voir HomeSignature).
-function quickActions(show: { nutrition: boolean; entrainement: boolean }, coached: boolean): QuickActionItem[] {
-  const C = "/dashboard/client";
-  return [
-    show.entrainement ? { href: `${C}/logbook`, label: "Séance", icon: Plus, primary: true } : null,
-    show.nutrition ? { href: `${C}/nutrition`, label: "Repas", icon: UtensilsCrossed, primary: !show.entrainement } : null,
-    { href: `${C}/bilan`, label: "Bilan", icon: ClipboardCheck },
-    coached ? { href: `${C}/messages`, label: "Coach", icon: MessageCircle } : { href: `${C}/progress`, label: "Progrès", icon: LineChart },
-    !show.entrainement || !show.nutrition ? { href: `${C}/photos`, label: "Photos", icon: ImageIcon } : null,
-  ].filter((x): x is QuickActionItem => x !== null).slice(0, 4);
+// Actions rondes sous l'en-tête : les gestes du quotidien (voir HomeSignature),
+// choisis d'après le profil de la personne (lib/home-actions.ts).
+const ACTION_ICONS: Record<HomeActionIcon, LucideIcon> = {
+  plus: Plus, utensils: UtensilsCrossed, clipboard: ClipboardCheck, message: MessageCircle,
+  chart: LineChart, photo: ImageIcon, trophy: Trophy, medal: Medal, heart: HeartHandshake,
+  activity: Activity, heartpulse: HeartPulse, footprints: Footprints, basket: ShoppingBasket,
+  lightbulb: Lightbulb, calendar: CalendarDays,
+};
+
+function quickActions(
+  show: { nutrition: boolean; entrainement: boolean },
+  coached: boolean,
+  setup: AppSetup | null | undefined,
+  prefs: MemberPreferences | null | undefined,
+): QuickActionItem[] {
+  const focus = setup || prefs ? derivePersona({ role: "client", setup: setup ?? null, prefs: prefs ?? null }).focus : null;
+  return homeQuickActions({ focus, show, coached, hidden: hiddenSegments(setup ?? null, "client") }).map((a) => ({
+    href: a.href, label: a.label, icon: ACTION_ICONS[a.icon], primary: a.primary,
+  }));
 }
 
 // ── Free-tier welcome guide ──────────────────────────────────────────────────
@@ -345,6 +359,8 @@ export async function WelcomeGuide({
   show,
   day,
   locale,
+  appSetup = null,
+  prefs = null,
   preview = false,
   quick = null,
   quickAction,
@@ -365,6 +381,9 @@ export async function WelcomeGuide({
   show: { nutrition: boolean; entrainement: boolean };
   day: HomeDayData;
   locale: Locale;
+  /** Réglages Mon appli et préférences : choisissent les actions rondes. */
+  appSetup?: AppSetup | null;
+  prefs?: MemberPreferences | null;
   /** Aperçu coach : aucune lecture côté navigateur (elle serait celle du coach). */
   preview?: boolean;
 }) {
@@ -386,7 +405,7 @@ export async function WelcomeGuide({
         tools={<HomeHeaderTools />}
       />
 
-      <QuickActions items={quickActions(show, hasCoach)} />
+      <QuickActions items={quickActions(show, hasCoach, appSetup, prefs)} />
 
       {!hasCoach && <NoCoachBanner />}
       {hasCoach && !preview && <StagnationBanner />}
@@ -559,6 +578,7 @@ export async function CoachedHome({
   locale,
   day,
   checklist = [],
+  prefs = null,
   preview = false,
   quick = null,
   quickAction,
@@ -579,6 +599,7 @@ export async function CoachedHome({
   day: HomeDayData;
   /** Checklist de départ (premières semaines seulement, sinon vide). */
   checklist?: OnboardingChecklistItem[];
+  prefs?: MemberPreferences | null;
   /** Aperçu coach : rien ne se recharge ni ne s'écrit. */
   preview?: boolean;
 }) {
@@ -613,7 +634,7 @@ export async function CoachedHome({
         tools={<HomeHeaderTools />}
       />
 
-      <QuickActions items={quickActions({ entrainement: showTraining, nutrition: showNutrition }, true)} />
+      <QuickActions items={quickActions({ entrainement: showTraining, nutrition: showNutrition }, true, appSetup, prefs)} />
 
       {/* Grand écran : la journée à gauche, séance, nutrition et à faire à
           droite. Téléphone : dans l'ordre de lecture. */}
