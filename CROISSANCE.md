@@ -35,7 +35,7 @@ pas l'app pour l'app.
 `/bio` a existé un temps (calculateurs + icône Instagram en pied de page)
 puis a été corrigée une première fois (calculateurs retirés, icône
 Instagram remplacée par un lien WhatsApp réel, `lib/brand-links.ts` →
-`https://wa.me/33766834777`). Retour direct ensuite : "en vrai la page de
+`https://wa.me/33672469085`). Retour direct ensuite : "en vrai la page de
 base c'est un peu déjà la même chose... on va rester sur la page de base
 mais améliore-la pour augmenter le taux d'inscription". Décision : le lien
 en bio Instagram pointe vers `/` (page d'accueil), pas `/bio`. La page
@@ -137,7 +137,7 @@ Ce qui reste, hors périmètre code, tient dans les notes ci-dessous.
   visibilité reste le recrutement d'un profil growth/content (poste
   `growth-traffic-manager`/`community-manager` dans l'organigramme),
   d'où la priorité donnée à `/carrieres`.
-- `lib/brand-links.ts` : le numéro WhatsApp est réel (`33766834777`), mais
+- `lib/brand-links.ts` : le numéro WhatsApp est réel (`33672469085`), mais
   `instagram.url`/`tiktok.url` restent des espaces réservés (`ep.coaching`)
   — sans conséquence tant que `/bio` n'est pas la destination active, mais
   à corriger avant de la réutiliser un jour.

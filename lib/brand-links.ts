@@ -26,9 +26,10 @@ export const BRAND_SOCIALS = {
   // Format wa.me : numéro complet, sans le "+" ni espaces (ex "33612345678"
   // pour un numéro français). Retour direct 2026-08-16 : contact humain
   // réel plutôt qu'un compte Instagram qui n'est pas le sien. Numéro
-  // fourni le 2026-08-17 (0766834777 → 33766834777 au format wa.me).
+  // fourni le 2026-08-17, remplacé le 2026-12-15 par le nouveau numéro
+  // (06 72 46 90 85 → 33672469085 au format wa.me).
   whatsapp: {
-    url: "https://wa.me/33766834777",
+    url: "https://wa.me/33672469085",
   },
 } as const;
 
