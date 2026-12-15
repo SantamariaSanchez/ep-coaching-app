@@ -5,7 +5,7 @@ import { getCommunityRecipes } from "@/utils/community-recipes";
 import { getAllFoods } from "@/utils/nutrition";
 import { getClientIntake } from "@/utils/client-intake";
 import RecipesClient from "@/components/recipes/RecipesClient";
-import { createCommunityRecipe, deleteCommunityRecipe } from "@/app/dashboard/client/recettes/actions";
+import { createCommunityRecipe, updateCommunityRecipe, deleteCommunityRecipe } from "@/app/dashboard/client/recettes/actions";
 import { createCustomFood } from "@/app/dashboard/client/nutrition/actions";
 
 export default async function CoachRecettesPage({
@@ -40,6 +40,7 @@ export default async function CoachRecettesPage({
         points={0}
         isSubscribed={false}
         createRecipe={createCommunityRecipe}
+        updateRecipe={updateCommunityRecipe}
         deleteRecipe={deleteCommunityRecipe}
         createCustomFood={createCustomFood}
         presetDiet={intake?.diet_type ?? null}

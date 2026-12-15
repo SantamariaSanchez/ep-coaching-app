@@ -72,7 +72,7 @@ export interface CommunityRecipeInput {
 
 export async function createCommunityRecipe(
   input: CommunityRecipeInput
-): Promise<{ error?: string; id?: string }> {
+): Promise<{ error?: string; id?: string; kcal?: number }> {
   try {
     // requireAuth() plutôt qu'un getUser() nu : la publication est ouverte
     // aux clients comme au coach, mais reste une écriture, donc soumise à la
@@ -102,7 +102,7 @@ export async function createCommunityRecipe(
 
     revalidatePath("/dashboard/client/recettes");
     revalidatePath("/dashboard/coach/recettes");
-    return { id: data.id };
+    return { id: data.id, kcal: r.kcal };
   } catch (e) {
     console.error("createCommunityRecipe error:", e);
     return { error: "Erreur inattendue." };
@@ -136,6 +136,62 @@ export async function deleteCommunityRecipe(id: string): Promise<{ error?: strin
     return {};
   } catch (e) {
     console.error("deleteCommunityRecipe error:", e);
+    return { error: "Erreur inattendue." };
+  }
+}
+
+// Modifier sa recette (chantier Recettes, 15/12/2026) : jusqu'ici on ne
+// pouvait que la supprimer et la republier. Réservé à l'auteur : un coach
+// modère en supprimant, il ne réécrit pas la recette d'un membre. Pas de
+// policy RLS « update » sur community_recipes : on vérifie l'auteur ici puis
+// on écrit avec le client admin, filtré sur id ET author_id.
+export async function updateCommunityRecipe(
+  id: string,
+  input: CommunityRecipeInput
+): Promise<{ error?: string; id?: string; kcal?: number; foodsKept?: boolean }> {
+  try {
+    const guard = await requireAuth();
+    if (!guard.ok) return { error: guard.error };
+
+    const admin = createAdminClient();
+    const { data: existing } = await admin
+      .from("community_recipes")
+      .select("author_id, ingredients, foods_used")
+      .eq("id", id)
+      .maybeSingle();
+    if (!existing) return { error: "Recette introuvable." };
+    if (existing.author_id !== guard.userId) {
+      return { error: "Tu ne peux modifier que tes propres recettes." };
+    }
+
+    // Les aliments réels (bouton « Loguer aujourd'hui ») ne restent valables
+    // que si la liste d'ingrédients n'a pas bougé.
+    const sameIngredients =
+      JSON.stringify((existing.ingredients ?? []).map((x: string) => x.trim()).filter(Boolean)) ===
+      JSON.stringify(input.ingredients.map((x) => x.trim()).filter(Boolean));
+    const keepFoods = sameIngredients && Array.isArray(existing.foods_used) && existing.foods_used.length > 0;
+
+    const checked = validateRecipeDraft(input, { kcalFromCatalog: keepFoods });
+    if (!checked.ok) return { error: checked.error };
+    const r = checked.value;
+
+    const { error } = await admin
+      .from("community_recipes")
+      .update({
+        ...r,
+        region: r.region || null,
+        tip: r.tip || null,
+        foods_used: keepFoods ? existing.foods_used : null,
+      })
+      .eq("id", id)
+      .eq("author_id", guard.userId);
+    if (error) return { error: "Erreur lors de l'enregistrement." };
+
+    revalidatePath("/dashboard/client/recettes");
+    revalidatePath("/dashboard/coach/recettes");
+    return { id, kcal: r.kcal, foodsKept: keepFoods };
+  } catch (e) {
+    console.error("updateCommunityRecipe error:", e);
     return { error: "Erreur inattendue." };
   }
 }

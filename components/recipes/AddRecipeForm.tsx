@@ -49,28 +49,33 @@ function Chip<T extends string>({
 export default function AddRecipeForm({
   onCreate,
   onDone,
+  initial,
 }: {
   onCreate: (input: CommunityRecipeInput) => Promise<{ error?: string; id?: string }>;
   onDone: () => void;
+  /** Recette existante à modifier : pré-remplit le formulaire. */
+  initial?: CommunityRecipeInput;
 }) {
   const t = useT();
-  const [name, setName] = useState("");
-  const [meal, setMeal] = useState<MealType>("dejeuner");
-  const [diet, setDiet] = useState<Set<Diet>>(new Set(["omnivore"]));
-  const [phases, setPhases] = useState<Set<Phase>>(new Set(["maintenance"]));
-  const [season, setSeason] = useState<Set<Season>>(new Set(["toute-saison"]));
-  const [allergens, setAllergens] = useState<Set<Allergen>>(new Set());
-  const [temp, setTemp] = useState<Temp>("chaud");
-  const [price, setPrice] = useState<1 | 2 | 3>(1);
-  const [region, setRegion] = useState("France entière");
-  const [prepMinutes, setPrepMinutes] = useState("20");
-  const [kcal, setKcal] = useState("");
-  const [protein, setProtein] = useState("");
-  const [carbs, setCarbs] = useState("");
-  const [fat, setFat] = useState("");
-  const [ingredients, setIngredients] = useState<string[]>([""]);
-  const [steps, setSteps] = useState<string[]>([""]);
-  const [tip, setTip] = useState("");
+  const editing = Boolean(initial);
+  const numStr = (n: number | undefined) => (n ? String(n) : "");
+  const [name, setName] = useState(initial?.name ?? "");
+  const [meal, setMeal] = useState<MealType>(initial?.meal ?? "dejeuner");
+  const [diet, setDiet] = useState<Set<Diet>>(new Set(initial?.diet ?? ["omnivore"]));
+  const [phases, setPhases] = useState<Set<Phase>>(new Set(initial?.phases ?? ["maintenance"]));
+  const [season, setSeason] = useState<Set<Season>>(new Set(initial?.season ?? ["toute-saison"]));
+  const [allergens, setAllergens] = useState<Set<Allergen>>(new Set(initial?.allergens ?? []));
+  const [temp, setTemp] = useState<Temp>(initial?.temp ?? "chaud");
+  const [price, setPrice] = useState<1 | 2 | 3>(initial?.price ?? 1);
+  const [region, setRegion] = useState(initial?.region ?? "France entière");
+  const [prepMinutes, setPrepMinutes] = useState(initial ? String(initial.prep_minutes) : "20");
+  const [kcal, setKcal] = useState(numStr(initial?.kcal));
+  const [protein, setProtein] = useState(numStr(initial?.protein));
+  const [carbs, setCarbs] = useState(numStr(initial?.carbs));
+  const [fat, setFat] = useState(numStr(initial?.fat));
+  const [ingredients, setIngredients] = useState<string[]>(initial?.ingredients.length ? initial.ingredients : [""]);
+  const [steps, setSteps] = useState<string[]>(initial?.steps.length ? initial.steps : [""]);
+  const [tip, setTip] = useState(initial?.tip ?? "");
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -130,7 +135,7 @@ export default function AddRecipeForm({
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 space-y-4">
       <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
-        {t("Ajouter ma recette")}
+        {editing ? t("Modifier ma recette") : t("Ajouter ma recette")}
       </p>
 
       <input
@@ -273,7 +278,7 @@ export default function AddRecipeForm({
           disabled={submitting}
           className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
         >
-          {submitting ? <Loader2 size={13} className="animate-spin" /> : t("Publier ma recette")}
+          {submitting ? <Loader2 size={13} className="animate-spin" /> : editing ? t("Enregistrer") : t("Publier ma recette")}
         </button>
         <button onClick={onDone} className="text-xs text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors">
           {t("Annuler")}
@@ -282,7 +287,7 @@ export default function AddRecipeForm({
 
       {success && (
         <div className="flex items-center gap-2 text-green-400 text-xs font-semibold">
-          <Check size={12} />{" "}{t("Recette publiée !")}
+          <Check size={12} />{" "}{editing ? t("Recette mise à jour !") : t("Recette publiée !")}
         </div>
       )}
       {error && (

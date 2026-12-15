@@ -923,6 +923,8 @@ export const EN: Record<string, string> = {
   // ── Écrans du quotidien (1) ───────────────────────────────────────────────
   "kcal": "kcal",
   "kcal (calculées si vide)": "kcal (auto if empty)",
+  "Modifier ma recette": "Edit my recipe",
+  "Recette mise à jour !": "Recipe updated!",
   "Riz, poulet, skyr...": "Rice, chicken, skyr...",
   "Chercher un aliment": "Search a food",
   "Scanner un code-barres": "Scan a barcode",

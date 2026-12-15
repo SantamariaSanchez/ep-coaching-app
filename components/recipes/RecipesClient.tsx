@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Search, Clock, MapPin, Flame, ChevronDown, X, UtensilsCrossed,
-  Plus, Heart, Trash2, Wand2, BookOpen, Lock, Sparkles, CalendarPlus, Check,
+  Plus, Heart, Trash2, Wand2, BookOpen, Lock, Sparkles, CalendarPlus, Check, Pencil,
 } from "lucide-react";
 import { hasUnlocked, FEATURE_UNLOCK_POINTS } from "@/lib/gamification-types";
 import {
@@ -198,6 +198,7 @@ function RecipeCard({
   basePath,
   canDelete,
   onDelete,
+  onEdit,
   locked,
   recommended,
   onLogToday,
@@ -208,6 +209,8 @@ function RecipeCard({
   basePath: string;
   canDelete: boolean;
   onDelete: () => void;
+  /** Fourni seulement à l'auteur de la recette. */
+  onEdit?: () => void;
   locked: boolean;
   recommended: boolean;
   /** Fourni + recipe.foodsUsed non vide = bouton "Loguer aujourd'hui" affiché. */
@@ -406,6 +409,17 @@ function RecipeCard({
               </button>
             )}
             {logError && <p className="text-[10px] text-red-400">{logError}</p>}
+            {onEdit && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEdit();
+                }}
+                className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-accent) transition-colors"
+              >
+                <Pencil size={11} />{" "}{tr("Modifier")}
+              </button>
+            )}
             {canDelete && (
               <button
                 onClick={(e) => {
@@ -434,6 +448,7 @@ export default function RecipesClient({
   points,
   isSubscribed,
   createRecipe,
+  updateRecipe,
   deleteRecipe,
   createCustomFood,
   addFoodLog,
@@ -449,7 +464,8 @@ export default function RecipesClient({
   isCoach: boolean;
   points: number;
   isSubscribed: boolean;
-  createRecipe: (input: CommunityRecipeInput) => Promise<{ error?: string; id?: string }>;
+  createRecipe: (input: CommunityRecipeInput) => Promise<{ error?: string; id?: string; kcal?: number }>;
+  updateRecipe?: (id: string, input: CommunityRecipeInput) => Promise<{ error?: string; id?: string; kcal?: number; foodsKept?: boolean }>;
   deleteRecipe: (id: string) => Promise<{ error?: string }>;
   checkGenerationQuota?: () => Promise<{ allowed: boolean; message?: string }>;
   createCustomFood: (params: {
@@ -515,6 +531,7 @@ export default function RecipesClient({
   const [foods, setFoods] = useState<Food[]>(initialFoods);
   const [tab, setTab] = useState<"bibliotheque" | "creer">("bibliotheque");
   const [showAddForm, setShowAddForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const initialRecipes: DisplayRecipe[] = [
     ...communityRecipes.map(communityToDisplay),
     ...RECIPES.map(toDisplay),
@@ -574,6 +591,8 @@ export default function RecipesClient({
       return a.name.localeCompare(b.name, "fr");
     });
   }, [recipes, search, meals, diets, phases, seasons, temps, macroProfiles, excludedAllergens, prepBuckets, budgets, isRecommended]);
+
+  const editingRecipe = editingId ? recipes.find((r) => r.id === editingId) ?? null : null;
 
   const recommendedCount = isCoach ? 0 : filtered.filter(isRecommended).length;
 
@@ -685,7 +704,6 @@ export default function RecipesClient({
                   price: input.price,
                   region: input.region,
                   prep_minutes: input.prep_minutes,
-                  kcal: input.kcal,
                   protein: input.protein,
                   carbs: input.carbs,
                   fat: input.fat,
@@ -693,6 +711,7 @@ export default function RecipesClient({
                   ingredients: input.ingredients,
                   steps: input.steps,
                   tip: input.tip,
+                  kcal: res.kcal ?? input.kcal,
                   foods_used: input.foods_used ?? null,
                   created_at: new Date().toISOString(),
                 }),
@@ -706,6 +725,55 @@ export default function RecipesClient({
         />
       ) : (
         <>
+          {editingRecipe && updateRecipe && (
+            <div className="mb-4">
+              <AddRecipeForm
+                key={editingRecipe.id}
+                initial={{
+                  name: editingRecipe.name,
+                  meal: editingRecipe.meal,
+                  diet: editingRecipe.diet,
+                  phases: editingRecipe.phases,
+                  season: editingRecipe.season,
+                  temp: editingRecipe.temp,
+                  texture: editingRecipe.texture,
+                  price: editingRecipe.price,
+                  region: editingRecipe.region,
+                  prep_minutes: editingRecipe.prepMinutes,
+                  kcal: editingRecipe.kcal,
+                  protein: editingRecipe.protein,
+                  carbs: editingRecipe.carbs,
+                  fat: editingRecipe.fat,
+                  allergens: editingRecipe.allergens,
+                  ingredients: editingRecipe.ingredients,
+                  steps: editingRecipe.steps,
+                  tip: editingRecipe.tip,
+                }}
+                onCreate={async (input) => {
+                  const res = await updateRecipe(editingRecipe.id, input);
+                  if (!res.error) {
+                    setRecipes((prev) =>
+                      prev.map((r) =>
+                        r.id === editingRecipe.id
+                          ? {
+                              ...r,
+                              ...input,
+                              prepMinutes: input.prep_minutes,
+                              region: input.region || "France entière",
+                              kcal: res.kcal ?? input.kcal,
+                              foodsUsed: res.foodsKept ? r.foodsUsed : null,
+                            }
+                          : r
+                      )
+                    );
+                  }
+                  return res;
+                }}
+                onDone={() => setEditingId(null)}
+              />
+            </div>
+          )}
+
           {showAddForm && (
             <div className="mb-4">
               <AddRecipeForm
@@ -719,6 +787,7 @@ export default function RecipesClient({
                         author_name: "Toi",
                         author_avatar_url: null,
                         ...input,
+                        kcal: res.kcal ?? input.kcal,
                         created_at: new Date().toISOString(),
                       }),
                       ...prev,
@@ -810,6 +879,15 @@ export default function RecipesClient({
                   basePath={basePath}
                   canDelete={r.isCommunity && (r.authorId === currentUserId || isCoach)}
                   onDelete={() => handleDelete(r.id)}
+                  onEdit={
+                    updateRecipe && r.isCommunity && r.authorId === currentUserId
+                      ? () => {
+                          setShowAddForm(false);
+                          setEditingId(r.id);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }
+                      : undefined
+                  }
                   locked={!!r.exclusive && !recipesUnlocked}
                   recommended={isRecommended(r)}
                   onLogToday={!isCoach && addFoodLog ? () => handleLogRecipeToday(r) : undefined}

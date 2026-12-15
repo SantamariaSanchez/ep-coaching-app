@@ -7,7 +7,7 @@ import { getTotalPoints } from "@/lib/gamification";
 import { getClientIntake } from "@/utils/client-intake";
 import { goalToPhase } from "@/lib/recipes-data";
 import RecipesClient from "@/components/recipes/RecipesClient";
-import { createCommunityRecipe, deleteCommunityRecipe, checkRecipeGenerationQuota } from "./actions";
+import { createCommunityRecipe, updateCommunityRecipe, deleteCommunityRecipe, checkRecipeGenerationQuota } from "./actions";
 import { createCustomFood, addFoodLog } from "@/app/dashboard/client/nutrition/actions";
 
 export default async function ClientRecettesPage({
@@ -43,6 +43,7 @@ export default async function ClientRecettesPage({
         points={points}
         isSubscribed={isSubscribed(profile)}
         createRecipe={createCommunityRecipe}
+        updateRecipe={updateCommunityRecipe}
         deleteRecipe={deleteCommunityRecipe}
         checkGenerationQuota={checkRecipeGenerationQuota}
         createCustomFood={createCustomFood}
