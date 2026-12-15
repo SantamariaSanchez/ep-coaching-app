@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { getMarketingOptedOutIds } from "@/lib/email-opt-out-server";
+import { unsubscribeUrl } from "@/lib/email-unsubscribe";
+import { addUnsubscribeLink } from "@/lib/mailing-audience";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { sendPushToUser } from "@/lib/push";
 import { insertNotification } from "@/utils/insert-notification";
@@ -95,6 +98,8 @@ export async function GET(req: Request) {
   let emailed = 0;
   let skippedActive = 0;
 
+  const optedOut = await getMarketingOptedOutIds(supabase, rows.map((r) => r.id));
+
   for (const client of rows) {
     // Un membre qui vit dans l'appli n'a rien à faire dans une séquence de
     // relance : on vérifie les signaux d'activité réels avant d'écrire.
@@ -181,11 +186,11 @@ export async function GET(req: Request) {
     // L'email part même quand le push a fonctionné : sur cette séquence, le
     // contenu utile (le guide) vit dans l'email, la notification n'est qu'un
     // rappel court qui ne peut pas le porter.
-    if (client.email) {
+    if (client.email && !optedOut.has(client.id)) {
       const sent = await sendBrevoEmail({
         to: client.email,
         subject: message.subject,
-        htmlContent: message.html,
+        htmlContent: addUnsubscribeLink(message.html, unsubscribeUrl(client.id)),
       });
       if (sent) {
         emailed++;

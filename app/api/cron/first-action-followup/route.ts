@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { getMarketingOptedOutIds } from "@/lib/email-opt-out-server";
+import { unsubscribeUrl } from "@/lib/email-unsubscribe";
+import { addUnsubscribeLink } from "@/lib/mailing-audience";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { sendPushToUser } from "@/lib/push";
 import { insertNotification } from "@/utils/insert-notification";
@@ -57,6 +60,8 @@ export async function GET(req: Request) {
   let pushed = 0;
   let emailed = 0;
 
+  const optedOut = await getMarketingOptedOutIds(supabase, rows.map((r) => r.id));
+
   for (const client of rows) {
     const [workoutLogs, foodLogs, dailyLogs] = await Promise.all([
       supabase.from("workout_logs").select("id", { count: "exact", head: true }).eq("client_id", client.id),
@@ -75,11 +80,11 @@ export async function GET(req: Request) {
     const pushResult = await sendPushToUser(client.id, message.pushTitle, message.pushBody, message.pushUrl);
     if (pushResult.ok) pushed++;
 
-    if (client.email) {
+    if (client.email && !optedOut.has(client.id)) {
       const ok = await sendBrevoEmail({
         to: client.email,
         subject: message.subject,
-        htmlContent: message.html,
+        htmlContent: addUnsubscribeLink(message.html, unsubscribeUrl(client.id)),
       });
       if (ok) emailed++;
     }

@@ -2,6 +2,7 @@ import { isRealAccount } from "@/lib/internal-accounts";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { MAX_RECIPIENTS_PER_SEND, emailsToRemoveFromList, type MailingAudience } from "@/lib/mailing-audience";
 import { todayInParis } from "@/lib/dates";
+import { getMarketingOptedOutIds } from "@/lib/email-opt-out-server";
 
 // Axe 2 (VISION.md) : mailing par coach — décision retenue avec
 // l'utilisateur (2026-08-14) = segmentation par tag/liste sous le compte
@@ -211,7 +212,14 @@ export async function getCoachClientsForMailing(coachId: string): Promise<CoachC
     .eq("coach_id", coachId)
     .eq("subscription_status", "active")
     .not("email", "is", null);
-  return (data as CoachClient[]) ?? [];
+  return withoutOptedOut(admin, (data as CoachClient[]) ?? []);
+}
+
+// Personnes désinscrites des emails non essentiels : jamais dans une campagne
+// (et retirées de la liste Brevo par pruneList avant l'envoi).
+async function withoutOptedOut(admin: ReturnType<typeof createAdminClient>, people: CoachClient[]): Promise<CoachClient[]> {
+  const optedOut = await getMarketingOptedOutIds(admin, people.map((p) => p.id));
+  return optedOut.size ? people.filter((p) => !optedOut.has(p.id)) : people;
 }
 
 async function getAllMembersForMailing(): Promise<CoachClient[]> {
@@ -221,7 +229,7 @@ async function getAllMembersForMailing(): Promise<CoachClient[]> {
     .select("id, email, full_name, is_ai_coach")
     .eq("role", "client")
     .not("email", "is", null);
-  return ((data as (CoachClient & { is_ai_coach: boolean | null })[]) ?? []).filter(isRealAccount);
+  return withoutOptedOut(admin, ((data as (CoachClient & { is_ai_coach: boolean | null })[]) ?? []).filter(isRealAccount));
 }
 
 async function getAllCoachesForMailing(): Promise<CoachClient[]> {
@@ -231,7 +239,7 @@ async function getAllCoachesForMailing(): Promise<CoachClient[]> {
     .select("id, email, full_name, is_ai_coach")
     .eq("role", "coach")
     .not("email", "is", null);
-  return ((data as (CoachClient & { is_ai_coach: boolean | null })[]) ?? []).filter(isRealAccount);
+  return withoutOptedOut(admin, ((data as (CoachClient & { is_ai_coach: boolean | null })[]) ?? []).filter(isRealAccount));
 }
 
 // wrapBrandedEmail vit dans lib/mailing-audience.ts (pas ici) : c'est une

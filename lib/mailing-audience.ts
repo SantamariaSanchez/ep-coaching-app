@@ -95,10 +95,25 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.a
 // transactionnel (test, 1-1, emails de service), où elle resterait en clair.
 export const BREVO_UNSUBSCRIBE_TAG = "{{ unsubscribe }}";
 
+// Emplacement du lien de désinscription dans le pied de page : remplacé par
+// addUnsubscribeLink() pour les emails non essentiels envoyés un par un.
+export const UNSUBSCRIBE_MARKER = "<!--ep-unsubscribe-->";
+
+function unsubscribeLinkHtml(href: string): string {
+  return `<br /><a href="${href}" style="color:rgba(245,237,237,0.5);text-decoration:underline;">Ne plus recevoir ces emails</a>`;
+}
+
+/** Ajoute le lien personnel de désinscription à un email déjà habillé par wrapBrandedEmail. */
+export function addUnsubscribeLink(html: string, url: string): string {
+  const safe = url.replace(/"/g, "&quot;");
+  if (html.includes(UNSUBSCRIBE_MARKER)) return html.replace(UNSUBSCRIBE_MARKER, unsubscribeLinkHtml(safe));
+  const i = html.lastIndexOf("</body>");
+  const link = `<p style="text-align:center;font-size:11px;">${unsubscribeLinkHtml(safe).replace("<br />", "")}</p>`;
+  return i === -1 ? html + link : html.slice(0, i) + link + html.slice(i);
+}
+
 export function wrapBrandedEmail(bodyHtml: string, opts: { unsubscribe?: boolean } = {}): string {
-  const unsubscribe = opts.unsubscribe
-    ? `<br /><a href="${BREVO_UNSUBSCRIBE_TAG}" style="color:rgba(245,237,237,0.5);text-decoration:underline;">Ne plus recevoir ces emails</a>`
-    : "";
+  const unsubscribe = opts.unsubscribe ? unsubscribeLinkHtml(BREVO_UNSUBSCRIBE_TAG) : UNSUBSCRIBE_MARKER;
   return `<!DOCTYPE html>
 <html>
   <body style="margin:0;padding:0;background:#0D0000;font-family:Arial,Helvetica,sans-serif;">
