@@ -88,10 +88,6 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
       setError("Ton email est requis.");
       return;
     }
-    if (!phone.trim()) {
-      setError("Ton numéro de téléphone est requis.");
-      return;
-    }
     if (password.length < 8) {
       setError("Le mot de passe doit faire au moins 8 caractères.");
       return;
@@ -152,7 +148,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
             <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" name="email" autoComplete="email" inputMode="email" autoCapitalize="none" placeholder={t("ton@email.com")} aria-label={t("ton@email.com")} style={inputStyle} />
           </div>
           <div>
-            <label style={labelStyle}>{t("Téléphone")}</label>
+            <label style={labelStyle}>{t("Téléphone (optionnel)")}</label>
             <input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" name="tel" autoComplete="tel" inputMode="tel" placeholder="06 12 34 56 78" aria-label="Téléphone" style={inputStyle} />
           </div>
           <div>

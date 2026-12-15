@@ -3701,6 +3701,7 @@ export const EN: Record<string, string> = {
   "Changer ma photo": "Change my photo",
   "Prénom et nom": "First and last name",
   "Téléphone": "Phone",
+  "Téléphone (optionnel)": "Phone (optional)",
   "moncoaching.fr": "mycoaching.com",
   "Profil mis à jour": "Profile updated",
   "Ajouter ma recette": "Add my recipe",
