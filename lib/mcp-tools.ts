@@ -30,6 +30,7 @@ import { SCRIPT_CONTENT_MAX } from "@/lib/script-limits";
 import { getLeadMagnetTitleByAnyKeyword } from "@/lib/lead-magnets";
 import { ctaGuideRecap } from "@/lib/cta-keywords";
 import { reelTitleRefusal } from "@/lib/reel-title";
+import { daysSince, isStaleScript, SCRIPT_STALE_DAYS, staleScripts } from "@/lib/script-staleness";
 import { voiceMarkdown } from "@/lib/client-voice";
 import { getClientVoice } from "@/lib/client-voice-server";
 
@@ -113,8 +114,8 @@ export const EXTRA_TOOLS: ToolDef[] = [
   {
     name: "mes_scripts",
     roles: ["coach"],
-    description: "Scripts du Studio créatif du coach (identifiant court, statut, titre, plateforme, format de contenu, accroche). L'identifiant sert à modifier_script et publier_script.",
-    inputSchema: { type: "object", properties: { statut: { type: "string", enum: ["a_tourner", "tourne", "publie"] }, nombre: { type: "number" } } },
+    description: "Scripts du Studio créatif du coach (identifiant court, statut, titre, plateforme, format de contenu, accroche). L'identifiant sert à modifier_script et publier_script. Un script « à tourner » inchangé depuis 4 jours est marqué « À CORRIGER » : s'il n'a pas été tourné, c'est qu'il n'est pas assez bon, on le réécrit en priorité. a_corriger: true ne liste que ceux-là, du plus ancien au plus récent.",
+    inputSchema: { type: "object", properties: { statut: { type: "string", enum: ["a_tourner", "tourne", "publie"] }, nombre: { type: "number" }, a_corriger: { type: "boolean", description: "Seulement les scripts à tourner inchangés depuis 4 jours, les plus anciens d'abord" } } },
   },
   {
     name: "plan_de_tournage",
@@ -458,15 +459,22 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const limit = numArg(args.nombre, 1, 200) ?? 50;
       const base = "id, title, hook, status, platform, pillar, updated_at";
       const query = (cols: string) => {
-        let q = admin.from("coach_scripts").select(cols).eq("coach_id", ownerId).order("updated_at", { ascending: false }).limit(limit);
-        if (typeof args.statut === "string" && ["a_tourner", "tourne", "publie"].includes(args.statut)) q = q.eq("status", args.statut);
+        const fix = args.a_corriger === true;
+        let q = admin.from("coach_scripts").select(cols).eq("coach_id", ownerId).order("updated_at", { ascending: fix }).limit(limit);
+        if (fix) q = q.eq("status", "a_tourner");
+        else if (typeof args.statut === "string" && ["a_tourner", "tourne", "publie"].includes(args.statut)) q = q.eq("status", args.statut);
         return q;
       };
       // content_format arrive avec la migration 20261021 : sans elle, on relit sans.
       let { data, error } = await query(`${base}, content_format`);
       if (isMissingColumnError(error)) ({ data, error } = await query(base));
-      const rows = (data ?? []) as unknown as { id: string; title: string; hook: string | null; status: string; platform: string | null; pillar: string | null; content_format?: string | null }[];
-      return text(rows.length ? rows.map((r) => `- ${r.id.slice(0, 8)} [${r.status}] ${r.title}${r.platform ? ` (${r.platform}, ${getContentFormat(r.content_format).label})` : ` (${getContentFormat(r.content_format).label})`}${r.hook ? ` : « ${r.hook} »` : ""}`).join("\n") : "Aucun script.");
+      const now = new Date();
+      let rows = (data ?? []) as unknown as { id: string; title: string; hook: string | null; status: string; platform: string | null; pillar: string | null; content_format?: string | null; updated_at?: string | null }[];
+      if (args.a_corriger === true) rows = staleScripts(rows, now);
+      const stale = (r: (typeof rows)[number]) => (isStaleScript(r, now) ? ` · À CORRIGER (${daysSince(r.updated_at, now)} j sans tournage)` : "");
+      const staleCount = rows.filter((r) => isStaleScript(r, now)).length;
+      const head = staleCount ? `${staleCount} script(s) à tourner inchangé(s) depuis ${SCRIPT_STALE_DAYS} jours ou plus : à corriger en priorité.\n` : "";
+      return text(rows.length ? head + rows.map((r) => `- ${r.id.slice(0, 8)} [${r.status}]${stale(r)} ${r.title}${r.platform ? ` (${r.platform}, ${getContentFormat(r.content_format).label})` : ` (${getContentFormat(r.content_format).label})`}${r.hook ? ` : « ${r.hook} »` : ""}`).join("\n") : "Aucun script.");
     }
 
     case "plan_de_tournage": {

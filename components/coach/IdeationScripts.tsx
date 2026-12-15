@@ -1,5 +1,6 @@
 "use client";
 
+import { SCRIPT_STALE_DAYS } from "@/lib/script-staleness";
 import { bulletsToText } from "@/lib/script-bullets";
 import { BulletsPanel, DraftPanel, ScriptVersionToggle, type ScriptVersionMode } from "@/components/coach/ScriptVersions";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -544,7 +545,8 @@ function MyScripts({
   // seulement signalé par une couleur. `updated_at` avance à chaque
   // changement de statut (cycleStatus), donc c'est bien "depuis combien de
   // temps dans CETTE étape", pas depuis la création du script.
-  const STALE_DAYS: Record<ScriptStatus, number> = { a_tourner: 3, tourne: 2, publie: Infinity };
+  // À tourner : règle d'Emmanuel (15/12/2026), pas tourné en 4 jours = à corriger.
+  const STALE_DAYS: Record<ScriptStatus, number> = { a_tourner: SCRIPT_STALE_DAYS, tourne: 2, publie: Infinity };
   // Initialiseur paresseux (calculé une seule fois, au montage) plutôt que
   // Date.now() directement pendant le rendu : appel impur, fait échouer
   // react-hooks/purity (même correctif déjà utilisé ailleurs dans ce
@@ -1234,7 +1236,7 @@ function MyScripts({
                 </button>
                 {isStale && (
                   <span
-                    title={`Dans cette étape depuis ${Math.floor(stageDays)} jour${Math.floor(stageDays) > 1 ? "s" : ""}, au-delà du délai normal`}
+                    title={script.status === "a_tourner" ? `Pas tourné depuis ${Math.floor(stageDays)} jours : le script n'est pas assez bon, à réécrire` : `Dans cette étape depuis ${Math.floor(stageDays)} jour${Math.floor(stageDays) > 1 ? "s" : ""}, au-delà du délai normal`}
                     style={{
                       fontSize: 9, fontWeight: 800, padding: "3px 7px", borderRadius: 999,
                       background: isVeryStale ? "rgba(var(--ep-bad-rgb),0.18)" : "rgba(var(--ep-yellow-rgb),0.15)",
@@ -1242,7 +1244,7 @@ function MyScripts({
                       border: `1px solid ${withAlpha(isVeryStale ? "var(--ep-bad)" : "var(--ep-yellow)", "55")}`,
                     }}
                   >
-                    ⏳ {Math.floor(stageDays)}j
+                    ⏳ {script.status === "a_tourner" ? `${tr("À corriger")} · ` : ""}{Math.floor(stageDays)}j
                   </span>
                 )}
                 <span
