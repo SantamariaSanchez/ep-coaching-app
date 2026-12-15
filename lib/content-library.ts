@@ -392,7 +392,7 @@ export const CTA_EXAMPLES: CTAExample[] = [
   { text: "Mets DIETE en commentaire et je t'envoie tout.", goal: "Reel · appli (diète)" },
   { text: "Commente COACHING si tu veux qu'on regarde ta situation ensemble.", goal: "Reel · coaching" },
   { text: "Le lien du guide gratuit est dans la description, c'est évidemment gratuit.", goal: "YouTube · guide" },
-  { text: "Si tu veux qu'on regarde ta situation ensemble, le lien pour réserver ton audit stratégique offert est dans la description. Sinon, applique ce que tu vois dans cette vidéo, c'est gratuit.", goal: "YouTube · appel" },
+  { text: "Si tu veux qu'on regarde ta situation ensemble, le lien pour réserver ton Audit Stratégique (sans frais) est dans la description. Sinon, applique ce que tu vois dans cette vidéo, c'est gratuit.", goal: "YouTube · appel" },
   { text: "Abonne-toi si c'est pas déjà fait, il y aura toujours quelque chose d'utile pour ta progression.", goal: "YouTube · abonnement" },
   { text: "Dis-moi en commentaire où tu bloques en ce moment.", goal: "Engagement (tous formats)" },
   { text: "Envoie cette vidéo à quelqu'un qui s'entraîne dur et qui ne voit rien bouger.", goal: "Partage" },

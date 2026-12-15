@@ -25,7 +25,7 @@ export interface ShootableScript {
 /**
  * Vrai si la vidéo a un chemin vers un lead ou un appel : un guide
  * (« commente 822 »), un mot géré à la main (« commente COACHING », « APPLI »)
- * ou l'audit gratuit. Une simple question en commentaire ne compte pas.
+ * ou l'Audit Stratégique. Une simple question en commentaire ne compte pas.
  */
 export function hasGuideCta(s: { cta?: string | null; content?: string | null }): boolean {
   const text = `${s.cta ?? ""}\n${s.content ?? ""}`;

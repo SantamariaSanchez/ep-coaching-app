@@ -48,3 +48,19 @@ test("/carrieres n'est plus indexée ni dans le sitemap", () => {
   assert.match(read("app/carrieres/page.tsx"), /index:\s*false/);
   assert.ok(!/\/carrieres/.test(read("app/sitemap.ts")));
 });
+
+// 15/12/2026 : même nom partout dans l'appli et les contenus générés
+// (« Audit Stratégique », sans frais), plus jamais « audit … offert/gratuit ».
+const CTA_FILES = [
+  "app/auth/client/SignupFlow.tsx",
+  "app/dashboard/client/abonnement/page.tsx",
+  "components/ui/CoachOnlyGate.tsx",
+  "lib/content-library.ts",
+  "lib/youtube-studio.ts",
+  "lib/saturated-themes.ts",
+];
+for (const file of CTA_FILES) {
+  test(`${file} nomme l'appel « Audit Stratégique »`, () => {
+    assert.ok(!/audit (strat[ée]gique )?(\()?(offert|gratuit)/i.test(read(file)), file);
+  });
+}

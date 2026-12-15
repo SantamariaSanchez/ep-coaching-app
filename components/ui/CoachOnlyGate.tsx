@@ -80,7 +80,7 @@ export default async function CoachOnlyGate({
             style={{ width: "100%", height: 48, fontSize: 13, textDecoration: "none" }}
           >
             <PhoneCall size={16} />
-            {booking.url === DEFAULT_BOOKING_URL ? "Réserve ton audit stratégique offert" : "Réserve ton appel"}
+            {booking.url === DEFAULT_BOOKING_URL ? "Réserve ton Audit Stratégique" : "Réserve ton appel"}
           </a>
           {/* Brainstorm "2 avatars" (2026-09-10) : avant ce lien, cette
               modale ne proposait que l'appel externe, sans jamais montrer

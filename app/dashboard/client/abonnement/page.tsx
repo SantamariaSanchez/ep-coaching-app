@@ -146,7 +146,7 @@ export default async function AbonnementPage() {
             border: "1px solid rgba(var(--ep-ok-rgb),0.3)", background: "rgba(var(--ep-ok-rgb),0.06)",
             borderRadius: 999, padding: "5px 12px",
           }}>
-            <CheckCircle2 size={12} />{" "}{t("Aucune obligation, l'appel est gratuit et sans engagement")}
+            <CheckCircle2 size={12} />{" "}{t("Aucune obligation, l'Audit Stratégique est sans frais et sans engagement")}
           </div>
         )}
       </div>
@@ -274,7 +274,7 @@ export default async function AbonnementPage() {
                 }}
               >
                 <PhoneCall size={16} />
-                {t("Réserve ton audit stratégique offert")}
+                {t("Réserve ton Audit Stratégique")}
                 <ArrowRight size={15} />
               </a>
             </>
@@ -433,7 +433,7 @@ export default async function AbonnementPage() {
               }}
             >
               <PhoneCall size={14} />
-              {t("Réserve ton audit stratégique offert")}
+              {t("Réserve ton Audit Stratégique")}
             </a>
           </div>
         </section>

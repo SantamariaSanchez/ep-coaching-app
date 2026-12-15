@@ -74,7 +74,7 @@ export function findRepeatedForms(next: RecentForm, recent: RecentForm[]): strin
   const last2 = recent.slice(0, 2);
   const out: string[] = [];
   if (last2.length === 2 && endsWithCommentCta(next.content) && last2.every((r) => endsWithCommentCta(r.content))) {
-    out.push("la fin « commente [mot] », déjà dans les 2 derniers reels : finis sur l'audit gratuit, « abonne-toi » ou une vraie question");
+    out.push("la fin « commente [mot] », déjà dans les 2 derniers reels : finis sur l'Audit Stratégique, « abonne-toi » ou une vraie question");
   }
   if (last2.length === 2 && hasColonTitle(next.title) && last2.every((r) => hasColonTitle(r.title))) {
     out.push("le titre en « X : Y », déjà dans les 2 derniers reels : écris un titre qui se dit à voix haute, sans deux-points");

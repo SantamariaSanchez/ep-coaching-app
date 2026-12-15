@@ -530,7 +530,7 @@ export function buildYoutubeDescription(d: DescriptionInput, brand: DescriptionB
   ];
   lines.push(
     `Mon application, avec essai gratuit :\n${links.app}`,
-    `Réserver ton audit stratégique (offert) :\n${links.call}`,
+    `Réserver ton Audit Stratégique (sans frais) :\n${links.call}`,
     `Mon site :\n${links.site}`,
     `Mon Instagram :\n${links.instagram}`,
     who,
