@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { daysSince, isStaleScript, staleScripts } from "../script-staleness";
+import { daysSince, isStaleScript, staleDaysFor, staleScripts } from "../script-staleness";
 
 const now = new Date("2026-12-15T12:00:00Z");
 
@@ -26,4 +26,12 @@ test("les plus anciens d'abord", () => {
     { id: "c", status: "a_tourner", updated_at: "2026-12-15T00:00:00Z" },
   ];
   assert.deepEqual(staleScripts(rows, now).map((r) => r.id), ["a", "b"]);
+});
+
+test("YouTube : 14 jours avant d'être à corriger, un reel reste à 4", () => {
+  assert.equal(isStaleScript({ status: "a_tourner", platform: "youtube", updated_at: "2026-12-10T12:00:00Z" }, now), false);
+  assert.equal(isStaleScript({ status: "a_tourner", platform: "youtube", updated_at: "2026-12-01T12:00:00Z" }, now), true);
+  assert.equal(isStaleScript({ status: "a_tourner", platform: "instagram", updated_at: "2026-12-10T12:00:00Z" }, now), true);
+  assert.equal(staleDaysFor("youtube"), 14);
+  assert.equal(staleDaysFor(null), 4);
 });

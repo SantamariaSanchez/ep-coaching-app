@@ -1,6 +1,6 @@
 "use client";
 
-import { SCRIPT_STALE_DAYS } from "@/lib/script-staleness";
+import { SCRIPT_STALE_DAYS, staleDaysFor } from "@/lib/script-staleness";
 import { bulletsToText } from "@/lib/script-bullets";
 import { BulletsPanel, DraftPanel, ScriptVersionToggle, type ScriptVersionMode } from "@/components/coach/ScriptVersions";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -1189,8 +1189,9 @@ function MyScripts({
     // affiché seulement passé le seuil de retard (STALE_DAYS) — sous ce
     // seuil c'est un délai normal, pas la peine de le signaler.
     const stageDays = daysInStage(script);
-    const isStale = stageDays >= STALE_DAYS[script.status];
-    const isVeryStale = stageDays >= STALE_DAYS[script.status] * 2;
+    const threshold = script.status === "a_tourner" ? staleDaysFor(script.platform) : STALE_DAYS[script.status];
+    const isStale = stageDays >= threshold;
+    const isVeryStale = stageDays >= threshold * 2;
     // Cartes compactes par défaut (retour direct 2026-10-07 : la liste était
     // interminable, chaque carte affichant le script entier). Ouverte : la
     // carte cliquée, celle en cours d'édition, ou celle ciblée par un lien.

@@ -30,7 +30,7 @@ import { SCRIPT_CONTENT_MAX } from "@/lib/script-limits";
 import { getLeadMagnetTitleByAnyKeyword } from "@/lib/lead-magnets";
 import { ctaGuideRecap } from "@/lib/cta-keywords";
 import { reelTitleRefusal } from "@/lib/reel-title";
-import { daysSince, isStaleScript, SCRIPT_STALE_DAYS, staleScripts } from "@/lib/script-staleness";
+import { daysSince, isStaleScript, SCRIPT_STALE_DAYS, SCRIPT_STALE_DAYS_YOUTUBE, staleScripts } from "@/lib/script-staleness";
 import { voiceMarkdown } from "@/lib/client-voice";
 import { getClientVoice } from "@/lib/client-voice-server";
 
@@ -114,8 +114,8 @@ export const EXTRA_TOOLS: ToolDef[] = [
   {
     name: "mes_scripts",
     roles: ["coach"],
-    description: "Scripts du Studio créatif du coach (identifiant court, statut, titre, plateforme, format de contenu, accroche). L'identifiant sert à modifier_script et publier_script. Un script « à tourner » inchangé depuis 4 jours est marqué « À CORRIGER » : s'il n'a pas été tourné, c'est qu'il n'est pas assez bon, on le réécrit en priorité. a_corriger: true ne liste que ceux-là, du plus ancien au plus récent.",
-    inputSchema: { type: "object", properties: { statut: { type: "string", enum: ["a_tourner", "tourne", "publie"] }, nombre: { type: "number" }, a_corriger: { type: "boolean", description: "Seulement les scripts à tourner inchangés depuis 4 jours, les plus anciens d'abord" } } },
+    description: "Scripts du Studio créatif du coach (identifiant court, statut, titre, plateforme, format de contenu, accroche). L'identifiant sert à modifier_script et publier_script. Un script « à tourner » inchangé depuis 4 jours (14 pour YouTube) est marqué « À CORRIGER » : s'il n'a pas été tourné, c'est qu'il n'est pas assez bon, on le réécrit en priorité. a_corriger: true ne liste que ceux-là, du plus ancien au plus récent.",
+    inputSchema: { type: "object", properties: { statut: { type: "string", enum: ["a_tourner", "tourne", "publie"] }, nombre: { type: "number" }, a_corriger: { type: "boolean", description: "Seulement les scripts à tourner inchangés depuis 4 jours (14 pour YouTube), les plus anciens d'abord" } } },
   },
   {
     name: "plan_de_tournage",
@@ -460,7 +460,10 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const base = "id, title, hook, status, platform, pillar, updated_at";
       const query = (cols: string) => {
         const fix = args.a_corriger === true;
-        let q = admin.from("coach_scripts").select(cols).eq("coach_id", ownerId).order("updated_at", { ascending: fix }).limit(limit);
+        // En mode « à corriger », le seuil dépend de la plateforme : on lit large
+        // puis on filtre et on coupe, sinon de vieux scripts YouTube non
+        // concernés masqueraient les reels à corriger.
+        let q = admin.from("coach_scripts").select(cols).eq("coach_id", ownerId).order("updated_at", { ascending: fix }).limit(fix ? 500 : limit);
         if (fix) q = q.eq("status", "a_tourner");
         else if (typeof args.statut === "string" && ["a_tourner", "tourne", "publie"].includes(args.statut)) q = q.eq("status", args.statut);
         return q;
@@ -470,10 +473,10 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (isMissingColumnError(error)) ({ data, error } = await query(base));
       const now = new Date();
       let rows = (data ?? []) as unknown as { id: string; title: string; hook: string | null; status: string; platform: string | null; pillar: string | null; content_format?: string | null; updated_at?: string | null }[];
-      if (args.a_corriger === true) rows = staleScripts(rows, now);
+      if (args.a_corriger === true) rows = staleScripts(rows, now).slice(0, limit);
       const stale = (r: (typeof rows)[number]) => (isStaleScript(r, now) ? ` · À CORRIGER (${daysSince(r.updated_at, now)} j sans tournage)` : "");
       const staleCount = rows.filter((r) => isStaleScript(r, now)).length;
-      const head = staleCount ? `${staleCount} script(s) à tourner inchangé(s) depuis ${SCRIPT_STALE_DAYS} jours ou plus : à corriger en priorité.\n` : "";
+      const head = staleCount ? `${staleCount} script(s) à corriger en priorité (à tourner inchangés depuis ${SCRIPT_STALE_DAYS} jours pour un reel, ${SCRIPT_STALE_DAYS_YOUTUBE} pour YouTube).\n` : "";
       return text(rows.length ? head + rows.map((r) => `- ${r.id.slice(0, 8)} [${r.status}]${stale(r)} ${r.title}${r.platform ? ` (${r.platform}, ${getContentFormat(r.content_format).label})` : ` (${getContentFormat(r.content_format).label})`}${r.hook ? ` : « ${r.hook} »` : ""}`).join("\n") : "Aucun script.");
     }
 
