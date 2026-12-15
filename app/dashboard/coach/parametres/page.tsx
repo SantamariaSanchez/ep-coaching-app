@@ -15,7 +15,7 @@ import PermissionsCard from "@/components/settings/PermissionsCard";
 import NotificationPreferencesCard from "@/components/settings/NotificationPreferencesCard";
 import NewsletterPreferenceCard from "@/components/settings/NewsletterPreferenceCard";
 import { MUTABLE_CATEGORIES, type NotificationCategory, type NotificationPreferences } from "@/lib/notification-preferences";
-import { getNewsletterSubscriptionStatus } from "@/app/actions/newsletter";
+import { getNewsletterSubscriptionStatus, getMarketingEmailsEnabled } from "@/app/actions/newsletter";
 import InviteLinkCard from "@/components/coach/InviteLinkCard";
 import PersonalCoachCard from "@/components/coach/PersonalCoachCard";
 import PaymentLinkCard from "@/components/coach/PaymentLinkCard";
@@ -156,7 +156,7 @@ export default async function CoachParametresPage() {
                 quietHoursEnd={pushSub?.quiet_hours_end ?? null}
               />
               <NotificationPreferencesCard initialMuted={mutedCategories} />
-              <NewsletterPreferenceCard initialSubscribed={newsletterSubscribed} />
+              <NewsletterPreferenceCard initialSubscribed={newsletterSubscribed} initialMarketingEnabled={await getMarketingEmailsEnabled()} />
             </>
           ),
         },

@@ -20,7 +20,7 @@ import DeviceAboutCard from "@/components/settings/DeviceAboutCard";
 import SettingsShell from "@/components/settings/SettingsShell";
 import ClaudeConnect from "@/components/notes/ClaudeConnect";
 import { MUTABLE_CATEGORIES, type NotificationCategory, type NotificationPreferences } from "@/lib/notification-preferences";
-import { getNewsletterSubscriptionStatus } from "@/app/actions/newsletter";
+import { getNewsletterSubscriptionStatus, getMarketingEmailsEnabled } from "@/app/actions/newsletter";
 import { getUserSettingsAction } from "@/app/actions/user-settings";
 import { getMemberPreferences } from "@/utils/member-preferences";
 import { isOuraConfigured } from "@/lib/oura";
@@ -93,7 +93,7 @@ export default async function ClientParametresPage() {
                 quietHoursEnd={pushSub?.quiet_hours_end ?? null}
               />
               <NotificationPreferencesCard initialMuted={mutedCategories} />
-              <NewsletterPreferenceCard initialSubscribed={newsletterSubscribed} />
+              <NewsletterPreferenceCard initialSubscribed={newsletterSubscribed} initialMarketingEnabled={await getMarketingEmailsEnabled()} />
             </>
           ),
         },
