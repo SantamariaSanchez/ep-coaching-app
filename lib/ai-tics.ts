@@ -111,7 +111,7 @@ const PATTERNS: Pattern[] = [
     why: "« La vérité, c'est que » : formule d'IA (liste « Jamais »), dis la chose directement",
   },
   {
-    re: /\b(?:et l[àa],?\s*)?[çc]a devient (?:vraiment |super |tr[eè]s )?int[ée]ressant\b/gi,
+    re: /(?<!\p{L})(?:et l[àa],?\s*)?[çc]a devient (?:vraiment |super |tr[eè]s )?int[ée]ressant\b/giu,
     why: "« Ça devient intéressant » : remplissage pour relancer, l'info suivante doit tenir seule",
   },
   // Moule « je garde ou je vire » (2026-12-15, Emmanuel : « c'est en parlant
@@ -175,7 +175,7 @@ const WEAK_HOOKS: Pattern[] = [
   },
   {
     // 2026-12-16 : ouverture qui se moque de la cible (filles qui débutent).
-    re: /\b[çc]a me fait (?:trop )?rire (?:celles|ceux|les filles|les gens)\b/gi,
+    re: /(?<!\p{L})[çc]a me fait (?:trop )?rire (?:celles|ceux|les filles|les gens)\b/giu,
     why: "« Ça me fait rire celles qui… » : tu te moques de la fille que tu veux toucher, ouvre sur ce qu'elle vit (« Tu refais la même séance depuis deux mois, et rien bouge ? »)",
   },
   {

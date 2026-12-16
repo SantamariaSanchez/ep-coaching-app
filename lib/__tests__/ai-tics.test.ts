@@ -35,6 +35,7 @@ test("tics d'IA : les tournures signalées par Emmanuel sont trouvées", () => {
     "Concrètement, tu fais trois séances.",
     "La vérité, c'est que personne ne tient ça.",
     "Et là, ça devient intéressant.",
+    "Ça devient intéressant quand tu montes.",
   ];
   for (const c of cas) assert.ok(findAiTics(c).length > 0, c);
 });
