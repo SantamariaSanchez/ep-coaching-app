@@ -31,6 +31,10 @@ test("tics d'IA : les tournures signalées par Emmanuel sont trouvées", () => {
     "Tes abdos pour perdre ton ventre, je garde ou je vire ?",
     "Cent crunchs tous les soirs. Non, je vire. Je vire direct.",
     "Ta charge qui monte. Je garde totalement.",
+    "Tu manges propre, sauf que tu grignotes le soir.",
+    "Concrètement, tu fais trois séances.",
+    "La vérité, c'est que personne ne tient ça.",
+    "Et là, ça devient intéressant.",
   ];
   for (const c of cas) assert.ok(findAiTics(c).length > 0, c);
 });

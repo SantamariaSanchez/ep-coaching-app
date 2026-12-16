@@ -95,6 +95,25 @@ const PATTERNS: Pattern[] = [
     re: /\ble plus fou,? c['’]est\b|\bc['’]est dingue\b/gi,
     why: "« Le plus fou, c'est » / « c'est dingue » : formule d'IA pour relancer, raconte directement la suite",
   },
+  // 2026-12-16 : les reels ne font pas de vues (Emmanuel : « les reel ne sont
+  // pas assez bien »). Ces mots sont déjà dans la liste « Jamais » de la règle
+  // d'écriture (content-vocabulary.ts) mais rien ne les bloquait.
+  {
+    re: /\bsauf que\b/gi,
+    why: "« Sauf que » : connecteur d'IA (liste « Jamais »), dis « mais », « le truc », « et là »",
+  },
+  {
+    re: /\bconcr[eè]tement\b/gi,
+    why: "« Concrètement » : mot de rédaction (liste « Jamais »), donne directement l'exemple",
+  },
+  {
+    re: /\bla v[ée]rit[ée],?\s*c['’]est que\b/gi,
+    why: "« La vérité, c'est que » : formule d'IA (liste « Jamais »), dis la chose directement",
+  },
+  {
+    re: /\b(?:et l[àa],?\s*)?[çc]a devient (?:vraiment |super |tr[eè]s )?int[ée]ressant\b/gi,
+    why: "« Ça devient intéressant » : remplissage pour relancer, l'info suivante doit tenir seule",
+  },
   // Moule « je garde ou je vire » (2026-12-15, Emmanuel : « c'est en parlant
   // d'un employé, j'ai pas d'employé ! Réfléchis plus »). Chez Marvin, on
   // garde ou on vire un salarié : la situation n'existe ni pour Emmanuel ni
