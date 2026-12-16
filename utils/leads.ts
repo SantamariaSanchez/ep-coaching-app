@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase-admin";
+import { groupEventsByLead, type LeadEvent, type LeadEventKind } from "@/lib/lead-timeline";
 
 export type LeadStatus = "nouveau" | "contacte" | "interesse" | "converti" | "perdu";
 
@@ -57,5 +58,33 @@ export async function getAllLeads(): Promise<Lead[]> {
   } catch (e) {
     console.error("getAllLeads:", e);
     return [];
+  }
+}
+
+/**
+ * Historique des leads (table lead_events, migration 20261216b). Renvoie {}
+ * si la table n'existe pas encore : l'historique montre alors seulement
+ * l'arrivée et l'e-mail de qualification.
+ */
+export async function getLeadEvents(): Promise<Record<string, LeadEvent[]>> {
+  try {
+    const { data, error } = await createAdminClient()
+      .from("lead_events")
+      .select("lead_id, kind, detail, created_at")
+      .order("created_at", { ascending: false })
+      .limit(2000);
+    if (error) return {};
+    return groupEventsByLead((data as LeadEvent[]) ?? []);
+  } catch {
+    return {};
+  }
+}
+
+/** Ajoute un événement à l'historique. Ne fait jamais échouer l'action qui l'appelle. */
+export async function recordLeadEvent(leadId: string, kind: LeadEventKind, detail: string | null): Promise<void> {
+  try {
+    await createAdminClient().from("lead_events").insert({ lead_id: leadId, kind, detail: detail ? detail.slice(0, 1000) : null });
+  } catch {
+    // table absente (migration pas passée) : on n'empêche pas l'action principale
   }
 }

@@ -4,7 +4,7 @@ import BackButton from "@/components/ui/BackButton";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getUser, getProfile } from "@/utils/auth";
-import { getAllLeads } from "@/utils/leads";
+import { getAllLeads, getLeadEvents } from "@/utils/leads";
 import { getAllLeadMagnets } from "@/lib/lead-magnets";
 import { getLeadOriginReport } from "@/lib/content-leads-tracking";
 import { LEAD_ORIGIN_PLATFORMS } from "@/lib/lead-origin";
@@ -35,7 +35,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
   const coachFirstName = (profile.full_name ?? "").split(" ")[0] || null;
 
   const PREQUAL_COLS = "id, form_type, first_name, last_name, phone, email, answers, status, created_at";
-  const [leads, leadMagnets, prequalRes, bookingRes] = await Promise.all([
+  const [leads, leadMagnets, prequalRes, bookingRes, eventsByLead] = await Promise.all([
     getAllLeads(),
     getAllLeadMagnets(),
     createAdminClient()
@@ -54,6 +54,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
       .gte("starts_at", auditsWindowStart())
       .order("starts_at", { ascending: true })
       .limit(10),
+    getLeadEvents(),
   ]);
   const prequals = (prequalRes.data ?? []) as PrequalRow[];
   const bookings = (bookingRes.data ?? []) as { event_uri: string; starts_at: string; name: string | null; email: string | null; join_url: string | null; prep_answers?: Record<string, unknown> | null }[];
@@ -347,6 +348,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
 
       <LeadsPipeline
         leads={leads}
+        eventsByLead={eventsByLead}
         originLabelById={origin.labelById}
         magnetTitleBySlug={{ ...NON_GUIDE_LEAD_LABELS, ...Object.fromEntries(leadMagnets.map((m) => [m.slug, m.title])) }}
         updateLeadStatus={updateLeadStatus}

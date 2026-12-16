@@ -2,7 +2,7 @@
 
 import { requirePlatformOwner } from "@/lib/auth-guards";
 import { createAdminClient } from "@/lib/supabase-admin";
-import type { LeadStatus } from "@/utils/leads";
+import { recordLeadEvent, type LeadStatus } from "@/utils/leads";
 import { revalidatePath } from "next/cache";
 import { isPrequalStatus } from "@/lib/prequal-inbox";
 import { validNextActionDate } from "@/lib/lead-next-action";
@@ -27,6 +27,7 @@ export async function updateLeadStatus(leadId: string, status: LeadStatus): Prom
       .update({ status, status_updated_at: new Date().toISOString() })
       .eq("id", leadId);
     if (error) return { error: "Erreur lors de la mise à jour." };
+    await recordLeadEvent(leadId, "status", status);
 
     revalidatePath("/dashboard/coach/admin/leads");
     return {};
@@ -50,6 +51,7 @@ export async function updateLeadNote(leadId: string, note: string): Promise<{ er
       .update({ coach_note: trimmed || null })
       .eq("id", leadId);
     if (error) return { error: "Erreur lors de l'enregistrement." };
+    await recordLeadEvent(leadId, "note", trimmed || null);
 
     revalidatePath("/dashboard/coach/admin/leads");
     return {};
@@ -110,10 +112,36 @@ export async function updateLeadNextAction(leadId: string, action: string, on: s
       if (/next_action/.test(error.message)) return { error: "Migration 20261216b_leads_next_action.sql à exécuter dans Supabase." };
       return { error: "Erreur lors de l'enregistrement." };
     }
+    await recordLeadEvent(leadId, "action_planned", trimmed ? (on ? `${trimmed} (${on})` : trimmed) : null);
     revalidatePath("/dashboard/coach/admin/leads");
     return {};
   } catch (e) {
     console.error("updateLeadNextAction error:", e);
+    return { error: "Erreur inattendue." };
+  }
+}
+
+// « Fait » : l'action prévue entre dans l'historique et la place se libère
+// pour la suivante (le coach planifie la prochaine juste après).
+export async function completeLeadNextAction(leadId: string, action: string): Promise<{ error?: string }> {
+  const guard = await requirePlatformOwner();
+  if (!guard.ok) return { error: guard.error };
+  const done = action.trim().slice(0, 200);
+  if (!done) return { error: "Aucune action à marquer comme faite." };
+  try {
+    const { error } = await createAdminClient()
+      .from("leads")
+      .update({ next_action: null, next_action_on: null })
+      .eq("id", leadId);
+    if (error) {
+      if (/next_action/.test(error.message)) return { error: "Migration 20261216b_leads_next_action.sql à exécuter dans Supabase." };
+      return { error: "Erreur lors de l'enregistrement." };
+    }
+    await recordLeadEvent(leadId, "action_done", done);
+    revalidatePath("/dashboard/coach/admin/leads");
+    return {};
+  } catch (e) {
+    console.error("completeLeadNextAction error:", e);
     return { error: "Erreur inattendue." };
   }
 }

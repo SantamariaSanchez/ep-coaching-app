@@ -2,11 +2,12 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
-import { Mail, Phone, Bot, Search, X, StickyNote, Trash2, CalendarClock } from "lucide-react";
-import { deleteLead, updateLeadNextAction } from "@/app/dashboard/coach/admin/leads/actions";
+import { Mail, Phone, Bot, Search, X, StickyNote, Trash2, CalendarClock, Check, History } from "lucide-react";
+import { completeLeadNextAction, deleteLead, updateLeadNextAction } from "@/app/dashboard/coach/admin/leads/actions";
 import { isNextActionDue, isOpenLead, suggestedNextAction } from "@/lib/lead-next-action";
 import { todayInParis } from "@/lib/dates";
 import type { Lead, LeadStatus } from "@/utils/leads";
+import { leadTimeline, type LeadEvent, type TimelineItem } from "@/lib/lead-timeline";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import { followUpMessage, isDueForFollowUp, isNonGuideLead, mailtoLink } from "@/lib/lead-followup";
 import { trackedAuditUrl } from "@/lib/source-links";
@@ -33,6 +34,8 @@ const STATUS_COLORS: Record<LeadStatus, string> = {
   perdu: "rgba(var(--ep-ink-rgb),0.4)",
 };
 
+const EMPTY_EVENTS: LeadEvent[] = [];
+
 const STATUS_ORDER: LeadStatus[] = ["nouveau", "contacte", "interesse", "converti", "perdu"];
 
 function formatDate(iso: string): string {
@@ -51,6 +54,7 @@ function formatDay(ymd: string): string {
 
 function LeadRow({
   lead,
+  events,
   magnetTitle,
   originLabel,
   updateLeadStatus,
@@ -58,6 +62,7 @@ function LeadRow({
   coachName,
 }: {
   lead: Lead;
+  events: LeadEvent[];
   coachName?: string | null;
   magnetTitle: string;
   originLabel: string | null;
@@ -75,6 +80,9 @@ function LeadRow({
   const [actionOpen, setActionOpen] = useState(false);
   const [saved, setSaved] = useState({ action: lead.next_action ?? "", on: lead.next_action_on ?? "" });
   const [actionError, setActionError] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  // Événements ajoutés pendant la session, affichés sans recharger la page.
+  const [localEvents, setLocalEvents] = useState<LeadEvent[]>([]);
   const today = todayInParis();
   const suggestion = suggestedNextAction(status);
 
@@ -87,6 +95,29 @@ function LeadRow({
     }
     setSaved({ action: nextAction.trim(), on: nextAction.trim() ? nextOn : "" });
     setActionOpen(false);
+    logLocal("action_planned", nextAction.trim() ? (nextOn ? `${nextAction.trim()} (${nextOn})` : nextAction.trim()) : null);
+  }
+
+  function logLocal(kind: LeadEvent["kind"], detail: string | null) {
+    setLocalEvents((prev) => [...prev, { lead_id: lead.id, kind, detail, created_at: new Date().toISOString() }]);
+  }
+
+  async function handleDone() {
+    const done = saved.action;
+    const prevSaved = saved;
+    setSaved({ action: "", on: "" }); // optimiste
+    setNextAction("");
+    setNextOn("");
+    const res = await completeLeadNextAction(lead.id, done);
+    if (res.error) {
+      setSaved(prevSaved);
+      setNextAction(prevSaved.action);
+      setNextOn(prevSaved.on);
+      setActionError(t(res.error));
+      return;
+    }
+    setActionError(null);
+    logLocal("action_done", done);
   }
 
   async function handleDelete() {
@@ -104,13 +135,17 @@ function LeadRow({
     setStatus(next); // optimiste : ne bloque jamais le select le temps de l'aller-retour serveur
     const res = await updateLeadStatus(lead.id, next);
     if (res.error) setStatus(prev);
+    else logLocal("status", next);
   }
 
   async function handleSaveNote() {
     setSavingNote(true);
     const res = await updateLeadNote(lead.id, note);
     setSavingNote(false);
-    if (!res.error) setNoteOpen(false);
+    if (!res.error) {
+      setNoteOpen(false);
+      logLocal("note", note.trim() || null);
+    }
   }
 
   if (gone) return null;
@@ -246,6 +281,16 @@ function LeadRow({
             : <span>{t("Planifier la prochaine action")}{suggestion ? ` : ${t(suggestion)}` : ""}</span>}
         </button>
       ))}
+      {isOpenLead({ status }) && !actionOpen && saved.action && (
+        <button
+          type="button"
+          onClick={handleDone}
+          className="ep-press inline-flex items-center gap-1 mt-1.5 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-ok)/12 text-(--ep-ok) border border-(--ep-ok)/35"
+        >
+          <Check size={10} />{" "}{t("Fait")}
+        </button>
+      )}
+      {!actionOpen && actionError && <p role="alert" className="mt-1 text-[11px] text-(--ep-orange)">{actionError}</p>}
 
       {noteOpen ? (
         <div className="mt-2.5 space-y-1.5">
@@ -288,12 +333,39 @@ function LeadRow({
           {lead.coach_note ? <span className="text-(--ep-ink)/55 italic truncate">{lead.coach_note}</span> : t("Ajouter une note")}
         </button>
       )}
+
+      <button
+        type="button"
+        onClick={() => setHistoryOpen((o) => !o)}
+        aria-expanded={historyOpen}
+        className="flex items-center gap-1.5 mt-2 text-[10.5px] text-(--ep-ink)/35 hover:text-(--ep-ink)/70 transition-colors"
+      >
+        <History size={11} />
+        {historyOpen ? t("Masquer l'historique") : t("Historique")}
+      </button>
+      {historyOpen && <LeadHistory items={leadTimeline(lead, [...events, ...localEvents])} />}
     </div>
+  );
+}
+
+function LeadHistory({ items }: { items: TimelineItem[] }) {
+  const t = useT();
+  return (
+    <ol className="mt-2 ml-1.5 border-l border-(--ep-line)/30 pl-3 space-y-1.5">
+      {items.map((it, i) => (
+        <li key={`${it.at}-${i}`} className="relative text-[11px] leading-snug">
+          <span aria-hidden className="absolute -left-[16px] top-[5px] w-[7px] h-[7px] rounded-full bg-(--ep-s1) border border-(--ep-line)/60" />
+          <span className="text-(--ep-ink)/75">{t(it.label)}</span>
+          <span className="block text-[10px] text-(--ep-ink)/35">{formatDate(it.at)}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
 export default function LeadsPipeline({
   leads,
+  eventsByLead,
   magnetTitleBySlug,
   originLabelById,
   updateLeadStatus,
@@ -301,6 +373,8 @@ export default function LeadsPipeline({
   coachName,
 }: {
   leads: Lead[];
+  /** Historique enregistré par lead (lead_events) ; vide avant la migration. */
+  eventsByLead?: Record<string, LeadEvent[]>;
   coachName?: string | null;
   magnetTitleBySlug: Record<string, string>;
   /** Origine lisible par lead (plateforme, et titre du contenu si lien suivi). */
@@ -391,6 +465,7 @@ export default function LeadsPipeline({
             <LeadRow
               key={lead.id}
               lead={lead}
+              events={eventsByLead?.[lead.id] ?? EMPTY_EVENTS}
               magnetTitle={magnetTitleBySlug[lead.lead_magnet_slug] ?? lead.lead_magnet_slug}
               originLabel={originLabelById?.[lead.id] ?? null}
               updateLeadStatus={updateLeadStatus}
