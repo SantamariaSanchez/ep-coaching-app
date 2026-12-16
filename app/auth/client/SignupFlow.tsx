@@ -3,6 +3,7 @@
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { FIRST_SOURCE_KEY } from "@/lib/visit-tracking";
 import { ChevronRight, Heart, PhoneCall } from "lucide-react";
 import PasswordInput from "@/components/ui/PasswordInput";
 import { selfSignup } from "./actions";
@@ -45,6 +46,9 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
   // coach ci-dessus — ne change jamais l'attribution, sert juste à créditer
   // qui a invité.
   const refCode = searchParams.get("ref") ?? undefined;
+  // Source du lien suivi : dans l'URL, ou gardée par VisitBeacon depuis la
+  // première page vue de l'onglet (ex. /s/linkedin → accueil → inscription).
+  const origin = searchParams.get("src") ?? readFirstSource();
   const [step, setStep] = useState<Step>("info");
   const [coachBookingUrl, setCoachBookingUrl] = useState<string | null>(null);
   const [fullName, setFullName] = useState("");
@@ -98,7 +102,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
     }
     setCreatingAccount(true);
     try {
-      const result = await selfSignup({ fullName, email, phone, password, inviteCode, refCode, acceptedTerms });
+      const result = await selfSignup({ fullName, email, phone, password, inviteCode, refCode, acceptedTerms, origin });
       if ("error" in result) {
         setError(result.error);
         setCreatingAccount(false);
@@ -306,4 +310,12 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
       )}
     </div>
   );
+}
+
+function readFirstSource(): string | undefined {
+  try {
+    return sessionStorage.getItem(FIRST_SOURCE_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
 }

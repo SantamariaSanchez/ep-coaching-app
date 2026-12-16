@@ -129,3 +129,6 @@ export function activationSteps(a: ActivationCounts | null): FunnelStep[] {
   }
   return steps;
 }
+
+/** Clé sessionStorage : première source (?src=) vue dans l'onglet, relue à l'inscription. */
+export const FIRST_SOURCE_KEY = "ep-first-src";

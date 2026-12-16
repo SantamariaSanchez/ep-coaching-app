@@ -1,4 +1,6 @@
 ﻿"use server";
+
+import { normalizeLeadPlatform } from "@/lib/lead-origin";
 import { safeNext } from "@/lib/safe-next";
 
 import { afterClientSignup, resolveCoachId, resolveReferrer } from "@/lib/client-signup-core";
@@ -50,6 +52,8 @@ export interface SelfSignupInput {
   // case côté navigateur, et c'est justement cette acceptation qu'on doit
   // pouvoir prouver plus tard (profiles.cgu_accepted_at).
   acceptedTerms?: boolean;
+  // Réseau du lien suivi (?src=linkedin…), pour attribuer le lead.
+  origin?: string;
 }
 
 // bookingUrl : lien d'appel du coach qui a invité la cliente, s'il en a un
@@ -213,6 +217,7 @@ export async function selfSignup(input: SelfSignupInput): Promise<SelfSignupResu
     // formulaire, désinscription en un clic dans chaque e-mail) : moins de
     // friction à l'inscription (décision produit 2026-11-04).
     wantsNewsletter: input.acceptedTerms === true,
+    originPlatform: normalizeLeadPlatform(input.origin),
   });
 
   let bookingUrl: string | null = null;

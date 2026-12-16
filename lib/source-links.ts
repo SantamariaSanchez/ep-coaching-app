@@ -70,3 +70,8 @@ export function trackedAuditUrl(source: string, origin = "https://ep-coaching.ve
   const key = SOURCES[source.toLowerCase()] ? source.toLowerCase() : "site";
   return `${origin}/s/${key}/audit`;
 }
+
+// LinkedIn = canal n°1 pour amener des leads sur l'appli (décision d'Emmanuel,
+// 16/12/2026). Chaque post finit sur ce lien : l'inscription est comptée comme
+// lead avec l'origine LinkedIn (sessionStorage + ?src, voir SignupFlow).
+export const LINKEDIN_APP_URL = "https://ep-coaching.vercel.app/s/linkedin/auth/client";

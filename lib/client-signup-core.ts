@@ -70,6 +70,8 @@ export interface ClientSignupContext {
   wantsNewsletter?: boolean;
   /** Adresse déjà vérifiée par le fournisseur (Google, Apple) : pas d'e-mail de confirmation. */
   emailAlreadyVerified?: boolean;
+  /** Réseau du lien suivi qui a amené l'inscription (LinkedIn = canal n°1 vers l'appli, 16/12). */
+  originPlatform?: string | null;
 }
 
 // Tout ce qui suit la création du profil d'un membre : e-mail de confirmation,
@@ -124,6 +126,7 @@ export async function afterClientSignup(ctx: ClientSignupContext): Promise<void>
         phone: phone || null,
         stage: "nouveau",
         summary: "S'est inscrit gratuitement dans l'appli (membre de la communauté).",
+        originPlatform: ctx.originPlatform ?? null,
       });
     }
   }

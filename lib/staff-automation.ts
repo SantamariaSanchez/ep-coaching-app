@@ -180,6 +180,8 @@ export interface InboundLead {
   offre?: "coaching_physique" | "coaching_business" | null;
   stage: "nouveau" | "qualifie";
   summary: string;
+  /** Réseau d'où vient la personne (lien suivi /s/<réseau>), déjà normalisé. */
+  originPlatform?: string | null;
 }
 
 export type RouteResult = "assigned" | "merged" | "duplicate" | "no_staff" | "error";
@@ -189,7 +191,7 @@ export async function routeInboundLead(input: InboundLead): Promise<RouteResult>
   // `leads`, quel que soit le point d'entrée. Les guides y sont déjà écrits
   // par lib/lead-capture.ts ; formulaires et inscriptions appli ne l'étaient pas.
   if (input.source !== "lead_magnet") {
-    await recordUniqueLead(input.email, input.source === "app_signup" ? APP_SIGNUP_LEAD_SLUG : FORM_LEAD_SLUG, input.source);
+    await recordUniqueLead(input.email, input.source === "app_signup" ? APP_SIGNUP_LEAD_SLUG : FORM_LEAD_SLUG, input.source, input.originPlatform ?? null);
   }
   try {
     const admin = createAdminClient();
