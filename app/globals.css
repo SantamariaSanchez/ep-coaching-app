@@ -1686,3 +1686,40 @@ html:not([data-theme]):not([data-accent]) body {
 }
 .ep-disclosure[open] .ep-disclosure-chev { transform: rotate(180deg); }
 .ep-disclosure[open] > summary { border-bottom: 1px solid rgba(var(--ep-line-rgb), 0.15); margin-bottom: 12px; }
+
+/* ── Transitions entre écrans (app/dashboard/{client,coach}/template.tsx) ─────────────────
+   Sortie rapide (120 ms), entrée plus douce (220 ms) qui attend la sortie :
+   l'ancien écran ne concurrence jamais le nouveau. Le reste de la page (barre
+   de navigation, en-tête fixe) reste immobile. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(.ep-page-exit) {
+  animation: 120ms ease-in both ep-vt-fade reverse;
+}
+::view-transition-new(.ep-page-enter) {
+  animation:
+    220ms cubic-bezier(0.2, 0.8, 0.2, 1) 100ms both ep-vt-fade,
+    320ms cubic-bezier(0.2, 0.8, 0.2, 1) both ep-vt-rise;
+}
+@keyframes ep-vt-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ep-vt-rise {
+  from { transform: translateY(8px); }
+  to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+html[data-reduce-motion="true"]::view-transition-group(*),
+html[data-reduce-motion="true"]::view-transition-old(*),
+html[data-reduce-motion="true"]::view-transition-new(*) {
+  animation: none !important;
+}
