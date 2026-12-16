@@ -4,7 +4,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
 import { Minus, Plus, Repeat, Search, Trash2 } from "lucide-react";
 import Sheet from "@/components/nutrition/Sheet";
-import { equivalentGrams, macrosFor, normalize, roundGrams, searchFoods, similarFoods, type SearchContext } from "@/lib/nutrition-engine";
+import { equivalentGrams, normalize, roundGrams, searchFoods, similarFoods, type SearchContext } from "@/lib/nutrition-engine";
 import type { Food } from "@/utils/nutrition";
 
 // Modifier un aliment du jour : quantité, remplacement par un aliment
@@ -17,7 +17,6 @@ export default function ItemSheet({
   foods,
   ctx,
   allowSwap,
-  hint,
   busy,
   onSave,
   onRemove,
@@ -30,7 +29,6 @@ export default function ItemSheet({
   foods: Food[];
   ctx: SearchContext;
   allowSwap: boolean;
-  hint?: string;
   busy?: boolean;
   onSave: (next: { food: Food; grams: number }) => void;
   onRemove: () => void;
@@ -41,7 +39,6 @@ export default function ItemSheet({
   const [qty, setQty] = useState(String(grams));
   const [query, setQuery] = useState("");
   const g = Math.max(0, Number(qty.replace(",", ".")) || 0);
-  const m = macrosFor(current, g);
   const step = g < 20 ? 1 : 5;
 
   const boost = useMemo(() => new Set([...ctx.planIds, ...ctx.recentIds]), [ctx]);
@@ -81,7 +78,7 @@ export default function ItemSheet({
             disabled={busy || !changed || g <= 0}
             className="flex-1 px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-black uppercase tracking-widest disabled:opacity-40"
           >
-            {busy ? "..." : t("Enregistrer")}
+            {t("Enregistrer")}
           </button>
         </div>
       }
@@ -95,6 +92,11 @@ export default function ItemSheet({
             <input
               value={qty}
               onChange={(e) => setQty(e.target.value)}
+              onFocus={(e) => e.currentTarget.select()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && changed && g > 0) onSave({ food: current, grams: roundGrams(g) || g });
+              }}
+              enterKeyHint="done"
               inputMode="decimal"
               aria-label={t("Quantité en grammes")}
               className="w-full h-11 text-center text-xl font-black bg-transparent border border-(--ep-line)/35 rounded-xl text-(--ep-strong) focus:outline-none focus:border-(--ep-accent)/60"
@@ -117,10 +119,6 @@ export default function ItemSheet({
             </button>
           ))}
         </div>
-        <p className="text-[11px] text-(--ep-ink)/55 mt-2.5">
-          <b className="text-(--ep-strong)">{Math.round(m.calories)}{" "}{t("kcal")}</b> · P {Math.round(m.proteins)} g · G {Math.round(m.carbs)} g · L {Math.round(m.fats)} g
-        </p>
-        {hint && <p className="text-[11px] text-emerald-300/80 mt-1.5">{hint}</p>}
       </div>
 
       {allowSwap && (
@@ -140,7 +138,6 @@ export default function ItemSheet({
           </div>
           <div className="space-y-1">
             {(searched.length > 0 ? searched : similar).map((s) => {
-              const sm = macrosFor(s.food, s.grams);
               const active = current.id === s.food.id;
               return (
                 <button
@@ -151,9 +148,6 @@ export default function ItemSheet({
                 >
                   <p className="text-sm text-(--ep-strong) font-medium leading-tight">
                     {s.food.name} <span className="text-(--ep-ink)/50 font-normal">· {s.grams} g</span>
-                  </p>
-                  <p className="text-[10.5px] text-(--ep-ink)/40 mt-0.5">
-                    {Math.round(sm.calories)}{" "}{t("kcal · P")}{" "}{Math.round(sm.proteins)} · G {Math.round(sm.carbs)} · L {Math.round(sm.fats)}
                   </p>
                 </button>
               );

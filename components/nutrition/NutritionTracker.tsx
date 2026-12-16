@@ -12,6 +12,8 @@ import { getAgendaMealTimes } from "@/app/dashboard/client/agenda/actions";
 import AddFoodSheet, { type PlanMealOption, type TrackerRecipe } from "@/components/nutrition/AddFoodSheet";
 import ItemSheet from "@/components/nutrition/ItemSheet";
 import { notifyGateRefresh } from "@/lib/gate-events";
+import { draftLog, isTempLogId, swapDrafts, withQuantity } from "@/lib/optimistic-logs";
+import { buildFoodHabits, habitualGrams, usualQuantities } from "@/lib/food-habits";
 import {
   MEAL_SLOTS,
   addMacros,
@@ -197,7 +199,8 @@ export default function NutritionTracker({
   const [choices, setChoices] = useState<Record<string, VariantChoice>>(() => ({ [startDate]: readLS(`ep-variants:${planKey}:${startDate}`, {}) }));
   const [overrides, setOverrides] = useState<Record<string, Record<string, Override>>>(() => ({ [startDate]: readLS(`ep-flex:${planKey}:${startDate}`, {}) }));
   const [sheet, setSheet] = useState<SheetState>(null);
-  const [busy, setBusy] = useState(false);
+  // Enregistrement optimiste : plus aucun bouton n'est bloqué pendant une sauvegarde.
+  const busy = false;
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loadingDay, setLoadingDay] = useState(false);
@@ -349,7 +352,9 @@ export default function NutritionTracker({
       if (!lastQty.has(l.food_id)) lastQty.set(l.food_id, Number(l.quantity_g));
     }
     const planIds = new Set((plan?.diet_plan_meals ?? []).map((m) => m.food_id));
-    return { recentIds, counts, lastQty, planIds };
+    // Quantités habituelles, repas par repas (s'affinent à chaque aliment noté).
+    const habits = buildFoodHabits(all.filter((l) => !isTempLogId(l.id)));
+    return { recentIds, counts, lastQty, planIds, habits };
   }, [logsByDate, plan]);
 
   const ctxFor = useCallback(
@@ -393,80 +398,119 @@ export default function NutritionTracker({
     setNotice(`Journée ré-équilibrée : ${changes.length} aliment${changes.length > 1 ? "s" : ""} ajusté${changes.length > 1 ? "s" : ""} dans les repas suivants.`);
   }
 
-  async function run<T>(fn: () => Promise<T>): Promise<T | null> {
-    setBusy(true);
-    setError(null);
-    try {
-      return await fn();
-    } catch {
-      setError("Connexion perdue, réessaie.");
-      return null;
-    } finally {
-      setBusy(false);
-    }
+  // ── Actions ────────────────────────────────────────────────────────────
+  // Enregistrement optimiste (2026-12-15) : l'écran change tout de suite,
+  // la base suit en arrière-plan, et seule une erreur se voit (l'état
+  // d'avant revient avec un message). Plus aucun bouton bloqué sur « ... ».
+  // Une ligne encore en brouillon (id tmp-) qu'on modifie ou supprime
+  // attend d'abord son vrai id.
+  const pendingIds = useRef(new Map<string, Promise<string | null>>());
+
+  async function realId(id: string): Promise<string | null> {
+    if (!isTempLogId(id)) return id;
+    return (await pendingIds.current.get(id)) ?? null;
   }
 
-  // ── Actions ────────────────────────────────────────────────────────────
   // keepOpen (C82, 01/12) : l'ajout d'un aliment seul garde le panneau ouvert
   // pour enchaîner le suivant ; un repas entier (plan, repas type, hier) le ferme.
   async function addFoods(slot: string, items: { food: Food; grams: number; planMealId?: string | null }[], keepOpen = false): Promise<boolean> {
-    const res = await run(() => addTrackerItems(items.map((i) => ({ foodId: i.food.id, quantityG: i.grams, planMealId: i.planMealId ?? null })), slot, date));
-    if (!res) return false;
+    if (items.length === 0) return true;
+    const d = date;
+    const drafts = items.map((i) => draftLog({ food: i.food, grams: i.grams, slot, date: d, planMealId: i.planMealId ?? null }));
+    const draftIds = drafts.map((x) => x.id);
+    setError(null);
+    setDayLogs(d, (prev) => [...prev, ...drafts]);
+    if (!keepOpen) setSheet(null);
+    const job = addTrackerItems(items.map((i) => ({ foodId: i.food.id, quantityG: i.grams, planMealId: i.planMealId ?? null })), slot, d)
+      .catch(() => ({ error: "Connexion perdue, réessaie.", logs: [] as FoodLogWithFood[] }));
+    draftIds.forEach((id, k) => pendingIds.current.set(id, job.then((r) => (r.error ? null : r.logs[k]?.id ?? null))));
+    const res = await job;
+    draftIds.forEach((id) => pendingIds.current.delete(id));
     if (res.error) {
+      setDayLogs(d, (prev) => prev.filter((l) => !draftIds.includes(l.id)));
       setError(res.error);
       return false;
     }
     rememberFoods(res.logs);
-    const next = [...logs, ...res.logs];
-    // Mise à jour fonctionnelle : plusieurs repas peuvent être cochés d'affilée.
-    setDayLogs(date, (prev) => [...prev, ...res.logs]);
-    if (!keepOpen) setSheet(null);
+    setDayLogs(d, (prev) => swapDrafts(prev, draftIds, res.logs));
     notifyGateRefresh();
-    await rebalanceAfter(slot, next);
+    await rebalanceAfter(slot, [...logs, ...res.logs]);
     return true;
   }
 
   async function addPortion(slot: string, input: Parameters<typeof logPortion>[0]) {
-    const res = await run(() => logPortion(input, slot, date));
-    if (!res) return;
+    // La portion crée son aliment côté serveur : le panneau se ferme tout de
+    // suite et la ligne apparaît dès la réponse.
+    const d = date;
+    setSheet(null);
+    setError(null);
+    const res = await logPortion(input, slot, d).catch(() => ({ error: "Connexion perdue, réessaie.", logs: [] as FoodLogWithFood[] }));
     if (res.error) return setError(res.error);
     rememberFoods(res.logs);
-    const next = [...logs, ...res.logs];
-    setDayLogs(date, () => next);
-    setSheet(null);
+    setDayLogs(d, (prev) => [...prev, ...res.logs]);
     notifyGateRefresh();
-    await rebalanceAfter(slot, next);
+    await rebalanceAfter(slot, [...logs, ...res.logs]);
   }
 
   async function saveLog(log: FoodLogWithFood, next: { food: Food; grams: number }) {
-    const res = await run(() => updateTrackerLogs([{ id: log.id, foodId: next.food.id, quantityG: next.grams }]));
-    if (!res) return;
-    if (res.error) return setError(res.error);
-    const updated = res.logs[0];
-    const nextLogs = logs.map((l) => (l.id === log.id && updated ? updated : l));
-    setDayLogs(date, () => nextLogs);
+    const d = date;
+    const before = log;
+    const optimistic = withQuantity(log, next.food, next.grams);
+    const nextLogs = logs.map((l) => (l.id === log.id ? optimistic : l));
+    setError(null);
+    setDayLogs(d, (prev) => prev.map((l) => (l.id === log.id ? optimistic : l)));
     setSheet(null);
+    const id = await realId(log.id);
+    if (!id) return;
+    const res = await updateTrackerLogs([{ id, foodId: next.food.id, quantityG: next.grams }]).catch(() => ({ error: "Connexion perdue, réessaie.", logs: [] as FoodLogWithFood[] }));
+    if (res.error) {
+      setDayLogs(d, (prev) => prev.map((l) => (l.id === log.id || l.id === id ? before : l)));
+      return setError(res.error);
+    }
+    const updated = res.logs[0];
+    if (updated) setDayLogs(d, (prev) => prev.map((l) => (l.id === log.id || l.id === id ? updated : l)));
     await rebalanceAfter(log.meal_slot ?? "", nextLogs);
   }
 
   async function removeLog(log: FoodLogWithFood) {
-    const res = await run(() => deleteTrackerLogs([log.id]));
-    if (!res) return;
-    if (res.error) return setError(res.error);
+    const d = date;
+    const index = logs.findIndex((l) => l.id === log.id);
     const nextLogs = logs.filter((l) => l.id !== log.id);
-    setDayLogs(date, () => nextLogs);
+    setError(null);
+    setDayLogs(d, (prev) => prev.filter((l) => l.id !== log.id));
     setSheet(null);
+    const id = await realId(log.id);
+    if (!id) return;
+    const res = await deleteTrackerLogs([id]).catch(() => ({ error: "Connexion perdue, réessaie." }));
+    if (res.error) {
+      setDayLogs(d, (prev) => {
+        const copy = prev.filter((l) => l.id !== id);
+        copy.splice(Math.min(Math.max(index, 0), copy.length), 0, log);
+        return copy;
+      });
+      return setError(res.error);
+    }
+    setDayLogs(d, (prev) => prev.filter((l) => l.id !== id));
     notifyGateRefresh();
     await rebalanceAfter(log.meal_slot ?? "", nextLogs);
   }
 
   async function fillSlots(slots?: string[], useChoice: VariantChoice = choice) {
-    const res = await run(() => fillDayFromPlanAction(date, { onlyIfEmpty: false, choice: useChoice, slots }));
-    if (!res) return;
-    if (res.error) return setError(res.error);
-    setDayLogs(date, (prev) => [...prev, ...res.inserted]);
+    // Optimiste : les aliments du plan s'affichent tout de suite.
+    const d = date;
+    const items = planItemsFor(plan, d, useChoice).filter((i) => !slots || slots.includes(i.slot));
+    const drafts = items.map((i) => draftLog({ food: i.food, grams: i.grams, slot: i.slot, date: d, planMealId: i.planMealId }));
+    const draftIds = drafts.map((x) => x.id);
+    setError(null);
+    if (drafts.length) setDayLogs(d, (prev) => [...prev, ...drafts]);
+    const res = await fillDayFromPlanAction(d, { onlyIfEmpty: false, choice: useChoice, slots }).catch(() => ({ error: "Connexion perdue, réessaie.", inserted: [] as FoodLogWithFood[] }));
+    if (res.error) {
+      setDayLogs(d, (prev) => prev.filter((l) => !draftIds.includes(l.id)));
+      return setError(res.error);
+    }
+    setDayLogs(d, (prev) => swapDrafts(prev, draftIds, res.inserted));
     notifyGateRefresh();
-    if (res.inserted.length > 0) setNotice(slots ? "Repas remis comme dans ton plan." : "Journée remplie avec ton plan.");
+    if (res.inserted.length > 0 && !slots) setNotice("Journée remplie avec ton plan.");
   }
 
   async function eatSuggestions(slot: string) {
@@ -495,13 +539,8 @@ export default function NutritionTracker({
     writeLS(`ep-variants:${planKey}:${date}`, nextChoice);
     if (!isFixedLike) return;
     // Fixe : on remplace le repas logué par l'autre option du plan.
-    const slotLogs = logs.filter((l) => l.meal_slot === slot);
-    if (slotLogs.length > 0) {
-      const del = await run(() => deleteTrackerLogs(slotLogs.map((l) => l.id)));
-      if (!del || del.error) return setError(del?.error ?? "Erreur.");
-      setDayLogs(date, (prev) => prev.filter((l) => l.meal_slot !== slot));
-    }
-    await fillSlots([slot], nextChoice);
+    // Optimiste : l'ancienne option disparaît et la nouvelle s'affiche ensemble.
+    await Promise.all([clearSlotLogs(slot, false), fillSlots([slot], nextChoice)]);
   }
 
   async function changeMode(next: DietMode) {
@@ -728,52 +767,62 @@ export default function NutritionTracker({
   /** Coche un repas ; s'il n'est pas encore dans le journal, il y est ajouté tel que prévu. */
   async function markMeal(slot: string, st: MealStatus | null) {
     if (readOnly) return;
+    // La case et le journal partent en même temps : rien n'attend l'autre.
+    const jobs: Promise<unknown>[] = [saveCheck(date, slot, st)];
     if (st === "mange" && !logs.some((l) => (l.meal_slot ?? "breakfast") === slot)) {
-      if (mode === "flexible" && suggestions.some((x) => x.slot === slot && x.grams > 0)) await eatSuggestions(slot);
-      else if (planItems.some((i) => i.slot === slot)) await fillSlots([slot]);
+      if (mode === "flexible" && suggestions.some((x) => x.slot === slot && x.grams > 0)) jobs.push(eatSuggestions(slot));
+      else if (planItems.some((i) => i.slot === slot)) jobs.push(fillSlots([slot]));
     }
-    await saveCheck(date, slot, st);
+    await Promise.all(jobs);
   }
 
   async function toggleMeal(slot: string) {
     if (readOnly) return;
     if (!dayStatus[slot]) return markMeal(slot, "mange");
     // Décocher en flexible retire ce que la case avait ajouté (aliments du plan).
+    const d = date;
     if (mode === "flexible") {
       const fromPlan = logs.filter((l) => (l.meal_slot ?? "breakfast") === slot && l.diet_plan_meal_id);
       if (fromPlan.length) {
-        const del = await run(() => deleteTrackerLogs(fromPlan.map((l) => l.id)));
-        if (!del || del.error) return setError(del?.error ?? "Erreur.");
         const ids = new Set(fromPlan.map((l) => l.id));
-        setDayLogs(date, (prev) => prev.filter((l) => !ids.has(l.id)));
+        setDayLogs(d, (prev) => prev.filter((l) => !ids.has(l.id)));
+        void Promise.all(fromPlan.map((l) => realId(l.id))).then(async (list) => {
+          const real = list.filter((x): x is string => !!x);
+          const del = real.length ? await deleteTrackerLogs(real).catch(() => ({ error: "Connexion perdue, réessaie." })) : {};
+          if (del.error) {
+            setDayLogs(d, (prev) => [...prev, ...fromPlan.filter((l) => !isTempLogId(l.id))]);
+            setError(del.error);
+          }
+        });
       }
     }
-    await saveCheck(date, slot, null);
+    await saveCheck(d, slot, null);
   }
 
   async function clearSlotLogs(slot: string, onlyPlan: boolean) {
+    const d = date;
     const list = logs.filter((l) => (l.meal_slot ?? "breakfast") === slot && (!onlyPlan || l.diet_plan_meal_id));
     if (list.length === 0) return true;
-    const del = await run(() => deleteTrackerLogs(list.map((l) => l.id)));
-    if (!del || del.error) {
-      setError(del?.error ?? "Erreur.");
+    const ids = new Set(list.map((l) => l.id));
+    setDayLogs(d, (prev) => prev.filter((l) => !ids.has(l.id)));
+    const real = (await Promise.all(list.map((l) => realId(l.id)))).filter((x): x is string => !!x);
+    const del = real.length ? await deleteTrackerLogs(real).catch(() => ({ error: "Connexion perdue, réessaie." })) : {};
+    if (del.error) {
+      setDayLogs(d, (prev) => [...prev, ...list.filter((l) => !isTempLogId(l.id))]);
+      setError(del.error);
       return false;
     }
-    const ids = new Set(list.map((l) => l.id));
-    setDayLogs(date, (prev) => prev.filter((l) => !ids.has(l.id)));
     notifyGateRefresh();
     return true;
   }
 
   async function skipMeal(slot: string) {
-    if (!(await clearSlotLogs(slot, false))) return;
-    await saveCheck(date, slot, "saute");
+    await Promise.all([clearSlotLogs(slot, false), saveCheck(date, slot, "saute")]);
   }
 
   async function ateOther(slot: string) {
-    if (!(await clearSlotLogs(slot, true))) return;
-    await saveCheck(date, slot, "ecart");
     setSheet({ kind: "add", slot });
+    await Promise.all([clearSlotLogs(slot, true), saveCheck(date, slot, "ecart")]);
   }
 
   async function replaceItem(slot: string, key: string, next: { food: Food; grams: number }) {
@@ -840,8 +889,8 @@ export default function NutritionTracker({
   const defaultGrams = useCallback(
     (slot: string) => (food: Food) =>
       planItems.find((i) => i.slot === slot && i.food.id === food.id)?.grams ??
+      habitualGrams(ctxBase.habits, food.id, slot) ??
       planItems.find((i) => i.food.id === food.id)?.grams ??
-      ctxBase.lastQty.get(food.id) ??
       100,
     [planItems, ctxBase]
   );
@@ -1054,6 +1103,7 @@ export default function NutritionTracker({
           foods={foods}
           ctx={ctxFor(sheet.slot)}
           defaultGrams={defaultGrams(sheet.slot)}
+          usualGrams={(f) => usualQuantities(ctxBase.habits, f.id)}
           planMealsToday={planMealsToday}
           planMealsOther={planMealsOther}
           recipes={recipes}
@@ -1094,7 +1144,6 @@ export default function NutritionTracker({
           foods={foods}
           ctx={ctxFor(sheetLog.meal_slot)}
           allowSwap={mode !== "fixed"}
-          hint={mode === "fixed_flexible" && date === today ? tr("Petit écart : rien ne bouge. Gros changement ou repas sauté : seuls les repas à venir s'ajustent. Ton plan ne change jamais.") : undefined}
           busy={busy}
           onSave={(next) => saveLog(sheetLog, next)}
           onRemove={() => removeLog(sheetLog)}
@@ -1111,7 +1160,6 @@ export default function NutritionTracker({
           foods={foods}
           ctx={ctxFor(sheetSuggest.slot)}
           allowSwap
-          hint={tr("Seuls les repas à venir s'ajustent si l'écart est important. Ton plan ne change jamais.")}
           onSave={(next) => setOverride(sheetSuggest.planMealId, { foodId: next.food.id, grams: next.grams })}
           onRemove={() => setOverride(sheetSuggest.planMealId, { removed: true })}
           onClose={() => setSheet(null)}
@@ -1127,7 +1175,6 @@ export default function NutritionTracker({
           foods={foods}
           ctx={ctxFor(replaceTarget.slot)}
           allowSwap
-          hint={tr("Choisis ce que tu as mangé à la place : la quantité équivalente est déjà calculée.")}
           busy={busy}
           onSave={(next) => replaceItem(replaceTarget.slot, replaceTarget.key, next)}
           onRemove={() => {

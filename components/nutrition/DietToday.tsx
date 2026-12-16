@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import Sheet from "@/components/nutrition/Sheet";
 import { DAY_KIND_LABEL, STATUS_LABEL, fmtGrams, pickFocusMeal, simpleEquivalent, type DayAdherence, type DayKind, type DayKindInfo, type MealStatus } from "@/lib/diet-day";
-import { SLOT_END, macrosFor, type Macros } from "@/lib/nutrition-engine";
+import { SLOT_END, type Macros } from "@/lib/nutrition-engine";
 import type { Food } from "@/utils/nutrition";
 
 // Écran du jour de la diète (refonte 2026-10-21, même saut que l'onglet
@@ -648,7 +648,6 @@ export default function DietToday({
                       <ul className="divide-y divide-(--ep-line)/12">
                         {m.items.map((i) => {
                           const eq = simpleEquivalent(i.food, i.grams);
-                          const mm = macrosFor(i.food, i.grams);
                           const canEdit = !readOnly && !!onEditItem && (m.editable ? m.editable(i) : false);
                           const body = (
                             <>
@@ -657,16 +656,18 @@ export default function DietToday({
                                   {i.food.name}
                                   {i.overridden && <Shuffle size={11} className="inline ml-1.5 -mt-0.5 text-(--ep-accent-hi2)" aria-label={t("remplacé")} />}
                                 </span>
-                                <span className="block text-[11px] leading-snug text-(--ep-ink)/45 tabular-nums">
-                                  {eq ? `${eq} · ` : ""}
-                                  {fmtInt(mm.calories)} {t("kcal")} · P {fmtInt(mm.proteins)}
-                                  {i.adjusted && i.planGrams != null && (
-                                    <span className="text-(--ep-warn)">
-                                      {" "}
-                                      · {t("ajusté (plan")} {fmtGrams(i.planGrams)})
-                                    </span>
-                                  )}
-                                </span>
+                                {/* Allégé (2026-12-15) : plus de kcal ni de macros par aliment, le total du repas est déjà en haut. */}
+                                {(eq || (i.adjusted && i.planGrams != null)) && (
+                                  <span className="block text-[11px] leading-snug text-(--ep-ink)/45 tabular-nums">
+                                    {eq}
+                                    {i.adjusted && i.planGrams != null && (
+                                      <span className="text-(--ep-warn)">
+                                        {eq ? " · " : ""}
+                                        {t("ajusté (plan")} {fmtGrams(i.planGrams)})
+                                      </span>
+                                    )}
+                                  </span>
+                                )}
                                 {i.note && <span className="block text-[11px] leading-snug text-(--ep-ink)/55 italic">{i.note}</span>}
                               </span>
                               <span className="text-[15px] font-black text-(--ep-strong) tabular-nums whitespace-nowrap">{fmtGrams(i.grams)}</span>
@@ -685,12 +686,6 @@ export default function DietToday({
                           );
                         })}
                       </ul>
-                    )}
-
-                    {!empty && (
-                      <p className="mt-1 text-[11px] text-(--ep-ink)/45 tabular-nums">
-                        {t("Total")} : <b className="text-(--ep-ink)/75">{fmtInt(m.macros.calories)} {t("kcal")}</b> · P {fmtInt(m.macros.proteins)} · G {fmtInt(m.macros.carbs)} · L {fmtInt(m.macros.fats)}
-                      </p>
                     )}
 
                     {m.canRestore && onRestore && !st && (
@@ -802,7 +797,7 @@ export default function DietToday({
 
       {/* Panneau d'un repas : cuisine, remplacement, écart, sauté */}
       {sheetMeal && (
-        <Sheet title={sheetMeal.label} subtitle={`${sheetMeal.time} · ${fmtInt(sheetMeal.macros.calories)} kcal · P ${fmtInt(sheetMeal.macros.proteins)} g`} onClose={() => setSheetSlot(null)}>
+        <Sheet title={sheetMeal.label} subtitle={sheetMeal.time} onClose={() => setSheetSlot(null)}>
           {!replacing ? (
             <div className="space-y-2">
               {sheetMeal.items.length > 0 && (
@@ -815,20 +810,13 @@ export default function DietToday({
                   className="w-full min-h-[52px] rounded-xl border border-(--ep-line)/30 px-3 flex items-center gap-3 text-left"
                 >
                   <ChefHat size={17} className="text-(--ep-accent-hi2) flex-shrink-0" />
-                  <span className="flex-1">
-                    <span className="block text-sm font-bold text-(--ep-strong)">{t("Je cuisine")}</span>
-                    <span className="block text-[11px] text-(--ep-ink)/50">{t("Les aliments un par un, à peser et cocher")}</span>
-                  </span>
+                  <span className="flex-1 text-sm font-bold text-(--ep-strong)">{t("Je cuisine")}</span>
                 </button>
               )}
-              <p className="pt-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/45">{t("Pas tout à fait comme prévu ?")}</p>
               {sheetMeal.items.length > 0 && (
                 <button type="button" disabled={busy} onClick={() => setReplacing(true)} className="w-full min-h-[52px] rounded-xl border border-(--ep-line)/30 px-3 flex items-center gap-3 text-left disabled:opacity-50">
                   <ArrowLeftRight size={16} className="text-(--ep-ok) flex-shrink-0" />
-                  <span className="flex-1">
-                    <span className="block text-sm font-bold text-(--ep-strong)">{t("J'ai remplacé un aliment")}</span>
-                    <span className="block text-[11px] text-(--ep-ink)/50">{t("Quantité équivalente calculée, ça compte comme suivi")}</span>
-                  </span>
+                  <span className="flex-1 text-sm font-bold text-(--ep-strong)">{t("J'ai remplacé un aliment")}</span>
                 </button>
               )}
               <button
@@ -841,10 +829,7 @@ export default function DietToday({
                 className="w-full min-h-[52px] rounded-xl border border-(--ep-line)/30 px-3 flex items-center gap-3 text-left disabled:opacity-50"
               >
                 <UtensilsCrossed size={16} className="text-(--ep-warn) flex-shrink-0" />
-                <span className="flex-1">
-                  <span className="block text-sm font-bold text-(--ep-strong)">{t("J'ai mangé autre chose")}</span>
-                  <span className="block text-[11px] text-(--ep-ink)/50">{t("Écart noté, tu peux ajouter ce que tu as mangé")}</span>
-                </span>
+                <span className="flex-1 text-sm font-bold text-(--ep-strong)">{t("J'ai mangé autre chose")}</span>
               </button>
               <button
                 type="button"
@@ -874,7 +859,7 @@ export default function DietToday({
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-sm text-(--ep-ink)/70">{t("Quel aliment as-tu remplacé ?")}</p>
+              <p className="text-sm text-(--ep-ink)/70">{t("Lequel ?")}</p>
               {sheetMeal.items.map((i) => (
                 <button
                   key={i.key}

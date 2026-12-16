@@ -2,7 +2,7 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
-import { BookOpen, ChefHat, ClipboardList, Search, ScanBarcode, Sparkles, Zap } from "lucide-react";
+import { BookOpen, ChefHat, ClipboardList, Search, ScanBarcode, Zap } from "lucide-react";
 import Sheet from "@/components/nutrition/Sheet";
 import BarcodeScannerModal from "@/components/ui/BarcodeScannerModal";
 import { FAMILY_LABELS, macrosFor, normalize, planTotals, searchFoods, slotLabel, type Family, type PlanItem, type SearchContext, type SearchFilter } from "@/lib/nutrition-engine";
@@ -69,6 +69,7 @@ export default function AddFoodSheet({
   foods,
   ctx,
   defaultGrams,
+  usualGrams,
   planMealsToday,
   planMealsOther,
   recipes,
@@ -86,6 +87,8 @@ export default function AddFoodSheet({
   foods: Food[];
   ctx: SearchContext;
   defaultGrams: (food: Food) => number;
+  /** Ses quantités déjà notées pour cet aliment (puces en premier). */
+  usualGrams?: (food: Food) => number[];
   planMealsToday: PlanMealOption[];
   planMealsOther: PlanMealOption[];
   recipes: TrackerRecipe[];
@@ -116,12 +119,16 @@ export default function AddFoodSheet({
   // Ajouts en série (C82) : le panneau reste ouvert, la liste dit ce qui est déjà noté.
   const [added, setAdded] = useState<string[]>([]);
 
-  async function addOne(food: Food, grams: number) {
-    const ok = await onAddFoods([{ food, grams }], { keepOpen: true });
-    if (ok === false) return;
-    setAdded((a) => [...a, `${food.name} ${grams} g`]);
+  // Ajout instantané (2026-12-15) : la ligne apparaît tout de suite, on
+  // enchaîne sans attendre la base ; un échec la retire et affiche l'erreur.
+  function addOne(food: Food, grams: number) {
+    const label = `${food.name} ${grams} g`;
+    setAdded((a) => [...a, label]);
     setPicked(null);
     setQuery("");
+    void Promise.resolve(onAddFoods([{ food, grams }], { keepOpen: true })).then((ok) => {
+      if (ok === false) setAdded((a) => { const i = a.lastIndexOf(label); return i < 0 ? a : [...a.slice(0, i), ...a.slice(i + 1)]; });
+    });
   }
 
   const results = useMemo(() => searchFoods(foods, query, ctx, filter, 40), [foods, query, ctx, filter]);
@@ -182,7 +189,6 @@ export default function AddFoodSheet({
 
   // Étape 2 d'un aliment : la quantité.
   if (picked) {
-    const m = macrosFor(picked, g);
     return (
       <Sheet
         title={picked.name}
@@ -199,22 +205,31 @@ export default function AddFoodSheet({
               onClick={() => addOne(picked, g)}
               className="flex-1 px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-black uppercase tracking-widest disabled:opacity-40"
             >
-              {busy ? "..." : `Ajouter ${g} g`}
+              {`${tr("Ajouter")} ${g} g`}
             </button>
           </div>
         }
       >
-        <input value={qty} onChange={(e) => setQty(e.target.value)} inputMode="decimal" autoFocus aria-label={tr("Quantité en grammes")} className={`${input} text-center text-2xl font-black`} />
+        <input
+          value={qty}
+          onChange={(e) => setQty(e.target.value)}
+          onFocus={(e) => e.currentTarget.select()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && g > 0) addOne(picked, g);
+          }}
+          enterKeyHint="done"
+          inputMode="decimal"
+          autoFocus
+          aria-label={tr("Quantité en grammes")}
+          className={`${input} text-center text-2xl font-black`}
+        />
         <div className="flex flex-wrap gap-1.5 mt-2.5">
-          {[...new Set([defaultGrams(picked), 30, 50, 100, 150, 200, 250])].map((v) => (
+          {[...new Set([defaultGrams(picked), ...(usualGrams?.(picked) ?? []), 50, 100, 150, 200])].slice(0, 6).map((v) => (
             <button key={v} type="button" onClick={() => setQty(String(v))} className={chip(g === v)}>
               {v} g
             </button>
           ))}
         </div>
-        <p className="text-sm text-(--ep-ink)/70 mt-4">
-          <b className="text-(--ep-strong)">{Math.round(m.calories)}{" "}{tr("kcal")}</b> · P {Math.round(m.proteins)} g · G {Math.round(m.carbs)} g · L {Math.round(m.fats)} g
-        </p>
         {error && <p className="text-xs text-red-300 mt-2">{tr(error)}</p>}
       </Sheet>
     );
@@ -283,11 +298,6 @@ export default function AddFoodSheet({
               </button>
             ))}
           </div>
-          {!query && filter === "tout" && (
-            <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5 flex items-center gap-1.5">
-              <Sparkles size={11} />{" "}{tr("Ton plan, tes récents et tes habitudes d'abord")}
-            </p>
-          )}
           <div className="space-y-0.5">
             {results.map((f) => {
               const tag = ctx.slotPlanIds?.has(f.id) ? "Plan de ce repas" : ctx.planIds.has(f.id) ? "Dans ton plan" : ctx.recentIds.includes(f.id) ? "Récent" : null;
@@ -299,7 +309,7 @@ export default function AddFoodSheet({
                       {tag && <span className="ml-2 text-[9px] font-bold uppercase tracking-wider text-(--ep-accent-hi2)">{tag}</span>}
                     </p>
                     <p className="text-[10.5px] text-(--ep-ink)/40 mt-0.5">
-                      {Math.round(f.calories_per_100)}{" "}{tr("kcal/100 g · P")}{" "}{f.proteins_per_100} · G {f.carbs_per_100} · L {f.fats_per_100}
+                      {Math.round(f.calories_per_100)} {tr("kcal/100 g")}
                     </p>
                   </button>
                   {/* Ajout en un tap avec la quantité habituelle (plan, sinon dernière fois). */}
@@ -392,7 +402,7 @@ export default function AddFoodSheet({
                 onClick={() => onAddPortion({ name: recipe.name, kind: "recette", kcal: recipe.kcal, protein: recipe.protein, carbs: recipe.carbs, fat: recipe.fat, servings })}
                 className="flex-1 px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-black uppercase tracking-widest disabled:opacity-40"
               >
-                {busy ? "..." : `Ajouter · ${Math.round(recipe.kcal * servings)} kcal`}
+                {tr("Ajouter")}
               </button>
             </div>
           </div>
@@ -409,7 +419,6 @@ export default function AddFoodSheet({
                 </button>
               ))}
             </div>
-            <p className="text-[10px] text-(--ep-ink)/35 mb-1.5">{tr("Les plus riches en protéines d'abord.")}</p>
             <div className="space-y-0.5">
               {recipeResults.map((r) => (
                 <button key={`${r.source}-${r.id}`} type="button" onClick={() => { setRecipe(r); setServings(1); }} className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-(--ep-s1)">
@@ -451,7 +460,6 @@ export default function AddFoodSheet({
 
       {tab === "rapide" && (
         <div className="space-y-2.5">
-          <p className="text-xs text-(--ep-ink)/50">{tr("Restaurant, plat sans étiquette : entre le total du repas, il est gardé pour la prochaine fois.")}</p>
           <input value={quick.name} onChange={(e) => setQuick({ ...quick, name: e.target.value })} placeholder={tr("Nom (ex : burger resto)")} aria-label={tr("Nom")} className={input} />
           <div className="grid grid-cols-2 gap-2">
             {(
@@ -481,7 +489,7 @@ export default function AddFoodSheet({
             }
             className="w-full px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-black uppercase tracking-widest disabled:opacity-40"
           >
-            {busy ? "..." : tr("Ajouter")}
+            {tr("Ajouter")}
           </button>
         </div>
       )}
