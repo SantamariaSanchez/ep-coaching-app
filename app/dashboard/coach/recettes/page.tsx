@@ -5,7 +5,8 @@ import { getCommunityRecipes } from "@/utils/community-recipes";
 import { getAllFoods } from "@/utils/nutrition";
 import { getClientIntake } from "@/utils/client-intake";
 import RecipesClient from "@/components/recipes/RecipesClient";
-import { createCommunityRecipe, updateCommunityRecipe, deleteCommunityRecipe } from "@/app/dashboard/client/recettes/actions";
+import { getRecipeCollections } from "@/utils/recipe-collections";
+import { createCommunityRecipe, updateCommunityRecipe, deleteCommunityRecipe, saveRecipeCollections } from "@/app/dashboard/client/recettes/actions";
 import { createCustomFood } from "@/app/dashboard/client/nutrition/actions";
 
 export default async function CoachRecettesPage({
@@ -22,10 +23,11 @@ export default async function CoachRecettesPage({
   const profile = await getProfile(user.id);
   if (profile?.role === "client") redirect("/dashboard/client/recettes");
 
-  const [communityRecipes, foods, intake] = await Promise.all([
+  const [communityRecipes, foods, intake, collections] = await Promise.all([
     getCommunityRecipes(),
     getAllFoods(),
     getClientIntake(user.id),
+    getRecipeCollections(user.id),
   ]);
 
   return (
@@ -46,6 +48,8 @@ export default async function CoachRecettesPage({
         presetDiet={intake?.diet_type ?? null}
         presetAllergens={intake ? intake.allergens : null}
         initialSearch={q}
+        initialCollections={collections}
+        saveCollections={saveRecipeCollections}
       />
     </div>
   );

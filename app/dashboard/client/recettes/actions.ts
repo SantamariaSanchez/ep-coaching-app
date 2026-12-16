@@ -212,3 +212,25 @@ export async function updateCommunityRecipe(
     return { error: "Erreur inattendue." };
   }
 }
+
+// Collections de recettes (table recipe_collections, migration
+// 20261216_recipe_collections.sql). Le client envoie l'état complet de SES
+// collections ; on le nettoie puis on remplace ses lignes.
+export async function saveRecipeCollections(collections: unknown): Promise<{ error?: string }> {
+  try {
+    const guard = await requireAuth();
+    if (!guard.ok) return { error: guard.error };
+    const { cleanCollections, collectionsToRows } = await import("@/lib/recipe-collections");
+    const rows = collectionsToRows(guard.userId, cleanCollections(collections));
+    const admin = createAdminClient();
+    const { error: delError } = await admin.from("recipe_collections").delete().eq("user_id", guard.userId);
+    if (delError) return { error: "Impossible d'enregistrer ta collection." };
+    if (rows.length > 0) {
+      const { error } = await admin.from("recipe_collections").insert(rows);
+      if (error) return { error: "Impossible d'enregistrer ta collection." };
+    }
+    return {};
+  } catch {
+    return { error: "Erreur inattendue." };
+  }
+}

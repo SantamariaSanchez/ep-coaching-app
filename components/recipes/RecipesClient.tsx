@@ -36,6 +36,7 @@ import { MACRO_PROFILE_LABELS, type MacroProfile } from "@/lib/meal-creator";
 import { todayInParis } from "@/lib/dates";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import { nutritionSource, NUTRITION_SOURCE_LABEL, applySwaps, totalsOf, type FoodUse } from "@/lib/recipe-nutrition";
+import { FAVORITES, collectionNames, collectionsOf, toggleInCollection, type RecipeCollections } from "@/lib/recipe-collections";
 import { similarFoods } from "@/lib/nutrition-engine";
 
 // Le créateur de repas connaît le créneau food_logs (breakfast/lunch/...)
@@ -207,6 +208,9 @@ function RecipeCard({
   recommended,
   onLogToday,
   foods = [],
+  inCollections,
+  allCollections,
+  onToggleCollection,
 }: {
   recipe: DisplayRecipe;
   expanded: boolean;
@@ -224,8 +228,13 @@ function RecipeCard({
   onLogToday?: (uses?: FoodUse[]) => Promise<{ error?: string }>;
   /** Base d'aliments : active les remplacements sur les recettes aux aliments réels. */
   foods?: Food[];
+  /** Collections où la recette est rangée ; absent = fonction indisponible (migration pas lancée). */
+  inCollections?: string[];
+  allCollections?: string[];
+  onToggleCollection?: (name: string) => void;
 }) {
   const tr = useT();
+  const [newCollection, setNewCollection] = useState("");
   const [swaps, setSwaps] = useState<Record<number, FoodUse>>({});
   const [swapOpen, setSwapOpen] = useState<number | null>(null);
   const baseUses = recipe.foodsUsed ?? [];
@@ -433,6 +442,51 @@ function RecipeCard({
             </div>
           </div>
 
+          {onToggleCollection && inCollections && allCollections && (
+            <div className="mt-3 pt-3 border-t border-(--ep-line)/10" onClick={(e) => e.stopPropagation()}>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5">{tr("Ranger dans")}</p>
+              <div className="flex flex-wrap gap-1.5 items-center">
+                {allCollections.filter((n) => n !== FAVORITES).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => onToggleCollection(n)}
+                    aria-pressed={inCollections.includes(n)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                      inCollections.includes(n)
+                        ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
+                        : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/50"
+                    }`}
+                  >
+                    {n}
+                  </button>
+                ))}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const n = newCollection.trim();
+                    if (!n) return;
+                    if (!inCollections.includes(n)) onToggleCollection(n);
+                    setNewCollection("");
+                  }}
+                  className="flex items-center gap-1"
+                >
+                  <input
+                    value={newCollection}
+                    onChange={(e) => setNewCollection(e.target.value.slice(0, 40))}
+                    placeholder={tr("Nouvelle collection")}
+                    aria-label={tr("Nouvelle collection")}
+                    enterKeyHint="done"
+                    className="w-36 bg-(--ep-s2) border border-(--ep-line)/25 rounded-full px-2.5 py-1 text-[11px] text-(--ep-strong) placeholder:text-(--ep-ink)/30 focus:outline-none focus:border-(--ep-accent)/60"
+                  />
+                  {newCollection.trim() && (
+                    <button type="submit" aria-label={tr("Créer")} className="text-(--ep-accent)"><Plus size={14} /></button>
+                  )}
+                </form>
+              </div>
+            </div>
+          )}
+
           {baseUses.length > 0 && foods.length > 0 && (
             <div className="mt-3 pt-3 border-t border-(--ep-line)/10" onClick={(e) => e.stopPropagation()}>
               <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5">{tr("Remplacer un aliment")}</p>
@@ -511,6 +565,21 @@ function RecipeCard({
               >
                 {logged ? <Check size={11} /> : <CalendarPlus size={11} />}
                 {logged ? tr("Ajouté au journal") : logging ? tr("Ajout…") : tr("Loguer aujourd'hui")}
+              </button>
+            )}
+            {onToggleCollection && inCollections && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleCollection(FAVORITES);
+                }}
+                aria-pressed={inCollections.includes(FAVORITES)}
+                className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                  inCollections.includes(FAVORITES) ? "text-(--ep-accent)" : "text-(--ep-ink)/40 hover:text-(--ep-accent)"
+                }`}
+              >
+                <Heart size={11} fill={inCollections.includes(FAVORITES) ? "currentColor" : "none"} />{" "}
+                {inCollections.includes(FAVORITES) ? tr("Dans mes favoris") : tr("Favori")}
               </button>
             )}
             {logError && <p className="text-[10px] text-red-400">{logError}</p>}
@@ -598,6 +667,8 @@ export default function RecipesClient({
   recommendedPhase,
   checkGenerationQuota,
   initialSearch,
+  initialCollections = null,
+  saveCollections,
 }: {
   communityRecipes: CommunityRecipe[];
   foods: Food[];
@@ -644,8 +715,30 @@ export default function RecipesClient({
   // à la recette visée plutôt que d'atterrir sur le catalogue complet non
   // filtré.
   initialSearch?: string;
+  /** null = table pas encore créée (migration 20261216) : fonction cachée. */
+  initialCollections?: RecipeCollections | null;
+  saveCollections?: (c: RecipeCollections) => Promise<{ error?: string }>;
 }) {
   const tr = useT();
+  const [collections, setCollections] = useState<RecipeCollections | null>(initialCollections);
+  const [activeCollection, setActiveCollection] = useState<string | null>(null);
+  const [collectionError, setCollectionError] = useState<string | null>(null);
+  const canCollect = !!collections && !!saveCollections;
+
+  // Instantané : l'interface change tout de suite, retour arrière si l'enregistrement échoue.
+  function toggleCollection(name: string, recipeId: string) {
+    if (!collections || !saveCollections) return;
+    const before = collections;
+    const next = toggleInCollection(collections, name, recipeId);
+    setCollections(next);
+    setCollectionError(null);
+    saveCollections(next).then((res) => {
+      if (res.error) {
+        setCollections(before);
+        setCollectionError(res.error);
+      }
+    });
+  }
   const basePath = isCoach ? "/dashboard/coach" : "/dashboard/client";
   const recipesUnlocked = isCoach || hasUnlocked("exclusive_recipes", points, isSubscribed);
 
@@ -715,7 +808,10 @@ export default function RecipesClient({
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
+    // Collection vidée entre-temps : on revient à toutes les recettes plutôt qu'à une liste vide.
+    const inActive = activeCollection && collections?.[activeCollection]?.length ? new Set(collections[activeCollection]) : null;
     return recipes.filter((r) => {
+      if (inActive && !inActive.has(r.id)) return false;
       if (q && !fuzzyMatchAny([r.name, ...r.ingredients], q)) return false;
       if (meals.size && !meals.has(r.meal)) return false;
       if (diets.size && !r.diet.some((d) => diets.has(d))) return false;
@@ -733,7 +829,7 @@ export default function RecipesClient({
       if (ra !== rb) return ra - rb;
       return a.name.localeCompare(b.name, "fr");
     });
-  }, [recipes, search, meals, diets, phases, seasons, temps, macroProfiles, excludedAllergens, prepBuckets, budgets, isRecommended]);
+  }, [recipes, search, meals, diets, phases, seasons, temps, macroProfiles, excludedAllergens, prepBuckets, budgets, isRecommended, activeCollection, collections]);
 
   const editingRecipe = editingId ? recipes.find((r) => r.id === editingId) ?? null : null;
 
@@ -1000,6 +1096,30 @@ export default function RecipesClient({
             )}
           </p>
 
+          {canCollect && collections && Object.values(collections).some((ids) => ids.length > 0) && (
+            <div className="flex gap-1.5 overflow-x-auto mb-3 -mx-1 px-1">
+              {[null, ...collectionNames(collections)].map((n) => {
+                const count = n ? (collections[n]?.length ?? 0) : null;
+                if (n && count === 0) return null;
+                const active = n === null ? !(activeCollection && (collections[activeCollection]?.length ?? 0) > 0) : activeCollection === n;
+                return (
+                  <button
+                    key={n ?? "tout"}
+                    type="button"
+                    onClick={() => setActiveCollection(n)}
+                    aria-pressed={active}
+                    className={`whitespace-nowrap px-3 min-h-[32px] rounded-full text-[11px] font-bold border transition-colors ${
+                      active ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-ink)/55"
+                    }`}
+                  >
+                    {n === null ? tr("Toutes") : n === FAVORITES ? `♥ ${tr(FAVORITES)} · ${count}` : `${n} · ${count}`}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {collectionError && <p className="text-[11px] text-red-400 mb-2">{collectionError}</p>}
+
           {filtered.length === 0 ? (
             <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-16 text-center">
               <UtensilsCrossed size={26} className="text-(--ep-ink)/15 mx-auto mb-3" strokeWidth={1.5} />
@@ -1039,6 +1159,9 @@ export default function RecipesClient({
                   recommended={isRecommended(r)}
                   onLogToday={!isCoach && addFoodLog ? (uses) => handleLogRecipeToday(r, uses) : undefined}
                   foods={foods}
+                  inCollections={canCollect && collections ? collectionsOf(collections, r.id) : undefined}
+                  allCollections={canCollect && collections ? collectionNames(collections) : undefined}
+                  onToggleCollection={canCollect ? (name) => toggleCollection(name, r.id) : undefined}
                 />
               ))}
             </div>

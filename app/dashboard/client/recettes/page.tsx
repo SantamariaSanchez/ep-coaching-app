@@ -7,7 +7,8 @@ import { getTotalPoints } from "@/lib/gamification";
 import { getClientIntake } from "@/utils/client-intake";
 import { goalToPhase } from "@/lib/recipes-data";
 import RecipesClient from "@/components/recipes/RecipesClient";
-import { createCommunityRecipe, updateCommunityRecipe, deleteCommunityRecipe, checkRecipeGenerationQuota } from "./actions";
+import { getRecipeCollections } from "@/utils/recipe-collections";
+import { createCommunityRecipe, updateCommunityRecipe, deleteCommunityRecipe, checkRecipeGenerationQuota, saveRecipeCollections } from "./actions";
 import { createCustomFood, addFoodLog } from "@/app/dashboard/client/nutrition/actions";
 
 export default async function ClientRecettesPage({
@@ -24,11 +25,12 @@ export default async function ClientRecettesPage({
   const profile = await getProfile(user.id);
   if (profile?.role === "coach") redirect("/dashboard/coach/recettes");
 
-  const [communityRecipes, foods, points, intake] = await Promise.all([
+  const [communityRecipes, foods, points, intake, collections] = await Promise.all([
     getCommunityRecipes(),
     getAllFoods(),
     getTotalPoints(user.id),
     getClientIntake(user.id),
+    getRecipeCollections(user.id),
   ]);
 
   return (
@@ -52,6 +54,8 @@ export default async function ClientRecettesPage({
         presetAllergens={intake ? intake.allergens : null}
         recommendedPhase={goalToPhase(profile?.goal)}
         initialSearch={q}
+        initialCollections={collections}
+        saveCollections={saveRecipeCollections}
       />
     </div>
   );
