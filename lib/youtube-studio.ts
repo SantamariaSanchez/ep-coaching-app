@@ -611,6 +611,11 @@ export interface ScriptAnalysis {
 const BANNED_OPENINGS = /^(?:salut|bonjour|hello|hey|aujourd'hui|dans cette vidéo|je suis|c'est (?:emmanuel|santamaria)|bienvenue)/i;
 const LOOP_OPEN = /reste (?:bien )?jusqu'(?:au bout|au dernier|à la dernière|au point)|reste bien|je te la montre|je te la donne au point|je te r[ée]v[èe]le|je te le montre|dans quelques (?:secondes|minutes)|dans (?:vingt|20) secondes|plus tard dans cette vid[ée]o|je t'en dis pas plus|le dernier point|celui que je t'annonce|à la fin de cette vid[ée]o|c'est pas celui que tu crois/i;
 const LOOP_CLOSE = /dont je te parlais|(?:celui|celle|point|truc|chose) que je t'ai (?:annonc|promis|parl)[ée]e?|que je t'avais annonc[ée]|comme promis|je t'avais dit|celui que je t'ai parl[ée]|le dernier point, celui/i;
+/**
+ * Phrases qui supposent qu'elle a vu les vidéos d'avant. Chaque vidéo est
+ * peut-être la seule qu'elle verra : elle doit se comprendre seule.
+ */
+const PRIOR_VIEWING = /dans (?:ma|la|mes|les|une de mes) (?:derni[èe]re|pr[ée]c[ée]dente|ancienne)s? vid[ée]os?|dans (?:l'|un )?(?:[ée]pisode|vid[ée]o) pr[ée]c[ée]dente?|si tu me suis depuis|(?:comme )?tu le sais si tu me suis|tu me connais|les habitu[ée]e?s|comme d'habitude sur (?:la|ma) cha[îi]ne/i;
 const RELANCE = /regarde bien|retiens bien|retiens (?:ça|ces|celle|celui)|[ée]coute bien|mets pause|note-le|note ça|ça change tout|dernière pièce|nerf de la guerre|tu dois te dire|je m'explique|on change de|maintenant,? (?:passons|on passe)|jusqu'ici on a parl[ée]|avant ça|hyper important|ce passage est important|tu sais ce que je fais/i;
 
 interface Para {
@@ -711,6 +716,12 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
     const missing = ["le début", "le milieu", "la fin"].filter((_, i) => !thirds[i]);
     add("examples", "Des exemples concrets dans chaque tiers de la vidéo", missing.length === 0, missing.length ? `Pas d'exemple ni de chiffre dans ${missing.join(" et ")} : ajoute une situation précise ou un calcul vérifiable.` : "", 8);
   }
+
+  // 5 ter. La vidéo tient seule : aucune phrase qui suppose les vidéos d'avant
+  // (le renvoi vers une autre vidéo à la fin reste permis, c'est la suite logique).
+  const body = textBetween(0, wordsAt(0.88));
+  const prior = body.match(PRIOR_VIEWING);
+  add("standalone", "La vidéo se comprend seule, sans avoir vu les précédentes", !prior, prior ? `« ${prior[0]} » suppose qu'elle a vu tes vidéos d'avant. Cette vidéo est peut-être la seule qu'elle verra : redonne le contexte en une phrase.` : "", 6);
 
   // 6. Récap et fin
   add("recap", "Récapitulatif (« donc si je devais récapituler »)", /r[ée]capitul|si tu ne retiens qu'une chose|si tu dois retenir|en r[ée]sum[ée]/i.test(textBetween(wordsAt(0.7), words)), "Une phrase par partie, puis la phrase règle.", 6);
@@ -854,6 +865,7 @@ export const CHECKLIST_GROUPS: { id: ChecklistItem["group"]; label: string }[] =
 ];
 
 export const PUBLISH_CHECKLIST: ChecklistItem[] = [
+  { id: "filtre_offre", group: "avant", label: "Filtre avant tout : ce sujet la rapproche d'un pas de ce que le coaching lui apporte (perdre du gras, se muscler, être à l'aise à la salle). Sinon on ne tourne pas, même si l'idée est tendance" },
   { id: "titre_choisi", group: "avant", label: "Titre choisi parmi plusieurs candidats (moins de 60 caractères, une vraie phrase)" },
   { id: "hooks_testes", group: "avant", label: "3 hooks écrits de 3 types différents, le plus fort gardé" },
   { id: "structure_choisie", group: "avant", label: "Structure Y choisie, différente des dernières vidéos (Journal de rotation)" },

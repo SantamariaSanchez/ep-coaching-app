@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   YT_LINKS, analyzeYoutubeScript, buildVideoBlueprint, buildYoutubeDescription, checkDescription, cleanVideoPlan, clipHooks,
-  deriveClips, generateTitles, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA,
+  deriveClips, generateTitles, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA, PUBLISH_CHECKLIST,
 } from "../youtube-studio";
 
 const filler = (n: number, seed = "mot") => Array.from({ length: n }, (_, i) => `${seed}${i % 7}`).join(" ");
@@ -175,7 +175,7 @@ test("relances : « écoute bien » et « retiens ça » comptent comme relances
 });
 
 test("miniatures : image en plein geste, idée éliminée si pas emballable, brief avant tournage (Paddy Galloway)", async () => {
-  const { PUBLISH_CHECKLIST } = await import("../youtube-studio");
+  // PUBLISH_CHECKLIST importé en tête de fichier
   const ideas = thumbnailIdeas({ title: "Ton ventre ne part pas malgré tes abdos ?" });
   const all = JSON.stringify(ideas);
   assert.match(all, /pas une pose/);
@@ -189,4 +189,15 @@ test("titres : mécanisme peu connu et nouvelles règles (Jake Trinder)", () => 
   const texts = list.map((t) => t.text);
   assert.ok(texts.some((t) => t === "Si tu comprends pas la surcharge progressive, tu comprends pas faire pousser tes fessiers" || /^Si tu comprends pas la surcharge progressive/.test(t)));
   assert.ok(texts.some((t) => /^Les nouvelles règles pour la perte de gras/.test(t)));
+});
+
+test("la vidéo tient seule et le sujet passe le filtre de l'offre", () => {
+  const base = "Tu fais des abdos tous les soirs mais ton ventre ne bouge pas ? Dans cette vidéo je vais te montrer trois erreurs.";
+  const seule = analyzeYoutubeScript({ content: `${base}\n\nPremier point, imagine que tu manges 2000 calories.` });
+  assert.ok(seule.checks.find((c) => c.id === "standalone")?.ok);
+  const dependante = analyzeYoutubeScript({ content: `${base}\n\nComme je disais dans ma dernière vidéo, le déficit compte.\n\nPremier point, imagine que tu manges 2000 calories.\n\nDeuxième point.\n\nTroisième point.\n\nDonc si je devais récapituler, abonne-toi.` });
+  const check = dependante.checks.find((c) => c.id === "standalone");
+  assert.equal(check?.ok, false);
+  assert.match(check?.detail ?? "", /dans ma dernière vidéo/);
+  assert.equal(PUBLISH_CHECKLIST[0].id, "filtre_offre");
 });
