@@ -371,15 +371,18 @@ export function thumbnailIdeas(input: { title: string; subject?: string }): Thum
       "Garde le même titre et ne change qu'une variable à la fois entre la miniature A et la miniature B (soit l'expression du visage, soit l'objet, soit le texte).",
       "Si ta chaîne propose le test de miniatures dans YouTube Studio, lance A contre B pendant la première semaine. Sinon, garde A et remplace par B au bout de 7 jours si la vidéo est sous ta moyenne.",
       "Décide sur les clics par affichage, pas sur les vues du premier jour.",
+      "Avant de publier, note où tu attends la vidéo par rapport à tes 10 dernières. Si elle démarre nettement sous cette attente, passe à la miniature suivante ; si elle fait mieux que prévu, ne touche à rien.",
     ],
     rules: [
       "Lisible en 1 seconde à la taille d'un timbre : un sujet principal, un contraste fort.",
+      "Une image prise en plein milieu, pas une pose : toi en train de parler ou de faire le geste, pour qu'elle ait l'impression de cliquer pour relancer la scène. Jamais le sourire face caméra pouce levé.",
       "Principalement visuelle. Si tu ajoutes un texte : 2 à 4 mots maximum, qui ajoute une tension au titre au lieu de le répéter.",
       "Garde les vraies proportions du visage et du corps. Aucun logo, aucun chiffre ni élément de preuve qui ne figure pas dans la vidéo.",
       "Les 5 premières secondes de la vidéo tiennent la promesse du titre et de la miniature, dites et montrées à l'image.",
       // Méthode « chaîne à partir de zéro » (dépôt du 11/12) : trois concepts
       // vraiment différents, testés dans un faux fil d'accueil.
       "Trois concepts vraiment différents (pas trois versions du même), chacun assez fort pour que tu hésites entre eux.",
+      "Si tu ne trouves pas de miniature claire pour l'idée, change d'idée avant de tourner : une idée qu'on ne sait pas montrer en une image ne sera pas cliquée.",
       ...FEED_CHECKS.map((c) => `Dans un faux fil d'accueil, à côté des vidéos concurrentes : ${c}`),
     ],
   };
@@ -853,6 +856,7 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "criteres_acceptation", group: "avant", label: "Critères d'acceptation écrits : tout ce qui doit être vrai à la fin pour que le titre soit vrai (ils décident aussi du style de montage)" },
   { id: "guide_existe", group: "avant", label: "Le guide gratuit existe et prolonge exactement la vidéo" },
   { id: "miniature_ab", group: "avant", label: "Deux miniatures A et B pensées (une seule variable qui change)" },
+  { id: "brief_miniature", group: "avant", label: "Brief miniature écrit avant le tournage : les plans à prendre le jour J, plusieurs photos par concept (angles, expressions), jamais une capture choisie après coup" },
   { id: "relances_filmees", group: "tournage", label: "Les relances sont dites (une toutes les 2 à 3 minutes) et la boucle est refermée" },
   { id: "montage_rythme", group: "tournage", label: "Respirations coupées, un changement visuel à chaque relance" },
   { id: "dix_secondes", group: "tournage", label: "Les 5 premières secondes tiennent la promesse du titre et de la miniature, dites et montrées" },

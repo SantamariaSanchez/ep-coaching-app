@@ -173,3 +173,13 @@ test("relances : « écoute bien » et « retiens ça » comptent comme relances
   const a = analyzeYoutubeScript({ content: paras.join("\n\n"), durationSec: 900 });
   assert.equal(a.checks.find((c) => c.id === "relances")!.ok, true);
 });
+
+test("miniatures : image en plein geste, idée éliminée si pas emballable, brief avant tournage (Paddy Galloway)", async () => {
+  const { PUBLISH_CHECKLIST } = await import("../youtube-studio");
+  const ideas = thumbnailIdeas({ title: "Ton ventre ne part pas malgré tes abdos ?" });
+  const all = JSON.stringify(ideas);
+  assert.match(all, /pas une pose/);
+  assert.match(all, /change d'idée avant de tourner/);
+  assert.match(all, /attends la vidéo par rapport à tes 10 dernières/);
+  assert.ok(PUBLISH_CHECKLIST.some((c) => c.id === "brief_miniature"));
+});
