@@ -14,6 +14,7 @@ import ItemSheet from "@/components/nutrition/ItemSheet";
 import { notifyGateRefresh } from "@/lib/gate-events";
 import { draftLog, isTempLogId, swapDrafts, withQuantity } from "@/lib/optimistic-logs";
 import { buildFoodHabits, habitualGrams, usualQuantities } from "@/lib/food-habits";
+import { diffPlans, planSnapshot, type PlanChange, type PlanLine } from "@/lib/plan-changes";
 import {
   MEAL_SLOTS,
   addMacros,
@@ -215,6 +216,23 @@ export default function NutritionTracker({
   });
   const [replaceTarget, setReplaceTarget] = useState<{ slot: string; key: string } | null>(null);
   const [showDetail, setShowDetail] = useState<boolean>(() => readLS(DETAIL_KEY, false));
+
+  // « Ce qui change dans ton plan » : la cliente voit ce que son coach a
+  // modifié depuis sa dernière visite (pas pour son propre plan).
+  const snapKey = plan && !isOwnPlan && !readOnly ? `ep-plan-snap:${plan.id}` : null;
+  const [planChanges, setPlanChanges] = useState<PlanChange[]>(() => {
+    if (!snapKey || !plan) return [];
+    const prev = readLS<PlanLine[] | null>(snapKey, null);
+    return prev ? diffPlans(prev, planSnapshot(plan.diet_plan_meals)) : [];
+  });
+  useEffect(() => {
+    if (!snapKey || !plan) return;
+    if (readLS<PlanLine[] | null>(snapKey, null) === null) writeLS(snapKey, planSnapshot(plan.diet_plan_meals));
+  }, [snapKey, plan]);
+  function dismissPlanChanges() {
+    if (snapKey && plan) writeLS(snapKey, planSnapshot(plan.diet_plan_meals));
+    setPlanChanges([]);
+  }
 
   const choice = useMemo(() => choices[date] ?? {}, [choices, date]);
   const dayOverrides = useMemo(() => overrides[date] ?? {}, [overrides, date]);
@@ -1054,6 +1072,24 @@ export default function NutritionTracker({
       {notice && <p role="status" className="text-xs text-(--ep-ok) text-center">{tr(notice)}</p>}
       {error && <p role="alert" className="text-xs text-(--ep-bad) text-center">{tr(error)}</p>}
       {lightBanner}
+
+      {planChanges.length > 0 && (
+        <section role="note" className="rounded-2xl border border-(--ep-accent)/35 bg-(--ep-accent)/8 p-3.5">
+          <p className="text-[13px] font-bold text-(--ep-strong)">{tr("Ton coach a modifié ton plan")}</p>
+          <ul className="mt-1.5 space-y-0.5 text-[12.5px] text-(--ep-ink)/80">
+            {planChanges.slice(0, 6).map((c, i) => (
+              <li key={i}>
+                <span className="text-(--ep-ink)/50">{slotLabel(c.slot)} · </span>
+                {c.kind === "ajout" ? `+ ${c.name} ${c.grams} g` : c.kind === "retrait" ? `− ${c.name}` : `${c.name} : ${c.from} → ${c.to} g`}
+              </li>
+            ))}
+            {planChanges.length > 6 && <li className="text-(--ep-ink)/50">+ {planChanges.length - 6}</li>}
+          </ul>
+          <button type="button" onClick={dismissPlanChanges} className="mt-2 min-h-[40px] text-[12px] font-black text-(--ep-accent-hi2)">
+            {tr("OK, compris")}
+          </button>
+        </section>
+      )}
 
       <DietToday
         isToday={date === today}

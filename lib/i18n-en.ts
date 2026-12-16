@@ -5959,4 +5959,7 @@ export const EN: Record<string, string> = {
   "J'ai une bague ou une montre connectée": "I have a connected ring or watch",
   "Le bilan ne demande alors que la durée de sommeil et sa qualité.": "The check-in then only asks for sleep duration and quality.",
   "Recopie la durée et le score de ta bague. Rien d'autre à saisir.": "Copy the duration and score from your ring. Nothing else to enter.",
+  "Ton coach a modifié ton plan": "Your coach updated your plan",
+  "OK, compris": "OK, got it",
+  "Lequel ?": "Which one?",
 };
