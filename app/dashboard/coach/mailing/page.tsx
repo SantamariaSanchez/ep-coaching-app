@@ -2,6 +2,7 @@ import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
 import { getCoachMailingHistory } from "@/lib/coach-mailings";
+import { confirmDueScheduledMailings } from "@/lib/mailing-schedule-server";
 import { getBrevoListsForComposer } from "./actions";
 import CoachMailingComposer from "@/components/coach/CoachMailingComposer";
 
@@ -20,6 +21,9 @@ export default async function CoachMailingPage() {
 
   const profile = await getProfile(user.id);
   if (!profile || profile.role === "client") redirect("/dashboard/client");
+
+  // Envois programmés dont l'heure est passée : statut confirmé auprès de Brevo.
+  await confirmDueScheduledMailings(user.id);
 
   const [history, { lists: brevoLists, isPlatformOwner }] = await Promise.all([
     getCoachMailingHistory(user.id),
