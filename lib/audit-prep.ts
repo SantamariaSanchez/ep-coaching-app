@@ -67,3 +67,23 @@ export function prepLines(answers: Record<string, unknown> | null | undefined): 
 export function isPrepToken(v: unknown): v is string {
   return typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 }
+
+/** Page de remerciement (/merci-audit) : Calendly y renvoie la prospecte
+ * juste après la réservation avec son email et l'heure du rendez-vous. On
+ * retrouve SON rendez-vous seulement si les deux correspondent (l'email seul
+ * ne suffit pas à ouvrir la page de préparation de quelqu'un). Tolérance de
+ * 2 minutes sur l'heure. */
+export function matchBooking<T extends { email: string | null; starts_at: string; status: string }>(
+  rows: T[],
+  email: string | null | undefined,
+  startIso: string | null | undefined,
+): T | null {
+  const e = (email ?? "").trim().toLowerCase();
+  const t = startIso ? Date.parse(startIso) : NaN;
+  if (!e || !Number.isFinite(t)) return null;
+  return (
+    rows.find(
+      (r) => r.status === "active" && (r.email ?? "").toLowerCase() === e && Math.abs(Date.parse(r.starts_at) - t) <= 120_000,
+    ) ?? null
+  );
+}

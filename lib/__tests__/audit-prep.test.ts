@@ -36,3 +36,17 @@ test("la question « déclic » est gardée et affichée en dernier au coach", (
   const lines = prepLines(out);
   assert.equal(lines[lines.length - 1].value, "le reel sur le shaker");
 });
+
+test("merci-audit : retrouve le rendez-vous seulement si email ET heure correspondent", async () => {
+  const { matchBooking } = await import("../audit-prep");
+  const rows = [
+    { email: "lea@x.fr", starts_at: "2026-12-20T14:00:00Z", status: "active", prep_token: "a" },
+    { email: "lea@x.fr", starts_at: "2026-12-22T14:00:00Z", status: "canceled", prep_token: "b" },
+  ];
+  assert.equal(matchBooking(rows, "Lea@X.fr", "2026-12-20T14:00:00.000000Z")?.prep_token, "a");
+  assert.equal(matchBooking(rows, "lea@x.fr", "2026-12-20T15:00:00Z"), null);
+  assert.equal(matchBooking(rows, "autre@x.fr", "2026-12-20T14:00:00Z"), null);
+  assert.equal(matchBooking(rows, "lea@x.fr", "2026-12-22T14:00:00Z"), null);
+  assert.equal(matchBooking(rows, "", "2026-12-20T14:00:00Z"), null);
+  assert.equal(matchBooking(rows, "lea@x.fr", "pas une date"), null);
+});

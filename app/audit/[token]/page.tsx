@@ -11,8 +11,9 @@ export const dynamic = "force-dynamic";
 
 // Page « Ton audit » : envoyée dans les rappels dès la réservation. Lien privé
 // par rendez-vous, aucune connexion demandée.
-export default async function AuditPrepPage({ params }: { params: Promise<{ token: string }> }) {
+export default async function AuditPrepPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ nouveau?: string }> }) {
   const { token } = await params;
+  const justBooked = (await searchParams).nouveau === "1";
   if (!isPrepToken(token)) notFound();
   const { data } = await createAdminClient()
     .from("prospect_bookings")
@@ -29,6 +30,8 @@ export default async function AuditPrepPage({ params }: { params: Promise<{ toke
       <div className="max-w-xl mx-auto flex flex-col gap-6">
         <header className="flex flex-col gap-2">
           <p className="text-[11px] font-black uppercase tracking-widest opacity-50">EP Coaching</p>
+          {/* Arrivée depuis /merci-audit, juste après la réservation. */}
+          {justBooked && <p className="text-[13px] font-black" style={{ color: "var(--ep-accent)" }}>C&apos;est réservé ✓ Tu reçois la confirmation par mail.</p>}
           <h1 className="text-2xl font-black">{first ? `${first}, ton audit stratégique` : "Ton audit stratégique"}</h1>
           {canceled ? (
             <p className="text-[14px]">Ce rendez-vous a été annulé. Tu peux en reprendre un depuis le lien de ma bio.</p>
