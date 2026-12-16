@@ -81,3 +81,12 @@ test("gros écart : le repas à venir est adapté dans la limite de 50 % à 160 
     assert.ok(g >= base * 0.5 - 1 && g <= base * 1.6 + 5, `${k}=${g}`);
   }
 });
+
+test("recherche : ce qu'elle mange d'habitude à ce repas passe devant", async () => {
+  const { searchFoods } = await import("../nutrition-engine");
+  const mk = (id: string, name: string) => ({ id, name, category: "Divers", calories_per_100: 100, proteins_per_100: 10, carbs_per_100: 10, fats_per_100: 1, fibers_per_100: 0 }) as import("../../utils/nutrition").Food;
+  const foods = [mk("a", "Avoine"), mk("b", "Banane")];
+  const ctx = { planIds: new Set<string>(), recentIds: [], counts: new Map<string, number>() };
+  assert.equal(searchFoods(foods, "", ctx)[0].id, "a");
+  assert.equal(searchFoods(foods, "", { ...ctx, slotCounts: new Map([["b", 3]]) })[0].id, "b");
+});

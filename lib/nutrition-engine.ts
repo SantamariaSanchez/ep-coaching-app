@@ -460,6 +460,8 @@ export interface SearchContext {
   recentIds: string[];
   /** Nombre de fois où chaque aliment a été logué. */
   counts: Map<string, number>;
+  /** Nombre de fois où chaque aliment a été logué à CE repas (habitudes du créneau). */
+  slotCounts?: Map<string, number>;
 }
 
 export type SearchFilter = "tout" | "plan" | "recents" | Family;
@@ -503,6 +505,8 @@ export function searchFoods(foods: Food[], query: string, ctx: SearchContext, fi
     const r = recentRank.get(f.id);
     if (r != null) score += Math.max(10, 28 - r);
     score += Math.min(25, (ctx.counts.get(f.id) ?? 0) * 3);
+    // Ce qu'elle mange d'habitude à ce repas remonte en premier (s'affine à l'usage).
+    score += Math.min(40, (ctx.slotCounts?.get(f.id) ?? 0) * 8);
     scored.push({ food: f, score });
   }
   scored.sort((a, b) => b.score - a.score || a.food.name.localeCompare(b.food.name, "fr"));
