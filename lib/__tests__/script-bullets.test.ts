@@ -67,10 +67,3 @@ test("stripBullet : retire puces et numéros, garde les chiffres du point", () =
   assert.equal(stripBullet("1,5 kg en un mois"), "1,5 kg en un mois");
   assert.equal(stripBullet("- 500 g ne se voient pas"), "500 g ne se voient pas");
 });
-
-test("points clés : accroche B pour le second reel d'essai", () => {
-  const b = sanitizeBullets({ main: "Idée", points: ["a"], cta: "Commente PROG", hookB: "  Tu fais ça au tirage ?  " });
-  assert.equal(b?.hookB, "Tu fais ça au tirage ?");
-  assert.equal(bulletsToText(b!), "Idée\n- a\n→ Commente PROG\nAccroche B (2e reel d'essai) : Tu fais ça au tirage ?");
-  assert.equal(sanitizeBullets({ main: "Idée", points: [], cta: "", hookB: " " })?.hookB, undefined);
-});

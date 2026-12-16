@@ -23,15 +23,6 @@ export interface ScriptBullets {
    * points ; une case vide = rester face caméra. Facultatif.
    */
   screens?: string[];
-  /**
-   * Accroche B (16/12/2026, master class Instagram du Dépôt rapide) : une
-   * autre première phrase, dite ailleurs ou autrement, tournée dans la même
-   * session. Le reel part d'abord en reel d'essai (montré seulement aux
-   * non-abonnées), puis dans le fil ; la version avec l'accroche B repart en
-   * second reel d'essai sans être un doublon, le reste du montage ne change
-   * pas. Facultatif.
-   */
-  hookB?: string;
 }
 
 export const MAX_BULLET_POINTS = 12;
@@ -61,8 +52,6 @@ export function sanitizeBullets(raw: unknown): ScriptBullets | null {
   const out: ScriptBullets = { main: clip(r.main), points, cta: clip(r.cta) };
   const opening = clip(r.opening);
   if (opening) out.opening = opening;
-  const hookB = clip(r.hookB);
-  if (hookB) out.hookB = hookB;
   if (Array.isArray(r.screens) && points.length > 0) {
     const raw = r.screens as unknown[];
     const screens = points.map((_, i) => clip(raw[i]));
@@ -87,7 +76,6 @@ export function bulletsToText(b: ScriptBullets): string {
     b.main,
     ...b.points.map((p, i) => (b.screens?.[i] ? `- ${p} (à l'écran : ${b.screens[i]})` : `- ${p}`)),
     b.cta ? `→ ${b.cta}` : "",
-    b.hookB ? `Accroche B (2e reel d'essai) : ${b.hookB}` : "",
   ]
     .filter(Boolean)
     .join("\n");

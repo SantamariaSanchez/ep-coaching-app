@@ -146,10 +146,9 @@ export const EXTRA_TOOLS: ToolDef[] = [
         pilier: { type: "string" },
         points_cles: {
           type: "object",
-          description: "Version « Points clés » du script, obligatoire pour un reel : ouverture (ce qu'on voit à l'image dans la première seconde, avant de parler : un geste, un objet, un mouvement), idee (idée principale, question ou cas à résoudre), points (4 à 8 points courts à développer à l'oral), ecrans (même ordre que points : ce qu'on voit à l'image pendant ce point, un objet ou un geste réel de la salle ou du quotidien, \"\" pour rester face caméra ; l'image montre ce qui est dit et change souvent), cta, accroche_b (une autre première phrase sur la même promesse, dite dans un autre lieu, tournée dans la même session : le reel part d'abord en reel d'essai, puis dans le fil, et la version avec l'accroche B repart en second reel d'essai).",
+          description: "Version « Points clés » du script, obligatoire pour un reel : ouverture (ce qu'on voit à l'image dans la première seconde, avant de parler : un geste, un objet, un mouvement), idee (idée principale, question ou cas à résoudre), points (4 à 8 points courts à développer à l'oral), ecrans (même ordre que points : ce qu'on voit à l'image pendant ce point, un objet ou un geste réel de la salle ou du quotidien, \"\" pour rester face caméra ; l'image montre ce qui est dit et change souvent), cta.",
           properties: {
             ouverture: { type: "string" },
-            accroche_b: { type: "string" },
             ecrans: { type: "array", items: { type: "string" } },
             idee: { type: "string" },
             points: { type: "array", items: { type: "string" } },
@@ -565,7 +564,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (stockFull) return text(stockFull);
       const bullets = sanitizeBullets(
         args.points_cles && typeof args.points_cles === "object"
-          ? { main: (args.points_cles as Record<string, unknown>).idee, points: (args.points_cles as Record<string, unknown>).points, cta: (args.points_cles as Record<string, unknown>).cta, opening: (args.points_cles as Record<string, unknown>).ouverture, hookB: (args.points_cles as Record<string, unknown>).accroche_b, screens: (args.points_cles as Record<string, unknown>).ecrans }
+          ? { main: (args.points_cles as Record<string, unknown>).idee, points: (args.points_cles as Record<string, unknown>).points, cta: (args.points_cles as Record<string, unknown>).cta, opening: (args.points_cles as Record<string, unknown>).ouverture, screens: (args.points_cles as Record<string, unknown>).ecrans }
           : null
       );
       if (platform === "reel" && (!bullets || bullets.points.length < 3)) return text(MISSING_POINTS_REFUSAL);
