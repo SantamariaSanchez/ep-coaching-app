@@ -38,3 +38,7 @@ test("lien d'audit absolu suivi, source inconnue ramenée à « site »", () => 
   assert.equal(trackedAuditUrl("youtube"), "https://ep-coaching.vercel.app/s/youtube/audit");
   assert.equal(trackedAuditUrl("inconnu"), "https://ep-coaching.vercel.app/s/site/audit");
 });
+
+test("un mail garde le canal « email » dans Calendly", () => {
+  assert.equal(auditRedirect("mail"), "https://calendly.com/peccoux-manu/audit-strategique?utm_source=brevo&utm_medium=email");
+});

@@ -52,13 +52,16 @@ export function isAuditLink(segments: string[] = []): boolean {
   return segments.length === 1 && segments[0].toLowerCase() === "audit";
 }
 
+// Canal vu dans Calendly : un lien de bio par défaut, sinon le vrai support.
+const UTM_MEDIUM: Record<string, string> = { site: "site", app: "app", brevo: "email", whatsapp: "message" };
+
 /** Adresse Calendly avec la source ; null si la source est inconnue. */
 export function auditRedirect(source: string): string | null {
   const src = SOURCES[source.toLowerCase()];
   if (!src) return null;
   const url = new URL(AUDIT_BOOKING_URL);
   url.searchParams.set("utm_source", src);
-  url.searchParams.set("utm_medium", src === "site" || src === "app" ? src : "bio");
+  url.searchParams.set("utm_medium", UTM_MEDIUM[src] ?? "bio");
   return url.toString();
 }
 
