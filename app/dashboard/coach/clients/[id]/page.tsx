@@ -58,6 +58,7 @@ import { getClientCoachingPhase, computeCalibrationSignals, generateCoachingPhas
 import ClientProfileTabs from "@/components/ui/ClientProfileTabs";
 import ClientSetupCard from "@/components/coach/ClientSetupCard";
 import ClientTrackingCard from "@/components/coach/ClientTrackingCard";
+import ClientEmailHistory from "@/components/coach/ClientEmailHistory";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
 import { describeTracking } from "@/lib/tracking-profile";
 import { loadPerformance } from "@/lib/performance-server";
@@ -289,6 +290,8 @@ export default async function ClientDetailPage({
         summary={describeTracking(trackingProfile)}
         suggestion={trackingProfile.suggestion}
       />
+
+      <ClientEmailHistory clientId={id} />
 
       <ClientProfileTabs
         performance={performance}
