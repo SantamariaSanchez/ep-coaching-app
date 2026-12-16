@@ -28,6 +28,11 @@ export interface Lead {
   /** Case newsletter cochée (même migration) : date et point d'entrée du consentement. */
   newsletter_consent_at?: string | null;
   newsletter_consent_source?: string | null;
+  /** Vente (20261217a_leads_sale.sql) : montant, échéances, payées. */
+  deal_amount?: number | string | null;
+  installments_total?: number | null;
+  installments_paid?: number | null;
+  sale_at?: string | null;
 }
 
 // Donnée plateforme (pas des clients d'un coach en particulier) — lue avec
@@ -39,10 +44,16 @@ export async function getAllLeads(): Promise<Lead[]> {
     const BASE = "id, lead_magnet_slug, email, phone, source, created_at, qualification_sent_at, status, coach_note, status_updated_at, origin_platform, origin_script_id, origin_referrer";
     const first = await admin
       .from("leads")
-      .select(`${BASE}, next_action, next_action_on, newsletter_consent_at, newsletter_consent_source`)
+      .select(`${BASE}, next_action, next_action_on, newsletter_consent_at, newsletter_consent_source, deal_amount, installments_total, installments_paid, sale_at`)
       .order("created_at", { ascending: false });
     let data: unknown[] | null = first.data;
     let error = first.error;
+    // Migration 20261217a (vente) pas encore passée : relecture sans ces colonnes.
+    if (error && /deal_amount|installments|sale_at/.test(error.message)) {
+      const r = await admin.from("leads").select(`${BASE}, next_action, next_action_on, newsletter_consent_at, newsletter_consent_source`).order("created_at", { ascending: false });
+      data = r.data;
+      error = r.error;
+    }
     // Migration 20261216b pas encore passée : on relit sans les colonnes de
     // prochaine action plutôt que d'afficher « 0 lead » (bug du 2026-08-31).
     if (error && /next_action|newsletter_consent/.test(error.message)) {

@@ -3,6 +3,7 @@
 import { useT } from "@/components/i18n/I18nProvider";
 import { Download } from "lucide-react";
 import type { Lead } from "@/utils/leads";
+import { amountOf, collectedOf, installmentsOf } from "@/lib/crm-report";
 
 function csvEscape(value: string): string {
   if (/[",\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
@@ -12,7 +13,7 @@ function csvEscape(value: string): string {
 export default function LeadsExportButton({ leads, originLabelById = {} }: { leads: Lead[]; originLabelById?: Record<string, string> }) {
   const t = useT();
   function handleExport() {
-    const header = ["Date", "Lead magnet", "Email", "Téléphone", "Statut", "Note", "Origine"];
+    const header = ["Date", "Lead magnet", "Email", "Téléphone", "Statut", "Note", "Origine", "Montant vendu", "Échéances", "Payées", "Encaissé"];
     const rows = leads.map((l) => [
       new Date(l.created_at).toISOString().split("T")[0],
       l.lead_magnet_slug,
@@ -21,6 +22,10 @@ export default function LeadsExportButton({ leads, originLabelById = {} }: { lea
       l.status,
       l.coach_note ?? "",
       originLabelById[l.id] ?? "",
+      amountOf(l) ? String(amountOf(l)) : "",
+      amountOf(l) ? String(installmentsOf(l).total) : "",
+      amountOf(l) ? String(installmentsOf(l).paid) : "",
+      amountOf(l) ? String(collectedOf(l)) : "",
     ]);
     const csv = [header, ...rows].map((r) => r.map(csvEscape).join(",")).join("\n");
     const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });

@@ -8,6 +8,7 @@ import { isPrequalStatus } from "@/lib/prequal-inbox";
 import { validNextActionDate } from "@/lib/lead-next-action";
 import { ENTRY_KEY, isValidStage, removedStageKeys, sanitizePipeline, type PipelineStage } from "@/lib/lead-pipeline";
 import { getLeadPipeline } from "@/lib/lead-pipeline-store";
+import { formatEuros, validateSale } from "@/lib/crm-report";
 
 // Pipeline de suivi manuel des leads (20260909b_leads_pipeline.sql) — voir
 // components/coach/LeadsPipeline.tsx. Réservé au propriétaire de la
@@ -179,6 +180,37 @@ export async function saveLeadPipeline(raw: unknown): Promise<{ error?: string; 
     return { pipeline: next };
   } catch (e) {
     console.error("saveLeadPipeline error:", e);
+    return { error: "Erreur inattendue." };
+  }
+}
+
+// Vente d'un lead converti (migration 20261217a) : montant, paiement en
+// plusieurs fois et échéances déjà payées. Alimente « Ce qui rapporte » et
+// le suivi des plans de paiement (lib/crm-report.ts).
+export async function updateLeadSale(leadId: string, amount: number, total: number, paid: number): Promise<{ error?: string }> {
+  const guard = await requirePlatformOwner();
+  if (!guard.ok) return { error: guard.error };
+  const invalid = validateSale(amount, total, paid);
+  if (invalid) return { error: invalid };
+  try {
+    const admin = createAdminClient();
+    const { data: before } = await admin.from("leads").select("deal_amount, installments_paid, sale_at").eq("id", leadId).maybeSingle();
+    const { error } = await admin
+      .from("leads")
+      .update({ deal_amount: amount, installments_total: total, installments_paid: paid, sale_at: before?.sale_at ?? new Date().toISOString() })
+      .eq("id", leadId);
+    if (error) {
+      if (/deal_amount|installments/.test(error.message)) return { error: "Migration 20261217a_leads_sale.sql à exécuter dans Supabase." };
+      return { error: "Erreur lors de l'enregistrement." };
+    }
+    const prevPaid = (before?.installments_paid as number | null) ?? 0;
+    const sameDeal = before?.deal_amount != null && Number(before.deal_amount) === amount;
+    if (sameDeal && paid > prevPaid) await recordLeadEvent(leadId, "payment", `échéance ${paid}/${total} payée`);
+    else await recordLeadEvent(leadId, "sale", `${formatEuros(amount)}${total > 1 ? ` en ${total} fois, ${paid} payée${paid > 1 ? "s" : ""}` : paid ? ", payé" : ", à encaisser"}`);
+    revalidatePath("/dashboard/coach/admin/leads");
+    return {};
+  } catch (e) {
+    console.error("updateLeadSale error:", e);
     return { error: "Erreur inattendue." };
   }
 }

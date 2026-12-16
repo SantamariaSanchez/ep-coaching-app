@@ -5,9 +5,9 @@
  * e-mail de qualification), pour que l'historique ne soit jamais vide, même
  * pour un lead arrivé avant la migration.
  */
-export type LeadEventKind = "status" | "action_planned" | "action_done" | "note";
+export type LeadEventKind = "status" | "action_planned" | "action_done" | "note" | "sale" | "payment";
 
-export const LEAD_EVENT_KINDS: LeadEventKind[] = ["status", "action_planned", "action_done", "note"];
+export const LEAD_EVENT_KINDS: LeadEventKind[] = ["status", "action_planned", "action_done", "note", "sale", "payment"];
 
 export interface LeadEvent {
   lead_id: string;
@@ -49,6 +49,10 @@ export function eventLabel(e: Pick<LeadEvent, "kind" | "detail">, labels?: Recor
       return d ? `Fait : ${d}` : "Action faite";
     case "note":
       return d ? `Note : ${d}` : "Note effacée";
+    case "sale":
+      return d ? `Vente : ${d}` : "Vente retirée";
+    case "payment":
+      return d ? `Paiement : ${d}` : "Paiement enregistré";
   }
 }
 

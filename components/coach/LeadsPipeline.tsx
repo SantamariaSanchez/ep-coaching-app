@@ -7,6 +7,7 @@ import { completeLeadNextAction, deleteLead, updateLeadNextAction } from "@/app/
 import { isNextActionDue, isOpenLead } from "@/lib/lead-next-action";
 import { stageKind, stageLabel, stageSuggestion, type PipelineStage } from "@/lib/lead-pipeline";
 import LeadPipelineEditor from "@/components/coach/LeadPipelineEditor";
+import LeadSaleEditor from "@/components/coach/LeadSaleEditor";
 import { todayInParis } from "@/lib/dates";
 import type { Lead, LeadStatus } from "@/utils/leads";
 import { leadTimeline, type LeadEvent, type TimelineItem } from "@/lib/lead-timeline";
@@ -301,6 +302,14 @@ function LeadRow({
         </button>
       )}
       {!actionOpen && actionError && <p role="alert" className="mt-1 text-[11px] text-(--ep-orange)">{actionError}</p>}
+
+      {stageKind(status) === "won" && (
+        <LeadSaleEditor
+          leadId={lead.id}
+          sale={{ deal_amount: lead.deal_amount, installments_total: lead.installments_total, installments_paid: lead.installments_paid }}
+          onLogged={(kind, detail) => logLocal(kind, detail)}
+        />
+      )}
 
       {noteOpen ? (
         <div className="mt-2.5 space-y-1.5">
