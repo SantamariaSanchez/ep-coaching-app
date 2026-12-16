@@ -25,3 +25,11 @@ test("bulletsToText met le CTA à la fin", () => {
   assert.equal(bulletsToText({ main: "Idée", points: ["a", "b"], cta: "Abonne-toi" }), "Idée\n- a\n- b\n→ Abonne-toi");
   assert.equal(bulletsToText({ main: "Idée", points: [], cta: "" }), "Idée");
 });
+
+test("points clés : la première seconde est gardée et passe en tête du texte", () => {
+  const b = sanitizeBullets({ main: "Idée", points: ["a", "b", "c"], cta: "Commente", opening: "  tu poses l'haltère  " });
+  assert.equal(b?.opening, "tu poses l'haltère");
+  assert.match(bulletsToText(b!), /^Première seconde : tu poses l'haltère\nIdée/);
+  assert.equal(sanitizeBullets({ main: "Idée", points: [], cta: "" })?.opening, undefined);
+  assert.deepEqual(sanitizeBullets({ opening: "geste seul" }), { main: "", points: [], cta: "", opening: "geste seul" });
+});

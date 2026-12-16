@@ -9,6 +9,13 @@ export interface ScriptBullets {
   /** Points à développer à l'oral, dans l'ordre. */
   points: string[];
   cta: string;
+  /**
+   * Première seconde, à l'image et avant de parler (16/12/2026, méthode
+   * Callaway lue dans le Dépôt rapide : l'œil s'arrête d'abord sur un
+   * mouvement, une couleur, un objet). Ex. « tu poses l'haltère de 6 kg
+   * devant la caméra ». Facultatif.
+   */
+  opening?: string;
 }
 
 export const MAX_BULLET_POINTS = 12;
@@ -26,7 +33,9 @@ export function sanitizeBullets(raw: unknown): ScriptBullets | null {
     ? r.points.map(clip).map((p) => p.replace(/^[-•*\d.)\s]+/, "").trim()).filter(Boolean).slice(0, MAX_BULLET_POINTS)
     : [];
   const out: ScriptBullets = { main: clip(r.main), points, cta: clip(r.cta) };
-  return out.main || out.points.length || out.cta ? out : null;
+  const opening = clip(r.opening);
+  if (opening) out.opening = opening;
+  return out.main || out.points.length || out.cta || out.opening ? out : null;
 }
 
 /** Une ligne par point, tirets acceptés : ce que le coach tape dans la zone des points. */
@@ -40,5 +49,5 @@ export function pointsFromText(text: string): string[] {
 
 /** Texte à copier ou à lire au prompteur. */
 export function bulletsToText(b: ScriptBullets): string {
-  return [b.main, ...b.points.map((p) => `- ${p}`), b.cta ? `→ ${b.cta}` : ""].filter(Boolean).join("\n");
+  return [b.opening ? `Première seconde : ${b.opening}` : "", b.main, ...b.points.map((p) => `- ${p}`), b.cta ? `→ ${b.cta}` : ""].filter(Boolean).join("\n");
 }

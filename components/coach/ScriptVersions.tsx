@@ -133,6 +133,7 @@ export function BulletsPanel({
   const [main, setMain] = useState("");
   const [points, setPoints] = useState("");
   const [cta, setCta] = useState("");
+  const [opening, setOpening] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -140,13 +141,15 @@ export function BulletsPanel({
     setMain(bullets?.main ?? "");
     setPoints((bullets?.points ?? []).join("\n"));
     setCta(bullets?.cta ?? "");
+    setOpening(bullets?.opening ?? "");
     setError(null);
     setEditing(true);
   }
 
   function save() {
     const next: ScriptBullets = { main: main.trim(), points: pointsFromText(points), cta: cta.trim() };
-    const empty = !next.main && next.points.length === 0 && !next.cta;
+    if (opening.trim()) next.opening = opening.trim();
+    const empty = !next.main && next.points.length === 0 && !next.cta && !next.opening;
     startTransition(async () => {
       const res = await updateScript(scriptId, { bullets: empty ? null : next });
       if (res.error) {
@@ -161,6 +164,10 @@ export function BulletsPanel({
   if (editing) {
     return (
       <div style={box}>
+        <label style={{ display: "block", marginBottom: 10 }}>
+          <span style={label}>{tr("Première seconde, à l'image (facultatif)")}</span>
+          <input value={opening} onChange={(e) => setOpening(e.target.value)} style={field} placeholder={tr("Ex. : tu poses l'haltère de 6 kg devant la caméra")} />
+        </label>
         <label style={{ display: "block", marginBottom: 10 }}>
           <span style={label}>{tr("Idée principale, question ou cas à résoudre")}</span>
           <input value={main} onChange={(e) => setMain(e.target.value)} style={field} placeholder={tr("Ex. : Tu sautes ta séance ou t'y vas ?")} autoFocus />
@@ -214,6 +221,11 @@ export function BulletsPanel({
         </button>
       </div>
       <div onClick={open} style={{ cursor: "text" }}>
+        {bullets.opening && (
+          <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 800, color: "var(--ep-muted)" }}>
+            {tr("Première seconde")} : {bullets.opening}
+          </p>
+        )}
         {bullets.main && <p style={{ margin: "0 0 8px", fontSize: 14.5, fontWeight: 900, color: "var(--ep-ink)", lineHeight: 1.35 }}>{bullets.main}</p>}
         {bullets.points.length > 0 && (
           <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 5 }}>

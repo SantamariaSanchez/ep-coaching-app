@@ -146,8 +146,9 @@ export const EXTRA_TOOLS: ToolDef[] = [
         pilier: { type: "string" },
         points_cles: {
           type: "object",
-          description: "Version « Points clés » du script, obligatoire pour un reel : idee (idée principale, question ou cas à résoudre), points (4 à 8 points courts à développer à l'oral), cta.",
+          description: "Version « Points clés » du script, obligatoire pour un reel : ouverture (ce qu'on voit à l'image dans la première seconde, avant de parler : un geste, un objet, un mouvement), idee (idée principale, question ou cas à résoudre), points (4 à 8 points courts à développer à l'oral), cta.",
           properties: {
+            ouverture: { type: "string" },
             idee: { type: "string" },
             points: { type: "array", items: { type: "string" } },
             cta: { type: "string" },
@@ -562,7 +563,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (stockFull) return text(stockFull);
       const bullets = sanitizeBullets(
         args.points_cles && typeof args.points_cles === "object"
-          ? { main: (args.points_cles as Record<string, unknown>).idee, points: (args.points_cles as Record<string, unknown>).points, cta: (args.points_cles as Record<string, unknown>).cta }
+          ? { main: (args.points_cles as Record<string, unknown>).idee, points: (args.points_cles as Record<string, unknown>).points, cta: (args.points_cles as Record<string, unknown>).cta, opening: (args.points_cles as Record<string, unknown>).ouverture }
           : null
       );
       if (platform === "reel" && (!bullets || bullets.points.length < 3)) return text(MISSING_POINTS_REFUSAL);
