@@ -22,6 +22,9 @@ export const SOURCES: Record<string, string> = {
   // Site vitrine (GitHub Pages) : ses boutons d'audit passent par /s/site/audit
   // pour que les clics venus du site soient comptés (16/12/2026).
   site: "site",
+  // Page d'accueil publique de l'appli : ses boutons d'audit passaient tout
+  // droit sur Calendly (non comptés) ; ils passent par /s/app/audit.
+  app: "app",
 };
 
 /** Cible interne sûre (jamais un autre site), avec la source ajoutée ; null si la source est inconnue. */
@@ -55,6 +58,6 @@ export function auditRedirect(source: string): string | null {
   if (!src) return null;
   const url = new URL(AUDIT_BOOKING_URL);
   url.searchParams.set("utm_source", src);
-  url.searchParams.set("utm_medium", src === "site" ? "site" : "bio");
+  url.searchParams.set("utm_medium", src === "site" || src === "app" ? src : "bio");
   return url.toString();
 }

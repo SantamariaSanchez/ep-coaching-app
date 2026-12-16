@@ -128,7 +128,8 @@ const BENEFITS = [
   { n: "06", t: "Une communauté qui avance", d: "Victoires et questions, sans pression." },
 ] as const;
 
-const AUDIT_URL = "https://calendly.com/peccoux-manu/audit-strategique";
+// Passe par /s/app/audit : le clic est compté (page_visits) puis renvoyé vers Calendly.
+const AUDIT_URL = "/s/app/audit";
 
 // Page Cible (Notion) : ce qu'elle vit, dit avec ses mots.
 const FOR_YOU = [
