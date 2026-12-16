@@ -1,4 +1,5 @@
 import { getT } from "@/lib/i18n-server";
+import { leadsToFollowUp } from "@/lib/lead-followup";
 import BackButton from "@/components/ui/BackButton";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -127,6 +128,7 @@ export default async function LeadsAdminPage() {
   const oldestWaitingHours = waitingLeads.length
     ? hoursSinceOldest(waitingLeads.map((l) => l.created_at))
     : 0;
+  const toFollowUp = leadsToFollowUp(leads, new Date());
   const WeeklyTrendIcon = weeklyDelta > 0 ? ArrowUp : weeklyDelta < 0 ? ArrowDown : Minus;
   const weeklyTrendColor = weeklyDelta > 0 ? "var(--ep-ok)" : weeklyDelta < 0 ? "var(--ep-orange)" : "rgba(var(--ep-ink-rgb),0.35)";
 
@@ -181,6 +183,19 @@ export default async function LeadsAdminPage() {
             {waitingLeads.length > 0 && (
               <span style={{ fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
                 {" "}{oldestWaitingHours < 1 ? t("depuis moins d'1 h") : `${t("le plus ancien")} ${oldestWaitingHours < 48 ? `${oldestWaitingHours} h` : `${Math.floor(oldestWaitingHours / 24)} j`}`}
+              </span>
+            )}
+          </span>
+        </div>
+        <div className="ep-card" style={{ padding: "10px 16px", display: "flex", flexDirection: "column", flexShrink: 0 }}>
+          <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: toFollowUp.length > 0 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
+            {t("À relancer")}
+          </span>
+          <span style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>
+            {toFollowUp.length}
+            {toFollowUp.length > 0 && (
+              <span style={{ fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
+                {" "}{toFollowUp.slice(0, 2).map((l) => l.email).join(", ")}
               </span>
             )}
           </span>
