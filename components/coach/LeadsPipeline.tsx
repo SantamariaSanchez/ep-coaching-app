@@ -4,7 +4,9 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
 import { Mail, Phone, Bot, Search, X, StickyNote, Trash2, CalendarClock, Check, History } from "lucide-react";
 import { completeLeadNextAction, deleteLead, updateLeadNextAction } from "@/app/dashboard/coach/admin/leads/actions";
-import { isNextActionDue, isOpenLead, suggestedNextAction } from "@/lib/lead-next-action";
+import { isNextActionDue, isOpenLead } from "@/lib/lead-next-action";
+import { stageKind, stageLabel, stageSuggestion, type PipelineStage } from "@/lib/lead-pipeline";
+import LeadPipelineEditor from "@/components/coach/LeadPipelineEditor";
 import { todayInParis } from "@/lib/dates";
 import type { Lead, LeadStatus } from "@/utils/leads";
 import { leadTimeline, type LeadEvent, type TimelineItem } from "@/lib/lead-timeline";
@@ -18,25 +20,20 @@ import { trackedAuditUrl } from "@/lib/source-links";
 // directe 2026-09-09 : "lead" cité en exemple d'onglet qui ne sert à rien
 // d'utile mais que de l'info, doit devenir un vrai outil.
 
-const STATUS_LABELS: Record<LeadStatus, string> = {
-  nouveau: "Nouveau",
-  contacte: "Contacté",
-  interesse: "Intéressé",
-  converti: "Converti",
-  perdu: "Perdu",
-};
+// Couleurs : fixes pour l'entrée et la fin du suivi, tournantes pour les
+// étapes choisies par le coach (lib/lead-pipeline.ts).
+const OPEN_COLORS = ["var(--ep-yellow)", "var(--ep-info)", "var(--ep-accent)", "#c084fc", "#2dd4bf"];
 
-const STATUS_COLORS: Record<LeadStatus, string> = {
-  nouveau: "var(--ep-ink)",
-  contacte: "var(--ep-yellow)",
-  interesse: "var(--ep-info)",
-  converti: "var(--ep-ok)",
-  perdu: "rgba(var(--ep-ink-rgb),0.4)",
-};
+function stageColor(pipeline: PipelineStage[], key: string): string {
+  const kind = stageKind(key);
+  if (kind === "entry") return "var(--ep-ink)";
+  if (kind === "won") return "var(--ep-ok)";
+  if (kind === "lost") return "rgba(var(--ep-ink-rgb),0.4)";
+  const i = pipeline.filter((s) => stageKind(s.key) === "open").findIndex((s) => s.key === key);
+  return OPEN_COLORS[(i < 0 ? 0 : i) % OPEN_COLORS.length];
+}
 
 const EMPTY_EVENTS: LeadEvent[] = [];
-
-const STATUS_ORDER: LeadStatus[] = ["nouveau", "contacte", "interesse", "converti", "perdu"];
 
 function formatDate(iso: string): string {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -60,7 +57,9 @@ function LeadRow({
   updateLeadStatus,
   updateLeadNote,
   coachName,
+  pipeline,
 }: {
+  pipeline: PipelineStage[];
   lead: Lead;
   events: LeadEvent[];
   coachName?: string | null;
@@ -84,7 +83,8 @@ function LeadRow({
   // Événements ajoutés pendant la session, affichés sans recharger la page.
   const [localEvents, setLocalEvents] = useState<LeadEvent[]>([]);
   const today = todayInParis();
-  const suggestion = suggestedNextAction(status);
+  const suggestion = stageSuggestion(pipeline, status);
+  const labels = useMemo(() => Object.fromEntries(pipeline.map((p) => [p.key, p.label])), [pipeline]);
 
   async function handleSaveAction() {
     setActionError(null);
@@ -230,13 +230,15 @@ function LeadRow({
             fontSize: 10.5,
             fontWeight: 700,
             padding: "6px 8px",
-            color: STATUS_COLORS[status],
+            color: stageColor(pipeline, status),
             outline: "none",
           }}
         >
-          {STATUS_ORDER.map((s) => (
-            <option key={s} value={s} style={{ color: "var(--ep-ink)", background: "var(--ep-s2)" }}>
-              {STATUS_LABELS[s]}
+          {/* Étape supprimée entre-temps : on l'affiche pour ne pas la masquer. */}
+          {!pipeline.some((p) => p.key === status) && <option value={status}>{stageLabel(pipeline, status)}</option>}
+          {pipeline.map((p) => (
+            <option key={p.key} value={p.key} style={{ color: "var(--ep-ink)", background: "var(--ep-s2)" }}>
+              {p.label}
             </option>
           ))}
         </select>
@@ -351,7 +353,7 @@ function LeadRow({
         <History size={11} />
         {historyOpen ? t("Masquer l'historique") : t("Historique")}
       </button>
-      {historyOpen && <LeadHistory items={leadTimeline(lead, [...events, ...localEvents])} />}
+      {historyOpen && <LeadHistory items={leadTimeline(lead, [...events, ...localEvents], labels)} />}
     </div>
   );
 }
@@ -379,7 +381,12 @@ export default function LeadsPipeline({
   updateLeadStatus,
   updateLeadNote,
   coachName,
+  pipeline: initialPipeline,
+  savePipeline,
 }: {
+  /** Étapes configurées (lib/lead-pipeline.ts). */
+  pipeline: PipelineStage[];
+  savePipeline: (stages: PipelineStage[]) => Promise<{ error?: string; pipeline?: PipelineStage[] }>;
   leads: Lead[];
   /** Historique enregistré par lead (lead_events) ; vide avant la migration. */
   eventsByLead?: Record<string, LeadEvent[]>;
@@ -393,6 +400,7 @@ export default function LeadsPipeline({
   const t = useT();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<LeadStatus | "all">("all");
+  const [pipeline, setPipeline] = useState<PipelineStage[]>(initialPipeline);
 
   const countByStatus = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -433,7 +441,7 @@ export default function LeadsPipeline({
         >
           {t("Tous")}{" "}{leads.length > 0 && <span className="opacity-65">{leads.length}</span>}
         </button>
-        {STATUS_ORDER.map((s) => (
+        {pipeline.map(({ key: s, label }) => (
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
@@ -444,10 +452,16 @@ export default function LeadsPipeline({
               color: statusFilter === s ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.45)",
             }}
           >
-            {STATUS_LABELS[s]} {countByStatus[s] > 0 && <span className="opacity-65">{countByStatus[s]}</span>}
+            {label} {countByStatus[s] > 0 && <span className="opacity-65">{countByStatus[s]}</span>}
           </button>
         ))}
       </div>
+
+      <LeadPipelineEditor pipeline={pipeline} onSave={async (stages) => {
+        const res = await savePipeline(stages);
+        if (res.pipeline) setPipeline(res.pipeline);
+        return res;
+      }} />
 
       <div className="relative mb-4" style={{ maxWidth: 340 }}>
         <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-ink)/25" />
@@ -487,6 +501,7 @@ export default function LeadsPipeline({
               originLabel={originLabelById?.[lead.id] ?? null}
               updateLeadStatus={updateLeadStatus}
               coachName={coachName}
+              pipeline={pipeline}
               updateLeadNote={updateLeadNote}
             />
           ))}

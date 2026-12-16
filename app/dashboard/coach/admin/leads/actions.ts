@@ -6,19 +6,21 @@ import { recordLeadEvent, type LeadStatus } from "@/utils/leads";
 import { revalidatePath } from "next/cache";
 import { isPrequalStatus } from "@/lib/prequal-inbox";
 import { validNextActionDate } from "@/lib/lead-next-action";
+import { ENTRY_KEY, isValidStage, removedStageKeys, sanitizePipeline, type PipelineStage } from "@/lib/lead-pipeline";
+import { getLeadPipeline } from "@/lib/lead-pipeline-store";
 
 // Pipeline de suivi manuel des leads (20260909b_leads_pipeline.sql) — voir
 // components/coach/LeadsPipeline.tsx. Réservé au propriétaire de la
 // plateforme, même garde que la page (les leads sont une donnée
 // plateforme, pas rattachée à un coach en particulier).
 
-const VALID_STATUSES: LeadStatus[] = ["nouveau", "contacte", "interesse", "converti", "perdu"];
-
 export async function updateLeadStatus(leadId: string, status: LeadStatus): Promise<{ error?: string }> {
   const guard = await requirePlatformOwner();
   if (!guard.ok) return { error: guard.error };
 
-  if (!VALID_STATUSES.includes(status)) return { error: "Statut invalide." };
+  // Étapes valides = celles du pipeline configuré (lib/lead-pipeline.ts).
+  const pipeline = await getLeadPipeline(guard.userId);
+  if (!isValidStage(pipeline, status)) return { error: "Statut invalide." };
 
   try {
     const admin = createAdminClient();
@@ -142,6 +144,41 @@ export async function completeLeadNextAction(leadId: string, action: string): Pr
     return {};
   } catch (e) {
     console.error("completeLeadNextAction error:", e);
+    return { error: "Erreur inattendue." };
+  }
+}
+
+/**
+ * Enregistre les étapes du pipeline (nom, ordre, action suggérée). Les leads
+ * d'une étape retirée repartent à « nouveau », jamais perdus en silence.
+ */
+export async function saveLeadPipeline(raw: unknown): Promise<{ error?: string; pipeline?: PipelineStage[] }> {
+  const guard = await requirePlatformOwner();
+  if (!guard.ok) return { error: guard.error };
+
+  const next = sanitizePipeline(raw);
+  try {
+    const before = await getLeadPipeline(guard.userId);
+    const admin = createAdminClient();
+    const { error } = await admin
+      .from("user_settings")
+      .upsert({ user_id: guard.userId, lead_pipeline: next, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+    if (error) return { error: "Erreur lors de l'enregistrement." };
+
+    const removed = removedStageKeys(before, next);
+    if (removed.length > 0) {
+      const { data: moved } = await admin
+        .from("leads")
+        .update({ status: ENTRY_KEY, status_updated_at: new Date().toISOString() })
+        .in("status", removed)
+        .select("id");
+      for (const m of (moved ?? []) as { id: string }[]) await recordLeadEvent(m.id, "status", ENTRY_KEY);
+    }
+
+    revalidatePath("/dashboard/coach/admin/leads");
+    return { pipeline: next };
+  } catch (e) {
+    console.error("saveLeadPipeline error:", e);
     return { error: "Erreur inattendue." };
   }
 }

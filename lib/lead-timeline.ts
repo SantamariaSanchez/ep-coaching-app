@@ -38,11 +38,11 @@ export function isLeadEventKind(v: string): v is LeadEventKind {
   return (LEAD_EVENT_KINDS as string[]).includes(v);
 }
 
-export function eventLabel(e: Pick<LeadEvent, "kind" | "detail">): string {
+export function eventLabel(e: Pick<LeadEvent, "kind" | "detail">, labels?: Record<string, string>): string {
   const d = (e.detail ?? "").trim();
   switch (e.kind) {
     case "status":
-      return `Statut : ${STATUS_LABELS[d] ?? d}`;
+      return `Statut : ${labels?.[d] ?? STATUS_LABELS[d] ?? d}`;
     case "action_planned":
       return d ? `Action planifiée : ${d}` : "Prochaine action retirée";
     case "action_done":
@@ -52,10 +52,11 @@ export function eventLabel(e: Pick<LeadEvent, "kind" | "detail">): string {
   }
 }
 
-export function leadTimeline(lead: TimelineLead, events: LeadEvent[]): TimelineItem[] {
+/** labels : noms des étapes du pipeline configuré (lib/lead-pipeline.ts). */
+export function leadTimeline(lead: TimelineLead, events: LeadEvent[], labels?: Record<string, string>): TimelineItem[] {
   const items: TimelineItem[] = [{ at: lead.created_at, label: "Arrivée du lead" }];
   if (lead.qualification_sent_at) items.push({ at: lead.qualification_sent_at, label: "E-mail de qualification envoyé" });
-  for (const e of events) items.push({ at: e.created_at, label: eventLabel(e) });
+  for (const e of events) items.push({ at: e.created_at, label: eventLabel(e, labels) });
   return items.sort((a, b) => b.at.localeCompare(a.at));
 }
 

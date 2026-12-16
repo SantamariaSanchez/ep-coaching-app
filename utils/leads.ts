@@ -1,7 +1,9 @@
 import { createAdminClient } from "@/lib/supabase-admin";
 import { groupEventsByLead, type LeadEvent, type LeadEventKind } from "@/lib/lead-timeline";
 
-export type LeadStatus = "nouveau" | "contacte" | "interesse" | "converti" | "perdu";
+// Clé d'une étape du pipeline configurable (lib/lead-pipeline.ts) : « nouveau »,
+// « converti » et « perdu » sont fixes, les étapes du milieu choisies par le coach.
+export type LeadStatus = string;
 
 export interface Lead {
   id: string;

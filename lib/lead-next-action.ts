@@ -4,9 +4,10 @@
  * propose une action par défaut selon le statut ; elle reste une suggestion
  * tant qu'il ne l'a pas enregistrée.
  */
-export type NextActionStatus = "nouveau" | "contacte" | "interesse" | "converti" | "perdu";
+// Clé d'étape du pipeline configurable (lib/lead-pipeline.ts).
+export type NextActionStatus = string;
 
-const SUGGESTIONS: Record<NextActionStatus, string | null> = {
+const SUGGESTIONS: Record<string, string | null> = {
   nouveau: "Envoyer le premier message",
   contacte: "Relancer si pas de réponse",
   interesse: "Proposer l'Audit Stratégique",

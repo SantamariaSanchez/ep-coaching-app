@@ -280,7 +280,7 @@ export async function loadDesk(userId: string, isOwner: boolean, includeDemo = f
       // Actions planifiées sur les leads (suite intégrée, CRM) : seulement si
       // la colonne existe ; une erreur compte 0 au lieu de casser le bureau.
       isOwner
-        ? admin.from("leads").select("id", { count: "exact", head: true }).in("status", ["nouveau", "contacte", "interesse"]).lte("next_action_on", todayInParis())
+        ? admin.from("leads").select("id", { count: "exact", head: true }).not("status", "in", "(converti,perdu)").lte("next_action_on", todayInParis())
         : Promise.resolve({ count: 0 }),
     ]);
     const ids = ((mine.data ?? []) as { id: string }[]).map((r) => r.id);

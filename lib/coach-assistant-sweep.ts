@@ -57,7 +57,7 @@ export async function runCoachAssistantSweep(): Promise<CoachAssistantSweepResul
     const { data: openLeads } = await admin
       .from("leads")
       .select("status, created_at, status_updated_at, next_action, next_action_on")
-      .in("status", ["nouveau", "contacte", "interesse"])
+      .not("status", "in", "(converti,perdu)")
       .limit(1000);
     const reminder = leadMorningReminder((openLeads ?? []) as MorningLead[], parisToday(), new Date(), FOLLOW_UP_DAYS);
     result.leadsToFollowUp = reminder ? reminder.due.length + reminder.stale.length : 0;

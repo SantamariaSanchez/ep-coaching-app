@@ -18,7 +18,8 @@ import { todayInParis } from "@/lib/dates";
 import { LEAD_PERIODS, leadKpiNow, parseLeadPeriod, periodStartIso } from "@/lib/lead-kpi";
 import { AUDIT_CLICK_PATH } from "@/lib/source-links";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { updateLeadStatus, updateLeadNote } from "./actions";
+import { updateLeadStatus, updateLeadNote, saveLeadPipeline } from "./actions";
+import { getLeadPipeline } from "@/lib/lead-pipeline-store";
 import { Link2 } from "lucide-react";
 
 // Réservé au propriétaire de la plateforme, même garde que
@@ -35,7 +36,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
   const coachFirstName = (profile.full_name ?? "").split(" ")[0] || null;
 
   const PREQUAL_COLS = "id, form_type, first_name, last_name, phone, email, answers, status, created_at";
-  const [leads, leadMagnets, prequalRes, bookingRes, eventsByLead] = await Promise.all([
+  const [leads, leadMagnets, prequalRes, bookingRes, eventsByLead, pipeline] = await Promise.all([
     getAllLeads(),
     getAllLeadMagnets(),
     createAdminClient()
@@ -55,6 +56,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
       .order("starts_at", { ascending: true })
       .limit(10),
     getLeadEvents(),
+    getLeadPipeline(user.id),
   ]);
   const prequals = (prequalRes.data ?? []) as PrequalRow[];
   const bookings = (bookingRes.data ?? []) as { event_uri: string; starts_at: string; name: string | null; email: string | null; join_url: string | null; prep_answers?: Record<string, unknown> | null }[];
@@ -353,6 +355,8 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
         magnetTitleBySlug={{ ...NON_GUIDE_LEAD_LABELS, ...Object.fromEntries(leadMagnets.map((m) => [m.slug, m.title])) }}
         updateLeadStatus={updateLeadStatus}
         updateLeadNote={updateLeadNote}
+        pipeline={pipeline}
+        savePipeline={saveLeadPipeline}
         coachName={coachFirstName}
       />
     </div>
