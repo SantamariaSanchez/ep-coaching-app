@@ -365,7 +365,7 @@ export function thumbnailIdeas(input: { title: string; subject?: string }): Thum
       "Lisible en 1 seconde à la taille d'un timbre : un sujet principal, un contraste fort.",
       "Principalement visuelle. Si tu ajoutes un texte : 2 à 4 mots maximum, qui ajoute une tension au titre au lieu de le répéter.",
       "Garde les vraies proportions du visage et du corps. Aucun logo, aucun chiffre ni élément de preuve qui ne figure pas dans la vidéo.",
-      "Les 10 premières secondes de la vidéo doivent tenir la promesse du titre et de la miniature.",
+      "Les 5 premières secondes de la vidéo tiennent la promesse du titre et de la miniature, dites et montrées à l'image.",
     ],
   };
 }
@@ -432,8 +432,8 @@ export function buildVideoBlueprint(input: { durationMin?: number; parts?: numbe
   const w = (a: number, b: number) => Math.round((b - a) * WORDS_PER_SECOND);
 
   const segments: BlueprintSegment[] = [
-    { id: "hook", label: "Hook", startSec: 0, endSec: hookEnd, words: w(0, hookEnd), note: "Une douleur précise ou une question, avec les mots du spectateur. Jamais « aujourd'hui on va parler de », jamais « salut c'est » en première phrase. La promesse du titre est tenue dans les 10 premières secondes." },
-    { id: "promesse", label: "Présentation, promesse et plan", startSec: hookEnd, endSec: promiseEnd, words: w(hookEnd, promiseEnd), note: "Une phrase de présentation, ce que la personne repart avec, le nombre de parties annoncées, la ressource gratuite en description, et la boucle ouverte (« reste jusqu'au dernier point »). Une nuance si besoin." },
+    { id: "hook", label: "Hook", startSec: 0, endSec: hookEnd, words: w(0, hookEnd), note: "Une douleur précise ou une question, avec les mots du spectateur. Jamais « aujourd'hui on va parler de », jamais « salut c'est » en première phrase. La promesse du titre est tenue dans les 5 premières secondes, dite et montrée à l'image (l'aperçu muet en survol doit déjà dire de quoi parle la vidéo). Le meilleur plan de la vidéo (résultat, démonstration) apparaît ici, pas seulement plus loin." },
+    { id: "promesse", label: "Présentation, promesse et plan", startSec: hookEnd, endSec: promiseEnd, words: w(hookEnd, promiseEnd), note: "Une phrase de présentation, ce que la personne repart avec, le nombre de parties annoncées, la ressource gratuite en description, et la boucle ouverte (« reste jusqu'au dernier point »). Juste assez de contexte pour qu'elle s'y intéresse, le reste plus tard. Au moins une question laissée ouverte (une contradiction posée à voix haute, une réponse annoncée puis coupée). Ce qui rend cette vidéo différente des autres sur le sujet : le métier montré, le travail derrière, la preuve montrée tôt. L'intro complète tient en 45 secondes au plus. Une nuance si besoin." },
   ];
   for (let i = 0; i < parts; i++) {
     const a = Math.round(bodyStart + i * partLen);
@@ -838,7 +838,7 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "miniature_ab", group: "avant", label: "Deux miniatures A et B pensées (une seule variable qui change)" },
   { id: "relances_filmees", group: "tournage", label: "Les relances sont dites (une toutes les 2 à 3 minutes) et la boucle est refermée" },
   { id: "montage_rythme", group: "tournage", label: "Respirations coupées, un changement visuel à chaque relance" },
-  { id: "dix_secondes", group: "tournage", label: "Les 10 premières secondes tiennent la promesse du titre et de la miniature" },
+  { id: "dix_secondes", group: "tournage", label: "Les 5 premières secondes tiennent la promesse du titre et de la miniature, dites et montrées" },
   { id: "description_collee", group: "publication", label: "Description collée : lien du guide en première ligne, liens nus, 3 à 5 hashtags" },
   { id: "miniature_posee", group: "publication", label: "Miniature A posée" },
   { id: "commentaire_epingle", group: "publication", label: "Commentaire épinglé avec la ressource gratuite" },

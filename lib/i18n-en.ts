@@ -5603,7 +5603,7 @@ export const EN: Record<string, string> = {
   "Deux miniatures A et B pensées (une seule variable qui change)": "Two thumbnails A and B designed (only one variable changes)",
   "Les relances sont dites (une toutes les 2 à 3 minutes) et la boucle est refermée": "Re-hooks are spoken (one every 2 to 3 minutes) and the loop is closed",
   "Respirations coupées, un changement visuel à chaque relance": "Breaths cut, a visual change at each re-hook",
-  "Les 10 premières secondes tiennent la promesse du titre et de la miniature": "The first 10 seconds deliver the promise of the title and thumbnail",
+  "Les 5 premières secondes tiennent la promesse du titre et de la miniature, dites et montrées": "The first 5 seconds deliver the promise of the title and thumbnail, said and shown",
   "Description collée : lien du guide en première ligne, liens nus, 3 à 5 hashtags": "Description pasted: guide link on the first line, plain links, 3 to 5 hashtags",
   "Miniature A posée": "Thumbnail A uploaded",
   "Commentaire épinglé avec la ressource gratuite": "Pinned comment with the free resource",
