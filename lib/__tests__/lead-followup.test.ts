@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { followUpReminder, leadsToFollowUp } from "../lead-followup";
+import { followUpReminder, isNonGuideLead, leadsToFollowUp } from "../lead-followup";
 
 const L = (id: string, status: string | null, created_at: string, status_updated_at: string | null) => ({ id, status, created_at, status_updated_at });
 
@@ -40,4 +40,11 @@ test("rappel du matin : rien s'il n'y a personne, sinon le compte et le lien Lea
   const r = followUpReminder(3);
   assert.equal(r?.title, "3 leads à relancer");
   assert.equal(r?.url, "/dashboard/coach/admin/leads");
+});
+
+test("newsletter et inscription appli ne sont pas des leads de guide", () => {
+  assert.equal(isNonGuideLead("newsletter"), true);
+  assert.equal(isNonGuideLead("appli"), true);
+  assert.equal(isNonGuideLead("guide-valsalva-musculation"), false);
+  assert.equal(isNonGuideLead(null), false);
 });

@@ -8,6 +8,14 @@ export const FOLLOW_UP_DAYS = 3;
 /** Slug des leads venus de l'inscription newsletter (voir lib/newsletter-lead.ts). */
 export const NEWSLETTER_LEAD_SLUG = "newsletter";
 
+/** Slug des leads venus d'une inscription gratuite à l'appli (lib/client-signup-core.ts). */
+export const APP_SIGNUP_LEAD_SLUG = "appli";
+
+/** Leads qui ne viennent pas d'un guide : pas de séquence « après un guide », pas de titre de guide dans la relance. */
+export function isNonGuideLead(slug: string | null | undefined): boolean {
+  return slug === NEWSLETTER_LEAD_SLUG || slug === APP_SIGNUP_LEAD_SLUG;
+}
+
 export interface FollowUpLead {
   status: string | null;
   created_at: string;

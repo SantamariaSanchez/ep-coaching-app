@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase-admin";
-import { NEWSLETTER_LEAD_SLUG } from "@/lib/newsletter-lead";
+import { isNonGuideLead } from "@/lib/lead-followup";
 import { sendBrevoEmail, isBrevoContactSubscribed, NEWSLETTER_LIST_ID } from "@/utils/brevo";
 import { wrapBrandedEmail } from "@/lib/mailing-audience";
 import {
@@ -89,7 +89,7 @@ export async function runSequences(now = Date.now()): Promise<SequenceRunResult>
     .gte("created_at", since)
     .limit(500);
   const lRows = ((leads ?? []) as { id: string; email: string; lead_magnet_slug: string; status: string | null; created_at: string }[])
-    .filter((l) => l.status !== "converti" && l.status !== "perdu" && l.lead_magnet_slug !== NEWSLETTER_LEAD_SLUG);
+    .filter((l) => l.status !== "converti" && l.status !== "perdu" && !isNonGuideLead(l.lead_magnet_slug));
   if (lRows.length) {
     const lSent = await sentSteps(admin, "lead", lRows.map((l) => l.id));
     const slugs = [...new Set(lRows.map((l) => l.lead_magnet_slug))];
