@@ -5,6 +5,9 @@
 
 export const FOLLOW_UP_DAYS = 3;
 
+/** Slug des leads venus de l'inscription newsletter (voir lib/newsletter-lead.ts). */
+export const NEWSLETTER_LEAD_SLUG = "newsletter";
+
 export interface FollowUpLead {
   status: string | null;
   created_at: string;

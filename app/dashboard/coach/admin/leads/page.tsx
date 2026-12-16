@@ -404,7 +404,7 @@ export default async function LeadsAdminPage() {
       <LeadsPipeline
         leads={leads}
         originLabelById={origin.labelById}
-        magnetTitleBySlug={Object.fromEntries(leadMagnets.map((m) => [m.slug, m.title]))}
+        magnetTitleBySlug={{ newsletter: "Newsletter", ...Object.fromEntries(leadMagnets.map((m) => [m.slug, m.title])) }}
         updateLeadStatus={updateLeadStatus}
         updateLeadNote={updateLeadNote}
         coachName={coachFirstName}
