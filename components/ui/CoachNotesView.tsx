@@ -171,13 +171,16 @@ function WeeklyNoteForm({
       rating: form.rating,
     };
 
+    // Retour immédiat (16/12/2026) : « Enregistré » tout de suite, les champs
+    // restent remplis ; un échec serveur retire la coche et affiche l'erreur.
+    setSaved(true);
     const result = await saveNote(clientId, currentNote?.id ?? null, data);
     setSaving(false);
 
     if (result.error) {
+      setSaved(false);
       setError(result.error);
     } else {
-      setSaved(true);
       router.refresh();
       setTimeout(() => setSaved(false), 3000);
     }
@@ -294,7 +297,7 @@ function WeeklyNoteForm({
               : "bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60"
           }`}
         >
-          {saved ? <><Check size={13} />{" "}{tr("Enregistré")}</> : saving ? tr("Enregistrement…") : tr("Enregistrer la note")}
+          {saved ? <><Check size={13} />{" "}{tr("Enregistré")}</> : tr("Enregistrer la note")}
         </button>
       </div>
     </div>
@@ -401,22 +404,28 @@ function KeyDecisionForm({
     }
     setError(null);
     setSaving(true);
+    // Retour immédiat (16/12/2026) : le formulaire se ferme tout de suite ; en
+    // cas d'échec il se rouvre rempli, avec l'erreur.
+    const draft = form;
+    setSaved(true);
+    setForm({ decision_date: today, type: "nutrition", decision: "", reason: "", result: "" });
+    setOpen(false);
 
     const result = await saveDecision(clientId, {
-      decision_date: form.decision_date,
-      type: form.type || null,
-      decision: form.decision.trim(),
-      reason: form.reason.trim() || null,
-      result: form.result.trim() || null,
+      decision_date: draft.decision_date,
+      type: draft.type || null,
+      decision: draft.decision.trim(),
+      reason: draft.reason.trim() || null,
+      result: draft.result.trim() || null,
     });
 
     setSaving(false);
     if (result.error) {
+      setSaved(false);
+      setForm(draft);
+      setOpen(true);
       setError(result.error);
     } else {
-      setSaved(true);
-      setForm({ decision_date: today, type: "nutrition", decision: "", reason: "", result: "" });
-      setOpen(false);
       router.refresh();
       setTimeout(() => setSaved(false), 2000);
     }
@@ -507,7 +516,7 @@ function KeyDecisionForm({
               disabled={saving}
               className="inline-flex items-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-5 py-2.5 rounded-lg disabled:opacity-60 transition-colors"
             >
-              {saved ? <><Check size={13} />{" "}{tr("Ajouté")}</> : saving ? tr("Enregistrement…") : tr("Enregistrer")}
+              {saved ? <><Check size={13} />{" "}{tr("Ajouté")}</> : tr("Enregistrer")}
             </button>
           </div>
         </div>
