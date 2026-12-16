@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bulletsToText, pointsFromText, sanitizeBullets, screensFromText } from "../script-bullets";
+import { BULLETS_MIN_OVERLAP, bulletsDriftRefusal, bulletsOverlap, bulletsToText, pointsFromText, sanitizeBullets, screensFromText } from "../script-bullets";
 
 test("sanitizeBullets nettoie et retire les puces tapées", () => {
   assert.deepEqual(sanitizeBullets({ main: "  Tu sautes ta séance ?  ", points: ["- Nuit courte", "• ", "2. Flemme"], cta: "Commente 588" }), {
@@ -45,4 +45,15 @@ test("points clés : à l'écran, aligné sur les points, case vide = face camé
 test("screensFromText : la ligne n va au point n", () => {
   assert.deepEqual(screensFromText("logbook\n\n- assiette\nen trop", 3), ["logbook", "", "assiette"]);
   assert.deepEqual(screensFromText("", 2), ["", ""]);
+});
+
+test("bulletsOverlap : points d'un autre sujet refusés, points tirés du texte acceptés", () => {
+  const content = "Ma journée à 3 900 calories. Les protéines à chaque repas, tu les prends. Les féculents autour de ta séance aussi.";
+  const autres = { points: ["Le tour de toutes les machines : tu sors crevée", "Trois machines : tirage vertical, chest press, rowing"] };
+  const memes = { points: ["Des protéines à chaque repas", "Les féculents autour de ta séance"] };
+  assert.ok(bulletsOverlap(autres, content) < BULLETS_MIN_OVERLAP);
+  assert.match(bulletsDriftRefusal(autres, content) ?? "", /^Refusé : les points clés ne suivent pas le texte/);
+  assert.equal(bulletsDriftRefusal(memes, content), null);
+  assert.equal(bulletsOverlap(null, content), 1);
+  assert.equal(bulletsOverlap({ points: ["un deux"] }, content), 1);
 });

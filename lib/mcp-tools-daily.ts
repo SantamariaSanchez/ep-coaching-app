@@ -7,7 +7,7 @@
 import { reelTitleRefusal } from "@/lib/reel-title";
 import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
 import { claudeFormatRefusal, hookFromContent, reelLengthRefusal } from "@/lib/claude-writing-policy";
-import { sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
+import { bulletsDriftRefusal, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { todayInParis, nowInParis } from "@/lib/dates";
@@ -425,6 +425,16 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         patch.content_format = args.format_contenu;
       }
       if (Object.keys(patch).length === 1) return text("Aucun champ à modifier.");
+      // Points clés et texte doivent raconter le même reel (16/12) : le coach
+      // tourne depuis les points. On compare l'état final des deux.
+      if (script.platform === "reel" && (patch.content !== undefined || patch.bullets !== undefined)) {
+        const { data: cur } = await admin.from("coach_scripts").select("content, bullets").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
+        const row = cur as { content?: string | null; bullets?: unknown } | null;
+        const finalContent = patch.content !== undefined ? (patch.content as string | null) : (row?.content ?? null);
+        const finalBullets = patch.bullets !== undefined ? (patch.bullets as ScriptBullets | null) : sanitizeBullets(row?.bullets);
+        const drift = bulletsDriftRefusal(finalBullets, finalContent);
+        if (drift) return text(drift);
+      }
       // Tournures d'IA absentes des transcripts : refusées, rien n'est modifié.
       const tics = findAiTics([patch.title, patch.hook, patch.content, patch.cta, patch.instagram_caption].filter((x): x is string => typeof x === "string").join("\n"));
       if (tics.length) return text(aiTicsRefusal(tics));

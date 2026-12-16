@@ -4,7 +4,7 @@
 // (et, pour un coach, sur ses propres clients).
 import { splitInternalNote } from "@/lib/internal-note";
 import { claudeFormatRefusal, MISSING_POINTS_REFUSAL, reelLengthRefusal, readyStockRefusal, READY_SCRIPTS_CAP } from "@/lib/claude-writing-policy";
-import { sanitizeBullets } from "@/lib/script-bullets";
+import { bulletsDriftRefusal, sanitizeBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
 import { findRepeatedForms, findSaturatedThemes, repeatedFormsRefusal, saturatedRefusal, subjectText } from "@/lib/saturated-themes";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -568,6 +568,10 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
           : null
       );
       if (platform === "reel" && (!bullets || bullets.points.length < 3)) return text(MISSING_POINTS_REFUSAL);
+      if (platform === "reel") {
+        const drift = bulletsDriftRefusal(bullets, typeof args.contenu === "string" ? args.contenu : null);
+        if (drift) return text(drift);
+      }
       const written = getWrittenPlatform(platform);
       // Plateforme écrite : seulement ses formats (un reel « face caméra » sur
       // une story n'a pas de sens) ; sans format donné, celui de la plateforme.

@@ -80,3 +80,27 @@ export function screensFromText(text: string, pointCount: number): string[] {
   const lines = text.split("\n").map((l) => l.replace(/^[-•*\d.)\s]+/, "").trim());
   return Array.from({ length: pointCount }, (_, i) => lines[i] ?? "");
 }
+
+/**
+ * Part des mots longs (6 lettres et plus) des points clés qu'on retrouve dans
+ * le texte du script (16/12/2026). Le coach tourne depuis les points clés :
+ * des points qui racontent un autre reel que le texte relu (25 reels sur 110
+ * le 16/12, dont un avec les points d'un autre sujet et un autre code CTA)
+ * font tourner le mauvais contenu. 1 quand il n'y a rien à comparer.
+ */
+export function bulletsOverlap(b: Pick<ScriptBullets, "points"> | null, content: string | null): number {
+  const text = (content ?? "").toLowerCase();
+  if (!b || !text.trim()) return 1;
+  const words = b.points.join(" ").toLowerCase().split(/[^\p{L}']+/u).filter((w) => w.length >= 6);
+  if (words.length === 0) return 1;
+  return words.filter((w) => text.includes(w)).length / words.length;
+}
+
+export const BULLETS_MIN_OVERLAP = 0.5;
+
+/** Message de refus quand les points clés ne suivent plus le texte, sinon null. */
+export function bulletsDriftRefusal(b: Pick<ScriptBullets, "points"> | null, content: string | null): string | null {
+  const o = bulletsOverlap(b, content);
+  if (o >= BULLETS_MIN_OVERLAP) return null;
+  return `Refusé : les points clés ne suivent pas le texte (${Math.round(o * 100)} % de leurs mots se retrouvent dans le script, il en faut au moins ${Math.round(BULLETS_MIN_OVERLAP * 100)} %). Le coach tourne depuis les points clés : réécris-les depuis le texte, dans le même ordre, avec les mêmes chiffres et le même CTA (champ points_cles). Rien n'a été enregistré.`;
+}
