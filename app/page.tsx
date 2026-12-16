@@ -18,6 +18,7 @@ import SocialAuthButtons from "@/components/auth/SocialAuthButtons";
 import AppMock from "@/components/landing/AppMock";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/brand-links";
 import { entityGraph, faqNode, SHOWCASE_URL } from "@/lib/seo-entity";
+import { COACHING_INCLUDES } from "@/lib/audit-prep";
 import { FREE_TIER_DAYS } from "@/lib/free-tier";
 import "./landing.css";
 
@@ -342,7 +343,7 @@ export default async function HomePage() {
               </div>
             </div>
             <ul className="lp-offer-list">
-              {["Programme, diète et roadmap faits pour toi", "Un check-in chaque semaine, photos et corrections vidéo", "Tes questions à ton coach dans l'appli", "Les formations dès leur sortie", "Toute l'appli EP Coaching"].map((x) => <li key={x}>{x}</li>)}
+              {COACHING_INCLUDES.map((x) => <li key={x}>{x}</li>)}
             </ul>
           </div>
         </section>

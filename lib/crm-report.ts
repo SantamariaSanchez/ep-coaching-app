@@ -30,6 +30,15 @@ export interface CrmLead extends SaleFields {
 export interface CrmBooking {
   email: string | null;
   status?: string | null;
+  prep_answers?: Record<string, unknown> | null;
+}
+
+/** Une réponse « la vidéo qui t'a donné envie » d'une préparation d'audit. */
+export interface CitedVideo {
+  text: string;
+  email: string | null;
+  client: boolean;
+  collected: number;
 }
 
 export interface CrmRow {
@@ -180,4 +189,32 @@ export function validateSale(amount: number, total: number, paid: number): strin
 
 export function formatEuros(n: number): string {
   return new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+}
+
+/**
+ * Les vidéos citées par les prospectes dans « Ton audit » (attribution par la
+ * question, Audit Live 100k→300k : « sur quel contenu tu as cliqué »). Les
+ * clientes d'abord : c'est le contenu à refaire.
+ */
+export function citedVideos(bookings: CrmBooking[], leads: CrmLead[]): CitedVideo[] {
+  const byEmail = new Map<string, CrmLead>();
+  for (const l of leads) {
+    const e = l.email?.trim().toLowerCase();
+    if (e) byEmail.set(e, l);
+  }
+  const seen = new Set<string>();
+  const out: CitedVideo[] = [];
+  for (const b of bookings) {
+    if (b.status === "canceled") continue;
+    const raw = b.prep_answers?.declic;
+    const text = typeof raw === "string" ? raw.replace(/\s+/g, " ").trim() : "";
+    if (!text) continue;
+    const email = b.email?.trim().toLowerCase() ?? null;
+    const dedupe = `${email ?? ""}|${text.toLowerCase()}`;
+    if (seen.has(dedupe)) continue;
+    seen.add(dedupe);
+    const lead = email ? byEmail.get(email) : undefined;
+    out.push({ text, email, client: !!lead && isClient(lead), collected: lead ? collectedOf(lead) : 0 });
+  }
+  return out.sort((a, b) => Number(b.client) - Number(a.client) || b.collected - a.collected);
 }

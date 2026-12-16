@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { collectedOf, crmByEntry, crmBySource, paymentPlans, validateSale, type CrmLead } from "../crm-report";
+import { collectedOf, crmByEntry, crmBySource, paymentPlans, validateSale, type CrmLead, citedVideos } from "../crm-report";
 
 const lead = (p: Partial<CrmLead> & { id: string }): CrmLead => ({
   email: `${p.id}@x.fr`,
@@ -73,4 +73,22 @@ test("Vente saisie : montant, échéances et payées validés", () => {
   assert.ok(validateSale(900, 25, 0));
   assert.ok(validateSale(900, 3, 4));
   assert.ok(validateSale(900, 2.5, 0));
+});
+
+test("citedVideos : clientes d'abord, annulés et doublons ignorés", () => {
+  const leads = [
+    { id: "1", email: "a@x.fr", status: "converti", lead_magnet_slug: "audit", origin_platform: "instagram", deal_amount: 900, installments_total: 3, installments_paid: 1 },
+    { id: "2", email: "b@x.fr", status: "nouveau", lead_magnet_slug: "211", origin_platform: "tiktok" },
+  ];
+  const bookings = [
+    { email: "b@x.fr", status: "active", prep_answers: { declic: "Le reel sur les squats" } },
+    { email: "A@x.fr ", status: "active", prep_answers: { declic: "  La vidéo   sur la diète " } },
+    { email: "a@x.fr", status: "active", prep_answers: { declic: "la vidéo sur la diète" } },
+    { email: "c@x.fr", status: "canceled", prep_answers: { declic: "Annulé" } },
+    { email: "d@x.fr", status: "active", prep_answers: { objectif: "rien" } },
+  ];
+  const v = citedVideos(bookings, leads);
+  assert.equal(v.length, 2);
+  assert.deepEqual(v[0], { text: "La vidéo sur la diète", email: "a@x.fr", client: true, collected: 300 });
+  assert.equal(v[1].client, false);
 });

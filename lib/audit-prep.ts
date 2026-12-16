@@ -12,6 +12,10 @@ export interface PrepQuestion {
 
 export const PREP_QUESTIONS: PrepQuestion[] = [
   { key: "objectif", label: "Ton objectif, en une phrase", placeholder: "Ex. : perdre du gras et me sentir bien dans mes jeans", max: 300 },
+  // Le déclencheur (Audit Live 100k→300k : « on peut demander dans le
+  // formulaire c'est quoi votre déclencheur ») : sans raison d'agir
+  // maintenant, l'appel close rarement. Sert aussi de hook de contenu.
+  { key: "declencheur", label: "Pourquoi maintenant ?", placeholder: "Ce qui t'a décidée à réserver cette semaine plutôt que dans six mois", max: 400 },
   { key: "semaine", label: "Ta semaine type", placeholder: "Cours ou travail, horaires, sommeil, sport déjà fait…", max: 600 },
   { key: "salle", label: "Où tu t'entraînes (ou voudrais t'entraîner)", placeholder: "Nom de la salle, ou à la maison avec quel matériel", max: 300 },
   { key: "deja_essaye", label: "Ce que tu as déjà essayé", placeholder: "Programmes, régimes, applis… et ce qui a coincé", max: 600 },
@@ -19,6 +23,17 @@ export const PREP_QUESTIONS: PrepQuestion[] = [
   // Quel contenu amène des appels : sert à refaire ce qui marche (Hamza Skali,
   // « pourquoi moi et quelle vidéo t'a donné envie »).
   { key: "declic", label: "La vidéo ou le post qui t'a donné envie de réserver", placeholder: "Le sujet, ou ce qui t'a parlé", max: 300 },
+];
+
+/** Ce que comprend le coaching de six mois. Seule source : la page d'accueil
+ * et la page « Ton audit » l'affichent toutes les deux (Audit Live : donner les
+ * composantes de l'offre pour que la prospecte se projette, sans le prix). */
+export const COACHING_INCLUDES: string[] = [
+  "Programme, diète et roadmap faits pour toi",
+  "Un check-in chaque semaine, photos et corrections vidéo",
+  "Tes questions à ton coach dans l'appli",
+  "Les formations dès leur sortie",
+  "Toute l'appli EP Coaching",
 ];
 
 /** Ce qui se passe pendant les 30 minutes, dit simplement. */

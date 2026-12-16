@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { AUDIT_STEPS_TEXT, isPrepToken } from "@/lib/audit-prep";
+import { AUDIT_STEPS_TEXT, COACHING_INCLUDES, isPrepToken } from "@/lib/audit-prep";
 import { parisWhen } from "@/lib/sequences";
 import PrepForm from "./PrepForm";
 
@@ -50,6 +50,15 @@ export default async function AuditPrepPage({ params }: { params: Promise<{ toke
               <h2 className="text-[13px] font-black uppercase tracking-wide">Prépare-le en 2 minutes</h2>
               <p className="text-[14px] opacity-85">Tes réponses m&apos;arrivent avant l&apos;appel : on gagne du temps et on va direct à ce qui compte pour toi. Pas besoin que ce soit parfait.</p>
               <PrepForm token={token} initial={b.prep_answers ?? {}} />
+            </section>
+
+            <section className="ep-card flex flex-col gap-2" style={{ padding: 16 }}>
+              <h2 className="text-[13px] font-black uppercase tracking-wide">Si on travaille ensemble</h2>
+              <p className="text-[14px] opacity-85">Six mois avec un coach. Voilà ce que tu as :</p>
+              <ul className="flex flex-col gap-1.5 text-[14px] list-disc pl-5">
+                {COACHING_INCLUDES.map((x) => <li key={x}>{x}</li>)}
+              </ul>
+              <p className="text-[13px] opacity-75">On en parle à la fin de l&apos;appel, seulement si c&apos;est fait pour toi.</p>
             </section>
 
             {b.join_url && (

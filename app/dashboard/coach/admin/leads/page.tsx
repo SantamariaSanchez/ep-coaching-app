@@ -22,7 +22,7 @@ import { updateLeadStatus, updateLeadNote, saveLeadPipeline } from "./actions";
 import { getLeadPipeline } from "@/lib/lead-pipeline-store";
 import { Link2 } from "lucide-react";
 import CrmRevenueReport from "@/components/coach/CrmRevenueReport";
-import { crmByEntry, crmBySource, paymentPlans, type CrmBooking } from "@/lib/crm-report";
+import { crmByEntry, crmBySource, paymentPlans, citedVideos, type CrmBooking } from "@/lib/crm-report";
 
 // Réservé au propriétaire de la plateforme, même garde que
 // app/dashboard/coach/admin — les leads captés sur /ressources sont une
@@ -80,10 +80,11 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
   for (const c of auditClicks) auditClicksBySource.set(c.utm_source ?? "autre", (auditClicksBySource.get(c.utm_source ?? "autre") ?? 0) + 1);
   const kpi = leadKpiNow(leads, period);
   // CRM « Ce qui rapporte » : toutes les réservations d'audit (passées comprises).
-  const allBookings = (((await createAdminClient().from("prospect_bookings").select("email, status").limit(5000)).data ?? []) as CrmBooking[]);
+  const allBookings = (((await createAdminClient().from("prospect_bookings").select("email, status, prep_answers").limit(5000)).data ?? []) as CrmBooking[]);
   const crmSource = crmBySource(leads, allBookings, LEAD_ORIGIN_PLATFORMS as Record<string, string>);
   const crmEntry = crmByEntry(leads, allBookings);
   const plans = paymentPlans(leads);
+  const videos = citedVideos(allBookings, leads);
   const magnetsBySlug = new Map(leadMagnets.map((m) => [m.slug, m]));
   // Origine en un écran (LANCEMENT.md semaine 2) : plateformes, contenus
   // crédités par leur lien suivi, et pistes pour le reste.
@@ -190,7 +191,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
         </div>
       </div>
 
-      <CrmRevenueReport bySource={crmSource} byEntry={crmEntry} plans={plans} t={t} />
+      <CrmRevenueReport bySource={crmSource} byEntry={crmEntry} plans={plans} videos={videos} t={t} />
 
       {audits.length > 0 && (
         <section className="ep-card mb-6" style={{ padding: "14px 16px", border: "1px solid rgba(var(--ep-accent-rgb),0.35)" }} aria-labelledby="audits-titre">

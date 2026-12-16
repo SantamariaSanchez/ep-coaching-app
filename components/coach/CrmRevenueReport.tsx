@@ -1,10 +1,10 @@
-import { formatEuros, type CrmRow, type PaymentPlans } from "@/lib/crm-report";
+import { formatEuros, type CitedVideo, type CrmRow, type PaymentPlans } from "@/lib/crm-report";
 
 // « Ce qui rapporte » (CRM, 17/12) : par source et par point d'entrée,
 // leads → audits → clientes → encaissé, pour mettre son énergie là où
 // viennent les clientes, pas seulement là où viennent les leads.
 // Chiffres bruts, aucun pourcentage (le KPI unique reste les nouveaux leads).
-export default function CrmRevenueReport({ bySource, byEntry, plans, t }: { bySource: CrmRow[]; byEntry: CrmRow[]; plans: PaymentPlans; t: (s: string) => string }) {
+export default function CrmRevenueReport({ bySource, byEntry, plans, videos = [], t }: { bySource: CrmRow[]; byEntry: CrmRow[]; plans: PaymentPlans; videos?: CitedVideo[]; t: (s: string) => string }) {
   const anyClient = bySource.some((r) => r.clients > 0);
   const topClients = [...bySource].filter((r) => r.key !== "inconnue").sort((a, b) => b.clients - a.clients || b.collected - a.collected)[0];
   const topLeads = [...bySource].filter((r) => r.key !== "inconnue").sort((a, b) => b.leads - a.leads)[0];
@@ -24,6 +24,20 @@ export default function CrmRevenueReport({ bySource, byEntry, plans, t }: { bySo
 
       <Table title={t("Par source")} rows={bySource} t={t} />
       <Table title={t("Par point d'entrée")} rows={byEntry} t={t} />
+
+      <h3 className="text-[11px] font-black uppercase tracking-widest text-(--ep-ink)/45 mt-4 mb-1.5">{t("Les vidéos qui les ont fait venir")}</h3>
+      {videos.length === 0 ? (
+        <p className="text-[12px] text-(--ep-ink)/45">{t("Leurs réponses à « la vidéo qui t'a donné envie » (page Ton audit) s'afficheront ici.")}</p>
+      ) : (
+        <ul className="flex flex-col gap-1 text-[12px]">
+          {videos.slice(0, 8).map((v, i) => (
+            <li key={`${v.email}-${i}`} className="flex gap-2">
+              <span className="font-black" style={{ color: v.client ? "var(--ep-ok)" : "var(--ep-ink)", opacity: v.client ? 1 : 0.4 }}>{v.client ? t("Cliente") : t("Audit")}</span>
+              <span className="text-(--ep-ink)/80">« {v.text} »{v.collected ? ` · ${formatEuros(v.collected)}` : ""}</span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <h3 className="text-[11px] font-black uppercase tracking-widest text-(--ep-ink)/45 mt-4 mb-1.5">{t("Plans de paiement")}</h3>
       {plans.sales === 0 ? (
