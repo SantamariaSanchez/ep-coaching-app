@@ -151,8 +151,8 @@ const TRI = [{ v: "low", label: "Bas" }, { v: "medium", label: "Moyen" }, { v: "
 export default function QuickBilan(props: QuickBilanProps) {
   const t = useT();
   const { today, existing, action, minimum } = props;
-  // Ce qui est en base / ce que la personne est en train de remplir. Rien ne
-  // part tant qu'elle n'a pas appuyé sur « Enregistrer le bilan ».
+  // Ce qui est en base / ce que la personne est en train de remplir
+  // (sauvegardé tout seul 1,5 s après la dernière saisie, voir save()).
   const [saved, setSaved] = useState<Partial<DailyLog>>(existing ?? {});
   const [log, setLog] = useState<Partial<DailyLog>>(existing ?? {});
   const [diet, setDiet] = useState<"oui" | null>(null);
@@ -211,32 +211,51 @@ export default function QuickBilan(props: QuickBilanProps) {
     if (status !== "saving") setStatus("idle");
   }
 
-  /** Un seul envoi avec tout ce qui a changé. Bilan complet : points et coach prévenu, une fois. */
-  async function save(): Promise<boolean> {
-    if (!dirty || status === "saving") return true;
+  /** Un seul envoi avec tout ce qui a changé. Bilan complet : points et coach prévenu, une fois.
+   *  Optimiste (2026-12-15) : « Enregistré » s'affiche tout de suite, l'envoi
+   *  part en arrière-plan, et seule une erreur se voit (le bilan redevient
+   *  « non enregistré » avec le message). `auto` : sauvegarde silencieuse en
+   *  cours de saisie ; dès que tout est rempli, elle valide le bilan (points, coach prévenu, une fois). */
+  async function save(opts?: { auto?: boolean }): Promise<boolean> {
+    if (!dirty) return true;
     const fd = new FormData();
     fd.set("log_date", today);
     for (const [k, v] of Object.entries(changes)) fd.set(k, v == null ? "" : String(v));
     if ("weight_morning" in changes && changes.weight_morning != null) fd.set("weight_time", new Date().toTimeString().slice(0, 5));
-    if (diet) fd.set("diet_followed", diet);
+    if (diet && !opts?.auto) fd.set("diet_followed", diet);
     const finishing = complete && !doneSent.current && !savedComplete;
     if (!finishing) fd.set("autosave", "1");
-    setStatus("saving");
+    const before = saved;
+    const before_diet = diet;
+    setSaved(log);
+    if (!opts?.auto) setDiet(null);
+    setStatus("saved");
     setErrorText(null);
+    if (finishing) doneSent.current = true;
     try {
       const res = await action(null, fd);
-      if (res.error) { setStatus("error"); setErrorText(res.error); return false; }
-      if (finishing) doneSent.current = true;
-      setSaved(log);
-      setDiet(null);
-      setStatus("saved");
+      if (res.error) throw new Error(res.error);
       return true;
-    } catch {
+    } catch (e) {
+      if (finishing) doneSent.current = false;
+      setSaved(before);
+      if (!opts?.auto) setDiet(before_diet);
       setStatus("error");
-      setErrorText(t("Connexion perdue, réessaie."));
+      setErrorText(e instanceof Error && e.message ? e.message : t("Connexion perdue, réessaie."));
       return false;
     }
   }
+
+  // Sauvegarde auto 1,5 s après la dernière saisie : rien n'est perdu si on
+  // quitte la page, sans attendre d'appuyer sur le bouton.
+  const autoRef = useRef(save);
+  useEffect(() => { autoRef.current = save; });
+  const changesKey = JSON.stringify(changes);
+  useEffect(() => {
+    if (changesKey === "{}") return;
+    const id = setTimeout(() => void autoRef.current({ auto: true }), 1500);
+    return () => clearTimeout(id);
+  }, [changesKey]);
 
   const row = (f: BilanField) => {
     switch (f) {
@@ -358,16 +377,15 @@ export default function QuickBilan(props: QuickBilanProps) {
   };
 
   const message = props.tone === "encourageant" ? t("C'est noté pour aujourd'hui.") : props.doneNote ?? t("Bilan du jour terminé.");
-  const saveLabel = status === "saving" ? t("Enregistrement…")
-    : dirty ? (complete ? t("Enregistrer le bilan") : t("Enregistrer pour l'instant"))
+  const saveLabel = dirty ? (complete ? t("Enregistrer le bilan") : t("Enregistrer pour l'instant"))
     : status === "saved" ? t("Enregistré") : t("Rien à enregistrer");
 
   return (
     <section className="ep-card" aria-label={t("Bilan du jour")} style={{ padding: "14px 14px 12px" }}>
       <BilanRing done={doneCount} total={required.length} complete={complete}
         title={t("Bilan du jour")}
-        sub={dirty && status !== "saving" ? t("Non enregistré") : complete ? t("Tout est rempli") : `${required.length - doneCount} ${t("info(s) à remplir")}`}
-        warn={dirty && status !== "saving"} />
+        sub={status === "error" ? t("Non enregistré") : complete ? t("Tout est rempli") : `${required.length - doneCount} ${t("info(s) à remplir")}`}
+        warn={status === "error"} />
 
       {savedComplete && !dirty && (
         <p style={{ margin: "0 0 12px", fontSize: 13, fontWeight: 700, color: "var(--ep-ok)", display: "flex", alignItems: "center", gap: 6 }}>
@@ -411,7 +429,7 @@ export default function QuickBilan(props: QuickBilanProps) {
       )}
 
       <button
-        type="button" onClick={() => void save()} disabled={!dirty || status === "saving"}
+        type="button" onClick={() => void save()} disabled={!dirty}
         style={{
           marginTop: 14, width: "100%", minHeight: 50, borderRadius: 14, fontSize: 15, fontWeight: 900, cursor: dirty ? "pointer" : "default",
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8, transition: "background .2s ease, color .2s ease",
