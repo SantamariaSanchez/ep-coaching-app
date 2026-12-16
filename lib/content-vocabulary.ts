@@ -180,5 +180,8 @@ export const VOCABULARY_PROMPT_BLOCK = [
   "- Cible : filles de 16 à 25 ans qui débutent la muscu et veulent perdre du gras sans culpabiliser.",
   `- Titre d'un reel (texte à l'écran) : une ligne, ${REEL_TITLE_MIN_WORDS} à ${REEL_TITLE_MAX_WORDS} mots, ${REEL_TITLE_MAX_CHARS} caractères au plus, aucune ponctuation (ex. « Ta routine fessiers TikTok »).`,
   "- Ouverture d'un reel : le sujet et ce qu'elle y gagne (ou ce qu'elle veut éviter), en une phrase courte (quinze mots environ) qu'on ne peut comprendre que d'une façon. Le texte à l'écran, l'ouverture parlée et l'image disent la même chose. Les deux à quatre phrases suivantes confirment tout de suite la promesse de l'ouverture.",
+  "- Rétention d'un reel : chaque phrase fait avancer l'idée, aucune redite, aucune mise en place avant le sujet. Une liste annonce son nombre et dit lequel compte le plus (« le troisième, c'est celui que tout le monde rate ») pour qu'elle reste jusqu'au bout. Vers 4 à 7 secondes, une phrase relance (« ouais mais », ce qu'elle risque si elle continue comme ça).",
+  "- Précision : décris la situation exacte qu'elle vit (l'heure, l'endroit, l'objet, la quantité) plutôt qu'un mot vague : « tu finis le paquet de céréales debout dans la cuisine à 23 h » plutôt que « tu craques ». Elle doit s'y voir.",
+  "- Fin d'un reel : le CTA du guide, puis plus rien. Jamais « abonne-toi », « like » ou « partage » à la fin d'un reel.",
   "- Appel à l'action : reel = faire commenter un numéro de guide ou un mot clé (PROG, DIETE, COACHING, APPLI...) ; YouTube = « le lien est dans la description » ; LinkedIn et Threads = un lien OU une question, jamais les deux.",
 ].join("\n");

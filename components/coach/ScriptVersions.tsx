@@ -135,6 +135,7 @@ export function BulletsPanel({
   const [cta, setCta] = useState("");
   const [opening, setOpening] = useState("");
   const [screens, setScreens] = useState("");
+  const [hookB, setHookB] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -144,6 +145,7 @@ export function BulletsPanel({
     setCta(bullets?.cta ?? "");
     setOpening(bullets?.opening ?? "");
     setScreens((bullets?.screens ?? []).join("\n"));
+    setHookB(bullets?.hookB ?? "");
     setError(null);
     setEditing(true);
   }
@@ -153,6 +155,7 @@ export function BulletsPanel({
     if (opening.trim()) next.opening = opening.trim();
     const sc = screensFromText(screens, next.points.length);
     if (sc.some(Boolean)) next.screens = sc;
+    if (hookB.trim()) next.hookB = hookB.trim();
     const empty = !next.main && next.points.length === 0 && !next.cta && !next.opening;
     startTransition(async () => {
       const res = await updateScript(scriptId, { bullets: empty ? null : next });
@@ -199,6 +202,10 @@ export function BulletsPanel({
         <label style={{ display: "block", marginBottom: 10 }}>
           <span style={label}>{tr("Appel à l'action")}</span>
           <input value={cta} onChange={(e) => setCta(e.target.value)} style={field} placeholder={tr("Ex. : Commente 588 et je t'envoie le guide")} />
+        </label>
+        <label style={{ display: "block", marginBottom: 10 }}>
+          <span style={label}>{tr("Accroche B, une autre première phrase dans un autre lieu (facultatif, pour un second reel d'essai)")}</span>
+          <input value={hookB} onChange={(e) => setHookB(e.target.value)} style={field} placeholder={tr("Ex. : Tu sens que tes bras au tirage ? Regarde ça.")} />
         </label>
         {error && <p style={{ margin: "0 0 8px", fontSize: 12, color: "var(--ep-bad)" }}>{error}</p>}
         <div style={{ display: "flex", gap: 8 }}>
@@ -257,6 +264,11 @@ export function BulletsPanel({
         )}
         {bullets.cta && (
           <p style={{ margin: "10px 0 0", fontSize: 12.5, fontWeight: 800, color: "var(--ep-accent)" }}>→ {bullets.cta}</p>
+        )}
+        {bullets.hookB && (
+          <p style={{ margin: "8px 0 0", fontSize: 12, fontWeight: 800, color: "var(--ep-muted)" }}>
+            {tr("Accroche B, second reel d'essai")} : {bullets.hookB}
+          </p>
         )}
       </div>
     </div>

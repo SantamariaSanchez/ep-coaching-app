@@ -55,3 +55,10 @@ test("bibliothèque du Studio : revue hebdomadaire et matrice sans rien inventer
   assert.match(byTitle("Revue hebdomadaire courte des tests de contenu"), /Ne conclus rien sur une seule publication/);
   assert.match(byTitle("Matrice sujet, angle, format et appel à l'action"), /aucun témoignage ni aucun résultat inventé/);
 });
+
+test("règles d'écriture : rétention d'un reel (relance, liste annoncée, précision, fin sans demande d'abonnement)", () => {
+  assert.match(VOCABULARY_PROMPT_BLOCK, /4 à 7 secondes/);
+  assert.match(VOCABULARY_PROMPT_BLOCK, /annonce son nombre/);
+  assert.match(VOCABULARY_PROMPT_BLOCK, /situation exacte/);
+  assert.match(VOCABULARY_PROMPT_BLOCK, /Jamais « abonne-toi »/);
+});

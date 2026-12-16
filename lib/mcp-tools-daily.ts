@@ -103,8 +103,8 @@ export const DAILY_TOOLS: ToolDef[] = [
         statut: { type: "string", enum: ["a_tourner", "tourne"] },
         points_cles: {
           type: "object",
-          description: "Version « Points clés » : ouverture (ce qu'on voit à l'image dans la première seconde, avant de parler), idee (idée principale, question ou cas à résoudre), points (4 à 8 points courts), ecrans (même ordre que points : ce qu'on voit à l'image pendant ce point, \"\" pour rester face caméra), cta.",
-          properties: { ouverture: { type: "string" }, ecrans: { type: "array", items: { type: "string" } }, idee: { type: "string" }, points: { type: "array", items: { type: "string" } }, cta: { type: "string" } },
+          description: "Version « Points clés » : ouverture (ce qu'on voit à l'image dans la première seconde, avant de parler), idee (idée principale, question ou cas à résoudre), points (4 à 8 points courts), ecrans (même ordre que points : ce qu'on voit à l'image pendant ce point, \"\" pour rester face caméra), cta, accroche_b (autre première phrase, autre lieu, pour un second reel d'essai).",
+          properties: { ouverture: { type: "string" }, accroche_b: { type: "string" }, ecrans: { type: "array", items: { type: "string" } }, idee: { type: "string" }, points: { type: "array", items: { type: "string" } }, cta: { type: "string" } },
         },
       },
       required: ["script"],
@@ -382,7 +382,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const patch: Record<string, string | null | ScriptBullets> = { updated_at: new Date().toISOString() };
       if (args.points_cles && typeof args.points_cles === "object") {
         const pc = args.points_cles as Record<string, unknown>;
-        patch.bullets = sanitizeBullets({ main: pc.idee, points: pc.points, cta: pc.cta, opening: pc.ouverture, screens: pc.ecrans });
+        patch.bullets = sanitizeBullets({ main: pc.idee, points: pc.points, cta: pc.cta, opening: pc.ouverture, hookB: pc.accroche_b, screens: pc.ecrans });
       }
       if (typeof args.titre === "string") {
         const t = str(args.titre, 200);
