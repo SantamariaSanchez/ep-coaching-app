@@ -9,6 +9,7 @@ test("accroches interdites repérées dans l'ouverture", () => {
     [null, "Salut tout le monde ! On parle squat."],
     [null, "Aujourd'hui on va parler de la peur de la salle."],
     ["Plein de filles m'ont demandé si la muscu fait grossir", ""],
+    [null, "Ça me fait rire celles qui attendent le 2 janvier pour commencer."],
   ];
   for (const [a, c] of cas) assert.ok(findWeakHooks(a, c).length > 0, `${a} / ${c}`);
 });

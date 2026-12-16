@@ -174,6 +174,11 @@ const WEAK_HOOKS: Pattern[] = [
     why: "Ouverture par une salutation : accroche interdite (J2), les deux premières secondes doivent accrocher",
   },
   {
+    // 2026-12-16 : ouverture qui se moque de la cible (filles qui débutent).
+    re: /\b[çc]a me fait (?:trop )?rire (?:celles|ceux|les filles|les gens)\b/gi,
+    why: "« Ça me fait rire celles qui… » : tu te moques de la fille que tu veux toucher, ouvre sur ce qu'elle vit (« Tu refais la même séance depuis deux mois, et rien bouge ? »)",
+  },
+  {
     re: /^\s*aujourd['’]hui,? (?:on va|je vais) (?:parler|voir|te parler|vous parler)\b/gim,
     why: "« Aujourd'hui on va parler de » : accroche interdite (J2), entre directement dans le sujet",
   },
