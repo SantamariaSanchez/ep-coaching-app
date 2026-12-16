@@ -51,7 +51,7 @@ export default function NotesApp({ initialNotes, tags, connect }: { initialNotes
   const [query, setQuery] = useState("");
   const [view, setView] = useState<View>({ type: "all" });
   const [openId, setOpenId] = useState<string | null>(params.get("note"));
-  const [pending, start] = useTransition();
+  const [, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [dictated, setDictated] = useState(false);
@@ -84,12 +84,19 @@ export default function NotesApp({ initialNotes, tags, connect }: { initialNotes
     const text = draft.trim();
     if (!text) return;
     setError(null);
+    recRef.current?.stop();
+    // Instantané (2026-12-15) : le champ se vide tout de suite, la note
+    // part en arrière-plan ; en cas d'erreur le texte revient dans le champ.
+    const wasDictated = dictated;
+    setDraft("");
+    setDictated(false);
     start(async () => {
-      recRef.current?.stop();
-      const res = await createNoteAction({ text, kind: dictated ? "dictee" : undefined, tags: view.type === "tag" ? [view.tag] : undefined });
-      if (res.error) return setError(res.error);
-      setDraft("");
-      setDictated(false);
+      const res = await createNoteAction({ text, kind: wasDictated ? "dictee" : undefined, tags: view.type === "tag" ? [view.tag] : undefined }).catch(() => ({ error: "Connexion perdue, réessaie." }));
+      if (res.error) {
+        setDraft((d) => (d ? d : text));
+        setDictated(wasDictated);
+        return setError(res.error);
+      }
       router.refresh();
     });
   }
@@ -195,7 +202,7 @@ export default function NotesApp({ initialNotes, tags, connect }: { initialNotes
               e.target.value = "";
             }}
           />
-          <button type="button" disabled={pending || !draft.trim()} onClick={save} data-haptic style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.04em", cursor: "pointer", opacity: pending || !draft.trim() ? 0.5 : 1 }}>
+          <button type="button" disabled={!draft.trim()} onClick={save} data-haptic style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.04em", cursor: "pointer", opacity: !draft.trim() ? 0.5 : 1 }}>
             <Send size={13} />{" "}{tr("Ranger")}
           </button>
         </div>
@@ -340,9 +347,10 @@ function NoteEditor({ note, all, tags, onClose, onOpen, onChange, onDeleted }: {
               aria-label={tr("Supprimer")}
               onClick={() => {
                 if (!confirm("Supprimer cette note ?")) return;
-                start(async () => {
-                  const res = await deleteNoteAction(note.id);
-                  if (!res.error) onDeleted(note.id);
+                onDeleted(note.id);
+                void deleteNoteAction(note.id).then((res) => {
+                  if (!res.error) router.refresh();
+                  else alert(res.error);
                 });
               }}
             >
