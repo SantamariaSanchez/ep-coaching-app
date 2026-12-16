@@ -13,6 +13,7 @@
 
 import type { Exercise } from "@/utils/programs";
 import { hasStrengthExtra, type StrengthExtra } from "@/lib/training-styles";
+import { parseSetScheme } from "@/lib/set-scheme";
 
 // ── Techniques d'intensification ───────────────────────────────────────────
 
@@ -36,6 +37,10 @@ export interface TechniqueForm {
   backoff?: boolean;
   /** Tentative de compétition : barre validée ou ratée à cocher. */
   attempt?: boolean;
+  /** Cibles des mini-séries programmées (« 5+2+1 » → [2, 1]). */
+  segmentTargets?: number[];
+  /** Partielles programmées (« 6+2p » → 2). */
+  partialsTarget?: number | null;
 }
 
 const NO_TECHNIQUE: TechniqueForm = {
@@ -53,7 +58,29 @@ const NO_TECHNIQUE: TechniqueForm = {
  * rest-pause, partielles et AMRAP à la dernière (c'est ce que dit la
  * consigne affichée au client, voir TECHNIQUES dans lib/program-sheet.ts).
  */
-export function techniqueForm(technique: string | null | undefined, setIndex: number, totalSets: number): TechniqueForm {
+export function techniqueForm(
+  technique: string | null | undefined,
+  setIndex: number,
+  totalSets: number,
+  reps?: string | null
+): TechniqueForm {
+  // Structure tapée dans la case Reps (lib/set-scheme.ts) : elle vaut pour
+  // chaque série, avec ses cibles exactes.
+  const scheme = parseSetScheme(reps);
+  if (scheme) {
+    const base = techniqueForm(technique, totalSets - 1, totalSets);
+    const segments: SegmentMode | null =
+      scheme.minis.length > 0 ? (base.segments && base.segments !== "drop" ? base.segments : "rest_pause") : null;
+    return {
+      ...base,
+      segments,
+      defaultCount: scheme.minis.length,
+      pauseSeconds: segments ? base.pauseSeconds ?? 15 : null,
+      segmentTargets: scheme.minis.length ? scheme.minis : undefined,
+      partials: scheme.partials != null,
+      partialsTarget: scheme.partials,
+    };
+  }
   const isLast = setIndex >= totalSets - 1;
   switch (technique) {
     case "myo_reps":
@@ -159,6 +186,7 @@ function cleanExtra(e: StrengthExtra): StrengthExtra {
   if (typeof e.step === "string" && e.step.trim()) out.step = e.step.trim().slice(0, 60);
   if (typeof e.rpe === "number" && e.rpe >= 5 && e.rpe <= 10) out.rpe = e.rpe;
   if (typeof e.made === "boolean") out.made = e.made;
+  if (typeof e.other_side_reps === "number" && Number.isFinite(e.other_side_reps) && e.other_side_reps >= 0) out.other_side_reps = Math.round(e.other_side_reps);
   return out;
 }
 
@@ -189,6 +217,7 @@ export function detailsToDrafts(details: SetDetails | null): {
   step?: string;
   rpe?: string;
   made?: boolean;
+  otherSide?: string;
 } {
   if (!details) return {};
   return {
@@ -197,6 +226,7 @@ export function detailsToDrafts(details: SetDetails | null): {
     ...(details.step ? { step: details.step } : {}),
     ...(details.rpe != null ? { rpe: String(details.rpe) } : {}),
     ...(details.made != null ? { made: details.made } : {}),
+    ...(details.other_side_reps != null ? { otherSide: String(details.other_side_reps) } : {}),
     segs: details.segments?.map((s) => ({
       ...(s.weight_kg != null ? { w: String(s.weight_kg) } : {}),
       r: s.reps != null ? String(s.reps) : "",
@@ -239,6 +269,7 @@ export function formatSetLine(input: {
     }
   }
   if (d?.partials) parts.push(`+ ${d.partials} part.`);
+  if (d?.other_side_reps != null) parts.push(`(autre côté ${d.other_side_reps})`);
   if (d?.made === true) parts.push("✓");
   if (d?.made === false) parts.push("✗");
   return parts.join(" ");
@@ -254,6 +285,7 @@ export function detailsAsNote(details: SetDetails | null): string | null {
       details.mode === "lest" ? "lesté" : details.mode === "assistance" ? `assisté${details.assist_kg ? ` ${kg(details.assist_kg)} kg` : ""}` : details.mode === "pdc" ? "poids du corps" : null,
       details.rpe != null ? `RPE ${kg(details.rpe)}` : null,
       details.made === true ? "barre validée" : details.made === false ? "barre ratée" : null,
+      details.other_side_reps != null ? `autre côté ${details.other_side_reps} reps` : null,
     ].filter(Boolean);
     return bits.length ? `[${bits.join(", ")}]` : null;
   }
@@ -337,6 +369,7 @@ export interface SetDraft {
   step?: string;
   rpe?: string;
   made?: boolean;
+  otherSide?: string;
   /** Validée à l'écran mais pas encore enregistrée (réseau coupé). */
   pending?: boolean;
 }
@@ -426,6 +459,7 @@ function parseDraft(v: unknown): SetDraft | null {
   if (d.assistKg != null) out.assistKg = s(d.assistKg);
   if (d.step != null) out.step = s(d.step);
   if (d.rpe != null) out.rpe = s(d.rpe);
+  if (d.otherSide != null) out.otherSide = s(d.otherSide);
   if (typeof d.made === "boolean") out.made = d.made;
   if (d.pending === true) out.pending = true;
   return out;

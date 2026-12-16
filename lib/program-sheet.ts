@@ -36,16 +36,16 @@ export type Technique =
 // `hint` est ce que le client lit en séance : une phrase concrète, pas un
 // cours de méthodologie.
 export const TECHNIQUES: { key: Technique; label: string; hint: string }[] = [
-  { key: "drop_set", label: "Drop set", hint: "Dernière série : à l'échec, baisse la charge de 20-30 % et repars sans repos, 2 fois." },
-  { key: "myo_reps", label: "Myo-reps", hint: "1 série d'activation proche de l'échec, puis mini-séries de 3-5 reps avec 3 à 5 respirations de pause." },
-  { key: "rest_pause", label: "Rest-pause", hint: "À l'échec, pose 10-15 s, puis encore quelques reps. Répète 2 fois." },
-  { key: "partials", label: "Partielles", hint: "Après l'échec en amplitude complète, continue en amplitude partielle (zone étirée)." },
-  { key: "amrap", label: "AMRAP", hint: "Dernière série : le maximum de reps propres possible." },
-  { key: "cluster", label: "Cluster", hint: "Série coupée en blocs de quelques reps avec 15-20 s de pause entre chaque." },
-  { key: "tempo", label: "Tempo", hint: "Respecte le tempo indiqué (descente - pause - montée - pause)." },
-  { key: "isometric", label: "Isométrie", hint: "Tiens la position sans bouger pendant le temps indiqué." },
-  { key: "top_backoff", label: "Top set + back-off", hint: "1re série lourde à l'intensité indiquée (top set), puis les suivantes à environ -10 % de la charge." },
-  { key: "attempts", label: "Tentatives (1re, 2e, 3e barre)", hint: "Comme en compétition : 3 barres, de plus en plus lourdes. Note si la barre est validée ou ratée." },
+  { key: "drop_set", label: "Drop set", hint: "À l'échec, -20 à 30 % de charge et repars sans repos." },
+  { key: "myo_reps", label: "Myo-reps", hint: "Activation proche de l'échec, puis mini-séries après 3 à 5 respirations. Ex. 12+4+4+4" },
+  { key: "rest_pause", label: "Rest-pause", hint: "À l'échec, 10-15 s de pause, puis quelques reps. Ex. 5+2+1" },
+  { key: "partials", label: "Partielles", hint: "À l'échec, continue en amplitude partielle, zone étirée. Ex. 6+2p" },
+  { key: "amrap", label: "AMRAP", hint: "Dernière série : le maximum de reps propres." },
+  { key: "cluster", label: "Cluster", hint: "Blocs de quelques reps, 15-20 s de pause entre chaque." },
+  { key: "tempo", label: "Tempo", hint: "Suis le tempo indiqué." },
+  { key: "isometric", label: "Isométrie", hint: "Tiens la position le temps indiqué." },
+  { key: "top_backoff", label: "Top set + back-off", hint: "1re série lourde, puis les suivantes à environ -10 %." },
+  { key: "attempts", label: "Tentatives (1re, 2e, 3e barre)", hint: "3 barres de plus en plus lourdes. Note si la barre passe." },
 ];
 
 export function techniqueLabel(key: string | null | undefined): string | null {

@@ -25,6 +25,7 @@ import type { ClientIntake } from "@/utils/client-intake";
 import { MUSCLE_GROUPS, type MuscleGroup } from "@/lib/volume-data";
 import { checkExerciseConflicts, conflictSourceLabel } from "@/lib/plan-generator";
 import { TECHNIQUES, REPS_UNITS, defaultUnitForExercise, supersetLabels, type RepsUnit } from "@/lib/program-sheet";
+import { looksUnilateral, techniqueFromScheme } from "@/lib/set-scheme";
 import ExerciseCell from "./ExerciseCell";
 import {
   type SheetDay,
@@ -139,7 +140,7 @@ export default function SessionSheet({
   }
 
   function updateRow(rowId: string, patch: Partial<SheetRow>) {
-    setRows(day.rows.map((r) => (r.id === rowId ? { ...r, ...patch } : r)));
+    setRows(day.rows.map((r) => (r.id === rowId ? { ...r, ...patch, ...smartPatch(r, patch) } : r)));
   }
 
   function insertRow(at: number, prefillFrom?: SheetRow) {
@@ -177,6 +178,7 @@ export default function SessionSheet({
     const inherit = row && !row.sets && !row.reps && above && !unit ? { sets: above.sets, reps: above.reps, unit: above.unit, rir: above.rir, rest: above.rest } : {};
     updateRow(rowId, {
       name: lib.name,
+      unilateral: looksUnilateral(lib.name),
       muscle_group: (MUSCLE_GROUPS as readonly string[]).includes(lib.muscle_group) ? (lib.muscle_group as MuscleGroup) : "",
       muscle_subgroup: lib.muscle_subgroup ?? "",
       ...inherit,
@@ -367,6 +369,7 @@ export default function SessionSheet({
                       placeholder={filledRow ? "" : tr("Ajouter un exercice…")}
                     />
                   </div>
+                  {filledRow && <UniToggle on={row.unilateral} onToggle={() => updateRow(row.id, { unilateral: !row.unilateral })} />}
                   {conflicts.length > 0 && (
                     <span className="text-amber-400 flex-shrink-0" title={conflicts.map((c) => `${conflictSourceLabel(c.source)} : ${c.keyword}`).join("\n")}>
                       <AlertTriangle size={16} />
@@ -403,7 +406,7 @@ export default function SessionSheet({
                             if (n.reps !== row.reps || n.unit !== row.unit) updateRow(row.id, n);
                           }}
                           onKeyDown={(e) => navKey(e, rowIdx, 2)}
-                          placeholder={row.unit === "sec" ? "30" : "8-12"}
+                          placeholder={row.unit === "sec" ? "30" : SCHEME_PLACEHOLDER[row.technique] ?? "8-12"}
                           className={cell}
                         />
                       </label>
@@ -528,6 +531,7 @@ export default function SessionSheet({
                         onPasteGrid={(text) => pasteGrid(rowIdx, text)}
                         placeholder={rowIdx === 0 && !filledRow ? tr("Tape un exercice…") : ""}
                       />
+                      {filledRow && <UniToggle on={row.unilateral} onToggle={() => updateRow(row.id, { unilateral: !row.unilateral })} />}
                       {conflicts.length > 0 && (
                         <span
                           className="pr-1.5 text-amber-400 flex-shrink-0"
@@ -562,7 +566,7 @@ export default function SessionSheet({
                           if (n.reps !== row.reps || n.unit !== row.unit) updateRow(row.id, n);
                         }}
                         onKeyDown={(e) => navKey(e, rowIdx, 2)}
-                        placeholder={filledRow ? (row.unit === "sec" ? "30-45" : row.unit === "m" ? "20" : "8-12") : ""}
+                        placeholder={filledRow ? (row.unit === "sec" ? "30-45" : row.unit === "m" ? "20" : SCHEME_PLACEHOLDER[row.technique] ?? "8-12") : ""}
                         aria-label={tr("Reps ou temps")}
                         className={`${inputBase} pr-0`}
                       />
@@ -795,5 +799,40 @@ function RowMenu({
       ))}
     </div>,
     document.body
+  );
+}
+
+// Exemple de structure dans la case Reps selon la technique choisie.
+const SCHEME_PLACEHOLDER: Record<string, string> = { rest_pause: "5+2+1", partials: "6+2p", myo_reps: "12+4+4+4", cluster: "3+3+3" };
+
+/**
+ * Saisie en un geste : « 6+2p » dans Reps choisit les partielles, « 5+2+1 »
+ * le rest-pause ; un nom qui dit « uni », « 1 bras », « bulgare »... coche
+ * Unilatéral (jamais décoché tout seul).
+ */
+function smartPatch(row: SheetRow, patch: Partial<SheetRow>): Partial<SheetRow> {
+  const out: Partial<SheetRow> = {};
+  if (patch.reps != null && patch.technique == null) {
+    const tech = techniqueFromScheme(patch.reps, row.technique);
+    if (tech != null && tech !== row.technique) out.technique = tech;
+  }
+  if (patch.name != null && patch.unilateral == null && !row.unilateral && looksUnilateral(patch.name)) out.unilateral = true;
+  return out;
+}
+
+function UniToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  const tr = useT();
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={on}
+      title={tr("Unilatéral : un côté puis l'autre")}
+      className={`flex-shrink-0 h-7 px-1.5 rounded-md text-[10px] font-black uppercase tracking-wider border transition-colors ${
+        on ? "bg-sky-400/15 text-sky-300 border-sky-400/40" : "text-(--ep-ink)/30 border-transparent hover:border-(--ep-line)/30"
+      }`}
+    >
+      {tr("Uni")}
+    </button>
   );
 }

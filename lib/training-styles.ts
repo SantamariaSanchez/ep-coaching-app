@@ -235,10 +235,12 @@ export interface StrengthExtra {
   rpe?: number | null;
   /** Tentative de compétition : barre validée ou ratée. */
   made?: boolean | null;
+  /** Unilatéral : reps de l'autre côté quand il en a fait moins (côté faible). */
+  other_side_reps?: number | null;
 }
 
 export function hasStrengthExtra(e: StrengthExtra | null | undefined): boolean {
-  return !!e && (e.mode != null || e.assist_kg != null || !!e.step || e.rpe != null || e.made != null);
+  return !!e && (e.mode != null || e.assist_kg != null || !!e.step || e.rpe != null || e.made != null || e.other_side_reps != null);
 }
 
 // ── Records tirés du logbook ─────────────────────────────────────────────

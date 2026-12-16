@@ -34,6 +34,7 @@ export interface ProgramTemplateExercise {
   technique?: string | null;
   tempo?: string | null;
   intensity?: string | null;
+  unilateral?: boolean;
 }
 
 export interface ProgramTemplateDay {
@@ -204,6 +205,7 @@ export async function saveProgramTemplate(
           technique: ex.technique || null,
           tempo: ex.tempo?.trim() || null,
           intensity: ex.intensity?.trim() || null,
+          unilateral: !!ex.unilateral,
           day_id: sortedDayRows[i].id,
           name: ex.name,
           sets: ex.sets,
@@ -222,7 +224,7 @@ export async function saveProgramTemplate(
         let { error: exError } = await supabase.from("program_template_exercises").insert(exerciseRows);
         if (exError && isUnknownColumnError(exError)) {
           ({ error: exError } = await supabase.from("program_template_exercises").insert(
-            exerciseRows.map(({ superset_group, reps_unit, technique, tempo, intensity, ...row }) => ({
+            exerciseRows.map(({ superset_group, reps_unit, technique, tempo, intensity, unilateral: _u, ...row }) => ({
               ...row,
               notes: foldSheetFieldsIntoNotes({ notes: row.notes, superset_group, reps_unit, technique, tempo, intensity }),
             }))
@@ -276,6 +278,7 @@ export function programTemplateToInput(template: ProgramTemplateWithDays, nameOv
         technique: e.technique ?? null,
         tempo: e.tempo ?? null,
         intensity: e.intensity ?? null,
+        unilateral: !!e.unilateral,
         name: e.name,
         sets: e.sets,
         reps: e.reps,

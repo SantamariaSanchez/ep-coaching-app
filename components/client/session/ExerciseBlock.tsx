@@ -57,6 +57,7 @@ import {
 } from "@/lib/training-styles";
 import { loadModeOf, setExtra } from "./strength";
 import { safeExternalUrl } from "@/lib/sanitize";
+import { parseSetScheme, schemeSuffix, looksUnilateral } from "@/lib/set-scheme";
 
 // Un exercice de la séance en cours (retour direct du fondateur 2026-10-14 :
 // « en pleine séance je veux savoir l'exo, combien de sets, mon repos »,
@@ -322,7 +323,7 @@ function SetEditor({
   const [showScore, setShowScore] = useState(!!set.standardizationScore);
   const unitKey = ex.exercise.reps_unit;
   const unit = unitShort(unitKey);
-  const form = techniqueForm(ex.exercise.technique, setIdx, totalSets);
+  const form = techniqueForm(ex.exercise.technique, setIdx, totalSets, ex.exercise.reps);
   const w = set.weightKg !== "" ? set.weightKg : prefill.w;
   const r = set.repsActual !== "" ? set.repsActual : prefill.r;
   const weightNum = num(w);
@@ -361,6 +362,9 @@ function SetEditor({
   // Reps proposées pour une sous-série : celles de la dernière fois, sinon
   // un repère courant (5 pour une mini-série de myo-reps).
   const segReps = (i: number): string => {
+    // Cible programmée (« 5+2+1 ») d'abord : c'est ce que le coach a prescrit.
+    const target = form.segmentTargets?.[i];
+    if (target != null) return String(target);
     const last = prevDetailsSegs?.[i]?.reps;
     if (last != null) return String(last);
     if (form.segments === "myo") return "5";
@@ -385,6 +389,10 @@ function SetEditor({
       : null;
 
   const editing = !!set.wasValidated;
+  // Unilatéral : coché dans le programme, ou deviné d'après le nom pour les
+  // programmes faits avant (élévation « uni », « 1 bras », bulgare...).
+  const unilateral = !!ex.exercise.unilateral || looksUnilateral(ex.exercise.name);
+  const [otherOpen, setOtherOpen] = useState(!!set.otherSide);
 
   return (
     <div className="rounded-xl border border-(--ep-accent)/45 bg-(--ep-s1) p-2.5 space-y-2.5">
@@ -393,7 +401,8 @@ function SetEditor({
           {form.mainLabel ? t(form.mainLabel) : `${t("Série")} ${setIdx + 1}/${totalSets}`}
         </span>
         <span className="text-[11px] text-(--ep-ink)/55 truncate">
-          {form.amrap ? t("AMRAP : max de reps propres") : range ? `${t("cible")} ${targetText(range, unit, false, null)}` : ex.exercise.reps ? `${t("cible")} ${ex.exercise.reps} ${unit}` : ""}
+          {form.amrap ? t("AMRAP : max de reps propres") : range ? `${t("cible")} ${targetText(range, unit, false, null)}${schemeSuffix(parseSetScheme(ex.exercise.reps))}` : ex.exercise.reps ? `${t("cible")} ${ex.exercise.reps} ${unit}` : ""}
+          {unilateral && unitKey !== "m" ? ` ${t("/ côté")}` : ""}
           {ex.exercise.intensity ? ` · ${ex.exercise.intensity}` : ex.exercise.rir != null ? ` · RIR ${ex.exercise.rir}` : ""}
         </span>
         {showPR && (
@@ -498,6 +507,37 @@ function SetEditor({
           onChange={(v) => onChange({ repsActual: v })}
         />
       </div>
+
+      {unilateral && (otherOpen ? (
+        <div className="flex items-center gap-1.5">
+          <span className="w-[54px] shrink-0 text-[10px] font-black uppercase leading-tight text-(--ep-ink)/50">{t("Autre côté")}</span>
+          <Stepper
+            compact
+            label={t("Reps de l'autre côté")}
+            unit={unit}
+            value={set.otherSide ?? ""}
+            placeholder={r || undefined}
+            step={1}
+            onChange={(v) => onChange({ otherSide: v })}
+          />
+          <button
+            type="button"
+            onClick={() => { setOtherOpen(false); onChange({ otherSide: undefined }); }}
+            className="h-11 w-11 shrink-0 flex items-center justify-center text-(--ep-ink)/35"
+            aria-label={t("Même nombre des deux côtés")}
+          >
+            <X size={14} />
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOtherOpen(true)}
+          className="min-h-11 -my-2 px-1 inline-flex items-center text-[11px] font-bold text-(--ep-ink)/50"
+        >
+          {t("Un côté a fait moins ?")}
+        </button>
+      ))}
 
       {(unitKey === "sec" || ex.exercise.technique === "isometric") && (
         <HoldTimer onDone={(s) => onChange({ repsActual: String(s) })} />
@@ -621,6 +661,7 @@ function SetEditor({
             label={t("Reps partielles")}
             unit={t("reps")}
             value={set.partials ?? ""}
+            placeholder={form.partialsTarget != null ? String(form.partialsTarget) : undefined}
             step={1}
             onChange={(v) => onChange({ partials: v })}
           />
@@ -742,6 +783,8 @@ function SetEditor({
                     })),
                   }
                 : {}),
+              // Partielles programmées non retouchées : la cible est retenue.
+              ...(form.partials && !set.partials && form.partialsTarget != null ? { partials: String(form.partialsTarget) } : {}),
             })
           }
           className="flex-1 min-h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-black uppercase tracking-wider text-(--ep-on-accent) bg-(--ep-accent) disabled:opacity-60"
@@ -1065,7 +1108,7 @@ export default function ExerciseBlock({
           <div className="space-y-1.5">
             {ex.sets.map((s, idx) => {
               const range = rangeForSet(ranges, idx);
-              const form = techniqueForm(exercise.technique, idx, total);
+              const form = techniqueForm(exercise.technique, idx, total, exercise.reps);
               if (idx === activeIdx) {
                 return (
                   <SetEditor

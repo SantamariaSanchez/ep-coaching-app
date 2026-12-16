@@ -40,6 +40,8 @@ export interface SetState {
   rpe?: string;
   /** Tentative de compétition : barre validée (true) ou ratée (false). */
   made?: boolean;
+  /** Unilatéral : reps de l'autre côté, seulement s'il en a fait moins. */
+  otherSide?: string;
   validated: boolean;
   isPR: boolean;
   dbId: string | null;

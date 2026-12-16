@@ -1,3 +1,4 @@
+import { schemeMain } from "@/lib/set-scheme";
 // Cibles série par série pour la séance guidée (components/client/SessionView).
 //
 // Module pur, sans aucun import serveur : il tourne côté client pendant
@@ -43,7 +44,8 @@ function toRange(a: number, b: number | null): RepRange | null {
  */
 export function parseRepScheme(reps: string | null, sets: number | null): RepRange[] | null {
   if (!reps) return null;
-  const normalized = reps
+  // Série construite (« 5+2+1 », « 6+2p ») : la cible est la partie principale.
+  const normalized = (schemeMain(reps) ?? reps)
     .toLowerCase()
     .replace(/[×*]/g, "x")
     // Tiret long ou moyen tapé par erreur (copier-coller depuis un doc) :

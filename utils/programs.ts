@@ -38,6 +38,8 @@ export interface Exercise {
   tempo?: string | null;
   /** Intensité prescrite : « RPE 8 », « 75 % » (force), voir lib/training-styles.ts. */
   intensity?: string | null;
+  /** Un côté puis l'autre (migration 20261216c). */
+  unilateral?: boolean;
 }
 
 export interface ProgramDay {
@@ -109,6 +111,8 @@ export interface ExerciseInput {
   tempo?: string | null;
   /** Intensité prescrite : « RPE 8 », « 75 % » (force), voir lib/training-styles.ts. */
   intensity?: string | null;
+  /** Un côté puis l'autre (migration 20261216c). */
+  unilateral?: boolean;
 }
 
 export interface DayInput {
@@ -325,6 +329,7 @@ export async function saveProgramForClient(
           technique: ex.technique || null,
           tempo: ex.tempo?.trim() || null,
           intensity: ex.intensity?.trim() || null,
+          unilateral: !!ex.unilateral,
         },
       }))
     );

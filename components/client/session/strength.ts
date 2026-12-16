@@ -25,5 +25,7 @@ export function setExtra(ex: LiveExercise, set: SetState): StrengthExtra | null 
   const rpe = toNum(set.rpe);
   if (rpe != null) out.rpe = rpe;
   if (ex.technique === "attempts" && set.made != null) out.made = set.made;
+  const other = toNum(set.otherSide);
+  if (other != null) out.other_side_reps = Math.round(other);
   return Object.keys(out).length > 0 ? out : null;
 }

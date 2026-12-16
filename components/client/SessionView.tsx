@@ -231,6 +231,7 @@ function applyDraft(base: SetState, d: SetDraft): SetState {
     step: d.step ?? base.step,
     rpe: d.rpe ?? base.rpe,
     made: d.made ?? base.made,
+    otherSide: d.otherSide ?? base.otherSide,
     validated: !!d.pending,
     // Validée hors ligne : renvoyée automatiquement après la reprise.
     saveFailed: !!d.pending,
@@ -279,6 +280,7 @@ function buildOne(ex: LiveExercise, existingSets: DbSet[], notes: Record<string,
         step: det.step,
         rpe: det.rpe,
         made: det.made,
+        otherSide: det.otherSide,
         validated: true,
         isPR: db.is_pr,
         dbId: db.id,
@@ -343,7 +345,7 @@ function snapshotPlan(
     const drafts: Record<string, SetDraft> = {};
     for (const s of ex.sets) {
       const pending = s.validated && (s.saveFailed || !s.dbId);
-      const hasValues = !!(s.weightKg || s.repsActual || s.rirActual || s.standardizationScore || s.segs?.length || s.partials || s.mode || s.assistKg || s.step || s.rpe || s.made != null);
+      const hasValues = !!(s.weightKg || s.repsActual || s.rirActual || s.standardizationScore || s.segs?.length || s.partials || s.mode || s.assistKg || s.step || s.rpe || s.made != null || s.otherSide);
       if (pending || (!s.validated && (hasValues || s.dbId))) {
         drafts[String(s.setNumber)] = {
           w: s.weightKg,
@@ -357,6 +359,7 @@ function snapshotPlan(
           ...(s.step ? { step: s.step } : {}),
           ...(s.rpe ? { rpe: s.rpe } : {}),
           ...(s.made != null ? { made: s.made } : {}),
+          ...(s.otherSide ? { otherSide: s.otherSide } : {}),
           ...(pending ? { pending: true } : {}),
         };
       }
@@ -1142,7 +1145,7 @@ export default function SessionView({
 
       const ex = exState.exercise;
       const setIdx = Math.max(0, exState.sets.findIndex((s) => s.localId === set.localId));
-      const form = techniqueForm(ex.technique, setIdx, exState.sets.length);
+      const form = techniqueForm(ex.technique, setIdx, exState.sets.length, ex.reps);
       const mode = set.mode ?? inferLoadMode(ex.name);
       const bodyweight = isBodyweightMode(mode);
       const details = buildDetails(ex.technique, form, set.segs, set.partials, setExtra(ex, set));

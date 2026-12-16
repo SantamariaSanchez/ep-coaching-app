@@ -18,6 +18,8 @@ export interface SheetRow {
   tempo: string;
   technique: string;
   notes: string;
+  /** Un côté puis l'autre : proposé d'office d'après le nom (lib/set-scheme.ts). */
+  unilateral: boolean;
   superset: string | null; // identifiant de bloc, normalisé en A/B/C à l'enregistrement
   muscle_group: string;
   muscle_subgroup: string;
@@ -59,6 +61,7 @@ export function emptyRow(prefill?: Partial<SheetRow>): SheetRow {
     tempo: "",
     technique: "",
     notes: "",
+    unilateral: false,
     superset: null,
     muscle_group: "",
     muscle_subgroup: "",
@@ -196,6 +199,7 @@ function rowFromExercise(id: string, e: {
   technique?: string | null;
   tempo?: string | null;
   intensity?: string | null;
+  unilateral?: boolean;
   tension_focus?: string | null;
   resistance_notes?: string | null;
   rom_notes?: string | null;
@@ -214,6 +218,7 @@ function rowFromExercise(id: string, e: {
     tempo: e.tempo ?? "",
     technique: e.technique ?? "",
     notes: e.notes ?? "",
+    unilateral: !!e.unilateral,
     // Préfixé par la séance : la lettre « A » d'une séance n'est pas celle d'une autre.
     superset: e.superset_group ? `${dayKey}-${e.superset_group}` : null,
     muscle_group: e.muscle_group ?? "",
@@ -301,6 +306,7 @@ export function daysToInput(days: SheetDay[]): DayInput[] {
         reps_unit: r.unit === "reps" ? null : r.unit,
         technique: r.technique || null,
         tempo: r.tempo.trim() || null,
+        unilateral: r.unilateral,
       };
     });
     return {
