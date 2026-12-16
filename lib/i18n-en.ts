@@ -5527,6 +5527,10 @@ export const EN: Record<string, string> = {
 
   // ── Studio YouTube (2026-10-28) ─────────────────────────────────────────
   "Studio YouTube": "YouTube studio",
+  "Prêt à tourner": "Ready to film",
+  "Script et description prêts à tourner": "Script and description ready to film",
+  "Ouvre le studio pour voir ce qu'il reste à corriger": "Open the studio to see what is left to fix",
+  "description": "description",
   "points de relecture tenus": "review points met",
   "Comment ça se dit dans les vraies références": "How the real references say it",
   "mots": "words",

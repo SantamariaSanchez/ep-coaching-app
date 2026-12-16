@@ -100,7 +100,10 @@ export default function YoutubeStudio({ script, onPatch }: { script: CoachScript
     onPatch({ ...(patch.title !== undefined ? { title: patch.title } : {}), ...(patch.caption !== undefined ? { instagram_caption: patch.caption } : {}) });
   }
 
-  const analysis = useMemo(() => (open ? analyzeYoutubeScript({ content: script.content, durationSec: script.duration_seconds, title: script.title }) : null), [open, script.content, script.duration_seconds, script.title]);
+  // Calculé même fermé : le score s'affiche dans l'en-tête, comme une colonne de statut.
+  const analysis = useMemo(() => analyzeYoutubeScript({ content: script.content, durationSec: script.duration_seconds, title: script.title }), [script.content, script.duration_seconds, script.title]);
+  const descOk = useMemo(() => checkDescription(script.instagram_caption ?? "").every((c) => c.ok), [script.instagram_caption]);
+  const ready = analysis.passed === analysis.total && descOk;
 
   return (
     <div style={{ marginTop: 10, border: `1px solid ${ink(0.1)}`, borderRadius: 10, background: "rgba(var(--ep-shade-rgb),0.25)" }}>
@@ -113,6 +116,12 @@ export default function YoutubeStudio({ script, onPatch }: { script: CoachScript
         <Film size={14} style={{ color: "var(--ep-accent)" }} />
         <span style={{ fontSize: 12.5, fontWeight: 800, flex: 1, textAlign: "left" }}>{tr("Studio YouTube")}</span>
         {plan.structure && <span style={{ fontSize: 10, fontWeight: 800, color: "var(--ep-accent)" }}>{plan.structure}</span>}
+        <span
+          title={ready ? tr("Script et description prêts à tourner") : tr("Ouvre le studio pour voir ce qu'il reste à corriger")}
+          style={{ fontSize: 10.5, fontWeight: 900, padding: "3px 8px", borderRadius: 999, color: ready ? "var(--ep-on-accent, #fff)" : scoreColor(analysis.total ? (analysis.passed / analysis.total) * 100 : 0), background: ready ? "#16a34a" : ink(0.06), whiteSpace: "nowrap" }}
+        >
+          {ready ? tr("Prêt à tourner") : `${analysis.passed}/${analysis.total}${descOk ? "" : ` · ${tr("description")}`}`}
+        </span>
         <ChevronDown size={14} style={{ transform: open ? "rotate(180deg)" : undefined, transition: "transform .15s" }} />
       </button>
 
