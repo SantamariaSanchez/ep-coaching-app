@@ -17,3 +17,27 @@ export function leadsToFollowUp<L extends FollowUpLead>(leads: L[], now: Date, d
     .filter((l) => (l.status === "contacte" || l.status === "interesse") && new Date(l.status_updated_at ?? l.created_at).getTime() < limit)
     .sort((a, b) => new Date(a.status_updated_at ?? a.created_at).getTime() - new Date(b.status_updated_at ?? b.created_at).getTime());
 }
+
+/** Lead à relancer aujourd'hui (même règle que leadsToFollowUp, pour une seule ligne). */
+export function isDueForFollowUp(l: FollowUpLead, now: Date, days = FOLLOW_UP_DAYS): boolean {
+  return leadsToFollowUp([l], now, days).length === 1;
+}
+
+/**
+ * Message de relance prêt à envoyer (le coach le relit et l'envoie lui-même :
+ * rien ne part automatiquement). Court, sans pression, un seul appel à l'action.
+ */
+export function followUpMessage(opts: { coachName?: string | null; guideTitle?: string | null; bookingUrl: string }): { subject: string; body: string } {
+  const who = (opts.coachName ?? "").trim().split(" ")[0];
+  const hi = `Salut, c'est ${who || "l'équipe"} d'EP Coaching.`;
+  const guide = (opts.guideTitle ?? "").trim();
+  const ctx = guide ? `Tu avais pris le guide « ${guide} ». Tu as pu le lire ?` : "On avait échangé il y a quelques jours. Tu en es où ?";
+  return {
+    subject: guide ? `Ton guide « ${guide} »` : "On en est où ?",
+    body: `${hi}\n\n${ctx}\n\nSi tu veux qu'on regarde ta situation ensemble, l'Audit Stratégique dure 30 minutes et il est sans frais :\n${opts.bookingUrl}\n\nEt si ce n'est pas le moment, dis-le-moi simplement, aucun souci.`,
+  };
+}
+
+export function mailtoLink(email: string, m: { subject: string; body: string }): string {
+  return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
+}

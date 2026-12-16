@@ -6,6 +6,8 @@ import { Mail, Phone, Bot, Search, X, StickyNote, Trash2 } from "lucide-react";
 import { deleteLead } from "@/app/dashboard/coach/admin/leads/actions";
 import type { Lead, LeadStatus } from "@/utils/leads";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
+import { followUpMessage, isDueForFollowUp, mailtoLink } from "@/lib/lead-followup";
+import { AUDIT_BOOKING_URL } from "@/lib/source-links";
 
 // Pipeline de suivi manuel des leads (20260909b/c) : avant, cet écran
 // n'était qu'un journal en lecture seule (email/tel/date), aucune façon de
@@ -47,8 +49,10 @@ function LeadRow({
   originLabel,
   updateLeadStatus,
   updateLeadNote,
+  coachName,
 }: {
   lead: Lead;
+  coachName?: string | null;
   magnetTitle: string;
   originLabel: string | null;
   updateLeadStatus: (leadId: string, status: LeadStatus) => Promise<{ error?: string }>;
@@ -114,6 +118,14 @@ function LeadRow({
               <span className="flex items-center gap-1 text-[11px] text-(--ep-ink)/50">
                 <Mail size={10} /> {lead.email}
               </span>
+            )}
+            {lead.email && status === lead.status && isDueForFollowUp(lead, new Date()) && (
+              <a
+                href={mailtoLink(lead.email, followUpMessage({ coachName, guideTitle: magnetTitle, bookingUrl: AUDIT_BOOKING_URL }))}
+                className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-orange)/15 text-(--ep-orange) border border-(--ep-orange)/35"
+              >
+                <Mail size={10} />{" "}{t("Relancer")}
+              </a>
             )}
             {lead.phone && (
               <span className="flex items-center gap-1 text-[11px] text-(--ep-ink)/50">
@@ -218,8 +230,10 @@ export default function LeadsPipeline({
   originLabelById,
   updateLeadStatus,
   updateLeadNote,
+  coachName,
 }: {
   leads: Lead[];
+  coachName?: string | null;
   magnetTitleBySlug: Record<string, string>;
   /** Origine lisible par lead (plateforme, et titre du contenu si lien suivi). */
   originLabelById?: Record<string, string>;
@@ -312,6 +326,7 @@ export default function LeadsPipeline({
               magnetTitle={magnetTitleBySlug[lead.lead_magnet_slug] ?? lead.lead_magnet_slug}
               originLabel={originLabelById?.[lead.id] ?? null}
               updateLeadStatus={updateLeadStatus}
+              coachName={coachName}
               updateLeadNote={updateLeadNote}
             />
           ))}

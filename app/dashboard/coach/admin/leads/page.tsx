@@ -407,6 +407,7 @@ export default async function LeadsAdminPage() {
         magnetTitleBySlug={Object.fromEntries(leadMagnets.map((m) => [m.slug, m.title]))}
         updateLeadStatus={updateLeadStatus}
         updateLeadNote={updateLeadNote}
+        coachName={coachFirstName}
       />
     </div>
   );
