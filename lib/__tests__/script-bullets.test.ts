@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BULLETS_MIN_OVERLAP, bulletsDriftRefusal, bulletsOverlap, bulletsToText, pointsFromText, sanitizeBullets, screensFromText } from "../script-bullets";
+import { BULLETS_MIN_OVERLAP, bulletsDriftRefusal, bulletsOverlap, bulletsToText, pointsFromText, sanitizeBullets, screensFromText, stripBullet } from "../script-bullets";
 
 test("sanitizeBullets nettoie et retire les puces tapées", () => {
   assert.deepEqual(sanitizeBullets({ main: "  Tu sautes ta séance ?  ", points: ["- Nuit courte", "• ", "2. Flemme"], cta: "Commente 588" }), {
@@ -56,4 +56,14 @@ test("bulletsOverlap : points d'un autre sujet refusés, points tirés du texte 
   assert.equal(bulletsDriftRefusal(memes, content), null);
   assert.equal(bulletsOverlap(null, content), 1);
   assert.equal(bulletsOverlap({ points: ["un deux"] }, content), 1);
+});
+
+test("stripBullet : retire puces et numéros, garde les chiffres du point", () => {
+  assert.equal(stripBullet("- Nuit courte"), "Nuit courte");
+  assert.equal(stripBullet("2. Flemme"), "Flemme");
+  assert.equal(stripBullet("3) trois"), "trois");
+  assert.equal(stripBullet("5 minutes de vélo tranquille"), "5 minutes de vélo tranquille");
+  assert.equal(stripBullet("15 000 pas le samedi"), "15 000 pas le samedi");
+  assert.equal(stripBullet("1,5 kg en un mois"), "1,5 kg en un mois");
+  assert.equal(stripBullet("- 500 g ne se voient pas"), "500 g ne se voient pas");
 });

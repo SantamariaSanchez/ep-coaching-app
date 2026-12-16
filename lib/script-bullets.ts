@@ -28,6 +28,16 @@ export interface ScriptBullets {
 export const MAX_BULLET_POINTS = 12;
 const MAX_LEN = 400;
 
+/**
+ * Retire une puce ou une numérotation tapée en tête de ligne (« - », « • »,
+ * « 1. », « 2) »), mais garde un nombre qui fait partie du point : « 5 minutes
+ * de vélo », « 15 000 pas » (16/12/2026 : l'ancienne règle mangeait ces
+ * chiffres, « 5 kg à perdre » devenait « kg à perdre »).
+ */
+export function stripBullet(line: string): string {
+  return line.replace(/^\s*(?:[-•*]+|\d{1,2}\s*[.)](?!\d))\s*/, "").trim();
+}
+
 function clip(v: unknown): string {
   return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, MAX_LEN) : "";
 }
@@ -37,7 +47,7 @@ export function sanitizeBullets(raw: unknown): ScriptBullets | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   const points = Array.isArray(r.points)
-    ? r.points.map(clip).map((p) => p.replace(/^[-•*\d.)\s]+/, "").trim()).filter(Boolean).slice(0, MAX_BULLET_POINTS)
+    ? r.points.map(clip).map(stripBullet).filter(Boolean).slice(0, MAX_BULLET_POINTS)
     : [];
   const out: ScriptBullets = { main: clip(r.main), points, cta: clip(r.cta) };
   const opening = clip(r.opening);
@@ -54,7 +64,7 @@ export function sanitizeBullets(raw: unknown): ScriptBullets | null {
 export function pointsFromText(text: string): string[] {
   return text
     .split(/\n+/)
-    .map((l) => l.replace(/^[-•*\d.)\s]+/, "").trim())
+    .map(stripBullet)
     .filter(Boolean)
     .slice(0, MAX_BULLET_POINTS);
 }
@@ -77,7 +87,7 @@ export function bulletsToText(b: ScriptBullets): string {
  * ignorées.
  */
 export function screensFromText(text: string, pointCount: number): string[] {
-  const lines = text.split("\n").map((l) => l.replace(/^[-•*\d.)\s]+/, "").trim());
+  const lines = text.split("\n").map(stripBullet);
   return Array.from({ length: pointCount }, (_, i) => lines[i] ?? "");
 }
 
