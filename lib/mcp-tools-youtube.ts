@@ -35,6 +35,7 @@ export const YOUTUBE_TOOLS: ToolDef[] = [
         verite: { type: "string", description: "La vérité qui renverse l'idée reçue" },
         nombre: { type: "number", description: "Nombre de raisons, d'erreurs ou d'étapes (2 à 9)" },
         public: { type: "string", description: "Pour un titre filtre (ex. « t'as 30 ans et tu commences la muscu »)" },
+        mecanisme: { type: "string", description: "Le mécanisme peu connu derrière le résultat (ex. « la surcharge progressive ») : titre « Si tu comprends pas X, tu comprends pas Y »" },
       },
     },
   },
@@ -126,6 +127,7 @@ export async function callYoutubeTool(ownerId: string, role: Role, name: string,
       const input: TitleInput = {
         subject: str(args.sujet, 120), pain: str(args.douleur, 160), result: str(args.resultat, 120), mistake: str(args.erreur, 120),
         myth: str(args.idee_recue, 120), truth: str(args.verite, 120), audience: str(args.public, 120),
+        mechanism: str(args.mecanisme, 120),
         count: typeof args.nombre === "number" ? args.nombre : undefined,
       };
       const list = generateTitles(input);

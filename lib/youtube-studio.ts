@@ -175,6 +175,8 @@ export interface TitleInput {
   count?: number;
   /** Le public visé pour un titre filtre (ex. « t'as 30 ans et tu commences la muscu »). */
   audience?: string;
+  /** Le mécanisme peu connu qui explique le résultat (ex. « la surcharge progressive »), d'après Jake Trinder : le résultat donne la demande, le mécanisme donne une raison neuve de cliquer. */
+  mechanism?: string;
 }
 
 function cap(s: string): string {
@@ -199,6 +201,7 @@ export function generateTitles(input: TitleInput): TitleCandidate[] {
   const myth = clean(input.myth);
   const truth = clean(input.truth);
   const audience = clean(input.audience);
+  const mechanism = clean(input.mechanism);
   const n = input.count && input.count >= 2 && input.count <= 9 ? Math.round(input.count) : null;
   const out: { text: string; angle: TitleAngle }[] = [];
   const push = (angle: TitleAngle, text: string) => {
@@ -222,6 +225,7 @@ export function generateTitles(input: TitleInput): TitleCandidate[] {
   if (pain) push("curiosite", `${cap(pain)} et rien ne change ? Voilà pourquoi`);
   if (pain && truth) push("curiosite", `${cap(pain)}, et pourtant ${truth}`);
   if (subject) push("curiosite", `Ce qu'on te dit pas sur ${subject}`);
+  if (subject) push("curiosite", `Les nouvelles règles pour ${subject}`);
   if (result) push("curiosite", `Pourquoi tu n'arrives pas à ${result.replace(/^(?:à )/, "")}`);
 
   // Résultat
@@ -243,6 +247,7 @@ export function generateTitles(input: TitleInput): TitleCandidate[] {
     push("contre_pied", `${cap(myth)} ? Voilà la vérité`);
     push("contre_pied", `${cap(myth)}, c'est faux (et voilà pourquoi)`);
   }
+  if (mechanism && (result || subject)) push("contre_pied", `Si tu comprends pas ${mechanism}, tu comprends pas ${subject || result}`);
   if (myth && truth) push("contre_pied", `Tu penses que ${myth}. En vrai, ${truth}`);
   if (pain && result) push("contre_pied", `Tu peux ${pain.replace(/^tu /i, "")}… et ne jamais ${result.replace(/^(?:à )/, "")}`);
 

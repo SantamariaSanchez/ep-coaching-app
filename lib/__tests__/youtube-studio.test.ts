@@ -183,3 +183,10 @@ test("miniatures : image en plein geste, idée éliminée si pas emballable, bri
   assert.match(all, /attends la vidéo par rapport à tes 10 dernières/);
   assert.ok(PUBLISH_CHECKLIST.some((c) => c.id === "brief_miniature"));
 });
+
+test("titres : mécanisme peu connu et nouvelles règles (Jake Trinder)", () => {
+  const list = generateTitles({ result: "faire pousser tes fessiers", mechanism: "la surcharge progressive", subject: "la perte de gras" });
+  const texts = list.map((t) => t.text);
+  assert.ok(texts.some((t) => t === "Si tu comprends pas la surcharge progressive, tu comprends pas faire pousser tes fessiers" || /^Si tu comprends pas la surcharge progressive/.test(t)));
+  assert.ok(texts.some((t) => /^Les nouvelles règles pour la perte de gras/.test(t)));
+});
