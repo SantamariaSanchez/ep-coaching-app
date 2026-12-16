@@ -17,6 +17,8 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { PREQUAL_LABELS } from "@/lib/prequal-inbox";
 import { notifyUser } from "@/lib/notify";
 import { runAfterResponse } from "@/lib/after-response";
+import { recordUniqueLead } from "@/lib/newsletter-lead";
+import { APP_SIGNUP_LEAD_SLUG, AUDIT_LEAD_SLUG, FORM_LEAD_SLUG } from "@/lib/lead-followup";
 import { applyStageHistory, funnelRank, parisToday } from "@/lib/staff-stages";
 import { getRoleCard, type RecordKind } from "@/lib/staff-roles";
 import { PRODUCT_LABELS, isCoachingProduct, type ProductKey } from "@/lib/stripe-products";
@@ -183,6 +185,12 @@ export interface InboundLead {
 export type RouteResult = "assigned" | "merged" | "duplicate" | "no_staff" | "error";
 
 export async function routeInboundLead(input: InboundLead): Promise<RouteResult> {
+  // KPI fondateur (16/12/2026) : toute nouvelle adresse compte une fois dans
+  // `leads`, quel que soit le point d'entrée. Les guides y sont déjà écrits
+  // par lib/lead-capture.ts ; formulaires et inscriptions appli ne l'étaient pas.
+  if (input.source !== "lead_magnet") {
+    await recordUniqueLead(input.email, input.source === "app_signup" ? APP_SIGNUP_LEAD_SLUG : FORM_LEAD_SLUG, input.source);
+  }
   try {
     const admin = createAdminClient();
     if (await findByExternalId(admin, input.externalId)) return "duplicate";
@@ -275,6 +283,8 @@ export async function syncBooking(b: Booking): Promise<"created" | "canceled" | 
     // suivante reverrait le RDV comme nouveau et renverrait la notification.
     if (!known && !knownError && !saveError && b.status === "active") {
       void runAfterResponse(() => notifyOwnerOfBooking(admin, b.inviteeName, b.startsAt));
+      // KPI : une réservation d'audit avec une adresse inconnue est un nouveau lead.
+      void runAfterResponse(() => recordUniqueLead(b.inviteeEmail, AUDIT_LEAD_SLUG, "calendly_audit").then(() => {}));
       // Sa candidature passe en « appel réservé » : elle sort des
       // candidatures à rappeler (on ne rappelle pas quelqu'un qui a réservé).
       const email = b.inviteeEmail?.trim().toLowerCase();

@@ -48,3 +48,10 @@ test("newsletter et inscription appli ne sont pas des leads de guide", () => {
   assert.equal(isNonGuideLead("guide-valsalva-musculation"), false);
   assert.equal(isNonGuideLead(null), false);
 });
+
+test("formulaire et réservation d'audit sont des points d'entrée hors guide, avec un libellé", async () => {
+  const { NON_GUIDE_LEAD_LABELS } = await import("../lead-followup");
+  assert.equal(isNonGuideLead("formulaire"), true);
+  assert.equal(isNonGuideLead("audit"), true);
+  assert.equal(NON_GUIDE_LEAD_LABELS.audit, "Réservation d'Audit Stratégique");
+});

@@ -5,7 +5,6 @@
 // appelables depuis le navigateur.
 
 import { routeInboundLead } from "@/lib/staff-automation";
-import { recordAppSignupLead } from "@/lib/newsletter-lead";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { sendBrevoEmail, addBrevoContactToList, NEWSLETTER_LIST_ID } from "@/utils/brevo";
 import { notifyAdmin } from "@/lib/admin-notify";
@@ -117,8 +116,6 @@ export async function afterClientSignup(ctx: ClientSignupContext): Promise<void>
   if (coach) {
     const { data: coachFlags } = await admin.from("profiles").select("is_platform_owner, is_ai_coach").eq("id", coach.id).maybeSingle();
     if (coachFlags?.is_platform_owner || coachFlags?.is_ai_coach) {
-      // KPI fondateur : l'adresse compte aussi comme lead (une seule fois).
-      after(() => recordAppSignupLead(email).catch(() => {}));
       await routeInboundLead({
         source: "app_signup",
         externalId: `signup:${userId}`,

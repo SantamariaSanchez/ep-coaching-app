@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 // Elles entrent maintenant dans `leads` sous ce slug, une seule fois par adresse.
 // Pas de séquence « après un guide » pour elles (voir lib/sequences-run.ts) :
 // elles reçoivent déjà la newsletter.
-import { APP_SIGNUP_LEAD_SLUG, NEWSLETTER_LEAD_SLUG } from "@/lib/lead-followup";
+import { NEWSLETTER_LEAD_SLUG } from "@/lib/lead-followup";
 export { NEWSLETTER_LEAD_SLUG };
 
 /** Enregistre l'inscrit comme lead s'il n'existe pas déjà (toute adresse déjà en base est ignorée). Ne lève jamais. */
@@ -14,18 +14,18 @@ export async function recordNewsletterLead(email: string, source: string): Promi
   return recordUniqueLead(email, NEWSLETTER_LEAD_SLUG, `newsletter_${source}`);
 }
 
-// Inscription gratuite à l'appli (16/12/2026) : la définition Notion du KPI
-// compte toute nouvelle adresse récupérée, « quel que soit le point d'entrée »,
-// application comprise. Une inscription n'entrait que dans le CRM des setters
-// (staff_records), pas dans `leads` : le total de la page Leads la ratait.
-export async function recordAppSignupLead(email: string): Promise<boolean> {
+// Inscriptions appli, formulaires de candidature et réservations d'audit
+// passent par recordUniqueLead (lib/staff-automation.ts) : la définition
+// Notion du KPI compte toute nouvelle adresse récupérée, « quel que soit le
+// point d'entrée ».
+/**
+ * Une adresse = un seul lead, quel que soit le point d'entrée (guide,
+ * newsletter, appli, formulaire, réservation d'audit). Ne lève jamais.
+ */
+export async function recordUniqueLead(email: string | null | undefined, slug: string, source: string): Promise<boolean> {
+  if (!email || !email.includes("@")) return false;
   // Comptes internes et de test : jamais un lead (même filtre que la page Leads).
   if (email.trim().toLowerCase().endsWith("@epcoaching.app")) return false;
-  return recordUniqueLead(email, APP_SIGNUP_LEAD_SLUG, "app_signup");
-}
-
-/** Une adresse = un seul lead, quel que soit le point d'entrée. Ne lève jamais. */
-async function recordUniqueLead(email: string, slug: string, source: string): Promise<boolean> {
   try {
     const admin = createAdminClient();
     const clean = email.trim().toLowerCase();

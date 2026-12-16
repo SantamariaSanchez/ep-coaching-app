@@ -1,5 +1,5 @@
 import { getT } from "@/lib/i18n-server";
-import { leadsToFollowUp } from "@/lib/lead-followup";
+import { leadsToFollowUp, NON_GUIDE_LEAD_LABELS } from "@/lib/lead-followup";
 import BackButton from "@/components/ui/BackButton";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -404,7 +404,7 @@ export default async function LeadsAdminPage() {
       <LeadsPipeline
         leads={leads}
         originLabelById={origin.labelById}
-        magnetTitleBySlug={{ newsletter: "Newsletter", appli: "Inscription à l'appli", ...Object.fromEntries(leadMagnets.map((m) => [m.slug, m.title])) }}
+        magnetTitleBySlug={{ ...NON_GUIDE_LEAD_LABELS, ...Object.fromEntries(leadMagnets.map((m) => [m.slug, m.title])) }}
         updateLeadStatus={updateLeadStatus}
         updateLeadNote={updateLeadNote}
         coachName={coachFirstName}

@@ -11,9 +11,23 @@ export const NEWSLETTER_LEAD_SLUG = "newsletter";
 /** Slug des leads venus d'une inscription gratuite à l'appli (lib/client-signup-core.ts). */
 export const APP_SIGNUP_LEAD_SLUG = "appli";
 
+/** Slug des leads venus d'un formulaire de candidature (préqualification). */
+export const FORM_LEAD_SLUG = "formulaire";
+
+/** Slug des leads venus d'une réservation d'Audit Stratégique sur Calendly. */
+export const AUDIT_LEAD_SLUG = "audit";
+
+/** Libellés des points d'entrée qui ne sont pas des guides (page Leads). */
+export const NON_GUIDE_LEAD_LABELS: Record<string, string> = {
+  [NEWSLETTER_LEAD_SLUG]: "Newsletter",
+  [APP_SIGNUP_LEAD_SLUG]: "Inscription à l'appli",
+  [FORM_LEAD_SLUG]: "Formulaire de candidature",
+  [AUDIT_LEAD_SLUG]: "Réservation d'Audit Stratégique",
+};
+
 /** Leads qui ne viennent pas d'un guide : pas de séquence « après un guide », pas de titre de guide dans la relance. */
 export function isNonGuideLead(slug: string | null | undefined): boolean {
-  return slug === NEWSLETTER_LEAD_SLUG || slug === APP_SIGNUP_LEAD_SLUG;
+  return !!slug && slug in NON_GUIDE_LEAD_LABELS;
 }
 
 export interface FollowUpLead {
