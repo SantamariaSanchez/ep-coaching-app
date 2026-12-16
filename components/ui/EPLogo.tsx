@@ -3,6 +3,10 @@ interface EPLogoProps {
   showCoaching?: boolean;
 }
 
+// Couleurs du relief, relevées sur le fichier du logo (public/LOGO EP.jpg).
+export const LOGO_PINK = "#E58F97";
+export const LOGO_PINK_DEEP = "#D88A8E";
+
 const SIZES = {
   sm: { ep: "1.8rem",  dot: 6,  coaching: "0.42rem" },
   md: { ep: "2.8rem",  dot: 9,  coaching: "0.58rem" },
@@ -23,12 +27,12 @@ export function EPLogo({ size = "md", showCoaching = true }: EPLogoProps) {
           lineHeight: 1,
           letterSpacing: "-0.02em",
           textShadow: [
-            // Extrusion 3D du logo, dégradée dans la couleur signature.
-            "1px 1px 0 var(--ep-accent)",
-            "2px 2px 0 var(--ep-accent)",
-            "3px 3px 0 rgba(var(--ep-accent-rgb),0.7)",
-            "4px 4px 0 rgba(var(--ep-accent-rgb),0.45)",
-            "5px 5px 0 rgba(var(--ep-accent-rgb),0.25)",
+            // Extrusion 3D du logo (logo du 16/12 : EP blanc, relief rose).
+            `1px 1px 0 ${LOGO_PINK}`,
+            `2px 2px 0 ${LOGO_PINK}`,
+            `3px 3px 0 ${LOGO_PINK_DEEP}`,
+            `4px 4px 0 rgba(216,138,142,0.55)`,
+            `5px 5px 0 rgba(216,138,142,0.3)`,
           ].join(", "),
         }}
       >

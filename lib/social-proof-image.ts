@@ -30,9 +30,9 @@ const BRAND = {
   panel: "#111111",
 };
 
-// Zone utile du logo dans public/LOGO EP.jpg (960x960, fond noir) : le
-// monogramme et « COACHING », sans la grande marge noire autour.
-const LOGO_CROP = { sx: 250, sy: 305, sw: 490, sh: 405 };
+// Zone utile du logo dans public/LOGO EP.jpg (960x960, fond gris texturé,
+// logo du 16/12) : le monogramme EP, sans la grande marge autour.
+const LOGO_CROP = { sx: 130, sy: 265, sw: 740, sh: 425 };
 
 // Hauteur masquée en haut de chaque photo (tête sur une photo en pied).
 const FACE_ZONE = 0.22;
