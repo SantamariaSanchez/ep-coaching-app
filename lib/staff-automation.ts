@@ -18,6 +18,7 @@ import { PREQUAL_LABELS } from "@/lib/prequal-inbox";
 import { notifyUser } from "@/lib/notify";
 import { runAfterResponse } from "@/lib/after-response";
 import { recordUniqueLead } from "@/lib/newsletter-lead";
+import { isProspectEvent } from "@/lib/audit-prep";
 import { APP_SIGNUP_LEAD_SLUG, AUDIT_LEAD_SLUG, FORM_LEAD_SLUG } from "@/lib/lead-followup";
 import { applyStageHistory, funnelRank, parisToday } from "@/lib/staff-stages";
 import { getRoleCard, type RecordKind } from "@/lib/staff-roles";
@@ -560,6 +561,7 @@ interface CalendlyEvent {
   uri: string;
   status: "active" | "canceled";
   start_time: string;
+  name?: string;
   location?: { join_url?: string } | null;
 }
 interface CalendlyInvitee {
@@ -599,6 +601,8 @@ export async function syncCalendly(): Promise<{ ok: boolean; reason?: string; cr
     const page: { collection: CalendlyEvent[]; pagination?: { next_page?: string | null } } | null = await calendly(url, token);
     if (!page) break;
     for (const ev of page.collection) {
+      // Appel de lancement, bilans : clientes déjà inscrites, pas des prospects.
+      if (!isProspectEvent(ev.name)) continue;
       const invitees = await calendly<{ collection: CalendlyInvitee[] }>(`${ev.uri}/invitees?count=10`, token);
       const inv = invitees?.collection?.find((i) => i.status === "active") ?? invitees?.collection?.[0];
       const answers = (inv?.questions_and_answers ?? []).filter((qa) => qa.answer).map((qa) => `${qa.question} : ${qa.answer}`);

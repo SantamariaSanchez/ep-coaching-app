@@ -87,3 +87,10 @@ export function matchBooking<T extends { email: string | null; starts_at: string
     ) ?? null
   );
 }
+
+/** Les rendez-vous Calendly des clientes déjà inscrites (appel de lancement,
+ * bilans) ne sont pas des prospects : ils ne doivent ni entrer dans
+ * prospect_bookings ni compter comme nouveaux leads. */
+export function isProspectEvent(name: string | null | undefined): boolean {
+  return !/lancement|onboarding|kick ?off|bilan|cliente/i.test(name ?? "");
+}

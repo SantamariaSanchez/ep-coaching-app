@@ -50,3 +50,11 @@ test("merci-audit : retrouve le rendez-vous seulement si email ET heure correspo
   assert.equal(matchBooking(rows, "", "2026-12-20T14:00:00Z"), null);
   assert.equal(matchBooking(rows, "lea@x.fr", "pas une date"), null);
 });
+
+test("isProspectEvent : l'appel de lancement d'une cliente n'est pas un prospect", async () => {
+  const { isProspectEvent } = await import("../audit-prep");
+  assert.equal(isProspectEvent("Audit stratégique"), true);
+  assert.equal(isProspectEvent(undefined), true);
+  assert.equal(isProspectEvent("Appel de lancement (clientes)"), false);
+  assert.equal(isProspectEvent("Bilan mensuel"), false);
+});
