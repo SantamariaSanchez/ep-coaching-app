@@ -92,7 +92,8 @@ export function checkVocabulary(text: string | null | undefined): VocabularyIssu
 /** Vouvoiement dans un script (le tutoiement est la règle). */
 export function usesVous(text: string | null | undefined): boolean {
   if (!text) return false;
-  return /\b(vous|votre|vos)\b/i.test(text);
+  // « rendez-vous » est un nom commun, pas du vouvoiement.
+  return /\b(vous|votre|vos)\b/i.test(text.replace(/rendez-vous/gi, "rendez"));
 }
 
 // ── Formules du dictionnaire (version EP Coaching) ───────────────────────

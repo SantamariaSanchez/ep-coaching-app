@@ -165,3 +165,11 @@ test("analyse : valeur rapide et exemples dans chaque tiers", () => {
 test("titleKeywords : garde les mots porteurs sans accents", () => {
   assert.deepEqual(titleKeywords("Pourquoi ta récupération bloque tes progrès"), ["recuperation", "bloque", "progres"]);
 });
+
+test("relances : « écoute bien » et « retiens ça » comptent comme relances", () => {
+  const block = (n: number) => Array.from({ length: n }, () => "blabla").join(" ");
+  const paras = [];
+  for (let i = 0; i < 8; i++) paras.push(`${i % 2 ? "Écoute bien, on fait la somme." : "Retiens ces trois fuites."} ${block(250)}`);
+  const a = analyzeYoutubeScript({ content: paras.join("\n\n"), durationSec: 900 });
+  assert.equal(a.checks.find((c) => c.id === "relances")!.ok, true);
+});

@@ -588,7 +588,7 @@ export interface ScriptAnalysis {
 const BANNED_OPENINGS = /^(?:salut|bonjour|hello|hey|aujourd'hui|dans cette vidéo|je suis|c'est (?:emmanuel|santamaria)|bienvenue)/i;
 const LOOP_OPEN = /reste (?:bien )?jusqu'(?:au bout|au dernier|à la dernière|au point)|reste bien|je te la montre|je te la donne au point|je te r[ée]v[èe]le|je te le montre|dans quelques (?:secondes|minutes)|dans (?:vingt|20) secondes|plus tard dans cette vid[ée]o|je t'en dis pas plus|le dernier point|celui que je t'annonce|à la fin de cette vid[ée]o|c'est pas celui que tu crois/i;
 const LOOP_CLOSE = /dont je te parlais|(?:celui|celle|point|truc|chose) que je t'ai (?:annonc|promis|parl)[ée]e?|que je t'avais annonc[ée]|comme promis|je t'avais dit|celui que je t'ai parl[ée]|le dernier point, celui/i;
-const RELANCE = /regarde bien|retiens bien|mets pause|note-le|note ça|ça change tout|dernière pièce|nerf de la guerre|tu dois te dire|je m'explique|on change de|maintenant,? (?:passons|on passe)|jusqu'ici on a parl[ée]|avant ça|hyper important|ce passage est important|tu sais ce que je fais/i;
+const RELANCE = /regarde bien|retiens bien|retiens (?:ça|ces|celle|celui)|[ée]coute bien|mets pause|note-le|note ça|ça change tout|dernière pièce|nerf de la guerre|tu dois te dire|je m'explique|on change de|maintenant,? (?:passons|on passe)|jusqu'ici on a parl[ée]|avant ça|hyper important|ce passage est important|tu sais ce que je fais/i;
 
 interface Para {
   text: string;

@@ -19,6 +19,8 @@ test("vocabulaire : les mots bannis du dictionnaire sont signalés", () => {
 test("vocabulaire : tutoiement et blocs de prompt sans chapitre ni scène inventée", () => {
   assert.equal(usesVous("Vous allez voir"), true);
   assert.equal(usesVous("Tu vas voir"), false);
+  assert.equal(usesVous("Si un rendez-vous te bouscule, tu décales"), false);
+  assert.equal(usesVous("Ton rendez-vous, vous le décalez"), true);
   assert.match(SCRIPT_VOICE_NOTES, /AUCUN chapitre/);
   assert.match(VOCABULARY_PROMPT_BLOCK, /adhérence/);
   assert.ok(DICTIONARY_HOOKS.every((h) => !/[—–]/.test(h)));
