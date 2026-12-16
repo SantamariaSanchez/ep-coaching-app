@@ -2,6 +2,8 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { sendCoachAgentCheckin } from "@/lib/coach-agent-checkin";
 import { runHeadCoachAudit } from "@/lib/head-coach-audit";
 import { relanceQuietClients } from "@/lib/quiet-client-relance";
+import { followUpReminder, leadsToFollowUp } from "@/lib/lead-followup";
+import { notifyFounderNow } from "@/lib/admin-notify";
 
 // Assistant coach réellement récurrent (Axe 10, VISION.md — demande
 // directe 2026-08-19 : "je veux que agent IA pour les coach humain soit
@@ -30,6 +32,7 @@ export interface CoachAssistantSweepResult {
   checkinsSent: number;
   auditTasksCreated: number;
   quietRelanced: number;
+  leadsToFollowUp: number;
   errors: string[];
 }
 
@@ -40,8 +43,27 @@ export async function runCoachAssistantSweep(): Promise<CoachAssistantSweepResul
     checkinsSent: 0,
     auditTasksCreated: 0,
     quietRelanced: 0,
+    leadsToFollowUp: 0,
     errors: [],
   };
+
+  // 0. Leads à relancer (16/12/2026) : un rappel par matin au fondateur,
+  // seulement s'il y a au moins un lead contacté/intéressé sans nouvelles
+  // depuis FOLLOW_UP_DAYS jours. Rien ne part au lead tout seul.
+  try {
+    const { data: openLeads } = await admin
+      .from("leads")
+      .select("status, created_at, status_updated_at")
+      .in("status", ["contacte", "interesse"])
+      .limit(1000);
+    const due = leadsToFollowUp((openLeads ?? []) as { status: string | null; created_at: string; status_updated_at: string | null }[], new Date());
+    result.leadsToFollowUp = due.length;
+    const reminder = followUpReminder(due.length);
+    if (reminder) await notifyFounderNow(reminder);
+  } catch (e) {
+    console.error("runCoachAssistantSweep leads follow-up error:", e);
+    result.errors.push("leads-follow-up");
+  }
 
   // Alertes automatiques périmées (2026-10-08, retour direct : « il y a 0
   // membre, il n'y a pas censé avoir de tâche sur Rayane ou Zacharia ») :

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { leadsToFollowUp } from "../lead-followup";
+import { followUpReminder, leadsToFollowUp } from "../lead-followup";
 
 const L = (id: string, status: string | null, created_at: string, status_updated_at: string | null) => ({ id, status, created_at, status_updated_at });
 
@@ -32,4 +32,12 @@ test("message de relance : prénom du coach, guide, Audit Stratégique sans frai
   assert.match(sans.body, /^Salut, c'est l'équipe d'EP Coaching\./);
   assert.match(mailtoLink("a+b@x.fr", m), /^mailto:a%2Bb%40x\.fr\?subject=/);
   assert.equal(isDueForFollowUp({ status: "contacte", created_at: "2026-12-01T00:00:00Z", status_updated_at: null }, new Date("2026-12-16T00:00:00Z")), true);
+});
+
+test("rappel du matin : rien s'il n'y a personne, sinon le compte et le lien Leads", () => {
+  assert.equal(followUpReminder(0), null);
+  assert.equal(followUpReminder(1)?.title, "1 lead à relancer");
+  const r = followUpReminder(3);
+  assert.equal(r?.title, "3 leads à relancer");
+  assert.equal(r?.url, "/dashboard/coach/admin/leads");
 });

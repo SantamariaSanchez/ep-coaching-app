@@ -41,6 +41,19 @@ export function followUpMessage(opts: { coachName?: string | null; guideTitle?: 
   };
 }
 
+/**
+ * Rappel du matin au fondateur (passage quotidien de l'assistant coach) :
+ * null s'il n'y a personne à relancer, pour ne jamais envoyer de rappel vide.
+ */
+export function followUpReminder(count: number): { title: string; body: string; url: string } | null {
+  if (count <= 0) return null;
+  return {
+    title: count === 1 ? "1 lead à relancer" : `${count} leads à relancer`,
+    body: `Sans nouvelles depuis ${FOLLOW_UP_DAYS} jours ou plus. Le message de relance est prêt dans Leads, tu n'as qu'à le relire et l'envoyer.`,
+    url: "/dashboard/coach/admin/leads",
+  };
+}
+
 export function mailtoLink(email: string, m: { subject: string; body: string }): string {
   return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
 }

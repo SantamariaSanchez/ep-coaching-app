@@ -84,6 +84,11 @@ async function platformOwnerIds(): Promise<string[]> {
  * onboarding terminé...). Type « admin_event » : jamais coupé par erreur
  * avec la communauté, réglable comme « Mon coaching ».
  */
+/** Comme pushFounder, mais attendu tout de suite (tâches planifiées, hors requête utilisateur). */
+export async function notifyFounderNow(params: { title: string; body?: string; url?: string }): Promise<void> {
+  await sendFounderPush(params);
+}
+
 export function pushFounder(params: { title: string; body?: string; url?: string }): Promise<void> {
   return runAfterResponse(() => sendFounderPush(params));
 }
