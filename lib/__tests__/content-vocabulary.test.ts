@@ -67,3 +67,13 @@ test("règles d'écriture : exemple, geste applicable et longueur de phrases var
   assert.match(VOCABULARY_PROMPT_BLOCK, /appliquer au moins un geste/);
   assert.match(VOCABULARY_PROMPT_BLOCK, /phrase longue qui explique et une phrase courte/);
 });
+
+test("shorts viraux : transition qui casse le rythme signalée, ICP et règles dans le prompt", () => {
+  const found = checkVocabulary("Je vais te montrer. C'est parti ! Sans plus attendre").map((i) => i.found.toLowerCase());
+  assert.ok(found.includes("c'est parti"));
+  assert.ok(found.includes("sans plus attendre"));
+  assert.deepEqual(checkVocabulary("Du coup j'ai pris le poulet"), []);
+  assert.match(VOCABULARY_PROMPT_BLOCK, /CLIENTE IDÉALE/);
+  assert.match(VOCABULARY_PROMPT_BLOCK, /annonce ce qu'elle verra à la fin/);
+  assert.match(VOCABULARY_PROMPT_BLOCK, /fait débat/);
+});

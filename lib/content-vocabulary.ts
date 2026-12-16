@@ -12,6 +12,7 @@
 
 import { REEL_TITLE_MAX_CHARS, REEL_TITLE_MAX_WORDS, REEL_TITLE_MIN_WORDS } from "@/lib/reel-title";
 import { findAiTics } from "./ai-tics";
+import { ICP_PROMPT_BLOCK } from "./icp";
 
 export interface VocabularyIssue {
   /** Ce qui a été trouvé dans le texte (tel quel). */
@@ -68,6 +69,9 @@ const RULES: Rule[] = [
   { re: /\bpaliers?\b/gi, why: "Mot banni du dictionnaire", fix: "« niveau »" },
   { re: /\bframework\b|\bbottleneck\b|\bquick win\b|\bsweet spot\b|\bbest practices?\b|\bnext steps\b|\blead magnet\b|\bonboarding\b|\bbook a call\b/gi, why: "Anglicisme banni du dictionnaire", fix: "« cadre », « goulot d'étranglement », « victoire rapide », « guide gratuit », « arrivée du client », « réserver un appel »" },
   { re: /\bdisponibilit[ée] [ée]nerg[ée]tique\b|\bPSMF\b|\bRED-?S\b/gi, why: "Trop savant / hors du champ d'un coach", fix: "« manger trop peu » ; en cas de doute, un professionnel de santé" },
+  // Shorts viraux (Jenny Hoyos, dépôt du 11/12) : une transition « on y va »
+  // casse le rythme juste après le hook ; on enchaîne sur l'action.
+  { re: /\bc'est parti\b|\bsans plus attendre\b|\ballons-y\b|\bon (?:y va|commence) tout de suite\b|\blet'?s go\b/gi, why: "Transition qui casse le rythme après le hook", fix: "Enchaîne direct sur l'action : « du coup j'ai... », « alors j'ai pris... »." },
   { re: /\bMRR\b|\bRPM\b|\bB2[BC]\b|\bgo to market\b|\bvibe cod/gi, why: "Jargon SaaS", fix: "À retirer : parle de clients, d'abonnés, de vues." },
 ];
 
@@ -183,6 +187,10 @@ export const VOCABULARY_PROMPT_BLOCK = [
   "- Rétention d'un reel : chaque phrase fait avancer l'idée, aucune redite, aucune mise en place avant le sujet. Une liste annonce son nombre et dit lequel compte le plus (« le troisième, c'est celui que tout le monde rate ») pour qu'elle reste jusqu'au bout. Vers 4 à 7 secondes, une phrase relance (« ouais mais », ce qu'elle risque si elle continue comme ça).",
   "- Précision : décris la situation exacte qu'elle vit (l'heure, l'endroit, l'objet, la quantité) plutôt qu'un mot vague : « tu finis le paquet de céréales debout dans la cuisine à 23 h » plutôt que « tu craques ». Elle doit s'y voir.",
   "- Valeur d'un reel : chaque conseil vient avec un exemple tiré de sa vie, et en sortant du reel elle peut appliquer au moins un geste tout de suite (si elle ne peut rien faire, il manque du concret). Alterne une phrase longue qui explique et une phrase courte qui marque, pour que ça ne sonne pas récité.",
+  "- Short et reel (méthode des shorts viraux) : 1) le hook est d'abord une image, compréhensible sans le son, qui pourrait servir de miniature YouTube ; 2) la phrase juste après annonce ce qu'elle verra à la fin (« et à la fin je te montre... ») : hook + annonce en trois secondes ; 3) zéro transition « c'est parti » : on enchaîne direct sur l'action ; 4) l'histoire avance par « mais » et « du coup » (un rebondissement par étape), pas par « et puis » ; 5) une liste annoncée (« trois étapes ») pour qu'elle sache où elle en est ; 6) écris la dernière phrase AVANT le reste et coupe juste après elle, pas une seconde de trop.",
+  "- Mots simples : un mot qu'une fille de 12 ans ne comprend pas se remplace par ce qu'il veut dire (« ce que tu dépenses dans la journée » plutôt qu'un terme technique). Plateformes : Instagram = très visuel et sous-titré à chaque seconde, pensé pour être envoyé à une copine ; YouTube Shorts = un peu plus long, plus d'histoire, environ 30 à 35 secondes.",
+  "- Haut de l'entonnoir (vues, abonnées, commentaires) : on a le droit à la prise de position qui fait débat (une idée reçue fitness, une tendance TikTok, une actu du moment), à une anecdote vraie d'Emmanuel ou d'une situation que la cible vit, et à une opinion tranchée. Toujours vrai, jamais d'attaque personnelle, jamais un fait inventé ; finir par une question qui fait réagir (« t'es d'accord ? ») quand ce n'est pas un reel à numéro de guide.",
+  ICP_PROMPT_BLOCK,
   "- Fin d'un reel : le CTA du guide, puis plus rien. Jamais « abonne-toi », « like » ou « partage » à la fin d'un reel.",
   "- Appel à l'action : reel = faire commenter un numéro de guide ou un mot clé (PROG, DIETE, COACHING, APPLI...) ; YouTube = « le lien est dans la description » ; LinkedIn et Threads = un lien OU une question, jamais les deux.",
 ].join("\n");
