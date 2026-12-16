@@ -224,3 +224,11 @@ test("stock plein : plus rien à écrire aujourd'hui", () => {
   const txt = targetsSummary({ reel: 50 }, {}, { reel: 210 }, { reel: 3 }, true);
   assert.match(txt, /encore à écrire aujourd'hui 0/);
 });
+
+test("accroche écrite : phrase tranchée courte puis relance (Lara Acosta)", () => {
+  const long = checkWrittenPost({ platform: "threads", content_format: "post_texte", content: "Tu peux manger le soir sans que ça change quoi que ce soit à ta perte de gras.\nC'est ton total de la semaine qui compte." });
+  assert.ok(long.some((c) => /plus de 12 mots/.test(c.message)));
+  const court = checkWrittenPost({ platform: "threads", content_format: "post_texte", content: "Manger le soir ne fait pas grossir.\nEt pourtant tu continues de sauter le dîner." });
+  assert.ok(!court.some((c) => /plus de 12 mots/.test(c.message)));
+  assert.match(writtenPromptRules("linkedin") ?? "", /8 mots au plus/);
+});

@@ -204,6 +204,8 @@ export function checkWrittenPost(post: WrittenPostInput): WrittenCheck[] {
       out.push({ level: "conseil", message: "La 1re ligne dépasse ce qu'on voit avant « voir plus » : coupe-la." });
     } else if (first.length > 120) {
       out.push({ level: "conseil", message: "1re ligne longue : une accroche se lit d'un coup d'œil." });
+    } else if (first.split(/\s+/).filter(Boolean).length > 12) {
+      out.push({ level: "conseil", message: "1re ligne de plus de 12 mots : une phrase tranchée de 8 mots environ, puis une 2e ligne qui la nuance ou la contredit." });
     }
     if (/^\s*[-•*]\s+/m.test(content) && f.id === "post_texte") {
       out.push({ level: "conseil", message: "Des puces : sur LinkedIn, des lignes courtes sans puces se lisent mieux." });
@@ -277,6 +279,9 @@ export function writtenPromptRules(platform: string | null | undefined): string 
   }
   if (w.id === "story_insta") {
     lines.push("Stories Instagram : une seule idée sur toute la séquence ; story 1 = le moment fort, pas d'intro ; montrer une preuve réelle avant d'expliquer ; au moins un sondage, une question ou un curseur avec une consigne claire ; le lien vers la 4e story, puis la suite de l'histoire ; 40 mots au plus par story ; aucun DM sortant, aucune coulisse inventée.");
+  }
+  if (w.id === "linkedin" || w.id === "threads") {
+    lines.push("Accroche : la 1re ligne est une affirmation tranchée de 8 mots au plus ; la 2e ligne la relance (elle la conteste ou donne un avis surprenant) pour qu'on lise la suite. Les deux disent tout de suite à qui s'adresse le post.");
   }
   if (w.id === "threads") lines.push("Threads : court, une idée, ton parlé.");
   return lines.join("\n");
