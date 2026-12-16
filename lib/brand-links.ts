@@ -39,9 +39,11 @@ export const BRAND_SOCIALS = {
 // Centralisé ici (retour direct 2026-09-17 : "quand on cherche mon nom sur
 // Google/l'IA, il faut qu'on ressorte") pour que ces deux pages ne dérivent
 // jamais l'une de l'autre au fil des modifications futures.
+export const YOUTUBE_URL = "https://www.youtube.com/@santamaria_sanchez";
+
 export const SANTAMARIA_SOCIALS = [
   INSTAGRAM_URL,
   THREADS_URL,
   "https://www.tiktok.com/@santamariasanchez_",
-  "https://www.youtube.com/@santamaria_sanchez",
+  YOUTUBE_URL,
 ] as const;

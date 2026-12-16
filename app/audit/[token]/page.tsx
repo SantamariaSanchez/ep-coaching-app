@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { AUDIT_STEPS_TEXT, COACHING_INCLUDES, isPrepToken } from "@/lib/audit-prep";
 import { parisWhen } from "@/lib/sequences";
+import { INSTAGRAM_URL, YOUTUBE_URL } from "@/lib/brand-links";
 import PrepForm from "./PrepForm";
 
 export const metadata: Metadata = { title: "Ton audit stratégique", robots: { index: false, follow: false } };
@@ -59,6 +60,17 @@ export default async function AuditPrepPage({ params }: { params: Promise<{ toke
                 {COACHING_INCLUDES.map((x) => <li key={x}>{x}</li>)}
               </ul>
               <p className="text-[13px] opacity-75">On en parle à la fin de l&apos;appel, seulement si c&apos;est fait pour toi.</p>
+            </section>
+
+            {/* Audit Live 100k→300k : la page après réservation invite à faire
+                ses recherches avant l'appel (qui je suis, ma façon d'expliquer). */}
+            <section className="ep-card flex flex-col gap-2" style={{ padding: 16 }}>
+              <h2 className="text-[13px] font-black uppercase tracking-wide">En attendant l&apos;appel</h2>
+              <p className="text-[14px] opacity-85">Regarde comment j&apos;explique les choses : tu sauras à qui tu parles avant même qu&apos;on commence.</p>
+              <div className="flex flex-wrap gap-3 text-[14px] font-bold">
+                <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--ep-accent)" }}>Mes vidéos YouTube</a>
+                <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--ep-accent)" }}>Mon Instagram</a>
+              </div>
             </section>
 
             {b.join_url && (
