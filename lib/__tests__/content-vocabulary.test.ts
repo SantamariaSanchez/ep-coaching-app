@@ -77,3 +77,13 @@ test("shorts viraux : transition qui casse le rythme signalée, ICP et règles d
   assert.match(VOCABULARY_PROMPT_BLOCK, /annonce ce qu'elle verra à la fin/);
   assert.match(VOCABULARY_PROMPT_BLOCK, /fait débat/);
 });
+
+test("YouTube : critères d'acceptation, hook qui lève le doute, miniatures testées dans le fil", async () => {
+  const yt = await import("../youtube-studio");
+  assert.match(SCRIPT_VOICE_NOTES, /tout ce qui doit être vrai à la fin/);
+  const ids = yt.PUBLISH_CHECKLIST.map((c) => c.id);
+  for (const id of ["packaging_avant", "criteres_acceptation", "commentaires_positifs"]) assert.ok(ids.includes(id), id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(yt.FEED_CHECKS.length, 7);
+  assert.ok(yt.thumbnailIdeas({ title: "Ton ventre ne part pas" }).rules.some((r) => r.includes("faux fil")));
+});

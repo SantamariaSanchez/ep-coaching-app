@@ -324,6 +324,17 @@ export function thumbnailTextOptions(title: string): string[] {
   return uniq.slice(0, 3);
 }
 
+/** Les 7 vérifications d'une miniature posée à côté de la concurrence. */
+export const FEED_CHECKS = [
+  "elle ressort du fil ?",
+  "elle se lit tout de suite à la taille d'un téléphone ?",
+  "on voit en un coup d'œil pour qui c'est ?",
+  "on voit ce qu'elle y gagne ?",
+  "elle y croit ?",
+  "elle donne envie de lire le titre ?",
+  "titre et miniature racontent la même histoire ?",
+];
+
 export function thumbnailIdeas(input: { title: string; subject?: string }): ThumbnailIdeas {
   const subject = `${input.subject ?? ""} ${input.title}`;
   const obj = thumbnailObject(subject);
@@ -366,6 +377,10 @@ export function thumbnailIdeas(input: { title: string; subject?: string }): Thum
       "Principalement visuelle. Si tu ajoutes un texte : 2 à 4 mots maximum, qui ajoute une tension au titre au lieu de le répéter.",
       "Garde les vraies proportions du visage et du corps. Aucun logo, aucun chiffre ni élément de preuve qui ne figure pas dans la vidéo.",
       "Les 5 premières secondes de la vidéo tiennent la promesse du titre et de la miniature, dites et montrées à l'image.",
+      // Méthode « chaîne à partir de zéro » (dépôt du 11/12) : trois concepts
+      // vraiment différents, testés dans un faux fil d'accueil.
+      "Trois concepts vraiment différents (pas trois versions du même), chacun assez fort pour que tu hésites entre eux.",
+      ...FEED_CHECKS.map((c) => `Dans un faux fil d'accueil, à côté des vidéos concurrentes : ${c}`),
     ],
   };
 }
@@ -834,6 +849,8 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "titre_choisi", group: "avant", label: "Titre choisi parmi plusieurs candidats (moins de 60 caractères, une vraie phrase)" },
   { id: "hooks_testes", group: "avant", label: "3 hooks écrits de 3 types différents, le plus fort gardé" },
   { id: "structure_choisie", group: "avant", label: "Structure Y choisie, différente des dernières vidéos (Journal de rotation)" },
+  { id: "packaging_avant", group: "avant", label: "Titre et miniature décidés AVANT le script : c'est la promesse, la vidéo la tient" },
+  { id: "criteres_acceptation", group: "avant", label: "Critères d'acceptation écrits : tout ce qui doit être vrai à la fin pour que le titre soit vrai (ils décident aussi du style de montage)" },
   { id: "guide_existe", group: "avant", label: "Le guide gratuit existe et prolonge exactement la vidéo" },
   { id: "miniature_ab", group: "avant", label: "Deux miniatures A et B pensées (une seule variable qui change)" },
   { id: "relances_filmees", group: "tournage", label: "Les relances sont dites (une toutes les 2 à 3 minutes) et la boucle est refermée" },
@@ -846,6 +863,9 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "journal_rotation", group: "publication", label: "Ligne ajoutée au Journal de rotation" },
   { id: "retention_lue", group: "apres", label: "Courbe de rétention regardée : à quel moment ça décroche, et pourquoi" },
   { id: "ctr_lu", group: "apres", label: "Taux de clic lu : sous ta moyenne, remplace par la miniature B" },
+  { id: "diagnostic_patient", group: "apres", label: "Pas de diagnostic dans les premiers jours : les chiffres disent où regarder, pas quoi changer" },
+  { id: "commentaires_positifs", group: "apres", label: "Commentaires lus : beaucoup de « meilleure vidéo sur le sujet », c'est bon signe même si les vues n'ont pas encore décollé" },
+  { id: "pourquoi_note", group: "apres", label: "Pourquoi elle a marché, ou ce qui l'a freinée, noté dans Notion. Un sujet raté reste sur la carte, on y revient avec une meilleure vidéo" },
   { id: "commentaires_repondus", group: "apres", label: "Commentaires répondus, les vraies questions notées pour de prochains contenus" },
   { id: "clips_poses", group: "recyclage", label: "3 clips sortis en reels avec « Commente VIDEO pour recevoir la vidéo complète »" },
   { id: "post_ecrit", group: "recyclage", label: "Un post LinkedIn et un post Threads tirés de la vidéo" },
