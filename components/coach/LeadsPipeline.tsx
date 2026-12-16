@@ -2,8 +2,10 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
-import { Mail, Phone, Bot, Search, X, StickyNote, Trash2 } from "lucide-react";
-import { deleteLead } from "@/app/dashboard/coach/admin/leads/actions";
+import { Mail, Phone, Bot, Search, X, StickyNote, Trash2, CalendarClock } from "lucide-react";
+import { deleteLead, updateLeadNextAction } from "@/app/dashboard/coach/admin/leads/actions";
+import { isNextActionDue, isOpenLead, suggestedNextAction } from "@/lib/lead-next-action";
+import { todayInParis } from "@/lib/dates";
 import type { Lead, LeadStatus } from "@/utils/leads";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import { followUpMessage, isDueForFollowUp, isNonGuideLead, mailtoLink } from "@/lib/lead-followup";
@@ -43,6 +45,10 @@ function formatDate(iso: string): string {
   }).format(new Date(iso));
 }
 
+function formatDay(ymd: string): string {
+  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(`${ymd}T12:00:00Z`));
+}
+
 function LeadRow({
   lead,
   magnetTitle,
@@ -64,6 +70,24 @@ function LeadRow({
   const [note, setNote] = useState(lead.coach_note ?? "");
   const [savingNote, setSavingNote] = useState(false);
   const [gone, setGone] = useState(false);
+  const [nextAction, setNextAction] = useState(lead.next_action ?? "");
+  const [nextOn, setNextOn] = useState(lead.next_action_on ?? "");
+  const [actionOpen, setActionOpen] = useState(false);
+  const [saved, setSaved] = useState({ action: lead.next_action ?? "", on: lead.next_action_on ?? "" });
+  const [actionError, setActionError] = useState<string | null>(null);
+  const today = todayInParis();
+  const suggestion = suggestedNextAction(status);
+
+  async function handleSaveAction() {
+    setActionError(null);
+    const res = await updateLeadNextAction(lead.id, nextAction, nextOn || null);
+    if (res.error) {
+      setActionError(t(res.error));
+      return;
+    }
+    setSaved({ action: nextAction.trim(), on: nextAction.trim() ? nextOn : "" });
+    setActionOpen(false);
+  }
 
   async function handleDelete() {
     if (!window.confirm(t("Supprimer ce lead définitivement ?"))) return;
@@ -178,6 +202,50 @@ function LeadRow({
           {formatDate(lead.created_at)}
         </span>
       </div>
+
+      {isOpenLead({ status }) && (actionOpen ? (
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <input
+            value={nextAction}
+            onChange={(e) => setNextAction(e.target.value)}
+            placeholder={suggestion ? t(suggestion) : t("Prochaine action")}
+            aria-label={t("Prochaine action")}
+            maxLength={200}
+            className="flex-1 min-w-[160px] bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-strong) outline-none focus:border-(--ep-accent)/60"
+          />
+          <input
+            type="date"
+            value={nextOn}
+            min={today}
+            onChange={(e) => setNextOn(e.target.value)}
+            aria-label={t("Date de la prochaine action")}
+            className="bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-2 py-1.5 text-xs text-(--ep-strong) outline-none"
+          />
+          <button type="button" onClick={() => { setNextAction(saved.action); setNextOn(saved.on); setActionOpen(false); }} className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 px-2">
+            {t("Annuler")}
+          </button>
+          <button type="button" onClick={handleSaveAction} className="ep-press bg-(--ep-accent) text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest rounded-lg px-3 py-1.5">
+            {t("Enregistrer")}
+          </button>
+          {actionError && <p role="alert" className="w-full text-[11px] text-(--ep-orange)">{actionError}</p>}
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            if (!nextAction && suggestion) setNextAction(t(suggestion));
+            if (!nextOn) setNextOn(today);
+            setActionOpen(true);
+          }}
+          className="flex items-center gap-1.5 mt-2 text-[11px] font-semibold transition-colors"
+          style={{ color: saved.action && isNextActionDue({ status, next_action_on: saved.on || null }, today) ? "var(--ep-orange)" : saved.action ? "rgba(var(--ep-ink-rgb),0.7)" : "rgba(var(--ep-ink-rgb),0.4)" }}
+        >
+          <CalendarClock size={12} />
+          {saved.action
+            ? <span className="truncate">{saved.action}{saved.on ? ` · ${saved.on === today ? t("aujourd'hui") : saved.on < today ? `${t("en retard")} (${formatDay(saved.on)})` : formatDay(saved.on)}` : ""}</span>
+            : <span>{t("Planifier la prochaine action")}{suggestion ? ` : ${t(suggestion)}` : ""}</span>}
+        </button>
+      ))}
 
       {noteOpen ? (
         <div className="mt-2.5 space-y-1.5">

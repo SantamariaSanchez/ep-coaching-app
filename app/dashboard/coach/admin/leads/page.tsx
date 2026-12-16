@@ -13,6 +13,8 @@ import LeadsPipeline from "@/components/coach/LeadsPipeline";
 import PrequalInbox, { type PrequalRow } from "@/components/coach/PrequalInbox";
 import { prepLines } from "@/lib/audit-prep";
 import { auditFollowUp, auditWhen, auditsWindowStart, prequalAnswerLines, prequalForEmail, whatsappNumber } from "@/lib/prequal-inbox";
+import { isNextActionDue, needsNextAction } from "@/lib/lead-next-action";
+import { todayInParis } from "@/lib/dates";
 import { LEAD_PERIODS, leadKpiNow, parseLeadPeriod, periodStartIso } from "@/lib/lead-kpi";
 import { AUDIT_CLICK_PATH } from "@/lib/source-links";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -87,6 +89,9 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
     ? hoursSinceOldest(waitingLeads.map((l) => l.created_at))
     : 0;
   const toFollowUp = leadsToFollowUp(leads, new Date());
+  const todayParis = todayInParis();
+  const actionsDue = leads.filter((l) => isNextActionDue(l, todayParis)).length;
+  const toPlan = leads.filter((l) => needsNextAction(l)).length;
 
   return (
     <div className="px-6 py-8 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
@@ -133,7 +138,20 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
         </p>
       </section>
 
-      <div className="grid grid-cols-2 gap-2 mb-8">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-8">
+        <div className="ep-card col-span-2 sm:col-span-1" style={{ padding: "10px 14px" }}>
+          <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: actionsDue > 0 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
+            {t("Actions du jour")}
+          </span>
+          <p style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>
+            {actionsDue}
+            {toPlan > 0 && (
+              <span style={{ fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
+                {" "}· {toPlan} {t("sans prochaine action")}
+              </span>
+            )}
+          </p>
+        </div>
         <div className="ep-card" style={{ padding: "10px 14px" }}>
           <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: waitingLeads.length > 0 && oldestWaitingHours >= 1 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
             {t("À contacter")}

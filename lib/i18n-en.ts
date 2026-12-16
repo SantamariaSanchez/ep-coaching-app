@@ -5527,6 +5527,17 @@ export const EN: Record<string, string> = {
 
   // ── Studio YouTube (2026-10-28) ─────────────────────────────────────────
   "Studio YouTube": "YouTube studio",
+  "Prochaine action": "Next action",
+  "Date de la prochaine action": "Next action date",
+  "en retard": "overdue",
+  "Planifier la prochaine action": "Plan the next action",
+  "Envoyer le premier message": "Send the first message",
+  "Relancer si pas de réponse": "Follow up if no reply",
+  "Proposer l'Audit Stratégique": "Offer the Strategy Audit",
+  "Actions du jour": "Today's actions",
+  "sans prochaine action": "without a next action",
+  "Action trop longue (200 caractères max).": "Action too long (200 characters max).",
+  "Migration 20261216b_leads_next_action.sql à exécuter dans Supabase.": "Run migration 20261216b_leads_next_action.sql in Supabase.",
   "7 jours": "7 days",
   "Depuis le début": "All time",
   "période d'avant": "previous period",

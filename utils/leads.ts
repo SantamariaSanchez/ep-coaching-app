@@ -19,6 +19,9 @@ export interface Lead {
   origin_platform: string | null;
   origin_script_id: string | null;
   origin_referrer: string | null;
+  /** Prochaine action (20261216b_leads_next_action.sql) ; absente tant que la migration n'est pas passée. */
+  next_action?: string | null;
+  next_action_on?: string | null;
 }
 
 // Donnée plateforme (pas des clients d'un coach en particulier) — lue avec
@@ -27,10 +30,20 @@ export interface Lead {
 export async function getAllLeads(): Promise<Lead[]> {
   try {
     const admin = createAdminClient();
-    const { data, error } = await admin
+    const BASE = "id, lead_magnet_slug, email, phone, source, created_at, qualification_sent_at, status, coach_note, status_updated_at, origin_platform, origin_script_id, origin_referrer";
+    const first = await admin
       .from("leads")
-      .select("id, lead_magnet_slug, email, phone, source, created_at, qualification_sent_at, status, coach_note, status_updated_at, origin_platform, origin_script_id, origin_referrer")
+      .select(`${BASE}, next_action, next_action_on`)
       .order("created_at", { ascending: false });
+    let data: unknown[] | null = first.data;
+    let error = first.error;
+    // Migration 20261216b pas encore passée : on relit sans les colonnes de
+    // prochaine action plutôt que d'afficher « 0 lead » (bug du 2026-08-31).
+    if (error && /next_action/.test(error.message)) {
+      const retry = await admin.from("leads").select(BASE).order("created_at", { ascending: false });
+      data = retry.data;
+      error = retry.error;
+    }
     // Bug réel trouvé le 2026-08-31 : cette erreur n'était jamais vérifiée,
     // donc une colonne manquante (qualification_sent_at, voir migration
     // 20260831_leads_qualification_sent_at) échouait silencieusement et la

@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import type { LeadStatus } from "@/utils/leads";
 import { revalidatePath } from "next/cache";
 import { isPrequalStatus } from "@/lib/prequal-inbox";
+import { validNextActionDate } from "@/lib/lead-next-action";
 
 // Pipeline de suivi manuel des leads (20260909b_leads_pipeline.sql) — voir
 // components/coach/LeadsPipeline.tsx. Réservé au propriétaire de la
@@ -87,6 +88,32 @@ export async function updatePrequalStatus(id: string, status: string): Promise<{
     return {};
   } catch (e) {
     console.error("updatePrequalStatus error:", e);
+    return { error: "Erreur inattendue." };
+  }
+}
+
+// Prochaine action datée d'un lead (chantier Notion 48, migration 20261216b).
+export async function updateLeadNextAction(leadId: string, action: string, on: string | null): Promise<{ error?: string }> {
+  const guard = await requirePlatformOwner();
+  if (!guard.ok) return { error: guard.error };
+
+  const trimmed = action.trim();
+  if (trimmed.length > 200) return { error: "Action trop longue (200 caractères max)." };
+  if (on && !validNextActionDate(on)) return { error: "Date invalide." };
+
+  try {
+    const { error } = await createAdminClient()
+      .from("leads")
+      .update({ next_action: trimmed || null, next_action_on: trimmed ? on : null })
+      .eq("id", leadId);
+    if (error) {
+      if (/next_action/.test(error.message)) return { error: "Migration 20261216b_leads_next_action.sql à exécuter dans Supabase." };
+      return { error: "Erreur lors de l'enregistrement." };
+    }
+    revalidatePath("/dashboard/coach/admin/leads");
+    return {};
+  } catch (e) {
+    console.error("updateLeadNextAction error:", e);
     return { error: "Erreur inattendue." };
   }
 }
