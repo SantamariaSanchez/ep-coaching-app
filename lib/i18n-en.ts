@@ -5961,6 +5961,8 @@ export const EN: Record<string, string> = {
   "Recopie la durée et le score de ta bague. Rien d'autre à saisir.": "Copy the duration and score from your ring. Nothing else to enter.",
   "Ton coach a modifié ton plan": "Your coach updated your plan",
   "OK, compris": "OK, got it",
+  "Remplacer un aliment": "Swap a food",
+  "Avec tes remplacements :": "With your swaps:",
   "Rien à calculer pour l'instant": "Nothing to calculate yet",
   "portions": "servings",
   "portion": "serving",

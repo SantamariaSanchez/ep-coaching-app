@@ -35,7 +35,8 @@ import MealCreatorWizard from "@/components/recipes/MealCreatorWizard";
 import { MACRO_PROFILE_LABELS, type MacroProfile } from "@/lib/meal-creator";
 import { todayInParis } from "@/lib/dates";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
-import { nutritionSource, NUTRITION_SOURCE_LABEL } from "@/lib/recipe-nutrition";
+import { nutritionSource, NUTRITION_SOURCE_LABEL, applySwaps, totalsOf, type FoodUse } from "@/lib/recipe-nutrition";
+import { similarFoods } from "@/lib/nutrition-engine";
 
 // Le créateur de repas connaît le créneau food_logs (breakfast/lunch/...)
 // alors que les recettes utilisent leur propre typage MealType
@@ -205,6 +206,7 @@ function RecipeCard({
   locked,
   recommended,
   onLogToday,
+  foods = [],
 }: {
   recipe: DisplayRecipe;
   expanded: boolean;
@@ -219,9 +221,18 @@ function RecipeCard({
   locked: boolean;
   recommended: boolean;
   /** Fourni + recipe.foodsUsed non vide = bouton "Loguer aujourd'hui" affiché. */
-  onLogToday?: () => Promise<{ error?: string }>;
+  onLogToday?: (uses?: FoodUse[]) => Promise<{ error?: string }>;
+  /** Base d'aliments : active les remplacements sur les recettes aux aliments réels. */
+  foods?: Food[];
 }) {
   const tr = useT();
+  const [swaps, setSwaps] = useState<Record<number, FoodUse>>({});
+  const [swapOpen, setSwapOpen] = useState<number | null>(null);
+  const baseUses = recipe.foodsUsed ?? [];
+  const uses = applySwaps(baseUses, swaps);
+  const swapped = Object.keys(swaps).length > 0;
+  const swappedTotals = swapped ? totalsOf(uses, foods) : null;
+  const foodById = (id: string) => foods.find((f) => f.id === id);
   const [logging, setLogging] = useState(false);
   const [portions, setPortions] = useState(1);
   const [logged, setLogged] = useState(false);
@@ -231,7 +242,7 @@ function RecipeCard({
     if (!onLogToday || logging) return;
     setLogging(true);
     setLogError(null);
-    const result = await onLogToday();
+    const result = await onLogToday(swapped ? uses : undefined);
     setLogging(false);
     if (result.error) {
       setLogError(result.error);
@@ -421,6 +432,63 @@ function RecipeCard({
               </ol>
             </div>
           </div>
+
+          {baseUses.length > 0 && foods.length > 0 && (
+            <div className="mt-3 pt-3 border-t border-(--ep-line)/10" onClick={(e) => e.stopPropagation()}>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5">{tr("Remplacer un aliment")}</p>
+              <ul className="space-y-1">
+                {uses.map((u, i) => {
+                  const f = foodById(u.food_id);
+                  if (!f) return null;
+                  const options = swapOpen === i ? similarFoods(foodById(baseUses[i].food_id) ?? f, baseUses[i].grams, foods, 5) : [];
+                  return (
+                    <li key={i} className="text-xs text-(--ep-ink)/65">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSwapOpen(swapOpen === i ? null : i)}
+                          className={`text-left flex-1 min-h-[32px] ${swaps[i] ? "text-(--ep-accent)" : ""}`}
+                        >
+                          {Math.round(u.grams * portions)} g · {f.name}
+                        </button>
+                        {swaps[i] && (
+                          <button
+                            type="button"
+                            onClick={() => setSwaps((prev) => { const n = { ...prev }; delete n[i]; return n; })}
+                            className="text-[10px] text-(--ep-ink)/40 hover:text-(--ep-accent)"
+                          >
+                            {tr("Annuler")}
+                          </button>
+                        )}
+                      </div>
+                      {options.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mt-1 mb-1">
+                          {options.map((o) => (
+                            <button
+                              key={o.food.id}
+                              type="button"
+                              onClick={() => {
+                                setSwaps((prev) => ({ ...prev, [i]: { food_id: o.food.id, grams: o.grams } }));
+                                setSwapOpen(null);
+                              }}
+                              className="px-2.5 py-1 rounded-full text-[11px] border border-(--ep-line)/25 bg-(--ep-s2) hover:border-(--ep-accent)/60"
+                            >
+                              {o.grams} g {o.food.name}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              {swappedTotals && (
+                <p className="text-[10px] font-bold text-(--ep-strong) mt-1.5">
+                  {tr("Avec tes remplacements :")}{" "}{swappedTotals.kcal * portions}{" "}{tr("kcal")} · P {swappedTotals.protein * portions}g · G {swappedTotals.carbs * portions}g · L {swappedTotals.fat * portions}g
+                </p>
+              )}
+            </div>
+          )}
 
           {recipe.tip && (
             <p className="text-xs text-(--ep-ink)/45 italic mt-3 pt-3 border-t border-(--ep-line)/10">
@@ -697,8 +765,9 @@ export default function RecipesClient({
   // au journal alimentaire d'aujourd'hui — en parallèle, un seul log par
   // ingrédient plutôt qu'une entrée "recette" agrégée : cohérent avec le
   // reste du suivi, qui logue toujours au niveau aliment.
-  async function handleLogRecipeToday(recipe: DisplayRecipe): Promise<{ error?: string }> {
-    if (!addFoodLog || !recipe.foodsUsed || recipe.foodsUsed.length === 0) return {};
+  async function handleLogRecipeToday(recipe: DisplayRecipe, override?: FoodUse[]): Promise<{ error?: string }> {
+    const uses = override ?? recipe.foodsUsed;
+    if (!addFoodLog || !uses || uses.length === 0) return {};
     // MASTERCLASS.md Axe L : UTC, pas Paris — entre minuit et 1h/2h du
     // matin, ça loguait la recette sous la date d'HIER (loggedAt), donc
     // invisible dans le suivi du jour (ClientNutritionView reçoit son
@@ -707,7 +776,7 @@ export default function RecipesClient({
     const today = todayInParis();
     const slot = MEAL_TO_SLOT[recipe.meal];
     const results = await Promise.all(
-      recipe.foodsUsed.map(({ food_id, grams }): Promise<{ id?: string; error?: string }> => {
+      uses.map(({ food_id, grams }): Promise<{ id?: string; error?: string }> => {
         const food = foods.find((f) => f.id === food_id);
         if (!food) return Promise.resolve({});
         const n = calculateNutrients(food, grams);
@@ -968,7 +1037,8 @@ export default function RecipesClient({
                   }
                   locked={!!r.exclusive && !recipesUnlocked}
                   recommended={isRecommended(r)}
-                  onLogToday={!isCoach && addFoodLog ? () => handleLogRecipeToday(r) : undefined}
+                  onLogToday={!isCoach && addFoodLog ? (uses) => handleLogRecipeToday(r, uses) : undefined}
+                  foods={foods}
                 />
               ))}
             </div>

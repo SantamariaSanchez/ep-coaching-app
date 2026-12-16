@@ -52,3 +52,15 @@ test("provenance des valeurs", () => {
   assert.equal(nutritionSource({ isCommunity: true, foodsUsed: null }), "auteur");
   assert.equal(nutritionSource({ isCommunity: false, foodsUsed: null }), "coach");
 });
+
+import { applySwaps, totalsOf } from "../recipe-nutrition";
+
+test("remplacement : seule la ligne choisie change, total recalculé, aliment inconnu → null", () => {
+  const base = [{ food_id: "poulet", grams: 100 }, { food_id: "riz", grams: 150 }];
+  const swapped = applySwaps(base, { 1: { food_id: "riz-cru", grams: 55 } });
+  assert.deepEqual(swapped, [{ food_id: "poulet", grams: 100 }, { food_id: "riz-cru", grams: 55 }]);
+  assert.equal(base[1].food_id, "riz");
+  assert.equal(totalsOf(base, FOODS)?.kcal, 110 + 195);
+  assert.equal(totalsOf(swapped, FOODS)?.kcal, Math.round(110 + 192.5));
+  assert.equal(totalsOf([{ food_id: "inconnu", grams: 10 }], FOODS), null);
+});

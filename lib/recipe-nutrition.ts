@@ -143,3 +143,33 @@ export const NUTRITION_SOURCE_LABEL: Record<NutritionSource, string> = {
   auteur: "Valeurs indiquées par l'auteur",
   coach: "Valeurs de la fiche EP Coaching",
 };
+
+// ── Remplacements (lot Recettes, 16/12/2026) ─────────────────────────────
+// Sur une recette dont on connaît les aliments réels, la personne remplace
+// un aliment par un équivalent (même famille, quantité équivalente calculée
+// par lib/nutrition-engine). Rien n'est réécrit en base : la recette reste
+// celle de l'auteur, seul l'affichage et le log du jour changent.
+
+export type FoodUse = { food_id: string; grams: number };
+
+export function applySwaps(base: FoodUse[], swaps: Record<number, FoodUse>): FoodUse[] {
+  return base.map((u, i) => swaps[i] ?? u);
+}
+
+/** Total d'une liste d'aliments réels ; null si un aliment est introuvable dans la base (pas de chiffre inventé). */
+export function totalsOf<F extends Per100Food>(
+  uses: FoodUse[],
+  foods: F[]
+): { kcal: number; protein: number; carbs: number; fat: number } | null {
+  let kcal = 0, protein = 0, carbs = 0, fat = 0;
+  for (const u of uses) {
+    const f = foods.find((x) => x.id === u.food_id);
+    if (!f) return null;
+    const m = macrosFor(f, u.grams);
+    kcal += m.calories;
+    protein += m.proteins;
+    carbs += m.carbs;
+    fat += m.fats;
+  }
+  return { kcal: Math.round(kcal), protein: Math.round(protein), carbs: Math.round(carbs), fat: Math.round(fat) };
+}
