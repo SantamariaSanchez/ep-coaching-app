@@ -19,6 +19,9 @@ export const SOURCES: Record<string, string> = {
   email: "brevo",
   brevo: "brevo",
   whatsapp: "whatsapp",
+  // Site vitrine (GitHub Pages) : ses boutons d'audit passent par /s/site/audit
+  // pour que les clics venus du site soient comptés (16/12/2026).
+  site: "site",
 };
 
 /** Cible interne sûre (jamais un autre site), avec la source ajoutée ; null si la source est inconnue. */
@@ -52,6 +55,6 @@ export function auditRedirect(source: string): string | null {
   if (!src) return null;
   const url = new URL(AUDIT_BOOKING_URL);
   url.searchParams.set("utm_source", src);
-  url.searchParams.set("utm_medium", "bio");
+  url.searchParams.set("utm_medium", src === "site" ? "site" : "bio");
   return url.toString();
 }

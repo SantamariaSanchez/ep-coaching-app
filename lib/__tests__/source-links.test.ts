@@ -23,3 +23,7 @@ test("lien de bio vers l'audit : Calendly avec la source", () => {
   assert.equal(auditRedirect("ig"), "https://calendly.com/peccoux-manu/audit-strategique?utm_source=instagram&utm_medium=bio");
   assert.equal(auditRedirect("inconnu"), null);
 });
+
+test("site vitrine : clic d'audit compté, origine « site » gardée dans Calendly", () => {
+  assert.equal(auditRedirect("site"), "https://calendly.com/peccoux-manu/audit-strategique?utm_source=site&utm_medium=site");
+});
