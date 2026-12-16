@@ -100,7 +100,7 @@ export default function YoutubeStudio({ script, onPatch }: { script: CoachScript
     onPatch({ ...(patch.title !== undefined ? { title: patch.title } : {}), ...(patch.caption !== undefined ? { instagram_caption: patch.caption } : {}) });
   }
 
-  const analysis = useMemo(() => (open ? analyzeYoutubeScript({ content: script.content, durationSec: script.duration_seconds }) : null), [open, script.content, script.duration_seconds]);
+  const analysis = useMemo(() => (open ? analyzeYoutubeScript({ content: script.content, durationSec: script.duration_seconds, title: script.title }) : null), [open, script.content, script.duration_seconds, script.title]);
 
   return (
     <div style={{ marginTop: 10, border: `1px solid ${ink(0.1)}`, borderRadius: 10, background: "rgba(var(--ep-shade-rgb),0.25)" }}>

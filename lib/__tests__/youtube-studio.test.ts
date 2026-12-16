@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   YT_LINKS, analyzeYoutubeScript, buildVideoBlueprint, buildYoutubeDescription, checkDescription, cleanVideoPlan, clipHooks,
-  deriveClips, generateTitles, scoreTitle, thumbnailIdeas, thumbnailTextOptions, YT_STRUCTURES, CLIP_CTA,
+  deriveClips, generateTitles, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA,
 } from "../youtube-studio";
 
 const filler = (n: number, seed = "mot") => Array.from({ length: n }, (_, i) => `${seed}${i % 7}`).join(" ");
@@ -140,4 +140,28 @@ test("titre : les titres de référence d'Emmanuel tiennent le moule", () => {
   const gen = generateTitles({ pain: "tu es en déficit", mistake: "la surcharge progressive" });
   assert.ok(gen.some((x) => /^Tu es en déficit mais .+\? Voici ce qui te bloque$/.test(x.text)));
   assert.ok(gen.every((x) => !/\b(lien en bio|bio|profil|balance|carnet|plateau)\b/i.test(x.text)));
+});
+
+test("analyse : l'ouverture doit confirmer le sujet du titre", () => {
+  const ok = analyzeYoutubeScript({ content: script(), durationSec: 720, title: "Tes abdos tous les soirs ne font pas partir ton ventre" });
+  assert.equal(ok.checks.find((c) => c.id === "title_opening")!.ok, true);
+  const ko = analyzeYoutubeScript({ content: script(), durationSec: 720, title: "Le sommeil et ta récupération musculaire" });
+  const c = ko.checks.find((x) => x.id === "title_opening")!;
+  assert.equal(c.ok, false);
+  assert.match(c.detail, /sommeil|recuperation/);
+  assert.equal(analyzeYoutubeScript({ content: script(), durationSec: 720 }).checks.some((x) => x.id === "title_opening"), false);
+});
+
+test("analyse : valeur rapide et exemples dans chaque tiers", () => {
+  const a = analyzeYoutubeScript({ content: script(), durationSec: 720 });
+  assert.equal(a.checks.find((c) => c.id === "time_to_value")!.ok, true);
+  const words = (n: number) => Array.from({ length: n }, () => "blabla").join(" ");
+  const flat = `Tu te poses une question. ${words(400)}\n\n${words(400)}\n\n${words(400)}`;
+  const b = analyzeYoutubeScript({ content: flat, durationSec: 720 });
+  assert.equal(b.checks.find((c) => c.id === "time_to_value")!.ok, false);
+  assert.equal(b.checks.find((c) => c.id === "examples")!.ok, false);
+});
+
+test("titleKeywords : garde les mots porteurs sans accents", () => {
+  assert.deepEqual(titleKeywords("Pourquoi ta récupération bloque tes progrès"), ["recuperation", "bloque", "progres"]);
 });

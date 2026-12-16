@@ -161,7 +161,7 @@ export async function callYoutubeTool(ownerId: string, role: Role, name: string,
     case "analyser_script_youtube": {
       const script = await findScript(ownerId, str(args.script, 200));
       if (!script) return text("Script introuvable dans ton Studio. Utilise mes_scripts pour voir les identifiants.");
-      const a = analyzeYoutubeScript({ content: script.content, durationSec: script.duration_seconds });
+      const a = analyzeYoutubeScript({ content: script.content, durationSec: script.duration_seconds, title: script.title });
       const desc = checkDescription(script.instagram_caption).filter((d) => !d.ok);
       return text([
         `« ${script.title} » : ${a.passed}/${a.total} points tenus · ${a.words} mots · ${a.minutes} min · plus longue durée sans relance ${fmtTime(a.longestGapSec)}`,

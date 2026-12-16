@@ -607,7 +607,20 @@ function toParas(content: string): Para[] {
 }
 
 /** Audit complet d'un script YouTube : rétention, structure, règles de marque. */
-export function analyzeYoutubeScript(input: { content: string | null | undefined; durationSec?: number | null }): ScriptAnalysis {
+/** Mots vides ignorés pour comparer le titre et l'ouverture. */
+const TITLE_STOPWORDS = new Set(["comment", "pourquoi", "quand", "alors", "parce", "toujours", "jamais", "vraiment", "encore", "faire", "faut", "peux", "veux", "cette", "votre", "notre", "leurs", "avant", "après", "apres", "entre", "depuis", "pendant", "aussi", "comme", "quoi", "rien", "tout", "toute", "toutes", "tous", "plus", "moins", "sans", "avec", "dans", "sous", "c'est"]);
+
+/** Mots porteurs d'un titre (5 lettres et plus, hors mots vides), sans accents ni majuscules. */
+export function titleKeywords(title: string): string[] {
+  const norm = title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const words = norm.split(/[^a-z0-9']+/).map((w) => w.replace(/^[a-z]'/, "")).filter((w) => w.length >= 5 && !TITLE_STOPWORDS.has(w));
+  return Array.from(new Set(words));
+}
+
+/** Un élément concret : un nombre, un exemple, une situation à imaginer. */
+const CONCRETE_RE = /\d|par exemple|imagine|prenons|concr[èe]tement|exemple :|\b(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|vingt|trente|cent|mille)\s+(?:kilos?|grammes?|calories?|s[ée]ries?|s[ée]ances?|minutes?|pas|jours?|semaines?|mois|r[ée]p[ée]titions?|repas)/i;
+
+export function analyzeYoutubeScript(input: { content: string | null | undefined; durationSec?: number | null; title?: string | null }): ScriptAnalysis {
   const content = (input.content ?? "").trim();
   const paras = toParas(content);
   const words = paras.reduce((n, p) => n + p.words, 0);
@@ -624,6 +637,21 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
 
   // 1. Hook
   add("hook_open", "Ouverture sur une douleur ou une question, pas sur une formule d'accueil", !BANNED_OPENINGS.test(openingPara), BANNED_OPENINGS.test(openingPara) ? "Ouvre sur la douleur du spectateur, jamais « salut », « aujourd'hui » ou ta présentation." : "", 12);
+
+  // 1 bis. Le titre est confirmé tout de suite (doctrine créateur : la promesse
+  // du titre et de la miniature doit être confirmée dès les premières secondes).
+  const title = (input.title ?? "").trim();
+  if (title) {
+    const keys = titleKeywords(title);
+    const opening30 = textBetween(0, Math.round(30 * WORDS_PER_SECOND)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const hit = keys.length === 0 || keys.some((k) => opening30.includes(k.slice(0, Math.max(5, k.length - 2))));
+    add("title_opening", "L'ouverture confirme le sujet du titre dans les 30 premières secondes", hit, hit ? "" : `Le titre parle de « ${keys.slice(0, 3).join(", ")} » mais l'ouverture n'en dit rien : reprends le sujet du titre dès la première phrase.`, 10);
+  }
+
+  // 1 ter. Valeur rapide : un premier élément concret avant 2 minutes (Evan, time-to-value).
+  const firstConcrete = paras.find((p) => CONCRETE_RE.test(p.text));
+  const firstConcreteSec = firstConcrete ? Math.round(firstConcrete.startWord / WORDS_PER_SECOND) : Infinity;
+  add("time_to_value", "Un premier élément concret (chiffre, exemple) avant 2 minutes", firstConcreteSec <= 120, firstConcreteSec <= 120 ? "" : "Donne un premier exemple ou un chiffre vérifiable plus tôt : le spectateur doit sentir la valeur vite.", 8);
 
   // 2. Promesse + plan dans les 90 premières secondes
   const early = textBetween(0, Math.round(90 * WORDS_PER_SECOND));
@@ -653,6 +681,13 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
   }
   const longestSec = Math.round(longest / WORDS_PER_SECOND);
   add("relances", "Une relance au moins toutes les 3 minutes", longestSec <= 180, longestSec > 180 ? `Plus longue stretch sans relance : ${fmtTime(longestSec)}. Ajoute un « regarde bien », un « retiens ça » ou une transition qui donne envie.` : "", 14);
+
+  // 5 bis. Des exemples concrets dans chaque tiers de la vidéo (doctrine : détails observables).
+  if (words >= 600) {
+    const thirds = [[0, 1 / 3], [1 / 3, 2 / 3], [2 / 3, 1]].map(([a, b]) => CONCRETE_RE.test(textBetween(wordsAt(a), wordsAt(b))));
+    const missing = ["le début", "le milieu", "la fin"].filter((_, i) => !thirds[i]);
+    add("examples", "Des exemples concrets dans chaque tiers de la vidéo", missing.length === 0, missing.length ? `Pas d'exemple ni de chiffre dans ${missing.join(" et ")} : ajoute une situation précise ou un calcul vérifiable.` : "", 8);
+  }
 
   // 6. Récap et fin
   add("recap", "Récapitulatif (« donc si je devais récapituler »)", /r[ée]capitul|si tu ne retiens qu'une chose|si tu dois retenir|en r[ée]sum[ée]/i.test(textBetween(wordsAt(0.7), words)), "Une phrase par partie, puis la phrase règle.", 6);
@@ -867,7 +902,7 @@ export function autoChecklist(input: { title: string; description: string | null
   if (input.plan.thumbA && input.plan.thumbB) auto.miniature_ab = true;
   const desc = checkDescription(input.description);
   if (desc.filter((d) => d.id !== "hashtags").every((d) => d.ok)) auto.description_collee = true;
-  const a = analyzeYoutubeScript({ content: input.content });
+  const a = analyzeYoutubeScript({ content: input.content, title: input.title });
   if (a.checks.find((c) => c.id === "loop_close")?.ok && a.checks.find((c) => c.id === "relances")?.ok) auto.relances_filmees = true;
   return auto;
 }
