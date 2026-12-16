@@ -107,9 +107,18 @@ export default function WeeklyReviewReflection({
       setError("Réponds au moins à une question.");
       return;
     }
+    // Enregistrement instantané (16/12/2026) : la revue s'affiche enregistrée
+    // tout de suite. Le brouillon local n'est effacé qu'après confirmation du
+    // serveur ; en cas d'échec, on revient au formulaire rempli avec l'erreur.
+    const previous = savedVersion;
+    const sent = { answers, mood };
+    setSavedVersion(sent);
+    setEditing(false);
     startTransition(async () => {
-      const res = await safeAction(() => saveWeeklyReflection({ weekStart, answers, mood }));
+      const res = await safeAction(() => saveWeeklyReflection({ weekStart, answers: sent.answers, mood: sent.mood }));
       if (res.error) {
+        setSavedVersion(previous);
+        setEditing(true);
         setError(res.error);
         return;
       }
@@ -118,8 +127,6 @@ export default function WeeklyReviewReflection({
       } catch {
         // Brouillon orphelin sans conséquence : il est ignoré dès qu'une revue existe.
       }
-      setSavedVersion({ answers, mood });
-      setEditing(false);
     });
   }
 
@@ -229,7 +236,7 @@ export default function WeeklyReviewReflection({
 
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={submit} disabled={pending} className="ep-btn-primary">
-            {pending ? t("Enregistrement...") : hasSaved ? t("Mettre à jour ma revue") : t("Enregistrer ma revue")}
+            {hasSaved ? t("Mettre à jour ma revue") : t("Enregistrer ma revue")}
           </button>
           {hasSaved && (
             <button

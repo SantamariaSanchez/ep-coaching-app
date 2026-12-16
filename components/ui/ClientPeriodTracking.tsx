@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Plus, Trash2, Droplet } from "lucide-react";
 import type { PeriodLog, CycleStats } from "@/utils/period-tracking";
 import { PERIOD_SYMPTOMS } from "@/lib/period-input";
@@ -44,9 +44,12 @@ export default function ClientPeriodTracking({
   // MASTERCLASS.md Axe E : resynchronise depuis le serveur quand
   // initialLogs change (même piège que todayLogs dans ClientNutritionView —
   // useState ne reprend jamais un nouveau prop après le premier rendu).
-  useEffect(() => {
+  // Ajustement pendant le rendu (recommandé par React) plutôt qu'un effet.
+  const [syncedLogs, setSyncedLogs] = useState(initialLogs);
+  if (syncedLogs !== initialLogs) {
+    setSyncedLogs(initialLogs);
     setLogs(initialLogs);
-  }, [initialLogs]);
+  }
   const [showForm, setShowForm] = useState(false);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -70,33 +73,45 @@ export default function ClientPeriodTracking({
       setError("Indique au moins la date de début.");
       return;
     }
-    setSaving(true);
+    // Enregistrement instantané (16/12/2026) : le cycle apparaît tout de suite,
+    // le serveur confirme en arrière-plan ; en cas d'échec, la ligne disparaît
+    // et le formulaire revient rempli avec l'erreur.
     setError(null);
-    const res = await addPeriodLog(clientId, {
-      start_date: startDate,
-      end_date: endDate || null,
-      flow: flow || null,
-      symptoms: [...symptoms],
-      notes: notes.trim() || null,
-    });
-    setSaving(false);
-    if (res.error) {
-      setError(res.error);
-      return;
-    }
-    setLogs((prev) => [
-      { id: res.id ?? `tmp-${Date.now()}`, client_id: clientId, start_date: startDate, end_date: endDate || null, flow: (flow || null) as PeriodLog["flow"], symptoms: [...symptoms], notes: notes.trim() || null, created_at: new Date().toISOString() },
-      ...prev,
-    ].sort((a, b) => b.start_date.localeCompare(a.start_date)));
+    const draft = { startDate, endDate, flow, symptoms: new Set(symptoms), notes };
+    const tmpId = `tmp-${Date.now()}`;
+    const entry: PeriodLog = { id: tmpId, client_id: clientId, start_date: startDate, end_date: endDate || null, flow: (flow || null) as PeriodLog["flow"], symptoms: [...symptoms], notes: notes.trim() || null, created_at: new Date().toISOString() };
+    setLogs((prev) => [entry, ...prev].sort((a, b) => b.start_date.localeCompare(a.start_date)));
     setStartDate("");
     setEndDate("");
     setFlow("");
     setSymptoms(new Set());
     setNotes("");
     setShowForm(false);
+    setSaving(true);
+    const res = await addPeriodLog(clientId, {
+      start_date: entry.start_date,
+      end_date: entry.end_date,
+      flow: entry.flow,
+      symptoms: entry.symptoms,
+      notes: entry.notes,
+    });
+    setSaving(false);
+    if (res.error) {
+      setLogs((prev) => prev.filter((l) => l.id !== tmpId));
+      setStartDate(draft.startDate);
+      setEndDate(draft.endDate);
+      setFlow(draft.flow);
+      setSymptoms(draft.symptoms);
+      setNotes(draft.notes);
+      setShowForm(true);
+      setError(res.error);
+      return;
+    }
+    if (res.id) setLogs((prev) => prev.map((l) => (l.id === tmpId ? { ...l, id: res.id as string } : l)));
   }
 
   async function handleDelete(logId: string) {
+    if (logId.startsWith("tmp-")) return; // encore en cours d'enregistrement
     const removed = logs.find((l) => l.id === logId);
     setLogs((prev) => prev.filter((l) => l.id !== logId));
     const res = await deletePeriodLog(clientId, logId);
@@ -193,7 +208,7 @@ export default function ClientPeriodTracking({
               disabled={saving}
               className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest rounded-lg py-2.5 transition-colors"
             >
-              {saving ? t("Enregistrement…") : t("Enregistrer")}
+              {t("Enregistrer")}
             </button>
           </div>
         </div>

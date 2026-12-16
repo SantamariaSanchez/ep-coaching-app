@@ -34,7 +34,10 @@ export default function ProfileEditor({
   const [isPending, startTransition] = useTransition();
 
   function handleSave() {
-    setStatus("idle");
+    // Retour immédiat (16/12/2026) : « Profil mis à jour » s'affiche tout de
+    // suite ; les champs restent remplis, donc un échec serveur ne perd rien
+    // et remplace le message par l'erreur.
+    setStatus("success");
     startTransition(async () => {
       const result = await safeAction(() => updateMyProfile({
         full_name: name,
@@ -47,7 +50,6 @@ export default function ProfileEditor({
         setStatus("error");
         setErrorMsg(result.error);
       } else {
-        setStatus("success");
         router.refresh();
         setTimeout(() => setStatus("idle"), 2500);
       }
@@ -159,7 +161,7 @@ export default function ProfileEditor({
         disabled={isPending}
         className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors mt-4"
       >
-        {isPending ? t("Enregistrement…") : t("Enregistrer")}
+        {t("Enregistrer")}
       </button>
 
       {status === "success" && (
