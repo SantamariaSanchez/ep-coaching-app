@@ -25,3 +25,32 @@ test("prochaine action : date au format AAAA-MM-JJ uniquement", () => {
   assert.equal(validNextActionDate("20/12/2026"), false);
   assert.equal(validNextActionDate("2026-13-45"), false);
 });
+
+test("rappel du matin : actions du jour et leads immobiles, sans doublon", async () => {
+  const { leadMorningReminder } = await import("../lead-next-action");
+  const now = new Date("2026-12-16T07:00:00Z");
+  const base = { created_at: "2026-12-01T00:00:00Z", status_updated_at: "2026-12-05T00:00:00Z" };
+  const leads = [
+    { ...base, status: "contacte" as const, next_action: "Appeler Léa", next_action_on: "2026-12-16" },
+    { ...base, status: "interesse" as const, next_action: "Relancer", next_action_on: "2026-12-14" },
+    { ...base, status: "contacte" as const, next_action: "Plus tard", next_action_on: "2026-12-20" },
+    { ...base, status: "contacte" as const, next_action: null, next_action_on: null },
+    { ...base, status: "perdu" as const, next_action: "x", next_action_on: "2026-12-10" },
+  ];
+  const r = leadMorningReminder(leads, "2026-12-16", now);
+  assert.equal(r?.due.length, 2);
+  assert.equal(r?.stale.length, 1);
+  assert.equal(r?.title, "2 actions prévues aujourd'hui · 1 lead à relancer");
+  assert.match(r!.body, /Appeler Léa/);
+});
+
+test("rappel du matin : rien à faire, aucun rappel", async () => {
+  const { leadMorningReminder } = await import("../lead-next-action");
+  const now = new Date("2026-12-16T07:00:00Z");
+  const r = leadMorningReminder(
+    [{ status: "contacte" as const, next_action: "Plus tard", next_action_on: "2026-12-20", created_at: "2026-12-01T00:00:00Z", status_updated_at: "2026-12-01T00:00:00Z" }],
+    "2026-12-16",
+    now,
+  );
+  assert.equal(r, null);
+});

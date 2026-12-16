@@ -2,7 +2,9 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { sendCoachAgentCheckin } from "@/lib/coach-agent-checkin";
 import { runHeadCoachAudit } from "@/lib/head-coach-audit";
 import { relanceQuietClients } from "@/lib/quiet-client-relance";
-import { followUpReminder, leadsToFollowUp } from "@/lib/lead-followup";
+import { FOLLOW_UP_DAYS } from "@/lib/lead-followup";
+import { leadMorningReminder, type MorningLead } from "@/lib/lead-next-action";
+import { parisToday } from "@/lib/staff-stages";
 import { notifyFounderNow } from "@/lib/admin-notify";
 
 // Assistant coach réellement récurrent (Axe 10, VISION.md — demande
@@ -47,19 +49,19 @@ export async function runCoachAssistantSweep(): Promise<CoachAssistantSweepResul
     errors: [],
   };
 
-  // 0. Leads à relancer (16/12/2026) : un rappel par matin au fondateur,
-  // seulement s'il y a au moins un lead contacté/intéressé sans nouvelles
-  // depuis FOLLOW_UP_DAYS jours. Rien ne part au lead tout seul.
+  // 0. Leads (16/12/2026, suite intégrée : automatisations CRM) : un rappel
+  // par matin au fondateur avec les actions planifiées arrivées à échéance
+  // et les leads contactés/intéressés immobiles sans action planifiée.
+  // Rien ne part au lead tout seul.
   try {
     const { data: openLeads } = await admin
       .from("leads")
-      .select("status, created_at, status_updated_at")
-      .in("status", ["contacte", "interesse"])
+      .select("status, created_at, status_updated_at, next_action, next_action_on")
+      .in("status", ["nouveau", "contacte", "interesse"])
       .limit(1000);
-    const due = leadsToFollowUp((openLeads ?? []) as { status: string | null; created_at: string; status_updated_at: string | null }[], new Date());
-    result.leadsToFollowUp = due.length;
-    const reminder = followUpReminder(due.length);
-    if (reminder) await notifyFounderNow(reminder);
+    const reminder = leadMorningReminder((openLeads ?? []) as MorningLead[], parisToday(), new Date(), FOLLOW_UP_DAYS);
+    result.leadsToFollowUp = reminder ? reminder.due.length + reminder.stale.length : 0;
+    if (reminder) await notifyFounderNow({ title: reminder.title, body: reminder.body, url: reminder.url });
   } catch (e) {
     console.error("runCoachAssistantSweep leads follow-up error:", e);
     result.errors.push("leads-follow-up");

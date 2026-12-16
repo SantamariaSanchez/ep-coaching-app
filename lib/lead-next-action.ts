@@ -42,3 +42,39 @@ export function needsNextAction(l: NextActionLead): boolean {
 export function validNextActionDate(v: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(new Date(`${v}T12:00:00Z`).getTime());
 }
+
+export interface MorningLead extends NextActionLead {
+  created_at: string;
+  status_updated_at: string | null;
+}
+
+/**
+ * Rappel du matin au fondateur (suite intégrée, CRM : automatisations).
+ * Réunit les actions planifiées arrivées à échéance et les leads restés
+ * immobiles sans action planifiée. Une action datée dans le futur fait foi :
+ * le lead n'est pas compté « à relancer » avant sa date. null si rien à faire.
+ */
+export function leadMorningReminder<L extends MorningLead>(
+  leads: L[],
+  today: string,
+  now: Date,
+  followUpDays = 3,
+): { title: string; body: string; url: string; due: L[]; stale: L[] } | null {
+  const due = leads.filter((l) => isNextActionDue(l, today));
+  const limit = now.getTime() - followUpDays * 86_400_000;
+  const stale = leads.filter(
+    (l) =>
+      !l.next_action_on &&
+      (l.status === "contacte" || l.status === "interesse") &&
+      new Date(l.status_updated_at ?? l.created_at).getTime() < limit,
+  );
+  if (due.length === 0 && stale.length === 0) return null;
+  const parts: string[] = [];
+  if (due.length) parts.push(due.length === 1 ? "1 action prévue aujourd'hui" : `${due.length} actions prévues aujourd'hui`);
+  if (stale.length) parts.push(stale.length === 1 ? "1 lead à relancer" : `${stale.length} leads à relancer`);
+  const first = due[0]?.next_action?.trim();
+  const body = first
+    ? `Première : « ${first} ». Tout est listé dans Leads, les actions du jour en haut.`
+    : `Sans nouvelles depuis ${followUpDays} jours ou plus. Le message de relance est prêt dans Leads, tu n'as qu'à le relire et l'envoyer.`;
+  return { title: parts.join(" · "), body, url: "/dashboard/coach/admin/leads", due, stale };
+}
