@@ -6,6 +6,7 @@ import { Video, CheckCircle2, Clock, Loader2, X } from "lucide-react";
 import { createClientSupabase } from "@/lib/supabase-client";
 import type { ExerciseCorrectionResolved, VideoAnnotation } from "@/utils/corrections";
 import EmbeddedVideo from "@/components/ui/EmbeddedVideo";
+import { correctionFeedbackTemplate, hasEmptyTemplatePart } from "@/lib/correction-feedback";
 
 type ActionState = { error?: string; success?: boolean } | null;
 
@@ -126,6 +127,7 @@ function ReplyForm({
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [annotations, setAnnotations] = useState<VideoAnnotation[]>(correction.video_annotations ?? []);
+  const [feedback, setFeedback] = useState("");
 
   function addAnnotation(timestampSeconds: number, note: string) {
     setAnnotations((prev) => [...prev, { timestamp_seconds: timestampSeconds, note }].sort((a, b) => a.timestamp_seconds - b.timestamp_seconds));
@@ -185,11 +187,24 @@ function ReplyForm({
 
       <textarea
         name="coach_feedback"
-        rows={3}
+        rows={feedback.includes("\n") ? 7 : 3}
         required
-        placeholder={tr("Observations sur la technique, corrections à apporter...")} aria-label={tr("Observations sur la technique, corrections à apporter...")}
+        value={feedback}
+        onChange={(e) => setFeedback(e.target.value)}
+        placeholder={tr("Ce qui est bien, le point à travailler, le réglage pour la prochaine séance...")} aria-label={tr("Ce qui est bien, le point à travailler, le réglage pour la prochaine séance...")}
         className="w-full bg-(--ep-s2) border border-(--ep-line)/30 focus:border-(--ep-accent)/60 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder-(--ep-ink)/20 outline-none transition-colors resize-none"
       />
+      {feedback.trim() === "" ? (
+        <button
+          type="button"
+          onClick={() => setFeedback(correctionFeedbackTemplate())}
+          className="text-[11px] font-semibold text-(--ep-accent) hover:underline"
+        >
+          {tr("Utiliser la trame : ce qui est bien, un point, le réglage")}
+        </button>
+      ) : hasEmptyTemplatePart(feedback) ? (
+        <p className="text-[11px] text-amber-400">{tr("Une partie de la trame est encore vide.")}</p>
+      ) : null}
 
       <input type="hidden" name="coach_video_path" value={videoPath ?? ""} />
       <input
