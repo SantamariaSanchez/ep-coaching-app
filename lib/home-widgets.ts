@@ -251,6 +251,8 @@ export interface DeskWidget {
   leadsTotal: number;
   unread: number;
   pendingBilans: number;
+  /** Prochaines actions CRM du jour ou en retard (fondateur seulement). */
+  leadActionsDue: number;
 }
 
 export async function loadDesk(userId: string, isOwner: boolean, includeDemo = false): Promise<DeskWidget | null> {
@@ -268,19 +270,24 @@ export async function loadDesk(userId: string, isOwner: boolean, includeDemo = f
     const fresh = isOwner
       ? admin.from("profiles").select("id", { count: "exact", head: true }).eq("role", "client").not("email", "ilike", DEMO).gte("terms_accepted_at", since)
       : admin.from("profiles").select("id", { count: "exact", head: true }).eq("coach_id", userId).neq("id", userId).not("email", "ilike", DEMO).gte("terms_accepted_at", since);
-    const [m, n, leads, leadsAll, unread, mine] = await Promise.all([
+    const [m, n, leads, leadsAll, unread, mine, leadDue] = await Promise.all([
       members,
       fresh,
       isOwner ? admin.from("leads").select("id", { count: "exact", head: true }).gte("created_at", since) : Promise.resolve({ count: 0 }),
       isOwner ? admin.from("leads").select("id", { count: "exact", head: true }) : Promise.resolve({ count: 0 }),
       admin.from("messages").select("id", { count: "exact", head: true }).eq("receiver_id", userId).eq("is_read", false),
       admin.from("profiles").select("id").eq("coach_id", userId).neq("id", userId).not("email", "ilike", DEMO),
+      // Actions planifiées sur les leads (suite intégrée, CRM) : seulement si
+      // la colonne existe ; une erreur compte 0 au lieu de casser le bureau.
+      isOwner
+        ? admin.from("leads").select("id", { count: "exact", head: true }).in("status", ["nouveau", "contacte", "interesse"]).lte("next_action_on", todayInParis())
+        : Promise.resolve({ count: 0 }),
     ]);
     const ids = ((mine.data ?? []) as { id: string }[]).map((r) => r.id);
     const { count: pending } = ids.length
       ? await admin.from("check_ins").select("id", { count: "exact", head: true }).is("coach_replied_at", null).in("client_id", ids)
       : { count: 0 };
-    return { members: m.count ?? 0, newMembers7: n.count ?? 0, leads7: leads.count ?? 0, leadsTotal: leadsAll.count ?? 0, unread: unread.count ?? 0, pendingBilans: pending ?? 0 };
+    return { members: m.count ?? 0, newMembers7: n.count ?? 0, leads7: leads.count ?? 0, leadsTotal: leadsAll.count ?? 0, unread: unread.count ?? 0, pendingBilans: pending ?? 0, leadActionsDue: leadDue.count ?? 0 };
   });
 }
 

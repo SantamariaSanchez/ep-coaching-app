@@ -5204,6 +5204,7 @@ export const EN: Record<string, string> = {
   "{n} lead(s) en 7 j": "{n} lead(s) in 7 d",
   "{n} au total": "{n} total",
   "{n} bilan(s) à corriger": "{n} check-in(s) to review",
+  "{n} action(s) lead aujourd'hui": "{n} lead action(s) today",
   "scripts prêts à tourner": "scripts ready to film",
   "+{n} aujourd'hui": "+{n} today",
   "{n} à monter": "{n} to edit",

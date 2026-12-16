@@ -402,12 +402,21 @@ export default function LeadsPipeline({
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return leads.filter((l) => {
+    const filtered = leads.filter((l) => {
       if (statusFilter !== "all" && l.status !== statusFilter) return false;
       if (!q) return true;
       const haystack = `${l.email ?? ""} ${l.phone ?? ""} ${l.coach_note ?? ""} ${magnetTitleBySlug[l.lead_magnet_slug] ?? ""} ${originLabelById?.[l.id] ?? ""}`.toLowerCase();
       return fuzzyMatchAny([haystack], q);
     });
+    // Actions du jour ou en retard en haut (la plus ancienne d'abord), le
+    // reste garde l'ordre d'arrivée. Ce que dit le rappel du matin se voit
+    // ici sans chercher.
+    const day = todayInParis();
+    const due = (l: Lead) => (isNextActionDue({ status: l.status, next_action_on: l.next_action_on ?? null }, day) ? l.next_action_on ?? "" : null);
+    return filtered
+      .map((l, i) => ({ l, i, d: due(l) }))
+      .sort((a, b) => (a.d !== null && b.d !== null ? a.d.localeCompare(b.d) || a.i - b.i : a.d !== null ? -1 : b.d !== null ? 1 : a.i - b.i))
+      .map((x) => x.l);
   }, [leads, query, statusFilter, magnetTitleBySlug, originLabelById]);
 
   return (

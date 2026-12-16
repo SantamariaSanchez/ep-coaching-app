@@ -209,7 +209,7 @@ export async function StatsW({ userId, href }: { userId: string; href: string })
 export async function DeskW({ userId, isOwner, includeDemo, href }: { userId: string; isOwner: boolean; includeDemo: boolean; href: string }) {
   const [t, d] = await Promise.all([getT(), loadDesk(userId, isOwner, includeDemo)]);
   if (!d) return null;
-  const todo = d.unread + d.pendingBilans;
+  const todo = d.unread + d.pendingBilans + d.leadActionsDue;
   return (
     <Card href={href} icon={Users} title={t("Clients")} aside={todo ? <span style={{ fontSize: 11, fontWeight: 900, color: "var(--ep-on-accent)", background: "var(--ep-accent)", borderRadius: 99, padding: "1px 7px" }}>{todo}</span> : undefined}>
       <span style={{ display: "block", fontSize: 24, fontWeight: 900, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{fr(d.members)}</span>
@@ -221,6 +221,7 @@ export async function DeskW({ userId, isOwner, includeDemo, href }: { userId: st
         </span>
       )}
       {d.pendingBilans > 0 && <span style={{ ...sub, color: "var(--ep-warn)", fontWeight: 700 }}>{t("{n} bilan(s) à corriger", { n: d.pendingBilans })}</span>}
+      {d.leadActionsDue > 0 && <span style={{ ...sub, color: "var(--ep-warn)", fontWeight: 700 }}>{t("{n} action(s) lead aujourd'hui", { n: d.leadActionsDue })}</span>}
     </Card>
   );
 }
