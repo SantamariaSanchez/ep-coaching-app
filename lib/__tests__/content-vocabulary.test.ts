@@ -62,3 +62,8 @@ test("règles d'écriture : rétention d'un reel (relance, liste annoncée, pré
   assert.match(VOCABULARY_PROMPT_BLOCK, /situation exacte/);
   assert.match(VOCABULARY_PROMPT_BLOCK, /Jamais « abonne-toi »/);
 });
+
+test("règles d'écriture : exemple, geste applicable et longueur de phrases variée", () => {
+  assert.match(VOCABULARY_PROMPT_BLOCK, /appliquer au moins un geste/);
+  assert.match(VOCABULARY_PROMPT_BLOCK, /phrase longue qui explique et une phrase courte/);
+});
