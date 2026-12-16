@@ -19,6 +19,13 @@ export function reelTitleIssues(raw: string): string[] {
   if (len > REEL_TITLE_MAX_CHARS) issues.push(`${len} caractères (une ligne, ${REEL_TITLE_MAX_CHARS} au plus)`);
   if (PUNCT.test(t)) issues.push("ponctuation (aucun point, virgule, point d'interrogation, deux-points ni guillemet)");
   if (/(^|\s)à ton avis\b/i.test(t)) issues.push("« à ton avis » (formule usée)");
+  // Le texte à l'écran se lit en un coup d'œil : des mots qui portent, pas une
+  // phrase. Les connecteurs de phrase le rallongent sans rien dire (méthode
+  // Callaway, transcription « hooks », Dépôt rapide, 16/12/2026 : enseignement
+  // de créateur, pas un fait prouvé). « ou » reste permis : « Leg curl assis ou
+  // allongé » oppose deux choix, c'est le sujet.
+  const connector = t.match(/(?:^|\s)(mais|donc|car|parce que|alors|pourtant|sauf que)(?=\s|$)/i);
+  if (connector) issues.push(`connecteur « ${connector[1].toLowerCase()} » (le titre est une étiquette, pas une phrase)`);
   return issues;
 }
 

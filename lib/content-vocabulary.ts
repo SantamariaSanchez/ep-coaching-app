@@ -179,5 +179,6 @@ export const VOCABULARY_PROMPT_BLOCK = [
   "- Méthode MATRICE : un seul contenu réel lu dans Notion par script, recopié phrase par phrase, seul le sujet change. Si tu ne peux pas dire de quel créateur vient la phrase, réécris-la.",
   "- Cible : filles de 16 à 25 ans qui débutent la muscu et veulent perdre du gras sans culpabiliser.",
   `- Titre d'un reel (texte à l'écran) : une ligne, ${REEL_TITLE_MIN_WORDS} à ${REEL_TITLE_MAX_WORDS} mots, ${REEL_TITLE_MAX_CHARS} caractères au plus, aucune ponctuation (ex. « Ta routine fessiers TikTok »).`,
+  "- Ouverture d'un reel : le sujet et ce qu'elle y gagne (ou ce qu'elle veut éviter), en une phrase courte (quinze mots environ) qu'on ne peut comprendre que d'une façon. Le texte à l'écran, l'ouverture parlée et l'image disent la même chose. Les deux à quatre phrases suivantes confirment tout de suite la promesse de l'ouverture.",
   "- Appel à l'action : reel = faire commenter un numéro de guide ou un mot clé (PROG, DIETE, COACHING, APPLI...) ; YouTube = « le lien est dans la description » ; LinkedIn et Threads = un lien OU une question, jamais les deux.",
 ].join("\n");
