@@ -8,6 +8,15 @@
 /** Préfixes jamais comptés : l'appli connectée, l'API, les étapes techniques. */
 const PRIVATE_PREFIXES = ["/dashboard", "/equipe", "/api", "/onboarding", "/auth/2fa", "/auth/callback", "/auth/oauth", "/auth/reset-password", "/auth/verifier-email", "/g", "/go", "/s"];
 
+// Robots déclarés et outils en ligne de commande (curl, scripts de test) :
+// leurs passages ne sont ni des visites ni des clics de leads (16/12/2026).
+export const BOT_UA_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|curl|wget|python|node-fetch|undici|axios|go-http|playwright|puppeteer/i;
+
+/** Vrai si la requête vient d'un robot ou d'un outil, ou n'a pas d'user-agent. */
+export function isBotUserAgent(ua: string | null | undefined): boolean {
+  return !ua || BOT_UA_RE.test(ua);
+}
+
 export function shouldTrack(path: string): boolean {
   if (!path.startsWith("/") || path.length > 200) return false;
   return !PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));

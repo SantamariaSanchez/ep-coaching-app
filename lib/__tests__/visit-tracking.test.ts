@@ -45,3 +45,12 @@ test("activation : première valeur et retour à J+7 sur la bonne base", () => {
   assert.equal(activationSteps({ members: 0, members_first_value: 0, members_cohort7: 0, members_returned7: 0, coaches: 3, coaches_first_value: 1 })[2].rate, 33.3);
   assert.deepEqual(activationSteps(null), []);
 });
+
+test("robots, curl et scripts de test ne comptent ni comme visite ni comme clic", async () => {
+  const { isBotUserAgent } = await import("../visit-tracking");
+  assert.equal(isBotUserAgent("curl/8.5.0"), true);
+  assert.equal(isBotUserAgent("Mozilla/5.0 HeadlessChrome/120"), true);
+  assert.equal(isBotUserAgent("python-requests/2.31"), true);
+  assert.equal(isBotUserAgent(null), true);
+  assert.equal(isBotUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Instagram 310.0"), false);
+});

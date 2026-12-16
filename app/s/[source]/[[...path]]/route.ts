@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { AUDIT_CLICK_PATH, SOURCES, auditRedirect, isAuditLink, sourceRedirect } from "@/lib/source-links";
 import { createAdminClient } from "@/lib/supabase-admin";
+import { isBotUserAgent } from "@/lib/visit-tracking";
 
 // Liens de bio et de mail suivis : voir lib/source-links.ts.
-const BOT_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse/i;
 
 export async function GET(req: Request, { params }: { params: Promise<{ source: string; path?: string[] }> }) {
   const { source, path } = await params;
@@ -13,7 +13,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ source: 
   if (isAuditLink(path ?? [])) {
     const target = auditRedirect(source);
     if (target) {
-      if (!BOT_RE.test(req.headers.get("user-agent") ?? "")) {
+      if (!isBotUserAgent(req.headers.get("user-agent"))) {
         try {
           await createAdminClient()
             .from("page_visits")
