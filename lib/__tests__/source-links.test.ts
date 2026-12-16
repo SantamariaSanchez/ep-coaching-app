@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { auditRedirect, isAuditLink, sourceRedirect } from "../source-links";
+import { auditRedirect, isAuditLink, sourceRedirect, trackedAuditUrl } from "../source-links";
 
 test("lien de bio : page publique + source", () => {
   assert.equal(sourceRedirect("instagram"), "/?src=instagram");
@@ -31,4 +31,10 @@ test("site vitrine : clic d'audit compté, origine « site » gardée dans Calen
 test("accueil de l'appli : clic d'audit compté, origine « app » gardée dans Calendly", () => {
   assert.equal(auditRedirect("app"), "https://calendly.com/peccoux-manu/audit-strategique?utm_source=app&utm_medium=app");
   assert.equal(auditRedirect("instagram"), "https://calendly.com/peccoux-manu/audit-strategique?utm_source=instagram&utm_medium=bio");
+});
+
+test("lien d'audit absolu suivi, source inconnue ramenée à « site »", () => {
+  assert.equal(trackedAuditUrl("mail"), "https://ep-coaching.vercel.app/s/mail/audit");
+  assert.equal(trackedAuditUrl("youtube"), "https://ep-coaching.vercel.app/s/youtube/audit");
+  assert.equal(trackedAuditUrl("inconnu"), "https://ep-coaching.vercel.app/s/site/audit");
 });

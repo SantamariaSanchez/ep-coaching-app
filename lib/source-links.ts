@@ -61,3 +61,9 @@ export function auditRedirect(source: string): string | null {
   url.searchParams.set("utm_medium", src === "site" || src === "app" ? src : "bio");
   return url.toString();
 }
+
+/** Lien d'audit suivi, absolu, à coller hors de l'appli (mail, description) : le clic est compté. */
+export function trackedAuditUrl(source: string, origin = "https://ep-coaching.vercel.app"): string {
+  const key = SOURCES[source.toLowerCase()] ? source.toLowerCase() : "site";
+  return `${origin}/s/${key}/audit`;
+}

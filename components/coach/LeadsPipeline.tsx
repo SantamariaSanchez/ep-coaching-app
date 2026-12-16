@@ -7,7 +7,7 @@ import { deleteLead } from "@/app/dashboard/coach/admin/leads/actions";
 import type { Lead, LeadStatus } from "@/utils/leads";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import { followUpMessage, isDueForFollowUp, mailtoLink, NEWSLETTER_LEAD_SLUG } from "@/lib/lead-followup";
-import { AUDIT_BOOKING_URL } from "@/lib/source-links";
+import { trackedAuditUrl } from "@/lib/source-links";
 
 // Pipeline de suivi manuel des leads (20260909b/c) : avant, cet écran
 // n'était qu'un journal en lecture seule (email/tel/date), aucune façon de
@@ -121,7 +121,7 @@ function LeadRow({
             )}
             {lead.email && status === lead.status && isDueForFollowUp(lead, new Date()) && (
               <a
-                href={mailtoLink(lead.email, followUpMessage({ coachName, guideTitle: lead.lead_magnet_slug === NEWSLETTER_LEAD_SLUG ? null : magnetTitle, bookingUrl: AUDIT_BOOKING_URL }))}
+                href={mailtoLink(lead.email, followUpMessage({ coachName, guideTitle: lead.lead_magnet_slug === NEWSLETTER_LEAD_SLUG ? null : magnetTitle, bookingUrl: trackedAuditUrl("mail") }))}
                 className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-orange)/15 text-(--ep-orange) border border-(--ep-orange)/35"
               >
                 <Mail size={10} />{" "}{t("Relancer")}
