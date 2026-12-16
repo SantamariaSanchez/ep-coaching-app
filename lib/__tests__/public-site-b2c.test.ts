@@ -38,10 +38,11 @@ for (const file of PUBLIC_FILES) {
   });
 }
 
-test("l'accueil propose l'Audit Stratégique vers le vrai lien Calendly", () => {
+test("l'accueil propose l'Audit Stratégique via le lien suivi /s/app/audit (qui renvoie vers Calendly)", () => {
   const src = read("app/page.tsx");
   assert.match(src, /Audit Stratégique/);
-  assert.match(src, /calendly\.com\/peccoux-manu\/audit-strategique/);
+  assert.match(src, /\/s\/app\/audit/);
+  assert.ok(!/calendly\.com/.test(src), "lien Calendly direct : clic non compté");
 });
 
 test("/carrieres n'est plus indexée ni dans le sitemap", () => {
