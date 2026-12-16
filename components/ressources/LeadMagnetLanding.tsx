@@ -185,7 +185,7 @@ function CaptureForm({
   ctaLabel,
 }: {
   slug: string;
-  submitLead: (slug: string, email: string, phone: string) => Promise<{ error?: string }>;
+  submitLead: (slug: string, email: string, phone: string, newsletterOptIn?: boolean) => Promise<{ error?: string }>;
   onUnlocked: () => void;
   ctaLabel: string;
 }) {
@@ -198,12 +198,15 @@ function CaptureForm({
   const [phone, setPhone] = useState(() => readRememberedContact()?.phone ?? "");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Consentement newsletter distinct du guide (chantier Notion 48) : décoché
+  // par défaut, jamais déduit du téléchargement.
+  const [newsletter, setNewsletter] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
-    const res = await submitLead(slug, email, phone);
+    const res = await submitLead(slug, email, phone, newsletter);
     setSubmitting(false);
     if (res.error) {
       setError(res.error);
@@ -238,6 +241,15 @@ function CaptureForm({
           style={{ paddingLeft: 38 }}
         />
       </div>
+      <label style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 12, lineHeight: 1.4, color: "rgba(var(--ep-ink-rgb),0.7)", cursor: "pointer", padding: "4px 2px", minHeight: 44 }}>
+        <input
+          type="checkbox"
+          checked={newsletter}
+          onChange={(e) => setNewsletter(e.target.checked)}
+          style={{ width: 18, height: 18, marginTop: 1, flexShrink: 0, accentColor: "var(--ep-accent)" }}
+        />
+        <span>{t("Je veux aussi recevoir la newsletter : un email court par jour, désinscription en un clic.")}</span>
+      </label>
       {error && <p style={{ fontSize: 11.5, color: "var(--ep-pink)", margin: 0 }}>{t(error)}</p>}
       <button
         type="submit"
@@ -453,7 +465,7 @@ function QuizFlow({
   relatedMagnets,
 }: {
   magnet: QuizMagnet;
-  submitLead: (slug: string, email: string, phone: string) => Promise<{ error?: string }>;
+  submitLead: (slug: string, email: string, phone: string, newsletterOptIn?: boolean) => Promise<{ error?: string }>;
   // true dès qu'un compte est détecté (voir le composant principal) : un
   // membre de l'appli n'a jamais besoin de laisser email/téléphone, seul un
   // lead qui ne l'est pas encore doit passer par ce formulaire.
@@ -614,7 +626,7 @@ export default function LeadMagnetLanding({
   relatedMagnets = [],
 }: {
   magnet: LeadMagnet;
-  submitLead: (slug: string, email: string, phone: string, origin?: LeadOriginInput | null) => Promise<{ error?: string }>;
+  submitLead: (slug: string, email: string, phone: string, origin?: LeadOriginInput | null, newsletterOptIn?: boolean) => Promise<{ error?: string }>;
   relatedMagnets?: LeadMagnetSummary[];
 }) {
   const t = useT();
@@ -625,7 +637,7 @@ export default function LeadMagnetLanding({
     captureLeadOrigin();
   }, []);
   const submitLeadWithOrigin = useCallback(
-    (slug: string, email: string, phone: string) => submitLead(slug, email, phone, captureLeadOrigin()),
+    (slug: string, email: string, phone: string, newsletterOptIn?: boolean) => submitLead(slug, email, phone, captureLeadOrigin(), newsletterOptIn),
     [submitLead]
   );
   const [storedUnlock, setStoredUnlock] = useState(false);

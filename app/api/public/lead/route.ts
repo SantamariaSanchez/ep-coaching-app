@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     return limited;
   }
 
-  let body: { slug?: string; email?: string; website?: string; referrer?: string };
+  let body: { slug?: string; email?: string; website?: string; referrer?: string; newsletter?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -60,6 +60,8 @@ export async function POST(req: Request) {
     phone: null,
     origin: referrer ? { referrer } : { platform: "site" },
     source: "site_vitrine",
+    // Case newsletter du site vitrine : seulement `true` explicite.
+    newsletterOptIn: body.newsletter === true,
   });
   if (res.error) return NextResponse.json({ ok: false, error: res.error }, { status: 400, headers });
 

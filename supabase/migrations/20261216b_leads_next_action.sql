@@ -19,3 +19,9 @@ create index if not exists lead_events_lead_idx on public.lead_events (lead_id, 
 alter table public.lead_events enable row level security;
 drop policy if exists "Nobody reads lead events directly" on public.lead_events;
 create policy "Nobody reads lead events directly" on public.lead_events for select using (false);
+
+-- Consentement newsletter distinct du téléchargement d'un guide (chantier 48).
+-- NULL = la personne a seulement demandé la ressource : pas de newsletter ni
+-- de relance commerciale. Horodatage + source = elle a coché la case.
+alter table public.leads add column if not exists newsletter_consent_at timestamptz;
+alter table public.leads add column if not exists newsletter_consent_source text;

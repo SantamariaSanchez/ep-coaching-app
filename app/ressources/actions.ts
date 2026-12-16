@@ -36,7 +36,8 @@ export async function submitLead(
   slug: string,
   email: string,
   phone: string,
-  origin?: LeadOriginInput | null
+  origin?: LeadOriginInput | null,
+  newsletterOptIn?: boolean
 ): Promise<{ error?: string }> {
   // Masterclass Axe P : action publique, sans authentification, qui insère
   // en base via le client admin (RLS contournée) ET déclenche un envoi
@@ -62,5 +63,5 @@ export async function submitLead(
     return { error: "Ce numéro ne semble pas valide." };
   }
 
-  return captureLead({ slug, email: trimmedEmail, phone: normalizedPhone, origin, source: "ressources_public" });
+  return captureLead({ slug, email: trimmedEmail, phone: normalizedPhone, origin, source: "ressources_public", newsletterOptIn: newsletterOptIn === true });
 }

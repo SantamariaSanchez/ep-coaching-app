@@ -3797,6 +3797,8 @@ export const EN: Record<string, string> = {
   "Ton email": "Your email",
   "Ou ton numéro (optionnel si email rempli)": "Or your number (optional if email filled in)",
   "Aucun spam. Juste ce contenu, et rien d'autre sans ton accord.": "No spam. Just this content, and nothing else without your consent.",
+  "Je veux aussi recevoir la newsletter : un email court par jour, désinscription en un clic.": "I also want the newsletter: one short email a day, one-click unsubscribe.",
+  "Newsletter acceptée le": "Newsletter accepted on",
   "Déblocage en cours...": "Unlocking...",
   "Ton résultat est prêt.": "Your result is ready.",
   "Laisse ton email ou ton numéro pour le débloquer.": "Leave your email or number to unlock it.",

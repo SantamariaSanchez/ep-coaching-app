@@ -93,6 +93,11 @@ const sections: LegalSection[] = [
             des coachs tiers, sauf inscription personnelle de leur part à cette liste distincte.
           </li>
           <li>
+            <Strong>Guides gratuits</Strong> (consentement) : l&apos;adresse laissée pour recevoir un guide sert
+            à vous l&apos;envoyer. Vous ne recevez la newsletter que si vous cochez la case prévue à cet effet ;
+            la date de ce choix est conservée, et vous pouvez le retirer en un clic depuis chaque e-mail.
+          </li>
+          <li>
             <Strong>Sécurité et prévention de la fraude</Strong> (intérêt légitime) : détection des
             usages anormaux, protection des comptes.
           </li>

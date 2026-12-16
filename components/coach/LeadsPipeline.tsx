@@ -163,6 +163,14 @@ function LeadRow({
                 {originLabel}
               </span>
             )}
+            {lead.newsletter_consent_at && (
+              <span
+                title={`${t("Newsletter acceptée le")} ${formatDate(lead.newsletter_consent_at)}`}
+                className="inline-flex items-center text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-ok)/12 text-(--ep-ok) border border-(--ep-ok)/35 flex-shrink-0"
+              >
+                {t("Newsletter")}
+              </span>
+            )}
             {lead.qualification_sent_at && (
               <span
                 title={`Email de qualification envoyé le ${formatDate(lead.qualification_sent_at)}`}
