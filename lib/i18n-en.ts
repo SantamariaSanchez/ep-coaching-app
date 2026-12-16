@@ -5527,6 +5527,14 @@ export const EN: Record<string, string> = {
 
   // ── Studio YouTube (2026-10-28) ─────────────────────────────────────────
   "Studio YouTube": "YouTube studio",
+  "7 jours": "7 days",
+  "Depuis le début": "All time",
+  "période d'avant": "previous period",
+  "Une adresse e-mail = un lead, quel que soit le point d'entrée.": "One email address = one lead, whatever the entry point.",
+  "Guide ou quiz": "Guide or quiz",
+  "Inscription à l'appli": "App signup",
+  "Formulaire de candidature": "Application form",
+  "Réservation d'Audit Stratégique": "Strategy Audit booking",
   "Prêt à tourner": "Ready to film",
   "Script et description prêts à tourner": "Script and description ready to film",
   "Ouvre le studio pour voir ce qu'il reste à corriger": "Open the studio to see what is left to fix",

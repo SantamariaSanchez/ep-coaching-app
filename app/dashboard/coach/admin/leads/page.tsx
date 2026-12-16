@@ -13,18 +13,18 @@ import LeadsPipeline from "@/components/coach/LeadsPipeline";
 import PrequalInbox, { type PrequalRow } from "@/components/coach/PrequalInbox";
 import { prepLines } from "@/lib/audit-prep";
 import { auditFollowUp, auditWhen, auditsWindowStart, prequalAnswerLines, prequalForEmail, whatsappNumber } from "@/lib/prequal-inbox";
-import { activationSteps, funnelSteps, visitGroup, type ActivationCounts } from "@/lib/visit-tracking";
+import { LEAD_PERIODS, leadKpiNow, parseLeadPeriod, periodStartIso } from "@/lib/lead-kpi";
 import { AUDIT_CLICK_PATH } from "@/lib/source-links";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { updateLeadStatus, updateLeadNote } from "./actions";
-import { todayInParis } from "@/lib/dates";
-import { ArrowUp, ArrowDown, Minus, Link2 } from "lucide-react";
+import { Link2 } from "lucide-react";
 
 // Réservé au propriétaire de la plateforme, même garde que
 // app/dashboard/coach/admin — les leads captés sur /ressources sont une
 // donnée plateforme, pas rattachée à un coach en particulier.
-export default async function LeadsAdminPage() {
+export default async function LeadsAdminPage({ searchParams }: { searchParams: Promise<{ p?: string | string[] }> }) {
   const t = await getT();
+  const period = parseLeadPeriod((await searchParams).p);
   const user = await getUser();
   if (!user) redirect("/");
 
@@ -64,62 +64,20 @@ export default async function LeadsAdminPage() {
     : [];
   const audits = bookings.map((b) => ({ ...b, prequal: prequalForEmail(b.email, [...prequals, ...olderPrequals]) }));
 
-  // Tunnel des 30 derniers jours (C64) : visites publiques (lib/visit-tracking.ts),
-  // emails laissés, candidatures, inscriptions et onboarding, même fenêtre.
-  const since30 = new Date(new Date(`${todayInParis()}T00:00:00Z`).getTime() - 30 * 86_400_000).toISOString();
-  const admin = createAdminClient();
-  const [visitRows, signups30, onboarded30, activationRes] = await Promise.all([
-    admin.from("page_visits").select("path, utm_source").gte("created_at", since30).limit(50_000),
-    admin.from("profiles").select("id", { count: "exact", head: true }).eq("is_platform_owner", false).not("email", "ilike", "%@epcoaching.app").gte("terms_accepted_at", since30),
-    admin.from("profiles").select("id", { count: "exact", head: true }).eq("is_platform_owner", false).not("email", "ilike", "%@epcoaching.app").gte("onboarding_completed_at", since30),
-    // Première valeur et retour à J+7 (C64), lus dans les tables d'usage :
-    // voir supabase/migrations/20261118090000_funnel_activation.sql.
-    admin.rpc("funnel_activation", { p_since: since30 }),
-  ]);
-  const activation = (Array.isArray(activationRes.data) ? activationRes.data[0] : null) as ActivationCounts | null;
-  const visitList = (visitRows.data ?? []) as { path: string; utm_source: string | null }[];
-  // Clics du lien de bio vers l'audit (/s/<réseau>/audit) : comptés à part, pas comme des visites de page.
-  const auditClicks = visitList.filter((v) => v.path === AUDIT_CLICK_PATH);
+  // Clics du lien de bio vers l'audit (/s/<réseau>/audit), sur la période choisie.
+  const periodStart = periodStartIso(period);
+  let clickQuery = createAdminClient().from("page_visits").select("utm_source").eq("path", AUDIT_CLICK_PATH).limit(50_000);
+  if (periodStart !== null) clickQuery = clickQuery.gte("created_at", periodStart);
+  const auditClicks = ((await clickQuery).data ?? []) as { utm_source: string | null }[];
   const auditClicksBySource = new Map<string, number>();
   for (const c of auditClicks) auditClicksBySource.set(c.utm_source ?? "autre", (auditClicksBySource.get(c.utm_source ?? "autre") ?? 0) + 1);
-  const paths = visitList.filter((v) => v.path !== AUDIT_CLICK_PATH).map((v) => v.path);
-  const funnel = funnelSteps({
-    visits: paths.length,
-    resourceVisits: paths.filter((p) => visitGroup(p) === "ressources").length,
-    signupPageVisits: paths.filter((p) => visitGroup(p) === "inscription").length,
-    leads: leads.filter((l) => l.created_at >= since30).length,
-    candidatures: prequals.filter((r) => r.created_at >= since30).length,
-    signups: signups30.count ?? 0,
-    onboarded: onboarded30.count ?? 0,
-  });
+  const kpi = leadKpiNow(leads, period);
   const magnetsBySlug = new Map(leadMagnets.map((m) => [m.slug, m]));
   // Origine en un écran (LANCEMENT.md semaine 2) : plateformes, contenus
   // crédités par leur lien suivi, et pistes pour le reste.
   const origin = await getLeadOriginReport(leads);
   const maxPlatform = Math.max(1, ...origin.byPlatform.map((p) => p.total));
 
-  const byMagnet = new Map<string, number>();
-  for (const l of leads) byMagnet.set(l.lead_magnet_slug, (byMagnet.get(l.lead_magnet_slug) ?? 0) + 1);
-  const topMagnets = Array.from(byMagnet.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  const qualifiedCount = leads.filter((l) => l.qualification_sent_at).length;
-  // Nouveau (retour direct 2026-09-09, "ajoute des fonctionnalités auxquelles
-  // on n'a pas encore pensé") : le pipeline (20260909b) suit déjà chaque lead
-  // jusqu'à "converti", mais aucun taux de conversion global n'était calculé
-  // — la métrique qui dit vraiment si les lead magnets rapportent des
-  // clients, pas juste des emails captés.
-  const convertedCount = leads.filter((l) => l.status === "converti").length;
-  const conversionRate = leads.length > 0 ? Math.round((convertedCount / leads.length) * 100) : 0;
-
-  // Nouveau : tendance hebdomadaire — un total cumulé ne dit rien de si le
-  // rythme de captation accélère ou ralentit d'une semaine à l'autre.
-  const todayMs = new Date(todayInParis() + "T12:00:00").getTime();
-  const DAY_MS = 86_400_000;
-  const leadsThisWeek = leads.filter((l) => todayMs - new Date(l.created_at).getTime() < 7 * DAY_MS).length;
-  const leadsLastWeek = leads.filter((l) => {
-    const ageMs = todayMs - new Date(l.created_at).getTime();
-    return ageMs >= 7 * DAY_MS && ageMs < 14 * DAY_MS;
-  }).length;
-  const weeklyDelta = leadsThisWeek - leadsLastWeek;
   // Vitesse de réponse (chantier « réponse instantanée », 09/12, tiré des
   // transcripts business : un lead contacté dans l'heure convertit bien
   // mieux qu'un lead rappelé le lendemain). Leads encore « nouveau » et
@@ -129,8 +87,6 @@ export default async function LeadsAdminPage() {
     ? hoursSinceOldest(waitingLeads.map((l) => l.created_at))
     : 0;
   const toFollowUp = leadsToFollowUp(leads, new Date());
-  const WeeklyTrendIcon = weeklyDelta > 0 ? ArrowUp : weeklyDelta < 0 ? ArrowDown : Minus;
-  const weeklyTrendColor = weeklyDelta > 0 ? "var(--ep-ok)" : weeklyDelta < 0 ? "var(--ep-orange)" : "rgba(var(--ep-ink-rgb),0.35)";
 
   return (
     <div className="px-6 py-8 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
@@ -141,100 +97,70 @@ export default async function LeadsAdminPage() {
         <LeadsExportButton leads={leads} originLabelById={origin.labelById} />
       </div>
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 mb-8" style={{ WebkitOverflowScrolling: "touch" }}>
-        <div className="ep-card" style={{ padding: "10px 16px", display: "flex", flexDirection: "column", flexShrink: 0 }}>
-          <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.35)" }}>
-            {t("Total leads")}
-          </span>
-          <span style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>{leads.length}</span>
+      {/* KPI fondateur unique (Notion « Pilotage central ») : nouveaux leads entrants, période au choix. */}
+      <section className="ep-card mb-4" style={{ padding: "16px 18px" }} aria-labelledby="kpi-leads">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <h2 id="kpi-leads" className="text-[11px] font-black uppercase tracking-widest text-(--ep-ink)/45">{t("Nouveaux leads")}</h2>
+          <nav aria-label={t("Période")} className="flex gap-1">
+            {LEAD_PERIODS.map((p) => (
+              <Link
+                key={p.id}
+                href={p.id === "30" ? "?" : `?p=${p.id}`}
+                aria-current={p.id === period ? "page" : undefined}
+                className="ep-press rounded-full px-3 py-1 text-[11px] font-bold"
+                style={p.id === period ? { background: "var(--ep-accent)", color: "var(--ep-on-accent)" } : { background: "rgba(var(--ep-ink-rgb),0.06)", color: "rgba(var(--ep-ink-rgb),0.6)" }}
+              >
+                {t(p.label)}
+              </Link>
+            ))}
+          </nav>
         </div>
-        <div className="ep-card" style={{ padding: "10px 16px", display: "flex", flexDirection: "column", flexShrink: 0 }}>
-          <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-info)" }}>
-            {t("Qualifiés par Santiago (IA)")}
-          </span>
-          <span style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>{qualifiedCount}</span>
-        </div>
-        <div className="ep-card" style={{ padding: "10px 16px", display: "flex", flexDirection: "column", flexShrink: 0 }}>
-          <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-ok)" }}>
-            {t("Taux de conversion")}
-          </span>
-          <span style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>
-            {conversionRate}% <span style={{ fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.3)" }}>({convertedCount})</span>
-          </span>
-        </div>
-        <div className="ep-card" style={{ padding: "10px 16px", display: "flex", flexDirection: "column", flexShrink: 0 }}>
-          <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.35)" }}>
-            {t("Cette semaine")}
-          </span>
-          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>
-            {leadsThisWeek}
-            <span style={{ display: "flex", alignItems: "center", gap: 1, fontSize: 10, fontWeight: 800, color: weeklyTrendColor }}>
-              <WeeklyTrendIcon size={10} strokeWidth={2.5} />
-              {weeklyDelta !== 0 && Math.abs(weeklyDelta)}
-            </span>
-          </span>
-        </div>
-        <div className="ep-card" style={{ padding: "10px 16px", display: "flex", flexDirection: "column", flexShrink: 0 }}>
-          <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: waitingLeads.length > 0 && oldestWaitingHours >= 1 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
+        <p className="mt-2 flex items-baseline gap-2">
+          <span style={{ fontSize: 44, lineHeight: 1, fontWeight: 900, color: "var(--ep-ink)", fontVariantNumeric: "tabular-nums" }}>{kpi.total}</span>
+          {kpi.previous !== null && (
+            <span className="text-[12px] text-(--ep-ink)/45">{t("période d'avant")} : {kpi.previous}</span>
+          )}
+        </p>
+        {kpi.byEntry.length > 0 && (
+          <p className="mt-2 text-[12px] text-(--ep-ink)/60">
+            {kpi.byEntry.map((e) => `${t(e.label)} ${e.n}`).join(" · ")}
+          </p>
+        )}
+        <p className="mt-1 text-[11px] text-(--ep-ink)/40">
+          {t("Une adresse e-mail = un lead, quel que soit le point d'entrée.")}
+          {" "}{t("Clics du lien de bio vers l'audit")} : {auditClicks.length}
+          {auditClicks.length > 0 && ` (${[...auditClicksBySource.entries()].map(([src, n]) => `${src} ${n}`).join(", ")})`}
+        </p>
+      </section>
+
+      <div className="grid grid-cols-2 gap-2 mb-8">
+        <div className="ep-card" style={{ padding: "10px 14px" }}>
+          <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: waitingLeads.length > 0 && oldestWaitingHours >= 1 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
             {t("À contacter")}
           </span>
-          <span style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>
+          <p style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>
             {waitingLeads.length}
             {waitingLeads.length > 0 && (
               <span style={{ fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
                 {" "}{oldestWaitingHours < 1 ? t("depuis moins d'1 h") : `${t("le plus ancien")} ${oldestWaitingHours < 48 ? `${oldestWaitingHours} h` : `${Math.floor(oldestWaitingHours / 24)} j`}`}
               </span>
             )}
-          </span>
+          </p>
         </div>
-        <div className="ep-card" style={{ padding: "10px 16px", display: "flex", flexDirection: "column", flexShrink: 0 }}>
-          <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: toFollowUp.length > 0 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
+        <div className="ep-card" style={{ padding: "10px 14px" }}>
+          <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: toFollowUp.length > 0 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
             {t("À relancer")}
           </span>
-          <span style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>
+          <p style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>
             {toFollowUp.length}
             {toFollowUp.length > 0 && (
               <span style={{ fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
                 {" "}{toFollowUp.slice(0, 2).map((l) => l.email).join(", ")}
               </span>
             )}
-          </span>
+          </p>
         </div>
-        {topMagnets.map(([slug, count]) => {
-          const magnet = magnetsBySlug.get(slug);
-          return (
-            <div key={slug} className="ep-card" style={{ padding: "10px 16px", display: "flex", flexDirection: "column", flexShrink: 0, minWidth: 140 }}>
-              <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.35)" }}>
-                {magnet?.title ?? slug}
-              </span>
-              <span style={{ fontSize: 15, fontWeight: 900, color: "var(--ep-ink)" }}>{count}</span>
-            </div>
-          );
-        })}
       </div>
-
-      <section className="ep-card mb-6" style={{ padding: "14px 16px" }} aria-labelledby="tunnel-titre">
-        <h2 id="tunnel-titre" className="text-sm font-black uppercase tracking-wide mb-2">{t("Tunnel des 30 derniers jours")}</h2>
-        <ul className="flex flex-col gap-1">
-          {[...funnel, ...activationSteps(activation)].map((f) => (
-            <li key={f.label} className="flex items-baseline gap-2 text-[12.5px]">
-              <span className="flex-1 text-(--ep-ink)/70">{t(f.label)}</span>
-              <b className="text-(--ep-ink)">{f.n}</b>
-              <span className="w-28 text-right text-[11px] text-(--ep-ink)/45">{f.rate === null ? "" : `${f.rate} % ${t(f.of ?? "")}`}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 text-[12.5px] text-(--ep-ink)/70">
-          {t("Clics du lien de bio vers l'audit")} : <b className="text-(--ep-ink)">{auditClicks.length}</b>
-          {auditClicks.length > 0 && (
-            <span className="text-[11px] text-(--ep-ink)/45">
-              {" "}({[...auditClicksBySource.entries()].map(([src, n]) => `${src} ${n}`).join(", ")})
-            </span>
-          )}
-        </p>
-        <p className="mt-0.5 text-[10.5px] text-(--ep-ink)/40">{t("Mets ep-coaching.vercel.app/s/instagram/audit dans ta bio (ou /s/tiktok/audit, /s/linkedin/audit) : chaque clic est compté ici puis la personne arrive sur ton Calendly.")}</p>
-        <p className="mt-2 text-[10.5px] text-(--ep-ink)/40">{t("Visites comptées depuis le 16/11, une par page et par onglet, sans cookie. Première valeur et retour à J+7 lus dans les séances, repas, bilans et check-ins, sans suivi en plus.")}</p>
-      </section>
 
       {audits.length > 0 && (
         <section className="ep-card mb-6" style={{ padding: "14px 16px", border: "1px solid rgba(var(--ep-accent-rgb),0.35)" }} aria-labelledby="audits-titre">
