@@ -179,6 +179,13 @@ const WEAK_HOOKS: Pattern[] = [
     why: "« Ça me fait rire celles qui… » : tu te moques de la fille que tu veux toucher, ouvre sur ce qu'elle vit (« Tu refais la même séance depuis deux mois, et rien bouge ? »)",
   },
   {
+    // 2026-12-16, source Dépôt rapide (Amine, « 5 erreurs ») : la personne
+    // qui scrolle se demande ce qu'il y a pour elle ; se présenter avant le
+    // sujet la fait partir.
+    re: /(?<!\p{L})(?:moi,? c['’]est (?:emmanuel|manu)|je m['’]appelle|je suis (?:emmanuel|manu)|je suis coach)\b/giu,
+    why: "Présentation en ouverture : elle se demande ce qu'il y a pour elle, ouvre sur son problème et garde qui tu es pour plus tard",
+  },
+  {
     re: /^\s*aujourd['’]hui,? (?:on va|je vais) (?:parler|voir|te parler|vous parler)\b/gim,
     why: "« Aujourd'hui on va parler de » : accroche interdite (J2), entre directement dans le sujet",
   },

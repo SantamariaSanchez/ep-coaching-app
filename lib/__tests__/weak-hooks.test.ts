@@ -29,3 +29,9 @@ test("message de refus explicite", () => {
   assert.match(msg, /Rien n'a été enregistré/);
   assert.match(msg, /J2/);
 });
+
+test("accroche : se présenter avant le sujet est refusé", () => {
+  assert.ok(findWeakHooks("Moi c'est Emmanuel, coach depuis 5 ans", "").length > 0);
+  assert.ok(findWeakHooks("", "Je suis coach et aujourd'hui tes fessiers").length > 0);
+  assert.deepEqual(findWeakHooks("Tu refais la même séance depuis deux mois", "Je suis sûre que tu connais ça."), []);
+});
