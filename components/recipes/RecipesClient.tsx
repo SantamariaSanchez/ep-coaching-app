@@ -35,6 +35,7 @@ import MealCreatorWizard from "@/components/recipes/MealCreatorWizard";
 import { MACRO_PROFILE_LABELS, type MacroProfile } from "@/lib/meal-creator";
 import { todayInParis } from "@/lib/dates";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
+import { nutritionSource, NUTRITION_SOURCE_LABEL } from "@/lib/recipe-nutrition";
 
 // Le créateur de repas connaît le créneau food_logs (breakfast/lunch/...)
 // alors que les recettes utilisent leur propre typage MealType
@@ -364,6 +365,13 @@ function RecipeCard({
             <p className="text-[10px] text-(--ep-ink)/35 mb-3">
               <span className="font-bold text-(--ep-ink)/50">{tr("Allergènes :")}{" "}</span>
               {recipe.allergens.map((a) => ALLERGEN_LABELS[a]).join(", ")}
+            </p>
+          )}
+
+          {recipe.isCommunity && (
+            <p className="text-[10px] text-(--ep-ink)/35 mb-3">
+              {tr(NUTRITION_SOURCE_LABEL[nutritionSource(recipe)])}
+              {nutritionSource(recipe) === "auteur" ? ` · ${tr("à vérifier")}` : ""}
             </p>
           )}
 
@@ -795,6 +803,7 @@ export default function RecipesClient({
           {editingRecipe && updateRecipe && (
             <div className="mb-4">
               <AddRecipeForm
+                foods={foods}
                 key={editingRecipe.id}
                 initial={recipeToInput(editingRecipe)}
                 onCreate={async (input) => {
@@ -809,7 +818,7 @@ export default function RecipesClient({
                               prepMinutes: input.prep_minutes,
                               region: input.region || "France entière",
                               kcal: res.kcal ?? input.kcal,
-                              foodsUsed: res.foodsKept ? r.foodsUsed : null,
+                              foodsUsed: input.foods_used ?? (res.foodsKept ? r.foodsUsed : null),
                             }
                           : r
                       )
@@ -825,6 +834,7 @@ export default function RecipesClient({
           {showAddForm && (
             <div className="mb-4">
               <AddRecipeForm
+                foods={foods}
                 key={addSeed ? `copie-${addSeed.name}` : "nouvelle"}
                 initial={addSeed ?? undefined}
                 mode="create"

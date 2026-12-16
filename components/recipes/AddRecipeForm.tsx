@@ -1,13 +1,15 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Plus, Trash2, Check, AlertCircle, Loader2 } from "lucide-react";
 import {
   MEAL_LABELS, DIET_LABELS, PHASE_LABELS, SEASON_LABELS, TEMP_LABELS, ALLERGEN_LABELS,
   type MealType, type Diet, type Phase, type Season, type Temp, type Allergen,
 } from "@/lib/recipes-data";
 import type { CommunityRecipeInput } from "@/app/dashboard/client/recettes/actions";
+import type { Food } from "@/utils/nutrition";
+import { computeRecipeNutrition } from "@/lib/recipe-nutrition";
 
 const inputCls =
   "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
@@ -51,6 +53,7 @@ export default function AddRecipeForm({
   onDone,
   initial,
   mode,
+  foods,
 }: {
   onCreate: (input: CommunityRecipeInput) => Promise<{ error?: string; id?: string }>;
   onDone: () => void;
@@ -58,6 +61,8 @@ export default function AddRecipeForm({
   initial?: CommunityRecipeInput;
   /** « create » avec initial = faire sa version d'une recette existante. Par défaut : edit si initial est fourni. */
   mode?: "create" | "edit";
+  /** Base d'aliments : active le calcul des valeurs depuis les ingrédients. */
+  foods?: Food[];
 }) {
   const t = useT();
   const editing = (mode ?? (initial ? "edit" : "create")) === "edit";
@@ -79,6 +84,29 @@ export default function AddRecipeForm({
   const [ingredients, setIngredients] = useState<string[]>(initial?.ingredients.length ? initial.ingredients : [""]);
   const [steps, setSteps] = useState<string[]>(initial?.steps.length ? initial.steps : [""]);
   const [tip, setTip] = useState(initial?.tip ?? "");
+  const [portions, setPortions] = useState(1);
+  const calc = useMemo(
+    () => (foods && foods.length > 0 ? computeRecipeNutrition(ingredients, foods, portions) : null),
+    [foods, ingredients, portions]
+  );
+  const counted = calc ? calc.lines.filter((l) => l.status === "ok").length : 0;
+  const notCounted = calc ? calc.lines.filter((l) => l.status !== "ok") : [];
+  // Les valeurs saisies sont exactement celles calculées : on peut joindre les
+  // aliments réels (bouton « Loguer aujourd'hui » sur la fiche).
+  const usesCalc =
+    !!calc?.complete &&
+    String(calc.perPortion.kcal) === kcal &&
+    String(calc.perPortion.protein) === protein &&
+    String(calc.perPortion.carbs) === carbs &&
+    String(calc.perPortion.fat) === fat;
+
+  function applyCalc() {
+    if (!calc) return;
+    setKcal(String(calc.perPortion.kcal));
+    setProtein(String(calc.perPortion.protein));
+    setCarbs(String(calc.perPortion.carbs));
+    setFat(String(calc.perPortion.fat));
+  }
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -125,6 +153,7 @@ export default function AddRecipeForm({
       ingredients,
       steps,
       tip,
+      ...(usesCalc && calc?.foodsUsed ? { foods_used: calc.foodsUsed } : {}),
     });
     setSubmitting(false);
     if (result.error) {
@@ -236,6 +265,43 @@ export default function AddRecipeForm({
         >
           <Plus size={11} />{" "}{t("Ajouter un ingrédient")}
         </button>
+
+        {calc && calc.lines.length > 0 && (
+          <div className="mt-3 rounded-lg border border-(--ep-line)/25 bg-(--ep-s2) p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-bold text-(--ep-strong)">
+                {counted > 0
+                  ? `${calc.perPortion.kcal} kcal · P ${calc.perPortion.protein}g · G ${calc.perPortion.carbs}g · L ${calc.perPortion.fat}g`
+                  : t("Rien à calculer pour l'instant")}
+              </p>
+              <div className="flex items-center gap-1 text-[10px] text-(--ep-ink)/50">
+                <button type="button" aria-label={t("Moins de portions")} disabled={portions <= 1} onClick={() => setPortions((p) => Math.max(1, p - 1))} className="w-6 h-6 rounded-md border border-(--ep-line)/30 disabled:opacity-30">−</button>
+                <span className="tabular-nums w-14 text-center">{portions} {portions > 1 ? t("portions") : t("portion")}</span>
+                <button type="button" aria-label={t("Plus de portions")} disabled={portions >= 8} onClick={() => setPortions((p) => Math.min(8, p + 1))} className="w-6 h-6 rounded-md border border-(--ep-line)/30 disabled:opacity-30">+</button>
+              </div>
+            </div>
+            {notCounted.length > 0 && (
+              <ul className="text-[10px] text-(--ep-ink)/50 space-y-0.5">
+                {notCounted.map((l, i) => (
+                  <li key={i}>
+                    <span className="text-amber-400">•</span> {l.text} :{" "}
+                    {l.status === "sans-quantite" ? t("indique le poids en g pour le compter") : t("aliment pas dans la base, non compté")}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {counted > 0 && (
+              <button
+                type="button"
+                onClick={applyCalc}
+                disabled={usesCalc}
+                className="text-[11px] font-bold text-(--ep-accent) disabled:text-(--ep-ink)/40"
+              >
+                {usesCalc ? t("Valeurs calculées utilisées") : calc.complete ? t("Utiliser ces valeurs") : t("Utiliser ces valeurs (incomplètes)")}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <div>

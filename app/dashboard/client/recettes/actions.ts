@@ -70,6 +70,19 @@ export interface CommunityRecipeInput {
   foods_used?: { food_id: string; grams: number }[];
 }
 
+// Aliments réels envoyés par le client : forme vérifiée, quantités bornées.
+function cleanFoodsUsed(v: unknown): { food_id: string; grams: number }[] | null {
+  if (!Array.isArray(v) || v.length === 0 || v.length > 40) return null;
+  const out: { food_id: string; grams: number }[] = [];
+  for (const x of v) {
+    const id = typeof x?.food_id === "string" ? x.food_id : "";
+    const g = Number(x?.grams);
+    if (!id || id.length > 64 || !Number.isFinite(g) || g <= 0 || g > 2000) return null;
+    out.push({ food_id: id, grams: Math.round(g * 10) / 10 });
+  }
+  return out;
+}
+
 export async function createCommunityRecipe(
   input: CommunityRecipeInput
 ): Promise<{ error?: string; id?: string; kcal?: number }> {
@@ -81,7 +94,8 @@ export async function createCommunityRecipe(
     if (!guard.ok) return { error: guard.error };
     const supabase = await createServerSupabase();
 
-    const hasFoods = Boolean(input.foods_used && input.foods_used.length > 0);
+    const foodsUsed = cleanFoodsUsed(input.foods_used);
+    const hasFoods = Boolean(foodsUsed);
     const checked = validateRecipeDraft(input, { kcalFromCatalog: hasFoods });
     if (!checked.ok) return { error: checked.error };
     const r = checked.value;
@@ -93,7 +107,7 @@ export async function createCommunityRecipe(
         ...r,
         region: r.region || null,
         tip: r.tip || null,
-        foods_used: hasFoods ? input.foods_used : null,
+        foods_used: foodsUsed,
       })
       .select("id")
       .single();
@@ -170,8 +184,11 @@ export async function updateCommunityRecipe(
       JSON.stringify((existing.ingredients ?? []).map((x: string) => x.trim()).filter(Boolean)) ===
       JSON.stringify(input.ingredients.map((x) => x.trim()).filter(Boolean));
     const keepFoods = sameIngredients && Array.isArray(existing.foods_used) && existing.foods_used.length > 0;
+    // Valeurs recalculées depuis les ingrédients dans le formulaire : on
+    // enregistre les nouveaux aliments réels à la place des anciens.
+    const newFoods = cleanFoodsUsed(input.foods_used);
 
-    const checked = validateRecipeDraft(input, { kcalFromCatalog: keepFoods });
+    const checked = validateRecipeDraft(input, { kcalFromCatalog: keepFoods || !!newFoods });
     if (!checked.ok) return { error: checked.error };
     const r = checked.value;
 
@@ -181,7 +198,7 @@ export async function updateCommunityRecipe(
         ...r,
         region: r.region || null,
         tip: r.tip || null,
-        foods_used: keepFoods ? existing.foods_used : null,
+        foods_used: newFoods ?? (keepFoods ? existing.foods_used : null),
       })
       .eq("id", id)
       .eq("author_id", guard.userId);
@@ -189,7 +206,7 @@ export async function updateCommunityRecipe(
 
     revalidatePath("/dashboard/client/recettes");
     revalidatePath("/dashboard/coach/recettes");
-    return { id, kcal: r.kcal, foodsKept: keepFoods };
+    return { id, kcal: r.kcal, foodsKept: keepFoods || !!newFoods };
   } catch (e) {
     console.error("updateCommunityRecipe error:", e);
     return { error: "Erreur inattendue." };
