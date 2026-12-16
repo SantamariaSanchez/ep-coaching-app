@@ -146,9 +146,10 @@ export const EXTRA_TOOLS: ToolDef[] = [
         pilier: { type: "string" },
         points_cles: {
           type: "object",
-          description: "Version « Points clés » du script, obligatoire pour un reel : ouverture (ce qu'on voit à l'image dans la première seconde, avant de parler : un geste, un objet, un mouvement), idee (idée principale, question ou cas à résoudre), points (4 à 8 points courts à développer à l'oral), cta.",
+          description: "Version « Points clés » du script, obligatoire pour un reel : ouverture (ce qu'on voit à l'image dans la première seconde, avant de parler : un geste, un objet, un mouvement), idee (idée principale, question ou cas à résoudre), points (4 à 8 points courts à développer à l'oral), ecrans (même ordre que points : ce qu'on voit à l'image pendant ce point, un objet ou un geste réel de la salle ou du quotidien, \"\" pour rester face caméra ; l'image montre ce qui est dit et change souvent), cta.",
           properties: {
             ouverture: { type: "string" },
+            ecrans: { type: "array", items: { type: "string" } },
             idee: { type: "string" },
             points: { type: "array", items: { type: "string" } },
             cta: { type: "string" },
@@ -563,7 +564,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (stockFull) return text(stockFull);
       const bullets = sanitizeBullets(
         args.points_cles && typeof args.points_cles === "object"
-          ? { main: (args.points_cles as Record<string, unknown>).idee, points: (args.points_cles as Record<string, unknown>).points, cta: (args.points_cles as Record<string, unknown>).cta, opening: (args.points_cles as Record<string, unknown>).ouverture }
+          ? { main: (args.points_cles as Record<string, unknown>).idee, points: (args.points_cles as Record<string, unknown>).points, cta: (args.points_cles as Record<string, unknown>).cta, opening: (args.points_cles as Record<string, unknown>).ouverture, screens: (args.points_cles as Record<string, unknown>).ecrans }
           : null
       );
       if (platform === "reel" && (!bullets || bullets.points.length < 3)) return text(MISSING_POINTS_REFUSAL);

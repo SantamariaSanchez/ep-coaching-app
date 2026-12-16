@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { FileText, Lightbulb, ListChecks, NotebookPen, Plus, StickyNote } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { fetchWritingInspiration, updateScript, type WritingInspiration } from "@/app/dashboard/coach/studio/actions";
-import { bulletsToText, pointsFromText, type ScriptBullets } from "@/lib/script-bullets";
+import { bulletsToText, pointsFromText, screensFromText, type ScriptBullets } from "@/lib/script-bullets";
 
 // Studio (25/11, demande d'Emmanuel) : un script a deux versions.
 // « Script » = le texte mot pour mot (affiché par IdeationScripts).
@@ -134,6 +134,7 @@ export function BulletsPanel({
   const [points, setPoints] = useState("");
   const [cta, setCta] = useState("");
   const [opening, setOpening] = useState("");
+  const [screens, setScreens] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -142,6 +143,7 @@ export function BulletsPanel({
     setPoints((bullets?.points ?? []).join("\n"));
     setCta(bullets?.cta ?? "");
     setOpening(bullets?.opening ?? "");
+    setScreens((bullets?.screens ?? []).join("\n"));
     setError(null);
     setEditing(true);
   }
@@ -149,6 +151,8 @@ export function BulletsPanel({
   function save() {
     const next: ScriptBullets = { main: main.trim(), points: pointsFromText(points), cta: cta.trim() };
     if (opening.trim()) next.opening = opening.trim();
+    const sc = screensFromText(screens, next.points.length);
+    if (sc.some(Boolean)) next.screens = sc;
     const empty = !next.main && next.points.length === 0 && !next.cta && !next.opening;
     startTransition(async () => {
       const res = await updateScript(scriptId, { bullets: empty ? null : next });
@@ -180,6 +184,16 @@ export function BulletsPanel({
             rows={6}
             style={{ ...field, resize: "vertical" }}
             placeholder={tr("T'as dormi 4 h : version courte\nT'as juste la flemme : tu y vas\nT'as mal au genou : autre exercice, et tu en parles")}
+          />
+        </label>
+        <label style={{ display: "block", marginBottom: 10 }}>
+          <span style={label}>{tr("À l'écran pendant chaque point, une ligne par point (facultatif, ligne vide = face caméra)")}</span>
+          <textarea
+            value={screens}
+            onChange={(e) => setScreens(e.target.value)}
+            rows={4}
+            style={{ ...field, resize: "vertical" }}
+            placeholder={tr("Ton logbook ouvert sur la séance\n\nTon assiette du midi")}
           />
         </label>
         <label style={{ display: "block", marginBottom: 10 }}>
@@ -232,6 +246,11 @@ export function BulletsPanel({
             {bullets.points.map((p, i) => (
               <li key={i} style={{ fontSize: 13.5, lineHeight: 1.45, color: "var(--ep-ink)" }}>
                 {p}
+                {bullets.screens?.[i] && (
+                  <span style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: "var(--ep-muted)" }}>
+                    {tr("À l'écran")} : {bullets.screens[i]}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

@@ -16,6 +16,13 @@ export interface ScriptBullets {
    * devant la caméra ». Facultatif.
    */
   opening?: string;
+  /**
+   * À l'écran pendant chaque point (16/12/2026, méthode Callaway, Dépôt
+   * rapide « short form » : l'image montre ce qui est dit et change toutes
+   * les une à deux secondes ; un seul objet à regarder). Même ordre que
+   * points ; une case vide = rester face caméra. Facultatif.
+   */
+  screens?: string[];
 }
 
 export const MAX_BULLET_POINTS = 12;
@@ -35,6 +42,11 @@ export function sanitizeBullets(raw: unknown): ScriptBullets | null {
   const out: ScriptBullets = { main: clip(r.main), points, cta: clip(r.cta) };
   const opening = clip(r.opening);
   if (opening) out.opening = opening;
+  if (Array.isArray(r.screens) && points.length > 0) {
+    const raw = r.screens as unknown[];
+    const screens = points.map((_, i) => clip(raw[i]));
+    if (screens.some(Boolean)) out.screens = screens;
+  }
   return out.main || out.points.length || out.cta || out.opening ? out : null;
 }
 
@@ -49,5 +61,22 @@ export function pointsFromText(text: string): string[] {
 
 /** Texte à copier ou à lire au prompteur. */
 export function bulletsToText(b: ScriptBullets): string {
-  return [b.opening ? `Première seconde : ${b.opening}` : "", b.main, ...b.points.map((p) => `- ${p}`), b.cta ? `→ ${b.cta}` : ""].filter(Boolean).join("\n");
+  return [
+    b.opening ? `Première seconde : ${b.opening}` : "",
+    b.main,
+    ...b.points.map((p, i) => (b.screens?.[i] ? `- ${p} (à l'écran : ${b.screens[i]})` : `- ${p}`)),
+    b.cta ? `→ ${b.cta}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/**
+ * Une ligne par point dans la zone « À l'écran » : la ligne n correspond au
+ * point n (une ligne vide = rester face caméra). Les lignes en trop sont
+ * ignorées.
+ */
+export function screensFromText(text: string, pointCount: number): string[] {
+  const lines = text.split("\n").map((l) => l.replace(/^[-•*\d.)\s]+/, "").trim());
+  return Array.from({ length: pointCount }, (_, i) => lines[i] ?? "");
 }

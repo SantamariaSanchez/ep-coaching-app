@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bulletsToText, pointsFromText, sanitizeBullets } from "../script-bullets";
+import { bulletsToText, pointsFromText, sanitizeBullets, screensFromText } from "../script-bullets";
 
 test("sanitizeBullets nettoie et retire les puces tapées", () => {
   assert.deepEqual(sanitizeBullets({ main: "  Tu sautes ta séance ?  ", points: ["- Nuit courte", "• ", "2. Flemme"], cta: "Commente 588" }), {
@@ -32,4 +32,17 @@ test("points clés : la première seconde est gardée et passe en tête du texte
   assert.match(bulletsToText(b!), /^Première seconde : tu poses l'haltère\nIdée/);
   assert.equal(sanitizeBullets({ main: "Idée", points: [], cta: "" })?.opening, undefined);
   assert.deepEqual(sanitizeBullets({ opening: "geste seul" }), { main: "", points: [], cta: "", opening: "geste seul" });
+});
+
+test("points clés : à l'écran, aligné sur les points, case vide = face caméra", () => {
+  const b = sanitizeBullets({ main: "Idée", points: ["a", "b", "c"], cta: "", screens: ["ton logbook ouvert", "", "l'assiette", "en trop"] });
+  assert.deepEqual(b?.screens, ["ton logbook ouvert", "", "l'assiette"]);
+  assert.equal(bulletsToText(b!), "Idée\n- a (à l'écran : ton logbook ouvert)\n- b\n- c (à l'écran : l'assiette)");
+  assert.equal(sanitizeBullets({ main: "Idée", points: ["a"], cta: "", screens: ["", " "] })?.screens, undefined);
+  assert.equal(sanitizeBullets({ main: "Idée", points: [], cta: "", screens: ["x"] })?.screens, undefined);
+});
+
+test("screensFromText : la ligne n va au point n", () => {
+  assert.deepEqual(screensFromText("logbook\n\n- assiette\nen trop", 3), ["logbook", "", "assiette"]);
+  assert.deepEqual(screensFromText("", 2), ["", ""]);
 });
