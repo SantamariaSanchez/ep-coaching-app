@@ -13,10 +13,7 @@ import {
   AlertCircle,
   Star,
   X,
-  Backpack,
-  ExternalLink,
   RotateCcw,
-  ChevronDown,
   Flag,
   MoreVertical,
   Trash2,
@@ -32,7 +29,6 @@ import {
 } from "@/lib/warmup-data";
 import ExercisePicker from "@/components/client/ExercisePicker";
 import { VOLUME_LANDMARKS } from "@/lib/volume-data";
-import { accessoriesForSession } from "@/lib/session-accessories";
 import type { Exercise } from "@/utils/programs";
 import type { Session, SessionSet } from "@/utils/sessions";
 import { todayInParis } from "@/lib/dates";
@@ -880,7 +876,6 @@ export default function SessionView({
   const [videoStates, setVideoStates] = useState<Record<string, VideoState>>({});
   const [videoDraft, setVideoDraft] = useState<{ key: string; localId: string; file: File; url: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [accessoriesOpen, setAccessoriesOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [shortOpen, setShortOpen] = useState(false);
   // Clavier ouvert sur un champ de la séance (note, charge, reps) : avec
@@ -2173,12 +2168,7 @@ export default function SessionView({
   const groups = exercises.map((e) => e.exercise.superset_group ?? null);
   const tags = supersetLabels(groups);
   const blocks = blocksOf(exercises);
-  // Accessoires à prévoir : uniquement le bagage choisi explicitement par
-  // exercice (exercise_library.accessories), voir lib/session-accessories.ts.
-  const sessionAccessories = accessoriesForSession(
-    exercises.map((e) => e.exercise.name),
-    initData.accessoriesByName
-  );
+
 
   // Prochaine série à faire, affichée dans la barre du bas.
   const focusedEx = exercises.find((e) => e.key === focus) ?? exercises.find(hasOpenSet) ?? null;
@@ -2331,41 +2321,9 @@ export default function SessionView({
       </div>
 
       <div className="px-3 pt-3 max-w-2xl mx-auto space-y-2">
-        {/* À prévoir : replié en une ligne, déplié au tap. */}
-        {sessionAccessories.length > 0 && (
-          <div className="rounded-2xl border border-(--ep-line)/20 bg-(--ep-s1)">
-            <button
-              type="button"
-              onClick={() => setAccessoriesOpen((v) => !v)}
-              aria-expanded={accessoriesOpen}
-              className="w-full min-h-11 flex items-center gap-2 px-3 text-left"
-            >
-              <Backpack size={14} className="text-(--ep-ink)/45 shrink-0" />
-              <span className="flex-1 min-w-0 truncate text-[12px] font-bold text-(--ep-ink)/70">
-                {tr("À prévoir :")} {sessionAccessories.map((a) => a.accessory).join(", ")}
-              </span>
-              <ChevronDown size={14} className="text-(--ep-ink)/35 shrink-0" style={{ transform: accessoriesOpen ? "rotate(180deg)" : undefined }} />
-            </button>
-            {accessoriesOpen && (
-              <ul className="px-3 pb-3 space-y-2">
-                {sessionAccessories.map((a) => (
-                  <li key={a.accessory}>
-                    {a.url ? (
-                      <a href={a.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[12px] font-bold text-(--ep-strong)">
-                        {a.accessory}
-                        <ExternalLink size={10} className="text-(--ep-ink)/30" />
-                      </a>
-                    ) : (
-                      <span className="text-[12px] font-bold text-(--ep-strong)">{a.accessory}</span>
-                    )}
-                    <span className="block text-[11px] text-(--ep-ink)/45 leading-snug">{a.reason}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-
+        {/* Accessoires : affichés AVANT la séance (carte « Démarrer » du
+            logbook, programme, agenda). Retour d'Emmanuel 16/12 : « les mettre
+            dans la séance ça sert à rien, c'est avant d'aller à la salle ». */}
         {exercises.length === 0 && (
           <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-2xl px-5 py-8 text-center">
             <p className="text-sm text-(--ep-ink)/50">{tr("Séance libre, ajoute tes exercices ci-dessous")}</p>

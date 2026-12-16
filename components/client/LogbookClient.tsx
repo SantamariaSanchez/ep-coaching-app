@@ -19,6 +19,8 @@ import type { CheckIn } from "@/utils/checkins";
 import { Play, TrendingUp, Scale, ChevronDown } from "lucide-react";
 import ExerciseProgressionChart from "@/components/ui/ExerciseProgressionChart";
 import HighlightsStrip from "@/components/ui/HighlightsStrip";
+import { Backpack } from "lucide-react";
+import { accessoriesForSession, ALWAYS_ACCESSORIES } from "@/lib/session-accessories";
 import ClientProgressCharts from "@/components/ui/ClientProgressCharts";
 import SessionHistoryCard from "@/components/ui/SessionHistoryCard";
 
@@ -37,6 +39,9 @@ interface Props {
   showingAllHistory?: boolean;
   /** L'historique complet a été demandé mais n'a pas pu être lu. */
   historyError?: boolean;
+  /** Bagage choisi par exercice (exercise_library.accessories) : affiché sur
+   *  la carte de chaque séance, AVANT d'aller à la salle. */
+  accessoriesByName?: Record<string, string[]>;
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
@@ -68,12 +73,15 @@ function StartSessionButton({
   muscleGroups,
   lastSession,
   sessionBasePath,
+  bag = [],
 }: {
   dayLabel: string;
   programId: string;
   muscleGroups: string[];
   lastSession: Session | null;
   sessionBasePath: string;
+  /** Accessoires à mettre dans le sac pour cette séance. */
+  bag?: string[];
 }) {
   const t = useT();
   const { start, loading, error: startError } = useStartSession(sessionBasePath);
@@ -96,6 +104,14 @@ function StartSessionButton({
         <span className="block text-[15px] font-bold text-(--ep-strong) truncate">{dayLabel}</span>
         {muscleGroups.length > 0 && (
           <span className="block text-xs text-(--ep-ink)/50 truncate">{muscleGroups.join(" · ")}</span>
+        )}
+        {bag.length > 0 && (
+          <span className="mt-1 flex items-start gap-1 text-[11.5px] text-(--ep-ink)/75">
+            <Backpack size={12} className="mt-[2px] shrink-0 text-(--ep-accent)" aria-hidden />
+            <span className="min-w-0">
+              <span className="font-bold">{t("Dans ton sac :")}</span> {bag.map((a) => t(a)).join(" · ")}
+            </span>
+          </span>
         )}
         {lastSession && (
           <span className="block text-[11px] text-(--ep-ink)/35 mt-0.5">
@@ -313,6 +329,7 @@ export default function LogbookClient({
   historyLimit = 10,
   showingAllHistory = false,
   historyError = false,
+  accessoriesByName = {},
 }: Props) {
   const t = useT();
   const router = useRouter();
@@ -380,8 +397,15 @@ export default function LogbookClient({
               ),
             ];
             const lastSession = lastSessionByDay[day.day_label] ?? null;
+            // Le sac n'est affiché que si la séance demande un accessoire
+            // précis ; trépied et shaker s'ajoutent alors en fin de liste.
+            const fullBag = accessoriesForSession(day.exercises.map((e) => e.name), accessoriesByName);
+            const bag = fullBag.some((a) => !ALWAYS_ACCESSORIES.some((al) => al.accessory === a.accessory))
+              ? fullBag.map((a) => a.accessory)
+              : [];
             return (
               <StartSessionButton
+                bag={bag}
                 key={day.id}
                 dayLabel={day.day_label}
                 programId={program.id}

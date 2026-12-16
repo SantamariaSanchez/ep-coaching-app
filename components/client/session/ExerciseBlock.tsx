@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import { PAIN_NOTE, PAIN_RED_FLAGS, PAIN_GUIDANCE } from "@/lib/session-pain";
 import Stepper from "./Stepper";
+import PlateCounter from "./PlateCounter";
+import { isPlateLoaded } from "@/lib/plates";
 import type { ExerciseState, LibraryTip, PrevWeight, SetState, VideoState } from "./types";
 import {
   techniqueForm,
@@ -392,7 +394,27 @@ function SetEditor({
   // Unilatéral : coché dans le programme, ou deviné d'après le nom pour les
   // programmes faits avant (élévation « uni », « 1 bras », bulgare...).
   const unilateral = !!ex.exercise.unilateral || looksUnilateral(ex.exercise.name);
-  const [otherOpen, setOtherOpen] = useState(!!set.otherSide);
+  // Unilatéral (retour d'Emmanuel 16/12 : « la petite question, c'est nul ») :
+  // deux compteurs côte à côte, gauche et droite. repsActual = gauche ;
+  // otherSide = droite, gardé seulement s'il diffère (sinon droite = gauche).
+  const splitSides = unilateral && unitKey !== "m";
+  const leftReps = set.repsActual !== "" ? set.repsActual : prefill.r;
+
+  // Disques par côté : ouvert d'office sur une barre ou une presse, à la
+  // demande ailleurs ; le choix est retenu par exercice sur le téléphone.
+  const plateKey = `ep-pps:${ex.exercise.name.toLowerCase()}`;
+  const [showPlates, setShowPlates] = useState<boolean>(() => {
+    try {
+      const v = localStorage.getItem(plateKey);
+      if (v === "1" || v === "0") return v === "1";
+    } catch { /* stockage bloqué : on garde le défaut */ }
+    return isPlateLoaded(ex.exercise.name);
+  });
+  const togglePlates = (on: boolean) => {
+    setShowPlates(on);
+    try { localStorage.setItem(plateKey, on ? "1" : "0"); } catch { /* idem */ }
+  };
+  const platesAllowed = showCharge && loadMode !== "lest";
 
   return (
     <div className="rounded-xl border border-(--ep-accent)/45 bg-(--ep-s1) p-2.5 space-y-2.5">
@@ -498,46 +520,61 @@ function SetEditor({
             onChange={(v) => onChange({ assistKg: v })}
           />
         )}
-        <Stepper
-          label={unitKey === "sec" ? t("Secondes") : unitKey === "m" ? t("Mètres") : t("Reps")}
-          unit={unitKey === "sec" ? t("secondes") : unitKey === "m" ? t("mètres") : t("reps")}
-          value={set.repsActual}
-          placeholder={prefill.r || undefined}
-          step={repsStep(unitKey)}
-          onChange={(v) => onChange({ repsActual: v })}
-        />
+        {!splitSides && (
+          <Stepper
+            label={unitKey === "sec" ? t("Secondes") : unitKey === "m" ? t("Mètres") : t("Reps")}
+            unit={unitKey === "sec" ? t("secondes") : unitKey === "m" ? t("mètres") : t("reps")}
+            value={set.repsActual}
+            placeholder={prefill.r || undefined}
+            step={repsStep(unitKey)}
+            onChange={(v) => onChange({ repsActual: v })}
+          />
+        )}
       </div>
 
-      {unilateral && (otherOpen ? (
-        <div className="flex items-center gap-1.5">
-          <span className="w-[54px] shrink-0 text-[10px] font-black uppercase leading-tight text-(--ep-ink)/50">{t("Autre côté")}</span>
+      {splitSides && (
+        <div className="flex gap-2" role="group" aria-label={t("Répétitions de chaque côté")}>
           <Stepper
-            compact
-            label={t("Reps de l'autre côté")}
-            unit={unit}
-            value={set.otherSide ?? ""}
-            placeholder={r || undefined}
-            step={1}
-            onChange={(v) => onChange({ otherSide: v })}
+            label={t("Côté gauche")}
+            unit={unitKey === "sec" ? t("sec · gauche") : t("reps · gauche")}
+            value={set.repsActual}
+            placeholder={prefill.r || undefined}
+            step={repsStep(unitKey)}
+            onChange={(v) => onChange({ repsActual: v, ...(set.otherSide === v ? { otherSide: undefined } : {}) })}
           />
-          <button
-            type="button"
-            onClick={() => { setOtherOpen(false); onChange({ otherSide: undefined }); }}
-            className="h-11 w-11 shrink-0 flex items-center justify-center text-(--ep-ink)/35"
-            aria-label={t("Même nombre des deux côtés")}
-          >
-            <X size={14} />
-          </button>
+          <Stepper
+            label={t("Côté droit")}
+            unit={unitKey === "sec" ? t("sec · droite") : t("reps · droite")}
+            value={set.otherSide ?? ""}
+            placeholder={leftReps || undefined}
+            step={repsStep(unitKey)}
+            onChange={(v) => onChange({ otherSide: v === leftReps || v === "" ? undefined : v })}
+          />
         </div>
+      )}
+
+      {platesAllowed && (showPlates ? (
+        <PlateCounter
+          exerciseName={ex.exercise.name}
+          value={set.weightKg}
+          placeholder={prefill.w || undefined}
+          onChange={(v) => onChange({ weightKg: v })}
+          onClose={() => togglePlates(false)}
+        />
       ) : (
         <button
           type="button"
-          onClick={() => setOtherOpen(true)}
-          className="min-h-11 -my-2 px-1 inline-flex items-center text-[11px] font-bold text-(--ep-ink)/50"
+          onClick={() => togglePlates(true)}
+          className="min-h-11 -my-2 px-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-(--ep-ink)/55"
         >
-          {t("Un côté a fait moins ?")}
+          <span className="inline-flex gap-[2px]" aria-hidden>
+            <span className="block h-3.5 w-1.5 rounded-[1px]" style={{ background: "#1D4ED8" }} />
+            <span className="block h-2.5 w-1.5 rounded-[1px]" style={{ background: "#15803D" }} />
+          </span>
+          {t("Disques par côté")}
         </button>
       ))}
+
 
       {(unitKey === "sec" || ex.exercise.technique === "isometric") && (
         <HoldTimer onDone={(s) => onChange({ repsActual: String(s) })} />

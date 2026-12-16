@@ -1,6 +1,7 @@
 ﻿import { redirect } from "next/navigation";
 import { getUser, getProfile, isSubscribed } from "@/utils/auth";
 import { getActiveProgram } from "@/utils/programs";
+import { getAccessoriesByExerciseName } from "@/utils/exercise-library";
 import { getAllClientSessions, getClientPersonalRecords, getActiveSession } from "@/utils/sessions";
 import { getClientCheckins } from "@/utils/checkins";
 import LogbookClient from "@/components/client/LogbookClient";
@@ -30,12 +31,13 @@ export default async function LogbookPage({
   // plusieurs pages client en auditant public/manifest.json (raccourcis PWA).
   if (profile?.role === "coach") redirect("/dashboard/coach/moi/logbook");
 
-  const [program, loadedSessions, records, activeSession, checkins] = await Promise.all([
+  const [program, loadedSessions, records, activeSession, checkins, accessoriesByName] = await Promise.all([
     getActiveProgram(user.id),
     wantsFullHistory ? getFullSessionHistory(user.id) : getAllClientSessions(user.id, HISTORY_RECENT),
     getClientPersonalRecords(user.id),
     getActiveSession(user.id),
     getClientCheckins(user.id),
+    getAccessoriesByExerciseName().catch(() => ({}) as Record<string, string[]>),
   ]);
 
   // Historique complet illisible (null) : on retombe sur les dernières
@@ -56,6 +58,7 @@ export default async function LogbookPage({
       historyLimit={historyLimit}
       showingAllHistory={showingAllHistory}
       historyError={historyError}
+      accessoriesByName={accessoriesByName}
     />
   );
 }
