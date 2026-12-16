@@ -75,9 +75,20 @@ export function schemeSuffix(s: SetScheme | null): string {
 
 // ── Unilatéral ─────────────────────────────────────────────────────────────
 
-const UNILATERAL_RE = /\b(unilat[ée]ral(e)?|uni\b|1 bras|un bras|une main|1 jambe|une jambe|single[- ]?(arm|leg)|bulgare|bulgarian|pistol|fente|lunge|step[- ]?up|kick ?back|concentration|à un bras|split squat|copenhague)/i;
+// Testé sur le nom sans accents. Retour d'Emmanuel 16/12 (« t'as pas tous
+// les exos qui sont unilatéraux ») : liste revue sur tous les noms de la base
+// (exercises et exercise_library), voir lib/__tests__/unilateral.test.ts.
+const UNILATERAL_RE = /\b(unilateral(e)?|uni|1 bras|un bras|une main|1 jambe|une jambe|single[- ]?(arm|leg)|bulgare|bulgarian|pistol|fentes?|lunges?|step[- ]?up|kick[- ]?backs?|concentr\w*|split squat|copenhag\w*|cossack|planche laterale|side plank|pallof|altern\w*|cross[- ]?body|suitcase|valise)\b|rowing haltere(?!s)/;
+
+function stripAccents(v: string): string {
+  return v.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
 
 /** Proposé d'office quand le nom l'indique ; le coach peut toujours décocher. */
 export function looksUnilateral(name: string | null | undefined): boolean {
-  return !!name && UNILATERAL_RE.test(name);
+  if (!name) return false;
+  const n = stripAccents(name);
+  // « Saut en hauteur sur box (step-up jump) » est un saut, pas un step-up.
+  if (/saut|jump|stretch|etirement/.test(n)) return false;
+  return UNILATERAL_RE.test(n);
 }

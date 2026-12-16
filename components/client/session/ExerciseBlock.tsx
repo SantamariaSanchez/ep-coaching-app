@@ -400,21 +400,24 @@ function SetEditor({
   const splitSides = unilateral && unitKey !== "m";
   const leftReps = set.repsActual !== "" ? set.repsActual : prefill.r;
 
-  // Disques par côté : ouvert d'office sur une barre ou une presse, à la
-  // demande ailleurs ; le choix est retenu par exercice sur le téléphone.
+  // Disques par côté : UNIQUEMENT sur un exercice chargé par disques (barre,
+  // Smith, presse, hack, machine à disques). Retour d'Emmanuel 16/12 : « il
+  // y a pas tous les exos où il y a des disques par côté ». Ouvert d'office,
+  // repliable ; le choix est retenu par exercice sur le téléphone.
+  const plateLoaded = isPlateLoaded(ex.exercise.name);
   const plateKey = `ep-pps:${ex.exercise.name.toLowerCase()}`;
   const [showPlates, setShowPlates] = useState<boolean>(() => {
     try {
       const v = localStorage.getItem(plateKey);
       if (v === "1" || v === "0") return v === "1";
     } catch { /* stockage bloqué : on garde le défaut */ }
-    return isPlateLoaded(ex.exercise.name);
+    return true;
   });
   const togglePlates = (on: boolean) => {
     setShowPlates(on);
     try { localStorage.setItem(plateKey, on ? "1" : "0"); } catch { /* idem */ }
   };
-  const platesAllowed = showCharge && loadMode !== "lest";
+  const platesAllowed = plateLoaded && showCharge && loadMode !== "lest";
 
   return (
     <div className="rounded-xl border border-(--ep-accent)/45 bg-(--ep-s1) p-2.5 space-y-2.5">
@@ -553,7 +556,7 @@ function SetEditor({
         </div>
       )}
 
-      {platesAllowed && (showPlates ? (
+      {platesAllowed && showPlates && (
         <PlateCounter
           exerciseName={ex.exercise.name}
           value={set.weightKg}
@@ -561,7 +564,8 @@ function SetEditor({
           onChange={(v) => onChange({ weightKg: v })}
           onClose={() => togglePlates(false)}
         />
-      ) : (
+      )}
+      {platesAllowed && !showPlates && plateLoaded && (
         <button
           type="button"
           onClick={() => togglePlates(true)}
@@ -573,7 +577,7 @@ function SetEditor({
           </span>
           {t("Disques par côté")}
         </button>
-      ))}
+      )}
 
 
       {(unitKey === "sec" || ex.exercise.technique === "isometric") && (

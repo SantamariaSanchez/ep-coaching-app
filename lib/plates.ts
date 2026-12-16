@@ -58,22 +58,31 @@ function norm(v: string): string {
   return v.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 
-const NOT_PLATES = /haltere|dumbbell|kettlebell|poulie|cable|elastique|poids du corps|smith|pendulum|pendulaire|machine|landmine/;
-const SLED = /presse a cuisses|leg press|hack squat|belt squat|mollets a la presse/;
-const BARBELL = /barre|squat|souleve de terre|deadlift|developpe couche|developpe incline|developpe decline|developpe militaire|hip thrust|rowing|good morning|bench|rdl|roumain/;
+// Jamais de disques par côté : haltères, poulies, machines à plaque sélecteur,
+// poids du corps, landmine et T-bar (chargés d'un seul bout), barre fixe.
+const NOT_PLATES = /haltere|dumbbell|kettlebell|poulie|cable|elastique|poids du corps|landmine|t-bar|barre fixe|traction|dips|tirage|pulldown|goblet|pistol|saut|jump|zercher sac/;
+// Chargés par disques sur un chariot ou des bras (pas de barre à compter).
+const SLED = /presse a cuisses|leg press|hack squat|belt squat|pendulum|pendulaire|mollets a la presse|machine a disques|iso-?laterale|hammer strength/;
+// Barre libre ou guidée chargée des deux côtés.
+const BARBELL = /\bbarre\b|\bez\b|smith|souleve de terre|deadlift|developpe couche|developpe incline|developpe decline|developpe militaire|hip thrust|good morning|\brdl\b|roumain|front squat|back squat|squat barre|^squat$|bench press|overhead press/;
 
-/** Exercice chargé avec des disques de chaque côté (barre ou presse). */
+/** Exercice chargé avec des disques de chaque côté (barre, Smith, presse, hack, machine à disques). */
 export function isPlateLoaded(name: string | null | undefined): boolean {
   if (!name) return false;
-  const n = norm(name);
-  if (SLED.test(n)) return true;
+  const n = norm(name).trim();
   if (NOT_PLATES.test(n)) return false;
+  if (SLED.test(n)) return true;
+  if (/machine/.test(n)) return false;
   return BARBELL.test(n);
 }
 
-/** Barre par défaut : 0 pour une presse ou un hack (disques sur le chariot), 20 sinon. */
+/** Barre par défaut : 0 sur presse, hack ou machine à disques ; 10 sur barre EZ ; 20 sinon. */
 export function defaultBar(name: string | null | undefined): number {
-  return name && SLED.test(norm(name)) ? 0 : 20;
+  if (!name) return 20;
+  const n = norm(name);
+  if (SLED.test(n)) return 0;
+  if (/\bez\b/.test(n)) return 10;
+  return 20;
 }
 
 /** Couleurs de disques façon compétition, pour reconnaître le disque d'un coup d'œil. */

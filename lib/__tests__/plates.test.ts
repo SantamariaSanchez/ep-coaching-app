@@ -32,10 +32,15 @@ test("formatPerSide regroupe les disques identiques", () => {
 });
 
 test("isPlateLoaded : barres et presses oui, haltères, poulies et machines non", () => {
-  for (const n of ["Squat barre", "Soulevé de terre roumain", "Hip thrust", "Développé couché", "Presse à cuisses", "Hack squat", "Rowing barre"]) {
+  for (const n of ["Squat barre", "Squat", "Soulevé de terre roumain", "Hip thrust", "Développé couché", "Presse à cuisses", "Hack squat", "Rowing barre", "Squat pendulaire", "Smith squat", "Curl barre EZ", "Développé couché à la Smith"]) {
     assert.equal(isPlateLoaded(n), true, n);
   }
-  for (const n of ["Développé couché haltères", "Tirage vertical poulie", "Squat bulgare haltères", "Leg extension", "Hip thrust machine", "Smith squat", "Curl biceps"]) {
+  for (const n of [
+    "Développé couché haltères", "Tirage vertical poulie", "Tirage vertical prise large", "Squat bulgare haltères", "Squat goblet",
+    "Leg extension", "Leg curl assis", "Hip thrust machine", "Chest press", "Curl biceps", "Élévations latérales",
+    "Traction barre fixe", "Rowing T-bar", "Landmine press", "Extension triceps à la poulie", "Pompes", "Fentes marchées haltères",
+    "Rowing assis machine", "Abduction hanche machine", "Kickback à la poulie",
+  ]) {
     assert.equal(isPlateLoaded(n), false, n);
   }
 });
@@ -44,4 +49,5 @@ test("defaultBar : 0 sur presse et hack, 20 sur barre", () => {
   assert.equal(defaultBar("Presse à cuisses"), 0);
   assert.equal(defaultBar("Hack squat"), 0);
   assert.equal(defaultBar("Squat barre"), 20);
+  assert.equal(defaultBar("Curl barre EZ"), 10);
 });
