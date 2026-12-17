@@ -54,3 +54,18 @@ test("rappel du matin : rien à faire, aucun rappel", async () => {
   );
   assert.equal(r, null);
 });
+
+test("rappel du matin : un lead muet depuis plus de 14 jours n'est plus compté à relancer", async () => {
+  const { leadMorningReminder } = await import("../lead-next-action");
+  const now = new Date("2026-12-17T07:00:00Z");
+  const r = leadMorningReminder(
+    [
+      { status: "contacte" as const, next_action: null, next_action_on: null, created_at: "2026-11-01T00:00:00Z", status_updated_at: "2026-11-15T00:00:00Z" },
+      { status: "interesse" as const, next_action: null, next_action_on: null, created_at: "2026-12-01T00:00:00Z", status_updated_at: "2026-12-10T00:00:00Z" },
+    ],
+    "2026-12-17",
+    now,
+  );
+  assert.equal(r?.stale.length, 1);
+  assert.equal(r?.title, "1 lead à relancer");
+});

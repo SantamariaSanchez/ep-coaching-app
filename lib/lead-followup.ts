@@ -5,6 +5,22 @@
 
 export const FOLLOW_UP_DAYS = 3;
 
+/**
+ * Au-delà, plus de relance : on ne s'acharne pas sur un silence. Règle
+ * Mastermind (page 04, « Conversations Instagram avec des prospects ») :
+ * aucune relance après deux semaines ; confirmée par la transcription sur
+ * les DM (17/12) : un message, une seule relance, puis on passe à autre chose,
+ * car une pile de messages sans réponse fait pression. Le lead reste ouvert :
+ * elle revient quand elle veut, le coach le classe s'il le souhaite.
+ */
+export const FOLLOW_UP_MAX_DAYS = 14;
+
+/** Silence entre FOLLOW_UP_DAYS et FOLLOW_UP_MAX_DAYS jours (bornes : plus vieux que min, pas plus vieux que max). */
+export function inFollowUpWindow(lastMoveIso: string, now: Date, days = FOLLOW_UP_DAYS, maxDays = FOLLOW_UP_MAX_DAYS): boolean {
+  const t = new Date(lastMoveIso).getTime();
+  return t < now.getTime() - days * 86_400_000 && t >= now.getTime() - maxDays * 86_400_000;
+}
+
 /** Slug des leads venus de l'inscription newsletter (voir lib/newsletter-lead.ts). */
 export const NEWSLETTER_LEAD_SLUG = "newsletter";
 
@@ -37,9 +53,8 @@ export interface FollowUpLead {
 }
 
 export function leadsToFollowUp<L extends FollowUpLead>(leads: L[], now: Date, days = FOLLOW_UP_DAYS): L[] {
-  const limit = now.getTime() - days * 86_400_000;
   return leads
-    .filter((l) => (l.status === "contacte" || l.status === "interesse") && new Date(l.status_updated_at ?? l.created_at).getTime() < limit)
+    .filter((l) => (l.status === "contacte" || l.status === "interesse") && inFollowUpWindow(l.status_updated_at ?? l.created_at, now, days))
     .sort((a, b) => new Date(a.status_updated_at ?? a.created_at).getTime() - new Date(b.status_updated_at ?? b.created_at).getTime());
 }
 
@@ -71,7 +86,7 @@ export function followUpReminder(count: number): { title: string; body: string; 
   if (count <= 0) return null;
   return {
     title: count === 1 ? "1 lead à relancer" : `${count} leads à relancer`,
-    body: `Sans nouvelles depuis ${FOLLOW_UP_DAYS} jours ou plus. Le message de relance est prêt dans Leads, tu n'as qu'à le relire et l'envoyer.`,
+    body: `Sans nouvelles depuis ${FOLLOW_UP_DAYS} jours ou plus. Le message de relance est prêt dans Leads, tu n'as qu'à le relire et l'envoyer. Une seule relance : après ${FOLLOW_UP_MAX_DAYS} jours de silence, on la laisse revenir d'elle-même.`,
     url: "/dashboard/coach/admin/leads",
   };
 }

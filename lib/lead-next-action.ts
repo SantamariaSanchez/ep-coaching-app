@@ -4,6 +4,8 @@
  * propose une action par défaut selon le statut ; elle reste une suggestion
  * tant qu'il ne l'a pas enregistrée.
  */
+import { FOLLOW_UP_MAX_DAYS, inFollowUpWindow } from "./lead-followup";
+
 // Clé d'étape du pipeline configurable (lib/lead-pipeline.ts).
 export type NextActionStatus = string;
 
@@ -62,12 +64,11 @@ export function leadMorningReminder<L extends MorningLead>(
   followUpDays = 3,
 ): { title: string; body: string; url: string; due: L[]; stale: L[] } | null {
   const due = leads.filter((l) => isNextActionDue(l, today));
-  const limit = now.getTime() - followUpDays * 86_400_000;
   const stale = leads.filter(
     (l) =>
       !l.next_action_on &&
       (l.status === "contacte" || l.status === "interesse") &&
-      new Date(l.status_updated_at ?? l.created_at).getTime() < limit,
+      inFollowUpWindow(l.status_updated_at ?? l.created_at, now, followUpDays),
   );
   if (due.length === 0 && stale.length === 0) return null;
   const parts: string[] = [];
@@ -76,6 +77,6 @@ export function leadMorningReminder<L extends MorningLead>(
   const first = due[0]?.next_action?.trim();
   const body = first
     ? `Première : « ${first} ». Tout est listé dans Leads, les actions du jour en haut.`
-    : `Sans nouvelles depuis ${followUpDays} jours ou plus. Le message de relance est prêt dans Leads, tu n'as qu'à le relire et l'envoyer.`;
+    : `Sans nouvelles depuis ${followUpDays} jours ou plus. Le message de relance est prêt dans Leads, tu n'as qu'à le relire et l'envoyer. Une seule relance : après ${FOLLOW_UP_MAX_DAYS} jours de silence, on la laisse revenir d'elle-même.`;
   return { title: parts.join(" · "), body, url: "/dashboard/coach/admin/leads", due, stale };
 }

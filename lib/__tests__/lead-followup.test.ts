@@ -31,7 +31,7 @@ test("message de relance : prénom du coach, guide, Audit Stratégique sans frai
   const sans = followUpMessage({ bookingUrl: "https://calendly.com/x" });
   assert.match(sans.body, /^Salut, c'est l'équipe d'EP Coaching\./);
   assert.match(mailtoLink("a+b@x.fr", m), /^mailto:a%2Bb%40x\.fr\?subject=/);
-  assert.equal(isDueForFollowUp({ status: "contacte", created_at: "2026-12-01T00:00:00Z", status_updated_at: null }, new Date("2026-12-16T00:00:00Z")), true);
+  assert.equal(isDueForFollowUp({ status: "contacte", created_at: "2026-12-08T00:00:00Z", status_updated_at: null }, new Date("2026-12-16T00:00:00Z")), true);
 });
 
 test("rappel du matin : rien s'il n'y a personne, sinon le compte et le lien Leads", () => {
@@ -54,4 +54,17 @@ test("formulaire et réservation d'audit sont des points d'entrée hors guide, a
   assert.equal(isNonGuideLead("formulaire"), true);
   assert.equal(isNonGuideLead("audit"), true);
   assert.equal(NON_GUIDE_LEAD_LABELS.audit, "Réservation d'Audit Stratégique");
+});
+
+test("une seule relance : après 14 jours de silence, elle n'est plus à relancer (transcription DM, Mastermind page 04)", async () => {
+  const { FOLLOW_UP_MAX_DAYS, inFollowUpWindow } = await import("../lead-followup");
+  const now = new Date("2026-12-17T12:00:00Z");
+  assert.equal(FOLLOW_UP_MAX_DAYS, 14);
+  assert.equal(inFollowUpWindow("2026-12-16T12:00:00Z", now), false); // 1 jour : trop tôt
+  assert.equal(inFollowUpWindow("2026-12-10T12:00:00Z", now), true); // 7 jours
+  assert.equal(inFollowUpWindow("2026-12-03T12:00:00Z", now), true); // 14 jours pile
+  assert.equal(inFollowUpWindow("2026-12-01T12:00:00Z", now), false); // 16 jours : on laisse
+  const r = leadsToFollowUp([L("vieux", "contacte", "2026-11-01T00:00:00Z", "2026-11-20T00:00:00Z"), L("ok", "interesse", "2026-12-01T00:00:00Z", "2026-12-09T00:00:00Z")], now);
+  assert.deepEqual(r.map((l) => l.id), ["ok"]);
+  assert.match(followUpReminder(1)!.body, /Une seule relance/);
 });
