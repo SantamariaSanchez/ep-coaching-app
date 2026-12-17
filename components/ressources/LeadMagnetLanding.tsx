@@ -12,6 +12,7 @@ import type { LeadMagnet, LeadMagnetSummary, GuideMagnet, ChecklistMagnet, QuizM
 import { getMagnetIcon } from "@/components/ressources/lead-magnet-icons";
 import { normalizeLeadPlatform, UUID_RE, type LeadOriginInput } from "@/lib/lead-origin";
 import { readRememberedContact, rememberContact } from "@/lib/lead-contact";
+import { guideBridge } from "@/lib/lead-magnet-bridge";
 
 const UNLOCK_PREFIX = "ep-unlocked-";
 function readUnlocked(slug: string): boolean {
@@ -77,8 +78,9 @@ function captureLeadOrigin(): LeadOriginInput | null {
 // Un membre déjà inscrit (client, coach, peu importe) n'a aucune raison de
 // se voir proposer de créer un compte qu'il a déjà — le CTA s'adapte plutôt
 // que de traiter tout le monde comme un lead qui découvre l'appli.
-function AppCta({ isLoggedIn, isCoach }: { isLoggedIn: boolean; isCoach: boolean }) {
+function AppCta({ isLoggedIn, isCoach, category }: { isLoggedIn: boolean; isCoach: boolean; category?: string | null }) {
   const t = useT();
+  const bridge = guideBridge(category);
   return (
     <div
       style={{
@@ -109,10 +111,10 @@ function AppCta({ isLoggedIn, isCoach }: { isLoggedIn: boolean; isCoach: boolean
       ) : (
         <>
           <p style={{ fontSize: 15, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 6px" }}>
-            {t("Tu sais pas encore ce qui te bloque, toi ?")}
+            {t(bridge.title)}
           </p>
           <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.6, margin: "0 0 18px" }}>
-            {t("Six questions, et tu sais si ça vient de ton programme, de ton suivi ou de ton assiette. Et quoi changer en premier.")}
+            {t(bridge.text)}
           </p>
           <Link
             href="/diagnostic"
@@ -612,7 +614,7 @@ function QuizFlow({
         <p style={{ fontSize: 19, fontWeight: 900, color: "var(--ep-ink)", margin: "6px 0 10px" }}>{result.title}</p>
         <p style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.65)", lineHeight: 1.7, margin: 0 }}>{result.description}</p>
       </div>
-      <AppCta isLoggedIn={skipCapture} isCoach={isCoach} />
+      <AppCta isLoggedIn={skipCapture} isCoach={isCoach} category={magnet.category} />
       <RelatedMagnets items={relatedMagnets} />
     </div>
   );
@@ -723,7 +725,7 @@ export default function LeadMagnetLanding({
       {unlocked ? (
         <>
           {magnet.format === "guide" ? <GuideContent magnet={magnet} /> : <ChecklistContent magnet={magnet} />}
-          <AppCta isLoggedIn={isLoggedIn} isCoach={isCoach} />
+          <AppCta isLoggedIn={isLoggedIn} isCoach={isCoach} category={magnet.category} />
           <RelatedMagnets items={relatedMagnets} />
         </>
       ) : autoUnlocking ? (
