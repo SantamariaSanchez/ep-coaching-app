@@ -341,14 +341,42 @@ export function oneLiner(p: Positioning): string {
   return `J'aide ${lowerFirst(who)} à ${lowerFirst(result)}${time}${how}.`;
 }
 
-/** Bio courte pour Instagram, TikTok ou LinkedIn. */
+/** Limite d'une bio Instagram (caractères). */
+export const BIO_MAX_CHARS = 150;
+
+/** Premier morceau d'un champ long : avant « : », « . », « ; », « ( » ou « , » si besoin, puis coupé à max mots entiers. */
+function firstClause(s: string, max = 60, cutComma = false): string {
+  let t = s.trim().split(/[.;:(\n]/)[0].trim();
+  if (cutComma || t.length > max) t = t.split(",")[0].trim();
+  if (t.length > max) {
+    // Couper avant le dernier mot de liaison plutôt qu'au milieu d'un groupe (« ni 2 h de »).
+    const head = t.slice(0, max);
+    const cuts = [...head.matchAll(/ (?:sans|ni|et|ou|avec|pour|en|sur) /g)].map((m) => m.index ?? 0).filter((i) => i >= 15);
+    t = cuts.length ? head.slice(0, cuts[cuts.length - 1]) : head.replace(/\s+\S*$/, "");
+  }
+  return t.replace(/[\s,]+$/, "");
+}
+
+/** Une note interne (« pas encore de résultat », « jamais de témoignage ») n'est pas une preuve à afficher. */
+function isRealProof(s: string): boolean {
+  return !!s.trim() && !/^(pas encore|aucun|aucune|jamais|rien)\b/i.test(s.trim());
+}
+
+/**
+ * Bio courte pour Instagram, TikTok ou LinkedIn. Ordre (transcription
+ * « zero to 250,000 followers », 17/12) : le problème qu'elle vit d'abord,
+ * sous forme de question, puis le résultat, puis le premier pas simple,
+ * puis la preuve si elle existe vraiment. Jamais plus de BIO_MAX_CHARS :
+ * on retire la preuve, puis le premier pas, avant de dépasser.
+ */
 export function bioLines(p: Positioning): string[] {
-  const lines: string[] = [];
-  if (p.niche.trim()) lines.push(cap(p.niche.trim()));
-  if (p.result.trim()) lines.push(`${cap(p.result.trim())}${p.timeframe.trim() ? ` en ${p.timeframe.trim()}` : ""}`);
-  if (p.proof.trim()) lines.push(cap(p.proof.trim()));
-  if (p.offerName.trim()) lines.push(`${cap(p.offerName.trim())} : lien ci-dessous`);
-  return lines.slice(0, 4);
+  const problem = p.pains.trim() ? `${cap(firstClause(p.pains, 45, true))} ?` : "";
+  const result = p.result.trim() ? cap(firstClause(p.result)) : cap(firstClause(p.niche));
+  const offer = p.offerName.trim() ? `${cap(firstClause(p.offerName, 45))} : lien ci-dessous` : "";
+  const proof = isRealProof(p.proof) ? cap(firstClause(p.proof)) : "";
+  let lines = [problem, result, offer, proof].filter(Boolean);
+  while (lines.length > 1 && lines.join("\n").length > BIO_MAX_CHARS) lines = lines.slice(0, -1);
+  return lines;
 }
 
 export function pillarList(p: Positioning): string[] {
