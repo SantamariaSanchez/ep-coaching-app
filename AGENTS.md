@@ -29,3 +29,8 @@ Avant toute modification de nutrition, entraînement, santé, personnalisation, 
 3. Distinguer : fait scientifique vérifié, enseignement du mentor, décision produit d'Emmanuel, hypothèse. Le Mastermind dit ce qui a été enseigné, pas ce qui est prouvé. Aucune source n'est jamais affichée à un client.
 4. Ajouter ou mettre à jour les tests (`npm test`, dossier `lib/__tests__`) et rapporter les résultats réels.
 5. TCA, RED-S, pathologies, blessures : ne pas diagnostiquer, orienter vers un professionnel de santé (voir `lib/eating-safety.ts` : aucun déficit chiffré quand la relation à l'alimentation est signalée).
+
+# Reels envoyés par Emmanuel
+
+Il filme face caméra et envoie son reel ; on pose uniquement les motion designs, avec `scripts/montage-reel/` (lire son README d'abord).
+Ne jamais toucher au son, ne rien couper sans demande, ne monter un reel que quand il en envoie un.

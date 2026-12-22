@@ -1,15 +1,18 @@
-# Monter un reel
+# Motion design des reels
 
-Un rush vertical d'Emmanuel entre, un reel animé au standard visuel sort (`lib/reel-visual-codes.ts`).
-Le but n'est jamais « des sous-titres sur une vidéo » : chaque idée dite se voit à l'écran.
+Règle d'Emmanuel (22/12/2026) : il filme son reel face caméra et l'envoie. Claude pose **uniquement les motion designs**.
+- On ne monte un reel que quand il en envoie un. Jamais de reel fabriqué sans lui.
+- On ne touche pas au son : ni musique, ni bruitage, ni volume, ni voix. Il est recopié tel quel.
+- On ne coupe rien, sauf s'il le demande (`gardes`).
+
+Le but n'est jamais « des sous-titres sur une vidéo » : chaque idée dite se voit à l'écran, au standard de ses captures de référence (`lib/reel-visual-codes.ts`).
 
 ## Dans l'ordre
 
-1. **Transcrire** le rush avec un temps par mot. Corriger à la main les noms d'exercices.
-2. **Couper** : garder les phrases, enlever les reprises, les « euh » et les blancs (`gardes`). Montrer la liste des coupes à Emmanuel. Garder les pauses qui servent la phrase.
-3. **Découper en scènes** : choisir pour chaque phrase le type qui la rend plus claire (tableau). Le visage reste plein écran quand c'est personnel.
-4. **Images d'abord** : `npx tsx scripts/montage-reel/render.ts montage.json --images`. Les regarder en petit, taille téléphone, et corriger.
-5. **Vidéo** : la même commande sans `--images`. La regarder en entier avec le son avant de l'envoyer.
+1. **Transcrire** avec `scripts/montage-reel/transcrire.py` : un temps par mot, pour caler chaque animation sur la parole. Corriger à la main les mots de la salle et la ponctuation, d'après le script du Studio.
+2. **Découper en scènes** : choisir pour chaque phrase le type qui la rend plus claire (tableau). Le visage reste plein écran quand c'est personnel.
+3. **Images d'abord** : `npx tsx scripts/montage-reel/render.ts montage.json --images`. Les regarder en petit, taille téléphone, et corriger.
+4. **Vidéo** : la même commande sans `--images`. La vérifier en entier avant de l'envoyer à Emmanuel.
 
 ## Scènes
 
@@ -23,7 +26,7 @@ Le but n'est jamais « des sous-titres sur une vidéo » : chaque idée dite se 
 | `commentaires` | on répond à de vrais commentaires | `elements: [{a, auteur, texte}]` (4 au plus) |
 
 `a` est l'instant du rush où la chose est **dite** : elle apparaît à ce moment, ni avant ni après. `*mot*` passe en italique rose.
-Tous les temps sont ceux du rush ; les coupes sont recalées toutes seules. Une scène illisible ou mal placée est refusée avec la raison.
+Tous les temps sont ceux du rush . Une scène illisible ou mal placée est refusée avec la raison.
 
 Titre : `styleTitre` = `mixte` (défaut), `papier` ou `cartouche`. Un seul style par reel, à varier d'un reel à l'autre.
 
@@ -40,7 +43,6 @@ Titre : `styleTitre` = `mixte` (défaut), `papier` ou `cartouche`. Un seul style
 {
   "rush": "rush.mp4", "sortie": "reel.mp4", "titre": "Leg curl assis ou allongé",
   "styleTitre": "mixte", "motsCles": ["ischios"], "visageY": 32,
-  "gardes": [[0, 3], [4, 12]],
   "mots": [{ "texte": "Assis,", "debut": 4.1, "fin": 4.6 }],
   "scenes": [
     { "type": "schema", "debut": 4, "fin": 8, "titre": "Pourquoi *assis*",

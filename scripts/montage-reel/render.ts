@@ -17,7 +17,7 @@ interface Spec {
   styleTitre?: "mixte" | "papier" | "cartouche";
   mots: MontageWord[];
   motsCles?: string[];
-  /** Passages gardés du rush ; absent = tout. */
+  /** Coupes, seulement si Emmanuel les demande ; absent = le reel entier. */
   gardes?: Segment[];
   scenes: MontageScene[];
   accent?: string;
@@ -42,6 +42,9 @@ async function main() {
   const probe = (args: string[]) => execFileSync("ffprobe", ["-v", "error", "-of", "csv=p=0", ...args, rush], { encoding: "utf8" }).trim();
   const total = Number(probe(["-show_entries", "format=duration"]));
   const hasAudio = probe(["-select_streams", "a", "-show_entries", "stream=index"]) !== "";
+  // iPhone filme souvent en HDR : sans conversion, l'image sort délavée.
+  const hdr = /arib-std-b67|smpte2084/.test(probe(["-select_streams", "v:0", "-show_entries", "stream=color_transfer"]));
+  const sdr = hdr ? "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:param=0.8:desat=0:peak=5,zscale=t=bt709:m=bt709:r=tv,format=yuv420p," : "";
   const gardes = (spec.gardes?.length ? spec.gardes : [[0, total] as Segment]).map(([a, b]): Segment => [a, Math.min(b, total)]);
   gardes.forEach(([a, b], i) => {
     if (!(a >= 0 && b > a) || (i > 0 && a < gardes[i - 1][1])) throw new Error(`Passage gardé ${i + 1} invalide : ${a} à ${b}`);
@@ -65,7 +68,7 @@ async function main() {
     mkdirSync(join(tmp, "out"));
     const n = gardes.length;
     const cut = [
-      ...gardes.map(([a, b], i) => `[0:v]trim=${a}:${b},setpts=PTS-STARTPTS,scale=${REEL_W}:${REEL_H}:force_original_aspect_ratio=increase,crop=${REEL_W}:${REEL_H},setsar=1,fps=${FPS}[v${i}]`),
+      ...gardes.map(([a, b], i) => `[0:v]trim=${a}:${b},setpts=PTS-STARTPTS,${sdr}scale=${REEL_W}:${REEL_H}:force_original_aspect_ratio=increase,crop=${REEL_W}:${REEL_H},setsar=1,fps=${FPS}[v${i}]`),
       `${gardes.map((_, i) => `[v${i}]`).join("")}concat=n=${n}[v]`,
     ].join(";");
     execFileSync("ffmpeg", ["-v", "error", "-i", rush, "-filter_complex", cut, "-map", "[v]", "-q:v", "2", join(tmp, "in", "%05d.jpg")], { stdio: "inherit" });
@@ -107,9 +110,13 @@ async function main() {
         await page.screenshot({ path: join(tmp, "out", `${pad(i)}.jpg`), type: "jpeg", quality: 94 });
       }
     }));
-    const audio = hasAudio
-      ? ["-filter_complex", [...gardes.map(([a, b], i) => `[1:a]atrim=${a}:${b},asetpts=PTS-STARTPTS[a${i}]`), `${gardes.map((_, i) => `[a${i}]`).join("")}concat=n=${n}:v=0:a=1,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]`].join(";"), "-map", "0:v", "-map", "[a]", "-c:a", "aac", "-b:a", "192k"]
-      : ["-map", "0:v"];
+    // Le son n'est jamais retouché (règle d'Emmanuel) : recopié tel quel. Il
+    // n'est réencodé que si des coupes demandées obligent à le découper.
+    const audio = !hasAudio
+      ? ["-map", "0:v"]
+      : !spec.gardes?.length
+        ? ["-map", "0:v", "-map", "1:a:0", "-c:a", "copy"]
+        : ["-filter_complex", [...gardes.map(([a, b], i) => `[1:a]atrim=${a}:${b},asetpts=PTS-STARTPTS[a${i}]`), `${gardes.map((_, i) => `[a${i}]`).join("")}concat=n=${n}:v=0:a=1[a]`].join(";"), "-map", "0:v", "-map", "[a]", "-c:a", "aac", "-b:a", "256k"];
     execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", join(tmp, "out", "%05d.jpg"), "-i", rush, ...audio, "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], { stdio: "inherit" });
     console.log(`${out} (${duree.toFixed(1)} s, ${scenes.length} scènes)`);
   } finally {
