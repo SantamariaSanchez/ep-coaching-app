@@ -197,6 +197,10 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
         text: "Est-ce que ça correspond à ce que tu cherches, avant que je te parle des modalités ?",
         note: "Fait valider l'adéquation AVANT le prix : si la réponse est mitigée, mieux vaut ajuster la présentation que d'enchaîner sur un prix qui va se heurter à un doute non résolu.",
       },
+      {
+        text: "Avant qu'on parle des modalités : tu te vois vraiment caler tes séances de la semaine avec tes cours ou ton boulot, pendant les prochains mois ?",
+        note: "Engagement sans argent avant le prix. Si c'est non ou flou, on ajuste le programme à sa vraie semaine avant de parler prix, jamais l'inverse.",
+      },
     ],
   },
   {
@@ -237,6 +241,10 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
         text: "\"Je vais essayer seul encore un peu avant\" → Qu'est-ce qui serait différent cette fois par rapport aux fois précédentes où t'as essayé seul ?",
         note: "Fait remonter elle-même l'absence de méthode/suivi qui a déjà échoué, sans avoir à l'affirmer à sa place.",
       },
+      {
+        text: "Question de clarification (« ça comprend le suivi nutrition ? ») → répondre en une phrase, « Une autre question ? », puis revenir à la décision.",
+        note: "Une question n'est pas une objection : ne pas refaire toute la présentation ni ajouter des bonus, ça crée des doutes qui n'existaient pas.",
+      },
     ],
   },
   {
@@ -255,6 +263,10 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
       {
         text: "On démarre ensemble maintenant, ou tu préfères qu'on fixe un point précis à débloquer avant ?",
         note: "Propose une porte de sortie honnête (jamais insister sans fin) tout en gardant l'initiative sur la suite plutôt que de laisser un \"je te recontacte\" flou.",
+      },
+      {
+        text: "Après le oui : « Pour être honnête avec toi, ça demande du travail et les résultats viennent avec le temps, pas en deux semaines. Écris-moi le jour où tu sens la première vraie différence. »",
+        note: "La vente est finie quand elle se sent bien d'avoir dit oui. Pas de silence pendant le paiement : prévenir que la banque peut demander une confirmation par SMS, rester en conversation jusqu'à la fin. Avec une mineure, ces infos vont au parent qui paie. Jamais « juste X » pour minimiser le prix, jamais de calcul qui fait peur.",
       },
     ],
   },

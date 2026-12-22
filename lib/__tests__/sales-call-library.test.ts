@@ -35,3 +35,10 @@ test("fin de l'appel de lancement : on demande pourquoi elle a signé, et une mi
   assert.ok(obj);
   assert.ok(obj.questions.some((q) => /mineure/.test(q.text) && /aucune pression/.test(q.note)));
 });
+
+test("engagement sans argent avant le prix, question ≠ objection, réassurance après le oui", () => {
+  const byId = (id: string) => SALES_CALL_LIBRARY.find((s) => s.id === id)!;
+  assert.ok(byId("transition-offre").questions.some((q) => /Engagement sans argent/.test(q.note)));
+  assert.ok(byId("objections").questions.some((q) => /pas une objection/.test(q.note)));
+  assert.ok(byId("closing").questions.some((q) => /Après le oui/.test(q.text)));
+});

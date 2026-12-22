@@ -127,4 +127,16 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     label: "Une offre claire et un chemin pour la rejoindre",
     detail: "Ton lien d'invitation personnel (Paramètres) partagé et facile à trouver depuis ta bio/tes contenus.",
   },
+  {
+    key: "conversion-elimination",
+    category: "Conversion",
+    label: "Chaque tâche t'amène plus de clientes ou les garde plus longtemps",
+    detail: "Avant d'automatiser une tâche, demande-toi si elle t'amène plus de clientes ou si elle rend chaque cliente plus satisfaite plus longtemps. Si la réponse est non, supprime-la plutôt que de l'automatiser.",
+  },
+  {
+    key: "content-two-channels",
+    category: "Contenu",
+    label: "Deux canaux prioritaires, le reste en recyclage",
+    detail: "Regarde d'où viennent tes réservations d'audit. Mets ton énergie de tournage sur les deux canaux qui en ramènent le plus, et republie le reste sans effort supplémentaire.",
+  },
 ];
