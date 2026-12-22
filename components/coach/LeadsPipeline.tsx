@@ -135,8 +135,10 @@ function LeadRow({
     const prev = status;
     setStatus(next); // optimiste : ne bloque jamais le select le temps de l'aller-retour serveur
     const res = await updateLeadStatus(lead.id, next);
-    if (res.error) setStatus(prev);
-    else logLocal("status", next);
+    if (res.error) {
+      setStatus(prev);
+      window.alert(t(res.error)); // sinon le menu revient en arrière sans explication
+    } else logLocal("status", next);
   }
 
   async function handleSaveNote() {

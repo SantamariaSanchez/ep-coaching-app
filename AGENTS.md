@@ -30,7 +30,10 @@ Avant toute modification de nutrition, entraînement, santé, personnalisation, 
 4. Ajouter ou mettre à jour les tests (`npm test`, dossier `lib/__tests__`) et rapporter les résultats réels.
 5. TCA, RED-S, pathologies, blessures : ne pas diagnostiquer, orienter vers un professionnel de santé (voir `lib/eating-safety.ts` : aucun déficit chiffré quand la relation à l'alimentation est signalée).
 
-# Reels envoyés par Emmanuel
+# Reels et vidéos YouTube d'Emmanuel
 
+Tant qu'il n'est pas passé au plan Max (prévu un peu après Noël), il monte lui-même. Le montage par Claude commence quand il envoie ses vidéos.
+Ne jamais lui demander ni lui rappeler de filmer : un script mis dans l'appli sera filmé. Toujours là après 4 jours sans changement (`lib/script-staleness.ts`), il est à retravailler.
+Un contenu marche quand il est posté puis que des leads entrent dans l'appli. Posté sans trafic : changer l'angle, ne pas refaire pareil.
 Il filme face caméra et envoie son reel ; on pose uniquement les motion designs, avec `scripts/montage-reel/` (lire son README d'abord).
 Ne jamais toucher au son, ne rien couper sans demande, ne monter un reel que quand il en envoie un.

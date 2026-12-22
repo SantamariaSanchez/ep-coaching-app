@@ -28,3 +28,10 @@ export function openingQuestion(title: string): string {
 export function guideDmReply(title: string, link: string): string {
   return [`Hey ! Comme promis, voilà le guide « ${title} » :`, link, "", openingQuestion(title)].join("\n");
 }
+
+/** La fiche (pseudo en première ligne de la note) est-elle celle de ce pseudo ? */
+export function sameDmHandle(note: string | null | undefined, handle: string): boolean {
+  const norm = (v: string) => v.trim().replace(/^@/, "").toLowerCase();
+  const first = norm((note ?? "").split("\n")[0]);
+  return first.length > 0 && first === norm(handle);
+}

@@ -1,5 +1,6 @@
 "use server";
 
+import { sameDmHandle } from "@/lib/dm-reply";
 import { sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { requireCoach, requirePlatformOwner } from "@/lib/auth-guards";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -579,8 +580,13 @@ export async function addDmProspect(input: {
   const difficulty = clean(input.difficulty);
   const note = [handle, objective && `Objectif : ${objective}`, difficulty && `Difficulté : ${difficulty}`].filter(Boolean).join("\n");
   const admin = createAdminClient();
+  // Même pseudo déjà suivi : on ne crée pas une deuxième fiche.
+  const { data: known } = await admin.from("leads").select("coach_note").eq("source", "instagram_dm").limit(1000);
+  if ((known ?? []).some((l) => sameDmHandle(l.coach_note as string | null, handle))) {
+    return { error: "Ce pseudo est déjà dans tes leads. Complète sa note dans la page Leads." };
+  }
   const { error } = await admin.from("leads").insert({
-    lead_magnet_slug: input.guideSlug.slice(0, 200),
+    lead_magnet_slug: input.guideSlug.slice(0, 100),
     email: null,
     phone: null,
     source: "instagram_dm",
@@ -590,7 +596,12 @@ export async function addDmProspect(input: {
     origin_platform: "instagram",
     origin_script_id: /^[0-9a-f-]{36}$/i.test(input.scriptId) ? input.scriptId : null,
   });
-  if (error) return { error: "Enregistrement impossible, réessaie." };
+  if (error) {
+    console.error("addDmProspect:", error.message);
+    // 23514 : la base refuse encore un lead sans email ni téléphone.
+    if (error.code === "23514") return { error: "La base refuse encore les prospects sans email : lance la migration 20261222_leads_dm_et_etapes.sql dans Supabase." };
+    return { error: "Enregistrement impossible, réessaie." };
+  }
   revalidatePath("/dashboard/coach/admin/leads");
   return { success: true };
 }

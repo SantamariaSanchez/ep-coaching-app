@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { guideDmReply, openingQuestion, shortGuideLink } from "../dm-reply";
+import { guideDmReply, openingQuestion, sameDmHandle, shortGuideLink } from "../dm-reply";
 import { extractCtaKeywords } from "../cta-keywords";
 
 test("shortGuideLink construit /g/NNN sans double barre", () => {
@@ -23,4 +23,11 @@ test("openingQuestion s'adapte au sujet du guide", () => {
 
 test("le numéro du CTA est bien lu pour retrouver le guide", () => {
   assert.deepEqual(extractCtaKeywords("Donc si t'es débutante, commente 797 et je t'envoie le guide."), ["797"]);
+});
+
+test("sameDmHandle : même pseudo, avec ou sans @, sans confondre avec un voisin", () => {
+  assert.equal(sameDmHandle("@Lea.fit\nObjectif : reprendre", "lea.fit"), true);
+  assert.equal(sameDmHandle("@lea.fit2", "@lea.fit"), false);
+  assert.equal(sameDmHandle("Objectif : @lea.fit", "@lea.fit"), false);
+  assert.equal(sameDmHandle(null, "@lea"), false);
 });

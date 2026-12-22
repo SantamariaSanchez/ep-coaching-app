@@ -29,7 +29,11 @@ export async function updateLeadStatus(leadId: string, status: LeadStatus): Prom
       .from("leads")
       .update({ status, status_updated_at: new Date().toISOString() })
       .eq("id", leadId);
-    if (error) return { error: "Erreur lors de la mise à jour." };
+    if (error) {
+      console.error("updateLeadStatus:", error.message);
+      if (error.code === "23514") return { error: "La base refuse encore les étapes personnalisées : lance la migration 20261222_leads_dm_et_etapes.sql dans Supabase." };
+      return { error: "Erreur lors de la mise à jour." };
+    }
     await recordLeadEvent(leadId, "status", status);
 
     revalidatePath("/dashboard/coach/admin/leads");
