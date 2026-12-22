@@ -74,7 +74,7 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     key: "positioning-niche",
     category: "Positionnement",
     label: "Une spécialité déclarée",
-    detail: "Renseignée dans Paramètres > Spécialisations, visible dans l'annuaire public /coachs.",
+    detail: "Renseignée dans Paramètres > Spécialisations, visible dans l'annuaire public /coachs. Une niche se teste avant de se garder : reste dessus plusieurs semaines avec beaucoup de contenu, et juge-la sur les demandes reçues, pas sur trois vidéos.",
   },
   // ── Personal branding ───────────────────────────────────────────────
   {
@@ -138,5 +138,29 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     category: "Contenu",
     label: "Deux canaux prioritaires, le reste en recyclage",
     detail: "Regarde d'où viennent tes réservations d'audit. Mets ton énergie de tournage sur les deux canaux qui en ramènent le plus, et republie le reste sans effort supplémentaire.",
+  },
+  {
+    key: "conversion-avoided-task",
+    category: "Conversion",
+    label: "La tâche que tu évites passe en premier",
+    detail: "Chaque semaine, écris ce que tu repousses parce que c'est désagréable : relancer une prospecte, proposer l'appel d'audit, publier sur un nouveau canal. Fais celle qui ramène le plus de leads avant les petites tâches qui donnent l'impression d'avoir bien travaillé.",
+  },
+  {
+    key: "conversion-profile-content-conversation",
+    category: "Conversion",
+    label: "Profil, contenu et conversation avancent ensemble",
+    detail: "Un beau profil sans contenu n'a aucun trafic. Du contenu sans profil ni conversation fait des vues sans clientes. Chaque semaine, vérifie les trois : bio à jour avec le lien, posts LinkedIn publiés avec le lien suivi, conversations ouvertes en message.",
+  },
+  {
+    key: "ops-problem-before-tool",
+    category: "Organisation",
+    label: "Le problème avant l'outil",
+    detail: "Avant d'ajouter un outil, une recrue ou une tactique, écris le problème exact. Puis les étapes pour le régler, ce que tu peux simplifier, un test, et la marche à suivre écrite. Plusieurs petits outils reliés valent mieux qu'un gros outil qui fait tout.",
+  },
+  {
+    key: "ops-weekly-priority",
+    category: "Organisation",
+    label: "Une priorité par semaine",
+    detail: "En début de semaine, demande-toi quel est le problème le plus important et le plus urgent de ton activité, et travaille dessus en premier. L'urgent sans importance se délègue, ce qui n'est ni urgent ni important se supprime.",
   },
 ];

@@ -72,3 +72,11 @@ test("1 guide ouvert et 0 lead : on ne juge pas la page du guide, le goulot rest
   assert.equal(enough.bottleneck?.key, "leads");
   assert.equal(enough.steps.find((s) => s.key === "leads")?.owner, "claude");
 });
+
+import { BUSINESS_CHECKLIST as CHECKLIST_DEPOT } from "../coach-business";
+test("checklist business : clés uniques et textes des transcriptions du 22/12 présents", () => {
+  const keys = CHECKLIST_DEPOT.map((i) => i.key);
+  assert.equal(new Set(keys).size, keys.length);
+  for (const k of ["conversion-elimination", "content-two-channels", "conversion-avoided-task", "conversion-profile-content-conversation", "ops-problem-before-tool", "ops-weekly-priority"]) assert.ok(keys.includes(k), k);
+  for (const i of CHECKLIST_DEPOT) assert.ok(!/[—–]/.test(i.detail + i.label), i.key);
+});

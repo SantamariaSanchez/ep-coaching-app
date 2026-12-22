@@ -83,6 +83,18 @@ const COMMON: Lesson[] = [
     ],
     actions: ["Ouvre l'onglet Modèles et lis ceux de ton métier : ils sont écrits dans cette voix."],
   },
+  {
+    key: "common:responsabilite",
+    phase: "pratique",
+    title: "Tu vois un problème, tu le prends",
+    minutes: 6,
+    points: [
+      "Chez EP Coaching, chacun est responsable de ce qu'il voit. Si tu repères un problème, tu le règles ou tu le signales avec une solution, même si tu ne l'as pas causé.",
+      "On ne te donne pas une liste de tâches à cocher : on t'apprend à décider seul sur ton périmètre.",
+      "Une décision réversible se prend tout de suite. Une décision irréversible remonte au fondateur.",
+    ],
+    actions: ["Note un problème que tu as vu cette semaine et la décision que tu aurais prise."],
+  },
 ];
 
 const ROLE_LESSONS: Record<string, Lesson[]> = {
@@ -426,10 +438,11 @@ const ROLE_LESSONS: Record<string, Lesson[]> = {
       title: "Les 30 premiers jours d'un client",
       minutes: 12,
       points: [
-        "J0 : bienvenue sous 24h, prise en main de l'appli, premier bilan planifié.",
+        "J0 : bienvenue sous 24h, prise en main de l'appli, premier bilan planifié. Redis ce qui va se passer les premières semaines et rappelle-lui avec ses mots pourquoi elle a commencé.",
         "J7 : premier bilan fait ? première semaine lancée ? une friction à lever ?",
         "J30 : toujours actif ou parti. C'est ce qui déclenche ta prime de rétention.",
         "Chaque friction produit se remonte le jour même.",
+        "Toutes les 2 à 3 semaines : un message sur sa vie, pas sur l'entraînement. Note un détail à reprendre la fois suivante.",
       ],
       actions: ["Lis les modèles Bienvenue et Suivi J+7."],
     },

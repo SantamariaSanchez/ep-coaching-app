@@ -109,6 +109,7 @@ export const TEMPLATES: Record<string, StaffTemplate[]> = {
     T("Bienvenue J0", "sms", "Sous 24h après le paiement", "Bienvenue [prénom] ! Je suis [ton prénom], je t'accompagne sur tes 30 premiers jours chez EP Coaching. On se cale 10 minutes pour que tu prennes l'appli en main ? Je te propose [créneau 1] ou [créneau 2]."),
     T("Suivi J+7", "sms", "Une semaine après le démarrage", "Hello [prénom], ta première semaine est passée ! Ton premier bilan est fait ? Dis-moi ce qui te paraît le plus clair et ce qui te freine encore."),
     T("Suivi J+30", "sms", "Un mois après le démarrage", "Salut [prénom], ça fait un mois ! Qu'est-ce qui a changé pour toi depuis le début ? Et s'il y a une chose à améliorer dans ton suivi, c'est le moment de me le dire."),
+    T("Nouvelles perso", "sms", "Toutes les 2 à 3 semaines, hors bilan", "Hello [prénom] ! Pas de question sur ton entraînement aujourd'hui : [détail de sa vie noté la dernière fois], ça s'est passé comment ?"),
   ],
 };
 

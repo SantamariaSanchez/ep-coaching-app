@@ -58,6 +58,10 @@ export default async function MerciAuditPage({ searchParams }: { searchParams: P
           </ol>
         </section>
         <section className="ep-card flex flex-col gap-2" style={{ padding: 16 }}>
+          <h2 className="text-[13px] font-black uppercase tracking-wide">Pendant l&apos;appel</h2>
+          <p className="text-[14px] opacity-85">On regarde où tu en es, ce qui te bloque et ce qui marcherait pour toi. Si je peux t&apos;aider, je t&apos;explique comment. Sinon, je te le dis aussi, et tu repars avec des pistes.</p>
+        </section>
+        <section className="ep-card flex flex-col gap-2" style={{ padding: 16 }}>
           <h2 className="text-[13px] font-black uppercase tracking-wide">En attendant l&apos;appel</h2>
           <p className="text-[14px] opacity-85">Regarde comment j&apos;explique les choses : tu sauras à qui tu parles avant même qu&apos;on commence.</p>
           <div className="flex flex-wrap gap-3 text-[14px] font-bold">
