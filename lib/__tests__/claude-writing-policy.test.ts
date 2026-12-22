@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { claudeFormatRefusal, REAL_SOURCE_RULE, REEL_MIX_RULE } from "../claude-writing-policy";
+import { claudeFormatRefusal, REAL_SOURCE_RULE, REEL_MIX_RULE, parseTrialHooks, staleTrialHooksRefusal } from "../claude-writing-policy";
 import { readFileSync } from "node:fs";
 
 test("reel et YouTube : face caméra seulement", () => {
@@ -38,4 +38,13 @@ test("les outils d'écriture portent la même règle de source et de répartitio
     assert.match(line, /REEL_MIX_RULE/, name);
     assert.doesNotMatch(line, /reels (spontanés )?d'Emmanuel sont bons/);
   }
+});
+
+test("un reel qui change de sujet apporte ses accroches d'essai", () => {
+  assert.match(staleTrialHooksRefusal("reel", true, []) ?? "", /accroches_essai/);
+  assert.equal(staleTrialHooksRefusal("reel", true, ["a", "b"]), null);
+  assert.equal(staleTrialHooksRefusal("reel", false, []), null);
+  assert.equal(staleTrialHooksRefusal("linkedin", true, []), null);
+  assert.deepEqual(parseTrialHooks([" a ", "a", "", 3, "b"]), ["a", "b"]);
+  assert.deepEqual(parseTrialHooks("a"), []);
 });

@@ -94,3 +94,18 @@ export function readyStockRefusal(readyCount: number): string | null {
   if (readyCount < READY_SCRIPTS_CAP) return null;
   return `Refusé : ${readyCount} scripts sont déjà prêts à tourner (plafond ${READY_SCRIPTS_CAP}). Pas de nouveau script : améliore un script existant avec modifier_script (hook, longueur, clarté). Rien n'a été enregistré.`;
 }
+
+/**
+ * Accroches de reels d'essai (22/12) : 22 scripts réécrits gardaient celles de
+ * l'ancien sujet. Un reel qui change de titre et de texte apporte les siennes.
+ */
+export function parseTrialHooks(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const clean = raw.filter((x): x is string => typeof x === "string").map((x) => x.trim().slice(0, 200)).filter(Boolean);
+  return [...new Set(clean)].slice(0, 4);
+}
+
+export function staleTrialHooksRefusal(platform: string | null | undefined, newSubject: boolean, hooks: string[]): string | null {
+  if (platform !== "reel" || !newSubject || hooks.length >= 2) return null;
+  return "Refusé : le reel change de titre et de texte, donc ses accroches de reels d'essai aussi. Donne 2 ou 3 accroches dans accroches_essai (4 à 12 mots, chacune un angle différent du même texte). Rien n'a été enregistré.";
+}

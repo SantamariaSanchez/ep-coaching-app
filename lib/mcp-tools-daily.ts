@@ -7,7 +7,7 @@
 import { reelTitleRefusal } from "@/lib/reel-title";
 import { reelTopicRefusal } from "@/lib/reel-topics";
 import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
-import { claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, REEL_MIX_RULE, reelLengthRefusal } from "@/lib/claude-writing-policy";
+import { claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks, REEL_MIX_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -102,6 +102,7 @@ export const DAILY_TOOLS: ToolDef[] = [
         description: { type: "string", description: "Légende / description du post" },
         format_contenu: { type: "string", enum: CONTENT_FORMAT_IDS, description: "Format de contenu (face_cam, clone, tier_list...)" },
         statut: { type: "string", enum: ["a_tourner", "tourne"] },
+        accroches_essai: { type: "array", items: { type: "string" }, description: "2 ou 3 autres accroches pour tester le même texte en reel d'essai. Obligatoire quand le titre et le contenu d'un reel changent." },
         points_cles: {
           type: "object",
           description: "Version « Points clés » : ouverture (ce qu'on voit à l'image dans la première seconde, avant de parler), idee (idée principale, question ou cas à résoudre), points (4 à 8 points courts), ecrans (même ordre que points : ce qu'on voit à l'image pendant ce point, \"\" pour rester face caméra), cta.",
@@ -380,7 +381,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
     case "modifier_script": {
       const script = await findOwnScript(admin, ownerId, str(args.script, 200));
       if (!script) return text("Script introuvable dans ton Studio. Utilise mes_scripts pour voir les identifiants.");
-      const patch: Record<string, string | null | ScriptBullets> = { updated_at: new Date().toISOString() };
+      const patch: Record<string, string | null | string[] | ScriptBullets> = { updated_at: new Date().toISOString() };
       if (args.points_cles && typeof args.points_cles === "object") {
         const pc = args.points_cles as Record<string, unknown>;
         patch.bullets = sanitizeBullets({ main: pc.idee, points: pc.points, cta: pc.cta, opening: pc.ouverture, screens: pc.ecrans });
@@ -427,6 +428,11 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         if (policy) return text(policy);
         patch.content_format = args.format_contenu;
       }
+      const trialHooks = parseTrialHooks(args.accroches_essai);
+      if (trialHooks.length) patch.hook_variants = trialHooks;
+      const newSubject = typeof patch.title === "string" && patch.title !== script.title && patch.content !== undefined;
+      const staleHooks = staleTrialHooksRefusal(script.platform, newSubject, trialHooks);
+      if (staleHooks) return text(staleHooks);
       if (Object.keys(patch).length === 1) return text("Aucun champ à modifier.");
       // Points clés et texte doivent raconter le même reel (16/12) : le coach
       // tourne depuis les points. On compare l'état final des deux.
@@ -439,7 +445,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         if (drift) return text(drift);
       }
       // Tournures d'IA absentes des transcripts : refusées, rien n'est modifié.
-      const tics = findAiTics([patch.title, patch.hook, patch.content, patch.cta, patch.instagram_caption].filter((x): x is string => typeof x === "string").join("\n"));
+      const tics = findAiTics([patch.title, patch.hook, patch.content, patch.cta, patch.instagram_caption, ...trialHooks].filter((x): x is string => typeof x === "string").join("\n"));
       if (tics.length) return text(aiTicsRefusal(tics));
       // Accroches interdites (Bible J2), sur l'accroche ou le contenu modifiés.
       const weak = findWeakHooks(typeof patch.hook === "string" ? patch.hook : null, typeof patch.content === "string" ? patch.content : null);
