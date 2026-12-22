@@ -158,6 +158,12 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     detail: "Regarde d'où viennent tes réservations d'audit. Mets ton énergie de tournage sur les deux canaux qui en ramènent le plus, et republie le reste sans effort supplémentaire.",
   },
   {
+    key: "content-blocked-slots",
+    category: "Contenu",
+    label: "Tes créneaux de contenu bloqués comme un rendez-vous",
+    detail: "Le contenu posé quand tu as le temps passe toujours après les clientes, les messages et l'administratif. Bloque des créneaux fixes de tournage et d'écriture dans ton agenda et protège-les comme un appel.",
+  },
+  {
     key: "conversion-avoided-task",
     category: "Conversion",
     label: "La tâche que tu évites passe en premier",
