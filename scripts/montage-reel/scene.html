@@ -1,0 +1,164 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Sans; src: url(fonts/inter-tight.woff2); font-weight: 100 900 }
+@font-face { font-family: Serif; src: url(fonts/instrument-serif-italic.woff2); font-style: italic }
+@font-face { font-family: Main; src: url(fonts/caveat.woff2) }
+* { box-sizing: border-box; margin: 0 }
+body { width: 1080px; height: 1920px; overflow: hidden; background: #0F0A0B; color: #fff; font-family: Sans; --rose: #FDC4C4; --vif: #D64F7F }
+.abs { position: absolute }
+#fond { inset: 0; background: radial-gradient(ellipse 80% 45% at 50% 22%, #3a1722 0%, #160c0f 62%, #0F0A0B 100%) }
+#fond::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(253,196,196,.13) 1.6px, transparent 1.8px); background-size: 36px 36px }
+#cam { overflow: hidden }
+#cam img { width: 100%; height: 100%; object-fit: cover; display: block }
+#voile { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,5,7,.55), rgba(10,5,7,.05) 32%, rgba(10,5,7,0) 55%, rgba(10,5,7,.5)) }
+serif { font-family: Serif; font-style: italic; font-weight: 400; letter-spacing: -.01em }
+.titre { left: 70px; right: 70px; text-align: center; font-weight: 850; letter-spacing: -.035em; line-height: 1.02 }
+.papier { display: inline-block; background: #F6EDE8; color: var(--vif); font-family: Main; padding: 4px 38px 12px; filter: drop-shadow(0 10px 16px rgba(0,0,0,.35));
+  clip-path: polygon(0 7%, 6% 2%, 17% 6%, 29% 1%, 43% 5%, 58% 1%, 71% 6%, 86% 2%, 100% 5%, 98% 48%, 100% 93%, 90% 98%, 74% 94%, 60% 100%, 44% 95%, 28% 99%, 13% 94%, 1% 98%, 2% 50%) }
+.cartouche span { background: #fff; color: #120a0c; border-radius: 22px; padding: 10px 32px 14px; box-decoration-break: clone; -webkit-box-decoration-break: clone; line-height: 1.38 }
+.mots { left: 60px; right: 160px; text-align: center; font-weight: 800; letter-spacing: -.025em; line-height: 1.05; text-shadow: 0 2px 3px rgba(0,0,0,.55), 0 6px 26px rgba(0,0,0,.6) }
+.mots span, .titre .m { display: inline-block; white-space: pre }
+.cle { color: var(--rose); font-family: Serif; font-style: italic; font-weight: 400; font-size: 1.36em; line-height: .8 }
+.photo { background: #fff; padding: 9px; border-radius: 26px; box-shadow: 0 26px 60px rgba(0,0,0,.5) }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 18px }
+.carte { background: linear-gradient(160deg, rgba(56,28,36,.96), rgba(24,13,17,.96)); border: 2px solid rgba(253,196,196,.22); border-radius: 34px; box-shadow: 0 30px 70px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08) }
+.puce { width: 50px; height: 50px; border-radius: 16px; background: var(--rose); color: #2a1118; font-weight: 850; font-size: 30px; display: grid; place-items: center; flex: none }
+.com { background: #17191d; border-radius: 24px; padding: 24px 30px; box-shadow: 0 24px 50px rgba(0,0,0,.5); font-size: 38px; line-height: 1.28; font-weight: 500 }
+.com b { display: block; font-size: 29px; color: #b9bdc6; font-weight: 650; margin-bottom: 5px }
+</style>
+<div id="fond" class="abs"></div>
+<div id="cam" class="abs"><img id="img"><div id="voile"></div></div>
+<div id="ui"></div>
+<script>
+// Rendu déterministe : render(t) dessine l'instant t, sans horloge. Aucun effet
+// ne rebondit : départ rapide, arrivée douce, flou de mouvement court.
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const out = (x) => 1 - Math.pow(1 - clamp(x), 4);
+const inout = (x) => { x = clamp(x); return x < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2 };
+const mix = (a, b, k) => a + (b - a) * k;
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const norm = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+/** Texte où *mot* passe en italique serif rose. */
+const riche = (s) => esc(s).replace(/\*([^*]+)\*/g, '<serif style="color:var(--rose);font-size:1.16em">$1</serif>');
+let S, cles;
+window.init = async (spec) => {
+  S = spec; cles = new Set((S.motsCles || []).map(norm));
+  if (S.accent) document.body.style.setProperty("--vif", S.accent);
+  await Promise.all(["850 80px Sans", "italic 80px Serif", "80px Main"].map((f) => document.fonts.load(f, "éàA")));
+  // Images gardées décodées : jamais une image vide sur une image du film.
+  window.cache = await Promise.all((S.scenes || []).flatMap((s) => (s.elements || []).filter((e) => e.image).map(async (e) => { const i = new Image(); i.src = e.image; await i.decode(); return i })));
+};
+/** Entrée puis sortie d'un élément : opacité, flou et décalage. */
+function pose(t, a, b, { dy = 46, dx = 0, rot = 0, z = .94, d = .5 } = {}) {
+  const i = out((t - a) / d), o = inout((t - b + .24) / .24);
+  const f = (1 - i) * 16 + o * 10;
+  return `opacity:${clamp((t - a) / (d * .45)) * (1 - o)};filter:${f > .3 ? `blur(${f.toFixed(1)}px)` : "none"};transform:translate(${(1 - i) * dx}px,${(1 - i) * dy - o * 26}px) rotate(${rot * (.4 + .6 * i)}deg) scale(${mix(z, 1, i)});`;
+}
+const fenetre = (s) => s.type === "schema" || s.type === "classement";
+/** 0 = plein cadre, 1 = visage en fenêtre en bas. Glisse sur 0,55 s, sans aller-retour entre deux scènes jointes. */
+function modeFenetre(t) {
+  let k = 0;
+  S.scenes.forEach((s, i) => {
+    if (!fenetre(s)) return;
+    const avant = S.scenes[i - 1], apres = S.scenes[i + 1];
+    const e = avant && fenetre(avant) && s.debut - avant.fin < .1 ? +(t >= s.debut) : inout((t - s.debut) / .55);
+    const l = apres && fenetre(apres) && apres.debut - s.fin < .1 ? +(t >= s.fin) : inout((t - s.fin + .1) / .55);
+    k = Math.max(k, e * (1 - l));
+  });
+  return k;
+}
+function titre(t) {
+  const T = S.titre, y = S.yTitre ?? 250;
+  const mots = T.split(" ");
+  const premiere = S.scenes.find((s) => s.type !== "visage");
+  const style = S.styleTitre || "mixte";
+  // Le titre est déjà là à la première image (couverture), puis il s'allège.
+  const petit = premiere ? inout((t - premiere.debut) / .5) : 0;
+  const ech = mix(1, .66, petit), haut = mix(y, 175, petit);
+  let h;
+  if (style === "cartouche") h = `<div class="cartouche" style="font-size:74px;font-weight:800;letter-spacing:-.03em"><span>${esc(T)}</span></div>`;
+  else {
+    // Mixte / papier : début léger, cœur énorme, dernier mot en accent.
+    const n = Math.max(1, Math.ceil(mots.length / 2));
+    const a = mots.slice(0, n).join(" "), b = mots.slice(n).join(" ");
+    const g = Math.min(158, 1500 / Math.max(6, a.length)), g2 = Math.min(142, 1600 / Math.max(7, b.length));
+    const trait = out((t - .15) / .7);
+    h = `<div style="font-size:${g}px;text-shadow:0 8px 40px rgba(0,0,0,.45)">${esc(a)}</div>` + (b ? style === "papier"
+      ? `<div style="transform:rotate(-3deg);margin-top:4px"><span class="papier" style="font-size:${g2 * .92}px">${esc(b)}</span></div>`
+      : `<div style="position:relative;display:inline-block;margin-top:-4px"><serif style="font-size:${g2 * 1.2}px;color:var(--rose);line-height:.95;text-shadow:0 8px 40px rgba(0,0,0,.45)">${esc(b)}</serif><svg viewBox="0 0 400 24" preserveAspectRatio="none" style="position:absolute;left:-2%;bottom:-20px;width:104%;height:24px;overflow:visible"><path d="M4 16 C 90 4, 210 22, 396 7" fill="none" stroke="var(--vif)" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - trait}"/></svg></div>` : "");
+  }
+  return `<div class="abs titre" style="top:${haut}px;transform:scale(${ech});transform-origin:50% 0">${h}</div>`;
+}
+function sousTitres(t, k) {
+  const c = S.captions.find((c) => t >= c.debut && t < c.fin);
+  const s = S.scenes.find((s) => t >= s.debut && t < s.fin);
+  if (!c || (s && (s.type === "chiffre" || s.type === "commentaires"))) return "";
+  const y = mix(S.ySousTitres ?? 1230, 1150, k);
+  return `<div class="abs mots" style="top:${y}px;font-size:${mix(82, 70, k)}px;${k > .5 ? "right:60px;" : ""}">` + c.mots.map((m) => {
+    const p = out((t - m.debut + .04) / .2), cle = cles.has(norm(m.texte));
+    return `<span class="${cle ? "cle" : ""}" style="opacity:${p};filter:${p < .97 ? `blur(${(1 - p) * 9}px)` : "none"};transform:translateY(${(1 - p) * 20}px)">${esc(m.texte)}</span>`;
+  }).join(" ") + "</div>";
+}
+const D = {
+  visage: () => "",
+  // Un nombre ou un mot géant, composé de travers comme une affiche.
+  chiffre(s, t) {
+    const lignes = [];
+    if (s.avant) lignes.push(`<div style="${pose(t, s.debut, s.fin, { dx: -50, dy: 0 })}font-size:74px;font-weight:500;letter-spacing:-.02em">${esc(s.avant)}</div>`);
+    const n = Math.max(2, String(s.gros).length);
+    lignes.push(`<div style="${pose(t, s.debut + .12, s.fin, { dy: 90, z: .8, d: .6 })}font-size:${Math.min(500, 1240 / n)}px;font-weight:900;letter-spacing:-.065em;line-height:.86;transform-origin:0 100%">${esc(s.gros)}</div>`);
+    if (s.apres) lignes.push(`<div style="${pose(t, s.debut + .32, s.fin, { dx: 60, dy: 0 })}font-family:Serif;font-style:italic;font-size:138px;line-height:.9;color:var(--rose);margin:-8px 0 0 90px">${esc(s.apres)}</div>`);
+    const v = clamp((t - s.debut) / .3) * (1 - inout((t - s.fin + .24) / .24));
+    return `<div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(15,8,10,.1) 25%,rgba(15,8,10,.82) 78%);opacity:${v}"></div><div class="abs" style="left:80px;right:160px;bottom:430px;transform:rotate(-4deg) scale(${1 + (t - s.debut) * .008});transform-origin:0 100%;text-shadow:0 16px 50px rgba(0,0,0,.5)">${lignes.join("")}</div>`;
+  },
+  // Photos autour du visage : elles arrivent quand on les nomme.
+  cartes(s, t) {
+    const P = [[52, 640, -7], [700, 700, 6], [44, 1010, 5], [690, 1070, -5]];
+    return s.elements.slice(0, 4).map((e, i) => {
+      const [x, y, r] = P[i], fl = Math.sin((t - e.a) * 1.1 + i) * 5;
+      return `<div class="abs" style="left:${x}px;top:${y + fl}px"><div style="${pose(t, e.a, s.fin, { rot: r, dx: x < 500 ? -120 : 120, dy: 40, z: .8, d: .6 })}"><div class="photo" style="width:${s.elements.length > 2 ? 230 : 290}px;height:${s.elements.length > 2 ? 290 : 400}px"><img src="${esc(e.image)}"></div>${e.texte ? `<div style="text-align:center;margin-top:8px;font-family:Main;font-size:46px;line-height:1;text-shadow:0 2px 10px rgba(0,0,0,.8)">${esc(e.texte)}</div>` : ""}</div></div>`;
+    }).join("");
+  },
+  // Fond sombre, idée écrite pas à pas, l'étape en cours éclairée.
+  schema(s, t) {
+    const E = s.elements, h = Math.min(170, 640 / E.length);
+    const actif = E.reduce((a, e, i) => (t >= e.a ? i : a), -1);
+    return `<div class="abs carte" style="left:70px;right:70px;top:450px;padding:38px 42px 30px;${pose(t, s.debut + .18, s.fin, { dy: 80 })}">
+      <div style="font-size:42px;font-weight:650;color:rgba(255,255,255,.72);letter-spacing:-.02em;margin-bottom:18px">${riche(s.titre || "")}</div>` + E.map((e, i) => {
+      const p = out((t - e.a) / .45), vif = i === actif;
+      return `<div style="display:flex;align-items:center;gap:26px;height:${h}px;border-top:2px solid rgba(253,196,196,.12);opacity:${mix(.16, vif ? 1 : .55, p)}">
+        <div class="puce" style="background:${p > .1 ? "var(--rose)" : "rgba(253,196,196,.3)"};transform:scale(${mix(.8, 1, p)})">${i + 1}</div>
+        <div style="flex:1;font-size:56px;font-weight:750;letter-spacing:-.03em;line-height:1.05;clip-path:inset(-20% ${(1 - p) * 100}% -20% 0)">${riche(e.texte)}</div>
+        ${e.image ? `<img src="${esc(e.image)}" style="height:${h - 26}px;width:${h - 26}px;object-fit:cover;object-position:top;border-radius:18px;opacity:${p};transform:scale(${mix(.8, 1, p)})">` : ""}</div>`;
+    }).join("") + "</div>";
+  },
+  // Tier list : chaque élément glisse dans sa ligne au moment du verdict.
+  classement(s, t) {
+    const R = s.rangs || ["S", "A", "B", "C"], C = ["#D64F7F", "#E58A8F", "#FDC4C4", "#8d7278", "#5b4a4f"], h = 640 / R.length;
+    return `<div class="abs carte" style="left:70px;right:70px;top:450px;overflow:hidden;${pose(t, s.debut + .18, s.fin, { dy: 80 })}">` + R.map((r, i) => `<div style="display:flex;height:${h}px;border-top:${i ? 2 : 0}px solid rgba(253,196,196,.14)">
+      <div style="width:130px;background:${C[i]};color:#22090f;display:grid;place-items:center;font-size:64px;font-weight:900">${esc(r)}</div>
+      <div style="flex:1;display:flex;align-items:center;gap:16px;padding:0 20px">${s.elements.filter((e) => e.rang === r).map((e) => `<div style="${pose(t, e.a, 1e9, { dx: 0, dy: -120, rot: 0, z: 1.25, d: .5 })}background:#fff;color:#1b0d11;border-radius:20px;padding:14px 24px 17px;font-size:42px;font-weight:750;letter-spacing:-.03em;line-height:1">${esc(e.texte)}</div>`).join("")}</div></div>`).join("") + "</div>";
+  },
+  // Vrais commentaires seulement, sous le visage ; ils prennent la place des sous-titres.
+  commentaires(s, t) {
+    const R = [-3, 2.5, -1.5, 3], X = [0, 120, 30, 100];
+    return `<div class="abs" style="left:50px;right:160px;top:1010px;display:flex;flex-direction:column;gap:20px">${s.elements.slice(0, 4).map((e, i) => `<div style="margin-left:${X[i]}px;width:720px"><div class="com" style="${pose(t, e.a, s.fin, { rot: R[i], dy: 90, dx: i % 2 ? 90 : -90, z: 1.12 })}"><b>${esc(e.auteur || "commentaire")}</b>${esc(e.texte)}</div></div>`).join("")}</div>`;
+  },
+};
+window.render = async (t, src) => {
+  const img = $("img");
+  img.src = src; await img.decode();
+  const k = modeFenetre(t), cam = $("cam");
+  const s = S.scenes.find((s) => t >= s.debut && t < s.fin);
+  // Zoom lent, plus un cran sur les scènes « visage » : ce sont les phrases qui comptent.
+  let z = 1 + ((t % 9) / 9) * .035;
+  if (s && s.type === "visage") z += .14 * inout((t - s.debut) / .28) * (1 - inout((t - s.fin + .3) / .3));
+  Object.assign(cam.style, { left: mix(0, 60, k) + "px", top: mix(0, 1285, k) + "px", width: mix(1080, 960, k) + "px", height: mix(1920, 700, k) + "px", borderRadius: `${k * 46}px ${k * 46}px 0 0`, boxShadow: `0 -10px 80px rgba(0,0,0,${k * .5})` });
+  img.style.objectPosition = `50% ${mix(50, S.visageY ?? 32, k)}%`;
+  img.style.transformOrigin = `50% ${S.visageY ?? 32}%`;
+  img.style.transform = `scale(${z})`;
+  $("ui").innerHTML = (s ? D[s.type](s, t) : "") + titre(t) + sousTitres(t, k);
+};
+</script>
