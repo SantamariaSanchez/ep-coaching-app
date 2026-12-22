@@ -96,6 +96,12 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     detail: "La première ligne de ta bio dit ce que tu apportes, pas ton titre : on ne voit que le début. La section infos parle de ce que vit ta cliente, sans jargon. Un seul appel à l'action vers l'appli. Dans la sélection, deux liens : l'offre et les avis.",
   },
   {
+    key: "brand-linkedin-intro-post",
+    category: "Personal branding",
+    label: "Post de présentation LinkedIn, épinglé",
+    detail: "Un post qui dit qui tu es, à épingler en haut du profil. Dans l'ordre : ce que tu lances, ton défi, ton parcours en quelques lignes datées, le déclic, ton objectif précis, puis ce que tu partages et qui tu aides. Que des faits vrais.",
+  },
+  {
     key: "brand-visual-identity",
     category: "Personal branding",
     label: "Identité visuelle cohérente",
