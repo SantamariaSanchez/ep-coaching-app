@@ -35,5 +35,7 @@ Avant toute modification de nutrition, entraînement, santé, personnalisation, 
 Tant qu'il n'est pas passé au plan Max (prévu un peu après Noël), il monte lui-même. Le montage par Claude commence quand il envoie ses vidéos.
 Ne jamais lui demander ni lui rappeler de filmer : un script mis dans l'appli sera filmé. Toujours là après 4 jours sans changement (`lib/script-staleness.ts`), il est à retravailler.
 Un contenu marche quand il est posté puis que des leads entrent dans l'appli. Posté sans trafic : changer l'angle, ne pas refaire pareil.
+Modèles : un passage réel d'un autre créateur, lu en entier dans Notion (reels, vidéos YouTube, podcasts). Jamais les reels d'Emmanuel, jamais un script inventé, jamais un calcul de calories (`REAL_SOURCE_RULE` et `REEL_MIX_RULE` dans `lib/claude-writing-policy.ts`).
+Posts et stories : uniquement les textes, jamais de design.
 Il filme face caméra et envoie son reel ; on pose uniquement les motion designs, avec `scripts/montage-reel/` (lire son README d'abord).
 Ne jamais toucher au son, ne rien couper sans demande, ne monter un reel que quand il en envoie un.

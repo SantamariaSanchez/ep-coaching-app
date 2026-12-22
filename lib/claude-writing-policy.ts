@@ -5,6 +5,16 @@
 // le coach : la règle ne s'applique qu'aux écritures faites par Claude.
 // Fichier pur, testé.
 
+// D'où vient un script (22/12) : un passage réel d'un autre créateur, qui a déjà
+// fait des vues. Les reels d'Emmanuel ne servent pas de modèle (peu de vues), et
+// un script sorti de nulle part (calcul de calories du resto) a été rejeté.
+export const REAL_SOURCE_RULE =
+  "Pars d'un passage précis d'une transcription d'un AUTRE créateur lue en entier dans Notion (reel, vidéo YouTube ou podcast) : son angle, sa structure et ses mots simples, jamais son nom. Les reels d'Emmanuel ne servent pas de modèle. Aucun calcul de calories, aucune anecdote inventée ou attribuée à Emmanuel.";
+
+// Répartition du stock de reels pendant la phase de découverte.
+export const REEL_MIX_RULE =
+  "Sur dix reels : cinq sujets larges du quotidien (regard des autres, culpabilité, comparaison, famille, arnaques, habitudes) avec le message caché dedans, quatre sur la perte de gras ou la salle, un qui propose de l'aide. Un sujet large finit par une question ou un partage, pas par un mot à commenter.";
+
 export const CLAUDE_STOPPED_PLATFORMS = ["post_insta", "story_insta", "threads"] as const;
 
 /** Message de refus, ou null si Claude peut écrire ce contenu. */
@@ -16,7 +26,7 @@ export function claudeFormatRefusal(platform: string, format: string | null | un
     return "Refusé : plus aucun carrousel ni image (décision d'Emmanuel du 25/11). Reel ou YouTube = face_cam ; LinkedIn = post_texte. Rien n'a été enregistré.";
   }
   if ((platform === "reel" || platform === "youtube") && format && format !== "face_cam") {
-    return `Refusé : Claude n'écrit que du face caméra (face_cam) pour les reels et YouTube, pas ${format}. Reprends la structure d'un vrai contenu lu dans Notion (Marvin Ndiaye en priorité, mais tous les créateurs de la page Transcription et les reels d'Emmanuel sont bons ; page « Gabarits des créateurs de référence ») en face caméra. Rien n'a été enregistré.`;
+    return `Refusé : Claude n'écrit que du face caméra (face_cam) pour les reels et YouTube, pas ${format}. ${REAL_SOURCE_RULE} Rien n'a été enregistré.`;
   }
   if (platform === "linkedin" && format && format !== "post_texte") {
     return "Refusé : sur LinkedIn, uniquement post_texte. Rien n'a été enregistré.";
