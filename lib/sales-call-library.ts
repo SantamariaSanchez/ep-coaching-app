@@ -234,6 +234,10 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
         note: "Sert à isoler LE vrai point de friction passé (suivi absent, programme générique, pas assez de nutrition...) pour montrer précisément en quoi ça sera différent, sans jamais dénigrer le coach précédent.",
       },
       {
+        text: "\"Je trouve des programmes gratuits partout\" → Oui, et l'appli t'en donne déjà. Qu'est-ce qui t'a manqué pour les suivre jusqu'au bout ?",
+        note: "L'information est gratuite, le suivi ne l'est pas : la même séance n'a pas la même valeur avec quelqu'un qui ajuste chaque semaine. Ne jamais dénigrer les contenus gratuits, faire nommer ce qui a manqué.",
+      },
+      {
         text: "\"Je n'ai pas le temps pour ça en ce moment\" → Le temps que ça prendrait, comparé au temps que tu perds déjà à tourner en rond sans résultat, lequel est le plus long au final ?",
         note: "Retourne l'objection temps en coût de l'inaction plutôt que de minimiser le temps réellement nécessaire, ce qui serait malhonnête.",
       },

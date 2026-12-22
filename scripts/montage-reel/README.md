@@ -10,9 +10,10 @@ Le but n'est jamais « des sous-titres sur une vidéo » : chaque idée dite se 
 ## Dans l'ordre
 
 1. **Transcrire** avec `scripts/montage-reel/transcrire.py` : un temps par mot, pour caler chaque animation sur la parole. Corriger à la main les mots de la salle et la ponctuation, d'après le script du Studio.
-2. **Découper en scènes** : choisir pour chaque phrase le type qui la rend plus claire (tableau). Le visage reste plein écran quand c'est personnel.
-3. **Images d'abord** : `npx tsx scripts/montage-reel/render.ts montage.json --images`. Les regarder en petit, taille téléphone, et corriger.
-4. **Vidéo** : la même commande sans `--images`. La vérifier en entier avant de l'envoyer à Emmanuel.
+2. **Repérer les blancs et les ratés** : d'après les temps des mots, lister les silences longs et les phrases recommencées, et les proposer à Emmanuel. Ne rien couper tant qu'il n'a pas dit oui.
+3. **Découper en scènes** : choisir pour chaque phrase le type qui la rend plus claire (tableau). Le visage reste plein écran quand c'est personnel.
+4. **Images d'abord** : `npx tsx scripts/montage-reel/render.ts montage.json --images`. Les regarder en petit, taille téléphone, et corriger.
+5. **Vidéo** : la même commande sans `--images`. La vérifier en entier avant de l'envoyer à Emmanuel.
 
 ## Scènes
 

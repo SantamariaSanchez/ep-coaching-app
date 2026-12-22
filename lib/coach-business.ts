@@ -163,4 +163,34 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     label: "Une priorité par semaine",
     detail: "En début de semaine, demande-toi quel est le problème le plus important et le plus urgent de ton activité, et travaille dessus en premier. L'urgent sans importance se délègue, ce qui n'est ni urgent ni important se supprime.",
   },
+  {
+    key: "conversion-offer-name",
+    category: "Conversion",
+    label: "Le nom de ton offre dit ce que la cliente reçoit",
+    detail: "« Accompagnement premium » décrit une catégorie, la prospecte ne voit pas ce qu'elle achète. Reprends les mots qu'elle utilise en appel pour décrire son problème et nomme ce qu'elle reçoit. Change le nom sans toucher au contenu ni au prix, puis regarde les demandes d'audit et les objections, pas seulement les clics.",
+  },
+  {
+    key: "conversion-no-discount-ready-client",
+    category: "Conversion",
+    label: "Pas de remise pour une cliente déjà prête",
+    detail: "Avant une promotion, demande-toi si elle amène de nouvelles clientes ou si elle fait juste payer moins celles qui allaient signer. Compare ce qu'il te reste avant et après l'opération, pas le nombre de ventes.",
+  },
+  {
+    key: "ops-absence-test",
+    category: "Organisation",
+    label: "Le test des trois jours d'absence",
+    detail: "Si tu t'absentes trois jours, liste les décisions qui attendent ton retour. Ce sont les premières à écrire en règle ou à confier.",
+  },
+  {
+    key: "acquisition-daily-volume",
+    category: "Conversion",
+    label: "Un canal, un volume chaque jour",
+    detail: "Choisis un seul canal pour trouver des leads (messages, contenu ou appels) et fais chaque jour le même nombre d'actions, pendant des mois, avant de juger. Le premier gain est l'habitude du volume, les leads réguliers viennent après.",
+  },
+  {
+    key: "conversion-price-value",
+    category: "Conversion",
+    label: "Le prix dit la valeur",
+    detail: "Avant de fixer ou revoir ton prix, relève celui de cinq à dix coachs de ta niche. Un prix bas fait douter de la qualité : vise à valoir ton prix, pas à être le moins cher.",
+  },
 ];

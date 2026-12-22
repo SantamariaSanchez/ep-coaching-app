@@ -143,7 +143,7 @@ export const CONTENT_FORMATS: ContentFormat[] = [
     color: "var(--ep-yellow)",
     description: "Tu classes des éléments (compléments, aliments, exercices) de S à C en justifiant chaque choix. Ça fait réagir en commentaire.",
     structure: ["Accroche : ce que tu classes", "Les éléments un par un, du plus surprenant au plus attendu", "Récap et question au public"],
-    tips: ["Affiche la grille S/A/B/C à l'écran et place chaque élément en direct (montage ou appli).", "Une justification en une phrase par élément, pas plus.", "Mets un classement qui fait débat : c'est lui qui fait commenter."],
+    tips: ["Affiche la grille S/A/B/C à l'écran et place chaque élément en direct (montage ou appli).", "Une justification en une phrase par élément, pas plus.", "Mets un classement qui fait débat : c'est lui qui fait commenter.", "Variante feu vert / feu rouge : une habitude par ligne, le verdict puis la raison en une phrase, et une habitude qui est les deux à la fois pour la nuance. Le feu rouge vise l'habitude, jamais la personne."],
     shape: "tier",
     shapeHint: "Une ligne par élément : « S : élément | pourquoi » (tiers S, A, B, C, D), avec l'accroche avant et la fin après.",
     template: "[Accroche : je classe ... de S à C]\n\nS : [élément] | [pourquoi en une phrase]\nA : [élément] | [pourquoi]\nB : [élément] | [pourquoi]\nC : [élément] | [pourquoi]\n\n[Fin + question au public]",
