@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanPrepAnswers, prepLines, isPrepToken, PREP_QUESTIONS } from "../audit-prep";
+import { cleanPrepAnswers, prepLines, isPrepToken, PREP_QUESTIONS, AUDIT_FAQ } from "../audit-prep";
 import { auditMail } from "../sequences";
 
 test("cleanPrepAnswers : garde les clés connues, nettoie et borne", () => {
@@ -57,4 +57,11 @@ test("isProspectEvent : l'appel de lancement d'une cliente n'est pas un prospect
   assert.equal(isProspectEvent(undefined), true);
   assert.equal(isProspectEvent("Appel de lancement (clientes)"), false);
   assert.equal(isProspectEvent("Bilan mensuel"), false);
+});
+
+test("AUDIT_FAQ : aucune réponse ne parle de prix ni ne met la pression", () => {
+  assert.ok(AUDIT_FAQ.length >= 3);
+  for (const f of AUDIT_FAQ) {
+    assert.doesNotMatch(f.a, /€|prix|tarif|promo|places? limitée|dernière chance|aujourd'hui seulement/i);
+  }
 });

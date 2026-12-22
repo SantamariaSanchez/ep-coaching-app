@@ -77,6 +77,6 @@ import { BUSINESS_CHECKLIST as CHECKLIST_DEPOT } from "../coach-business";
 test("checklist business : clés uniques et textes des transcriptions du 22/12 présents", () => {
   const keys = CHECKLIST_DEPOT.map((i) => i.key);
   assert.equal(new Set(keys).size, keys.length);
-  for (const k of ["conversion-elimination", "content-two-channels", "conversion-avoided-task", "conversion-profile-content-conversation", "ops-problem-before-tool", "ops-weekly-priority", "conversion-offer-name", "ops-absence-test", "acquisition-daily-volume", "conversion-price-value"]) assert.ok(keys.includes(k), k);
+  for (const k of ["conversion-elimination", "content-two-channels", "conversion-avoided-task", "conversion-profile-content-conversation", "ops-problem-before-tool", "ops-weekly-priority", "conversion-offer-name", "ops-absence-test", "acquisition-daily-volume", "conversion-price-value", "brand-linkedin-profile"]) assert.ok(keys.includes(k), k);
   for (const i of CHECKLIST_DEPOT) assert.ok(!/[—–]/.test(i.detail + i.label), i.key);
 });

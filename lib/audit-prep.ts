@@ -43,6 +43,14 @@ export const AUDIT_STEPS_TEXT: string[] = [
   "Je te dis honnêtement si le coaching peut t'aider. Si ce n'est pas le cas, je te le dis aussi, et tu repars avec des pistes.",
 ];
 
+/** Questions posées en appel, répondues avant l'appel (page « Ton audit »). */
+export const AUDIT_FAQ: { q: string; a: string }[] = [
+  { q: "C'est vraiment fait pour moi ?", a: "Ton programme, ta diète et ta roadmap partent de ta semaine et de ce que tu as déjà essayé. On les ajuste à chaque check-in." },
+  { q: "Je n'ai jamais fait de muscu, c'est un souci ?", a: "Non. On part de ce que tu sais faire aujourd'hui." },
+  { q: "Et si je ne suis pas prête à la fin de l'appel ?", a: "Tu repars avec des pistes, sans rien payer. Tu peux réfléchir, et en parler à tes parents si tu as moins de 18 ans." },
+  { q: "Qu'est-ce qui se passe si on travaille ensemble ?", a: "On cale un appel de lancement pour construire ton plan, puis on fait le point chaque semaine dans l'appli." },
+];
+
 /** Réponses bornées et nettoyées ; les clés inconnues sont ignorées. */
 export function cleanPrepAnswers(raw: Record<string, unknown>): Record<string, string> {
   const out: Record<string, string> = {};

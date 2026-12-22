@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { AUDIT_STEPS_TEXT, COACHING_INCLUDES, isPrepToken } from "@/lib/audit-prep";
+import { AUDIT_FAQ, AUDIT_STEPS_TEXT, COACHING_INCLUDES, isPrepToken } from "@/lib/audit-prep";
 import { parisWhen } from "@/lib/sequences";
 import { INSTAGRAM_URL, YOUTUBE_URL } from "@/lib/brand-links";
 import PrepForm from "./PrepForm";
@@ -63,6 +63,16 @@ export default async function AuditPrepPage({ params, searchParams }: { params: 
                 {COACHING_INCLUDES.map((x) => <li key={x}>{x}</li>)}
               </ul>
               <p className="text-[13px] opacity-75">On en parle à la fin de l&apos;appel, seulement si c&apos;est fait pour toi.</p>
+            </section>
+
+            <section className="ep-card flex flex-col gap-3" style={{ padding: 16 }}>
+              <h2 className="text-[13px] font-black uppercase tracking-wide">Les questions qu&apos;on me pose avant l&apos;appel</h2>
+              {AUDIT_FAQ.map((f) => (
+                <div key={f.q} className="flex flex-col gap-0.5">
+                  <p className="text-[14px] font-bold">{f.q}</p>
+                  <p className="text-[14px] opacity-85">{f.a}</p>
+                </div>
+              ))}
             </section>
 
             {/* Audit Live 100k→300k : la page après réservation invite à faire

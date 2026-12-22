@@ -84,6 +84,10 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
       "Les 2-3 premières minutes servent à cadrer l'appel et mettre la personne à l'aise, pas encore à vendre.",
     questions: [
       {
+        text: "La veille de l'appel, par message : Hâte de te parler demain à [heure]. Pour qu'on aille droit au but, c'est quoi la chose que tu voudrais avoir réglée en sortant de l'appel ?",
+        note: "Une seule question la veille engage la personne : elle prépare sa réponse, donc elle vient. Aucune pression. Avec une mineure, rappeler que son parent est le bienvenu pendant l'appel.",
+      },
+      {
         text: "Avant de commencer, dis-moi en une phrase ce qui t'a poussé à prendre ce call aujourd'hui.",
         note: "Ouverture neutre, fait parler la personne en premier plutôt que de commencer par se présenter soi-même.",
       },
@@ -240,6 +244,10 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
       {
         text: "\"Je n'ai pas le temps pour ça en ce moment\" → Le temps que ça prendrait, comparé au temps que tu perds déjà à tourner en rond sans résultat, lequel est le plus long au final ?",
         note: "Retourne l'objection temps en coût de l'inaction plutôt que de minimiser le temps réellement nécessaire, ce qui serait malhonnête.",
+      },
+      {
+        text: "\"Ça me fait peur de devoir tenir ça toute l'année\" → Tu n'auras pas à y penser autant toute l'année. Les premiers mois demandent de l'attention, ensuite les séances et les repas deviennent des habitudes et prennent beaucoup moins de place dans ta tête.",
+        note: "Un effort pour toujours paraît écrasant, le même effort sur une période limitée paraît faisable. Ne jamais promettre une date précise où tout devient facile.",
       },
       {
         text: "\"Je vais essayer seul encore un peu avant\" → Qu'est-ce qui serait différent cette fois par rapport aux fois précédentes où t'as essayé seul ?",

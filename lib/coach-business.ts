@@ -90,6 +90,12 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     detail: "Visage visible, cohérente sur toutes les plateformes utilisées.",
   },
   {
+    key: "brand-linkedin-profile",
+    category: "Personal branding",
+    label: "Profil LinkedIn qui vend",
+    detail: "La première ligne de ta bio dit ce que tu apportes, pas ton titre : on ne voit que le début. La section infos parle de ce que vit ta cliente, sans jargon. Un seul appel à l'action vers l'appli. Dans la sélection, deux liens : l'offre et les avis.",
+  },
+  {
     key: "brand-visual-identity",
     category: "Personal branding",
     label: "Identité visuelle cohérente",
