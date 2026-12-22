@@ -180,7 +180,7 @@ const COACH: PromptGroup[] = [
       {
         title: "Construire ma niche et mon avatar avec Claude",
         hint: "Claude te pose les questions une par une et enregistre tout dans l'appli.",
-        prompt: "Aide-moi à construire mon positionnement de coach. Pose-moi les questions une par une : qui j'aide, le résultat que je promets et en combien de temps, ma méthode, mon client idéal (situation, douleurs, désirs, objections, ses mots exacts), mon offre et ma différence. À la fin, résume tout et enregistre-le dans EP Coaching avec l'outil enregistrer_positionnement.",
+        prompt: "Aide-moi à construire mon positionnement de coach. Pose-moi les questions une par une : qui j'aide, le résultat que je promets et en combien de temps, ma méthode, mon client idéal (situation, ce qui la bloque aujourd'hui, ce qu'elle veut dans trois mois, ce qu'elle craint à long terme, qui elle veut devenir, objections, ses mots exacts), mon offre et ma différence. À la fin, résume tout et enregistre-le dans EP Coaching avec l'outil enregistrer_positionnement.",
       },
       {
         title: "Ma page Notion de positionnement",

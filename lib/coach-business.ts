@@ -101,6 +101,12 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     label: "Identité visuelle cohérente",
     detail: "Mêmes couleurs/police/ton sur les contenus, pour être reconnaissable au premier coup d'œil.",
   },
+  {
+    key: "brand-signature",
+    category: "Personal branding",
+    label: "Un repère qu'on associe à toi",
+    detail: "Choisis un élément qui revient dans tes contenus : le lieu où tu tournes, le nom de ta méthode, la transformation d'une cliente majeure qui a donné son accord. Les gens retiennent ce repère avant ton nom.",
+  },
   // ── Contenu ──────────────────────────────────────────────────────────
   {
     key: "content-rhythm",
@@ -119,6 +125,12 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     category: "Contenu",
     label: "Studio créatif utilisé pour planifier, pas improviser",
     detail: "Idéation, scripts et inspirations centralisés dans ton propre Studio créatif plutôt que dans ta tête.",
+  },
+  {
+    key: "content-buyer-questions",
+    category: "Contenu",
+    label: "Les questions d'avant signature deviennent du contenu",
+    detail: "Note les questions que les prospectes posent pendant l'appel d'audit avant de dire oui. Réponds à une par semaine en contenu : celle qui réserve a déjà vu ta façon de travailler. Une petite audience de vraies acheteuses vaut mieux qu'une foule qui n'achète rien.",
   },
   // ── Preuve sociale & conversion ──────────────────────────────────────
   {
@@ -198,5 +210,17 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     category: "Conversion",
     label: "Le prix dit la valeur",
     detail: "Avant de fixer ou revoir ton prix, relève celui de cinq à dix coachs de ta niche. Un prix bas fait douter de la qualité : vise à valoir ton prix, pas à être le moins cher.",
+  },
+  {
+    key: "ops-stop-date",
+    category: "Organisation",
+    label: "Un projet sans leads s'arrête à date fixe",
+    detail: "Avant de lancer un nouveau format, une nouvelle offre ou un nouveau canal, écris la date à laquelle tu décideras. À cette date, si les leads ne suivent pas, arrête-le, même après des mois de travail : le temps déjà passé ne compte pas pour la suite.",
+  },
+  {
+    key: "ops-price-covers-delegation",
+    category: "Organisation",
+    label: "Ton prix paie quelqu'un qui ferait le suivi",
+    detail: "Si tu devais payer une personne pour suivre tes clientes à ta place, ton offre resterait-elle rentable ? Si non, revois ton prix ou le temps passé par cliente avant d'en prendre davantage.",
   },
 ];

@@ -194,6 +194,10 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
     intro: "Le pont entre la découverte et la présentation, avant de parler du prix.",
     questions: [
       {
+        text: "Pour être honnête : ça va te demander de venir à tes séances même les semaines chargées, mais tu vas sortir de chaque séance en sachant exactement quoi faire.",
+        note: "La contrainte d'abord, le gain après le « mais » : c'est la fin de la phrase qu'elle retient. Jamais l'inverse, qui laisse l'effort en dernier mot. Aucun délai promis. Avec une mineure, on le dit aussi au parent.",
+      },
+      {
         text: "Vu tout ce que tu m'as dit, voilà ce que je te propose, et pourquoi je pense que c'est ce dont tu as besoin.",
         note: "Chaque point de l'offre doit être relié explicitement à une phrase dite par la personne plus tôt dans l'appel, jamais une présentation générique récitée pareil à chaque appel.",
       },
