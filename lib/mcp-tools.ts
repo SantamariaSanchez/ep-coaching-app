@@ -17,6 +17,7 @@ import { DISCIPLINE_BY_KEY, bestRecords, type PerformanceEntry } from "@/lib/dis
 import { cleanPositioning, positioningMarkdown, POSITIONING_KEYS, type Positioning } from "@/lib/positioning";
 import { DAILY_TOOLS, dailyToolsForRole, callDailyTool } from "@/lib/mcp-tools-daily";
 import { CONTENT_FORMAT_IDS, DEFAULT_CONTENT_FORMAT, contentFormatsToolHint, getContentFormat, isContentFormatId } from "@/lib/content-formats";
+import { reelVisualPromptBlock } from "@/lib/reel-visual-codes";
 import { CONTENT_TARGET_DEFS, progressByTarget, targetsFromAnswers, targetsSummary } from "@/lib/content-targets";
 import { isFilmableScript, shootingOrder } from "@/lib/shooting-session";
 import { WRITTEN_PLATFORMS, checkWrittenPost, defaultFormatFor, getWrittenPlatform, isFormatAllowed, isWrittenPlatform, writtenPromptRules } from "@/lib/written-content";
@@ -146,7 +147,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
         pilier: { type: "string" },
         points_cles: {
           type: "object",
-          description: "Version « Points clés » du script, obligatoire pour un reel : ouverture (ce qu'on voit à l'image dans la première seconde, avant de parler : un geste, un objet, un mouvement), idee (idée principale, question ou cas à résoudre), points (4 à 8 points courts à développer à l'oral), ecrans (même ordre que points : ce qu'on voit à l'image pendant ce point, un objet ou un geste réel de la salle ou du quotidien, \"\" pour rester face caméra ; l'image montre ce qui est dit et change souvent), cta.",
+          description: "Version « Points clés » du script, obligatoire pour un reel : ouverture (ce qu'on voit à l'image dans la première seconde, avant de parler : un geste, un objet, un mouvement), idee (idée principale, question ou cas à résoudre), points (4 à 8 points courts à développer à l'oral), ecrans (même ordre que points : ce qu'on voit à l'image pendant ce point, un objet ou un geste réel de la salle ou du quotidien, \"\" pour rester face caméra ; l'image montre ce qui est dit et change souvent), cta. " + reelVisualPromptBlock(),
           properties: {
             ouverture: { type: "string" },
             ecrans: { type: "array", items: { type: "string" } },

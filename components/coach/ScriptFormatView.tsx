@@ -13,6 +13,7 @@ import { Camera, Check, ChevronDown, Clapperboard, Copy, Image as ImageIcon, Lin
 import { useT } from "@/components/i18n/I18nProvider";
 import { withAlpha } from "@/lib/theme-color";
 import { CONTENT_FORMATS, getContentFormat, parseScript, prompterText, type ContentFormat, type ParsedScript, type StickerKind, type StoryFrame } from "@/lib/content-formats";
+import { REEL_VISUAL_CODES, hasReelVisualCodes } from "@/lib/reel-visual-codes";
 
 const TIER_COLORS: Record<string, string> = {
   S: "var(--ep-bad)",
@@ -83,8 +84,27 @@ export function ContentFormatPicker({ value, onChange, formats }: { value: strin
   );
 }
 
-/** Ce qu'est le format, sa structure type, ses conseils de tournage. */
-export function FormatGuide({ formatId, defaultOpen = false }: { formatId: string; defaultOpen?: boolean }) {
+/** Maquette 9:16 : où vont le titre, les sous-titres et les incrustations. Couleurs fixes, c'est une image de reel. */
+function ReelFrame({ title }: { title: string }) {
+  const tr = useT();
+  const tag: React.CSSProperties = { position: "absolute", border: "1px dashed rgba(255,255,255,0.55)", borderRadius: 6, color: "#fff", fontSize: 9, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 3, lineHeight: 1.2 };
+  return (
+    <div role="img" aria-label={tr("Maquette d'un reel")} style={{ position: "relative", width: 150, aspectRatio: "9 / 16", borderRadius: 14, overflow: "hidden", background: "linear-gradient(180deg,#4a4e57,#23262c)", flexShrink: 0 }}>
+      <div style={{ position: "absolute", top: "11%", left: "8%", right: "8%", display: "flex", justifyContent: "center" }}>
+        <span style={{ background: "#fff", color: "#000", borderRadius: 6, padding: "4px 7px", fontSize: 11, fontWeight: 900, lineHeight: 1.2, textAlign: "center", overflowWrap: "anywhere" }}>{title}</span>
+      </div>
+      <div style={{ position: "absolute", top: "32%", left: "36%", width: "28%", aspectRatio: "4 / 5", borderRadius: "50%", background: "#9aa0ab" }} />
+      <div style={{ position: "absolute", top: "54%", left: "20%", width: "60%", height: "46%", borderRadius: "40px 40px 0 0", background: "#747b87" }} />
+      <div style={{ ...tag, top: "34%", left: "4%", width: "28%", height: "15%" }}>{tr("Ce que tu nommes")}</div>
+      <div style={{ position: "absolute", top: "59%", left: "10%", right: "20%", textAlign: "center", color: "#fff", fontSize: 12, fontWeight: 900, textShadow: "0 0 3px #000, 0 1px 2px #000" }}>{tr("sous-titres ici")}</div>
+      <div style={{ ...tag, top: "44%", right: "2%", width: "13%", height: "36%", background: "rgba(0,0,0,0.35)" }}>✕</div>
+      <div style={{ ...tag, bottom: "2%", left: "4%", right: "4%", height: "13%", background: "rgba(0,0,0,0.35)" }}>{tr("Rien d'important ici")}</div>
+    </div>
+  );
+}
+
+/** Ce qu'est le format, sa structure type, ses conseils de tournage. `reelTitle` : titre montré dans la maquette. */
+export function FormatGuide({ formatId, defaultOpen = false, platform, reelTitle }: { formatId: string; defaultOpen?: boolean; platform?: string | null; reelTitle?: string }) {
   const tr = useT();
   const f = getContentFormat(formatId);
   const [open, setOpen] = useState(defaultOpen);
@@ -121,6 +141,17 @@ export function FormatGuide({ formatId, defaultOpen = false }: { formatId: strin
             <p style={{ ...microLabel, margin: "0 0 4px", color: faint }}>{tr("Forme du script")}</p>
             <p style={{ margin: 0, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.7)", lineHeight: 1.5 }}>{tr(f.shapeHint)}</p>
           </div>
+          {hasReelVisualCodes(f, platform) && (
+            <div className="sm:col-span-2">
+              <p style={{ ...microLabel, margin: "0 0 6px", color: faint }}>{tr("À l'image")}</p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "flex-start" }}>
+                <ReelFrame title={reelTitle?.trim() || tr("Ton titre hook")} />
+                <ul style={{ margin: 0, paddingLeft: 18, flex: "1 1 200px", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.7)", lineHeight: 1.55 }}>
+                  {REEL_VISUAL_CODES.map((c) => <li key={c.label}><b>{tr(c.label)}</b> : {tr(c.rule)}</li>)}
+                </ul>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -451,6 +482,7 @@ export function ShootingMode({
   scriptId,
   title,
   formatId,
+  platform,
   content,
   onClose,
   onShot,
@@ -460,6 +492,7 @@ export function ShootingMode({
   scriptId: string;
   title: string;
   formatId: string | null | undefined;
+  platform?: string | null;
   content: string;
   onClose: () => void;
   /** « J'ai tourné » : passe le script en tourné. */
@@ -639,7 +672,7 @@ export function ShootingMode({
       <div ref={scrollRef} style={{ flex: 1, overflowY: "auto", padding: "18px 16px 40px", scrollBehavior: "auto" }}>
         <div style={{ maxWidth: 760, margin: "0 auto" }}>
           <div style={{ marginBottom: 18 }}>
-            <FormatGuide formatId={f.id} />
+            <FormatGuide formatId={f.id} platform={platform} reelTitle={title} />
           </div>
 
           {isBroll && tab === "plans" ? (

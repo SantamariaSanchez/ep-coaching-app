@@ -822,7 +822,7 @@ function MyScripts({
           </p>
           <ContentFormatPicker value={newContentFormat} onChange={setNewContentFormat} formats={formatsForPlatform(newPlatform)} />
           <div style={{ marginTop: 10 }}>
-            <FormatGuide formatId={newContentFormat} />
+            <FormatGuide formatId={newContentFormat} platform={newPlatform} reelTitle={title} />
           </div>
           <p style={{ margin: "14px 0 6px", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "rgba(var(--ep-ink-rgb),0.4)" }}>
             {tr("Durée et plateforme")}
@@ -1168,6 +1168,7 @@ function MyScripts({
             key={shooting.id}
             scriptId={shooting.id}
             title={shooting.title}
+            platform={shooting.platform}
             // En version Points clés, le prompteur montre les points (texte simple).
             formatId={(versionMode[shooting.id] ?? "script") === "points" && shooting.bullets ? "face_cam" : shooting.content_format}
             content={(versionMode[shooting.id] ?? "script") === "points" && shooting.bullets ? bulletsToText(shooting.bullets) : shooting.content ?? ""}
@@ -1866,7 +1867,7 @@ function FormatScriptGenerator({ context }: { context: string | null }) {
       </p>
       <ContentFormatPicker value={formatId} onChange={setFormatId} formats={formatsForPlatform(plateforme)} />
       <div style={{ marginTop: 10 }}>
-        <FormatGuide formatId={formatId} />
+        <FormatGuide formatId={formatId} platform={plateforme} />
       </div>
       <input
         value={sujet}

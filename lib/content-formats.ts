@@ -27,6 +27,7 @@ import {
   AlignLeft, Image as ImageIcon, Smartphone,
 } from "lucide-react";
 import { VOCABULARY_PROMPT_BLOCK } from "@/lib/content-vocabulary";
+import { hasReelVisualCodes, reelVisualPromptBlock } from "@/lib/reel-visual-codes";
 
 export type ScriptShape = "texte" | "points" | "dialogue" | "broll" | "tier" | "paires" | "sections" | "etapes" | "slides" | "frames";
 
@@ -826,8 +827,8 @@ export function prompterText(formatId: string | null | undefined, content: strin
 
 // ── Prompts (générateur du Studio, prompts copiés dans Claude) ──────────
 
-/** Bloc de consignes propre à un format, à coller dans un prompt. */
-export function formatPromptBlock(formatId: string): string {
+/** Bloc de consignes propre à un format, à coller dans un prompt. Sans plateforme : vidéo courte. */
+export function formatPromptBlock(formatId: string, plateforme?: string): string {
   const f = getContentFormat(formatId);
   return [
     `FORMAT : ${f.label} (identifiant ${f.id}). ${f.description}`,
@@ -836,6 +837,7 @@ export function formatPromptBlock(formatId: string): string {
     `Modèle à suivre :\n${f.template}`,
     f.rule ? `RÈGLE ABSOLUE : ${f.rule}` : null,
     f.filmed ? null : "Rien à filmer : pas de texte parlé, seulement le texte à publier.",
+    hasReelVisualCodes(f, plateforme) ? reelVisualPromptBlock() : null,
   ].filter(Boolean).join("\n");
 }
 
@@ -856,7 +858,7 @@ export function buildFormatScriptPrompt(input: {
 
 Tu écris un script pour mon Studio créatif EP Coaching (coaching bodybuilding et nutrition), jamais de tiret cadratin ni demi-cadratin.
 
-${formatPromptBlock(f.id)}
+${formatPromptBlock(f.id, plateforme)}
 
 Plateforme : ${plateforme}${input.duree ? `, durée visée : ${input.duree}` : ""}.${input.regles ? `\n${input.regles}` : ""}
 Sujet : ${input.sujet?.trim() || "(à préciser)"}
@@ -866,7 +868,7 @@ Rends-moi, dans cet ordre :
 2. Accroche (la première phrase, ou le premier texte à l'écran)
 3. Script complet, dans la forme exacte ci-dessus
 4. ${f.filmed ? "Appel à l'action parlé" : "Appel à l'action (un seul)"}
-5. ${f.shape === "frames" ? "Rien d'autre : une séquence de stories n'a pas de légende" : `Description du post${f.filmed ? "" : " (la légende publiée sous le visuel)"}`}
+5. ${f.shape === "frames" ? "Rien d'autre : une séquence de stories n'a pas de légende" : `Description du post${f.filmed ? "" : " (la légende publiée sous le visuel)"}`}${hasReelVisualCodes(f, plateforme) ? "\n6. Notes de montage, à part du script : une ligne par incrustation, « au mot … : ce qui apparaît » (dans ajouter_script, elles vont dans points_cles.ecrans)" : ""}
 
 Si tu as accès au connecteur EP Coaching, propose-moi le script d'abord, puis quand je valide ajoute-le avec l'outil ajouter_script (format_contenu = "${f.id}", plateforme = "${plateforme}").`;
 }

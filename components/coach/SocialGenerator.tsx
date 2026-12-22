@@ -132,7 +132,7 @@ function buildPrompt(guide: GuideMagnet, sujet: string, angle: string, platformI
   // exigée pour que le Studio l'affiche et la prépare au tournage.
   const instructions = demandes.map((p) => p.instruction);
   if (scriptFormatId) {
-    instructions.push(`Un script vidéo au format « ${getContentFormat(scriptFormatId).label} » (titre, accroche, script, appel à l'action parlé, description du post), en suivant à la lettre ces consignes :\n${formatPromptBlock(scriptFormatId)}`);
+    instructions.push(`Un script vidéo au format « ${getContentFormat(scriptFormatId).label} » (titre, accroche, script, appel à l'action parlé, description du post, notes de montage à part), en suivant à la lettre ces consignes :\n${formatPromptBlock(scriptFormatId)}`);
   }
   const liste = instructions.map((ins, i) => `${i + 1}. ${ins}`).join("\n");
 
