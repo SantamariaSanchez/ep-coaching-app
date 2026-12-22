@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { auditRedirect, isAuditLink, sourceRedirect, trackedAuditUrl } from "../source-links";
+import { auditRedirect, groupTrackedClicks, isAuditLink, sourceRedirect, trackedAuditUrl, trackedClickPath } from "../source-links";
+import { shouldTrack } from "../visit-tracking";
 
 test("lien de bio : page publique + source", () => {
   assert.equal(sourceRedirect("instagram"), "/?src=instagram");
@@ -41,4 +42,24 @@ test("lien d'audit absolu suivi, source inconnue ramenée à « site »", () => 
 
 test("un mail garde le canal « email » dans Calendly", () => {
   assert.equal(auditRedirect("mail"), "https://calendly.com/peccoux-manu/audit-strategique?utm_source=brevo&utm_medium=email");
+});
+
+test("clic d'un lien suivi : chemin rangé sous /s, jamais compté comme une visite", () => {
+  assert.equal(trackedClickPath(["ressources", "guide-macros"]), "/s/ressources/guide-macros");
+  assert.equal(trackedClickPath([]), "/s/accueil");
+  assert.equal(trackedClickPath(["dashboard"]), "/s/accueil");
+  assert.equal(trackedClickPath(["auth", "client"]), "/s/auth/client");
+  assert.equal(shouldTrack(trackedClickPath(["ressources", "guide-macros"])), false);
+  assert.ok(trackedClickPath(["a".repeat(80), "b".repeat(80), "c".repeat(80)]).length <= 200);
+});
+
+test("clics groupés par réseau et page, les plus cliqués d'abord", () => {
+  const g = groupTrackedClicks([
+    { path: "/s/ressources/a", utm_source: "linkedin" },
+    { path: "/s/ressources/b", utm_source: "linkedin" },
+    { path: "/s/ressources/b", utm_source: "linkedin" },
+    { path: "/s/ressources/b", utm_source: null },
+  ]);
+  assert.deepEqual(g[0], { source: "linkedin", path: "ressources/b", clicks: 2 });
+  assert.equal(g.length, 3);
 });

@@ -6055,4 +6055,6 @@ export const EN: Record<string, string> = {
   "À l'image": "On screen",
   "Ton titre hook": "Your hook title",
   "3 à 5 lignes courtes, sans puces, dont un geste faisable tout de suite": "3 to 5 short lines, no bullets, including one thing to do right away",
+  "Clics sur ces liens": "Clicks on these links",
+  "Aucun clic compté sur la période (comptage ouvert le 22 décembre 2026).": "No clicks counted in this period (counting started on December 22, 2026).",
 };

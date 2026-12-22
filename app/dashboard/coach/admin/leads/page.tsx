@@ -16,7 +16,7 @@ import { auditFollowUp, auditWhen, auditsWindowStart, prequalAnswerLines, prequa
 import { isNextActionDue, needsNextAction } from "@/lib/lead-next-action";
 import { todayInParis } from "@/lib/dates";
 import { LEAD_PERIODS, leadKpiNow, parseLeadPeriod, periodStartIso } from "@/lib/lead-kpi";
-import { AUDIT_CLICK_PATH } from "@/lib/source-links";
+import { AUDIT_CLICK_PATH, groupTrackedClicks, type TrackedClickRow } from "@/lib/source-links";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { updateLeadStatus, updateLeadNote, saveLeadPipeline } from "./actions";
 import { getLeadPipeline } from "@/lib/lead-pipeline-store";
@@ -78,6 +78,11 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
   const auditClicks = ((await clickQuery).data ?? []) as { utm_source: string | null }[];
   const auditClicksBySource = new Map<string, number>();
   for (const c of auditClicks) auditClicksBySource.set(c.utm_source ?? "autre", (auditClicksBySource.get(c.utm_source ?? "autre") ?? 0) + 1);
+  // Clics des liens suivis, page par page : zéro clic = le post ne donne pas
+  // envie ; des clics sans lead = la page perd les gens.
+  let linkQuery = createAdminClient().from("page_visits").select("path, utm_source").like("path", "/s/%").neq("path", AUDIT_CLICK_PATH).limit(50_000);
+  if (periodStart !== null) linkQuery = linkQuery.gte("created_at", periodStart);
+  const trackedClicks = groupTrackedClicks(((await linkQuery).data ?? []) as TrackedClickRow[]);
   const kpi = leadKpiNow(leads, period);
   // CRM « Ce qui rapporte » : toutes les réservations d'audit (passées comprises).
   const allBookings = (((await createAdminClient().from("prospect_bookings").select("email, status, prep_answers").limit(5000)).data ?? []) as CrmBooking[]);
@@ -269,6 +274,20 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
             </li>
           ))}
         </ul>
+        <h3 className="mt-4 mb-1 text-[11px] font-black uppercase tracking-widest text-(--ep-ink)/45">{t("Clics sur ces liens")}</h3>
+        {trackedClicks.length === 0 ? (
+          <p className="text-[11.5px] text-(--ep-ink)/50">{t("Aucun clic compté sur la période (comptage ouvert le 22 décembre 2026).")}</p>
+        ) : (
+          <ul className="flex flex-col gap-1 text-[12px]">
+            {trackedClicks.slice(0, 12).map((c) => (
+              <li key={`${c.source}-${c.path}`} className="flex items-baseline gap-2">
+                <span className="w-20 flex-shrink-0 text-(--ep-ink)/60">{c.source}</span>
+                <span className="flex-1 min-w-0 truncate text-(--ep-ink)">{magnetsBySlug.get(c.path.replace(/^ressources\//, ""))?.title ?? c.path}</span>
+                <span className="font-black text-(--ep-strong)" style={{ fontVariantNumeric: "tabular-nums" }}>{c.clicks}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <PrequalInbox rows={prequals} coachName={(profile.full_name ?? "").split(" ")[0] || null} />

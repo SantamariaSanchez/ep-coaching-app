@@ -71,7 +71,38 @@ export function trackedAuditUrl(source: string, origin = "https://ep-coaching.ve
   return `${origin}/s/${key}/audit`;
 }
 
+// Clics des autres liens suivis (22/12/2026) : ils n'étaient comptés que par la
+// page d'arrivée, dans le navigateur. Un clic perdu avant l'affichage était
+// invisible : impossible de savoir si un post ne fait pas cliquer ou si la page
+// perd les gens. Chemin « /s/ressources/<guide> » (jamais une visite : /s est exclu).
+export function trackedClickPath(segments: string[] = []): string {
+  const target = (sourceRedirect("app", segments) ?? "/").split("?")[0];
+  return (target === "/" ? "/s/accueil" : `/s${target}`).slice(0, 200);
+}
+
+export interface TrackedClickRow {
+  path: string;
+  utm_source: string | null;
+}
+
+/** Clics groupés par réseau et page, les plus cliqués d'abord (page Leads). */
+export function groupTrackedClicks(rows: TrackedClickRow[]): { source: string; path: string; clicks: number }[] {
+  const m = new Map<string, { source: string; path: string; clicks: number }>();
+  for (const r of rows) {
+    const source = r.utm_source ?? "autre";
+    const path = r.path.replace(/^\/s\//, "");
+    const e = m.get(`${source} ${path}`) ?? { source, path, clicks: 0 };
+    e.clicks += 1;
+    m.set(`${source} ${path}`, e);
+  }
+  return [...m.values()].sort((a, b) => b.clicks - a.clicks || a.path.localeCompare(b.path));
+}
+
 // LinkedIn = canal n°1 pour amener des leads sur l'appli (décision d'Emmanuel,
-// 16/12/2026). Chaque post finit sur ce lien : l'inscription est comptée comme
-// lead avec l'origine LinkedIn (sessionStorage + ?src, voir SignupFlow).
+// 16/12/2026). Du 11/11 au 18/12, environ 290 posts marqués publiés et 0 lead :
+// l'inscription avec mot de passe, demandée à quelqu'un qui découvre, ne
+// convertissait pas. Depuis le 22/12, un post = un problème = le guide gratuit
+// qui le résout (l'email laissé devient un lead avec l'origine LinkedIn, et le
+// guide dit quel post l'a amené). L'inscription directe reste permise.
 export const LINKEDIN_APP_URL = "https://ep-coaching.vercel.app/s/linkedin/auth/client";
+export const LINKEDIN_GUIDE_URL = "https://ep-coaching.vercel.app/s/linkedin/ressources/";
