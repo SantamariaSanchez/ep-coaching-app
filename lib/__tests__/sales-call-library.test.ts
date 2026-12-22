@@ -26,3 +26,12 @@ test("les DM prévoient la limite santé et une relance finale qui s'arrête", (
   assert.ok(relance);
   assert.ok(relance.questions.some((q) => /on arrête/.test(q.note)));
 });
+
+test("fin de l'appel de lancement : on demande pourquoi elle a signé, et une mineure n'est jamais pressée", () => {
+  const apres = SALES_CALL_LIBRARY.find((c) => c.id === "apres-signature");
+  assert.ok(apres);
+  assert.ok(apres.questions.some((q) => /doutais/.test(q.text)));
+  const obj = SALES_CALL_LIBRARY.find((c) => c.id === "objections");
+  assert.ok(obj);
+  assert.ok(obj.questions.some((q) => /mineure/.test(q.text) && /aucune pression/.test(q.note)));
+});

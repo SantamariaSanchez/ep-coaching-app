@@ -203,7 +203,7 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
     id: "objections",
     label: "Objections courantes",
     intro:
-      "Répondre à une objection par une question plutôt que par un argument direct : ça fait creuser la vraie raison derrière l'objection affichée, qui n'est presque jamais la vraie raison.",
+      "Répondre à une objection par une question plutôt que par un argument direct : ça fait creuser la vraie raison derrière l'objection affichée, qui n'est presque jamais la vraie raison. Règle de fond : une question posée pendant l'appel, c'est une question à laquelle la page de confirmation ou les vidéos n'ont pas répondu avant. Note chaque objection entendue et transforme les plus fréquentes en vidéo courte sur la page de remerciement.",
     questions: [
       {
         text: "\"C'est trop cher\" → Trop cher par rapport à quoi ? Est-ce que c'est vraiment le prix, ou tu n'es pas encore sûr à 100% que ça va marcher pour toi ?",
@@ -216,6 +216,14 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
       {
         text: "\"Je dois en parler à mon/ma conjoint(e)/associé(e)\" → Complètement logique. Qu'est-ce que cette personne dirait si elle savait exactement ce que ça te coûte de rester où t'es aujourd'hui ?",
         note: "Ne jamais contester le besoin de consulter quelqu'un (ça braque), mais faire réfléchir sur ce qui sera réellement rapporté à cette personne.",
+      },
+      {
+        text: "Elle est mineure et son parent veut réfléchir → Bien sûr, prenez le temps. Je vous envoie ce soir le récap écrit : le programme, ce qui se passe la première semaine, le prix et comment on arrête si ça ne convient pas. Quelle question vous aimeriez que je détaille dedans ?",
+        note: "Avec une mineure, aucune pression à décider pendant l'appel : le parent réfléchit avec de vraies informations, pas avec un souvenir flou de l'appel. Le récap écrit répond aux questions avant qu'elles bloquent. Pas de dépôt, pas de financement proposé pour forcer la décision.",
+      },
+      {
+        text: "\"Je peux payer en plusieurs fois ?\" → Oui si le budget l'impose. Avant, dis-moi : c'est le budget, ou tu n'es pas encore sûre que ça va marcher pour toi ?",
+        note: "Le paiement en plusieurs fois ne se propose pas d'office : s'il sert à rassurer quelqu'un qui doute, il cache le vrai doute, qu'il faut traiter d'abord. Il reste une vraie option quand le budget ne permet pas de payer en une fois.",
       },
       {
         text: "\"J'ai déjà essayé un coach/un programme avant et ça n'a pas marché\" → Qu'est-ce qui n'a pas marché exactement, concrètement ?",
@@ -247,6 +255,34 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
       {
         text: "On démarre ensemble maintenant, ou tu préfères qu'on fixe un point précis à débloquer avant ?",
         note: "Propose une porte de sortie honnête (jamais insister sans fin) tout en gardant l'initiative sur la suite plutôt que de laisser un \"je te recontacte\" flou.",
+      },
+    ],
+  },
+  {
+    id: "apres-signature",
+    label: "Pourquoi elle a signé (fin de l'appel de lancement)",
+    intro:
+      "Dans les 10 dernières minutes de l'appel de lancement, on demande à la nouvelle cliente ce qui l'a fait hésiter puis décider. Ses réponses, avec ses propres mots, nourrissent la page de remerciement, les vidéos d'objections et les accroches des reels. À l'oral plutôt qu'en formulaire : les réponses écrites restent vagues.",
+    questions: [
+      {
+        text: "Qu'est-ce qui faisait que tu doutais avant de te lancer ?",
+        note: "Le doute nommé devient une vidéo ou une réponse sur la page de remerciement, pour la prochaine qui doute de la même chose.",
+      },
+      {
+        text: "Combien de temps t'as mis entre le moment où tu m'as découvert et ta décision ? Et qu'est-ce qui t'a fait passer de « j'hésite » à « j'y vais » ?",
+        note: "Montre quel contenu ou quel moment déclenche la décision : c'est ce qu'il faut produire plus souvent.",
+      },
+      {
+        text: "C'était quoi le plus gros problème que tu voulais régler ?",
+        note: "Ses mots exacts servent d'accroche de reel et de titre de guide. Ne jamais les publier avec son nom sans son accord, et jamais pour une mineure.",
+      },
+      {
+        text: "À quoi ressemble ta semaine type : cours ou boulot, sport, repas ?",
+        note: "Sert à caler le programme sur sa vraie vie et à écrire des contenus sur des journées réelles de la cible.",
+      },
+      {
+        text: "Si dans trois mois tu as réussi une seule chose, laquelle te ferait dire que c'était une bonne décision ?",
+        note: "Fixe l'objectif prioritaire du suivi et le critère qu'on vérifiera au bilan. Rester sur un objectif de comportement ou de performance, pas un chiffre de poids imposé.",
       },
     ],
   },
