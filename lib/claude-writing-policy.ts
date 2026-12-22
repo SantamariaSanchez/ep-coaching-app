@@ -11,9 +11,10 @@
 export const REAL_SOURCE_RULE =
   "Pars d'un passage précis d'une transcription d'un AUTRE créateur lue en entier dans Notion (reel, vidéo YouTube ou podcast) : son angle, sa structure et ses mots simples, jamais son nom. Les reels d'Emmanuel ne servent pas de modèle. Aucun calcul de calories, aucune anecdote inventée ou attribuée à Emmanuel.";
 
-// Répartition du stock de reels pendant la phase de découverte.
+// Répartition du stock de reels. Élargie le 22/12 (Emmanuel) : du bon contenu
+// d'abord, pas uniquement la muscu ni uniquement la cible.
 export const REEL_MIX_RULE =
-  "Sur dix reels : cinq sujets larges du quotidien (regard des autres, culpabilité, comparaison, famille, arnaques, habitudes) avec le message caché dedans, quatre sur la perte de gras ou la salle, un qui propose de l'aide. Un sujet large finit par une question ou un partage, pas par un mot à commenter.";
+  "Un bon reel d'abord : il doit plaire à quelqu'un qui n'ira jamais à la salle. Sur dix reels : trois sans aucun rapport avec la muscu ou l'alimentation (la vie, les gens, les objets, l'argent, le travail, une opinion, une histoire vraie et vérifiée), trois sujets larges du quotidien (regard des autres, culpabilité, comparaison, famille, arnaques, habitudes), trois sur la perte de gras ou la salle, un qui propose de l'aide. Ne ramène jamais de force un sujet de vie vers le sport. Un sujet large finit par une question ou un partage, pas par un mot à commenter.";
 
 export const CLAUDE_STOPPED_PLATFORMS = ["post_insta", "story_insta", "threads"] as const;
 

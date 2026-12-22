@@ -254,6 +254,10 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
         note: "Un effort pour toujours paraît écrasant, le même effort sur une période limitée paraît faisable. Ne jamais promettre une date précise où tout devient facile.",
       },
       {
+        text: "\"Et si au bout d'un mois je sens que ça ne me va pas ?\" → Tu m'écris, et on arrête. Le mois commencé reste dû, les suivants non, et si t'as payé plusieurs mois d'avance, ceux qui n'ont pas commencé te sont remboursés. Les quatorze premiers jours, si tu changes d'avis, je te rembourse tout. Qu'est-ce qui pourrait faire que ça ne t'aille pas, d'après toi ?",
+        note: "Conditions réelles, écrites dans les CGV (articles 8 et 9) : message écrit 7 jours avant la prochaine échéance, sans se justifier ; santé, blessure ou grossesse, arrêt ou pause sans préavis. Les donner en entier et calmement, puis écouter sa réponse : c'est souvent là que la vraie crainte sort. Ne pas s'en servir pour presser.",
+      },
+      {
         text: "\"Je vais essayer seul encore un peu avant\" → Qu'est-ce qui serait différent cette fois par rapport aux fois précédentes où t'as essayé seul ?",
         note: "Fait remonter elle-même l'absence de méthode/suivi qui a déjà échoué, sans avoir à l'affirmer à sa place.",
       },

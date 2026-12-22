@@ -48,3 +48,11 @@ test("un reel qui change de sujet apporte ses accroches d'essai", () => {
   assert.deepEqual(parseTrialHooks([" a ", "a", "", 3, "b"]), ["a", "b"]);
   assert.deepEqual(parseTrialHooks("a"), []);
 });
+
+test("la répartition des reels garde une part sans rapport avec la salle et totalise dix", () => {
+  assert.match(REEL_MIX_RULE, /trois sans aucun rapport avec la muscu/);
+  const part = REEL_MIX_RULE.split("Sur dix reels :")[1].split(". Ne ramène")[0];
+  const n: Record<string, number> = { un: 1, trois: 3 };
+  const total = [...part.matchAll(/(?:^|, )\s*(trois|un) (?=sans|sujets|sur|qui)/g)].reduce((a, m) => a + n[m[1]], 0);
+  assert.equal(total, 10);
+});

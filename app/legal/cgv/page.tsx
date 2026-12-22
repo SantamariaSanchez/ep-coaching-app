@@ -130,12 +130,11 @@ const sections: LegalSection[] = [
           décrites à l&apos;article 9.
         </P>
         <P>
-          <Strong>Clients consommateurs</Strong> : l&apos;abonnement de coaching donne accès, dès sa
-          souscription, à un contenu numérique et à un accompagnement personnalisé fourni
-          immédiatement. Conformément à l&apos;article L. 221-28 du Code de la consommation, le Client
-          qui demande expressément le commencement de la prestation avant l&apos;expiration du délai
-          légal de rétractation, et qui renonce en conséquence à son droit de rétractation, ne peut plus
-          exercer ce droit une fois l&apos;accompagnement débuté.
+          <Strong>Clients consommateurs</Strong> : le Client dispose de 14 jours à compter de sa
+          souscription pour changer d&apos;avis, sans avoir à se justifier, même si l&apos;accompagnement a
+          déjà commencé. Il lui suffit de l&apos;écrire depuis la Plateforme ou par email : la somme versée
+          lui est intégralement remboursée, au plus tard 14 jours après sa demande, par le moyen de
+          paiement utilisé.
         </P>
       </>
     ),
@@ -144,23 +143,36 @@ const sections: LegalSection[] = [
     id: "duree",
     title: "9. Durée, reconduction et résiliation",
     body: (
+      <>
       <P>
         Les abonnements sont conclus pour la durée de la formule choisie et se renouvellent
         automatiquement par tacite reconduction pour une durée identique, sauf résiliation. La
         résiliation peut être demandée à tout moment avec un préavis de 7 jours avant la prochaine
-        échéance, par message écrit depuis la Plateforme ou par email à peccoux.manu@gmail.com. Toute
-        période d&apos;abonnement déjà entamée reste due dans son intégralité.
+        échéance, par message écrit depuis la Plateforme ou par email à peccoux.manu@gmail.com.
       </P>
+      <P>
+        <Strong>Coachs tiers</Strong> : toute période d&apos;abonnement déjà entamée reste due dans son
+        intégralité.
+      </P>
+      <P>
+        <Strong>Clients consommateurs</Strong> : le Client peut arrêter son accompagnement quand il le
+        souhaite, sans justification ni frais. Le mois déjà entamé reste dû, les mois suivants ne le sont
+        pas. Lorsque plusieurs mois ont été réglés d&apos;avance, les mois non commencés sont remboursés au
+        prorata du prix payé. En cas de problème de santé, de blessure ou de grossesse, l&apos;accompagnement
+        peut être arrêté ou mis en pause sans préavis, sur simple message et sans justificatif médical.
+      </P>
+      </>
     ),
   },
   {
     id: "remboursement",
-    title: "10. Absence de remboursement et défaut de paiement",
+    title: "10. Remboursement et défaut de paiement",
     body: (
       <>
         <P>
-          Sauf disposition légale impérative contraire, aucun remboursement n&apos;est accordé au titre
-          d&apos;une période d&apos;abonnement déjà entamée.
+          En dehors des cas prévus aux articles 8 et 9, et sauf disposition légale impérative contraire,
+          aucun remboursement n&apos;est accordé au titre d&apos;une période déjà entamée : le mois en cours
+          pour un Client consommateur, la période d&apos;abonnement en cours pour un Coach tiers.
         </P>
         <P>
           En cas d&apos;échec ou de défaut de paiement répété sur l&apos;abonnement Plateforme, l&apos;accès du Coach
@@ -242,7 +254,7 @@ export default function CGVPage() {
     <LegalPage
       eyebrow="Conditions de vente"
       title="Conditions Générales de Vente"
-      lastUpdated="24 septembre 2026"
+      lastUpdated="22 décembre 2026"
       intro={
         <P>
           Ces conditions régissent les souscriptions payantes proposées sur EP Coaching, que vous
