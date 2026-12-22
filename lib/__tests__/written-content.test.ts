@@ -231,4 +231,5 @@ test("accroche écrite : phrase tranchée courte puis relance (Lara Acosta)", ()
   const court = checkWrittenPost({ platform: "threads", content_format: "post_texte", content: "Manger le soir ne fait pas grossir.\nEt pourtant tu continues de sauter le dîner." });
   assert.ok(!court.some((c) => /plus de 12 mots/.test(c.message)));
   assert.match(writtenPromptRules("linkedin") ?? "", /8 mots au plus/);
+  assert.match(writtenPromptRules("linkedin") ?? "", /un geste précis qu'elle peut faire/);
 });

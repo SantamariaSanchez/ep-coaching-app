@@ -6054,4 +6054,5 @@ export const EN: Record<string, string> = {
   "Rien d'important ici": "Nothing important here",
   "À l'image": "On screen",
   "Ton titre hook": "Your hook title",
+  "3 à 5 lignes courtes, sans puces, dont un geste faisable tout de suite": "3 to 5 short lines, no bullets, including one thing to do right away",
 };

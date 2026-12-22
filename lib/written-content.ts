@@ -272,7 +272,7 @@ export function writtenPromptRules(platform: string | null | undefined): string 
   const lines: string[] = [];
   if (w.maxChars) lines.push(`${w.label} : ${w.maxChars} caractères au plus${w.foldChars ? `, et seuls les ${w.foldChars} premiers se voient avant « voir plus »` : ""}.`);
   if (w.id === "linkedin") {
-    lines.push(`Structure LinkedIn : 1re ligne paradoxe, faux problème, phrase de l'avatar ou scène (jamais une intro) ; 2 à 3 lignes de scène ; le vrai problème en une phrase isolée ; 3 à 5 lignes courtes sans puces ; la nuance ; puis une phrase courte qui dit ce qu'elle trouve dans l'appli, et le lien suivi seul en dernière ligne : ${LINKEDIN_APP_URL} (LinkedIn = canal n°1 vers l'appli). Jamais « lien en bio ».`);
+    lines.push(`Structure LinkedIn : 1re ligne paradoxe, faux problème, phrase de l'avatar ou scène (jamais une intro) ; 2 à 3 lignes de scène ; le vrai problème en une phrase isolée ; 3 à 5 lignes courtes sans puces, dont un geste précis qu'elle peut faire dans les dix minutes (sinon c'est une citation, pas un conseil) ; la nuance ; puis une phrase courte qui dit ce qu'elle trouve dans l'appli, et le lien suivi seul en dernière ligne : ${LINKEDIN_APP_URL} (LinkedIn = canal n°1 vers l'appli). Jamais « lien en bio ».`);
   }
   if (w.id === "post_insta") {
     lines.push("Post Instagram : le visuel (ou les slides) d'abord, puis la légende à part, 1re ligne courte, un seul appel à l'action. Aucune preuve, aucun résultat client inventé.");
