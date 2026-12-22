@@ -32,5 +32,5 @@ export function reelTitleIssues(raw: string): string[] {
 export function reelTitleRefusal(title: string): string | null {
   const issues = reelTitleIssues(title);
   if (!issues.length) return null;
-  return `Titre hook refusé, rien n'est enregistré : « ${title} » a ${issues.join(", ")}. Un titre de reel, c'est le texte à l'écran : une ligne, 3 à 7 mots, sans ponctuation (ex. « Ta routine fessiers TikTok »).`;
+  return `Titre hook refusé, rien n'est enregistré : « ${title} » a ${issues.join(", ")}. Un titre de reel, c'est le texte à l'écran : une ligne, 3 à 7 mots, sans ponctuation (ex. « Un kilo de plus en une nuit »).`;
 }

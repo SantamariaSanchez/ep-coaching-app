@@ -40,3 +40,11 @@ test("chemin vers un lead : guide, mot géré à la main ou audit ; une question
   assert.equal(hasGuideCta({ cta: "Réserve ton audit gratuit de 30 minutes, le lien est dans ma bio" }), true);
   assert.equal(hasGuideCta({ cta: "Dis-moi dans les commentaires : toi, t'y vas ?" }), false);
 });
+
+test("session : un reel dont le sujet est un exercice passe après les vrais problèmes", () => {
+  const s = [
+    { id: "exo", title: "Leg curl assis ou allongé", created_at: "2026-10-01", content_format: "face_cam", cta: "Commente 880" },
+    { id: "vrai", title: "J'ai tout gâché après un écart", created_at: "2026-10-05", content_format: "face_cam", cta: "Abonne-toi" },
+  ];
+  assert.deepEqual(shootingOrder(s).map((x) => x.id), ["vrai", "exo"]);
+});

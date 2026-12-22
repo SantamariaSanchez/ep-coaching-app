@@ -5,6 +5,7 @@
 // propriétaire de la clé et, pour un coach, sur SES clients (coach_id), jamais
 // ceux d'un autre coach. Toutes les entrées sont bornées et validées ici.
 import { reelTitleRefusal } from "@/lib/reel-title";
+import { reelTopicRefusal } from "@/lib/reel-topics";
 import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
 import { claudeFormatRefusal, hookFromContent, reelLengthRefusal } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
@@ -390,6 +391,8 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         if (script.platform === "reel") {
           const badTitle = reelTitleRefusal(t);
           if (badTitle) return text(badTitle);
+          const badTopic = reelTopicRefusal(script.platform, t);
+          if (badTopic) return text(badTopic);
         }
         patch.title = t;
       }

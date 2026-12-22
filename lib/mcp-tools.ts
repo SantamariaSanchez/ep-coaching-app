@@ -31,6 +31,7 @@ import { SCRIPT_CONTENT_MAX } from "@/lib/script-limits";
 import { getLeadMagnetTitleByAnyKeyword } from "@/lib/lead-magnets";
 import { ctaGuideRecap } from "@/lib/cta-keywords";
 import { reelTitleRefusal } from "@/lib/reel-title";
+import { reelTopicRefusal } from "@/lib/reel-topics";
 import { daysSince, isStaleScript, SCRIPT_STALE_DAYS, SCRIPT_STALE_DAYS_YOUTUBE, staleScripts } from "@/lib/script-staleness";
 import { voiceMarkdown } from "@/lib/client-voice";
 import { getClientVoice } from "@/lib/client-voice-server";
@@ -137,7 +138,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
     inputSchema: {
       type: "object",
       properties: {
-        titre: { type: "string", description: "Reel : le titre hook à l'écran, une ligne, 3 à 7 mots, aucune ponctuation (ex. « Ta routine fessiers TikTok »). YouTube : moule « Tu + situation mais … ? + promesse »." },
+        titre: { type: "string", description: "Reel : le titre hook à l'écran, une ligne, 3 à 7 mots, aucune ponctuation (ex. « Un kilo de plus en une nuit »). Le sujet est un vrai problème (culpabilité, perte de gras, peur de la salle, regard des autres), jamais un exercice ni une machine : c'est refusé. YouTube : moule « Tu + situation mais … ? + promesse »." },
         accroche: { type: "string", description: "La première phrase dite (ou le premier texte à l'écran)" },
         contenu: { type: "string", description: "Le script complet, dans la forme du format choisi" },
         format_contenu: { type: "string", enum: CONTENT_FORMAT_IDS, description: "Format de contenu, face_cam par défaut" },
@@ -559,6 +560,8 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (platform === "reel") {
         const badTitle = reelTitleRefusal(title);
         if (badTitle) return text(badTitle);
+        const badTopic = reelTopicRefusal(platform, title);
+        if (badTopic) return text(badTopic);
       }
       const { count: readyCount } = await admin.from("coach_scripts").select("id", { count: "exact", head: true }).eq("coach_id", ownerId).eq("status", "a_tourner");
       const stockFull = readyStockRefusal(readyCount ?? 0);

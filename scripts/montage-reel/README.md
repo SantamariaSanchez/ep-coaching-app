@@ -41,13 +41,13 @@ Titre : `styleTitre` = `mixte` (défaut), `papier` ou `cartouche`. Un seul style
 
 ```json
 {
-  "rush": "rush.mp4", "sortie": "reel.mp4", "titre": "Leg curl assis ou allongé",
-  "styleTitre": "mixte", "motsCles": ["ischios"], "visageY": 32,
-  "mots": [{ "texte": "Assis,", "debut": 4.1, "fin": 4.6 }],
+  "rush": "rush.mp4", "sortie": "reel.mp4", "titre": "Un kilo de plus en une nuit",
+  "styleTitre": "mixte", "motsCles": ["eau"], "visageY": 32,
+  "mots": [{ "texte": "Un", "debut": 4.1, "fin": 4.6 }],
   "scenes": [
-    { "type": "schema", "debut": 4, "fin": 8, "titre": "Pourquoi *assis*",
-      "elements": [{ "a": 4.3, "texte": "Ton bassin est calé" }, { "a": 6, "texte": "Tu montes en charge" }] },
-    { "type": "chiffre", "debut": 9, "fin": 11, "avant": "tu fais", "gros": "3", "apres": "séries" }
+    { "type": "schema", "debut": 4, "fin": 8, "titre": "D'où il *vient*",
+      "elements": [{ "a": 4.3, "texte": "Le sel du resto" }, { "a": 6, "texte": "De l'eau, pas du gras" }] },
+    { "type": "chiffre", "debut": 9, "fin": 11, "avant": "attends", "gros": "3", "apres": "jours" }
   ]
 }
 ```

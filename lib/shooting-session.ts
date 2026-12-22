@@ -1,6 +1,7 @@
 import { getContentFormat } from "@/lib/content-formats";
 import { isWrittenPlatform } from "@/lib/written-content";
 import { extractCtaKeywords } from "@/lib/cta-keywords";
+import { realProblemsFirst } from "@/lib/reel-topics";
 
 // Session de tournage (18/11) : une seule source de vérité pour « prêt à
 // tourner » et pour l'ordre, utilisée par le Studio (bouton « Tourner ») et
@@ -13,9 +14,13 @@ import { extractCtaKeywords } from "@/lib/cta-keywords";
 // Exception (26/11, 0 lead) : dans un groupe, les scripts qui envoient vers un
 // guide (« commente NNN ») passent devant. Une vidéo sans guide ne peut pas
 // créer de lead, et environ 80 reels du stock sur 179 n'avaient ni guide ni audit.
+// Les reels dont le sujet est un exercice passent à la fin de leur groupe
+// (22/12/2026, voir lib/reel-topics.ts).
 
 export interface ShootableScript {
   id: string;
+  title?: string | null;
+  platform?: string | null;
   created_at: string;
   content_format?: string | null;
   cta?: string | null;
@@ -49,5 +54,5 @@ export function shootingOrder<T extends ShootableScript>(scripts: T[]): T[] {
     else groups.set(key, [s]);
   }
   // Tri stable : l'ordre d'ancienneté est gardé à l'intérieur de chaque moitié.
-  return Array.from(groups.values()).flatMap((g) => [...g.filter(hasGuideCta), ...g.filter((x) => !hasGuideCta(x))]);
+  return Array.from(groups.values()).flatMap((g) => realProblemsFirst([...g.filter(hasGuideCta), ...g.filter((x) => !hasGuideCta(x))]));
 }
