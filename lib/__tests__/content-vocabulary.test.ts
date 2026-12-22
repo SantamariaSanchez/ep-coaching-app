@@ -87,3 +87,17 @@ test("YouTube : critères d'acceptation, hook qui lève le doute, miniatures tes
   assert.equal(yt.FEED_CHECKS.length, 7);
   assert.ok(yt.thumbnailIdeas({ title: "Ton ventre ne part pas" }).rules.some((r) => r.includes("faux fil")));
 });
+
+test("prise de parole : on ne s'excuse pas avant de parler, mais un personnage peut le dire", () => {
+  const excuse = (t: string) => checkVocabulary(t).some((i) => i.why.startsWith("Tu t'excuses"));
+  assert.ok(excuse("Petite vidéo rapide sur les protéines"));
+  assert.ok(excuse("Désolé pour la lumière"));
+  assert.ok(excuse("Je sais pas si ça va t'aider"));
+  assert.ok(!excuse("Elle te dit : « Désolée, je crois qu'il est un peu sec. »"));
+  assert.ok(!excuse("Tu sais pas si c'est du gras ou de l'eau"));
+});
+
+test("prompt du Studio : problème d'abord, miroir, phrase à retenir, déroulé d'une partie YouTube", () => {
+  for (const re of [/Le problème avant la solution/, /Le miroir/, /La phrase à retenir : dix mots/]) assert.match(VOCABULARY_PROMPT_BLOCK, re);
+  assert.match(SCRIPT_VOICE_NOTES, /l'erreur la plus commune/);
+});

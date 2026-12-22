@@ -2,6 +2,7 @@ import { getContentFormat } from "@/lib/content-formats";
 import { isWrittenPlatform } from "@/lib/written-content";
 import { extractCtaKeywords } from "@/lib/cta-keywords";
 import { realProblemsFirst } from "@/lib/reel-topics";
+import { seasonFirst } from "@/lib/reel-season";
 
 // Session de tournage (18/11) : une seule source de vérité pour « prêt à
 // tourner » et pour l'ordre, utilisée par le Studio (bouton « Tourner ») et
@@ -15,7 +16,8 @@ import { realProblemsFirst } from "@/lib/reel-topics";
 // guide (« commente NNN ») passent devant. Une vidéo sans guide ne peut pas
 // créer de lead, et environ 80 reels du stock sur 179 n'avaient ni guide ni audit.
 // Les reels dont le sujet est un exercice passent à la fin de leur groupe
-// (22/12/2026, voir lib/reel-topics.ts).
+// (22/12/2026, voir lib/reel-topics.ts). Les reels liés à une date (Noël,
+// janvier) passent devant tout le reste tant qu'il est temps (lib/reel-season.ts).
 
 export interface ShootableScript {
   id: string;
@@ -43,7 +45,7 @@ export function isFilmableScript(s: { status: string; platform: string | null; c
   return s.status === "a_tourner" && !!s.content?.trim() && !isWrittenPlatform(s.platform) && getContentFormat(s.content_format).filmed;
 }
 
-export function shootingOrder<T extends ShootableScript>(scripts: T[]): T[] {
+export function shootingOrder<T extends ShootableScript>(scripts: T[], now: Date = new Date()): T[] {
   const byAge = scripts.slice().sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
   const groups = new Map<string, T[]>();
   for (const s of byAge) {
@@ -54,5 +56,6 @@ export function shootingOrder<T extends ShootableScript>(scripts: T[]): T[] {
     else groups.set(key, [s]);
   }
   // Tri stable : l'ordre d'ancienneté est gardé à l'intérieur de chaque moitié.
-  return Array.from(groups.values()).flatMap((g) => realProblemsFirst([...g.filter(hasGuideCta), ...g.filter((x) => !hasGuideCta(x))]));
+  const ordered = Array.from(groups.values()).flatMap((g) => realProblemsFirst([...g.filter(hasGuideCta), ...g.filter((x) => !hasGuideCta(x))]));
+  return seasonFirst(ordered, now);
 }

@@ -19,7 +19,7 @@ export function isExerciseTopic(title: string | null | undefined): boolean {
 
 export function reelTopicRefusal(platform: string | null | undefined, title: string): string | null {
   if (platform !== "reel" || !isExerciseTopic(title)) return null;
-  return `Sujet refusé, rien n'est enregistré : « ${title} » parle d'un exercice ou d'une machine (décision d'Emmanuel du 22/12 : ça n'intéresse personne). Pars d'un vrai problème : culpabiliser après un écart, la balance qui monte, le ventre qui ne part pas, le régime qui craque, la peur de la salle, le regard des autres, abandonner et recommencer. L'exercice peut servir d'exemple dans le script, jamais de sujet.`;
+  return `Sujet refusé, rien n'est enregistré : « ${title} » parle d'un exercice ou d'une machine (décision d'Emmanuel du 22/12 : ça n'intéresse personne). Pars d'un vrai problème : culpabiliser après un écart, le poids qui remonte, le ventre qui ne part pas, le régime qui craque, la peur de la salle, le regard des autres, abandonner et recommencer. L'exercice peut servir d'exemple dans le script, jamais de sujet.`;
 }
 
 /** Le stock : les vrais problèmes d'abord, les sujets d'exercice à la fin, sans rien supprimer. */

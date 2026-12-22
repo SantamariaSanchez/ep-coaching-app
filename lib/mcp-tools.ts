@@ -20,6 +20,7 @@ import { CONTENT_FORMAT_IDS, DEFAULT_CONTENT_FORMAT, contentFormatsToolHint, get
 import { reelVisualPromptBlock } from "@/lib/reel-visual-codes";
 import { CONTENT_TARGET_DEFS, progressByTarget, targetsFromAnswers, targetsSummary } from "@/lib/content-targets";
 import { isFilmableScript, shootingOrder } from "@/lib/shooting-session";
+import { daysLeftToFilm } from "@/lib/reel-season";
 import { WRITTEN_PLATFORMS, checkWrittenPost, defaultFormatFor, getWrittenPlatform, isFormatAllowed, isWrittenPlatform, writtenPromptRules } from "@/lib/written-content";
 import { isMissingColumnError } from "@/lib/coach-ideation";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
@@ -497,13 +498,16 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const ordered = shootingOrder(rows).slice(0, limit);
       const lines: string[] = [`${rows.length} script(s) vidéo à tourner. Ordre de la session :`];
       let current: string | null = null;
+      const today = new Date();
       ordered.forEach((r, i) => {
+        const left = r.platform === "reel" ? daysLeftToFilm(r.title, today) : null;
+        const urgency = left === null ? "" : left < 0 ? " · hors saison, à garder pour l'an prochain" : left === 0 ? " · À TOURNER AUJOURD'HUI" : ` · à tourner sous ${left} j`;
         const label = getContentFormat(r.content_format).label;
         if (label !== current) {
           lines.push(`\n${label} :`);
           current = label;
         }
-        lines.push(`${i + 1}. ${r.title}${r.hook ? ` : « ${r.hook} »` : ""} (${r.id.slice(0, 8)})`);
+        lines.push(`${i + 1}. ${r.title}${r.hook ? ` : « ${r.hook} »` : ""} (${r.id.slice(0, 8)})${urgency}`);
       });
       if (rows.length > ordered.length) lines.push(`\n… et ${rows.length - ordered.length} de plus.`);
       return text(lines.join("\n"));
