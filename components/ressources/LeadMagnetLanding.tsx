@@ -198,6 +198,8 @@ function CaptureForm({
   // re-render.
   const [email, setEmail] = useState(() => readRememberedContact()?.email ?? "");
   const [phone, setPhone] = useState(() => readRememberedContact()?.phone ?? "");
+  // Un seul champ à l'arrivée : l'email. Le numéro s'ouvre à la demande.
+  const [showPhone, setShowPhone] = useState(() => !!readRememberedContact()?.phone);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Consentement newsletter distinct du guide (chantier Notion 48) : décoché
@@ -232,17 +234,27 @@ function CaptureForm({
           style={{ paddingLeft: 38 }}
         />
       </div>
-      <div style={{ position: "relative" }}>
-        <Phone size={14} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: "rgba(var(--ep-ink-rgb),0.3)" }} />
-        <input
-          type="tel" name="tel" autoComplete="tel" inputMode="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          placeholder={t("Ou ton numéro (optionnel si email rempli)")} aria-label={t("Ou ton numéro (optionnel si email rempli)")}
-          className="ep-input"
-          style={{ paddingLeft: 38 }}
-        />
-      </div>
+      {showPhone ? (
+        <div style={{ position: "relative" }}>
+          <Phone size={14} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: "rgba(var(--ep-ink-rgb),0.3)" }} />
+          <input
+            type="tel" name="tel" autoComplete="tel" inputMode="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder={t("Ou ton numéro (optionnel si email rempli)")} aria-label={t("Ou ton numéro (optionnel si email rempli)")}
+            className="ep-input"
+            style={{ paddingLeft: 38 }}
+          />
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setShowPhone(true)}
+          style={{ alignSelf: "flex-start", minHeight: 44, padding: "0 2px", background: "none", border: "none", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.6)", textDecoration: "underline", cursor: "pointer" }}
+        >
+          {t("Je préfère laisser mon numéro")}
+        </button>
+      )}
       <label style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 12, lineHeight: 1.4, color: "rgba(var(--ep-ink-rgb),0.7)", cursor: "pointer", padding: "4px 2px", minHeight: 44 }}>
         <input
           type="checkbox"

@@ -264,7 +264,7 @@ const sections: LegalSection[] = [
       <P>
         EP Coaching utilise uniquement des cookies techniques strictement nécessaires au
         fonctionnement de l&apos;application (maintien de votre session de connexion, préférences
-        d&apos;affichage). Aucun cookie publicitaire ou de traçage tiers n&apos;est déposé.
+        d&apos;affichage, exclusion des appareils des coachs du comptage des visites). Aucun cookie publicitaire ou de traçage tiers n&apos;est déposé.
       </P>
     ),
   },

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
+import TeamDeviceMark from "@/components/coach/TeamDeviceMark";
 import CheckinReturnBar from "@/components/coach/CheckinReturnBar";
 
 // Bloque l'accès à tout l'espace coach tant que l'abonnement plateforme
@@ -21,6 +22,7 @@ export default async function CoachDashboardLayout({ children }: { children: Rea
     <>
       {children}
       <CheckinReturnBar />
+      <TeamDeviceMark />
     </>
   );
 }

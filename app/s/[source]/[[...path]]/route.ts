@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { AUDIT_CLICK_PATH, SOURCES, auditRedirect, isAuditLink, sourceRedirect, trackedClickPath } from "@/lib/source-links";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { isBotUserAgent } from "@/lib/visit-tracking";
+import { isBotUserAgent, isTeamDevice } from "@/lib/visit-tracking";
 
 // Liens de bio et de mail suivis : voir lib/source-links.ts.
 
 /** Enregistre le clic ; une erreur ne bloque jamais la redirection. */
 async function countClick(req: Request, source: string, path: string) {
-  if (isBotUserAgent(req.headers.get("user-agent"))) return;
+  if (isBotUserAgent(req.headers.get("user-agent")) || isTeamDevice(req.headers.get("cookie"))) return;
   try {
     await createAdminClient()
       .from("page_visits")

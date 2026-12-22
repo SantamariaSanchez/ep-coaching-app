@@ -27,6 +27,14 @@ test("visite nettoyée : pas de paramètres, utm validé", () => {
   assert.equal(cleanVisit({ path: "/", utm: "<script>" })?.utm_source, null);
 });
 
+test("les passages d'un coach sur son appareil ne comptent pas", async () => {
+  const { isTeamDevice } = await import("../visit-tracking");
+  assert.equal(isTeamDevice("theme=dark; ep_team=1"), true);
+  assert.equal(isTeamDevice("ep_team=0"), false);
+  assert.equal(isTeamDevice("xep_team=1"), false);
+  assert.equal(isTeamDevice(null), false);
+});
+
 test("groupes et tunnel", () => {
   assert.equal(visitGroup("/"), "accueil");
   assert.equal(visitGroup("/ressources/x"), "ressources");

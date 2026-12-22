@@ -17,6 +17,18 @@ export function isBotUserAgent(ua: string | null | undefined): boolean {
   return !ua || BOT_UA_RE.test(ua);
 }
 
+/** Cookie posé sur l'appareil d'un coach connecté (components/coach/TeamDeviceMark.tsx). */
+export const TEAM_DEVICE_COOKIE = "ep_team";
+
+/**
+ * Vrai si la requête vient d'un appareil de l'équipe. Le 22/12/2026, une série
+ * de tests comptait comme une douzaine de clics LinkedIn : le tunnel était faux.
+ * Limite : le navigateur intégré de LinkedIn ou d'Instagram ne partage pas ce cookie.
+ */
+export function isTeamDevice(cookieHeader: string | null | undefined): boolean {
+  return (cookieHeader ?? "").split(";").some((c) => c.trim() === `${TEAM_DEVICE_COOKIE}=1`);
+}
+
 export function shouldTrack(path: string): boolean {
   if (!path.startsWith("/") || path.length > 200) return false;
   return !PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));

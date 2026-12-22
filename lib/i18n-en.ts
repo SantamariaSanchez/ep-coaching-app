@@ -3798,6 +3798,7 @@ export const EN: Record<string, string> = {
   "Créer mon compte gratuit": "Create my free account",
   "Continue ta lecture": "Keep reading",
   "Ton email": "Your email",
+  "Je préfère laisser mon numéro": "I'd rather leave my number",
   "Ou ton numéro (optionnel si email rempli)": "Or your number (optional if email filled in)",
   "Aucun spam. Juste ce contenu, et rien d'autre sans ton accord.": "No spam. Just this content, and nothing else without your consent.",
   "Je veux aussi recevoir la newsletter : un email court par jour, désinscription en un clic.": "I also want the newsletter: one short email a day, one-click unsubscribe.",

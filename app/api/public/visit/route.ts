@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { enforceRateLimit, clientIp } from "@/lib/rate-limit";
-import { cleanVisit, isBotUserAgent } from "@/lib/visit-tracking";
+import { cleanVisit, isBotUserAgent, isTeamDevice } from "@/lib/visit-tracking";
 
 // Compteur de visites des pages publiques (lib/visit-tracking.ts). L'IP ne
 // sert qu'à la limite de débit, elle n'est jamais enregistrée. Les robots
@@ -9,6 +9,7 @@ import { cleanVisit, isBotUserAgent } from "@/lib/visit-tracking";
 
 export async function POST(req: Request) {
   if (isBotUserAgent(req.headers.get("user-agent"))) return new NextResponse(null, { status: 204 });
+  if (isTeamDevice(req.headers.get("cookie"))) return new NextResponse(null, { status: 204 });
   const limited = await enforceRateLimit(`visit:${clientIp(req)}`, 120, 60);
   if (limited) return limited;
   let body: { path?: unknown; ref?: unknown; utm?: unknown };
