@@ -8,7 +8,8 @@ import {
   ChevronDown, Copy, Check, Mail, Inbox, StickyNote, ListChecks, Bot, ArrowRight,
 } from "lucide-react";
 import type { JobApplication, ApplicationStatus, OnboardingStepState } from "@/lib/job-applications";
-import { ONBOARDING_STEPS, QUALIFYING_QUESTIONS } from "@/lib/job-applications";
+import { QUALIFYING_QUESTIONS } from "@/lib/job-applications-shared";
+import { ONBOARDING_STEPS } from "@/lib/job-onboarding-steps";
 import { getAgentByKey } from "@/lib/ai-agents";
 import { withAlpha } from "@/lib/theme-color";
 

@@ -3,7 +3,7 @@
 import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Plus, X, CalendarDays } from "lucide-react";
-import { DAY_LABELS, type ScheduleBlock } from "@/utils/agenda";
+import { DAY_LABELS, type ScheduleBlock } from "@/utils/agenda-shared";
 import type { DayRow } from "./ProgramEditor";
 import { withAlpha } from "@/lib/theme-color";
 

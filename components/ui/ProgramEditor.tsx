@@ -30,7 +30,7 @@ import ExerciseDetailPanel, { isAssignmentConfigured, type AssignmentDecisions }
 import WeeklyStructurePlanner from "./WeeklyStructurePlanner";
 import PhaseHeader from "./PhaseHeader";
 import RoadmapContextPanel from "./RoadmapContextPanel";
-import { DAY_LABELS, type ScheduleBlock } from "@/utils/agenda";
+import { DAY_LABELS, type ScheduleBlock } from "@/utils/agenda-shared";
 import type { RoadmapWithData } from "@/utils/roadmap";
 import type { ProgramTemplateWithDays, ProgramTemplateInput } from "@/utils/program-templates";
 import {

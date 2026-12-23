@@ -14,7 +14,7 @@ import {
   computeCampaignMetrics, aggregateCampaignTotals, isStagnant, daysSinceStart,
   ctrSeverity, costPerLeadSeverity, roasSeverity, campaignDecision,
   type AdCampaign, type AdStatus, type MetricSeverity,
-} from "@/lib/ad-campaigns";
+} from "@/lib/ad-campaigns-shared";
 import { safeAction } from "@/lib/safe-action";
 
 // Outil de pilotage MANUEL de la pub payante (Google/Meta/TikTok...) — pas

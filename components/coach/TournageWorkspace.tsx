@@ -6,7 +6,7 @@ import { useMemo, useState, useTransition } from "react";
 import { ShootingMode } from "@/components/coach/ScriptFormatView";
 import { ChevronDown, ChevronRight, Clock, FileText, Clapperboard, PlayCircle, CheckCircle2, Film } from "lucide-react";
 import { updateVideoStatus, updateVideoYoutubeUrl, updateVideoNotes, updateVideoScript } from "@/app/dashboard/coach/admin/tournage/actions";
-import { STATUS_LABELS, VIDEO_STATUSES, type FormationGroup, type FounderVideoScript, type VideoStatus } from "@/lib/founder-video-scripts";
+import { STATUS_LABELS, VIDEO_STATUSES, type FormationGroup, type FounderVideoScript, type VideoStatus } from "@/lib/founder-video-scripts-shared";
 import { withAlpha } from "@/lib/theme-color";
 
 // Tournage des formations (fondateur), refait le 2026-09-30 : on ouvre sur

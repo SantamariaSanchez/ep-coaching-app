@@ -3,7 +3,7 @@
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useTransition } from "react";
 import { Save } from "lucide-react";
-import { CANVAS_BLOCKS, type BusinessCanvas } from "@/lib/coach-business-canvas";
+import { CANVAS_BLOCKS, type BusinessCanvas } from "@/lib/coach-business-canvas-shared";
 import { saveCanvasBlock } from "@/app/dashboard/coach/business/canvas-actions";
 import { safeAction } from "@/lib/safe-action";
 

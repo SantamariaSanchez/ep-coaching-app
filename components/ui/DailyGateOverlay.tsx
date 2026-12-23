@@ -97,11 +97,11 @@ export default function DailyGateOverlay({
   });
 
   // Balayer la notification (côté ou bas) la ferme, comme sur iPhone.
-  const drag = useRef<{ x: number; y: number; dx: number; dy: number; on: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; dx: number; dy: number; at: number; on: boolean } | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   function onTouchStart(e: React.TouchEvent) {
     const t = e.touches[0];
-    drag.current = { x: t.clientX, y: t.clientY, dx: 0, dy: 0, on: false };
+    drag.current = { x: t.clientX, y: t.clientY, dx: 0, dy: 0, at: performance.now(), on: false };
     if (cardRef.current) cardRef.current.style.transition = "none";
   }
   function onTouchMove(e: React.TouchEvent) {
@@ -120,11 +120,14 @@ export default function DailyGateOverlay({
     const d = drag.current, el = cardRef.current;
     drag.current = null;
     if (!d || !el || !d.on) return;
-    const gone = Math.abs(d.dx) > 90 || d.dy > 48;
+    // Un geste sec suffit, même court : on regarde la vitesse autant que la distance.
+    const ms = Math.max(1, performance.now() - d.at);
+    const side = Math.abs(d.dx) > 90 || (Math.abs(d.dx) > 24 && Math.abs(d.dx) / ms > 0.5);
+    const gone = side || d.dy > 48 || (d.dy > 16 && d.dy / ms > 0.5);
     el.style.transition = "transform 220ms cubic-bezier(0.22,1,0.36,1), opacity 220ms";
     if (gone) {
-      const x = Math.abs(d.dx) > 90 ? Math.sign(d.dx) * window.innerWidth : d.dx;
-      el.style.transform = `translate3d(${x}px, ${Math.abs(d.dx) > 90 ? d.dy : 140}px, 0)`;
+      const x = side ? Math.sign(d.dx) * window.innerWidth : d.dx;
+      el.style.transform = `translate3d(${x}px, ${side ? d.dy : 140}px, 0)`;
       el.style.opacity = "0";
       navigator.vibrate?.(6);
       window.setTimeout(dismiss, 200);
