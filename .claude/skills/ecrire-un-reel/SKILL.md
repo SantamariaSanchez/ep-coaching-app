@@ -7,11 +7,11 @@ Résultat attendu : un seul reel, qu'on ne distingue pas d'une vraie transcripti
 
 Avant d'écrire, trois choses doivent être claires en une ligne chacune : le passage réel d'où il vient (agent `chasseur-de-sujets`), le format du compte (`lib/reel-series.ts`), et la question que la personne se pose jusqu'à la fin.
 
-Écris-le comme on le dirait à une copine. Lis deux ou trois vraies transcriptions du même créateur juste avant : c'est la voix, pas une liste de règles. La première phrase s'arrête net après le titre ; la deuxième apporte un fait, une question ou un détail (jamais « X, et Y »). Chaque reel finit à sa façon, et souvent sans blague ni conseil : la dernière information suffit.
+Écris-le comme on le dirait à une copine. Lis deux ou trois vraies transcriptions du même créateur juste avant : c'est la voix, pas une liste de règles. La première phrase s'arrête net après le titre ; la deuxième apporte un fait, une question ou un détail (jamais « X, et Y »). Chaque reel finit à sa façon, et souvent sans blague ni conseil : la dernière information suffit. Une vraie personne redit son idée importante et donne son avis (« moi je trouve que ») ; elle ne place pas une petite phrase qui claque après chaque explication, et elle n'invente pas une tante ou une grand-mère pour décorer.
 
 Preuve avant d'enregistrer :
 1. `npx tsx scripts/check-reel.mts <fichier.json>` ne trouve rien. Le fichier contient `[{ "id", "title", "content", "cta" }]`.
-2. Le reel posé à côté de cinq autres du stock n'a ni la même ouverture, ni la même fin, ni la même famille de détails (la grand-mère, « deux minutes »). Le défaut ne se voit jamais sur un reel seul.
+2. Le reel posé à côté de cinq autres du stock n'a ni la même ouverture, ni la même fin, ni la même famille de détails (« deux minutes », « vraiment, vraiment »). Le défaut ne se voit jamais sur un reel seul.
 3. L'agent `relecteur-oral` ne dit ni « à reprendre » ni « à jeter ».
 4. Avec un chiffre ou une histoire vraie : l'agent `verificateur-de-faits` n'a laissé ni FAUX ni TROP FORT.
 
