@@ -14,8 +14,6 @@ import Image from "next/image";
 import { EPLogo } from "@/components/ui/EPLogo";
 import InstallAppHint from "@/components/ui/InstallAppHint";
 import NewsletterSignupForm from "@/components/newsletter/NewsletterSignupForm";
-import SocialAuthButtons from "@/components/auth/SocialAuthButtons";
-import AppMock from "@/components/landing/AppMock";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/brand-links";
 import { entityGraph, faqNode, SHOWCASE_URL } from "@/lib/seo-entity";
 import { COACHING_INCLUDES } from "@/lib/audit-prep";
@@ -120,60 +118,21 @@ const FAQS = [
 const STRUCTURED_DATA = entityGraph([faqNode(FAQS)]);
 
 
-const BENEFITS = [
-  { n: "01", t: "Un programme fait pour toi", d: "Adapté à ton niveau, ton matériel et ton temps." },
-  { n: "02", t: "Une nutrition calculée", d: "Calories, protéines et repas prévus pour toi." },
-  { n: "03", t: "Un suivi en deux minutes", d: "Bilan du jour, poids, photos, mesures." },
-  { n: "04", t: "Ton coach dans l'appli", d: "Messages et check-in chaque semaine." },
-  { n: "05", t: "Tu comprends chaque choix", d: "Des guides simples, expliqués pour débuter." },
-  { n: "06", t: "Une communauté qui avance", d: "Victoires et questions, sans pression." },
-] as const;
-
 // Passe par /s/app/audit : le clic est compté (page_visits) puis renvoyé vers Calendly.
 const AUDIT_URL = "/s/app/audit";
 
-// Page Cible (Notion) : ce qu'elle vit, dit avec ses mots.
-const FOR_YOU = [
-  "La salle t'intimide",
-  "Tu veux perdre du ventre",
-  "Tu manques de temps",
-  "Un écart, et tout est gâché",
+// Écrans réels de l'appli (comptes de démonstration), repris à chaque changement
+// visible de l'interface. Une tuile = une idée = un écran.
+const SCREENS = [
+  { img: "v4-logbook", alt: "Écran Logbook de l'appli EP Coaching", t: "Ta séance est déjà prête", d: "Tu appuies, tu suis, tu notes tes charges." },
+  { img: "v4-nutrition", alt: "Écran Nutrition de l'appli EP Coaching", t: "Tu sais quoi manger", d: "Avec ce que t'aimes, et sans tout peser." },
+  { img: "v4-semaine", alt: "Écran Ma semaine de l'appli EP Coaching", t: "Tu vois que t'avances", d: "Même la semaine où ton poids bouge pas." },
 ] as const;
 
-const MYTHS = [
-  { faux: "Des heures de cardio", vrai: "La musculation dessine tes formes." },
-  { faux: "Trop musclée", vrai: "Des fessiers, des épaules, une silhouette équilibrée." },
-  { faux: "Manger très peu", vrai: "Tu manges à ta faim." },
-] as const;
-
-// Comment ça marche (façon Calendly) : trois étapes, rien de plus.
-const STEPS = [
-  { n: "1", t: "Crée ton compte", d: "Gratuit 60 jours, sans carte." },
-  { n: "2", t: "Réponds à quelques questions", d: "Ton objectif, ton temps, ton matériel." },
-  { n: "3", t: "Suis ton plan du jour", d: "Séance, repas, bilan." },
-] as const;
-
-// Écrans réels de l'appli (comptes de démonstration, données d'exemple).
-const ROWS = [
-  { img: "entrainement", alt: "Écran Mon programme de l'appli EP Coaching", kicker: "Entraînement", t: "La séance du jour, prête à lancer", d: "Tu notes chaque série, ton logbook se remplit tout seul.", pts: ["Adapté à ton niveau", "Exercices expliqués"] },
-  { img: "nutrition", alt: "Écran Nutrition de l'appli EP Coaching", kicker: "Nutrition", t: "Manger à ta faim, et perdre du gras", d: "Des repas que tu aimes déjà, calculés pour toi.", pts: ["Pas besoin de tout peser", "Un repas raté ? Le suivant s'adapte"] },
-  { img: "road-map", alt: "Écran Road Map de l'appli EP Coaching", kicker: "Roadmap", t: "Six mois, découpés en étapes", d: "Tu sais où tu en es et ce qui vient ensuite.", pts: ["Tendance sur plusieurs semaines", "Ajustée à chaque check-in"] },
-  { img: "messages", alt: "Écran Messages avec le coach dans l'appli EP Coaching", kicker: "Ton coach", t: "Quelqu'un te répond, vraiment", d: "Check-in chaque semaine, corrections en vidéo.", pts: ["Tes questions directement dans l'appli"] },
-] as const;
-
-function GoogleAppleCta({ coach = false }: { coach?: boolean }) {
+function Phone({ img, alt, priority = false }: { img: string; alt: string; priority?: boolean }) {
   return (
-    <div className="lp-cta">
-      <SocialAuthButtons role={coach ? "coach" : "client"} layout="stack" className="lp-social" />
-      <div className="lp-email">
-        <Link href={coach ? "/auth/coach" : "/auth/client"} className="lp-btn lp-btn--primary" style={{ width: "100%" }}>
-          Commencer gratuitement
-        </Link>
-      </div>
-      <p className="lp-micro">
-        En continuant, tu acceptes les <Link href="/legal/cgu">CGU</Link> et la{" "}
-        <Link href="/legal/confidentialite">politique de confidentialité</Link>.
-      </p>
+    <div className="lp-phone">
+      <Image src={`/landing/${img}.webp`} alt={alt} width={780} height={1688} sizes="(min-width: 900px) 340px, 300px" priority={priority} />
     </div>
   );
 }
@@ -184,191 +143,70 @@ export default async function HomePage() {
       <StandaloneRedirect />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }} />
 
-      {/* ── En-tête : logo + connexion au téléphone, navigation complète sur ordinateur ── */}
       <header className="lp-header">
         <div className="lp-wrap lp-header-in">
           <Link href="/" className="lp-logo" aria-label="EP Coaching, accueil">
             <EPLogo size="sm" showCoaching={false} />
           </Link>
-          <nav className="lp-nav" aria-label="Sections">
-            <a href="#comment">Comment ça marche</a>
-            <a href="#demo">L&apos;appli</a>
-            <a href="#coaching">Coaching</a>
-            <a href="#faq">Questions</a>
-          </nav>
           <div className="lp-header-actions">
             <Link href="/auth/client?mode=login" className="lp-link">Se connecter</Link>
-            <Link href="/auth/client" className="lp-btn lp-btn--primary lp-btn--sm lp-header-cta">Commencer gratuitement</Link>
+            <Link href="/auth/client" className="lp-btn lp-btn--sm">Commencer</Link>
           </div>
         </div>
       </header>
 
       <main>
-        {/* ── Hero (2026-11-17, inspiré Notion / Calendly) : une promesse centrée,
-            deux actions claires, puis la vitrine de l'appli avec de vrais écrans.
-            Téléphone : la colonne d'entrée (Google, Apple, e-mail) reste la même. ── */}
+        {/* Une promesse, un bouton, le produit. Pareil sur téléphone et ordinateur :
+            presque tout le monde arrive depuis Instagram, donc sur téléphone. */}
         <section className="lp-wrap lp-hero" aria-labelledby="lp-h1">
-          <div className="lp-hero-visual animate-fade-up">
-            <AppMock />
-          </div>
-          <div className="lp-hero-copy">
-            <p className="lp-pill animate-fade-up">Coaching 6 mois · Appli de suivi · Annecy</p>
-            <h1 id="lp-h1" className="lp-h1 animate-fade-up">
-              {["Perds", "du", "gras", "et", "atteins", "tes", "objectifs", "en", "6\u00a0mois."].map((w, k) => (
-                <span key={k} className="lp-w" style={{ ["--k" as string]: k }}><span>{w}</span></span>
-              ))}
-              <span>Même si tu pars de zéro.</span>
-            </h1>
-            <p className="lp-sub animate-fade-up stagger-1">
-              Pour les débutantes qui veulent aimer leur corps et le développer. Un programme qui tient dans ta semaine, une alimentation sans privation, et un coach qui ajuste avec toi.
-            </p>
-            <div className="lp-hero-actions animate-fade-up stagger-2">
-              <Link href="/auth/client" className="lp-btn lp-btn--primary lp-btn--lg">Commencer gratuitement</Link>
-              <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--ghost lp-btn--lg">Réserver mon Audit Stratégique</a>
-            </div>
-            <p className="lp-hero-note animate-fade-up stagger-2">60 jours gratuits · sans carte bancaire · Audit Stratégique de 30 min, sans frais</p>
-            <div className="lp-hero-mobile animate-fade-up stagger-2">
-              <GoogleAppleCta />
-              <p className="lp-already">
-                <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer">Réserver mon Audit Stratégique (30 min)</a>
-              </p>
-              <p className="lp-already">
-                Déjà un compte ? <Link href="/auth/client?mode=login">Se connecter</Link>
-              </p>
-            </div>
-            <p className="lp-already animate-fade-up stagger-2">
-              <Link href="/diagnostic">Tu sais pas ce qui te bloque ? Fais le diagnostic gratuit</Link>
-            </p>
-          </div>
+          <h1 id="lp-h1" className="lp-h1">
+            Perds du gras et atteins tes objectifs en 6&nbsp;mois. <span>Même si tu pars de zéro.</span>
+          </h1>
+          <p className="lp-sub">Ta séance, tes repas et ton coach, dans une seule appli.</p>
+          <Link href="/auth/client" className="lp-btn lp-btn--lg">Commencer gratuitement</Link>
+          <p className="lp-note">{FREE_TIER_DAYS} jours gratuits, sans carte bancaire</p>
+          <Phone img="v4-aujourdhui" alt="Écran Aujourd'hui de l'appli EP Coaching" priority />
         </section>
 
-        {/* ── Vitrine : trois vrais écrans (ordinateur) ── */}
-        <section className="lp-wrap lp-showcase" aria-label="Aperçu de l'appli EP Coaching">
-          <figure className="lp-shot lp-shot--l"><Image sizes="320px" src="/landing/nutrition.webp" alt="Écran Nutrition de l'appli EP Coaching" width={780} height={1328} loading="lazy" /></figure>
-          <figure className="lp-shot lp-shot--c"><Image sizes="320px" src="/landing/aujourdhui.webp" alt="Écran Aujourd'hui de l'appli EP Coaching" width={780} height={1328} priority /></figure>
-          <figure className="lp-shot lp-shot--r"><Image sizes="320px" src="/landing/road-map.webp" alt="Écran Road Map de l'appli EP Coaching" width={780} height={1328} loading="lazy" /></figure>
-          <p className="lp-shot-note">Écrans réels de l&apos;appli, comptes de démonstration.</p>
-        </section>
-
-        {/* ── Comment ça marche ── */}
-        <section id="comment" className="lp-wrap lp-section" aria-labelledby="lp-how">
-          <div className="lp-center lp-reveal">
-            <h2 id="lp-how" className="lp-h2">Trois étapes, et tu sais quoi faire</h2>
-          </div>
-          <ol className="lp-steps">
-            {STEPS.map((s) => (
-              <li key={s.n} className="lp-step lp-reveal">
-                <span className="lp-step-n" aria-hidden="true">{s.n}</span>
+        <section id="demo" className="lp-wrap lp-section" aria-labelledby="lp-demo">
+          <h2 id="lp-demo" className="lp-h2">Tu ouvres, tu sais quoi faire.</h2>
+          <div className="lp-tiles">
+            {SCREENS.map((s) => (
+              <article key={s.img} className="lp-tile">
                 <h3>{s.t}</h3>
                 <p>{s.d}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* ── C'est pour toi si… (page Cible, Notion) ── */}
-        <section id="pour-toi" className="lp-wrap lp-section" aria-labelledby="lp-foryou">
-          <div className="lp-foryou lp-reveal">
-            <div>
-              <h2 id="lp-foryou" className="lp-h2">Tu as déjà commencé. Plusieurs fois.</h2>
-              <p className="lp-lead">Une semaine chargée, et tout s&apos;arrête.</p>
-            </div>
-            <ul className="lp-checks">
-              {FOR_YOU.map((x, i) => <li key={x} style={{ ["--i" as string]: i }}>{x}</li>)}
-            </ul>
-          </div>
-        </section>
-
-        {/* ── Ce qu'on t'a fait croire ── */}
-        <section className="lp-wrap lp-section" aria-labelledby="lp-myths">
-          <div className="lp-center lp-reveal">
-            <h2 id="lp-myths" className="lp-h2">Trois idées fausses</h2>
-          </div>
-          <div className="lp-myths">
-            {MYTHS.map((m) => (
-              <article key={m.faux} className="lp-myth lp-reveal">
-                <p className="lp-myth-faux"><s>{m.faux}</s></p>
-                <p className="lp-myth-vrai">{m.vrai}</p>
+                <Phone img={s.img} alt={s.alt} />
               </article>
             ))}
           </div>
+          <p className="lp-note">Écrans réels de l&apos;appli, comptes de démonstration.</p>
         </section>
 
-        {/* ── Ce que tu y trouves ── */}
-        <section id="fonctionnalites" className="lp-wrap lp-section" aria-labelledby="lp-feat">
-          <div className="lp-reveal">
-            <h2 id="lp-feat" className="lp-h2">Tout au même endroit</h2>
-          </div>
-          <div className="lp-bento">
-            {BENEFITS.map((b) => (
-              <article key={b.n} className="lp-card lp-reveal">
-                <div className="lp-card-n" aria-hidden="true">{b.n}</div>
-                <h3>{b.t}</h3>
-                <p>{b.d}</p>
-              </article>
-            ))}
-          </div>
-          <p className="lp-lead" style={{ marginTop: 18, marginBottom: 0, fontSize: 14 }}>
-            Et aussi : {FEATURES.filter((f) => ["Coaching live", "Logbook séances", "Tracker quotidien", "Road map", "Recettes"].includes(f.title)).map((f) => f.title.toLowerCase()).join(", ")}. Les formations arrivent bientôt.
-          </p>
-        </section>
-
-        {/* ── L'appli, écran par écran (façon Glasp / Notion) ── */}
-        <section id="demo" className="lp-wrap lp-section" aria-labelledby="lp-demo">
-          <div className="lp-center lp-reveal">
-            <h2 id="lp-demo" className="lp-h2">Une journée dans l&apos;appli</h2>
-          </div>
-          <div className="lp-rows">
-            {ROWS.map((r, i) => (
-              <article key={r.img} className={`lp-row lp-reveal${i % 2 ? " lp-row--rev" : ""}`}>
-                <div className="lp-row-text">
-                  <h3>{r.t}</h3>
-                  <p>{r.d}</p>
-                  <ul>{r.pts.map((pt) => <li key={pt}>{pt}</li>)}</ul>
-                </div>
-                <figure className="lp-row-shot"><Image sizes="330px" src={`/landing/${r.img}.webp`} alt={r.alt} width={780} height={1328} loading="lazy" /></figure>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* ── Le coaching 6 mois ── */}
         <section id="coaching" className="lp-wrap lp-section" aria-labelledby="lp-coaching">
-          <div className="lp-offer lp-reveal">
+          <div className="lp-coach">
             <div>
-              <h2 id="lp-coaching" className="lp-h2">Six mois avec un coach</h2>
-              <p className="lp-lead">On commence par un Audit Stratégique de 30 minutes, sans frais.</p>
-              <div className="lp-hero-actions lp-hero-actions--left">
-                <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--primary lp-btn--lg">Réserver mon Audit Stratégique</a>
-              </div>
+              <h2 id="lp-coaching" className="lp-h2">Et quelqu&apos;un qui te répond.</h2>
+              <p>Six mois avec un coach. On commence par en parler, 30 minutes en visio, sans frais.</p>
+              <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--lg lp-btn--dark">Réserver mon Audit</a>
             </div>
-            <ul className="lp-offer-list">
+            <ul>
               {COACHING_INCLUDES.map((x) => <li key={x}>{x}</li>)}
             </ul>
           </div>
         </section>
 
-        {/* ── Qui et où (SEO/GEO) ── */}
-        <section className="lp-wrap lp-section" aria-labelledby="lp-founder">
-          <div className="lp-founder lp-reveal">
-            <h2 id="lp-founder">Fondé à Annecy par Emmanuel Santamaria Sanchéz</h2>
-            <p>
-              Coach en musculation et nutrition. EP Coaching est né à Annecy et accompagne en ligne partout en France.
-            </p>
-            <div className="lp-founder-links">
-              <Link href="/a-propos">Qui suis-je →</Link>
-              <Link href="/coach-sportif-annecy">Coach sportif à Annecy →</Link>
-              <Link href="/coachs">Voir qui va t&apos;accompagner →</Link>
-              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram @{INSTAGRAM_HANDLE} →</a>
-            </div>
+        <section className="lp-wrap lp-section lp-founder" aria-labelledby="lp-founder">
+          <h2 id="lp-founder" className="lp-h2">Fondé à Annecy par Emmanuel Santamaria Sanchéz</h2>
+          <p>Coach en musculation et nutrition, il accompagne en ligne partout en France.</p>
+          <div className="lp-links">
+            <Link href="/a-propos">Qui suis-je</Link>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram @{INSTAGRAM_HANDLE}</a>
           </div>
         </section>
 
-        {/* ── FAQ : texte visible identique au JSON-LD FAQPage ── */}
+        {/* FAQ : texte visible identique au JSON-LD FAQPage. */}
         <section id="faq" className="lp-wrap lp-section" aria-labelledby="lp-faq">
-          <div className="lp-reveal">
-            <h2 id="lp-faq" className="lp-h2">Tout ce qu&apos;on te demande avant de commencer</h2>
-          </div>
+          <h2 id="lp-faq" className="lp-h2">Tes questions</h2>
           <div className="lp-faq">
             {FAQS.map(({ q, a }) => (
               <details key={q}>
@@ -379,17 +217,10 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* ── Appel final ── */}
-        <section className="lp-wrap lp-section" aria-labelledby="lp-final">
-          <div className="lp-final lp-reveal">
-            <h2 id="lp-final" className="lp-h2" style={{ marginBottom: 6 }}>Cette fois, on le fait bien</h2>
-            <p className="lp-lead" style={{ margin: "0 auto" }}>60 jours gratuits, sans carte. Ou un Audit Stratégique de 30 minutes, sans frais.</p>
-            <div className="lp-hero-actions lp-final-desk">
-              <Link href="/auth/client" className="lp-btn lp-btn--primary lp-btn--lg">Commencer gratuitement</Link>
-              <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--ghost lp-btn--lg">Réserver mon Audit Stratégique</a>
-            </div>
-            <div className="lp-final-mobile"><GoogleAppleCta /></div>
-          </div>
+        <section className="lp-wrap lp-final" aria-labelledby="lp-final">
+          <h2 id="lp-final" className="lp-h2">Ta première séance t&apos;attend.</h2>
+          <Link href="/auth/client" className="lp-btn lp-btn--lg">Commencer gratuitement</Link>
+          <p className="lp-note"><Link href="/diagnostic">Pas sûre ? Fais le diagnostic gratuit</Link></p>
         </section>
       </main>
 
