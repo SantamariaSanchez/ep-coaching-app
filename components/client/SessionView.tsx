@@ -32,6 +32,7 @@ import { VOLUME_LANDMARKS } from "@/lib/volume-data";
 import type { Exercise } from "@/utils/programs";
 import type { Session, SessionSet } from "@/utils/sessions";
 import { todayInParis } from "@/lib/dates";
+import { markFirstWin } from "@/lib/push-moment";
 import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
 import { SessionSetsBreakdown } from "@/components/ui/SessionHistoryCard";
 import { getDeviceSettings } from "@/lib/device-settings";
@@ -1056,9 +1057,6 @@ export default function SessionView({
   // rien ne rappelait sinon qu'une séance tourne toujours.
   useEffect(() => {
     if (step === "recap" || typeof window === "undefined" || !("Notification" in window)) return;
-    if (Notification.permission === "default") {
-      Notification.requestPermission().catch(() => {});
-    }
     function handleVisibility() {
       if (document.visibilityState !== "hidden") return;
       if (Notification.permission !== "granted") return;
@@ -1805,6 +1803,7 @@ export default function SessionView({
       }
       pendingServerRef.current = null;
       clearSessionLocal(sessionId);
+      markFirstWin();
       router.push(returnPath);
     } catch {
       setCompleteError("Pas de connexion, la séance n'est pas encore sauvegardée. Réessaie.");

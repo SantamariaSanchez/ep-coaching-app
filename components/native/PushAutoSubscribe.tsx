@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { markFirstWin, onFirstWin } from "@/lib/push-moment";
 
 // Notifications sans écran d'autorisation dans l'appli (2026-10-13, retour
 // direct : « les autorisations, faut pas les mettre dans l'appli, c'est dans
@@ -10,7 +11,8 @@ import { useEffect } from "react";
 //   EP Coaching > Notifications) : l'abonnement est créé ou resynchronisé en
 //   silence, à chaque ouverture. Activer les notifs dans les réglages du
 //   téléphone suffit donc, sans rien toucher dans l'appli.
-// - Jamais demandée : au tout premier toucher dans l'appli, le téléphone
+// - Jamais demandée : au premier toucher APRÈS la première victoire (séance
+//   finie, repas noté, bilan envoyé ; voir lib/push-moment.ts), le téléphone
 //   affiche SON dialogue système (une seule fois par appareil). Aucun écran
 //   maison avant.
 // - Refusée : on ne redemande jamais, la personne réactive dans les réglages.
@@ -43,7 +45,12 @@ async function ensureSubscribed(): Promise<void> {
   });
 }
 
-export default function PushAutoSubscribe() {
+export default function PushAutoSubscribe({ hadWin = false }: { hadWin?: boolean }) {
+  // Victoire déjà connue du serveur (autre appareil, compte ancien, coach).
+  useEffect(() => {
+    if (hadWin) markFirstWin();
+  }, [hadWin]);
+
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window) || typeof Notification === "undefined") return;
     if (document.documentElement.classList.contains("ep-native")) return;
@@ -69,11 +76,14 @@ export default function PushAutoSubscribe() {
         .then((p) => (p === "granted" ? ensureSubscribed() : undefined))
         .catch(() => {});
     };
-    // Laisse d'abord la visite d'accueil se terminer s'il y en a une.
-    const arm = () => window.addEventListener("pointerup", onFirstTap, true);
-    const t = setTimeout(arm, 4000);
+    // Un petit délai : elle voit d'abord que sa séance ou son repas est noté.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stop = onFirstWin(() => {
+      timer = setTimeout(() => window.addEventListener("pointerup", onFirstTap, true), 4000);
+    });
     return () => {
-      clearTimeout(t);
+      stop();
+      clearTimeout(timer);
       window.removeEventListener("pointerup", onFirstTap, true);
     };
   }, []);

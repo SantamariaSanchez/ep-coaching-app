@@ -1,5 +1,6 @@
 "use client";
 
+import { onFirstWin } from "@/lib/push-moment";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getDeviceSettings } from "@/lib/device-settings";
@@ -84,9 +85,14 @@ export default function NativeBridge() {
       });
       const perm = await PushNotifications.checkPermissions().catch(() => null);
       if (perm?.receive === "granted") PushNotifications.register().catch(() => {});
-      else if (perm?.receive === "prompt") {
-        const asked = await PushNotifications.requestPermissions().catch(() => null);
-        if (asked?.receive === "granted") PushNotifications.register().catch(() => {});
+      let stopPush = () => {};
+      if (perm?.receive === "prompt") {
+        // Jamais au lancement : après la première victoire (lib/push-moment.ts).
+        stopPush = onFirstWin(() => {
+          PushNotifications.requestPermissions()
+            .then((asked) => (asked.receive === "granted" ? PushNotifications.register() : undefined))
+            .catch(() => {});
+        });
       }
 
       cleanup = () => {
@@ -94,6 +100,7 @@ export default function NativeBridge() {
         deep.remove();
         reg.remove();
         tap.remove();
+        stopPush();
         document.removeEventListener("click", onClick, true);
       };
     })();

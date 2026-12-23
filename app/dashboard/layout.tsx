@@ -1,6 +1,7 @@
 // Force all dashboard routes to be server-rendered (required for auth middleware + Vercel)
 export const dynamic = "force-dynamic";
 
+import { createAdminClient } from "@/lib/supabase-admin";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import DashboardNav from "@/components/ui/DashboardNav";
@@ -122,6 +123,21 @@ async function DailyGateLoader({
   );
 }
 
+// La question « notifications » du téléphone attend la première victoire
+// (lib/push-moment.ts). Un coach l'a dès l'arrivée : ses prospects en dépendent.
+async function PushMomentLoader({ userId, isCoach }: { userId: string; isCoach: boolean }) {
+  let hadWin = isCoach;
+  if (!hadWin) {
+    try {
+      const { data } = await createAdminClient().from("profiles").select("first_real_action_at").eq("id", userId).maybeSingle();
+      hadWin = !!(data as { first_real_action_at?: string | null } | null)?.first_real_action_at;
+    } catch {
+      // Inconnu : on attend la prochaine victoire.
+    }
+  }
+  return <PushAutoSubscribe hadWin={hadWin} />;
+}
+
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   // Résolu côté serveur pour éviter le flash "mauvais onglet actif" au chargement :
   // DashboardNav défaillait un instant sur les onglets/segments du compte payant
@@ -178,7 +194,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
       {/* Autorisations gérées par le téléphone lui-même (dialogue système au
           premier usage, réglages dans Réglages > Applications > EP Coaching),
           plus aucun écran d'autorisations dans l'appli. */}
-      <PushAutoSubscribe />
+      {user && (
+        <Suspense fallback={null}>
+          <PushMomentLoader userId={user.id} isCoach={isCoach} />
+        </Suspense>
+      )}
       <AppearanceSync />
       <NavigationProgress />
       {/* Verrou dur : rien d'autre ne doit rester utilisable en dessous tant

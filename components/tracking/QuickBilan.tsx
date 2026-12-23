@@ -1,5 +1,6 @@
 "use client";
 
+import { markFirstWin } from "@/lib/push-moment";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { changedFields, fieldFilled, formatHours, hoursBetween, parseDecimal, parseHours } from "@/lib/bilan-quick";
 import { Check, ChevronDown, Minus, Plus } from "lucide-react";
@@ -235,6 +236,7 @@ export default function QuickBilan(props: QuickBilanProps) {
     try {
       const res = await action(null, fd);
       if (res.error) throw new Error(res.error);
+      if (finishing) markFirstWin();
       return true;
     } catch (e) {
       if (finishing) doneSent.current = false;
