@@ -49,7 +49,7 @@ export default function TrackingLevelPicker({
               flex: 1, minHeight: 44, borderRadius: 12, cursor: "pointer", fontSize: 13, fontWeight: 800,
               border: `1px solid ${level === l ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.3)"}`,
               background: level === l ? "var(--ep-accent)" : "rgba(var(--ep-shade-rgb),0.3)",
-              color: level === l ? "var(--ep-strong)" : "rgba(var(--ep-ink-rgb),0.7)",
+              color: level === l ? "var(--ep-on-accent)" : "rgba(var(--ep-ink-rgb),0.7)",
             }}
           >
             {t(TRACKING_LEVEL_LABEL[l])}

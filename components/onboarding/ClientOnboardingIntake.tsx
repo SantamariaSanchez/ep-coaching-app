@@ -17,7 +17,7 @@ type Step =
   | { kind: "final" };
 
 const inputCls =
-  "w-full bg-(--ep-shade)/30 border border-(--ep-line)/30 focus:border-(--ep-accent)/60 rounded-xl px-4 py-3 text-[15px] text-(--ep-ink) placeholder-[#7a5c5c] outline-none transition-colors";
+  "w-full bg-(--ep-shade)/30 border border-(--ep-line)/30 focus:border-(--ep-accent)/60 rounded-xl px-4 py-3 text-[15px] text-(--ep-ink) placeholder-(--ep-muted) outline-none transition-colors";
 
 // ── Brouillon local ──────────────────────────────────────────────────────
 // Un questionnaire à 9 sections perdu d'un coup (page rechargée par l'OS,
@@ -101,7 +101,7 @@ function FieldControl({
                 border: `1px solid ${checked ? "var(--ep-accent)" : "rgba(var(--ep-hi-rgb),0.1)"}`,
                 background: checked ? "rgba(var(--ep-accent-rgb),0.12)" : "rgba(var(--ep-hi-rgb),0.02)",
                 boxShadow: checked ? "0 0 0 1px var(--ep-accent)" : "none",
-                cursor: "pointer", fontSize: 13.5, fontWeight: 600, color: checked ? "var(--ep-strong)" : "#e8dede",
+                cursor: "pointer", fontSize: 13.5, fontWeight: 600, color: checked ? "var(--ep-strong)" : "var(--ep-ink)",
                 transition: "border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease",
               }}
             >
@@ -109,9 +109,8 @@ function FieldControl({
                 width: 14, height: 14, borderRadius: "50%", flexShrink: 0,
                 border: `2px solid ${checked ? "var(--ep-accent)" : "rgba(var(--ep-hi-rgb),0.25)"}`,
                 background: checked ? "var(--ep-accent)" : "transparent",
-                boxShadow: checked ? "0 0 10px rgba(var(--ep-accent-rgb),0.8)" : "none",
               }} />
-              <input type="radio" checked={checked} onChange={() => onChange(opt)} className="sr-only" style={{ display: "none" }} />
+              <input type="radio" checked={checked} onChange={() => onChange(opt)} className="sr-only" />
               {opt}
             </label>
           );
@@ -123,20 +122,20 @@ function FieldControl({
     const n = value ? parseInt(value) : 0;
     return (
       <div>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 8 }}>
           {Array.from({ length: 10 }, (_, i) => i + 1).map((v) => {
             const checked = n === v;
             return (
               <button
                 key={v}
                 type="button"
+                aria-pressed={checked}
                 onClick={() => onChange(String(v))}
                 style={{
-                  width: 32, height: 32, borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center",
+                  height: 44, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center",
                   border: `1px solid ${checked ? "var(--ep-accent)" : "rgba(var(--ep-hi-rgb),0.15)"}`,
                   background: checked ? "var(--ep-accent)" : "rgba(var(--ep-hi-rgb),0.02)",
-                  color: checked ? "#fff" : "#ccb", fontSize: 12.5, fontWeight: 700, cursor: "pointer",
-                  boxShadow: checked ? "0 0 12px rgba(var(--ep-accent-rgb),0.6)" : "none",
+                  color: checked ? "var(--ep-on-accent)" : "var(--ep-ink)", fontSize: 14, fontWeight: 700, cursor: "pointer",
                 }}
               >
                 {v}
@@ -144,7 +143,7 @@ function FieldControl({
             );
           })}
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#8a6a6a", marginTop: 6 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--ep-muted)", marginTop: 6 }}>
           <span>{t("Faible")}</span>
           <span>{t("Élevé")}</span>
         </div>
@@ -359,12 +358,12 @@ export default function ClientOnboardingIntake() {
       <div style={{ textAlign: "center", marginBottom: 18 }}>
         <p style={{
           fontFamily: "var(--font-playfair,'Playfair Display'),serif", fontStyle: "italic", fontWeight: 700,
-          fontSize: 24, color: "var(--ep-accent)", textShadow: "0 0 24px rgba(var(--ep-accent-rgb),0.5)", margin: 0,
+          fontSize: 24, color: "var(--ep-accent)", margin: 0,
         }}>
           {t("EP Coaching")}
         </p>
-        <p style={{ fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: "#a97", margin: "2px 0 0" }}>
-          {t("Onboarding")}
+        <p style={{ fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: "var(--ep-muted)", margin: "2px 0 0" }}>
+          {t("Faisons connaissance")}
         </p>
       </div>
 
@@ -373,7 +372,7 @@ export default function ClientOnboardingIntake() {
           fontSize: 11.5, fontWeight: 600, color: "var(--ep-ok)", textAlign: "center", marginBottom: 14,
           display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
         }}>
-          <Check size={13} />{" "}{t("On reprend là où tu t'étais arrêté.")}
+          <Check size={13} />{" "}{t("On reprend où tu en étais.")}
           {(current.kind === "gym-photos" || current.kind === "physique-photos") && t(" Il faut juste réajouter tes photos.")}
         </p>
       )}
@@ -381,9 +380,9 @@ export default function ClientOnboardingIntake() {
       {current.kind !== "final" && (
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
           <div style={{ flex: 1, height: 3, background: "rgba(var(--ep-hi-rgb),0.08)", borderRadius: 2, overflow: "hidden" }}>
-            <div style={{ height: "100%", width: `${pct}%`, background: "linear-gradient(90deg, var(--ep-line), var(--ep-accent))", transition: "width 0.3s ease" }} />
+            <div style={{ height: "100%", width: `${pct}%`, background: "var(--ep-accent)", transition: "width 0.3s ease" }} />
           </div>
-          <span style={{ fontSize: 11, fontWeight: 800, color: "#c99", whiteSpace: "nowrap" }}>
+          <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-muted)", whiteSpace: "nowrap" }}>
             {String(displayStep).padStart(2, "0")} / {String(totalCountable).padStart(2, "0")}
           </span>
         </div>
@@ -395,7 +394,7 @@ export default function ClientOnboardingIntake() {
             <h1 style={{ fontSize: 20, fontWeight: 900, color: "var(--ep-strong)", margin: "0 0 12px", letterSpacing: "-0.02em" }}>
               {t("Bienvenue dans")}{" "}<span style={{ fontFamily: "var(--font-playfair,'Playfair Display'),serif", fontStyle: "italic", color: "var(--ep-accent)" }}>{t("EP Coaching")}</span>
             </h1>
-            <p style={{ fontSize: 14, lineHeight: 1.6, color: "#e3caca", margin: "0 0 20px" }}>
+            <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--ep-ink)", margin: "0 0 20px" }}>
               {t("Tu as toute l'appli : programme, nutrition, suivi, road map. 5 formations (environ 25 h) arrivent bientôt.")}
               <br /><br />
               {t("Réponds à ces quelques questions, ça me permet de démarrer sur des bases solides.")}
@@ -414,7 +413,7 @@ export default function ClientOnboardingIntake() {
                 const field = current.section.fields[key];
                 return (
                   <div key={key}>
-                    <label style={{ display: "block", fontSize: 15, fontWeight: 700, color: "#f0e0e0", lineHeight: 1.4, marginBottom: 10 }}>
+                    <label style={{ display: "block", fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", lineHeight: 1.4, marginBottom: 10 }}>
                       {field.label}
                     </label>
                     <FieldControl field={field} value={answers[key] ?? ""} onChange={(v) => setAnswer(key, v)} />
@@ -441,7 +440,7 @@ export default function ClientOnboardingIntake() {
             <span style={{ fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: "var(--ep-accent)", marginBottom: 16, display: "block" }}>
               {t("Section 7 · Ta salle de sport")}
             </span>
-            <p style={{ fontSize: 14, fontWeight: 700, color: "#f0e0e0", marginBottom: 12 }}>
+            <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", marginBottom: 12 }}>
               {t("Une ou plusieurs photos de ta salle et du matériel disponible")}
             </p>
             <input
@@ -494,7 +493,7 @@ export default function ClientOnboardingIntake() {
             <span style={{ fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: "var(--ep-accent)", marginBottom: 16, display: "block" }}>
               {t("Section 8 · Photos physique")}
             </span>
-            <p style={{ fontSize: 14, fontWeight: 700, color: "#f0e0e0", marginBottom: 12 }}>
+            <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", marginBottom: 12 }}>
               {t("3 photos actuelles : face, profil, dos")}
             </p>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
@@ -515,7 +514,7 @@ export default function ClientOnboardingIntake() {
             <h2 style={{ fontSize: 23, fontWeight: 900, color: "var(--ep-strong)", letterSpacing: "-0.02em", marginBottom: 12 }}>
               {t("C'est parti.")}
             </h2>
-            <p style={{ fontSize: 14, lineHeight: 1.7, color: "#e3caca", marginBottom: 20 }}>
+            <p style={{ fontSize: 14, lineHeight: 1.7, color: "var(--ep-ink)", marginBottom: 20 }}>
               {t("J'ai tout ce qu'il me faut pour construire ton programme et ton plan. Direction ton espace.")}
             </p>
             {!submitError && safety !== "clear" && (

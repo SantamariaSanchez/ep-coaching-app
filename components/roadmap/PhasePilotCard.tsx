@@ -246,7 +246,7 @@ export default function PhasePilotCard({
               aria-valuenow={Math.round(pilot.phaseProgressPct)}
               style={{ height: 6, background: "rgba(var(--ep-shade-rgb),0.45)", borderRadius: 3, overflow: "hidden" }}
             >
-              <div style={{ width: `${pilot.phaseProgressPct}%`, height: "100%", background: accent, borderRadius: 3, boxShadow: `0 0 10px ${withAlpha(accent, "80")}` }} />
+              <div style={{ width: `${pilot.phaseProgressPct}%`, height: "100%", background: accent, borderRadius: 3 }} />
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginTop: 6, fontSize: 11, color: "var(--ep-muted)" }}>
               <span>

@@ -1030,7 +1030,7 @@ export default function DashboardNav({
                         style={{
                           ...(collapsed ? { position: "absolute", top: 3, right: 8 } : {}),
                           background: "var(--ep-accent)",
-                          color: "#fff",
+                          color: "var(--ep-on-accent)",
                           borderRadius: "50%",
                           width: 16,
                           height: 16,

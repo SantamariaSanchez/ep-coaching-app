@@ -56,7 +56,7 @@ function AuthorAvatarLink({
         />
       ) : (
         <div
-          className="rounded-full bg-gradient-to-br from-(--ep-accent) to-(--ep-line) flex items-center justify-center font-black text-(--ep-strong)"
+          className="rounded-full bg-(--ep-accent) flex items-center justify-center font-black text-(--ep-on-accent)"
           style={{ width: size, height: size, fontSize: size * 0.32 }}
         >
           {initials(authorName)}

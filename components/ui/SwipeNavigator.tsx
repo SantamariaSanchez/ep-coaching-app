@@ -52,7 +52,7 @@ const HINT_STYLE: CSSProperties = {
 
 const DIAMOND: CSSProperties = {
   display: "inline-block", width: 7, height: 7, borderRadius: 1.5, transform: "rotate(45deg)",
-  background: "var(--ep-accent)", boxShadow: "0 0 10px rgba(var(--ep-accent-rgb), 0.55)",
+  background: "var(--ep-accent)",
 };
 
 export default function SwipeNavigator({

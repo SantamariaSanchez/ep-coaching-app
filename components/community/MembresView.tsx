@@ -54,7 +54,7 @@ function MemberRow({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={member.avatar_url} alt="" className="w-9 h-9 rounded-full object-cover flex-shrink-0" />
         ) : (
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-(--ep-accent) to-(--ep-line) flex items-center justify-center text-[11px] font-black text-(--ep-strong) flex-shrink-0">
+          <div className="w-9 h-9 rounded-full bg-(--ep-accent) flex items-center justify-center text-[11px] font-black text-(--ep-on-accent) flex-shrink-0">
             {initials(member.full_name)}
           </div>
         )}

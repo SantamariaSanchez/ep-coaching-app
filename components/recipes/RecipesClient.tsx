@@ -319,7 +319,7 @@ function RecipeCard({
                     className="w-3.5 h-3.5 rounded-full object-cover flex-shrink-0"
                   />
                 ) : (
-                  <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-(--ep-accent) to-(--ep-line) flex-shrink-0" />
+                  <span className="w-3.5 h-3.5 rounded-full bg-(--ep-accent) flex-shrink-0" />
                 )}
                 {tr("par")}{" "}{recipe.authorName}
               </Link>

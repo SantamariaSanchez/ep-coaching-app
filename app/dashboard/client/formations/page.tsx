@@ -11,11 +11,11 @@ import { withAlpha } from "@/lib/theme-color";
 export const dynamic = "force-dynamic";
 
 const FORMATION_COLORS = [
-  { from: "var(--ep-accent)", to: "var(--ep-line)", shadow: "rgba(var(--ep-accent-rgb),0.25)" },
-  { from: "#7c3aed", to: "#4c1d95", shadow: "rgba(124,58,237,0.25)" },
-  { from: "#0891b2", to: "#164e63", shadow: "rgba(8,145,178,0.25)" },
-  { from: "#059669", to: "#064e3b", shadow: "rgba(5,150,105,0.25)" },
-  { from: "#d97706", to: "#78350f", shadow: "rgba(217,119,6,0.25)" },
+  { from: "var(--ep-accent)" },
+  { from: "#7c3aed" },
+  { from: "#0891b2" },
+  { from: "#059669" },
+  { from: "#d97706" },
 ];
 
 export default async function FormationsPage() {
@@ -167,7 +167,7 @@ export default async function FormationsPage() {
             <div style={{
               height: "100%",
               width: `${totalLessons > 0 ? Math.round((totalCompleted / totalLessons) * 100) : 0}%`,
-              background: "linear-gradient(90deg, var(--ep-accent), var(--ep-accent-2))",
+              background: "var(--ep-accent)",
               borderRadius: 2,
               transition: "width 0.8s cubic-bezier(0.16,1,0.3,1)",
             }} />
@@ -218,8 +218,7 @@ export default async function FormationsPage() {
                 {/* Top color band */}
                 <div style={{
                   height: 4,
-                  background: `linear-gradient(90deg, ${col.from}, ${col.to})`,
-                  boxShadow: `0 0 16px ${col.shadow}`,
+                  background: col.from,
                 }} />
 
                 <div style={{ padding: "20px" }}>
@@ -229,7 +228,7 @@ export default async function FormationsPage() {
                       width: 52,
                       height: 52,
                       borderRadius: 14,
-                      background: `linear-gradient(135deg, ${withAlpha(col.from, "22")} 0%, ${withAlpha(col.to, "11")} 100%)`,
+                      background: withAlpha(col.from, "1f"),
                       border: `1px solid ${withAlpha(col.from, "33")}`,
                       display: "flex",
                       alignItems: "center",
@@ -307,9 +306,8 @@ export default async function FormationsPage() {
                         <div style={{
                           height: "100%",
                           width: `${pct}%`,
-                          background: pct >= 100 ? "var(--ep-ok)" : `linear-gradient(90deg, ${col.from}, ${col.to})`,
+                          background: pct >= 100 ? "var(--ep-ok)" : col.from,
                           borderRadius: 2,
-                          boxShadow: pct > 0 ? `0 0 8px ${col.shadow}` : "none",
                         }} />
                       </div>
                     </div>

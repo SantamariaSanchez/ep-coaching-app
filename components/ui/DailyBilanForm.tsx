@@ -250,7 +250,7 @@ export function TrainingCard({ today, existing, action, onSaved, logbookHref = "
               flex: 1, height: 38, borderRadius: 8, fontSize: 11.5, fontWeight: 700,
               border: `1px solid ${!isRestDay ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.3)"}`,
               background: !isRestDay ? "var(--ep-accent)" : "transparent",
-              color: !isRestDay ? "#fff" : "var(--ep-muted)", cursor: "pointer",
+              color: !isRestDay ? "var(--ep-on-accent)" : "var(--ep-muted)", cursor: "pointer",
             }}
           >
             {t("Jour d'entraînement")}
@@ -262,7 +262,7 @@ export function TrainingCard({ today, existing, action, onSaved, logbookHref = "
               flex: 1, height: 38, borderRadius: 8, fontSize: 11.5, fontWeight: 700,
               border: `1px solid ${isRestDay ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.3)"}`,
               background: isRestDay ? "var(--ep-accent)" : "transparent",
-              color: isRestDay ? "#fff" : "var(--ep-muted)", cursor: "pointer",
+              color: isRestDay ? "var(--ep-on-accent)" : "var(--ep-muted)", cursor: "pointer",
             }}
           >
             {t("Jour de repos")}
@@ -521,7 +521,7 @@ export function NutritionCard({
         flex: 1, height: 40, borderRadius: 10, fontSize: 12, fontWeight: 800,
         border: `1px solid ${followed === value ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.3)"}`,
         background: followed === value ? "var(--ep-accent)" : "transparent",
-        color: followed === value ? "#fff" : "rgba(var(--ep-ink-rgb),0.6)", cursor: "pointer",
+        color: followed === value ? "var(--ep-on-accent)" : "rgba(var(--ep-ink-rgb),0.6)", cursor: "pointer",
       }}
     >
       {label}
