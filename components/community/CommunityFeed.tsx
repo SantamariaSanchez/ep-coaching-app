@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -163,7 +164,7 @@ function Composer({
         className="w-full bg-transparent text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none resize-none"
       />
       {image && (
-        <p className="text-[11px] text-(--ep-muted) mb-2 truncate">📎 {image.name}</p>
+        <p className="text-[11px] text-(--ep-muted) mb-2 truncate"><Glyph value="📎" /> {image.name}</p>
       )}
       {type === "victory" && (
         <label className="flex items-center gap-2 mb-2 cursor-pointer">
@@ -230,7 +231,7 @@ function Composer({
         </p>
       )}
       {error && (
-        <p className="animate-slide-up text-[11px] text-red-400 font-semibold mt-2">⚠ {t(error)}</p>
+        <p className="animate-slide-up text-[11px] text-red-400 font-semibold mt-2"><Glyph value="⚠" /> {t(error)}</p>
       )}
       {justPosted && (
         <p className="animate-slide-up text-[11px] font-bold text-emerald-400 mt-2 flex items-center gap-1.5">
@@ -375,7 +376,7 @@ function CommentsThread({
         </button>
       </div>
       {error && (
-        <p className="animate-slide-up text-[11px] text-red-400 font-semibold mt-1.5">⚠ {t(error)}</p>
+        <p className="animate-slide-up text-[11px] text-red-400 font-semibold mt-1.5"><Glyph value="⚠" /> {t(error)}</p>
       )}
     </>
   );

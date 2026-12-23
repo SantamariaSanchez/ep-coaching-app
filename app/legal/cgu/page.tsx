@@ -181,6 +181,13 @@ const sections: LegalSection[] = [
           diffamatoire, ou portant atteinte aux droits d&apos;un tiers. Le Fondateur se réserve le droit de
           retirer tout contenu contraire aux présentes CGU.
         </P>
+        <P>
+          <Strong>Demander le retrait d&apos;un contenu</Strong> : si un contenu publié sur la Plateforme
+          vous semble illicite, vous montre sans votre accord ou reprend votre travail, écrivez à
+          peccoux.manu@gmail.com en indiquant où il se trouve, la raison de votre demande et vos
+          coordonnées. Votre demande est examinée par une personne, et la décision vous est
+          communiquée avec son motif.
+        </P>
       </>
     ),
   },

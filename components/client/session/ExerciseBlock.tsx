@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import {
@@ -432,7 +433,7 @@ function SetEditor({
         </span>
         {showPR && (
           <span className="ml-auto shrink-0 text-[11px] font-black px-1.5 py-0.5 rounded-full bg-(--ep-gold)/20 text-(--ep-gold) border border-(--ep-gold)/35">
-            {t("🏆 PR")}
+            <Glyph value="🏆" /> {t("PR")}
           </span>
         )}
         {onRemove && !showPR && (
@@ -1010,7 +1011,7 @@ export default function ExerciseBlock({
             <span className={`min-w-0 line-clamp-2 break-words text-sm leading-[18px] font-black ${complete && !focused ? "text-(--ep-muted)" : "text-(--ep-strong)"}`}>
               {exercise.name}
             </span>
-            {hasPR && <span className="shrink-0 text-xs" aria-label={t("Record")}>🏆</span>}
+            {hasPR && <Glyph value="🏆" size={14} label={t("Record")} className="text-(--ep-accent)" />}
           </span>
           <span className="flex items-center gap-1.5 text-[11px] text-(--ep-muted) leading-4 mt-0.5 min-w-0">
             <span className="line-clamp-2">
@@ -1207,7 +1208,7 @@ export default function ExerciseBlock({
                       {s.rirActual !== "" && !s.rpe && (
                         <span className="shrink-0 text-[11px] font-bold text-(--ep-muted)">RIR {s.rirActual}</span>
                       )}
-                      {isRecord && <span className="shrink-0 text-xs">🏆</span>}
+                      {isRecord && <Glyph value="🏆" size={14} className="text-(--ep-accent)" />}
                       <Pencil size={11} className="shrink-0 text-(--ep-muted) ml-auto" />
                     </button>
                     {s.saveFailed ? (

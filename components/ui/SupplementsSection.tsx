@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import { Plus, Pill, X, RotateCcw, Trash2 } from "lucide-react";
@@ -136,7 +137,7 @@ export default function SupplementsSection({
             rows={2}
             className={inputCls + " resize-none"}
           />
-          {error && <p className="text-[11px] text-red-400 font-semibold">⚠ {tr(error)}</p>}
+          {error && <p className="text-[11px] text-red-400 font-semibold"><Glyph value="⚠" /> {tr(error)}</p>}
           <div className="flex justify-end">
             <button
               onClick={handleAdd}

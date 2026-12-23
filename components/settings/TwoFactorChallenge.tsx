@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -69,7 +70,7 @@ export default function TwoFactorChallenge({ redirectTo }: { redirectTo: string 
 
       {error && (
         <div className="flex items-center gap-2.5 px-4 py-3 bg-(--ep-accent)/8 border border-(--ep-accent)/25 rounded-lg">
-          <span className="text-(--ep-accent) flex-shrink-0">⚠</span>
+          <span className="text-(--ep-accent) flex-shrink-0"><Glyph value="⚠" /></span>
           <p className="text-[13px] text-(--ep-pink) m-0 font-medium">{t(error)}</p>
         </div>
       )}

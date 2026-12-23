@@ -12,4 +12,4 @@
 export const CGU_VERSION = "2026-09-08";
 
 /** Date affichée en bas des pages légales, cohérente avec la version. */
-export const LEGAL_LAST_UPDATED = "8 septembre 2026";
+export const LEGAL_LAST_UPDATED = "23 décembre 2026";

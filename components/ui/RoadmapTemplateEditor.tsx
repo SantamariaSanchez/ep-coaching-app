@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
@@ -421,7 +422,7 @@ export default function RoadmapTemplateEditor({
                           >
                             {PHASE_TYPES.map((t) => (
                               <option key={t.value} value={t.value}>
-                                {t.icon} {t.label}
+                                <Glyph value={t.icon} /> {t.label}
                               </option>
                             ))}
                           </Select>

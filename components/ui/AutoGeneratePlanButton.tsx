@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import { Wand2, Loader2, ChevronDown, ChevronUp, Info } from "lucide-react";
@@ -65,12 +66,12 @@ export default function AutoGeneratePlanButton({
             {running ? t("Calcul…") : t("Voir des suggestions")}
           </button>
 
-          {result?.error && <p className="text-[11px] text-red-400 mt-3">⚠ {result.error}</p>}
+          {result?.error && <p className="text-[11px] text-red-400 mt-3"><Glyph value="⚠" /> {result.error}</p>}
 
           {result && !result.error && (
             <div className="mt-4 space-y-4">
               {result.warnings.map((w, i) => (
-                <p key={i} className="text-[11px] text-amber-400">⚠ {w}</p>
+                <p key={i} className="text-[11px] text-amber-400"><Glyph value="⚠" /> {w}</p>
               ))}
 
               <div className="flex items-start gap-2 bg-(--ep-s2) border border-(--ep-line)/15 rounded-lg px-3 py-2.5">
@@ -198,7 +199,7 @@ export default function AutoGeneratePlanButton({
                     ))}
                     {result.roadmap.objectives.map((o) => (
                       <p key={o.label} className="text-[11px] text-(--ep-muted)">
-                        🎯 {o.label}{" "}{t(": objectif")}{" "}{o.term === "short" ? t("court terme") : t("long terme")}{" "}{t("pour")}{" "}{o.target_date}
+                        <Glyph value="🎯" /> {o.label}{" "}{t(": objectif")}{" "}{o.term === "short" ? t("court terme") : t("long terme")}{" "}{t("pour")}{" "}{o.target_date}
                       </p>
                     ))}
                   </div>

@@ -1,4 +1,5 @@
 "use client";
+import Glyph from "@/components/ui/Glyph";
 import Select from "@/components/ui/Select";
 import { durationLabel } from "@/lib/agenda-engine";
 
@@ -153,7 +154,7 @@ export default function CoachClientTasksView({
               }}
               className="text-xs font-medium px-3 py-1.5 rounded-full border border-(--ep-line)/25 text-(--ep-ink)/60 hover:border-(--ep-accent)/50 hover:text-(--ep-strong) transition-colors"
             >
-              {s.icon} {s.label}
+              <Glyph value={s.icon} /> {s.label}
             </button>
           ))}
         </div>
@@ -219,7 +220,7 @@ export default function CoachClientTasksView({
                 className="flex items-center justify-between bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl px-4 py-3"
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-lg">{t.icon}</span>
+                  <Glyph value={t.icon} size={20} />
                   <div>
                     <p className="text-sm font-semibold text-(--ep-strong)">{t.label}</p>
                     <p className="text-[11px] text-(--ep-muted) flex items-center gap-1">

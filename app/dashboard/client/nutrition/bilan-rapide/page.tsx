@@ -1,3 +1,4 @@
+import Glyph from "@/components/ui/Glyph";
 import { getT } from "@/lib/i18n-server";
 import BackButton from "@/components/ui/BackButton";
 import { todayInParis } from "@/lib/dates";
@@ -44,7 +45,7 @@ export default async function BilanRapidePage() {
           {t("Nutrition")}
         </p>
         <h1 className="text-2xl font-black uppercase tracking-tight mb-2">
-          {t("⚡ Bilan rapide")}
+          <Glyph value="⚡" /> {t("Bilan rapide")}
         </h1>
         <p className="text-sm text-(--ep-muted) leading-relaxed">
           {t("Repas par repas, aliment par aliment. ~2 min, log automatique à la fin.")}

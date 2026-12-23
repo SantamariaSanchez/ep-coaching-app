@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, isValidElement, cloneElement } from "react";
@@ -463,7 +464,7 @@ export default function ClientIntakeForm({
       <div className="sticky bottom-0 mt-8 pt-4 pb-1 bg-gradient-to-t from-(--ep-bg) via-(--ep-bg)/95 to-transparent">
         {error && (
           <div className="bg-red-950/80 border border-red-500/40 rounded-xl px-4 py-3 mb-3">
-            <p className="text-xs text-red-300 font-semibold leading-relaxed">⚠ {t(error)}</p>
+            <p className="text-xs text-red-300 font-semibold leading-relaxed"><Glyph value="⚠" /> {t(error)}</p>
           </div>
         )}
         <button

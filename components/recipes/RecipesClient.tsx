@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
@@ -546,7 +547,7 @@ function RecipeCard({
 
           {recipe.tip && (
             <p className="text-xs text-(--ep-muted) italic mt-3 pt-3 border-t border-(--ep-line)/10">
-              💡 {recipe.tip}
+              <Glyph value="💡" /> {recipe.tip}
             </p>
           )}
 

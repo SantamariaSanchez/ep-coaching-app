@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -303,7 +304,7 @@ export default function ProgramCreatorWizard({
                     </button>
                   </div>
                   {saveStatus === "error" && (
-                    <p className="text-[11px] text-red-400 font-semibold mt-2">⚠ {t(saveError)}</p>
+                    <p className="text-[11px] text-red-400 font-semibold mt-2"><Glyph value="⚠" /> {t(saveError)}</p>
                   )}
                   {saveStatus === "saved" && (
                     <p className="text-[11px] text-(--ep-muted) mt-2">

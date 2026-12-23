@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { syncSearchParams } from "@/lib/nav-trail";
@@ -617,12 +618,12 @@ export default function ClientProfileTabs({
                   )}
                   {intake.allergens.map((a) => (
                     <span key={a} className="text-[11px] font-bold px-2 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400">
-                      ⚠ {ALLERGEN_LABELS[a]}
+                      <Glyph value="⚠" /> {ALLERGEN_LABELS[a]}
                     </span>
                   ))}
                   {intake.injuries && (
                     <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-red-500/10 border border-red-500/25 text-red-400">
-                      {t("⚠ Blessure/douleur déclarée")}
+                      <Glyph value="⚠" /> {t("Blessure/douleur déclarée")}
                     </span>
                   )}
                 </div>

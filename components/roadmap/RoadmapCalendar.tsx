@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -95,7 +96,7 @@ function PhaseTimelineBar({ phases, startDate, endDate }: {
         return (
           <div
             key={phase.id}
-            title={`${colors.icon} ${phase.label}`}
+            title={phase.label}
             style={{
               width: `${width}%`,
               background: colors.solid,
@@ -111,7 +112,7 @@ function PhaseTimelineBar({ phases, startDate, endDate }: {
               borderRight: "1px solid rgba(var(--ep-shade-rgb),0.2)",
             }}
           >
-            {width > 8 ? `${colors.icon} ${phase.label}` : ""}
+            {width > 8 ? <><Glyph value={colors.icon} /> {phase.label}</> : null}
           </div>
         );
       })}
@@ -265,7 +266,7 @@ function WeekDetailModal({
                   letterSpacing: "0.05em",
                   textTransform: "uppercase" as const,
                 }}>
-                  {c.icon} {phase.label}
+                  <Glyph value={c.icon} /> {phase.label}
                 </span>
               );
             })()}
@@ -552,7 +553,7 @@ export default function RoadmapCalendar({
               textTransform: "uppercase",
               boxShadow: isActive ? `0 0 8px ${withAlpha(c.solid, "40")}` : "none",
             }}>
-              {c.icon} {c.label}
+              <Glyph value={c.icon} /> {c.label}
               {isActive && " ◀"}
             </span>
           );

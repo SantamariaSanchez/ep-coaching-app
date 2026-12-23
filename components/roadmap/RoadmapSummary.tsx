@@ -1,3 +1,4 @@
+import Glyph from "@/components/ui/Glyph";
 import { Target } from "lucide-react";
 import { PHASE_COLORS, OBJECTIVE_TERM_COLORS } from "@/lib/roadmap-colors";
 import { countRoadmapWeeks, diffDaysIso, formatIsoFr, roadmapWeekIndex } from "@/lib/roadmap-weeks";
@@ -79,7 +80,7 @@ export function RoadmapStatusLine({
             whiteSpace: "nowrap",
           }}
         >
-          {cols.icon} {activePhase.label || cols.label}
+          <Glyph value={cols.icon} /> {activePhase.label || cols.label}
         </span>
       )}
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import Link from "next/link";
@@ -181,7 +182,7 @@ export default function CoachSignupFlow() {
           display: "flex", alignItems: "center", gap: 10, padding: "12px 16px",
           background: "rgba(var(--ep-accent-rgb),0.08)", border: "1px solid rgba(var(--ep-accent-rgb),0.25)", borderRadius: 10,
         }}>
-          <span style={{ color: "var(--ep-accent)", flexShrink: 0 }}>⚠</span>
+          <span style={{ color: "var(--ep-accent)", flexShrink: 0 }}><Glyph value="⚠" /></span>
           <p style={{ fontSize: 13, color: "var(--ep-pink)", margin: 0, fontWeight: 500 }}>{t(error)}</p>
         </div>
       )}

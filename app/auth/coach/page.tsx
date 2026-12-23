@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { requestPasswordReset } from "@/app/auth/password-reset-action";
 import { useT } from "@/components/i18n/I18nProvider";
 import NextField from "@/components/auth/NextField";
@@ -254,7 +255,7 @@ export default function CoachLoginPage() {
                 border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
                 borderRadius: 10,
               }}>
-                <span style={{ color: "var(--ep-accent)", flexShrink: 0 }}>⚠</span>
+                <span style={{ color: "var(--ep-accent)", flexShrink: 0 }}><Glyph value="⚠" /></span>
                 <p style={{ fontSize: 13, color: "var(--ep-pink)", margin: 0, fontWeight: 500 }}>
                   {state.error}
                 </p>

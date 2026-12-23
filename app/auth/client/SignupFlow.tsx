@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -214,7 +215,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
               background: "rgba(var(--ep-accent-rgb),0.08)", border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
               borderRadius: 8, fontSize: 13, color: "var(--ep-pink)",
             }}>
-              ⚠ {t(error)}
+              <Glyph value="⚠" /> {t(error)}
             </div>
           )}
 

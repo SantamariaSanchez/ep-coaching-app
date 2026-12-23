@@ -1,3 +1,4 @@
+import Glyph from "@/components/ui/Glyph";
 import Link from "next/link";
 import { Flame } from "lucide-react";
 import { getRankForPoints } from "@/lib/gamification-types";
@@ -20,7 +21,7 @@ export default function StreakChip({ streakDays, points, href, label }: { streak
     >
       <Flame size={13} style={{ color: streakDays > 0 ? "var(--ep-orange)" : "var(--ep-muted)" }} strokeWidth={2} />
       {streakDays} j
-      <span style={{ fontSize: 13, lineHeight: 1 }}>{rank.emoji}</span>
+      <span style={{ fontSize: 13, lineHeight: 1 }}><Glyph value={rank.emoji} /></span>
     </Link>
   );
 }

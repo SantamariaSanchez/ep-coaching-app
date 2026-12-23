@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
@@ -3239,7 +3240,7 @@ function MealSlotCard({
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-(--ep-strong) flex items-center gap-2">
               {label}
-              {hasPhoto && <span className="text-purple-400 text-[11px] font-bold">📸</span>}
+              {hasPhoto && <Glyph value="📸" size={14} className="text-(--ep-muted)" label="Photo" />}
             </p>
             {logs.length > 0 && (
               <p className="text-[11px] text-(--ep-muted)">

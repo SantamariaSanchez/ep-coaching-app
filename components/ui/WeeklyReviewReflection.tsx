@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useState, useTransition } from "react";
 import { CheckCircle2, PenLine } from "lucide-react";
@@ -143,7 +144,7 @@ export default function WeeklyReviewReflection({
             <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: "var(--ep-ok)" }}>{t("Revue faite")}</p>
             {moodInfo && (
               <span title={`Semaine ${moodInfo.label.toLowerCase()}`} style={{ fontSize: 16 }}>
-                {moodInfo.emoji}
+                <Glyph value={moodInfo.emoji} />
               </span>
             )}
           </div>
@@ -221,7 +222,7 @@ export default function WeeklyReviewReflection({
                     cursor: "pointer",
                   }}
                 >
-                  {m.emoji}
+                  <Glyph value={m.emoji} />
                 </button>
               );
             })}

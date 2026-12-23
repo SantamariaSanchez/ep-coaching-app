@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -719,7 +720,7 @@ export default function MealCreatorWizard({
                   )}
 
                   <p className="text-xs text-(--ep-muted) italic mb-5 pt-3 border-t border-(--ep-line)/10">
-                    💡 {result.tip}
+                    <Glyph value="💡" /> {result.tip}
                   </p>
 
                   <div className="flex gap-2 flex-wrap">
@@ -748,7 +749,7 @@ export default function MealCreatorWizard({
                     )}
                   </div>
                   {saveStatus === "error" && (
-                    <p className="text-[11px] text-red-400 font-semibold mt-2">⚠ {tr(saveError)}</p>
+                    <p className="text-[11px] text-red-400 font-semibold mt-2"><Glyph value="⚠" /> {tr(saveError)}</p>
                   )}
                 </div>
               )}

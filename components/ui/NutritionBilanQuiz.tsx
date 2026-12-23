@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useMemo, useEffect, useRef } from "react";
 import {
@@ -396,7 +397,7 @@ export default function NutritionBilanQuiz({
             <div key={key} className="bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl p-4">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-bold text-(--ep-strong) flex items-center gap-1.5">
-                  <span>{slot.emoji}</span> {slot.label}
+                  <Glyph value={slot.emoji} /> {slot.label}
                 </p>
                 <p className="text-[11px] text-(--ep-muted)">{slotCal}{" "}{t("kcal")}</p>
               </div>
@@ -475,13 +476,13 @@ export default function NutritionBilanQuiz({
                     : "bg-(--ep-s1) border-(--ep-line)/25 hover:border-(--ep-line)/50"
                 }`}
               >
-                <span className="text-xl flex-shrink-0">{slot.emoji}</span>
+                <span className="text-xl flex-shrink-0"><Glyph value={slot.emoji} /></span>
                 <span className="flex-1">
                   <span className={`text-sm font-bold ${selected ? "text-(--ep-strong)" : "text-(--ep-ink)/65"}`}>
                     {slot.label}
                   </span>
                   {hasPhoto && (
-                    <span className="ml-2 text-[11px] text-purple-400 font-bold">{t("📸 photo")}</span>
+                    <span className="ml-2 text-[11px] text-purple-400 font-bold"><Glyph value="📸" /> {t("photo")}</span>
                   )}
                 </span>
                 {selected && <Check size={15} className="text-(--ep-accent) flex-shrink-0" strokeWidth={2.5} />}
@@ -519,7 +520,7 @@ export default function NutritionBilanQuiz({
             </p>
           </div>
           <h3 className="text-xl font-black text-(--ep-strong) flex items-center gap-2">
-            <span>{currentSlot.emoji}</span>
+            <Glyph value={currentSlot.emoji} />
             {currentSlot.label}
           </h3>
         </div>
@@ -529,7 +530,7 @@ export default function NutritionBilanQuiz({
           <div className="relative rounded-xl overflow-hidden">
             <img src={photo} alt={currentSlot.label} className="w-full max-h-36 object-cover" />
             <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-(--ep-shade)/70 to-transparent px-3 py-2">
-              <p className="text-[11px] text-(--ep-strong) font-semibold">{t("📸 Ta photo de ce repas")}</p>
+              <p className="text-[11px] text-(--ep-strong) font-semibold">{t("Ta photo de ce repas")}</p>
             </div>
           </div>
         )}

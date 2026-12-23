@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import Select from "@/components/ui/Select";
 import { useMemo } from "react";
 import { Plus, Trash2, ChevronUp, ChevronDown, Target, Sparkles } from "lucide-react";
@@ -218,7 +219,7 @@ export default function QuickRoadmapForm({
                 >
                   {PHASE_KEYS.map((k) => (
                     <option key={k} value={k}>
-                      {PHASE_COLORS[k].icon} {PHASE_COLORS[k].label}
+                      <Glyph value={PHASE_COLORS[k].icon} /> {PHASE_COLORS[k].label}
                     </option>
                   ))}
                 </Select>

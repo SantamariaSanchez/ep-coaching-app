@@ -16,8 +16,6 @@ function initials(name: string | null): string {
     .slice(0, 2);
 }
 
-const MEDALS: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
-
 function LeaderboardRow({ entry, isMe }: { entry: LeaderboardEntry; isMe: boolean }) {
   return (
     <div
@@ -25,8 +23,8 @@ function LeaderboardRow({ entry, isMe }: { entry: LeaderboardEntry; isMe: boolea
         isMe ? "bg-(--ep-accent)/10 border-(--ep-accent)/40" : "bg-(--ep-s1) border-(--ep-line)/20"
       }`}
     >
-      <span className="w-7 text-center text-sm font-black text-(--ep-muted) flex-shrink-0">
-        {MEDALS[entry.position] ?? entry.position}
+      <span className={`w-7 text-center text-sm font-black tabular-nums flex-shrink-0 ${entry.position <= 3 ? "text-(--ep-accent)" : "text-(--ep-muted)"}`}>
+        {entry.position}
       </span>
       {entry.avatar_url ? (
         // eslint-disable-next-line @next/next/no-img-element

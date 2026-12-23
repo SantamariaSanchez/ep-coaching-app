@@ -114,8 +114,8 @@ function CompetitionSettings({
               }
             >
               {client.photo_frequency === "daily"
-                ? t("📸 Quotidienne (J-30)")
-                : t("📅 Hebdomadaire")}
+                ? t("Quotidienne (J-30)")
+                : t("Hebdomadaire")}
             </span>
           </p>
           <p className="text-[11px] text-(--ep-muted) mt-0.5">

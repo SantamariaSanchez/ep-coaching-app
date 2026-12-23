@@ -25,10 +25,10 @@ const DAY_LABELS: Record<string, string> = {
 };
 
 const SUGGESTIONS = [
-  { label: "🌅 Se peser", time: "07:00", days: ALL_DAYS },
-  { label: "💊 Compléments matin", time: "08:00", days: ALL_DAYS },
-  { label: "🥗 Logger nutrition", time: "21:00", days: ALL_DAYS },
-  { label: "💊 Compléments soir", time: "21:30", days: ALL_DAYS },
+  { label: "Se peser", time: "07:00", days: ALL_DAYS },
+  { label: "Compléments matin", time: "08:00", days: ALL_DAYS },
+  { label: "Logger nutrition", time: "21:00", days: ALL_DAYS },
+  { label: "Compléments soir", time: "21:30", days: ALL_DAYS },
 ];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

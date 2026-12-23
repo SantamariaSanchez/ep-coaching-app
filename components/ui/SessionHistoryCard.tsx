@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import Link from "next/link";
@@ -133,7 +134,7 @@ export function SessionSetsBreakdown({
                     {" × "}
                     {s.reps_actual ?? "···"}
                     {s.rir_actual != null && ` RIR${s.rir_actual}`}
-                    {isPR && " 🏆"}
+                    {isPR && <Glyph value="🏆" className="ml-1" label={t("Record")} />}
                     {s.video_url &&
                       (videoHref ? (
                         <a
@@ -144,11 +145,11 @@ export function SessionSetsBreakdown({
                           className="ml-1.5 text-(--ep-accent)"
                           title={t("Voir la vidéo du set")}
                         >
-                          🎥
+                          <Glyph value="🎥" />
                         </a>
                       ) : (
                         <span className="ml-1.5" title={t("Vidéo envoyée")}>
-                          🎥
+                          <Glyph value="🎥" />
                         </span>
                       ))}
                   </span>
@@ -224,7 +225,7 @@ export default function SessionHistoryCard({
             </p>
             {prCount > 0 && (
               <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 flex-shrink-0">
-                🏆 {prCount}{" "}{t("PR")}
+                <Glyph value="🏆" /> {prCount}{" "}{t("PR")}
               </span>
             )}
           </div>

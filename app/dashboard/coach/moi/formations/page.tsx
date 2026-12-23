@@ -1,3 +1,4 @@
+import Glyph from "@/components/ui/Glyph";
 import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -194,7 +195,7 @@ export default async function CoachMoiFormationsPage() {
                       fontSize: 24,
                       flexShrink: 0,
                     }}>
-                      {formation.emoji}
+                      <Glyph value={formation.emoji} />
                     </div>
 
                     <div style={{ flex: 1, minWidth: 0 }}>

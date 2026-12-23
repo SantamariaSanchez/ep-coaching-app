@@ -1174,7 +1174,7 @@ function MyScripts({
                   différentes (voir lib/content-leads-tracking.ts). */}
               {realLeadsByScriptId[script.id] && (
                 <p style={{ margin: "6px 0 0", fontSize: 11, fontWeight: 700, color: "var(--ep-yellow)" }}>
-                  📩 {realLeadsByScriptId[script.id].total}{" "}{tr("lead")}{realLeadsByScriptId[script.id].total > 1 ? "s" : ""}{" "}{tr("captés sur ce numéro")}
+                  {realLeadsByScriptId[script.id].total}{" "}{tr("lead")}{realLeadsByScriptId[script.id].total > 1 ? "s" : ""}{" "}{tr("captés sur ce numéro")}
                   {realLeadsByScriptId[script.id].last30Days > 0 && ` (${realLeadsByScriptId[script.id].last30Days} sur les 30 derniers jours)`}
                 </p>
               )}

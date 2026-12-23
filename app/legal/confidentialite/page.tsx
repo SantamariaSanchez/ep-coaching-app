@@ -132,6 +132,10 @@ const sections: LegalSection[] = [
           <li><Strong>Brevo</Strong> : envoi des emails transactionnels et de la newsletter (désinscription en un clic).</li>
           <li><Strong>Stripe</Strong> : traitement sécurisé des paiements.</li>
           <li><Strong>Oura</Strong> : synchronisation des données de sommeil et de récupération, uniquement si vous connectez votre compte.</li>
+          <li><Strong>Calendly</Strong> : prise de rendez-vous. Votre nom, votre adresse email et vos réponses au formulaire de réservation y sont enregistrés lorsque vous réservez un appel.</li>
+          <li><Strong>Google (Firebase)</Strong> : acheminement des notifications de l&apos;application mobile, uniquement si vous les activez.</li>
+          <li><Strong>YouTube, Vimeo et Loom</Strong> : lecture des vidéos intégrées. Votre adresse IP leur est transmise lorsqu&apos;une vidéo s&apos;affiche.</li>
+          <li><Strong>Open Food Facts</Strong> : recherche d&apos;un produit à partir de son code-barres. Seul le code du produit est envoyé.</li>
           <li><Strong>Jitsi</Strong> : mise à disposition des salons de visioconférence pour les sessions en direct, sans enregistrement.</li>
           <li><Strong>Zoom ou Google Meet</Strong> : visioconférence des appels individuels et, si vous l&apos;avez accepté, enregistrement de l&apos;appel.</li>
           <li>
@@ -287,7 +291,7 @@ export default function PrivacyPolicyPage() {
     <LegalPage
       eyebrow="Données personnelles"
       title="Politique de confidentialité"
-      lastUpdated="3 novembre 2026"
+      lastUpdated="23 décembre 2026"
       intro={
         <P>
           Cette politique explique quelles données EP Coaching collecte, pourquoi, comment elles sont

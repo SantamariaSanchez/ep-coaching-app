@@ -863,7 +863,7 @@ export default function ConversationView({
             <p className="text-sm text-(--ep-muted) text-center">
               {tr("Aucun message pour l'instant.")}
               <br />
-              {tr("Démarre la conversation 👋")}
+              {tr("Démarre la conversation")}
             </p>
           </div>
         )}

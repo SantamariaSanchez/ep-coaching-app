@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import Link from "next/link";
 import { Compass, Scale, Utensils, Dumbbell } from "lucide-react";
@@ -205,7 +206,7 @@ export default function PhasePilotCard({
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
           <div style={{ minWidth: 0, flex: "1 1 180px" }}>
             <h2 style={{ fontSize: 18, fontWeight: 800, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: 0, overflowWrap: "anywhere" }}>
-              {phase ? `${phase.colors.icon} ${phase.label || phase.colors.label}` : pilot.headline}
+              {phase ? <><Glyph value={phase.colors.icon} /> {phase.label || phase.colors.label}</> : pilot.headline}
             </h2>
             {phase && pilot.weekIndex != null && pilot.totalWeeks != null && (
               <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "3px 0 0" }}>
@@ -229,7 +230,7 @@ export default function PhasePilotCard({
                 whiteSpace: "nowrap",
               }}
             >
-              🏆 J-{pilot.competition.daysLeft}{" "}{tr("compét")}
+              <Glyph value="🏆" /> J-{pilot.competition.daysLeft}{" "}{tr("compét")}
             </span>
           )}
         </div>
@@ -332,7 +333,7 @@ export default function PhasePilotCard({
               borderLeft: `2px solid ${pilot.deloadHint.tone === "warn" ? "var(--ep-warn)" : "rgba(139,92,246,0.6)"}`,
             }}
           >
-            🔄 {pilot.deloadHint.text}
+            <Glyph value="🔄" /> {pilot.deloadHint.text}
           </p>
         )}
 

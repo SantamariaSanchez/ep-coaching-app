@@ -75,8 +75,8 @@ import type { ShortSessionPlan } from "@/lib/short-session";
 // modifier ou de tout effacer avant de publier.
 function buildPRShareText(prs: { exerciseName: string; weightKg: number; reps: number | null }[]): string {
   const items = prs.map((pr) => `${pr.exerciseName} à ${pr.weightKg} kg${pr.reps ? ` × ${pr.reps}` : ""}`);
-  if (items.length === 1) return `🏆 Nouveau record : ${items[0]} !`;
-  return `🏆 Nouveaux records aujourd'hui : ${items.join(", ")} !`;
+  if (items.length === 1) return `Nouveau record : ${items[0]} !`;
+  return `Nouveaux records aujourd'hui : ${items.join(", ")} !`;
 }
 
 // ── Types ─────────────────────────────────────────────────────────────────────

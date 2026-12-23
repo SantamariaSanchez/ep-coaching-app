@@ -1,3 +1,4 @@
+import Glyph from "@/components/ui/Glyph";
 import { getT } from "@/lib/i18n-server";
 import { redirect, notFound } from "next/navigation";
 import NotInIOSApp from "@/components/native/NotInIOSApp";
@@ -81,7 +82,7 @@ export default async function FormationDetailPage({
             display: "flex", alignItems: "center", justifyContent: "center",
             fontSize: 28,
           }}>
-            {formation.emoji}
+            <Glyph value={formation.emoji} />
           </div>
           <div>
             <p className="ep-section-title" style={{ marginBottom: 2 }}>{t("Formation")}</p>

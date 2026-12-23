@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -95,7 +96,7 @@ export default function ClientTasksView() {
                 cursor: "pointer",
               }}
             >
-              <span style={{ fontSize: 20 }}>{task.icon}</span>
+              <span style={{ fontSize: 20 }}><Glyph value={task.icon} /></span>
               <span style={{ flex: 1, fontSize: 15, fontWeight: 700, color: "var(--ep-ink)" }}>
                 {task.label}
               </span>
@@ -132,7 +133,7 @@ export default function ClientTasksView() {
                   opacity: 0.6,
                 }}
               >
-                <span style={{ fontSize: 16 }}>{task.icon}</span>
+                <span style={{ fontSize: 16 }}><Glyph value={task.icon} /></span>
                 <span style={{ flex: 1, fontSize: 13, color: "var(--ep-ink)", textDecoration: "line-through" }}>
                   {task.label}
                 </span>

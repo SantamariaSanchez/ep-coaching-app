@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useMemo, useEffect } from "react";
 import {
@@ -592,7 +593,7 @@ function JournalTab({
                   mood === m.value ? "bg-(--ep-accent)/20 border border-(--ep-accent)/50" : "border border-transparent hover:bg-(--ep-s2)"
                 }`}
               >
-                {m.emoji}
+                <Glyph value={m.emoji} />
               </button>
             ))}
           </div>
@@ -625,14 +626,14 @@ function JournalTab({
                         {prompt.label}
                       </span>
                     )}
-                    {moodEmoji && <span className="text-sm">{moodEmoji}</span>}
+                    {moodEmoji && <Glyph value={moodEmoji} size={16} className="text-(--ep-muted)" />}
                   </div>
                   <button
                     onClick={() => handleDelete(entry.id)}
                     aria-label={tr("Supprimer cette entrée de journal")}
-                    className="text-(--ep-ink)/15 hover:text-red-400 transition-colors"
+                    className="flex h-8 w-8 items-center justify-center text-(--ep-muted) hover:text-red-400 transition-colors"
                   >
-                    <Trash2 size={12} />
+                    <Trash2 size={14} />
                   </button>
                 </div>
                 <p className="text-sm text-(--ep-strong)/85 leading-relaxed whitespace-pre-wrap">{entry.content}</p>

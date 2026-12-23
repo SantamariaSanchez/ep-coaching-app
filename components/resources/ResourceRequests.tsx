@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useEffect } from "react";
 import { Send, MessageCircle, CheckCircle2, Lightbulb, Trash2 } from "lucide-react";
@@ -134,7 +135,7 @@ export default function ResourceRequests({
               {t("Envoyer")}
             </button>
           </div>
-          {error && <p className="text-[11px] text-red-400 font-semibold mt-2">⚠ {t(error)}</p>}
+          {error && <p className="text-[11px] text-red-400 font-semibold mt-2"><Glyph value="⚠" /> {t(error)}</p>}
         </div>
       )}
 

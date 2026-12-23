@@ -1,3 +1,4 @@
+import Glyph from "@/components/ui/Glyph";
 import { getT } from "@/lib/i18n-server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -49,7 +50,7 @@ export default async function CoachFormationDetailPage({
       </Link>
 
       <div className="animate-fade-up" style={{ marginBottom: 24 }}>
-        <p className="ep-section-title" style={{ marginBottom: 4 }}>{formation.emoji}{" "}{t("Formation")}</p>
+        <p className="ep-section-title" style={{ marginBottom: 4 }}><Glyph value={formation.emoji} />{" "}{t("Formation")}</p>
         <h1 className="ep-h1">{formation.title}</h1>
       </div>
 
