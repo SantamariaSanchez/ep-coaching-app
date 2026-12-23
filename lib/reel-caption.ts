@@ -34,7 +34,11 @@ export function reelFollowLine(reel: { cta?: string | null; title?: string | nul
 export function buildReelCaption(cta: string | null | undefined, reel: { title?: string | null; content?: string | null; pillar?: string | null } = {}): string | null {
   const ask = (cta ?? "").trim();
   if (!ask) return null;
-  return `${/[.?!…]$/.test(ask) ? ask : `${ask}.`}\n\n${reelFollowLine({ ...reel, cta: ask })}`;
+  const said = /[.?!…]$/.test(ask) ? ask : `${ask}.`;
+  const follow = reelFollowLine({ ...reel, cta: ask });
+  // La vidéo demande déjà de s'abonner : on ne le répète pas juste dessous.
+  if (follow !== REEL_CAPTION_FOLLOW && /abonne/i.test(ask)) return said;
+  return `${said}\n\n${follow}`;
 }
 
 /** Ce qu'on demande d'écrire en commentaire : un numéro de guide ou un mot en capitales. */

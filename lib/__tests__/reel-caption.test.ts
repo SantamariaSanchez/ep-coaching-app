@@ -35,3 +35,7 @@ test("un reel de coaching, de guide ou d'audit garde la promesse de coaching", (
     { cta: "T'en es où ?", content: "Prends deux minutes.", pillar: "On fait le point" },
   ]) assert.ok(buildReelCaption(reel.cta, reel)?.endsWith(REEL_CAPTION_FOLLOW), reel.content);
 });
+
+test("l'abonnement n'est pas demandé deux fois de suite", () => {
+  assert.equal(buildReelCaption("Abonne-toi si tu viens de regarder ton clavier bizarrement.", { content: "Ton clavier fait du bruit.", pillar: "Sous tes yeux" }), "Abonne-toi si tu viens de regarder ton clavier bizarrement.");
+});
