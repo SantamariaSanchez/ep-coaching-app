@@ -41,3 +41,8 @@ test("hookFromContent : première ligne dite, jamais une étiquette de format", 
   assert.equal(hookFromContent("mot ".repeat(30)), null);
   assert.equal(hookFromContent(null), null);
 });
+
+test("un reel coupé au milieu est refusé", () => {
+  assert.match(reelLengthRefusal("reel", "Ton iPhone a deux écrans d'appel différents, et c'est fait exprès. J'étais persuadé que")!, /l'air coupé/);
+  assert.equal(reelLengthRefusal("youtube", "Trop court"), null);
+});

@@ -42,6 +42,8 @@ export const MISSING_POINTS_REFUSAL =
 // tout le stock faisait plus de 200 mots (moyenne 299, environ 2 min). Cible
 // 90 à 160 mots, soit 35 à 60 secondes à l'oral ; refus au-delà de 180.
 export const REEL_MAX_WORDS = 180;
+// 23/12 : un reel est parti coupé au milieu d'une phrase, à 45 mots, sans aucun refus.
+export const REEL_MIN_WORDS = 70;
 
 export function wordCount(text: string): number {
   return text.trim() ? text.trim().split(/\s+/).length : 0;
@@ -80,6 +82,7 @@ export function hookFromContent(content: string | null | undefined): string | nu
 export function reelLengthRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
   if (platform !== "reel" || !content) return null;
   const n = spokenWordCount(content);
+  if (n < REEL_MIN_WORDS) return `Refusé : ${n} mots, le texte a l'air coupé (cible 90 à 160 mots, minimum ${REEL_MIN_WORDS}). Rien n'a été enregistré.`;
   if (n <= REEL_MAX_WORDS) return null;
   return `Refusé : ${n} mots, c'est trop long pour un reel (cible 90 à 160 mots, 35 à 60 secondes, maximum ${REEL_MAX_WORDS}). Une seule idée, le hook dans la première phrase, coupe les explications. Rien n'a été enregistré.`;
 }
