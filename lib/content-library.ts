@@ -66,7 +66,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Description d'un reel ou d'une vidéo YouTube",
     category: "Description",
     prompt:
-      "Écris-moi la description de cette vidéo : [RÉSUMÉ DE LA VIDÉO], plateforme : [REEL ou YOUTUBE]. REEL (Instagram, TikTok, Shorts, Facebook) : ligne 1 « Abonne toi », puis 3 à 4 lignes courtes en tu avec les mots de la vidéo (la fausse croyance, ce qu'elle coûte, le vrai déclic), dernière ligne : le même appel à commenter que dans la vidéo (« Commente [NUMÉRO DU GUIDE] pour recevoir le guide » ou un mot clé). Jamais de lien, jamais « lien en bio ». YOUTUBE : première ligne = le lien du guide gratuit [LIEN] avec une phrase qui donne envie, puis 2 ou 3 phrases simples, puis le lien de l'appli, puis 3 à 5 hashtags. Jamais de chapitres ni de timecodes.",
+      "Écris-moi la description de cette vidéo : [RÉSUMÉ DE LA VIDÉO], plateforme : [REEL ou YOUTUBE]. REEL (Instagram, TikTok, Shorts, Facebook) : ligne 1 « Abonne toi », puis 3 à 4 lignes courtes en tu avec les mots de la vidéo (la fausse croyance, ce qu'elle coûte, le vrai déclic), dernière ligne : le même appel à commenter que dans la vidéo (« Abonne-toi, commente [NUMÉRO DU GUIDE] et je t'envoie le guide en privé » ou un mot clé). Jamais de lien, jamais « lien en bio ». YOUTUBE : première ligne = le lien du guide gratuit [LIEN] avec une phrase qui donne envie, puis 2 ou 3 phrases simples, puis le lien de l'appli, puis 3 à 5 hashtags. Jamais de chapitres ni de timecodes.",
   },
   {
     title: "10 CTA différents pour la même offre",
@@ -385,9 +385,9 @@ export interface CTAExample {
 // une vidéo YouTube renvoie en description, un post écrit met un lien OU
 // une question. Plus jamais « lien en bio ». Formules du Dictionnaire.
 export const CTA_EXAMPLES: CTAExample[] = [
-  { text: "Commente [131] et je te l'envoie.", goal: "Reel · guide gratuit (numéro du guide)" },
-  { text: "Commente [131], ça prend 15 secondes, et je t'envoie le guide.", goal: "Reel · guide gratuit" },
-  { text: "Mets [290] en commentaire, un seul, et je t'envoie la checklist.", goal: "Reel · guide gratuit" },
+  { text: "Abonne-toi, commente [131] et je te l'envoie en privé.", goal: "Reel · guide gratuit (numéro du guide)" },
+  { text: "Si t'es débutante et que tu bloques là-dessus, abonne-toi, commente [131] et je t'envoie le guide.", goal: "Reel · guide gratuit" },
+  { text: "Abonne-toi, mets [290] en commentaire et je t'envoie la checklist.", goal: "Reel · guide gratuit" },
   { text: "Commente PROG, un seul mot, et je t'envoie ton programme dans l'appli.", goal: "Reel · appli (programme)" },
   { text: "Mets DIETE en commentaire et je t'envoie tout.", goal: "Reel · appli (diète)" },
   { text: "Commente COACHING si tu veux qu'on regarde ta situation ensemble.", goal: "Reel · coaching" },
@@ -395,6 +395,7 @@ export const CTA_EXAMPLES: CTAExample[] = [
   { text: "Si tu veux qu'on regarde ta situation ensemble, le lien pour réserver ton Audit Stratégique (sans frais) est dans la description. Sinon, applique ce que tu vois dans cette vidéo, c'est gratuit.", goal: "YouTube · appel" },
   { text: "Abonne-toi si c'est pas déjà fait, il y aura toujours quelque chose d'utile pour ta progression.", goal: "YouTube · abonnement" },
   { text: "Dis-moi en commentaire où tu bloques en ce moment.", goal: "Engagement (tous formats)" },
+  { text: "Abonne-toi si tu veux te coucher moins bête plus souvent.", goal: "Reel · culture (série « moins bête ce soir »)" },
   { text: "Envoie cette vidéo à quelqu'un qui s'entraîne dur et qui ne voit rien bouger.", goal: "Partage" },
   { text: "Le guide qui fait tout le calcul pour toi est juste ici :\nep-coaching.vercel.app/ressources/[slug]", goal: "LinkedIn · lien seul sur sa ligne" },
   { text: "Et toi, c'est quoi la croyance qui t'a le plus bloqué ?", goal: "LinkedIn / Threads · question" },
