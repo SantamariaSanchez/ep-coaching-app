@@ -2,9 +2,9 @@
 //   npx tsx scripts/montage-reel/render.ts montage.json --images   → une image par scène, à valider d'abord
 //   npx tsx scripts/montage-reel/render.ts montage.json            → la vidéo
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { REEL_H, REEL_W, groupCaptions, remapScenes, remapWords, type MontageScene, type MontageWord, type Segment } from "../../lib/reel-montage";
@@ -26,6 +26,22 @@ interface Spec {
   yTitre?: number;
   ySousTitres?: number;
 }
+/**
+ * Une retouche n'écrase jamais la version d'avant : elle passe dans `versions/`
+ * avec le montage.json qui l'a produite, pour pouvoir revenir en arrière.
+ */
+function garderVersion(out: string) {
+  if (!existsSync(out)) return;
+  const dir = join(dirname(out), "versions");
+  mkdirSync(dir, { recursive: true });
+  const nom = basename(out).replace(/\.[^.]+$/, "");
+  let n = 1;
+  while (existsSync(join(dir, `${nom}-v${n}.mp4`))) n++;
+  renameSync(out, join(dir, `${nom}-v${n}.mp4`));
+  if (existsSync(`${out}.json`)) renameSync(`${out}.json`, join(dir, `${nom}-v${n}.json`));
+  console.log(`Version d'avant gardée : ${join(dir, `${nom}-v${n}.mp4`)}`);
+}
+
 const FPS = 30;
 const PAGES = 3;
 
@@ -117,7 +133,9 @@ async function main() {
       : !spec.gardes?.length
         ? ["-map", "0:v", "-map", "1:a:0", "-c:a", "copy"]
         : ["-filter_complex", [...gardes.map(([a, b], i) => `[1:a]atrim=${a}:${b},asetpts=PTS-STARTPTS[a${i}]`), `${gardes.map((_, i) => `[a${i}]`).join("")}concat=n=${n}:v=0:a=1[a]`].join(";"), "-map", "0:v", "-map", "[a]", "-c:a", "aac", "-b:a", "256k"];
+    garderVersion(out);
     execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", join(tmp, "out", "%05d.jpg"), "-i", rush, ...audio, "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], { stdio: "inherit" });
+    copyFileSync(file, `${out}.json`);
     console.log(`${out} (${duree.toFixed(1)} s, ${scenes.length} scènes)`);
   } finally {
     await browser.close();

@@ -13,7 +13,7 @@ Le but n'est jamais « des sous-titres sur une vidéo » : chaque idée dite se 
 2. **Repérer les blancs et les ratés** : d'après les temps des mots, lister les silences longs et les phrases recommencées, et les proposer à Emmanuel. Ne rien couper tant qu'il n'a pas dit oui.
 3. **Découper en scènes** : choisir pour chaque phrase le type qui la rend plus claire (tableau). Le visage reste plein écran quand c'est personnel.
 4. **Images d'abord** : `npx tsx scripts/montage-reel/render.ts montage.json --images`. Les regarder en petit, taille téléphone, et corriger.
-5. **Vidéo** : la même commande sans `--images`. La vérifier en entier avant de l'envoyer à Emmanuel.
+5. **Vidéo** : la même commande sans `--images`. La vérifier en entier avant de l'envoyer à Emmanuel. Une retouche n'écrase rien : la version d'avant part dans `versions/` avec ses réglages.
 
 ## Scènes
 
