@@ -24,7 +24,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "10 hooks pour un sujet donné",
     category: "Hook",
     prompt:
-      "Tu es coach sportif/nutrition, marque EP Coaching, ton direct et sans blabla, jamais de tiret dans le texte. Écris-moi 10 hooks (première phrase d'une vidéo courte) sur le sujet suivant : [SUJET]. Contrainte : chaque hook doit créer une tension ou une curiosité en une phrase, sans jamais révéler la réponse. Varie les angles : question qui revient, faux problème (« tu penses que t'as un problème de X, c'est pas du tout le cas »), mythe à casser, paradoxe, ciblage (« si tu... t'es exactement sur la bonne vidéo »), aveu. Jamais de chiffre inventé. Numérote-les, une phrase par hook, pas de blabla explicatif autour.",
+      "Tu es coach sportif/nutrition, marque EP Coaching, ton direct et sans blabla, jamais de tiret dans le texte. Écris-moi 10 hooks (première phrase d'une vidéo courte) sur le sujet suivant : [SUJET]. Contrainte : chaque hook doit créer une tension ou une curiosité en une phrase, sans jamais révéler la réponse. Varie les angles : question qui revient, faux problème (« tu penses que t'as un problème de X, c'est pas du tout le cas »), mythe à casser, paradoxe, ciblage (« si tu... » puis ce qu'elle doit arrêter de faire), aveu. Jamais de chiffre inventé. Numérote-les, une phrase par hook, pas de blabla explicatif autour.",
   },
   {
     title: "Script Reel/Short (30-60s)",
@@ -126,13 +126,13 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Plan de vidéo YouTube longue (8-15 min)",
     category: "YouTube",
     prompt:
-      "Écris-moi le plan détaillé (pas le script mot à mot) d'une vidéo YouTube de 10 à 14 minutes sur : [SUJET]. Chronologie : hook de 0 à 30 secondes (une douleur ou une question avec les mots du spectateur, la promesse du titre tenue dans les 5 premières secondes, dite et montrée à l'image ; puis juste assez de contexte, au moins une question laissée ouverte et ce qui rend ta vidéo différente des autres sur le sujet, l'intro complète en 45 secondes au plus), présentation et promesse (ce qu'il repart avec, le nombre de parties, la ressource gratuite en description, une boucle ouverte : le point que tu révèles à la fin), 3 à 5 parties annoncées à l'oral avec pour chacune le problème, ce qui se passe vraiment, que faire, un exemple chiffré vérifiable et une transition qui donne envie de la suite, une relance toutes les 2 à 3 minutes (« regarde bien ce calcul », « retiens bien ça », « mets pause et fais-le »), la ressource gratuite redonnée au premier tiers, juste après un moment de forte valeur, la boucle refermée sur le dernier point, un récap (« donc si je devais récapituler »), puis une seule suite (la vidéo qui règle le problème d'après si elle est en ligne, sinon le guide gratuit). Jamais de chapitres ni de timecodes, ni dans le texte parlé ni dans la description : les vraies vidéos de référence n'en ont pas. Public : pratiquants qui veulent des réponses fiables, pas du contenu marketing creux.",
+      "Écris-moi le plan détaillé (pas le script mot à mot) d'une vidéo YouTube de 10 à 14 minutes sur : [SUJET]. Chronologie : hook de 0 à 30 secondes (une douleur ou une question avec les mots du spectateur, la promesse du titre tenue dans les 5 premières secondes, dite et montrée à l'image ; puis juste assez de contexte, au moins une question laissée ouverte et ce qui rend ta vidéo différente des autres sur le sujet, l'intro complète en 45 secondes au plus), présentation et promesse (ce qu'il repart avec, le nombre de parties, la ressource gratuite en description, une boucle ouverte : le point que tu révèles à la fin), 3 à 5 parties annoncées à l'oral avec pour chacune le problème, ce qui se passe vraiment, que faire, un exemple chiffré vérifiable et une transition qui donne envie de la suite, une relance toutes les 2 à 3 minutes (« regarde bien ce calcul », « mets pause et fais-le », jamais deux fois la même dans la vidéo), la ressource gratuite redonnée au premier tiers, juste après un moment de forte valeur, la boucle refermée sur le dernier point, un récap (« donc si je devais récapituler »), puis une seule suite (la vidéo qui règle le problème d'après si elle est en ligne, sinon le guide gratuit). Jamais de chapitres ni de timecodes, ni dans le texte parlé ni dans la description : les vraies vidéos de référence n'en ont pas. Public : pratiquants qui veulent des réponses fiables, pas du contenu marketing creux.",
   },
   {
     title: "3 hooks de types différents pour une vidéo YouTube",
     category: "YouTube",
     prompt:
-      "Pour cette vidéo YouTube : [SUJET ET DOULEUR DU SPECTATEUR]. Écris 3 hooks parlés de 30 secondes maximum, de 3 types différents parmi : faux problème (« tu penses que ton problème, c'est X, en réalité c'est Y »), paradoxe (« tu peux X et ne jamais Y »), vérité qui dérange, mythe, ciblage (« si tu X mais que Y, t'es sur la bonne vidéo »), question directe, mise en garde, chiffre fermé (« il y a que trois raisons, pas dix »), comparaison visuelle, prédiction et choix, boucle ouverte. Chaque hook nomme la douleur la plus précise en moins de 2 secondes avec les mots du spectateur, sans « aujourd'hui on va parler de », sans « salut c'est », sans chiffre de résultat inventé. Indique le type de chacun, garde le plus fort et dis pourquoi.",
+      "Pour cette vidéo YouTube : [SUJET ET DOULEUR DU SPECTATEUR]. Écris 3 hooks parlés de 30 secondes maximum, de 3 types différents parmi : faux problème (« tu penses que ton problème, c'est X, en réalité c'est Y »), paradoxe (« tu peux X et ne jamais Y »), vérité qui dérange, mythe, ciblage (« si tu X mais que Y, arrête Z »), question directe, mise en garde, chiffre fermé (« il y a que trois raisons, pas dix »), comparaison visuelle, prédiction et choix, boucle ouverte. Chaque hook nomme la douleur la plus précise en moins de 2 secondes avec les mots du spectateur, sans « aujourd'hui on va parler de », sans « salut c'est », sans chiffre de résultat inventé. Indique le type de chacun, garde le plus fort et dis pourquoi.",
   },
   {
     title: "Ouverture teaser d'une vidéo longue ou d'un podcast",
@@ -288,7 +288,7 @@ export interface Hook {
 // sont pas des mots mais des plans à filmer.
 export const HOOK_BANK: Hook[] = [
   // Question ou douleur qui revient
-  { text: "Comment [construire ta diète en sèche] ? C'est une question qui revient extrêmement souvent.", kind: "texte", category: "Question" },
+  { text: "Comment [construire ta diète en sèche] ? Je parie que t'as déjà copié celle de quelqu'un d'autre.", kind: "texte", category: "Question" },
   { text: "Tu sais c'est quoi le vrai problème aujourd'hui ?", kind: "texte", category: "Question" },
   { text: "C'est quoi la croyance qui t'a le plus bloqué ?", kind: "texte", category: "Question" },
   { text: "Qu'est-ce qui pourrait t'empêcher de [perdre tes 5 derniers kilos] ?", kind: "texte", category: "Question" },
@@ -311,9 +311,9 @@ export const HOOK_BANK: Hook[] = [
   { text: "Avant de changer de programme, fais mieux celui qui marche déjà.", kind: "texte", category: "Règle courte" },
   { text: "Ta diète se juge sur la semaine. Pas sur une journée.", kind: "texte", category: "Règle courte" },
   // Ciblage
-  { text: "Si tu t'entraînes depuis un an et que rien ne bouge, t'es exactement sur la bonne vidéo.", kind: "texte", category: "Ciblage" },
+  { text: "Si tu t'entraînes depuis un an et que rien ne bouge, n'ajoute surtout pas un exercice de plus.", kind: "texte", category: "Ciblage" },
   { text: "Si tu manges énormément et que tu prends rien, écoute bien cette courte vidéo jusqu'au bout.", kind: "texte", category: "Ciblage" },
-  { text: "Coachs : si ton agenda est plein mais que tu gagnes pas ta vie, t'es sur la bonne vidéo.", kind: "texte", category: "Ciblage" },
+  { text: "Coachs : si ton agenda est plein mais que tu gagnes pas ta vie, ton problème, c'est ton prix ou ton organisation.", kind: "texte", category: "Ciblage" },
   // Ton direct, aveu
   { text: "Je vais aller droit au but : [ta prise de masse] bloque pour une raison très simple.", kind: "texte", category: "Direct" },
   { text: "Ras le bol, on met les choses au clair : [un coach ne peut pas faire tes séances à ta place].", kind: "texte", category: "Direct" },
@@ -393,7 +393,7 @@ export const CTA_EXAMPLES: CTAExample[] = [
   { text: "Commente COACHING si tu veux qu'on regarde ta situation ensemble.", goal: "Reel · coaching" },
   { text: "Le lien du guide gratuit est dans la description, c'est évidemment gratuit.", goal: "YouTube · guide" },
   { text: "Si tu veux qu'on regarde ta situation ensemble, le lien pour réserver ton Audit Stratégique (sans frais) est dans la description. Sinon, applique ce que tu vois dans cette vidéo, c'est gratuit.", goal: "YouTube · appel" },
-  { text: "Abonne-toi si c'est pas déjà fait, il y aura toujours quelque chose d'utile pour ta progression.", goal: "YouTube · abonnement" },
+  { text: "Abonne-toi, et dis-moi en commentaire [la question précise de cette vidéo].", goal: "YouTube · abonnement" },
   { text: "Dis-moi en commentaire où tu bloques en ce moment.", goal: "Engagement (tous formats)" },
   { text: "Dès que j'apprends un truc j'en fais une vidéo, donc si tu veux en voir plus souvent, abonne-toi.", goal: "Reel · culture" },
   { text: "Envoie cette vidéo à quelqu'un qui s'entraîne dur et qui ne voit rien bouger.", goal: "Partage" },

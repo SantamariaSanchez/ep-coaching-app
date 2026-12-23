@@ -32,3 +32,9 @@ test("tampon : les petits mots de liaison (« parce qu'il y a ») ne sont pas de
   const others = Array(5).fill("Tu payes plus parce qu'il y a une option.");
   assert.equal(stampRefusal("Et en fait non, parce qu'il y a cinquante-deux semaines.", others), null);
 });
+
+test("tampon YouTube : une phrase recopiée est refusée, la présentation et la phrase santé restent permises", () => {
+  const others = Array(3).fill("Retiens bien ça, c'est là que la plupart des filles décrochent. Moi c'est Emmanuel Santamaria Sanchéz, je suis coach sportif en ligne. Parles-en à un professionnel de santé, ton médecin par exemple.");
+  assert.match(stampRefusal("Retiens bien ça, c'est là que la plupart des filles décrochent.", others, "youtube")!, /3 autres/);
+  assert.equal(stampRefusal("Moi c'est Emmanuel Santamaria Sanchéz, je suis coach sportif en ligne. Parles-en à un professionnel de santé, ton médecin par exemple.", others, "youtube"), null);
+});

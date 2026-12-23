@@ -3,6 +3,8 @@
 // (« Entraînement », « entrainement », « Salle »...). Le Studio n'en montre
 // plus que cinq, déduites du pilier. Le texte d'origine ne change pas en base.
 
+import { REEL_SERIES, reelSeriesOf } from "@/lib/reel-series";
+
 export const CONTENT_THEMES = [
   { id: "alimentation", label: "Alimentation", words: ["aliment", "nutri", "gras", "fete", "repas", "calorie", "deficit", "proteine", "seche", "poids"] },
   { id: "entrainement", label: "Entraînement", words: ["entrain", "salle", "muscu", "seance", "exercice", "programme"] },
@@ -20,3 +22,13 @@ export function themeOf(pillar: string | null | undefined): ContentThemeId | nul
 }
 
 export const themeLabel = (id: ContentThemeId | null): string | null => CONTENT_THEMES.find((th) => th.id === id)?.label ?? null;
+
+/** Rangement affiché dans le Studio : les formats du compte pour les reels, le thème pour le reste. */
+export const STUDIO_GROUPS: { id: string; label: string }[] = [
+  ...REEL_SERIES.map(({ id, label }) => ({ id, label })),
+  ...CONTENT_THEMES.map(({ id, label }) => ({ id, label })),
+];
+export function groupOf(pillar: string | null | undefined): string | null {
+  return reelSeriesOf(pillar)?.id ?? themeOf(pillar);
+}
+export const groupLabel = (id: string | null): string | null => STUDIO_GROUPS.find((g) => g.id === id)?.label ?? null;

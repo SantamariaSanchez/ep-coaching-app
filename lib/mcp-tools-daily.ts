@@ -8,6 +8,7 @@ import { reelTitleRefusal } from "@/lib/reel-title";
 import { buildReelCaption, captionAskRefusal } from "@/lib/reel-caption";
 import { reelTopicRefusal } from "@/lib/reel-topics";
 import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
+import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
 import { claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks, REEL_MIX_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
@@ -93,7 +94,7 @@ export const DAILY_TOOLS: ToolDef[] = [
   {
     name: "modifier_script",
     roles: ["coach"],
-    description: "Met à jour un script du Studio créatif : titre, accroche, contenu, appel à l'action, description (légende du post), version Points clés (points_cles), format de contenu (format_contenu) ou statut (a_tourner, tourne). Claude n'écrit que du face caméra pour les reels et YouTube ; aucun carrousel. " + REAL_SOURCE_RULE + " " + REEL_MIX_RULE + " Seuls les champs donnés changent. Si tu changes de format, réécris aussi le contenu dans la forme du nouveau format : " + contentFormatsToolHint() + ".",
+    description: "Met à jour un script du Studio créatif : titre, accroche, contenu, appel à l'action, description (légende du post), version Points clés (points_cles), format de contenu (format_contenu) ou statut (a_tourner, tourne). Claude n'écrit que du face caméra pour les reels et YouTube ; aucun carrousel. " + REAL_SOURCE_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Seuls les champs donnés changent. Si tu changes de format, réécris aussi le contenu dans la forme du nouveau format : " + contentFormatsToolHint() + ".",
     inputSchema: {
       type: "object",
       properties: {
@@ -105,6 +106,7 @@ export const DAILY_TOOLS: ToolDef[] = [
         description: { type: "string", description: "Légende / description du post" },
         format_contenu: { type: "string", enum: CONTENT_FORMAT_IDS, description: "Format de contenu (face_cam, clone, tier_list...)" },
         statut: { type: "string", enum: ["a_tourner", "tourne"] },
+        pilier: { type: "string", description: `Reel : le format du compte (${REEL_SERIES.map((s) => s.label).join(", ")}), à changer si le nouveau sujet n'est plus le même format.` },
         accroches_essai: { type: "array", items: { type: "string" }, description: "2 ou 3 autres accroches pour tester le même texte en reel d'essai. Obligatoire quand le titre et le contenu d'un reel changent." },
         points_cles: {
           type: "object",
@@ -431,6 +433,11 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         if (policy) return text(policy);
         patch.content_format = args.format_contenu;
       }
+      if (typeof args.pilier === "string" && args.pilier.trim()) {
+        const noSeries = reelSeriesRefusal(script.platform, args.pilier);
+        if (noSeries) return text(noSeries);
+        patch.pillar = (script.platform === "reel" ? reelSeriesOf(args.pilier)?.label : null) ?? str(args.pilier, 100);
+      }
       const trialHooks = parseTrialHooks(args.accroches_essai);
       if (trialHooks.length) patch.hook_variants = trialHooks;
       const newSubject = typeof patch.title === "string" && patch.title !== script.title && patch.content !== undefined;
@@ -467,9 +474,9 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         const repeated = bodyRefusal(script.platform, patch.content) ?? rhythmRefusal(script.platform, patch.content);
         if (repeated) return text(repeated);
       }
-      if (script.platform === "reel" && (typeof patch.content === "string" || typeof patch.cta === "string")) {
-        const { data: ready } = await admin.from("coach_scripts").select("content, cta").eq("coach_id", ownerId).eq("platform", "reel").eq("status", "a_tourner").neq("id", script.id).limit(300);
-        const stamp = stampRefusal([patch.content, patch.cta].filter((x) => typeof x === "string").join("\n"), ((ready ?? []) as { content: string | null; cta: string | null }[]).map((r) => `${r.content ?? ""}\n${r.cta ?? ""}`));
+      if ((script.platform === "reel" || script.platform === "youtube") && (typeof patch.content === "string" || typeof patch.cta === "string")) {
+        const { data: ready } = await admin.from("coach_scripts").select("content, cta").eq("coach_id", ownerId).eq("platform", script.platform).eq("status", "a_tourner").neq("id", script.id).limit(300);
+        const stamp = stampRefusal([patch.content, patch.cta].filter((x) => typeof x === "string").join("\n"), ((ready ?? []) as { content: string | null; cta: string | null }[]).map((r) => `${r.content ?? ""}\n${r.cta ?? ""}`), script.platform);
         if (stamp) return text(stamp);
       }
       // Sauvegarde l'ancien texte avant de le remplacer (colonne previous_version),

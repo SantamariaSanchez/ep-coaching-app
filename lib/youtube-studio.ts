@@ -68,8 +68,8 @@ export const HOOK_TYPES: HookType[] = [
   { id: "PX", label: "Paradoxe", example: "Tu peux t'entraîner 5 fois par semaine et ne rien prendre." },
   { id: "VD", label: "Vérité qui dérange", example: "On va pas se mentir : ton cheat meal dure un week-end entier." },
   { id: "MY", label: "Mythe", example: "J'aimerais casser un petit peu un mythe." },
-  { id: "CO", label: "Ciblage", example: "Si tu fais attention à ce que tu manges mais que ton ventre part pas, t'es sur la bonne vidéo." },
-  { id: "QD", label: "Question directe", example: "C'est une question qui revient extrêmement souvent." },
+  { id: "CO", label: "Ciblage", example: "Si tu fais attention à ce que tu manges mais que ton ventre part pas, n'ajoute surtout pas une séance de plus." },
+  { id: "QD", label: "Question directe", example: "Est-ce que tu dois perdre ton gras avant de prendre du muscle ?" },
   { id: "MG", label: "Mise en garde", example: "Ne fais surtout pas ça en début de sèche." },
   { id: "RC", label: "Règle courte", example: "La meilleure diète, c'est celle que tu arriveras à suivre." },
   { id: "CH", label: "Chiffre fermé", example: "Il y a que trois raisons pour lesquelles tu stagnes. Pas dix. Trois." },
@@ -426,7 +426,7 @@ export function fmtTime(sec: number): string {
 
 const RELANCE_IDEAS = [
   "Regarde bien ce calcul.",
-  "Retiens bien ça, c'est là que la plupart des gens décrochent.",
+  "Note ce chiffre, tu vas t'en resservir dans deux minutes.",
   "Et là, tu dois te dire : pourquoi ? Je m'explique.",
   "Mets pause et fais-le maintenant, je t'attends.",
   "Jusqu'ici on a parlé de A. Et là, le nerf de la guerre : B.",
@@ -481,7 +481,7 @@ export function buildVideoBlueprint(input: { durationMin?: number; parts?: numbe
     beats.push({ atSec: t, kind: "relance", idea: RELANCE_IDEAS[ri % RELANCE_IDEAS.length] });
     ri++;
   }
-  beats.push({ atSec: Math.round(durationSec / 3), kind: "rappel_ressource", idea: "Au premier tiers, là où il reste du monde et où elle te fait déjà confiance, juste après un moment de forte valeur. Tu donnes la suite logique de ce que tu viens d'expliquer : « petite parenthèse, le guide est dans la description », une raison d'y aller maintenant, puis « on reprend »." });
+  beats.push({ atSec: Math.round(durationSec / 3), kind: "rappel_ressource", idea: "Au premier tiers, là où il reste du monde et où elle te fait déjà confiance, juste après un moment de forte valeur. Tu donnes la suite logique de ce que tu viens d'expliquer : où se trouve le guide et pourquoi il sert à cet endroit précis de la vidéo, dit avec des mots propres à ce sujet." });
   beats.push({ atSec: bodyEnd - 5, kind: "boucle", idea: "Tu refermes la boucle : « le point que je t'avais annoncé »." });
   beats.push({ atSec: bodyEnd, kind: "recap", idea: "Récap et phrase règle." });
   beats.sort((a, b) => a.atSec - b.atSec);

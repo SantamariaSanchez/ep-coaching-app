@@ -3,6 +3,7 @@
 // code. Chaque outil n'agit que sur les données du propriétaire de la clé
 // (et, pour un coach, sur ses propres clients).
 import { splitInternalNote } from "@/lib/internal-note";
+import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
 import { claudeFormatRefusal, MISSING_POINTS_REFUSAL, REAL_SOURCE_RULE, REEL_MIX_RULE, reelLengthRefusal, readyStockRefusal, READY_SCRIPTS_CAP } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, sanitizeBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
@@ -131,7 +132,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
   {
     name: "ajouter_script",
     roles: ["coach"],
-    description: "Ajoute un script dans le Studio créatif du coach, statut « à tourner ». Claude n'écrit que du face caméra (face_cam) pour les reels et YouTube ; LinkedIn en post_texte ; plus aucun carrousel ni post ou story Instagram. " + REAL_SOURCE_RULE + " " + REEL_MIX_RULE + " Un reel a aussi sa version Points clés (points_cles). Choisis le format de contenu (format_contenu, face_cam par défaut) et écris le contenu dans la forme de ce format, le Studio l'affiche en conséquence (dialogue, tableau B-roll, tier list...). Formes attendues : " + contentFormatsToolHint() + ". Formats permis par plateforme écrite : " + WRITTEN_PLATFORMS.map((w) => `${w.id} = ${w.formats.join(" ou ")}`).join(" ; ") + ". Un post écrit arrive dans l'onglet « Posts à publier », jamais dans la file du tournage. Règles des posts écrits : " + WRITTEN_PLATFORMS.map((w) => writtenPromptRules(w.id)).filter(Boolean).join(" ") + " Cas client et storytelling : jamais de client ni d'histoire inventés, un vrai cas (avec accord) ou le parcours du coach ; pour une histoire du quotidien, lis d'abord notes_vecues et n'utilise que ce qu'il y a dedans. Écris comme les vraies références : ouverture sur une question qui revient ou un faux problème (jamais une scène inventée), parties annoncées à l'oral, exemple chiffré refaisable, nuance, règle courte ; jamais de chapitre ni de timecode, ni de tiret cadratin ; dis adhésion (pas adhérence) et Road map.",
+    description: "Ajoute un script dans le Studio créatif du coach, statut « à tourner ». Claude n'écrit que du face caméra (face_cam) pour les reels et YouTube ; LinkedIn en post_texte ; plus aucun carrousel ni post ou story Instagram. " + REAL_SOURCE_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Un reel a aussi sa version Points clés (points_cles). Choisis le format de contenu (format_contenu, face_cam par défaut) et écris le contenu dans la forme de ce format, le Studio l'affiche en conséquence (dialogue, tableau B-roll, tier list...). Formes attendues : " + contentFormatsToolHint() + ". Formats permis par plateforme écrite : " + WRITTEN_PLATFORMS.map((w) => `${w.id} = ${w.formats.join(" ou ")}`).join(" ; ") + ". Un post écrit arrive dans l'onglet « Posts à publier », jamais dans la file du tournage. Règles des posts écrits : " + WRITTEN_PLATFORMS.map((w) => writtenPromptRules(w.id)).filter(Boolean).join(" ") + " Cas client et storytelling : jamais de client ni d'histoire inventés, un vrai cas (avec accord) ou le parcours du coach ; pour une histoire du quotidien, lis d'abord notes_vecues et n'utilise que ce qu'il y a dedans. Écris comme les vraies références : ouverture sur une question qui revient ou un faux problème (jamais une scène inventée), parties annoncées à l'oral, exemple chiffré refaisable, nuance, règle courte ; jamais de chapitre ni de timecode, ni de tiret cadratin ; dis adhésion (pas adhérence) et Road map.",
     inputSchema: {
       type: "object",
       properties: {
@@ -142,7 +143,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
         cta: { type: "string", description: "L'appel à l'action de fin" },
         plateforme: { type: "string", enum: ["reel", "youtube", "linkedin", "threads", "post_insta", "story_insta"], description: "reel = format court (Instagram, TikTok, Facebook), par défaut. post_insta = post Instagram (carrousel ou image_unique, légende dans description). story_insta = séquence de stories (format sequence_stories). linkedin/threads = post écrit (post_texte ou carrousel)." },
         description: { type: "string", description: "Légende publiée sous un post Instagram (post_insta) ou sous un reel" },
-        pilier: { type: "string" },
+        pilier: { type: "string", description: `Reel : le format du compte, obligatoire (${REEL_SERIES.map((s) => s.label).join(", ")}). YouTube et LinkedIn : libre.` },
         points_cles: {
           type: "object",
           description: "Version « Points clés » du script, obligatoire pour un reel : ouverture (ce qu'on voit à l'image dans la première seconde, avant de parler : un geste, un objet, un mouvement), idee (idée principale, question ou cas à résoudre), points (4 à 8 points courts à développer à l'oral), ecrans (même ordre que points : ce qu'on voit à l'image pendant ce point, un objet ou un geste réel de la salle ou du quotidien, \"\" pour rester face caméra ; l'image montre ce qui est dit et change souvent), cta. " + reelVisualPromptBlock(),
@@ -519,9 +520,11 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (tooLong) return text(tooLong);
       const repeated = bodyRefusal(platform, content) ?? rhythmRefusal(platform, content);
       if (repeated) return text(repeated);
-      if (platform === "reel") {
-        const { data: ready } = await admin.from("coach_scripts").select("content, cta").eq("coach_id", ownerId).eq("platform", "reel").eq("status", "a_tourner").limit(300);
-        const stamp = stampRefusal([content, args.cta].filter((x) => typeof x === "string").join("\n"), ((ready ?? []) as { content: string | null; cta: string | null }[]).map((r) => `${r.content ?? ""}\n${r.cta ?? ""}`));
+      const noSeries = reelSeriesRefusal(platform, args.pilier);
+      if (noSeries) return text(noSeries);
+      if (platform === "reel" || platform === "youtube") {
+        const { data: ready } = await admin.from("coach_scripts").select("content, cta").eq("coach_id", ownerId).eq("platform", platform).eq("status", "a_tourner").limit(300);
+        const stamp = stampRefusal([content, args.cta].filter((x) => typeof x === "string").join("\n"), ((ready ?? []) as { content: string | null; cta: string | null }[]).map((r) => `${r.content ?? ""}\n${r.cta ?? ""}`), platform);
         if (stamp) return text(stamp);
       }
       if (platform === "reel") {
@@ -578,7 +581,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
         coach_id: ownerId, title, content, status: "a_tourner", platform, format: platform === "youtube" ? "long" : "court",
         hook: typeof args.accroche === "string" ? args.accroche.slice(0, 500) : null,
         cta: spokenCta,
-        pillar: typeof args.pilier === "string" ? args.pilier.slice(0, 100) : null,
+        pillar: (platform === "reel" ? reelSeriesOf(args.pilier as string)?.label : null) ?? (typeof args.pilier === "string" ? args.pilier.slice(0, 100) : null),
         source_reference: "Claude",
       };
       const ctaNote = typeof args.cta === "string" ? splitInternalNote(args.cta).note : null;

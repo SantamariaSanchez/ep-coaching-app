@@ -2,7 +2,7 @@
 
 import Select from "@/components/ui/Select";
 import ScriptTrash from "@/components/coach/ScriptTrash";
-import { CONTENT_THEMES, themeLabel, themeOf } from "@/lib/content-themes";
+import { STUDIO_GROUPS, groupLabel, groupOf } from "@/lib/content-themes";
 import { SCRIPT_STALE_DAYS, staleDaysFor } from "@/lib/script-staleness";
 import { bulletsToText } from "@/lib/script-bullets";
 import { BulletsPanel, DraftPanel, ScriptVersionToggle, type ScriptVersionMode } from "@/components/coach/ScriptVersions";
@@ -385,12 +385,12 @@ function MyScripts({
   }, [focusScriptId]);
   const toMake = useMemo(() => scripts.filter((s) => s.status !== "publie"), [scripts]);
   const trashed = useMemo(() => scripts.filter((s) => s.status === "publie"), [scripts]);
-  const themes = useMemo(() => CONTENT_THEMES.filter((th) => toMake.some((s) => themeOf(s.pillar) === th.id)), [toMake]);
+  const themes = useMemo(() => STUDIO_GROUPS.filter((th) => toMake.some((s) => groupOf(s.pillar) === th.id)), [toMake]);
   const usedPlatforms = useMemo(() => Object.entries(PLATFORM_LABELS).filter(([id]) => toMake.some((s) => s.platform === id)), [toMake]);
   function matchesFilters(script: CoachScript): boolean {
     if (statusFilter !== "all" && script.status !== statusFilter) return false;
     if (platformFilter !== "all" && script.platform !== platformFilter) return false;
-    if (themeFilter !== "all" && themeOf(script.pillar) !== themeFilter) return false;
+    if (themeFilter !== "all" && groupOf(script.pillar) !== themeFilter) return false;
     return true;
   }
 
@@ -803,8 +803,8 @@ function MyScripts({
                 </Select>
               )}
               {themes.length > 1 && (
-                <Select value={themeFilter} onChange={(e) => setThemeFilter(e.target.value)} title={tr("Thème")} aria-label={tr("Filtrer par thème")} style={selectStyle}>
-                  <option value="all">{tr("Tous les thèmes")}</option>
+                <Select value={themeFilter} onChange={(e) => setThemeFilter(e.target.value)} title={tr("Format")} aria-label={tr("Filtrer par format")} style={selectStyle}>
+                  <option value="all">{tr("Tous les formats")}</option>
                   {themes.map((th) => <option key={th.id} value={th.id}>{tr(th.label)}</option>)}
                 </Select>
               )}
@@ -951,7 +951,7 @@ function MyScripts({
     // Cartes compactes par défaut (retour direct 2026-10-07 : la liste était
     // interminable, chaque carte affichant le script entier). Ouverte : la
     // carte cliquée, celle en cours d'édition, ou celle ciblée par un lien.
-    const theme = themeLabel(themeOf(script.pillar));
+    const theme = groupLabel(groupOf(script.pillar));
     const written = isNotFilmed(script) && script.status === "a_tourner";
     // Le titre est la première phrase dite : l'extrait reprend juste après.
     const spoken = (script.content ?? "").replace(/\s+/g, " ").trim();

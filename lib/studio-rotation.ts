@@ -6,6 +6,8 @@
 // ici (format et pilier). Le type de hook, la structure et le sujet restent
 // suivis dans le Journal de rotation de Notion.
 
+import { reelSeriesOf } from "@/lib/reel-series";
+
 export interface RotationScript {
   platform: string;
   content_format?: string | null;
@@ -18,14 +20,12 @@ export interface RotationScript {
 }
 
 export interface RotationCheck {
-  id: "reel-formats" | "youtube-formats" | "reel-ego" | "youtube-structure" | "youtube-hooks";
+  id: "reel-series" | "reel-ego" | "youtube-structure" | "youtube-hooks";
   ok: boolean;
   text: string;
 }
 
 const REEL_BATCH = 5;
-const MIN_REEL_FORMATS = 3;
-const YOUTUBE_STREAK = 3;
 const MAX_EGO_PER_BATCH = 1;
 const YOUTUBE_STRUCTURE_WINDOW = 10;
 const YOUTUBE_HOOK_BATCH = 5;
@@ -35,10 +35,6 @@ function latest(scripts: readonly RotationScript[], platform: string, n: number)
     .filter((s) => s.platform === platform)
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
     .slice(0, n);
-}
-
-function formatOf(s: RotationScript): string {
-  return s.content_format || "face_cam";
 }
 
 function isEgoPillar(pillar: string | null | undefined): boolean {
@@ -51,14 +47,16 @@ export function checkRotation(scripts: readonly RotationScript[]): RotationCheck
 
   const reels = latest(scripts, "reel", REEL_BATCH);
   if (reels.length >= REEL_BATCH) {
-    const formats = new Set(reels.map(formatOf)).size;
+    // 23/12 : on ne demande plus trois formats de tournage différents (tout est
+    // face caméra). On regarde si chaque reel est dans un format du compte.
+    const placed = reels.filter((r) => reelSeriesOf(r.pillar)).length;
     checks.push({
-      id: "reel-formats",
-      ok: formats >= MIN_REEL_FORMATS,
+      id: "reel-series",
+      ok: placed === reels.length,
       text:
-        formats >= MIN_REEL_FORMATS
-          ? `Tes ${REEL_BATCH} derniers reels utilisent ${formats} formats différents.`
-          : `Tes ${REEL_BATCH} derniers reels n'utilisent que ${formats} format${formats > 1 ? "s" : ""} : vise au moins ${MIN_REEL_FORMATS} formats différents.`,
+        placed === reels.length
+          ? `Tes ${REEL_BATCH} derniers reels sont tous dans un format du compte.`
+          : `${reels.length - placed} de tes ${REEL_BATCH} derniers reels ne sont dans aucun format du compte.`,
     });
     const ego = reels.filter((s) => isEgoPillar(s.pillar)).length;
     checks.push({
@@ -68,18 +66,6 @@ export function checkRotation(scripts: readonly RotationScript[]): RotationCheck
         ego <= MAX_EGO_PER_BATCH
           ? "Le pilier « l'ego qui bloque » reste rare sur tes derniers reels."
           : `Le pilier « l'ego qui bloque » revient ${ego} fois sur tes ${REEL_BATCH} derniers reels : au plus ${MAX_EGO_PER_BATCH}.`,
-    });
-  }
-
-  const videos = latest(scripts, "youtube", YOUTUBE_STREAK);
-  if (videos.length >= YOUTUBE_STREAK) {
-    const same = new Set(videos.map(formatOf)).size === 1;
-    checks.push({
-      id: "youtube-formats",
-      ok: !same,
-      text: same
-        ? `Tes ${YOUTUBE_STREAK} dernières vidéos YouTube ont le même format : change de format pour la prochaine.`
-        : "Tes dernières vidéos YouTube alternent les formats.",
     });
   }
 

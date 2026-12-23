@@ -17,6 +17,8 @@ export const MIN_WORDS_PER_SENTENCE = 10;
 /** Une suite de 5 mots déjà présente dans ce nombre d'autres scripts prêts est un tampon. */
 export const STAMP_WORDS = 5;
 export const STAMP_MAX_OTHERS = 3;
+/** Une vidéo longue répète forcément des bouts de phrase : il en faut 7 à la suite. */
+export const STAMP_WORDS_YOUTUBE = 7;
 
 function words(text: string): string[] {
   return (text.toLowerCase().replace(/’/g, "'").match(/[\p{L}\p{N}]+'?/gu) ?? []) as string[];
@@ -45,21 +47,27 @@ export function rhythmRefusal(platform: string | null | undefined, content: stri
 // L'appel à l'action des guides et du coaching est volontairement identique partout.
 const ALLOWED = /commente \S+ et (?:je t'envoie|on )|abonne-toi, commente|et je t'envoie le guide|envoie le guide en privé|pendant ton audit stratégique/i;
 
+// Ce que la chaîne redit exprès : la présentation, la phrase santé, les liens et
+// le repère protéines (1,6 à 2,2 g/kg).
+const ALLOWED_YOUTUBE = /santamaria|j'accompagne|j'aide les débutantes|débute[ns]?t? la musculation|professionnel de santé|poser un diagnostic|description|un virgule six|à très vite|à la prochaine/i;
+
 // « parce qu'il y a » est dans toutes les vraies vidéos : une suite faite
 // seulement de petits mots de liaison n'est pas un tampon.
 const LINK_WORDS = new Set("parce quand dans avec pour plus alors mais donc comme cette sont était avait fait faire tout tous même juste veux peux peut dire être avoir vers sans vraiment aussi après avant".split(" "));
 const isStampable = (gram: string[]) => gram.some((w) => w.length >= 4 && !w.endsWith("'") && !LINK_WORDS.has(w));
 
 /** Suites de 5 mots de ce texte déjà collées dans plusieurs autres scripts prêts. */
-export function findStamps(text: string | null | undefined, others: string[]): { found: string; count: number }[] {
+export function findStamps(text: string | null | undefined, others: string[], platform: string | null = "reel"): { found: string; count: number }[] {
   if (!text) return [];
-  const own = text.split(/[.!?…\n]+/).filter((s) => !ALLOWED.test(s.replace(/’/g, "'")));
+  const youtube = platform === "youtube";
+  const size = youtube ? STAMP_WORDS_YOUTUBE : STAMP_WORDS;
+  const own = text.split(/[.!?…\n]+/).map((s) => s.replace(/’/g, "'")).filter((s) => !ALLOWED.test(s) && !(youtube && ALLOWED_YOUTUBE.test(s)));
   const sets = others.map((o) => ` ${words(o).join(" ")} `);
   const out: { found: string; count: number }[] = [];
   for (const sentence of own) {
     const w = words(sentence);
-    for (let i = 0; i + STAMP_WORDS <= w.length; i++) {
-      const gram = w.slice(i, i + STAMP_WORDS);
+    for (let i = 0; i + size <= w.length; i++) {
+      const gram = w.slice(i, i + size);
       if (!isStampable(gram)) continue;
       const g = gram.join(" ");
       const count = sets.filter((s) => s.includes(` ${g} `)).length;
@@ -72,12 +80,12 @@ export function findStamps(text: string | null | undefined, others: string[]): {
   return out;
 }
 
-export function stampRefusal(text: string | null | undefined, others: string[]): string | null {
-  const stamps = findStamps(text, others);
+export function stampRefusal(text: string | null | undefined, others: string[], platform: string | null = "reel"): string | null {
+  const stamps = findStamps(text, others, platform);
   if (!stamps.length) return null;
   return [
-    "Refusé : phrase déjà collée dans plusieurs autres scripts prêts, elle rend les reels repérables.",
+    "Refusé : phrase déjà collée dans plusieurs autres scripts prêts, elle rend les vidéos repérables.",
     ...stamps.slice(0, 5).map((s) => `- « ${s.found} » : déjà dans ${s.count} autres`),
-    "Écris une fin qui n'existe que pour ce sujet. Rien n'a été enregistré.",
+    "Écris une phrase qui n'existe que pour ce sujet, ou enlève-la. Rien n'a été enregistré.",
   ].join("\n");
 }

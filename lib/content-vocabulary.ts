@@ -38,7 +38,7 @@ const RULES: Rule[] = [
   { re: /j'accompagne (?:les|des) (?:gens|personnes|coachs)/gi, why: "Phrase de positionnement corporate", fix: "Dis ce que tu fais en vrai : « je suis coach », « mes clients ont un suivi chaque semaine »." },
   { re: /@santamariasanchezep(?![_\w])|instagram\.com\/santamariasanchez_\b|@santamariasanchez_(?=\s*(?:sur )?(?:insta|instagram|threads))/gi, why: "Compte Instagram mal écrit", fix: "Le compte Instagram et Threads est @santamariasanchezep_ (avec le tiret bas final)." },
   { re: /\bici c'est @\w+/gi, why: "Présentation inutile dans la description", fix: "Commence directement par la douleur ou l'idée du reel." },
-  { re: /aujourd'hui,? on va parler d[eu]/gi, why: "Ouverture interdite", fix: "Ouvre sur la douleur : « C'est une question qui revient extrêmement souvent. »" },
+  { re: /aujourd'hui,? on va parler d[eu]/gi, why: "Ouverture interdite", fix: "Ouvre sur la douleur, avec les mots de celle qui regarde." },
   { re: /\bn'h[ée]sitez? pas\b|\bau plaisir\b/gi, why: "Ton corporate", fix: "« Dis-moi en commentaire », « le lien est dans la description »." },
   // Jargon de coach LinkedIn et de vente.
   { re: /\bgame[- ]changer\b/gi, why: "Jargon", fix: "« ça change tout », « c'est ce qui fait la différence »" },
@@ -107,12 +107,12 @@ export function usesVous(text: string | null | undefined): boolean {
 // Construites uniquement avec des mots présents dans les transcripts.
 
 export const DICTIONARY_HOOKS = [
-  "Comment [faire X] ? C'est une question qui revient extrêmement souvent.",
+  "Comment [faire X] ? Je parie que tu as déjà essayé [Y] avant.",
   "La majorité des gens pensent qu'ils ont un problème de [X]. C'est pas du tout le cas.",
   "Tu peux [faire X] et ne jamais [obtenir Y]. Pourquoi ?",
   "J'aimerais casser un petit peu un mythe : [mythe].",
   "Tu as trop d'infos, et aucune priorité.",
-  "Si tu as [situation], écoute bien cette vidéo jusqu'au bout.",
+  "Si tu as [situation], arrête de [ce qu'elle fait].",
   "[A] et [B], c'est pas la même chose. Et je vais t'expliquer pourquoi.",
   "Tout le monde s'est fait avoir au moins une fois, et moi le premier.",
   "Je vais aller droit au but et te faire gagner du temps.",
@@ -156,7 +156,7 @@ export const DICTIONARY_ENDINGS = [
  * pas une grille à cocher, une façon de parler.
  */
 export const SCRIPT_VOICE_POINTS = [
-  "- Ouverture : une question qui revient (« C'est une question qui revient extrêmement souvent »), un faux problème (« La majorité des gens pensent... C'est pas du tout le cas »), un paradoxe ou une règle courte. Jamais une scène inventée (« Il y a deux mois, t'étais à fond... »), jamais « aujourd'hui on va parler de ».",
+  "- Ouverture : la question qu'elle se pose, posée avec ses mots, un faux problème (« La majorité des gens pensent... C'est pas du tout le cas »), un paradoxe ou une règle courte. Jamais une scène inventée (« Il y a deux mois, t'étais à fond... »), jamais « aujourd'hui on va parler de ».",
   "- Ensuite : une phrase de présentation, la promesse (« je vais t'expliquer pourquoi »), une nuance honnête (« c'est ma vision et c'est pas la vision »), le lien du guide en description.",
   "- Les parties s'annoncent à l'oral : « Premier point, ... », « Bon, on passe au deuxième point », « Dernier point et pas des moindres ». Aucun titre de partie écrit, AUCUN chapitre, AUCUN timecode.",
   "- Dans chaque partie : l'idée, pourquoi c'est vrai, un exemple chiffré refaisable (« Pour te donner un ordre d'idée, imaginons que tu pèses 80 kg »), la nuance (« ça dépend »), puis la règle courte.",
@@ -203,7 +203,7 @@ export const VOCABULARY_PROMPT_BLOCK = [
   "- Moule qui marche : une affirmation dès la première phrase, « parce que » juste derrière, l'objection qu'elle a en tête avec sa réponse, ce qu'elle fait à la place, puis une question à laquelle elle répond en un mot (« et par curiosité, toi ça part d'où en premier ? »).",
   "- Quatre structures de vraies vidéos, à choisir selon le sujet et à ne jamais prendre deux fois de suite : 1) au lieu de X, dis Y (quatre ou cinq remplacements numérotés, chacun justifié tout de suite, puis « laquelle tu dis tout le temps ? ») ; 2) ce que t'as déjà remarqué sans le comprendre, l'explication avec un vieux détail, un petit twist, puis à quoi ça te sert ; 3) la scène rejouée au téléphone ou à la porte, pourquoi on tombe dedans, puis quoi répondre mot pour mot ; 4) la nouveauté utile (ce qui change, le moment gênant que ça évite, où cliquer dans les réglages).",
   "- Mots à utiliser : en fait, tout simplement, en gros, du coup, ouais mais, je m'explique, regarde bien, c'est aussi simple que ça, le nerf de la guerre, la base des bases, c'est du cas par cas. Métier : diète, déficit, surplus, maintenance, macros, adhésion, séance, monter en charge, proche de l'échec, check-in, suivi, roadmap, logbook. Dis « prise de muscle » et « perte de gras » ; « prise de masse » et « sèche » seulement quand le sujet reprend le mot que les gens tapent.",
-  "- Hooks types : « C'est une question qui revient extrêmement souvent. » « La majorité des gens pensent qu'ils ont un problème de X. C'est pas du tout le cas. » « J'aimerais casser un petit peu un mythe. »",
+  "- Hooks types : « Est-ce que je dois perdre du gras avant de prendre du muscle ? » « La majorité des gens pensent qu'ils ont un problème de X. C'est pas du tout le cas. » « J'aimerais casser un petit peu un mythe. »",
   "- Fins types : « Donc si je devais récapituler cette vidéo... » « Ce que tu dois retenir, c'est que... » « Le plus important, c'est de passer à l'action. »",
   "- INTERDITS : citer une étude ou un chercheur, inventer un chiffre ou un témoignage, le tiret cadratin, tout chapitre ou timecode, « lien en bio », « aujourd'hui on va parler de », « j'accompagne les gens qui », adhérence (dis adhésion), Trajectoire (dis Road map), mindset, game changer, booster, hack, scaler, littéralement, tension mécanique, périodisation, macronutriments, « barre » (dire « monter en charge »), l'âge d'Emmanuel.",
   "- Jamais : « concrètement », « sauf que », « la vérité, c'est que », les contrastes « ce n'est pas X, c'est Y », « le problème c'est pas X », « tu ne manques pas de X, tu manques de Y », « X a pas changé. Y, si. ». Mots que les créateurs ne disent jamais : balance (l'objet), lundi, plateau, carnet, feuille de route.",
