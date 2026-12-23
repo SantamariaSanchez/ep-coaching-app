@@ -11,8 +11,8 @@ const BODY = /(?<!\p{L})(?:ton|le) corps(?!\p{L})/giu;
 /** Fois où « ton corps » passe dans un script : une dans un reel ou un post, deux dans une vidéo longue. */
 export const BODY_MAX = { short: 1, youtube: 2 } as const;
 
-/** En dessous, le texte sonne haché (9 vraies transcriptions sur 10 sont au-dessus). */
-export const MIN_WORDS_PER_SENTENCE = 10;
+/** En dessous, le texte sonne haché. 23/12 : ramené de 10 à 8, de vrais reels de coachs parlent à 9,7 mots par phrase. */
+export const MIN_WORDS_PER_SENTENCE = 8;
 
 /** Une suite de 5 mots déjà présente dans ce nombre d'autres scripts prêts est un tampon. */
 export const STAMP_WORDS = 5;
@@ -50,7 +50,9 @@ export function rhythmRefusal(platform: string | null | undefined, content: stri
  * contre 12 % chez les créateurs, et 67 % de nos reels finissaient par « Donc… »
  * contre 13 %. Neuf vrais textes sur dix sont sous 30 % et trois « donc ».
  */
-export const CONNECTOR_START_MAX = 0.33;
+// 23/12 (soir) : ramené de 0,33 à 0,45. À 0,33, l'histoire du plombier de Marvin et
+// une réponse de Sabrina Shaitia étaient refusées : quand on raconte, on dit « et ».
+export const CONNECTOR_START_MAX = 0.45;
 export const DONC_MAX = 3;
 
 export function connectorStartShare(text: string): number {
@@ -66,7 +68,9 @@ export function connectorStartShare(text: string): number {
 function openingMould(content: string): string | null {
   const text = content.replace(/’/g, "'").trim();
   const first = text.split(/(?<=[.!?…])\s|\n/)[0] ?? "";
-  if (/, et |et pourtant|, alors que /i.test(first)) return "Refusé : la première phrase est en deux morceaux (« …, et … », « …, alors que … »). La moitié de nos reels s'ouvraient comme ça, 3 % des vrais. Mets un point après le titre, puis enchaîne par un fait, une question ou un détail. Rien n'a été enregistré.";
+  // Une vraie phrase longue peut contenir « et » (« Hier j'ai rencontré un mec…, et… ») :
+  // c'est la petite phrase symétrique façon slogan qui trahit.
+  if (words(first).length <= 16 && /, et |et pourtant|, alors que /i.test(first)) return "Refusé : la première phrase est en deux morceaux (« …, et … », « …, alors que … »). La moitié de nos reels s'ouvraient comme ça, 3 % des vrais. Mets un point après le titre, puis enchaîne par un fait, une question ou un détail. Rien n'a été enregistré.";
   if (/(?<!\p{L})(?:tu te dis|tu t'es dit)(?!\p{L})/iu.test(text)) return "Refusé : « tu te dis », notre tic le plus visible (17 reels sur 96, 2 vraies vidéos sur 188). Mets la pensée directement entre guillemets, ou montre ce qu'elle fait. Rien n'a été enregistré.";
   return null;
 }

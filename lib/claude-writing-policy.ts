@@ -11,10 +11,11 @@
 export const REAL_SOURCE_RULE =
   "Pars d'un passage précis d'une transcription d'un AUTRE créateur lue en entier dans Notion (reel, vidéo YouTube ou podcast) : son angle, sa structure et ses mots simples, jamais son nom. Les reels d'Emmanuel ne servent pas de modèle. Aucun calcul de calories, aucune anecdote inventée ou attribuée à Emmanuel. Refais toi-même chaque calcul et vérifie chaque chiffre ou étude du créateur avant de le reprendre. Garde un seul mécanisme par reel, et ouvre sur son plus petit détail concret (un point après « ok », une remarque sous une photo), pas sur le nom de la théorie.";
 
-// Répartition du stock de reels. Élargie le 22/12 (Emmanuel) : du bon contenu
-// d'abord, pas uniquement la muscu ni uniquement la cible.
+// Répartition du stock de reels. Élargie le 22/12 (Emmanuel : pas uniquement la
+// muscu). Resserrée le 23/12 (« les scripts convertissent pas, faut ma brand ») :
+// un reel sur quatre était une anecdote d'encyclopédie que n'importe qui peut poster.
 export const REEL_MIX_RULE =
-  "Un bon reel d'abord : il doit plaire à quelqu'un qui n'ira jamais à la salle. Sur dix reels : trois sans aucun rapport avec la muscu ou l'alimentation (la vie, les gens, les objets, l'argent, le travail, une opinion, une histoire vraie et vérifiée), trois sujets larges du quotidien (regard des autres, culpabilité, comparaison, famille, arnaques, habitudes), trois sur la perte de gras ou la salle, un qui propose de l'aide. Ne ramène jamais de force un sujet de vie vers le sport. Un sujet large finit par une question ou un partage, pas par un mot à commenter.";
+  "Un reel sert à faire connaître Emmanuel, coach de filles qui débutent. Sur dix reels : quatre où il aide pour de vrai (une situation précise de débutante, son avis, les étapes, puis un guide ou COACHING), deux histoires racontées du début à la fin avec un enjeu (quelqu'un veut quelque chose, ça bloque, on apprend à la fin), trois sujets larges du quotidien où il donne son avis (regard des autres, culpabilité, comparaison, famille, arnaques, habitudes), un seul de pure curiosité. Une anecdote d'encyclopédie sans personne, sans enjeu et sans avis n'est pas un reel. Ne ramène jamais de force un sujet de vie vers le sport.";
 
 export const CLAUDE_STOPPED_PLATFORMS = ["post_insta", "story_insta", "threads"] as const;
 

@@ -22,18 +22,12 @@ test("tics d'IA : les tournures signalées par Emmanuel sont trouvées", () => {
     "Sors ta balance de cuisine.",
     "Tu es sur un plateau.",
     "Je reprends lundi.",
-    "Elle mange pareil. Résultat, la première lâche.",
-    "Résultat : elle stagne.",
     "Autrement dit, tu t'arrêtes trop tôt.",
-    "Ça brûle.\nMaintenant, tu veux perdre du gras.",
     "Mais le plus fou, c'est que ça marche.",
     "Commente 762, reste sous cette vidéo et je t'envoie le guide.",
     "Tes abdos pour perdre ton ventre, je garde ou je vire ?",
     "Cent crunchs tous les soirs. Non, je vire. Je vire direct.",
     "Ta charge qui monte. Je garde totalement.",
-    "Tu manges propre, sauf que tu grignotes le soir.",
-    "Sauf qu'à treize ans, tu rêvais plus grand.",
-    "Concrètement, tu fais trois séances.",
     "La vérité, c'est que personne ne tient ça.",
     "Et là, ça devient intéressant.",
     "Ça devient intéressant quand tu montes.",
@@ -77,4 +71,13 @@ test("tics d'IA : « c'est pas X. C'est Y. » à l'oral, sur deux phrases", () =
     "C'est pas grave. Tu reprends demain.",
     "C'est pas facile au début. Tu notes tout dans ton logbook.",
   ]) assert.equal(findAiTics(t).length, 0, t);
+});
+
+// 23/12/2026 : ces mots sont dans de vraies vidéos. Une fois, ça passe ; répétés, non.
+test("tics d'IA : les mots des vrais créateurs passent une fois, pas deux", () => {
+  const once = ["Tu manges propre, sauf que tu grignotes le soir.", "Elle mange pareil. Résultat, la première lâche.", "Concrètement, tu fais trois séances."];
+  for (const c of once) {
+    assert.equal(findAiTics(c).length, 0, c);
+    assert.ok(findAiTics(`${c} Voilà. ${c}`).length > 0, `deux fois : ${c}`);
+  }
 });

@@ -64,3 +64,12 @@ test("le moule d'ouverture et « tu te dis » sont refusés dans un reel", () =>
   assert.equal(connectorRefusal("reel", "Ce bouton cache deux chiffres, tu les avais vus ?" + body), null);
   assert.equal(connectorRefusal("youtube", "Ce bouton cache deux chiffres, et t'appuies dessus." + body), null);
 });
+
+// 23/12/2026 : quand on raconte une rencontre, on enchaîne avec « et ». Une première
+// phrase longue n'est pas un slogan en deux morceaux.
+test("une histoire racontée à l'oral passe, le slogan symétrique non", () => {
+  const recit = "Hier j'ai rencontré un gars qui réparait des vélos dans un garage, et il gagnait à peine de quoi payer son loyer tous les mois. Et il est parti parce que son patron ne voulait pas l'augmenter. Il me raconte ça comme si c'était rien du tout. Et moi je lui demande combien de temps ça lui a pris pour retrouver le même salaire. Il réfléchit, il compte sur ses doigts. Huit mois, avec des semaines où il mangeait chez sa sœur. Et il me dit que si c'était à refaire, il partirait un an plus tôt.";
+  assert.equal(connectorRefusal("reel", recit), null);
+  const slogan = "Tu manges bien, et tu grossis. " + recit;
+  assert.match(connectorRefusal("reel", slogan) ?? "", /deux morceaux/);
+});

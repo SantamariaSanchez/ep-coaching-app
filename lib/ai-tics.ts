@@ -15,6 +15,8 @@ export interface AiTic {
 interface Pattern {
   re: RegExp;
   why: string;
+  /** Les vrais créateurs le disent : permis ce nombre de fois, refusé seulement quand ça devient un tic. */
+  allow?: number;
 }
 
 const PATTERNS: Pattern[] = [
@@ -83,13 +85,21 @@ const PATTERNS: Pattern[] = [
     re: /\blundis?\b/gi,
     why: "Matis Clouet et Denis Gallois ne disent jamais « lundi » : dis « demain », « ta prochaine séance », « cette semaine »",
   },
+  // 23/12/2026 : huit vraies transcriptions passées dans ce contrôle, cinq étaient
+  // refusées. « Sauf que », « Résultat, » et « concrètement » sont des mots de
+  // Marvin et d'Ange-Marie : une fois par script, ils sont permis.
   // Connecteurs de rédaction (2026-12-09, Emmanuel : « c'est trop IA ») : une
   // vingtaine de reels finissaient sur « Résultat, la première… La deuxième… ».
   // Les créateurs disent « du coup », « au final », « et là », jamais ça en
   // début de phrase.
   {
-    re: /(?:^|[.!?…]\s+|\n\s*)(?:R[ée]sultat\s*[,:]|Autrement dit\b|En r[ée]sum[ée]\b|Maintenant,)/g,
-    why: "Connecteur de rédaction (« Résultat, », « Autrement dit », « En résumé », « Maintenant, ») : à l'oral, dis « du coup », « au final », « et là »",
+    re: /(?:^|[.!?…]\s+|\n\s*)(?:Autrement dit\b|En r[ée]sum[ée]\b)/g,
+    why: "Connecteur de rédaction (« Autrement dit », « En résumé ») : à l'oral, dis « en gros », « au final », « et là »",
+  },
+  {
+    allow: 1,
+    re: /(?:^|[.!?…]\s+|\n\s*)(?:R[ée]sultat\s*[,:]|Maintenant,)/g,
+    why: "Connecteur de rédaction (« Résultat, », « Maintenant, ») : une fois par script, pas plus. Varie avec « du coup », « au final », « et là »",
   },
   {
     re: /\ble plus fou,? c['’]est\b|\bc['’]est dingue\b/gi,
@@ -99,12 +109,14 @@ const PATTERNS: Pattern[] = [
   // pas assez bien »). Ces mots sont déjà dans la liste « Jamais » de la règle
   // d'écriture (content-vocabulary.ts) mais rien ne les bloquait.
   {
+    allow: 1,
     re: /\bsauf (?:que\b|qu['’])/gi,
-    why: "« Sauf que » : connecteur d'IA (liste « Jamais »), dis « mais », « le truc », « et là »",
+    why: "« Sauf que » : une fois par script, pas plus. Varie avec « mais », « le truc », « et là »",
   },
   {
+    allow: 1,
     re: /\bconcr[eè]tement\b/gi,
-    why: "« Concrètement » : mot de rédaction (liste « Jamais »), donne directement l'exemple",
+    why: "« Concrètement » : une fois par script, pas plus. Donne directement l'exemple",
   },
   {
     re: /\bla v[ée]rit[ée],?\s*c['’]est que\b/gi,
@@ -136,7 +148,9 @@ export function findAiTics(text: string | null | undefined): AiTic[] {
   const seen = new Set<string>();
   for (const p of PATTERNS) {
     p.re.lastIndex = 0;
-    for (const m of text.matchAll(p.re)) {
+    const hits = [...text.matchAll(p.re)];
+    if (hits.length <= (p.allow ?? 0)) continue;
+    for (const m of hits) {
       const found = m[0].trim();
       const key = found.toLowerCase();
       if (seen.has(key)) continue;
