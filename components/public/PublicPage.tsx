@@ -23,7 +23,7 @@ export default function PublicPage({
     <>
     <PublicTopBar />
     <main style={{ minHeight: "100vh", padding: "32px 20px 64px", position: "relative", zIndex: 1 }}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <article style={{ maxWidth: 640, margin: "0 auto" }}>
         <h1 style={{ fontSize: "clamp(28px, 7vw, 40px)", fontWeight: 900, letterSpacing: "-0.04em", lineHeight: 1.08, color: "var(--ep-strong)", margin: "0 0 14px" }}>
           {title}

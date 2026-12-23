@@ -70,7 +70,7 @@ export default async function CoachsDirectoryPage() {
         <script
           type="application/ld+json"
            
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personStructuredData) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personStructuredData).replace(/</g, "\\u003c") }}
         />
       )}
       <div style={{ marginBottom: 24 }}>

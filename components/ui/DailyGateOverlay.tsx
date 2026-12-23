@@ -97,19 +97,23 @@ export default function DailyGateOverlay({
   });
 
   // Balayer la notification (côté ou bas) la ferme, comme sur iPhone.
-  const drag = useRef<{ x: number; y: number; dx: number; dy: number; at: number; on: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; dx: number; dy: number; at: number; vx: number; vy: number; on: boolean } | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   function onTouchStart(e: React.TouchEvent) {
     const t = e.touches[0];
-    drag.current = { x: t.clientX, y: t.clientY, dx: 0, dy: 0, at: performance.now(), on: false };
+    drag.current = { x: t.clientX, y: t.clientY, dx: 0, dy: 0, at: performance.now(), vx: 0, vy: 0, on: false };
     if (cardRef.current) cardRef.current.style.transition = "none";
   }
   function onTouchMove(e: React.TouchEvent) {
     const d = drag.current, el = cardRef.current;
     if (!d || !el) return;
     const t = e.touches[0];
-    d.dx = t.clientX - d.x;
-    d.dy = Math.max(0, t.clientY - d.y);
+    const dx = t.clientX - d.x, dy = Math.max(0, t.clientY - d.y);
+    const now = performance.now(), ms = Math.max(1, now - d.at);
+    // Vitesse lissée du doigt (px/ms) : c'est elle qui dit si le geste est lancé.
+    d.vx = d.vx * 0.4 + ((dx - d.dx) / ms) * 0.6;
+    d.vy = d.vy * 0.4 + ((dy - d.dy) / ms) * 0.6;
+    d.dx = dx; d.dy = dy; d.at = now;
     if (!d.on && Math.max(Math.abs(d.dx), d.dy) > 8) d.on = true;
     if (!d.on) return;
     const out = Math.max(Math.abs(d.dx) / 160, d.dy / 90);
@@ -121,9 +125,10 @@ export default function DailyGateOverlay({
     drag.current = null;
     if (!d || !el || !d.on) return;
     // Un geste sec suffit, même court : on regarde la vitesse autant que la distance.
-    const ms = Math.max(1, performance.now() - d.at);
-    const side = Math.abs(d.dx) > 90 || (Math.abs(d.dx) > 24 && Math.abs(d.dx) / ms > 0.5);
-    const gone = side || d.dy > 48 || (d.dy > 16 && d.dy / ms > 0.5);
+    // Un doigt arrêté depuis 80 ms avant de lâcher n'est plus un élan.
+    const live = performance.now() - d.at < 80;
+    const side = Math.abs(d.dx) > 90 || (live && Math.abs(d.dx) > 24 && Math.abs(d.vx) > 0.35 && Math.sign(d.vx) === Math.sign(d.dx));
+    const gone = side || d.dy > 48 || (live && d.dy > 16 && d.vy > 0.35);
     el.style.transition = "transform 220ms cubic-bezier(0.22,1,0.36,1), opacity 220ms";
     if (gone) {
       const x = side ? Math.sign(d.dx) * window.innerWidth : d.dx;
