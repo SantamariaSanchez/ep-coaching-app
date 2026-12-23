@@ -108,9 +108,27 @@ export function bulletsOverlap(b: Pick<ScriptBullets, "points"> | null, content:
 
 export const BULLETS_MIN_OVERLAP = 0.5;
 
+/**
+ * Points dont presque aucun mot n'est dans le texte (23/12/2026) : la moyenne
+ * laissait passer un point resté d'une ancienne version au milieu de bons.
+ * Mots de 4 lettres et plus, comparés sur leurs 6 premières lettres.
+ */
+export function strayPoints(b: Pick<ScriptBullets, "points"> | null, content: string | null): string[] {
+  const text = (content ?? "").toLowerCase().replace(/’/g, "'");
+  if (!b || !text.trim()) return [];
+  return b.points.filter((p) => {
+    const words = (p.toLowerCase().match(/\p{L}{4,}/gu) ?? []).map((w) => w.slice(0, 6));
+    return words.length >= 2 && words.filter((w) => text.includes(w)).length / words.length < 0.45;
+  });
+}
+
 /** Message de refus quand les points clés ne suivent plus le texte, sinon null. */
 export function bulletsDriftRefusal(b: Pick<ScriptBullets, "points"> | null, content: string | null): string | null {
   const o = bulletsOverlap(b, content);
+  const stray = strayPoints(b, content);
+  if (o >= BULLETS_MIN_OVERLAP && stray.length > 0) {
+    return `Refusé : ${stray.length > 1 ? "ces points clés ne sont" : "ce point clé n'est"} pas dans le texte : ${stray.map((p) => `« ${p} »`).join(", ")}. Reprends les mots du script. Rien n'a été enregistré.`;
+  }
   if (o >= BULLETS_MIN_OVERLAP) return null;
   return `Refusé : les points clés ne suivent pas le texte (${Math.round(o * 100)} % de leurs mots se retrouvent dans le script, il en faut au moins ${Math.round(BULLETS_MIN_OVERLAP * 100)} %). Le coach tourne depuis les points clés : réécris-les depuis le texte, dans le même ordre, avec les mêmes chiffres et le même CTA (champ points_cles). Rien n'a été enregistré.`;
 }

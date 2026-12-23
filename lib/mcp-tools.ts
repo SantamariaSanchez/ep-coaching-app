@@ -6,6 +6,7 @@ import { splitInternalNote } from "@/lib/internal-note";
 import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
 import { claudeFormatRefusal, MISSING_POINTS_REFUSAL, REAL_SOURCE_RULE, REEL_MIX_RULE, reelLengthRefusal, readyStockRefusal, READY_SCRIPTS_CAP } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, sanitizeBullets } from "@/lib/script-bullets";
+import { withSpokenEnding } from "@/lib/reel-ending";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
 import { bodyRefusal, connectorRefusal, officialToneRefusal, rhythmRefusal, stampRefusal } from "@/lib/script-repetition";
 import { findRepeatedForms, findSaturatedThemes, repeatedFormsRefusal, saturatedRefusal, subjectText } from "@/lib/saturated-themes";
@@ -578,7 +579,8 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       // Écrit : « à publier » (statut a_tourner), il sort du Studio quand le
       // coach touche « Publié » (journal content_published_log).
       const row = {
-        coach_id: ownerId, title, content, status: "a_tourner", platform, format: platform === "youtube" ? "long" : "court",
+        // Un reel se lit en entier : sa fin est dans le texte, pas seulement dans cta.
+        coach_id: ownerId, title, content: platform === "reel" ? withSpokenEnding(content, spokenCta) : content, status: "a_tourner", platform, format: platform === "youtube" ? "long" : "court",
         hook: typeof args.accroche === "string" ? args.accroche.slice(0, 500) : null,
         cta: spokenCta,
         pillar: (platform === "reel" ? reelSeriesOf(args.pilier as string)?.label : null) ?? (typeof args.pilier === "string" ? args.pilier.slice(0, 100) : null),

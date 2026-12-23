@@ -67,3 +67,9 @@ test("stripBullet : retire puces et numéros, garde les chiffres du point", () =
   assert.equal(stripBullet("1,5 kg en un mois"), "1,5 kg en un mois");
   assert.equal(stripBullet("- 500 g ne se voient pas"), "500 g ne se voient pas");
 });
+
+test("un seul point resté d'une ancienne version est refusé et nommé", () => {
+  const content = "Une classe de CP, des vétérinaires et des footballeurs. En soirée, si le métier fait rêver, on pose plein de questions.";
+  const b = { points: ["Une classe de CP, vétérinaires et footballeurs", "Tu cherches un gars qui décroche et se déplace", "En soirée, si le métier fait rêver, on pose des questions"] };
+  assert.match(bulletsDriftRefusal(b, content) ?? "", /un gars qui décroche/);
+});

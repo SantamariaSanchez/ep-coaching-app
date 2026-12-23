@@ -9,6 +9,8 @@ Avant d'écrire, trois choses doivent être claires en une ligne chacune : le pa
 
 Écris-le comme on le dirait à une copine. Lis deux ou trois vraies transcriptions du même créateur juste avant : c'est la voix, pas une liste de règles. La première phrase s'arrête net après le titre ; la deuxième apporte un fait, une question ou un détail (jamais « X, et Y »). Chaque reel finit à sa façon, et souvent sans blague ni conseil : la dernière information suffit. Une vraie personne redit son idée importante et donne son avis (« moi je trouve que ») ; elle ne place pas une petite phrase qui claque après chaque explication, et elle n'invente pas une tante ou une grand-mère pour décorer.
 
+La fin fait partie du texte lu : le prompteur montre seulement le texte. Le Studio y ajoute `cta` s'il manque (`lib/reel-ending.ts`), donc relis la dernière phrase et la question à la suite, à voix haute. Les points clés reprennent les mots du texte, jamais ceux d'une ancienne version.
+
 Preuve avant d'enregistrer :
 1. `npx tsx scripts/check-reel.mts <fichier.json>` ne trouve rien. Le fichier contient `[{ "id", "title", "content", "cta" }]`.
 2. Le reel posé à côté de cinq autres du stock n'a ni la même ouverture, ni la même fin, ni la même famille de détails (« deux minutes », « vraiment, vraiment »). Le défaut ne se voit jamais sur un reel seul.

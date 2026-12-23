@@ -10,6 +10,7 @@ import { reelTopicRefusal } from "@/lib/reel-topics";
 import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
 import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
 import { claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks, REEL_MIX_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
+import { withSpokenEnding } from "@/lib/reel-ending";
 import { bulletsDriftRefusal, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
 import { bodyRefusal, connectorRefusal, officialToneRefusal, rhythmRefusal, stampRefusal } from "@/lib/script-repetition";
@@ -480,6 +481,15 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         const { data: ready } = await admin.from("coach_scripts").select("content, cta").eq("coach_id", ownerId).eq("platform", script.platform).eq("status", "a_tourner").neq("id", script.id).limit(300);
         const stamp = stampRefusal([patch.content, patch.cta].filter((x) => typeof x === "string").join("\n"), ((ready ?? []) as { content: string | null; cta: string | null }[]).map((r) => `${r.content ?? ""}\n${r.cta ?? ""}`), script.platform);
         if (stamp) return text(stamp);
+      }
+      // La fin d'un reel est dite : elle reste dans le texte lu (lib/reel-ending.ts).
+      if (script.platform === "reel" && (typeof patch.content === "string" || typeof patch.cta === "string")) {
+        const { data: cur } = await admin.from("coach_scripts").select("content, cta").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
+        const row = cur as { content?: string | null; cta?: string | null } | null;
+        const body = typeof patch.content === "string" ? patch.content : row?.content;
+        const ending = patch.cta !== undefined ? (patch.cta as string | null) : row?.cta;
+        const full = withSpokenEnding(body, ending, row?.cta);
+        if (full) patch.content = full;
       }
       // Sauvegarde l'ancien texte avant de le remplacer (colonne previous_version),
       // pour pouvoir revenir en arrière. Le plus ancien état reste dans `earlier_version`.
