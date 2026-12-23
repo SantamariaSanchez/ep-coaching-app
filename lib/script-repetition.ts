@@ -41,7 +41,46 @@ export function rhythmRefusal(platform: string | null | undefined, content: stri
   if (platform !== "reel" || !content || words(content).length < 60) return null;
   const avg = wordsPerSentence(content);
   if (avg >= MIN_WORDS_PER_SENTENCE) return null;
-  return `Refusé : ${avg.toFixed(1).replace(".", ",")} mots par phrase, c'est haché. Dans les vraies vidéos c'est autour de 15. Relie tes phrases comme à l'oral, avec « parce que », « mais », « donc », « et si », « alors que ». Rien n'a été enregistré.`;
+  return `Refusé : ${avg.toFixed(1).replace(".", ",")} mots par phrase, c'est haché. Dans les vraies vidéos c'est autour de 15. Relie les idées à l'intérieur de la phrase (« parce que », « mais », « alors que ») et garde une ou deux phrases très courtes. Rien n'a été enregistré.`;
+}
+
+/**
+ * La signature de l'IA la plus visible (23/12, mesurée sur 275 vraies
+ * transcriptions) : 42 % de nos phrases commençaient par « Et » ou « Donc »,
+ * contre 12 % chez les créateurs, et 67 % de nos reels finissaient par « Donc… »
+ * contre 13 %. Neuf vrais textes sur dix sont sous 30 % et trois « donc ».
+ */
+export const CONNECTOR_START_MAX = 0.33;
+export const DONC_MAX = 3;
+
+export function connectorStartShare(text: string): number {
+  const starts = text.split(/[.!?…]+\s+|\n+/).map((s) => words(s)).filter((w) => w.length > 1).map((w) => w[0]);
+  return starts.length ? starts.filter((w) => w === "et" || w === "donc").length / starts.length : 0;
+}
+
+export function connectorRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
+  if (platform !== "reel" || !content || words(content).length < 60) return null;
+  const share = connectorStartShare(content);
+  if (share > CONNECTOR_START_MAX) return `Refusé : ${Math.round(share * 100)} % des phrases commencent par « Et » ou « Donc », contre 12 % dans les vraies vidéos. Commence par la personne, l'objet, l'action ou une question. Rien n'a été enregistré.`;
+  const donc = words(content).filter((w) => w === "donc").length;
+  if (donc > DONC_MAX) return `Refusé : ${donc} « donc », maximum ${DONC_MAX}. La plupart des vraies vidéos n'en ont aucun. Rien n'a été enregistré.`;
+  return null;
+}
+
+// 23/12, Emmanuel : « mec c'est Insta ». Aucun créateur ne finit un reel par
+// « parles-en à un médecin », ni ne parle de réunions d'équipe à des filles de 16
+// à 25 ans. Le conseil santé ne disparaît pas : il passe dans la légende.
+const REFERRAL = /(?<!\p{L})(?:(?:parle|parles|parler)[- ]en (?:à|avec|au)|consulte|consulter|va voir|demande(?: (?:son |l')avis)? (?:à|au)) (?:à )?(?:(?:un|une|ton|ta|le|la) )?(?:vrai |bon )?(?:professionnel|médecin|kiné|psy|diététicien|nutritionniste|gynéco|sage-femme|pharmacien)|professionnel(?:le)?s? de santé/iu;
+const OFFICE = /(?<!\p{L})(?:cheffe? d'entreprise|tes (?:employés|salariés|collaborateurs)|ton équipe de vente)(?!\p{L})/iu;
+
+export function officialToneRefusal(platform: string | null | undefined, spoken: string | null | undefined): string | null {
+  if (platform !== "reel" || !spoken) return null;
+  const text = spoken.replace(/’/g, "'");
+  const health = text.match(REFERRAL)?.[0];
+  if (health) return `Refusé : « ${health} » ne se dit pas dans un reel. Si le sujet touche vraiment à la santé (douleur, règles absentes, alimentation qui fait souffrir), mets une phrase courte d'orientation dans la légende (champ description) et finis le reel sur ta chute. Sinon, enlève-la. Rien n'a été enregistré.`;
+  const office = text.match(OFFICE)?.[0];
+  if (office) return `Refusé : « ${office} » ne parle pas à une fille de 16 à 25 ans. Prends une scène de sa vie (les cours, la famille, les copines, le téléphone, la salle). Rien n'a été enregistré.`;
+  return null;
 }
 
 // L'appel à l'action des guides et du coaching est volontairement identique partout.

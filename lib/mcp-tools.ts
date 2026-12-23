@@ -7,7 +7,7 @@ import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "
 import { claudeFormatRefusal, MISSING_POINTS_REFUSAL, REAL_SOURCE_RULE, REEL_MIX_RULE, reelLengthRefusal, readyStockRefusal, READY_SCRIPTS_CAP } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, sanitizeBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
-import { bodyRefusal, rhythmRefusal, stampRefusal } from "@/lib/script-repetition";
+import { bodyRefusal, connectorRefusal, officialToneRefusal, rhythmRefusal, stampRefusal } from "@/lib/script-repetition";
 import { findRepeatedForms, findSaturatedThemes, repeatedFormsRefusal, saturatedRefusal, subjectText } from "@/lib/saturated-themes";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { startOfTodayInParis, todayInParis } from "@/lib/dates";
@@ -18,12 +18,12 @@ import { MEAL_SLOTS } from "@/lib/nutrition-engine";
 import { DISCIPLINE_BY_KEY, bestRecords, type PerformanceEntry } from "@/lib/disciplines";
 import { cleanPositioning, positioningMarkdown, POSITIONING_KEYS, type Positioning } from "@/lib/positioning";
 import { DAILY_TOOLS, dailyToolsForRole, callDailyTool } from "@/lib/mcp-tools-daily";
-import { CONTENT_FORMAT_IDS, DEFAULT_CONTENT_FORMAT, contentFormatsToolHint, getContentFormat, isContentFormatId } from "@/lib/content-formats";
+import { CONTENT_FORMAT_IDS, DEFAULT_CONTENT_FORMAT, getContentFormat, isContentFormatId } from "@/lib/content-formats";
 import { reelVisualPromptBlock } from "@/lib/reel-visual-codes";
 import { CONTENT_TARGET_DEFS, progressByTarget, targetsFromAnswers, targetsSummary } from "@/lib/content-targets";
 import { isFilmableScript, shootingOrder } from "@/lib/shooting-session";
 import { daysLeftToFilm } from "@/lib/reel-season";
-import { WRITTEN_PLATFORMS, checkWrittenPost, defaultFormatFor, getWrittenPlatform, isFormatAllowed, isWrittenPlatform, writtenPromptRules } from "@/lib/written-content";
+import { checkWrittenPost, defaultFormatFor, getWrittenPlatform, isFormatAllowed, isWrittenPlatform, writtenPromptRules } from "@/lib/written-content";
 import { isMissingColumnError } from "@/lib/coach-ideation";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
 import { describeTracking, TRACKING_LEVEL_LABEL } from "@/lib/tracking-profile";
@@ -132,16 +132,16 @@ export const EXTRA_TOOLS: ToolDef[] = [
   {
     name: "ajouter_script",
     roles: ["coach"],
-    description: "Ajoute un script dans le Studio créatif du coach, statut « à tourner ». Claude n'écrit que du face caméra (face_cam) pour les reels et YouTube ; LinkedIn en post_texte ; plus aucun carrousel ni post ou story Instagram. " + REAL_SOURCE_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Un reel a aussi sa version Points clés (points_cles). Choisis le format de contenu (format_contenu, face_cam par défaut) et écris le contenu dans la forme de ce format, le Studio l'affiche en conséquence (dialogue, tableau B-roll, tier list...). Formes attendues : " + contentFormatsToolHint() + ". Formats permis par plateforme écrite : " + WRITTEN_PLATFORMS.map((w) => `${w.id} = ${w.formats.join(" ou ")}`).join(" ; ") + ". Un post écrit arrive dans l'onglet « Posts à publier », jamais dans la file du tournage. Règles des posts écrits : " + WRITTEN_PLATFORMS.map((w) => writtenPromptRules(w.id)).filter(Boolean).join(" ") + " Cas client et storytelling : jamais de client ni d'histoire inventés, un vrai cas (avec accord) ou le parcours du coach ; pour une histoire du quotidien, lis d'abord notes_vecues et n'utilise que ce qu'il y a dedans. Écris comme les vraies références : ouverture sur une question qui revient ou un faux problème (jamais une scène inventée), parties annoncées à l'oral, exemple chiffré refaisable, nuance, règle courte ; jamais de chapitre ni de timecode, ni de tiret cadratin ; dis adhésion (pas adhérence) et Road map.",
+    description: "Ajoute un script dans le Studio créatif du coach, statut « à tourner ». Claude n'écrit que du face caméra (face_cam) pour les reels et YouTube ; LinkedIn en post_texte ; plus aucun carrousel ni post ou story Instagram. " + REAL_SOURCE_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Un reel a aussi sa version Points clés (points_cles). Le contenu est le texte lu mot pour mot, en paragraphes courts. Un post écrit arrive dans l'onglet « Posts à publier », jamais dans la file du tournage. Règles des posts écrits : " + (writtenPromptRules("linkedin") ?? "") + " Cas client et storytelling : jamais de client ni d'histoire inventés, un vrai cas (avec accord) ou le parcours du coach ; pour une histoire du quotidien, lis d'abord notes_vecues et n'utilise que ce qu'il y a dedans. Écris comme les vraies références : ouverture sur une question qui revient ou un faux problème (jamais une scène inventée), parties annoncées à l'oral, exemple chiffré refaisable, nuance, règle courte ; jamais de chapitre ni de timecode, ni de tiret cadratin ; dis adhésion (pas adhérence) et Road map.",
     inputSchema: {
       type: "object",
       properties: {
         titre: { type: "string", description: "Reel : le titre hook à l'écran, une ligne, 3 à 7 mots, aucune ponctuation (ex. « Un kilo de plus en une nuit »). Le sujet est un vrai problème (culpabilité, perte de gras, peur de la salle, regard des autres), jamais un exercice ni une machine : c'est refusé. YouTube : moule « Tu + situation mais … ? + promesse »." },
         accroche: { type: "string", description: "La première phrase dite (ou le premier texte à l'écran)" },
         contenu: { type: "string", description: "Le script complet, dans la forme du format choisi" },
-        format_contenu: { type: "string", enum: CONTENT_FORMAT_IDS, description: "Format de contenu, face_cam par défaut" },
+        format_contenu: { type: "string", enum: ["face_cam", "post_texte"], description: "face_cam par défaut, post_texte pour LinkedIn" },
         cta: { type: "string", description: "L'appel à l'action de fin" },
-        plateforme: { type: "string", enum: ["reel", "youtube", "linkedin", "threads", "post_insta", "story_insta"], description: "reel = format court (Instagram, TikTok, Facebook), par défaut. post_insta = post Instagram (carrousel ou image_unique, légende dans description). story_insta = séquence de stories (format sequence_stories). linkedin/threads = post écrit (post_texte ou carrousel)." },
+        plateforme: { type: "string", enum: ["reel", "youtube", "linkedin"], description: "reel = format court (Instagram, TikTok, Facebook), par défaut. linkedin = post écrit." },
         description: { type: "string", description: "Légende publiée sous un post Instagram (post_insta) ou sous un reel" },
         pilier: { type: "string", description: `Reel : le format du compte, obligatoire (${REEL_SERIES.map((s) => s.label).join(", ")}). YouTube et LinkedIn : libre.` },
         points_cles: {
@@ -518,7 +518,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (policy) return text(policy);
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
-      const repeated = bodyRefusal(platform, content) ?? rhythmRefusal(platform, content);
+      const repeated = bodyRefusal(platform, content) ?? rhythmRefusal(platform, content) ?? connectorRefusal(platform, content) ?? officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n"));
       if (repeated) return text(repeated);
       const noSeries = reelSeriesRefusal(platform, args.pilier);
       if (noSeries) return text(noSeries);

@@ -12,7 +12,7 @@ import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "
 import { claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks, REEL_MIX_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
-import { bodyRefusal, rhythmRefusal, stampRefusal } from "@/lib/script-repetition";
+import { bodyRefusal, connectorRefusal, officialToneRefusal, rhythmRefusal, stampRefusal } from "@/lib/script-repetition";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { todayInParis, nowInParis } from "@/lib/dates";
 import { fuzzyScore } from "@/lib/fuzzy-search";
@@ -29,7 +29,7 @@ import { MEAL_SLOTS, planItemsFor, slotLabel } from "@/lib/nutrition-engine";
 import { searchLeadMagnets, getCoachLeadMagnets, getLeadMagnetTitleByAnyKeyword } from "@/lib/lead-magnets";
 import { ctaGuideRecap } from "@/lib/cta-keywords";
 import { isRealAccount } from "@/lib/internal-accounts";
-import { CONTENT_FORMAT_IDS, contentFormatsToolHint, getContentFormat, isContentFormatId } from "@/lib/content-formats";
+import { CONTENT_FORMAT_IDS, getContentFormat, isContentFormatId } from "@/lib/content-formats";
 import { isMissingColumnError } from "@/lib/coach-ideation";
 import { markScriptPublished, reopenPublishedScript } from "@/lib/script-publish";
 import { businessLoopText } from "@/lib/business-loop";
@@ -94,7 +94,7 @@ export const DAILY_TOOLS: ToolDef[] = [
   {
     name: "modifier_script",
     roles: ["coach"],
-    description: "Met à jour un script du Studio créatif : titre, accroche, contenu, appel à l'action, description (légende du post), version Points clés (points_cles), format de contenu (format_contenu) ou statut (a_tourner, tourne). Claude n'écrit que du face caméra pour les reels et YouTube ; aucun carrousel. " + REAL_SOURCE_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Seuls les champs donnés changent. Si tu changes de format, réécris aussi le contenu dans la forme du nouveau format : " + contentFormatsToolHint() + ".",
+    description: "Met à jour un script du Studio créatif : titre, accroche, contenu, appel à l'action, description (légende du post), version Points clés (points_cles), format de contenu (format_contenu) ou statut (a_tourner, tourne). Claude n'écrit que du face caméra pour les reels et YouTube ; aucun carrousel. " + REAL_SOURCE_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Seuls les champs donnés changent.",
     inputSchema: {
       type: "object",
       properties: {
@@ -104,7 +104,7 @@ export const DAILY_TOOLS: ToolDef[] = [
         contenu: { type: "string" },
         cta: { type: "string" },
         description: { type: "string", description: "Légende / description du post" },
-        format_contenu: { type: "string", enum: CONTENT_FORMAT_IDS, description: "Format de contenu (face_cam, clone, tier_list...)" },
+        format_contenu: { type: "string", enum: ["face_cam", "post_texte"], description: "face_cam pour un reel ou YouTube, post_texte pour LinkedIn" },
         statut: { type: "string", enum: ["a_tourner", "tourne"] },
         pilier: { type: "string", description: `Reel : le format du compte (${REEL_SERIES.map((s) => s.label).join(", ")}), à changer si le nouveau sujet n'est plus le même format.` },
         accroches_essai: { type: "array", items: { type: "string" }, description: "2 ou 3 autres accroches pour tester le même texte en reel d'essai. Obligatoire quand le titre et le contenu d'un reel changent." },
@@ -471,9 +471,11 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       if (weak.length) return text(weakHooksRefusal(weak));
       // Répétitions entre scripts, « ton corps » et phrases hachées (23/12).
       if (typeof patch.content === "string") {
-        const repeated = bodyRefusal(script.platform, patch.content) ?? rhythmRefusal(script.platform, patch.content);
+        const repeated = bodyRefusal(script.platform, patch.content) ?? rhythmRefusal(script.platform, patch.content) ?? connectorRefusal(script.platform, patch.content);
         if (repeated) return text(repeated);
       }
+      const official = officialToneRefusal(script.platform, [patch.content, patch.cta].filter((x) => typeof x === "string").join("\n"));
+      if (official) return text(official);
       if ((script.platform === "reel" || script.platform === "youtube") && (typeof patch.content === "string" || typeof patch.cta === "string")) {
         const { data: ready } = await admin.from("coach_scripts").select("content, cta").eq("coach_id", ownerId).eq("platform", script.platform).eq("status", "a_tourner").neq("id", script.id).limit(300);
         const stamp = stampRefusal([patch.content, patch.cta].filter((x) => typeof x === "string").join("\n"), ((ready ?? []) as { content: string | null; cta: string | null }[]).map((r) => `${r.content ?? ""}\n${r.cta ?? ""}`), script.platform);

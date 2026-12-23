@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bodyRefusal, findStamps, rhythmRefusal, stampRefusal, wordsPerSentence } from "../script-repetition";
+import { bodyRefusal, connectorRefusal, connectorStartShare, findStamps, officialToneRefusal, rhythmRefusal, stampRefusal, wordsPerSentence } from "../script-repetition";
 
 test("« ton corps » : une fois dans un reel, deux dans une vidéo longue", () => {
   assert.equal(bodyRefusal("reel", "Ton corps garde de l'eau après un repas salé."), null);
@@ -37,4 +37,22 @@ test("tampon YouTube : une phrase recopiée est refusée, la présentation et la
   const others = Array(3).fill("Retiens bien ça, c'est là que la plupart des filles décrochent. Moi c'est Emmanuel Santamaria Sanchéz, je suis coach sportif en ligne. Parles-en à un professionnel de santé, ton médecin par exemple.");
   assert.match(stampRefusal("Retiens bien ça, c'est là que la plupart des filles décrochent.", others, "youtube")!, /3 autres/);
   assert.equal(stampRefusal("Moi c'est Emmanuel Santamaria Sanchéz, je suis coach sportif en ligne. Parles-en à un professionnel de santé, ton médecin par exemple.", others, "youtube"), null);
+});
+
+test("reel : le renvoi vers un médecin passe dans la légende, pas à l'oral", () => {
+  assert.match(officialToneRefusal("reel", "Et si ça dure, parles-en à un médecin.")!, /légende/);
+  assert.match(officialToneRefusal("reel", "Va voir un professionnel de santé.")!, /légende/);
+  assert.match(officialToneRefusal("reel", "Comme une cheffe d’entreprise avec tes employés.")!, /sa vie/);
+  assert.equal(officialToneRefusal("reel", "Le médecin de Napoléon notait tout, et ta mère en parle encore."), null);
+  assert.equal(officialToneRefusal("youtube", "Parles-en à ton médecin."), null);
+});
+
+test("signature IA : trop de phrases en « Et » ou « Donc » est refusé", () => {
+  const ours = "Tu regardes ton téléphone le soir dans ton lit. Et là tu vois une story de ta copine. Et en fait elle est à la mer. Donc tu te dis que ta vie est nulle. ".repeat(3);
+  assert.match(connectorRefusal("reel", ours)!, /75 %/);
+  const real = "Tu regardes ton téléphone le soir dans ton lit, et là tu vois une story de ta copine. Elle est à la mer. Toi tu te dis que ta vie est nulle, alors que t'as passé une bonne journée. ".repeat(3);
+  assert.equal(connectorRefusal("reel", real), null);
+  assert.equal(connectorStartShare("Et oui. Elle rentre chez elle."), 0.5);
+  assert.match(connectorRefusal("reel", real + "Bon, donc oui, donc non, donc peut-être, donc voilà.")!, /4 « donc »/);
+  assert.equal(connectorRefusal("youtube", ours), null);
 });
