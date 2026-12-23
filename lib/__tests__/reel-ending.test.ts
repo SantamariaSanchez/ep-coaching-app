@@ -27,3 +27,12 @@ test("sans fin ou sans texte, rien ne change", () => {
   assert.equal(withSpokenEnding(body, null), body);
   assert.equal(withSpokenEnding("", ask), "");
 });
+
+test("demande de commentaire posée avant la révélation : pas répétée à la fin", () => {
+  const cta = "Commente 798 et je t'envoie la checklist de ta première séance";
+  const middle = `Quatre raisons, trois sont fausses.\n\nAvant la dernière, ${cta.toLowerCase()}.\n\n${"Et la quatrième elle est vraie parce que tout le monde a peur d'avoir l'air perdue en arrivant. ".repeat(4)}`;
+  assert.equal(withSpokenEnding(middle, cta), middle.trim());
+  assert.equal(endingIsSpoken(middle, "Commente 415 et je t'envoie la checklist de ta première séance"), false);
+  const question = "Et toi, laquelle tu te dis le plus souvent ?";
+  assert.equal(endingIsSpoken(`${question}\n\n${"Une longue suite de mots qui raconte encore autre chose pendant un moment. ".repeat(4)}`, question), false);
+});

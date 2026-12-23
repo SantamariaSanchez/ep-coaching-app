@@ -10,12 +10,31 @@ function words(s: string): string[] {
 /** Part des mots de la fin qui doivent déjà être dits dans les derniers mots du texte. */
 const ALREADY_SAID = 0.75;
 
-/** Vrai quand la fin est déjà dite, mot pour mot ou presque, en bas du texte. */
+/** Une demande de commenter un numéro ou un mot-clé (« commente 798 »). */
+const COMMENT_ASK = /[Cc]ommente[rz]?\s+(?:le\s+)?[«"“]?\s*(\d+|\p{Lu}{3,})/u;
+
+function askedCode(s: string | null | undefined): string | null {
+  return COMMENT_ASK.exec(s ?? "")?.[1] ?? null;
+}
+
+/**
+ * Vrai quand la fin est déjà dite, mot pour mot ou presque. En bas du texte,
+ * ou n'importe où pour une demande de commentaire : la poser juste avant la
+ * révélation touche celles qui seront parties à la dernière phrase.
+ */
 export function endingIsSpoken(content: string | null | undefined, cta: string | null | undefined): boolean {
   const ask = words(cta ?? "");
   if (ask.length === 0) return true;
-  const tail = new Set(words(content ?? "").slice(-(ask.length + 15)));
-  return ask.filter((w) => tail.has(w)).length / ask.length >= ALREADY_SAID;
+  const text = words(content ?? "");
+  const size = ask.length + 15;
+  const said = (window: string[]) => {
+    const seen = new Set(window);
+    return ask.filter((w) => seen.has(w)).length / ask.length >= ALREADY_SAID;
+  };
+  if (said(text.slice(-size))) return true;
+  const code = askedCode(cta);
+  if (!code || code !== askedCode(content)) return false;
+  return text.some((_, i) => said(text.slice(i, i + size)));
 }
 
 /**
