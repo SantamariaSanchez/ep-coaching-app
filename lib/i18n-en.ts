@@ -875,6 +875,8 @@ export const EN: Record<string, string> = {
   "Retirer cet exercice": "Remove this exercise",
   "Consigne du programme": "Program instructions",
   "Ta note sur cet exercice": "Your note on this exercise",
+  "Modifier ma note": "Edit my note",
+  "Ex. siège au cran 4, pieds en haut de la plateforme": "E.g. seat on notch 4, feet high on the platform",
   "Ex. variante testée, gêne à l'épaule, ressenti...": "E.g. variation tried, shoulder discomfort, feeling...",
   "Notes sur l'exercice": "Exercise notes",
   "Conseils d'exécution": "Execution advice",

@@ -15,6 +15,7 @@ import {
   RotateCw,
   AlertCircle,
   Clock3,
+  StickyNote,
   Repeat,
   MoreHorizontal,
   Pencil,
@@ -1059,6 +1060,20 @@ export default function ExerciseBlock({
             {chip("note", ex.clientNotes ? t("Ma note ✓") : t("Ma note"))}
           </div>
 
+          {/* La note écrite à une séance passée (cran du siège, prise, placement)
+              se lit sans rien ouvrir : même réglage, donc charges comparables. */}
+          {ex.clientNotes.trim() && panel !== "note" && (
+            <button
+              type="button"
+              onClick={() => setPanel("note")}
+              aria-label={`${t("Modifier ma note")} : ${ex.clientNotes.trim()}`}
+              className="w-full min-h-11 flex items-center gap-2 rounded-xl bg-(--ep-s2) px-3 py-2 text-left text-xs leading-relaxed text-(--ep-ink)/80 active:scale-[0.99] transition-transform"
+            >
+              <StickyNote size={14} className="shrink-0 text-(--ep-muted)" aria-hidden />
+              <span className="min-w-0 line-clamp-2 break-words whitespace-pre-line">{ex.clientNotes.trim()}</span>
+            </button>
+          )}
+
           {chainNextName && (
             <p className="text-[11px] font-bold text-(--ep-accent) leading-snug">
               {t("Superset : enchaîne avec")} {chainNextName}
@@ -1137,7 +1152,7 @@ export default function ExerciseBlock({
                 <textarea
                   value={ex.clientNotes}
                   onChange={(e) => onNotesChange(e.target.value)}
-                  placeholder={t("Ex. réglage du siège, gêne à l'épaule, ressenti...")}
+                  placeholder={t("Ex. siège au cran 4, pieds en haut de la plateforme")}
                   aria-label={t("Ta note sur cet exercice")}
                   rows={2}
                   className="w-full bg-(--ep-s1) border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50 resize-none"
