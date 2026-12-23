@@ -484,12 +484,15 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       }
       // La fin d'un reel est dite : elle reste dans le texte lu (lib/reel-ending.ts).
       if (script.platform === "reel" && (typeof patch.content === "string" || typeof patch.cta === "string")) {
-        const { data: cur } = await admin.from("coach_scripts").select("content, cta").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
-        const row = cur as { content?: string | null; cta?: string | null } | null;
+        const { data: cur } = await admin.from("coach_scripts").select("content, cta, bullets").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
+        const row = cur as { content?: string | null; cta?: string | null; bullets?: unknown } | null;
         const body = typeof patch.content === "string" ? patch.content : row?.content;
         const ending = patch.cta !== undefined ? (patch.cta as string | null) : row?.cta;
         const full = withSpokenEnding(body, ending, row?.cta);
         if (full) patch.content = full;
+        // Nouvelle fin sans nouveaux points clés : leur dernière ligne suit.
+        const kept = patch.bullets === undefined && typeof patch.cta === "string" ? sanitizeBullets(row?.bullets) : null;
+        if (kept) patch.bullets = { ...kept, cta: patch.cta as string };
       }
       // Sauvegarde l'ancien texte avant de le remplacer (colonne previous_version),
       // pour pouvoir revenir en arrière. Le plus ancien état reste dans `earlier_version`.
