@@ -3871,6 +3871,7 @@ export const EN: Record<string, string> = {
   "Aucun guide avec le numéro": "No guide with number",
   "Vérifie le numéro dans la vidéo.": "Check the number in the video.",
   "Pour commencer": "Start here",
+  "Aller au paiement": "Go to payment",
   "Tes séances et tes repas au même endroit": "Your workouts and meals in one place",
   "Tu notes ce que tu fais et tu vois ta progression. Gratuit pendant 60 jours.": "Log what you do and see your progress. Free for 60 days.",
   "Voir plus (": "See more (",

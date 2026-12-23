@@ -227,7 +227,7 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
       },
       {
         text: "\"Je dois réfléchir\" → Bien sûr. Réfléchir à quoi précisément, pour que je puisse t'aider à y voir plus clair maintenant plutôt que d'attendre ?",
-        note: "\"Je dois réfléchir\" est souvent une objection polie qui cache une vraie question non posée. La faire nommer permet d'y répondre tout de suite.",
+        note: "\"Je dois réfléchir\" est souvent une objection polie qui cache une vraie question non posée. La faire nommer permet d'y répondre tout de suite. Si elle veut quand même attendre, on dit oui, on fixe un jour ensemble et on envoie le récap écrit. Jamais de faux délai (« tarif garanti jusqu'à ce soir »), jamais de place limitée inventée, jamais « tu n'as que deux solutions ».",
       },
       {
         text: "\"Je dois en parler à mon/ma conjoint(e)/associé(e)\" → Complètement logique. Qu'est-ce que cette personne dirait si elle savait exactement ce que ça te coûte de rester où t'es aujourd'hui ?",

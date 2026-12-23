@@ -7,7 +7,7 @@ import Link from "next/link";
 import PasswordInput from "@/components/ui/PasswordInput";
 import { signupCoach } from "./actions";
 import { COACH_PLATFORM_PLANS, COACH_TESTER_PLAN } from "@/lib/coach-platform-plan";
-import CoachPlanCards from "@/components/coach/CoachPlanCards";
+import CoachPlanCards, { CoachPlanReassurance } from "@/components/coach/CoachPlanCards";
 
 const inputStyle: React.CSSProperties = {
   width: "100%",
@@ -199,6 +199,9 @@ export default function CoachSignupFlow() {
             ? `${t("Créer mon compte et payer")} ${paidPlan.amount} €${t("/mois")}`
             : t("Créer mon compte coach gratuit")}
       </button>
+
+      {/* Ce qui rassure se lit là où on paie, pas sur un autre écran. */}
+      {paidPlan && <CoachPlanReassurance />}
     </form>
   );
 }

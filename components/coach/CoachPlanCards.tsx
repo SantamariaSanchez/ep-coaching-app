@@ -52,7 +52,7 @@ export default function CoachPlanCards({
         const ctaInner = (
           <>
             {selected ? <Check size={16} strokeWidth={2.6} /> : null}
-            {selected ? t("Formule choisie") : t(d.ctaLabel)}
+            {selected ? t("Formule choisie") : mode === "link" ? t("Aller au paiement") : t(d.ctaLabel)}
             {!selected && <ArrowRight size={16} />}
           </>
         );

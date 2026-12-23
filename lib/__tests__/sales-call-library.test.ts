@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SALES_CALL_LIBRARY } from "../sales-call-library";
@@ -57,4 +58,15 @@ test("découverte : on fait dire à la prospecte ce qu'elle croit être la solut
   const q = SALES_CALL_LIBRARY.flatMap((c) => c.questions).find((q) => /c'est quoi la solution/.test(q.text));
   assert.ok(q);
   assert.match(q.note, /sans la corriger/);
+});
+
+test("« je dois réfléchir » laisse le droit d'attendre, sans faux délai", () => {
+  const src = readFileSync(new URL("../sales-call-library.ts", import.meta.url), "utf8");
+  assert.match(src, /Si elle veut quand même attendre, on dit oui/);
+  assert.match(src, /Jamais de faux délai/);
+});
+
+test("l'inscription coach payante montre la réassurance sous le bouton de paiement", () => {
+  const src = readFileSync(new URL("../../app/auth/coach/CoachSignupFlow.tsx", import.meta.url), "utf8");
+  assert.ok(src.indexOf("<CoachPlanReassurance") > src.indexOf("Créer mon compte et payer"));
 });
