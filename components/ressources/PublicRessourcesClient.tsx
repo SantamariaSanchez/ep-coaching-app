@@ -3,13 +3,10 @@
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Heart, Calculator, ChevronRight, Trophy, Users } from "lucide-react";
+import { Calculator, ChevronRight, Trophy, Users } from "lucide-react";
 import { createClientSupabase } from "@/lib/supabase-client";
 import type { LeadMagnetSummary } from "@/lib/lead-magnets";
-import SignupGateModal from "@/components/ressources/SignupGateModal";
 import LeadMagnetsExplorer from "@/components/ressources/LeadMagnetsExplorer";
-
-const FREE_PREVIEW_SECONDS = 60;
 
 export default function PublicRessourcesClient({
   leadMagnets,
@@ -26,77 +23,38 @@ export default function PublicRessourcesClient({
 }) {
   const tr = useT();
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
-  const [secondsLeft, setSecondsLeft] = useState(FREE_PREVIEW_SECONDS);
-  const [manualOpen, setManualOpen] = useState(false);
 
-  // Logged-in members browse freely — no timer, no gate.
+  // La lecture n'est jamais coupée : la page annonce « Gratuit, sans compte ».
+  // Un compte à rebours de 60 s puis une fenêtre sans fermeture y ont vécu
+  // jusqu'au 23/12/2026, sans amener une seule inscription.
   useEffect(() => {
     const sb = createClientSupabase();
     sb.auth.getUser().then(({ data: { user } }) => setIsLoggedIn(!!user));
   }, []);
 
-  // Pure countdown — never sets showModal directly, so it stays derived
-  // below instead of synced via a second effect.
-  useEffect(() => {
-    if (isLoggedIn !== false || secondsLeft <= 0) return;
-    const t = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
-    return () => clearTimeout(t);
-  }, [isLoggedIn, secondsLeft]);
-
-  const showModal = isLoggedIn === false && (secondsLeft <= 0 || manualOpen);
-  const showGate = isLoggedIn === false;
+  const signupCard = isLoggedIn === false && (
+    <div className="ep-card-flat" style={{ padding: 18, marginTop: 20 }}>
+      <p style={{ fontSize: 15, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 4px" }}>
+        {tr("Tes séances et tes repas au même endroit")}
+      </p>
+      <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.5, margin: "0 0 14px" }}>
+        {tr("Tu notes ce que tu fais et tu vois ta progression. Gratuit pendant 60 jours.")}
+      </p>
+      <Link href="/auth/client" className="ep-btn-primary" style={{ display: "flex", width: "100%", minHeight: 48, justifyContent: "center" }}>
+        {tr("Créer mon compte")}
+      </Link>
+    </div>
+  );
 
   return (
     <div className="page-transition" style={{ minHeight: "100vh" }}>
-      {showGate && (
-        <div
-          style={{
-            position: "sticky",
-            top: 0,
-            zIndex: 40,
-            background: "var(--ep-s1)",
-            borderBottom: "1px solid rgba(var(--ep-ink-rgb),0.08)",
-            color: "var(--ep-ink)",
-            padding: "6px 16px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 14,
-            fontSize: 13.5,
-            fontWeight: 700,
-          }}
-        >
-          <span style={{ fontVariantNumeric: "tabular-nums" }}>
-            {tr("Accès libre :")}{" "}{secondsLeft}s
-          </span>
-          <button
-            onClick={() => setManualOpen(true)}
-            style={{
-              background: "none",
-              border: "none",
-              minHeight: 44,
-              color: "var(--ep-accent)",
-              fontSize: 13.5,
-              fontWeight: 700,
-              padding: "0 4px",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: 5,
-            }}
-          >
-            <Heart size={14} />{" "}{tr("Rejoindre la communauté")}
-          </button>
-        </div>
-      )}
-
       <div className="px-6 py-8 max-w-2xl mx-auto pb-24">
         <div className="mb-6">
           <h1 className="text-3xl font-black uppercase tracking-tight">{tr("Ressources")}</h1>
         </div>
 
         {leadMagnets.length > 0 && (
-          <LeadMagnetsExplorer magnets={leadMagnets} isCoach={isCoach} initialQuery={initialQuery} />
+          <LeadMagnetsExplorer magnets={leadMagnets} isCoach={isCoach} initialQuery={initialQuery} afterStarters={signupCard} />
         )}
 
         {/* Item 18 : calculateurs publics, sans compte — même logique que les
@@ -154,8 +112,6 @@ export default function PublicRessourcesClient({
         )}
 
       </div>
-
-      {showModal && <SignupGateModal />}
     </div>
   );
 }

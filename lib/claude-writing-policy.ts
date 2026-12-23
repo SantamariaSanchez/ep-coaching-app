@@ -9,7 +9,7 @@
 // fait des vues. Les reels d'Emmanuel ne servent pas de modèle (peu de vues), et
 // un script sorti de nulle part (calcul de calories du resto) a été rejeté.
 export const REAL_SOURCE_RULE =
-  "Pars d'un passage précis d'une transcription d'un AUTRE créateur lue en entier dans Notion (reel, vidéo YouTube ou podcast) : son angle, sa structure et ses mots simples, jamais son nom. Les reels d'Emmanuel ne servent pas de modèle. Aucun calcul de calories, aucune anecdote inventée ou attribuée à Emmanuel.";
+  "Pars d'un passage précis d'une transcription d'un AUTRE créateur lue en entier dans Notion (reel, vidéo YouTube ou podcast) : son angle, sa structure et ses mots simples, jamais son nom. Les reels d'Emmanuel ne servent pas de modèle. Aucun calcul de calories, aucune anecdote inventée ou attribuée à Emmanuel. Refais toi-même chaque calcul et vérifie chaque chiffre ou étude du créateur avant de le reprendre. Garde un seul mécanisme par reel, et ouvre sur son plus petit détail concret (un point après « ok », une remarque sous une photo), pas sur le nom de la théorie.";
 
 // Répartition du stock de reels. Élargie le 22/12 (Emmanuel) : du bon contenu
 // d'abord, pas uniquement la muscu ni uniquement la cible.

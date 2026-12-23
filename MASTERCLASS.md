@@ -379,7 +379,8 @@ réels) — `RemindersView.tsx` semble être l'exception plutôt que la règle.
   minuteur de repos guidé — pas de vrai "annuler" à brancher sur Échap
   sans risquer de sauter une étape) ; `SignupGateModal.tsx` (aucun
   `onClick` sur le fond du tout — un mur d'inscription volontairement
-  non fermable, brancher Échap irait à l'encontre du choix produit).
+  non fermable, brancher Échap irait à l'encontre du choix produit ;
+  supprimé le 23/12/2026 : la page annonce « Gratuit, sans compte »).
 
 **Erreur évitée avant commit** : un `eslint-disable-next-line
 react-hooks/exhaustive-deps` ajouté par réflexe sur le premier fichier
