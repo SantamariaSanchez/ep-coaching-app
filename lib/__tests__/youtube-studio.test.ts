@@ -10,7 +10,7 @@ const filler = (n: number, seed = "mot") => Array.from({ length: n }, (_, i) => 
 function script(): string {
   return [
     "Tu fais des abdos tous les soirs et ton ventre ne part pas. Ce n'est pas un problème de volonté.",
-    `Je suis Emmanuel Santamaria Sanchéz, coach en bodybuilding natural. Dans cette vidéo, je te montre trois choses. Le guide gratuit est dans la description. Et reste jusqu'au dernier point, c'est pas celui que tu crois. ${filler(40)}`,
+    `Je suis Emmanuel Santamaria Sanchéz, coach en bodybuilding natural. Dans cette vidéo, je te montre trois choses. Le guide gratuit est dans la description. Si tu pèses 60 kilos, regarde. ${filler(40)}`,
     `Premier point : le gras ne part pas là où tu travailles. ${filler(180)} 2 kilos, 500 calories, 3 séances.`,
     `Regarde bien ce calcul. ${filler(150)} 1 800 calories sur 7 jours.`,
     `Deuxième point : le déficit décide. ${filler(180)} 10 000 pas.`,
@@ -69,8 +69,14 @@ test("aucun chapitre ni timecode dans le module (décision d'Emmanuel)", async (
 
 test("analyse : script conforme sans alerte de rétention", () => {
   const a = analyzeYoutubeScript({ content: script(), durationSec: 720 });
-  for (const id of ["hook_open", "promise", "loop_open", "resource_mid", "recap", "end_asks"]) assert.equal(a.checks.find((c) => c.id === id)!.ok, true, id);
+  for (const id of ["hook_open", "promise", "intro_direct", "time_to_value", "resource_mid", "recap", "end_asks"]) assert.equal(a.checks.find((c) => c.id === id)!.ok, true, id);
   assert.ok(a.passed >= a.total - 3);
+});
+
+test("intro : une annonce qui fait attendre est signalée, un plan récité n'est plus demandé", () => {
+  const lent = analyzeYoutubeScript({ content: script().replace("Si tu pèses 60 kilos, regarde.", "Reste jusqu'au bout, la sixième va te surprendre."), durationSec: 720 });
+  assert.equal(lent.checks.find((c) => c.id === "intro_direct")!.ok, false);
+  for (const id of ["plan", "loop_open"]) assert.equal(lent.checks.find((c) => c.id === id), undefined, id);
 });
 
 test("analyse : repère ouverture générique, vouvoiement, tiret et chapitre écrit", () => {

@@ -406,7 +406,7 @@ export interface BlueprintSegment {
 
 export interface RetentionBeat {
   atSec: number;
-  kind: "relance" | "boucle" | "rappel_ressource" | "recap";
+  kind: "relance" | "rappel_ressource" | "recap";
   idea: string;
 }
 
@@ -437,7 +437,7 @@ const RELANCE_IDEAS = [
 /**
  * Chronologie d'une vidéo longue : hook 0-30 s, promesse, plan, N parties,
  * récap, une seule suite à la fin ; avec une relance toutes les 2 à 3 minutes, la
- * boucle ouverte posée dans la promesse et refermée sur le dernier point, et
+ * première chose utile avant une minute, et
  * la ressource donnée au premier tiers.
  */
 export function buildVideoBlueprint(input: { durationMin?: number; parts?: number }): VideoBlueprint {
@@ -446,7 +446,7 @@ export function buildVideoBlueprint(input: { durationMin?: number; parts?: numbe
   const durationSec = Math.round(durationMin * 60);
   const totalWords = Math.round(durationSec * WORDS_PER_SECOND);
   const hookEnd = 30;
-  const promiseEnd = 75;
+  const promiseEnd = 60;
   const recapLen = 60;
   const endLen = 45;
   const bodyStart = promiseEnd;
@@ -456,14 +456,14 @@ export function buildVideoBlueprint(input: { durationMin?: number; parts?: numbe
 
   const segments: BlueprintSegment[] = [
     { id: "hook", label: "Hook", startSec: 0, endSec: hookEnd, words: w(0, hookEnd), note: "Une douleur précise ou une question, avec les mots du spectateur. Jamais « aujourd'hui on va parler de », jamais « salut c'est » en première phrase. La promesse du titre est tenue dans les 5 premières secondes, dite et montrée à l'image (l'aperçu muet en survol doit déjà dire de quoi parle la vidéo). Le meilleur plan de la vidéo (résultat, démonstration) apparaît ici, pas seulement plus loin." },
-    { id: "promesse", label: "Présentation, promesse et plan", startSec: hookEnd, endSec: promiseEnd, words: w(hookEnd, promiseEnd), note: "Une phrase de présentation, ce que la personne repart avec, le nombre de parties annoncées, la ressource gratuite en description, et la boucle ouverte (« reste jusqu'au dernier point »). Juste assez de contexte pour qu'elle s'y intéresse, le reste plus tard. Au moins une question laissée ouverte (une contradiction posée à voix haute, une réponse annoncée puis coupée). Ce qui rend cette vidéo différente des autres sur le sujet : le métier montré, le travail derrière, la preuve montrée tôt. Dis pour qui est la vidéo, et rassure celle qui doute (« même si t'as jamais mis un pied à la salle »). L'intro complète tient en 45 secondes au plus. Une nuance si besoin." },
+    { id: "promesse", label: "Présentation et première chose utile", startSec: hookEnd, endSec: promiseEnd, words: w(hookEnd, promiseEnd), note: "Une phrase de présentation, ce que la personne repart avec, la ressource gratuite en description. Pas de plan récité ni de « reste jusqu'au bout » : dis ce qu'elle saura faire, et donne une première chose utile avant la fin de la première minute. Juste assez de contexte pour qu'elle s'y intéresse, le reste plus tard. Au moins une question laissée ouverte (une contradiction posée à voix haute, une réponse annoncée puis coupée). Ce qui rend cette vidéo différente des autres sur le sujet : le métier montré, le travail derrière, la preuve montrée tôt. Dis pour qui est la vidéo, et rassure celle qui doute (« même si t'as jamais mis un pied à la salle »). L'intro complète tient en 45 secondes au plus. Une nuance si besoin." },
   ];
   for (let i = 0; i < parts; i++) {
     const a = Math.round(bodyStart + i * partLen);
     const b = Math.round(bodyStart + (i + 1) * partLen);
     segments.push({
       id: `partie_${i + 1}`,
-      label: i === parts - 1 ? `Partie ${i + 1} (la plus forte, celle de la boucle)` : `Partie ${i + 1}`,
+      label: i === parts - 1 ? `Partie ${i + 1} (la plus forte)` : `Partie ${i + 1}`,
       startSec: a,
       endSec: b,
       words: w(a, b),
@@ -473,16 +473,13 @@ export function buildVideoBlueprint(input: { durationMin?: number; parts?: numbe
   segments.push({ id: "recap", label: "Récapitulatif", startSec: bodyEnd, endSec: bodyEnd + recapLen, words: w(bodyEnd, bodyEnd + recapLen), note: "« Donc si je devais récapituler » : une phrase par partie, puis la phrase règle." });
   segments.push({ id: "fin", label: "Une seule suite", startSec: bodyEnd + recapLen, endSec: durationSec, words: w(bodyEnd + recapLen, durationSec), note: "Une seule direction. Si la vidéo qui suit est déjà en ligne : « Aujourd'hui t'as réglé X. Il reste Y, et je te le montre dans cette vidéo juste ici. » Sinon, le guide gratuit. L'abonnement en une phrase au plus. La question va dans le commentaire épinglé, l'audit reste dans la description." });
 
-  const beats: RetentionBeat[] = [
-    { atSec: 20, kind: "boucle", idea: "Boucle ouverte posée dans la promesse : le point que tu révèles à la fin." },
-  ];
+  const beats: RetentionBeat[] = [];
   let ri = 0;
   for (let t = bodyStart + 100; t < bodyEnd; t += 130) {
     beats.push({ atSec: t, kind: "relance", idea: RELANCE_IDEAS[ri % RELANCE_IDEAS.length] });
     ri++;
   }
   beats.push({ atSec: Math.round(durationSec / 3), kind: "rappel_ressource", idea: "Au premier tiers, là où il reste du monde et où elle te fait déjà confiance, juste après un moment de forte valeur. Tu donnes la suite logique de ce que tu viens d'expliquer : où se trouve le guide et pourquoi il sert à cet endroit précis de la vidéo, dit avec des mots propres à ce sujet." });
-  beats.push({ atSec: bodyEnd - 5, kind: "boucle", idea: "Tu refermes la boucle : « le point que je t'avais annoncé »." });
   beats.push({ atSec: bodyEnd, kind: "recap", idea: "Récap et phrase règle." });
   beats.sort((a, b) => a.atSec - b.atSec);
 
@@ -609,6 +606,7 @@ export interface ScriptAnalysis {
 }
 
 const BANNED_OPENINGS = /^(?:salut|bonjour|hello|hey|aujourd'hui|dans cette vidéo|je suis|c'est (?:emmanuel|santamaria)|bienvenue)/i;
+const INTRO_DELAY = /reste (?:bien )?jusqu'(?:au|à la)|avant de commencer|petite précision|abonne[- ]toi/i;
 const LOOP_OPEN = /reste (?:bien )?jusqu'(?:au bout|au dernier|à la dernière|au point)|reste bien|je te la montre|je te la donne au point|je te r[ée]v[èe]le|je te le montre|dans quelques (?:secondes|minutes)|dans (?:vingt|20) secondes|plus tard dans cette vid[ée]o|je t'en dis pas plus|le dernier point|celui que je t'annonce|à la fin de cette vid[ée]o|c'est pas celui que tu crois/i;
 const LOOP_CLOSE = /dont je te parlais|(?:celui|celle|point|truc|chose) que je t'ai (?:annonc|promis|parl)[ée]e?|que je t'avais annonc[ée]|comme promis|je t'avais dit|celui que je t'ai parl[ée]|le dernier point, celui/i;
 /**
@@ -686,23 +684,25 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
     add("title_opening", "L'ouverture confirme le sujet du titre dans les 30 premières secondes", hit, hit ? "" : `Le titre parle de « ${keys.slice(0, 3).join(", ")} » mais l'ouverture n'en dit rien : reprends le sujet du titre dès la première phrase.`, 10);
   }
 
-  // 1 ter. Valeur rapide : un premier élément concret avant 2 minutes (Evan, time-to-value).
+  // 1 ter. Valeur rapide : un premier élément concret avant 1 minute (Evan, time-to-value).
   const firstConcrete = paras.find((p) => CONCRETE_RE.test(p.text));
   const firstConcreteSec = firstConcrete ? Math.round(firstConcrete.startWord / WORDS_PER_SECOND) : Infinity;
-  add("time_to_value", "Un premier élément concret (chiffre, exemple) avant 2 minutes", firstConcreteSec <= 120, firstConcreteSec <= 120 ? "" : "Donne un premier exemple ou un chiffre vérifiable plus tôt : le spectateur doit sentir la valeur vite.", 8);
+  add("time_to_value", "Un premier élément concret (chiffre, exemple) avant 1 minute", firstConcreteSec <= 60, firstConcreteSec <= 60 ? "" : "Donne un premier exemple ou un chiffre vérifiable plus tôt : le spectateur doit sentir la valeur vite.", 8);
 
   // 2. Promesse + plan dans les 90 premières secondes
   const early = textBetween(0, Math.round(90 * WORDS_PER_SECOND));
   add("promise", "Promesse claire (« dans cette vidéo, je te montre... ») dans les 90 premières secondes", /dans cette vid[ée]o|l'objectif de cette vid[ée]o|voilà ce que tu vas|à la fin,? tu (?:sauras|auras)|je vais te (?:montrer|donner|dire|expliquer)|tu vas (?:comprendre|voir|repartir)/i.test(early), "Dis concrètement ce que la personne repart avec.", 10);
-  add("plan", "Plan annoncé (nombre de parties) dans les 90 premières secondes", /\b(?:deux|trois|quatre|cinq|six|sept|2|3|4|5|6|7)\s+(?:points?|choses?|raisons?|erreurs?|parties|étapes|croyances|leviers|idées|trucs?|fuites|situations)/i.test(early), "Annonce le nombre de parties : on reste quand on sait où on va.", 8);
+  // 2 ter. L'intro donne, elle n'annonce pas (méthode du 23/12) : ni plan récité,
+  // ni « reste jusqu'au bout », ni demande d'abonnement avant la première minute.
+  const intro = textBetween(0, Math.round(60 * WORDS_PER_SECOND));
+  add("intro_direct", "L'intro va droit au but", !INTRO_DELAY.test(intro), INTRO_DELAY.test(intro) ? "Enlève l'annonce qui fait attendre (« reste jusqu'au bout », « avant de commencer », « abonne-toi ») et donne la première chose utile à la place." : "", 8);
 
   // 2 bis. Pour qui : la dernière raison de partir est « c'est pas pour moi ».
   add("audience", "L'intro dit pour qui est la vidéo", AUDIENCE.test(textBetween(0, Math.round(120 * WORDS_PER_SECOND))), "Dis à qui tu parles et rassure celle qui doute (« même si t'as jamais mis un pied à la salle »).", 6);
 
-  // 3. Boucle ouverte, refermée
+  // 3. Une boucle ouverte est refermée (en ouvrir une reste facultatif)
   const openLoop = LOOP_OPEN.test(textBetween(0, wordsAt(0.3)));
   const closeLoop = LOOP_CLOSE.test(textBetween(wordsAt(0.45), words));
-  add("loop_open", "Une boucle ouverte dans le premier tiers", openLoop, "Annonce un point que tu révèles plus tard (« reste jusqu'au dernier point »).", 8);
   add("loop_close", "La boucle est refermée avant la fin", !openLoop || closeLoop, openLoop && !closeLoop ? "Tu as ouvert une boucle : referme-la (« le point que je t'avais annoncé »)." : "", 6);
 
   // 4. Ressource gratuite annoncée tôt, rappelée au milieu
