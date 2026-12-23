@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { CommunityComment, CommunityPost, CommunityPostType } from "@/utils/community";
 import RankBadge from "@/components/ui/RankBadge";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { POINTS } from "@/lib/gamification-types";
 import { saveQuestionAsNote } from "@/app/dashboard/coach/studio/actions";
 import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
@@ -249,6 +250,7 @@ function CommentsThread({
   comments,
   loading,
   onAdded,
+  onFailed,
   onAutoAnswered,
 }: {
   postId: string;
@@ -256,6 +258,7 @@ function CommentsThread({
   comments: CommunityComment[] | undefined;
   loading: boolean;
   onAdded: (comment: CommunityComment) => void;
+  onFailed: (commentId: string) => void;
   onAutoAnswered?: () => void;
 }) {
   const t = useT();
@@ -263,38 +266,43 @@ function CommentsThread({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // La réponse s'affiche tout de suite, l'envoi se fait derrière. S'il échoue,
+  // on la retire et on rend le texte à la personne.
   async function handleSend() {
-    if (!content.trim() || sending) return;
+    const text = content.trim();
+    if (!text || sending) return;
+    const pendingId = `envoi-${crypto.randomUUID()}`;
     setSending(true);
     setError(null);
+    setContent("");
+    onAdded({
+      id: pendingId,
+      post_id: postId,
+      author_id: "",
+      author_name: "Toi",
+      author_role: "client",
+      author_subscription_status: "free",
+      author_avatar_url: null,
+      author_points: null,
+      content: text,
+      created_at: new Date().toISOString(),
+    });
+    const undo = (message: string) => {
+      onFailed(pendingId);
+      setContent((current) => current || text);
+      setError(message);
+    };
     try {
       const res = await fetch(`/api/community/posts/${postId}/comments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: content.trim() }),
+        body: JSON.stringify({ content: text }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.autoAnswered) onAutoAnswered?.();
-        onAdded({
-          id: data.id,
-          post_id: postId,
-          author_id: "",
-          author_name: "Toi",
-          author_role: "client",
-          author_subscription_status: "free",
-          author_avatar_url: null,
-          author_points: null,
-          content: content.trim(),
-          created_at: new Date().toISOString(),
-        });
-        setContent("");
-      } else {
-        const json = await res.json().catch(() => null);
-        setError(json?.error ?? "L'envoi a échoué. Réessaie.");
-      }
+      const json = await res.json().catch(() => null);
+      if (!res.ok) undo(json?.error ?? "L'envoi a échoué. Réessaie.");
+      else if (json?.autoAnswered) onAutoAnswered?.();
     } catch {
-      setError("L'envoi a échoué. Vérifie ta connexion et réessaie.");
+      undo("L'envoi a échoué. Vérifie ta connexion et réessaie.");
     } finally {
       setSending(false);
     }
@@ -303,7 +311,17 @@ function CommentsThread({
   return (
     <>
       {loading && (
-        <p className="text-[10px] text-(--ep-ink)/30 mt-3">{t("Chargement des réponses...")}</p>
+        <div role="status" aria-label={t("Chargement des réponses...")}>
+          {[0, 1].map((i) => (
+            <div key={i} className="flex items-start gap-2 mt-3">
+              <Skeleton className="w-6 h-6 rounded-full flex-shrink-0" />
+              <div className="flex-1 space-y-1.5 pt-1">
+                <Skeleton className="h-2.5 w-24" />
+                <Skeleton className="h-2.5 w-3/4" />
+              </div>
+            </div>
+          ))}
+        </div>
       )}
       {comments?.map((c) => (
         <div key={c.id} className="flex items-start gap-2 mt-3">
@@ -376,6 +394,7 @@ function PostCard({
   comments,
   commentsLoading,
   onCommentAdded,
+  onCommentFailed,
   onStatusChanged,
   onDeleted,
   onReactionToggled,
@@ -390,6 +409,7 @@ function PostCard({
   comments: CommunityComment[] | undefined;
   commentsLoading: boolean;
   onCommentAdded: (comment: CommunityComment) => void;
+  onCommentFailed: (commentId: string) => void;
   onStatusChanged: (status: "open" | "answered") => void;
   onDeleted: () => void;
   onReactionToggled: (reacted: boolean, count: number) => void;
@@ -572,6 +592,7 @@ function PostCard({
               comments={comments}
               loading={commentsLoading}
               onAdded={onCommentAdded}
+              onFailed={onCommentFailed}
               onAutoAnswered={() => onStatusChanged("answered")}
             />
           )}
@@ -676,6 +697,13 @@ export default function CommunityFeed({
     );
   }
 
+  function handleCommentFailed(postId: string, commentId: string) {
+    setCommentsByPost((s) => ({ ...s, [postId]: (s[postId] ?? []).filter((c) => c.id !== commentId) }));
+    setPosts((prev) =>
+      prev.map((p) => (p.id === postId ? { ...p, comment_count: Math.max(0, p.comment_count - 1) } : p))
+    );
+  }
+
   function handleStatusChanged(postId: string, status: "open" | "answered") {
     setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, status } : p)));
   }
@@ -734,6 +762,7 @@ export default function CommunityFeed({
               comments={commentsByPost[post.id]}
               commentsLoading={loadingComments[post.id] ?? false}
               onCommentAdded={(c) => handleCommentAdded(post.id, c)}
+              onCommentFailed={(id) => handleCommentFailed(post.id, id)}
               onStatusChanged={(s) => handleStatusChanged(post.id, s)}
               onDeleted={() => handlePostDeleted(post.id)}
               onReactionToggled={(reacted, count) => handleReactionToggled(post.id, reacted, count)}
