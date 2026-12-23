@@ -27,3 +27,8 @@ test("tampon : une phrase déjà dans trois autres scripts est refusée, le CTA 
   assert.equal(stampRefusal("Et ça te fait une petite anecdote à raconter.", others), null);
   assert.equal(findStamps("Voilà, ce soir tu te couches moins bête.", others.slice(1)).length, 0);
 });
+
+test("tampon : les petits mots de liaison (« parce qu'il y a ») ne sont pas des tampons", () => {
+  const others = Array(5).fill("Tu payes plus parce qu'il y a une option.");
+  assert.equal(stampRefusal("Et en fait non, parce qu'il y a cinquante-deux semaines.", others), null);
+});

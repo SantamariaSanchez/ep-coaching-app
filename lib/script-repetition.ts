@@ -45,6 +45,11 @@ export function rhythmRefusal(platform: string | null | undefined, content: stri
 // L'appel à l'action des guides et du coaching est volontairement identique partout.
 const ALLOWED = /commente \S+ et (?:je t'envoie|on )|abonne-toi, commente|et je t'envoie le guide|envoie le guide en privé|pendant ton audit stratégique/i;
 
+// « parce qu'il y a » est dans toutes les vraies vidéos : une suite faite
+// seulement de petits mots de liaison n'est pas un tampon.
+const LINK_WORDS = new Set("parce quand dans avec pour plus alors mais donc comme cette sont était avait fait faire tout tous même juste veux peux peut dire être avoir vers sans vraiment aussi après avant".split(" "));
+const isStampable = (gram: string[]) => gram.some((w) => w.length >= 4 && !w.endsWith("'") && !LINK_WORDS.has(w));
+
 /** Suites de 5 mots de ce texte déjà collées dans plusieurs autres scripts prêts. */
 export function findStamps(text: string | null | undefined, others: string[]): { found: string; count: number }[] {
   if (!text) return [];
@@ -54,7 +59,9 @@ export function findStamps(text: string | null | undefined, others: string[]): {
   for (const sentence of own) {
     const w = words(sentence);
     for (let i = 0; i + STAMP_WORDS <= w.length; i++) {
-      const g = w.slice(i, i + STAMP_WORDS).join(" ");
+      const gram = w.slice(i, i + STAMP_WORDS);
+      if (!isStampable(gram)) continue;
+      const g = gram.join(" ");
       const count = sets.filter((s) => s.includes(` ${g} `)).length;
       if (count >= STAMP_MAX_OTHERS) {
         out.push({ found: sentence.trim(), count });
