@@ -115,7 +115,7 @@ const COACH_TABS: TabItem[] = [
     label: "Business",
     icon: Rocket,
     href: "/dashboard/coach/studio",
-    matchSegments: ["positionnement", "studio", "stats-reseaux", "formations", "admin/ventes", "admin/equipe", "business", "mon-equipe", "compta", "documents", "masterclass"],
+    matchSegments: ["positionnement", "studio", "formations", "admin/ventes", "admin/equipe", "business", "mon-equipe", "compta", "documents", "masterclass"],
   },
   {
     label: "Moi",
@@ -155,7 +155,6 @@ export const COACH_SIDEBAR: SidebarGroup[] = [
     // du quotidien.
     items: [
       { label: "Studio créatif", icon: Sparkles, segment: "studio" },
-      { label: "Ce qui marche", icon: BarChart3, segment: "stats-reseaux" },
       { label: "Appels de vente", icon: PhoneCall, segment: "admin/ventes" },
       { label: "Mes formations", icon: GraduationCap, segment: "formations" },
       { label: "Mon équipe", icon: UsersRound, segment: "mon-equipe" },

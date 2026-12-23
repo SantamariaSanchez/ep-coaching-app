@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useMemo } from "react";
 import { Plus, Trash2, ChevronUp, ChevronDown, Target, Sparkles } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -205,7 +206,7 @@ export default function QuickRoadmapForm({
             const c = PHASE_COLORS[r.type as keyof typeof PHASE_COLORS] ?? PHASE_COLORS.custom;
             return (
               <div key={r.localId} className="ep-card flex flex-wrap items-center gap-2" style={{ padding: "8px 10px", borderLeft: `3px solid ${c.solid}` }}>
-                <select
+                <Select
                   value={r.type}
                   onChange={(e) => {
                     const type = e.target.value as keyof typeof PHASE_COLORS;
@@ -220,7 +221,7 @@ export default function QuickRoadmapForm({
                       {PHASE_COLORS[k].icon} {PHASE_COLORS[k].label}
                     </option>
                   ))}
-                </select>
+                </Select>
                 <input value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} aria-label={t("Nom de la phase")} className={`${field} flex-1 min-w-[120px]`} />
                 <div className="flex items-center gap-1" role="group" aria-label={t("Durée en semaines")}>
                   <button type="button" onClick={() => setRow(i, { weeks: Math.max(1, r.weeks - 1) })} aria-label={t("Une semaine de moins")} className="w-8 h-8 rounded-lg border border-(--ep-line)/30 text-(--ep-ink)/70 font-bold">

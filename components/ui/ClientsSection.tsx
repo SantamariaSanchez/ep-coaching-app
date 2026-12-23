@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -242,7 +243,7 @@ export default function ClientsSection({
               )}
             </div>
 
-            <select
+            <Select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
               aria-label={t("Trier les clients")}
@@ -260,7 +261,7 @@ export default function ClientsSection({
               {SORTS.map((s) => (
                 <option key={s.key} value={s.key}>{s.label}</option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>

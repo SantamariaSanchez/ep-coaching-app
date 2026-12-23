@@ -104,7 +104,7 @@ export default async function CarrieresPage() {
             "Bilans, check-ins, photos et mesures de tes clients au même endroit",
             "Messagerie, agenda avec rappels, lives",
             "Plus de 1000 guides gratuits à envoyer à tes clients",
-            "Ton espace business : scripts de contenu, stats de tes réseaux",
+            "Ton espace business : scripts de contenu, notes, ventes",
           ].map((item) => (
             <li key={item} className="flex gap-2.5 text-[13px] text-(--ep-ink)/80 leading-snug">
               <Check size={15} className="text-(--ep-ok) shrink-0 mt-0.5" /> {item}

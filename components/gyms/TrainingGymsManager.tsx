@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Check, ChevronDown, Plus, Trash2, X } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
 import {
   EQUIPMENT_GROUPS,
   GYM_KIND_LABELS,
@@ -122,6 +123,7 @@ function PhotoAdder({ gymId, onDone }: { gymId: string; onDone: () => void }) {
 
 function GymCard({ gym, onChanged }: { gym: TrainingGym; onChanged: () => void }) {
   const t = useT();
+  const ask = useConfirm();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(gym.name);
   const [city, setCity] = useState(gym.city ?? "");
@@ -242,8 +244,8 @@ function GymCard({ gym, onChanged }: { gym: TrainingGym; onChanged: () => void }
           <button
             type="button"
             disabled={pending}
-            onClick={() => {
-              if (window.confirm(t("Supprimer cette salle ?"))) start(async () => { await deleteTrainingGym(gym.id); onChanged(); });
+            onClick={async () => {
+              if (await ask(t("Supprimer cette salle ?"), { confirmLabel: t("Supprimer") })) start(async () => { await deleteTrainingGym(gym.id); onChanged(); });
             }}
             className="inline-flex min-h-11 items-center gap-1.5 text-[12px] font-bold text-(--ep-bad)"
           >

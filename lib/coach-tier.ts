@@ -25,7 +25,6 @@ export const getCoachTier = cache(async function getCoachTier(userId: string): P
 /** Rubriques coach réservées à Premium (segments de /dashboard/coach). */
 export const PREMIUM_COACH_SEGMENTS = [
   "studio",
-  "stats-reseaux",
   "positionnement",
   "business",
   "masterclass",

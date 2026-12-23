@@ -146,7 +146,7 @@ export default function PositioningBuilder({ initial, hasClaudeKey }: { initial:
                 ["Son problème est urgent", "Une douleur qu'elle veut régler maintenant (un mariage, une compétition, une douleur au dos), pas un « ce serait bien »."],
                 ["Elle peut payer", "Elle a un budget et l'habitude d'investir pour elle (abonnement, vêtements, compléments)."],
                 ["Tu peux la trouver", "Elle est sur les réseaux où tu publies, avec des mots-clés et des comptes que tu peux repérer."],
-                ["Teste avant de tout changer", "Publie 2 à 3 semaines pour cette niche, regarde tes stats réseaux et tes messages, puis ajuste."],
+                ["Teste avant de tout changer", "Publie 2 à 3 semaines pour cette niche, regarde qui t'écrit et qui réserve, puis ajuste."],
               ].map(([title, body]) => (
                 <div key={title} style={{ display: "flex", gap: 8 }}>
                   <Check size={14} style={{ color: "var(--ep-ok)", flexShrink: 0, marginTop: 2 }} />
@@ -262,8 +262,8 @@ export default function PositioningBuilder({ initial, hasClaudeKey }: { initial:
           />
           <ClaudePrompt
             title={t("Écrire 5 scripts pour mon avatar")}
-            hint={t("Avec le connecteur, Claude lit aussi tes stats réseaux et range les scripts dans ton Studio.")}
-            prompt={`Voici mon positionnement de coach :\n\n${md}\n\nÉcris 5 scripts de reels de 30 à 45 secondes pour mon avatar : une accroche forte avec ses mots exacts, le développement, et une fin qui l'invite à m'écrire. Varie les piliers. Si le connecteur EP Coaching est actif, regarde d'abord mes stats réseaux (outil mes_stats_reseaux) pour t'inspirer de ce qui marche, puis ajoute chaque script dans mon Studio (outil ajouter_script).`}
+            hint={t("Avec le connecteur, Claude lit aussi les questions de tes clientes et range les scripts dans ton Studio.")}
+            prompt={`Voici mon positionnement de coach :\n\n${md}\n\nÉcris 5 scripts de reels de 30 à 45 secondes pour mon avatar : une accroche forte avec ses mots exacts, le développement, et une fin qui l'invite à m'écrire. Varie les piliers. Si le connecteur EP Coaching est actif, regarde d'abord les questions de mes clientes (outil questions_clientes), puis ajoute chaque script dans mon Studio (outil ajouter_script).`}
           />
         </section>
       )}

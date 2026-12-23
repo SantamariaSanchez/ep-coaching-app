@@ -1,6 +1,8 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, Check, ChevronDown, Link2, UserPlus, X, KeyRound, Send } from "lucide-react";
@@ -37,6 +39,7 @@ const STATUS_LABEL = { actif: "Actif", suspendu: "Suspendu", termine: "Terminé"
 
 function CopyLink({ url }: { url: string }) {
   const t = useT();
+  const toast = useToast();
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -47,7 +50,7 @@ function CopyLink({ url }: { url: string }) {
           setCopied(true);
           setTimeout(() => setCopied(false), 1800);
         } catch {
-          window.prompt("Copie ce lien :", url);
+          toast(t("Copie impossible ici. Garde le doigt sur le texte pour le sélectionner."), { error: true });
         }
       }}
       className="flex-shrink-0 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1.5 rounded-lg border border-(--ep-accent)/35 text-(--ep-ink) hover:bg-(--ep-accent)/10"
@@ -127,7 +130,7 @@ function RoleRow({
                           ? t("Nouvelle version à signer")
                           : t("Contrat pas encore signé")}
                     </span>
-                    <select
+                    <Select
                       aria-label={`Statut de l'accès de ${m.full_name}`}
                       value={m.status}
                       disabled={pending}
@@ -137,7 +140,7 @@ function RoleRow({
                       {(Object.keys(STATUS_LABEL) as (keyof typeof STATUS_LABEL)[]).map((s) => (
                         <option key={s} value={s}>{STATUS_LABEL[s]}</option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 );
               })}

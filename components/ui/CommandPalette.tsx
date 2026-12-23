@@ -176,7 +176,7 @@ export default function CommandPalette({
         .then((r) => r.json())
         .then((d) => setNoteResults(d.results ?? []))
         .catch(() => setNoteResults([]));
-      // Scripts et idées du Studio créatif (coach uniquement).
+      // Scripts du Studio créatif (coach uniquement).
       if (isCoach) {
         fetch(`/api/coach/content-search?q=${encodeURIComponent(q)}`)
           .then((r) => r.json())
@@ -223,13 +223,10 @@ export default function CommandPalette({
     })),
     // Ouvre Studio directement sur le bon onglet, le contenu mis en avant.
     ...(isCoach && q.length >= 2 ? contentResults : []).map((c) => ({
-      key: `content-${c.kind}-${c.id}`,
+      key: `content-${c.id}`,
       label: c.label,
-      sub: c.kind === "script" ? "Script" : "Idée de contenu",
-      href:
-        c.kind === "script"
-          ? `/dashboard/coach/studio?onglet=scripts&script=${c.id}`
-          : `/dashboard/coach/studio?onglet=idees&idee=${c.id}`,
+      sub: "Script",
+      href: `/dashboard/coach/studio?onglet=scripts&script=${c.id}`,
     })),
     ...shownLibraryResults.map((r) => ({
       key: r.key,

@@ -99,28 +99,6 @@ export const LIVED_FORMAT_HINTS: { platform: "instagram" | "youtube" | "linkedin
   { platform: "general", format: "journee_type", label: "Mail ou journée type" },
 ];
 
-const MARKER = "Source : ta note vécue";
-
-/** Marqueur de dédoublonnage : une note vécue ne devient idée qu'une fois. */
-export const livedSourceMarker = (noteId: string) => `${MARKER} [${noteId}]`;
-export const hasLivedMarker = (notes: string | null | undefined, noteId: string) => (notes ?? "").includes(livedSourceMarker(noteId));
-
-/**
- * Idée de contenu tirée d'une note vécue. Le titre est celui de la note, le
- * texte de la note est repris tel quel (aucune reformulation inventée), et les
- * pistes de format sont des suggestions de support, pas du contenu.
- */
-export function ideaFromLivedNote(n: LivedNoteLike): { title: string; notes: string; platform: "instagram"; content_format: "storytelling" } {
-  const body = n.body.replace(/#[\p{L}\p{N}_-]+/gu, "").replace(/\n{3,}/g, "\n\n").trim();
-  const title = (n.title || body.split("\n")[0] || "Mon vécu").replace(/^Ma semaine \d{4}-W\d{2}$/, "Mon vécu de la semaine").slice(0, 120);
-  return {
-    title,
-    notes: `${livedSourceMarker(n.id)}\n\n${body.slice(0, 4500)}\n\nÀ raconter en : ${LIVED_FORMAT_HINTS.map((h) => h.label).join(" · ")}.`,
-    platform: "instagram",
-    content_format: "storytelling",
-  };
-}
-
 /** Règles à relire avant d'écrire un script story (outil MCP + prompt). */
 export const STORY_RULES = [
   "Utilise UNIQUEMENT les faits des notes vécues ci-dessous : aucun détail, chiffre, lieu, dialogue ou résultat inventé ou « embelli ».",

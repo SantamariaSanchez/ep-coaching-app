@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useActionState, useState } from "react";
 import { ExternalLink, CheckCircle2, Camera } from "lucide-react";
@@ -44,7 +45,7 @@ function CompetitionSettings({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className={labelCls}>{t("Catégorie compétition")}</label>
-          <select aria-label={t("Catégorie compétition")}
+          <Select aria-label={t("Catégorie compétition")}
             name="competition_category"
             defaultValue={client.competition_category ?? ""}
             className={inputCls}
@@ -64,7 +65,7 @@ function CompetitionSettings({
                 </option>
               ))}
             </optgroup>
-          </select>
+          </Select>
         </div>
         <div>
           <label className={labelCls}>{t("Date de compétition")}</label>

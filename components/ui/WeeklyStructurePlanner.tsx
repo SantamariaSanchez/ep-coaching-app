@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Plus, X, CalendarDays } from "lucide-react";
 import { DAY_LABELS, type ScheduleBlock } from "@/utils/agenda";
@@ -120,7 +121,7 @@ export default function WeeklyStructurePlanner({
             {unassigned.map((d) => (
               <div key={d.localId} className="flex items-center gap-1.5 bg-(--ep-s2) border border-amber-500/25 rounded-lg px-2 py-1.5">
                 <span className="text-[10px] font-bold text-(--ep-strong)">{d.day_label || tr("Séance")}</span>
-                <select
+                <Select
                   value=""
                   onChange={(e) => e.target.value && onSetWeekday(d.localId, parseInt(e.target.value, 10))}
                   aria-label={`Placer ${d.day_label || "la séance"}`}
@@ -130,7 +131,7 @@ export default function WeeklyStructurePlanner({
                   {WEEKDAYS.map((wd) => (
                     <option key={wd} value={wd}>{DAY_LABELS[wd]}</option>
                   ))}
-                </select>
+                </Select>
                 <button
                   type="button"
                   onClick={() => onRemoveDay(d.localId)}

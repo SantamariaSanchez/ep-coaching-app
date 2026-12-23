@@ -173,23 +173,6 @@ export async function getIntentHints(userId: string, space: "coach" | "client", 
       if (!spend) return null;
       return rev ? t("{rev} € rapportés pour {spend} € (x{roas})", { rev: fr(rev), spend: fr(spend), roas: (rev / spend).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) }) : t("{spend} € dépensés, revenu à renseigner", { spend: fr(spend) });
     });
-    add("stats_organiques", async () => {
-      const { data: accounts } = await admin.from("social_accounts").select("id").eq("owner_id", userId).eq("active", true);
-      const ids2 = ((accounts ?? []) as { id: string }[]).map((a) => a.id);
-      if (!ids2.length) return null;
-      const { data } = await admin.from("social_account_daily").select("account_id, date, followers_total").in("account_id", ids2).gte("date", shiftDate(today, -8)).order("date");
-      const rows = (data ?? []) as { account_id: string; followers_total: number | null }[];
-      let delta = 0;
-      let total = 0;
-      for (const id of ids2) {
-        const s = rows.filter((r) => r.account_id === id && r.followers_total != null);
-        if (s.length) {
-          total += Number(s[s.length - 1].followers_total);
-          delta += Number(s[s.length - 1].followers_total) - Number(s[0].followers_total);
-        }
-      }
-      return total ? t("{total} abonnés, {delta} en 7 jours", { total: fr(total), delta: `${delta >= 0 ? "+" : ""}${fr(delta)}` }) : null;
-    });
     add("tournage", async () => {
       const { count } = await admin.from("coach_scripts").select("id", { count: "exact", head: true }).eq("coach_id", userId).eq("status", "a_tourner");
       return count ? t("{n} script(s) prêt(s) à tourner", { n: count }) : t("Aucun script à tourner");

@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import {
@@ -391,7 +392,7 @@ export default function CoachMailingComposer({
               <p className="text-[11px] text-(--ep-ink)/30 italic">{tr("Aucune liste Brevo trouvée sur le compte.")}</p>
             ) : (
               <div className="relative">
-                <select
+                <Select
                   value={selectedListId ?? ""}
                   onChange={(e) => setSelectedListId(parseInt(e.target.value, 10))}
                   aria-label={tr("Liste Brevo")}
@@ -402,7 +403,7 @@ export default function CoachMailingComposer({
                       {l.name} · {l.totalSubscribers}{" "}{tr("contact")}{l.totalSubscribers > 1 ? "s" : ""}
                     </option>
                   ))}
-                </select>
+                </Select>
                 <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-(--ep-ink)/30 pointer-events-none" />
               </div>
             )}

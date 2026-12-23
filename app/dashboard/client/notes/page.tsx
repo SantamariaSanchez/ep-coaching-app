@@ -8,7 +8,7 @@ import ClaudeConnect from "@/components/notes/ClaudeConnect";
 
 export const dynamic = "force-dynamic";
 
-// Notes façon Obsidian/Tana, pour tout le monde (2026-09-30).
+// Bloc-notes, pour tout le monde.
 export default async function NotesPage() {
   const user = await getUser();
   if (!user) redirect("/");

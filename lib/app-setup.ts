@@ -48,7 +48,6 @@ export type ModuleKey =
   // Coach
   | "coaching_clients"
   | "contenu"
-  | "stats_reseaux"
   | "formations_vente"
   | "lives"
   | "business"
@@ -322,7 +321,6 @@ export const COACH_QUESTIONS: SetupQuestion[] = [
       science: has(a, "science"),
       coaching_clients: has(a, "coacher"),
       contenu: has(a, "contenu"),
-      stats_reseaux: has(a, "contenu"),
       formations_vente: has(a, "formations"),
       lives: has(a, "lives"),
       business: has(a, "business"),
@@ -397,7 +395,6 @@ const MEMBER_SEGMENTS: Partial<Record<ModuleKey, string[]>> = {
 const COACH_SEGMENTS: Partial<Record<ModuleKey, string[]>> = {
   science: SCIENCE_SEGMENTS,
   contenu: ["studio", "masterclass"],
-  stats_reseaux: ["stats-reseaux"],
   lives: ["live"],
   business: ["business/pilotage", "business/ads", "admin/ventes"],
 };

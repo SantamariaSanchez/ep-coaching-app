@@ -1,11 +1,11 @@
 import Link from "next/link";
 import {
-  CalendarDays, Utensils, Dumbbell, Radio, BarChart3, Users, Clapperboard, ClipboardCheck, ShoppingBasket, Medal, ChevronRight,
-  TrendingUp, TrendingDown, Minus, MessageCircle, Eye,
+  CalendarDays, Utensils, Dumbbell, Radio, Users, Clapperboard, ClipboardCheck, ShoppingBasket, Medal, ChevronRight,
+  TrendingUp, TrendingDown, Minus, MessageCircle,
 } from "lucide-react";
 import { getT } from "@/lib/i18n-server";
 import {
-  loadAgenda, loadMeal, loadWorkout, loadLive, loadSocial, loadDesk, loadContent, loadBody, loadShopping, loadPrep,
+  loadAgenda, loadMeal, loadWorkout, loadLive, loadDesk, loadContent, loadBody, loadShopping, loadPrep,
 } from "@/lib/home-widgets";
 
 // Widgets de l'accueil (2026-10-08). Règles : une carte = une info utile
@@ -155,52 +155,6 @@ export async function LiveW({ userId, role, coachId, href }: { userId: string; r
   return (
     <Card href={href} icon={Radio} title={t("Live")} tone="#c084fc" aside={<span style={{ fontSize: 11.5, fontWeight: 800, color: l.isNow ? "var(--ep-bad)" : "rgba(var(--ep-ink-rgb),0.55)" }}>{when}</span>}>
       <span style={big}>{l.title}</span>
-    </Card>
-  );
-}
-
-// ── Stats réseaux ──────────────────────────────────────────────────────────
-function Sparkline({ values }: { values: number[] }) {
-  if (values.length < 2) return null;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const w = 96;
-  const h = 34;
-  const pts = values.map((v, i) => `${(i / (values.length - 1)) * w},${h - (max === min ? h / 2 : ((v - min) / (max - min)) * (h - 4) - 2)}`).join(" ");
-  return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden style={{ flexShrink: 0 }}>
-      <polyline points={pts} fill="none" stroke="var(--ep-accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export async function StatsW({ userId, href }: { userId: string; href: string }) {
-  const [t, s] = await Promise.all([getT(), loadSocial(userId)]);
-  if (!s) return null;
-  const up = s.delta7 > 0;
-  const Trend = s.delta7 > 0 ? TrendingUp : s.delta7 < 0 ? TrendingDown : Minus;
-  return (
-    <Card href={href} icon={BarChart3} title={t("Stats réseaux")}>
-      <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 26, fontWeight: 900, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{fr(s.followers)}</span>
-          <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 700, color: up ? "var(--ep-ok)" : s.delta7 < 0 ? "var(--ep-orange)" : "rgba(var(--ep-ink-rgb),0.5)", marginTop: 3 }}>
-            <Trend size={13} /> {s.delta7 > 0 ? "+" : ""}{fr(s.delta7)} {t("abonnés en 7 jours")}
-          </span>
-        </span>
-        <Sparkline values={s.series} />
-      </span>
-      <span style={{ ...sub, display: "flex", alignItems: "center", gap: 6 }}>
-        <Eye size={12} /> {fr(s.views7)} {t("vues cette semaine")}
-      </span>
-      {s.staleSince && (
-        <span style={{ ...sub, color: "var(--ep-warn)" }}>{t("Données du {d} : synchro à relancer", { d: new Date(`${s.staleSince}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) })}</span>
-      )}
-      {s.best && (
-        <span style={{ ...sub, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {t("Meilleur post")} : <b style={{ color: "var(--ep-ink)" }}>{fr(s.best.views)} {t("vues")}</b> · {s.best.caption}
-        </span>
-      )}
     </Card>
   );
 }

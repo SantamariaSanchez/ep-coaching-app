@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
 import { Plus, Trash2, Check, AlertCircle, Loader2 } from "lucide-react";
@@ -179,11 +180,11 @@ export default function AddRecipeForm({
 
       <div>
         <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">{t("Type de repas")}</p>
-        <select value={meal} onChange={(e) => setMeal(e.target.value as MealType)} aria-label={t("Type de repas")} className={inputCls}>
+        <Select value={meal} onChange={(e) => setMeal(e.target.value as MealType)} aria-label={t("Type de repas")} className={inputCls}>
           {Object.entries(MEAL_LABELS).map(([k, l]) => (
             <option key={k} value={k}>{l}</option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <div>
@@ -207,16 +208,16 @@ export default function AddRecipeForm({
       </div>
 
       <div className="grid grid-cols-3 gap-2">
-        <select value={temp} onChange={(e) => setTemp(e.target.value as Temp)} aria-label={t("Température")} className={inputCls}>
+        <Select value={temp} onChange={(e) => setTemp(e.target.value as Temp)} aria-label={t("Température")} className={inputCls}>
           {Object.entries(TEMP_LABELS).map(([k, l]) => (
             <option key={k} value={k}>{l}</option>
           ))}
-        </select>
-        <select value={price} onChange={(e) => setPrice(Number(e.target.value) as 1 | 2 | 3)} aria-label={t("Budget")} className={inputCls}>
+        </Select>
+        <Select value={price} onChange={(e) => setPrice(Number(e.target.value) as 1 | 2 | 3)} aria-label={t("Budget")} className={inputCls}>
           <option value={1}>€</option>
           <option value={2}>€€</option>
           <option value={3}>€€€</option>
-        </select>
+        </Select>
         <input
           type="number"
           value={prepMinutes}

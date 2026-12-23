@@ -1,11 +1,13 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useState } from "react";
 import { Copy, Check } from "lucide-react";
 
 export default function CopyField({ label, value }: { label: string; value: string }) {
   const t = useT();
+  const toast = useToast();
   const [copied, setCopied] = useState(false);
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", borderRadius: 10, background: "rgba(var(--ep-shade-rgb),0.25)", border: "1px solid rgba(var(--ep-ink-rgb),0.06)" }}>
@@ -21,7 +23,7 @@ export default function CopyField({ label, value }: { label: string; value: stri
             setCopied(true);
             setTimeout(() => setCopied(false), 1600);
           } catch {
-            window.prompt("Copie :", value);
+            toast(t("Copie impossible ici. Garde le doigt sur le texte pour le sélectionner."), { error: true });
           }
         }}
         aria-label={`Copier : ${label}`}

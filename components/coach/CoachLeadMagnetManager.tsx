@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 // Remplace l'ancien ResourceManager.tsx (upload de PDF, retiré 2026-09-02 :
 // "c'est inutile maintenant car c'est toi qui les fais"). Un coach ajoute
@@ -130,7 +131,7 @@ export default function CoachLeadMagnetManager({ ownMagnets }: { ownMagnets: Coa
             className="w-full bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/40"
           />
           <div className="flex items-center gap-2">
-            <select
+            <Select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               aria-label={t("Catégorie")}
@@ -139,7 +140,7 @@ export default function CoachLeadMagnetManager({ ownMagnets }: { ownMagnets: Coa
               {RESOURCE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
-            </select>
+            </Select>
             <div className="flex bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg p-0.5">
               <button
                 onClick={() => setFormat("guide")}

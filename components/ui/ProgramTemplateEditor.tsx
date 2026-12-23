@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -299,11 +300,11 @@ export default function ProgramTemplateEditor({
             <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
               {tr("Split")}
             </label>
-            <select aria-label={tr("Split")} value={state.type} onChange={(e) => updateMeta("type", e.target.value)} className={inputCls}>
+            <Select aria-label={tr("Split")} value={state.type} onChange={(e) => updateMeta("type", e.target.value)} className={inputCls}>
               {SPLIT_TYPES.map((t) => (
                 <option key={t} value={t}>{t}</option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
@@ -499,7 +500,7 @@ export default function ProgramTemplateEditor({
                               <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-ink)/25 block mb-0.5">
                                 {tr("Groupe musculaire")}
                               </label>
-                              <select aria-label={tr("Groupe musculaire")}
+                              <Select aria-label={tr("Groupe musculaire")}
                                 value={ex.muscle_group}
                                 onChange={(e) => updateExerciseMuscleGroup(day.localId, ex.localId, e.target.value)}
                                 className="w-full bg-(--ep-s1)/80 border border-(--ep-line)/20 rounded px-2 py-1 text-[10px] text-(--ep-strong) focus:outline-none focus:border-(--ep-line)/50 transition-colors"
@@ -508,7 +509,7 @@ export default function ProgramTemplateEditor({
                                 {MUSCLE_GROUPS.map((g) => (
                                   <option key={g} value={g}>{g}</option>
                                 ))}
-                              </select>
+                              </Select>
                             </div>
                             <div>
                               <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-ink)/25 block mb-0.5">
@@ -539,7 +540,7 @@ export default function ProgramTemplateEditor({
                               <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-ink)/25 block mb-0.5">
                                 {tr("Sous-groupe")}
                               </label>
-                              <select aria-label={tr("Sous-groupe")}
+                              <Select aria-label={tr("Sous-groupe")}
                                 value={ex.muscle_subgroup}
                                 onChange={(e) => updateExercise(day.localId, ex.localId, "muscle_subgroup", e.target.value)}
                                 className="w-full bg-(--ep-s1)/80 border border-(--ep-line)/20 rounded px-2 py-1 text-[10px] text-(--ep-strong) focus:outline-none focus:border-(--ep-line)/50 transition-colors"
@@ -548,7 +549,7 @@ export default function ProgramTemplateEditor({
                                 {MUSCLE_SUBGROUPS[ex.muscle_group as MuscleGroup].map((sg) => (
                                   <option key={sg} value={sg}>{sg}</option>
                                 ))}
-                              </select>
+                              </Select>
                             </div>
                           )}
                         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -70,7 +71,7 @@ function CreateExerciseForm({
         className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/50"
       />
       <div className="grid grid-cols-2 gap-2">
-        <select
+        <Select
           value={muscleGroup}
           onChange={(e) => setMuscleGroup(e.target.value)}
           aria-label={t("Groupe musculaire")}
@@ -81,8 +82,8 @@ function CreateExerciseForm({
               {g}
             </option>
           ))}
-        </select>
-        <select
+        </Select>
+        <Select
           value={equipment}
           onChange={(e) => setEquipment(e.target.value)}
           aria-label={t("Matériel")}
@@ -94,7 +95,7 @@ function CreateExerciseForm({
               {e}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       {error && <p className="text-xs text-red-400">{t(error)}</p>}
       <div className="flex gap-2">

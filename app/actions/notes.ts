@@ -17,6 +17,7 @@ const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": 
 function refresh() {
   revalidatePath("/dashboard/coach/notes");
   revalidatePath("/dashboard/client/notes");
+  revalidatePath("/dashboard/coach/studio");
 }
 
 async function knownTags(ownerId: string): Promise<string[]> {
@@ -71,7 +72,7 @@ export async function createCaptureAction(formData: FormData): Promise<Result> {
   const tags = parseTags(text);
   const { data, error } = await admin
     .from("notes")
-    .insert({ owner_id: guard.userId, title: deriveTitle(text) || "Capture", body: text, tags: tags.length ? tags : ["capture"], kind: "capture", attachment_path: path })
+    .insert({ owner_id: guard.userId, title: deriveTitle(text) || "Photo", body: text, tags, kind: "capture", attachment_path: path })
     .select("id")
     .single();
   if (error || !data) return { error: "Note impossible à enregistrer." };
@@ -104,11 +105,13 @@ export async function deleteNoteAction(id: string): Promise<Result> {
   const guard = await requireAuth();
   if (!guard.ok) return { error: guard.error };
   const admin = createAdminClient();
+  // L'image part après la ligne : une suppression ratée ne laisse pas une
+  // note sans sa photo.
   const { data } = await admin.from("notes").select("attachment_path").eq("id", id).eq("owner_id", guard.userId).maybeSingle();
   if (!data) return { error: "Note introuvable." };
-  if (data.attachment_path) await admin.storage.from("notes").remove([data.attachment_path as string]).catch(() => {});
   const { error } = await admin.from("notes").delete().eq("id", id).eq("owner_id", guard.userId);
   if (error) return { error: "Suppression impossible." };
+  if (data.attachment_path) await admin.storage.from("notes").remove([data.attachment_path as string]).catch(() => {});
   refresh();
   return {};
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -124,12 +125,12 @@ export default function FormationSalesPanel({
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 8 }}>
           {grantable.length > 0 && (
             <div style={{ display: "flex", gap: 6 }}>
-              <select style={input} value={who} onChange={(e) => setWho(e.target.value)} aria-label={t("Client")}>
+              <Select style={input} value={who} onChange={(e) => setWho(e.target.value)} aria-label={t("Client")}>
                 <option value="">{t("Un de mes clients")}</option>
                 {grantable.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
-              </select>
+              </Select>
               <button type="button" disabled={pending || !who} style={ghost} onClick={() => run(() => grantFormationAccessAction(formationId, { userId: who }), "Accès donné.", () => setWho(""))}>
                 <Check size={12} />
               </button>

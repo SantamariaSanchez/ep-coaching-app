@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
+import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Sparkles, Copy, Check, Trash2, ChevronDown, ChevronUp } from "lucide-react";
@@ -9,6 +10,7 @@ import { createApiTokenAction, revokeApiTokenAction } from "@/app/actions/notes"
 // Tuto + clé perso pour relier Claude (et Notion via Claude) à ses notes.
 export default function ClaudeConnect({ tokens, defaultOpen = false }: { tokens: { id: string; name: string; created_at: string; last_used_at: string | null }[]; defaultOpen?: boolean }) {
   const tr = useT();
+  const ask = useConfirm();
   const router = useRouter();
   const [open, setOpen] = useState(defaultOpen);
   const [url, setUrl] = useState<string | null>(null);
@@ -83,7 +85,7 @@ export default function ClaudeConnect({ tokens, defaultOpen = false }: { tokens:
             "Parle-lui normalement",
             <ul style={{ margin: "4px 0 0", paddingLeft: 16 }}>
               <li>{tr("« Range cette idée dans mes notes EP Coaching #reel »")}</li>
-              <li>{tr("« Importe ma page Notion Idées de contenu dans EP Coaching avec le tag #idées »")}</li>
+              <li>{tr("« Importe ma page Notion dans mes notes EP Coaching »")}</li>
               <li>{tr("« Quels sont mes chiffres de la semaine sur EP Coaching ? »")}</li>
             </ul>
           )}
@@ -99,8 +101,8 @@ export default function ClaudeConnect({ tokens, defaultOpen = false }: { tokens:
                   <button
                     type="button"
                     aria-label={tr("Supprimer la clé")}
-                    onClick={() => {
-                      if (!confirm("Supprimer cette clé ? Claude n'aura plus accès à tes notes.")) return;
+                    onClick={async () => {
+                      if (!(await ask(tr("Supprimer cette clé ? Claude n'aura plus accès à tes notes."), { confirmLabel: tr("Supprimer") }))) return;
                       start(async () => {
                         await revokeApiTokenAction(t.id);
                         router.refresh();

@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState, useTransition } from "react";
 import { ShootingMode } from "@/components/coach/ScriptFormatView";
@@ -267,11 +268,11 @@ function VideoRow({ video, status, onStatus, onPrompter }: { video: FounderVideo
                 <Film size={13} />{" "}{tr("Tourner")}
               </button>
             )}
-            <select value={status} onChange={(e) => onStatus(e.target.value as VideoStatus)} aria-label={tr("Statut de la vidéo")} style={{ ...field, width: "auto", padding: "9px 10px", fontWeight: 700 }}>
+            <Select value={status} onChange={(e) => onStatus(e.target.value as VideoStatus)} aria-label={tr("Statut de la vidéo")} style={{ ...field, width: "auto", padding: "9px 10px", fontWeight: 700 }}>
               {VIDEO_STATUSES.map((s) => (
                 <option key={s} value={s}>{STATUS_LABELS[s]}</option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div>

@@ -108,7 +108,7 @@ export const COACH_PLAN_DETAILS: Record<"standard" | "premium", CoachPlanDetails
       },
       {
         title: "Toute ta création de contenu",
-        detail: "Studio créatif, scripts et posts, ta niche et ton avatar, et tes stats réseaux reliées à tes scripts.",
+        detail: "Studio créatif, scripts et posts, tes notes, ta niche et ton avatar.",
       },
       {
         title: "Les 5 formations EP",

@@ -19,8 +19,6 @@ export interface LoopMetrics {
   writtenStock: number;
   /** Posts écrits publiés sur 7 jours. */
   writtenPublished7d: number;
-  /** Jours depuis la dernière saisie de stats réseaux (capture dans Mes stats réseaux ; null = jamais). */
-  daysSinceStatsCapture: number | null;
   /** Ouvertures des liens /g/NNN envoyés en DM, sur 7 jours. */
   guideClicks7d: number;
   /** Leads captés sur 7 jours. */
@@ -100,22 +98,6 @@ export function computeBusinessLoop(m: LoopMetrics): LoopReport {
     value: `${plural(m.writtenPublished7d, "post publié", "posts publiés")} sur 7 jours, ${m.writtenStock} prêt${m.writtenStock > 1 ? "s" : ""}`,
     tone: m.writtenPublished7d >= 5 ? "ok" : m.writtenPublished7d >= 1 ? "warn" : "bad",
     action: m.writtenPublished7d >= 5 ? null : "Publie au moins un post LinkedIn par jour depuis « Posts à publier », puis marque-le publié.",
-    owner: "emmanuel",
-  });
-
-  // Plus de synchro automatique (décision d'Emmanuel du 16/11) : les stats se
-  // saisissent par capture d'écran dans Mes stats réseaux. Une fois par
-  // semaine suffit pour savoir ce qui marche.
-  const cap = m.daysSinceStatsCapture;
-  steps.push({
-    key: "mesure",
-    label: "Stats réseaux",
-    value: cap === null ? "aucune capture saisie" : cap === 0 ? "capture saisie aujourd'hui" : `dernière capture il y a ${plural(cap, "jour", "jours")}`,
-    tone: cap !== null && cap <= 7 ? "ok" : cap !== null && cap <= 14 ? "warn" : "bad",
-    action:
-      cap !== null && cap <= 7
-        ? null
-        : "Une fois par semaine, ajoute dans Mes stats réseaux la capture d'écran des stats de tes posts de la semaine. Sans ça, impossible de savoir quels reels refaire.",
     owner: "emmanuel",
   });
 

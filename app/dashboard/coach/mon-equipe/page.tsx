@@ -33,7 +33,7 @@ import {
 export const dynamic = "force-dynamic";
 
 const UNLOCKS: Record<string, string> = {
-  independant: "Tes clients, ta marque : coaching, contenu, stats réseaux, business. Tu peux passer en mode entreprise quand tu recrutes.",
+  independant: "Tes clients, ta marque : coaching, contenu, business. Tu peux passer en mode entreprise quand tu recrutes.",
   marque: "Tu coaches pour une marque : accepte son invitation ci-dessous, elle suit tes chiffres et tu gardes tes outils.",
   avec_coach: "Binôme ou coach associé : accepte l'invitation d'un coach, vous voyez chacun ce qui vous concerne.",
   entreprise: "Tu recrutes et tu manages : coachs (avec leurs clients et chiffres), staff (setter, closer, monteur...), cockpit, messagerie, documents.",

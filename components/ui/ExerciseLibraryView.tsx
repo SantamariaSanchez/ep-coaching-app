@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useMemo, useEffect } from "react";
 import {
@@ -201,7 +202,7 @@ function ExerciseForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label className={labelCls}>{tr("Groupe musculaire")}</label>
-          <select aria-label={tr("Groupe musculaire")}
+          <Select aria-label={tr("Groupe musculaire")}
             value={muscleGroup}
             onChange={(e) => { setMuscleGroup(e.target.value); setMuscleSubgroup(""); }}
             className={inputCls}
@@ -209,55 +210,55 @@ function ExerciseForm({
             {LIBRARY_MUSCLE_GROUPS.map((g) => (
               <option key={g} value={g}>{g}</option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <label className={labelCls}>{tr("Sous-groupe (optionnel)")}</label>
-          <select aria-label={tr("Sous-groupe (optionnel)")} value={muscleSubgroup} onChange={(e) => setMuscleSubgroup(e.target.value)} className={inputCls} disabled={subgroups.length === 0}>
+          <Select aria-label={tr("Sous-groupe (optionnel)")} value={muscleSubgroup} onChange={(e) => setMuscleSubgroup(e.target.value)} className={inputCls} disabled={subgroups.length === 0}>
             <option value="">-</option>
             {subgroups.map((s) => (
               <option key={s} value={s}>{s}</option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
           <label className={labelCls}>{tr("Matériel")}</label>
-          <select aria-label={tr("Matériel")} value={equipment} onChange={(e) => setEquipment(e.target.value)} className={inputCls}>
+          <Select aria-label={tr("Matériel")} value={equipment} onChange={(e) => setEquipment(e.target.value)} className={inputCls}>
             <option value="">-</option>
             {EQUIPMENT_OPTIONS.map((e) => (
               <option key={e} value={e}>{e}</option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <label className={labelCls}>{tr("Marque de machine (optionnel)")}</label>
-          <select aria-label={tr("Marque de machine (optionnel)")} value={brand} onChange={(e) => setBrand(e.target.value)} className={inputCls}>
+          <Select aria-label={tr("Marque de machine (optionnel)")} value={brand} onChange={(e) => setBrand(e.target.value)} className={inputCls}>
             <option value="">-</option>
             {MACHINE_BRANDS.map((b) => (
               <option key={b} value={b}>{b}</option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <label className={labelCls}>{tr("Type")}</label>
-          <select aria-label={tr("Type")} value={category} onChange={(e) => setCategory(e.target.value as ExerciseCategory)} className={inputCls}>
+          <Select aria-label={tr("Type")} value={category} onChange={(e) => setCategory(e.target.value as ExerciseCategory)} className={inputCls}>
             <option value="">-</option>
             {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
               <option key={k} value={k}>{v}</option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <label className={labelCls}>{tr("Difficulté")}</label>
-          <select aria-label={tr("Difficulté")} value={difficulty} onChange={(e) => setDifficulty(e.target.value as ExerciseDifficulty)} className={inputCls}>
+          <Select aria-label={tr("Difficulté")} value={difficulty} onChange={(e) => setDifficulty(e.target.value as ExerciseDifficulty)} className={inputCls}>
             <option value="">-</option>
             {Object.entries(DIFFICULTY_LABELS).map(([k, v]) => (
               <option key={k} value={k}>{v}</option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
 
@@ -280,73 +281,73 @@ function ExerciseForm({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
               <label className={labelCls}>{tr("Position")}</label>
-              <select aria-label={tr("Position")} value={position} onChange={(e) => setPosition(e.target.value)} className={inputCls}>
+              <Select aria-label={tr("Position")} value={position} onChange={(e) => setPosition(e.target.value)} className={inputCls}>
                 <option value="">-</option>
                 {POSITION_OPTIONS.map((p) => (
                   <option key={p} value={p}>{p}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className={labelCls}>{tr("Liberté mvt")}</label>
-              <select aria-label={tr("Liberté mvt")} value={freedomOfMovement} onChange={(e) => setFreedomOfMovement(e.target.value)} className={inputCls}>
+              <Select aria-label={tr("Liberté mvt")} value={freedomOfMovement} onChange={(e) => setFreedomOfMovement(e.target.value)} className={inputCls}>
                 <option value="">-</option>
                 {QUALITATIVE_SCALE.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className={labelCls}>{tr("Uni / Bi")}</label>
-              <select aria-label={tr("Uni / Bi")} value={isUnilateral} onChange={(e) => setIsUnilateral(e.target.value as typeof isUnilateral)} className={inputCls}>
+              <Select aria-label={tr("Uni / Bi")} value={isUnilateral} onChange={(e) => setIsUnilateral(e.target.value as typeof isUnilateral)} className={inputCls}>
                 <option value="">-</option>
                 <option value="uni">{tr("Uni")}</option>
                 <option value="bi">{tr("Bi")}</option>
-              </select>
+              </Select>
             </div>
             <div>
               <label className={labelCls}>{tr("Microchargeable")}</label>
-              <select aria-label={tr("Microchargeable")} value={microloadable} onChange={(e) => setMicroloadable(e.target.value as typeof microloadable)} className={inputCls}>
+              <Select aria-label={tr("Microchargeable")} value={microloadable} onChange={(e) => setMicroloadable(e.target.value as typeof microloadable)} className={inputCls}>
                 <option value="">-</option>
                 <option value="oui">{tr("Oui")}</option>
                 <option value="non">{tr("Non")}</option>
-              </select>
+              </Select>
             </div>
             <div>
               <label className={labelCls}>{tr("Facile à répliquer")}</label>
-              <select aria-label={tr("Facile à répliquer")} value={easyToReplicate} onChange={(e) => setEasyToReplicate(e.target.value)} className={inputCls}>
+              <Select aria-label={tr("Facile à répliquer")} value={easyToReplicate} onChange={(e) => setEasyToReplicate(e.target.value)} className={inputCls}>
                 <option value="">-</option>
                 {QUALITATIVE_SCALE.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className={labelCls}>{tr("Difficulté d'apprentissage")}</label>
-              <select aria-label={tr("Difficulté d'apprentissage")} value={learningDifficulty} onChange={(e) => setLearningDifficulty(e.target.value)} className={inputCls}>
+              <Select aria-label={tr("Difficulté d'apprentissage")} value={learningDifficulty} onChange={(e) => setLearningDifficulty(e.target.value)} className={inputCls}>
                 <option value="">-</option>
                 {QUALITATIVE_SCALE.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className={labelCls}>{tr("Stabilité")}</label>
-              <select aria-label={tr("Stabilité")} value={stabilityDemand} onChange={(e) => setStabilityDemand(e.target.value)} className={inputCls}>
+              <Select aria-label={tr("Stabilité")} value={stabilityDemand} onChange={(e) => setStabilityDemand(e.target.value)} className={inputCls}>
                 <option value="">-</option>
                 {QUALITATIVE_SCALE.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className={labelCls}>{tr("Accessibilité")}</label>
-              <select aria-label={tr("Accessibilité")} value={accessibility} onChange={(e) => setAccessibility(e.target.value)} className={inputCls}>
+              <Select aria-label={tr("Accessibilité")} value={accessibility} onChange={(e) => setAccessibility(e.target.value)} className={inputCls}>
                 <option value="">-</option>
                 {QUALITATIVE_SCALE.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
         </div>

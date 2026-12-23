@@ -97,7 +97,7 @@ async function findScript(ownerId: string, ref: string): Promise<Row | null> {
   const r = ref.trim().slice(0, 200);
   if (!r) return null;
   const base = "id, title, content, duration_seconds, instagram_caption, pillar, source_reference, platform";
-  const query = (cols: string) => admin.from("coach_scripts").select(cols).eq("coach_id", ownerId).limit(500);
+  const query = (cols: string) => admin.from("coach_scripts").select(cols).eq("coach_id", ownerId).order("updated_at", { ascending: false }).limit(1000);
   const full = await query(`${base}, content_format, video_plan`);
   const data = isMissingColumnError(full.error) ? (await query(base)).data : full.data;
   const list = (data ?? []) as unknown as Row[];

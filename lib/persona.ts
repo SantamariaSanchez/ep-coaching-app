@@ -68,24 +68,24 @@ export function derivePersona(input: {
     if (coaching && (Number(String(answers.clients_count ?? "0").replace(/\D/g, "")) > 0 || answers.clients_count === "31+")) {
       return {
         key: "coach_clients", role: "coach", guided: false, learn: null, practices,
-        focus: ["clients_attention", "bilans_repondre", "message", "agenda", ...team, "ecrire", "stats_organiques", "note"],
+        focus: ["clients_attention", "bilans_repondre", "message", "agenda", ...team, "ecrire", "note"],
       };
     }
     if (content && !coaching) {
       return {
         key: "coach_createur", role: "coach", guided: false, learn: null, practices,
-        focus: ["ecrire", "tournage", "carrousel", "stats_organiques", "partager", "agenda", ...team, "note"],
+        focus: ["ecrire", "tournage", "carrousel", "partager", "agenda", ...team, "note"],
       };
     }
     if (business && !coaching) {
       return {
         key: "coach_business", role: "coach", guided: false, learn: null, practices,
-        focus: ["ads", "stats_organiques", ...team, "agenda", "ecrire", "message", "positionnement", "note"],
+        focus: ["ads", ...team, "agenda", "ecrire", "message", "positionnement", "note"],
       };
     }
     return {
       key: "coach_clients", role: "coach", guided: false, learn: null, practices,
-      focus: ["clients_attention", "message", "agenda", "ecrire", "stats_organiques", ...team, "ads", "note"],
+      focus: ["clients_attention", "message", "agenda", "ecrire", ...team, "ads", "note"],
     };
   }
 

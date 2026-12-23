@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -657,7 +658,7 @@ export function ExerciseNameField({
 
       {open && !pendingPick && (showFilters || hasActiveFilters) && (
         <div className="absolute z-20 top-full left-0 right-0 mt-1 bg-(--ep-s3) border border-(--ep-line)/40 rounded-lg shadow-xl p-2 flex gap-1.5">
-          <select
+          <Select
             value={filterGroup}
             onChange={(e) => setFilterGroup(e.target.value)}
             aria-label={tr("Filtrer par groupe musculaire")}
@@ -667,8 +668,8 @@ export function ExerciseNameField({
             {LIBRARY_MUSCLE_GROUPS.map((g) => (
               <option key={g} value={g}>{g}</option>
             ))}
-          </select>
-          <select
+          </Select>
+          <Select
             value={filterEquipment}
             onChange={(e) => setFilterEquipment(e.target.value as EquipmentType | "")}
             aria-label={tr("Filtrer par matériel")}
@@ -678,7 +679,7 @@ export function ExerciseNameField({
             {EQUIPMENT_TYPES.map((t) => (
               <option key={t} value={t}>{EQUIPMENT_TYPE_LABELS[t]}</option>
             ))}
-          </select>
+          </Select>
         </div>
       )}
 
@@ -1527,7 +1528,7 @@ export default function ProgramEditor({
             <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
               {tr("Split")}
             </label>
-            <select aria-label={tr("Split")}
+            <Select aria-label={tr("Split")}
               value={state.type}
               onChange={(e) => updateMeta("type", e.target.value)}
               className={inputCls}
@@ -1535,7 +1536,7 @@ export default function ProgramEditor({
               {SPLIT_TYPES.map((t) => (
                 <option key={t} value={t}>{t}</option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
@@ -1895,7 +1896,7 @@ export default function ProgramEditor({
                             <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-ink)/25 block mb-0.5">
                               {tr("Groupe musculaire")}
                             </label>
-                            <select aria-label={tr("Groupe musculaire")}
+                            <Select aria-label={tr("Groupe musculaire")}
                               value={ex.muscle_group}
                               onChange={(e) =>
                                 updateExerciseMuscleGroup(day.localId, ex.localId, e.target.value)
@@ -1906,7 +1907,7 @@ export default function ProgramEditor({
                               {MUSCLE_GROUPS.map((g) => (
                                 <option key={g} value={g}>{g}</option>
                               ))}
-                            </select>
+                            </Select>
                           </div>
                           <div>
                             <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-ink)/25 block mb-0.5">
@@ -1941,7 +1942,7 @@ export default function ProgramEditor({
                               <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-ink)/25 block mb-0.5">
                                 {tr("Sous-groupe")}
                               </label>
-                              <select aria-label={tr("Sous-groupe")}
+                              <Select aria-label={tr("Sous-groupe")}
                                 value={ex.muscle_subgroup}
                                 onChange={(e) =>
                                   updateExercise(
@@ -1957,7 +1958,7 @@ export default function ProgramEditor({
                                 {MUSCLE_SUBGROUPS[ex.muscle_group as MuscleGroup].map((sg) => (
                                   <option key={sg} value={sg}>{sg}</option>
                                 ))}
-                              </select>
+                              </Select>
                             </div>
                           )}
                       </div>

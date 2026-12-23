@@ -1,12 +1,16 @@
 "use client";
 
+import Select from "@/components/ui/Select";
+import ScriptTrash from "@/components/coach/ScriptTrash";
+import { CONTENT_THEMES, themeLabel, themeOf } from "@/lib/content-themes";
 import { SCRIPT_STALE_DAYS, staleDaysFor } from "@/lib/script-staleness";
 import { bulletsToText } from "@/lib/script-bullets";
 import { BulletsPanel, DraftPanel, ScriptVersionToggle, type ScriptVersionMode } from "@/components/coach/ScriptVersions";
 import { useT } from "@/components/i18n/I18nProvider";
-import { useEffect, useMemo, useState, useTransition } from "react";
-import { Plus, Trash2, Copy, Check, FileText, Lightbulb, Sparkles, Megaphone, Clapperboard, Search, ChevronDown, Camera, Send, RotateCcw, Wand2 } from "lucide-react";
-import { createScript, updateScript, deleteScript, publishScript, type ScriptDeletionReason } from "@/app/dashboard/coach/studio/actions";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { Plus, Trash2, Copy, Check, FileText, Lightbulb, Sparkles, Megaphone, Clapperboard, Search, ChevronDown, Camera, Send, Wand2 } from "lucide-react";
+import { createScript, updateScript, deleteScript, publishScript, reopenScript, type ScriptDeletionReason } from "@/app/dashboard/coach/studio/actions";
 import { saveMontageProcessAction } from "@/app/actions/app-setup";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import { CONTENT_PROMPTS, HOOK_BANK, CTA_EXAMPLES, TECHNICAL_SHEETS } from "@/lib/content-library";
@@ -15,7 +19,6 @@ import type { CoachScript, ScriptFormat, ScriptStatus } from "@/lib/coach-ideati
 import type { BusinessCanvas } from "@/lib/coach-business-canvas";
 import type { LeadTracking, SlugLeadCounts } from "@/lib/content-leads-tracking";
 import Link from "next/link";
-import { withAlpha } from "@/lib/theme-color";
 import { safeAction } from "@/lib/safe-action";
 import { checkRotation } from "@/lib/studio-rotation";
 import { cleanVideoPlan } from "@/lib/youtube-studio";
@@ -31,26 +34,9 @@ const STATUS_LABELS: Record<ScriptStatus, { label: string; color: string }> = {
   tourne: { label: "Tourné", color: "var(--ep-info)" },
   publie: { label: "Publié", color: "var(--ep-ok)" },
 };
-// Cycle de vie confirmé le 2026-09-10 : écrire (déjà géré par le formulaire/
-// les routines) → tourner → poster, et une fois posté le script est FINI
-// (voir plus bas, section "Publiés" repliée, séparée des scripts encore à
-// produire). Le retour publie -> a_tourner reste volontairement possible en
-// reclicant, comme un "rouvrir si je me suis trompé", pas un vrai 4e état.
-const STATUS_CYCLE: Record<ScriptStatus, ScriptStatus> = { a_tourner: "tourne", tourne: "publie", publie: "a_tourner" };
-const STATUS_TITLES: Record<ScriptStatus, string> = {
-  a_tourner: "Cliquer une fois tourné",
-  tourne: "Cliquer une fois posté : le script sort du Studio",
-  publie: "Terminé, cliquer pour rouvrir en cas d'erreur",
-};
-// Retour direct 2026-09-29 : "le bouton tourner à tourner et poster est trop
-// peu explicite pour qu'on sache qu'il est cliquable". L'étiquette de statut
-// reste un simple badge, et l'étape suivante devient un vrai bouton
-// d'action (verbe + icône, fond plein) : on voit tout de suite quoi taper.
-const STATUS_ACTIONS: Record<ScriptStatus, { label: string; color: string; filled: boolean }> = {
-  a_tourner: { label: "J'ai tourné", color: "var(--ep-info)", filled: true },
-  tourne: { label: "J'ai posté", color: "var(--ep-ok)", filled: true },
-  publie: { label: "Rouvrir", color: "rgba(var(--ep-ink-rgb),0.55)", filled: false },
-};
+// Cycle : à tourner, tourné, posté. Posté, le script part à la corbeille.
+const STATUS_CYCLE: Record<ScriptStatus, ScriptStatus> = { a_tourner: "tourne", tourne: "publie", publie: "tourne" };
+const STATUS_ACTIONS: Record<ScriptStatus, string> = { a_tourner: "J'ai tourné", tourne: "J'ai posté", publie: "Récupérer" };
 
 function formatDuration(seconds: number | null): string | null {
   if (!seconds) return null;
@@ -154,7 +140,6 @@ export default function IdeationScripts({
   realLeadsByScriptId,
   leadTracking,
   platforms,
-  presetStatus,
   montageProcesses,
 }: {
   /** Process de montage écrits par le coach, par format. */
@@ -162,8 +147,6 @@ export default function IdeationScripts({
   initialScripts: CoachScript[];
   /** Script à mettre en avant (lien depuis la recherche globale). */
   focusScriptId?: string;
-  /** Filtre de statut demandé depuis le parcours du Studio (clic sur « À tourner »...). */
-  presetStatus?: { value: ScriptStatus | "all"; n: number };
   canvas: BusinessCanvas | null;
   realLeadsByScriptId: Record<string, SlugLeadCounts>;
   leadTracking?: LeadTracking;
@@ -176,15 +159,10 @@ export default function IdeationScripts({
     setSeenFocus(focusScriptId);
     if (focusScriptId) setSubTab("mes-scripts");
   }
-  const [seenPreset, setSeenPreset] = useState(presetStatus?.n);
-  if (presetStatus?.n !== seenPreset) {
-    setSeenPreset(presetStatus?.n);
-    setSubTab("mes-scripts");
-  }
 
   return (
     <div>
-      <div style={{ display: "flex", gap: 6, marginBottom: 16, flexWrap: "wrap" }}>
+      <div className="no-scrollbar" style={{ display: "flex", gap: 6, marginBottom: 16, overflowX: "auto" }}>
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -192,8 +170,8 @@ export default function IdeationScripts({
             onClick={() => setSubTab(id)}
             style={{
               display: "flex", alignItems: "center", gap: 5,
-              padding: "6px 12px", borderRadius: 999,
-              fontSize: 11, fontWeight: 700,
+              flexShrink: 0, minHeight: 40, padding: "0 14px", borderRadius: 999,
+              fontSize: 13, fontWeight: 700,
               border: subTab === id ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
               background: subTab === id ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-shade-rgb),0.25)",
               color: subTab === id ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.55)",
@@ -219,7 +197,7 @@ export default function IdeationScripts({
         coûte rien. Seule la visibilité change désormais.
       */}
       <div hidden={subTab !== "mes-scripts"}>
-        <MyScripts presetStatus={presetStatus} initialScripts={initialScripts} focusScriptId={focusScriptId} realLeadsByScriptId={realLeadsByScriptId} leadTracking={leadTracking} platforms={platforms} />
+        <MyScripts initialScripts={initialScripts} focusScriptId={focusScriptId} realLeadsByScriptId={realLeadsByScriptId} leadTracking={leadTracking} platforms={platforms} />
       </div>
       <div hidden={subTab !== "prompts"}>
         <PromptLibrary canvas={canvas} />
@@ -291,8 +269,9 @@ const selectStyle: React.CSSProperties = {
   border: "1px solid rgba(var(--ep-accent-rgb),0.2)",
   borderRadius: 999,
   color: "var(--ep-ink)",
-  padding: "6px 10px",
-  fontSize: 11.5,
+  minHeight: 40,
+  padding: "0 14px",
+  fontSize: 13,
   fontWeight: 700,
   outline: "none",
   cursor: "pointer",
@@ -304,11 +283,9 @@ function MyScripts({
   realLeadsByScriptId,
   leadTracking,
   platforms,
-  presetStatus,
 }: {
   initialScripts: CoachScript[];
   focusScriptId?: string;
-  presetStatus?: { value: ScriptStatus | "all"; n: number };
   realLeadsByScriptId: Record<string, SlugLeadCounts>;
   leadTracking?: LeadTracking;
   platforms?: string[];
@@ -316,7 +293,10 @@ function MyScripts({
   const tr = useT();
   // Seules les plateformes où le coach publie (réglage "Mon appli").
   const platformOptions = Object.entries(PLATFORM_LABELS).filter(([id]) => CREATABLE.includes(id) && (id === "reel" || !platforms?.length || platforms.includes(PLATFORM_SETTING[id] ?? id)));
-  const [scripts, setScripts] = useState(initialScripts);
+  const toast = useToast();
+  const [allScripts, setScripts] = useState(initialScripts);
+  const [hidden, setHidden] = useState<Set<string>>(new Set());
+  const scripts = useMemo(() => allScripts.filter((s) => !hidden.has(s.id)), [allScripts, hidden]);
   const [seenInitial, setSeenInitial] = useState(initialScripts);
   if (initialScripts !== seenInitial) {
     setSeenInitial(initialScripts);
@@ -364,34 +344,6 @@ function MyScripts({
   // la description (instagram_caption) — jusque-là copiable seulement.
   const [captionOpenId, setCaptionOpenId] = useState<string | null>(null);
   const [captionDraft, setCaptionDraft] = useState("");
-  // Tracking de performance (2026-09-10) — édition d'un seul script à la
-  // fois, même schéma que openId/draft ci-dessus pour le contenu.
-  const [perfEditId, setPerfEditId] = useState<string | null>(null);
-  const [perfViews, setPerfViews] = useState("");
-  const [perfLikes, setPerfLikes] = useState("");
-  const [perfComments, setPerfComments] = useState("");
-  // Ajoutés le 2026-09-17 (retour direct : "like et comment et partage et
-  // save"), même schéma que les 3 champs ci-dessus.
-  const [perfShares, setPerfShares] = useState("");
-  const [perfSaves, setPerfSaves] = useState("");
-
-  // Moyenne des vues sur les scripts déjà loggés, pour repérer "au-dessus
-  // de la moyenne" automatiquement plutôt que de demander au coach de le
-  // signaler lui-même à part (ce que faisait la page Notion "Suivi
-  // Performance", jamais alimentée en pratique — voir MASTERCLASS.md Axe BJ).
-  const avgViews = useMemo(() => {
-    const withViews = scripts.filter((s): s is CoachScript & { views: number } => s.views != null);
-    if (withViews.length < 2) return null; // pas assez de données pour qu'une "moyenne" veuille dire quelque chose
-    return withViews.reduce((sum, s) => sum + s.views, 0) / withViews.length;
-  }, [scripts]);
-
-  // Retour direct 2026-09-16 ("pas juste tracker pour tracker mais analyser
-  // et réitérer") : jusqu'ici les vues/likes se logguent script par script
-  // sans jamais de vue d'ensemble semaine par semaine. Approximation
-  // assumée : `updated_at` sert de proxy pour "quand publié/mesuré" (pas de
-  // colonne `published_at` dédiée) — imprécis si un vieux script publié est
-  // retouché plus tard, mais reste le meilleur signal disponible sans
-  // migration pour une v1 de ce résumé.
   // Variété du Studio (règle anti-stagnation, lib/studio-rotation.ts) : pas
   // toujours le même format ni le même pilier.
   const rotation = useMemo(
@@ -401,108 +353,19 @@ function MyScripts({
     })),
     [scripts],
   );
-  const [weeklyPerfNow] = useState(() => Date.now());
-  const weeklyPerf = useMemo(() => {
-    const now = weeklyPerfNow;
-    const weekMs = 7 * 24 * 60 * 60 * 1000;
-    const published = scripts.filter((s) => s.status === "publie");
-    const inWindow = (s: CoachScript, start: number, end: number) => {
-      const t = new Date(s.updated_at).getTime();
-      return t >= start && t < end;
-    };
-    const thisWeek = published.filter((s) => inWindow(s, now - weekMs, now));
-    const lastWeek = published.filter((s) => inWindow(s, now - 2 * weekMs, now - weekMs));
-    if (thisWeek.length === 0 && lastWeek.length === 0) return null;
-
-    const sumViews = (list: CoachScript[]) => list.reduce((sum, s) => sum + (s.views ?? 0), 0);
-    const thisWeekViews = sumViews(thisWeek);
-    const lastWeekViews = sumViews(lastWeek);
-    const missingViews = thisWeek.filter((s) => s.views == null).length;
-    const best = [...thisWeek].filter((s) => s.views != null).sort((a, b) => b.views! - a.views!)[0] ?? null;
-
-    return { publishedCount: thisWeek.length, views: thisWeekViews, lastWeekViews, missingViews, best };
-  }, [scripts, weeklyPerfNow]);
-
-  function openPerfEdit(script: CoachScript) {
-    setPerfEditId(script.id);
-    setPerfViews(script.views != null ? String(script.views) : "");
-    setPerfLikes(script.likes != null ? String(script.likes) : "");
-    setPerfComments(script.comments_count != null ? String(script.comments_count) : "");
-    setPerfShares(script.shares != null ? String(script.shares) : "");
-    setPerfSaves(script.saves != null ? String(script.saves) : "");
-  }
-
-  function savePerf(id: string) {
-    const views = perfViews.trim() ? Number(perfViews) : null;
-    const likes = perfLikes.trim() ? Number(perfLikes) : null;
-    const commentsCount = perfComments.trim() ? Number(perfComments) : null;
-    const shares = perfShares.trim() ? Number(perfShares) : null;
-    const saves = perfSaves.trim() ? Number(perfSaves) : null;
-    if ([views, likes, commentsCount, shares, saves].some((v) => v != null && (!Number.isFinite(v) || v < 0))) {
-      setError("Chiffres invalides.");
-      return;
-    }
-    setError(null);
-    const backup = scripts;
-    setScripts((prev) => prev.map((s) => (s.id === id ? { ...s, views, likes, comments_count: commentsCount, shares, saves } : s)));
-    setPerfEditId(null);
-    startTransition(async () => {
-      const result = await safeAction(() => updateScript(id, { views, likes, commentsCount, shares, saves }));
-      if (result.error) {
-        setScripts(backup);
-        setError(result.error);
-      }
-    });
-  }
-
-  // Cycle de vie à tourner → tourné → publié (retour direct 2026-09-10) :
-  // une fois publié, le script est terminé, replié par défaut plutôt que de
-  // rester mélangé aux scripts encore à produire (voir avgViews plus haut,
-  // qui s'appuie déjà sur ce même statut).
-  const [showPublished, setShowPublished] = useState(
-    () => !!focusScriptId && initialScripts.some((s) => s.id === focusScriptId && s.status === "publie")
-  );
-
-  // Retour direct 2026-09-11 ("faut une utilité de tracking derrière pour
-  // prendre des décisions, rajoute une barre de recherche... pas au mot
-  // près") : recherche multi-mots, insensible à la casse/aux accents, sur
-  // titre+script+hook+pilier — pas une simple sous-chaîne exacte qui rate
-  // "poulet riz" si le texte dit "riz et poulet". Élargie le 2026-09-16
-  // (fuzzyMatchAny, lib/fuzzy-search.ts) pour tolérer aussi une faute de
-  // frappe/lettre manquante, pas seulement les accents/la casse.
+  // Recherche multi-mots, tolérante aux accents et aux fautes de frappe.
   const [searchQuery, setSearchQuery] = useState("");
   function matchesSearch(script: CoachScript): boolean {
     return fuzzyMatchAny([script.title, script.content, script.hook, script.pillar], searchQuery);
   }
 
-  // Retour direct 2026-09-11 ("améliore le triage, qu'on puisse filtrer
-  // genre posté/pas posté, youtube/insta, et le pilier") : trois filtres
-  // combinables avec la recherche, "tous" par défaut (aucun filtrage tant
-  // que rien n'est choisi). Le pilier est une liste ouverte (texte libre
-  // en base), donc calculée depuis les scripts réellement présents plutôt
-  // qu'une liste figée qui se périmerait.
+  // Trois filtres combinables avec la recherche : étape, plateforme, thème.
   const [statusFilter, setStatusFilter] = useState<ScriptStatus | "all">("all");
   const [platformFilter, setPlatformFilter] = useState<string | "all">("all");
-  const [pillarFilter, setPillarFilter] = useState<string | "all">("all");
-  const [formatFilter, setFormatFilter] = useState<string | "all">("all");
-  const [showFilters, setShowFilters] = useState(false);
-  // Clic sur une étape du parcours (Idées → À tourner → Tourné → Publié).
-  const [seenPreset, setSeenPreset] = useState(presetStatus?.n);
-  if (presetStatus?.n !== seenPreset) {
-    setSeenPreset(presetStatus?.n);
-    if (presetStatus) {
-      setStatusFilter(presetStatus.value);
-      setSearchQuery("");
-      setPlatformFilter("all");
-      setPillarFilter("all");
-      setFormatFilter("all");
-      if (presetStatus.value === "publie") setShowPublished(true);
-    }
-  }
-
+  const [themeFilter, setThemeFilter] = useState<string | "all">("all");
   // Lien depuis la recherche globale (?script=) : le script visé doit être
-  // visible, donc on lève recherche et filtres en cours, on déplie les
-  // publiés s'il en fait partie, puis on fait défiler jusqu'à lui.
+  // visible, donc on lève recherche et filtres en cours, puis on fait
+  // défiler jusqu'à lui.
   const [seenFocusId, setSeenFocusId] = useState(focusScriptId);
   if (focusScriptId !== seenFocusId) {
     setSeenFocusId(focusScriptId);
@@ -510,9 +373,7 @@ function MyScripts({
       setSearchQuery("");
       setStatusFilter("all");
       setPlatformFilter("all");
-      setPillarFilter("all");
-      setFormatFilter("all");
-      if (scripts.some((s) => s.id === focusScriptId && s.status === "publie")) setShowPublished(true);
+      setThemeFilter("all");
     }
   }
   useEffect(() => {
@@ -522,19 +383,14 @@ function MyScripts({
     }, 120);
     return () => clearTimeout(t);
   }, [focusScriptId]);
-  const formatOptions = useMemo(
-    () => CONTENT_FORMATS.filter((f) => scripts.some((s) => getContentFormat(s.content_format).id === f.id)),
-    [scripts]
-  );
-  const pillarOptions = useMemo(
-    () => Array.from(new Set(scripts.map((s) => s.pillar).filter((p): p is string => !!p))).sort(),
-    [scripts]
-  );
+  const toMake = useMemo(() => scripts.filter((s) => s.status !== "publie"), [scripts]);
+  const trashed = useMemo(() => scripts.filter((s) => s.status === "publie"), [scripts]);
+  const themes = useMemo(() => CONTENT_THEMES.filter((th) => toMake.some((s) => themeOf(s.pillar) === th.id)), [toMake]);
+  const usedPlatforms = useMemo(() => Object.entries(PLATFORM_LABELS).filter(([id]) => toMake.some((s) => s.platform === id)), [toMake]);
   function matchesFilters(script: CoachScript): boolean {
     if (statusFilter !== "all" && script.status !== statusFilter) return false;
     if (platformFilter !== "all" && script.platform !== platformFilter) return false;
-    if (pillarFilter !== "all" && script.pillar !== pillarFilter) return false;
-    if (formatFilter !== "all" && getContentFormat(script.content_format).id !== formatFilter) return false;
+    if (themeFilter !== "all" && themeOf(script.pillar) !== themeFilter) return false;
     return true;
   }
 
@@ -558,19 +414,9 @@ function MyScripts({
   function daysInStage(script: CoachScript): number {
     return (now - new Date(script.updated_at).getTime()) / 86400000;
   }
-  // Un filtre de statut explicite (ex. "publié" pour ne voir QUE le
-  // posté) n'a plus de sens avec le repli "publiés" — dans ce cas, une
-  // seule liste plate qui respecte le filtre, sans repli.
-  const filtered = scripts.filter(matchesSearch).filter(matchesFilters);
+  const filtered = toMake.filter(matchesSearch).filter(matchesFilters);
   // Les reels liés à une date passent devant tant qu'il est temps (lib/reel-season.ts).
-  const activeScripts = seasonFirst(
-    (statusFilter === "all" ? filtered.filter((s) => s.status !== "publie") : filtered)
-      .slice()
-      .sort((a, b) => daysInStage(b) - daysInStage(a)),
-    new Date(now)
-  );
-  const publishedScripts =
-    statusFilter === "all" ? filtered.filter((s) => s.status === "publie") : [];
+  const activeScripts = seasonFirst(filtered.slice().sort((a, b) => daysInStage(b) - daysInStage(a)), new Date(now));
 
   // File du tournage automatique : uniquement du contenu filmé (jamais
   // LinkedIn/Threads, voir WRITTEN_PLATFORMS), pas encore tourné, avec un
@@ -671,7 +517,7 @@ function MyScripts({
   // vérifié — un échec serveur laissait l'écran afficher un état faux
   // sans retour en arrière, jusqu'au prochain rechargement complet.
   function saveContent(id: string) {
-    const backup = scripts;
+    const backup = allScripts;
     setScripts((prev) => prev.map((s) => (s.id === id ? { ...s, content: draft || null } : s)));
     setOpenId(null);
     startTransition(async () => {
@@ -684,7 +530,7 @@ function MyScripts({
   }
 
   function saveCaption(id: string) {
-    const backup = scripts;
+    const backup = allScripts;
     setScripts((prev) => prev.map((s) => (s.id === id ? { ...s, instagram_caption: captionDraft || null } : s)));
     setCaptionOpenId(null);
     startTransition(async () => {
@@ -697,7 +543,7 @@ function MyScripts({
   }
 
   function changeContentFormat(id: string, contentFormat: string) {
-    const backup = scripts;
+    const backup = allScripts;
     setScripts((prev) => prev.map((s) => (s.id === id ? { ...s, content_format: contentFormat } : s)));
     startTransition(async () => {
       const result = await safeAction(() => updateScript(id, { contentFormat }));
@@ -708,21 +554,35 @@ function MyScripts({
     });
   }
 
+  function reopen(id: string, to?: "a_tourner" | "tourne") {
+    startTransition(async () => {
+      const result = await safeAction(() => reopenScript(id, to));
+      if (result.error || !result.status) {
+        toast(tr(result.error ?? "Impossible de le rouvrir, réessaie."), { error: true });
+        return;
+      }
+      const back = result.status;
+      setScripts((prev) => prev.map((s) => (s.id === id ? { ...s, status: back, updated_at: new Date().toISOString() } : s)));
+      toast(back === "tourne" ? tr("De retour dans « Tourné ».") : tr("De retour dans ta liste."));
+    });
+  }
+
   function cycleStatus(id: string, current: ScriptStatus) {
     const next = STATUS_CYCLE[current];
-    const backup = scripts;
-    // Posté = terminé : le script sort du Studio (retour direct 2026-10-08,
-    // « sinon on en aura à l'infini »), son titre reste dans l'historique
-    // pour ne jamais retraiter le même sujet.
+    const backup = allScripts;
+    // Posté : le script quitte la liste et part à la corbeille, d'où il se
+    // récupère cinq jours (lib/script-trash.ts). Le message permet d'annuler.
     if (next === "publie") {
-      if (!window.confirm(tr("Posté ? Le script sort du Studio (son sujet reste mémorisé pour ne pas le refaire)."))) return;
-      setScripts((prev) => prev.filter((s) => s.id !== id));
+      const before = backup.find((s) => s.id === id)?.status === "a_tourner" ? "a_tourner" : "tourne";
+      setScripts((prev) => prev.map((s) => (s.id === id ? { ...s, status: "publie", updated_at: new Date().toISOString() } : s)));
       startTransition(async () => {
         const result = await safeAction(() => publishScript(id));
         if (result.error) {
           setScripts(backup);
-          setError(result.error);
+          toast(tr(result.error), { error: true });
+          return;
         }
+        toast(tr("Publié. Récupérable 5 jours dans la corbeille."), { onAction: () => reopen(id, before) });
       });
       return;
     }
@@ -736,23 +596,40 @@ function MyScripts({
     });
   }
 
+  // Supprimé à l'écran tout de suite, en base quand « Annuler » a disparu.
+  const pendingDeletes = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; run: () => void }>());
+  useEffect(() => {
+    const waiting = pendingDeletes.current;
+    return () => {
+      for (const { timer, run } of waiting.values()) {
+        clearTimeout(timer);
+        run();
+      }
+      waiting.clear();
+    };
+  }, []);
+
   function remove(id: string, reason: ScriptDeletionReason, detail?: string) {
-    const idx = scripts.findIndex((s) => s.id === id);
-    const backup = scripts[idx];
-    setScripts((prev) => prev.filter((s) => s.id !== id));
+    setHidden((h) => new Set(h).add(id));
+    const show = () => setHidden((h) => new Set([...h].filter((x) => x !== id)));
     if (openId === id) setOpenId(null);
     setDeleteTarget(null);
     setDeleteDetail("");
-    startTransition(async () => {
-      const result = await safeAction(() => deleteScript(id, reason, detail));
-      if (result.error && backup) {
-        setScripts((prev) => {
-          const next = [...prev];
-          next.splice(Math.min(idx, next.length), 0, backup);
-          return next;
-        });
-        setError(result.error);
-      }
+    const run = () => {
+      pendingDeletes.current.delete(id);
+      void safeAction(() => deleteScript(id, reason, detail)).then((result) => {
+        if (!result.error) return;
+        show();
+        toast(tr(result.error), { error: true });
+      });
+    };
+    pendingDeletes.current.set(id, { timer: setTimeout(run, 8000), run });
+    toast(tr("Script supprimé."), {
+      onAction: () => {
+        clearTimeout(pendingDeletes.current.get(id)?.timer);
+        pendingDeletes.current.delete(id);
+        show();
+      },
     });
   }
 
@@ -848,7 +725,7 @@ function MyScripts({
                 {f === "court" ? tr("Court") : tr("Long")}
               </button>
             ))}
-            <select
+            <Select
               value={newPlatform}
               onChange={(e) => {
                 setNewPlatform(e.target.value);
@@ -860,7 +737,7 @@ function MyScripts({
               {(platformOptions.length ? platformOptions : Object.entries(PLATFORM_LABELS)).map(([id, { label }]) => (
                 <option key={id} value={id}>{label}</option>
               ))}
-            </select>
+            </Select>
           </div>
           {error && <p style={{ color: "#fb7185", fontSize: 12, marginTop: 8 }}>{tr(error)}</p>}
           <button
@@ -890,145 +767,59 @@ function MyScripts({
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={tr("Rechercher un script (titre, texte, hook, pilier)")}
+              placeholder={tr("Rechercher un script")}
               aria-label={tr("Rechercher un script")}
               style={{ ...inputStyle, paddingLeft: 34 }}
             />
           </div>
 
-          {/* Retour direct 2026-09-11 : filtres combinables statut/
-              plateforme/pilier, en plus de la recherche — trois listes
-              déroulantes plutôt que des rangées de pills (le pilier est une
-              liste ouverte qui peut grossir, des pills deviendraient vite
-              illisibles). */}
-          <button
-            type="button"
-            onClick={() => setShowFilters((v) => !v)}
-            aria-expanded={showFilters}
-            className="md:hidden"
-            style={{ marginBottom: 10, fontSize: 11.5, fontWeight: 700, background: "none", border: "none", padding: 0, cursor: "pointer", color: "rgba(var(--ep-ink-rgb),0.55)" }}
-          >
-            {showFilters ? "▾" : "▸"} {tr("Filtres")}
-            {(statusFilter !== "all" || platformFilter !== "all" || pillarFilter !== "all" || formatFilter !== "all") ? " •" : ""}
-          </button>
-          <div className={showFilters ? "flex" : "hidden md:flex"} style={{ gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as ScriptStatus | "all")}
-              aria-label={tr("Filtrer par statut")}
-              style={selectStyle}
-            >
-              <option value="all">{tr("Tous les statuts")}</option>
-              <option value="a_tourner">{tr("À tourner")}</option>
-              <option value="tourne">{tr("Tourné")}</option>
-              <option value="publie">{tr("Publié")}</option>
-            </select>
-            <select
-              value={platformFilter}
-              onChange={(e) => setPlatformFilter(e.target.value)}
-              aria-label={tr("Filtrer par plateforme")}
-              style={selectStyle}
-            >
-              <option value="all">{tr("Toutes plateformes")}</option>
-              {Object.entries(PLATFORM_LABELS).filter(([id]) => scripts.some((sc) => sc.platform === id)).map(([id, { label }]) => (
-                <option key={id} value={id}>{label}</option>
-              ))}
-            </select>
-            {formatOptions.length > 1 && (
-              <select
-                value={formatFilter}
-                onChange={(e) => setFormatFilter(e.target.value)}
-                aria-label={tr("Filtrer par format")}
-                style={selectStyle}
-              >
-                <option value="all">{tr("Tous les formats")}</option>
-                {formatOptions.map((f) => (
-                  <option key={f.id} value={f.id}>{tr(f.label)}</option>
-                ))}
-              </select>
-            )}
-            {pillarOptions.length > 0 && (
-              <select
-                value={pillarFilter}
-                onChange={(e) => setPillarFilter(e.target.value)}
-                aria-label={tr("Filtrer par pilier")}
-                style={selectStyle}
-              >
-                <option value="all">{tr("Tous les piliers")}</option>
-                {pillarOptions.map((p) => (
-                  <option key={p} value={p}>{p}</option>
-                ))}
-              </select>
-            )}
-            {(statusFilter !== "all" || platformFilter !== "all" || pillarFilter !== "all" || formatFilter !== "all") && (
-              <button
-                type="button"
-                onClick={() => { setStatusFilter("all"); setPlatformFilter("all"); setPillarFilter("all"); setFormatFilter("all"); }}
-                style={{ fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.4)", background: "none", border: "none", cursor: "pointer", padding: "0 4px" }}
-              >
-                {tr("Réinitialiser")}
-              </button>
-            )}
+          <div role="group" aria-label={tr("Étape")} style={{ display: "flex", gap: 2, padding: 3, borderRadius: 14, background: "rgba(var(--ep-ink-rgb),0.06)", marginBottom: 10 }}>
+            {([["all", "Tout"], ["a_tourner", "À tourner"], ["tourne", "Tourné"]] as const).map(([id, label]) => {
+              const on = statusFilter === id;
+              const n = id === "all" ? toMake.length : toMake.filter((s) => s.status === id).length;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setStatusFilter(id)}
+                  style={{
+                    flex: 1, minHeight: 40, borderRadius: 11, border: "none", cursor: "pointer", fontSize: 13.5, fontWeight: on ? 800 : 600, whiteSpace: "nowrap",
+                    background: on ? "var(--ep-s2)" : "transparent", color: on ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.55)",
+                    boxShadow: on ? "0 1px 4px rgba(0,0,0,0.25)" : "none",
+                  }}
+                >
+                  {tr(label)} <span style={{ fontWeight: 600, opacity: 0.6, fontVariantNumeric: "tabular-nums" }}>{n}</span>
+                </button>
+              );
+            })}
           </div>
-
-          {activeScripts.length === 0 && publishedScripts.length === 0 ? (
-            <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-10 text-center mb-3">
-              <p className="text-sm text-(--ep-ink)/35">
-                {searchQuery.trim().length > 0
-                  ? <>{tr("Aucun script ne correspond à \"")}{searchQuery}&quot;.</>
-                  : tr("Aucun script ne correspond à ces filtres.")}
-              </p>
-            </div>
-          ) : (
-          <>
-          {/* Cycle de vie (retour direct 2026-09-10) : écrire → tourner →
-              poster, et une fois posté le script est FINI — il ne doit plus
-              se mélanger visuellement avec ceux encore à produire. Séparés
-              en deux groupes plutôt qu'une seule liste plate qui grossit vite
-              (5 reels/jour + 1 YouTube/jour, voir Axe BJ) : "publiés" replié
-              par défaut, pas supprimé (le tracking de performance juste en
-              dessous reste consultable dedans). Retour direct 2026-09-11 :
-              triés par ancienneté dans l'étape actuelle (le plus en retard
-              en premier), pas par date de création — pour vraiment faire
-              remonter ce qui traîne et débloquer le pipeline. */}
-          {activeScripts.length === 0 && publishedScripts.length > 0 ? (
-            <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-10 text-center mb-3">
-              <p className="text-sm text-(--ep-ink)/35">{tr("Tout est posté, rien en attente.")}</p>
-            </div>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {activeScripts.map(renderScript)}
-            </div>
-          )}
-
-          {publishedScripts.length > 0 && (
-            <div style={{ marginTop: 18 }}>
-              <button
-                type="button"
-                onClick={() => setShowPublished((v) => !v)}
-                style={{
-                  display: "flex", alignItems: "center", gap: 6, width: "100%",
-                  background: "none", border: "none", cursor: "pointer", padding: "8px 0",
-                  borderTop: "1px solid rgba(var(--ep-ink-rgb),0.08)",
-                }}
-              >
-                <Check size={12} style={{ color: "var(--ep-ok)" }} strokeWidth={3} />
-                <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", color: "rgba(var(--ep-ink-rgb),0.4)" }}>
-                  {tr("Publiés, terminés (")}{publishedScripts.length})
-                </span>
-                <ChevronDown
-                  size={13}
-                  style={{ color: "rgba(var(--ep-ink-rgb),0.3)", marginLeft: "auto", transform: showPublished ? "rotate(180deg)" : "none", transition: "transform 160ms ease" }}
-                />
-              </button>
-              {showPublished && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 10 }}>
-                  {publishedScripts.map(renderScript)}
-                </div>
+          {(usedPlatforms.length > 1 || themes.length > 1) && (
+            <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+              {usedPlatforms.length > 1 && (
+                <Select value={platformFilter} onChange={(e) => setPlatformFilter(e.target.value)} title={tr("Plateforme")} aria-label={tr("Filtrer par plateforme")} style={selectStyle}>
+                  <option value="all">{tr("Toutes plateformes")}</option>
+                  {usedPlatforms.map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
+                </Select>
+              )}
+              {themes.length > 1 && (
+                <Select value={themeFilter} onChange={(e) => setThemeFilter(e.target.value)} title={tr("Thème")} aria-label={tr("Filtrer par thème")} style={selectStyle}>
+                  <option value="all">{tr("Tous les thèmes")}</option>
+                  {themes.map((th) => <option key={th.id} value={th.id}>{tr(th.label)}</option>)}
+                </Select>
               )}
             </div>
           )}
-          {/* Variété et performance sous la liste (2026-11-15, « trop de scroll
+
+          {activeScripts.length === 0 ? (
+            <p style={{ margin: 0, padding: "36px 12px", textAlign: "center", fontSize: 14, color: "rgba(var(--ep-ink-rgb),0.5)" }}>
+              {searchQuery.trim() || statusFilter !== "all" || platformFilter !== "all" || themeFilter !== "all" ? tr("Aucun script ne correspond.") : tr("Tout est posté, rien en attente.")}
+            </p>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>{activeScripts.map(renderScript)}</div>
+          )}
+          <ScriptTrash items={trashed} onRestore={(s) => reopen(s.id)} />
+          {/* Variété sous la liste (2026-11-15, « trop de scroll
               pour l'essentiel ») : les scripts d'abord. */}
           <div style={{ marginTop: 16 }}>
           {rotation.length > 0 && (
@@ -1050,52 +841,7 @@ function MyScripts({
               </ul>
             </FoldCard>
           )}
-          {weeklyPerf && (
-            <FoldCard
-              title={tr("Performance de la semaine")}
-              summary={`${weeklyPerf.publishedCount} ${tr("publié")}${weeklyPerf.publishedCount > 1 ? "s" : ""} · ${weeklyPerf.views.toLocaleString("fr-FR")} ${tr("vues")}`}
-              warn={weeklyPerf.missingViews > 0}
-              defaultOpen={false}
-            >
-              <div style={{ display: "flex", gap: 20, flexWrap: "wrap", marginBottom: weeklyPerf.missingViews > 0 ? 8 : 0 }}>
-                <div>
-                  <p style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "var(--ep-ink)" }}>{weeklyPerf.publishedCount}</p>
-                  <p style={{ margin: 0, fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.4)" }}>{tr("publié")}{weeklyPerf.publishedCount > 1 ? "s" : ""}{" "}{tr("cette semaine")}</p>
-                </div>
-                <div>
-                  <p style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "var(--ep-ink)" }}>
-                    {weeklyPerf.views.toLocaleString("fr-FR")}
-                    {weeklyPerf.lastWeekViews > 0 && (
-                      <span style={{ fontSize: 12, fontWeight: 700, marginLeft: 6, color: weeklyPerf.views >= weeklyPerf.lastWeekViews ? "var(--ep-ok)" : "var(--ep-bad)" }}>
-                        {weeklyPerf.views >= weeklyPerf.lastWeekViews ? "▲" : "▼"}{" "}
-                        {Math.abs(Math.round(((weeklyPerf.views - weeklyPerf.lastWeekViews) / weeklyPerf.lastWeekViews) * 100))}%
-                      </span>
-                    )}
-                  </p>
-                  <p style={{ margin: 0, fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
-                    {tr("vues loguées")}{" "}{weeklyPerf.lastWeekViews > 0 ? `(vs ${weeklyPerf.lastWeekViews.toLocaleString("fr-FR")} la semaine passée)` : tr("cette semaine")}
-                  </p>
-                </div>
-                {weeklyPerf.best && (
-                  <div style={{ minWidth: 0 }}>
-                    <p style={{ margin: 0, fontSize: 20, fontWeight: 800, color: "var(--ep-ok)" }}>{weeklyPerf.best.views!.toLocaleString("fr-FR")}</p>
-                    <p style={{ margin: 0, fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.4)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 220 }}>
-                      {tr("Meilleur :")}{" "}{weeklyPerf.best.title}
-                    </p>
-                  </div>
-                )}
-              </div>
-              {weeklyPerf.missingViews > 0 && (
-                <p style={{ margin: 0, fontSize: 11, color: "var(--ep-yellow)" }}>
-                  {weeklyPerf.missingViews}{" "}{tr("script")}{weeklyPerf.missingViews > 1 ? "s" : ""}{" "}{tr("publié")}{weeklyPerf.missingViews > 1 ? "s" : ""}{" "}{tr("cette semaine sans vues loguées, ces chiffres restent incomplets tant qu'ils ne sont pas remplis (bouton « Loguer les résultats » sur chaque script publié).")}
-                </p>
-              )}
-            </FoldCard>
-          )}
-
           </div>
-          </>
-          )}
         </>
       )}
       {deleteTarget && (
@@ -1205,6 +951,11 @@ function MyScripts({
     // Cartes compactes par défaut (retour direct 2026-10-07 : la liste était
     // interminable, chaque carte affichant le script entier). Ouverte : la
     // carte cliquée, celle en cours d'édition, ou celle ciblée par un lien.
+    const theme = themeLabel(themeOf(script.pillar));
+    const written = isNotFilmed(script) && script.status === "a_tourner";
+    // Le titre est la première phrase dite : l'extrait reprend juste après.
+    const spoken = (script.content ?? "").replace(/\s+/g, " ").trim();
+    const excerpt = (spoken.toLowerCase().startsWith(script.title.toLowerCase()) ? spoken.slice(script.title.length).replace(/^[\s.!?…:,]+/, "") : spoken).slice(0, 180) || tr("Script vide");
     const isExpanded = expandedId === script.id || openId === script.id || script.id === focusScriptId;
     return (
             <div
@@ -1219,100 +970,24 @@ function MyScripts({
                   : null),
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                {/* Plateforme figée une fois le script créé (retour direct
-                    2026-09-29) : elle se choisit à la création, jamais après. */}
-                <span
-                  title={tr("Plateforme choisie à la création du script")}
-                  style={{
-                    fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em",
-                    padding: "3px 8px", borderRadius: 999,
-                    background: `${(platformInfo ?? { color: "var(--ep-ink)" }).color}22`,
-                    color: (platformInfo ?? { color: "var(--ep-ink)" }).color,
-                    border: `1px solid ${(platformInfo ?? { color: "var(--ep-ink)" }).color}44`,
-                  }}
-                >
-                  {platformInfo?.label ?? script.platform}
+              {/* Le titre d'abord, sur toute la largeur ; le reste en une ligne. */}
+              <button
+                type="button"
+                onClick={() => toggleExpanded(script.id)}
+                aria-expanded={isExpanded}
+                style={{ display: "block", width: "100%", margin: 0, padding: 0, background: "none", border: "none", cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}
+              >
+                <span style={{ display: "block", fontSize: 16.5, lineHeight: 1.3, fontWeight: 800, letterSpacing: "-0.01em", color: "var(--ep-ink)" }}>{script.title}</span>
+                <span style={{ display: "block", marginTop: 5, fontSize: 13, lineHeight: 1.45, color: "rgba(var(--ep-ink-rgb),0.55)" }}>
+                  <span style={{ color: statusInfo.color, fontWeight: 700 }}>{isNotFilmed(script) && script.status === "a_tourner" ? tr("À poster") : tr(statusInfo.label)}</span>
+                  {` · ${platformInfo?.label ?? script.platform}`}{duration ? ` · ${duration}` : ""}{theme ? ` · ${tr(theme)}` : ""}
+                  {urgency && <span style={{ color: "var(--ep-accent-hi2)", fontWeight: 700 }}> · {tr(urgency)}</span>}
+                  {isStale && <span style={{ color: isVeryStale ? "var(--ep-bad)" : "var(--ep-yellow)", fontWeight: 700 }}> · {script.status === "a_tourner" ? tr("À corriger") : tr("En attente")} {Math.floor(stageDays)} {tr("j")}</span>}
                 </span>
-                <span style={{ fontSize: 10.5, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
-                  {script.format === "long" ? tr("long") : tr("court")}{duration ? ` · ${duration}` : ""}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => toggleExpanded(script.id)}
-                  aria-expanded={isExpanded}
-                  style={{ margin: 0, padding: 0, background: "none", border: "none", cursor: "pointer", textAlign: "left", fontSize: 13.5, fontWeight: 800, color: "var(--ep-ink)", flex: 1, minWidth: 120, fontFamily: "inherit" }}
-                >
-                  {script.title}
-                </button>
-                {urgency && (
-                  <span
-                    title={tr("Reel lié à une date : après, il attend l'an prochain")}
-                    style={{ fontSize: 9, fontWeight: 800, padding: "3px 7px", borderRadius: 999, background: "rgba(var(--ep-accent-rgb),0.15)", color: "var(--ep-accent)", border: "1px solid rgba(var(--ep-accent-rgb),0.4)" }}
-                  >
-                    {tr(urgency)}
-                  </span>
+                {!isExpanded && excerpt && (
+                  <span style={{ marginTop: 8, fontSize: 14, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.72)", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{excerpt}</span>
                 )}
-                {isStale && (
-                  <span
-                    title={script.status === "a_tourner" ? `Pas tourné depuis ${Math.floor(stageDays)} jours : le script n'est pas assez bon, à réécrire` : `Dans cette étape depuis ${Math.floor(stageDays)} jour${Math.floor(stageDays) > 1 ? "s" : ""}, au-delà du délai normal`}
-                    style={{
-                      fontSize: 9, fontWeight: 800, padding: "3px 7px", borderRadius: 999,
-                      background: isVeryStale ? "rgba(var(--ep-bad-rgb),0.18)" : "rgba(var(--ep-yellow-rgb),0.15)",
-                      color: isVeryStale ? "var(--ep-bad)" : "var(--ep-yellow)",
-                      border: `1px solid ${withAlpha(isVeryStale ? "var(--ep-bad)" : "var(--ep-yellow)", "55")}`,
-                    }}
-                  >
-                    ⏳ {script.status === "a_tourner" ? `${tr("À corriger")} · ` : ""}{Math.floor(stageDays)}j
-                  </span>
-                )}
-                <span
-                  style={{
-                    fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em",
-                    padding: "3px 8px", borderRadius: 999, border: `1px solid ${withAlpha(statusInfo.color, "55")}`, color: statusInfo.color,
-                  }}
-                >
-                  {isNotFilmed(script) && script.status === "a_tourner" ? tr("À poster") : statusInfo.label}
-                </span>
-                {(() => {
-                  // Un post écrit (LinkedIn, Threads) ne se tourne pas : une
-                  // seule étape, « J'ai posté », qui le sort du Studio.
-                  const written = isNotFilmed(script) && script.status === "a_tourner";
-                  const action = written ? STATUS_ACTIONS.tourne : (STATUS_ACTIONS[script.status] ?? STATUS_ACTIONS.a_tourner);
-                  const Icon = written ? Send : script.status === "a_tourner" ? Clapperboard : script.status === "tourne" ? Send : RotateCcw;
-                  return (
-                    <button
-                      type="button"
-                      onClick={() => cycleStatus(script.id, written ? "tourne" : script.status)}
-                      title={STATUS_TITLES[script.status]}
-                      className="transition-transform active:scale-95 hover:brightness-110"
-                      style={{
-                        display: "inline-flex", alignItems: "center", gap: 5,
-                        fontSize: 11, fontWeight: 800, letterSpacing: "0.02em",
-                        padding: action.filled ? "6px 12px" : "4px 10px", borderRadius: 999, cursor: "pointer",
-                        border: `1px solid ${action.filled ? action.color : "rgba(var(--ep-ink-rgb),0.18)"}`,
-                        background: action.filled ? action.color : "transparent",
-                        color: action.filled ? "var(--ep-bg)" : action.color,
-                        boxShadow: action.filled ? `0 0 14px ${withAlpha(action.color, "55")}` : "none",
-                      }}
-                    >
-                      <Icon size={12} strokeWidth={2.5} /> {action.label}
-                    </button>
-                  );
-                })()}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDeleteTarget({ id: script.id, title: script.title });
-                    setDeleteDetail("");
-                    setShowDeleteDetailInput(false);
-                  }}
-                  aria-label={tr("Supprimer")}
-                  style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(var(--ep-ink-rgb),0.25)", flexShrink: 0, padding: 4 }}
-                >
-                  <Trash2 size={14} />
-                </button>
-              </div>
+              </button>
 
               {isExpanded ? (
                 <>
@@ -1320,7 +995,7 @@ function MyScripts({
                   script (texte en grand, plans B-roll à cocher, rôle A/B). */}
               <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 <label style={{ display: "inline-flex", alignItems: "center" }}>
-                  <select
+                  <Select
                     value={getContentFormat(script.content_format).id}
                     onChange={(e) => changeContentFormat(script.id, e.target.value)}
                     aria-label={tr("Format du contenu")}
@@ -1335,7 +1010,7 @@ function MyScripts({
                         <option key={f.id} value={f.id}>{tr(f.label)}</option>
                       ));
                     })()}
-                  </select>
+                  </Select>
                 </label>
                 {!isNotFilmed(script) && script.status !== "publie" && !!script.content && (
                   <button
@@ -1352,7 +1027,7 @@ function MyScripts({
                 )}
               </div>
               {/* Deux versions (25/11) : Script mot pour mot ou Points clés,
-                  plus un brouillon avec les dernières idées et notes. */}
+                  plus un brouillon avec les dernières notes. */}
               <ScriptVersionToggle
                 mode={versionMode[script.id] ?? "script"}
                 onMode={(m) => setVersionMode((cur) => ({ ...cur, [script.id]: m }))}
@@ -1622,111 +1297,37 @@ function MyScripts({
                 />
               )}
 
-              {/* Tracking de performance (2026-09-10) — seulement une fois
-                  publié, jamais avant : loguer des vues sur un script pas
-                  encore posté n'a pas de sens. Un seul champ obligatoire
-                  (vues) pour rester rapide au quotidien, likes/commentaires
-                  repliés en options plutôt qu'imposés. */}
-              {script.status === "publie" && (
-                <div style={{ marginTop: 10, background: "rgba(var(--ep-ok-rgb),0.05)", border: "1px solid rgba(var(--ep-ok-rgb),0.15)", borderRadius: 10, padding: "10px 12px" }}>
-                  {perfEditId === script.id ? (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                        <input
-                          type="number" min="0" inputMode="numeric"
-                          value={perfViews} onChange={(e) => setPerfViews(e.target.value)}
-                          placeholder={tr("Vues")} aria-label={tr("Vues")}
-                          style={{ ...inputStyle, width: 90, padding: "8px 10px" }}
-                          autoFocus
-                        />
-                        <input
-                          type="number" min="0" inputMode="numeric"
-                          value={perfLikes} onChange={(e) => setPerfLikes(e.target.value)}
-                          placeholder={tr("Likes (optionnel)")} aria-label={tr("Likes")}
-                          style={{ ...inputStyle, width: 130, padding: "8px 10px" }}
-                        />
-                        <input
-                          type="number" min="0" inputMode="numeric"
-                          value={perfComments} onChange={(e) => setPerfComments(e.target.value)}
-                          placeholder={tr("Commentaires (optionnel)")} aria-label={tr("Commentaires")}
-                          style={{ ...inputStyle, width: 150, padding: "8px 10px" }}
-                        />
-                        <input
-                          type="number" min="0" inputMode="numeric"
-                          value={perfShares} onChange={(e) => setPerfShares(e.target.value)}
-                          placeholder={tr("Partages (optionnel)")} aria-label={tr("Partages")}
-                          style={{ ...inputStyle, width: 130, padding: "8px 10px" }}
-                        />
-                        <input
-                          type="number" min="0" inputMode="numeric"
-                          value={perfSaves} onChange={(e) => setPerfSaves(e.target.value)}
-                          placeholder={tr("Enregistrements (optionnel)")} aria-label={tr("Enregistrements")}
-                          style={{ ...inputStyle, width: 160, padding: "8px 10px" }}
-                        />
-                      </div>
-                      <div style={{ display: "flex", gap: 8 }}>
-                        <button
-                          type="button" onClick={() => savePerf(script.id)}
-                          style={{ background: "var(--ep-ok)", color: "var(--ep-okbg)", padding: "7px 14px", borderRadius: 8, fontWeight: 800, fontSize: 11.5, border: "none", cursor: "pointer" }}
-                        >
-                          {tr("Enregistrer")}
-                        </button>
-                        <button
-                          type="button" onClick={() => setPerfEditId(null)}
-                          style={{ background: "transparent", color: "rgba(var(--ep-ink-rgb),0.4)", padding: "7px 14px", borderRadius: 8, fontWeight: 700, fontSize: 11.5, border: "1px solid rgba(var(--ep-ink-rgb),0.15)", cursor: "pointer" }}
-                        >
-                          {tr("Annuler")}
-                        </button>
-                      </div>
-                    </div>
-                  ) : script.views != null ? (
-                    <button
-                      type="button"
-                      onClick={() => openPerfEdit(script)}
-                      style={{ display: "flex", alignItems: "center", gap: 10, background: "none", border: "none", padding: 0, cursor: "pointer", width: "100%", textAlign: "left" }}
-                    >
-                      <span style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-ok)" }}>{script.views.toLocaleString("fr-FR")}{" "}{tr("vues")}</span>
-                      {script.likes != null && <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{script.likes.toLocaleString("fr-FR")}{" "}{tr("likes")}</span>}
-                      {script.comments_count != null && <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{script.comments_count.toLocaleString("fr-FR")}{" "}{tr("commentaires")}</span>}
-                      {script.shares != null && <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{script.shares.toLocaleString("fr-FR")}{" "}{tr("partages")}</span>}
-                      {script.saves != null && <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{script.saves.toLocaleString("fr-FR")}{" "}{tr("enreg.")}</span>}
-                      {avgViews != null && script.views > avgViews && (
-                        <span style={{ fontSize: 9.5, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--ep-yellow)", background: "rgba(var(--ep-yellow-rgb),0.12)", padding: "2px 7px", borderRadius: 999 }}>
-                          {tr("Au-dessus de la moyenne")}
-                        </span>
-                      )}
-                      <span style={{ marginLeft: "auto", fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.25)", fontWeight: 700 }}>{tr("Modifier")}</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => openPerfEdit(script)}
-                      style={{ fontSize: 11.5, fontWeight: 700, color: "var(--ep-ok)", background: "none", border: "none", padding: 0, cursor: "pointer" }}
-                    >
-                      {tr("+ Loguer les résultats (vues)")}
-                    </button>
-                  )}
-                </div>
-              )}
-                  {expandedId === script.id && openId !== script.id && (
-                    <button type="button" onClick={() => toggleExpanded(script.id)} style={{ marginTop: 10, background: "none", border: "none", cursor: "pointer", fontSize: 11, fontWeight: 800, color: "rgba(var(--ep-ink-rgb),0.5)", padding: 0 }}>
-                      {tr("Réduire")}
-                    </button>
-                  )}
                 </>
-              ) : (
+              ) : null}
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14 }}>
                 <button
                   type="button"
-                  onClick={() => toggleExpanded(script.id)}
-                  aria-expanded={false}
-                  style={{ marginTop: 8, width: "100%", textAlign: "left", background: "none", border: "none", cursor: "pointer", padding: 0, display: "flex", alignItems: "center", gap: 8 }}
+                  onClick={() => cycleStatus(script.id, written ? "tourne" : script.status)}
+                  className="ep-press"
+                  style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, padding: "0 16px", borderRadius: 14, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 800, background: "rgba(var(--ep-ink-rgb),0.1)", color: "var(--ep-ink)" }}
                 >
-                  <span style={{ flex: 1, minWidth: 0, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.55)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {script.hook || (script.content ?? "").replace(/\s+/g, " ").slice(0, 140) || tr("Script vide")}
-                  </span>
-                  <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-accent)", flexShrink: 0 }}>{tr("Ouvrir")}</span>
+                  {written || script.status === "tourne" ? <Send size={16} aria-hidden /> : <Check size={17} strokeWidth={2.6} aria-hidden />} {tr(written ? STATUS_ACTIONS.tourne : STATUS_ACTIONS[script.status])}
                 </button>
-              )}
+                {isExpanded && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeleteTarget({ id: script.id, title: script.title });
+                      setDeleteDetail("");
+                      setShowDeleteDetailInput(false);
+                    }}
+                    aria-label={tr("Supprimer")}
+                    style={{ width: 44, height: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: "rgba(var(--ep-ink-rgb),0.5)" }}
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                )}
+                {script.id !== focusScriptId && openId !== script.id && (
+                  <button type="button" onClick={() => toggleExpanded(script.id)} style={{ marginLeft: "auto", minHeight: 44, padding: "0 4px 0 12px", background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.7)" }}>
+                    {isExpanded ? tr("Réduire") : tr("Lire")}
+                  </button>
+                )}
+              </div>
 </div>
     );
   }
@@ -1894,9 +1495,9 @@ function FormatScriptGenerator({ context }: { context: string | null }) {
         style={{ ...inputStyle, marginTop: 10 }}
       />
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10, alignItems: "center" }}>
-        <select value={plateforme} onChange={(e) => { setPlateforme(e.target.value); setFormatId((cur) => defaultFormatFor(e.target.value, cur)); }} aria-label={tr("Plateforme")} style={selectStyle}>
+        <Select value={plateforme} onChange={(e) => { setPlateforme(e.target.value); setFormatId((cur) => defaultFormatFor(e.target.value, cur)); }} aria-label={tr("Plateforme")} style={selectStyle}>
           {GENERATOR_PLATFORMS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-        </select>
+        </Select>
         {f.filmed && GENERATOR_DURATIONS.map((d) => (
           <button
             key={d}

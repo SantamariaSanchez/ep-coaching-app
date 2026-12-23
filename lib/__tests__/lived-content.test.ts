@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { composeWeeklyNote, hasLivedMarker, ideaFromLivedNote, isLivedNote, isoWeekKey, looksLived, withLivedTag, WEEKLY_QUESTIONS } from "../lived-content";
+import { composeWeeklyNote, isLivedNote, isoWeekKey, looksLived, withLivedTag, WEEKLY_QUESTIONS } from "../lived-content";
 
 test("isLivedNote reconnaît les tags vécu", () => {
   assert.equal(isLivedNote(["vécu"]), true);
@@ -33,14 +33,4 @@ test("composeWeeklyNote : seulement les réponses données, rien d'inventé", ()
   assert.ok(n.text.includes("Un client a craqué en séance."));
   assert.ok(n.tags.includes("vécu"));
   for (const q of WEEKLY_QUESTIONS.slice(1)) assert.ok(!n.text.includes(q.label));
-});
-
-test("ideaFromLivedNote reprend le texte tel quel et se dédoublonne", () => {
-  const note = { id: "abc", title: "Ma semaine 2026-W44", body: "Un client a craqué en séance. #vécu", tags: ["vécu"], created_at: "2026-10-29" };
-  const idea = ideaFromLivedNote(note);
-  assert.ok(idea.notes.includes("Un client a craqué en séance."));
-  assert.ok(!idea.notes.includes("#vécu"));
-  assert.equal(hasLivedMarker(idea.notes, "abc"), true);
-  assert.equal(hasLivedMarker(idea.notes, "autre"), false);
-  assert.equal(idea.content_format, "storytelling");
 });

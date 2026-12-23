@@ -129,18 +129,13 @@ const COACH: PromptGroup[] = [
       },
       {
         title: "Mon business en chiffres",
-        hint: "Clients, ventes, revenus, abonnés et contenus.",
+        hint: "Clients, ventes, revenus et contenus.",
         prompt: "Fais-moi le résumé business des 30 derniers jours avec EP Coaching (outil resume_business) : ce qui progresse, ce qui stagne, et les 3 actions qui rapporteraient le plus cette semaine.",
       },
       {
-        title: "Ce qui marche sur mes réseaux",
-        hint: "Tes vraies stats, pas des généralités.",
-        prompt: "Analyse mes stats réseaux des 30 derniers jours dans EP Coaching (outil mes_stats_reseaux). Compare mon top 5 et mon flop 5 : sujets, accroches, formats. Donne-moi 3 choses à refaire cette semaine et 1 chose à arrêter.",
-      },
-      {
         title: "Écrire 5 scripts dans mon Studio",
-        hint: "À partir de ton positionnement et de tes stats.",
-        prompt: "Lis mon positionnement (outil mon_positionnement) et mes stats réseaux (outil mes_stats_reseaux) dans EP Coaching. Écris 5 scripts de reels de 30 à 45 secondes pour mon avatar, avec ses mots exacts dans le hook. Montre-les-moi, puis quand je valide ajoute-les dans mon Studio (outil ajouter_script).",
+        hint: "À partir de ton positionnement et de ce que tes clientes demandent.",
+        prompt: "Lis mon positionnement (outil mon_positionnement) et les questions de mes clientes (outil questions_clientes) dans EP Coaching. Écris 5 scripts de reels de 30 à 45 secondes pour mon avatar, avec ses mots exacts dans le hook. Montre-les-moi, puis quand je valide ajoute-les dans mon Studio (outil ajouter_script).",
       },
       {
         title: "Un script dans un format précis",
@@ -163,9 +158,9 @@ const COACH: PromptGroup[] = [
         prompt: "Lis mon positionnement dans EP Coaching, puis transforme cette idée en script de reel de 40 secondes (hook, développement, appel à l'action) et ajoute-le dans mon Studio : ",
       },
       {
-        title: "Mes idées de la semaine",
-        hint: "10 idées rangées directement dans ton Studio.",
-        prompt: "À partir de mon positionnement et de mes piliers de contenu dans EP Coaching, propose 10 idées de contenu pour cette semaine (une phrase chacune). Quand je valide, ajoute-les dans mon Studio avec l'outil ajouter_idee_contenu.",
+        title: "Mes scripts de la semaine",
+        hint: "10 angles, et les meilleurs écrits dans ton Studio.",
+        prompt: "À partir de mon positionnement et de mes piliers de contenu dans EP Coaching, propose 10 angles de contenu pour cette semaine (une phrase chacun). Écris ceux que je choisis et ajoute-les dans mon Studio (outil ajouter_script).",
       },
       {
         title: "Une histoire à partir de mon vécu",

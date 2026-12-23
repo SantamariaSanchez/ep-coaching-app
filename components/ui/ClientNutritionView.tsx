@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -2461,7 +2462,7 @@ export default function ClientNutritionView({
                 <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
                   {tr("Catégorie")}
                 </label>
-                <select aria-label={tr("Catégorie")}
+                <Select aria-label={tr("Catégorie")}
                   value={createForm.category}
                   onChange={(e) =>
                     setCreateForm((p) => ({ ...p, category: e.target.value }))
@@ -2473,7 +2474,7 @@ export default function ClientNutritionView({
                       {c}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {[

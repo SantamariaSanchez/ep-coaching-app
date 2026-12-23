@@ -28,6 +28,7 @@ import { ctaGuideRecap } from "@/lib/cta-keywords";
 import { isRealAccount } from "@/lib/internal-accounts";
 import { CONTENT_FORMAT_IDS, contentFormatsToolHint, getContentFormat, isContentFormatId } from "@/lib/content-formats";
 import { isMissingColumnError } from "@/lib/coach-ideation";
+import { markScriptPublished, reopenPublishedScript } from "@/lib/script-publish";
 import { businessLoopText } from "@/lib/business-loop";
 import { loadBusinessLoop } from "@/utils/business-loop";
 
@@ -115,8 +116,8 @@ export const DAILY_TOOLS: ToolDef[] = [
   {
     name: "publier_script",
     roles: ["coach"],
-    description: "Marque un script du Studio comme publié : il sort du Studio et rejoint l'historique des contenus publiés (pour ne jamais refaire le même sujet).",
-    inputSchema: { type: "object", properties: { script: SCRIPT_REF }, required: ["script"] },
+    description: "Marque un script du Studio comme publié : il quitte la liste à produire et se range dans « Publiés », avec son texte. annuler: true le remet dans le Studio si c'était une erreur.",
+    inputSchema: { type: "object", properties: { script: SCRIPT_REF, annuler: { type: "boolean", description: "Rouvre un script publié par erreur" } }, required: ["script"] },
   },
   {
     name: "lister_guides",
@@ -248,7 +249,7 @@ async function findOwnClient(admin: Admin, coachId: string, query: string): Prom
 async function findOwnScript(admin: Admin, coachId: string, ref: string) {
   const r = ref.trim().slice(0, 200);
   if (!r) return null;
-  const { data } = await admin.from("coach_scripts").select("id, title, hook, pillar, platform, source_reference").eq("coach_id", coachId).limit(500);
+  const { data } = await admin.from("coach_scripts").select("id, title, hook, pillar, platform, source_reference").eq("coach_id", coachId).order("updated_at", { ascending: false }).limit(1000);
   const list = (data ?? []) as { id: string; title: string; hook: string | null; pillar: string | null; platform: string | null; source_reference: string | null }[];
   if (/^[0-9a-f-]{8,36}$/i.test(r)) {
     const byId = list.find((s) => s.id.toLowerCase().startsWith(r.toLowerCase()));
@@ -474,15 +475,16 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
     case "publier_script": {
       const script = await findOwnScript(admin, ownerId, str(args.script, 200));
       if (!script) return text("Script introuvable dans ton Studio. Utilise mes_scripts pour voir les identifiants.");
-      // Même geste que « Publié » dans le Studio (publishScript, studio/actions.ts).
-      const { data: linked } = await admin.from("social_posts").select("id, extra").eq("script_id", script.id);
-      for (const p of (linked ?? []) as { id: string; extra: Record<string, unknown> | null }[]) {
-        await admin.from("social_posts").update({ extra: { ...(p.extra ?? {}), script: { title: script.title, hook: script.hook, pillar: script.pillar } } }).eq("id", p.id);
+      // Même geste que « Publié » dans le Studio (lib/script-publish.ts).
+      if (args.annuler === true) {
+        const back = await reopenPublishedScript(admin, ownerId, script.id);
+        if (back.error) return text(`« ${script.title} » n'est pas dans les publiés, rien à annuler.`);
+        return text(`« ${script.title} » n'est plus compté comme publié : il est de retour dans le Studio.`);
       }
-      await admin.from("content_published_log").insert({ coach_id: ownerId, title: script.title, hook: script.hook, pillar: script.pillar, platform: script.platform, source_reference: script.source_reference });
-      const { error } = await admin.from("coach_scripts").delete().eq("id", script.id).eq("coach_id", ownerId);
-      if (error) return text("Publication impossible, réessaie.");
-      return text(`« ${script.title} » marqué publié : il sort du Studio et reste dans l'historique des contenus publiés.`);
+      const res = await markScriptPublished(admin, ownerId, script.id);
+      if (res.error) return text(res.error);
+      if (res.already) return text(`« ${script.title} » était déjà publié.`);
+      return text(`« ${script.title} » marqué publié : il est rangé dans « Publiés » et reste récupérable.`);
     }
 
     case "lister_guides": {
@@ -508,12 +510,11 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const { data: clients } = await admin.from("profiles").select("id, email, subscription_status, start_date").eq("coach_id", ownerId).eq("role", "client").neq("id", ownerId).limit(1000);
       // Comptes démo et de test exclus des chiffres (lib/internal-accounts.ts).
       const list = ((clients ?? []) as { id: string; email: string | null; subscription_status: string | null; start_date: string | null }[]).filter(isRealAccount);
-      const [checks, finance, calls, accounts, scripts, published] = await Promise.all([
+      const [checks, finance, calls, scripts, published] = await Promise.all([
         list.length ? admin.from("check_ins").select("id", { count: "exact", head: true }).is("coach_replied_at", null).gte("week_start", shift(today, -21)).in("client_id", list.map((c) => c.id)) : Promise.resolve({ count: 0 }),
         admin.from("coach_finance_entries").select("kind, amount").eq("coach_id", ownerId).gte("entry_date", since),
         admin.from("sales_calls").select("show_up, closed, revenue_amount").eq("coach_id", ownerId).gte("call_date", since),
-        admin.from("social_accounts").select("id").eq("owner_id", ownerId).eq("active", true),
-        admin.from("coach_scripts").select("status").eq("coach_id", ownerId).limit(1000),
+        admin.from("coach_scripts").select("status").eq("coach_id", ownerId).neq("status", "publie").limit(1000),
         admin.from("content_published_log").select("id", { count: "exact", head: true }).eq("coach_id", ownerId).gte("published_at", `${since}T00:00:00Z`),
       ]);
       const lines = [`Résumé business des ${days} derniers jours`];
@@ -532,15 +533,6 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         const closed = cl.filter((c) => c.closed === true).length;
         const ca = cl.reduce((s, c) => s + Number(c.revenue_amount ?? 0), 0);
         lines.push(`Appels de vente : ${cl.length} prévu(s), ${shown} présent(s), ${closed} closé(s), ${fr(ca, 2)} € signés.`);
-      }
-      const ids = ((accounts.data ?? []) as { id: string }[]).map((a) => a.id);
-      if (ids.length) {
-        const { data: snaps } = await admin.from("social_account_daily").select("account_id, date, followers_total").in("account_id", ids).gte("date", shift(since, -1)).order("date");
-        const per = new Map<string, number[]>();
-        for (const s of (snaps ?? []) as { account_id: string; followers_total: number | null }[]) if (s.followers_total != null) per.set(s.account_id, [...(per.get(s.account_id) ?? []), Number(s.followers_total)]);
-        const now = [...per.values()].reduce((s, v) => s + v[v.length - 1], 0);
-        const then = [...per.values()].reduce((s, v) => s + v[0], 0);
-        if (per.size) lines.push(`Abonnés réseaux : ${fr(now)} (${now - then >= 0 ? "+" : ""}${fr(now - then)} sur la période).`);
       }
       const sc = (scripts.data ?? []) as { status: string }[];
       lines.push(`Contenus : ${sc.filter((s) => s.status === "a_tourner").length} script(s) à tourner, ${sc.filter((s) => s.status === "tourne").length} tourné(s) à publier, ${published.count ?? 0} publié(s) sur la période.`);

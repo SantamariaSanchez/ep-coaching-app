@@ -1,12 +1,14 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useState } from "react";
 import { Copy, Check } from "lucide-react";
 import { CHANNEL_LABELS, type StaffTemplate } from "@/lib/staff-templates";
 
 function CopyButton({ text }: { text: string }) {
   const tr = useT();
+  const toast = useToast();
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -17,7 +19,7 @@ function CopyButton({ text }: { text: string }) {
           setCopied(true);
           setTimeout(() => setCopied(false), 1600);
         } catch {
-          window.prompt("Copie le texte :", text);
+          toast(tr("Copie impossible ici. Garde le doigt sur le texte pour le sélectionner."), { error: true });
         }
       }}
       style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "1px solid rgba(var(--ep-accent-rgb),0.35)", borderRadius: 8, color: copied ? "var(--ep-ok)" : "var(--ep-ink)", fontSize: 11, fontWeight: 700, padding: "6px 10px", cursor: "pointer", flexShrink: 0 }}

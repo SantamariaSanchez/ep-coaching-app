@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, isValidElement, cloneElement } from "react";
 import { Save, Check, Target } from "lucide-react";
@@ -186,12 +187,12 @@ export default function ClientIntakeForm({
           <input type="date" value={txt("date_of_birth")} onChange={(e) => set("date_of_birth", e.target.value || null)} className={inputClass} />
         </Field>
         <Field label={t("Sexe biologique")}>
-          <select value={txt("gender")} onChange={(e) => set("gender", (e.target.value || null) as ClientIntakeInput["gender"])} className={inputClass}>
+          <Select value={txt("gender")} onChange={(e) => set("gender", (e.target.value || null) as ClientIntakeInput["gender"])} className={inputClass}>
             <option value="">{t("Non renseigné")}</option>
             <option value="Homme">{t("Homme")}</option>
             <option value="Femme">{t("Femme")}</option>
             <option value="Autre">{t("Autre")}</option>
-          </select>
+          </Select>
         </Field>
         <Field label={t("Taille (cm)")}>
           <input type="number" value={num("height_cm")} onChange={(e) => set("height_cm", e.target.value ? parseFloat(e.target.value) : null)} className={inputClass} />
@@ -203,11 +204,11 @@ export default function ClientIntakeForm({
           <input value={txt("work_hours")} onChange={(e) => set("work_hours", e.target.value || null)} className={inputClass} />
         </Field>
         <Field label={t("Emploi du temps")}>
-          <select value={txt("schedule_type")} onChange={(e) => set("schedule_type", (e.target.value || null) as ClientIntakeInput["schedule_type"])} className={inputClass}>
+          <Select value={txt("schedule_type")} onChange={(e) => set("schedule_type", (e.target.value || null) as ClientIntakeInput["schedule_type"])} className={inputClass}>
             <option value="">{t("Non renseigné")}</option>
             <option value="fixe">{t("Fixe")}</option>
             <option value="variable">{t("Variable")}</option>
-          </select>
+          </Select>
         </Field>
       </div>
 
@@ -379,18 +380,18 @@ export default function ClientIntakeForm({
       </div>
       <div className="grid sm:grid-cols-2 gap-3 mt-3">
         <Field label={t("Préférence de plan")}>
-          <select value={txt("plan_preference")} onChange={(e) => set("plan_preference", (e.target.value || null) as ClientIntakeInput["plan_preference"])} className={inputClass}>
+          <Select value={txt("plan_preference")} onChange={(e) => set("plan_preference", (e.target.value || null) as ClientIntakeInput["plan_preference"])} className={inputClass}>
             <option value="">{t("Non renseigné")}</option>
             <option value="fixe">{t("Plan fixe")}</option>
             <option value="flexible">{t("Macros flexibles")}</option>
-          </select>
+          </Select>
         </Field>
         <Field label={t("Apport calorique")}>
-          <select value={txt("calorie_preference")} onChange={(e) => set("calorie_preference", (e.target.value || null) as ClientIntakeInput["calorie_preference"])} className={inputClass}>
+          <Select value={txt("calorie_preference")} onChange={(e) => set("calorie_preference", (e.target.value || null) as ClientIntakeInput["calorie_preference"])} className={inputClass}>
             <option value="">{t("Non renseigné")}</option>
             <option value="lineaire">{t("Linéaire chaque jour")}</option>
             <option value="variable">{t("Varie selon les jours")}</option>
-          </select>
+          </Select>
         </Field>
       </div>
 
@@ -432,7 +433,7 @@ export default function ClientIntakeForm({
 
       <Section title={t("Lieu d'entraînement")} />
       <Field label={t("Où s'entraîne-t-il/elle vraiment ? (conditionne le matériel proposable dans les suggestions et le constructeur de programme)")}>
-        <select
+        <Select
           value={txt("training_access")}
           onChange={(e) => set("training_access", (e.target.value || null) as ClientIntakeInput["training_access"])}
           className={inputClass}
@@ -441,7 +442,7 @@ export default function ClientIntakeForm({
           <option value="salle">{t("En salle de sport")}</option>
           <option value="domicile_equipe">{t("À la maison, avec du matériel")}</option>
           <option value="domicile_minimal">{t("À la maison, sans matériel")}</option>
-        </select>
+        </Select>
       </Field>
       {form.training_access === "salle" && (
         <div className="grid sm:grid-cols-2 gap-3 mt-3">

@@ -1,11 +1,12 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useTransition } from "react";
 import { Trash2, Plus, ChevronDown, Lightbulb } from "lucide-react";
 import type { SalesCall } from "@/lib/sales-calls";
 import { SALES_CALL_KINDS, SALES_CALL_KIND_LABEL, type SalesCallKind } from "@/lib/sales-call-kinds";
-import { addSalesCall, updateSalesCall, deleteSalesCall, sendProspectQuestionsToStudio } from "@/app/dashboard/coach/admin/ventes/actions";
+import { addSalesCall, updateSalesCall, deleteSalesCall, saveProspectQuestionsAsNote } from "@/app/dashboard/coach/admin/ventes/actions";
 import { safeAction } from "@/lib/safe-action";
 
 function todayStr(): string {
@@ -59,11 +60,11 @@ function CallDetails({ call, patch }: { call: SalesCall; patch: (p: CallPatch) =
   const [info, setInfo] = useState<string | null>(null);
   const labelCls = "text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1 block";
 
-  function sendToStudio() {
+  function keepAsNote() {
     startTransition(async () => {
       await safeAction(() => updateSalesCall(call.id, { prospect_questions: questions }));
-      const res = await safeAction(() => sendProspectQuestionsToStudio(call.id));
-      setInfo(res.error ? res.error : res.added ? `${res.added} ${t("idée(s) ajoutée(s) au Studio.")}` : t("Déjà dans le Studio."));
+      const res = await safeAction(() => saveProspectQuestionsAsNote(call.id));
+      setInfo(res.error ? res.error : res.added ? `${res.added} ${t("question(s) gardée(s) dans tes notes.")}` : t("Déjà dans tes notes."));
     });
   }
 
@@ -71,7 +72,7 @@ function CallDetails({ call, patch }: { call: SalesCall; patch: (p: CallPatch) =
     <div className="basis-full grid gap-3 pt-3 mt-1 border-t border-(--ep-line)/15" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
       <div>
         <label className={labelCls}>{t("Type d'appel")}</label>
-        <select
+        <Select
           aria-label={t("Type d'appel")}
           className="ep-input"
           value={call.call_kind}
@@ -80,7 +81,7 @@ function CallDetails({ call, patch }: { call: SalesCall; patch: (p: CallPatch) =
           {SALES_CALL_KINDS.map((k) => (
             <option key={k} value={k}>{t(SALES_CALL_KIND_LABEL[k])}</option>
           ))}
-        </select>
+        </Select>
       </div>
       <div>
         <label className={labelCls}>{t("Enregistrement de l'appel (lien)")}</label>
@@ -138,11 +139,11 @@ function CallDetails({ call, patch }: { call: SalesCall; patch: (p: CallPatch) =
         />
         <button
           type="button"
-          onClick={sendToStudio}
+          onClick={keepAsNote}
           disabled={isPending || !questions.trim()}
           className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) disabled:opacity-40"
         >
-          <Lightbulb size={12} />{" "}{t("Envoyer au Studio comme idées de contenu")}
+          <Lightbulb size={12} />{" "}{t("Garder ces questions dans mes notes")}
         </button>
         {info && <span className="ml-3 text-[11px] text-(--ep-ink)/50">{info}</span>}
       </div>

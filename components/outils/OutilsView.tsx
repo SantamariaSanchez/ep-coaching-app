@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { proteinGPerKgFor, fatGPerKgFor } from "@/lib/coaching-knowledge";
 import { EATING_STOP_MESSAGE, EATING_STOP_TITLE } from "@/lib/eating-safety";
@@ -181,11 +182,11 @@ function CaloriesCalculator() {
 
       <div>
         <label className={labelCls}>{t("Niveau d'activité")}</label>
-        <select aria-label={t("Niveau d'activité")} value={activity} onChange={(e) => setActivity(e.target.value)} className={inputCls}>
+        <Select aria-label={t("Niveau d'activité")} value={activity} onChange={(e) => setActivity(e.target.value)} className={inputCls}>
           {ACTIVITY_MULTIPLIERS.map((m) => (
             <option key={m.key} value={m.key}>{m.label}</option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <label className="flex items-start gap-2.5 cursor-pointer text-[11.5px] text-(--ep-ink)/55 leading-snug">

@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { PenLine, Copy, Check, Send, Save, AlertTriangle, Lightbulb } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
 import { createScript, publishScript } from "@/app/dashboard/coach/studio/actions";
 import { safeAction } from "@/lib/safe-action";
 import { checkWrittenPost, foldPreview, type WrittenPlatform } from "@/lib/written-content";
@@ -20,6 +21,7 @@ export default function PostComposer({ platforms, onSaved }: {
   onSaved: () => void;
 }) {
   const t = useT();
+  const ask = useConfirm();
   const [open, setOpen] = useState(false);
   const [platformId, setPlatformId] = useState(platforms[0]?.id ?? "linkedin");
   const platform = platforms.find((p) => p.id === platformId) ?? platforms[0];
@@ -57,6 +59,7 @@ export default function PostComposer({ platforms, onSaved }: {
           return;
         }
         setMsg("Copié et compté comme publié.");
+        onSaved();
       } else {
         setMsg("Gardé dans « À publier ».");
         onSaved();
@@ -94,7 +97,7 @@ export default function PostComposer({ platforms, onSaved }: {
             key={tpl.id}
             type="button"
             title={t(tpl.hint)}
-            onClick={() => { if (!text.trim() || window.confirm(t("Remplacer le texte par cette structure ?"))) setText(tpl.skeleton); }}
+            onClick={async () => { if (!text.trim() || (await ask(t("Remplacer le texte par cette structure ?"), { confirmLabel: t("Remplacer") }))) setText(tpl.skeleton); }}
             style={{ flexShrink: 0, padding: "6px 10px", borderRadius: 9, fontSize: 11.5, fontWeight: 700, cursor: "pointer", border: "1px solid rgba(var(--ep-ink-rgb),0.12)", background: "rgba(var(--ep-shade-rgb),0.3)", color: "var(--ep-ink)" }}
           >
             {t(tpl.label)}

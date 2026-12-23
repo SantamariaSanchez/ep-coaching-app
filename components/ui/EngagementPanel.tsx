@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useTransition } from "react";
 import { CalendarClock, Copy, MessageSquare } from "lucide-react";
@@ -135,7 +136,7 @@ export default function EngagementPanel({
         </label>
         <label className="block col-span-2 text-[10px] font-semibold uppercase tracking-wider text-(--ep-ink)/40">
           {t("Suite décidée")}
-          <select
+          <Select
             value={renewal}
             onChange={(e) => setRenewal(e.target.value as RenewalStatus | "")}
             className="mt-1 w-full bg-(--ep-shade)/30 border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-strong) focus:outline-none focus:border-(--ep-accent)/50"
@@ -144,7 +145,7 @@ export default function EngagementPanel({
             <option value="en_reflexion">{t("Le client y réfléchit")}</option>
             <option value="renouvele">{t("Renouvelé")}</option>
             <option value="arrete">{t("Arrêt")}</option>
-          </select>
+          </Select>
         </label>
       </div>
       <p className="mt-1.5 text-[10.5px] text-(--ep-ink)/40">{t("Fin calculée")} : {fr(end)}</p>

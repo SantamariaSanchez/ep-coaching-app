@@ -1,13 +1,17 @@
 import { NextResponse } from "next/server";
 import { cronBearer } from "@/lib/cron-auth";
+import { createAdminClient } from "@/lib/supabase-admin";
+import { purgeScriptTrash } from "@/lib/script-publish";
 
-// Rappel coupé le 23/12/2026. Règle d'Emmanuel (AGENTS.md) : ne jamais lui
-// demander ni lui rappeler de filmer, un script qui traîne est un script à
-// réécrire (lib/script-staleness.ts). La route reste pour la tâche planifiée
-// Supabase « scripts-to-shoot-reminder », qui l'appelle encore chaque jour.
+// Vide la corbeille du Studio une fois par jour (scripts publiés depuis plus de
+// cinq jours, lib/script-trash.ts). La route garde son ancien nom : la tâche
+// planifiée Supabase « scripts-to-shoot-reminder » l'appelle chaque matin. Elle
+// n'envoie plus aucun rappel de tournage (règle d'Emmanuel, AGENTS.md).
 export async function GET(req: Request) {
   if (req.headers.get("authorization") !== cronBearer()) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  return NextResponse.json({ ok: true, disabled: true, notified: 0 });
+  const res = await purgeScriptTrash(createAdminClient());
+  if (res.error) console.error("[corbeille studio]", res.error);
+  return NextResponse.json({ ok: !res.error, ...res }, { status: res.error ? 500 : 200 });
 }

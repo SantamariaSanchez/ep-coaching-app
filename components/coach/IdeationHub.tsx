@@ -2,40 +2,38 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
-import { Lightbulb, StickyNote, Clapperboard, Sparkles, Send } from "lucide-react";
+import { StickyNote, Clapperboard, Sparkles, Send } from "lucide-react";
 import WrittenPosts from "@/components/coach/WrittenPosts";
 import { isWrittenPlatform } from "@/lib/written-content";
 import ContentTargetsCard from "@/components/coach/ContentTargetsCard";
 import { CONTENT_TARGET_DEFS, progressByTarget, type ContentTargets, type ProductionTime } from "@/lib/content-targets";
-import ContentStudio from "@/components/coach/ContentStudio";
 import { Suspense } from "react";
 import NotesApp from "@/components/notes/NotesApp";
 import type { Note, NoteTag } from "@/lib/notes";
 import IdeationScripts from "@/components/coach/IdeationScripts";
 import SocialGenerator from "@/components/coach/SocialGenerator";
-import type { ContentIdea } from "@/lib/content-ideas";
-import type { ScriptStatus } from "@/lib/coach-ideation";
 import type { CoachScript } from "@/lib/coach-ideation";
 import type { BusinessCanvas } from "@/lib/coach-business-canvas";
 import type { LeadTracking, SlugLeadCounts } from "@/lib/content-leads-tracking";
 
-type Tab = "idees" | "scripts" | "posts" | "notes" | "generateur";
+type Tab = "scripts" | "posts" | "notes" | "generateur";
 
 // Plateformes écrites : source unique dans lib/written-content.ts.
 const WRITTEN = { has: (p: string) => isWrittenPlatform(p) };
 
+/** Ce qui reste à produire : les publiés sont dans la corbeille. */
+const toMake = (list: CoachScript[]) => list.filter((s) => s.status !== "publie").length;
+
 const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
-  { id: "idees", label: "Idées", icon: Lightbulb },
-  { id: "generateur", label: "Générateur", icon: Sparkles },
   { id: "scripts", label: "Scripts", icon: Clapperboard },
   { id: "posts", label: "Posts", icon: Send },
   { id: "notes", label: "Notes", icon: StickyNote },
+  { id: "generateur", label: "Générateur", icon: Sparkles },
 ];
 
-// Idéation (ex "Idées & brouillons") — 2026-08-15, demande explicite d'un
-// espace "hyper complet" plutôt qu'une seule liste : le pipeline de
-// contenu (ContentStudio, déjà en place) reste le cœur, complété par la
-// prise de notes libre et un swipe file de références externes.
+// Studio : scripts, posts écrits, notes et générateur. L'onglet « Idées » a
+// été retiré le 23/12/2026 (demande d'Emmanuel : « laisse uniquement le truc
+// de note ») ; tout ce qui créait une idée crée désormais une note.
 //
 // BUG CORRIGÉ (2026-08-17, signalé en direct : "je peux plus défiler pour
 // retrouver les autres sous-onglets") : la barre d'onglets n'avait aucun
@@ -43,7 +41,6 @@ const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
 // aucun moyen de les atteindre. `overflow-x-auto` + `flex-shrink-0` sur
 // chaque bouton (même motif que OutilsView.tsx).
 export default function IdeationHub({
-  initialIdeas,
   notes,
   noteTags,
   initialScripts,
@@ -54,12 +51,10 @@ export default function IdeationHub({
   montageProcesses,
   initialTab,
   focusScriptId,
-  focusIdeaId,
   publishedToday,
   contentTargets = {},
   productionTime = null,
 }: {
-  initialIdeas: ContentIdea[];
   /** Le bloc-notes unique de l'appli (table notes), affiché aussi ici. */
   notes: Note[];
   noteTags: NoteTag[];
@@ -72,7 +67,6 @@ export default function IdeationHub({
   /** Onglet ouvert à l'arrivée (?onglet=, lien depuis la recherche globale). */
   initialTab?: string;
   focusScriptId?: string;
-  focusIdeaId?: string;
   /** Contenus publiés aujourd'hui, par plateforme (objectifs du jour). */
   publishedToday?: Record<string, number>;
   /** Objectifs du jour fixés par le coach. */
@@ -85,15 +79,16 @@ export default function IdeationHub({
   const writtenPosts = useMemo(() => initialScripts.filter((s) => WRITTEN.has(s.platform)), [initialScripts]);
   const videoScripts = useMemo(() => initialScripts.filter((s) => !WRITTEN.has(s.platform)), [initialScripts]);
   const tabFromLink = (): Tab =>
-    initialTab === "inspirations" ? "notes" : TABS.some((t) => t.id === initialTab) ? (initialTab as Tab) : focusScriptId ? "scripts" : "idees";
+    // Anciens liens : « Idées » et « Inspirations » ont laissé la place aux notes.
+    initialTab === "inspirations" || initialTab === "idees" ? "notes" : TABS.some((t) => t.id === initialTab) ? (initialTab as Tab) : "scripts";
   const [tab, setTab] = useState<Tab>(tabFromLink);
   // Nouvelle recherche alors qu'on est déjà sur Studio : même page, donc
   // l'état reste ; on suit le nouveau lien (ajustement pendant le rendu).
-  const linkKey = `${initialTab ?? ""}|${focusScriptId ?? ""}|${focusIdeaId ?? ""}`;
+  const linkKey = `${initialTab ?? ""}|${focusScriptId ?? ""}`;
   const [seenLinkKey, setSeenLinkKey] = useState(linkKey);
   if (linkKey !== seenLinkKey) {
     setSeenLinkKey(linkKey);
-    if (initialTab || focusScriptId || focusIdeaId) setTab(tabFromLink());
+    if (initialTab || focusScriptId) setTab(tabFromLink());
   }
   // Perf (retour direct 2026-09-18, voir studio/page.tsx et
   // SocialGenerator.tsx) : le texte intégral des guides ne se charge plus
@@ -103,16 +98,6 @@ export default function IdeationHub({
   // si on quitte puis revient sur l'onglet (même doctrine que le montage
   // permanent des 5 sous-espaces ci-dessous : ne jamais perdre un état déjà
   // acquis).
-  // Parcours de création : idée → à tourner → tourné → publié. Chaque étape
-  // est cliquable et ouvre la bonne liste.
-  const [presetStatus, setPresetStatus] = useState<{ value: ScriptStatus | "all"; n: number }>({ value: "all", n: 0 });
-  const count = (st: ScriptStatus) => videoScripts.filter((x) => x.status === st).length;
-  const steps: { label: string; n: number; go: () => void }[] = [
-    { label: "Idées", n: initialIdeas.length, go: () => setTab("idees") },
-    { label: "À tourner", n: count("a_tourner"), go: () => { setPresetStatus((p) => ({ value: "a_tourner", n: p.n + 1 })); setTab("scripts"); } },
-    { label: "Tourné", n: count("tourne"), go: () => { setPresetStatus((p) => ({ value: "tourne", n: p.n + 1 })); setTab("scripts"); } },
-    { label: "Publié", n: count("publie"), go: () => { setPresetStatus((p) => ({ value: "publie", n: p.n + 1 })); setTab("scripts"); } },
-  ];
   const [hasOpenedGenerator, setHasOpenedGenerator] = useState(initialTab === "generateur");
 
   // Objectifs du jour : ce qui est prêt (à tourner, tourné ou à publier)
@@ -134,21 +119,6 @@ export default function IdeationHub({
 
   return (
     <div>
-      {/* Parcours de création sur une seule ligne (2026-11-15, « trop de
-          scroll ») : idées → à tourner → tourné → publié. */}
-      <div className="flex gap-1.5 overflow-x-auto mb-3" aria-label={tr("Parcours de création")}>
-        {steps.map((st) => (
-          <button
-            key={st.label}
-            type="button"
-            onClick={st.go}
-            className="flex-shrink-0 inline-flex items-baseline gap-1.5 h-8 px-3 rounded-full text-[11.5px] font-bold"
-            style={{ border: "1px solid rgba(var(--ep-ink-rgb),0.12)", cursor: "pointer", color: "rgba(var(--ep-ink-rgb),0.6)" }}
-          >
-            {tr(st.label)} <b className="text-[13px] font-black text-(--ep-ink)">{st.n}</b>
-          </button>
-        ))}
-      </div>
       <div
         role="tablist"
         aria-label={tr("Sections Idéation")}
@@ -176,9 +146,8 @@ export default function IdeationHub({
             >
               <Icon size={13} />
               {label}
-              {id === "idees" && initialIdeas.length > 0 && <Count n={initialIdeas.length} active={active} />}
-              {id === "scripts" && videoScripts.length > 0 && <Count n={videoScripts.length} active={active} />}
-              {id === "posts" && writtenPosts.length > 0 && <Count n={writtenPosts.length} active={active} />}
+              {id === "scripts" && toMake(videoScripts) > 0 && <Count n={toMake(videoScripts)} active={active} />}
+              {id === "posts" && toMake(writtenPosts) > 0 && <Count n={toMake(writtenPosts)} active={active} />}
               {id === "notes" && notes.length > 0 && <Count n={notes.length} active={active} />}
             </button>
           );
@@ -191,30 +160,27 @@ export default function IdeationHub({
         jour) — un rendu conditionnel ici démonte ENTIÈREMENT l'onglet
         actif dès qu'on va voir un autre onglet, perdant tout brouillon en
         cours (script/description ouverts en édition dans "Scripts", une
-        idée à moitié tapée dans "Idées", une note dans "Notes"...) même si
-        rien n'est encore enregistré. Les 5 sous-espaces restent désormais
+        note à moitié tapée dans "Notes"...) même si
+        rien n'est encore enregistré. Les sous-espaces restent désormais
         montés en permanence, seule la visibilité change.
       */}
       {(tab === "scripts" || tab === "posts") && (
         <ContentTargetsCard initialTargets={contentTargets} initialTime={productionTime} doneToday={doneToday} stock={stock} keys={targetKeys} />
       )}
-      <div hidden={tab !== "idees"}>
-        <ContentStudio initialIdeas={initialIdeas} platforms={platforms} focusIdeaId={focusIdeaId} />
-      </div>
       <div hidden={tab !== "generateur"}>
         <SocialGenerator active={hasOpenedGenerator} />
       </div>
       <div hidden={tab !== "scripts"}>
-        <IdeationScripts montageProcesses={montageProcesses} presetStatus={presetStatus} initialScripts={videoScripts} focusScriptId={focusScriptId} canvas={canvas} realLeadsByScriptId={realLeadsByScriptId} leadTracking={leadTracking} platforms={platforms} />
+        <IdeationScripts montageProcesses={montageProcesses} initialScripts={videoScripts} focusScriptId={focusScriptId} canvas={canvas} realLeadsByScriptId={realLeadsByScriptId} leadTracking={leadTracking} platforms={platforms} />
       </div>
       <div hidden={tab !== "posts"}>
         <WrittenPosts initialPosts={writtenPosts} publishedToday={publishedToday} targets={contentTargets} platforms={platforms} />
       </div>
       <div hidden={tab !== "notes"}>
         {/* Un seul bloc-notes dans toute l'appli (audit 2026-11-13) : le même
-            que la page Notes, avec tags, épingles, tâches, liens et recherche. */}
+            que la page Notes. */}
         <Suspense>
-          <NotesApp initialNotes={notes} tags={noteTags} />
+          <NotesApp initialNotes={notes} tags={noteTags} canScript embedded />
         </Suspense>
       </div>
     </div>

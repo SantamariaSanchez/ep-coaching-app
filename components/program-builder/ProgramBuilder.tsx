@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -910,21 +911,21 @@ function RowDetailsDialog({ row, onChange, onClose }: { row: SheetRow; onChange:
         <div className="grid grid-cols-2 gap-2.5">
           <label className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
             {tr("Muscle")}
-            <select value={row.muscle_group} onChange={(e) => onChange({ muscle_group: e.target.value, muscle_subgroup: "" })} className={`${field} mt-1`}>
+            <Select value={row.muscle_group} onChange={(e) => onChange({ muscle_group: e.target.value, muscle_subgroup: "" })} className={`${field} mt-1`}>
               <option value="">—</option>
               {MUSCLE_GROUPS.map((g) => (
                 <option key={g} value={g}>{g}</option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
             {tr("Partie")}
-            <select value={row.muscle_subgroup} onChange={(e) => onChange({ muscle_subgroup: e.target.value })} disabled={subgroups.length === 0} className={`${field} mt-1 disabled:opacity-40`}>
+            <Select value={row.muscle_subgroup} onChange={(e) => onChange({ muscle_subgroup: e.target.value })} disabled={subgroups.length === 0} className={`${field} mt-1 disabled:opacity-40`}>
               <option value="">—</option>
               {subgroups.map((g) => (
                 <option key={g} value={g}>{g}</option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
         <div className="mt-3 flex gap-2">

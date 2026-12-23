@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useActionState } from "react";
 import { updateCheckinDay } from "@/app/dashboard/coach/clients/[id]/checkins/actions";
@@ -35,7 +36,7 @@ export default function CheckinDaySettings({
         {t("Jour de check-in fixe")}
       </span>
       <form action={action} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <select
+        <Select
           key={currentDay}
           name="checkin_day"
           defaultValue={currentDay}
@@ -49,7 +50,7 @@ export default function CheckinDaySettings({
           {DAYS.map((d) => (
             <option key={d.value} value={d.value}>{d.label}</option>
           ))}
-        </select>
+        </Select>
         <button
           type="submit"
           disabled={isPending}

@@ -20,7 +20,7 @@ test("le premier élément du groupe Mon business est le Studio créatif", () =>
 test("si le Studio est coupé dans Mon appli, Business ouvre l'outil suivant", () => {
   const nav = computeNav("/dashboard/coach", false, false, false, new Set(["studio"]));
   const business = nav.tabs.find((t) => t.label === "Business");
-  assert.equal(business?.href, "/dashboard/coach/stats-reseaux");
+  assert.equal(business?.href, "/dashboard/coach/admin/ventes");
 });
 
 test("la barre du bas ne dépasse jamais 5 entrées", () => {

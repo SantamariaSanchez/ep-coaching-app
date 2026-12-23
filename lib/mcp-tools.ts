@@ -109,12 +109,6 @@ export const EXTRA_TOOLS: ToolDef[] = [
     inputSchema: { type: "object", properties: { nom: { type: "string" } }, required: ["nom"] },
   },
   {
-    name: "mes_stats_reseaux",
-    roles: ["coach"],
-    description: "Ce qui marche dans les publications du coach (EP Coaching, Business > Ce qui marche) : chaque publication analysée est comparée à ses autres publications, avec ses points forts, ses points faibles et comment la refaire, plus les formats et piliers qui marchent le mieux. Les stats brutes restent sur chaque réseau.",
-    inputSchema: { type: "object", properties: {} },
-  },
-  {
     name: "mes_scripts",
     roles: ["coach"],
     description: "Scripts du Studio créatif du coach (identifiant court, statut, titre, plateforme, format de contenu, accroche). L'identifiant sert à modifier_script et publier_script. Un script « à tourner » inchangé depuis 4 jours (14 pour YouTube) est marqué « À CORRIGER » : s'il n'a pas été tourné, c'est qu'il n'est pas assez bon, on le réécrit en priorité. a_corriger: true ne liste que ceux-là, du plus ancien au plus récent.",
@@ -173,21 +167,6 @@ export const EXTRA_TOOLS: ToolDef[] = [
     roles: ["coach"],
     description: "Ce que les clientes et prospectes écrivent vraiment (questions au coach, obstacles, ressentis des check-ins, messages, candidatures, communauté), regroupé par thème avec un angle de contenu et des exemples anonymes. À lire AVANT de chercher des idées de contenu : le coaching est le meilleur marketing. Ne jamais nommer ni reconnaître une personne ; une question qui revient se reprend telle quelle, jamais le cas. Si l'outil ne renvoie rien, ne pas inventer de question de cliente.",
     inputSchema: { type: "object", properties: { jours: { type: "number", description: "Fenêtre en jours, 30 par défaut (max 180)" } } },
-  },
-  {
-    name: "ajouter_idee_contenu",
-    roles: ["coach"],
-    description: "Ajoute une idée de contenu dans le Studio du coach, avec si besoin le format de contenu suggéré (tier list, clone, B-roll...).",
-    inputSchema: {
-      type: "object",
-      properties: {
-        titre: { type: "string" },
-        notes: { type: "string" },
-        plateforme: { type: "string", enum: ["instagram", "tiktok", "youtube", "facebook", "linkedin", "threads", "general"] },
-        format_contenu: { type: "string", enum: CONTENT_FORMAT_IDS, description: "Format de contenu suggéré (optionnel)" },
-      },
-      required: ["titre"],
-    },
   },
   {
     name: "mon_positionnement",
@@ -434,32 +413,6 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       return text(lines.join("\n"));
     }
 
-    case "mes_stats_reseaux": {
-      // Refonte du 03/11/2026 : plus de recopie des stats des réseaux. On lit
-      // les publications analysées (capture ou chiffres saisis) et on dit ce
-      // qui marche et comment le refaire (lib/social/post-insights.ts).
-      const { getReadings } = await import("@/lib/social/readings");
-      const { SIGNAL_LABELS } = await import("@/lib/social/post-insights");
-      const r = await getReadings(ownerId);
-      if (!r.posts.length) return text("Aucune publication analysée. Dans EP Coaching, Business > Ce qui marche : « Analyser une publication » avec une capture de ses statistiques.");
-      const x = (v: number) => `x${(Math.round(v * 10) / 10).toString().replace(".", ",")}`;
-      const label = (p: (typeof r.posts)[number]) => `${p.platform} ${p.post_type ?? ""} ${p.published_at?.slice(0, 10) ?? ""} « ${(p.scriptTitle ?? p.caption ?? "sans titre").replace(/\s+/g, " ").slice(0, 90)} »${p.formatLabel ? ` (${p.formatLabel})` : ""}`;
-      const lines: string[] = [`${r.posts.length} publication(s) analysée(s), chacune comparée aux autres publications du coach (x1 = sa moyenne).`];
-      const groups = [["Format du script", r.byFormat], ["Type de publication", r.byType], ["Pilier", r.byPillar]] as const;
-      for (const [t, rows] of groups) if (rows.length) lines.push(`${t} : ${rows.slice(0, 3).map((g) => `${g.key} ${x(g.score)} (${g.count})`).join(", ")}`);
-      const good = r.posts.filter((p) => p.reading.verdict === "a_refaire");
-      const bad = r.posts.filter((p) => p.reading.verdict === "en_dessous");
-      const detail = (p: (typeof r.posts)[number]) => {
-        const sig = [...p.reading.strengths, ...p.reading.weaknesses].map((s) => `${SIGNAL_LABELS[s]} ${x(p.reading.ratios[s] as number)}`).join(", ");
-        return `- ${label(p)}${sig ? ` | ${sig}` : ""}${p.reading.howTo.length ? `\n  Pour refaire : ${p.reading.howTo.join(" ")}` : ""}`;
-      };
-      if (good.length) lines.push("À refaire :", ...good.slice(0, 5).map(detail));
-      if (bad.length) lines.push("En dessous :", ...bad.slice(0, 5).map(detail));
-      const notYet = r.posts.filter((p) => p.reading.verdict === "pas_assez").length;
-      if (notYet) lines.push(`${notYet} publication(s) pas encore comparable(s) : il faut au moins 4 publications analysées.`);
-      return text(lines.join("\n"));
-    }
-
     case "mes_scripts": {
       const limit = numArg(args.nombre, 1, 200) ?? 50;
       const base = "id, title, hook, status, platform, pillar, updated_at";
@@ -471,6 +424,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
         let q = admin.from("coach_scripts").select(cols).eq("coach_id", ownerId).order("updated_at", { ascending: fix }).limit(fix ? 500 : limit);
         if (fix) q = q.eq("status", "a_tourner");
         else if (typeof args.statut === "string" && ["a_tourner", "tourne", "publie"].includes(args.statut)) q = q.eq("status", args.statut);
+        else q = q.neq("status", "publie");
         return q;
       };
       // content_format arrive avec la migration 20261021 : sans elle, on relit sans.
@@ -645,18 +599,6 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const { data: me } = await admin.from("profiles").select("is_platform_owner").eq("id", ownerId).maybeSingle();
       const voice = await getClientVoice(ownerId, !!me?.is_platform_owner, days);
       return text(voiceMarkdown(voice.themes, voice.days, voice.total, voice.reasons));
-    }
-
-    case "ajouter_idee_contenu": {
-      const title = String(args.titre ?? "").trim().slice(0, 200);
-      if (!title) return text("Titre obligatoire.");
-      const platform = ["instagram", "tiktok", "youtube", "facebook", "linkedin", "threads", "general"].includes(String(args.plateforme)) ? String(args.plateforme) : "general";
-      const row: Record<string, unknown> = { coach_id: ownerId, title, notes: typeof args.notes === "string" ? args.notes.slice(0, 5000) : null, platform, status: "idee", source: "manuel" };
-      const contentFormat = isContentFormatId(args.format_contenu) ? args.format_contenu : null;
-      let { error } = await admin.from("content_ideas").insert(contentFormat ? { ...row, content_format: contentFormat } : row);
-      if (contentFormat && isMissingColumnError(error)) ({ error } = await admin.from("content_ideas").insert(row));
-      if (error) return text("Ajout impossible, réessaie.");
-      return text(`Idée « ${title} » ajoutée dans ton Studio.`);
     }
 
     case "mon_positionnement": {

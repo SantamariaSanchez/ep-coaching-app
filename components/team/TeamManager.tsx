@@ -1,6 +1,8 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, UserPlus, X, LogOut, Pencil } from "lucide-react";
@@ -66,7 +68,7 @@ export function CareerPicker({ current, options }: { current: string | null; opt
   // Compact (audit 2026-11-13) : un seul sélecteur au lieu de quatre gros blocs.
   return (
     <div style={{ display: "inline-flex", flexDirection: "column", gap: 4 }}>
-      <select
+      <Select
         aria-label="Mode de travail"
         value={current ?? ""}
         disabled={pending}
@@ -78,7 +80,7 @@ export function CareerPicker({ current, options }: { current: string | null; opt
       >
         {!current && <option value="">Mode de travail</option>}
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
+      </Select>
       {note}
     </div>
   );
@@ -111,6 +113,7 @@ export function InviteResponse({ id, ownerName, title, share }: { id: string; ow
 
 export function LeaveTeam({ id, ownerName }: { id: string; ownerName: string }) {
   const tr = useT();
+  const ask = useConfirm();
   const { pending, run, note } = useAction();
   return (
     <span>
@@ -118,8 +121,8 @@ export function LeaveTeam({ id, ownerName }: { id: string; ownerName: string }) 
         type="button"
         disabled={pending}
         style={ghost}
-        onClick={() => {
-          if (confirm(`Quitter l'équipe de ${ownerName} ? Tes clients restent les tiens.`)) run(() => leaveCoachTeamAction(id));
+        onClick={async () => {
+          if (await ask(`Quitter l'équipe de ${ownerName} ? Tes clients restent les tiens.`, { confirmLabel: tr("Quitter") })) run(() => leaveCoachTeamAction(id));
         }}
       >
         <LogOut size={12} />{" "}{tr("Quitter")}
@@ -171,6 +174,7 @@ export function InviteCoachForm() {
 
 export function CoachLinkActions({ id, title, share, note: initialNote, pendingInvite }: { id: string; title: string | null; share: number | null; note: string | null; pendingInvite: boolean }) {
   const tr = useT();
+  const ask = useConfirm();
   const [edit, setEdit] = useState(false);
   const [t, setT] = useState(title ?? "Coach");
   const [s, setS] = useState(share === null ? "" : String(share));
@@ -188,8 +192,8 @@ export function CoachLinkActions({ id, title, share, note: initialNote, pendingI
           type="button"
           disabled={pending}
           style={ghost}
-          onClick={() => {
-            if (confirm(pendingInvite ? "Annuler cette invitation ?" : "Retirer ce coach de ton équipe ? Ses clients restent les siens.")) run(() => endCoachLinkAction(id));
+          onClick={async () => {
+            if (await ask(pendingInvite ? tr("Annuler cette invitation ?") : tr("Retirer ce coach de ton équipe ? Ses clients restent les siens."), { confirmLabel: tr("Retirer"), cancelLabel: tr("Garder") })) run(() => endCoachLinkAction(id));
           }}
         >
           <X size={12} /> {pendingInvite ? tr("Annuler") : tr("Retirer")}
@@ -225,7 +229,7 @@ export function InviteStaffForm({ roles }: { roles: { pole: string; items: { key
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 10 }}>
         <div>
           <label style={lbl}>{tr("Poste")}</label>
-          <select style={input} value={roleKey} onChange={(e) => setRoleKey(e.target.value)} aria-label={tr("Poste")}>
+          <Select style={input} value={roleKey} onChange={(e) => setRoleKey(e.target.value)} aria-label={tr("Poste")}>
             {roles.map((g) => (
               <optgroup key={g.pole} label={g.pole}>
                 {g.items.map((r) => (
@@ -233,7 +237,7 @@ export function InviteStaffForm({ roles }: { roles: { pole: string; items: { key
                 ))}
               </optgroup>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <label style={lbl}>{tr("Email de la recrue")}</label>
@@ -269,6 +273,7 @@ export function RevokeStaffInvite({ id }: { id: string }) {
 
 export function StaffStatus({ userId, status }: { userId: string; status: string }) {
   const tr = useT();
+  const ask = useConfirm();
   const { pending, run, note } = useAction();
   return (
     <span style={{ display: "inline-flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
@@ -286,8 +291,8 @@ export function StaffStatus({ userId, status }: { userId: string; status: string
           type="button"
           disabled={pending}
           style={ghost}
-          onClick={() => {
-            if (confirm("Mettre fin à cet accès ?")) run(() => setStaffStatusAction(userId, "termine"));
+          onClick={async () => {
+            if (await ask(tr("Mettre fin à cet accès ?"), { confirmLabel: tr("Fin de mission") })) run(() => setStaffStatusAction(userId, "termine"));
           }}
         >
           {tr("Fin de mission")}
@@ -325,11 +330,11 @@ export function PayConfigEditor({ userId, config }: { userId: string; config: { 
   }
   return (
     <div style={{ width: "100%", marginTop: 8, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8 }}>
-      <select style={{ ...input, gridColumn: "1 / -1" }} value={base} onChange={(e) => setBase(e.target.value)} aria-label={tr("Type de rémunération")}>
+      <Select style={{ ...input, gridColumn: "1 / -1" }} value={base} onChange={(e) => setBase(e.target.value)} aria-label={tr("Type de rémunération")}>
         {BASES.map((b) => (
           <option key={b.value} value={b.value}>{b.label}</option>
         ))}
-      </select>
+      </Select>
       <input style={input} inputMode="decimal" value={fixed} onChange={(e) => setFixed(e.target.value)} placeholder={tr("Fixe (€/mois)")} aria-label={tr("Fixe mensuel")} />
       {(base === "ventes_perso" || base === "ventes_equipe") && <input style={input} inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} placeholder={tr("Taux (%)")} aria-label={tr("Taux")} />}
       {base === "piece" && <input style={input} inputMode="decimal" value={piece} onChange={(e) => setPiece(e.target.value)} placeholder={tr("€ par livrable")} aria-label={tr("Forfait par livrable")} />}

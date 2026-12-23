@@ -1,58 +1,13 @@
 import { createAdminClient } from "@/lib/supabase-admin";
 import { fuzzyFilter } from "@/lib/fuzzy-search";
 import { withLivedTag } from "@/lib/lived-content";
+import { deriveTitle, normalizeTag, parseTags, type Note, type NoteKind, type NoteTag } from "@/lib/note-text";
 
-// Notes façon Obsidian/Tana (2026-09-30). Lectures en service role,
+// Notes. Textes et dates : lib/note-text.ts (sans serveur). Lectures en service role,
 // toujours filtrées sur la personne connectée (passée par la page).
 
-export type NoteKind = "note" | "capture" | "dictee" | "lien" | "tache";
-
-export interface Note {
-  id: string;
-  title: string;
-  body: string;
-  tags: string[];
-  kind: NoteKind;
-  attachment_path: string | null;
-  source_url: string | null;
-  pinned: boolean;
-  done: boolean;
-  created_at: string;
-  updated_at: string;
-  /** URL signée de la capture (1 h), calculée à la lecture. */
-  imageUrl?: string | null;
-}
-
-export interface NoteTag {
-  name: string;
-  color: string;
-  description: string | null;
-}
-
-/** "#Idée-reel" → "idée-reel" (tags en minuscules, accents gardés). */
-export function normalizeTag(raw: string): string {
-  return raw.replace(/^#/, "").trim().toLowerCase().replace(/\s+/g, "-").replace(/[^\p{L}\p{N}_-]/gu, "").slice(0, 40);
-}
-
-/** Tags écrits dans le texte : #mot (lettres, chiffres, tirets). */
-export function parseTags(text: string): string[] {
-  const out = new Set<string>();
-  for (const m of text.matchAll(/(^|\s)#([\p{L}\p{N}_-]{2,40})/gu)) out.add(normalizeTag(m[2]));
-  return [...out];
-}
-
-/** Liens [[Titre d'une note]] présents dans le texte. */
-export function parseLinks(text: string): string[] {
-  const out = new Set<string>();
-  for (const m of text.matchAll(/\[\[([^\]\n]{1,120})\]\]/g)) out.add(m[1].trim());
-  return [...out];
-}
-
-/** Titre par défaut : première ligne, sans les #tags. */
-export function deriveTitle(text: string): string {
-  const first = (text.split("\n").find((l) => l.trim()) ?? "").replace(/(^|\s)#[\p{L}\p{N}_-]+/gu, " ").trim();
-  return first.length > 80 ? `${first.slice(0, 77).trimEnd()}...` : first;
-}
+export { deriveTitle, normalizeTag, parseLinks, parseTags } from "@/lib/note-text";
+export type { Note, NoteKind, NoteTag } from "@/lib/note-text";
 
 /**
  * Rangement automatique : ajoute les tags déjà utilisés par la personne

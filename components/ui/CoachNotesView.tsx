@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -205,7 +206,7 @@ function WeeklyNoteForm({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div>
           <label className={labelCls}>{tr("Phase")}</label>
-          <select aria-label={tr("Phase")}
+          <Select aria-label={tr("Phase")}
             value={form.phase}
             onChange={(e) => set("phase", e.target.value)}
             className={inputCls}
@@ -215,7 +216,7 @@ function WeeklyNoteForm({
                 {p.charAt(0).toUpperCase() + p.slice(1)}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <label className={labelCls}>{tr("Poids observé (kg)")}</label>
@@ -458,7 +459,7 @@ function KeyDecisionForm({
             </div>
             <div>
               <label className={labelCls}>{tr("Type")}</label>
-              <select aria-label={tr("Type")}
+              <Select aria-label={tr("Type")}
                 value={form.type}
                 onChange={(e) => set("type", e.target.value)}
                 className={inputCls}
@@ -468,7 +469,7 @@ function KeyDecisionForm({
                     {t.charAt(0).toUpperCase() + t.slice(1)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
           <div>

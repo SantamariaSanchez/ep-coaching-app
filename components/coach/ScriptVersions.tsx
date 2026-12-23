@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { FileText, Lightbulb, ListChecks, NotebookPen, Plus, StickyNote } from "lucide-react";
+import { FileText, ListChecks, NotebookPen, Plus, StickyNote } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { fetchWritingInspiration, updateScript, type WritingInspiration } from "@/app/dashboard/coach/studio/actions";
 import { bulletsToText, pointsFromText, screensFromText, type ScriptBullets } from "@/lib/script-bullets";
@@ -10,8 +10,8 @@ import { bulletsToText, pointsFromText, screensFromText, type ScriptBullets } fr
 // « Script » = le texte mot pour mot (affiché par IdeationScripts).
 // « Points clés » = l'idée principale (ou la question, ou le cas à résoudre),
 // les points à développer à l'oral, puis l'appel à l'action.
-// Plus un brouillon, pour réfléchir avant d'écrire, avec les dernières idées
-// et notes du coach à côté.
+// Plus un brouillon, pour réfléchir avant d'écrire, avec les dernières
+// notes du coach à côté.
 
 export type ScriptVersionMode = "script" | "points";
 
@@ -269,7 +269,7 @@ Ce que je veux qu'elle retienne :
 Mes exemples ou situations :
 La fin (CTA) :`;
 
-/** Brouillon du script, avec les dernières idées et notes du coach à côté. */
+/** Brouillon du script, avec les dernières notes du coach à côté. */
 export function DraftPanel({
   scriptId,
   draft,
@@ -295,7 +295,7 @@ export function DraftPanel({
         if (!cancelled) setInspiration(data);
       })
       .catch(() => {
-        if (!cancelled) setInspiration({ ideas: [], notes: [] });
+        if (!cancelled) setInspiration({ notes: [] });
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -324,8 +324,7 @@ export function DraftPanel({
   }
 
   const items = [
-    ...(inspiration?.ideas ?? []).map((i) => ({ key: `i-${i.id}`, kind: "idée" as const, title: i.title, body: i.notes })),
-    ...(inspiration?.notes ?? []).map((n) => ({ key: `n-${n.id}`, kind: "note" as const, title: n.title, body: n.body })),
+    ...(inspiration?.notes ?? []).map((n) => ({ key: n.id, title: n.title, body: n.body === n.title ? null : n.body })),
   ];
 
   return (
@@ -352,13 +351,13 @@ export function DraftPanel({
             {saved && <span style={{ fontSize: 11.5, color: "var(--ep-ok)", fontWeight: 700 }}>{tr("Enregistré")}</span>}
           </div>
         </div>
-        <aside aria-label={tr("Mes dernières idées et notes")} style={{ minWidth: 0 }}>
-          <span style={label}>{tr("Mes dernières idées et notes")}</span>
+        <aside aria-label={tr("Mes dernières notes")} style={{ minWidth: 0 }}>
+          <span style={label}>{tr("Mes dernières notes")}</span>
           {loading ? (
             <p style={{ margin: 0, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{tr("Chargement…")}</p>
           ) : items.length === 0 ? (
             <p style={{ margin: 0, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.45)", lineHeight: 1.45 }}>
-              {tr("Aucune idée ni note pour l'instant. Note-les dans l'onglet Idées ou Notes du Studio, elles apparaîtront ici.")}
+              {tr("Aucune note pour l'instant. Écris-les dans l'onglet Notes, elles apparaîtront ici.")}
             </p>
           ) : (
             <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 6, maxHeight: 280, overflowY: "auto" }}>
@@ -383,7 +382,7 @@ export function DraftPanel({
                       fontFamily: "inherit",
                     }}
                   >
-                    {it.kind === "idée" ? <Lightbulb size={13} style={{ flexShrink: 0, marginTop: 2, color: "var(--ep-yellow)" }} /> : <StickyNote size={13} style={{ flexShrink: 0, marginTop: 2, color: "var(--ep-accent)" }} />}
+                    <StickyNote size={13} style={{ flexShrink: 0, marginTop: 2, color: "var(--ep-accent)" }} />
                     <span style={{ minWidth: 0 }}>
                       <span style={{ display: "block", fontSize: 12.5, fontWeight: 800, lineHeight: 1.3 }}>{it.title}</span>
                       {it.body && (

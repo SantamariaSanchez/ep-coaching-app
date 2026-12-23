@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState, useTransition } from "react";
 import { Plus, TrendingUp, TrendingDown, Wallet, Trash2, Download, ChevronLeft, ChevronRight, Repeat, Search } from "lucide-react";
@@ -294,11 +295,11 @@ export default function CoachFinanceTracker({ initialEntries, settings }: { init
             </button>
           </div>
 
-          <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t("Catégorie")} style={inputStyle}>
+          <Select value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t("Catégorie")} style={inputStyle}>
             {categoriesFor(kind).map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
-          </select>
+          </Select>
 
           <input
             value={label}
@@ -372,14 +373,14 @@ export default function CoachFinanceTracker({ initialEntries, settings }: { init
                   {e.id.startsWith("tmp-") ? (
                     e.category
                   ) : (
-                    <select
+                    <Select
                       value={e.category}
                       onChange={(ev) => changeCategory(e.id, ev.target.value)}
                       aria-label={t("Catégorie")}
                       style={{ fontSize: 10.5, background: "transparent", border: "none", color: "rgba(var(--ep-ink-rgb),0.5)", padding: 0, cursor: "pointer", maxWidth: 150 }}
                     >
                       {categoriesFor(e.kind).map((c) => <option key={c} value={c}>{c}</option>)}
-                    </select>
+                    </Select>
                   )}
                   · {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", ...(q ? { year: "2-digit" } : {}) }).format(new Date(e.entry_date + "T12:00:00"))}
                 </p>

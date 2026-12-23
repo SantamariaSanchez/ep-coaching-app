@@ -4,18 +4,24 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, Check, Send, Trash2, AlertTriangle, Lightbulb, Pencil, ChevronDown } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
-import { publishScript, deleteScript, updateScript } from "@/app/dashboard/coach/studio/actions";
+import { useConfirm, useToast } from "@/components/ui/ConfirmDialogProvider";
+import { safeAction } from "@/lib/safe-action";
+import { publishScript, reopenScript, deleteScript, updateScript } from "@/app/dashboard/coach/studio/actions";
 import PostComposer from "@/components/coach/PostComposer";
+import ScriptTrash from "@/components/coach/ScriptTrash";
 import type { CoachScript } from "@/lib/coach-ideation";
 import { getContentFormat } from "@/lib/content-formats";
 import { WRITTEN_PLATFORMS, checkWrittenPost, effectiveFormat, foldPreview, getWrittenPlatform, type WrittenPlatform } from "@/lib/written-content";
 import { withAlpha } from "@/lib/theme-color";
 import { ContentFormatBadge, ScriptBody } from "@/components/coach/ScriptFormatView";
 
+// Même objet à chaque rendu : la comparaison plus bas bouclerait sinon.
+const NONE: Record<string, number> = {};
+
 // Posts écrits à publier (2026-10-08) : retour direct, « ça sert à rien de
 // laisser les posts LinkedIn dans les scripts ». Ils ne se tournent pas : on
-// copie, on poste, on touche « Publié » et le post sort de l'appli (son sujet
-// reste mémorisé pour ne pas le refaire).
+// copie, on poste, on touche « Publié » et le post part à la corbeille, d'où il
+// se récupère pendant cinq jours.
 //
 // 2026-11-16 : pensé pour un coach sans IA. En tête, « Écrire un post »
 // (components/coach/PostComposer.tsx) : réseau, structure de départ,
@@ -27,7 +33,7 @@ import { ContentFormatBadge, ScriptBody } from "@/components/coach/ScriptFormatV
 // chaque post ce qui sera vraiment vu : la séquence story par story, les
 // slides et la légende à part, l'aperçu LinkedIn avant « voir plus ». Les
 // contrôles (lib/written-content.ts) préviennent sans jamais bloquer.
-export default function WrittenPosts({ initialPosts, publishedToday = {}, targets = {}, platforms }: {
+export default function WrittenPosts({ initialPosts, publishedToday = NONE, targets = NONE, platforms }: {
   initialPosts: CoachScript[];
   publishedToday?: Record<string, number>;
   /** Objectifs du jour fixés par le coach (lib/content-targets.ts). */
@@ -37,7 +43,11 @@ export default function WrittenPosts({ initialPosts, publishedToday = {}, target
 }) {
   const t = useT();
   const router = useRouter();
-  const [posts, setPosts] = useState(initialPosts);
+  const ask = useConfirm();
+  const toast = useToast();
+  const [all, setPosts] = useState(initialPosts);
+  const posts = useMemo(() => all.filter((p) => p.status !== "publie"), [all]);
+  const trashed = useMemo(() => all.filter((p) => p.status === "publie"), [all]);
   const [seen, setSeen] = useState(initialPosts);
   const [today, setToday] = useState(publishedToday);
   const [seenToday, setSeenToday] = useState(publishedToday);
@@ -50,7 +60,6 @@ export default function WrittenPosts({ initialPosts, publishedToday = {}, target
     setToday(publishedToday);
   }
   const [copied, setCopied] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [, start] = useTransition();
 
   // Onglets : les types des plateformes du coach, plus tout type qui a un
@@ -77,18 +86,43 @@ export default function WrittenPosts({ initialPosts, publishedToday = {}, target
     }).catch(() => {});
   }
 
-  function done(p: CoachScript, remove: boolean) {
-    const backup = posts;
-    const backupToday = today;
-    setPosts((prev) => prev.filter((x) => x.id !== p.id));
-    if (!remove) setToday((prev) => ({ ...prev, [p.platform]: (prev[p.platform] ?? 0) + 1 }));
-    setError(null);
+  const count = (platform: string, delta: number) => setToday((prev) => ({ ...prev, [platform]: Math.max(0, (prev[platform] ?? 0) + delta) }));
+  const setStatus = (id: string, status: CoachScript["status"]) => setPosts((prev) => prev.map((x) => (x.id === id ? { ...x, status, updated_at: new Date().toISOString() } : x)));
+
+  function publish(p: CoachScript) {
+    setStatus(p.id, "publie");
+    count(p.platform, 1);
     start(async () => {
-      const res = remove ? await deleteScript(p.id, "autre", "Post écrit retiré sans être publié") : await publishScript(p.id);
+      const res = await safeAction(() => publishScript(p.id));
+      if (res.error) {
+        setStatus(p.id, p.status);
+        count(p.platform, -1);
+        toast(t(res.error), { error: true });
+        return;
+      }
+      toast(t("Publié. Récupérable 5 jours dans la corbeille."), { onAction: () => reopen(p) });
+    });
+  }
+
+  function reopen(p: CoachScript) {
+    start(async () => {
+      const res = await safeAction(() => reopenScript(p.id, "a_tourner"));
+      if (res.error) return toast(t(res.error), { error: true });
+      setStatus(p.id, "a_tourner");
+      router.refresh(); // le compteur du jour repart du journal
+      toast(t("De retour dans « À publier »."));
+    });
+  }
+
+  async function remove(p: CoachScript) {
+    if (!(await ask(t("Retirer ce post sans le publier ?"), { confirmLabel: t("Retirer"), cancelLabel: t("Garder") }))) return;
+    const backup = all;
+    setPosts((prev) => prev.filter((x) => x.id !== p.id));
+    start(async () => {
+      const res = await safeAction(() => deleteScript(p.id, "autre", "Post écrit retiré sans être publié"));
       if (res.error) {
         setPosts(backup);
-        setToday(backupToday);
-        setError(res.error);
+        toast(t(res.error), { error: true });
       }
     });
   }
@@ -126,7 +160,6 @@ export default function WrittenPosts({ initialPosts, publishedToday = {}, target
         })}
       </div>}
 
-      {error && <p style={{ margin: 0, fontSize: 12.5, color: "#fca5a5" }}>{t(error)}</p>}
       {posts.length > 0 && <p style={{ margin: "4px 0 0", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "rgba(var(--ep-ink-rgb),0.45)" }}>{t("À publier")} · {shown.length}</p>}
       {posts.length === 0 && (
         <p style={{ margin: 0, padding: "4px 2px", fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.5)" }}>
@@ -141,10 +174,11 @@ export default function WrittenPosts({ initialPosts, publishedToday = {}, target
           onEdited={(c) => edited(p.id, c)}
           copied={copied}
           onCopy={copy}
-          onPublished={() => done(p, false)}
-          onRemove={() => { if (window.confirm(t("Retirer ce post sans le publier ?"))) done(p, true); }}
+          onPublished={() => publish(p)}
+          onRemove={() => void remove(p)}
         />
       ))}
+      <ScriptTrash items={trashed} onRestore={reopen} />
     </div>
   );
 }
@@ -202,7 +236,7 @@ function PostCard({ post, platform, copied, onCopy, onPublished, onRemove, onEdi
     }
     setSaveError(null);
     startSave(async () => {
-      const res = await updateScript(post.id, { content: next });
+      const res = await safeAction(() => updateScript(post.id, { content: next }));
       if (res.error) setSaveError(res.error);
       else {
         onEdited(next);

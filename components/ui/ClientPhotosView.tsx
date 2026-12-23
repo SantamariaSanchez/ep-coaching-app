@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useActionState, useRef, useState } from "react";
 import { Camera, Video, CheckCircle2, Clock, ExternalLink, X, Loader2, Sparkles } from "lucide-react";
@@ -89,7 +90,7 @@ function SelfCategoryPicker({
 
   return (
     <form action={action} className="flex items-center gap-2 mt-2">
-      <select
+      <Select
         name="competition_category"
         defaultValue=""
         aria-label={tr("Catégorie de compétition")}
@@ -106,7 +107,7 @@ function SelfCategoryPicker({
             <option key={cat} value={cat}>{cat}</option>
           ))}
         </optgroup>
-      </select>
+      </Select>
       <button
         type="submit"
         disabled={isPending}

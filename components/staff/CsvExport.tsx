@@ -1,3 +1,4 @@
+import Select from "@/components/ui/Select";
 import { Download } from "lucide-react";
 import { parisToday } from "@/lib/staff-stages";
 
@@ -17,12 +18,12 @@ export default function CsvExport({ kind, memberId, label = "Exporter en CSV" }:
     <form action="/api/equipe/export" method="get" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
       <input type="hidden" name="kind" value={kind} />
       {memberId && <input type="hidden" name="membre" value={memberId} />}
-      <select name="mois" defaultValue={months[0].key} aria-label="Période à exporter" className="ep-input" style={{ width: "auto", minWidth: 0, padding: "7px 10px", fontSize: 12 }}>
+      <Select name="mois" defaultValue={months[0].key} aria-label="Période à exporter" className="ep-input" style={{ width: "auto", minWidth: 0, padding: "7px 10px", fontSize: 12 }}>
         {months.map((mo) => (
           <option key={mo.key} value={mo.key}>{mo.name}</option>
         ))}
         <option value="">Tout l&apos;historique</option>
-      </select>
+      </Select>
       <button
         type="submit"
         style={{

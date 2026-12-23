@@ -1,6 +1,8 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useConfirm, useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useMemo, useState } from "react";
 import { Mail, Phone, Bot, Search, X, StickyNote, Trash2, CalendarClock, Check, History } from "lucide-react";
 import { completeLeadNextAction, deleteLead, updateLeadNextAction } from "@/app/dashboard/coach/admin/leads/actions";
@@ -70,6 +72,8 @@ function LeadRow({
   updateLeadNote: (leadId: string, note: string) => Promise<{ error?: string }>;
 }) {
   const t = useT();
+  const ask = useConfirm();
+  const toast = useToast();
   const [status, setStatus] = useState<LeadStatus>(lead.status);
   const [noteOpen, setNoteOpen] = useState(false);
   const [note, setNote] = useState(lead.coach_note ?? "");
@@ -122,12 +126,12 @@ function LeadRow({
   }
 
   async function handleDelete() {
-    if (!window.confirm(t("Supprimer ce lead définitivement ?"))) return;
+    if (!(await ask(t("Supprimer ce lead définitivement ?"), { confirmLabel: t("Supprimer") }))) return;
     setGone(true);
     const res = await deleteLead(lead.id);
     if (res.error) {
       setGone(false);
-      window.alert(t(res.error));
+      toast(t(res.error), { error: true });
     }
   }
 
@@ -137,7 +141,7 @@ function LeadRow({
     const res = await updateLeadStatus(lead.id, next);
     if (res.error) {
       setStatus(prev);
-      window.alert(t(res.error)); // sinon le menu revient en arrière sans explication
+      toast(t(res.error), { error: true }); // sinon le menu revient en arrière sans explication
     } else logLocal("status", next);
   }
 
@@ -221,7 +225,7 @@ function LeadRow({
         >
           <Trash2 size={14} />
         </button>
-        <select
+        <Select
           value={status}
           onChange={(e) => handleStatusChange(e.target.value as LeadStatus)}
           aria-label={`Statut de ${lead.email ?? lead.phone ?? (lead.coach_note ?? "").split("\n")[0] ?? "ce lead"}`}
@@ -244,7 +248,7 @@ function LeadRow({
               {p.label}
             </option>
           ))}
-        </select>
+        </Select>
 
         <span className="text-[10px] text-(--ep-ink)/25 flex-shrink-0 hidden sm:block">
           {formatDate(lead.created_at)}

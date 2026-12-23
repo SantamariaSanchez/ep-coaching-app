@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -254,10 +255,10 @@ export default function MembresView({
             className={`${inputCls} pl-9`}
           />
         </div>
-        <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={t("Trier par")} className={`${inputCls} sm:w-48`}>
+        <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={t("Trier par")} className={`${inputCls} sm:w-48`}>
           <option value="recent">{t("Plus récents")}</option>
           <option value="active">{t("Plus actifs")}</option>
-        </select>
+        </Select>
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto pb-1">

@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useState, useTransition } from "react";
 import { Crown, CheckCircle2, ChevronDown, ChevronUp, History } from "lucide-react";
@@ -147,7 +148,7 @@ export default function SubscriptionToggle({
               <label className="text-[9px] font-semibold uppercase tracking-widest text-(--ep-ink)/30 block mb-1">
                 {t("Plan")}
               </label>
-              <select aria-label={t("Plan")}
+              <Select aria-label={t("Plan")}
                 value={plan}
                 onChange={(e) => setPlan(e.target.value)}
                 className="w-full bg-(--ep-shade)/30 border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-strong) focus:outline-none focus:border-(--ep-accent)/50"
@@ -158,7 +159,7 @@ export default function SubscriptionToggle({
                     {p.label} ({p.priceLabel})
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="text-[9px] font-semibold uppercase tracking-widest text-(--ep-ink)/30 block mb-1">

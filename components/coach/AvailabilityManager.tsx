@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -178,7 +179,7 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
             className="ep-input"
             style={{ fontSize: 13 }}
           />
-          <select
+          <Select
             value={slotDuration}
             onChange={(e) => setSlotDuration(Number(e.target.value))}
             aria-label={tr("Durée d'un créneau")}
@@ -189,7 +190,7 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
             <option value={30}>{tr("Créneaux de 30 min")}</option>
             <option value={45}>{tr("Créneaux de 45 min")}</option>
             <option value={60}>{tr("Créneaux de 60 min")}</option>
-          </select>
+          </Select>
         </div>
 
         {/* Aperçu avant validation : combien de rendez-vous cela ouvre. */}

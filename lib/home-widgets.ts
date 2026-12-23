@@ -182,62 +182,6 @@ export async function loadLive(userId: string, role: "coach" | "client", coachId
   });
 }
 
-// ── Stats réseaux ──────────────────────────────────────────────────────────
-
-export interface StatsWidget {
-  followers: number;
-  delta7: number;
-  series: number[]; // abonnés des 14 derniers jours (tous comptes)
-  best: { caption: string; views: number; platform: string } | null;
-  views7: number;
-  /** Date des dernières données si la synchro a plus de 2 jours de retard. */
-  staleSince: string | null;
-}
-
-export async function loadSocial(userId: string): Promise<StatsWidget | null> {
-  return safe(async () => {
-    const admin = createAdminClient();
-    const { data: accounts } = await admin.from("social_accounts").select("id").eq("owner_id", userId).eq("active", true);
-    const ids = ((accounts ?? []) as { id: string }[]).map((a) => a.id);
-    if (!ids.length) return null;
-    const today = todayInParis();
-    const [{ data: daily }, { data: posts }] = await Promise.all([
-      admin.from("social_account_daily").select("account_id, date, followers_total").in("account_id", ids).gte("date", shiftDate(today, -15)).order("date"),
-      admin.from("social_posts").select("caption, views, platform, published_at").in("account_id", ids).gte("published_at", `${shiftDate(today, -7)}T00:00:00`).order("views", { ascending: false, nullsFirst: false }).limit(50),
-    ]);
-    const rows = (daily ?? []) as { account_id: string; date: string; followers_total: number | null }[];
-    // Total par jour : dernière valeur connue de chaque compte (un compte sans
-    // ligne un jour donné garde sa valeur de la veille, pas de faux creux).
-    const dates = [...new Set(rows.map((r) => r.date))].sort();
-    const last = new Map<string, number>();
-    const series: number[] = [];
-    for (const d of dates) {
-      for (const r of rows.filter((x) => x.date === d && x.followers_total != null)) {
-        const v = Number(r.followers_total);
-        const prev = last.get(r.account_id);
-        // Valeur aberrante de la synchro (ex. TikTok à 0 un jour puis 338 le
-        // lendemain) : ignorée, on garde la dernière valeur fiable.
-        if (prev != null && prev >= 20 && v < prev * 0.5) continue;
-        last.set(r.account_id, v);
-      }
-      series.push([...last.values()].reduce((s, v) => s + v, 0));
-    }
-    const followers = series[series.length - 1] ?? 0;
-    const weekAgoIdx = dates.findIndex((d) => d >= shiftDate(today, -7));
-    const delta7 = weekAgoIdx >= 0 ? followers - series[weekAgoIdx] : 0;
-    const p = (posts ?? []) as { caption: string | null; views: number | null; platform: string }[];
-    const top = p[0];
-    return {
-      followers,
-      delta7,
-      series: series.slice(-14),
-      best: top && Number(top.views) > 0 ? { caption: (top.caption ?? "").split("\n")[0].slice(0, 80) || "Sans légende", views: Number(top.views), platform: top.platform } : null,
-      views7: p.reduce((s, x) => s + Number(x.views ?? 0), 0),
-      staleSince: dates.length && dates[dates.length - 1] < shiftDate(today, -2) ? dates[dates.length - 1] : null,
-    };
-  });
-}
-
 const DEMO_ACCOUNTS = "%@epcoaching.app";
 // Un compte de démo voit ses clients de démo ; un vrai compte ne les voit jamais.
 const NO_MATCH = "%@@nomatch@@%";

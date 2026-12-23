@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Target, Upload, Repeat, PiggyBank, Settings2, Check, X, CalendarRange } from "lucide-react";
@@ -245,14 +246,14 @@ function BankImport({ entries, onDone }: { entries: FinanceEntry[]; onDone: () =
                   <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {r.label}{r.duplicate && <span style={{ color: "var(--ep-bad)", fontWeight: 800 }}> · {t("déjà là")}</span>}
                   </p>
-                  <select
+                  <Select
                     value={r.category}
                     aria-label={t("Catégorie")}
                     onChange={(e) => { const v = e.target.value; setRows((prev) => prev && prev.map((x, j) => (j === i ? { ...x, category: v } : x))); }}
                     style={{ fontSize: 11, background: "transparent", border: "none", color: "rgba(var(--ep-ink-rgb),0.55)", padding: 0, maxWidth: "100%" }}
                   >
                     {categoriesFor(r.kind).map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                  </Select>
                 </div>
                 <span style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.4)", flexShrink: 0 }}>{r.entry_date.slice(8, 10)}/{r.entry_date.slice(5, 7)}</span>
                 <span style={{ fontSize: 12, fontWeight: 800, flexShrink: 0, fontVariantNumeric: "tabular-nums", color: r.kind === "revenu" ? "var(--ep-ok)" : "var(--ep-bad)" }}>

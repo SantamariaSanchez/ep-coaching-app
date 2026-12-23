@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import { Loader2, AlertCircle, X, ArrowLeft, ArrowRight, Check } from "lucide-react";
@@ -16,7 +17,7 @@ const TYPE_ORDER: LiveType[] = [
 ];
 
 // Flow séquentiel en 3 étapes. Auparavant le choix du type ouvrait un
-// formulaire unique qui rouvrait un <select> de tous les types : le choix
+// formulaire unique qui rouvrait un <Select> de tous les types : le choix
 // n'était jamais vraiment figé, et rien ne permettait de revenir en arrière.
 // Chaque étape est désormais un écran distinct, avec un retour en haut qui
 // conserve tout ce qui a déjà été saisi.
@@ -256,12 +257,12 @@ export default function LiveScheduler({
                   {tr("Aucun client actif pour l'instant.")}
                 </p>
               ) : (
-                <select value={clientId} onChange={(e) => setClientId(e.target.value)} aria-label={tr("Client")} className={inputCls}>
+                <Select value={clientId} onChange={(e) => setClientId(e.target.value)} aria-label={tr("Client")} className={inputCls}>
                   <option value="">{tr("Choisir un client")}</option>
                   {clients.map((c) => (
                     <option key={c.id} value={c.id}>{c.full_name ?? tr("Client")}</option>
                   ))}
-                </select>
+                </Select>
               )}
             </div>
           )}
@@ -331,14 +332,14 @@ export default function LiveScheduler({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label={tr("Date")} className={inputCls} />
               <input type="time" value={time} onChange={(e) => setTime(e.target.value)} aria-label={tr("Heure")} className={inputCls} />
-              <select value={duration} onChange={(e) => setDuration(e.target.value)} aria-label={tr("Durée")} className={inputCls}>
+              <Select value={duration} onChange={(e) => setDuration(e.target.value)} aria-label={tr("Durée")} className={inputCls}>
                 <option value="15">{tr("15 min")}</option>
                 <option value="30">{tr("30 min")}</option>
                 <option value="45">{tr("45 min")}</option>
                 <option value="60">1h</option>
                 <option value="90">1h30</option>
                 <option value="120">2h</option>
-              </select>
+              </Select>
             </div>
           </div>
 

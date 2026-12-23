@@ -1,8 +1,8 @@
 import { HOOK_VARIANTS } from "@/lib/hook-variants";
 import { createAdminClient } from "@/lib/supabase-admin";
+import { trashCutoff } from "@/lib/script-trash";
 
-// Idéation (ex "Idées & brouillons", voir lib/content-ideas.ts pour le
-// pipeline idée/brouillon/prêt/publié) — deux ajouts du 2026-08-15 : prise
+// Studio — deux ajouts du 2026-08-15 : prise
 // de notes libre et swipe file de références externes. Tables distinctes
 // de coach_notes (notes de suivi hebdo PAR CLIENT, sans rapport).
 
@@ -135,7 +135,14 @@ export async function getCoachScripts(coachId: string): Promise<CoachScript[]> {
   try {
     const admin = createAdminClient();
     const base = "id, coach_id, title, format, content, created_at, updated_at, duration_seconds, hook, pillar, source_reference, cta, instagram_caption, platform, status, views, likes, comments_count, shares, saves";
-    const query = (cols: string) => admin.from("coach_scripts").select(cols).eq("coach_id", coachId).order("updated_at", { ascending: false });
+    // Tout ce qui est à produire, plus la corbeille (publiés depuis moins de
+    // cinq jours, lib/script-trash.ts).
+    const cutoff = trashCutoff(new Date());
+    const query = async (cols: string) => {
+      const base = () => admin.from("coach_scripts").select(cols).eq("coach_id", coachId).order("updated_at", { ascending: false });
+      const [active, published] = await Promise.all([base().neq("status", "publie"), base().eq("status", "publie").gt("updated_at", cutoff).limit(200)]);
+      return { data: [...(active.data ?? []), ...(published.data ?? [])], error: active.error ?? published.error };
+    };
     let { data, error } = await query(`${base}, content_format, video_plan, hook_variants, bullets, draft`);
     if (isMissingColumnError(error)) ({ data, error } = await query(`${base}, content_format, video_plan, hook_variants`));
     if (isMissingColumnError(error)) ({ data, error } = await query(`${base}, content_format, video_plan`));

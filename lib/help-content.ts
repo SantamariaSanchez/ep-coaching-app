@@ -35,7 +35,7 @@ export function tourFor(space: HelpSpace): TourStep[] {
       { title: "Bienvenue sur EP Coaching", body: "Tout ton business de coach au même endroit : tes clients, ton contenu, tes ventes, ton équipe et ton propre suivi. Voici l'essentiel en 5 écrans." },
       { title: "Aujourd'hui", body: "Ton point de départ chaque matin : alertes clients, ta journée, tes messages non lus et tes raccourcis selon tes objectifs.", href: "/dashboard/coach", cta: "Voir" },
       { title: "Clients", body: "Chaque client avec ses bilans, son programme, sa nutrition et vos échanges. Les priorités te disent qui a besoin de toi en premier.", href: "/dashboard/coach/clients", cta: "Ouvrir" },
-      { title: "Business", body: "Studio pour écrire et tourner tes contenus, stats réseaux, formations à vendre, appels de vente, équipe et pilotage.", href: "/dashboard/coach/studio", cta: "Ouvrir" },
+      { title: "Business", body: "Studio pour écrire et tourner tes contenus, notes, formations à vendre, appels de vente, équipe et pilotage.", href: "/dashboard/coach/studio", cta: "Ouvrir" },
       { title: "Moi et Plus", body: "Moi : ton propre suivi (bilan, nutrition, agenda, programme). Plus : notes, bibliothèque, communauté et réglages. Et la loupe trouve tout : tape « poids », « leads » ou le nom d'un client.", href: "/dashboard/coach/mon-appli", cta: "Personnaliser mon appli" },
     ];
   }
@@ -142,18 +142,6 @@ export const GUIDES: Guide[] = [
     cta: "Faire mon bilan",
   },
   {
-    id: "stats-reseaux",
-    title: "Savoir ce qui marche dans tes vidéos",
-    for: ["coach"],
-    steps: [
-      "Dans Business, ouvre Ce qui marche.",
-      "Touche « Analyser une publication », puis « Remplir depuis une capture » : envoie la capture de l'écran Statistiques de ta vidéo (Instagram, TikTok, YouTube…). Vérifie les chiffres lus.",
-      "Relie la publication à son script du Studio : l'appli la compare à tes autres publications et te dit quoi refaire et comment.",
-    ],
-    href: "stats-reseaux",
-    cta: "Ouvrir Ce qui marche",
-  },
-  {
     id: "formation",
     title: "Créer et vendre ta formation",
     for: ["coach"],
@@ -184,7 +172,7 @@ export const GUIDES: Guide[] = [
     steps: [
       "Dans Studio, crée un script (la plateforme se choisit une fois pour toutes).",
       "Lance le prompteur : il enchaîne tes scripts prêts à tourner, du plus ancien au plus récent.",
-      "Marque « J'ai tourné » puis « J'ai posté ». Analyse la publication dans Ce qui marche (une capture de ses stats suffit) pour savoir quoi refaire.",
+      "Marque « J'ai tourné » puis « J'ai posté ». Il se range dans « Publiés », et tu peux le rouvrir si tu t'es trompé.",
     ],
     href: "studio",
     cta: "Ouvrir le Studio",

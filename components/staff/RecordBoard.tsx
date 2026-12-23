@@ -1,6 +1,8 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Search, ChevronDown, Trash2, ExternalLink, Save, X } from "lucide-react";
@@ -76,12 +78,12 @@ function FieldInput({ def, value, onChange, idPrefix }: { def: FieldDef; value: 
       break;
     case "select":
       control = (
-        <select {...common} onChange={(e) => onChange(e.target.value)}>
+        <Select {...common} onChange={(e) => onChange(e.target.value)}>
           <option value="">{t("Non renseigné")}</option>
           {def.options?.map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
-        </select>
+        </Select>
       );
       break;
     case "number":
@@ -153,11 +155,11 @@ function RecordForm({
         <label htmlFor={`${idPrefix}-status`} style={{ display: "block", fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.45)", marginBottom: 5 }}>
           {t("Étape")}
         </label>
-        <select id={`${idPrefix}-status`} value={status} onChange={(e) => setStatus(e.target.value)} className="ep-input" style={inputStyle}>
+        <Select id={`${idPrefix}-status`} value={status} onChange={(e) => setStatus(e.target.value)} className="ep-input" style={inputStyle}>
           {kind.stages.map((s) => (
             <option key={s.value} value={s.value}>{s.label}</option>
           ))}
-        </select>
+        </Select>
       </div>
       {kind.fields.map((f) => (
         <FieldInput key={f.key} idPrefix={idPrefix} def={f} value={values[f.key] ?? ""} onChange={(v) => setValues((prev) => ({ ...prev, [f.key]: v }))} />
@@ -212,6 +214,7 @@ function isLate(kind: EditableKind, r: StaffRecord, today: string, nowIso: strin
 
 function RecordRow({ kind, record, today, nowIso }: { kind: EditableKind; record: StaffRecord; today: string; nowIso: string }) {
   const t = useT();
+  const ask = useConfirm();
   const def = KINDS[kind];
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -260,7 +263,7 @@ function RecordRow({ kind, record, today, nowIso }: { kind: EditableKind; record
             <ExternalLink size={14} />
           </a>
         )}
-        <select
+        <Select
           aria-label={t("Changer d'étape")}
           value={record.status}
           disabled={pending}
@@ -273,7 +276,7 @@ function RecordRow({ kind, record, today, nowIso }: { kind: EditableKind; record
           {def.stages.map((s) => (
             <option key={s.value} value={s.value}>{s.label}</option>
           ))}
-        </select>
+        </Select>
       </div>
       {error && !open && <p role="alert" style={{ fontSize: 12, color: "var(--ep-pink)", margin: "8px 0 0" }}>{t(error)}</p>}
       {open && (
@@ -298,8 +301,8 @@ function RecordRow({ kind, record, today, nowIso }: { kind: EditableKind; record
                 }
               })
             }
-            onDelete={() => {
-              if (!window.confirm(`Supprimer "${record.title}" ? Cette action est définitive.`)) return;
+            onDelete={async () => {
+              if (!(await ask(`Supprimer « ${record.title} » ? Cette action est définitive.`, { confirmLabel: t("Supprimer") }))) return;
               startTransition(async () => {
                 const r = await safeAction(() => deleteStaffRecord(record.id));
                 if ("error" in r) setError(r.error);

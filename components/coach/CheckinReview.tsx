@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import BackButton from "@/components/ui/BackButton";
 import { useRouter } from "next/navigation";
@@ -529,7 +530,7 @@ export default function CheckinReview({
             />
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
               <label htmlFor="ck-rating" style={{ fontSize: 12, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.6)" }}>{t("Note de la semaine")}</label>
-              <select
+              <Select
                 id="ck-rating"
                 value={rating}
                 onChange={(e) => setRating(e.target.value)}
@@ -537,7 +538,7 @@ export default function CheckinReview({
               >
                 <option value="">{t("Aucune")}</option>
                 {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}/10</option>)}
-              </select>
+              </Select>
             </div>
           </div>
           {error && <p role="alert" style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-pink)" }}>{error}</p>}

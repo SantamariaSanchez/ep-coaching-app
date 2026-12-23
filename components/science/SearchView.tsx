@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import { Search, ExternalLink, Plus, X } from "lucide-react";
@@ -51,16 +52,16 @@ function ImportForm({ result, onImport, onCancel }: {
   return (
     <div className="bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg p-3 mt-2 space-y-2">
       <div className="grid grid-cols-2 gap-2">
-        <select value={topic} onChange={(e) => setTopic(e.target.value)} aria-label={tr("Thématique")} className={inputCls}>
+        <Select value={topic} onChange={(e) => setTopic(e.target.value)} aria-label={tr("Thématique")} className={inputCls}>
           {SCIENCE_TOPICS.map((t) => (
             <option key={t} value={t}>{t}</option>
           ))}
-        </select>
-        <select value={articleType} onChange={(e) => setArticleType(e.target.value as ScienceArticleType)} aria-label={tr("Type d'article")} className={inputCls}>
+        </Select>
+        <Select value={articleType} onChange={(e) => setArticleType(e.target.value as ScienceArticleType)} aria-label={tr("Type d'article")} className={inputCls}>
           {Object.entries(ARTICLE_TYPE_LABELS).map(([k, v]) => (
             <option key={k} value={k}>{v}</option>
           ))}
-        </select>
+        </Select>
       </div>
       <input
         value={titleFr}

@@ -2,14 +2,14 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { MessageCircleQuestion, ChevronDown, Lightbulb, Check } from "lucide-react";
+import { MessageCircleQuestion, ChevronDown, StickyNote, Check } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { VOICE_SOURCE_LABELS, type VoiceTheme } from "@/lib/client-voice";
-import { voiceThemeToIdeaAction } from "@/app/actions/client-voice";
+import { voiceThemeToNoteAction } from "@/app/actions/client-voice";
 
 // « Ce que tes clientes te demandent » : les thèmes qui reviennent dans leurs
 // check-ins, messages, candidatures et questions de la communauté, sans nom.
-// Un tap transforme un thème en idée de contenu (Studio > Idées). Même forme
+// Un tap garde un thème dans les notes. Même forme
 // que « Ma semaine » (WeeklyLivedCard) : un bouton, une feuille.
 export default function ClientVoiceCard({ themes, total, days, reasons = [] }: { themes: VoiceTheme[]; total: number; days: number; reasons?: { kind: string; text: string }[] }) {
   const t = useT();
@@ -19,10 +19,10 @@ export default function ClientVoiceCard({ themes, total, days, reasons = [] }: {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  function toIdea(id: string) {
+  function toNote(id: string) {
     setError(null);
     start(async () => {
-      const res = await voiceThemeToIdeaAction(id);
+      const res = await voiceThemeToNoteAction(id);
       if (res.error) return setError(t(res.error));
       setDone((d) => ({ ...d, [id]: true }));
       router.refresh();
@@ -63,11 +63,11 @@ export default function ClientVoiceCard({ themes, total, days, reasons = [] }: {
                     <button
                       type="button"
                       disabled={pending || done[theme.id]}
-                      onClick={() => toIdea(theme.id)}
+                      onClick={() => toNote(theme.id)}
                       style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 4, minHeight: 32, padding: "0 10px", borderRadius: 999, border: "1px solid rgba(var(--ep-line-rgb),0.35)", background: "transparent", color: "var(--ep-ink)", fontSize: 12, fontWeight: 700, cursor: "pointer", opacity: pending || done[theme.id] ? 0.6 : 1 }}
                     >
-                      {done[theme.id] ? <Check size={13} /> : <Lightbulb size={13} style={{ color: "var(--ep-violet)" }} />}
-                      {done[theme.id] ? t("Ajoutée aux idées") : t("En faire une idée")}
+                      {done[theme.id] ? <Check size={13} /> : <StickyNote size={13} style={{ color: "var(--ep-violet)" }} />}
+                      {done[theme.id] ? t("Dans tes notes") : t("Garder en note")}
                     </button>
                   </div>
                   <ul style={{ margin: "8px 0 0", paddingLeft: 16, display: "grid", gap: 4 }}>

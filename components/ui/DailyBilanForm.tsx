@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
@@ -97,7 +98,7 @@ function SleepDurationInput({ defaultValue }: { defaultValue?: number | null }) 
     <div>
       <label className={lbl}>{t("Sommeil")}</label>
       <div style={{ display: "flex", gap: 8 }}>
-        <select
+        <Select
           value={h}
           onChange={(e) => setH(e.target.value)}
           aria-label={t("Heures de sommeil")}
@@ -109,8 +110,8 @@ function SleepDurationInput({ defaultValue }: { defaultValue?: number | null }) 
           {Array.from({ length: 17 }, (_, i) => i).map((v) => (
             <option key={v} value={v}>{v} h</option>
           ))}
-        </select>
-        <select
+        </Select>
+        <Select
           value={m}
           onChange={(e) => setM(e.target.value)}
           aria-label={t("Minutes de sommeil")}
@@ -121,7 +122,7 @@ function SleepDurationInput({ defaultValue }: { defaultValue?: number | null }) 
           {[0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].map((v) => (
             <option key={v} value={v}>{v}{" "}{t("min")}</option>
           ))}
-        </select>
+        </Select>
       </div>
       <input type="hidden" name="sleep_hours" value={decimal} />
     </div>

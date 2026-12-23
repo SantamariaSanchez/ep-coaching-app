@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -204,7 +205,7 @@ export default function PermissionsCard({
           <div className="flex items-center gap-2.5 mt-3.5 pt-3.5 border-t border-(--ep-line)/10">
             <Moon size={13} className="text-(--ep-ink)/30 flex-shrink-0" />
             <span className="text-[11px] text-(--ep-ink)/45 flex-shrink-0">{tr("Silence de")}</span>
-            <select
+            <Select
               value={quietStart}
               onChange={(e) => saveQuietHours(Number(e.target.value), quietEnd)}
               disabled={quietSaving}
@@ -214,9 +215,9 @@ export default function PermissionsCard({
               {HOURS.map((h) => (
                 <option key={h} value={h}>{String(h).padStart(2, "0")}h</option>
               ))}
-            </select>
+            </Select>
             <span className="text-[11px] text-(--ep-ink)/45">à</span>
-            <select
+            <Select
               value={quietEnd}
               onChange={(e) => saveQuietHours(quietStart, Number(e.target.value))}
               disabled={quietSaving}
@@ -226,7 +227,7 @@ export default function PermissionsCard({
               {HOURS.map((h) => (
                 <option key={h} value={h}>{String(h).padStart(2, "0")}h</option>
               ))}
-            </select>
+            </Select>
             {quietSaved && <span className="text-[10px] text-green-400 font-semibold">✓</span>}
           </div>
         )}

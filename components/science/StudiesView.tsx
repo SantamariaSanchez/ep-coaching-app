@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useEffect } from "react";
 import { FlaskConical, Plus, X, Pencil, Trash2, Lock, Users, LogOut, Lightbulb } from "lucide-react";
@@ -81,11 +82,11 @@ function StudyForm({ initial, onSave, onCancel }: {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
           <label className={labelCls}>{t("Statut")}</label>
-          <select aria-label={t("Statut")} value={status} onChange={(e) => setStatus(e.target.value as ScienceStudy["status"])} className={inputCls}>
+          <Select aria-label={t("Statut")} value={status} onChange={(e) => setStatus(e.target.value as ScienceStudy["status"])} className={inputCls}>
             {Object.entries(STUDY_STATUS_LABELS).map(([k, v]) => (
               <option key={k} value={k}>{v}</option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <label className={labelCls}>{t("Participants")}</label>

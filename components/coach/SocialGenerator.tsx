@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { VOCABULARY_PROMPT_BLOCK } from "@/lib/content-vocabulary";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -173,7 +174,7 @@ export default function SocialGenerator({ active }: { active: boolean }) {
     void fetchGuidesForGenerator().then(setGuides);
   }, [active]);
 
-  // "" tant qu'aucun choix explicite n'a été fait dans le <select> — le
+  // "" tant qu'aucun choix explicite n'a été fait dans le <Select> — le
   // premier guide chargé sert alors de valeur par défaut, calculé au rendu
   // (effectiveSlug ci-dessous) plutôt que synchronisé depuis un effet une
   // fois les guides arrivés (guides est chargé après le premier rendu,
@@ -275,7 +276,7 @@ export default function SocialGenerator({ active }: { active: boolean }) {
             <label className="text-[10.5px] font-bold text-(--ep-ink)/50" htmlFor="generator-script-format">
               {t("Script vidéo")}
             </label>
-            <select
+            <Select
               id="generator-script-format"
               value={scriptFormatId ?? ""}
               onChange={(e) => setScriptFormatId(e.target.value || null)}
@@ -285,7 +286,7 @@ export default function SocialGenerator({ active }: { active: boolean }) {
               {CONTENT_FORMATS.map((f) => (
                 <option key={f.id} value={f.id}>{t(f.label)}</option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
       </div>

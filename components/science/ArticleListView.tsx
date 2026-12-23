@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState, useEffect } from "react";
 import { Search, AlertTriangle } from "lucide-react";
@@ -102,7 +103,7 @@ export default function ArticleListView({ articles: initial, isCoach, emptyLabel
             className={`${inputCls} pl-9`}
           />
         </div>
-        <select
+        <Select
           value={activeType}
           onChange={(e) => setActiveType(e.target.value as ScienceArticleType | "")}
           aria-label={tr("Type d'article")}
@@ -112,7 +113,7 @@ export default function ArticleListView({ articles: initial, isCoach, emptyLabel
           {Object.entries(ARTICLE_TYPE_LABELS).map(([k, v]) => (
             <option key={k} value={k}>{v}</option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto pb-1">

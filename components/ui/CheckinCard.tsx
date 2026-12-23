@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -299,7 +300,7 @@ function CoachReplyForm({ checkin, onDone, onCancel }: { checkin: CheckIn; onDon
           <label style={{ display: "block", fontSize: 9, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.35)", marginBottom: 6 }}>
             {t("Note (/10)")}
           </label>
-          <select aria-label={t("Note (/10)")}
+          <Select aria-label={t("Note (/10)")}
             name="coach_rating"
             defaultValue={checkin.coach_rating ? String(checkin.coach_rating) : ""}
             style={{
@@ -311,7 +312,7 @@ function CoachReplyForm({ checkin, onDone, onCancel }: { checkin: CheckIn; onDon
             {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>{n}/10</option>
             ))}
-          </select>
+          </Select>
         </div>
         <button
           type="submit"

@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import { Loader2, AlertCircle, X } from "lucide-react";
@@ -70,12 +71,12 @@ export default function LiveEditForm({
       </div>
 
       {isOneToOneType(event.type) && (
-        <select value={clientId} onChange={(e) => setClientId(e.target.value)} aria-label={t("Client")} className={inputCls}>
+        <Select value={clientId} onChange={(e) => setClientId(e.target.value)} aria-label={t("Client")} className={inputCls}>
           <option value="">{t("Choisir un client")}</option>
           {clients.map((c) => (
             <option key={c.id} value={c.id}>{c.full_name ?? t("Client")}</option>
           ))}
-        </select>
+        </Select>
       )}
 
       <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("Titre / sujet")} aria-label={t("Titre / sujet")} className={inputCls} />
@@ -92,13 +93,13 @@ export default function LiveEditForm({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label={t("Date")} className={inputCls} />
         <input type="time" value={time} onChange={(e) => setTime(e.target.value)} aria-label={t("Heure (Paris)")} className={inputCls} />
-        <select value={duration} onChange={(e) => setDuration(e.target.value)} aria-label={t("Durée")} className={inputCls}>
+        <Select value={duration} onChange={(e) => setDuration(e.target.value)} aria-label={t("Durée")} className={inputCls}>
           <option value="15">{t("15 min")}</option>
           <option value="30">{t("30 min")}</option>
           <option value="45">{t("45 min")}</option>
           <option value="60">1h</option>
           <option value="90">1h30</option>
-        </select>
+        </Select>
       </div>
 
       <div className="flex items-center gap-3">

@@ -8,7 +8,7 @@ import { cronBearer } from "@/lib/cron-auth";
 // Relance hebdomadaire « raconte ta semaine » : le contenu storytelling ne
 // vient que du vécu du fondateur (règle du Studio : rien d'inventé). Une fois
 // par semaine (vendredi et dimanche soir, voir la migration 20261029b), pour
-// les coachs qui font du contenu (au moins un script ou une idée sur 90 jours)
+// les coachs qui font du contenu (au moins un script sur 90 jours)
 // et qui n'ont encore aucune note #vécu depuis lundi.
 
 export const dynamic = "force-dynamic";
@@ -19,11 +19,8 @@ export async function GET(req: Request) {
   }
   const admin = createAdminClient();
   const since = new Date(Date.now() - 90 * 86_400_000).toISOString();
-  const [{ data: scripts }, { data: ideas }] = await Promise.all([
-    admin.from("coach_scripts").select("coach_id").gte("created_at", since).limit(2000),
-    admin.from("content_ideas").select("coach_id").gte("created_at", since).limit(2000),
-  ]);
-  const coaches = new Set<string>([...((scripts ?? []) as { coach_id: string }[]), ...((ideas ?? []) as { coach_id: string }[])].map((r) => r.coach_id));
+  const { data: scripts } = await admin.from("coach_scripts").select("coach_id").gte("created_at", since).limit(2000);
+  const coaches = new Set<string>(((scripts ?? []) as { coach_id: string }[]).map((r) => r.coach_id));
 
   let notified = 0;
   for (const coachId of coaches) {

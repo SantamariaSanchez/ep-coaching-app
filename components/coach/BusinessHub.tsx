@@ -17,7 +17,6 @@ import BusinessGoals from "./BusinessGoals";
 import BusinessCanvasEditor from "./BusinessCanvasEditor";
 import NetworkTracker from "./NetworkTracker";
 import RoadmapPlanner, { type RoadmapMilestone } from "./RoadmapPlanner";
-import FunnelIdeaCard from "./FunnelIdeaCard";
 import BusinessChecklist from "./BusinessChecklist";
 
 // Hub "Développer mon business" (Axe 6, passe "masterclass" 2026-09-09) —
@@ -146,7 +145,10 @@ export default function BusinessHub({
               <p className="text-sm font-black text-(--ep-strong) mb-3">{stage.label}</p>
               <div className="grid sm:grid-cols-3 gap-2">
                 {stage.formats.map((f, i) => (
-                  <FunnelIdeaCard key={i} stage={stage.key} platform={f.platform} format={f.format} idea={f.idea} />
+                  <div key={i} className="bg-(--ep-s2) border border-(--ep-line)/15 rounded-lg px-3 py-2.5">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-accent) mb-1">{f.platform} · {f.format}</p>
+                    <p className="text-[10.5px] text-(--ep-ink)/50 leading-relaxed">{f.idea}</p>
+                  </div>
                 ))}
               </div>
             </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { proteinGPerKgFor, fatGPerKgFor, NUTRITION_RULES } from "@/lib/coaching-knowledge";
 import {
@@ -564,7 +565,7 @@ export default function NutritionForm({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className={labelCls}>{tr("Type d'entraînement")}</label>
-            <select aria-label={tr("Type d'entraînement")}
+            <Select aria-label={tr("Type d'entraînement")}
               value={form.trainingType}
               onChange={(e) => set("trainingType", e.target.value)}
               className={inputCls}
@@ -574,7 +575,7 @@ export default function NutritionForm({
                   {t.label} ({t.kcal_per_hour}{" "}{tr("kcal/h)")}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <label className={labelCls}>{tr("Séances / semaine")}</label>
@@ -623,7 +624,7 @@ export default function NutritionForm({
           </div>
           <div>
             <label className={labelCls}>{tr("Activité professionnelle")}</label>
-            <select aria-label={tr("Activité professionnelle")}
+            <Select aria-label={tr("Activité professionnelle")}
               value={form.activityLevel}
               onChange={(e) => set("activityLevel", e.target.value)}
               className={inputCls}
@@ -633,7 +634,7 @@ export default function NutritionForm({
                   {a.label} (+{a.value}{" "}{tr("kcal)")}
                 </option>
               ))}
-            </select>
+            </Select>
             <p className="text-[10px] text-(--ep-ink)/25 mt-1.5">
               {tr("Indépendant de tes pas quotidiens, déjà comptés ci-contre.")}
             </p>
@@ -662,7 +663,7 @@ export default function NutritionForm({
         </div>
         <div>
           <label className={labelCls}>{tr("Ajustement calorique")}</label>
-          <select aria-label={tr("Ajustement calorique")}
+          <Select aria-label={tr("Ajustement calorique")}
             value={form.adjustment}
             onChange={(e) => set("adjustment", e.target.value)}
             disabled={form.phase === "maintenance"}
@@ -673,7 +674,7 @@ export default function NutritionForm({
                 {a.label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
 

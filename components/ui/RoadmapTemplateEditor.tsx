@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -408,7 +409,7 @@ export default function RoadmapTemplateEditor({
                           <label className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 block mb-1">
                             {tr("Type")}
                           </label>
-                          <select aria-label={tr("Type")}
+                          <Select aria-label={tr("Type")}
                             value={phase.type}
                             onChange={(e) => {
                               const newType = e.target.value;
@@ -423,7 +424,7 @@ export default function RoadmapTemplateEditor({
                                 {t.icon} {t.label}
                               </option>
                             ))}
-                          </select>
+                          </Select>
                         </div>
                         <div className="col-span-2 sm:col-span-1">
                           <label className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 block mb-1">
@@ -553,7 +554,7 @@ export default function RoadmapTemplateEditor({
                       <label className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 block mb-1">
                         {tr("Type")}
                       </label>
-                      <select aria-label={tr("Type")}
+                      <Select aria-label={tr("Type")}
                         value={m.type}
                         onChange={(e) => {
                           const t = MILESTONE_TYPES.find((x) => x.value === e.target.value);
@@ -564,7 +565,7 @@ export default function RoadmapTemplateEditor({
                         {MILESTONE_TYPES.map((t) => (
                           <option key={t.value} value={t.value}>{t.label}</option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
                     <div>
                       <label className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 block mb-1">

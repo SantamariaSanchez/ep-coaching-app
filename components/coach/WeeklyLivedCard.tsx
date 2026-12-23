@@ -2,10 +2,10 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Mic, Check, ChevronDown, Sparkles } from "lucide-react";
+import { BookOpen, Mic, Check, ChevronDown } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { WEEKLY_QUESTIONS, type WeeklyAnswers } from "@/lib/lived-content";
-import { saveWeeklyLivedAction, livedNotesToIdeasAction } from "@/app/actions/lived";
+import { saveWeeklyLivedAction } from "@/app/actions/lived";
 
 type SpeechRec = { lang: string; continuous: boolean; interimResults: boolean; start: () => void; stop: () => void; onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
 
@@ -13,7 +13,7 @@ type SpeechRec = { lang: string; continuous: boolean; interimResults: boolean; s
 // voix, une fois par semaine. Les réponses deviennent une note #vécu, seule
 // matière autorisée pour les contenus storytelling (rien n'est inventé).
 // Repliée quand la semaine est déjà racontée, ouverte sinon.
-export default function WeeklyLivedCard({ doneThisWeek, livedCount, pendingIdeas }: { doneThisWeek: boolean; livedCount: number; pendingIdeas: number }) {
+export default function WeeklyLivedCard({ doneThisWeek }: { doneThisWeek: boolean }) {
   const t = useT();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -63,17 +63,6 @@ export default function WeeklyLivedCard({ doneThisWeek, livedCount, pendingIdeas
     });
   }
 
-  function toIdeas() {
-    setError(null);
-    setMessage(null);
-    start(async () => {
-      const res = await livedNotesToIdeasAction();
-      if (res.error) return setError(t(res.error));
-      setMessage(res.created ? `${res.created} ${t("idée(s) storytelling ajoutée(s) dans tes idées.")}` : t("Rien de nouveau : tout ton vécu est déjà en idées."));
-      router.refresh();
-    });
-  }
-
   // Petit bouton discret (audit 2026-11-13) ; les questions s'ouvrent en
   // panneau par-dessus au lieu de prendre toute la page.
   return (
@@ -116,15 +105,6 @@ export default function WeeklyLivedCard({ doneThisWeek, livedCount, pendingIdeas
           <button type="button" onClick={save} disabled={!filled || pending} style={{ justifySelf: "start", display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 16px", borderRadius: 999, border: "none", fontWeight: 800, fontSize: 13, cursor: filled ? "pointer" : "default", background: filled ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.07)", color: filled ? "#fff" : "rgba(var(--ep-ink-rgb),0.4)" }}>
             <Check size={15} /> {t("Enregistrer ma semaine")}
           </button>
-        </div>
-      )}
-
-      {livedCount > 0 && (
-        <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <button type="button" onClick={toIdeas} disabled={pending} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 13px", borderRadius: 999, border: "1px solid rgba(var(--ep-ink-rgb),0.15)", background: "transparent", color: "var(--ep-ink)", fontWeight: 700, fontSize: 12.5, cursor: "pointer" }}>
-            <Sparkles size={14} /> {t("Transformer mon vécu en idées")}
-          </button>
-          <span style={{ fontSize: 11.5, opacity: 0.5 }}>{livedCount} {t("note(s) vécu")}{pendingIdeas > 0 ? ` · ${pendingIdeas} ${t("pas encore en idées")}` : ""}</span>
         </div>
       )}
 

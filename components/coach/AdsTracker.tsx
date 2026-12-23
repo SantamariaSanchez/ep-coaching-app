@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import {
@@ -385,7 +386,7 @@ function CampaignCard({
             {campaign.budget_total != null && ` · Budget total ${eur(campaign.budget_total)}`}
           </p>
         </div>
-        <select
+        <Select
           value={campaign.status}
           onChange={(e) => handleStatusChange(e.target.value as AdStatus)}
           aria-label={`Statut de ${campaign.name}`}
@@ -399,7 +400,7 @@ function CampaignCard({
           {AD_STATUSES.map((s) => (
             <option key={s} value={s} style={{ color: "var(--ep-ink)", background: "var(--ep-s2)" }}>{STATUS_LABELS[s]}</option>
           ))}
-        </select>
+        </Select>
         <button
           type="button"
           onClick={() => onDelete(campaign.id)}
@@ -641,7 +642,7 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
 
         <div className="flex items-center gap-2">
           <div style={{ position: "relative" }}>
-            <select
+            <Select
               value={sortKey}
               onChange={(e) => setSortKey(e.target.value as SortKey)}
               aria-label={t("Trier par")}
@@ -654,7 +655,7 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
               {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
                 <option key={k} value={k} style={{ color: "var(--ep-ink)", background: "var(--ep-s2)" }}>{SORT_LABELS[k]}</option>
               ))}
-            </select>
+            </Select>
             <ChevronDown size={12} style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", color: "rgba(var(--ep-ink-rgb),0.35)", pointerEvents: "none" }} />
           </div>
           <button

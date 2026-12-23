@@ -6,6 +6,7 @@
 // lib/youtube-studio.ts (pure, testée) ; ce composant ne fait qu'afficher et
 // enregistrer le plan (coach_scripts.video_plan).
 
+import Select from "@/components/ui/Select";
 import { useMemo, useState } from "react";
 import { Check, ChevronDown, Copy, Film, Loader2, X } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -186,7 +187,7 @@ function StructureTab({ script, plan, analysis, savePlan }: { script: CoachScrip
 
       <div>
         <span style={label}>{tr("Structure de la vidéo")}</span>
-        <select
+        <Select
           value={plan.structure ?? ""}
           onChange={(e) => savePlan({ ...plan, structure: e.target.value || undefined })}
           aria-label={tr("Structure de la vidéo")}
@@ -194,12 +195,12 @@ function StructureTab({ script, plan, analysis, savePlan }: { script: CoachScrip
         >
           <option value="">{tr("Choisir une structure")}</option>
           {YT_STRUCTURES.map((s) => <option key={s.id} value={s.id}>{s.id} · {s.name}</option>)}
-        </select>
+        </Select>
         {structure && <p style={{ margin: "6px 0 0", fontSize: 11.5, color: ink(0.6) }}>{structure.steps.join(" → ")}</p>}
       </div>
       <div>
         <span style={label}>{tr("Type de hook")}</span>
-        <select
+        <Select
           value={plan.hookType ?? ""}
           onChange={(e) => savePlan({ ...plan, hookType: e.target.value || undefined })}
           aria-label={tr("Type de hook")}
@@ -207,7 +208,7 @@ function StructureTab({ script, plan, analysis, savePlan }: { script: CoachScrip
         >
           <option value="">{tr("Choisir un type")}</option>
           {HOOK_TYPES.map((h) => <option key={h.id} value={h.id}>{h.id} · {h.label}</option>)}
-        </select>
+        </Select>
       </div>
 
       <details>

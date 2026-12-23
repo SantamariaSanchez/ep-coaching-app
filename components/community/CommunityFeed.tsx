@@ -18,7 +18,7 @@ import {
 import type { CommunityComment, CommunityPost, CommunityPostType } from "@/utils/community";
 import RankBadge from "@/components/ui/RankBadge";
 import { POINTS } from "@/lib/gamification-types";
-import { createIdeaFromQuestion } from "@/app/dashboard/coach/studio/actions";
+import { saveQuestionAsNote } from "@/app/dashboard/coach/studio/actions";
 import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
 
 function badgeLabel(role: "coach" | "client", subscriptionStatus: string): string {
@@ -398,8 +398,8 @@ function PostCard({
   const confirm = useConfirm();
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [ideaSaved, setIdeaSaved] = useState(false);
-  const [savingIdea, setSavingIdea] = useState(false);
+  const [noteSaved, setNoteSaved] = useState(false);
+  const [savingNote, setSavingNote] = useState(false);
   const [reacting, setReacting] = useState(false);
 
   // Modération (suppression) réservée au fondateur, même dans le mur
@@ -435,13 +435,13 @@ function PostCard({
   // Axe 2 (VISION.md) : une question de membre est souvent une bonne idée
   // de contenu toute faite — un tap l'envoie dans le Studio créatif du
   // coach sans ressaisie.
-  async function saveAsIdea() {
-    setSavingIdea(true);
+  async function saveAsNote() {
+    setSavingNote(true);
     try {
-      const result = await createIdeaFromQuestion(post.id, post.content);
-      if (!result.error) setIdeaSaved(true);
+      const result = await saveQuestionAsNote(post.content);
+      if (!result.error) setNoteSaved(true);
     } finally {
-      setSavingIdea(false);
+      setSavingNote(false);
     }
   }
 
@@ -524,12 +524,12 @@ function PostCard({
               )}
               {isCoach && (
                 <button
-                  onClick={saveAsIdea}
-                  disabled={savingIdea || ideaSaved}
+                  onClick={saveAsNote}
+                  disabled={savingNote || noteSaved}
                   className="ml-2 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/35 hover:text-(--ep-ink)/60 transition-colors disabled:opacity-60"
                 >
                   <Sparkles size={10} />
-                  {ideaSaved ? t("Envoyé au studio") : t("→ Idée de contenu")}
+                  {noteSaved ? t("Dans tes notes") : t("Garder en note")}
                 </button>
               )}
             </div>

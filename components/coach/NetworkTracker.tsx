@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
 import { Users, Plus, StickyNote, Trash2 } from "lucide-react";
@@ -74,7 +75,7 @@ function ContactRow({ contact }: { contact: NetworkContact }) {
           </div>
           {contact.contact_info && <p className="text-[11px] text-(--ep-ink)/45 mt-0.5 truncate">{contact.contact_info}</p>}
         </div>
-        <select
+        <Select
           value={status}
           onChange={(e) => handleStatusChange(e.target.value as ContactStatus)}
           aria-label={`Statut de ${contact.name}`}
@@ -95,7 +96,7 @@ function ContactRow({ contact }: { contact: NetworkContact }) {
               {STATUS_LABELS[s]}
             </option>
           ))}
-        </select>
+        </Select>
         <button
           type="button"
           onClick={() => deleteNetworkContact(contact.id)}

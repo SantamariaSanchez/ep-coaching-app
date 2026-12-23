@@ -4,6 +4,7 @@
 // rapide, fiche d'un bloc, « Construire ma semaine », réglages, journées
 // types). Couleurs : variables de thème uniquement.
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { ALL_DAYS, DAY_SHORT, WEEK_DAYS } from "@/lib/agenda-engine";
 
@@ -159,7 +160,7 @@ export function TimeSelect({ value, onChange, step = 30, label, allowMidnightEnd
   if (!options.includes(value)) options.push(value);
   options.sort((a, b) => a - b);
   return (
-    <select
+    <Select
       aria-label={label}
       value={value}
       onChange={(e) => onChange(Number(e.target.value))}
@@ -171,6 +172,6 @@ export function TimeSelect({ value, onChange, step = 30, label, allowMidnightEnd
           {m === 1440 ? " (minuit)" : ""}
         </option>
       ))}
-    </select>
+    </Select>
   );
 }

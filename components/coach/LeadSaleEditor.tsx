@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useState } from "react";
 import { Euro, Check } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -43,15 +44,15 @@ export default function LeadSaleEditor({ leadId, sale, onLogged }: { leadId: str
         </label>
         <label className="flex flex-col text-[10px] font-bold text-(--ep-ink)/50">
           {t("En combien de fois")}
-          <select value={total} onChange={(e) => { setTotal(e.target.value); if (Number(paid) > Number(e.target.value)) setPaid(e.target.value); }} className="bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-2 py-1.5 text-xs text-(--ep-strong)">
+          <Select value={total} onChange={(e) => { setTotal(e.target.value); if (Number(paid) > Number(e.target.value)) setPaid(e.target.value); }} className="bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-2 py-1.5 text-xs text-(--ep-strong)">
             {Array.from({ length: SALE_LIMITS.maxInstallments }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n === 1 ? t("Comptant") : `${n} ${t("fois")}`}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="flex flex-col text-[10px] font-bold text-(--ep-ink)/50">
           {t("Déjà payées")}
-          <select value={paid} onChange={(e) => setPaid(e.target.value)} className="bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-2 py-1.5 text-xs text-(--ep-strong)">
+          <Select value={paid} onChange={(e) => setPaid(e.target.value)} className="bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-2 py-1.5 text-xs text-(--ep-strong)">
             {Array.from({ length: Number(total) + 1 }, (_, i) => i).map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
+          </Select>
         </label>
         <button type="button" onClick={() => setOpen(false)} className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 px-2 py-2">{t("Annuler")}</button>
         <button type="button" disabled={busy} onClick={() => save(Number(amount), Number(total), Number(paid), "sale")} className="ep-press bg-(--ep-accent) text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest rounded-lg px-3 py-2 disabled:opacity-50">{t("Enregistrer")}</button>

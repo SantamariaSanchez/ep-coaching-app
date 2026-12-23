@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { deriveTitle, insertNote } from "@/lib/notes";
 import { requireCoach } from "@/lib/auth-guards";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { checkRateLimit, PRESETS } from "@/lib/rate-limit";
@@ -77,7 +78,7 @@ export async function updateSalesCall(
 
   const supabase = await createServerSupabase();
   // Un transcript collé = l'appel a eu lieu ; ses questions deviennent des
-  // idées de contenu à relire (seulement si le champ questions est vide).
+  // notes à relire (seulement si le champ questions est vide).
   if (clean.transcript) {
     const { data: current } = await supabase
       .from("sales_calls")
@@ -112,9 +113,9 @@ export async function deleteSalesCall(id: string): Promise<{ error?: string }> {
 }
 
 // Chaque question posée par une personne en appel est un contenu qu'on n'a
-// pas encore fait (Mastermind, vente) : une ligne par question, envoyée au
-// Studio de contenu comme idée « général », jamais en doublon.
-export async function sendProspectQuestionsToStudio(id: string): Promise<{ error?: string; added?: number }> {
+// pas encore fait (Mastermind, vente) : elles partent dans les notes, à côté
+// des scripts, jamais en doublon.
+export async function saveProspectQuestionsAsNote(id: string): Promise<{ error?: string; added?: number }> {
   const guard = await requireCoach();
   if (!guard.ok) return { error: guard.error };
 
@@ -129,23 +130,14 @@ export async function sendProspectQuestionsToStudio(id: string): Promise<{ error
   const questions = raw.split(/\n+/).map((q) => q.trim().replace(/^[-*\d.)\s]+/, "")).filter((q) => q.length >= 8).slice(0, 20);
   if (questions.length === 0) return { error: "Aucune question à envoyer (une par ligne)." };
 
-  const admin = createAdminClient();
-  const { data: existing } = await admin.from("content_ideas").select("title").eq("coach_id", guard.userId).in("title", questions);
-  const known = new Set(((existing as { title: string }[] | null) ?? []).map((r) => r.title));
-  const rows = questions
-    .filter((q) => !known.has(q))
-    .map((title) => ({
-      coach_id: guard.userId,
-      platform: "general",
-      title: title.slice(0, 200),
-      notes: "Question posée en appel de vente.",
-      status: "idee",
-      source: "manuel",
-    }));
-  if (rows.length === 0) return { added: 0 };
-  const { error } = await admin.from("content_ideas").insert(rows);
-  if (error) return { error: "Erreur lors de l'envoi au Studio." };
+  // Une note par appel (#question), jamais deux fois le même texte.
+  const body = `Questions posées en appel :\n${questions.map((q) => `- ${q.slice(0, 300)}`).join("\n")}`;
+  const { data: same } = await createAdminClient().from("notes").select("id").eq("owner_id", guard.userId).eq("body", body).limit(1).maybeSingle();
+  if (same) return { added: 0 };
+  const noteId = await insertNote(guard.userId, { text: body, title: deriveTitle(questions[0]), tags: ["question"] });
+  if (!noteId) return { error: "Note impossible à enregistrer." };
 
+  revalidatePath("/dashboard/coach/notes");
   revalidatePath("/dashboard/coach/studio");
-  return { added: rows.length };
+  return { added: questions.length };
 }

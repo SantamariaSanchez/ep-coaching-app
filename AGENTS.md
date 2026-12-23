@@ -39,3 +39,11 @@ Modèles : un passage réel d'un autre créateur, lu en entier dans Notion (reel
 Posts et stories : uniquement les textes, jamais de design.
 Il filme face caméra et envoie son reel ; on pose uniquement les motion designs, avec `scripts/montage-reel/` (lire son README d'abord).
 Ne jamais toucher au son, ne rien couper sans demande, ne monter un reel que quand il en envoie un.
+
+# Interface
+
+Jamais de fenêtre du navigateur (`alert`, `confirm`, `prompt`) ni de `<select>` natif : `useConfirm` et `useToast` (`components/ui/ConfirmDialogProvider.tsx`), `components/ui/Select.tsx`.
+Une action réversible se fait tout de suite, avec « Annuler » dans le message du bas, sans question avant.
+Publier un script l'envoie à la corbeille du Studio (`lib/script-trash.ts`), effacée au bout de 5 jours.
+Pas de stats réseaux dans l'appli (Instagram a déjà son tableau de bord) et pas d'onglet Idées : tout se note dans Notes.
+Avant de livrer un écran, le regarder sur mobile (390 px) avec Playwright.

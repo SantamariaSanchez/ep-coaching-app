@@ -1,6 +1,8 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Link2, Trash2, Upload, ExternalLink } from "lucide-react";
@@ -23,6 +25,7 @@ export default function DocumentsPanel({
   defaultTarget?: string;
 }) {
   const tr = useT();
+  const ask = useConfirm();
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState("");
@@ -58,8 +61,8 @@ export default function DocumentsPanel({
     });
   }
 
-  function remove(id: string, name: string) {
-    if (!window.confirm(`Supprimer "${name}" ?`)) return;
+  async function remove(id: string, name: string) {
+    if (!(await ask(`Supprimer « ${name} » ?`, { confirmLabel: tr("Supprimer") }))) return;
     startTransition(async () => {
       const r = await safeAction(() => deleteDocumentAction(id));
       if ("error" in r) setMessage({ text: r.error, ok: false });
@@ -79,11 +82,11 @@ export default function DocumentsPanel({
           <input ref={fileRef} type="file" className="sr-only" onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)} accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.docx,.xlsx,.pptx" />
         </label>
         {founder && (
-          <select value={target} onChange={(e) => setTarget(e.target.value)} aria-label={tr("Partager avec")} className="ep-input">
+          <Select value={target} onChange={(e) => setTarget(e.target.value)} aria-label={tr("Partager avec")} className="ep-input">
             {targets.map((t) => (
               <option key={t.value} value={t.value}>{t.label}</option>
             ))}
-          </select>
+          </Select>
         )}
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={tr("Note (optionnel)")} aria-label={tr("Note")} className="ep-input" style={{ gridColumn: "1 / -1" }} />
         <div style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", gap: 12 }}>

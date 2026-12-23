@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Plus,
@@ -631,7 +632,7 @@ export default function DietBuilder({
                     <div className="flex items-center gap-2">
                       {list.length > 0 && (
                         <>
-                          <select
+                          <Select
                             value=""
                             onChange={(e) => {
                               if (e.target.value) copyMeal(slot.key, e.target.value);
@@ -644,7 +645,7 @@ export default function DietBuilder({
                             {MEAL_SLOTS.filter((m) => m.key !== slot.key).map((m) => (
                               <option key={m.key} value={m.key}>{tr(m.label)}</option>
                             ))}
-                          </select>
+                          </Select>
                           <button
                             type="button"
                             onClick={() => clearMeal(slot.key)}

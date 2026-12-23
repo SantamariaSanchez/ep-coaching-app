@@ -12,7 +12,7 @@ type Token = { id: string; name: string; created_at: string; last_used_at: strin
 const FAQ: [string, string][] = [
   ["Faut-il une clé d'API ou savoir coder ?", "Non. Tu utilises ton propre compte Claude et une adresse de connecteur générée ici. Tout se fait en cliquant et en parlant normalement."],
   ["Faut-il payer Claude ?", "Il te faut un compte Claude. Selon ton offre Claude, l'ajout de connecteurs peut être limité : les demandes toutes prêtes de cette page marchent aussi sans connecteur, il suffit de coller tes infos dans la conversation."],
-  ["Qu'est-ce que Claude peut faire dans mon compte ?", "Lire tes chiffres, et ajouter des notes, un bilan du jour, des repas, des scripts, des idées et ton positionnement. Il ne peut rien supprimer."],
+  ["Qu'est-ce que Claude peut faire dans mon compte ?", "Lire tes chiffres, et ajouter des notes, un bilan du jour, des repas, des scripts et ton positionnement. Il ne peut rien supprimer."],
   ["Mes données sont-elles protégées ?", "Ta clé ne donne accès qu'à tes propres données (et à celles de tes clients si tu es coach). Supprime-la ici à tout moment : Claude perd l'accès immédiatement."],
   ["Et Notion ?", "Ajoute aussi le connecteur Notion officiel dans Claude. Dans une conversation, active EP Coaching et Notion : Claude fait le lien entre les deux, sans copier-coller."],
 ];

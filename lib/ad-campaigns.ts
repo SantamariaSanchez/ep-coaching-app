@@ -9,7 +9,7 @@ import { todayInParis } from "@/lib/dates";
 
 // Suggestions affichées dans le formulaire — valeur libre acceptée côté
 // DB (pas de check, voir migration) et côté action serveur, contrairement
-// à content_ideas.platform : une régie qui n'est pas encore dans cette
+// aux plateformes du Studio : une régie qui n'est pas encore dans cette
 // liste ne doit jamais bloquer la saisie.
 export const AD_PLATFORMS = ["google", "meta", "tiktok", "autre"] as const;
 export type AdPlatform = (typeof AD_PLATFORMS)[number];

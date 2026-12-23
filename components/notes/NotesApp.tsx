@@ -1,117 +1,160 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Mic, MicOff, ImagePlus, Send, Search, Pin, PinOff, Trash2, X, Check, Link2, Hash, Inbox, ListChecks, FileText } from "lucide-react";
-import { createNoteAction, createCaptureAction, updateNoteAction, deleteNoteAction } from "@/app/actions/notes";
-import type { Note, NoteTag } from "@/lib/notes";
+import { ArrowLeft, Check, Circle, CircleCheck, Clapperboard, ImagePlus, Link2, Mic, Pin, PinOff, Search, Square, SquareCheck, Trash2, X } from "lucide-react";
+import { useT } from "@/components/i18n/I18nProvider";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import { createCaptureAction, createNoteAction, deleteNoteAction, updateNoteAction } from "@/app/actions/notes";
+import { createScript } from "@/app/dashboard/coach/studio/actions";
+import { deriveTitle, groupNotes, noteDate, noteExcerpt, noteText, noteTitle, type Note, type NoteTag } from "@/lib/note-text";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
-import { withAlpha } from "@/lib/theme-color";
+import { safeAction } from "@/lib/safe-action";
 
-// Notes façon Obsidian/Tana (2026-09-30) : on jette tout en vrac (texte,
-// lien, capture, dictée), ça se range avec des #supertags, on relie des
-// notes avec [[Titre]], et on retrouve tout avec la recherche.
-
-type View = { type: "all" } | { type: "inbox" } | { type: "pinned" } | { type: "tasks" } | { type: "tag"; tag: string };
-
-const PALETTE = ["var(--ep-accent)", "#f59e0b", "var(--ep-ok)", "var(--ep-info)", "var(--ep-violet)", "#f472b6", "#2dd4bf"];
-
-function colorFor(tag: string, tags: NoteTag[]): string {
-  const known = tags.find((t) => t.name === tag)?.color;
-  if (known) return known;
-  let h = 0;
-  for (const c of tag) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return PALETTE[h % PALETTE.length];
-}
-
-function fmtDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "short" });
-}
-
-function matches(n: Note, q: string): boolean {
-  if (!q) return true;
-  return fuzzyMatchAny([n.title, n.body, n.tags.map((t) => `#${t}`).join(" ")], q);
-}
+// Bloc-notes (refait le 23/12/2026, demande d'Emmanuel : « clarifié et mieux
+// fait »). Trois gestes : écrire, retrouver, modifier. Un seul champ pour tout
+// saisir (texte, photo, voix), une seule liste rangée par date, et un éditeur
+// plein écran qui enregistre tout seul. La première ligne sert de titre.
+// Un #mot tapé dans le texte devient un filtre ; sans tag, aucun filtre.
 
 type SpeechRec = { lang: string; continuous: boolean; interimResults: boolean; start: () => void; stop: () => void; onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
 
-export default function NotesApp({ initialNotes, tags, connect }: { initialNotes: Note[]; tags: NoteTag[]; connect?: React.ReactNode }) {
-  const tr = useT();
+/** Même durée que le message « Annuler » (ConfirmDialogProvider). */
+const UNDO_MS = 8000;
+const AUTOSAVE_MS = 700;
+// Tags posés par l'appli, sans intérêt pour la personne.
+const SILENT_TAGS = new Set(["capture"]);
+const TASKS = "__a_faire__";
+const isTemp = (id: string) => id.startsWith("tmp-");
+const noSubscribe = () => () => {};
+const LOST = "Connexion perdue, réessaie.";
+
+export default function NotesApp({ initialNotes, connect, canScript = false, embedded = false }: {
+  initialNotes: Note[];
+  tags?: NoteTag[];
+  /** Connecteur Claude, montré sous la liste. */
+  connect?: React.ReactNode;
+  /** Espace coach : une note peut devenir un script du Studio. */
+  canScript?: boolean;
+  /** Dans un onglet du Studio : sans titre ni marges de page. */
+  embedded?: boolean;
+}) {
+  const t = useT();
   const router = useRouter();
   const params = useSearchParams();
+  const toast = useToast();
   const [notes, setNotes] = useState(initialNotes);
-  // Nouvelles données du serveur (après router.refresh) : reprises au rendu.
   const [prevInitial, setPrevInitial] = useState(initialNotes);
   if (prevInitial !== initialNotes) {
     setPrevInitial(initialNotes);
     setNotes(initialNotes);
   }
+  const [now] = useState(() => new Date());
   const [draft, setDraft] = useState("");
   const [query, setQuery] = useState("");
-  const [view, setView] = useState<View>({ type: "all" });
+  const [filter, setFilter] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(params.get("note"));
-  const [, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [dictated, setDictated] = useState(false);
+  // Supprimées à l'écran, effacées pour de bon quand « Annuler » a disparu.
+  const [hidden, setHidden] = useState<Set<string>>(new Set());
+  const pendingDeletes = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const recRef = useRef<SpeechRec | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const draftRef = useRef<HTMLTextAreaElement>(null);
 
-  const tagCounts = useMemo(() => {
+  useEffect(() => {
+    const el = draftRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 260)}px`;
+  }, [draft]);
+
+  // En quittant la page, les suppressions en attente partent tout de suite.
+  useEffect(() => {
+    const waiting = pendingDeletes.current;
+    return () => {
+      recRef.current?.stop();
+      for (const [id, timer] of waiting) {
+        clearTimeout(timer);
+        void deleteNoteAction(id);
+      }
+      waiting.clear();
+    };
+  }, []);
+
+  const visible = useMemo(() => notes.filter((n) => !hidden.has(n.id)), [notes, hidden]);
+  const tags = useMemo(() => {
     const m = new Map<string, number>();
-    for (const n of notes) for (const t of n.tags) m.set(t, (m.get(t) ?? 0) + 1);
-    return [...m.entries()].sort((a, b) => b[1] - a[1]);
-  }, [notes]);
-
-  const shown = notes.filter((n) => {
-    if (!matches(n, query)) return false;
-    switch (view.type) {
-      case "inbox":
-        return n.tags.length === 0;
-      case "pinned":
-        return n.pinned;
-      case "tasks":
-        return n.kind === "tache";
-      case "tag":
-        return n.tags.includes(view.tag);
-      default:
-        return true;
-    }
+    for (const n of visible) for (const tag of n.tags) if (!SILENT_TAGS.has(tag)) m.set(tag, (m.get(tag) ?? 0) + 1);
+    return [...m].sort((a, b) => b[1] - a[1]).map(([tag]) => tag);
+  }, [visible]);
+  const hasTasks = visible.some((n) => n.kind === "tache");
+  const active = filter === TASKS ? (hasTasks ? filter : null) : filter && tags.includes(filter) ? filter : null;
+  const shown = visible.filter((n) => {
+    if (active === TASKS ? n.kind !== "tache" : active && !n.tags.includes(active)) return false;
+    return !query.trim() || fuzzyMatchAny([noteTitle(n), n.body, n.tags.map((x) => `#${x}`).join(" ")], query);
   });
+  const groups = groupNotes(shown, now);
+  const open = visible.find((n) => n.id === openId) ?? null;
+  // Pas de portail pendant le rendu serveur (lien ?note= depuis la recherche).
+  const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
 
-  function save() {
+  const patchLocal = useCallback((id: string, patch: Partial<Note>) => setNotes((l) => l.map((n) => (n.id === id ? { ...n, ...patch } : n))), []);
+
+  function addTemp(note: Partial<Note>): string {
+    const id = `tmp-${crypto.randomUUID()}`;
+    const iso = new Date().toISOString();
+    setNotes((l) => [{ id, title: "", body: "", tags: [], kind: "note", attachment_path: null, source_url: null, pinned: false, done: false, created_at: iso, updated_at: iso, ...note }, ...l]);
+    return id;
+  }
+
+  async function save() {
     const text = draft.trim();
     if (!text) return;
-    setError(null);
     recRef.current?.stop();
-    // Instantané (2026-12-15) : le champ se vide tout de suite, la note
-    // part en arrière-plan ; en cas d'erreur le texte revient dans le champ.
     const wasDictated = dictated;
     setDraft("");
     setDictated(false);
-    start(async () => {
-      const res = await createNoteAction({ text, kind: wasDictated ? "dictee" : undefined, tags: view.type === "tag" ? [view.tag] : undefined }).catch(() => ({ error: "Connexion perdue, réessaie." }));
-      if (res.error) {
-        setDraft((d) => (d ? d : text));
-        setDictated(wasDictated);
-        return setError(res.error);
-      }
-      router.refresh();
-    });
+    setFilter(null);
+    setQuery("");
+    const temp = addTemp({ title: deriveTitle(text), body: text });
+    const res = await createNoteAction({ text, kind: wasDictated ? "dictee" : undefined }).catch(() => ({ error: LOST, id: undefined }));
+    if (res.error || !res.id) {
+      setNotes((l) => l.filter((n) => n.id !== temp));
+      setDraft((d) => d || text);
+      setDictated(wasDictated);
+      return toast(t(res.error ?? LOST), { error: true });
+    }
+    patchLocal(temp, { id: res.id });
+    router.refresh();
+  }
+
+  async function addPhoto(file: File) {
+    const text = draft.trim();
+    const fd = new FormData();
+    fd.set("image", file);
+    fd.set("text", text);
+    setDraft("");
+    const preview = URL.createObjectURL(file);
+    const temp = addTemp({ title: deriveTitle(text), body: text, kind: "capture", attachment_path: "envoi", imageUrl: preview });
+    const res = await createCaptureAction(fd).catch(() => ({ error: LOST, id: undefined }));
+    if (res.error || !res.id) {
+      setNotes((l) => l.filter((n) => n.id !== temp));
+      setDraft((d) => d || text);
+      URL.revokeObjectURL(preview);
+      return toast(t(res.error ?? LOST), { error: true });
+    }
+    patchLocal(temp, { id: res.id });
+    router.refresh();
   }
 
   function toggleDictation() {
-    if (listening) {
-      recRef.current?.stop();
-      return;
-    }
+    if (listening) return recRef.current?.stop();
     const W = window as unknown as { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec };
     const Ctor = W.SpeechRecognition ?? W.webkitSpeechRecognition;
-    if (!Ctor) {
-      setError("La dictée n'est pas disponible sur ce navigateur. Utilise le micro du clavier de ton téléphone.");
-      return;
-    }
+    if (!Ctor) return toast(t("La dictée n'est pas disponible ici. Utilise le micro du clavier de ton téléphone."), { error: true });
     const rec = new Ctor();
     rec.lang = "fr-FR";
     rec.continuous = true;
@@ -119,10 +162,9 @@ export default function NotesApp({ initialNotes, tags, connect }: { initialNotes
     rec.onresult = (e) => {
       let text = "";
       for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) text += e.results[i][0].transcript;
-      if (text) {
-        setDictated(true);
-        setDraft((d) => (d ? `${d.trimEnd()} ${text.trim()}` : text.trim()));
-      }
+      if (!text) return;
+      setDictated(true);
+      setDraft((d) => (d ? `${d.trimEnd()} ${text.trim()}` : text.trim()));
     };
     rec.onend = () => setListening(false);
     rec.onerror = () => setListening(false);
@@ -131,312 +173,309 @@ export default function NotesApp({ initialNotes, tags, connect }: { initialNotes
     setListening(true);
   }
 
-  function uploadCapture(file: File) {
-    const fd = new FormData();
-    fd.set("image", file);
-    fd.set("text", draft);
-    setError(null);
-    start(async () => {
-      const res = await createCaptureAction(fd);
-      if (res.error) return setError(res.error);
-      setDraft("");
-      router.refresh();
+  async function update(note: Note, patch: Partial<Pick<Note, "pinned" | "done" | "kind">>) {
+    if (isTemp(note.id)) return;
+    patchLocal(note.id, patch);
+    const res = await updateNoteAction(note.id, patch).catch(() => ({ error: LOST }));
+    if (res.error) {
+      patchLocal(note.id, { pinned: note.pinned, done: note.done, kind: note.kind });
+      toast(t(res.error), { error: true });
+    }
+  }
+
+  function remove(note: Note) {
+    if (isTemp(note.id)) return;
+    setOpenId(null);
+    setHidden((h) => new Set(h).add(note.id));
+    const show = () => setHidden((h) => new Set([...h].filter((id) => id !== note.id)));
+    pendingDeletes.current.set(
+      note.id,
+      setTimeout(async () => {
+        pendingDeletes.current.delete(note.id);
+        const res = await deleteNoteAction(note.id).catch(() => ({ error: LOST }));
+        if (res.error) {
+          show();
+          toast(t(res.error), { error: true });
+        }
+      }, UNDO_MS),
+    );
+    toast(t("Note supprimée."), {
+      onAction: () => {
+        clearTimeout(pendingDeletes.current.get(note.id));
+        pendingDeletes.current.delete(note.id);
+        show();
+      },
     });
   }
 
-  const open = notes.find((n) => n.id === openId) ?? null;
-
-  const chip = (active: boolean): React.CSSProperties => ({
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 5,
-    padding: "7px 12px",
-    borderRadius: 999,
-    fontSize: 12,
-    fontWeight: 800,
-    whiteSpace: "nowrap",
-    cursor: "pointer",
-    border: `1px solid ${active ? "rgba(var(--ep-accent-rgb),0.6)" : "rgba(var(--ep-line-rgb),0.35)"}`,
-    background: active ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent",
-    color: active ? "var(--ep-accent-hi2)" : "rgba(var(--ep-ink-rgb),0.6)",
-  });
+  const iconBtn = "min-h-11 px-3 rounded-xl inline-flex items-center gap-2 text-[13.5px] font-semibold text-(--ep-ink)/70";
 
   return (
-    <div className="page-transition" style={{ padding: "22px 16px 120px", maxWidth: 820, margin: "0 auto" }}>
-      <h1 className="sr-only">{tr("Notes")}</h1>
-      <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 14px" }}>
-        {tr("Jette tout ici : idées, liens, captures, dictées. Ajoute des #tags pour ranger, relie des notes avec [[Titre]].")}
-      </p>
+    <div className={embedded ? "pt-2 pb-16" : "page-transition mx-auto max-w-[720px] px-4 pt-6 pb-32"}>
+      {!embedded && <h1 className="m-0 mb-4 text-[28px] font-extrabold tracking-tight text-(--ep-ink)">{t("Notes")}</h1>}
 
-      {connect}
-
-      {/* Capture rapide */}
-      <div className="ep-card-hero" style={{ padding: 12, marginBottom: 14 }}>
+      <div className="rounded-[18px] p-2 bg-(--ep-s2)" style={{ border: "1px solid rgba(var(--ep-ink-rgb),0.1)" }}>
         <textarea
+          ref={draftRef}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) save();
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void save();
           }}
-          placeholder={listening ? tr("Je t'écoute...") : tr("Une idée, un lien, une tâche ([ ] ...), #tag...")}
-          rows={draft.split("\n").length > 2 ? 5 : 2}
-          aria-label={tr("Nouvelle note")}
+          placeholder={listening ? t("Je t'écoute...") : t("Écris une note")}
+          aria-label={t("Nouvelle note")}
+          rows={2}
           autoFocus={params.get("capture") === "1"}
-          style={{ width: "100%", background: "transparent", border: "none", outline: "none", resize: "none", color: "var(--ep-ink)", fontSize: 15, lineHeight: 1.5, fontFamily: "inherit" }}
+          className="block w-full bg-transparent border-none outline-none resize-none px-2 pt-2 text-[16px] leading-relaxed text-(--ep-ink) placeholder:text-(--ep-ink)/40"
         />
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6 }}>
-          <button type="button" onClick={toggleDictation} aria-label={listening ? tr("Arrêter la dictée") : tr("Dicter")} style={{ ...chip(listening), padding: "8px 11px" }}>
-            {listening ? <MicOff size={15} /> : <Mic size={15} />} {listening ? tr("Stop") : tr("Dicter")}
+        <div className="flex items-center gap-1 mt-1">
+          <button type="button" onClick={() => fileRef.current?.click()} className={iconBtn}>
+            <ImagePlus size={18} aria-hidden /> {t("Photo")}
           </button>
-          <button type="button" onClick={() => fileRef.current?.click()} aria-label={tr("Ajouter une capture")} style={{ ...chip(false), padding: "8px 11px" }}>
-            <ImagePlus size={15} />{" "}{tr("Capture")}
+          <button type="button" onClick={toggleDictation} aria-pressed={listening} className={iconBtn} style={listening ? { color: "var(--ep-accent-hi2)", background: "rgba(var(--ep-accent-rgb),0.14)" } : undefined}>
+            {listening ? <Square size={16} fill="currentColor" aria-hidden /> : <Mic size={18} aria-hidden />} {listening ? t("Arrêter") : t("Dicter")}
           </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) uploadCapture(f);
-              e.target.value = "";
-            }}
-          />
-          <button type="button" disabled={!draft.trim()} onClick={save} data-haptic style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.04em", cursor: "pointer", opacity: !draft.trim() ? 0.5 : 1 }}>
-            <Send size={13} />{" "}{tr("Ranger")}
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void addPhoto(f); e.target.value = ""; }} />
+          <button type="button" disabled={!draft.trim()} onClick={() => void save()} data-haptic className="ml-auto min-h-11 px-4 rounded-xl text-[14px] font-extrabold bg-(--ep-accent) text-(--ep-on-accent) disabled:bg-(--ep-ink)/8 disabled:text-(--ep-ink)/35">
+            {t("Enregistrer")}
           </button>
         </div>
-        {error && <p style={{ fontSize: 12, color: "#fca5a5", margin: "8px 0 0" }}>{tr(error)}</p>}
       </div>
 
-      {/* Recherche */}
-      <div className="ep-card" style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", marginBottom: 10 }}>
-        <Search size={16} style={{ color: "rgba(var(--ep-ink-rgb),0.4)" }} />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Chercher dans mes notes")} aria-label={tr("Chercher dans mes notes")} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "var(--ep-ink)", fontSize: 14 }} />
-        {query && (
-          <button type="button" onClick={() => setQuery("")} aria-label={tr("Effacer")} style={{ background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.4)" }}>
-            <X size={15} />
-          </button>
-        )}
-      </div>
-
-      {/* Vues + supertags */}
-      <div style={{ display: "flex", gap: 6, overflowX: "auto", marginBottom: 14, paddingBottom: 2 }} className="no-scrollbar">
-        <button type="button" style={chip(view.type === "all")} onClick={() => setView({ type: "all" })}>
-          <FileText size={12} />{" "}{tr("Tout (")}{notes.length})
-        </button>
-        <button type="button" style={chip(view.type === "inbox")} onClick={() => setView({ type: "inbox" })}>
-          <Inbox size={12} />{" "}{tr("À ranger (")}{notes.filter((n) => !n.tags.length).length})
-        </button>
-        <button type="button" style={chip(view.type === "pinned")} onClick={() => setView({ type: "pinned" })}>
-          <Pin size={12} />{" "}{tr("Épinglées")}
-        </button>
-        <button type="button" style={chip(view.type === "tasks")} onClick={() => setView({ type: "tasks" })}>
-          <ListChecks size={12} />{" "}{tr("Tâches")}
-        </button>
-        {tagCounts.map(([t, n]) => (
-          <button key={t} type="button" style={{ ...chip(view.type === "tag" && view.tag === t), borderColor: `${withAlpha(colorFor(t, tags), "66")}` }} onClick={() => setView({ type: "tag", tag: t })}>
-            <span style={{ width: 7, height: 7, borderRadius: 99, background: colorFor(t, tags) }} />#{t} ({n})
-          </button>
-        ))}
-      </div>
-
-      {/* Liste */}
-      {shown.length === 0 ? (
-        <p className="ep-card" style={{ padding: "16px", fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.5)", margin: 0 }}>
-          {notes.length === 0 ? tr("Aucune note pour l'instant. Écris ta première idée juste au-dessus.") : tr("Rien ne correspond.")}
-        </p>
-      ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 10 }}>
-          {shown.map((n) => (
-            <button
-              key={n.id}
-              type="button"
-              onClick={() => setOpenId(n.id)}
-              className="ep-card"
-              style={{ textAlign: "left", padding: 0, overflow: "hidden", cursor: "pointer", color: "var(--ep-ink)", display: "flex", flexDirection: "column" }}
-            >
-              {n.imageUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={n.imageUrl} alt="" style={{ width: "100%", height: 130, objectFit: "cover", background: "var(--ep-s3)" }} />
-              )}
-              <span style={{ padding: "12px 14px", display: "block" }}>
-                <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  {n.kind === "tache" && (
-                    <span style={{ width: 16, height: 16, borderRadius: 5, border: "1.5px solid rgba(var(--ep-ink-rgb),0.4)", background: n.done ? "var(--ep-ok)" : "transparent", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                      {n.done && <Check size={11} color="var(--ep-bg)" strokeWidth={3} />}
-                    </span>
-                  )}
-                  {n.kind === "lien" && <Link2 size={13} style={{ color: "var(--ep-info)", flexShrink: 0 }} />}
-                  {n.kind === "dictee" && <Mic size={13} style={{ color: "var(--ep-violet)", flexShrink: 0 }} />}
-                  <span style={{ fontSize: 14, fontWeight: 800, textDecoration: n.done ? "line-through" : "none", opacity: n.done ? 0.5 : 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.title || tr("Sans titre")}</span>
-                  {n.pinned && <Pin size={12} style={{ color: "var(--ep-accent)", flexShrink: 0, marginLeft: "auto" }} />}
-                </span>
-                {n.body && n.body !== n.title && (
-                  <span style={{ display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.6)", marginTop: 4, lineHeight: 1.45 }}>{n.body}</span>
-                )}
-                <span style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 8, alignItems: "center" }}>
-                  {n.tags.slice(0, 4).map((t) => (
-                    <span key={t} style={{ fontSize: 10.5, fontWeight: 800, color: colorFor(t, tags), background: `${withAlpha(colorFor(t, tags), "18")}`, borderRadius: 6, padding: "2px 6px" }}>#{t}</span>
-                  ))}
-                  <span style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.35)", marginLeft: "auto" }}>{fmtDate(n.updated_at)}</span>
-                </span>
-              </span>
+      {visible.length > 0 && (
+        <div className="relative mt-3">
+          <Search size={16} aria-hidden className="absolute left-3.5 top-1/2 -translate-y-1/2 text-(--ep-ink)/40" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("Rechercher")}
+            aria-label={t("Chercher dans mes notes")}
+            className="w-full h-11 rounded-[14px] pl-10 pr-11 text-[16px] text-(--ep-ink) outline-none placeholder:text-(--ep-ink)/40"
+            style={{ background: "rgba(var(--ep-ink-rgb),0.06)", border: "none" }}
+          />
+          {query && (
+            <button type="button" onClick={() => setQuery("")} aria-label={t("Effacer")} className="absolute right-0 top-0 w-11 h-11 inline-flex items-center justify-center text-(--ep-ink)/50">
+              <X size={16} />
             </button>
-          ))}
+          )}
         </div>
       )}
 
-      {open && <NoteEditor key={open.id} note={open} all={notes} tags={tags} onClose={() => setOpenId(null)} onOpen={(id) => setOpenId(id)} onChange={(n) => setNotes((l) => l.map((x) => (x.id === n.id ? n : x)))} onDeleted={(id) => { setNotes((l) => l.filter((x) => x.id !== id)); setOpenId(null); }} />}
+      {(tags.length > 0 || hasTasks) && (
+        <div className="no-scrollbar flex gap-2 overflow-x-auto mt-3">
+          {[...(hasTasks ? [TASKS] : []), ...tags].map((tag) => {
+            const on = active === tag;
+            return (
+              <button key={tag} type="button" aria-pressed={on} onClick={() => setFilter(on ? null : tag)} className="flex-shrink-0 min-h-10 px-3.5 rounded-full text-[13.5px] font-semibold" style={{ background: on ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.07)", color: on ? "var(--ep-bg)" : "rgba(var(--ep-ink-rgb),0.75)" }}>
+                {tag === TASKS ? t("À faire") : `#${tag}`}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {shown.length === 0 && (
+        <p className="m-0 px-6 py-12 text-center text-[15px] leading-relaxed text-(--ep-ink)/50">
+          {visible.length === 0 ? t("Rien ici pour l'instant. Écris ta première note, ou ajoute une photo.") : t("Rien ne correspond.")}
+        </p>
+      )}
+
+      {groups.map((g) => (
+        <section key={g.label} className="mt-5">
+          <h2 className="m-0 mb-1.5 px-1 text-[14px] font-bold text-(--ep-ink)/55">{t(g.label)}</h2>
+          <ul className="m-0 p-0 list-none rounded-[18px] overflow-hidden bg-(--ep-s1)" style={{ border: "1px solid rgba(var(--ep-ink-rgb),0.07)" }}>
+            {g.notes.map((n, i) => (
+              <li key={n.id} className="flex items-stretch" style={{ borderTop: i ? "1px solid rgba(var(--ep-ink-rgb),0.07)" : undefined }}>
+                {n.kind === "tache" && (
+                  <button type="button" onClick={() => void update(n, { done: !n.done })} aria-label={n.done ? t("Marquer à faire") : t("Marquer fait")} aria-pressed={n.done} className="w-12 flex-shrink-0 inline-flex items-center justify-center" style={{ color: n.done ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.4)" }}>
+                    {n.done ? <CircleCheck size={22} /> : <Circle size={22} />}
+                  </button>
+                )}
+                <button type="button" onClick={() => !isTemp(n.id) && setOpenId(n.id)} className={`flex-1 min-w-0 min-h-[64px] py-3 pr-3 flex items-center gap-3 text-left active:bg-(--ep-ink)/5 ${n.kind === "tache" ? "" : "pl-4"}`}>
+                  <span className="flex-1 min-w-0">
+                    <span className="flex items-center gap-1.5">
+                      <span className="truncate text-[15.5px] font-bold text-(--ep-ink)" style={n.done ? { textDecoration: "line-through", opacity: 0.5 } : undefined}>{noteTitle(n)}</span>
+                      {n.kind === "lien" && <Link2 size={14} aria-hidden className="flex-shrink-0 text-(--ep-ink)/40" />}
+                    </span>
+                    <span className="block truncate mt-0.5 text-[13.5px] text-(--ep-ink)/50">
+                      {noteDate(n.updated_at, now)}{noteExcerpt(n) ? ` · ${noteExcerpt(n)}` : ""}
+                    </span>
+                  </span>
+                  {n.imageUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={n.imageUrl} alt="" loading="lazy" className="w-12 h-12 flex-shrink-0 rounded-[10px] object-cover bg-(--ep-s3)" />
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      {connect && <div className="mt-10">{connect}</div>}
+
+      {open && mounted && (
+        <NoteEditor
+          key={open.id}
+          note={open}
+          canScript={canScript}
+          onClose={() => setOpenId(null)}
+          onSaved={(patch) => patchLocal(open.id, patch)}
+          onUpdate={(patch) => void update(open, patch)}
+          onDelete={() => remove(open)}
+        />
+      )}
     </div>
   );
 }
 
-function NoteEditor({ note, all, tags, onClose, onOpen, onChange, onDeleted }: { note: Note; all: Note[]; tags: NoteTag[]; onClose: () => void; onOpen: (id: string) => void; onChange: (n: Note) => void; onDeleted: (id: string) => void }) {
-  const tr = useT();
+function NoteEditor({ note, canScript, onClose, onSaved, onUpdate, onDelete }: {
+  note: Note;
+  canScript: boolean;
+  onClose: () => void;
+  onSaved: (patch: Partial<Note>) => void;
+  onUpdate: (patch: Partial<Pick<Note, "pinned" | "done" | "kind">>) => void;
+  onDelete: () => void;
+}) {
+  const t = useT();
   const router = useRouter();
-  const [title, setTitle] = useState(note.title);
-  const [body, setBody] = useState(note.body);
-  const [tagInput, setTagInput] = useState("");
-  const [, start] = useTransition();
-  const [saved, setSaved] = useState(true);
+  const toast = useToast();
+  const [text, setText] = useState(() => noteText(note));
+  const [state, setState] = useState<"saved" | "saving" | "error">("saved");
+  const [making, setMaking] = useState(false);
+  const area = useRef<HTMLTextAreaElement>(null);
+  // Dernier texte tapé et dernier texte connu du serveur.
+  const latest = useRef(text);
+  const stored = useRef(text);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const deleted = useRef(false);
 
-  const links = [...new Set([...body.matchAll(/\[\[([^\]\n]{1,120})\]\]/g)].map((m) => m[1].trim()))];
-  const linked = links.map((l) => ({ label: l, note: all.find((n) => n.title.toLowerCase() === l.toLowerCase()) ?? null }));
-  const backlinks = all.filter((n) => n.id !== note.id && note.title && n.body.toLowerCase().includes(`[[${note.title.toLowerCase()}]]`));
+  const flush = useCallback(async (): Promise<boolean> => {
+    clearTimeout(timer.current);
+    const body = latest.current;
+    if (deleted.current || body === stored.current) return true;
+    const before = stored.current;
+    stored.current = body;
+    const patch = { title: deriveTitle(body), body };
+    setState("saving");
+    onSaved({ ...patch, updated_at: new Date().toISOString() });
+    const res = await updateNoteAction(note.id, patch).catch(() => ({ error: LOST }));
+    if (res.error) {
+      // Le texte reste à l'écran et repart à la prochaine frappe ou à la fermeture.
+      if (stored.current === body) stored.current = before;
+      setState("error");
+      return false;
+    }
+    if (latest.current === body) setState("saved");
+    return true;
+  }, [note.id, onSaved]);
+  const flushRef = useRef(flush);
+  useEffect(() => {
+    flushRef.current = flush;
+  }, [flush]);
 
-  function persist(patch: Parameters<typeof updateNoteAction>[1]) {
-    onChange({ ...note, title, body, ...patch } as Note);
-    start(async () => {
-      const res = await updateNoteAction(note.id, patch);
-      if (!res.error) {
-        setSaved(true);
-        router.refresh();
-      }
-    });
+  useEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [text]);
+
+  // Appli mise en arrière-plan ou note fermée : ce qui est tapé part aussitôt.
+  useEffect(() => {
+    const onHide = () => document.visibilityState === "hidden" && void flushRef.current();
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      document.body.style.overflow = before;
+      document.removeEventListener("visibilitychange", onHide);
+      void flushRef.current();
+    };
+  }, []);
+
+  function type(next: string) {
+    setText(next);
+    latest.current = next;
+    setState("saving");
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => void flushRef.current(), AUTOSAVE_MS);
   }
 
-  function addTag() {
-    const t = tagInput.trim().replace(/^#/, "");
-    if (!t) return;
-    const next = [...new Set([...note.tags, t.toLowerCase()])];
-    setTagInput("");
-    persist({ tags: next });
+  async function close() {
+    // Un échec laisse la note ouverte : fermer perdrait le texte.
+    if (await flush()) return onClose();
+    toast(t("Pas encore enregistré. Vérifie ta connexion puis réessaie."), { error: true });
   }
 
-  const btn: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 5, padding: "8px 11px", borderRadius: 10, border: "1px solid rgba(var(--ep-line-rgb),0.45)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.8)", fontSize: 12, fontWeight: 800, cursor: "pointer" };
+  async function toScript() {
+    setMaking(true);
+    await flush();
+    const res = await safeAction(() => createScript({ title: (deriveTitle(latest.current) || noteTitle(note)).slice(0, 200), format: "court", content: latest.current, platform: "reel" }));
+    setMaking(false);
+    if (res.error || !res.id) return toast(t(res.error ?? LOST), { error: true });
+    onClose();
+    router.push(`/dashboard/coach/studio?onglet=scripts&script=${res.id}`);
+  }
 
-  return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 80, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-      <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(var(--ep-shade-rgb),0.7)", backdropFilter: "blur(3px)" }} />
-      <div className="ep-modal-panel" style={{ position: "relative", width: "100%", maxWidth: 720, maxHeight: "92vh", overflowY: "auto", background: "var(--ep-s2)", border: "1px solid rgba(var(--ep-line-rgb),0.4)", borderRadius: "18px 18px 0 0", padding: "16px 16px calc(24px + env(safe-area-inset-bottom, 0px))" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-          <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)" }}>{saved ? tr("Enregistré") : tr("Modifications non enregistrées")}</span>
-          <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
-            {note.kind === "tache" && (
-              <button type="button" style={btn} onClick={() => persist({ done: !note.done })}>
-                <Check size={13} /> {note.done ? tr("À refaire") : tr("Fait")}
-              </button>
-            )}
-            <button type="button" style={btn} onClick={() => persist({ pinned: !note.pinned })} aria-label={note.pinned ? tr("Désépingler") : tr("Épingler")}>
-              {note.pinned ? <PinOff size={13} /> : <Pin size={13} />}
-            </button>
-            <button
-              type="button"
-              style={btn}
-              aria-label={tr("Supprimer")}
-              onClick={() => {
-                if (!confirm("Supprimer cette note ?")) return;
-                onDeleted(note.id);
-                void deleteNoteAction(note.id).then((res) => {
-                  if (!res.error) router.refresh();
-                  else alert(res.error);
-                });
-              }}
-            >
-              <Trash2 size={13} />
-            </button>
-            <button type="button" style={btn} onClick={onClose} aria-label={tr("Fermer")}>
-              <X size={14} />
-            </button>
-          </div>
-        </div>
+  const tool = "flex-1 min-h-[52px] px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-[12px] font-semibold text-(--ep-ink)/70 disabled:opacity-40";
 
-        {note.imageUrl && (
-          <a href={note.imageUrl} target="_blank" rel="noopener noreferrer">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={note.imageUrl} alt={tr("Capture")} style={{ width: "100%", maxHeight: 360, objectFit: "contain", borderRadius: 12, background: "var(--ep-bg)", marginBottom: 10 }} />
-          </a>
-        )}
-        {note.source_url && (
-          <a href={note.source_url} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--ep-info)", fontSize: 13, fontWeight: 700, marginBottom: 10, wordBreak: "break-all" }}>
-            <Link2 size={13} />{" "}{tr("Ouvrir le lien")}
-          </a>
-        )}
-
-        <input
-          value={title}
-          onChange={(e) => {
-            setTitle(e.target.value);
-            setSaved(false);
-          }}
-          onBlur={() => title !== note.title && persist({ title })}
-          placeholder={tr("Titre")}
-          aria-label={tr("Titre")}
-          style={{ width: "100%", background: "transparent", border: "none", outline: "none", color: "var(--ep-ink)", fontSize: 20, fontWeight: 900, marginBottom: 8 }}
-        />
-        <textarea
-          value={body}
-          onChange={(e) => {
-            setBody(e.target.value);
-            setSaved(false);
-          }}
-          onBlur={() => body !== note.body && persist({ body })}
-          placeholder={tr("Écris ici. #tag pour ranger, [[Titre d'une note]] pour relier.")}
-          aria-label={tr("Contenu")}
-          rows={10}
-          className="ep-selectable"
-          style={{ width: "100%", background: "rgba(var(--ep-shade-rgb),0.25)", border: "1px solid rgba(var(--ep-ink-rgb),0.08)", borderRadius: 12, outline: "none", color: "var(--ep-ink)", fontSize: 15, lineHeight: 1.6, padding: 12, resize: "vertical", fontFamily: "inherit" }}
-        />
-
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", marginTop: 10 }}>
-          {note.tags.map((t) => (
-            <button key={t} type="button" onClick={() => persist({ tags: note.tags.filter((x) => x !== t) })} title={tr("Retirer ce tag")} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 800, color: colorFor(t, tags), background: `${withAlpha(colorFor(t, tags), "18")}`, border: "none", borderRadius: 8, padding: "5px 8px", cursor: "pointer" }}>
-              #{t} <X size={11} />
-            </button>
-          ))}
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 4, border: "1px dashed rgba(var(--ep-ink-rgb),0.2)", borderRadius: 8, padding: "3px 8px" }}>
-            <Hash size={12} style={{ color: "rgba(var(--ep-ink-rgb),0.4)" }} />
-            <input value={tagInput} onChange={(e) => setTagInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addTag()} onBlur={addTag} placeholder={tr("ajouter")} aria-label={tr("Ajouter un tag")} list="note-tags" style={{ width: 90, background: "transparent", border: "none", outline: "none", color: "var(--ep-ink)", fontSize: 12 }} />
-            <datalist id="note-tags">
-              {[...new Set(all.flatMap((n) => n.tags))].map((t) => (
-                <option key={t} value={t} />
-              ))}
-            </datalist>
+  // Hors de la page : une transition de page déplace les éléments « fixed ».
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={noteTitle(note)} onKeyDown={(e) => e.key === "Escape" && void close()} className="fixed inset-0 z-[900] flex sm:items-center justify-center sm:p-6">
+      <div className="absolute inset-0 bg-(--ep-shade)/70 ep-fade-in" onClick={() => void close()} />
+      <div className="relative w-full h-full sm:h-auto sm:max-h-[88dvh] sm:min-h-[60dvh] sm:max-w-[680px] flex flex-col bg-(--ep-bg) sm:rounded-[22px] ep-sheet-in" style={{ paddingTop: "env(safe-area-inset-top,0px)" }}>
+        <div className="flex items-center gap-1 px-2 py-1.5 flex-shrink-0">
+          <button type="button" onClick={() => void close()} className="min-h-11 px-2.5 rounded-xl inline-flex items-center gap-1.5 text-[15px] font-bold text-(--ep-ink)">
+            <ArrowLeft size={20} aria-hidden /> {t("Notes")}
+          </button>
+          <span role="status" className="ml-auto pr-3 inline-flex items-center gap-1 text-[13px] font-semibold" style={{ color: state === "error" ? "var(--ep-bad)" : "rgba(var(--ep-ink-rgb),0.45)" }}>
+            {state === "saved" ? <><Check size={14} aria-hidden /> {t("Enregistré")}</> : state === "saving" ? t("Enregistrement...") : t("Pas enregistré")}
           </span>
         </div>
 
-        {(linked.length > 0 || backlinks.length > 0) && (
-          <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid rgba(var(--ep-ink-rgb),0.07)", display: "flex", flexDirection: "column", gap: 6 }}>
-            {linked.length > 0 && <p style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.45)", margin: 0 }}>{tr("Liens")}</p>}
-            {linked.map((l) =>
-              l.note ? (
-                <button key={l.label} type="button" onClick={() => onOpen(l.note!.id)} style={{ textAlign: "left", background: "none", border: "none", color: "var(--ep-info)", fontSize: 13, fontWeight: 700, cursor: "pointer", padding: 0 }}>
-                  → {l.note.title}
-                </button>
-              ) : (
-                <span key={l.label} style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.45)" }}>→ {l.label}{" "}{tr("(note pas encore créée)")}</span>
-              )
-            )}
-            {backlinks.length > 0 && <p style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.45)", margin: "6px 0 0" }}>{tr("Mentionnée dans")}</p>}
-            {backlinks.map((b) => (
-              <button key={b.id} type="button" onClick={() => onOpen(b.id)} style={{ textAlign: "left", background: "none", border: "none", color: "var(--ep-info)", fontSize: 13, fontWeight: 700, cursor: "pointer", padding: 0 }}>
-                ← {b.title || tr("Sans titre")}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-6">
+          {note.imageUrl && (
+            <a href={note.imageUrl} target="_blank" rel="noopener noreferrer" className="block mb-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={note.imageUrl} alt={noteTitle(note)} className="w-full max-h-[52dvh] object-contain rounded-[14px] bg-(--ep-s1)" />
+            </a>
+          )}
+          {note.source_url && (
+            <a href={note.source_url} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center gap-2 text-[14px] font-bold text-(--ep-info)">
+              <Link2 size={16} aria-hidden /> {t("Ouvrir le lien")}
+            </a>
+          )}
+          <textarea
+            ref={area}
+            value={text}
+            onChange={(e) => type(e.target.value)}
+            onBlur={() => void flush()}
+            placeholder={note.imageUrl ? t("Ajoute un mot sur cette photo") : t("Écris ici")}
+            aria-label={t("Contenu")}
+            rows={note.imageUrl ? 3 : 10}
+            className="ep-selectable block w-full bg-transparent border-none outline-none resize-none p-0 text-[17px] leading-[1.6] text-(--ep-ink) placeholder:text-(--ep-ink)/35"
+          />
+        </div>
+
+        <div className="flex flex-shrink-0 px-2 pt-1.5" style={{ borderTop: "1px solid rgba(var(--ep-ink-rgb),0.08)", paddingBottom: "calc(6px + env(safe-area-inset-bottom,0px))" }}>
+          <button type="button" className={tool} aria-pressed={note.pinned} onClick={() => onUpdate({ pinned: !note.pinned })}>
+            {note.pinned ? <PinOff size={20} aria-hidden /> : <Pin size={20} aria-hidden />} {note.pinned ? t("Détacher") : t("Épingler")}
+          </button>
+          <button type="button" className={tool} aria-pressed={note.kind === "tache"} onClick={() => onUpdate(note.kind === "tache" ? { kind: note.source_url ? "lien" : note.imageUrl ? "capture" : "note", done: false } : { kind: "tache" })} style={note.kind === "tache" ? { color: "var(--ep-ink)", background: "rgba(var(--ep-ink-rgb),0.08)" } : undefined}>
+            <SquareCheck size={20} aria-hidden /> {t("À faire")}
+          </button>
+          {canScript && (
+            <button type="button" className={tool} disabled={making || !text.trim()} onClick={() => void toScript()}>
+              <Clapperboard size={20} aria-hidden /> {t("En script")}
+            </button>
+          )}
+          <button type="button" className={tool} onClick={() => { deleted.current = true; clearTimeout(timer.current); onDelete(); }}>
+            <Trash2 size={20} aria-hidden /> {t("Supprimer")}
+          </button>
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

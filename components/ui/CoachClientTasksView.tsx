@@ -1,4 +1,5 @@
 "use client";
+import Select from "@/components/ui/Select";
 import { durationLabel } from "@/lib/agenda-engine";
 
 import { useT } from "@/components/i18n/I18nProvider";
@@ -178,7 +179,7 @@ export default function CoachClientTasksView({
             <span className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
               {tr("Relance toutes les")}
             </span>
-            <select
+            <Select
               value={nagMinutes}
               onChange={(e) => setNagMinutes(parseInt(e.target.value))}
               aria-label={tr("Relance toutes les")}
@@ -189,7 +190,7 @@ export default function CoachClientTasksView({
                   {durationLabel(m)}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <button
             onClick={handleCreate}

@@ -6,7 +6,8 @@ import { requireCoach, requirePlatformOwner } from "@/lib/auth-guards";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { enforceRateLimit, PRESETS } from "@/lib/rate-limit";
 import { revalidatePath } from "next/cache";
-import { CONTENT_PLATFORMS, CONTENT_STATUSES, type ContentPlatform, type ContentStatus } from "@/lib/content-ideas";
+import { deriveTitle, insertNote } from "@/lib/notes";
+import { markScriptPublished, reopenPublishedScript } from "@/lib/script-publish";
 import { INSPIRATION_PLATFORMS, type InspirationPlatform, SCRIPT_FORMATS, type ScriptFormat, SCRIPT_STATUSES, type ScriptStatus, isMissingColumnError } from "@/lib/coach-ideation";
 import { isContentFormatId } from "@/lib/content-formats";
 import { cleanVideoPlan, type VideoPlan } from "@/lib/youtube-studio";
@@ -15,155 +16,18 @@ import { getAllGuidesWithContent, type GuideMagnet } from "@/lib/lead-magnets";
 
 // Axe 2 (VISION.md) : espace de création de contenu du coach.
 
-export async function createContentIdea(input: {
-  title: string;
-  platform: ContentPlatform;
-  notes?: string;
-  sourceQuestionId?: string;
-  /** Format de contenu suggéré (lib/content-formats.ts), optionnel. */
-  contentFormat?: string | null;
-}): Promise<{ error?: string; success?: boolean }> {
+// Question d'un membre (Communauté) gardée en note, prête à devenir un script.
+export async function saveQuestionAsNote(questionContent: string): Promise<{ error?: string; success?: boolean }> {
   const guard = await requireCoach();
   if (!guard.ok) return { error: guard.error };
-
-  const title = input.title.trim();
-  if (!title) return { error: "Titre requis." };
-  if (title.length > 200) return { error: "Titre trop long (200 caractères max)." };
-  if (!(CONTENT_PLATFORMS as readonly string[]).includes(input.platform)) {
-    return { error: "Plateforme invalide." };
-  }
-
-  if (input.contentFormat && !isContentFormatId(input.contentFormat)) return { error: "Format invalide." };
-
-  const admin = createAdminClient();
-  const row: Record<string, unknown> = {
-    coach_id: guard.userId,
-    title,
-    platform: input.platform,
-    notes: input.notes?.trim() || null,
-    source: input.sourceQuestionId ? "question" : "manuel",
-    source_question_id: input.sourceQuestionId ?? null,
-  };
-  let { error } = await admin.from("content_ideas").insert(input.contentFormat ? { ...row, content_format: input.contentFormat } : row);
-  // Migration 20261021 pas encore passée : l'idée s'enregistre sans son format.
-  if (input.contentFormat && isMissingColumnError(error)) ({ error } = await admin.from("content_ideas").insert(row));
-  if (error) return { error: error.message };
-
+  const limited = await enforceRateLimit(`question-note:${guard.userId}`, PRESETS.write.limit, PRESETS.write.windowSeconds);
+  if (limited) return { error: "Trop de notes créées d'un coup, réessaie dans un instant." };
+  const question = questionContent.trim().slice(0, 4000);
+  if (!question) return { error: "La question est vide." };
+  const id = await insertNote(guard.userId, { text: `Question posée par un membre :\n« ${question} »`, title: deriveTitle(question), tags: ["question"] });
+  if (!id) return { error: "Note impossible à enregistrer." };
   revalidatePath("/dashboard/coach/studio");
-  return { success: true };
-}
-
-export async function updateContentIdea(
-  id: string,
-  updates: { title?: string; notes?: string; platform?: ContentPlatform; status?: ContentStatus; contentFormat?: string | null }
-): Promise<{ error?: string; success?: boolean }> {
-  const guard = await requireCoach();
-  if (!guard.ok) return { error: guard.error };
-
-  const patch: Record<string, string | null> = { updated_at: new Date().toISOString() };
-  if (updates.title !== undefined) {
-    const title = updates.title.trim();
-    if (!title) return { error: "Titre requis." };
-    if (title.length > 200) return { error: "Titre trop long (200 caractères max)." };
-    patch.title = title;
-  }
-  if (updates.notes !== undefined) patch.notes = updates.notes.trim() || null;
-  if (updates.platform !== undefined) {
-    if (!(CONTENT_PLATFORMS as readonly string[]).includes(updates.platform)) return { error: "Plateforme invalide." };
-    patch.platform = updates.platform;
-  }
-  if (updates.status !== undefined) {
-    if (!(CONTENT_STATUSES as readonly string[]).includes(updates.status)) return { error: "Statut invalide." };
-    patch.status = updates.status;
-  }
-  if (updates.contentFormat !== undefined) {
-    if (updates.contentFormat !== null && !isContentFormatId(updates.contentFormat)) return { error: "Format invalide." };
-    patch.content_format = updates.contentFormat;
-  }
-
-  const admin = createAdminClient();
-  const { error } = await admin
-    .from("content_ideas")
-    .update(patch)
-    .eq("id", id)
-    .eq("coach_id", guard.userId);
-  if (error) return { error: error.message };
-
-  revalidatePath("/dashboard/coach/studio");
-  return { success: true };
-}
-
-export async function deleteContentIdea(id: string): Promise<{ error?: string; success?: boolean }> {
-  const guard = await requireCoach();
-  if (!guard.ok) return { error: guard.error };
-
-  const admin = createAdminClient();
-  const { error } = await admin
-    .from("content_ideas")
-    .delete()
-    .eq("id", id)
-    .eq("coach_id", guard.userId);
-  if (error) return { error: error.message };
-
-  revalidatePath("/dashboard/coach/studio");
-  return { success: true };
-}
-
-// Point d'entrée depuis l'onglet Questions (CommunityFeed) : transforme une
-// question de client en idée de contenu prête à travailler, sans ressaisie.
-export async function createIdeaFromQuestion(questionId: string, questionContent: string): Promise<{ error?: string; success?: boolean }> {
-  const guard = await requireCoach();
-  if (!guard.ok) return { error: guard.error };
-
-  const title = questionContent.trim().slice(0, 200) || "Question d'un membre";
-
-  const admin = createAdminClient();
-  const { error } = await admin.from("content_ideas").insert({
-    coach_id: guard.userId,
-    title,
-    platform: "general",
-    notes: `Question posée par un membre :\n« ${questionContent.trim()} »`,
-    source: "question",
-    source_question_id: questionId,
-  });
-  if (error) return { error: error.message };
-
-  revalidatePath("/dashboard/coach/studio");
-  return { success: true };
-}
-
-// Point d'entrée depuis la page "Développer mon business" (funnel
-// TOF/MOF/BOF, voir lib/coach-business.ts) : jusqu'ici le funnel n'était que
-// des idées à lire, il fallait les recopier à la main dans le Studio pour
-// les travailler réellement. platformLabel arrive tel qu'affiché ("Instagram",
-// "YouTube"...), traduit ici vers la valeur attendue par content_ideas.
-export async function createContentIdeaFromFunnel(input: {
-  stage: "TOF" | "MOF" | "BOF";
-  platformLabel: string;
-  format: string;
-  idea: string;
-}): Promise<{ error?: string; success?: boolean }> {
-  const guard = await requireCoach();
-  if (!guard.ok) return { error: guard.error };
-
-  const platformMap: Record<string, ContentPlatform> = {
-    Instagram: "instagram",
-    YouTube: "youtube",
-    LinkedIn: "linkedin",
-  };
-  const platform = platformMap[input.platformLabel] ?? "general";
-
-  const admin = createAdminClient();
-  const { error } = await admin.from("content_ideas").insert({
-    coach_id: guard.userId,
-    title: `${input.stage} · ${input.format} · ${input.idea.slice(0, 140)}`,
-    platform,
-    notes: input.idea,
-    source: "funnel",
-  });
-  if (error) return { error: error.message };
-
-  revalidatePath("/dashboard/coach/studio");
+  revalidatePath("/dashboard/coach/notes");
   return { success: true };
 }
 
@@ -492,73 +356,53 @@ export async function deleteScript(
 // (SocialGenerator), un seul onglet parmi cinq et pas forcément ouvert.
 // Déplacé ici : appelé par SocialGenerator.tsx à la demande, uniquement
 // la première fois que son onglet est ouvert, au lieu de faire transiter
-// ce poids sur TOUTE visite de Studio créatif (idées, scripts, notes...).
+// ce poids sur TOUTE visite de Studio créatif (scripts, notes...).
 export async function fetchGuidesForGenerator(): Promise<GuideMagnet[]> {
   const guard = await requireCoach();
   if (!guard.ok) return [];
   return getAllGuidesWithContent();
 }
 
-// Publié = retiré du Studio (2026-10-08, retour direct : « quand c'est
-// posté, enlève le script, sinon on en aura à l'infini »). On garde juste
-// l'essentiel dans content_published_log (pour ne jamais répéter un sujet)
-// et sur les publications déjà reliées dans les stats réseaux.
+// Publié : le script sort de la liste active mais reste rangé dans
+// « Publiés », d'où il se rouvre (lib/script-publish.ts).
 export async function publishScript(id: string): Promise<{ error?: string; success?: boolean }> {
   const guard = await requireCoach();
   if (!guard.ok) return { error: guard.error };
-  const admin = createAdminClient();
-  const { data: script } = await admin
-    .from("coach_scripts")
-    .select("id, title, hook, pillar, platform, source_reference")
-    .eq("id", id)
-    .eq("coach_id", guard.userId)
-    .maybeSingle();
-  if (!script) return { error: "Script introuvable." };
-
-  const { data: linked } = await admin.from("social_posts").select("id, extra").eq("script_id", id);
-  for (const p of (linked ?? []) as { id: string; extra: Record<string, unknown> | null }[]) {
-    await admin.from("social_posts").update({ extra: { ...(p.extra ?? {}), script: { title: script.title, hook: script.hook, pillar: script.pillar } } }).eq("id", p.id);
-  }
-  await admin.from("content_published_log").insert({
-    coach_id: guard.userId,
-    title: script.title,
-    hook: script.hook,
-    pillar: script.pillar,
-    platform: script.platform,
-    source_reference: script.source_reference,
-  });
-  const { error } = await admin.from("coach_scripts").delete().eq("id", id).eq("coach_id", guard.userId);
-  if (error) return { error: "Publication impossible, réessaie." };
+  const res = await markScriptPublished(createAdminClient(), guard.userId, id);
+  if (res.error) return { error: res.error };
   revalidatePath("/dashboard/coach/studio");
   return { success: true };
 }
 
-// ── Brouillon d'un script (25/11) : dernières idées et notes à côté ─────
+/** Annule une publication (clic par erreur) ; `to` = le statut d'avant quand on le connaît. */
+export async function reopenScript(id: string, to?: "a_tourner" | "tourne"): Promise<{ error?: string; status?: "a_tourner" | "tourne" }> {
+  const guard = await requireCoach();
+  if (!guard.ok) return { error: guard.error };
+  const res = await reopenPublishedScript(createAdminClient(), guard.userId, id, to === "a_tourner" || to === "tourne" ? to : undefined);
+  if (!res.error) revalidatePath("/dashboard/coach/studio");
+  return res;
+}
+
+// ── Brouillon d'un script (25/11) : dernières notes à côté ─────
 
 export interface WritingInspiration {
-  ideas: { id: string; title: string; notes: string | null }[];
   notes: { id: string; title: string; body: string | null; pinned: boolean }[];
 }
 
-/** Les idées de contenu et notes d'idéation les plus récentes, pour écrire sans changer d'onglet. */
+/** Les notes les plus récentes (épinglées d'abord), pour écrire sans changer d'onglet. */
 export async function fetchWritingInspiration(): Promise<WritingInspiration> {
   const guard = await requireCoach();
-  if (!guard.ok) return { ideas: [], notes: [] };
-  const admin = createAdminClient();
-  const [ideas, notes] = await Promise.all([
-    admin.from("content_ideas").select("id, title, notes, status").eq("coach_id", guard.userId).order("created_at", { ascending: false }).limit(15),
-    // Les notes unifiées (onglet Notes), épinglées d'abord.
-    admin.from("notes").select("id, title, body, pinned").eq("owner_id", guard.userId).order("pinned", { ascending: false }).order("updated_at", { ascending: false }).limit(10),
-  ]);
-  return {
-    ideas: ((ideas.data ?? []) as { id: string; title: string; notes: string | null; status: string | null }[])
-      .filter((i) => i.status !== "done" && i.status !== "utilisee")
-      .slice(0, 10)
-      .map(({ id, title, notes }) => ({ id, title, notes })),
-    notes: ((notes.data ?? []) as { id: string; title: string; body: string | null; pinned: boolean | null }[]).map((n) => ({ ...n, pinned: !!n.pinned })),
-  };
+  if (!guard.ok) return { notes: [] };
+  const { data } = await createAdminClient()
+    .from("notes")
+    .select("id, title, body, pinned")
+    .eq("owner_id", guard.userId)
+    .neq("body", "")
+    .order("pinned", { ascending: false })
+    .order("updated_at", { ascending: false })
+    .limit(20);
+  return { notes: ((data ?? []) as { id: string; title: string; body: string | null; pinned: boolean | null }[]).map((n) => ({ ...n, pinned: !!n.pinned })) };
 }
-
 
 // Prospect venu d'un commentaire « NNN » puis d'un DM (26/11, process de
 // suivi des prospects des pages Notion d'acquisition) : pseudo, objectif et

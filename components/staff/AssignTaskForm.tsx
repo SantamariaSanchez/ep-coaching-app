@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -41,11 +42,11 @@ export default function AssignTaskForm({ memberId, memberName }: { memberId: str
     <form onSubmit={submit} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 10 }}>
       <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={`Tâche pour ${memberName}`} aria-label={t("Tâche")} className="ep-input" style={{ gridColumn: "1 / -1" }} required />
       <input type="date" value={due} onChange={(e) => setDue(e.target.value)} aria-label={t("Échéance")} className="ep-input" />
-      <select value={priority} onChange={(e) => setPriority(e.target.value)} aria-label={t("Priorité")} className="ep-input">
+      <Select value={priority} onChange={(e) => setPriority(e.target.value)} aria-label={t("Priorité")} className="ep-input">
         <option value="haute">{t("Priorité haute")}</option>
         <option value="normale">{t("Priorité normale")}</option>
         <option value="basse">{t("Priorité basse")}</option>
-      </select>
+      </Select>
       <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("Consignes (optionnel)")} aria-label={t("Consignes")} rows={2} className="ep-input" style={{ gridColumn: "1 / -1", resize: "vertical" }} />
       <div style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", gap: 12 }}>
         <button type="submit" disabled={pending || !title.trim()} className="ep-btn-primary" style={{ height: 40, padding: "0 16px", fontSize: 12 }}>
