@@ -37,6 +37,7 @@ Ne jamais lui demander ni lui rappeler de filmer : un script mis dans l'appli se
 Un contenu marche quand il est posté puis que des leads entrent dans l'appli. Posté sans trafic : changer l'angle, ne pas refaire pareil.
 Modèles : un passage réel d'un autre créateur, lu en entier dans Notion (reels, vidéos YouTube, podcasts). Jamais les reels d'Emmanuel, jamais un script inventé, jamais un calcul de calories (`REAL_SOURCE_RULE` et `REEL_MIX_RULE` dans `lib/claude-writing-policy.ts`).
 Chaque reel est dans un des cinq formats du compte (`lib/reel-series.ts`, rangé dans `pillar`). On répète la forme, jamais une phrase.
+Sur dix reels : six d'aide concrète pour la débutante, deux histoires, deux avis tranchés. Première phrase de 5 à 8 mots (`REEL_OPENING_RULE`).
 Écrire ou reprendre un reel : suivre `.claude/skills/ecrire-un-reel/SKILL.md` (un seul script à la fois, preuve avant d'enregistrer). Un choix business difficile à annuler passe par l'agent `jury-business`.
 Posts et stories : uniquement les textes, jamais de design.
 Il filme face caméra et envoie son reel ; on pose uniquement les motion designs, avec `scripts/montage-reel/` (lire son README d'abord).

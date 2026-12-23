@@ -11,7 +11,7 @@
 // Organisation, sans table de correspondance séparée.
 
 import { COACHING_KNOWLEDGE_PROMPT } from "@/lib/coaching-knowledge";
-import { REAL_SOURCE_RULE, REEL_MIX_RULE, REEL_STAKES_RULE } from "@/lib/claude-writing-policy";
+import { REAL_SOURCE_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE } from "@/lib/claude-writing-policy";
 import { ICP_PROMPT_BLOCK } from "@/lib/icp";
 import { REEL_SERIES_RULE } from "@/lib/reel-series";
 
@@ -26,7 +26,7 @@ export const AGENT_BRAND_CONTEXT = [
   ICP_PROMPT_BLOCK,
 ].join("\n\n");
 
-const AGENT_REEL_RULES = [REAL_SOURCE_RULE, REEL_STAKES_RULE, REEL_MIX_RULE, REEL_SERIES_RULE].join("\n\n");
+const AGENT_REEL_RULES = [REAL_SOURCE_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_MIX_RULE, REEL_SERIES_RULE].join("\n\n");
 
 export interface AIAgent {
   key: string;

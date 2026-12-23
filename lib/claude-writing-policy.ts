@@ -15,8 +15,16 @@ export const REAL_SOURCE_RULE =
 // Répartition du stock de reels. Élargie le 22/12 (Emmanuel : pas uniquement la
 // muscu). Resserrée le 23/12 (« les scripts convertissent pas, faut ma brand ») :
 // un reel sur quatre était une anecdote d'encyclopédie que n'importe qui peut poster.
+// Le même soir, l'aide passe de trois à six : celles qui viennent pour l'histoire
+// ne deviennent pas des clientes, celles qu'on a aidées si.
 export const REEL_MIX_RULE =
-  "Un reel sert à faire connaître Emmanuel, coach de filles qui débutent. Sur dix reels : trois où il aide pour de vrai (une situation précise de débutante, son avis, les étapes, puis un guide ou COACHING), quatre histoires racontées du début à la fin, trois sujets larges du quotidien où il prend une position avec laquelle on peut être en désaccord (regard des autres, culpabilité, comparaison, famille, arnaques, habitudes). Une petite remarque sur la vie, sans personne et sans position, n'est pas un reel. Une anecdote d'encyclopédie sans personne, sans enjeu et sans avis n'est pas un reel. Ne ramène jamais de force un sujet de vie vers le sport.";
+  "Un reel sert à faire connaître Emmanuel, coach de filles qui débutent. Sur dix reels : six où il aide pour de vrai (un problème précis de débutante, son avis, des étapes qu'elle peut faire ce soir, puis un guide ou COACHING), deux histoires racontées du début à la fin, deux sujets larges du quotidien où il prend une position avec laquelle on peut être en désaccord (regard des autres, culpabilité, comparaison, famille, arnaques, habitudes). Une petite remarque sur la vie, sans personne et sans position, n'est pas un reel. Une anecdote d'encyclopédie sans personne, sans enjeu et sans avis n'est pas un reel. Ne ramène jamais de force un sujet de vie vers le sport.";
+
+// 23/12 au soir : trois masterclass lues dans Notion disent la même chose, et le
+// stock faisait l'inverse (premières phrases de 25 mots). Enseignement de créateurs,
+// pas une preuve : à garder ou à jeter selon les reels postés.
+export const REEL_OPENING_RULE =
+  "La première phrase dite fait 5 à 8 mots simples et dit de quoi ça parle, si possible du côté de l'erreur (arrête, évite, tu perds, jamais). Le titre à l'écran dit la même chose qu'elle. Juste après, ce que tout le monde croit, dit clairement, puis ce que toi tu penses. Aucune mise en place : commence là où ça devient intéressant. Vers la deuxième ou troisième phrase, relance avec un problème ou une surprise. Chaque affirmation a son détail précis (« trois séances en deux semaines », jamais « pas assez »). Dans une liste, annonce ce qui arrive en dernier. Coupe toute phrase qui redit la précédente. Varie d'un reel à l'autre : pas deux « Arrête » de suite.";
 
 // 23/12, en plein tournage (« affreux », « ça ne convertit pas ») : les scripts
 // étaient des remarques justes sur la vie, sans personnage ni suspense. Méthode
