@@ -26,7 +26,7 @@ const TIER_COLORS: Record<string, string> = {
 
 const muted = "rgba(var(--ep-ink-rgb),0.5)";
 const faint = "rgba(var(--ep-ink-rgb),0.35)";
-const microLabel: React.CSSProperties = { fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em" };
+const microLabel: React.CSSProperties = { fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" };
 
 // ── Badge ────────────────────────────────────────────────────────────────
 
@@ -91,12 +91,12 @@ function ReelFrame({ title }: { title: string }) {
   return (
     <div role="img" aria-label={tr("Maquette d'un reel")} style={{ position: "relative", width: 150, aspectRatio: "9 / 16", borderRadius: 14, overflow: "hidden", background: "linear-gradient(180deg,#4a4e57,#23262c)", flexShrink: 0 }}>
       <div style={{ position: "absolute", top: "11%", left: "8%", right: "8%", display: "flex", justifyContent: "center" }}>
-        <span style={{ background: "#fff", color: "#000", borderRadius: 6, padding: "4px 7px", fontSize: 11, fontWeight: 900, lineHeight: 1.2, textAlign: "center", overflowWrap: "anywhere" }}>{title}</span>
+        <span style={{ background: "#fff", color: "#000", borderRadius: 6, padding: "4px 7px", fontSize: 11, fontWeight: 700, lineHeight: 1.2, textAlign: "center", overflowWrap: "anywhere" }}>{title}</span>
       </div>
       <div style={{ position: "absolute", top: "32%", left: "36%", width: "28%", aspectRatio: "4 / 5", borderRadius: "50%", background: "#9aa0ab" }} />
       <div style={{ position: "absolute", top: "54%", left: "20%", width: "60%", height: "46%", borderRadius: "40px 40px 0 0", background: "#747b87" }} />
       <div style={{ ...tag, top: "34%", left: "4%", width: "28%", height: "15%" }}>{tr("Ce que tu nommes")}</div>
-      <div style={{ position: "absolute", top: "59%", left: "10%", right: "20%", textAlign: "center", color: "#fff", fontSize: 12, fontWeight: 900, textShadow: "0 0 3px #000, 0 1px 2px #000" }}>{tr("sous-titres ici")}</div>
+      <div style={{ position: "absolute", top: "59%", left: "10%", right: "20%", textAlign: "center", color: "#fff", fontSize: 12, fontWeight: 700, textShadow: "0 0 3px #000, 0 1px 2px #000" }}>{tr("sous-titres ici")}</div>
       <div style={{ ...tag, top: "44%", right: "2%", width: "13%", height: "36%", background: "rgba(0,0,0,0.35)" }}>✕</div>
       <div style={{ ...tag, bottom: "2%", left: "4%", right: "4%", height: "13%", background: "rgba(0,0,0,0.35)" }}>{tr("Rien d'important ici")}</div>
     </div>
@@ -112,13 +112,13 @@ export function FormatGuide({ formatId, defaultOpen = false, platform, reelTitle
     <div style={{ background: withAlpha(f.color, "0f"), border: `1px solid ${withAlpha(f.color, "33")}`, borderRadius: 12, padding: "10px 12px" }}>
       <p style={{ margin: 0, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.7)", lineHeight: 1.5 }}>{tr(f.description)}</p>
       {f.rule && (
-        <p style={{ margin: "6px 0 0", fontSize: 11.5, fontWeight: 800, color: "var(--ep-warn)", lineHeight: 1.45 }}>{tr(f.rule)}</p>
+        <p style={{ margin: "6px 0 0", fontSize: 11.5, fontWeight: 700, color: "var(--ep-warn)", lineHeight: 1.45 }}>{tr(f.rule)}</p>
       )}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        style={{ marginTop: 8, display: "inline-flex", alignItems: "center", gap: 4, background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11, fontWeight: 800, color: f.color }}
+        style={{ marginTop: 8, display: "inline-flex", alignItems: "center", gap: 4, background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11, fontWeight: 700, color: f.color }}
       >
         {tr("Structure et conseils de tournage")}
         <ChevronDown size={12} style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 160ms ease" }} />
@@ -255,7 +255,7 @@ function ParsedView({ parsed, format, tr }: { parsed: ParsedScript; format: Cont
               className="grid sm:grid-cols-[28px_1fr_1fr_1.3fr]"
               style={{ gap: 8, padding: "9px 10px", borderRadius: 10, background: "rgba(var(--ep-shade-rgb),0.3)", border: "1px solid rgba(var(--ep-line-rgb),0.2)" }}
             >
-              <span style={{ width: 22, height: 22, borderRadius: 999, background: withAlpha(format.color, "26"), color: format.color, fontSize: 11, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</span>
+              <span style={{ width: 22, height: 22, borderRadius: 999, background: withAlpha(format.color, "26"), color: format.color, fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</span>
               <BrollCell icon={<Camera size={11} />} label={tr("Plan à filmer")} text={r.plan} />
               <BrollCell icon={<Type size={11} />} label={tr("Texte à l'écran")} text={r.ecran} strong />
               <BrollCell icon={<Mic size={11} />} label={tr("Voix off")} text={r.voix} />
@@ -275,11 +275,11 @@ function ParsedView({ parsed, format, tr }: { parsed: ParsedScript; format: Cont
               const color = TIER_COLORS[t] ?? "var(--ep-ink)";
               return (
                 <div key={t} style={{ display: "flex", alignItems: "stretch", background: "rgba(var(--ep-shade-rgb),0.3)" }}>
-                  <div style={{ width: 44, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: withAlpha(color, "33"), color, fontSize: 20, fontWeight: 900 }}>{t}</div>
+                  <div style={{ width: 44, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: withAlpha(color, "33"), color, fontSize: 20, fontWeight: 700 }}>{t}</div>
                   <div style={{ flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", gap: 6, padding: 8 }}>
                     {parsed.items.filter((i) => i.tier === t).map((i, k) => (
                       <div key={k} style={{ padding: "6px 9px", borderRadius: 9, background: "var(--ep-s2)", border: `1px solid ${withAlpha(color, "44")}`, maxWidth: "100%" }}>
-                        <p style={{ margin: 0, fontSize: 12.5, fontWeight: 800, color: "var(--ep-ink)" }}>{i.item}</p>
+                        <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)" }}>{i.item}</p>
                         {i.why && <p style={{ margin: "2px 0 0", fontSize: 11.5, color: muted, lineHeight: 1.4 }}>{i.why}</p>}
                       </div>
                     ))}
@@ -349,7 +349,7 @@ function ParsedView({ parsed, format, tr }: { parsed: ParsedScript; format: Cont
           {parsed.intro && <Para text={parsed.intro} style={{ fontWeight: 700 }} />}
           {parsed.steps.map((s, i) => (
             <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-              <span style={{ flexShrink: 0, width: 24, height: 24, borderRadius: 999, background: format.color, color: "var(--ep-bg)", fontSize: 12, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</span>
+              <span style={{ flexShrink: 0, width: 24, height: 24, borderRadius: 999, background: format.color, color: "var(--ep-bg)", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</span>
               <Para text={s} style={{ paddingTop: 2 }} />
             </div>
           ))}
@@ -423,7 +423,7 @@ function StoryCard({ frame, color, first, tr }: { frame: StoryFrame; color: stri
         </p>
       )}
       {frame.sticker && (
-        <span style={{ alignSelf: "flex-start", fontSize: 11, fontWeight: 800, padding: "4px 8px", borderRadius: 8, background: "var(--ep-ink)", color: "var(--ep-bg)", lineHeight: 1.3 }}>
+        <span style={{ alignSelf: "flex-start", fontSize: 11, fontWeight: 700, padding: "4px 8px", borderRadius: 8, background: "var(--ep-ink)", color: "var(--ep-bg)", lineHeight: 1.3 }}>
           {tr(STICKER_LABELS[frame.sticker.kind])}{frame.sticker.detail ? ` : ${frame.sticker.detail}` : ""}
         </span>
       )}
@@ -602,7 +602,7 @@ export function ShootingMode({
 
   const chip = (active: boolean, color = "var(--ep-accent)"): React.CSSProperties => ({
     display: "inline-flex", alignItems: "center", gap: 5,
-    padding: "7px 12px", borderRadius: 999, fontSize: 12, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap",
+    padding: "7px 12px", borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap",
     border: `1px solid ${active ? color : "rgba(var(--ep-ink-rgb),0.15)"}`,
     background: active ? withAlpha(color, "22") : "transparent",
     color: active ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.6)",
@@ -626,7 +626,7 @@ export function ShootingMode({
               </span>
             )}
           </div>
-          <p style={{ margin: 0, fontSize: 15, fontWeight: 900, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</p>
+          <p style={{ margin: 0, fontSize: 15, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</p>
         </div>
         <button type="button" onClick={onClose} aria-label={tr("Fermer")} style={iconBtn}>
           <X size={17} />
@@ -708,7 +708,7 @@ export function ShootingMode({
                     </span>
                     <span style={{ minWidth: 0 }}>
                       <span style={{ ...microLabel, color: faint }}>{tr("Plan")} {i + 1}</span>
-                      <span style={{ display: "block", fontSize: 18, fontWeight: 800, lineHeight: 1.35, textDecoration: done ? "line-through" : "none", opacity: done ? 0.6 : 1 }}>
+                      <span style={{ display: "block", fontSize: 18, fontWeight: 700, lineHeight: 1.35, textDecoration: done ? "line-through" : "none", opacity: done ? 0.6 : 1 }}>
                         {r.plan || tr("Plan à définir")}
                       </span>
                       {r.ecran && <span style={{ display: "block", marginTop: 4, fontSize: 13, color: muted }}>{tr("Écran :")} {r.ecran}</span>}
@@ -717,7 +717,7 @@ export function ShootingMode({
                 );
               })}
               {doneCount === rows.length && rows.length > 0 && (
-                <p style={{ margin: "8px 0 0", fontSize: 13, fontWeight: 800, color: "var(--ep-ok)", textAlign: "center" }}>
+                <p style={{ margin: "8px 0 0", fontSize: 13, fontWeight: 700, color: "var(--ep-ok)", textAlign: "center" }}>
                   {tr("Tous les plans sont filmés. Passe à la voix off.")}
                 </p>
               )}
@@ -725,7 +725,7 @@ export function ShootingMode({
           ) : isDialogue && role === "tous" ? (
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               {parsed.lines.filter((l) => l.who).map((l, i) => (
-                <p key={i} style={{ margin: 0, fontSize, fontWeight: 800, lineHeight: 1.4, whiteSpace: "pre-wrap" }}>
+                <p key={i} style={{ margin: 0, fontSize, fontWeight: 700, lineHeight: 1.4, whiteSpace: "pre-wrap" }}>
                   <span style={{ color: l.who === "A" ? "var(--ep-accent)" : "var(--ep-info)" }}>{l.who} </span>
                   {l.text}
                 </p>
@@ -743,7 +743,7 @@ export function ShootingMode({
           <button
             type="button"
             onClick={onShot}
-            style={{ flex: 1, minWidth: 130, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "11px 14px", borderRadius: 12, border: "none", background: "var(--ep-info)", color: "var(--ep-bg)", fontSize: 13, fontWeight: 900, cursor: "pointer" }}
+            style={{ flex: 1, minWidth: 130, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "11px 14px", borderRadius: 12, border: "none", background: "var(--ep-info)", color: "var(--ep-bg)", fontSize: 13, fontWeight: 700, cursor: "pointer" }}
           >
             <Clapperboard size={15} /> {session && session.index + 1 < session.total ? tr("Tourné, suivant") : tr("J'ai tourné")}
           </button>
@@ -752,7 +752,7 @@ export function ShootingMode({
           <button
             type="button"
             onClick={onSkip}
-            style={{ minWidth: 100, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "11px 14px", borderRadius: 12, border: "1px solid rgba(var(--ep-ink-rgb),0.2)", background: "transparent", color: "var(--ep-ink)", fontSize: 13, fontWeight: 800, cursor: "pointer" }}
+            style={{ minWidth: 100, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "11px 14px", borderRadius: 12, border: "1px solid rgba(var(--ep-ink-rgb),0.2)", background: "transparent", color: "var(--ep-ink)", fontSize: 13, fontWeight: 700, cursor: "pointer" }}
           >
             {tr("Passer")}
           </button>
@@ -775,7 +775,7 @@ function BigText({ text, fontSize }: { text: string; fontSize: number }) {
         const m = line.match(/^\s*([^:：|]{1,22}?)\s*[:：]\s*(.*)$/);
         const tier = m ? TIER_COLORS[m[1].trim()] : undefined;
         return (
-          <p key={i} style={{ margin: 0, fontSize, fontWeight: 800, lineHeight: 1.4, whiteSpace: "pre-wrap" }}>
+          <p key={i} style={{ margin: 0, fontSize, fontWeight: 700, lineHeight: 1.4, whiteSpace: "pre-wrap" }}>
             {m ? (
               <>
                 <span style={{ color: tier ?? "var(--ep-accent)" }}>{m[1].trim()} : </span>

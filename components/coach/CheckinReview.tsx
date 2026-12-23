@@ -76,7 +76,7 @@ const card: React.CSSProperties = {
 };
 const btnPrimary: React.CSSProperties = {
   display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 48, padding: "0 20px",
-  borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 800, fontSize: 14, cursor: "pointer",
+  borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 700, fontSize: 14, cursor: "pointer",
 };
 const btnGhost: React.CSSProperties = {
   display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 48, padding: "0 18px",
@@ -230,13 +230,13 @@ export default function CheckinReview({
         {/* Vrai retour (accueil, priorités ou liste des check-ins selon d'où l'on vient). */}
         <BackButton fallbackHref={`/dashboard/coach/clients/${clientId}/checkins`} label="" iconSize={18} className="" style={{ ...btnGhost, minHeight: 40, width: 40, padding: 0, justifyContent: "center" }} />
         <div style={{ minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
+          <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
             {t("Check-in de la semaine du")} {formatDate(checkin.week_start)}
           </p>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 900, color: "var(--ep-strong)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{clientName}</h1>
+          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: "var(--ep-strong)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{clientName}</h1>
         </div>
         {tool && tool !== "ecrit" && step > 0 && step < 6 && (
-          <span style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, color: "var(--ep-accent)" }}>
+          <span style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, color: "var(--ep-accent)" }}>
             <span className="animate-pulse" style={{ width: 8, height: 8, borderRadius: 999, background: "var(--ep-accent)" }} />
             {tool === "vocal" ? t("Vocal à la fin") : t("Enregistrement en cours")}
           </span>
@@ -260,7 +260,7 @@ export default function CheckinReview({
                 border: active ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-line-rgb),0.3)",
                 background: active ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent",
                 color: active ? "var(--ep-strong)" : done ? "var(--ep-ok)" : "var(--ep-muted)",
-                fontSize: 12, fontWeight: 800,
+                fontSize: 12, fontWeight: 700,
               }}
             >
               {done ? <Check size={13} /> : <Icon size={13} />} {t(s.label)}
@@ -273,7 +273,7 @@ export default function CheckinReview({
       {step === 0 && (
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={card}>
-            <h2 style={{ margin: "0 0 4px", fontSize: 18, fontWeight: 900, color: "var(--ep-strong)" }}>{t("Comment tu fais ton retour ?")}</h2>
+            <h2 style={{ margin: "0 0 4px", fontSize: 18, fontWeight: 700, color: "var(--ep-strong)" }}>{t("Comment tu fais ton retour ?")}</h2>
             <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.6)" }}>
               {t("Lance ton enregistrement, puis laisse-toi guider : vidéos, photos, réponses, programme, diète. À la fin, tu colles ton lien et tu envoies.")}
             </p>
@@ -289,7 +289,7 @@ export default function CheckinReview({
                   borderColor: tool === x.id ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.25)",
                 }}
               >
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 15, fontWeight: 900, color: "var(--ep-strong)" }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 15, fontWeight: 700, color: "var(--ep-strong)" }}>
                   {x.id === "vocal" ? <Mic size={16} /> : x.id === "ecrit" ? <PenLine size={16} /> : <Video size={16} />}
                   {x.label}
                   {x.url && <ExternalLink size={13} style={{ opacity: 0.5 }} />}
@@ -309,7 +309,7 @@ export default function CheckinReview({
           )}
           {videos.map((v, i) => (
             <div key={i} style={card}>
-              <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 800, color: "var(--ep-strong)" }}>
+              <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 700, color: "var(--ep-strong)" }}>
                 {v.label || `${t("Vidéo")} ${i + 1}`}
               </p>
               <video src={v.url} controls playsInline preload="metadata" style={{ width: "100%", maxHeight: "70vh", borderRadius: 10, background: "#000" }} />
@@ -359,7 +359,7 @@ export default function CheckinReview({
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={url} alt={t("Photo de cette semaine")} style={{ width: "100%", aspectRatio: "3 / 4", objectFit: "cover", borderRadius: 10, background: "#000" }} />
                       </button>
-                      <figcaption style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-accent)", marginTop: 4 }}>{t("Cette semaine")}</figcaption>
+                      <figcaption style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-accent)", marginTop: 4 }}>{t("Cette semaine")}</figcaption>
                     </figure>
                   </div>
                 </div>
@@ -376,15 +376,15 @@ export default function CheckinReview({
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 8 }}>
               {metrics.map((m) => (
                 <div key={m.label} style={{ ...card, padding: 12 }}>
-                  <p style={{ margin: 0, fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ep-muted)" }}>{m.label}</p>
-                  <p style={{ margin: "4px 0 0", fontSize: 18, fontWeight: 900, color: "var(--ep-strong)" }}>{m.value}</p>
+                  <p style={{ margin: 0, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ep-muted)" }}>{m.label}</p>
+                  <p style={{ margin: "4px 0 0", fontSize: 18, fontWeight: 700, color: "var(--ep-strong)" }}>{m.value}</p>
                 </div>
               ))}
             </div>
           )}
           {wins.length > 0 && (
             <div style={card}>
-              <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 800, color: "var(--ep-ok)" }}>{t("Ses victoires de la semaine")}</p>
+              <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 700, color: "var(--ep-ok)" }}>{t("Ses victoires de la semaine")}</p>
               <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 4 }}>
                 {wins.map((w, i) => <li key={i} style={{ fontSize: 14, lineHeight: 1.5, color: "var(--ep-ink)" }}>{w}</li>)}
               </ul>
@@ -392,7 +392,7 @@ export default function CheckinReview({
           )}
           {answers.map((a) => (
             <div key={a.label} style={card}>
-              <p style={{ margin: "0 0 6px", fontSize: 12, fontWeight: 800, color: "var(--ep-muted)" }}>{t(a.label)}</p>
+              <p style={{ margin: "0 0 6px", fontSize: 12, fontWeight: 700, color: "var(--ep-muted)" }}>{t(a.label)}</p>
               <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: "var(--ep-ink)", whiteSpace: "pre-wrap" }}>{a.value}</p>
             </div>
           ))}
@@ -410,13 +410,13 @@ export default function CheckinReview({
           ) : (
             <>
               <div style={card}>
-                <p style={{ margin: 0, fontSize: 16, fontWeight: 900, color: "var(--ep-strong)" }}>{program.name}</p>
+                <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "var(--ep-strong)" }}>{program.name}</p>
                 {program.objective && <p style={{ margin: "4px 0 0", fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.6)" }}>{program.objective}</p>}
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 10 }}>
                 {program.days.map((d) => (
                   <div key={d.label} style={card}>
-                    <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 900, color: "var(--ep-accent)" }}>{d.label}</p>
+                    <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 700, color: "var(--ep-accent)" }}>{d.label}</p>
                     <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
                       {d.exercises.map((e, i) => (
                         <li key={i} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, color: "var(--ep-ink)" }}>
@@ -451,7 +451,7 @@ export default function CheckinReview({
           ) : (
             <>
               <div style={card}>
-                <p style={{ margin: 0, fontSize: 16, fontWeight: 900, color: "var(--ep-strong)" }}>{diet.name}</p>
+                <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "var(--ep-strong)" }}>{diet.name}</p>
                 {diet.totals && (
                   <p style={{ margin: "6px 0 0", fontSize: 13, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.7)" }}>
                     {diet.totals.kcal} kcal · P {diet.totals.p} g · G {diet.totals.c} g · L {diet.totals.f} g
@@ -461,7 +461,7 @@ export default function CheckinReview({
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
                 {diet.meals.map((m) => (
                   <div key={m.slot} style={card}>
-                    <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 900, color: "var(--ep-accent)" }}>{m.slot}</p>
+                    <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 700, color: "var(--ep-accent)" }}>{m.slot}</p>
                     <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 4 }}>
                       {m.foods.map((f, i) => (
                         <li key={i} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, color: "var(--ep-ink)" }}>
@@ -491,7 +491,7 @@ export default function CheckinReview({
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {(tool === "loom" || tool === "screenpal" || link) && (
             <div style={card}>
-              <label htmlFor="ck-link" style={{ display: "block", fontSize: 13, fontWeight: 800, color: "var(--ep-strong)", marginBottom: 8 }}>
+              <label htmlFor="ck-link" style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--ep-strong)", marginBottom: 8 }}>
                 {t("Arrête ton enregistrement et colle le lien")}
               </label>
               <input
@@ -506,7 +506,7 @@ export default function CheckinReview({
           )}
           {(tool === "vocal" || audioPath) && (
             <div style={card}>
-              <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 800, color: "var(--ep-strong)" }}>{t("Ton message vocal")}</p>
+              <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 700, color: "var(--ep-strong)" }}>{t("Ton message vocal")}</p>
               {audioPath ? (
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ok)" }}>{t("✓ Vocal joint")}</span>
@@ -520,7 +520,7 @@ export default function CheckinReview({
             </div>
           )}
           <div style={card}>
-            <label htmlFor="ck-msg" style={{ display: "block", fontSize: 13, fontWeight: 800, color: "var(--ep-strong)", marginBottom: 8 }}>{t("Ton message")}</label>
+            <label htmlFor="ck-msg" style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--ep-strong)", marginBottom: 8 }}>{t("Ton message")}</label>
             <textarea
               id="ck-msg"
               value={message}

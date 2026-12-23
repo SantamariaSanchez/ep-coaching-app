@@ -11,7 +11,7 @@ function StatCard({ label, value, sub, color = "var(--ep-ink)" }: { label: strin
       <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
         {label}
       </span>
-      <span style={{ fontSize: 17, fontWeight: 900, color, margin: 0 }}>{value}</span>
+      <span style={{ fontSize: 17, fontWeight: 700, color, margin: 0 }}>{value}</span>
       {sub && <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>{sub}</span>}
     </div>
   );

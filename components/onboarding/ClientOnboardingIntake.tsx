@@ -382,7 +382,7 @@ export default function ClientOnboardingIntake() {
           <div style={{ flex: 1, height: 3, background: "rgba(var(--ep-hi-rgb),0.08)", borderRadius: 2, overflow: "hidden" }}>
             <div style={{ height: "100%", width: `${pct}%`, background: "var(--ep-accent)", transition: "width 0.3s ease" }} />
           </div>
-          <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-muted)", whiteSpace: "nowrap" }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", whiteSpace: "nowrap" }}>
             {String(displayStep).padStart(2, "0")} / {String(totalCountable).padStart(2, "0")}
           </span>
         </div>
@@ -391,7 +391,7 @@ export default function ClientOnboardingIntake() {
       <div className="ep-card" style={{ padding: "26px 22px", minHeight: 240, position: "relative", overflow: "hidden" }}>
         {current.kind === "intro" && (
           <div>
-            <h1 style={{ fontSize: 20, fontWeight: 900, color: "var(--ep-strong)", margin: "0 0 12px", letterSpacing: "-0.02em" }}>
+            <h1 style={{ fontSize: 20, fontWeight: 700, color: "var(--ep-strong)", margin: "0 0 12px", letterSpacing: "-0.02em" }}>
               {t("Bienvenue dans")}{" "}<span style={{ fontFamily: "var(--font-playfair,'Playfair Display'),serif", fontStyle: "italic", color: "var(--ep-accent)" }}>{t("EP Coaching")}</span>
             </h1>
             <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--ep-ink)", margin: "0 0 20px" }}>
@@ -511,7 +511,7 @@ export default function ClientOnboardingIntake() {
 
         {current.kind === "final" && (
           <div style={{ textAlign: "center" }}>
-            <h2 style={{ fontSize: 23, fontWeight: 900, color: "var(--ep-strong)", letterSpacing: "-0.02em", marginBottom: 12 }}>
+            <h2 style={{ fontSize: 23, fontWeight: 700, color: "var(--ep-strong)", letterSpacing: "-0.02em", marginBottom: 12 }}>
               {t("C'est parti.")}
             </h2>
             <p style={{ fontSize: 14, lineHeight: 1.7, color: "var(--ep-ink)", marginBottom: 20 }}>
@@ -526,7 +526,7 @@ export default function ClientOnboardingIntake() {
                 }}
               >
                 {safety === "stop" && (
-                  <p style={{ fontSize: 13, fontWeight: 800, color: "var(--ep-strong)", margin: "0 0 6px" }}>{t(EATING_STOP_TITLE)}</p>
+                  <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-strong)", margin: "0 0 6px" }}>{t(EATING_STOP_TITLE)}</p>
                 )}
                 <p style={{ fontSize: 12.5, lineHeight: 1.65, color: "var(--ep-ink)", margin: 0 }}>
                   {t(safety === "stop" ? EATING_STOP_MESSAGE : EATING_WATCH_MESSAGE)}

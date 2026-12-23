@@ -30,7 +30,7 @@ export default function ClaudeHub({ role, tokens }: { role: ClaudeRole; tokens: 
       <div className="ep-card-hero" style={{ padding: "16px 18px", display: "flex", gap: 12 }}>
         <Sparkles size={20} style={{ color: "var(--ep-accent)", flexShrink: 0, marginTop: 2 }} />
         <div>
-          <p style={{ margin: 0, fontSize: 14.5, fontWeight: 800, color: "var(--ep-ink)" }}>
+          <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: "var(--ep-ink)" }}>
             {connected ? t("Claude est relié à ton compte EP Coaching.") : t("Ton assistant IA personnel, sans clé d'API ni code.")}
           </p>
           <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.65)", lineHeight: 1.55 }}>

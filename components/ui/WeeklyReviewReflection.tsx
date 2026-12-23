@@ -141,7 +141,7 @@ export default function WeeklyReviewReflection({
         <div className="flex items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2 min-w-0">
             <CheckCircle2 size={16} style={{ color: "var(--ep-ok)", flexShrink: 0 }} />
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: "var(--ep-ok)" }}>{t("Revue faite")}</p>
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ok)" }}>{t("Revue faite")}</p>
             {moodInfo && (
               <span title={`Semaine ${moodInfo.label.toLowerCase()}`} style={{ fontSize: 16 }}>
                 <Glyph value={moodInfo.emoji} />
@@ -152,55 +152,47 @@ export default function WeeklyReviewReflection({
             type="button"
             onClick={() => setEditing(true)}
             className="ep-btn-secondary ep-press"
-            style={{ padding: "8px 12px", fontSize: 11, display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}
+            
           >
-            <PenLine size={12} />{" "}{t("Modifier")}
+            {t("Modifier")}
           </button>
         </div>
         <div className="flex flex-col gap-4">
           {REFLECTION_FIELDS.map((f) =>
             shown[f.key].trim() ? (
               <div key={f.key}>
-                <p className="ep-label" style={{ margin: "0 0 4px", color: "rgba(var(--ep-accent-rgb),0.55)" }}>{f.label}</p>
-                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: "rgba(var(--ep-ink-rgb),0.78)", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                <p className="ep-label" style={{ margin: "0 0 4px", fontSize: 14 }}>{f.label}</p>
+                <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5, color: "var(--ep-ink)", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                   {shown[f.key]}
                 </p>
               </div>
             ) : null,
           )}
         </div>
-        <p style={{ margin: "14px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
-          {t("Enregistrée aussi dans ton journal Mindset.")}
-        </p>
       </div>
     );
   }
 
   return (
-    <div className="ep-card" style={{ padding: "18px" }}>
-      <p className="ep-section-title" style={{ marginBottom: 4 }}>{t("Prends 2 minutes de recul")}</p>
-      <p style={{ margin: "0 0 16px", fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.5 }}>
-        {t("3 questions, réponds à celles que tu veux. Enregistré dans ton journal Mindset.")}
-      </p>
-
-      <div className="flex flex-col gap-4">
+    <div className="ep-tile ep-form">
+      <h2>{t("Prends du recul")}</h2>
+      <div className="flex flex-col gap-5">
         {REFLECTION_FIELDS.map((f) => (
-          <label key={f.key} className="block">
-            <span className="ep-label" style={{ display: "block", marginBottom: 6 }}>{f.label}</span>
+          <label key={f.key} className="ep-field">
+            <span>{f.label}</span>
             <textarea
-              className="ep-input"
-              rows={3}
+              className="ep-input ep-autogrow"
+              rows={2}
               maxLength={REFLECTION_FIELD_MAX}
               value={answers[f.key]}
               placeholder={PLACEHOLDERS[f.key]}
               onChange={(e) => update(f.key, e.target.value)}
-              style={{ resize: "vertical", minHeight: 76, lineHeight: 1.5 }}
             />
           </label>
         ))}
 
         <div>
-          <span className="ep-label" style={{ display: "block", marginBottom: 6 }}>{t("Ta semaine en une humeur")}</span>
+          <span style={{ display: "block", marginBottom: 10, fontSize: 15, fontWeight: 550 }}>{t("Ton humeur")}</span>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("Humeur de la semaine")}>
             {MOODS.map((m) => {
               const active = mood === m.value;
@@ -215,10 +207,10 @@ export default function WeeklyReviewReflection({
                   onClick={() => pickMood(m.value)}
                   className="ep-press"
                   style={{
-                    width: 44, height: 44, borderRadius: 12, fontSize: 20,
+                    flex: 1, height: 52, borderRadius: 16, fontSize: 24,
                     display: "flex", alignItems: "center", justifyContent: "center",
-                    background: active ? "rgba(var(--ep-accent-rgb),0.18)" : "rgba(var(--ep-shade-rgb),0.35)",
-                    border: `1px solid ${active ? "rgba(var(--ep-accent-rgb),0.55)" : "rgba(var(--ep-accent-rgb),0.12)"}`,
+                    background: active ? "var(--ep-accent)" : "var(--ep-field)", color: active ? "var(--ep-on-accent)" : "var(--ep-ink)",
+                    border: 0,
                     cursor: "pointer",
                   }}
                 >

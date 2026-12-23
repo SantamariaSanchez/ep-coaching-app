@@ -80,10 +80,10 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
 
   return (
     <main style={{ maxWidth: 560, margin: "0 auto", padding: "24px 16px 64px" }}>
-      <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--ep-accent)" }}>
+      <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--ep-accent)" }}>
         Diagnostic gratuit
       </span>
-      <h1 style={{ fontSize: 26, fontWeight: 900, color: "var(--ep-ink)", lineHeight: 1.2, margin: "6px 0 8px" }}>
+      <h1 style={{ fontSize: 26, fontWeight: 700, color: "var(--ep-ink)", lineHeight: 1.2, margin: "6px 0 8px" }}>
         Pourquoi tu perds pas ton gras ?
       </h1>
       <p style={{ fontSize: 14, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.6, margin: "0 0 20px" }}>
@@ -98,7 +98,7 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
           <div style={{ height: 4, borderRadius: 4, background: "rgba(var(--ep-ink-rgb),0.08)", marginBottom: 16 }}>
             <div style={{ height: 4, borderRadius: 4, background: "var(--ep-accent)", width: `${(step / total) * 100}%`, transition: "width 200ms ease" }} />
           </div>
-          <h2 style={{ fontSize: 17, fontWeight: 800, color: "var(--ep-ink)", lineHeight: 1.35, margin: "0 0 14px" }}>{q.question}</h2>
+          <h2 style={{ fontSize: 17, fontWeight: 700, color: "var(--ep-ink)", lineHeight: 1.35, margin: "0 0 14px" }}>{q.question}</h2>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {q.options.map((o) => (
               <button
@@ -129,7 +129,7 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
 
       {result && !done && (
         <div style={card}>
-          <h2 style={{ fontSize: 17, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 6px" }}>Ton résultat est prêt</h2>
+          <h2 style={{ fontSize: 17, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 6px" }}>Ton résultat est prêt</h2>
           <p style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.6, margin: "0 0 14px" }}>
             Laisse ton email : tu vois ton résultat tout de suite et tu reçois le guide gratuit qui va avec.
           </p>
@@ -159,12 +159,12 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           {result.safety === "stop" ? (
             <div style={card}>
-              <h2 style={{ fontSize: 18, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 8px" }}>{EATING_STOP_TITLE}</h2>
+              <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 8px" }}>{EATING_STOP_TITLE}</h2>
               <p style={{ fontSize: 14, color: "rgba(var(--ep-ink-rgb),0.7)", lineHeight: 1.65, margin: 0 }}>{EATING_STOP_MESSAGE}</p>
             </div>
           ) : (
             <div style={card}>
-              <h2 style={{ fontSize: 18, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 8px" }}>{result.title}</h2>
+              <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 8px" }}>{result.title}</h2>
               <p style={{ fontSize: 14, color: "rgba(var(--ep-ink-rgb),0.7)", lineHeight: 1.65, margin: 0 }}>{result.explanation}</p>
               {result.safety === "watch" && (
                 <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.6, margin: "12px 0 0" }}>{EATING_WATCH_MESSAGE}</p>
@@ -178,7 +178,7 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
 
           {result.showAudit && (
             <div style={card}>
-              <h3 style={{ fontSize: 15, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 6px" }}>Tu veux qu&apos;on regarde ton cas ensemble ?</h3>
+              <h3 style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 6px" }}>Tu veux qu&apos;on regarde ton cas ensemble ?</h3>
               <p style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.6, margin: "0 0 12px" }}>
                 30 minutes en visio, offertes. On regarde où t&apos;en es, ce qui te bloque, et tu repars avec ta roadmap, que tu bosses avec moi ou pas.
               </p>

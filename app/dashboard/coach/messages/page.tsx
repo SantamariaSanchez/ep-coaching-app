@@ -135,7 +135,7 @@ export default async function CoachMessagesPage() {
               borderRadius: 20,
               padding: "3px 10px",
               fontSize: 12,
-              fontWeight: 800,
+              fontWeight: 700,
             }}>
               {totalUnread}
             </span>

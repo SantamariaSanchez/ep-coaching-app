@@ -99,7 +99,7 @@ export default function AgendaPushBanner() {
     <div className="ep-card" style={box}>
       <BellRing size={17} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ margin: 0, fontSize: 12.5, fontWeight: 800, color: "var(--ep-ink)" }}>
+        <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)" }}>
           {state === "denied" ? t("Rappels bloqués sur cet appareil") : t("Tes rappels ne sonneront pas sur cet appareil")}
         </p>
         <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.45 }}>

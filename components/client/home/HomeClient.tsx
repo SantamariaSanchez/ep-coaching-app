@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, NotebookPen, Play, RotateCw, Search } from "lucide-react";
+import { NotebookPen, Search } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useStartSession } from "@/hooks/useStartSession";
 import type { HomeSession } from "@/lib/client-home";
@@ -31,51 +31,23 @@ export function HomeHeaderTools({ base = "/dashboard/client" }: { base?: string 
   );
 }
 
-/** Démarrer / Reprendre la séance du jour du programme, ou « Faite ». */
-export function HomeStartSession({
-  session,
-  compact = false,
-  doneHref = "/dashboard/client/logbook",
-}: {
-  session: HomeSession;
-  compact?: boolean;
-  doneHref?: string;
-}) {
+/** Démarrer ou reprendre la séance du jour du programme. */
+export function HomeStartSession({ session }: { session: HomeSession }) {
   const t = useT();
   const { start, loading, error } = useStartSession("/dashboard/client/logbook");
-  const h = compact ? 38 : 46;
-  if (session.state === "done") {
-    return (
-      <Link
-        href={doneHref}
-        className="w-full flex items-center justify-center gap-1.5 rounded-xl font-bold"
-        style={{ height: h, fontSize: compact ? 13 : 15, color: "var(--ep-ok)", background: "rgba(var(--ep-ok-rgb),0.1)", border: "1px solid rgba(var(--ep-ok-rgb),0.3)", textDecoration: "none" }}
-      >
-        <Check size={compact ? 13 : 15} strokeWidth={3} />
-        {t("Séance faite")}
-      </Link>
-    );
-  }
   const resume = session.state === "resume";
   return (
-    <div>
+    <div style={{ flex: 1, minWidth: 0 }}>
       <button
         type="button"
         disabled={loading}
         onClick={() => start({ dayLabel: session.dayLabel, programId: session.programId, muscleGroups: session.muscleGroups })}
-        className="w-full flex items-center justify-center gap-2 rounded-xl font-bold bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) disabled:opacity-50 transition-colors"
-        style={{ height: h, fontSize: compact ? 13 : 15 }}
+        className="ep-hero-btn"
       >
-        {loading ? (
-          <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-        ) : resume ? (
-          <RotateCw size={compact ? 12 : 14} />
-        ) : (
-          <Play size={compact ? 12 : 14} fill="currentColor" />
-        )}
-        {loading ? t("Ouverture…") : resume ? (compact ? t("Reprendre") : t("Reprendre la séance")) : compact ? t("Démarrer") : t("Démarrer la séance")}
+        {loading && <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />}
+        {loading ? t("Ouverture…") : resume ? t("Reprendre") : t("Démarrer")}
       </button>
-      {error && <p className="mt-1.5 text-xs text-(--ep-bad)">{t(error)}</p>}
+      {error && <p role="alert" style={{ margin: "8px 0 0", fontSize: 13, fontWeight: 600 }}>{t(error)}</p>}
     </div>
   );
 }

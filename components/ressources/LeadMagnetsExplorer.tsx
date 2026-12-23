@@ -137,7 +137,7 @@ function MagnetCard({
           {showKeyword && (
             <span
               style={{
-                display: "flex", alignItems: "center", gap: 3, fontSize: 11, fontWeight: 800,
+                display: "flex", alignItems: "center", gap: 3, fontSize: 11, fontWeight: 700,
                 letterSpacing: "0.04em", color: "var(--ep-muted)", fontVariantNumeric: "tabular-nums",
               }}
               title={t("Code à utiliser dans un reel pour renvoyer directement ici")}
@@ -147,7 +147,7 @@ function MagnetCard({
           )}
           <span
             style={{
-              display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 800,
+              display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 700,
               letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)",
             }}
           >
@@ -156,7 +156,7 @@ function MagnetCard({
         </div>
       </div>
       <div style={{ flex: 1 }}>
-        <p style={{ fontSize: 15, fontWeight: 800, color: "var(--ep-ink)", lineHeight: 1.35, margin: "0 0 4px" }}>
+        <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", lineHeight: 1.35, margin: "0 0 4px" }}>
           {magnet.title}
         </p>
         <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.5, margin: 0 }}>{magnet.hook}</p>
@@ -319,7 +319,7 @@ export default function LeadMagnetsExplorer({
           <span className="text-[11px] font-semibold text-(--ep-muted)">{magnets.length}{" "}{t("ressources")}</span>
         )}
       </div>
-      <h2 style={{ fontSize: 18, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 14px" }}>
+      <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 14px" }}>
         {t("Guides, checklists et quiz")}
       </h2>
 

@@ -109,7 +109,7 @@ export default function ProgressRing({
           <span
             style={{
               fontSize: valueFontSize,
-              fontWeight: 900,
+              fontWeight: 700,
               color: "var(--ep-ink)",
               letterSpacing: "-0.04em",
               lineHeight: 1,

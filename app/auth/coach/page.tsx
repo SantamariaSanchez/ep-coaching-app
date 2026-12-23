@@ -136,7 +136,7 @@ export default function CoachLoginPage() {
             <h1
               style={{
                 fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
-                fontWeight: 900,
+                fontWeight: 700,
                 fontSize: 26,
                 letterSpacing: "-0.05em",
                 color: "var(--ep-ink)",

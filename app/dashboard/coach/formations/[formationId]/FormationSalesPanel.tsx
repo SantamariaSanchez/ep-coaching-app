@@ -22,8 +22,8 @@ const input: React.CSSProperties = {
   color: "var(--ep-ink)",
   outline: "none",
 };
-const lbl: React.CSSProperties = { display: "block", fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 4 };
-const ghost: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 11px", borderRadius: 10, border: "1px solid rgba(var(--ep-line-rgb),0.45)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.75)", fontSize: 11.5, fontWeight: 800, cursor: "pointer" };
+const lbl: React.CSSProperties = { display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 4 };
+const ghost: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 11px", borderRadius: 10, border: "1px solid rgba(var(--ep-line-rgb),0.45)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.75)", fontSize: 11.5, fontWeight: 700, cursor: "pointer" };
 
 function chip(active: boolean): React.CSSProperties {
   return {
@@ -39,7 +39,7 @@ function chip(active: boolean): React.CSSProperties {
     background: active ? "rgba(var(--ep-accent-rgb),0.14)" : "rgba(var(--ep-shade-rgb),0.25)",
     color: "var(--ep-ink)",
     fontSize: 13,
-    fontWeight: 800,
+    fontWeight: 700,
   };
 }
 
@@ -115,7 +115,7 @@ export default function FormationSalesPanel({
         type="button"
         disabled={pending}
         onClick={() => run(() => updateFormation(formationId, { access_mode: mode, price_eur: mode === "payant" && p.trim() ? Number(p.replace(",", ".")) : null, payment_url: mode === "payant" ? url : null }), "Réglages enregistrés.")}
-        style={{ width: "100%", padding: "11px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 900, letterSpacing: "0.04em", textTransform: "uppercase", cursor: "pointer", opacity: pending ? 0.6 : 1 }}
+        style={{ width: "100%", padding: "11px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", cursor: "pointer", opacity: pending ? 0.6 : 1 }}
       >
         {t("Enregistrer")}
       </button>

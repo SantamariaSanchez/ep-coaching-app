@@ -3,7 +3,7 @@
 import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
-import { Plus, Pill, X, RotateCcw, Trash2 } from "lucide-react";
+import { RotateCcw, Trash2 } from "lucide-react";
 import type { ClientSupplement } from "@/utils/supplements";
 
 const inputCls =
@@ -80,27 +80,13 @@ export default function SupplementsSection({
   }
 
   return (
-    <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
-      <div className="flex items-center justify-between mb-1">
-        <div className="flex items-center gap-2">
-          <Pill size={14} className="text-(--ep-accent)" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
-            {tr("Compléments alimentaires")}
-          </p>
-        </div>
-        <button
-          onClick={() => setShowForm((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
-        >
-          {showForm ? <X size={12} /> : <Plus size={12} />}
+    <section className="ep-sec">
+      <div className="ep-sec-head">
+        <h2>{tr("Compléments")}</h2>
+        <button type="button" onClick={() => setShowForm((v) => !v)} aria-expanded={showForm}>
           {showForm ? tr("Fermer") : isCoachView ? tr("Suggérer") : tr("Ajouter")}
         </button>
       </div>
-      <p className="text-[11px] text-(--ep-muted) mb-4">
-        {isCoachView
-          ? tr("Liste des compléments de ce client. Ajoute une suggestion, il la verra dans son espace nutrition.")
-          : tr("Ta liste de compléments : nom, dosage, moment de prise. Ton coach peut aussi t'en suggérer.")}
-      </p>
 
       {showForm && (
         <div className="bg-(--ep-s2) border border-(--ep-line)/25 rounded-xl p-4 mb-4 space-y-3">
@@ -151,9 +137,7 @@ export default function SupplementsSection({
       )}
 
       {supplements.length === 0 && !showForm ? (
-        <p className="text-xs text-(--ep-muted) text-center py-4">
-          {isCoachView ? tr("Aucun complément renseigné pour ce client.") : tr("Aucun complément renseigné pour l'instant.")}
-        </p>
+        <div className="ep-group"><p className="ep-group-empty">{tr("Aucun complément noté")}</p></div>
       ) : (
         <div className="space-y-2">
           {[...active, ...stopped].map((s) => (
@@ -206,6 +190,6 @@ export default function SupplementsSection({
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }

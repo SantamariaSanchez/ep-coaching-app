@@ -234,7 +234,7 @@ function WeekDetailModal({
             <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", margin: 0 }}>
               {t("Semaine")}{" "}{week.index}{" "}{t("de la road map")}
             </p>
-            <h3 id={titleId} style={{ fontSize: 16, fontWeight: 800, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: "2px 0 0" }}>
+            <h3 id={titleId} style={{ fontSize: 16, fontWeight: 700, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: "2px 0 0" }}>
               {fmt(week.weekStart)}{" "}{t("au")}{" "}{fmt(week.weekEnd)}
             </h3>
           </div>
@@ -300,7 +300,7 @@ function WeekDetailModal({
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
               {tiles.map((item) => (
                 <div key={item.label} style={{ textAlign: "center" }}>
-                  <div style={{ fontSize: 14, fontWeight: 800, color: item.ok ? "var(--ep-ok)" : "var(--ep-warn)", marginBottom: 2 }}>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: item.ok ? "var(--ep-ok)" : "var(--ep-warn)", marginBottom: 2 }}>
                     {item.display}
                   </div>
                   <div style={{ fontSize: 11, color: "var(--ep-muted)", textTransform: "uppercase", letterSpacing: "0.1em" }}>
@@ -719,7 +719,7 @@ export default function RoadmapCalendar({
                       )}
                       <span aria-hidden="true" style={{
                         fontSize: 11,
-                        fontWeight: 800,
+                        fontWeight: 700,
                         color: isCurrentWeek ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.6)",
                         letterSpacing: "0.05em",
                         position: "relative",

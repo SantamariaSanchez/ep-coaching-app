@@ -1402,7 +1402,7 @@ export default function WeeklyAgenda({
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <div className="flex items-center gap-2 min-w-0">
                 {Icon && <Icon size={13} style={{ color: b.color, flexShrink: 0 }} strokeWidth={2.2} />}
-                <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0 }}>
+                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0 }}>
                   {t("En ce moment jusqu'à")} {clockLabel(currentPlaced.e)}
                 </p>
               </div>
@@ -1425,7 +1425,7 @@ export default function WeeklyAgenda({
               )}
             </div>
             <button type="button" onClick={() => setSheetId(b.id)} className="text-left w-full">
-              <p style={{ fontSize: 15, fontWeight: 900, color: "var(--ep-strong)", margin: "0 0 6px" }}>{b.label}</p>
+              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-strong)", margin: "0 0 6px" }}>{b.label}</p>
             </button>
             {(b.tasks ?? []).length > 0 && (
               <ul className="flex flex-col gap-1">
@@ -1651,14 +1651,14 @@ export default function WeeklyAgenda({
         <div className="flex items-center gap-2 overflow-x-auto pb-1" style={{ WebkitOverflowScrolling: "touch" }}>
           <div className="ep-card flex-shrink-0" style={{ padding: "8px 14px" }}>
             <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0 }}>{t("Planifié / sem.")}</p>
-            <p style={{ fontSize: 15, fontWeight: 900, color: "var(--ep-strong)", margin: 0 }}>{durationLabel(stats.total)}</p>
+            <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-strong)", margin: 0 }}>{durationLabel(stats.total)}</p>
           </div>
           {stats.steps > 0 && (
             <div className="ep-card flex-shrink-0 flex items-center gap-1.5" style={{ padding: "8px 14px" }}>
               <Footprints size={12} style={{ color: "var(--ep-ok)" }} />
               <div>
                 <p style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", margin: 0 }}>{t("Pas en trajets")}</p>
-                <p style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-strong)", margin: 0 }}>~{formatSteps(stats.steps)}</p>
+                <p style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-strong)", margin: 0 }}>~{formatSteps(stats.steps)}</p>
               </div>
             </div>
           )}
@@ -1670,7 +1670,7 @@ export default function WeeklyAgenda({
                 {Icon && <Icon size={12} style={{ color: preset!.color }} />}
                 <div>
                   <p style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", margin: 0 }}>{t(preset?.label ?? "Autre")}</p>
-                  <p style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-strong)", margin: 0 }}>{durationLabel(mins)}</p>
+                  <p style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-strong)", margin: 0 }}>{durationLabel(mins)}</p>
                 </div>
               </div>
             );

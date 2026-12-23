@@ -299,7 +299,7 @@ function ReminderCard({
             {reminder.label}
           </p>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-accent)" }}>{reminder.time}</span>
+            <span style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-accent)" }}>{reminder.time}</span>
             <div style={{ display: "flex", gap: 3 }}>
               {ALL_DAYS.map((day) => {
                 const active = reminder.days.includes(day);
@@ -608,7 +608,7 @@ export default function RemindersView() {
               >
                 <span style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-ink)" }}>{s.label}</span>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: 13, fontWeight: 800, color: "var(--ep-accent)" }}>{s.time}</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-accent)" }}>{s.time}</span>
                   <Plus size={14} style={{ color: "var(--ep-muted)" }} />
                 </div>
               </button>

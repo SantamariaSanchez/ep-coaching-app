@@ -69,7 +69,7 @@ export default function SettingsShell({ sections, backHref = "/dashboard/client/
 
       {sections.map((s) => (
         <section key={s.id} id={s.id} style={{ scrollMarginTop: 80, marginTop: 30, display: visible.includes(s) ? "block" : "none" }}>
-          <h2 style={{ display: "flex", alignItems: "center", gap: 10, margin: "0 0 12px", fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--ep-accent)" }}>
+          <h2 style={{ display: "flex", alignItems: "center", gap: 10, margin: "0 0 12px", fontSize: 11, fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--ep-accent)" }}>
             {t(s.title)}
             <span aria-hidden style={{ flex: 1, height: 1, background: "rgba(var(--ep-accent-rgb),0.18)" }} />
           </h2>

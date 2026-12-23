@@ -46,7 +46,7 @@ export default function CrmRevenueReport({ bySource, byEntry, plans, videos = []
         <>
           <p className="text-[12.5px] text-(--ep-ink)">
             {formatEuros(plans.collected)} {t("encaissé sur")} {formatEuros(plans.sold)} {t("vendu")}
-            {plans.remaining > 0 && <> · <span style={{ color: "var(--ep-orange)", fontWeight: 800 }}>{formatEuros(plans.remaining)} {t("à venir")}</span></>}
+            {plans.remaining > 0 && <> · <span style={{ color: "var(--ep-orange)", fontWeight: 700 }}>{formatEuros(plans.remaining)} {t("à venir")}</span></>}
           </p>
           {plans.plans > 0 && (
             <p className="text-[12px] text-(--ep-ink)/60 mt-0.5">

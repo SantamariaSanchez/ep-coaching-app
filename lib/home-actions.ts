@@ -13,7 +13,7 @@
 export type HomeActionIcon =
   | "plus" | "utensils" | "clipboard" | "message" | "chart" | "photo" | "trophy"
   | "medal" | "heart" | "activity" | "heartpulse" | "footprints" | "basket"
-  | "lightbulb" | "calendar";
+  | "lightbulb" | "calendar" | "sunrise";
 
 export interface HomeAction {
   id: string;
@@ -45,11 +45,12 @@ const ACTIONS: Record<string, { href: string; label: string; icon: HomeActionIco
   comprendre: { href: `${C}/comprendre`, label: "Comprendre", icon: "lightbulb" },
   agenda: { href: `${C}/agenda`, label: "Agenda", icon: "calendar", needs: ["segment:agenda"] },
   progres: { href: `${C}/progress`, label: "Progrès", icon: "chart" },
+  habitudes: { href: `${C}/aujourdhui`, label: "Habitudes", icon: "sunrise" },
   photos: { href: `${C}/photos`, label: "Photos", icon: "photo", needs: ["segment:photos"] },
 };
 
 /** Ordre de secours, identique à l'accueil d'avant : sans profil, rien ne change. */
-const FALLBACK = ["seance", "manger", "bilan", "message_coach", "progres", "photos"];
+const FALLBACK = ["seance", "manger", "bilan", "message_coach", "progres", "habitudes", "photos", "records", "courses", "pas"];
 
 export function homeQuickActions(input: {
   focus: string[] | null | undefined;

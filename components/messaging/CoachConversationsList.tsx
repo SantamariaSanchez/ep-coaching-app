@@ -160,7 +160,7 @@ export default function CoachConversationsList({ rows }: { rows: ConversationRow
                   alignItems: "center",
                   justifyContent: "center",
                   fontSize: 13,
-                  fontWeight: 800,
+                  fontWeight: 700,
                   color: "var(--ep-on-accent)",
                   flexShrink: 0,
                   position: "relative",
@@ -175,7 +175,7 @@ export default function CoachConversationsList({ rows }: { rows: ConversationRow
                       borderRadius: "50%",
                       width: 16, height: 16,
                       display: "flex", alignItems: "center", justifyContent: "center",
-                      fontSize: 11, fontWeight: 800, color: "var(--ep-on-accent)",
+                      fontSize: 11, fontWeight: 700, color: "var(--ep-on-accent)",
                     }}>
                       {row.unread > 9 ? "9+" : row.unread}
                     </span>

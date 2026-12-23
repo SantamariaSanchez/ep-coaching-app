@@ -145,7 +145,7 @@ export default function DailyReport({
         {totals.map(({ metric, total }) => (
           <div key={metric.key} className="ep-card" style={{ padding: "12px 14px" }}>
             <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 4px" }}>{metric.label}</p>
-            <p style={{ fontSize: 18, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>{fmt(metric, total)}</p>
+            <p style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{fmt(metric, total)}</p>
           </div>
         ))}
       </div>
@@ -159,7 +159,7 @@ export default function DailyReport({
             const rm = (r.data?.metrics as Record<string, number> | undefined) ?? {};
             return (
               <div key={r.id} className="ep-card" style={{ padding: "11px 14px" }}>
-                <p style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 4px", textTransform: "capitalize" }}>
+                <p style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 4px", textTransform: "capitalize" }}>
                   {new Date(`${r.occurred_on}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
                 </p>
                 <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: 0, lineHeight: 1.55 }}>

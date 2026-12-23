@@ -28,7 +28,7 @@ export default function MoveSession({
   days: MovableDay[];
   /** Jour ISO d'aujourd'hui (1 = lundi) : les jours passés ne sont pas proposés « cette semaine ». */
   todayDow: number;
-  variant?: "link" | "chip";
+  variant?: "link" | "chip" | "icon";
 }) {
   const t = useT();
   const router = useRouter();
@@ -64,7 +64,11 @@ export default function MoveSession({
   }
 
   const trigger =
-    variant === "chip" ? (
+    variant === "icon" ? (
+      <button type="button" onClick={() => setOpen(true)} aria-label={t("Décaler")} title={t("Décaler")} className="ep-hero-side">
+        <CalendarClock size={20} aria-hidden />
+      </button>
+    ) : variant === "chip" ? (
       <button
         type="button"
         onClick={() => setOpen(true)}

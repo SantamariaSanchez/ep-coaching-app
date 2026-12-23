@@ -40,7 +40,7 @@ export default async function StaffPostePage() {
   return (
     <div className="page-transition" style={{ maxWidth: 900 }}>
       <p className="ep-label" style={{ marginBottom: 4 }}>{tr("Fiche technique ·")}{" "}{pole.name}</p>
-      <h1 style={{ fontSize: 26, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 8px", letterSpacing: "-0.03em", textTransform: "uppercase" }}>{role.title}</h1>
+      <h1 style={{ fontSize: 26, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 8px", letterSpacing: "-0.03em", textTransform: "uppercase" }}>{role.title}</h1>
       <p style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.65)", margin: "0 0 6px", lineHeight: 1.65 }}>{role.mission}</p>
       <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: "0 0 20px" }}>{cfg.focus}</p>
 
@@ -64,7 +64,7 @@ export default async function StaffPostePage() {
           <Card icon={Clock} title={tr("Journée type")}>
             {pb.routine.map((b) => (
               <div key={b.start + b.title} style={{ display: "flex", gap: 10, padding: "4px 0" }}>
-                <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-accent)", minWidth: 42 }}>{b.start}</span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-accent)", minWidth: 42 }}>{b.start}</span>
                 <span style={{ fontSize: 12.5, color: "var(--ep-ink)" }}>{b.title}</span>
               </div>
             ))}
@@ -111,7 +111,7 @@ export default async function StaffPostePage() {
         <Card icon={Route} title={tr("Parcours d'intégration")}>
           {ONBOARDING_STEPS.map((s) => (
             <div key={s.key} style={{ display: "flex", gap: 10, padding: "4px 0" }}>
-              <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-accent)", minWidth: 78 }}>{s.when}</span>
+              <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-accent)", minWidth: 78 }}>{s.when}</span>
               <span style={{ fontSize: 12.5, color: "var(--ep-ink)" }}>{s.label}</span>
             </div>
           ))}

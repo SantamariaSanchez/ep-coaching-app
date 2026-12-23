@@ -43,7 +43,7 @@ export default function MyPlatformSubscriptionCard({ billing }: { billing: Coach
         <div className="flex items-center gap-2 flex-wrap">
           <span
             style={{
-              fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em",
+              fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em",
               color: statusInfo.color, border: `1px solid ${withAlpha(statusInfo.color, "55")}`, borderRadius: 999, padding: "2px 8px",
             }}
           >

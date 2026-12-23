@@ -66,7 +66,7 @@ export default async function CoachOnlyGate({
           >
             <Icon size={24} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
           </div>
-          <h2 style={{ fontSize: 18, fontWeight: 900, letterSpacing: "-0.02em", color: "var(--ep-ink)", margin: "0 0 8px" }}>
+          <h2 style={{ fontSize: 18, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--ep-ink)", margin: "0 0 8px" }}>
             {title}
           </h2>
           <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.6, margin: "0 0 22px" }}>

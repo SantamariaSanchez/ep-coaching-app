@@ -5,7 +5,6 @@ import { useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  Dumbbell,
   ChevronRight,
   Plus,
   Upload,
@@ -19,7 +18,7 @@ import type { CheckIn } from "@/utils/checkins";
 import { Play, TrendingUp, Scale, ChevronDown } from "lucide-react";
 import ExerciseProgressionChart from "@/components/ui/ExerciseProgressionChart";
 import HighlightsStrip from "@/components/ui/HighlightsStrip";
-import { Backpack } from "lucide-react";
+import { } from "lucide-react";
 import { accessoriesForSession, ALWAYS_ACCESSORIES } from "@/lib/session-accessories";
 import ClientProgressCharts from "@/components/ui/ClientProgressCharts";
 import SessionHistoryCard from "@/components/ui/SessionHistoryCard";
@@ -52,36 +51,21 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-// Pochette de séance (façon Spotify) : un dégradé de la palette EP, choisi
-// d'après le nom du jour pour qu'une même séance garde toujours sa couleur.
-const SESSION_COVERS = [
-  "linear-gradient(140deg, #FDC4C4, #C9787F)",
-  "linear-gradient(140deg, #890404, #E01E1E)",
-  "linear-gradient(140deg, #3A0B0E, #B00202)",
-  "linear-gradient(140deg, #F5EDED, #FDC4C4)",
-  "linear-gradient(140deg, #270101, #890404)",
-];
-function coverFor(label: string): string {
-  let h = 0;
-  for (let i = 0; i < label.length; i++) h = (h * 31 + label.charCodeAt(i)) >>> 0;
-  return SESSION_COVERS[h % SESSION_COVERS.length];
-}
-
 function StartSessionButton({
   dayLabel,
   programId,
   muscleGroups,
   lastSession,
   sessionBasePath,
-  bag = [],
+  bag,
 }: {
   dayLabel: string;
   programId: string;
   muscleGroups: string[];
   lastSession: Session | null;
   sessionBasePath: string;
-  /** Accessoires à mettre dans le sac pour cette séance. */
-  bag?: string[];
+  /** Accessoires précis demandés par la séance (hors trépied et shaker). */
+  bag: string[];
 }) {
   const t = useT();
   const { start, loading, error: startError } = useStartSession(sessionBasePath);
@@ -97,32 +81,18 @@ function StartSessionButton({
       disabled={loading}
       className="ep-play-row group disabled:opacity-50"
     >
-      <span className="ep-play-cover" style={{ background: coverFor(dayLabel) }} aria-hidden>
-        <Dumbbell size={20} strokeWidth={1.8} />
-      </span>
-      <span className="flex-1 min-w-0 text-left">
-        <span className="block text-[15px] font-bold text-(--ep-strong) truncate">{dayLabel}</span>
-        {muscleGroups.length > 0 && (
-          <span className="block text-xs text-(--ep-muted) truncate">{muscleGroups.join(" · ")}</span>
-        )}
-        {bag.length > 0 && (
-          <span className="mt-1 flex items-start gap-1 text-[11.5px] text-(--ep-ink)/75">
-            <Backpack size={12} className="mt-[2px] shrink-0 text-(--ep-accent)" aria-hidden />
-            <span className="min-w-0">
-              <span className="font-bold">{t("Dans ton sac :")}</span> {bag.map((a) => t(a)).join(" · ")}
-            </span>
-          </span>
-        )}
-        {lastSession && (
-          <span className="block text-[11px] text-(--ep-muted) mt-0.5">
-            {t("Dernier passage :")}{" "}
-            {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(lastSession.session_date + "T12:00:00"))}
-          </span>
-        )}
+      <span className="ep-tile-text">
+        <strong>{dayLabel}</strong>
+        <small>
+          {lastSession
+            ? `${t("Dernière fois le")} ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" }).format(new Date(lastSession.session_date + "T12:00:00"))}`
+            : t("Première fois")}
+        </small>
+        {bag.length > 0 && <small>{t("À prendre :")} {bag.map((a) => t(a).toLowerCase()).join(", ")}</small>}
       </span>
       <span className="ep-play-btn" aria-label={t("Démarrer")}>
         {loading
-          ? <span className="w-4 h-4 border-2 border-(--ep-on-accent) border-t-transparent rounded-full animate-spin" />
+          ? <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
           : <Play size={16} fill="currentColor" strokeWidth={0} style={{ marginLeft: 2 }} />}
       </span>
     </button>
@@ -182,12 +152,9 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
   if (primary) {
     return (
       <button onClick={() => setAsking(true)} className="ep-play-hero">
-        <span className="ep-play-hero-cover" aria-hidden>
-          <Dumbbell size={30} strokeWidth={1.6} />
-        </span>
         <span className="flex-1 min-w-0 text-left">
           <span className="ep-play-hero-title">{t("Séance libre")}</span>
-          <span className="block text-[13px] text-(--ep-muted) mt-1">{t("Tu choisis tes exercices au fil de la séance.")}</span>
+          <span className="block text-[15px] mt-2 opacity-75">{t("Tu choisis tes exercices au fil de la séance.")}</span>
         </span>
         <span className="ep-play-btn ep-play-btn--lg" aria-hidden>
           <Play size={20} fill="currentColor" strokeWidth={0} style={{ marginLeft: 3 }} />
@@ -201,7 +168,7 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
       onClick={() => setAsking(true)}
       className={primary
         ? "ep-btn-primary w-full flex items-center justify-center gap-2"
-        : "w-full flex items-center justify-center gap-2 border border-(--ep-ink)/10 hover:border-(--ep-ink)/25 rounded-xl px-4 py-3.5 text-sm font-semibold text-(--ep-ink)/70 hover:text-(--ep-ink) transition-colors"}
+        : "ep-btn-secondary w-full"}
     >
       <Plus size={16} strokeWidth={2} />
       {primary ? t("Démarrer une séance libre") : t("Séance libre")}
@@ -357,10 +324,8 @@ export default function LogbookClient({
   }
 
   return (
-    <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <h1 className="sr-only">{t("Logbook")}</h1>
-
-      <HighlightsStrip records={records} />
+    <div className="px-4 pt-5 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
+      <h1 className="ep-title-xl" style={{ marginBottom: 20 }}>{t("Logbook")}</h1>
 
       {/* ── Séance en cours ── */}
       {activeSession && (
@@ -368,19 +333,12 @@ export default function LogbookClient({
           href={`${sessionBasePath}/session/${activeSession.id}`}
           className="ep-now-playing mb-6"
         >
-          <span className="ep-play-cover" style={{ background: coverFor(activeSession.day_label ?? "") }} aria-hidden>
-            <span className="ep-eq"><i /><i /><i /></span>
-          </span>
           <span className="flex-1 min-w-0">
-            <span className="block text-[11px] font-bold text-(--ep-accent) mb-0.5">{t("Séance en cours")}</span>
-            <span className="block text-[15px] font-bold text-(--ep-strong) truncate">{activeSession.day_label}</span>
-            {activeSession.muscle_groups && activeSession.muscle_groups.length > 0 && (
-              <span className="block text-xs text-(--ep-muted) truncate">{activeSession.muscle_groups.join(" · ")}</span>
-            )}
+            <span className="ep-hero-kicker">{t("Séance en cours")}</span>
+            <span className="ep-play-hero-title" style={{ marginTop: 4 }}>{activeSession.day_label}</span>
           </span>
-          <span className="ep-play-btn" aria-hidden>
-            <ChevronRight size={18} strokeWidth={2.4} />
-          </span>
+          <span className="ep-eq" aria-hidden><i /><i /><i /></span>
+          <ChevronRight size={22} aria-hidden />
         </Link>
       )}
 
@@ -397,12 +355,9 @@ export default function LogbookClient({
               ),
             ];
             const lastSession = lastSessionByDay[day.day_label] ?? null;
-            // Le sac n'est affiché que si la séance demande un accessoire
-            // précis ; trépied et shaker s'ajoutent alors en fin de liste.
-            const fullBag = accessoriesForSession(day.exercises.map((e) => e.name), accessoriesByName);
-            const bag = fullBag.some((a) => !ALWAYS_ACCESSORIES.some((al) => al.accessory === a.accessory))
-              ? fullBag.map((a) => a.accessory)
-              : [];
+            const bag = accessoriesForSession(day.exercises.map((e) => e.name), accessoriesByName)
+              .map((a) => a.accessory)
+              .filter((a) => !ALWAYS_ACCESSORIES.some((al) => al.accessory === a));
             return (
               <StartSessionButton
                 bag={bag}
@@ -429,6 +384,8 @@ export default function LogbookClient({
           <FreeSessionButton sessionBasePath={sessionBasePath} primary={!program || program.days.length === 0} />
         </div>
       </section>
+
+      <HighlightsStrip records={records} />
 
       {/* ── Mes dernières séances ── */}
       {/* Dépliage sur place (séries, PR, notes, ressentis) plutôt qu'un
@@ -471,10 +428,9 @@ export default function LogbookClient({
           {!showingAllHistory && !historyError && sessions.length > 3 && (
             <Link
               href={`${sessionBasePath}?historique=tout`}
-              className="mt-3 w-full flex items-center justify-center gap-1.5 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/60 rounded-xl px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/75 transition-colors"
+              className="ep-btn-secondary w-full mt-3" style={{ textDecoration: "none" }}
             >
               {t("Voir tout l'historique")}
-              <ChevronRight size={13} />
             </Link>
           )}
           {showingAllHistory && (
@@ -499,8 +455,8 @@ export default function LogbookClient({
       {/* Replié (audit 2026-11-13) : la progression ne s'ouvre qu'à la demande. */}
       <details className="ep-disclosure mb-3">
         <summary>
-          <span className="ep-disclosure-icon" style={{ background: "linear-gradient(150deg, #FDC4C4 0%, #E9A3A8 38%, #890404 100%)", color: "#270101" }} aria-hidden><TrendingUp size={17} strokeWidth={2.4} /></span>
-          <span className="ep-disclosure-text">{t("Progression par exercice")}<small>{t("Tes charges, séance après séance")}</small></span>
+          <span className="ep-disclosure-icon" aria-hidden><TrendingUp size={20} strokeWidth={1.9} /></span>
+          <span className="ep-disclosure-text">{t("Progression par exercice")}</span>
           <ChevronDown size={16} className="ep-disclosure-chev" aria-hidden />
         </summary>
         <div className="pb-4">
@@ -511,8 +467,8 @@ export default function LogbookClient({
       {checkins.length > 0 && (
         <details className="ep-disclosure">
           <summary>
-            <span className="ep-disclosure-icon" style={{ background: "linear-gradient(160deg, #3A0B0E 0%, #890404 55%, #E01E1E 100%)", color: "#F5EDED" }} aria-hidden><Scale size={17} strokeWidth={2.4} /></span>
-            <span className="ep-disclosure-text">{t("Poids et nutrition")}<small>{t("Tes check-ins en courbes")}</small></span>
+            <span className="ep-disclosure-icon" aria-hidden><Scale size={20} strokeWidth={1.9} /></span>
+            <span className="ep-disclosure-text">{t("Poids et nutrition")}</span>
             <ChevronDown size={16} className="ep-disclosure-chev" aria-hidden />
           </summary>
           <div className="pb-4">

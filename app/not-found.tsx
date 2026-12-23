@@ -22,7 +22,7 @@ export default function NotFound() {
       <p
         style={{
           fontSize: 72,
-          fontWeight: 900,
+          fontWeight: 700,
           lineHeight: 1,
           letterSpacing: "-0.04em",
           color: "var(--ep-accent)",
@@ -34,7 +34,7 @@ export default function NotFound() {
       <h1
         style={{
           fontSize: 24,
-          fontWeight: 800,
+          fontWeight: 700,
           color: "var(--ep-strong)",
           letterSpacing: "-0.02em",
           margin: "0 0 10px",

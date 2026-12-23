@@ -333,7 +333,7 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
           ...(pos === "left" ? { left: 8 } : pos === "right" ? { right: 8 } : { left: "50%", transform: "translateX(-50%)" }),
           zIndex: 3,
           fontSize: 11,
-          fontWeight: 800,
+          fontWeight: 700,
           letterSpacing: "0.1em",
           textTransform: "uppercase",
           padding: "4px 9px",

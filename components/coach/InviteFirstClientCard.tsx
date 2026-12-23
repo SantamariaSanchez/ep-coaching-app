@@ -126,7 +126,7 @@ export default function InviteFirstClientCard({
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <UserPlus size={16} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={1.9} />
         <div style={{ minWidth: 0, flex: 1 }}>
-          <h2 id="invite-first-client-title" style={{ margin: 0, fontSize: 13, fontWeight: 800, color: "var(--ep-ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          <h2 id="invite-first-client-title" style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {title}
           </h2>
           <p style={{ margin: "1px 0 0", fontSize: 11, lineHeight: 1.4, color: "var(--ep-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>

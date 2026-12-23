@@ -5,7 +5,7 @@ import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Plus, Trash2, X, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Check, Clock, Zap, Copy, BookOpen, Camera, ShoppingCart, Lightbulb, Bookmark, Flame, AlertTriangle, UtensilsCrossed, Search, ScanBarcode, CalendarDays } from "lucide-react";
+import { Plus, Trash2, X, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Check, Clock, Zap, Copy, BookOpen, Camera, Lightbulb, Bookmark, Flame, AlertTriangle, UtensilsCrossed, Search, ScanBarcode, CalendarDays } from "lucide-react";
 import BarcodeScannerModal from "@/components/ui/BarcodeScannerModal";
 import { onKeyActivate } from "@/lib/a11y";
 import { buildShoppingList, FOOD_IDEAS } from "@/lib/shopping-list";
@@ -1662,33 +1662,17 @@ export default function ClientNutritionView({
   const isFreeTracking = planMode === "flexible";
 
   return (
-    <div className="px-4 pt-3 pb-8 ep-page-medium">
-      {/* Une seule ligne (audit 2026-11-13) : onglets + ajout d'aliment, plus
-          de date ni de titre « Nutrition » en double. */}
-      <div className="flex items-center gap-2 mb-3">
-      <div role="tablist" aria-label={tr("Nutrition")} className="flex flex-1 gap-1 rounded-xl border border-(--ep-line)/25 bg-(--ep-s1) p-1">
+    <div className="px-4 pt-5 pb-8 ep-page-medium">
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="ep-title-xl">{tr("Nutrition")}</h1>
+        <button type="button" onClick={() => openCreateFood("", null)} aria-label={tr("Créer un aliment")} className="ep-round-btn"><Plus size={20} aria-hidden /></button>
+      </div>
+      <div role="tablist" aria-label={tr("Nutrition")} className="ep-seg mb-4">
         {(["today", "history", "courses"] as const).map((tab) => (
-          <button
-            key={tab}
-            role="tab"
-            aria-selected={activeTab === tab}
-            onClick={() => setActiveTab(tab)}
-            className={`flex-1 min-h-[38px] px-2 inline-flex items-center justify-center gap-1.5 text-[11px] font-black uppercase tracking-wider rounded-lg transition-colors whitespace-nowrap ${
-              activeTab === tab ? "bg-(--ep-accent)/15 text-(--ep-accent-hi2)" : "text-(--ep-muted) hover:text-(--ep-ink)/75"
-            }`}
-          >
-            {tab === "courses" && <ShoppingCart size={13} aria-hidden />}
+          <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)}>
             {tab === "today" ? tr("Aujourd'hui") : tab === "history" ? tr("Historique") : tr("Courses")}
           </button>
         ))}
-      </div>
-        <button
-          onClick={() => openCreateFood("", null)}
-          aria-label={tr("Créer un aliment")}
-          className="flex-shrink-0 inline-flex items-center justify-center w-[46px] h-[46px] border border-(--ep-line)/35 text-(--ep-ink)/65 hover:text-(--ep-strong) rounded-xl transition-colors"
-        >
-          <Plus size={16} />
-        </button>
       </div>
       {seasonMode && (
         <div className="mb-3">

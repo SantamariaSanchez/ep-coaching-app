@@ -72,14 +72,14 @@ export default function CoachPlanCards({
             }}
           >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
-              <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--ep-accent)" }}>
+              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--ep-accent)" }}>
                 {t(plan.label)}
               </span>
               {d.badge && (
                 <span
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 5,
-                    fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase",
+                    fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase",
                     color: "var(--ep-accent)", background: "rgba(var(--ep-accent-rgb),0.12)",
                     border: "1px solid rgba(var(--ep-accent-rgb),0.35)", borderRadius: 999, padding: "4px 9px",
                   }}
@@ -89,7 +89,7 @@ export default function CoachPlanCards({
               )}
             </div>
 
-            <h3 style={{ fontSize: compact ? 21 : 24, fontWeight: 900, letterSpacing: "-0.03em", lineHeight: 1.1, color: "var(--ep-strong)", margin: 0 }}>
+            <h3 style={{ fontSize: compact ? 21 : 24, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.1, color: "var(--ep-strong)", margin: 0 }}>
               {t(d.offerName)}
             </h3>
             <p style={{ fontSize: 13, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.6)", margin: "8px 0 0" }}>
@@ -97,7 +97,7 @@ export default function CoachPlanCards({
             </p>
 
             <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 16 }}>
-              <span style={{ fontSize: compact ? 36 : 42, fontWeight: 900, letterSpacing: "-0.04em", lineHeight: 1, color: "var(--ep-strong)" }}>
+              <span style={{ fontSize: compact ? 36 : 42, fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1, color: "var(--ep-strong)" }}>
                 {plan.amount} €
               </span>
               <span style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-muted)" }}>{t("/ mois")}</span>
@@ -117,7 +117,7 @@ export default function CoachPlanCards({
             </div>
 
             {d.includesIntro && (
-              <p style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.04em", color: "var(--ep-strong)", margin: "18px 0 0" }}>
+              <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.04em", color: "var(--ep-strong)", margin: "18px 0 0" }}>
                 {t(d.includesIntro)}
               </p>
             )}
@@ -135,7 +135,7 @@ export default function CoachPlanCards({
                     <Check size={12} strokeWidth={3} />
                   </span>
                   <span style={{ minWidth: 0 }}>
-                    <span style={{ display: "block", fontSize: 13.5, fontWeight: 800, lineHeight: 1.35, color: "var(--ep-ink)" }}>{t(f.title)}</span>
+                    <span style={{ display: "block", fontSize: 13.5, fontWeight: 700, lineHeight: 1.35, color: "var(--ep-ink)" }}>{t(f.title)}</span>
                     {!compact && (
                       <span style={{ display: "block", fontSize: 12.5, lineHeight: 1.5, color: "var(--ep-muted)", marginTop: 2 }}>{t(f.detail)}</span>
                     )}
@@ -185,7 +185,7 @@ export function CoachPlanComparison() {
   );
   return (
     <section className="ep-card" style={{ padding: "18px 16px", borderRadius: 20 }}>
-      <h3 style={{ fontSize: 16, fontWeight: 900, letterSpacing: "-0.02em", color: "var(--ep-strong)", margin: "0 0 4px" }}>
+      <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--ep-strong)", margin: "0 0 4px" }}>
         {t("Ce qui change entre 20 € et 200 €")}
       </h3>
       <p style={{ fontSize: 12.5, lineHeight: 1.5, color: "var(--ep-muted)", margin: "0 0 12px" }}>
@@ -194,8 +194,8 @@ export function CoachPlanComparison() {
       <div role="table" aria-label={t("Comparatif des formules")}>
         <div role="row" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 76px 76px", alignItems: "center", padding: "0 0 8px", borderBottom: "1px solid rgba(var(--ep-ink-rgb),0.08)" }}>
           <span role="columnheader" />
-          <span role="columnheader" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--ep-muted)", textAlign: "center" }}>{t("Standard")}</span>
-          <span role="columnheader" style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--ep-accent)", textAlign: "center" }}>{t("Premium")}</span>
+          <span role="columnheader" style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--ep-muted)", textAlign: "center" }}>{t("Standard")}</span>
+          <span role="columnheader" style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--ep-accent)", textAlign: "center" }}>{t("Premium")}</span>
         </div>
         {COACH_PLAN_COMPARISON.map((row) => (
           <div role="row" key={row.label} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 76px 76px", alignItems: "center", minHeight: 44, borderBottom: "1px solid rgba(var(--ep-ink-rgb),0.06)" }}>

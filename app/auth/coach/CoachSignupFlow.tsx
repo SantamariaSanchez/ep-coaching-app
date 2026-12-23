@@ -112,8 +112,8 @@ export default function CoachSignupFlow() {
             }}
           >
             <span style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline" }}>
-              <span style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)" }}>{t(COACH_TESTER_PLAN.label)}</span>
-              <span style={{ fontSize: 14, fontWeight: 900, color: "var(--ep-ok)" }}>{t(COACH_TESTER_PLAN.priceLabel)}</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)" }}>{t(COACH_TESTER_PLAN.label)}</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ok)" }}>{t(COACH_TESTER_PLAN.priceLabel)}</span>
             </span>
             <span style={{ display: "block", marginTop: 3, fontSize: 12, lineHeight: 1.45, color: "var(--ep-muted)" }}>{t(COACH_TESTER_PLAN.sublabel)}</span>
           </button>

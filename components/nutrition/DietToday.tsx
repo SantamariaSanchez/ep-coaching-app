@@ -4,14 +4,11 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowLeftRight,
-  CalendarClock,
   Check,
   ChefHat,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Clock,
-  Dumbbell,
   MoreHorizontal,
   Plus,
   RotateCcw,
@@ -19,7 +16,6 @@ import {
   SkipForward,
   Trash2,
   UtensilsCrossed,
-  Zap,
 } from "lucide-react";
 import Sheet from "@/components/nutrition/Sheet";
 import { DAY_KIND_LABEL, STATUS_LABEL, fmtGrams, pickFocusMeal, simpleEquivalent, type DayAdherence, type DayKind, type DayKindInfo, type MealStatus } from "@/lib/diet-day";
@@ -81,12 +77,6 @@ function nowHHMM(): string {
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
-function toneOf(pct: number | null): string {
-  if (pct == null) return "rgba(var(--ep-ink-rgb),0.12)";
-  if (pct >= 80) return "var(--ep-ok)";
-  if (pct >= 50) return "var(--ep-warn)";
-  return "var(--ep-bad)";
-}
 
 const STATUS_COLOR: Record<MealStatus, string> = {
   mange: "var(--ep-ok)",
@@ -117,23 +107,17 @@ function StatusDot({ status, size = 26 }: { status: MealStatus | undefined; size
   );
 }
 
-function KindIcon({ kind, size = 11 }: { kind: DayKind; size?: number }) {
-  if (kind === "training") return <Dumbbell size={size} aria-hidden />;
-  if (kind === "high") return <Zap size={size} aria-hidden />;
-  return null;
-}
-
 /** Barre « mangé » pleine + « encore prévu » pâle, contre l'objectif du jour. */
-function MacroBar({ eaten, toCome, target, color }: { eaten: number; toCome: number; target: number; color: string }) {
+function MacroBar({ eaten, toCome, target, strong }: { eaten: number; toCome: number; target: number; strong?: boolean }) {
   const over = target > 0 && eaten > target * 1.05;
   const a = target > 0 ? Math.min(eaten / target, 1) : 0;
   const b = target > 0 ? Math.max(0, Math.min((eaten + toCome) / target, 1) - a) : 0;
-  const fill = over ? "var(--ep-warn)" : color;
+  const fill = over ? "var(--ep-warn)" : "var(--ep-accent)";
   return (
-    <div className="h-2 rounded-full bg-(--ep-ink)/[0.08] overflow-hidden flex" aria-hidden>
-      <div className="h-full transition-all duration-500" style={{ width: `${a * 100}%`, background: fill }} />
-      <div className="h-full transition-all duration-500" style={{ width: `${b * 100}%`, background: fill, opacity: 0.28 }} />
-    </div>
+    <span className="ep-meter" data-strong={strong || undefined} style={{ display: "flex" }} aria-hidden>
+      <i style={{ width: `${a * 100}%`, background: fill, borderRadius: 0 }} />
+      <i style={{ width: `${b * 100}%`, background: fill, opacity: 0.26, borderRadius: 0 }} />
+    </span>
   );
 }
 
@@ -255,6 +239,7 @@ export default function DietToday({
   const locked = busy || !!readOnly;
   const hasTarget = target.calories > 0;
   const remaining = Math.max(0, target.calories - eaten.calories);
+  const over = eaten.calories > target.calories * 1.05;
 
   function openSheet(slot: string, replace = false) {
     setReplacing(replace);
@@ -273,268 +258,118 @@ export default function DietToday({
     });
   }
 
-  const focusTag = focus
-    ? focus.when === "now"
-      ? { label: t("C'est l'heure"), color: "var(--ep-accent-hi2)", rgb: "--ep-accent-rgb" }
-      : focus.when === "next"
-        ? { label: t("Prochain repas"), color: "var(--ep-accent-hi2)", rgb: "--ep-accent-rgb" }
-        : { label: t("Pas encore coché"), color: "var(--ep-warn)", rgb: "--ep-warn-rgb" }
-    : null;
-
   const sideCol = isToday && plannedMeals.length > 0;
   // Grand écran : semaine en haut, repas du moment à gauche, journée à droite.
   return (
     <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_auto_auto] lg:gap-x-4 lg:gap-y-3 lg:items-start">
       {/* Ordre mobile (audit 2026-11-13) : kcal et macros, le repas du moment, la liste des repas, puis la semaine. */}
       {/* 1. La semaine en un coup d'œil, et le choix du jour */}
-      <section aria-label={t("Ma semaine")} className="order-5 lg:order-none lg:col-span-2 lg:row-start-1 rounded-2xl border border-(--ep-line)/25 bg-(--ep-s1) px-1.5 pt-2 pb-1.5">
-        <div className="flex items-center gap-1 px-1 mb-1">
-          {onShiftWeek && (
-            <button type="button" aria-label={t("Semaine précédente")} disabled={!canPrevWeek} onClick={() => onShiftWeek(-7)} className="w-8 h-8 -my-1 rounded-lg flex items-center justify-center text-(--ep-muted) disabled:opacity-25">
-              <ChevronLeft size={15} />
-            </button>
-          )}
-          <p className="flex-1 min-w-0 truncate text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{weekTitle}</p>
-          {onBackToday && !isToday ? (
-            <button type="button" onClick={onBackToday} className="-my-1 min-h-8 px-1.5 text-[11px] font-black uppercase tracking-wider text-(--ep-accent-hi2)">
-              {t("Aujourd'hui")}
-            </button>
-          ) : (
-            weekAvg != null && (
-              <p className="text-[11px] text-(--ep-muted) whitespace-nowrap">
-                {t("Suivi")} <b className="text-(--ep-strong) tabular-nums">{weekAvg} %</b>
-              </p>
-            )
-          )}
-          {onShiftWeek && (
-            <button type="button" aria-label={t("Semaine suivante")} disabled={!canNextWeek} onClick={() => onShiftWeek(7)} className="w-8 h-8 -my-1 rounded-lg flex items-center justify-center text-(--ep-muted) disabled:opacity-25">
-              <ChevronRight size={15} />
-            </button>
-          )}
-        </div>
-        <div className="grid grid-cols-7 gap-0.5">
+      <section aria-label={t("Ma semaine")} className="order-first lg:order-none lg:col-span-2 lg:row-start-1">
+        <ol className="ep-week" data-pick="true">
           {week.map((d) => {
             const num = parseInt(d.date.slice(8, 10), 10);
             const kindLabel = d.kind ? `, ${t(DAY_KIND_LABEL[d.kind]).toLowerCase()}` : "";
             return (
-              <button
-                key={d.date}
-                type="button"
-                disabled={d.future || d.disabled}
-                onClick={() => onSelectDay(d.date)}
-                aria-label={`${d.letter} ${num}${kindLabel} : ${d.future ? t("à venir") : d.pct == null ? t("pas de données") : `${d.pct} %`}`}
-                aria-current={d.isSelected ? "date" : undefined}
-                className={`flex flex-col items-center gap-0.5 rounded-xl pt-1 pb-1.5 min-h-[62px] ${d.isSelected ? "bg-(--ep-ink)/[0.07]" : ""} ${d.future || d.disabled ? "opacity-45" : ""}`}
-              >
-                <span className={`text-[11px] font-black ${d.isToday ? "text-(--ep-accent)" : "text-(--ep-muted)"}`}>{d.letter}</span>
-                <span
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[12.5px] font-black tabular-nums ${d.isToday ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/80"}`}
+              <li key={d.date} data-today={d.isToday || undefined} data-picked={d.isSelected || undefined} data-done={(d.pct != null && d.pct >= 80) || undefined} data-planned={(d.pct != null && d.pct < 80) || undefined}>
+                <button
+                  type="button"
+                  disabled={d.future || d.disabled}
+                  onClick={() => onSelectDay(d.date)}
+                  aria-label={`${d.letter} ${num}${kindLabel} : ${d.future ? t("à venir") : d.pct == null ? t("pas de données") : `${d.pct} %`}`}
+                  aria-current={d.isSelected ? "date" : undefined}
                 >
-                  {num}
-                </span>
-                <span className="h-3 flex items-center text-(--ep-ink)/60">{d.kind && <KindIcon kind={d.kind} size={10} />}</span>
-                <span className="w-5 h-1 rounded-full" style={{ background: d.future ? "rgba(var(--ep-ink-rgb),0.08)" : toneOf(d.pct), opacity: d.basis === "estime" ? 0.5 : 1 }} />
-              </button>
+                  <span>{d.letter}</span>
+                  <i>{num}</i>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ol>
+        {onShiftWeek && (!isToday || canNextWeek || canPrevWeek) && (
+          <div className="ep-week-nav" data-small="true">
+            <button type="button" aria-label={t("Semaine précédente")} disabled={!canPrevWeek} onClick={() => onShiftWeek(-7)}><ChevronLeft size={18} /></button>
+            {onBackToday && !isToday
+              ? <button type="button" onClick={onBackToday} data-label="true">{t("Revenir à aujourd'hui")}</button>
+              : <span>{weekTitle}{weekAvg != null && `, ${t("suivi à")} ${weekAvg} %`}</span>}
+            <button type="button" aria-label={t("Semaine suivante")} disabled={!canNextWeek} onClick={() => onShiftWeek(7)}><ChevronRight size={18} /></button>
+          </div>
+        )}
       </section>
 
       <div className="order-3 lg:order-none lg:col-span-2 lg:row-start-2 space-y-3 empty:hidden">{intro}</div>
 
       {/* 2. Le repas du moment, en grand */}
-      {isToday && focusMeal && focus && focusTag && (
-        <section
-          aria-label={t("Repas du moment")}
-          className="order-2 lg:order-none lg:col-start-1 lg:row-start-4 rounded-2xl border bg-(--ep-s1) p-3.5"
-          style={{ borderColor: "rgba(var(--ep-accent-rgb),0.45)" }}
-        >
-          <div className="flex items-start gap-2">
-            <div className="flex-1 min-w-0">
-              <span
-                className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-black uppercase tracking-wide"
-                style={{ color: focusTag.color, background: `rgba(var(${focusTag.rgb}),0.14)` }}
-              >
-                <Clock size={10} aria-hidden /> {focusTag.label}
-              </span>
-              <h2 className="mt-1 text-[26px] font-black uppercase tracking-tight leading-[1.05] text-(--ep-strong) break-words">{focusMeal.label}</h2>
-            </div>
-            <div className="text-right flex-shrink-0">
-              <p className="text-[22px] font-black text-(--ep-strong) tabular-nums leading-none">{focusMeal.time}</p>
-              <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-(--ep-muted)">
-                {focusMeal.fromAgenda ? (
-                  <>
-                    <CalendarClock size={10} aria-hidden /> {t("Agenda")}
-                  </>
-                ) : (
-                  t("Heure habituelle")
-                )}
-              </p>
-            </div>
+      {isToday && focusMeal && focus && (
+        <section aria-label={t("Repas du moment")} className="ep-hero order-2 lg:order-none lg:col-start-1 lg:row-start-4">
+          <div className="ep-hero-text">
+            <span className="ep-hero-kicker">{focus.when === "now" ? t("C'est l'heure") : focus.when === "next" ? t("Prochain repas") : t("Pas encore coché")}, {focusMeal.time}</span>
+            <h2 className="ep-hero-title ep-hero-meal">{focusMeal.label}</h2>
           </div>
-
-          <p className="mt-2 text-[12.5px] text-(--ep-ink)/60 tabular-nums">
-            <b className="text-(--ep-strong) text-[15px]">{fmtInt(focusMeal.macros.calories)}</b> {t("kcal")}
-            <span className="mx-1.5 text-(--ep-muted)">·</span>
-            <b className="text-(--ep-strong) text-[15px]">{fmtInt(focusMeal.macros.proteins)} g</b> {t("de protéines")}
-            <span className="block sm:inline sm:ml-2 text-[11px] text-(--ep-muted)">
-              {t("Glucides")} {fmtInt(focusMeal.macros.carbs)} g · {t("Lipides")} {fmtInt(focusMeal.macros.fats)} g
-            </span>
-          </p>
-
-          <ul className="mt-2 divide-y divide-(--ep-line)/15 border-y border-(--ep-line)/15">
+          <ul className="ep-hero-list">
             {focusMeal.items.map((i) => {
               const eq = simpleEquivalent(i.food, i.grams);
               return (
-                <li key={i.key} className="flex items-center gap-3 py-2">
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-[15px] leading-snug text-(--ep-ink)/90 break-words">{i.food.name}</span>
-                    {(eq || i.note) && (
-                      <span className="block text-[11.5px] leading-snug text-(--ep-muted)">
-                        {eq}
-                        {eq && i.note ? " · " : ""}
-                        {i.note}
-                      </span>
-                    )}
-                  </span>
-                  <span className="text-lg font-black text-(--ep-strong) tabular-nums whitespace-nowrap">{fmtGrams(i.grams)}</span>
+                <li key={i.key}>
+                  <span>{i.food.name}{(eq || i.note) && <small>{[eq, i.note].filter(Boolean).join(", ")}</small>}</span>
+                  <strong>{fmtGrams(i.grams)}</strong>
                 </li>
               );
             })}
           </ul>
-
-          <div className="mt-3 grid grid-cols-[1fr_1fr_auto] gap-2">
-            <button
-              type="button"
-              disabled={locked}
-              onClick={() => onSetStatus(focusMeal.slot, "mange")}
-              className="min-h-[48px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[13px] font-black uppercase tracking-wider inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
-            >
-              <Check size={17} strokeWidth={3} /> {t("Mangé")}
-            </button>
-            <button
-              type="button"
-              disabled={locked || focusMeal.items.length === 0}
-              onClick={() => replaceIn(focusMeal)}
-              className="min-h-[48px] px-2 rounded-xl border border-(--ep-line)/40 text-(--ep-strong) text-[13px] font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
-            >
-              <ArrowLeftRight size={15} className="flex-shrink-0" /> {t("Remplacer")}
-            </button>
-            <button
-              type="button"
-              aria-label={t("Autres options du repas")}
-              disabled={!!readOnly}
-              onClick={() => openSheet(focusMeal.slot)}
-              className="min-h-[48px] w-12 rounded-xl border border-(--ep-line)/40 text-(--ep-ink)/75 inline-flex items-center justify-center disabled:opacity-50"
-            >
-              <MoreHorizontal size={18} />
-            </button>
+          <div className="ep-hero-actions">
+            <button type="button" disabled={locked} onClick={() => onSetStatus(focusMeal.slot, "mange")} className="ep-hero-btn">{t("Mangé")}</button>
+            <button type="button" disabled={locked || focusMeal.items.length === 0} onClick={() => replaceIn(focusMeal)} className="ep-hero-side" aria-label={t("Remplacer un aliment")}><ArrowLeftRight size={20} /></button>
+            <button type="button" disabled={!!readOnly} onClick={() => openSheet(focusMeal.slot)} className="ep-hero-side" aria-label={t("Autres options du repas")}><MoreHorizontal size={22} /></button>
           </div>
         </section>
       )}
 
       {isToday && !focus && plannedMeals.length > 0 && (
-        <section className="order-2 lg:order-none lg:col-start-1 lg:row-start-4 rounded-2xl border border-(--ep-ok)/30 bg-(--ep-ok)/[0.06] p-3.5 flex items-center gap-3">
-          <span className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-(--ep-ok)/15 text-(--ep-ok)">
-            <Check size={20} strokeWidth={3} />
-          </span>
-          <div className="min-w-0">
-            <p className="text-base font-black uppercase tracking-tight text-(--ep-strong)">{t("Journée bouclée")}</p>
-            <p className="text-xs text-(--ep-ink)/60">
-              {t("Tous tes repas sont cochés.")} {adherence.pct != null && `${t("Suivi du jour")}\u00a0: ${adherence.pct}\u00a0%.`}
-            </p>
-          </div>
+        <section className="ep-tile ep-tile-row order-2 lg:order-none lg:col-start-1 lg:row-start-4">
+          <span className="ep-tile-icon" data-ok="true"><Check size={20} strokeWidth={3} aria-hidden /></span>
+          <span className="ep-tile-text"><strong>{t("Tous tes repas sont cochés")}</strong></span>
         </section>
       )}
 
       {/* 3. La journée : macros et repas */}
-      <section aria-label={t("Ma journée")} className={`order-1 lg:order-none ${sideCol ? "lg:col-start-1 lg:row-start-3" : "lg:col-span-2 lg:row-start-3"} rounded-2xl border border-(--ep-line)/25 bg-(--ep-s1) overflow-hidden`}>
-        <div className="px-3.5 pt-3 pb-3">
-          <div className="flex items-center gap-2">
-            <p className="flex-1 min-w-0 truncate text-[11px] font-black uppercase tracking-widest text-(--ep-muted) first-letter:uppercase">{isToday ? t("Ma journée") : dayLabel}</p>
-            {dayKind && (
-              <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-black uppercase tracking-wide bg-(--ep-accent)/10 text-(--ep-accent-hi2) whitespace-nowrap">
-                <KindIcon kind={dayKind.kind} size={10} />
-                {t(DAY_KIND_LABEL[dayKind.kind])}
-                {dayKind.session ? ` · ${dayKind.session}` : ""}
-              </span>
-            )}
-          </div>
-
-          {hasTarget ? (
-            <>
-              <div className="mt-2 flex items-baseline gap-1.5 tabular-nums">
-                <span className="text-[26px] font-black text-(--ep-strong) leading-none">{fmtInt(eaten.calories)}</span>
-                <span className="text-[12px] text-(--ep-muted)">/ {fmtInt(target.calories)} {t("kcal")}</span>
-                <span className="ml-auto text-[11.5px] text-(--ep-muted) whitespace-nowrap">
-                  {eaten.calories > target.calories * 1.05 ? (
-                    <b className="text-(--ep-warn)">+{fmtInt(eaten.calories - target.calories)} {t("kcal")}</b>
-                  ) : (
-                    <>
-                      {t("reste")} <b className="text-(--ep-strong)">{fmtInt(remaining)}</b>
-                    </>
-                  )}
-                </span>
-              </div>
-              <div className="mt-1.5">
-                <MacroBar eaten={eaten.calories} toCome={toCome.calories} target={target.calories} color="var(--ep-accent)" />
-              </div>
-              <div className="mt-2.5 grid grid-cols-3 gap-3">
-                {(
-                  [
-                    { key: "proteins", label: t("Protéines"), color: "var(--ep-info)" },
-                    { key: "carbs", label: t("Glucides"), color: "var(--ep-yellow)" },
-                    { key: "fats", label: t("Lipides"), color: "var(--ep-violet)" },
-                  ] as const
-                ).map((m) => (
-                  <div key={m.key} className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-(--ep-muted) truncate">{m.label}</p>
-                    <p className="text-[12px] tabular-nums text-(--ep-ink)/60 whitespace-nowrap">
-                      <b className="text-(--ep-strong) text-[13.5px]">{fmtInt(eaten[m.key])}</b>/{fmtInt(target[m.key])} g
-                    </p>
-                    <div className="mt-1">
-                      <MacroBar eaten={eaten[m.key]} toCome={toCome[m.key]} target={target[m.key]} color={m.color} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <p className="mt-1.5 text-[12px] text-(--ep-muted) leading-snug">
-              <b className="text-(--ep-strong) tabular-nums">{fmtInt(eaten.calories)} {t("kcal")}</b> · P {fmtInt(eaten.proteins)} · G {fmtInt(eaten.carbs)} · L {fmtInt(eaten.fats)}
-            </p>
-          )}
-
-          {nextKind && dayKind && nextKind.kind !== dayKind.kind && isToday && (
-            <p className="mt-2 text-[11.5px] text-(--ep-muted) leading-snug">
-              {t("Demain")} : <b className="text-(--ep-ink)/85">{t(DAY_KIND_LABEL[nextKind.kind]).toLowerCase()}</b>, {fmtInt(nextKind.kcal)} {t("kcal")}
-              {nextKind.kcal !== dayKind.kcal && (
-                <span className="text-(--ep-muted)">
-                  {" "}
-                  ({nextKind.kcal > dayKind.kcal ? "+" : "−"}
-                  {fmtInt(Math.abs(nextKind.kcal - dayKind.kcal))})
-                </span>
-              )}
-            </p>
-          )}
-        </div>
-
+      <section aria-label={t("Ma journée")} className={`ep-tile order-1 lg:order-none ${sideCol ? "lg:col-start-1 lg:row-start-3" : "lg:col-span-2 lg:row-start-3"}`}>
+        {!isToday && <p className="ep-tile-sub first-letter:uppercase" style={{ margin: "0 0 10px" }}>{dayLabel}</p>}
+        {hasTarget ? (
+          <>
+            <div className="ep-kcal">
+              <strong>{fmtInt(over ? eaten.calories - target.calories : remaining)}</strong>
+              <small>{over ? t("kcal en plus") : t("kcal restantes")}</small>
+            </div>
+            <MacroBar eaten={eaten.calories} toCome={toCome.calories} target={target.calories} strong />
+            <div className="ep-macros">
+              {([["proteins", t("Protéines")], ["carbs", t("Glucides")], ["fats", t("Lipides")]] as const).map(([key, label]) => (
+                <div key={key}>
+                  <span>{label}</span>
+                  <strong>{fmtInt(eaten[key])}<small> / {fmtInt(target[key])} g</small></strong>
+                  <MacroBar eaten={eaten[key]} toCome={toCome[key]} target={target[key]} />
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="ep-kcal" style={{ marginBottom: 0 }}><strong>{fmtInt(eaten.calories)}</strong><small>{t("kcal notées")}</small></div>
+            <div className="ep-kcal-line"><span>{t("Protéines")} {fmtInt(eaten.proteins)} g</span><span>{t("Glucides")} {fmtInt(eaten.carbs)} g</span><span>{t("Lipides")} {fmtInt(eaten.fats)} g</span></div>
+          </>
+        )}
+        {(dayKind || (nextKind && isToday)) && (
+          <p className="ep-tile-sub" style={{ margin: "16px 0 0" }}>
+            {dayKind && t(DAY_KIND_LABEL[dayKind.kind])}
+            {dayKind && nextKind && nextKind.kind !== dayKind.kind && isToday && `. ${t("Demain")} ${t(DAY_KIND_LABEL[nextKind.kind]).toLowerCase()}, ${fmtInt(nextKind.kcal)} ${t("kcal")}`}
+          </p>
+        )}
       </section>
 
       {/* 4. La liste des repas du jour */}
-      <section aria-label={t("Mes repas")} className={`order-4 lg:order-none ${sideCol ? "lg:col-start-2 lg:row-start-3 lg:row-span-2" : "lg:col-span-2 lg:row-start-4"} rounded-2xl border border-(--ep-line)/25 bg-(--ep-s1) overflow-hidden`}>
-        <div className="flex items-center gap-2 px-3.5 pb-2 pt-3">
-          <p className="flex-1 text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{t("Mes repas")}</p>
-          <p className="text-[11px] text-(--ep-muted)">
-            {adherence.pct != null ? (
-              <>
-                <b className="text-(--ep-strong) tabular-nums">{adherence.pct} %</b> {t("suivi")}
-                {adherence.basis === "checks" && <span className="text-(--ep-muted) tabular-nums"> · {adherence.answered}/{adherence.total}</span>}
-              </>
-            ) : plannedMeals.length > 0 ? (
-              <span className="text-(--ep-muted)">{t("Coche tes repas")}</span>
-            ) : null}
-          </p>
+      <section aria-label={t("Mes repas")} className={`order-4 lg:order-none ${sideCol ? "lg:col-start-2 lg:row-start-3 lg:row-span-2" : "lg:col-span-2 lg:row-start-4"} rounded-[24px] bg-(--ep-s1) overflow-hidden`}>
+        <div className="ep-sec-head" style={{ padding: "18px 18px 8px" }}>
+          <h2>{t("Mes repas")}</h2>
+          {adherence.pct != null && <span>{adherence.pct} %</span>}
         </div>
 
         {onMarkPast && !readOnly && pastOpen.length > 0 && (
@@ -596,28 +431,20 @@ export default function DietToday({
                       </span>
                     </button>
                   )}
-                  <button type="button" aria-expanded={isOpen} onClick={() => toggleOpen(m.slot)} className="flex-1 min-w-0 flex items-center gap-2 py-2.5 pr-3 text-left">
+                  <button type="button" aria-expanded={isOpen} onClick={() => toggleOpen(m.slot)} className="flex-1 min-w-0 flex items-center gap-2 py-3 pr-4 text-left min-h-[68px]">
                     <span className="flex-1 min-w-0">
                       <span className="flex items-baseline gap-2 min-w-0">
-                        <span className="text-[11.5px] font-bold text-(--ep-muted) tabular-nums flex-shrink-0">{m.time}</span>
-                        <span className={`text-[14px] font-bold truncate ${st === "saute" ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>{m.label}</span>
+                        <span className={`text-[16px] font-semibold tracking-tight truncate ${st === "saute" ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>{m.label}</span>
                       </span>
                       {(!isOpen || tag) && (
-                        <span className="block text-[11.5px] text-(--ep-muted) truncate mt-0.5">
-                          {tag && (
-                            <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: tag.color }}>
-                              {tag.label}
-                              {!isOpen && " · "}
-                            </span>
-                          )}
-                          {!isOpen && (empty ? t("Rien de noté") : m.items.map((i) => `${i.food.name} ${fmtGrams(i.grams)}`).join(" · "))}
+                        <span className="block text-[14px] text-(--ep-muted) truncate mt-0.5">
+                          {tag ? <span style={{ color: tag.color }}>{tag.label}, {m.time}</span> : `${m.time}, ${empty ? t("rien de noté") : m.items.map((i) => i.food.name).join(", ")}`}
                         </span>
                       )}
                     </span>
                     {!empty && (
                       <span className="text-right flex-shrink-0 tabular-nums leading-tight">
-                        <span className="block text-[13px] font-black text-(--ep-ink)/85">{fmtInt(m.macros.calories)}</span>
-                        <span className="block text-[11px] text-(--ep-muted)">{t("kcal")}</span>
+                        <span className="block text-[14px] text-(--ep-muted)">{fmtInt(m.macros.calories)} {t("kcal")}</span>
                       </span>
                     )}
                     <ChevronDown size={16} className={`text-(--ep-muted) flex-shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} />
@@ -706,8 +533,8 @@ export default function DietToday({
                             type="button"
                             disabled={locked}
                             onClick={() => (st ? onToggle(m.slot) : onSetStatus(m.slot, "mange"))}
-                            className={`flex-1 min-h-[44px] rounded-xl text-[12px] font-black uppercase tracking-wider inline-flex items-center justify-center gap-1.5 disabled:opacity-50 ${
-                              st ? "border border-(--ep-line)/40 text-(--ep-ink)/70" : "bg-(--ep-accent) text-(--ep-on-accent)"
+                            className={`flex-1 min-h-[44px] rounded-full text-[15px] font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 ${
+                              st ? "bg-(--ep-field) text-(--ep-ink)" : "bg-(--ep-accent) text-(--ep-on-accent)"
                             }`}
                           >
                             {st ? (
@@ -727,7 +554,7 @@ export default function DietToday({
                             disabled={locked}
                             onClick={() => replaceIn(m)}
                             aria-label={t("Remplacer un aliment")}
-                            className="min-h-[44px] w-11 rounded-xl border border-(--ep-line)/40 text-(--ep-ink)/75 inline-flex items-center justify-center disabled:opacity-50"
+                            className="min-h-[44px] w-11 rounded-full bg-(--ep-field) text-(--ep-ink)/75 inline-flex items-center justify-center disabled:opacity-50"
                           >
                             <ArrowLeftRight size={16} />
                           </button>
@@ -738,7 +565,7 @@ export default function DietToday({
                             disabled={locked}
                             onClick={() => onAdd(m.slot)}
                             aria-label={`${t("Ajouter un aliment à")} ${m.label}`}
-                            className={`min-h-[44px] rounded-xl border border-(--ep-line)/40 text-(--ep-ink)/75 inline-flex items-center justify-center gap-1.5 disabled:opacity-50 ${
+                            className={`min-h-[44px] rounded-full bg-(--ep-field) text-(--ep-ink)/75 inline-flex items-center justify-center gap-1.5 disabled:opacity-50 ${
                               m.planned ? "w-11" : "flex-1 text-[12px] font-bold uppercase tracking-wider"
                             }`}
                           >
@@ -751,7 +578,7 @@ export default function DietToday({
                             type="button"
                             onClick={() => openSheet(m.slot)}
                             aria-label={t("Autres options du repas")}
-                            className="min-h-[44px] w-11 rounded-xl border border-(--ep-line)/40 text-(--ep-ink)/75 inline-flex items-center justify-center"
+                            className="min-h-[44px] w-11 rounded-full bg-(--ep-field) text-(--ep-ink)/75 inline-flex items-center justify-center"
                           >
                             <MoreHorizontal size={17} />
                           </button>
@@ -768,7 +595,7 @@ export default function DietToday({
         {onAddSlot && !readOnly && extraSlots.length > 0 && (
           <div className="border-t border-(--ep-line)/12 px-3.5 py-2">
             {!showExtra ? (
-              <button type="button" onClick={() => setShowExtra(true)} className="min-h-[40px] inline-flex items-center gap-1.5 text-[11.5px] font-bold text-(--ep-muted)">
+              <button type="button" onClick={() => setShowExtra(true)} className="min-h-[48px] inline-flex items-center gap-2 text-[15px] font-medium text-(--ep-muted)">
                 <Plus size={14} /> {plannedMeals.length > 0 ? t("Ajouter un repas hors plan") : t("Ajouter un repas")}
               </button>
             ) : (
@@ -782,9 +609,9 @@ export default function DietToday({
                       setShowExtra(false);
                       setOpen((prev) => new Set(prev).add(s.key));
                     }}
-                    className="px-3 py-1.5 rounded-full border border-dashed border-(--ep-line)/40 text-[11px] font-bold text-(--ep-ink)/60"
+                    className="px-3 py-1.5 rounded-full bg-(--ep-field) text-[14px] font-medium text-(--ep-ink)"
                   >
-                    + {t(s.label)}
+                    {t(s.label)}
                   </button>
                 ))}
               </div>
@@ -807,16 +634,16 @@ export default function DietToday({
                     setSheetSlot(null);
                     onCook(sheetMeal.slot);
                   }}
-                  className="w-full min-h-[52px] rounded-xl border border-(--ep-line)/30 px-3 flex items-center gap-3 text-left"
+                  className="w-full min-h-[60px] rounded-2xl bg-(--ep-field) px-4 flex items-center gap-3 text-left"
                 >
-                  <ChefHat size={17} className="text-(--ep-accent-hi2) flex-shrink-0" />
-                  <span className="flex-1 text-sm font-bold text-(--ep-strong)">{t("Je cuisine")}</span>
+                  <ChefHat size={17} className="text-(--ep-muted) flex-shrink-0" />
+                  <span className="flex-1 text-[16px] font-semibold text-(--ep-strong)">{t("Je cuisine")}</span>
                 </button>
               )}
               {sheetMeal.items.length > 0 && (
-                <button type="button" disabled={busy} onClick={() => setReplacing(true)} className="w-full min-h-[52px] rounded-xl border border-(--ep-line)/30 px-3 flex items-center gap-3 text-left disabled:opacity-50">
-                  <ArrowLeftRight size={16} className="text-(--ep-ok) flex-shrink-0" />
-                  <span className="flex-1 text-sm font-bold text-(--ep-strong)">{t("J'ai remplacé un aliment")}</span>
+                <button type="button" disabled={busy} onClick={() => setReplacing(true)} className="w-full min-h-[60px] rounded-2xl bg-(--ep-field) px-4 flex items-center gap-3 text-left disabled:opacity-50">
+                  <ArrowLeftRight size={16} className="text-(--ep-muted) flex-shrink-0" />
+                  <span className="flex-1 text-[16px] font-semibold text-(--ep-strong)">{t("J'ai remplacé un aliment")}</span>
                 </button>
               )}
               <button
@@ -826,10 +653,10 @@ export default function DietToday({
                   setSheetSlot(null);
                   onAteOther(sheetMeal.slot);
                 }}
-                className="w-full min-h-[52px] rounded-xl border border-(--ep-line)/30 px-3 flex items-center gap-3 text-left disabled:opacity-50"
+                className="w-full min-h-[60px] rounded-2xl bg-(--ep-field) px-4 flex items-center gap-3 text-left disabled:opacity-50"
               >
-                <UtensilsCrossed size={16} className="text-(--ep-warn) flex-shrink-0" />
-                <span className="flex-1 text-sm font-bold text-(--ep-strong)">{t("J'ai mangé autre chose")}</span>
+                <UtensilsCrossed size={16} className="text-(--ep-muted) flex-shrink-0" />
+                <span className="flex-1 text-[16px] font-semibold text-(--ep-strong)">{t("J'ai mangé autre chose")}</span>
               </button>
               <button
                 type="button"
@@ -838,10 +665,10 @@ export default function DietToday({
                   setSheetSlot(null);
                   onSkip(sheetMeal.slot);
                 }}
-                className="w-full min-h-[52px] rounded-xl border border-(--ep-line)/30 px-3 flex items-center gap-3 text-left disabled:opacity-50"
+                className="w-full min-h-[60px] rounded-2xl bg-(--ep-field) px-4 flex items-center gap-3 text-left disabled:opacity-50"
               >
                 <SkipForward size={16} className="text-(--ep-muted) flex-shrink-0" />
-                <span className="block text-sm font-bold text-(--ep-strong)">{t("Je l'ai sauté")}</span>
+                <span className="block text-[16px] font-semibold text-(--ep-strong)">{t("Je l'ai sauté")}</span>
               </button>
               {status[sheetMeal.slot] && (
                 <button
@@ -869,7 +696,7 @@ export default function DietToday({
                     setSheetSlot(null);
                     onReplace(slot, i.key);
                   }}
-                  className="w-full min-h-[52px] rounded-xl border border-(--ep-line)/30 px-3 flex items-center gap-3 text-left"
+                  className="w-full min-h-[60px] rounded-2xl bg-(--ep-field) px-4 flex items-center gap-3 text-left"
                 >
                   <span className="flex-1 min-w-0 text-[15px] text-(--ep-strong) break-words">{i.food.name}</span>
                   <span className="text-sm font-bold text-(--ep-ink)/60 tabular-nums whitespace-nowrap">{fmtGrams(i.grams)}</span>

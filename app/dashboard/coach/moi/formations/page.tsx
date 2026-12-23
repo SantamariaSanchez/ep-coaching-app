@@ -123,7 +123,7 @@ export default async function CoachMoiFormationsPage() {
         <div className="ep-card animate-fade-up stagger-2" style={{ padding: "16px 20px", marginBottom: 24 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
             <span className="ep-label">{t("Progression globale")}</span>
-            <span style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-ink)" }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)" }}>
               {totalCompleted} / {totalLessons}
             </span>
           </div>
@@ -204,7 +204,7 @@ export default async function CoachMoiFormationsPage() {
                         </p>
                         {isDraft && !isTeaser && <span className="ep-badge-subtle">{t("Brouillon, aperçu")}</span>}
                       </div>
-                      <h3 style={{ fontSize: 16, fontWeight: 900, letterSpacing: "-0.03em", color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.2 }}>
+                      <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.03em", color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.2 }}>
                         {formation.title}
                       </h3>
                       {formation.subtitle && (

@@ -129,12 +129,12 @@ export default async function TeamCockpitPage() {
       <div className="grid gap-3 mb-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
         <section className="ep-card" style={{ padding: "16px 18px" }}>
           <p className="ep-label" style={{ margin: "0 0 10px" }}>{t("Pipeline commercial")}</p>
-          <p style={{ fontSize: 22, fontWeight: 900, color: "var(--ep-ok)", margin: "0 0 2px" }}>{Math.round(cash).toLocaleString("fr-FR")} €</p>
+          <p style={{ fontSize: 22, fontWeight: 700, color: "var(--ep-ok)", margin: "0 0 2px" }}>{Math.round(cash).toLocaleString("fr-FR")} €</p>
           <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "0 0 12px" }}>{t("encaissés ce mois,")}{" "}{closedThisMonth.length}{" "}{t("vente(s)")}</p>
           {stageCounts.map((s) => (
             <div key={s.value} style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, padding: "4px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
               <span style={{ color: s.color, fontWeight: 700 }}>{s.label}</span>
-              <span style={{ color: "var(--ep-ink)", fontWeight: 800 }}>{s.count}</span>
+              <span style={{ color: "var(--ep-ink)", fontWeight: 700 }}>{s.count}</span>
             </div>
           ))}
         </section>
@@ -145,7 +145,7 @@ export default async function TeamCockpitPage() {
           ) : (
             appointments.map((a) => (
               <div key={a.id} style={{ display: "flex", gap: 10, padding: "6px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)", fontSize: 12.5 }}>
-                <span style={{ fontWeight: 800, color: "var(--ep-accent)", minWidth: 42 }}>{new Date(a.due_at!).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" })}</span>
+                <span style={{ fontWeight: 700, color: "var(--ep-accent)", minWidth: 42 }}>{new Date(a.due_at!).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" })}</span>
                 <span style={{ color: "var(--ep-ink)", flex: 1 }}>{a.title}</span>
                 <span style={{ color: "var(--ep-muted)" }}>{nameOf(a.staff_id)}</span>
               </div>
@@ -170,8 +170,8 @@ export default async function TeamCockpitPage() {
             return (
               <Link key={m.user_id} href={`/dashboard/coach/admin/equipe/${m.user_id}`} style={{ display: "block", padding: "10px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)", textDecoration: "none" }}>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline" }}>
-                  <span style={{ fontSize: 13.5, fontWeight: 800, color: "var(--ep-ink)" }}>{m.full_name}</span>
-                  {unreadBySender[m.user_id] ? <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-on-accent)", background: "var(--ep-accent)", borderRadius: 999, padding: "1px 7px" }}>{unreadBySender[m.user_id]}{" "}{t("message(s)")}</span> : null}
+                  <span style={{ fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)" }}>{m.full_name}</span>
+                  {unreadBySender[m.user_id] ? <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-on-accent)", background: "var(--ep-accent)", borderRadius: 999, padding: "1px 7px" }}>{unreadBySender[m.user_id]}{" "}{t("message(s)")}</span> : null}
                   <span style={{ fontSize: 11.5, color: "var(--ep-muted)" }}>{getRoleCard(m.role_key)?.role.title ?? m.role_key}</span>
                   {m.status !== "actif" && <span style={{ fontSize: 11, color: "var(--ep-bad)", fontWeight: 700 }}>{m.status}</span>}
                   {!signed && <span style={{ fontSize: 11, color: "var(--ep-yellow)", fontWeight: 700 }}>{t("contrat pas signé")}</span>}

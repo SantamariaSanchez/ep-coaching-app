@@ -202,6 +202,8 @@ export interface HomeTraining {
   free: boolean;
   /** Jour de repos : la prochaine séance prévue. */
   next: { label: string; when: string; time: string | null } | null;
+  /** Les 7 jours de la semaine (1 = lundi) : séance faite, séance prévue. */
+  week: { weekday: number; done: boolean; planned: boolean }[];
 }
 
 export interface TrainingSessionRow {
@@ -220,7 +222,13 @@ export function buildTraining(
   sessions: TrainingSessionRow[],
   today: string
 ): HomeTraining {
-  const empty: HomeTraining = { hasProgram: false, programName: null, today: null, free: false, next: null, schedule: [] };
+  const doneDates = new Set(sessions.filter((s) => s.is_completed).map((s) => s.session_date));
+  const plannedDays = new Set((program?.days ?? []).map((d) => d.weekday).filter(Boolean));
+  const monday = weekStartOf(today);
+  const weekRow = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
+    weekday, done: doneDates.has(addDaysIso(monday, weekday - 1)), planned: plannedDays.has(weekday),
+  }));
+  const empty: HomeTraining = { hasProgram: false, programName: null, today: null, free: false, next: null, schedule: [], week: weekRow };
   if (!program || program.days.length === 0) return { ...empty, hasProgram: !!program, programName: program?.name ?? null };
   const dow = isoWeekday(today);
   const weekStart = weekStartOf(today);
@@ -252,13 +260,13 @@ export function buildTraining(
   const resumeDay = openToday ? program.days.find((d) => normLabel(d.day_label) === normLabel(openToday.day_label)) : null;
   const todayDay = resumeDay ?? program.days.find((d) => d.weekday === dow) ?? null;
   const fixed = program.days.some((d) => !!d.weekday);
-  if (todayDay) return { hasProgram: true, programName: program.name, today: toSession(todayDay), free: false, next: null, schedule };
+  if (todayDay) return { hasProgram: true, programName: program.name, today: toSession(todayDay), free: false, next: null, schedule, week: weekRow };
 
   if (!fixed) {
     // Sans jours fixes : la première pas encore faite cette semaine.
     const ordered = [...program.days].sort((a, b) => a.position - b.position);
     const pick = ordered.find((d) => !doneLabels.has(normLabel(d.day_label)));
-    return { hasProgram: true, programName: program.name, today: pick ? toSession(pick) : null, free: true, next: null, schedule };
+    return { hasProgram: true, programName: program.name, today: pick ? toSession(pick) : null, free: true, next: null, schedule, week: weekRow };
   }
 
   // Jour de repos : la prochaine séance, cette semaine ou la suivante.
@@ -268,7 +276,7 @@ export function buildTraining(
   const date = addDaysIso(today, inDays);
   const slot = slotForDay(after, blocks, weekStartOf(date));
   const when = inDays === 1 ? "demain" : WEEKDAY_LONG[after.weekday!].toLowerCase();
-  return { hasProgram: true, programName: program.name, today: null, free: false, next: { label: after.day_label, when, time: slot?.start ?? null }, schedule };
+  return { hasProgram: true, programName: program.name, today: null, free: false, next: { label: after.day_label, when, time: slot?.start ?? null }, schedule, week: weekRow };
 }
 
 // ── Nutrition du jour ───────────────────────────────────────────────────

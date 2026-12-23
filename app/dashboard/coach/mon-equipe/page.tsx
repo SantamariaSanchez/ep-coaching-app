@@ -44,13 +44,13 @@ const STATUS_LABEL: Record<string, string> = { actif: "actif", suspendu: "suspen
 function tile(label: string, value: string | number) {
   return (
     <div className="ep-card" style={{ padding: "12px 14px" }}>
-      <p style={{ fontSize: 22, fontWeight: 900, color: "var(--ep-ink)", margin: 0, lineHeight: 1.1 }}>{value}</p>
+      <p style={{ fontSize: 22, fontWeight: 700, color: "var(--ep-ink)", margin: 0, lineHeight: 1.1 }}>{value}</p>
       <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "2px 0 0" }}>{label}</p>
     </div>
   );
 }
 
-const linkStyle: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 12px", borderRadius: 12, border: "1px solid rgba(var(--ep-line-rgb),0.45)", color: "rgba(var(--ep-ink-rgb),0.85)", fontSize: 12, fontWeight: 800, textDecoration: "none" };
+const linkStyle: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 12px", borderRadius: 12, border: "1px solid rgba(var(--ep-line-rgb),0.45)", color: "rgba(var(--ep-ink-rgb),0.85)", fontSize: 12, fontWeight: 700, textDecoration: "none" };
 
 export default async function MyTeamPage() {
   const t = await getT();
@@ -105,7 +105,7 @@ export default async function MyTeamPage() {
             {memberships.active.map((l) => (
               <div key={l.id} className="ep-card" style={{ padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 <div>
-                  <p style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>{l.ownerName}</p>
+                  <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{l.ownerName}</p>
                   <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "2px 0 0" }}>
                     {l.title || t("Coach")}
                     {l.share_pct !== null ? ` · ${Number(l.share_pct)} % reversé` : ""}
@@ -153,7 +153,7 @@ export default async function MyTeamPage() {
                   <div key={l.id} className="ep-card" style={{ padding: "12px 14px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "flex-start" }}>
                       <div style={{ minWidth: 0 }}>
-                        <p style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>{s?.name ?? l.email}</p>
+                        <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{s?.name ?? l.email}</p>
                         <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "2px 0 6px" }}>
                           {l.title || t("Coach")}
                           {l.share_pct !== null ? ` · ${l.share_pct} % reversé` : ""}
@@ -191,7 +191,7 @@ export default async function MyTeamPage() {
               {staff?.members.map((m) => (
                 <div key={m.user_id} className="ep-card" style={{ padding: "12px 14px", display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
                   <div style={{ minWidth: 0 }}>
-                    <Link href={`/dashboard/coach/admin/equipe/${m.user_id}`} style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", textDecoration: "none" }}>{m.full_name}</Link>
+                    <Link href={`/dashboard/coach/admin/equipe/${m.user_id}`} style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", textDecoration: "none" }}>{m.full_name}</Link>
                     <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "2px 0 0" }}>
                       {getRoleCard(m.role_key)?.role.title ?? m.role_key}{" "}{t("· accès")}{" "}{STATUS_LABEL[m.status] ?? m.status}
                     </p>
@@ -217,7 +217,7 @@ export default async function MyTeamPage() {
                 <Wallet size={12} />{" "}{t("Paie du mois (")}{new Date(`${payroll.month}-15T12:00:00`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })})
               </p>
               <div className="ep-card-hero" style={{ padding: "14px 16px", marginBottom: 8 }}>
-                <p style={{ fontSize: 24, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>{Math.round(payroll.total).toLocaleString("fr-FR")} €</p>
+                <p style={{ fontSize: 24, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{Math.round(payroll.total).toLocaleString("fr-FR")} €</p>
                 <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "2px 0 0" }}>{t("à verser à ton staff pour ce mois, calculé sur leurs vraies ventes et livraisons")}</p>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -225,10 +225,10 @@ export default async function MyTeamPage() {
                   <div key={l.userId} className="ep-card" style={{ padding: "12px 14px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "flex-start" }}>
                       <div style={{ minWidth: 0 }}>
-                        <p style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>{l.name}</p>
+                        <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{l.name}</p>
                         <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "2px 0 0" }}>{l.roleTitle} · {l.detail}</p>
                       </div>
-                      <p style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)", margin: 0, flexShrink: 0 }}>{Math.round(l.total).toLocaleString("fr-FR")} €</p>
+                      <p style={{ fontSize: 17, fontWeight: 700, color: "var(--ep-ink)", margin: 0, flexShrink: 0 }}>{Math.round(l.total).toLocaleString("fr-FR")} €</p>
                     </div>
                     <div style={{ marginTop: 8 }}>
                       <PayConfigEditor userId={l.userId} config={l.config} />

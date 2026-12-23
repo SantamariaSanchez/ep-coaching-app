@@ -198,7 +198,7 @@ export default async function OrganisationAdminPage() {
       <div className="ep-card" style={{ padding: "16px 18px", marginBottom: 24 }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
           <p className="ep-label" style={{ margin: 0 }}>{t("Postes pourvus")}</p>
-          <p style={{ fontSize: 13, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>
+          <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
             {filledRoles} / {totalRoles}
             {inRecruitmentRoles > 0 && (
               <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-yellow)", marginLeft: 8 }}>

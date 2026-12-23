@@ -80,7 +80,7 @@ export default function TeamChat({
   const thread = (
     <div className="ep-card" style={{ display: "flex", flexDirection: "column", minHeight: compact ? 320 : 520, maxHeight: compact ? 480 : "70vh" }}>
       <div style={{ padding: "12px 16px", borderBottom: "1px solid rgba(var(--ep-ink-rgb),0.06)" }}>
-        <p style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>
+        <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
           {active === "general" ? tr("Canal équipe") : activePerson?.name ?? tr("Choisis une conversation")}
         </p>
         <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: 0 }}>
@@ -162,7 +162,7 @@ export default function TeamChat({
           <span style={{ width: 32, height: 32, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(var(--ep-ink-rgb),0.06)", color: "var(--ep-accent)", flexShrink: 0 }}>
             <Hash size={15} />
           </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>{tr("Canal équipe")}</span>
+          <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>{tr("Canal équipe")}</span>
         </Link>
         <p className="ep-label" style={{ margin: "10px 10px 4px" }}>{tr("Membres (")}{others.length})</p>
         {others.length === 0 && <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "4px 10px 8px" }}>{tr("Personne d'autre dans l'équipe pour l'instant.")}</p>}
@@ -172,7 +172,7 @@ export default function TeamChat({
             href={`${basePath}${p.id}`}
             style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 10, textDecoration: "none", background: active === p.id ? "rgba(var(--ep-accent-rgb),0.14)" : "transparent" }}
           >
-            <span style={{ width: 32, height: 32, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", background: `${withAlpha(p.poleColor, "22")}`, color: p.poleColor, fontSize: 11, fontWeight: 800, flexShrink: 0 }}>
+            <span style={{ width: 32, height: 32, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", background: `${withAlpha(p.poleColor, "22")}`, color: p.poleColor, fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
               {p.isFounder ? <Crown size={14} /> : initials(p.name)}
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
@@ -180,7 +180,7 @@ export default function TeamChat({
               <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)" }}>{p.subtitle}</span>
             </span>
             {unread[p.id] ? (
-              <span style={{ minWidth: 20, height: 20, borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 6px" }}>{unread[p.id]}</span>
+              <span style={{ minWidth: 20, height: 20, borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 6px" }}>{unread[p.id]}</span>
             ) : null}
           </Link>
         ))}

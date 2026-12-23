@@ -100,7 +100,7 @@ export default function FinancePro({
         ) : (
           <>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
-              <span style={{ fontSize: 22, fontWeight: 900, color: "var(--ep-ink)", fontVariantNumeric: "tabular-nums" }}>{eur(p.revenue)}</span>
+              <span style={{ fontSize: 22, fontWeight: 700, color: "var(--ep-ink)", fontVariantNumeric: "tabular-nums" }}>{eur(p.revenue)}</span>
               <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-muted)" }}>/ {eur(p.goal)}</span>
             </div>
             <div style={{ height: 8, borderRadius: 999, background: "rgba(var(--ep-ink-rgb),0.07)", overflow: "hidden", margin: "8px 0 10px" }}>
@@ -147,7 +147,7 @@ export default function FinancePro({
         <div className="ep-card" style={{ padding: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
             <p style={cardTitle}><Repeat size={13} style={{ color: "var(--ep-accent)" }} />{t("Tes abonnements")}</p>
-            <span style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-bad)", fontVariantNumeric: "tabular-nums" }}>{eur(subs.monthly, 2)} / {t("mois")}</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-bad)", fontVariantNumeric: "tabular-nums" }}>{eur(subs.monthly, 2)} / {t("mois")}</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {subs.items.map((it) => (
@@ -225,7 +225,7 @@ function BankImport({ entries, onDone }: { entries: FinanceEntry[]; onDone: () =
 
       {rows && (
         <>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, margin: "12px 0 8px", fontSize: 12, fontWeight: 800 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, margin: "12px 0 8px", fontSize: 12, fontWeight: 700 }}>
             <span style={{ color: "var(--ep-ink)" }}>{kept.length} / {rows.length} {t("lignes")}</span>
             <span style={{ fontVariantNumeric: "tabular-nums" }}>
               <span style={{ color: "var(--ep-ok)" }}>+{eur(keptIn, 2)}</span> · <span style={{ color: "var(--ep-bad)" }}>-{eur(keptOut, 2)}</span>
@@ -244,7 +244,7 @@ function BankImport({ entries, onDone }: { entries: FinanceEntry[]; onDone: () =
                 </button>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {r.label}{r.duplicate && <span style={{ color: "var(--ep-bad)", fontWeight: 800 }}> · {t("déjà là")}</span>}
+                    {r.label}{r.duplicate && <span style={{ color: "var(--ep-bad)", fontWeight: 700 }}> · {t("déjà là")}</span>}
                   </p>
                   <Select
                     value={r.category}
@@ -256,7 +256,7 @@ function BankImport({ entries, onDone }: { entries: FinanceEntry[]; onDone: () =
                   </Select>
                 </div>
                 <span style={{ fontSize: 11, color: "var(--ep-muted)", flexShrink: 0 }}>{r.entry_date.slice(8, 10)}/{r.entry_date.slice(5, 7)}</span>
-                <span style={{ fontSize: 12, fontWeight: 800, flexShrink: 0, fontVariantNumeric: "tabular-nums", color: r.kind === "revenu" ? "var(--ep-ok)" : "var(--ep-bad)" }}>
+                <span style={{ fontSize: 12, fontWeight: 700, flexShrink: 0, fontVariantNumeric: "tabular-nums", color: r.kind === "revenu" ? "var(--ep-ok)" : "var(--ep-bad)" }}>
                   {r.kind === "revenu" ? "+" : "-"}{eur(r.amount, 2)}
                 </span>
               </div>
@@ -283,12 +283,12 @@ function Field({ label, value, onChange, placeholder }: { label: string; value: 
   );
 }
 
-const cardTitle: React.CSSProperties = { margin: 0, display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 900, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--ep-ink)" };
-const miniTitle: React.CSSProperties = { margin: "0 0 4px", display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" };
-const bigNum: React.CSSProperties = { margin: 0, fontSize: 17, fontWeight: 900, color: "var(--ep-ink)", fontVariantNumeric: "tabular-nums" };
+const cardTitle: React.CSSProperties = { margin: 0, display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--ep-ink)" };
+const miniTitle: React.CSSProperties = { margin: "0 0 4px", display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" };
+const bigNum: React.CSSProperties = { margin: 0, fontSize: 17, fontWeight: 700, color: "var(--ep-ink)", fontVariantNumeric: "tabular-nums" };
 const hint: React.CSSProperties = { margin: 0, fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.45 };
 const iconBtn: React.CSSProperties = { width: 34, height: 34, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(var(--ep-ink-rgb),0.04)", border: "1px solid rgba(var(--ep-line-rgb),0.25)", color: "var(--ep-ink)", cursor: "pointer", flexShrink: 0 };
-const primaryBtn: React.CSSProperties = { background: "var(--ep-accent)", color: "var(--ep-on-accent)", padding: "10px 16px", borderRadius: 999, fontWeight: 800, fontSize: 12.5, border: "none", cursor: "pointer", minHeight: 40 };
+const primaryBtn: React.CSSProperties = { background: "var(--ep-accent)", color: "var(--ep-on-accent)", padding: "10px 16px", borderRadius: 999, fontWeight: 700, fontSize: 12.5, border: "none", cursor: "pointer", minHeight: 40 };
 const ghostBtn: React.CSSProperties = { background: "transparent", color: "var(--ep-ink)", padding: "10px 16px", borderRadius: 999, fontWeight: 700, fontSize: 12.5, border: "1px dashed rgba(var(--ep-accent-rgb),0.45)", cursor: "pointer", minHeight: 40 };
-const linkBtn: React.CSSProperties = { background: "none", border: "none", padding: 0, color: "var(--ep-accent)", fontSize: 12, fontWeight: 800, cursor: "pointer" };
+const linkBtn: React.CSSProperties = { background: "none", border: "none", padding: 0, color: "var(--ep-accent)", fontSize: 12, fontWeight: 700, cursor: "pointer" };
 const input: React.CSSProperties = { width: "100%", background: "rgba(var(--ep-shade-rgb),0.4)", border: "1px solid rgba(var(--ep-accent-rgb),0.2)", borderRadius: "var(--radius-lg)", color: "var(--ep-ink)", padding: "10px 14px", fontSize: 13, outline: "none" };

@@ -181,7 +181,7 @@ export default function LiveRoomLobby({
         </Link>
         <p
           style={{
-            fontSize: 12, fontWeight: 800, color: "var(--ep-ink)", margin: 0, flex: 1, minWidth: 0,
+            fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", margin: 0, flex: 1, minWidth: 0,
             textAlign: "center", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
           }}
         >
@@ -196,7 +196,7 @@ export default function LiveRoomLobby({
             <p className="ep-label" style={{ marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
               <Video size={11} /> {typeLabel}
             </p>
-            <h1 style={{ fontSize: 20, fontWeight: 900, color: "var(--ep-ink)", margin: 0, lineHeight: 1.25, overflowWrap: "anywhere" }}>
+            <h1 style={{ fontSize: 20, fontWeight: 700, color: "var(--ep-ink)", margin: 0, lineHeight: 1.25, overflowWrap: "anywhere" }}>
               {title}
             </h1>
             <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "6px 0 0" }}>
@@ -213,7 +213,7 @@ export default function LiveRoomLobby({
                 border: `1px solid ${live ? "rgba(var(--ep-accent-rgb),0.35)" : "rgba(var(--ep-line-rgb),0.28)"}`,
               }}
             >
-              <p style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>
+              <p style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
                 {live && (
                   <span
                     aria-hidden
@@ -284,7 +284,7 @@ export default function LiveRoomLobby({
                   style={{
                     display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%",
                     background: "rgba(var(--ep-accent-rgb),0.12)", border: "1px solid rgba(var(--ep-accent-rgb),0.35)", borderRadius: 10,
-                    padding: "11px 14px", color: "var(--ep-accent)", fontSize: 11, fontWeight: 800, letterSpacing: "0.08em",
+                    padding: "11px 14px", color: "var(--ep-accent)", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em",
                     textTransform: "uppercase", cursor: ending ? "wait" : "pointer", opacity: ending ? 0.6 : 1,
                   }}
                 >

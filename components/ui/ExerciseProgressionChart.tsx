@@ -151,7 +151,7 @@ export default function ExerciseProgressionChart({
                 style={{
                   display: "block",
                   fontSize: 11,
-                  fontWeight: 800,
+                  fontWeight: 700,
                   letterSpacing: "0.02em",
                   textTransform: "uppercase",
                   lineHeight: 1.35,

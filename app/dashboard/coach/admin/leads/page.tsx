@@ -137,7 +137,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
           </nav>
         </div>
         <p className="mt-2 flex items-baseline gap-2">
-          <span style={{ fontSize: 44, lineHeight: 1, fontWeight: 900, color: "var(--ep-ink)", fontVariantNumeric: "tabular-nums" }}>{kpi.total}</span>
+          <span style={{ fontSize: 44, lineHeight: 1, fontWeight: 700, color: "var(--ep-ink)", fontVariantNumeric: "tabular-nums" }}>{kpi.total}</span>
           {kpi.previous !== null && (
             <span className="text-[12px] text-(--ep-muted)">{t("période d'avant")} : {kpi.previous}</span>
           )}
@@ -159,7 +159,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
           <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: actionsDue > 0 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
             {t("Actions du jour")}
           </span>
-          <p style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>
+          <p style={{ fontSize: 17, fontWeight: 700, color: "var(--ep-ink)" }}>
             {actionsDue}
             {toPlan > 0 && (
               <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)" }}>
@@ -172,7 +172,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
           <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: waitingLeads.length > 0 && oldestWaitingHours >= 1 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
             {t("À contacter")}
           </span>
-          <p style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>
+          <p style={{ fontSize: 17, fontWeight: 700, color: "var(--ep-ink)" }}>
             {waitingLeads.length}
             {waitingLeads.length > 0 && (
               <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)" }}>
@@ -185,7 +185,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
           <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: toFollowUp.length > 0 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
             {t("À relancer")}
           </span>
-          <p style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>
+          <p style={{ fontSize: 17, fontWeight: 700, color: "var(--ep-ink)" }}>
             {toFollowUp.length}
             {toFollowUp.length > 0 && (
               <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)" }}>

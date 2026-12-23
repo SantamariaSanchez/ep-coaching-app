@@ -9,25 +9,15 @@ export type PageLinkKind = keyof typeof ICONS;
 
 export default function PageLinks({ links }: { links: { kind: PageLinkKind; label: string; href: string }[] }) {
   return (
-    <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2, marginBottom: 14 }}>
+    <nav className="ep-chips" style={{ marginBottom: 20 }}>
       {links.map(({ kind, label, href }) => {
         const Icon = ICONS[kind];
         return (
-          <Link
-            key={href}
-            href={href}
-            className="ep-press"
-            style={{
-              display: "inline-flex", alignItems: "center", gap: 6, minHeight: 40, padding: "0 13px", borderRadius: 999, flexShrink: 0,
-              background: "rgba(var(--ep-ink-rgb),0.04)", border: "1px solid rgba(var(--ep-line-rgb),0.25)",
-              color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 700, textDecoration: "none", whiteSpace: "nowrap",
-            }}
-          >
-            <Icon size={14} strokeWidth={1.9} style={{ color: "var(--ep-accent)" }} />
-            {label}
+          <Link key={href} href={href} className="ep-chip">
+            <Icon size={16} strokeWidth={1.9} aria-hidden />{label}
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }

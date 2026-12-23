@@ -246,7 +246,7 @@ function RecordRow({ kind, record, today, nowIso }: { kind: EditableKind; record
           aria-expanded={open}
           style={{ flex: 1, minWidth: 0, textAlign: "left", background: "none", border: "none", padding: 0, cursor: "pointer" }}
         >
-          <p style={{ fontSize: 13.5, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.35, display: "flex", alignItems: "center", gap: 6 }}>
+          <p style={{ fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.35, display: "flex", alignItems: "center", gap: 6 }}>
             {record.title}
             <ChevronDown size={13} style={{ color: "var(--ep-muted)", transform: open ? "rotate(180deg)" : undefined, transition: "transform 0.15s", flexShrink: 0 }} />
           </p>
@@ -269,7 +269,7 @@ function RecordRow({ kind, record, today, nowIso }: { kind: EditableKind; record
           disabled={pending}
           onChange={(e) => changeStatus(e.target.value)}
           style={{
-            flexShrink: 0, maxWidth: 150, fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em",
+            flexShrink: 0, maxWidth: 150, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em",
             color: stage.color, background: "rgba(var(--ep-bg-rgb),0.6)", border: `1px solid ${withAlpha(stage.color, "55")}`, borderRadius: 999, padding: "5px 8px", cursor: "pointer",
           }}
         >

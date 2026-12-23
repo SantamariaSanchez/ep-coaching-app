@@ -58,7 +58,7 @@ export default async function FounderTeamDocumentsPage() {
   ];
 
   const row: React.CSSProperties = { display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.06)", flexWrap: "wrap" };
-  const link: React.CSSProperties = { fontSize: 11.5, fontWeight: 800, color: "var(--ep-accent-hi2)", textDecoration: "none" };
+  const link: React.CSSProperties = { fontSize: 11.5, fontWeight: 700, color: "var(--ep-accent-hi2)", textDecoration: "none" };
 
   return (
     <div className="px-6 py-8 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">

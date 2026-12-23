@@ -17,14 +17,14 @@ export default async function PositioningSummaryCard({ positioning }: { position
     >
       <Crosshair size={18} style={{ flexShrink: 0, color: "var(--ep-accent-hi2)" }} />
       <div style={{ minWidth: 0, flex: 1 }}>
-        <p style={{ margin: 0, fontSize: 12, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>
+        <p style={{ margin: 0, fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>
           {done ? t("Mon positionnement") : t("À poser une seule fois")}
         </p>
         <p style={{ margin: "2px 0 0", fontSize: 13.5, fontWeight: 700, lineHeight: 1.4, overflow: "hidden", textOverflow: "ellipsis", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
           {done ? line : t("Pose ta niche et ton avatar en 5 minutes : tes scripts, ta bio et Claude s'en servent ensuite.")}
         </p>
       </div>
-      <span style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 2, fontSize: 12, fontWeight: 800, color: "var(--ep-accent-hi2)" }}>
+      <span style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 2, fontSize: 12, fontWeight: 700, color: "var(--ep-accent-hi2)" }}>
         {done ? t("Modifier") : t("Commencer")}
         <ChevronRight size={14} />
       </span>

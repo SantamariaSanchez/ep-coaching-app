@@ -187,7 +187,7 @@ export default function CoachFinanceTracker({ initialEntries, settings }: { init
       {/* Mois affiché */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
         <button type="button" aria-label={t("Mois précédent")} onClick={() => setMonth((m) => shiftMonth(m, -1))} style={navBtn}><ChevronLeft size={18} /></button>
-        <p style={{ margin: 0, fontSize: 15, fontWeight: 900, textTransform: "capitalize", color: "var(--ep-ink)" }}>{monthLabel}</p>
+        <p style={{ margin: 0, fontSize: 15, fontWeight: 700, textTransform: "capitalize", color: "var(--ep-ink)" }}>{monthLabel}</p>
         <button type="button" aria-label={t("Mois suivant")} disabled={month >= currentMonth} onClick={() => setMonth((m) => shiftMonth(m, 1))} style={{ ...navBtn, opacity: month >= currentMonth ? 0.3 : 1 }}><ChevronRight size={18} /></button>
       </div>
 
@@ -238,7 +238,7 @@ export default function CoachFinanceTracker({ initialEntries, settings }: { init
           type="button"
           onClick={carryRecurring}
           disabled={isPending}
-          style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 46, marginBottom: 14, borderRadius: 12, border: "1px dashed rgba(var(--ep-accent-rgb),0.45)", background: "rgba(var(--ep-ink-rgb),0.06)", color: "var(--ep-ink)", fontSize: 13, fontWeight: 800, cursor: "pointer" }}
+          style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 46, marginBottom: 14, borderRadius: 12, border: "1px dashed rgba(var(--ep-accent-rgb),0.45)", background: "rgba(var(--ep-ink-rgb),0.06)", color: "var(--ep-ink)", fontSize: 13, fontWeight: 700, cursor: "pointer" }}
         >
           <Repeat size={15} style={{ color: "var(--ep-accent)" }} />
           {t("Reporter les dépenses fixes")} ({toCarry.length} · {eur(toCarry.reduce((s, x) => s + x.amount, 0))})
@@ -250,14 +250,14 @@ export default function CoachFinanceTracker({ initialEntries, settings }: { init
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Chercher dans tout l'historique (ex : Canva)")} aria-label={t("Chercher")} style={{ ...inputStyle, paddingLeft: 38 }} />
       </div>
       {q && (
-        <p style={{ margin: "0 0 10px", fontSize: 12, fontWeight: 800, color: "var(--ep-ink)" }}>
+        <p style={{ margin: "0 0 10px", fontSize: 12, fontWeight: 700, color: "var(--ep-ink)" }}>
           {visible.length} {t("ligne(s)")} · {t("solde")} <span style={{ color: visibleTotal >= 0 ? "var(--ep-ok)" : "var(--ep-bad)", fontVariantNumeric: "tabular-nums" }}>{visibleTotal >= 0 ? "+" : ""}{eur(visibleTotal)}</span>
         </p>
       )}
 
       <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
         {(["tout", "revenu", "depense"] as const).map((f) => (
-          <button key={f} type="button" onClick={() => setFilter(f)} style={{ fontSize: 12, fontWeight: 800, padding: "7px 12px", borderRadius: 999, cursor: "pointer", border: filter === f ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.12)", background: filter === f ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent", color: filter === f ? "var(--ep-ink)" : "var(--ep-muted)" }}>
+          <button key={f} type="button" onClick={() => setFilter(f)} style={{ fontSize: 12, fontWeight: 700, padding: "7px 12px", borderRadius: 999, cursor: "pointer", border: filter === f ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.12)", background: filter === f ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent", color: filter === f ? "var(--ep-ink)" : "var(--ep-muted)" }}>
             {f === "tout" ? t("Tout") : f === "revenu" ? t("Revenus") : t("Dépenses")}
           </button>
         ))}
@@ -269,7 +269,7 @@ export default function CoachFinanceTracker({ initialEntries, settings }: { init
           onClick={() => setShowForm((v) => !v)}
           style={{
             display: "inline-flex", alignItems: "center", gap: 6, background: "var(--ep-accent)", color: "var(--ep-on-accent)",
-            padding: "9px 16px", borderRadius: 999, fontWeight: 800, fontSize: 12.5, border: "none", cursor: "pointer",
+            padding: "9px 16px", borderRadius: 999, fontWeight: 700, fontSize: 12.5, border: "none", cursor: "pointer",
           }}
         >
           <Plus size={14} />{" "}{t("Nouvelle ligne")}
@@ -333,7 +333,7 @@ export default function CoachFinanceTracker({ initialEntries, settings }: { init
             disabled={isPending}
             style={{
               marginTop: 10, background: "var(--ep-accent)", color: "var(--ep-on-accent)", padding: "9px 18px", borderRadius: "var(--radius-lg)",
-              fontWeight: 800, fontSize: 12.5, border: "none", cursor: "pointer", opacity: isPending ? 0.6 : 1,
+              fontWeight: 700, fontSize: 12.5, border: "none", cursor: "pointer", opacity: isPending ? 0.6 : 1,
             }}
           >
             {isPending ? "..." : t("Ajouter")}
@@ -359,12 +359,12 @@ export default function CoachFinanceTracker({ initialEntries, settings }: { init
                 <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)", display: "flex", alignItems: "center", gap: 6 }}>
                   {e.label}
                   {e.source === "import" && (
-                    <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--ep-accent)", background: "rgba(var(--ep-accent-rgb),0.12)", border: "1px solid rgba(var(--ep-accent-rgb),0.3)", borderRadius: 999, padding: "1px 6px", flexShrink: 0 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--ep-accent)", background: "rgba(var(--ep-accent-rgb),0.12)", border: "1px solid rgba(var(--ep-accent-rgb),0.3)", borderRadius: 999, padding: "1px 6px", flexShrink: 0 }}>
                       {t("Banque")}
                     </span>
                   )}
                   {e.source === "stripe" && (
-                    <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.04em", textTransform: "uppercase", color: "#635bff", background: "#635bff1f", border: "1px solid #635bff40", borderRadius: 999, padding: "1px 6px", flexShrink: 0 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: "#635bff", background: "#635bff1f", border: "1px solid #635bff40", borderRadius: 999, padding: "1px 6px", flexShrink: 0 }}>
                       {t("Stripe")}
                     </span>
                   )}
@@ -385,7 +385,7 @@ export default function CoachFinanceTracker({ initialEntries, settings }: { init
                   · {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", ...(q ? { year: "2-digit" } : {}) }).format(new Date(e.entry_date + "T12:00:00"))}
                 </p>
               </div>
-              <span style={{ fontSize: 13, fontWeight: 800, color: e.kind === "revenu" ? "var(--ep-ok)" : "var(--ep-bad)", flexShrink: 0 }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: e.kind === "revenu" ? "var(--ep-ok)" : "var(--ep-bad)", flexShrink: 0 }}>
                 {e.kind === "revenu" ? "+" : "-"}{eur(e.amount)}
               </span>
               <button
@@ -413,7 +413,7 @@ function SummaryCard({ label, value, color, Icon }: { label: string; value: stri
           {label}
         </span>
       </div>
-      <p style={{ fontSize: 16, fontWeight: 900, color, margin: 0 }}>{value}</p>
+      <p style={{ fontSize: 16, fontWeight: 700, color, margin: 0 }}>{value}</p>
     </div>
   );
 }
@@ -422,7 +422,7 @@ function toggleStyle(active: boolean, color: string): React.CSSProperties {
   return {
     flex: 1,
     fontSize: 12,
-    fontWeight: 800,
+    fontWeight: 700,
     padding: "8px 12px",
     borderRadius: 8,
     cursor: "pointer",

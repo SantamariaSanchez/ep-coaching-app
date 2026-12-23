@@ -16,13 +16,12 @@ import { isBilanDone } from "@/lib/bilan-quick";
 import TrackingLevelPicker from "@/components/tracking/TrackingLevelPicker";
 import WearableToggle from "@/components/tracking/WearableToggle";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
 import { bilanLayout, describeTracking, isWeighDay, nextWeighDayLabel } from "@/lib/tracking-profile";
 import { setTrackingLevelAction, setWearableAction } from "@/app/actions/tracking";
 import { nowInParis } from "@/lib/dates";
 import BilanProgressView from "@/components/ui/BilanProgressLazy";
-import BilanKpiBoard from "@/components/ui/BilanKpiBoard";
-import { computeLogStreak } from "@/lib/daily-logs-helpers";
 import { upsertDailyLog } from "./actions";
 import { todayInParis } from "@/lib/dates";
 
@@ -95,8 +94,7 @@ export default async function ClientBilanPage({ searchParams }: { searchParams: 
   const lastWeight = allLogs.find((l) => l.log_date < date && l.weight_morning != null)?.weight_morning ?? null;
   const lastSleep = allLogs.find((l) => l.log_date < date && l.sleep_hours != null)?.sleep_hours ?? null;
 
-  const streakDays = computeLogStreak(allLogs, today);
-  // Fait = infos essentielles présentes (pas une simple ligne avec le poids).
+    // Fait = infos essentielles présentes (pas une simple ligne avec le poids).
   const doneToday = date === today && isBilanDone(todayLog, layout.minimum, isWeighDay(tracking, isoDow));
 
   const formBlock = quickMode ? (
@@ -119,8 +117,8 @@ export default async function ClientBilanPage({ searchParams }: { searchParams: 
         tone={tracking.tone}
         allowQuick={tracking.level !== "simple"}
       />
-      <p style={{ margin: "10px 2px 0", fontSize: 12 }}>
-        <Link href={date === today ? "?complet=1" : `?jour=${date}&complet=1`} style={{ color: "var(--ep-muted)", fontWeight: 700 }}>
+      <p style={{ margin: "4px 4px 0" }}>
+        <Link href={date === today ? "?complet=1" : `?jour=${date}&complet=1`} className="ep-tile-link">
           {t("Formulaire complet")}
         </Link>
       </p>
@@ -132,11 +130,11 @@ export default async function ClientBilanPage({ searchParams }: { searchParams: 
   );
 
   return (
-    <div className="page-transition mx-auto px-4 pt-8 pb-24 md:pb-10" style={{ maxWidth: 1120 }}>
-      <div className="animate-fade-up" style={{ marginBottom: 18 }}>
-        <p className="ep-section-title" style={{ marginBottom: 4 }}>{date === today ? fmt(today) : `Rattrapage · ${fmt(date)}`}</p>
-        <h1 className="sr-only">{t("Bilan")}</h1>
-      </div>
+    <div className="page-transition mx-auto px-4 pt-5 pb-24 md:pb-10" style={{ maxWidth: 1120 }}>
+      <header className="animate-fade-up" style={{ marginBottom: 20 }}>
+        <h1 className="ep-title-xl">{t("Bilan")}</h1>
+        <p className="ep-home-date">{fmt(date)}</p>
+      </header>
 
       <div style={{ marginBottom: 14 }}>
         <BilanDayPicker basePath="/dashboard/client/bilan" today={today} selected={date} logs={allLogs} />
@@ -145,16 +143,11 @@ export default async function ClientBilanPage({ searchParams }: { searchParams: 
       {/* Mobile : le bilan du jour d'abord (c'est l'action), puis chiffres clés, puis courbes.
           Ordinateur : bilan du jour à gauche, chiffres clés et courbes à droite. */}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:gap-x-6 lg:items-start">
-        {allLogs.length > 0 && (
-          <div className="order-2 lg:order-none lg:col-start-2 lg:row-start-1">
-            <BilanKpiBoard logs={allLogs} streakDays={streakDays} />
-          </div>
-        )}
 
         <div className="order-1 lg:order-none lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-4 flex flex-col gap-4">
           <BilanCollapse key={date} doneAtLoad={doneToday}>{formBlock}</BilanCollapse>
-          <details className="rounded-xl border border-(--ep-line)/20 px-3">
-            <summary className="cursor-pointer min-h-11 flex items-center text-[11px] font-black uppercase tracking-wider text-(--ep-muted)">{t("Réglages")}</summary>
+          <details className="ep-disclosure ep-home-details">
+            <summary><span className="ep-disclosure-text">{t("Réglages")}</span><ChevronDown size={18} className="ep-disclosure-chev" aria-hidden /></summary>
             <div className="flex flex-col gap-3 pb-3">
           <TrackingLevelPicker
             level={tracking.level}
@@ -171,7 +164,7 @@ export default async function ClientBilanPage({ searchParams }: { searchParams: 
           </details>
         </div>
 
-        <div className="order-3 lg:col-start-2 lg:row-start-2">
+        <div className="order-3 lg:col-start-2 lg:row-start-1">
           <BilanProgressView logs={allLogs} exportHref={`/api/export/daily-logs/${user.id}`} />
         </div>
       </div>

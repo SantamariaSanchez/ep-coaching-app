@@ -125,7 +125,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ use
               const late = t.status !== "fait" && t.occurred_on && t.occurred_on < new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
               return (
                 <div key={t.id} style={{ display: "flex", gap: 10, alignItems: "baseline", padding: "7px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
-                  <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", color: st?.color, minWidth: 64 }}>{st?.label}</span>
+                  <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: st?.color, minWidth: 64 }}>{st?.label}</span>
                   <span style={{ flex: 1, fontSize: 12.5, color: t.status === "fait" ? "var(--ep-muted)" : "var(--ep-ink)", textDecoration: t.status === "fait" ? "line-through" : undefined }}>
                     {t.title}
                     {typeof t.data?._assigned_by_name === "string" && <span style={{ fontSize: 11, color: "var(--ep-yellow)" }}>{" "}{tr("· de toi")}</span>}
@@ -178,7 +178,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ use
               const labels = Object.fromEntries((cfg?.reportMetrics ?? []).map((m) => [m.key, m.label]));
               return (
                 <div key={r.id} style={{ padding: "6px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
-                  <p style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-ink)", margin: 0, textTransform: "capitalize" }}>
+                  <p style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", margin: 0, textTransform: "capitalize" }}>
                     {new Date(`${r.occurred_on}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "short" })}
                   </p>
                   <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: 0 }}>

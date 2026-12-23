@@ -80,7 +80,7 @@ export default function WeeklyLivedCard({ doneThisWeek }: { doneThisWeek: boolea
       <div role="dialog" aria-modal="true" onClick={() => setOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 80, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
       <section className="ep-card" onClick={(e) => e.stopPropagation()} style={{ padding: 16, width: "100%", maxWidth: 560, maxHeight: "85vh", overflowY: "auto", borderRadius: "18px 18px 0 0" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontSize: 15, fontWeight: 900 }}>{t("Ma semaine")}</span>
+        <span style={{ fontSize: 15, fontWeight: 700 }}>{t("Ma semaine")}</span>
         <button type="button" onClick={() => setOpen(false)} aria-label={t("Fermer")} style={{ background: "none", border: "none", color: "var(--ep-ink)", cursor: "pointer", padding: 6 }}><ChevronDown size={18} /></button>
       </div>
       {open && (
@@ -102,7 +102,7 @@ export default function WeeklyLivedCard({ doneThisWeek }: { doneThisWeek: boolea
               </span>
             </label>
           ))}
-          <button type="button" onClick={save} disabled={!filled || pending} style={{ justifySelf: "start", display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 16px", borderRadius: 999, border: "none", fontWeight: 800, fontSize: 13, cursor: filled ? "pointer" : "default", background: filled ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.07)", color: filled ? "var(--ep-on-accent)" : "var(--ep-muted)" }}>
+          <button type="button" onClick={save} disabled={!filled || pending} style={{ justifySelf: "start", display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 16px", borderRadius: 999, border: "none", fontWeight: 700, fontSize: 13, cursor: filled ? "pointer" : "default", background: filled ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.07)", color: filled ? "var(--ep-on-accent)" : "var(--ep-muted)" }}>
             <Check size={15} /> {t("Enregistrer ma semaine")}
           </button>
         </div>

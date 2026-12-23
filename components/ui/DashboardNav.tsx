@@ -1038,7 +1038,7 @@ export default function DashboardNav({
                           alignItems: "center",
                           justifyContent: "center",
                           fontSize: 11,
-                          fontWeight: 800,
+                          fontWeight: 700,
                           flexShrink: 0,
                         }}
                       >
@@ -1064,7 +1064,7 @@ export default function DashboardNav({
               alignItems: "center",
               justifyContent: "center",
               fontSize: 12,
-              fontWeight: 800,
+              fontWeight: 700,
               color: "var(--ep-on-accent)",
               flexShrink: 0,
             }}>
@@ -1253,7 +1253,6 @@ export default function DashboardNav({
               display: "flex",
               alignItems: "center",
               background: "var(--ep-bg)",
-              borderBottom: "1px solid rgba(var(--ep-ink-rgb),0.08)",
             }}
           >
           <nav
@@ -1261,8 +1260,9 @@ export default function DashboardNav({
               flex: 1,
               minWidth: 0,
               display: "flex",
-              gap: 6,
+              gap: 4,
               overflowX: "auto",
+              scrollbarWidth: "none",
               overflowY: "hidden",
               WebkitOverflowScrolling: "touch",
               // Sans ça, un swipe horizontal sur cette bande pouvait être
@@ -1270,10 +1270,10 @@ export default function DashboardNav({
               // de faire défiler seulement les onglets.
               touchAction: "pan-x",
               overscrollBehavior: "contain",
-              padding: "4px 8px 4px 12px",
+              padding: "6px 8px 6px 16px",
             }}
           >
-            {mobileSubItems.map(({ label, icon: Icon, segment, badge, href: hrefOverride, locked }) => {
+            {mobileSubItems.map(({ label, segment, badge, href: hrefOverride, locked }) => {
               const active = isSidebarActive(segment);
               const href = hrefOverride ?? (segment ? `${base}/${segment}` : base);
               const count = getBadgeCount(badge);
@@ -1293,17 +1293,17 @@ export default function DashboardNav({
                     padding: "0 14px",
                     alignSelf: "center",
                     borderRadius: 999,
-                    background: active ? "rgba(var(--ep-ink-rgb),0.10)" : "rgba(var(--ep-ink-rgb),0.04)",
+                    background: active ? "var(--ep-field)" : "transparent",
                     color: active ? "var(--ep-strong)" : "var(--ep-muted)",
-                    fontWeight: active ? 700 : 600,
-                    fontSize: 12,
+                    fontWeight: active ? 600 : 500,
+                    fontSize: 15,
+                    letterSpacing: "-0.01em",
                     whiteSpace: "nowrap",
                     textDecoration: "none",
                     border: "1px solid transparent",
                     position: "relative",
                   }}
                 >
-                  <Icon size={13} strokeWidth={active ? 2.2 : 1.7} />
                   {t(label)}
                   {locked && <Lock size={10} style={{ flexShrink: 0 }} strokeWidth={2} />}
                   {count > 0 && (
@@ -1313,13 +1313,13 @@ export default function DashboardNav({
                         background: "var(--ep-accent)",
                         color: "var(--ep-on-accent)",
                         borderRadius: "50%",
-                        width: 14,
-                        height: 14,
+                        width: 18,
+                        height: 18,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
                         fontSize: 11,
-                        fontWeight: 800,
+                        fontWeight: 700,
                         flexShrink: 0,
                       }}
                     >
@@ -1331,7 +1331,7 @@ export default function DashboardNav({
             })}
           </nav>
           {mobileTools && (
-            <div style={{ flexShrink: 0, display: "flex", gap: 6, padding: "0 10px 0 8px", borderLeft: "1px solid rgba(var(--ep-line-rgb),0.14)" }}>{mobileTools}</div>
+            <div style={{ flexShrink: 0, display: "flex", gap: 6, padding: "0 10px 0 4px" }}>{mobileTools}</div>
           )}
           </div>
         )}
@@ -1435,7 +1435,7 @@ export default function DashboardNav({
                       alignItems: "center",
                       justifyContent: "center",
                       fontSize: 11,
-                      fontWeight: 800,
+                      fontWeight: 700,
                       border: "1.5px solid var(--ep-bg)",
                     }}>
                       {count > 9 ? "9+" : count}

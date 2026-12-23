@@ -58,7 +58,7 @@ function FiveScale({ name, defaultValue, low, high }: { name: string; defaultVal
           <label key={v} style={{ flex: 1, cursor: "pointer" }}>
             <input type="radio" name={name} value={v} defaultChecked={defaultValue === v} className="sr-only peer" />
             <span
-              style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 38, borderRadius: 8, border: "1px solid rgba(var(--ep-line-rgb),0.3)", fontSize: 13, fontWeight: 800, color: "var(--ep-muted)", cursor: "pointer", transition: "background 0.15s, border-color 0.15s, color 0.15s" }}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 38, borderRadius: 8, border: "1px solid rgba(var(--ep-line-rgb),0.3)", fontSize: 13, fontWeight: 700, color: "var(--ep-muted)", cursor: "pointer", transition: "background 0.15s, border-color 0.15s, color 0.15s" }}
               className="peer-checked:bg-(--ep-accent) peer-checked:border-(--ep-accent) peer-checked:text-(--ep-on-accent)"
             >
               {v}
@@ -145,7 +145,7 @@ function CardShell({
     <div className="ep-card" style={{ padding: "18px 16px", position: "relative" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
         <Icon size={14} style={{ color: "var(--ep-accent)" }} strokeWidth={2} />
-        <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0, flex: 1 }}>
+        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0, flex: 1 }}>
           {title}
         </p>
         {saved && (
@@ -172,7 +172,7 @@ function SaveButton({ pending, label = "Enregistrer" }: { pending: boolean; labe
         borderRadius: 10,
         padding: "10px 18px",
         fontSize: 11.5,
-        fontWeight: 800,
+        fontWeight: 700,
         letterSpacing: "0.05em",
         textTransform: "uppercase",
         cursor: pending ? "wait" : "pointer",
@@ -518,7 +518,7 @@ export function NutritionCard({
       type="button"
       onClick={() => setFollowed(value)}
       style={{
-        flex: 1, height: 40, borderRadius: 10, fontSize: 12, fontWeight: 800,
+        flex: 1, height: 40, borderRadius: 10, fontSize: 12, fontWeight: 700,
         border: `1px solid ${followed === value ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.3)"}`,
         background: followed === value ? "var(--ep-accent)" : "transparent",
         color: followed === value ? "var(--ep-on-accent)" : "rgba(var(--ep-ink-rgb),0.6)", cursor: "pointer",
@@ -560,7 +560,7 @@ export function NutritionCard({
 
           {!showNutrition ? null : nutritionTotals ? (
             <div style={{ borderRadius: 10, border: "1px solid rgba(var(--ep-ok-rgb),0.25)", background: "rgba(var(--ep-ok-rgb),0.06)", padding: "10px 12px" }}>
-              <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ok-rgb),0.8)", margin: "0 0 6px" }}>
+              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ok-rgb),0.8)", margin: "0 0 6px" }}>
                 {t("Depuis ton tracker")}
               </p>
               <p style={{ fontSize: 14, color: "var(--ep-ink)", margin: 0 }}>
@@ -627,7 +627,7 @@ export function NutritionCard({
 // (ou tant qu'il manque des champs obligatoires, voir lib/daily-gate.ts).
 
 const summaryStat = { fontSize: 11, color: "var(--ep-muted)" };
-const summaryValue = { fontSize: 15, fontWeight: 800, color: "var(--ep-ink)" };
+const summaryValue = { fontSize: 15, fontWeight: 700, color: "var(--ep-ink)" };
 
 function EditButton({ onClick }: { onClick: () => void }) {
   const t = useT();

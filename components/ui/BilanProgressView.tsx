@@ -1,278 +1,166 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
-import {
-  LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
-} from "recharts";
-import { Download, Flame, Scale, Footprints, Moon, Zap, Beef, Wheat, Droplets, AlertTriangle } from "lucide-react";
-import type { DailyLog } from "@/utils/daily-logs";
-import { computeLogStreak, groupLogsByWeek } from "@/lib/daily-logs-helpers";
 import { useState } from "react";
+import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { AlertTriangle, ChevronDown } from "lucide-react";
+import { useT } from "@/components/i18n/I18nProvider";
+import type { DailyLog } from "@/utils/daily-logs";
+import { groupLogsByWeek } from "@/lib/daily-logs-helpers";
 import { todayInParis } from "@/lib/dates";
-import { withAlpha } from "@/lib/theme-color";
 
-// Fusion de l'ancien "Bilan" (formulaire + liste brute par semaine) et de
-// l'ancienne "Progression" (moyennes globales + export CSV) : les deux
-// s'appuyaient déjà sur exactement les mêmes données (daily_logs), juste
-// présentées séparément sans vraie raison. Un seul écran maintenant : vue
-// d'ensemble chiffrée, tendances en graphique, détail semaine par semaine.
+// Progression du bilan, façon Santé d'Apple : une mesure à la fois, son
+// chiffre en grand, l'écart avec la semaine d'avant, une seule courbe. Avant :
+// cinq tuiles puis quatre graphiques qui répétaient les mêmes données.
 
-const TOOLTIP_STYLE = {
-  contentStyle: { backgroundColor: "var(--ep-s1)", border: "1px solid rgba(var(--ep-line-rgb),0.4)", borderRadius: 8, color: "var(--ep-ink)", fontSize: 11 },
-  labelStyle: { color: "rgba(var(--ep-ink-rgb),0.6)", fontSize: 11 },
-};
-const TICK_STYLE = { fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 11 };
+const METRICS = [
+  { key: "poids", label: "Poids", unit: "kg", decimals: 1, pick: (l: DailyLog) => l.weight_morning },
+  { key: "sommeil", label: "Sommeil", unit: "h", decimals: 1, pick: (l: DailyLog) => l.sleep_hours },
+  { key: "pas", label: "Pas", unit: "", decimals: 0, pick: (l: DailyLog) => l.steps },
+  { key: "kcal", label: "Calories", unit: "kcal", decimals: 0, pick: (l: DailyLog) => l.calories_kcal },
+  { key: "prot", label: "Protéines", unit: "g", decimals: 0, pick: (l: DailyLog) => l.proteins_g },
+] as const;
 
-function capitalize(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-function fmtDay(d: string) {
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(d + "T12:00:00"));
-}
-function fmtShort(d: string) {
-  return capitalize(new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" }).format(new Date(d + "T12:00:00")));
-}
-
-
-// Moyenne mobile 7 jours en plus de la valeur brute — même logique que sur
-// l'onglet Sommeil, pour un langage visuel cohérent dans toute l'app.
-function withRollingAverage(data: { date: string; value: number | null }[], window = 7) {
-  return data.map((d, i) => {
-    const slice = data.slice(Math.max(0, i - window + 1), i + 1).map((x) => x.value).filter((v): v is number => v != null);
-    const avg = slice.length > 0 ? Math.round((slice.reduce((a, b) => a + b, 0) / slice.length) * 10) / 10 : null;
-    return { ...d, avg };
-  });
-}
-
-type RangeKey = "30" | "90" | "all";
-const RANGES: { key: RangeKey; label: string; days?: number }[] = [
+const RANGES = [
   { key: "30", label: "30 jours", days: 30 },
   { key: "90", label: "90 jours", days: 90 },
-  { key: "all", label: "Tout" },
-];
+  { key: "all", label: "Tout", days: 0 },
+] as const;
 
-const thStyle = (align: "left" | "right"): React.CSSProperties => ({ textAlign: align, padding: "8px 8px 6px", fontWeight: 800 });
-const tdStyle = (align: "left" | "right"): React.CSSProperties => ({ textAlign: align, padding: "7px 8px", whiteSpace: "nowrap" });
+const num = (n: number, d: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtDay = (d: string) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(d + "T12:00:00"));
+const fmtWeekday = (d: string) => new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric" }).format(new Date(d + "T12:00:00"));
 
-
-function TrendChart({ title, data, unit, color }: {
-  title: string;
-  data: { date: string; value: number | null }[];
-  unit: string;
-  color: string;
-}) {
-  const t = useT();
-  const hasData = data.some((d) => d.value != null);
-  const chartData = withRollingAverage(data);
-  return (
-    <div className="ep-card" style={{ padding: 16 }}>
-      <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 10px" }}>
-        {title}
-      </p>
-      {hasData ? (
-        <div style={{ height: 150 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(var(--ep-line-rgb),0.1)" vertical={false} />
-              <XAxis dataKey="date" tickFormatter={fmtDay} tick={TICK_STYLE} axisLine={false} tickLine={false} />
-              <YAxis tick={TICK_STYLE} axisLine={false} tickLine={false} width={32} domain={["auto", "auto"]} />
-              <Tooltip
-                {...TOOLTIP_STYLE}
-                formatter={(v, name) => [`${v} ${unit}`, name === "avg" ? "Moyenne 7j" : "Valeur du jour"]}
-              />
-              <Line type="monotone" dataKey="value" stroke="none" dot={{ r: 2.5, fill: color, fillOpacity: 0.6 }} isAnimationActive={false} />
-              <Line type="monotone" dataKey="avg" stroke={color} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      ) : (
-        <p className="text-xs text-(--ep-muted) italic py-8 text-center">{t("Pas encore de données.")}</p>
-      )}
-    </div>
-  );
+function shift(iso: string, delta: number): string {
+  const d = new Date(iso + "T12:00:00");
+  d.setDate(d.getDate() + delta);
+  return d.toISOString().slice(0, 10);
 }
 
+function avg(values: (number | null | undefined)[]): number | null {
+  const v = values.filter((x): x is number => typeof x === "number");
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
 
-// Chaque métrique a sa propre couleur (reprise des TrendChart au dessus,
-// même langage visuel du haut en bas de l'écran) et sa propre icône —
-// retour direct 2026-09-02 : "tout en bas les infos de bilan sont très
-// mal, illisible, c'est moche, c'est le même style partout, difficile de
-// repérer". Avant, tout (poids, pas, sommeil, macros) rendait en gris
-// uniforme minuscule, sans aucun repère visuel pour distinguer une ligne
-// d'une autre au premier coup d'œil.
-const METRIC_STYLE = {
-  poids:     { color: "var(--ep-red)",   Icon: Scale },
-  pas:       { color: "var(--ep-ok)",         Icon: Footprints },
-  sommeil:   { color: "#818cf8",         Icon: Moon },
-  kcal:      { color: "var(--ep-warn)",         Icon: Zap },
-  proteines: { color: "var(--ep-pink)",  Icon: Beef },
-  glucides:  { color: "var(--ep-gold)",  Icon: Wheat },
-  lipides:   { color: "var(--ep-orange)",         Icon: Droplets },
-} as const;
-
-
-
-
-export default function BilanProgressView({
-  logs,
-  exportHref,
-}: {
+export default function BilanProgressView({ logs, exportHref }: {
   logs: DailyLog[];
   /** Lien de téléchargement CSV, omis si non pertinent (ex. vue lecture seule sans export). */
   exportHref?: string;
 }) {
   const t = useT();
-  const [range, setRange] = useState<RangeKey>("30");
-  // MASTERCLASS.md Axe L : new Date().toISOString() rend la date en UTC —
-  // entre minuit et 1h/2h du matin heure de Paris, "today" pointait encore
-  // sur hier et faussait la série (computeLogStreak) juste après minuit.
+  const [range, setRange] = useState<(typeof RANGES)[number]["key"]>("30");
+  const available = METRICS.filter((m) => logs.some((l) => m.pick(l) != null));
+  const [picked, setPicked] = useState<string | null>(null);
   const today = todayInParis();
+  const metric = available.find((m) => m.key === picked) ?? available[0];
 
-  if (logs.length === 0) {
-    return (
-      <div className="ep-card" style={{ textAlign: "center", padding: "40px 20px" }}>
-        <p style={{ color: "var(--ep-muted)", fontSize: 13, margin: 0 }}>
-          {t("Remplis ton bilan du jour ci-dessus pour voir ta progression apparaître ici.")}
-        </p>
-      </div>
-    );
-  }
+  // Rien de noté : le bilan est juste au-dessus, une phrase de plus n'aide pas.
+  if (logs.length === 0 || !metric) return null;
 
   const sorted = [...logs].sort((a, b) => a.log_date.localeCompare(b.log_date));
-  const weeks = groupLogsByWeek(logs);
+  const between = (from: string, to: string) => sorted.filter((l) => l.log_date >= from && l.log_date <= to).map((l) => metric.pick(l));
+  const now = avg(between(shift(today, -6), today));
+  const before = avg(between(shift(today, -13), shift(today, -7)));
+  const delta = now != null && before != null ? Number((now - before).toFixed(metric.decimals)) : null;
 
+  const days = RANGES.find((r) => r.key === range)!.days;
+  const min = days ? shift(today, -days) : "";
+  // Moyenne sur 7 jours : la tendance, sans les hauts et bas d'un jour à l'autre.
+  const data = sorted
+    .map((l, i) => ({ date: l.log_date, value: metric.pick(l) ?? null, avg: avg(sorted.slice(Math.max(0, i - 6), i + 1).map((x) => metric.pick(x))) }))
+    .filter((d) => d.date >= min);
+  const values = data.flatMap((d) => [d.value, d.avg]).filter((v): v is number => v != null);
+  const lo = Math.min(...values), hi = Math.max(...values), pad = (hi - lo || 1) * 0.12;
 
-  const streak = computeLogStreak(logs, today);
-  const cutoff = RANGES.find((r) => r.key === range)?.days;
-  const minDate = cutoff ? new Date(new Date(today + "T12:00:00").getTime() - cutoff * 86400000).toISOString().slice(0, 10) : "";
-  const inRange = (data: { date: string; value: number | null }[]) => (minDate ? data.filter((d) => d.date >= minDate) : data);
-
-  const weightData = sorted.map((l) => ({ date: l.log_date, value: l.weight_morning }));
-  const sleepData = sorted.map((l) => ({ date: l.log_date, value: l.sleep_hours }));
-  const stepsData = sorted.map((l) => ({ date: l.log_date, value: l.steps }));
-  const caloriesData = sorted.map((l) => ({ date: l.log_date, value: l.calories_kcal }));
-
-  // Alerte dette de sommeil, calculée directement sur daily_logs — même
-  // règle que generateInsightsForLatest (lib/biometric-rules.ts, ≥3 nuits
-  // à moins de 6h sur les 4 derniers relevés), mais cette règle "intelligente"
-  // n'existait jusqu'ici que côté biometric_logs (saisie manuelle de Moi >
-  // Sommeil ou sync Oura) : quiconque ne loggue son sommeil QUE via le
-  // bilan quotidien (cas réel confirmé : des nuits à 3,1h et 4,1h déjà
-  // enregistrées) n'était jamais alerté nulle part, malgré des données
-  // réellement alarmantes déjà en base.
+  // Même règle que lib/biometric-rules.ts (3 nuits à moins de 6 h sur les 4
+  // dernières), appliquée au sommeil noté dans le bilan.
   const last4Sleep = sorted.slice(-4).map((l) => l.sleep_hours);
   const shortNights = last4Sleep.filter((h) => h != null && h < 6).length;
-  const sleepDebtWarning = last4Sleep.length >= 3 && shortNights >= 3;
+  const weeks = groupLogsByWeek(logs);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      {sleepDebtWarning && (
-        <div
-          style={{
-            display: "flex", alignItems: "flex-start", gap: 10,
-            background: "rgba(var(--ep-warn-rgb),0.08)", border: "1px solid rgba(var(--ep-warn-rgb),0.25)",
-            borderRadius: 12, padding: "14px 16px",
-          }}
-        >
-          <AlertTriangle size={15} style={{ color: "var(--ep-warn)", flexShrink: 0, marginTop: 1 }} />
-          <p style={{ fontSize: 12.5, color: "var(--ep-ink)", margin: 0, lineHeight: 1.5 }}>
-            <strong>{t("Dette de sommeil")}</strong> : {shortNights}{" "}{t("nuit")}{shortNights > 1 ? "s" : ""}{" "}{t("à moins de 6h sur tes")}{" "}{last4Sleep.length}{" "}{t("derniers bilans. Priorise ton sommeil cette semaine, et parles-en à ton coach si ça dure.")}
-          </p>
+    <div className="ep-stack">
+      <section className="ep-sec">
+        <div className="ep-sec-head"><h2>{t("Ta progression")}</h2>{exportHref && <a href={exportHref}>{t("Exporter")}</a>}</div>
+        {available.length > 1 && (
+          <div className="ep-chips" role="tablist" aria-label={t("Mes chiffres")} style={{ marginBottom: 12 }}>
+            {available.map((m) => (
+              <button key={m.key} type="button" role="tab" aria-selected={m.key === metric.key} className="ep-chip" onClick={() => setPicked(m.key)}>{t(m.label)}</button>
+            ))}
+          </div>
+        )}
+        <div className="ep-tile">
+          <div className="ep-big">
+            <strong>{now != null ? num(now, metric.decimals) : "–"}{metric.unit && <small> {metric.unit}</small>}</strong>
+            <span>
+              {t("Moyenne sur 7 jours")}
+              {delta != null && delta !== 0 && `, ${delta > 0 ? "+" : "−"}${num(Math.abs(delta), metric.decimals)}${metric.unit ? ` ${metric.unit}` : ""} ${t("en une semaine")}`}
+            </span>
+          </div>
+          {values.length > 1 && (
+            <div style={{ height: 190, margin: "20px 0 16px" }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={data} margin={{ top: 6, right: 2, bottom: 0, left: 2 }}>
+                  <XAxis dataKey="date" tickFormatter={fmtDay} tick={{ fill: "var(--ep-muted)", fontSize: 12 }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={60} />
+                  <YAxis hide domain={[lo - pad, hi + pad]} />
+                  <Tooltip
+                    contentStyle={{ backgroundColor: "var(--ep-s3)", border: 0, borderRadius: 14, color: "var(--ep-ink)", fontSize: 14 }}
+                    labelStyle={{ color: "var(--ep-muted)", fontSize: 13 }}
+                    labelFormatter={(d) => fmtDay(String(d))}
+                    formatter={(v, name) => [`${num(Number(v), metric.decimals)} ${metric.unit}`, name === "avg" ? t("Moyenne") : t("Ce jour")]}
+                  />
+                  <Line type="monotone" dataKey="value" stroke="none" dot={{ r: 2.5, fill: "var(--ep-ink)", fillOpacity: 0.28, strokeWidth: 0 }} isAnimationActive={false} />
+                  <Line type="monotone" dataKey="avg" stroke="var(--ep-accent)" strokeWidth={3} strokeLinecap="round" dot={false} connectNulls isAnimationActive={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+          <div className="ep-seg" role="tablist" aria-label={t("Période")}>
+            {RANGES.map((r) => (
+              <button key={r.key} type="button" role="tab" aria-selected={range === r.key} onClick={() => setRange(r.key)}>{t(r.label)}</button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {last4Sleep.length >= 3 && shortNights >= 3 && (
+        <div className="ep-tile ep-tile-row" role="note">
+          <span className="ep-tile-icon"><AlertTriangle size={20} aria-hidden /></span>
+          <span className="ep-tile-text">
+            <strong>{shortNights} {t("nuits à moins de 6 h")}</strong>
+            <small>{t("Priorise ton sommeil cette semaine, et parles-en à ton coach si ça dure.")}</small>
+          </span>
         </div>
       )}
 
-      {/* Courbes : le poids en grand avec sa période au choix, les autres en grille */}
-      <div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, gap: 12, flexWrap: "wrap" }}>
-          <div role="tablist" aria-label={t("Période")} style={{ display: "inline-flex", gap: 4 }}>
-            {RANGES.map((r) => (
-              <button
-                key={r.key}
-                type="button"
-                role="tab"
-                aria-selected={range === r.key}
-                onClick={() => setRange(r.key)}
-                style={{
-                  padding: "6px 12px", borderRadius: 99, fontSize: 11.5, fontWeight: 800, cursor: "pointer",
-                  border: `1px solid ${range === r.key ? "rgba(var(--ep-accent-rgb),0.6)" : "rgba(var(--ep-ink-rgb),0.1)"}`,
-                  background: range === r.key ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent",
-                  color: range === r.key ? "var(--ep-accent-hi2)" : "var(--ep-muted)",
-                }}
-              >
-                {t(r.label)}
-              </button>
-            ))}
-          </div>
-          {exportHref && (
-            <a
-              href={exportHref}
-              style={{
-                display: "inline-flex", alignItems: "center", gap: 6,
-                fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase",
-                color: "var(--ep-ink)", textDecoration: "none",
-                background: "rgba(var(--ep-line-rgb),0.2)", border: "1px solid rgba(var(--ep-line-rgb),0.3)",
-                borderRadius: 8, padding: "7px 12px",
-              }}
-            >
-              <Download size={12} />{" "}{t("Export CSV")}
-            </a>
-          )}
-        </div>
-        <TrendChart title={t("Évolution du poids")} data={inRange(weightData)} unit="kg" color="var(--ep-accent)" />
-      </div>
-
-      <div className="grid sm:grid-cols-3 gap-3">
-        <TrendChart title={t("Sommeil")} data={inRange(sleepData)} unit="h" color="#818cf8" />
-        <TrendChart title={t("Pas")} data={inRange(stepsData)} unit="" color="var(--ep-ok)" />
-        <TrendChart title={t("Calories")} data={inRange(caloriesData)} unit="kcal" color="var(--ep-warn)" />
-      </div>
-
-      {/* Détail semaine par semaine : la plus récente ouverte, un tableau compact par semaine */}
-      <div>
-        <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", margin: "0 0 10px" }}>
-          {t("Détail par semaine")}
-        </p>
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {weeks.map(({ weekStart, logs: wLogs, averages }, idx) => (
-            <details key={weekStart} className="ep-card" style={{ padding: 0 }}>
-              <summary style={{ listStyle: "none", cursor: "pointer", padding: "11px 14px", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 12, fontWeight: 900, color: "var(--ep-ink)" }}>
-                  {t("Semaine du")}{" "}{fmtShort(weekStart)}
-                  {streak > 0 && idx === 0 && <Flame size={11} style={{ display: "inline", marginLeft: 5, verticalAlign: -1, color: "var(--ep-gold)" }} />}
+      <section className="ep-sec">
+        <div className="ep-sec-head"><h2>{t("Semaine par semaine")}</h2></div>
+        <div className="ep-group">
+          {weeks.map(({ weekStart, logs: wLogs, averages }) => (
+            <details key={weekStart} className="ep-week-row ep-home-details">
+              <summary>
+                <span className="ep-group-text">
+                  <strong>{fmtDay(weekStart)}</strong>
+                  <small>
+                    {[
+                      averages.steps != null && `${num(Math.round(averages.steps), 0)} ${t("pas")}`,
+                      averages.sleep_hours != null && `${num(averages.sleep_hours, 1)} h ${t("de sommeil")}`,
+                    ].filter(Boolean).join(", ") || `${wLogs.length} ${wLogs.length > 1 ? t("bilans") : t("bilan")}`}
+                  </small>
                 </span>
-                <span style={{ flex: 1, minWidth: 0, display: "flex", gap: 12, flexWrap: "wrap", fontSize: 11.5, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.6)" }}>
-                  {averages.weight != null && <span>{averages.weight} kg</span>}
-                  {averages.calories_kcal != null && <span>{Math.round(averages.calories_kcal)} kcal</span>}
-                  {averages.proteins_g != null && <span>{Math.round(averages.proteins_g)} g P</span>}
-                  {averages.steps != null && <span>{Math.round(averages.steps).toLocaleString("fr-FR")} {t("pas")}</span>}
-                  {averages.sleep_hours != null && <span>{averages.sleep_hours} h</span>}
-                </span>
-                <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 700 }}>{wLogs.length} {t("jour")}{wLogs.length > 1 ? "s" : ""}</span>
+                {averages.weight != null && <span className="ep-group-side">{num(averages.weight, 1)} kg</span>}
+                <ChevronDown size={18} className="ep-tile-chev" aria-hidden />
               </summary>
-              <div style={{ overflowX: "auto", padding: "0 6px 8px" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, fontVariantNumeric: "tabular-nums" }}>
-                  <thead>
-                    <tr style={{ color: "var(--ep-muted)", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                      <th style={thStyle("left")}>{t("Jour")}</th>
-                      <th style={thStyle("right")}>{t("Poids")}</th>
-                      <th style={thStyle("right")}>{t("Kcal")}</th>
-                      <th style={thStyle("right")}>{t("Prot.")}</th>
-                      <th style={thStyle("right")}>{t("Pas")}</th>
-                      <th style={thStyle("right")}>{t("Sommeil")}</th>
-                    </tr>
-                  </thead>
+              <div className="ep-table">
+                <table>
+                  <thead><tr><th>{t("Jour")}</th><th>{t("Poids")}</th><th>{t("Kcal")}</th><th>{t("Pas")}</th><th>{t("Sommeil")}</th></tr></thead>
                   <tbody>
                     {wLogs.map((log) => (
-                      <tr key={log.id} style={{ borderTop: "1px solid rgba(var(--ep-line-rgb),0.1)" }}>
-                        <td style={tdStyle("left")}>
-                          <span style={{ fontWeight: 800 }}>{fmtShort(log.log_date)}</span>
-                          {log.training_name && <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)", fontWeight: 600 }}>{log.training_name}</span>}
-                        </td>
-                        <td style={tdStyle("right")}>{log.weight_morning != null ? `${log.weight_morning} kg` : "–"}</td>
-                        <td style={tdStyle("right")}>{log.calories_kcal != null ? log.calories_kcal : "–"}</td>
-                        <td style={tdStyle("right")}>{log.proteins_g != null ? `${log.proteins_g} g` : "–"}</td>
-                        <td style={tdStyle("right")}>{log.steps != null ? log.steps.toLocaleString("fr-FR") : "–"}</td>
-                        <td style={tdStyle("right")}>{log.sleep_hours != null ? `${log.sleep_hours} h` : "–"}</td>
+                      <tr key={log.id}>
+                        <td>{fmtWeekday(log.log_date)}</td>
+                        <td>{log.weight_morning != null ? num(log.weight_morning, 1) : "–"}</td>
+                        <td>{log.calories_kcal ?? "–"}</td>
+                        <td>{log.steps != null ? num(log.steps, 0) : "–"}</td>
+                        <td>{log.sleep_hours != null ? `${num(log.sleep_hours, 1)} h` : "–"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -281,7 +169,7 @@ export default function BilanProgressView({
             </details>
           ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -302,7 +302,7 @@ export function BulkVideoImport({
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 5, minWidth: 0 }}>
                     <span
                       style={{
-                        fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase",
+                        fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase",
                         color: st.color, background: st.bg, borderRadius: 20, padding: "2px 8px", flexShrink: 0,
                       }}
                     >

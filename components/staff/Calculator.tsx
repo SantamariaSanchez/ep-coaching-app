@@ -21,7 +21,7 @@ function Out({ label, value, tone }: { label: string; value: string; tone?: "goo
   return (
     <div className="ep-card" style={{ padding: "12px 14px" }}>
       <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 4px" }}>{label}</p>
-      <p style={{ fontSize: 19, fontWeight: 900, margin: 0, color: tone === "good" ? "var(--ep-ok)" : tone === "bad" ? "var(--ep-bad)" : "var(--ep-ink)" }}>{value}</p>
+      <p style={{ fontSize: 19, fontWeight: 700, margin: 0, color: tone === "good" ? "var(--ep-ok)" : tone === "bad" ? "var(--ep-bad)" : "var(--ep-ink)" }}>{value}</p>
     </div>
   );
 }

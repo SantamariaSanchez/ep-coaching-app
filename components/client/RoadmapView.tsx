@@ -91,7 +91,7 @@ export default function RoadmapView({
     return (
       <div style={{ padding: "32px 20px", maxWidth: 700, margin: "0 auto", textAlign: "center" }}>
         <MapPin size={40} style={{ color: "rgba(var(--ep-accent-rgb),0.3)", margin: "0 auto 16px" }} strokeWidth={1.5} />
-        <h1 style={{ fontSize: 22, fontWeight: 800, color: "var(--ep-ink)", letterSpacing: "-0.02em", marginBottom: 8 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--ep-ink)", letterSpacing: "-0.02em", marginBottom: 8 }}>
           {t("Road Map non configurée")}
         </h1>
         <p style={{ fontSize: 13, color: "var(--ep-muted)" }}>

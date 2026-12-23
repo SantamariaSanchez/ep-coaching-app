@@ -1,15 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Search, Lock } from "lucide-react";
-import { COVERS, COVER_INK } from "@/lib/ep-covers";
+import { ChevronRight, Lock, Search } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { COACH_SIDEBAR, CLIENT_SIDEBAR, ADMIN_SIDEBAR_ITEMS, type SidebarGroup } from "@/components/ui/DashboardNav";
 
-// Onglet « Plus » (navigation téléphone, 2026-09-30) : tout ce qui n'a pas
-// son propre onglet, rangé par rubrique, avec la recherche en tête.
-// 10/12/2026 : grille de tuiles façon Canva / écran d'accueil, icônes sur
-// les dégradés de la charte au lieu d'une liste de réglages.
+// Onglet « Plus » (navigation téléphone) : tout ce qui n'a pas son propre
+// onglet, en listes groupées façon Réglages d'iOS, avec la recherche en tête.
 
 const COACH_GROUPS = ["Mes notes", "Bibliothèque", "Science", "Communauté", "Compte"];
 const CLIENT_GROUPS = ["Mes notes", "Contenu", "Science", "Communauté", "Compte"];
@@ -20,50 +17,48 @@ export default function PlusMenu({ space, hidden, isFounder, isFreeTier }: { spa
   const hiddenSet = new Set(hidden);
   const source = space === "coach" ? COACH_SIDEBAR : CLIENT_SIDEBAR;
   const wanted = space === "coach" ? COACH_GROUPS : CLIENT_GROUPS;
-  const groups: SidebarGroup[] = [
+  const found: SidebarGroup[] = [
     ...(space === "coach" && isFounder ? [{ group: "Administration", items: ADMIN_SIDEBAR_ITEMS }] : []),
     ...wanted.map((name) => source.find((g) => g.group === name)).filter((g): g is SidebarGroup => !!g),
   ]
     .map((g) => ({ ...g, items: g.items.filter((i) => !hiddenSet.has(i.segment)) }))
     .filter((g) => g.items.length > 0);
+  // Une rubrique d'une seule ligne n'a pas besoin de titre : elle rejoint la suivante.
+  const groups: SidebarGroup[] = [];
+  let pending: SidebarGroup["items"] = [];
+  for (const g of found) {
+    if (g.items.length === 1 && g !== found[found.length - 1]) { pending = [...pending, ...g.items]; continue; }
+    groups.push({ ...g, items: [...pending, ...g.items] });
+    pending = [];
+  }
 
   return (
-    <div className="page-transition" style={{ padding: "24px 16px 110px", maxWidth: 720, margin: "0 auto" }}>
-      <h1 className="sr-only">{t("Plus")}</h1>
+    <div className="page-transition" style={{ padding: "20px 16px 110px", maxWidth: 720, margin: "0 auto" }}>
+      <h1 className="ep-title-xl" style={{ marginBottom: 20 }}>{t("Plus")}</h1>
 
-      <button
-        type="button"
-        onClick={() => window.dispatchEvent(new Event("ep:open-search"))}
-        className="ep-card"
-        style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "13px 14px", marginBottom: 20, cursor: "pointer", color: "var(--ep-muted)", fontSize: 14, textAlign: "left" }}
-      >
-        <Search size={17} /> {space === "coach" ? t("Rechercher une page, un client, une info...") : t("Rechercher dans l'appli")}
+      <button type="button" onClick={() => window.dispatchEvent(new Event("ep:open-search"))} className="ep-searchbar">
+        <Search size={19} aria-hidden /> {t("Rechercher")}
       </button>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        {groups.map((g, gi) => (
-          <section key={g.group}>
-            <p className="ep-label" style={{ margin: "0 0 8px 2px" }}>{t(g.group)}</p>
-            <div className="ep-app-grid">
-              {g.items.map((item, idx) => {
-                const Icon = item.icon;
-                const href = item.href ?? (item.segment ? `${base}/${item.segment}` : base);
-                const locked = item.locked || (item.freeLocked && isFreeTier);
-                const k = (gi + idx) % COVERS.length;
-                return (
-                  <Link key={href} href={href} className="ep-app-tile">
-                    <span className="ep-app-icon" style={{ background: COVERS[k], color: COVER_INK[k] }} aria-hidden>
-                      <Icon size={20} strokeWidth={2.2} />
-                      {locked && <span className="ep-app-lock"><Lock size={9} strokeWidth={3} /></span>}
-                    </span>
-                    <span className="ep-app-label">{t(item.label)}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-        ))}
-      </div>
+      {groups.map((g) => (
+        <section key={g.group} className="ep-sec" style={{ marginTop: 32 }}>
+          <div className="ep-sec-head"><h2>{t(g.group)}</h2></div>
+          <div className="ep-group">
+            {g.items.map((item) => {
+              const Icon = item.icon;
+              const href = item.href ?? (item.segment ? `${base}/${item.segment}` : base);
+              const locked = item.locked || (item.freeLocked && isFreeTier);
+              return (
+                <Link key={href} href={href} className="ep-group-row">
+                  <Icon size={20} strokeWidth={1.9} className="ep-group-icon" aria-hidden />
+                  <span className="ep-group-text"><strong>{t(item.label)}</strong></span>
+                  {locked ? <Lock size={16} className="ep-tile-chev" aria-label={t("Réservé au coaching")} /> : <ChevronRight size={18} className="ep-tile-chev" aria-hidden />}
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

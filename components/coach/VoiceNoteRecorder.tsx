@@ -122,7 +122,7 @@ export default function VoiceNoteRecorder({ onSend }: { onSend: (blob: Blob) => 
 
   const pill: React.CSSProperties = {
     display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6,
-    minHeight: 40, padding: "0 14px", borderRadius: 999, fontSize: 12, fontWeight: 800, cursor: "pointer",
+    minHeight: 40, padding: "0 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: "pointer",
   };
 
   return (

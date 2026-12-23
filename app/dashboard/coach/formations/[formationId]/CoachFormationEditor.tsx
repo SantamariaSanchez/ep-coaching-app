@@ -432,7 +432,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
           <EditableTitle
             value={formation.title}
             onSave={renameFormation}
-            textStyle={{ fontSize: 16, fontWeight: 800, color: "var(--ep-ink)", letterSpacing: "-0.02em" }}
+            textStyle={{ fontSize: 16, fontWeight: 700, color: "var(--ep-ink)", letterSpacing: "-0.02em" }}
           />
         </div>
 
@@ -533,7 +533,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                 <EditableTitle
                   value={mod.title}
                   onSave={(title) => renameModule(mod.id, title)}
-                  textStyle={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", letterSpacing: "-0.02em" }}
+                  textStyle={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", letterSpacing: "-0.02em" }}
                 />
                 <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 600, flexShrink: 0 }}>
                   ({mod.sections.length}{" "}{t("module")}{mod.sections.length !== 1 ? "s" : ""} · {totalLessons}{" "}{t("vidéo")}{totalLessons !== 1 ? "s" : ""})

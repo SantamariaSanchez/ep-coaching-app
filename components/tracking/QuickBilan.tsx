@@ -50,15 +50,19 @@ export interface QuickBilanProps {
   allowQuick?: boolean;
   /** Message affiché une fois le bilan complet. */
   doneNote?: string | null;
+  /** Accueil : replié sur une ligne, s'ouvre d'un tap. */
+  collapsible?: boolean;
+  /** Sous les champs une fois ouvert (lien vers le bilan complet). */
+  footer?: React.ReactNode;
 }
 
 const chipBase: React.CSSProperties = {
-  minHeight: 44, borderRadius: 12, fontSize: 13, fontWeight: 800, cursor: "pointer",
-  border: "1px solid rgba(var(--ep-line-rgb),0.3)", background: "rgba(var(--ep-shade-rgb),0.3)", color: "rgba(var(--ep-ink-rgb),0.7)",
+  minHeight: 48, borderRadius: 14, fontSize: 15, fontWeight: 600, cursor: "pointer",
+  border: "1px solid transparent", background: "var(--ep-field)", color: "var(--ep-ink)",
   display: "flex", alignItems: "center", justifyContent: "center", padding: "0 8px", flex: 1,
 };
 const chipOn: React.CSSProperties = { background: "var(--ep-accent)", borderColor: "var(--ep-accent)", color: "var(--ep-on-accent)" };
-const labelStyle: React.CSSProperties = { fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 6px" };
+const labelStyle: React.CSSProperties = { fontSize: 14, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 8px" };
 
 function Chips<T extends string | number>({ value, options, onPick, label }: { value: T | null; options: { v: T; label: string }[]; onPick: (v: T) => void; label: string }) {
   return (
@@ -125,9 +129,9 @@ function NumberInput({
             onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
             aria-invalid={invalid}
             style={{
-              width: "100%", minHeight: 48, borderRadius: 12, textAlign: "center", fontSize: 22, fontWeight: 900,
-              fontVariantNumeric: "tabular-nums", color: "var(--ep-ink)", background: "rgba(var(--ep-shade-rgb),0.3)",
-              border: `1px solid ${invalid ? "var(--ep-bad)" : "rgba(var(--ep-line-rgb),0.3)"}`, padding: unit ? "0 34px 0 8px" : "0 8px",
+              width: "100%", minHeight: 48, borderRadius: 14, textAlign: "center", fontSize: 20, fontWeight: 700,
+              fontVariantNumeric: "tabular-nums", color: "var(--ep-ink)", background: "var(--ep-field)",
+              border: `1px solid ${invalid ? "var(--ep-bad)" : "transparent"}`, padding: unit ? "0 34px 0 8px" : "0 8px",
             }}
           />
           {unit && <span aria-hidden style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 13, fontWeight: 700, color: "var(--ep-muted)", pointerEvents: "none" }}>{unit}</span>}
@@ -135,7 +139,7 @@ function NumberInput({
         <button type="button" onClick={() => bump(step)} aria-label={`${label} +`} style={{ ...chipBase, flex: "0 0 48px", minHeight: 48 }}><Plus size={18} /></button>
       </div>
       {value == null && suggestion != null && (
-        <button type="button" onClick={() => onChange(suggestion)} style={{ marginTop: 6, background: "none", border: "none", padding: "4px 0", minHeight: 32, cursor: "pointer", fontSize: 12, fontWeight: 800, color: "var(--ep-accent)" }}>
+        <button type="button" onClick={() => onChange(suggestion)} style={{ marginTop: 6, background: "none", border: "none", padding: "4px 0", minHeight: 32, cursor: "pointer", fontSize: 13, fontWeight: 600, color: "var(--ep-accent)" }}>
           {t("Reprendre")} {format(suggestion)}{unit ? ` ${unit}` : ""}
         </button>
       )}
@@ -266,8 +270,7 @@ export default function QuickBilan(props: QuickBilanProps) {
           return (
             <Row key={f} label={t("Poids")}>
               <button type="button" onClick={() => setWeighAnyway(true)} style={{ ...chipBase, flex: "none", width: "100%", minHeight: 44, fontWeight: 700 }}>
-                {props.nextWeighLabel ? `${t("Pas de pesée aujourd'hui, prochaine :")} ${props.nextWeighLabel}` : t("Pas de pesée aujourd'hui")}
-                {" · "}{t("Me peser quand même")}
+                {props.nextWeighLabel ? `${t("Prochaine pesée")} ${props.nextWeighLabel}` : t("Pas de pesée aujourd'hui")}
               </button>
             </Row>
           );
@@ -378,24 +381,30 @@ export default function QuickBilan(props: QuickBilanProps) {
     }
   };
 
+  const [openHere, setOpenHere] = useState(false);
+  const open = !props.collapsible || openHere;
   const message = props.tone === "encourageant" ? t("C'est noté pour aujourd'hui.") : props.doneNote ?? t("Bilan du jour terminé.");
-  const saveLabel = dirty ? (complete ? t("Enregistrer le bilan") : t("Enregistrer pour l'instant"))
-    : status === "saved" ? t("Enregistré") : t("Rien à enregistrer");
+  const saveLabel = complete ? t("Enregistrer le bilan") : t("Enregistrer");
+  const left = required.length - doneCount;
 
   return (
-    <section className="ep-card" aria-label={t("Bilan du jour")} style={{ padding: "14px 14px 12px" }}>
+    <section className="ep-tile ep-bilan" aria-label={t("Bilan du jour")}>
       <BilanRing done={doneCount} total={required.length} complete={complete}
         title={t("Bilan du jour")}
-        sub={status === "error" ? t("Non enregistré") : complete ? t("Tout est rempli") : `${required.length - doneCount} ${t("info(s) à remplir")}`}
-        warn={status === "error"} />
+        sub={status === "error" ? t("Non enregistré") : complete ? (status === "saved" ? t("Enregistré") : t("Tout est rempli")) : left > 1 ? `${left} ${t("infos à remplir")}` : t("Une info à remplir")}
+        warn={status === "error"}
+        toggle={props.collapsible ? { open: openHere, onToggle: () => setOpenHere((o) => !o) } : null} />
+
+      {open && (
+      <div className="ep-bilan-body">
 
       {savedComplete && !dirty && (
-        <p style={{ margin: "0 0 12px", fontSize: 13, fontWeight: 700, color: "var(--ep-ok)", display: "flex", alignItems: "center", gap: 6 }}>
-          <Check size={15} strokeWidth={3} /> {message}
+        <p style={{ margin: "0 0 16px", fontSize: 14, fontWeight: 600, color: "var(--ep-ok)", display: "flex", alignItems: "center", gap: 6 }}>
+          <Check size={16} strokeWidth={3} aria-hidden /> {message}
         </p>
       )}
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>{primary.map(row)}</div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>{primary.map(row)}</div>
 
       {props.hasPlan && (
         <div style={{ marginTop: 14 }}>
@@ -415,63 +424,64 @@ export default function QuickBilan(props: QuickBilanProps) {
       {(details.length > 0 || props.allowQuick) && (
         <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
           {props.allowQuick && (
-            <button type="button" onClick={toggleQuick} style={{ background: "none", border: "none", textAlign: "left", fontSize: 12, fontWeight: 800, color: "var(--ep-accent)", cursor: "pointer", minHeight: 36, padding: 0 }}>
+            <button type="button" onClick={toggleQuick} style={{ background: "none", border: "none", textAlign: "left", fontSize: 12, fontWeight: 700, color: "var(--ep-accent)", cursor: "pointer", minHeight: 36, padding: 0 }}>
               {quick ? t("Afficher tout le bilan") : t("Version rapide : 3 infos")}
             </button>
           )}
           {details.length > 0 && (
             <details>
-              <summary style={{ listStyle: "none", cursor: "pointer", minHeight: 36, display: "flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 800, color: "var(--ep-muted)" }}>
+              <summary style={{ listStyle: "none", cursor: "pointer", minHeight: 36, display: "flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 700, color: "var(--ep-muted)" }}>
                 {t("Plus de détails")} <ChevronDown size={14} />
               </summary>
-              <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 10 }}>{details.map(row)}</div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: 10 }}>{details.map(row)}</div>
             </details>
           )}
         </div>
       )}
 
-      <button
-        type="button" onClick={() => void save()} disabled={!dirty}
-        style={{
-          marginTop: 14, width: "100%", minHeight: 50, borderRadius: 14, fontSize: 15, fontWeight: 900, cursor: dirty ? "pointer" : "default",
-          display: "flex", alignItems: "center", justifyContent: "center", gap: 8, transition: "background .2s ease, color .2s ease",
-          ...(dirty
-            ? { background: "var(--ep-accent)", color: "var(--ep-on-accent)", border: "1px solid var(--ep-accent)" }
-            : { background: "rgba(var(--ep-ink-rgb),0.05)", color: status === "saved" ? "var(--ep-ok)" : "var(--ep-muted)", border: "1px dashed rgba(var(--ep-line-rgb),0.35)" }),
-        }}
-      >
-        {!dirty && status === "saved" && <Check size={17} strokeWidth={3} />}
-        {saveLabel}
-      </button>
+      {/* Le bouton n'existe que s'il y a quelque chose à envoyer. */}
+      {dirty && (
+        <button type="button" onClick={() => void save()} className="ep-btn-primary ep-fade-in" style={{ marginTop: 20, width: "100%", minHeight: 52 }}>
+          {saveLabel}
+        </button>
+      )}
       <p aria-live="polite" style={{ margin: errorText ? "6px 0 0" : 0, fontSize: 12, fontWeight: 700, color: "var(--ep-bad)", textAlign: "center" }}>
         {status === "error" ? errorText ?? t("Erreur, réessaie") : ""}
       </p>
+      {props.footer}
+      </div>
+      )}
     </section>
   );
 }
 
 // Anneau de progression façon Apple Fitness : le chiffre se lit d'un coup d'œil.
-function BilanRing({ done, total, complete, title, sub, warn }: { done: number; total: number; complete: boolean; title: string; sub: string; warn: boolean }) {
-  const r = 26, c = 2 * Math.PI * r;
+function BilanRing({ done, total, complete, title, sub, warn, toggle }: {
+  done: number; total: number; complete: boolean; title: string; sub: string; warn: boolean;
+  toggle: { open: boolean; onToggle: () => void } | null;
+}) {
+  const r = 19, c = 2 * Math.PI * r;
   const pct = total ? Math.min(1, done / total) : 0;
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
-      <div style={{ position: "relative", width: 64, height: 64, flexShrink: 0 }}>
-        <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden style={{ transform: "rotate(-90deg)" }}>
-          <circle cx="32" cy="32" r={r} fill="none" stroke="rgba(var(--ep-ink-rgb),0.08)" strokeWidth="7" />
-          <circle cx="32" cy="32" r={r} fill="none" stroke={complete ? "var(--ep-ok)" : "var(--ep-accent)"} strokeWidth="7" strokeLinecap="round"
-            strokeDasharray={c} strokeDashoffset={c * (1 - pct)} style={{ transition: "stroke-dashoffset .5s cubic-bezier(.2,.8,.2,1), stroke .3s" }} />
+  const inner = (
+    <>
+      <span className="ep-ring" aria-hidden>
+        <svg width="44" height="44" viewBox="0 0 44 44">
+          <circle cx="22" cy="22" r={r} fill="none" stroke="rgba(var(--ep-ink-rgb),0.12)" strokeWidth="5" />
+          {pct > 0 && <circle cx="22" cy="22" r={r} fill="none" stroke={complete ? "var(--ep-ok)" : "var(--ep-accent)"} strokeWidth="5" strokeLinecap="round"
+            strokeDasharray={c} strokeDashoffset={c * (1 - pct)} style={{ transition: "stroke-dashoffset .5s var(--ep-ease-out), stroke .3s" }} />}
         </svg>
-        <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontFamily: "var(--font-montserrat), Montserrat, sans-serif", fontWeight: 900, fontStyle: "italic", fontSize: 17, letterSpacing: "-0.03em", color: "var(--ep-strong)" }}>
-          {complete ? <Check size={22} strokeWidth={3} color="var(--ep-ok)" /> : <span>{done}<span style={{ opacity: 0.4, fontSize: 12 }}>/{total}</span></span>}
-        </div>
-      </div>
-      <div style={{ minWidth: 0 }}>
-        <p style={{ margin: 0, fontFamily: "var(--font-montserrat), Montserrat, sans-serif", fontWeight: 800, fontStyle: "italic", fontSize: 19, letterSpacing: "-0.02em", color: "var(--ep-strong)" }}>{title}</p>
-        <p style={{ margin: "2px 0 0", fontSize: 12.5, fontWeight: 700, color: warn ? "var(--ep-warn, #d97706)" : "var(--ep-muted)" }}>{sub}</p>
-      </div>
-    </div>
+        {complete ? <Check size={18} strokeWidth={3} color="var(--ep-ok)" /> : <b>{done}</b>}
+      </span>
+      <span className="ep-tile-text">
+        <strong>{title}</strong>
+        <small data-urgent={warn || undefined}>{sub}</small>
+      </span>
+      {toggle && <ChevronDown size={20} className="ep-tile-chev" style={{ transform: toggle.open ? "rotate(180deg)" : "none", transition: "transform .25s var(--ep-ease-out)" }} aria-hidden />}
+    </>
   );
+  return toggle
+    ? <button type="button" className="ep-bilan-head" aria-expanded={toggle.open} onClick={toggle.onToggle}>{inner}</button>
+    : <div className="ep-bilan-head">{inner}</div>;
 }
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
@@ -479,14 +489,14 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
     <div>
       <p style={labelStyle}>{label}</p>
       {children}
-      {hint && <p style={{ margin: "5px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>{hint}</p>}
+      {hint && <p style={{ margin: "5px 0 0", fontSize: 13, color: "var(--ep-muted)" }}>{hint}</p>}
     </div>
   );
 }
 
 function Scale({ low, high }: { low: string; high: string }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--ep-muted)", marginTop: 3 }}>
+    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "var(--ep-muted)", marginTop: 6 }}>
       <span>{low}</span><span>{high}</span>
     </div>
   );
@@ -494,21 +504,21 @@ function Scale({ low, high }: { low: string; high: string }) {
 
 function TimeField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
-    <label style={{ flex: 1, fontSize: 11, color: "var(--ep-muted)" }}>
+    <label style={{ flex: 1, fontSize: 13, color: "var(--ep-muted)" }}>
       {label}
-      <input type="time" defaultValue={value} onChange={(e) => onChange(e.target.value)} style={{ ...chipBase, width: "100%", marginTop: 3, fontSize: 15 }} />
+      <input type="time" defaultValue={value} onChange={(e) => onChange(e.target.value)} style={{ ...chipBase, width: "100%", marginTop: 6, fontSize: 16 }} />
     </label>
   );
 }
 
 function NumField({ label, value, min, max, onChange }: { label: string; value: number | null; min: number; max: number; onChange: (v: number | null) => void }) {
   return (
-    <label style={{ flex: 1, fontSize: 11, color: "var(--ep-muted)" }}>
+    <label style={{ flex: 1, fontSize: 13, color: "var(--ep-muted)" }}>
       {label}
       <input
         type="number" inputMode="numeric" defaultValue={value ?? ""} min={min} max={max}
         onChange={(e) => { const raw = e.target.value; if (!raw) { onChange(null); return; } const n = Number(raw); if (n >= min && n <= max) onChange(n); }}
-        style={{ ...chipBase, width: "100%", marginTop: 3, fontSize: 15 }}
+        style={{ ...chipBase, width: "100%", marginTop: 6, fontSize: 16 }}
       />
     </label>
   );

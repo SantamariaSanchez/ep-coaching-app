@@ -32,7 +32,7 @@ function StatCard({ label, value, sub, color = "var(--ep-ink)" }: { label: strin
   return (
     <div className="ep-card" style={{ padding: "14px 16px" }}>
       <p className="ep-label" style={{ marginBottom: 4 }}>{label}</p>
-      <p style={{ fontSize: 20, fontWeight: 900, color, margin: 0 }}>{value}</p>
+      <p style={{ fontSize: 20, fontWeight: 700, color, margin: 0 }}>{value}</p>
       {sub && <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "3px 0 0" }}>{sub}</p>}
     </div>
   );
@@ -132,9 +132,9 @@ export default async function CoachFinancePage() {
       <div className="ep-card" style={{ padding: "14px 16px", marginBottom: 24, display: "flex", alignItems: "center", gap: 12 }}>
         <div style={{ flex: 1 }}>
           <p className="ep-label" style={{ marginBottom: 4 }}>{t("Activations ce mois-ci")}</p>
-          <p style={{ fontSize: 20, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>{activationsThisMonth}</p>
+          <p style={{ fontSize: 20, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{activationsThisMonth}</p>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 4, color: trendColor, fontSize: 12, fontWeight: 800 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 4, color: trendColor, fontSize: 12, fontWeight: 700 }}>
           <TrendIcon size={13} strokeWidth={2.5} />
           {activationsDelta === 0 ? t("stable") : `${activationsDelta > 0 ? "+" : ""}${activationsDelta} vs mois dernier`}
         </div>
@@ -156,11 +156,11 @@ export default async function CoachFinancePage() {
                 style={{ padding: "12px 16px" }}
               >
                 <div style={{ minWidth: 0 }}>
-                  <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>{coach.full_name ?? t("Sans nom")}</p>
+                  <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>{coach.full_name ?? t("Sans nom")}</p>
                   <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>{coach.email}</p>
                 </div>
                 <span style={{
-                  fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em",
+                  fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em",
                   color: daysLeft <= 2 ? "var(--ep-accent)" : "var(--ep-yellow)",
                   border: `1px solid ${withAlpha(daysLeft <= 2 ? "var(--ep-accent)" : "var(--ep-yellow)", "55")}`, borderRadius: 999, padding: "3px 9px",
                   flexShrink: 0,
@@ -190,15 +190,15 @@ export default async function CoachFinancePage() {
             <div className="grid grid-cols-3 gap-3">
               <div>
                 <p className="ep-label" style={{ marginBottom: 2 }}>{t("Actifs")}</p>
-                <p style={{ fontSize: 15, fontWeight: 800, color: "var(--ep-ok)", margin: 0 }}>{coachesActive}</p>
+                <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ok)", margin: 0 }}>{coachesActive}</p>
               </div>
               <div>
                 <p className="ep-label" style={{ marginBottom: 2 }}>{t("En essai")}</p>
-                <p style={{ fontSize: 15, fontWeight: 800, color: "var(--ep-yellow)", margin: 0 }}>{coachesTrialing}</p>
+                <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-yellow)", margin: 0 }}>{coachesTrialing}</p>
               </div>
               <div>
                 <p className="ep-label" style={{ marginBottom: 2 }}>{t("Total inscrits")}</p>
-                <p style={{ fontSize: 15, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>{coaches.length}</p>
+                <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{coaches.length}</p>
               </div>
             </div>
           )}
@@ -220,11 +220,11 @@ export default async function CoachFinancePage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <p className="ep-label" style={{ marginBottom: 2 }}>{t("Via Stripe")}</p>
-                <p style={{ fontSize: 15, fontWeight: 800, color: "var(--ep-ok)", margin: 0 }}>{clientsWithStripe}</p>
+                <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ok)", margin: 0 }}>{clientsWithStripe}</p>
               </div>
               <div>
                 <p className="ep-label" style={{ marginBottom: 2 }}>{t("Activés manuellement")}</p>
-                <p style={{ fontSize: 15, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>{clientsManual}</p>
+                <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{clientsManual}</p>
               </div>
             </div>
           )}

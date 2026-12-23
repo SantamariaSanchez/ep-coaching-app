@@ -44,7 +44,7 @@ export default function ClientVoiceCard({ themes, total, days, reasons = [] }: {
         <div role="dialog" aria-modal="true" onClick={() => setOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 80, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
           <section className="ep-card" onClick={(e) => e.stopPropagation()} style={{ padding: 16, width: "100%", maxWidth: 560, maxHeight: "85vh", overflowY: "auto", borderRadius: "18px 18px 0 0" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontSize: 15, fontWeight: 900 }}>{t("Ce que tes clientes te demandent")}</span>
+              <span style={{ fontSize: 15, fontWeight: 700 }}>{t("Ce que tes clientes te demandent")}</span>
               <button type="button" onClick={() => setOpen(false)} aria-label={t("Fermer")} style={{ background: "none", border: "none", color: "var(--ep-ink)", cursor: "pointer", padding: 6 }}><ChevronDown size={18} /></button>
             </div>
             <p style={{ margin: "6px 0 12px", fontSize: 12.5, opacity: 0.75 }}>
@@ -57,7 +57,7 @@ export default function ClientVoiceCard({ themes, total, days, reasons = [] }: {
                 <div key={theme.id} style={{ borderRadius: 12, border: "1px solid rgba(var(--ep-ink-rgb),0.1)", padding: 12 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 14, fontWeight: 800 }}>{t(theme.label)} <span style={{ fontSize: 12, fontWeight: 600, opacity: 0.6 }}>· {theme.count}</span></div>
+                      <div style={{ fontSize: 14, fontWeight: 700 }}>{t(theme.label)} <span style={{ fontSize: 12, fontWeight: 600, opacity: 0.6 }}>· {theme.count}</span></div>
                       <div style={{ fontSize: 12.5, opacity: 0.75, marginTop: 2 }}>{t(theme.angle)}</div>
                     </div>
                     <button
@@ -82,7 +82,7 @@ export default function ClientVoiceCard({ themes, total, days, reasons = [] }: {
             </div>
             {reasons.length > 0 && (
               <div style={{ marginTop: 14 }}>
-                <div style={{ fontSize: 14, fontWeight: 800 }}>{t("Pourquoi elles t'ont choisi")}</div>
+                <div style={{ fontSize: 14, fontWeight: 700 }}>{t("Pourquoi elles t'ont choisi")}</div>
                 <div style={{ fontSize: 12.5, opacity: 0.75, margin: "2px 0 6px" }}>{t("Ce qu'elles ont écrit dans leur fiche d'onboarding. C'est ça qu'il faut mettre en avant.")}</div>
                 <ul style={{ margin: 0, paddingLeft: 16, display: "grid", gap: 4 }}>
                   {reasons.map((r, i) => (

@@ -106,7 +106,7 @@ function ConnexionForm({ onSignupClick }: { onSignupClick: () => void }) {
 
   return (
     <>
-      <h2 style={{ fontWeight: 800, fontSize: 20, color: "var(--ep-ink)", letterSpacing: "-0.03em", margin: "0 0 20px" }}>
+      <h2 style={{ fontWeight: 700, fontSize: 20, color: "var(--ep-ink)", letterSpacing: "-0.03em", margin: "0 0 20px" }}>
         {t("Me connecter")}
       </h2>
       <form

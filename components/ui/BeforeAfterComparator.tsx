@@ -32,12 +32,12 @@ function DeltaRow({ label, oldVal, newVal }: { label: string; oldVal: number | n
       <span style={{ fontSize: 12.5, color: "var(--ep-muted)", fontWeight: 700, minWidth: 44, textAlign: "right" }}>
         {oldVal != null ? `${oldVal}` : "···"}
       </span>
-      <span style={{ fontSize: 12.5, color: "var(--ep-ink)", fontWeight: 800, minWidth: 44, textAlign: "right" }}>
+      <span style={{ fontSize: 12.5, color: "var(--ep-ink)", fontWeight: 700, minWidth: 44, textAlign: "right" }}>
         {newVal != null ? `${newVal}` : "···"}
       </span>
       <span
         style={{
-          display: "flex", alignItems: "center", gap: 2, fontSize: 11, fontWeight: 800, minWidth: 48, justifyContent: "flex-end",
+          display: "flex", alignItems: "center", gap: 2, fontSize: 11, fontWeight: 700, minWidth: 48, justifyContent: "flex-end",
           color: delta == null ? "var(--ep-muted)" : delta < 0 ? "var(--ep-ok)" : delta > 0 ? "var(--ep-orange)" : "var(--ep-muted)",
         }}
       >
@@ -77,7 +77,7 @@ export default function BeforeAfterComparator({
   return (
     <div className="ep-card" style={{ padding: "18px 20px", marginBottom: 20 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 14, flexWrap: "wrap", gap: 6 }}>
-        <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.5)", margin: 0 }}>
+        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.5)", margin: 0 }}>
           Avant / Après
         </p>
         <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: "var(--ep-muted)", fontWeight: 600 }}>

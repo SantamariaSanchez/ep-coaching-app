@@ -26,7 +26,7 @@ export default function StaffAuthIndexPage() {
             <Briefcase size={12} style={{ color: "rgba(var(--ep-accent-rgb),0.7)" }} />
             <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)" }}>Espace équipe</span>
           </div>
-          <h1 style={{ fontSize: 24, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 8px", letterSpacing: "-0.03em" }}>Choisis ton poste</h1>
+          <h1 style={{ fontSize: 24, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 8px", letterSpacing: "-0.03em" }}>Choisis ton poste</h1>
           <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0, lineHeight: 1.6 }}>
             Réservé aux personnes recrutées. Tu es membre ou client ?{" "}
             <Link href="/auth/client" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>Connecte-toi ici</Link>.

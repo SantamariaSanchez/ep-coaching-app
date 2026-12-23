@@ -103,6 +103,7 @@ export default async function ClientProgramPage() {
 
   return (
     <div className="page-transition px-4 pt-5 pb-24 md:pb-8 max-w-2xl lg:max-w-4xl mx-auto">
+      <h1 className="ep-title-xl" style={{ marginBottom: 20 }}>{t("Programme")}</h1>
       <PageLinks links={[{ kind: "logbook", label: "Logbook", href: "/dashboard/client/logbook" }, { kind: "performances", label: "Performances", href: "/dashboard/client/performances" }]} />
       {(!program || !weekCtx) && (
         <h1 className="sr-only">{t("Mon programme")}</h1>

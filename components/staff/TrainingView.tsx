@@ -47,10 +47,10 @@ export default function TrainingView({ lessons, done }: { lessons: Lesson[]; don
       <div className="ep-card-hero" style={{ padding: "16px 18px", marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
           <GraduationCap size={18} style={{ color: "var(--ep-accent)" }} />
-          <p style={{ fontSize: 15, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>
+          <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
             {doneSet.size}{" "}{t("leçon")}{doneSet.size > 1 ? "s" : ""}{" "}{t("sur")}{" "}{lessons.length}
           </p>
-          <span style={{ marginLeft: "auto", fontSize: 13, fontWeight: 800, color: pct === 100 ? "var(--ep-ok)" : "var(--ep-ink)" }}>{pct} %</span>
+          <span style={{ marginLeft: "auto", fontSize: 13, fontWeight: 700, color: pct === 100 ? "var(--ep-ok)" : "var(--ep-ink)" }}>{pct} %</span>
         </div>
         <div style={{ height: 6, borderRadius: 3, background: "rgba(var(--ep-accent-rgb),0.1)", overflow: "hidden" }}>
           <div style={{ height: "100%", width: `${pct}%`, background: pct === 100 ? "linear-gradient(90deg,var(--ep-ok),#22c55e)" : "linear-gradient(90deg,var(--ep-line),var(--ep-accent))" }} />
@@ -75,7 +75,7 @@ export default function TrainingView({ lessons, done }: { lessons: Lesson[]; don
                   <div key={l.key} className="ep-card" style={{ padding: "12px 15px", borderColor: isDone ? "rgba(var(--ep-ok-rgb),0.25)" : undefined }}>
                     <button type="button" onClick={() => setOpenKey(open ? null : l.key)} aria-expanded={open} style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left" }}>
                       {isDone ? <CheckCircle2 size={17} style={{ color: "var(--ep-ok)", flexShrink: 0 }} /> : <Circle size={17} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />}
-                      <span style={{ flex: 1, fontSize: 13.5, fontWeight: 800, color: "var(--ep-ink)" }}>{l.title}</span>
+                      <span style={{ flex: 1, fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)" }}>{l.title}</span>
                       <span style={{ fontSize: 11, color: "var(--ep-muted)", display: "inline-flex", alignItems: "center", gap: 4 }}>
                         <Clock size={11} /> {l.minutes}{" "}{t("min")}
                       </span>
@@ -89,7 +89,7 @@ export default function TrainingView({ lessons, done }: { lessons: Lesson[]; don
                         </ul>
                         {l.actions.length > 0 && (
                           <div style={{ padding: "10px 12px", borderRadius: 10, background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.18)", marginBottom: 12 }}>
-                            <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-accent)", margin: "0 0 6px" }}>{t("À faire")}</p>
+                            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-accent)", margin: "0 0 6px" }}>{t("À faire")}</p>
                             {l.actions.map((a) => (
                               <p key={a} style={{ fontSize: 12.5, color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.55 }}>{a}</p>
                             ))}

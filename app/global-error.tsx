@@ -51,7 +51,7 @@ export default function GlobalError({
           <p
             style={{
               fontSize: 11,
-              fontWeight: 800,
+              fontWeight: 700,
               letterSpacing: "0.2em",
               textTransform: "uppercase",
               color: "rgba(224,30,30,0.7)",
@@ -63,7 +63,7 @@ export default function GlobalError({
           <h1
             style={{
               fontSize: 20,
-              fontWeight: 900,
+              fontWeight: 700,
               color: "#F5EDED",
               marginBottom: 10,
             }}
@@ -90,7 +90,7 @@ export default function GlobalError({
               border: "none",
               background: "#E01E1E",
               color: "#fff",
-              fontWeight: 800,
+              fontWeight: 700,
               fontSize: 13,
               cursor: "pointer",
             }}

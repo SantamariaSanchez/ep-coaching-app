@@ -16,7 +16,7 @@ export default async function StaffVerifyPage() {
       <div className="ep-card-hero" style={{ padding: "30px 24px", textAlign: "center" }}>
         <MailCheck size={30} style={{ color: "var(--ep-accent)", margin: "0 auto 12px" }} />
         <p className="ep-label" style={{ marginBottom: 6 }}>{t("Étape 1 sur 2")}</p>
-        <h1 style={{ fontSize: 22, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 10px" }}>{t("Confirme ton email")}</h1>
+        <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 10px" }}>{t("Confirme ton email")}</h1>
         <p style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.65, margin: "0 0 18px" }}>
           {t("Un lien vient d'être envoyé à")}{" "}<strong style={{ color: "var(--ep-ink)" }}>{ctx.member.email}</strong>{t(". Clique dessus, puis tu signeras ton contrat de collaboration (étape 2). Pense à regarder dans tes spams.")}
         </p>

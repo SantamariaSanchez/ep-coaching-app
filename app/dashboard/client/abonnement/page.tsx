@@ -105,7 +105,7 @@ export default async function AbonnementPage() {
         <h1
           style={{
             fontSize: 40,
-            fontWeight: 900,
+            fontWeight: 700,
             letterSpacing: "-0.01em",
             color: "var(--ep-ink)",
             margin: "0 0 12px",
@@ -170,7 +170,7 @@ export default async function AbonnementPage() {
             <p
               style={{
                 fontSize: 13,
-                fontWeight: 800,
+                fontWeight: 700,
                 color: "var(--ep-ok)",
                 margin: "0 0 2px",
               }}
@@ -266,7 +266,7 @@ export default async function AbonnementPage() {
                   color: "var(--ep-on-accent)",
                   padding: "14px 28px",
                   borderRadius: "var(--radius-lg)",
-                  fontWeight: 800,
+                  fontWeight: 700,
                   fontSize: 14,
                   letterSpacing: "0.02em",
                   textDecoration: "none",
@@ -307,7 +307,7 @@ export default async function AbonnementPage() {
         <div>
           <h2
             style={{
-              fontSize: 15, fontWeight: 900, letterSpacing: "-0.02em",
+              fontSize: 15, fontWeight: 700, letterSpacing: "-0.02em",
               color: "var(--ep-ink)", margin: "0 0 6px",
             }}
           >
@@ -366,7 +366,7 @@ export default async function AbonnementPage() {
                 <h3
                   style={{
                     fontSize: 13,
-                    fontWeight: 800,
+                    fontWeight: 700,
                     letterSpacing: "-0.02em",
                     color: "var(--ep-ink)",
                     margin: 0,
@@ -425,7 +425,7 @@ export default async function AbonnementPage() {
                 color: "var(--ep-accent)",
                 padding: "12px 24px",
                 borderRadius: "var(--radius-lg)",
-                fontWeight: 800,
+                fontWeight: 700,
                 fontSize: 13,
                 letterSpacing: "0.02em",
                 textDecoration: "none",

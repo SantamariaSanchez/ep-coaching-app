@@ -139,7 +139,7 @@ export default async function FormationsPage() {
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
             <Crown size={14} style={{ color: "var(--ep-accent)" }} />
-            <p style={{ fontSize: 12.5, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>
+            <p style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
               {totalLessons > 0
                 ? `${totalLessons} vidéo${totalLessons !== 1 ? "s" : ""} t'attend${totalLessons !== 1 ? "ent" : ""}`
                 : t("L'Académie EP arrive bientôt")}
@@ -159,7 +159,7 @@ export default async function FormationsPage() {
         <div className="ep-card animate-fade-up stagger-2" style={{ padding: "16px 20px", marginBottom: 24 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
             <span className="ep-label">{t("Progression globale")}</span>
-            <span style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-ink)" }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)" }}>
               {totalCompleted} / {totalLessons}
             </span>
           </div>
@@ -246,7 +246,7 @@ export default async function FormationsPage() {
                           {formation.owner_id ? t("Par ton coach") : `Formation ${i + 1}`}
                         </p>
                         {formation.owner_id && !accessById.get(formation.id) && (
-                          <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-ink)", background: "rgba(var(--ep-accent-rgb),0.18)", border: "1px solid rgba(var(--ep-accent-rgb),0.4)", borderRadius: 99, padding: "1px 7px" }}>
+                          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-ink)", background: "rgba(var(--ep-accent-rgb),0.18)", border: "1px solid rgba(var(--ep-accent-rgb),0.4)", borderRadius: 99, padding: "1px 7px" }}>
                             {formation.price_eur ? `${formation.price_eur} €` : t("Accès sur demande")}
                           </span>
                         )}
@@ -257,7 +257,7 @@ export default async function FormationsPage() {
                           <Crown size={10} style={{ color: "var(--ep-accent)" }} />
                         )}
                       </div>
-                      <h3 style={{ fontSize: 16, fontWeight: 900, letterSpacing: "-0.03em", color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.2 }}>
+                      <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.03em", color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.2 }}>
                         {formation.title}
                       </h3>
                       {formation.subtitle && (

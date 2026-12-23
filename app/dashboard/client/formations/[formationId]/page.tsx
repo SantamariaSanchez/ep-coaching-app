@@ -87,7 +87,7 @@ export default async function FormationDetailPage({
           <div>
             <p className="ep-section-title" style={{ marginBottom: 2 }}>{t("Formation")}</p>
             <h1 style={{
-              fontSize: 20, fontWeight: 900, letterSpacing: "-0.03em",
+              fontSize: 20, fontWeight: 700, letterSpacing: "-0.03em",
               color: "var(--ep-ink)", margin: 0, lineHeight: 1.1,
             }}>
               {formation.title}
@@ -139,7 +139,7 @@ export default async function FormationDetailPage({
       {/* Formation payante d'un coach, pas encore achetée */}
       {locked && coachFormation && (
         <div className="ep-card animate-fade-up" style={{ padding: "16px 18px", marginBottom: 20, background: "var(--ep-s1)", border: "1px solid rgba(var(--ep-accent-rgb),0.25)" }}>
-          <p style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 6px", display: "flex", alignItems: "center", gap: 8 }}>
+          <p style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 6px", display: "flex", alignItems: "center", gap: 8 }}>
             <Lock size={13} style={{ color: "var(--ep-accent)" }} />{" "}{t("Formation proposée par ton coach")}{formation.price_eur ? ` · ${formation.price_eur} €` : ""}
           </p>
           <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "0 0 10px", lineHeight: 1.5 }}>
@@ -168,7 +168,7 @@ export default async function FormationDetailPage({
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
             <Crown size={13} style={{ color: "var(--ep-accent)" }} />
-            <p style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>
+            <p style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
               {t("Vidéos réservées aux clients coachés")}
             </p>
           </div>
@@ -217,7 +217,7 @@ export default async function FormationDetailPage({
                     }}>
                       {t("Section")}{" "}{mi + 1}
                     </p>
-                    <h3 style={{ fontSize: 14, fontWeight: 800, letterSpacing: "-0.02em", color: "var(--ep-ink)", margin: 0 }}>
+                    <h3 style={{ fontSize: 14, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--ep-ink)", margin: 0 }}>
                       {mod.title}
                     </h3>
                   </div>

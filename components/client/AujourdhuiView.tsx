@@ -254,7 +254,7 @@ export default function AujourdhuiView({
               semaines rondes (4, 8, 12...) — même seuil que côté coach. */}
           {weekNum != null && weekNum > 0 && (
             <span style={{
-              fontSize: 11, fontWeight: 800, letterSpacing: "0.06em",
+              fontSize: 11, fontWeight: 700, letterSpacing: "0.06em",
               padding: "2px 7px", borderRadius: 999,
               color: weekNum % 4 === 0 ? "var(--ep-accent)" : "var(--ep-muted)",
               background: weekNum % 4 === 0 ? "rgba(var(--ep-accent-rgb),0.12)" : "rgba(var(--ep-ink-rgb),0.06)",
@@ -377,7 +377,7 @@ export default function AujourdhuiView({
             >
               <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--ep-accent)", marginBottom: 6 }}>
                 <Utensils size={12} strokeWidth={2} />
-                <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
+                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
                   {tr("Nutrition")}
                 </span>
                 {/* Repasse détail (audit onglet Aujourd'hui, 2026-09-16) :
@@ -386,7 +386,7 @@ export default function AujourdhuiView({
                     en affichent un pour signaler "ceci mène ailleurs". */}
                 <ChevronRight size={12} style={{ marginLeft: "auto", color: "var(--ep-muted)" }} />
               </div>
-              <p style={{ margin: 0, fontSize: 16, fontWeight: 900, color: "var(--ep-ink)", letterSpacing: "-0.02em" }}>
+              <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "var(--ep-ink)", letterSpacing: "-0.02em" }}>
                 {nutritionValue}
               </p>
               <p style={{ margin: "3px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
@@ -400,12 +400,12 @@ export default function AujourdhuiView({
             >
               <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--ep-ok)", marginBottom: 6 }}>
                 <Footprints size={12} strokeWidth={2} />
-                <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
+                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
                   {tr("Pas")}
                 </span>
                 <ChevronRight size={12} style={{ marginLeft: "auto", color: "var(--ep-muted)" }} />
               </div>
-              <p style={{ margin: 0, fontSize: 16, fontWeight: 900, color: "var(--ep-ink)", letterSpacing: "-0.02em" }}>
+              <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "var(--ep-ink)", letterSpacing: "-0.02em" }}>
                 {stepsValue}
               </p>
               <p style={{ margin: "3px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
@@ -479,19 +479,19 @@ export default function AujourdhuiView({
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
               <div>
                 <p className="ep-label" style={{ marginBottom: 4 }}>{tr("Sommeil")}</p>
-                <p style={{ fontSize: 18, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>
+                <p style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
                   {biometric.sleep_hours != null ? `${biometric.sleep_hours}h` : "···"}
                 </p>
               </div>
               <div>
                 <p className="ep-label" style={{ marginBottom: 4 }}>{tr("Récup.")}</p>
-                <p style={{ fontSize: 18, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>
+                <p style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
                   {biometric.readiness_score != null ? biometric.readiness_score : "···"}
                 </p>
               </div>
               <div>
                 <p className="ep-label" style={{ marginBottom: 4 }}>{tr("HRV")}</p>
-                <p style={{ fontSize: 18, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>
+                <p style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
                   {biometric.hrv_ms != null ? `${biometric.hrv_ms}ms` : "···"}
                 </p>
               </div>
@@ -538,7 +538,7 @@ export default function AujourdhuiView({
         )}
         {weekIntention && (
           <div className="ep-card" style={{ padding: 14, marginBottom: 12 }}>
-            <p style={{ margin: "0 0 4px", fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
+            <p style={{ margin: "0 0 4px", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
               {tr("Mon intention de la semaine")}
             </p>
             <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--ep-strong)", whiteSpace: "pre-wrap" }}>{weekIntention}</p>
@@ -554,7 +554,7 @@ export default function AujourdhuiView({
           if (!focusHabit || !focusDef) {
             return (
               <div className="ep-card" style={{ padding: 16, marginBottom: 12 }}>
-                <p style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 800, color: "var(--ep-strong)" }}>
+                <p style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 700, color: "var(--ep-strong)" }}>
                   {tr("Commence par une seule habitude")}
                 </p>
                 <p style={{ margin: "0 0 12px", fontSize: 11.5, lineHeight: 1.5, color: "var(--ep-muted)" }}>
@@ -600,7 +600,7 @@ export default function AujourdhuiView({
               <p className="ep-section-title" style={{ margin: "0 0 8px" }}>{tr("Ton habitude du moment")}</p>
               {p.finished ? (
                 <>
-                  <p style={{ margin: "0 0 4px", fontSize: 13.5, fontWeight: 800, color: "var(--ep-strong)" }}>
+                  <p style={{ margin: "0 0 4px", fontSize: 13.5, fontWeight: 700, color: "var(--ep-strong)" }}>
                     {tr("Deux semaines tenues.")}{" "}{doneNow}/{FOCUS_HABIT_DAYS} {tr("jours cochés")}
                   </p>
                   <p style={{ margin: "0 0 12px", fontSize: 11.5, lineHeight: 1.5, color: "var(--ep-muted)" }}>
@@ -627,7 +627,7 @@ export default function AujourdhuiView({
                       {checked && <Check size={16} style={{ color: "var(--ep-ok)" }} strokeWidth={3} />}
                     </div>
                     <span style={{ flex: 1 }}>
-                      <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14, fontWeight: 800, color: "var(--ep-strong)" }}>
+                      <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14, fontWeight: 700, color: "var(--ep-strong)" }}>
                         <Icon size={14} style={{ color: "var(--ep-accent)" }} />{tr(focusDef.label)}
                       </span>
                       <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)", marginTop: 2 }}>{tr(focusDef.description)}</span>

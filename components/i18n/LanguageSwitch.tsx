@@ -26,7 +26,7 @@ export default function LanguageSwitch() {
           role="radio"
           aria-checked={locale === l}
           onClick={() => pick(l)}
-          style={{ minWidth: 44, minHeight: 38, borderRadius: 999, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, letterSpacing: "0.06em", background: locale === l ? "var(--ep-accent)" : "transparent", color: locale === l ? "var(--ep-on-accent)" : "rgba(var(--ep-ink-rgb),0.6)" }}
+          style={{ minWidth: 44, minHeight: 38, borderRadius: 999, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 700, letterSpacing: "0.06em", background: locale === l ? "var(--ep-accent)" : "transparent", color: locale === l ? "var(--ep-on-accent)" : "rgba(var(--ep-ink-rgb),0.6)" }}
         >
           {l.toUpperCase()}
         </button>

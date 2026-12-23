@@ -82,7 +82,7 @@ export function formatWeekRange(weekStart: string): string {
   const [, sm, sd] = weekStart.split("-").map(Number);
   const [, em, ed] = weekEnd.split("-").map(Number);
   const startPart = sm === em ? `${sd}` : `${sd} ${MONTH_NAMES[sm - 1]}`;
-  return `du lundi ${startPart} au dimanche ${ed} ${MONTH_NAMES[em - 1]}`;
+  return `${startPart} au ${ed} ${MONTH_NAMES[em - 1]}`;
 }
 
 // ── Séances ────────────────────────────────────────────────────────────────
@@ -309,7 +309,7 @@ export type ReflectionAnswers = Record<(typeof REFLECTION_FIELDS)[number]["key"]
 export const REFLECTION_FIELD_MAX = 2000;
 
 export function formatReflectionContent(weekStart: string, answers: ReflectionAnswers): string {
-  const parts = [`Revue de la semaine ${formatWeekRange(weekStart)}`];
+  const parts = [`Revue de la semaine du ${formatWeekRange(weekStart)}`];
   for (const f of REFLECTION_FIELDS) {
     const v = answers[f.key].trim();
     if (v) parts.push(`${f.label}\n${v}`);

@@ -115,7 +115,7 @@ function CoachCard({ coach }: { coach: CoachDirectoryEntry }) {
               width: 52, height: 52, borderRadius: "50%", flexShrink: 0,
               background: "rgba(var(--ep-accent-rgb),0.15)", border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
               display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 15, fontWeight: 800, color: "var(--ep-ink)", textTransform: "uppercase",
+              fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", textTransform: "uppercase",
             }}
           >
             {initials(coach.full_name)}
@@ -124,14 +124,14 @@ function CoachCard({ coach }: { coach: CoachDirectoryEntry }) {
 
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <p style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "var(--ep-ink)" }}>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "var(--ep-ink)" }}>
               {coach.full_name ?? tr("Coach")}
             </p>
             {coach.is_ai_coach && (
               <span
                 style={{
                   display: "inline-flex", alignItems: "center", gap: 3,
-                  fontSize: 11, fontWeight: 800, padding: "3px 8px", borderRadius: 999,
+                  fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: 999,
                   background: "rgba(var(--ep-info-rgb),0.15)", color: "var(--ep-info)",
                   border: "1px solid rgba(var(--ep-info-rgb),0.35)", textTransform: "uppercase", letterSpacing: "0.03em",
                 }}
@@ -184,7 +184,7 @@ function CoachCard({ coach }: { coach: CoachDirectoryEntry }) {
                 style={{
                   display: "inline-flex", alignItems: "center", gap: 6,
                   background: "var(--ep-accent)", color: "var(--ep-on-accent)", padding: "10px 18px", borderRadius: "var(--radius-lg)",
-                  fontWeight: 800, fontSize: 12.5, letterSpacing: "0.02em", textDecoration: "none",
+                  fontWeight: 700, fontSize: 12.5, letterSpacing: "0.02em", textDecoration: "none",
                 }}
               >
                 {tr("Commencer avec")}{" "}{coach.full_name?.split(" ")[0] ?? tr("ce coach")}

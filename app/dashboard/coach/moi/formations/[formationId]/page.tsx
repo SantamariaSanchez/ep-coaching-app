@@ -68,7 +68,7 @@ export default async function CoachMoiFormationDetailPage({
           className="ep-card animate-fade-up"
           style={{ padding: "12px 16px", marginBottom: 16, border: "1px solid rgba(var(--ep-accent-rgb),0.25)" }}
         >
-          <p style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 3px" }}>
+          <p style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 3px" }}>
             {t("Brouillon, aperçu")}
           </p>
           <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: 0, lineHeight: 1.5 }}>
@@ -97,7 +97,7 @@ export default async function CoachMoiFormationDetailPage({
           <div>
             <p className="ep-section-title" style={{ marginBottom: 2 }}>{t("Formation")}</p>
             <h1 style={{
-              fontSize: 20, fontWeight: 900, letterSpacing: "-0.03em",
+              fontSize: 20, fontWeight: 700, letterSpacing: "-0.03em",
               color: "var(--ep-ink)", margin: 0, lineHeight: 1.1,
             }}>
               {formation.title}
@@ -178,7 +178,7 @@ export default async function CoachMoiFormationDetailPage({
                     }}>
                       {t("Section")}{" "}{mi + 1}
                     </p>
-                    <h3 style={{ fontSize: 14, fontWeight: 800, letterSpacing: "-0.02em", color: "var(--ep-ink)", margin: 0 }}>
+                    <h3 style={{ fontSize: 14, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--ep-ink)", margin: 0 }}>
                       {mod.title}
                     </h3>
                   </div>

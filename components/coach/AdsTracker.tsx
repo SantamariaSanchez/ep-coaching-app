@@ -67,7 +67,7 @@ function MetricTile({ label, value, color }: { label: string; value: string; col
       <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
         {label}
       </p>
-      <p style={{ margin: "1px 0 0", fontSize: 14, fontWeight: 800, color }}>{value}</p>
+      <p style={{ margin: "1px 0 0", fontSize: 14, fontWeight: 700, color }}>{value}</p>
     </div>
   );
 }
@@ -586,19 +586,19 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 10, marginBottom: 16 }}>
         <div className="ep-card" style={{ padding: "12px 14px" }}>
           <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{t("Dépense totale")}</p>
-          <p style={{ fontSize: 18, fontWeight: 900, color: "var(--ep-ink)", margin: "3px 0 0" }}>{eur(totals.spend)}</p>
+          <p style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", margin: "3px 0 0" }}>{eur(totals.spend)}</p>
         </div>
         <div className="ep-card" style={{ padding: "12px 14px" }}>
           <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{t("Leads totaux")}</p>
-          <p style={{ fontSize: 18, fontWeight: 900, color: "var(--ep-ok)", margin: "3px 0 0" }}>{int(totals.leads)}</p>
+          <p style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ok)", margin: "3px 0 0" }}>{int(totals.leads)}</p>
         </div>
         <div className="ep-card" style={{ padding: "12px 14px" }}>
           <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{t("Coût moyen / lead")}</p>
-          <p style={{ fontSize: 18, fontWeight: 900, color: "var(--ep-ink)", margin: "3px 0 0" }}>{totals.avgCostPerLead !== null ? eur(totals.avgCostPerLead) : "···"}</p>
+          <p style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", margin: "3px 0 0" }}>{totals.avgCostPerLead !== null ? eur(totals.avgCostPerLead) : "···"}</p>
         </div>
         <div className="ep-card" style={{ padding: "12px 14px" }}>
           <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{t("CTR moyen")}</p>
-          <p style={{ fontSize: 18, fontWeight: 900, color: "var(--ep-ink)", margin: "3px 0 0" }}>{totals.avgCtr !== null ? pct(totals.avgCtr) : "···"}</p>
+          <p style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", margin: "3px 0 0" }}>{totals.avgCtr !== null ? pct(totals.avgCtr) : "···"}</p>
         </div>
       </div>
 
@@ -675,7 +675,7 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
           onClick={() => setShowForm(true)}
           style={{
             display: "inline-flex", alignItems: "center", gap: 6, background: "var(--ep-accent)", color: "var(--ep-on-accent)",
-            padding: "9px 16px", borderRadius: 999, fontWeight: 800, fontSize: 12.5, border: "none", cursor: "pointer",
+            padding: "9px 16px", borderRadius: 999, fontWeight: 700, fontSize: 12.5, border: "none", cursor: "pointer",
             marginBottom: 16,
           }}
         >

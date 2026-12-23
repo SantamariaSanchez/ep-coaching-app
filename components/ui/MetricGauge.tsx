@@ -82,7 +82,7 @@ export default function MetricGauge({
         }}>
           <span style={{
             fontSize: size >= 88 ? 20 : 15,
-            fontWeight: 900,
+            fontWeight: 700,
             color: "var(--ep-ink)",
             letterSpacing: "-0.03em",
             lineHeight: 1,

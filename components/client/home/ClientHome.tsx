@@ -20,13 +20,13 @@ import HomeQuickBilan from "@/components/tracking/HomeQuickBilan";
 import type { HomeQuickData } from "@/lib/tracking-home-server";
 import type { QuickAction } from "@/components/tracking/QuickBilan";
 import { HomeAutoRefresh, HomeHeaderTools } from "@/components/client/home/HomeClient";
-import { HomeHeader, NowCard, NutritionMini, TodayPair, TodoList, TrainingMini } from "@/components/client/home/HomeToday";
-import { ExploreShelf, QuickActions, type QuickActionItem } from "@/components/client/home/HomeSignature";
+import { DayList, HomeHeader, LinkGroup, NutritionTile, TodoList, TrainingHero, WeekRow } from "@/components/client/home/HomeToday";
+import { QuickActions, type QuickActionItem } from "@/components/client/home/HomeSignature";
 import {
-  TrendingDown, TrendingUp, Minus, Star, ChevronRight, Flame,
-  Dumbbell, Apple, Trophy, HelpCircle, BookOpen, Crown, GraduationCap,
-  Map, ClipboardCheck, Image as ImageIcon, UtensilsCrossed, Video, Lightbulb, Sunrise, CheckCircle2, Circle,
-  Gift, Award, MessageCircle, LineChart, Plus,
+  TrendingDown, TrendingUp, Minus, ChevronRight, Flame,
+  Dumbbell, Apple, Trophy, HelpCircle, BookOpen,
+  Map, ClipboardCheck, Image as ImageIcon, UtensilsCrossed, Video, Lightbulb, Sunrise, CheckCircle2, Circle, ChevronDown,
+  Award, MessageCircle, LineChart, Plus,
   Medal, HeartHandshake, Activity, HeartPulse, Footprints, ShoppingBasket, CalendarDays,
   type LucideIcon,
 } from "lucide-react";
@@ -36,30 +36,29 @@ import {
 // page charge les données de la personne connectée, l'aperçu celles du
 // client regardé (lecture seule, `preview`).
 //
-// Refonte 2026-10-21 (« cohérente, connectée, très efficace ») : le tableau
-// de bord du jour qui relie tout, sans surcharge. En haut la salutation et
-// la date, note rapide et loupe sur la même ligne ; puis « maintenant » (le
-// bloc d'agenda en cours ou le prochain, avec le bon raccourci), la journée
-// en une bande, la séance et la nutrition du jour côte à côte, et une seule
-// liste « À faire » faite uniquement de ce qui attend vraiment. Les anneaux
-// et chiffres de la semaine vivent dans Suivi.
+// Refonte 2026-12-23 (« au niveau des SaaS de nos jours, arrête le trop
+// verbeux ») : la séance d'abord, dans la seule carte de couleur, puis ce qui
+// attend, la nutrition, la journée. Chaque info n'apparaît qu'une fois, et
+// chaque écran n'a qu'un bouton plein.
 
 const SHORTCUTS = [
-  { href: "/dashboard/client/aujourdhui", icon: Sunrise, label: "Habitudes et journal" },
   { href: "/dashboard/client/communaute/victoires", icon: Trophy, label: "Victoires" },
   { href: "/dashboard/client/communaute/questions", icon: HelpCircle, label: "Questions" },
   { href: "/dashboard/client/communaute/classement", icon: Award, label: "Classement" },
   { href: "/dashboard/client/live", icon: Video, label: "Lives" },
 ];
 
-// Actions rondes sous l'en-tête : les gestes du quotidien (voir HomeSignature),
-// choisis d'après le profil de la personne (lib/home-actions.ts).
+// Raccourcis choisis d'après le profil (lib/home-actions.ts), sans ce que
+// l'écran montre déjà.
 const ACTION_ICONS: Record<HomeActionIcon, LucideIcon> = {
   plus: Plus, utensils: UtensilsCrossed, clipboard: ClipboardCheck, message: MessageCircle,
   chart: LineChart, photo: ImageIcon, trophy: Trophy, medal: Medal, heart: HeartHandshake,
   activity: Activity, heartpulse: HeartPulse, footprints: Footprints, basket: ShoppingBasket,
-  lightbulb: Lightbulb, calendar: CalendarDays,
+  lightbulb: Lightbulb, calendar: CalendarDays, sunrise: Sunrise,
 };
+
+// Déjà sur l'écran ou dans la barre du bas.
+const ON_SCREEN = ["seance", "manger", "bilan", "agenda", "message_coach", "progres"];
 
 function quickActions(
   show: { nutrition: boolean; entrainement: boolean },
@@ -68,137 +67,36 @@ function quickActions(
   prefs: MemberPreferences | null | undefined,
 ): QuickActionItem[] {
   const focus = setup || prefs ? derivePersona({ role: "client", setup: setup ?? null, prefs: prefs ?? null }).focus : null;
-  return homeQuickActions({ focus, show, coached, hidden: hiddenSegments(setup ?? null, "client") }).map((a) => ({
-    href: a.href, label: a.label, icon: ACTION_ICONS[a.icon], primary: a.primary,
-  }));
+  return homeQuickActions({ focus, show, coached, hidden: hiddenSegments(setup ?? null, "client"), max: 10 })
+    .filter((a) => !ON_SCREEN.includes(a.id))
+    .slice(0, 4)
+    .map((a) => ({ href: a.href, label: a.label, icon: ACTION_ICONS[a.icon] }));
 }
 
 // ── Free-tier welcome guide ──────────────────────────────────────────────────
 
 const GUIDE_ITEMS = [
-  {
-    href: "/dashboard/client/aujourdhui",
-    icon: Sunrise,
-    title: "Aujourd'hui",
-    desc: "Ton programme du jour, tes habitudes et ton journal, au même endroit.",
-    locked: false,
-  },
-  {
-    href: "/dashboard/client/program",
-    icon: Dumbbell,
-    title: "Mon programme",
-    desc: "Crée et gère ton programme d'entraînement, en autonomie.",
-    locked: false,
-  },
-  {
-    href: "/dashboard/client/logbook",
-    icon: BookOpen,
-    title: "Logbook",
-    desc: "Enregistre tes séances, séries et records personnels.",
-    locked: false,
-  },
-  {
-    href: "/dashboard/client/roadmap",
-    icon: Map,
-    title: "Road Map",
-    desc: "Construis tes phases et tes objectifs court/moyen/long terme.",
-    locked: false,
-  },
-  {
-    href: "/dashboard/client/nutrition",
-    icon: Apple,
-    title: "Ma nutrition",
-    desc: "Calcule tes besoins et suis tes repas au quotidien.",
-    locked: false,
-  },
-  {
-    href: "/dashboard/client/recettes",
-    icon: UtensilsCrossed,
-    title: "Recettes",
-    desc: "Des idées de repas triées par régime, phase et macros.",
-    locked: false,
-  },
-  {
-    href: "/dashboard/client/bilan",
-    icon: ClipboardCheck,
-    title: "Bilan quotidien",
-    desc: "Note ton poids, ton sommeil et ton ressenti chaque jour.",
-    locked: false,
-  },
-  {
-    href: "/dashboard/client/photos",
-    icon: ImageIcon,
-    title: "Photos",
-    desc: "Suis ta progression physique en photos.",
-    locked: false,
-  },
-  {
-    href: "/dashboard/client/communaute/victoires",
-    icon: Trophy,
-    title: "Victoires",
-    desc: "Partage tes réussites (texte ou photo) avec la communauté.",
-    locked: false,
-  },
-  {
-    href: "/dashboard/client/communaute/classement",
-    icon: Award,
-    title: "Classement",
-    desc: "Vois où tu te situes parmi les membres les plus actifs.",
-    locked: false,
-  },
-  {
-    href: "/dashboard/client/communaute/questions",
-    icon: HelpCircle,
-    title: "Questions",
-    desc: "Pose tes questions et échange avec la communauté.",
-    locked: false,
-  },
-  {
-    href: "/dashboard/client/ressources",
-    icon: BookOpen,
-    title: "Demandes",
-    desc: "Un sujet te bloque ? Demande un contenu à ton coach.",
-    locked: false,
-  },
-  {
-    href: "/dashboard/client/abonnement",
-    icon: GraduationCap,
-    title: "Formations",
-    desc: "5 formations à venir (~25h). Réservé aux clients coachés (optionnel).",
-    locked: true,
-  },
+  { href: "/dashboard/client/program", icon: Dumbbell, label: "Mon programme" },
+  { href: "/dashboard/client/nutrition", icon: Apple, label: "Ma nutrition" },
+  { href: "/dashboard/client/recettes", icon: UtensilsCrossed, label: "Recettes" },
+  { href: "/dashboard/client/logbook", icon: BookOpen, label: "Logbook" },
+  { href: "/dashboard/client/bilan", icon: ClipboardCheck, label: "Bilan quotidien" },
+  { href: "/dashboard/client/roadmap", icon: Map, label: "Road Map" },
+  { href: "/dashboard/client/photos", icon: ImageIcon, label: "Photos" },
+  { href: "/dashboard/client/communaute/victoires", icon: Trophy, label: "Victoires" },
+  { href: "/dashboard/client/communaute/questions", icon: HelpCircle, label: "Questions" },
 ];
 
 async function NoCoachBanner() {
   const t = await getT();
-  // Pas une alerte : une proposition. Carte neutre, un seul bouton plein
-  // (le contact direct), le reste en lien.
   return (
-    <section className="animate-fade-up stagger-1" style={{ marginBottom: 20 }}>
-      <div className="ep-card" style={{ padding: 18 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
-          <div style={{
-            width: 44, height: 44, borderRadius: 999, flexShrink: 0,
-            background: "var(--ep-accent)", color: "var(--ep-on-accent)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 15, fontWeight: 800, letterSpacing: "-0.02em",
-          }}>EP</div>
-          <div style={{ minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "var(--ep-strong)", letterSpacing: "-0.01em" }}>
-              {t("Pas encore de coach")}
-            </p>
-            <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.45 }}>
-              {t("Écris à Santamaria sur Instagram, ou choisis un autre coach.")}
-            </p>
-          </div>
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="ep-btn-primary" style={{ textDecoration: "none", fontSize: 14, padding: "11px 12px" }}>
-            {t("Lui écrire")}
-          </a>
-          <Link href="/dashboard/client/coachs" className="ep-btn-secondary" style={{ textDecoration: "none", fontSize: 14, padding: "11px 12px" }}>
-            {t("Voir les coachs")}
-          </Link>
+    <section className="ep-sec animate-fade-up stagger-4">
+      <div className="ep-tile">
+        <p className="ep-tile-title">{t("Pas encore de coach")}</p>
+        <p className="ep-tile-sub">{t("Écris à Santamaria sur Instagram, ou choisis un autre coach.")}</p>
+        <div className="ep-tile-actions">
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="ep-btn-secondary">{t("Lui écrire")}</a>
+          <Link href="/dashboard/client/coachs" className="ep-btn-secondary">{t("Voir les coachs")}</Link>
         </div>
       </div>
     </section>
@@ -217,60 +115,19 @@ async function StartChecklist({ items, hide = [] }: { items: OnboardingChecklist
   // Tout fait : plus rien à montrer (la carte « bien joué » restait à vie).
   if (doneCount === items.length) return null;
   const shown = items.filter((i) => i.done || !hide.includes(i.key));
-  // Anneau de progression : 44 px, trait de 4, départ en haut.
-  const R = 18, C = 2 * Math.PI * R, pct = doneCount / items.length;
-
   return (
-    <section className="animate-fade-up stagger-3" style={{ marginBottom: 20 }}>
-      <div className="ep-card" style={{ padding: 0, overflow: "hidden" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "16px 16px 14px" }}>
-          <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden style={{ flexShrink: 0 }}>
-            <circle cx="22" cy="22" r={R} fill="none" stroke="rgba(var(--ep-ink-rgb),0.1)" strokeWidth="4" />
-            {pct > 0 && (
-              <circle cx="22" cy="22" r={R} fill="none" stroke="var(--ep-accent)" strokeWidth="4" strokeLinecap="round"
-                strokeDasharray={`${pct * C} ${C}`} transform="rotate(-90 22 22)" />
-            )}
-            <text x="22" y="26.5" textAnchor="middle" style={{ fontSize: 12.5, fontWeight: 800, fill: "var(--ep-strong)", fontVariantNumeric: "tabular-nums" }}>
-              {doneCount}/{items.length}
-            </text>
-          </svg>
-          <div style={{ minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em", color: "var(--ep-strong)" }}>{t("Tes premiers pas")}</p>
-            <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--ep-muted)" }}>
-              {doneCount === 0 ? t("Quatre gestes pour prendre l'appli en main.") : t("Continue, tu y es presque.")}
-            </p>
-          </div>
-        </div>
-        {shown.map(({ key, href, title, description, done }) => (
-          <Link
-            key={key}
-            href={href}
-            className="ep-row-link"
-            style={{
-              display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", minHeight: 56,
-              textDecoration: "none", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.06)",
-            }}
-          >
-            {done ? (
-              <CheckCircle2 size={22} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={2} />
-            ) : (
-              <Circle size={22} style={{ color: "var(--ep-muted)", flexShrink: 0 }} strokeWidth={1.6} />
-            )}
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{
-                margin: 0, fontSize: 14.5, fontWeight: 600, letterSpacing: "-0.01em",
-                color: done ? "var(--ep-muted)" : "var(--ep-strong)",
-                textDecoration: done ? "line-through" : "none",
-              }}>
-                {t(title)}
-              </p>
-              {!done && (
-                <p style={{ margin: "2px 0 0", fontSize: 12.5, color: "var(--ep-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {t(description)}
-                </p>
-              )}
-            </div>
-            {!done && <ChevronRight size={16} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />}
+    <section className="ep-sec animate-fade-up stagger-3">
+      <div className="ep-sec-head">
+        <h2>{t("Tes premiers pas")}</h2>
+        <span>{doneCount} {t("sur")} {items.length}</span>
+      </div>
+      <span className="ep-meter" data-strong="true" style={{ margin: "0 0 12px" }}><i style={{ width: `${Math.round((doneCount / items.length) * 100)}%` }} /></span>
+      <div className="ep-group">
+        {shown.map(({ key, href, title, done }) => (
+          <Link key={key} href={href} className="ep-group-row" data-done={done || undefined}>
+            {done ? <CheckCircle2 size={22} strokeWidth={2} className="ep-group-icon" aria-hidden /> : <Circle size={22} strokeWidth={1.6} className="ep-group-icon" aria-hidden />}
+            <span className="ep-group-text"><strong>{t(title)}</strong></span>
+            {!done && <ChevronRight size={18} className="ep-tile-chev" aria-hidden />}
           </Link>
         ))}
       </div>
@@ -290,18 +147,18 @@ function upsellPitch(
   if (allDone) {
     return {
       title: "Tu as fait le tour de l'appli gratuite",
-      subtitle: "Un coach peut aller plus loin avec toi : programme et suivi sur mesure, pas juste des outils en libre-service.",
+      subtitle: "La suite, c'est un programme et un suivi faits pour toi.",
     };
   }
   if (streakDays >= 7) {
     return {
-      title: `${streakDays} jours d'affilée, une vraie régularité`,
-      subtitle: "Un coach peut transformer cette constance en résultats concrets, avec un vrai suivi derrière.",
+      title: "Tu es régulière, un coach peut t'emmener plus loin",
+      subtitle: "Un appel de 30 min, sans engagement.",
     };
   }
   return {
     title: "Envie d'un coach rien que pour toi ?",
-    subtitle: "Un appel de 30 min, sans engagement, pour voir si ça peut t'aider.",
+    subtitle: "Un appel de 30 min, sans engagement.",
   };
 }
 
@@ -315,11 +172,11 @@ function dateLabel(date: string, locale: Locale): string {
 
 async function StreakMeta({ streakDays }: { streakDays: number }) {
   const t = await getT();
-  if (streakDays <= 0) return null;
+  if (streakDays <= 1) return null;
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-      <Flame size={13} strokeWidth={2} style={{ color: "var(--ep-orange)" }} />
-      <b style={{ color: "rgba(var(--ep-ink-rgb),0.8)" }}>{streakDays}{" "}{t("j")}</b>{" "}{t("de régularité")}
+    <span className="ep-streak">
+      <Flame size={14} strokeWidth={2.2} aria-hidden />
+      {streakDays} {t("jours d'affilée")}
     </span>
   );
 }
@@ -327,24 +184,12 @@ async function StreakMeta({ streakDays }: { streakDays: number }) {
 async function PremiumCta({ pitch }: { pitch: { title: string; subtitle: string } }) {
   const t = await getT();
   return (
-    <Link
-      href="/dashboard/client/abonnement"
-      className="animate-fade-up stagger-4"
-      style={{
-        display: "flex", alignItems: "center", gap: 14, marginBottom: 16,
-        padding: "16px", borderRadius: "var(--radius-md)",
-        background: "var(--ep-s2)",
-        border: "1px solid rgba(var(--ep-ink-rgb),0.08)", textDecoration: "none",
-      }}
-    >
-      <div style={{ width: 40, height: 40, borderRadius: 12, flexShrink: 0, background: "rgba(var(--ep-gold-rgb),0.14)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <Crown size={19} style={{ color: "var(--ep-gold)" }} strokeWidth={1.9} />
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, letterSpacing: "-0.01em", color: "var(--ep-strong)" }}>{t(pitch.title)}</p>
-        <p style={{ margin: "2px 0 0", fontSize: 12.5, lineHeight: 1.45, color: "var(--ep-muted)" }}>{t(pitch.subtitle)}</p>
-      </div>
-      <ChevronRight size={16} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
+    <Link href="/dashboard/client/abonnement" className="ep-tile ep-tile-row animate-fade-up stagger-4">
+      <span className="ep-tile-text">
+        <strong>{t(pitch.title)}</strong>
+        <small>{t(pitch.subtitle)}</small>
+      </span>
+      <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
     </Link>
   );
 }
@@ -389,6 +234,8 @@ export async function WelcomeGuide({
 }) {
   const t = await getT();
   const items = reorderByPriority(GUIDE_ITEMS, personalization.priorityHrefs);
+  // Le bilan a déjà sa carte sur l'écran : pas une deuxième ligne « À faire ».
+  const todos = visibleTodos(day).filter((x) => !(quick && !preview && x.kind === "bilan"));
   const pitch = upsellPitch(checklist, activityStreak);
   // Dès la première vraie action (ou dès qu'il y a quelque chose de prévu :
   // agenda, programme, diète), l'accueil devient le tableau de bord du jour.
@@ -400,62 +247,51 @@ export async function WelcomeGuide({
     <div className="page-transition ep-page-medium" style={{ padding: "20px 16px 100px" }}>
       {!preview && <HomeAutoRefresh />}
       <HomeHeader
-        eyebrow={dateLabel(day.date, locale)}
-        meta={hasStarted ? <StreakMeta streakDays={activityStreak} /> : <span>{personalization.welcomeSubtitle}</span>}
+        title={t("Aujourd'hui")}
+        date={dateLabel(day.date, locale)}
+        meta={hasStarted ? <StreakMeta streakDays={activityStreak} /> : null}
         tools={<HomeHeaderTools />}
       />
-
-      <QuickActions items={quickActions(show, hasCoach, appSetup, prefs)} />
-
-      {!hasCoach && <NoCoachBanner />}
       {hasCoach && !preview && <StagnationBanner />}
 
       {hasStarted ? (
         <div className="ep-cols-main">
-          <div style={{ minWidth: 0 }}>
+          <div className="ep-stack">
+            {show.entrainement && <TrainingHero day={day} coached={false} />}
+            {show.entrainement && <WeekRow day={day} />}
             {quick && quickAction && !preview && <HomeQuick quick={quick} action={quickAction} />}
-            <NowCard day={day} />
+            {show.nutrition && <NutritionTile day={day} habits={!!quick?.nutritionHabits} />}
           </div>
-          <div style={{ minWidth: 0 }}>
-            {(show.entrainement || show.nutrition) && (
-              <TodayPair>
-                {show.entrainement && <TrainingMini day={day} coached={false} />}
-                {show.nutrition && <NutritionMini day={day} habits={!!quick?.nutritionHabits} />}
-              </TodayPair>
-            )}
-            <TodoList todos={visibleTodos(day)} />
+          <div className="ep-stack">
+            <TodoList todos={todos} />
+            <DayList day={day} />
+            <QuickActions items={quickActions(show, hasCoach, appSetup, prefs)} />
+            <StartChecklist items={checklist} hide={["bilan"]} />
             <FirstMonthCard data={firstMonth} />
-            <StartChecklist items={checklist} hide={visibleTodos(day).some((x) => x.kind === "bilan") ? ["bilan"] : []} />
+            {hasCoach ? null : <NoCoachBanner />}
             <PremiumCta pitch={pitch} />
           </div>
         </div>
       ) : (
-        <>
+        <div className="ep-stack">
           <StartChecklist items={checklist} />
           {personalization.mythBusters.length > 0 && (
-            <section className="animate-fade-up stagger-2" style={{ marginBottom: 24 }}>
-              <p className="ep-section-title">{t("On répond direct")}</p>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <section className="ep-sec animate-fade-up stagger-2">
+              <div className="ep-sec-head"><h2>{t("On répond direct")}</h2></div>
+              <div className="ep-group">
                 {personalization.mythBusters.map((m) => (
-                  <div key={m.id} className="ep-card" style={{ padding: "14px 16px", display: "flex", gap: 12, alignItems: "flex-start" }}>
-                    <Lightbulb size={16} style={{ color: "var(--ep-accent)", flexShrink: 0, marginTop: 2 }} strokeWidth={1.8} />
-                    <div>
-                      <p style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>{m.title}</p>
-                      <p style={{ margin: 0, fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.6 }}>{m.body}</p>
-                    </div>
-                  </div>
+                  <details key={m.id} className="ep-home-details ep-qa">
+                    <summary>{m.title}<ChevronDown size={18} aria-hidden /></summary>
+                    <p>{m.body}</p>
+                  </details>
                 ))}
               </div>
             </section>
           )}
-        </>
+          <LinkGroup title="Explorer l'appli" items={items} />
+          {!hasCoach && <NoCoachBanner />}
+        </div>
       )}
-
-      {/* Le catalogue de l'appli, en étagère façon Spotify. */}
-      <ExploreShelf
-        title="Explorer l'appli"
-        items={items.map(({ href, icon, title, desc, locked }) => ({ href, icon, title, desc, locked }))}
-      />
 
       {!hasStarted && <PremiumCta pitch={pitch} />}
       {askFeedback && !preview && <AppFeedbackCard />}
@@ -473,75 +309,50 @@ async function WeightDelta({ delta, good }: { delta: number; good: boolean | nul
     : good === false ? "var(--ep-accent)"
     : "rgba(var(--ep-ink-rgb),0.5)";
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 800, color, whiteSpace: "nowrap" }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 700, color, whiteSpace: "nowrap" }}>
       <Icon size={13} strokeWidth={2} />
       {delta > 0 ? "+" : ""}{delta.toLocaleString("fr-FR")}{" "}{t("kg")}
     </span>
   );
 }
 
-/** Retour de la semaine du coach, en compact : note, deux lignes, prochaine action. */
+/** Retour de la semaine du coach : la note, deux lignes, la prochaine action. */
 async function CoachNoteMini({ note }: { note: CoachNote }) {
   const t = await getT();
   return (
-    <section className="animate-fade-up stagger-3" style={{ marginBottom: 16 }}>
-      <p className="ep-section-title" style={{ marginBottom: 8 }}>{t("Retour de ton coach")}</p>
-      <Link href="/dashboard/client/messages" className="ep-card" style={{ display: "block", padding: "14px 16px", textDecoration: "none" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 6 }}>
-          <p style={{ margin: 0, fontSize: 12, fontWeight: 800, color: "var(--ep-ink)" }}>
-            {t("Bilan · Semaine")}{" "}{note.week_number ?? "·"}
-          </p>
-          {note.rating != null && (
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 900, color: "var(--ep-warn)" }}>
-              <Star size={11} fill="var(--ep-warn)" style={{ color: "var(--ep-warn)" }} />
-              {note.rating}
-              <span style={{ fontSize: 11, fontWeight: 500, color: "rgba(var(--ep-warn-rgb),0.55)" }}>/10</span>
-            </span>
-          )}
-        </div>
-        {note.observations && (
-          <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.7)", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
-            {note.observations}
-          </p>
-        )}
-        {note.next_actions && (
-          <p style={{ margin: "8px 0 0", fontSize: 12, lineHeight: 1.45, color: "rgba(var(--ep-ink-rgb),0.6)", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
-            <b style={{ color: "var(--ep-accent)" }}>{t("À faire")} :</b>{" "}{note.next_actions}
-          </p>
-        )}
+    <section className="ep-sec animate-fade-up stagger-3">
+      <div className="ep-sec-head">
+        <h2>{t("Retour de ton coach")}</h2>
+        {note.rating != null && <span>{note.rating}/10</span>}
+      </div>
+      <Link href="/dashboard/client/messages" className="ep-tile">
+        {note.observations && <p className="ep-note">{note.observations}</p>}
+        {note.next_actions && <p className="ep-note" data-strong="true">{note.next_actions}</p>}
       </Link>
     </section>
   );
 }
 
-/** Poids de départ → actuel, en une ligne (le détail vit dans Suivi). */
+/** Poids de départ et actuel, en une ligne (le détail vit dans Suivi). */
 async function ProgressRow({ start, current, goal }: { start: number | null; current: number | null; goal: string | null }) {
   const t = await getT();
   // Sans pesée récente, rien à montrer ici (la courbe vit dans Suivi).
   if (current == null) return null;
-  const delta = start != null && current != null ? parseFloat((current - start).toFixed(1)) : null;
+  const delta = start != null ? parseFloat((current - start).toFixed(1)) : null;
   const good =
     delta == null || delta === 0 || !goal ? null
     : goal === "Perte de poids" ? delta < 0
     : goal === "Prise de muscle" ? delta > 0
     : null; // "Muscle sec" et autres : sens ambigu, pas de couleur plutôt qu'une couleur fausse
-  const kg = (v: number | null) => (v != null ? `${v.toLocaleString("fr-FR")} ${t("kg")}` : "···");
   return (
-    <section className="animate-fade-up stagger-4" style={{ marginBottom: 16 }}>
-      <p className="ep-section-title" style={{ marginBottom: 8 }}>{t("Ma progression")}</p>
-      <Link href="/dashboard/client/progress" className="ep-card" style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 16px", textDecoration: "none" }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 14, fontWeight: 900, color: "var(--ep-ink)", fontVariantNumeric: "tabular-nums" }}>
-            <span style={{ color: "var(--ep-muted)", fontWeight: 700 }}>{kg(start)}</span>
-            {" → "}
-            {kg(current)}
-          </p>
-          {goal && <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "var(--ep-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{goal}</p>}
-        </div>
-        {delta != null && <WeightDelta delta={delta} good={good} />}
-        <ChevronRight size={15} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
-      </Link>
-    </section>
+    <Link href="/dashboard/client/progress" className="ep-tile ep-tile-row animate-fade-up stagger-4">
+      <span className="ep-tile-text">
+        <small>{t("Mon poids")}</small>
+        <strong style={{ fontVariantNumeric: "tabular-nums" }}>{current.toLocaleString("fr-FR")} {t("kg")}</strong>
+      </span>
+      {delta != null && <WeightDelta delta={delta} good={good} />}
+      <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
+    </Link>
   );
 }
 
@@ -604,9 +415,7 @@ export async function CoachedHome({
   preview?: boolean;
 }) {
   const t = await getT();
-  const weeksSinceStart = profile?.start_date
-    ? Math.max(0, Math.floor((new Date(`${day.date}T12:00:00`).getTime() - new Date(`${profile.start_date}T12:00:00`).getTime()) / (7 * 86400000)))
-    : null;
+  const todos = visibleTodos(day).filter((x) => !(quick && !preview && x.kind === "bilan"));
   const showTraining = isOn(appSetup, "entrainement");
   const showNutrition = isOn(appSetup, "nutrition");
 
@@ -614,49 +423,32 @@ export async function CoachedHome({
     <div className="page-transition ep-page-wide" style={{ padding: "20px 16px 100px", position: "relative" }}>
       {!preview && <HomeAutoRefresh />}
       <HomeHeader
-        eyebrow={dateLabel(day.date, locale)}
+        title={t("Aujourd'hui")}
+        date={dateLabel(day.date, locale)}
         meta={
-          <>
-            <StreakMeta streakDays={activityStreak} />
-            {weeksSinceStart != null && (
-              <span>
-                {t("Sem.")}{" "}{weeksSinceStart + 1}{" "}{t("de coaching")}
-              </span>
-            )}
-            {trialDaysLeft != null && (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "var(--ep-accent)", fontWeight: 800 }}>
-                <Gift size={13} strokeWidth={2} />
-                {t("Essai")} : {trialDaysLeft}{" "}{trialDaysLeft > 1 ? t("jours restants") : t("jour restant")}
-              </span>
-            )}
-          </>
+          trialDaysLeft != null
+            ? <span className="ep-streak">{t("Essai")} : {trialDaysLeft}{" "}{trialDaysLeft > 1 ? t("jours restants") : t("jour restant")}</span>
+            : <StreakMeta streakDays={activityStreak} />
         }
         tools={<HomeHeaderTools />}
       />
 
-      <QuickActions items={quickActions({ entrainement: showTraining, nutrition: showNutrition }, true, appSetup, prefs)} />
-
-      {/* Grand écran : la journée à gauche, séance, nutrition et à faire à
-          droite. Téléphone : dans l'ordre de lecture. */}
       <div className="ep-cols-main">
-        <div style={{ minWidth: 0 }}>
+        <div className="ep-stack">
+          {showTraining && <TrainingHero day={day} coached />}
+          {showTraining && <WeekRow day={day} />}
           {quick && quickAction && !preview && <HomeQuick quick={quick} action={quickAction} />}
-          <NowCard day={day} />
-          {latestNote && <div className="hidden min-[1000px]:block"><CoachNoteMini note={latestNote} /></div>}
+          {showNutrition && <NutritionTile day={day} coached habits={!!quick?.nutritionHabits} />}
         </div>
-        <div style={{ minWidth: 0 }}>
-          {(showTraining || showNutrition) && (
-            <TodayPair>
-              {showTraining && <TrainingMini day={day} coached />}
-              {showNutrition && <NutritionMini day={day} coached habits={!!quick?.nutritionHabits} />}
-            </TodayPair>
-          )}
-          <TodoList todos={visibleTodos(day)} />
-          {latestNote && <div className="min-[1000px]:hidden"><CoachNoteMini note={latestNote} /></div>}
+        <div className="ep-stack">
+          <TodoList todos={todos} />
+          {latestNote && <CoachNoteMini note={latestNote} />}
+          <DayList day={day} />
+          <QuickActions items={quickActions({ entrainement: showTraining, nutrition: showNutrition }, true, appSetup, prefs)} />
+          <StartChecklist items={checklist} hide={["bilan"]} />
           <FirstMonthCard data={firstMonth} />
-          <StartChecklist items={checklist} hide={visibleTodos(day).some((x) => x.kind === "bilan") ? ["bilan"] : []} />
           <ProgressRow start={profile?.weight_start ?? null} current={thisWeekCheckin?.weight ?? null} goal={profile?.goal ?? null} />
-          <ExploreShelf title="Communauté et plus" items={SHORTCUTS.map(({ href, icon, label }) => ({ href, icon, title: label }))} />
+          <LinkGroup title="Communauté" items={SHORTCUTS} />
         </div>
       </div>
     </div>

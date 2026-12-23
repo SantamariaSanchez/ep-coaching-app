@@ -159,7 +159,7 @@ export function ObjectiveCard({
         </div>
         {target != null && (
           <div style={{ textAlign: "right", flexShrink: 0 }}>
-            <p style={{ fontSize: 18, fontWeight: 800, color, margin: 0, letterSpacing: "-0.03em" }}>
+            <p style={{ fontSize: 18, fontWeight: 700, color, margin: 0, letterSpacing: "-0.03em" }}>
               {nf(target)}
               <span style={{ fontSize: 11, fontWeight: 500, color: "var(--ep-muted)" }}>
                 {" "}{obj.target_unit ?? ""}

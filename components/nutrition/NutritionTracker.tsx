@@ -3,7 +3,7 @@
 import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
-import { Check, ChevronDown, Lock, SlidersHorizontal, UtensilsCrossed } from "lucide-react";
+import { Check, ChevronDown, UtensilsCrossed } from "lucide-react";
 import DietToday, { type DayMeal, type DayMealItem, type WeekDay } from "@/components/nutrition/DietToday";
 import CookMode, { readCookSession, type CookItem, type CookSession } from "@/components/nutrition/CookMode";
 import { dayAdherence, dayKindOf, slotTime, type MealStatus, type TrainingDay } from "@/lib/diet-day";
@@ -928,20 +928,20 @@ export default function NutritionTracker({
   const intro = (
     <>
       {!plan && (
-        <section className="rounded-2xl border border-dashed border-(--ep-line)/40 bg-(--ep-s1)/60 p-4">
+        <section className="ep-tile">
           <div className="flex items-start gap-3">
             <span className="w-10 h-10 rounded-xl bg-(--ep-ink)/6 text-(--ep-accent-hi2) flex items-center justify-center flex-shrink-0">
               <UtensilsCrossed size={18} />
             </span>
             <div className="min-w-0">
-              <p className="text-[15px] font-black uppercase tracking-tight text-(--ep-strong)">{tr("Pas encore de diète")}</p>
-              <p className="mt-1 text-[12.5px] leading-snug text-(--ep-ink)/60">
+              <p className="text-[17px] font-semibold tracking-tight text-(--ep-strong)">{tr("Pas encore de diète")}</p>
+              <p className="mt-1 text-[15px] leading-snug text-(--ep-muted)">
                 {isOwnPlan
-                  ? tr("Crée ton plan : tes repas, leurs grammages et leurs heures s'afficheront ici. En attendant, note ce que tu manges repas par repas.")
-                  : tr("Ton coach prépare ton plan alimentaire : tes repas, leurs grammages et leurs heures s'afficheront ici. En attendant, note ce que tu manges, ça l'aide à le construire.")}
+                  ? tr("Crée ton plan, ou note ce que tu manges repas par repas.")
+                  : tr("Ton coach le prépare. En attendant, note ce que tu manges, ça l'aide.")}
               </p>
               {isOwnPlan && planHref && (
-                <a href={planHref} className="mt-2.5 inline-flex items-center min-h-[40px] px-3.5 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[12px] font-black uppercase tracking-wider">
+                <a href={planHref} className="ep-btn-primary mt-4 inline-flex">
                   {tr("Créer mon plan")}
                 </a>
               )}
@@ -968,30 +968,18 @@ export default function NutritionTracker({
     date === today &&
     !(lightDismissedAt && lightDismissedAt > shiftDate(today, -14));
   const lightBanner = showLight ? (
-    <section role="note" className="rounded-2xl border border-(--ep-accent)/35 bg-(--ep-accent)/8 p-3.5">
-      <p className="text-[13px] font-bold text-(--ep-strong) leading-snug">
-        {lowAdherence!.foodDays14 === 0
-          ? tr("Aucun repas noté ces 14 derniers jours.")
-          : `${tr("Repas notés")} ${lowAdherence!.foodDays14} ${tr(lowAdherence!.foodDays14 > 1 ? "jours sur 14." : "jour sur 14.")}`}{" "}
-        {tr("Tout peser ne colle pas à ton rythme en ce moment, et c'est normal : on simplifie.")}
-      </p>
-      <p className="text-[12px] text-(--ep-ink)/65 mt-1.5 leading-snug">
+    <section role="note" className="ep-tile">
+      <p style={{ margin: 0, fontSize: 17, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--ep-strong)" }}>{tr("On simplifie ?")}</p>
+      <p style={{ margin: "4px 0 0", fontSize: 15, lineHeight: 1.45, color: "var(--ep-muted)" }}>
         {plan && onChangeMode
-          ? tr("En suivi fixe, ta journée se remplit avec ton plan : tu coches juste ce que tu as mangé, en un tap.")
+          ? tr("En suivi fixe, ta journée se remplit toute seule. Tu coches ce que tu as mangé.")
           : plan
-            ? tr("Coche juste tes repas du plan (mangé, remplacé, sauté) : c'est assez pour suivre ta semaine.")
-            : tr("Enregistre une fois tes 3 ou 4 repas habituels, puis ajoute-les en un tap au lieu de tout peser.")}
+            ? tr("Coche juste tes repas du plan, ça suffit pour suivre ta semaine.")
+            : tr("Enregistre tes repas habituels une fois, puis ajoute-les en un tap.")}
       </p>
-      <div className="flex flex-wrap gap-2 mt-2.5">
+      <div className="flex flex-wrap gap-2 mt-4">
         {plan && onChangeMode && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => changeMode("fixed")}
-            className="min-h-[44px] px-3.5 rounded-xl bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-black uppercase tracking-wider"
-          >
-            {tr("Passer en suivi fixe")}
-          </button>
+          <button type="button" disabled={busy} onClick={() => changeMode("fixed")} className="ep-btn-primary">{tr("Passer en suivi fixe")}</button>
         )}
         <button
           type="button"
@@ -999,16 +987,16 @@ export default function NutritionTracker({
             writeLS(LIGHT_DISMISS_KEY, today);
             setLightDismissedAt(today);
           }}
-          className="min-h-[44px] px-3.5 rounded-xl border border-(--ep-line)/35 text-(--ep-ink)/60 text-[11px] font-black uppercase tracking-wider"
+          className="ep-btn-secondary"
         >
-          {tr(plan && onChangeMode ? "Garder le suivi détaillé" : "Compris")}
+          {tr(plan && onChangeMode ? "Garder le détail" : "Compris")}
         </button>
       </div>
     </section>
   ) : null;
 
   const footer = plan ? (
-    <section className="rounded-2xl border border-(--ep-line)/25 bg-(--ep-s1) overflow-hidden">
+    <section className="rounded-[24px] bg-(--ep-s1) overflow-hidden">
       <button
         type="button"
         aria-expanded={showDetail}
@@ -1018,34 +1006,19 @@ export default function NutritionTracker({
             return !v;
           });
         }}
-        className="w-full min-h-[52px] px-3.5 flex items-center gap-2.5 text-left"
+        className="w-full min-h-[68px] px-[18px] flex items-center gap-3 text-left"
       >
-        <SlidersHorizontal size={15} className="text-(--ep-muted) flex-shrink-0" />
-        <span className="flex-1 min-w-0">
-          <span className="block text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{isOwnPlan ? tr("Mon plan") : tr("Plan de ton coach")}</span>
-          <span className="block text-[13px] font-bold text-(--ep-strong) truncate">{plan.name}</span>
+        <span className="ep-tile-text">
+          <small>{isOwnPlan ? tr("Mon plan") : tr("Plan de ton coach")}</small>
+          <strong>{plan.name}</strong>
         </span>
-        <span className="text-[11px] font-black uppercase tracking-wider text-(--ep-muted) whitespace-nowrap">
-          {tr("Suivi")} {tr(modeInfo.label).toLowerCase()}
-        </span>
-        {!onChangeMode && <Lock size={11} className="text-(--ep-muted) flex-shrink-0" />}
-        <ChevronDown size={16} className={`text-(--ep-muted) flex-shrink-0 transition-transform ${showDetail ? "rotate-180" : ""}`} />
+        <ChevronDown size={18} className={`text-(--ep-muted) flex-shrink-0 transition-transform ${showDetail ? "rotate-180" : ""}`} />
       </button>
       {showDetail && (
         <div className="px-3.5 pb-3.5">
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="ep-seg" role="group" aria-label={tr("Mode de suivi")}>
             {MODES.map((m) => (
-              <button
-                key={m.key}
-                type="button"
-                disabled={!onChangeMode || busy || !!readOnly}
-                onClick={() => changeMode(m.key)}
-                className={`py-2 rounded-lg border text-[11px] font-black uppercase tracking-wider transition-colors ${
-                  mode === m.key ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-accent-hi2)" : "border-(--ep-line)/25 text-(--ep-muted)"
-                } ${onChangeMode ? "" : "cursor-default"}`}
-              >
-                {tr(m.label)}
-              </button>
+              <button key={m.key} type="button" aria-pressed={mode === m.key} disabled={!onChangeMode || busy || !!readOnly} onClick={() => changeMode(m.key)}>{tr(m.label)}</button>
             ))}
           </div>
           <p className="text-[11px] text-(--ep-muted) mt-2 leading-snug">{tr(modeInfo.help)}</p>
@@ -1071,23 +1044,19 @@ export default function NutritionTracker({
     <div className="space-y-3">
       {notice && <p role="status" className="text-xs text-(--ep-ok) text-center">{tr(notice)}</p>}
       {error && <p role="alert" className="text-xs text-(--ep-bad) text-center">{tr(error)}</p>}
-      {lightBanner}
-
       {planChanges.length > 0 && (
-        <section role="note" className="rounded-2xl border border-(--ep-accent)/35 bg-(--ep-accent)/8 p-3.5">
-          <p className="text-[13px] font-bold text-(--ep-strong)">{tr("Ton coach a modifié ton plan")}</p>
-          <ul className="mt-1.5 space-y-0.5 text-[12.5px] text-(--ep-ink)/80">
+        <section role="note" className="ep-tile">
+          <p style={{ margin: 0, fontSize: 17, fontWeight: 600, color: "var(--ep-strong)" }}>{tr("Ton coach a modifié ton plan")}</p>
+          <ul className="mt-2 space-y-1 text-[15px] text-(--ep-ink)">
             {planChanges.slice(0, 6).map((c, i) => (
               <li key={i}>
-                <span className="text-(--ep-muted)">{slotLabel(c.slot)} · </span>
-                {c.kind === "ajout" ? `+ ${c.name} ${c.grams} g` : c.kind === "retrait" ? `− ${c.name}` : `${c.name} : ${c.from} → ${c.to} g`}
+                <span className="text-(--ep-muted)">{slotLabel(c.slot)} : </span>
+                {c.kind === "ajout" ? `${tr("ajout de")} ${c.name}, ${c.grams} g` : c.kind === "retrait" ? `${c.name} ${tr("retiré")}` : `${c.name}, ${c.from} g ${tr("devient")} ${c.to} g`}
               </li>
             ))}
-            {planChanges.length > 6 && <li className="text-(--ep-muted)">+ {planChanges.length - 6}</li>}
+            {planChanges.length > 6 && <li className="text-(--ep-muted)">{tr("et")} {planChanges.length - 6} {tr("de plus")}</li>}
           </ul>
-          <button type="button" onClick={dismissPlanChanges} className="mt-2 min-h-[40px] text-[12px] font-black text-(--ep-accent-hi2)">
-            {tr("OK, compris")}
-          </button>
+          <button type="button" onClick={dismissPlanChanges} className="ep-btn-secondary mt-4 self-start">{tr("Compris")}</button>
         </section>
       )}
 
@@ -1129,7 +1098,7 @@ export default function NutritionTracker({
           for (const slot of slots) await markMeal(slot, "mange");
         }}
         intro={intro}
-        footer={footer}
+        footer={<div className="space-y-3">{lightBanner}{footer}</div>}
       />
 
       {/* Panneaux */}

@@ -29,7 +29,7 @@ export default function SalesCallScripts() {
             type="button"
             onClick={() => setActive(c.id)}
             style={{
-              flexShrink: 0, whiteSpace: "nowrap", fontSize: 12, fontWeight: 800, padding: "7px 12px", borderRadius: 999, cursor: "pointer",
+              flexShrink: 0, whiteSpace: "nowrap", fontSize: 12, fontWeight: 700, padding: "7px 12px", borderRadius: 999, cursor: "pointer",
               border: c.id === cat?.id ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.12)",
               background: c.id === cat?.id ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent",
               color: c.id === cat?.id ? "var(--ep-ink)" : "var(--ep-muted)",

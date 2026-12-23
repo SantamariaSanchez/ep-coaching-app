@@ -74,7 +74,7 @@ export default function Error({
         <p
           style={{
             fontSize: 11,
-            fontWeight: 800,
+            fontWeight: 700,
             letterSpacing: "0.2em",
             textTransform: "uppercase",
             color: "rgba(var(--ep-accent-rgb),0.7)",
@@ -87,7 +87,7 @@ export default function Error({
         <h1
           style={{
             fontSize: 20,
-            fontWeight: 900,
+            fontWeight: 700,
             color: "var(--ep-ink)",
             letterSpacing: "-0.01em",
             marginBottom: 10,

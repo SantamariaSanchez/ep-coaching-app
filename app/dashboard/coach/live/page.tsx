@@ -137,7 +137,7 @@ export default async function CoachLivePage({
           </p>
           {next ? (
             <>
-              <p style={{ fontSize: 15, fontWeight: 900, color: "var(--ep-ink)", margin: 0, overflowWrap: "anywhere" }}>{next.title}</p>
+              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: 0, overflowWrap: "anywhere" }}>{next.title}</p>
               <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "2px 0 0" }}>
                 {nextLabel} · {LIVE_TYPE_LABELS[next.type]}
               </p>
@@ -158,15 +158,15 @@ export default async function CoachLivePage({
           <p className="ep-label" style={{ marginBottom: 4, display: "flex", alignItems: "center", gap: 5 }}>
             <Users2 size={11} />{" "}{tr("Cette semaine")}
           </p>
-          <p style={{ fontSize: 20, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>{thisWeekCount}</p>
+          <p style={{ fontSize: 20, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{thisWeekCount}</p>
         </div>
         <div>
           <p className="ep-label" style={{ marginBottom: 4, display: "flex", alignItems: "center", gap: 5 }}>
             <Calendar size={11} />{" "}{tr("Tenus cette semaine")}
           </p>
-          <p style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 20, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>
+          <p style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 20, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
             {heldThisCalWeek}
-            <span style={{ display: "flex", alignItems: "center", gap: 2, fontSize: 11, fontWeight: 800, color: liveTrendColor }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 2, fontSize: 11, fontWeight: 700, color: liveTrendColor }}>
               <LiveTrendIcon size={11} strokeWidth={2.5} />
               {liveDelta !== 0 && `${liveDelta > 0 ? "+" : ""}${liveDelta}`}
             </span>
@@ -177,7 +177,7 @@ export default async function CoachLivePage({
             <p className="ep-label" style={{ marginBottom: 4, display: "flex", alignItems: "center", gap: 5 }}>
               {tr("Points flash")}
             </p>
-            <p style={{ fontSize: 20, fontWeight: 900, color: "var(--ep-accent)", margin: 0 }}>{flashRequests.length}</p>
+            <p style={{ fontSize: 20, fontWeight: 700, color: "var(--ep-accent)", margin: 0 }}>{flashRequests.length}</p>
           </div>
         )}
         {/* Nouveau : resolved_at existait déjà sur chaque demande de point
@@ -189,7 +189,7 @@ export default async function CoachLivePage({
             <p className="ep-label" style={{ marginBottom: 4, display: "flex", alignItems: "center", gap: 5 }}>
               <Zap size={11} />{" "}{tr("Réponse moyenne (30j)")}
             </p>
-            <p style={{ fontSize: 20, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>
+            <p style={{ fontSize: 20, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
               {formatMinutes(flashResponseStats.avgMinutes)}
             </p>
           </div>

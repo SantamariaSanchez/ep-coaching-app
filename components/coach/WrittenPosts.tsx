@@ -148,7 +148,7 @@ export default function WrittenPosts({ initialPosts, publishedToday = NONE, targ
               aria-selected={on}
               onClick={() => setTab(w.id)}
               style={{
-                flexShrink: 0, padding: "7px 12px", borderRadius: 999, fontSize: 12, fontWeight: 800, cursor: "pointer",
+                flexShrink: 0, padding: "7px 12px", borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: "pointer",
                 border: `1px solid ${on ? withAlpha(w.color, "99") : "rgba(var(--ep-ink-rgb),0.1)"}`,
                 background: on ? withAlpha(w.color, "22") : "transparent",
                 color: on ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.6)",
@@ -160,7 +160,7 @@ export default function WrittenPosts({ initialPosts, publishedToday = NONE, targ
         })}
       </div>}
 
-      {posts.length > 0 && <p style={{ margin: "4px 0 0", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>{t("À publier")} · {shown.length}</p>}
+      {posts.length > 0 && <p style={{ margin: "4px 0 0", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>{t("À publier")} · {shown.length}</p>}
       {posts.length === 0 && (
         <p style={{ margin: 0, padding: "4px 2px", fontSize: 12.5, color: "var(--ep-muted)" }}>
           {t("Rien en attente. Les posts gardés pour plus tard arrivent ici.")}
@@ -194,7 +194,7 @@ function CopyBtn({ id, label, value, copied, onCopy, primary }: { id: string; la
       style={{
         display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 13px", borderRadius: 10, minHeight: 40,
         border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: primary ? "rgba(var(--ep-ink-rgb),0.08)" : "rgba(var(--ep-ink-rgb),0.04)",
-        color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 800, cursor: value ? "pointer" : "default", opacity: value ? 1 : 0.5,
+        color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 700, cursor: value ? "pointer" : "default", opacity: value ? 1 : 0.5,
       }}
     >
       {on ? <Check size={14} /> : <Copy size={14} />} {on ? t("Copié") : t(label)}
@@ -251,7 +251,7 @@ function PostCard({ post, platform, copied, onCopy, onPublished, onRemove, onEdi
         <ContentFormatBadge formatId={formatId} />
         <span style={{ flex: 1, fontSize: 12, color: "var(--ep-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{post.title}</span>
         {isText && platform.maxChars && (
-          <span style={{ fontSize: 11, fontWeight: 800, color: content.length > platform.maxChars ? "var(--ep-bad)" : "var(--ep-muted)", whiteSpace: "nowrap" }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: content.length > platform.maxChars ? "var(--ep-bad)" : "var(--ep-muted)", whiteSpace: "nowrap" }}>
             {content.length} / {platform.maxChars}
           </span>
         )}
@@ -273,8 +273,8 @@ function PostCard({ post, platform, copied, onCopy, onPublished, onRemove, onEdi
           <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={10} aria-label={t("Texte du post")} style={{ width: "100%", minHeight: 180, padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "rgba(var(--ep-shade-rgb),0.3)", color: "var(--ep-ink)", fontSize: 14.5, lineHeight: 1.6, resize: "vertical", fontFamily: "inherit" }} />
           {saveError && <p style={{ margin: 0, fontSize: 12, color: "var(--ep-bad)" }}>{t(saveError)}</p>}
           <div style={{ display: "flex", gap: 8 }}>
-            <button type="button" disabled={saving} onClick={saveEdit} style={{ padding: "9px 14px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 900, cursor: "pointer" }}>{t("Enregistrer")}</button>
-            <button type="button" onClick={() => { setDraft(content); setEditing(false); }} style={{ padding: "9px 12px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "transparent", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 800, cursor: "pointer" }}>{t("Annuler")}</button>
+            <button type="button" disabled={saving} onClick={saveEdit} style={{ padding: "9px 14px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}>{t("Enregistrer")}</button>
+            <button type="button" onClick={() => { setDraft(content); setEditing(false); }} style={{ padding: "9px 12px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "transparent", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}>{t("Annuler")}</button>
           </div>
         </div>
       ) : isText ? (
@@ -292,9 +292,9 @@ function PostCard({ post, platform, copied, onCopy, onPublished, onRemove, onEdi
       {platform.hasCaption && (
         <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 10, background: "rgba(var(--ep-shade-rgb),0.3)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
-            <p style={{ margin: 0, flex: 1, fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>{t("Légende")}</p>
+            <p style={{ margin: 0, flex: 1, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>{t("Légende")}</p>
             {platform.maxChars && caption && (
-              <span style={{ fontSize: 11, fontWeight: 800, color: caption.length > platform.maxChars ? "var(--ep-bad)" : "var(--ep-muted)" }}>{caption.length} / {platform.maxChars}</span>
+              <span style={{ fontSize: 11, fontWeight: 700, color: caption.length > platform.maxChars ? "var(--ep-bad)" : "var(--ep-muted)" }}>{caption.length} / {platform.maxChars}</span>
             )}
           </div>
           <p className="ep-selectable" style={{ margin: 0, fontSize: 13, color: caption ? "var(--ep-ink)" : "var(--ep-muted)", lineHeight: 1.55, whiteSpace: "pre-wrap" }}>
@@ -312,7 +312,7 @@ function PostCard({ post, platform, copied, onCopy, onPublished, onRemove, onEdi
         ) : (
           <CopyBtn id={`${post.id}:content`} label={f.shape === "frames" ? "Copier la séquence" : "Copier"} value={content} copied={copied} onCopy={onCopy} primary />
         )}
-        <button type="button" onClick={onPublished} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 13px", borderRadius: 10, border: "none", background: "var(--ep-ok)", color: "var(--ep-bg)", fontSize: 12.5, fontWeight: 900, cursor: "pointer", minHeight: 40 }}>
+        <button type="button" onClick={onPublished} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 13px", borderRadius: 10, border: "none", background: "var(--ep-ok)", color: "var(--ep-bg)", fontSize: 12.5, fontWeight: 700, cursor: "pointer", minHeight: 40 }}>
           <Send size={14} /> {t("Publié")}
         </button>
         {isText && !editing && (

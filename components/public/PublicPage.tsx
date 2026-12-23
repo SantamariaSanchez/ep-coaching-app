@@ -25,7 +25,7 @@ export default function PublicPage({
     <main style={{ minHeight: "100vh", padding: "32px 20px 64px", position: "relative", zIndex: 1 }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <article style={{ maxWidth: 640, margin: "0 auto" }}>
-        <h1 style={{ fontSize: "clamp(28px, 7vw, 40px)", fontWeight: 900, letterSpacing: "-0.04em", lineHeight: 1.08, color: "var(--ep-strong)", margin: "0 0 14px" }}>
+        <h1 style={{ fontSize: "clamp(28px, 7vw, 40px)", fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1.08, color: "var(--ep-strong)", margin: "0 0 14px" }}>
           {title}
         </h1>
         <p style={{ fontSize: 16, lineHeight: 1.6, color: "rgba(var(--ep-ink-rgb),0.7)", margin: "0 0 28px" }}>{intro}</p>
@@ -56,7 +56,7 @@ export default function PublicPage({
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section style={{ marginTop: 26 }}>
-      <h2 style={{ fontSize: 19, fontWeight: 900, letterSpacing: "-0.02em", color: "var(--ep-strong)", margin: "0 0 8px" }}>{title}</h2>
+      <h2 style={{ fontSize: 19, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--ep-strong)", margin: "0 0 8px" }}>{title}</h2>
       <div style={{ fontSize: 15, lineHeight: 1.65, color: "rgba(var(--ep-ink-rgb),0.72)" }}>{children}</div>
     </section>
   );
@@ -67,7 +67,7 @@ export function FaqList({ faqs }: { faqs: readonly { q: string; a: string }[] })
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       {faqs.map(({ q, a }) => (
         <div key={q} className="ep-card" style={{ padding: "14px 16px" }}>
-          <h3 style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 4px" }}>{q}</h3>
+          <h3 style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 4px" }}>{q}</h3>
           <p style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.62)", margin: 0, lineHeight: 1.55 }}>{a}</p>
         </div>
       ))}

@@ -44,7 +44,7 @@ export default function TemplatesLibrary({ templates }: { templates: StaffTempla
           <div key={t.title} className="ep-card" style={{ padding: "13px 15px", display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 6 }}>
               <div style={{ flex: 1 }}>
-                <p style={{ fontSize: 13.5, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 2px" }}>{t.title}</p>
+                <p style={{ fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 2px" }}>{t.title}</p>
                 <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: 0 }}>
                   {CHANNEL_LABELS[t.channel]} · {t.when}
                 </p>

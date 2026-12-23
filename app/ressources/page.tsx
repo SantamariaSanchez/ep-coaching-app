@@ -35,13 +35,13 @@ export default async function PublicRessourcesPage() {
 
   return (
     <div className="page-transition" style={{ minHeight: "100vh", maxWidth: 480, margin: "0 auto", padding: "32px 20px 56px" }}>
-      <h1 style={{ fontSize: 28, fontWeight: 900, letterSpacing: "-0.02em", lineHeight: 1.15, color: "var(--ep-strong)", margin: "0 0 20px" }}>
+      <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.15, color: "var(--ep-strong)", margin: "0 0 20px" }}>
         {t("Chaque guide a son numéro")}
       </h1>
       <ol style={{ listStyle: "none", margin: "0 0 24px", padding: 0, display: "flex", flexDirection: "column", gap: 14 }}>
         {steps.map((step, i) => (
           <li key={step} style={{ display: "flex", gap: 12, alignItems: "flex-start", fontSize: 15, lineHeight: 1.5, color: "var(--ep-ink)" }}>
-            <span aria-hidden style={{ flexShrink: 0, width: 24, height: 24, borderRadius: "50%", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <span aria-hidden style={{ flexShrink: 0, width: 24, height: 24, borderRadius: "50%", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>
               {i + 1}
             </span>
             {t(step)}

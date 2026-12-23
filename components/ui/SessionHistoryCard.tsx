@@ -4,7 +4,7 @@ import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ChevronDown, ChevronUp, ChevronRight } from "lucide-react";
+import { AlertCircle, ChevronDown } from "lucide-react";
 import type { SessionSet, SessionWithSets } from "@/utils/sessions";
 import { safeExternalUrl } from "@/lib/sanitize";
 
@@ -87,7 +87,7 @@ export function SessionSetsBreakdown({
   const t = useT();
   const groups = groupByExercise(sets);
   if (groups.length === 0) {
-    return <p className="text-xs text-(--ep-muted) italic">{t("Aucune série enregistrée pour cette séance.")}</p>;
+    return <p className="text-[14px] text-(--ep-muted)">{t("Aucune série enregistrée pour cette séance.")}</p>;
   }
 
   return (
@@ -110,7 +110,7 @@ export function SessionSetsBreakdown({
         const notes = [...new Set(exSets.map((s) => s.notes?.trim()).filter((n): n is string => !!n))];
         return (
           <div key={name}>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5 break-words">
+            <p className="text-[15px] font-semibold text-(--ep-strong) mb-2 break-words">
               {name}
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -124,17 +124,17 @@ export function SessionSetsBreakdown({
                 return (
                   <span
                     key={s.id}
-                    className={`text-[11px] font-bold px-2 py-1 rounded-lg border ${
+                    className={`text-[14px] font-medium tabular-nums px-2.5 py-1.5 rounded-[10px] ${
                       isPR
-                        ? "bg-amber-500/15 text-amber-300 border-amber-500/25"
-                        : "bg-(--ep-line)/10 text-(--ep-ink)/60 border-(--ep-line)/20"
+                        ? "bg-(--ep-accent) text-(--ep-on-accent)"
+                        : "bg-(--ep-field) text-(--ep-ink)"
                     }`}
                   >
-                    {s.weight_kg != null ? `${s.weight_kg}kg` : "···"}
+                    {s.weight_kg != null ? `${s.weight_kg.toLocaleString("fr-FR")} kg` : "···"}
                     {" × "}
                     {s.reps_actual ?? "···"}
-                    {s.rir_actual != null && ` RIR${s.rir_actual}`}
-                    {isPR && <Glyph value="🏆" className="ml-1" label={t("Record")} />}
+                    {s.rir_actual != null && `, RIR ${s.rir_actual}`}
+                    {isPR && <span className="sr-only">, {t("Record")}</span>}
                     {s.video_url &&
                       (videoHref ? (
                         <a
@@ -163,10 +163,10 @@ export function SessionSetsBreakdown({
                   return (
                     <p
                       key={note}
-                      className={`text-[11px] leading-relaxed px-2 py-1 rounded-lg ${
+                      className={`text-[14px] leading-relaxed rounded-lg ${
                         pain
-                          ? "bg-red-500/10 text-red-300 border border-red-500/25"
-                          : "text-(--ep-muted) italic"
+                          ? "bg-red-500/10 text-red-300 px-3 py-2"
+                          : "text-(--ep-muted)"
                       }`}
                     >
                       {pain && <AlertCircle size={10} className="inline mr-1 -mt-0.5" />}
@@ -212,61 +212,24 @@ export default function SessionHistoryCard({
   const prCount = countSessionPRs(session.sets);
 
   return (
-    <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl overflow-hidden">
-      <button
-        onClick={() => setExpanded((v) => !v)}
-        aria-expanded={expanded}
-        className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-(--ep-line)/5 transition-colors"
-      >
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <p className="text-sm font-black text-(--ep-strong) truncate">
-              {session.day_label}
-            </p>
-            {prCount > 0 && (
-              <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 flex-shrink-0">
-                <Glyph value="🏆" /> {prCount}{" "}{t("PR")}
-              </span>
-            )}
-          </div>
-          <p className="text-[11px] text-(--ep-muted) mt-0.5">
-            {new Intl.DateTimeFormat("fr-FR", {
-              weekday: "short",
-              day: "numeric",
-              month: "long",
-            }).format(new Date(session.session_date + "T12:00:00"))}
-            {session.duration_minutes != null && ` · ${session.duration_minutes} min`}
-            {` · ${totalSets} sets`}
-          </p>
-        </div>
-        <div className="flex items-center gap-3 flex-shrink-0">
-          {session.general_feeling != null && (
-            <div className="hidden sm:flex flex-col items-end gap-0.5">
-              <div className="flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      i < (session.general_feeling ?? 0) ? "bg-(--ep-accent)" : "bg-(--ep-ink)/15"
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-[11px] text-(--ep-muted) uppercase tracking-wider">
-                {t("feeling")}
-              </span>
-            </div>
-          )}
-          {expanded ? (
-            <ChevronUp size={14} className="text-(--ep-muted)" />
-          ) : (
-            <ChevronDown size={14} className="text-(--ep-muted)" />
-          )}
-        </div>
+    <div className="ep-tile" style={{ padding: 0, overflow: "hidden" }}>
+      <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="ep-history">
+        <span className="ep-tile-text">
+          <strong>{session.day_label}</strong>
+          <small>
+            {[
+              new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" }).format(new Date(session.session_date + "T12:00:00")),
+              session.duration_minutes != null && `${session.duration_minutes} min`,
+              `${totalSets} ${totalSets > 1 ? t("séries") : t("série")}`,
+            ].filter(Boolean).join(", ")}
+          </small>
+        </span>
+        {prCount > 0 && <span className="ep-tag">{prCount} {prCount > 1 ? t("records") : t("record")}</span>}
+        <ChevronDown size={18} className="ep-tile-chev" aria-hidden style={{ rotate: expanded ? "180deg" : undefined, transition: "rotate 0.25s var(--ep-ease-out)" }} />
       </button>
 
       {expanded && (
-        <div className="border-t border-(--ep-line)/15 px-4 py-3 space-y-3">
+        <div className="space-y-4" style={{ padding: "2px 18px 20px" }}>
           {/* Feeling row */}
           {/* != null plutôt qu'un test de vérité : une note à 0 aurait
               affiché un "0" isolé à la place de la ligne. */}
@@ -274,19 +237,19 @@ export default function SessionHistoryCard({
             <div className="flex gap-4">
               {session.general_feeling != null && (
                 <div>
-                  <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider mb-0.5">{t("Feeling")}</p>
+                  <p className="text-[13px] text-(--ep-muted) mb-1">{t("Ressenti")}</p>
                   <FeelingDots value={session.general_feeling} />
                 </div>
               )}
               {session.energy_level != null && (
                 <div>
-                  <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider mb-0.5">{t("Énergie")}</p>
+                  <p className="text-[13px] text-(--ep-muted) mb-1">{t("Énergie")}</p>
                   <FeelingDots value={session.energy_level} />
                 </div>
               )}
               {session.pump != null && (
                 <div>
-                  <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider mb-0.5">{t("Pump")}</p>
+                  <p className="text-[13px] text-(--ep-muted) mb-1">{t("Congestion")}</p>
                   <FeelingDots value={session.pump} />
                 </div>
               )}
@@ -294,7 +257,7 @@ export default function SessionHistoryCard({
           )}
 
           {session.notes && (
-            <p className="text-xs text-(--ep-muted) italic leading-relaxed whitespace-pre-wrap break-words">
+            <p className="text-[14px] text-(--ep-muted) leading-relaxed whitespace-pre-wrap break-words">
               {session.notes}
             </p>
           )}
@@ -304,10 +267,9 @@ export default function SessionHistoryCard({
           {recapHref && (
             <Link
               href={recapHref}
-              className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent)/80 hover:text-(--ep-accent) transition-colors"
+              className="ep-pill-btn"
             >
               {t("Ouvrir le récap")}
-              <ChevronRight size={12} />
             </Link>
           )}
         </div>

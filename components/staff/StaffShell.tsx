@@ -174,13 +174,13 @@ export default function StaffShell({
         </div>
         <div style={{ padding: "10px 12px", borderRadius: 12, background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-line-rgb),0.3)", marginBottom: 16 }}>
           <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: poleColor, margin: "0 0 3px" }}>{poleName}</p>
-          <p style={{ fontSize: 13, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 2px", lineHeight: 1.25 }}>{roleTitle}</p>
+          <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 2px", lineHeight: 1.25 }}>{roleTitle}</p>
           <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: 0 }}>{fullName}</p>
         </div>
         <nav style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1, overflowY: "auto" }} aria-label={t("Espace équipe")}>
           {navGroups.map((g) => (
             <div key={g.label ?? "top"} style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 6 }}>
-              {g.label && <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "8px 12px 2px" }}>{g.label}</p>}
+              {g.label && <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "8px 12px 2px" }}>{g.label}</p>}
           {g.items.map(({ href, label, icon: Icon, badge }) => {
             const active = isActive(href);
             return (
@@ -198,7 +198,7 @@ export default function StaffShell({
               >
                 <Icon size={15} style={{ color: active ? "var(--ep-accent)" : "var(--ep-muted)" }} />
                 <span style={{ flex: 1 }}>{label}</span>
-                {badge ? <span style={{ minWidth: 18, height: 18, borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11, fontWeight: 800, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 5px" }}>{badge}</span> : null}
+                {badge ? <span style={{ minWidth: 18, height: 18, borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 5px" }}>{badge}</span> : null}
               </Link>
             );
           })}
@@ -219,7 +219,7 @@ export default function StaffShell({
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px" }}>
           <div>
             <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: poleColor, margin: 0 }}>{poleName}</p>
-            <p style={{ fontSize: 13, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>{roleTitle}</p>
+            <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{roleTitle}</p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
             {unlocked && isDesktop === false && <NotificationBell variant="mobile" />}
@@ -247,7 +247,7 @@ export default function StaffShell({
                 >
                   <Icon size={12} />
                   {label}
-                  {badge ? <span style={{ minWidth: 16, height: 16, borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11, fontWeight: 800, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>{badge}</span> : null}
+                  {badge ? <span style={{ minWidth: 16, height: 16, borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>{badge}</span> : null}
                 </Link>
               );
             })}

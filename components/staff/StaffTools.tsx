@@ -68,8 +68,8 @@ export function OffersPanel() {
         {offers.map((o) => (
           <div key={o.name} className="ep-card" style={{ padding: "15px 16px" }}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
-              <p style={{ fontSize: 14, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>{o.name}</p>
-              <p style={{ fontSize: 14, fontWeight: 900, color: "var(--ep-yellow)", margin: 0, whiteSpace: "nowrap" }}>
+              <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{o.name}</p>
+              <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-yellow)", margin: 0, whiteSpace: "nowrap" }}>
                 <Wallet size={12} style={{ display: "inline", marginRight: 4, verticalAlign: "-1px" }} />
                 {o.price}
               </p>
@@ -123,11 +123,11 @@ export function EditorialCalendar({ records }: { records: StaffRecord[] }) {
     const st = stage(r.status);
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "7px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
-        <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-accent)", minWidth: 58 }}>
+        <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-accent)", minWidth: 58 }}>
           {r.occurred_on ? new Date(`${r.occurred_on}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" }) : ""}
         </span>
         <span style={{ flex: 1, fontSize: 12.5, color: "var(--ep-ink)", fontWeight: 600 }}>{r.title}</span>
-        <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", color: st?.color ?? "#999" }}>{st?.label ?? r.status}</span>
+        <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: st?.color ?? "#999" }}>{st?.label ?? r.status}</span>
       </div>
     );
   };
@@ -167,7 +167,7 @@ export function ScorecardsPanel({ onlyPoleKeys }: { onlyPoleKeys?: string[] }) {
           <details key={r.key} className="ep-card" style={{ padding: "12px 15px" }}>
             <summary style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 8, listStyle: "none" }}>
               <span style={{ width: 8, height: 8, borderRadius: 999, background: pole.color }} />
-              <span style={{ fontSize: 13.5, fontWeight: 800, color: "var(--ep-ink)" }}>{r.title}</span>
+              <span style={{ fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)" }}>{r.title}</span>
               <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>{pole.name}</span>
             </summary>
             <div style={{ marginTop: 12, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 12 }}>

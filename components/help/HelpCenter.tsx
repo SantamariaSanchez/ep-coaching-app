@@ -30,7 +30,7 @@ export default function HelpCenter({ space }: { space: HelpSpace }) {
       <button type="button" onClick={restartTour} className="ep-card-hero" style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", marginBottom: 16, cursor: "pointer", textAlign: "left", color: "var(--ep-ink)" }}>
         <PlayCircle size={26} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
         <span>
-          <span style={{ display: "block", fontSize: 15, fontWeight: 900 }}>{t("Découvrir l'appli en 1 minute")}</span>
+          <span style={{ display: "block", fontSize: 15, fontWeight: 700 }}>{t("Découvrir l'appli en 1 minute")}</span>
           <span style={{ display: "block", fontSize: 12, color: "var(--ep-muted)" }}>{t("La visite guidée, écran par écran")}</span>
         </span>
       </button>
@@ -46,7 +46,7 @@ export default function HelpCenter({ space }: { space: HelpSpace }) {
           const href = g.href ? `${base}/${space === "coach" ? COACH_PATHS[g.href] ?? g.href : g.href}` : null;
           return (
             <div key={g.id} style={{ borderTop: idx ? "1px solid rgba(var(--ep-ink-rgb),0.06)" : "none" }}>
-              <button type="button" onClick={() => setOpen(isOpen ? null : g.id)} aria-expanded={isOpen} style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "15px 14px", minHeight: 52, background: "none", border: "none", cursor: "pointer", color: "var(--ep-ink)", textAlign: "left", fontSize: 14.5, fontWeight: 800 }}>
+              <button type="button" onClick={() => setOpen(isOpen ? null : g.id)} aria-expanded={isOpen} style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "15px 14px", minHeight: 52, background: "none", border: "none", cursor: "pointer", color: "var(--ep-ink)", textAlign: "left", fontSize: 14.5, fontWeight: 700 }}>
                 <span style={{ flex: 1 }}>{g.title}</span>
                 {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </button>
@@ -58,7 +58,7 @@ export default function HelpCenter({ space }: { space: HelpSpace }) {
                     ))}
                   </ol>
                   {href && (
-                    <Link href={href} style={{ display: "inline-block", marginTop: 12, padding: "10px 14px", borderRadius: 12, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 900, textDecoration: "none" }}>
+                    <Link href={href} style={{ display: "inline-block", marginTop: 12, padding: "10px 14px", borderRadius: 12, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 700, textDecoration: "none" }}>
                       {g.cta ?? t("Y aller")}
                     </Link>
                   )}

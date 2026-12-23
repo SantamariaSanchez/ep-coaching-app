@@ -91,7 +91,7 @@ export default function ClientPreviewFrame({
       >
         <Eye size={18} style={{ color: "var(--ep-accent)", flexShrink: 0, marginTop: 2 }} strokeWidth={1.8} />
         <div style={{ minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 14, fontWeight: 900, color: "var(--ep-ink)" }}>
+          <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--ep-ink)" }}>
             {t("Aperçu de ce que voit")} {firstName}
           </p>
           <p style={{ margin: "3px 0 0", fontSize: 12, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.6)" }}>
@@ -99,7 +99,7 @@ export default function ClientPreviewFrame({
           </p>
           <span
             style={{
-              display: "inline-block", marginTop: 8, fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase",
+              display: "inline-block", marginTop: 8, fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase",
               padding: "3px 9px", borderRadius: 999, border: "1px solid rgba(var(--ep-ink-rgb),0.2)", color: "rgba(var(--ep-ink-rgb),0.6)",
             }}
           >
@@ -109,7 +109,7 @@ export default function ClientPreviewFrame({
       </div>
 
       {/* Ses onglets (sur son téléphone : la barre du bas). */}
-      <p style={{ margin: "0 0 6px", fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
+      <p style={{ margin: "0 0 6px", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
         {t("Ses onglets")}
       </p>
       <nav
@@ -137,7 +137,7 @@ export default function ClientPreviewFrame({
               }}
             >
               <Icon size={18} strokeWidth={active ? 2.2 : 1.7} />
-              <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>
+              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>
                 {t(tab.label)}
               </span>
             </Link>
@@ -195,7 +195,7 @@ export default function ClientPreviewFrame({
                   return (
                     <div key={item.segment} className="ep-card" style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 16px" }}>
                       <Icon size={17} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={1.8} />
-                      <span style={{ flex: 1, fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>{t(item.label)}</span>
+                      <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>{t(item.label)}</span>
                       {item.locked && <Lock size={13} style={{ color: "var(--ep-muted)" }} />}
                       <ChevronRight size={14} style={{ color: "var(--ep-muted)" }} />
                     </div>

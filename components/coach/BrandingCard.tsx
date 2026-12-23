@@ -41,8 +41,8 @@ export default function BrandingCard({ initial, premium }: { initial: { name: st
     <section className="ep-card" style={{ padding: "16px", marginBottom: 18, display: "flex", flexDirection: "column", gap: 12 }} aria-labelledby="brand-title">
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <Palette size={16} style={{ color: "var(--ep-accent)" }} />
-        <h2 id="brand-title" style={{ margin: 0, fontSize: 15, fontWeight: 900, flex: 1 }}>{t("Ma marque")}</h2>
-        {!premium && <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-gold)" }}>{t("Premium")}</span>}
+        <h2 id="brand-title" style={{ margin: 0, fontSize: 15, fontWeight: 700, flex: 1 }}>{t("Ma marque")}</h2>
+        {!premium && <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-gold)" }}>{t("Premium")}</span>}
       </div>
       <p style={{ margin: 0, fontSize: 12.5, color: "var(--ep-muted)", lineHeight: 1.5 }}>
         {premium ? t("Ton nom, ta couleur et ton logo remplacent ceux d'EP Coaching dans l'appli de tes clients.") : t("Avec le plan Premium, tes clients voient ton nom, ta couleur et ton logo dans l'appli.")}
@@ -66,7 +66,7 @@ export default function BrandingCard({ initial, premium }: { initial: { name: st
               <span style={{ fontSize: 12, color: "var(--ep-muted)" }}>{t("Pas encore de logo")}</span>
             )}
             <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => upload(e.target.files?.[0])} />
-            <button type="button" disabled={pending} onClick={() => file.current?.click()} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "transparent", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 800, cursor: "pointer" }}>
+            <button type="button" disabled={pending} onClick={() => file.current?.click()} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "transparent", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}>
               <Upload size={13} /> {t(logo ? "Changer" : "Ajouter mon logo")}
             </button>
             {logo && (
@@ -75,7 +75,7 @@ export default function BrandingCard({ initial, premium }: { initial: { name: st
               </button>
             )}
           </div>
-          <button type="button" disabled={pending} onClick={save} style={{ alignSelf: "flex-start", padding: "10px 16px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 13, fontWeight: 900, cursor: "pointer" }}>
+          <button type="button" disabled={pending} onClick={save} style={{ alignSelf: "flex-start", padding: "10px 16px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
             {t("Enregistrer")}
           </button>
         </>

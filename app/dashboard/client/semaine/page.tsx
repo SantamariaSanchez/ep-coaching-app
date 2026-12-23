@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getAppSetup } from "@/lib/app-setup-server";
 import { isOn } from "@/lib/app-setup";
 import { redirect } from "next/navigation";
-import { CalendarCheck, AlertTriangle, ArrowRight, Target } from "lucide-react";
+import { AlertTriangle, ArrowRight } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getUser, getProfile, isSubscribed } from "@/utils/auth";
 import { todayInParis } from "@/lib/dates";
@@ -42,23 +42,15 @@ export default async function ClientSemainePage({
   const goals = pickStartGoals((intakeRes?.data as { goal_3_months: string | null; goal_12_months: string | null } | null) ?? null);
 
   return (
-    <div className="px-5 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <div className="mb-6">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1 flex items-center gap-1.5">
-          <CalendarCheck size={11} />{" "}{t("Suivi")}
-        </p>
-        <h1 className="sr-only">{t("Ma semaine")}</h1>
-      </div>
+    <div className="px-4 pt-5 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
+      <h1 className="ep-title-xl" style={{ marginBottom: 20 }}>{t("Ma semaine")}</h1>
 
       {data ? (
         <div className="flex flex-col gap-3">
           {goals && (
-            <div className="ep-card" style={{ padding: 14 }}>
-              <p style={{ margin: "0 0 6px", fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)", display: "flex", alignItems: "center", gap: 6 }}>
-                <Target size={11} />{" "}{t("Mes objectifs")}
-              </p>
-              {goals.short && <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: "var(--ep-strong)" }}><span style={{ color: "var(--ep-accent)" }}>{t("3 mois")}</span>{" · "}{goals.short}</p>}
-              {goals.long && <p style={{ margin: goals.short ? "6px 0 0" : 0, fontSize: 13, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.7)" }}><span style={{ color: "var(--ep-accent)" }}>{t("12 mois")}</span>{" · "}{goals.long}</p>}
+            <div className="ep-group">
+              {goals.short && <div className="ep-group-row"><span className="ep-group-text"><small>{t("Objectif à 3 mois")}</small><strong>{goals.short}</strong></span></div>}
+              {goals.long && <div className="ep-group-row"><span className="ep-group-text"><small>{t("Objectif à 12 mois")}</small><strong>{goals.long}</strong></span></div>}
             </div>
           )}
           <WeeklyReview
@@ -73,7 +65,7 @@ export default async function ClientSemainePage({
         </div>
       ) : (
         <div className="ep-card" style={{ padding: "20px 18px" }} role="alert">
-          <p style={{ margin: 0, fontSize: 14, fontWeight: 800, color: "var(--ep-warn)", display: "flex", alignItems: "center", gap: 8 }}>
+          <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--ep-warn)", display: "flex", alignItems: "center", gap: 8 }}>
             <AlertTriangle size={15} />{" "}{t("Impossible de charger ta semaine")}
           </p>
           <p style={{ margin: "6px 0 0", fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.5 }}>
@@ -91,7 +83,7 @@ export default async function ClientSemainePage({
           style={{ marginTop: 12, padding: "14px 18px", textDecoration: "none" }}
         >
           <div className="min-w-0">
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>
               {t("Envoie ta revue à un coach chaque semaine")}
             </p>
             <p style={{ margin: "3px 0 0", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.45 }}>

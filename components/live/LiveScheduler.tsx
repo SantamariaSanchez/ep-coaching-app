@@ -152,7 +152,7 @@ export default function LiveScheduler({
                   <Icon size={15} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
                 </div>
                 <div>
-                  <p style={{ margin: 0, fontSize: 12, fontWeight: 800, color: "var(--ep-ink)" }}>
+                  <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "var(--ep-ink)" }}>
                     {LIVE_TYPE_LABELS[t]}
                   </p>
                   <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.4 }}>
@@ -190,7 +190,7 @@ export default function LiveScheduler({
               <span
                 style={{
                   fontSize: 11,
-                  fontWeight: 800,
+                  fontWeight: 700,
                   textTransform: "uppercase",
                   letterSpacing: "0.06em",
                   color: i === step ? "var(--ep-accent)" : i < step ? "var(--ep-muted)" : "var(--ep-muted)",
@@ -227,7 +227,7 @@ export default function LiveScheduler({
           <TypeIcon size={14} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
         </div>
         <div className="min-w-0 flex-1">
-          <p style={{ margin: 0, fontSize: 12.5, fontWeight: 800, color: "var(--ep-ink)" }}>
+          <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)" }}>
             {LIVE_TYPE_LABELS[type]}
           </p>
           <p style={{ margin: "1px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>

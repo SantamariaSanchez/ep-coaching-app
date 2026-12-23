@@ -55,7 +55,7 @@ function Tile({
       }}
     >
       <Icon size={15} strokeWidth={2} style={{ color: accent }} />
-      <p style={{ margin: 0, fontSize: 16, fontWeight: 900, color: "var(--ep-ink)", letterSpacing: "-0.02em", lineHeight: 1.15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+      <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "var(--ep-ink)", letterSpacing: "-0.02em", lineHeight: 1.15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
         {value}
       </p>
       <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)" }}>{sub}</p>
@@ -69,7 +69,7 @@ const pct = (v: number, t: number | null) => (t && t > 0 ? Math.min(1, Math.max(
 function MacroBar({ label, value, target, color }: { label: string; value: number; target: number | null; color: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 800 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 700 }}>
         <span style={{ color }}>{label}</span>
         <span style={{ color: "rgba(var(--ep-ink-rgb),0.6)", fontVariantNumeric: "tabular-nums" }}>
           {Math.round(value)}{target ? ` / ${Math.round(target)}` : ""} g
@@ -104,7 +104,7 @@ function NutritionRing({ n }: { n: MacroDay }) {
           <circle cx={52} cy={52} r={r} fill="none" stroke="var(--ep-ok)" strokeWidth={10} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p)} />
         </svg>
         <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-          <span style={{ fontSize: 20, fontWeight: 900, color: "var(--ep-ink)", letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>{Math.round(n.kcal)}</span>
+          <span style={{ fontSize: 20, fontWeight: 700, color: "var(--ep-ink)", letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>{Math.round(n.kcal)}</span>
           <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)" }}>
             {restant != null ? `${restant} restantes` : "kcal"}
           </span>
@@ -148,7 +148,7 @@ export default function MyDayCard({ currentBlock, nextBlock, unreadPreview, unre
             >
               <MessageCircle size={13} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={1.8} />
               <p style={{ margin: 0, fontSize: 12, color: "var(--ep-ink)", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                <strong style={{ fontWeight: 800 }}>{m.senderName}</strong>
+                <strong style={{ fontWeight: 700 }}>{m.senderName}</strong>
                 {" · "}
                 <span style={{ color: "var(--ep-muted)" }}>{m.content}</span>
               </p>
@@ -168,7 +168,7 @@ export default function MyDayCard({ currentBlock, nextBlock, unreadPreview, unre
           style={{
             flex: 1, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 52,
             borderRadius: "var(--radius-lg)", background: "rgba(var(--ep-accent-rgb),0.08)",
-            border: "1px solid rgba(var(--ep-accent-rgb),0.2)", color: "var(--ep-ink)", fontSize: 13, fontWeight: 800, textDecoration: "none",
+            border: "1px solid rgba(var(--ep-accent-rgb),0.2)", color: "var(--ep-ink)", fontSize: 13, fontWeight: 700, textDecoration: "none",
           }}
         >
           <Sparkles size={17} style={{ color: "var(--ep-accent)" }} /> Studio

@@ -184,7 +184,7 @@ function Tile({ intent, hint, label, onUse }: { intent: LauncherIntent; hint?: s
       <span style={{ width: 30, height: 30, borderRadius: 9, background: "rgba(var(--ep-ink-rgb),0.06)", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <Icon size={15} style={{ color: "var(--ep-accent)" }} />
       </span>
-      <span style={{ fontSize: 13, fontWeight: 800, lineHeight: 1.25 }}>{label}</span>
+      <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.25 }}>{label}</span>
       {hint && <span style={{ fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.35, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{hint}</span>}
     </Link>
   );

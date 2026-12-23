@@ -56,7 +56,7 @@ export default function CheckinReturnBar() {
     >
       <Link
         href={target.url}
-        style={{ flex: 1, display: "flex", alignItems: "center", gap: 8, minHeight: 44, padding: "0 10px", color: "inherit", textDecoration: "none", fontWeight: 800, fontSize: 13 }}
+        style={{ flex: 1, display: "flex", alignItems: "center", gap: 8, minHeight: 44, padding: "0 10px", color: "inherit", textDecoration: "none", fontWeight: 700, fontSize: 13 }}
       >
         <ArrowLeft size={16} />
         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>

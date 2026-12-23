@@ -223,7 +223,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               // eslint-disable-next-line @next/next/no-img-element
               <img src={brand.logoUrl} alt={brand.name ?? ""} style={{ height: 30, maxWidth: 140, objectFit: "contain" }} />
             )}
-            {brand.name && <span style={{ fontSize: 14, fontWeight: 900, letterSpacing: "0.02em", color: "var(--ep-ink)" }}>{brand.name}</span>}
+            {brand.name && <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: "0.02em", color: "var(--ep-ink)" }}>{brand.name}</span>}
           </div>
         )}
         {children}

@@ -9,13 +9,12 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, Clock, Link2, MapPin, Play, RotateCw } from "lucide-react";
-import { useLocale, useT } from "@/components/i18n/I18nProvider";
-import { intlLocale } from "@/lib/i18n";
+import { Check, ChevronRight, Link2 } from "lucide-react";
+import { minutesLabel } from "@/lib/client-home";
+import { useT } from "@/components/i18n/I18nProvider";
 import type { Exercise, ProgramDay, ProgramWithDays } from "@/utils/programs";
 import type { ProgramWeekContext } from "@/utils/program-week";
 import {
-  WEEKDAY_LETTER,
   WEEKDAY_LONG,
   addDaysIso,
   equipmentForDay,
@@ -25,7 +24,6 @@ import {
 } from "@/lib/program-week";
 import { formatRest, unitShort } from "@/lib/program-sheet";
 import { toBlocks } from "@/components/program-builder/ProgramExerciseList";
-import { withAlpha } from "@/lib/theme-color";
 import { useStartSession } from "@/hooks/useStartSession";
 import MoveSession from "@/components/ui/MoveSession";
 
@@ -50,22 +48,16 @@ function relativeDay(t: T, today: string, date: string): string {
 
 const NBSP = " ";
 
-function ExerciseRow({ ex, index, tag, color, restShown }: { ex: Exercise; index: number; tag: string | null; color: string | null; restShown: string | null }) {
+function ExerciseRow({ ex, tag, restShown }: { ex: Exercise; tag: string | null; restShown: string | null }) {
   const t = useT();
   const unit = unitShort(ex.reps_unit);
   const target = ex.sets && ex.reps ? `${ex.sets} × ${ex.reps}${NBSP}${unit}` : ex.sets ? `${ex.sets} ${t("séries")}` : ex.reps ? `${ex.reps} ${unit}` : null;
   return (
-    <li className="flex items-baseline gap-2 py-1.5 first:pt-0.5 last:pb-0.5">
-      <span
-        className="w-5 shrink-0 text-center text-[11px] font-black tabular-nums"
-        style={tag ? { color: color ?? undefined } : { color: "var(--ep-muted)" }}
-      >
-        {tag ?? index}
-      </span>
-      <span className="min-w-0 flex-1 text-[13px] font-bold leading-snug text-(--ep-strong) break-words">{ex.name}</span>
-      <span className="shrink-0 text-right text-[12px] leading-4 tabular-nums">
-        <span className="font-black text-(--ep-ink)/90">{target ?? t("à définir")}</span>
-        {restShown && <span className="ml-1.5 text-(--ep-muted)">{restShown}</span>}
+    <li className="ep-exo">
+      <span className="ep-exo-name">{tag && <b>{tag}</b>}{ex.name}</span>
+      <span className="ep-exo-target">
+        <strong>{target ?? t("à définir")}</strong>
+        {restShown && <small>{t("repos")} {restShown}</small>}
       </span>
     </li>
   );
@@ -75,32 +67,20 @@ function ExerciseList({ day }: { day: ProgramDay }) {
   const t = useT();
   const blocks = toBlocks(day.exercises);
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className="ep-group">
       {blocks.map((b, bi) => (
-        <div
-          key={bi}
-          className={b.label ? "rounded-lg border-l-[3px] pl-2 pr-1.5 pt-1" : ""}
-          style={b.color ? { borderColor: b.color, background: withAlpha(b.color, "0d") } : undefined}
-        >
-          {b.label && (
-            <p className="flex items-center gap-1 text-[11px] font-black uppercase tracking-widest" style={{ color: b.color ?? undefined }}>
-              <Link2 size={11} aria-hidden /> {t(b.label)}
-            </p>
-          )}
-          <ul className={b.label ? "" : "divide-y divide-(--ep-line)/10"}>
-            {b.items.map(({ ex, tag }, ii) => (
-              <ExerciseRow
-                key={ex.id}
-                ex={ex}
-                index={day.exercises.indexOf(ex) + 1}
-                tag={tag}
-                color={b.color}
-                // Dans un superset, le repos ne compte qu'après le dernier.
-                restShown={!b.label || ii === b.items.length - 1 ? formatRest(ex.rest_seconds) : null}
-              />
-            ))}
-          </ul>
-        </div>
+        <ul key={bi} className="ep-exo-block" data-linked={b.label ? "true" : undefined}>
+          {b.label && <li className="ep-exo-label"><Link2 size={14} aria-hidden /> {t(b.label)}</li>}
+          {b.items.map(({ ex, tag }, ii) => (
+            <ExerciseRow
+              key={ex.id}
+              ex={ex}
+              tag={tag}
+              // Dans un superset, le repos ne compte qu'après le dernier.
+              restShown={!b.label || ii === b.items.length - 1 ? formatRest(ex.rest_seconds) : null}
+            />
+          ))}
+        </ul>
       ))}
     </div>
   );
@@ -123,9 +103,8 @@ function StartButton({
 }) {
   const t = useT();
   const { start, loading, error } = useStartSession(sessionBasePath);
-  const secondary = done && !resume;
   return (
-    <div>
+    <div style={{ flex: 1, minWidth: 0 }}>
       <button
         type="button"
         disabled={loading}
@@ -136,22 +115,12 @@ function StartButton({
             muscleGroups: [...new Set(day.exercises.map((ex) => ex.muscle_group).filter(Boolean) as string[])],
           })
         }
-        className={`w-full min-h-12 flex items-center justify-center gap-2 rounded-xl text-[13px] font-black uppercase tracking-wider transition-colors disabled:opacity-50 ${
-          secondary
-            ? "border border-(--ep-line)/35 bg-(--ep-s2) text-(--ep-ink)/80"
-            : "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent)"
-        }`}
+        className="ep-hero-btn"
       >
-        {loading ? (
-          <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-        ) : secondary ? (
-          <RotateCw size={14} />
-        ) : (
-          <Play size={14} fill="currentColor" />
-        )}
-        {loading ? t("Ouverture…") : resume ? t("Reprendre la séance") : secondary ? t("Refaire cette séance") : t("Démarrer la séance")}
+        {loading && <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />}
+        {loading ? t("Ouverture…") : resume ? t("Reprendre") : done ? t("Refaire") : t("Démarrer")}
       </button>
-      {error && <p className="mt-1.5 text-xs text-(--ep-bad)">{t(error)}</p>}
+      {error && <p role="alert" style={{ margin: "8px 0 0", fontSize: 13, fontWeight: 600 }}>{t(error)}</p>}
     </div>
   );
 }
@@ -195,7 +164,6 @@ function SessionCard({
   onSelect: (id: string) => void;
 }) {
   const t = useT();
-  const locale = useLocale();
   const { day, minutes, done, resume, missed } = info;
   const isFeatured = featured?.id === day.id;
   const date = isFeatured && featured?.kind === "nextweek" ? featured.date : info.date;
@@ -203,259 +171,113 @@ function SessionCard({
   // Salle de la séance : celle rattachée à la séance, sinon la salle de la fiche.
   const dayGym = day.gym_id ? ctx.trainingGyms.find((g) => g.id === day.gym_id) ?? null : null;
   const gymLabel = dayGym ? [dayGym.name, dayGym.city && !dayGym.name.toLowerCase().includes(dayGym.city.toLowerCase()) ? dayGym.city : null].filter(Boolean).join(", ") : ctx.gym?.name ?? null;
-  const isToday = date === ctx.today;
-  const fmtDate = (iso: string) =>
-    new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
-
-  const status = resume
-    ? { label: t("En cours"), color: "var(--ep-warn)", rgb: "--ep-warn-rgb" }
-    : done
-      ? { label: `${t("Faite")} ✓`, color: "var(--ep-ok)", rgb: "--ep-ok-rgb" }
-      : missed
-        ? { label: t("Manquée"), color: "var(--ep-bad)", rgb: "--ep-bad-rgb" }
-        : null;
-
-  const factRow = "flex items-center gap-2 min-h-6 text-[12.5px] leading-snug";
-  const muscles = [...new Set(day.exercises.map((ex) => ex.muscle_group).filter(Boolean) as string[])];
+  const when = resume
+    ? t("Séance en cours")
+    : date
+      ? relativeDay(t, ctx.today, date) + (slot ? ` ${t("à")} ${shortHour(slot.start)}` : "")
+      : t("Quand tu veux");
+  const kicker = done && !resume ? t("Séance faite") : missed ? `${when}, ${t("manquée")}` : when;
 
   return (
-    <section
-      className="scroll-mt-16 rounded-2xl border bg-(--ep-s1) p-3 mb-3"
-      style={{
-        borderColor: isToday || resume ? "rgba(var(--ep-accent-rgb),0.45)" : "rgba(var(--ep-line-rgb),0.3)",
-        boxShadow: isToday || resume ? "0 0 28px rgba(var(--ep-accent-rgb),0.10)" : undefined,
-      }}
-      aria-label={day.day_label}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <h2 className="min-w-0 text-[22px] font-black uppercase tracking-tight leading-[1.05] text-(--ep-strong) break-words">{day.day_label}</h2>
-        {status && (
-          <span className="mt-1 shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-black uppercase tracking-wide" style={{ color: status.color, background: `rgba(var(${status.rgb}),0.14)` }}>
-            {status.label}
+    <>
+      <section className="ep-hero" data-quiet={(done && !resume) || undefined} aria-label={day.day_label}>
+        <div className="ep-hero-text">
+          <span className="ep-hero-kicker">{kicker}</span>
+          <h2 className="ep-hero-title">{day.day_label}</h2>
+          <span className="ep-hero-meta">
+            <span>{day.exercises.length} {day.exercises.length > 1 ? t("exercices") : t("exercice")}</span>
+            {minutes != null && <span>{minutesLabel(minutes)}</span>}
+            {gymLabel && <span className="truncate">{gymLabel}</span>}
           </span>
-        )}
-      </div>
-
-      <div className="mt-1.5 space-y-0.5">
-        <p className={factRow}>
-          <Clock size={13} className="shrink-0 text-(--ep-accent)" aria-hidden />
-          <span className="min-w-0 font-bold text-(--ep-ink)/90">
-            {date ? <span className="first-letter:uppercase inline-block">{fmtDate(date)}</span> : t("Jour libre")}
-            {slot ? (
-              <span className="font-black text-(--ep-strong) tabular-nums">
-                {" · "}
-                {shortHour(slot.start)}
-                {slot.end ? `–${shortHour(slot.end)}` : ""}
-              </span>
-            ) : null}
-            {day.weekMoved && <span className="text-(--ep-warn)"> · {t("décalée cette semaine")}</span>}
-            {" · "}
-            <span className="tabular-nums">
-              {minutes != null ? `~${minutes} min` : ""}
-              {minutes != null ? " · " : ""}
-              {day.exercises.length} {day.exercises.length > 1 ? t("exos") : t("exo")}
-            </span>
-          </span>
-          {canMove && !done && (
-            <span className="ml-auto shrink-0">
+        </div>
+        {day.exercises.length > 0 && (
+          <div className="ep-hero-actions">
+            <StartButton day={day} programId={program.id} sessionBasePath={sessionBasePath} resume={resume} done={done} />
+            {canMove && !done && (
               <MoveSession
                 dayId={day.id}
                 days={program.days.map((d) => ({ id: d.id, label: d.day_label, weekday: d.weekday ?? null }))}
                 todayDow={isoWeekday(ctx.today)}
+                variant="icon"
               />
-            </span>
-          )}
-        </p>
-        <p className={factRow}>
-          <MapPin size={13} className={`shrink-0 ${gymLabel ? "text-(--ep-accent)" : "text-(--ep-muted)"}`} aria-hidden />
-          {gymLabel ? (
-            <span className="min-w-0 truncate font-bold text-(--ep-ink)/90">{gymLabel}</span>
-          ) : (
-            <>
-              <span className="text-(--ep-muted)">{t("Pas de salle choisie.")}</span>
-              <Link href={gymsHref} className="inline-flex items-center gap-1 -my-2 min-h-11 font-bold text-(--ep-accent)">
-                {t("Ajouter ma salle")} →
-              </Link>
-            </>
-          )}
-        </p>
-      </div>
-
-      {day.exercises.length > 0 && (
-        <div className="mt-2.5">
-          <StartButton day={day} programId={program.id} sessionBasePath={sessionBasePath} resume={resume} done={done} />
-        </div>
-      )}
+            )}
+          </div>
+        )}
+      </section>
 
       {done && !resume && nextAfter && (
-        <button
-          type="button"
-          onClick={() => onSelect(nextAfter.info.day.id)}
-          className="mt-1 w-full min-h-11 flex items-center justify-center gap-1.5 text-[12px] text-(--ep-ink)/60"
-        >
-          {t("Prochaine")} :<span className="font-black text-(--ep-strong)">{nextAfter.info.day.day_label}</span>
-          {nextAfter.date && <span>· {relativeDay(t, ctx.today, nextAfter.date).toLowerCase()}</span>}
-          <span className="text-(--ep-accent) font-black">→</span>
+        <button type="button" onClick={() => onSelect(nextAfter.info.day.id)} className="ep-tile ep-tile-row">
+          <span className="ep-tile-text">
+            <small>{t("Prochaine")}{nextAfter.date ? `, ${relativeDay(t, ctx.today, nextAfter.date).toLowerCase()}` : ""}</small>
+            <strong>{nextAfter.info.day.day_label}</strong>
+          </span>
+          <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
         </button>
       )}
 
-      {/* Compact (audit 2026-11-13) : les muscles en un coup d'œil, la liste
-          des exercices repliée. */}
-      {muscles.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {muscles.map((m) => (
-            <span key={m} className="rounded-full px-2.5 py-1 text-[11px] font-bold bg-(--ep-ink)/[0.06] text-(--ep-ink)/80">{t(m)}</span>
-          ))}
+      <section className="ep-sec">
+        <div className="ep-sec-head">
+          <h2>{t("Exercices")}</h2>
+          {!gymLabel && <Link href={gymsHref}>{t("Ajouter ma salle")}</Link>}
         </div>
-      )}
-      <details className="mt-2 border-t border-(--ep-line)/15 pt-1">
-        <summary className="cursor-pointer min-h-10 flex items-center text-[11px] font-black uppercase tracking-wider text-(--ep-muted)">
-          {day.exercises.length} {day.exercises.length > 1 ? t("exos") : t("exo")}
-        </summary>
-        {day.exercises.length === 0 ? <p className="text-[12px] italic text-(--ep-muted)">{t("Aucun exercice")}</p> : <ExerciseList day={day} />}
-      </details>
-    </section>
+        {day.exercises.length === 0 ? <div className="ep-group"><p className="ep-group-empty">{t("Aucun exercice")}</p></div> : <ExerciseList day={day} />}
+      </section>
+    </>
   );
 }
 
 // ── Bande des 7 jours ────────────────────────────────────────────────────────
 
-function WeekStrip({
-  ctx,
-  ordered,
-  selectedId,
-  onSelect,
-  doneCount,
-  total,
-}: {
+function WeekStrip({ ctx, ordered, selectedId, onSelect }: {
   ctx: ProgramWeekContext;
   ordered: DayInfo[];
   selectedId: string | null;
   onSelect: (id: string) => void;
-  doneCount: number;
-  total: number;
 }) {
   const t = useT();
   const todayDow = isoWeekday(ctx.today);
   const unplaced = ordered.filter((i) => !i.day.weekday);
   return (
-    <div className="ep-card mb-3" style={{ padding: "10px 6px 8px" }}>
-      <div className="flex items-center justify-between gap-2 px-1.5 mb-1.5">
-        <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{t("Cette semaine")}</p>
-        <div className="flex items-center gap-2">
-          <div className="flex gap-0.5" aria-hidden>
-            {Array.from({ length: total }).map((_, i) => (
-              <span key={i} className="h-1.5 w-3 rounded-full" style={{ background: i < doneCount ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.12)" }} />
-            ))}
-          </div>
-          <p className="text-[11px] font-black text-(--ep-ink)/70 tabular-nums">
-            {doneCount}/{total}
-          </p>
-        </div>
-      </div>
-      <div className="grid grid-cols-7 gap-0.5">
+    <>
+      <ol className="ep-week" data-pick="true" aria-label={t("Cette semaine")}>
         {[1, 2, 3, 4, 5, 6, 7].map((wd) => {
-          const date = addDaysIso(ctx.weekStart, wd - 1);
           const on = ordered.filter((i) => i.day.weekday === wd);
           const first = on[0];
-          const slot = first ? ctx.slots[first.day.id] : null;
-          const isToday = wd === todayDow;
-          const selected = !!first && on.some((i) => i.day.id === selectedId);
-          const tone = !first
-            ? "rgba(var(--ep-ink-rgb),0.3)"
-            : first.resume
-              ? "var(--ep-warn)"
-              : first.done
-                ? "var(--ep-ok)"
-                : first.missed
-                  ? "rgba(var(--ep-ink-rgb),0.4)"
-                  : "var(--ep-strong)";
-          const content = (
+          const n = parseInt(addDaysIso(ctx.weekStart, wd - 1).slice(8, 10), 10);
+          const picked = on.some((i) => i.day.id === selectedId);
+          const inner = (
             <>
-              <span className={`text-[11px] font-black ${isToday ? "text-(--ep-accent)" : "text-(--ep-muted)"}`}>{t(WEEKDAY_LETTER[wd])}</span>
-              <span
-                className={`mt-0.5 w-6 h-6 rounded-full flex items-center justify-center text-[12.5px] font-black tabular-nums ${
-                  isToday ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/75"
-                }`}
-              >
-                {parseInt(date.slice(8, 10), 10)}
-              </span>
-              {first ? (
-                <>
-                  <span
-                    className="mt-1 w-full px-px text-center text-[11px] font-black leading-[11px] tracking-[-0.02em] break-words line-clamp-2"
-                    style={{ color: tone, textDecoration: first.missed ? "line-through" : undefined }}
-                  >
-                    {first.day.day_label}
-                  </span>
-                  <span className="mt-auto pt-0.5 h-4 flex items-center justify-center text-[11px] font-bold tabular-nums leading-3">
-                    {first.resume ? (
-                      <span className="w-2 h-2 rounded-full bg-(--ep-warn) animate-pulse" aria-hidden />
-                    ) : first.done ? (
-                      <Check size={13} strokeWidth={3.25} className="text-(--ep-ok)" aria-hidden />
-                    ) : first.missed ? (
-                      <span className="text-(--ep-muted)">{t("manquée")}</span>
-                    ) : slot ? (
-                      <span className="text-(--ep-muted)">{shortHour(slot.start)}</span>
-                    ) : (
-                      <span className="text-(--ep-muted)">·</span>
-                    )}
-                  </span>
-                  {on.length > 1 && <span className="text-[11px] font-black text-(--ep-accent)">+{on.length - 1}</span>}
-                </>
-              ) : (
-                <span className="mt-1 text-[11px] leading-3 text-(--ep-muted)">{t("repos")}</span>
-              )}
+              <span>{t(WEEKDAY_LONG[wd]).charAt(0)}</span>
+              <i>{first?.done ? <Check size={18} strokeWidth={3} aria-hidden /> : n}</i>
             </>
           );
-          const cls = "min-h-[78px] min-w-0 rounded-xl flex flex-col items-center pt-1.5 pb-1 transition-colors";
-          return first ? (
-            <button
-              key={wd}
-              type="button"
-              onClick={() => {
-                const idx = on.findIndex((i) => i.day.id === selectedId);
-                onSelect(on[(idx + 1) % on.length].day.id);
-              }}
-              aria-pressed={selected}
-              className={cls}
-              style={selected ? { background: "rgba(var(--ep-accent-rgb),0.12)", boxShadow: "inset 0 0 0 1px rgba(var(--ep-accent-rgb),0.5)" } : undefined}
-              aria-label={`${t(WEEKDAY_LONG[wd])} : ${first.day.day_label}${slot ? ` ${slot.start}` : ""}${
-                first.done ? `, ${t("faite")}` : first.missed ? `, ${t("manquée")}` : ""
-              }`}
-            >
-              {content}
-            </button>
-          ) : (
-            <div key={wd} className={cls}>
-              {content}
-            </div>
+          return (
+            <li key={wd} data-today={wd === todayDow || undefined} data-done={first?.done || undefined}
+              data-planned={(first && !first.done && !first.missed) || undefined} data-picked={picked || undefined}>
+              {first ? (
+                <button
+                  type="button"
+                  aria-pressed={picked}
+                  aria-label={`${t(WEEKDAY_LONG[wd])} : ${first.day.day_label}${first.done ? `, ${t("faite")}` : first.missed ? `, ${t("manquée")}` : ""}`}
+                  onClick={() => onSelect(on[(on.findIndex((i) => i.day.id === selectedId) + 1) % on.length].day.id)}
+                >
+                  {inner}
+                </button>
+              ) : <div>{inner}</div>}
+            </li>
           );
         })}
-      </div>
+      </ol>
       {unplaced.length > 0 && (
-        <div className="mt-1.5 px-1.5 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] text-(--ep-muted)">{t("Sans jour fixe")} :</span>
+        <div className="ep-chips">
           {unplaced.map((i) => (
-            <button
-              key={i.day.id}
-              type="button"
-              onClick={() => onSelect(i.day.id)}
-              aria-pressed={selectedId === i.day.id}
-              className="min-h-9 inline-flex items-center gap-1 rounded-lg px-2.5 text-[11px] font-black border"
-              style={
-                selectedId === i.day.id
-                  ? { borderColor: "rgba(var(--ep-accent-rgb),0.5)", background: "rgba(var(--ep-accent-rgb),0.12)", color: "var(--ep-strong)" }
-                  : { borderColor: "rgba(var(--ep-line-rgb),0.3)", color: "rgba(var(--ep-ink-rgb),0.8)" }
-              }
-            >
-              {i.done && <Check size={11} strokeWidth={3} className="text-(--ep-ok)" aria-hidden />}
-              {i.day.day_label}
+            <button key={i.day.id} type="button" onClick={() => onSelect(i.day.id)} aria-pressed={selectedId === i.day.id} className="ep-chip">
+              {i.done && <Check size={14} strokeWidth={3} aria-hidden />}{i.day.day_label}
             </button>
           ))}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -478,7 +300,6 @@ export default function ProgramWeekView({
   /** Propose « Décaler » sur chaque séance (le client ou le coach pour son propre programme). */
   canMove?: boolean;
 }) {
-  const t = useT();
   const todayDow = isoWeekday(ctx.today);
 
   const infos: DayInfo[] = useMemo(() => {
@@ -534,36 +355,16 @@ export default function ProgramWeekView({
     return first?.day.weekday ? { info: first, date: addDaysIso(ctx.weekStart, 7 + first.day.weekday - 1) } : null;
   }, [ordered, selected, todayDow, ctx.weekStart]);
 
-  const doneCount = infos.filter((i) => i.done).length;
-
   function select(id: string) {
     setSelectedId(id);
     requestAnimationFrame(() => document.getElementById("ep-program-session")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
   }
 
   return (
-    <div>
-      {/* En-tête : programme, fréquence, avancée du bloc */}
-      <div className="mb-3">
-        <p className="text-[12.5px] leading-snug text-(--ep-muted)">
-          <span className="font-bold text-(--ep-ink)/85">{program.name}</span>
-          {` · ${program.days.length} ${program.days.length > 1 ? t("séances") : t("séance")} ${t("par semaine")}`}
-        </p>
-      </div>
-
-      <WeekStrip ctx={ctx} ordered={ordered} selectedId={selected?.day.id ?? null} onSelect={select} doneCount={doneCount} total={program.days.length} />
-
+    <div className="ep-stack">
+      <WeekStrip ctx={ctx} ordered={ordered} selectedId={selected?.day.id ?? null} onSelect={select} />
       {selected && (
-        <div id="ep-program-session" className="scroll-mt-16">
-          {featured?.id !== selected.day.id && featured && (
-            <button
-              type="button"
-              onClick={() => setSelectedId(featured.id)}
-              className="mb-1 -mt-1 min-h-9 inline-flex items-center gap-1 px-1 text-[11.5px] font-bold text-(--ep-muted)"
-            >
-              ← {featured.kind === "today" ? t("Revenir à la séance du jour") : t("Revenir à la prochaine séance")}
-            </button>
-          )}
+        <div id="ep-program-session" className="ep-stack scroll-mt-16">
           <SessionCard
             key={selected.day.id}
             info={selected}
@@ -578,8 +379,6 @@ export default function ProgramWeekView({
           />
         </div>
       )}
-
     </div>
   );
 }
-

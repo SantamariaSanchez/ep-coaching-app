@@ -22,7 +22,6 @@ import { bilanLayout, describeTracking, isWeighDay, nextWeighDayLabel } from "@/
 import { setTrackingLevelAction, setWearableAction } from "@/app/actions/tracking";
 import { nowInParis } from "@/lib/dates";
 import BilanProgressView from "@/components/ui/BilanProgressLazy";
-import BilanKpiBoard from "@/components/ui/BilanKpiBoard";
 import { computeLogStreak } from "@/lib/daily-logs-helpers";
 import { upsertCoachDailyLog } from "./actions";
 import { todayInParis } from "@/lib/dates";
@@ -123,11 +122,6 @@ export default async function CoachMonBilanPage({ searchParams }: { searchParams
       </div>
 
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:gap-x-6 lg:items-start">
-        {allLogs.length > 0 && (
-          <div className="order-2 lg:order-none lg:col-start-2 lg:row-start-1">
-            <BilanKpiBoard logs={allLogs} streakDays={streakDays} />
-          </div>
-        )}
 
         <div className="order-1 lg:order-none lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-4 flex flex-col gap-4">
           <BilanCollapse key={date} doneAtLoad={doneToday}>{formBlock}</BilanCollapse>
@@ -140,7 +134,7 @@ export default async function CoachMonBilanPage({ searchParams }: { searchParams
           </details>
         </div>
 
-        <div className="order-3 lg:col-start-2 lg:row-start-2">
+        <div className="order-3 lg:col-start-2 lg:row-start-1">
           <BilanProgressView logs={allLogs} exportHref={`/api/export/daily-logs/${user.id}`} />
         </div>
       </div>

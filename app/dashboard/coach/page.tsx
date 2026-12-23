@@ -219,10 +219,10 @@ export default async function CoachDashboard() {
           style={{ padding: "11px 14px", marginBottom: 12, border: "1px solid rgba(var(--ep-accent-rgb),0.6)", color: "var(--ep-ink)", textDecoration: "none" }}
         >
           <PhoneCall size={16} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
-          <span style={{ flex: 1, fontSize: 13.5, fontWeight: 800 }}>
+          <span style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>
             {auditsTodayParis.length > 1 ? `${auditsTodayParis.length} audits aujourd'hui` : "Audit aujourd'hui"} · {auditsTodayParis.map((a) => `${auditWhen(a.starts_at).split(", ").pop()}${a.name ? ` ${a.name.split(" ")[0]}` : ""}`).join(", ")}
           </span>
-          <span style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-accent-hi2)" }}>Préparer</span>
+          <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-accent-hi2)" }}>Préparer</span>
         </Link>
       )}
 
@@ -233,10 +233,10 @@ export default async function CoachDashboard() {
           style={{ padding: "11px 14px", marginBottom: 12, border: "1px solid rgba(var(--ep-accent-rgb),0.45)", color: "var(--ep-ink)", textDecoration: "none" }}
         >
           <PhoneCall size={16} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
-          <span style={{ flex: 1, fontSize: 13.5, fontWeight: 800 }}>
+          <span style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>
             {prequalOpen} {prequalOpen > 1 ? "candidatures à rappeler" : "candidature à rappeler"}
           </span>
-          <span style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-accent-hi2)" }}>Voir</span>
+          <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-accent-hi2)" }}>Voir</span>
         </Link>
       )}
 

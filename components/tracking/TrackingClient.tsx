@@ -132,7 +132,7 @@ function StatTile({ label, value, delta, deltaUnit = "" }: { label: string; valu
         {label}
       </p>
       <div style={{ display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" }}>
-        <span style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>{value}</span>
+        <span style={{ fontSize: 17, fontWeight: 700, color: "var(--ep-ink)" }}>{value}</span>
         {showDelta && (
           <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)" }}>
             {delta! > 0 ? "↑" : "↓"} {Math.abs(delta!).toFixed(1)}{deltaUnit}
@@ -451,7 +451,7 @@ export default function TrackingClient({
               {t("Nuits ≥ 7h")}
             </p>
             <div style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
-              <span style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>{sleepStreak}</span>
+              <span style={{ fontSize: 17, fontWeight: 700, color: "var(--ep-ink)" }}>{sleepStreak}</span>
               {sleepStreak > 0 && <Flame size={13} className="text-(--ep-accent)" />}
             </div>
           </div>

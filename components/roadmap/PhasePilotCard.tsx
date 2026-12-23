@@ -205,7 +205,7 @@ export default function PhasePilotCard({
         {/* En-tête : phase + semaine */}
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
           <div style={{ minWidth: 0, flex: "1 1 180px" }}>
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: 0, overflowWrap: "anywhere" }}>
+            <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: 0, overflowWrap: "anywhere" }}>
               {phase ? <><Glyph value={phase.colors.icon} /> {phase.label || phase.colors.label}</> : pilot.headline}
             </h2>
             {phase && pilot.weekIndex != null && pilot.totalWeeks != null && (
@@ -225,7 +225,7 @@ export default function PhasePilotCard({
                 borderRadius: 20,
                 padding: "4px 10px",
                 fontSize: 11,
-                fontWeight: 800,
+                fontWeight: 700,
                 letterSpacing: "0.03em",
                 whiteSpace: "nowrap",
               }}
@@ -315,7 +315,7 @@ export default function PhasePilotCard({
                   style={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: TONE_COLORS[t.tone], boxShadow: t.tone === "info" ? "none" : `0 0 6px ${TONE_COLORS[t.tone]}` }}
                 />
               </div>
-              <p style={{ fontSize: 17, fontWeight: 800, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: 0, overflowWrap: "anywhere" }}>{t.value}</p>
+              <p style={{ fontSize: 17, fontWeight: 700, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: 0, overflowWrap: "anywhere" }}>{t.value}</p>
               <p style={{ fontSize: 11, lineHeight: 1.4, color: "var(--ep-muted)", margin: "3px 0 0", overflowWrap: "anywhere" }}>{t.sub}</p>
             </div>
           ))}

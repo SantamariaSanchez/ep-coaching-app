@@ -73,7 +73,7 @@ function StatTile({ label, value, target }: { label: string; value: string | num
       <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: DIM }}>
         {label}
       </p>
-      <p style={{ margin: "2px 0 0", fontSize: 17, fontWeight: 800, color: "var(--ep-strong)" }}>
+      <p style={{ margin: "2px 0 0", fontSize: 17, fontWeight: 700, color: "var(--ep-strong)" }}>
         {value}
         {target !== undefined && <span style={{ fontSize: 11, fontWeight: 600, color: DIM }}> / {target}{" "}{t("visé")}</span>}
       </p>

@@ -62,7 +62,7 @@ export default function WaitlistJoinButton({ alreadyOnWaitlist }: { alreadyOnWai
         style={{
           display: "inline-flex", alignItems: "center", gap: 8,
           background: "var(--ep-accent)", color: "var(--ep-on-accent)", padding: "14px 28px", borderRadius: "var(--radius-lg)",
-          fontWeight: 800, fontSize: 14, letterSpacing: "0.02em", border: "none", cursor: "pointer",
+          fontWeight: 700, fontSize: 14, letterSpacing: "0.02em", border: "none", cursor: "pointer",
           opacity: isPending ? 0.6 : 1,
         }}
       >

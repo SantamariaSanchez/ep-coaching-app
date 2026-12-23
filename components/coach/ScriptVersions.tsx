@@ -37,7 +37,7 @@ const field: React.CSSProperties = {
 const label: React.CSSProperties = {
   display: "block",
   fontSize: 11,
-  fontWeight: 800,
+  fontWeight: 700,
   letterSpacing: "0.06em",
   textTransform: "uppercase",
   color: "var(--ep-muted)",
@@ -52,7 +52,7 @@ function pill(active: boolean): React.CSSProperties {
     padding: "6px 12px",
     borderRadius: 999,
     fontSize: 11.5,
-    fontWeight: 800,
+    fontWeight: 700,
     cursor: "pointer",
     border: active ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
     background: active ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent",
@@ -65,7 +65,7 @@ const primaryBtn: React.CSSProperties = {
   color: "var(--ep-on-accent)",
   padding: "8px 16px",
   borderRadius: "var(--radius-lg)",
-  fontWeight: 800,
+  fontWeight: 700,
   fontSize: 12.5,
   border: "none",
   cursor: "pointer",
@@ -229,18 +229,18 @@ export function BulletsPanel({
         <button
           type="button"
           onClick={() => void navigator.clipboard?.writeText(bulletsToText(bullets)).catch(() => {})}
-          style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-accent)", background: "none", border: "none", cursor: "pointer" }}
+          style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-accent)", background: "none", border: "none", cursor: "pointer" }}
         >
           {tr("Copier")}
         </button>
       </div>
       <div onClick={open} style={{ cursor: "text" }}>
         {bullets.opening && (
-          <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 800, color: "var(--ep-muted)" }}>
+          <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 700, color: "var(--ep-muted)" }}>
             {tr("Première seconde")} : {bullets.opening}
           </p>
         )}
-        {bullets.main && <p style={{ margin: "0 0 8px", fontSize: 14.5, fontWeight: 900, color: "var(--ep-ink)", lineHeight: 1.35 }}>{bullets.main}</p>}
+        {bullets.main && <p style={{ margin: "0 0 8px", fontSize: 14.5, fontWeight: 700, color: "var(--ep-ink)", lineHeight: 1.35 }}>{bullets.main}</p>}
         {bullets.points.length > 0 && (
           <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 5 }}>
             {bullets.points.map((p, i) => (
@@ -256,7 +256,7 @@ export function BulletsPanel({
           </ul>
         )}
         {bullets.cta && (
-          <p style={{ margin: "10px 0 0", fontSize: 12.5, fontWeight: 800, color: "var(--ep-accent)" }}>→ {bullets.cta}</p>
+          <p style={{ margin: "10px 0 0", fontSize: 12.5, fontWeight: 700, color: "var(--ep-accent)" }}>→ {bullets.cta}</p>
         )}
       </div>
     </div>
@@ -384,7 +384,7 @@ export function DraftPanel({
                   >
                     <StickyNote size={13} style={{ flexShrink: 0, marginTop: 2, color: "var(--ep-accent)" }} />
                     <span style={{ minWidth: 0 }}>
-                      <span style={{ display: "block", fontSize: 12.5, fontWeight: 800, lineHeight: 1.3 }}>{it.title}</span>
+                      <span style={{ display: "block", fontSize: 12.5, fontWeight: 700, lineHeight: 1.3 }}>{it.title}</span>
                       {it.body && (
                         <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.35, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {it.body}

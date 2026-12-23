@@ -78,7 +78,7 @@ function StatTile({
       <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
         <p style={{
           fontSize: 40,
-          fontWeight: 900,
+          fontWeight: 700,
           letterSpacing: "-0.05em",
           color: isAlert ? "var(--ep-accent)" : "var(--ep-ink)",
           margin: 0,
@@ -92,7 +92,7 @@ function StatTile({
             title={trend.deltaLabel}
             style={{
               display: "inline-flex", alignItems: "center", gap: 2,
-              fontSize: 11, fontWeight: 800, color: trendColor, marginBottom: 8,
+              fontSize: 11, fontWeight: 700, color: trendColor, marginBottom: 8,
             }}
           >
             <TrendIcon size={11} strokeWidth={2.5} />
@@ -273,7 +273,7 @@ export default function DashboardStats() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontWeight: 800,
+                  fontWeight: 700,
                   fontSize: 13,
                   color: "var(--ep-ink)",
                   flexShrink: 0,

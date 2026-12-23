@@ -36,7 +36,7 @@ function TypeCard({ type }: { type: LiveType }) {
         <Icon size={15} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
       </div>
       <div>
-        <p style={{ margin: 0, fontSize: 12, fontWeight: 800, color: "var(--ep-ink)" }}>
+        <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "var(--ep-ink)" }}>
           {LIVE_TYPE_LABELS[type]}
         </p>
         <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.4 }}>

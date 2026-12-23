@@ -68,7 +68,7 @@ export default function AccessibilityCard({ className = "mt-8" }: { className?: 
                     color: "var(--ep-ink)",
                   }}
                 >
-                  <span style={{ display: "block", fontSize: 12.5, fontWeight: 800 }}>{t(opt.label)}</span>
+                  <span style={{ display: "block", fontSize: 12.5, fontWeight: 700 }}>{t(opt.label)}</span>
                   <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)", marginTop: 2 }}>{t(opt.hint)}</span>
                 </button>
               );

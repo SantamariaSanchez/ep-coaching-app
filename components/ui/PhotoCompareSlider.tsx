@@ -109,7 +109,7 @@ export default function PhotoCompareSlider({
 
       <span
         style={{
-          position: "absolute", top: 8, left: 8, fontSize: 11, fontWeight: 800,
+          position: "absolute", top: 8, left: 8, fontSize: 11, fontWeight: 700,
           letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-strong)",
           background: "rgba(var(--ep-shade-rgb),0.5)", padding: "3px 8px", borderRadius: 999,
           pointerEvents: "none",
@@ -119,7 +119,7 @@ export default function PhotoCompareSlider({
       </span>
       <span
         style={{
-          position: "absolute", top: 8, right: 8, fontSize: 11, fontWeight: 800,
+          position: "absolute", top: 8, right: 8, fontSize: 11, fontWeight: 700,
           letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-strong)",
           background: "rgba(var(--ep-shade-rgb),0.5)", padding: "3px 8px", borderRadius: 999,
           pointerEvents: "none",

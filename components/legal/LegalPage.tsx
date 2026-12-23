@@ -70,7 +70,7 @@ export function LegalPage({
         <h1
           style={{
             fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
-            fontWeight: 900,
+            fontWeight: 700,
             fontSize: "clamp(24px, 6vw, 34px)",
             letterSpacing: "-0.03em",
             color: "var(--ep-ink)",
@@ -103,7 +103,7 @@ export function LegalPage({
           <p
             style={{
               fontSize: 11,
-              fontWeight: 800,
+              fontWeight: 700,
               letterSpacing: "0.12em",
               textTransform: "uppercase",
               color: "var(--ep-muted)",
@@ -134,7 +134,7 @@ export function LegalPage({
               <h2
                 style={{
                   fontSize: 15,
-                  fontWeight: 800,
+                  fontWeight: 700,
                   color: "var(--ep-ink)",
                   margin: "0 0 12px",
                   letterSpacing: "-0.01em",

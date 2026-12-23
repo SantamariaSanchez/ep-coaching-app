@@ -91,7 +91,7 @@ export default function ActiveSessionBanner() {
       >
         <Dumbbell size={12} />
       </div>
-      <span style={{ fontSize: 12, fontWeight: 800, whiteSpace: "nowrap" }}>
+      <span style={{ fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}>
         {t("Séance en cours ·")}{" "}{formatElapsed(elapsed)}
       </span>
       <ChevronRight size={14} style={{ opacity: 0.8, flexShrink: 0 }} />

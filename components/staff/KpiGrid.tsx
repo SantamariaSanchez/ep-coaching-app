@@ -15,7 +15,7 @@ export default function KpiGrid({ kpis }: { kpis: Kpi[] }) {
           <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 6px", lineHeight: 1.35 }}>
             {k.label}
           </p>
-          <p style={{ fontSize: 19, fontWeight: 900, color: TONE[k.tone ?? "neutral"], margin: 0, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
+          <p style={{ fontSize: 19, fontWeight: 700, color: TONE[k.tone ?? "neutral"], margin: 0, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
             {k.value}
           </p>
           {k.hint && <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "5px 0 0", lineHeight: 1.4 }}>{k.hint}</p>}

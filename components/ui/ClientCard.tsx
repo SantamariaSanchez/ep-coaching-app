@@ -179,7 +179,7 @@ export function ClientCard({
             alignItems: "center",
             justifyContent: "center",
             fontSize: 11,
-            fontWeight: 800,
+            fontWeight: 700,
           }}
         >
           {alerts > 9 ? "9+" : alerts}
@@ -198,7 +198,7 @@ export function ClientCard({
           justifyContent: "center",
           fontFamily: "var(--font-playfair, 'Playfair Display'), serif",
           fontStyle: "italic",
-          fontWeight: 800,
+          fontWeight: 700,
           fontSize: 16,
           color: "var(--ep-on-accent)",
           flexShrink: 0,
@@ -361,7 +361,7 @@ export function ClientCard({
           }}>
             <div style={{
               fontSize: 14,
-              fontWeight: 800,
+              fontWeight: 700,
               color: (stat as { color?: string }).color ?? "var(--ep-ink)",
               letterSpacing: "-0.02em",
               lineHeight: 1,
@@ -403,7 +403,7 @@ export function ClientCard({
               border: "1px solid rgba(var(--ep-accent-rgb),0.22)",
               color: "var(--ep-ink)",
               fontSize: 11.5,
-              fontWeight: 800,
+              fontWeight: 700,
               letterSpacing: "0.08em",
               textTransform: "uppercase",
               textDecoration: "none",
@@ -444,7 +444,7 @@ export function ClientCard({
                 border: `1px solid ${relaunchState === "sent" ? "rgba(var(--ep-ok-rgb),0.3)" : "rgba(var(--ep-info-rgb),0.28)"}`,
                 color: relaunchState === "sent" ? "var(--ep-ok)" : "var(--ep-info)",
                 fontSize: 11.5,
-                fontWeight: 800,
+                fontWeight: 700,
                 letterSpacing: "0.06em",
                 textTransform: "uppercase",
                 cursor: relaunchState === "idle" ? "pointer" : "default",

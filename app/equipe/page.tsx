@@ -62,7 +62,7 @@ export default async function StaffDashboardPage({ searchParams }: { searchParam
       )}
 
       <p className="ep-label" style={{ marginBottom: 4 }}>{role.title}</p>
-      <h1 style={{ fontSize: 28, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 10px", letterSpacing: "-0.03em", textTransform: "uppercase" }}>
+      <h1 style={{ fontSize: 28, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 10px", letterSpacing: "-0.03em", textTransform: "uppercase" }}>
         {t("Salut")}{" "}{firstName}
       </h1>
       <div style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: 18 }}>
@@ -91,7 +91,7 @@ export default async function StaffDashboardPage({ searchParams }: { searchParam
             ) : (
               agenda.map((a) => (
                 <div key={a.id} style={{ display: "flex", gap: 10, padding: "7px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
-                  <span style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-accent)", minWidth: 42 }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-accent)", minWidth: 42 }}>
                     {a.due_at ? new Date(a.due_at).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }) : ""}
                   </span>
                   <span style={{ fontSize: 12.5, color: "var(--ep-ink)", fontWeight: 600 }}>{a.title}</span>

@@ -123,7 +123,7 @@ export default function PositioningBuilder({ initial, hasClaudeKey }: { initial:
               key={title}
               type="button"
               onClick={() => setStep(i)}
-              style={{ flexShrink: 0, padding: "6px 11px", borderRadius: 999, fontSize: 11.5, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap", border: `1px solid ${step === i ? "rgba(var(--ep-accent-rgb),0.6)" : "rgba(var(--ep-ink-rgb),0.08)"}`, background: step === i ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent", color: step === i ? "var(--ep-accent-hi2)" : "rgba(var(--ep-ink-rgb),0.6)" }}
+              style={{ flexShrink: 0, padding: "6px 11px", borderRadius: 999, fontSize: 11.5, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", border: `1px solid ${step === i ? "rgba(var(--ep-accent-rgb),0.6)" : "rgba(var(--ep-ink-rgb),0.08)"}`, background: step === i ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent", color: step === i ? "var(--ep-accent-hi2)" : "rgba(var(--ep-ink-rgb),0.6)" }}
             >
               {i + 1}. {t(title)}
             </button>
@@ -136,7 +136,7 @@ export default function PositioningBuilder({ initial, hasClaudeKey }: { initial:
         <div className="ep-card" style={{ padding: 0, overflow: "hidden" }}>
           <button type="button" onClick={() => setHowOpen((v) => !v)} style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", background: "none", border: "none", color: "var(--ep-ink)", cursor: "pointer", textAlign: "left" }}>
             <Lightbulb size={16} style={{ color: "var(--ep-accent)" }} />
-            <span style={{ flex: 1, fontSize: 13.5, fontWeight: 800 }}>{t("Comment choisir sa niche")}</span>
+            <span style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>{t("Comment choisir sa niche")}</span>
             {howOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
           {howOpen && (
@@ -163,7 +163,7 @@ export default function PositioningBuilder({ initial, hasClaudeKey }: { initial:
       {/* Étapes */}
       {!isResult && (
         <section>
-          <h2 style={{ margin: "4px 0 4px", fontSize: 18, fontWeight: 900, color: "var(--ep-ink)" }}>{t(STEPS[step].title)}</h2>
+          <h2 style={{ margin: "4px 0 4px", fontSize: 18, fontWeight: 700, color: "var(--ep-ink)" }}>{t(STEPS[step].title)}</h2>
           <p style={{ margin: "0 0 12px", fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.55 }}>{t(STEPS[step].intro)}</p>
 
           {step === 0 && (
@@ -182,7 +182,7 @@ export default function PositioningBuilder({ initial, hasClaudeKey }: { initial:
                 ))}
               </div>
               {preset && (
-                <button type="button" onClick={applyExample} style={{ marginTop: 8, padding: "8px 12px", borderRadius: 10, border: "1px solid rgba(var(--ep-accent-rgb),0.4)", background: "rgba(var(--ep-accent-rgb),0.1)", color: "var(--ep-accent-hi2)", fontSize: 12, fontWeight: 800, cursor: "pointer" }}>
+                <button type="button" onClick={applyExample} style={{ marginTop: 8, padding: "8px 12px", borderRadius: 10, border: "1px solid rgba(var(--ep-accent-rgb),0.4)", background: "rgba(var(--ep-accent-rgb),0.1)", color: "var(--ep-accent-hi2)", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
                   {t("Remplir les cases vides avec cet exemple")}
                 </button>
               )}
@@ -194,7 +194,7 @@ export default function PositioningBuilder({ initial, hasClaudeKey }: { initial:
               const ex = example[f.key];
               return (
                 <label key={f.key} style={{ display: "block" }}>
-                  <span style={{ display: "block", fontSize: 13, fontWeight: 800, color: "var(--ep-ink)", marginBottom: 2 }}>{t(f.label)}</span>
+                  <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", marginBottom: 2 }}>{t(f.label)}</span>
                   <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)", marginBottom: 6, lineHeight: 1.45 }}>{t(f.help)}</span>
                   {f.long ? (
                     <textarea className="ep-input" rows={3} value={data[f.key]} placeholder={typeof ex === "string" ? ex : ""} onChange={(e) => set(f.key, e.target.value)} style={{ width: "100%", resize: "vertical" }} />
@@ -207,10 +207,10 @@ export default function PositioningBuilder({ initial, hasClaudeKey }: { initial:
           </div>
 
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 16, gap: 8 }}>
-            <button type="button" disabled={step === 0} onClick={() => setStep((s) => s - 1)} style={{ padding: "11px 16px", borderRadius: 12, border: "1px solid rgba(var(--ep-ink-rgb),0.12)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.7)", fontWeight: 800, fontSize: 13, cursor: "pointer", opacity: step === 0 ? 0.4 : 1 }}>
+            <button type="button" disabled={step === 0} onClick={() => setStep((s) => s - 1)} style={{ padding: "11px 16px", borderRadius: 12, border: "1px solid rgba(var(--ep-ink-rgb),0.12)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.7)", fontWeight: 700, fontSize: 13, cursor: "pointer", opacity: step === 0 ? 0.4 : 1 }}>
               {t("Retour")}
             </button>
-            <button type="button" onClick={() => { setStep((s) => s + 1); window.scrollTo({ top: 0, behavior: "smooth" }); }} style={{ padding: "11px 18px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 900, fontSize: 13, cursor: "pointer" }}>
+            <button type="button" onClick={() => { setStep((s) => s + 1); window.scrollTo({ top: 0, behavior: "smooth" }); }} style={{ padding: "11px 18px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
               {step === STEPS.length - 1 ? t("Voir ma fiche") : t("Suivant")}
             </button>
           </div>
@@ -222,7 +222,7 @@ export default function PositioningBuilder({ initial, hasClaudeKey }: { initial:
         <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div className="ep-card-hero" style={{ padding: "16px 18px" }}>
             <p className="ep-label" style={{ marginBottom: 6 }}>{t("Ma phrase de positionnement")}</p>
-            <p style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "var(--ep-ink)", lineHeight: 1.45 }}>
+            <p style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "var(--ep-ink)", lineHeight: 1.45 }}>
               {line || t("Remplis ta niche et ton résultat pour la générer.")}
             </p>
           </div>
@@ -287,7 +287,7 @@ function CopyBlock({ title, text, long }: { title: string; text: string; long?: 
               setTimeout(() => setCopied(false), 1600);
             } catch {}
           }}
-          style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "6px 10px", borderRadius: 9, border: "1px solid rgba(var(--ep-ink-rgb),0.12)", background: "transparent", color: "var(--ep-ink)", fontSize: 11.5, fontWeight: 800, cursor: "pointer" }}
+          style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "6px 10px", borderRadius: 9, border: "1px solid rgba(var(--ep-ink-rgb),0.12)", background: "transparent", color: "var(--ep-ink)", fontSize: 11.5, fontWeight: 700, cursor: "pointer" }}
         >
           {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? t("Copié") : t("Copier")}
         </button>
