@@ -79,7 +79,7 @@ export default function AmbiancePicker({ compact = false }: { compact?: boolean 
       </div>
 
       <div>
-        <p className="text-[11px] font-bold text-(--ep-ink)/50 mb-2">{t("Couleur")}</p>
+        <p className="text-[11px] font-bold text-(--ep-muted) mb-2">{t("Couleur")}</p>
         <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label={t("Couleur de l'appli")}>
           {ACCENTS.map((a) => {
             const on = current.accent === a.key;
@@ -101,7 +101,7 @@ export default function AmbiancePicker({ compact = false }: { compact?: boolean 
                 >
                   {on && <Check size={16} color="#fff" strokeWidth={3} />}
                 </span>
-                <span className={`text-[10.5px] ${on ? "font-bold text-(--ep-strong)" : "text-(--ep-ink)/50"}`}>{t(a.label)}</span>
+                <span className={`text-[11px] ${on ? "font-bold text-(--ep-strong)" : "text-(--ep-muted)"}`}>{t(a.label)}</span>
               </button>
             );
           })}

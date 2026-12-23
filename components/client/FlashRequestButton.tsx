@@ -45,7 +45,7 @@ export default function FlashRequestButton() {
         <p style={{ fontSize: 13, color: "var(--ep-ok)", fontWeight: 700 }}>{t("Demande envoyée à ton coach !")}</p>
       ) : (
         <>
-          <p style={{ fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.4)", marginBottom: 8 }}>
+          <p style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", marginBottom: 8 }}>
             {t("En 2 lignes, quelle décision dois-tu prendre ?")}
           </p>
           <textarea

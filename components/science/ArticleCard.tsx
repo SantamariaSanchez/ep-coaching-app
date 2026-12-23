@@ -9,7 +9,7 @@ import { ARTICLE_TYPE_LABELS, SCIENCE_TOPICS, guessArticleType } from "@/utils/s
 import type { UpdateArticleInput } from "@/app/dashboard/client/science/actions";
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
 
 function formatDate(d: string | null): string {
   if (!d) return "";
@@ -75,7 +75,7 @@ function ArticleEditForm({
         placeholder={tr("Résumé en langage simple, à quoi ça sert concrètement…")} aria-label={tr("Résumé en langage simple, à quoi ça sert concrètement…")}
         className={`${inputCls} resize-none`}
       />
-      <label className="flex items-center gap-2 text-[11px] text-(--ep-ink)/50">
+      <label className="flex items-center gap-2 text-[11px] text-(--ep-muted)">
         <input type="checkbox" checked={asActualite} onChange={(e) => setAsActualite(e.target.checked)} />
         {tr("Afficher aussi dans Actualité")}
       </label>
@@ -94,7 +94,7 @@ function ArticleEditForm({
         >
           {saving ? tr("Enregistrement…") : tr("Enregistrer")}
         </button>
-        <button onClick={onCancel} aria-label={tr("Annuler")} className="px-3 py-2 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-ink)/50 hover:text-(--ep-ink)/80 rounded-lg transition-colors">
+        <button onClick={onCancel} aria-label={tr("Annuler")} className="px-3 py-2 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors">
           <X size={14} />
         </button>
       </div>
@@ -123,21 +123,21 @@ export default function ArticleCard({
     <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl overflow-hidden">
       <button onClick={() => setExpanded((v) => !v)} className="w-full text-left px-4 py-3.5">
         <div className="flex items-center gap-1.5 flex-wrap mb-1.5">
-          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-ink)/45">
+          <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted)">
             {article.topic}
           </span>
           {article.article_type && (
-            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-accent)/10 border border-(--ep-accent)/30 text-(--ep-accent)">
+            <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-accent)/10 border border-(--ep-accent)/30 text-(--ep-accent)">
               {ARTICLE_TYPE_LABELS[article.article_type]}
             </span>
           )}
           {article.is_actualite && (
-            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/25 text-blue-300">
+            <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/25 text-blue-300">
               {tr("Actualité")}
             </span>
           )}
           {isCoach && !article.summary_fr && (
-            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300">
+            <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300">
               {tr("À relire")}
             </span>
           )}
@@ -146,16 +146,16 @@ export default function ArticleCard({
         {/* Aucune source n'est jamais affichée à un client : titre d'origine,
             revue, date et auteurs restent réservés au coach. */}
         {isCoach && article.title_fr && (
-          <p className="text-[10px] text-(--ep-ink)/25 italic mt-0.5 truncate">{article.title}</p>
+          <p className="text-[11px] text-(--ep-muted) italic mt-0.5 truncate">{article.title}</p>
         )}
         {isCoach && (
-          <p className="text-[10px] text-(--ep-ink)/35 mt-1">
+          <p className="text-[11px] text-(--ep-muted) mt-1">
             {article.journal}
             {article.pub_date ? ` · ${formatDate(article.pub_date)}` : ""}
           </p>
         )}
         {article.summary_fr && (
-          <p className="text-xs text-(--ep-ink)/55 leading-relaxed mt-2 line-clamp-2">{article.summary_fr}</p>
+          <p className="text-xs text-(--ep-muted) leading-relaxed mt-2 line-clamp-2">{article.summary_fr}</p>
         )}
       </button>
 
@@ -175,11 +175,11 @@ export default function ArticleCard({
 
       {expanded && !editing && (
         <div className="px-4 pb-4 border-t border-(--ep-line)/15 pt-3 space-y-2">
-          {isCoach && article.authors && <p className="text-[11px] text-(--ep-ink)/40 italic">{article.authors}</p>}
+          {isCoach && article.authors && <p className="text-[11px] text-(--ep-muted) italic">{article.authors}</p>}
 
           {article.summary_fr && (
             <div className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg p-3">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">
                 {tr("À retenir")}
               </p>
               <p className="text-sm text-(--ep-ink)/70 leading-relaxed">{article.summary_fr}</p>
@@ -187,7 +187,7 @@ export default function ArticleCard({
           )}
 
           {isCoach && article.abstract && (
-            <p className="text-xs text-(--ep-ink)/45 leading-relaxed">{article.abstract}</p>
+            <p className="text-xs text-(--ep-muted) leading-relaxed">{article.abstract}</p>
           )}
 
           <div className="flex items-center gap-3 pt-2 border-t border-(--ep-line)/10">
@@ -196,7 +196,7 @@ export default function ArticleCard({
               href={article.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+              className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
             >
               <ExternalLink size={11} />{" "}{tr("Voir sur PubMed")}
             </a>
@@ -206,7 +206,7 @@ export default function ArticleCard({
                 href={`https://doi.org/${article.doi}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[10px] font-semibold text-(--ep-ink)/30 hover:text-(--ep-ink)/55 transition-colors"
+                className="text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-ink)/55 transition-colors"
               >
                 {tr("DOI:")}{" "}{article.doi}
               </a>
@@ -214,7 +214,7 @@ export default function ArticleCard({
             {isCoach && onUpdate && (
               <button
                 onClick={() => setEditing(true)}
-                className="ml-auto inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors"
+                className="ml-auto inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
               >
                 <Pencil size={11} />{" "}{tr("Modifier")}
               </button>
@@ -231,7 +231,7 @@ export default function ArticleCard({
                   setDeleting(false);
                 }}
                 disabled={deleting}
-                className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30 hover:text-red-400 transition-colors disabled:opacity-40 ${onUpdate ? "" : "ml-auto"}`}
+                className={`inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-red-400 transition-colors disabled:opacity-40 ${onUpdate ? "" : "ml-auto"}`}
               >
                 <Trash2 size={11} /> {confirmDelete ? tr("Confirmer") : tr("Supprimer")}
               </button>

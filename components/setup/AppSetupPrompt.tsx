@@ -34,7 +34,7 @@ export default function AppSetupPrompt({ href }: { href: string }) {
             } catch {}
             setClosed(true);
           }}
-          style={{ background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.4)", cursor: "pointer", padding: 4 }}
+          style={{ background: "none", border: "none", color: "var(--ep-muted)", cursor: "pointer", padding: 4 }}
         >
           <X size={16} />
         </button>

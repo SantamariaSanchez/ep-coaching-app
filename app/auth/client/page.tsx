@@ -27,7 +27,7 @@ const inputStyle: React.CSSProperties = {
 
 const labelStyle: React.CSSProperties = {
   display: "block",
-  fontSize: 10,
+  fontSize: 11,
   fontWeight: 700,
   letterSpacing: "0.18em",
   textTransform: "uppercase",
@@ -86,7 +86,7 @@ function ForgotPassword({ initialEmail, onDone }: { initialEmail: string; onDone
             <button
               type="button"
               onClick={onDone}
-              style={{ background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
+              style={{ background: "none", border: "none", color: "var(--ep-muted)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
             >
               {t("Annuler")}
             </button>
@@ -134,7 +134,7 @@ function ConnexionForm({ onSignupClick }: { onSignupClick: () => void }) {
             onClick={() => setForgotOpen((v) => !v)}
             style={{
               display: "block", marginTop: 8, background: "none", border: "none",
-              color: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 11, fontWeight: 600, cursor: "pointer", padding: 0,
+              color: "var(--ep-muted)", fontSize: 11, fontWeight: 600, cursor: "pointer", padding: 0,
             }}
           >
             {t("Mot de passe oublié ?")}
@@ -174,7 +174,7 @@ function ConnexionForm({ onSignupClick }: { onSignupClick: () => void }) {
         style={{
           display: "block", width: "100%", textAlign: "center",
           marginTop: 18, background: "none", border: "none",
-          color: "rgba(var(--ep-ink-rgb),0.3)", fontSize: 12, fontWeight: 600, cursor: "pointer",
+          color: "var(--ep-muted)", fontSize: 12, fontWeight: 600, cursor: "pointer",
         }}
       >
         {t("Nouveau ici ?")}{" "}<span style={{ color: "var(--ep-accent)" }}>{t("Rejoindre la communauté")}</span>
@@ -216,10 +216,10 @@ export default function ClientAuthPage() {
         {/* Back */}
         <Link href="/" style={{
           display: "inline-flex", alignItems: "center", gap: 6,
-          color: "rgba(var(--ep-ink-rgb),0.3)", textDecoration: "none",
-          fontSize: 12, fontWeight: 600, marginBottom: 12,
+          color: "var(--ep-muted)", textDecoration: "none",
+          fontSize: 14, fontWeight: 600, marginBottom: 4, minHeight: 44, paddingRight: 12,
         }}>
-          <ChevronLeft size={14} />
+          <ChevronLeft size={18} />
           {t("Retour")}
         </Link>
 
@@ -236,7 +236,7 @@ export default function ClientAuthPage() {
             role="client"
             separator
             note={
-              <p style={{ margin: "10px 0 0", fontSize: 11.5, lineHeight: 1.5, textAlign: "center", color: "rgba(var(--ep-ink-rgb),0.55)" }}>
+              <p style={{ margin: "10px 0 0", fontSize: 11.5, lineHeight: 1.5, textAlign: "center", color: "var(--ep-muted)" }}>
                 {t("En continuant, tu acceptes les")}{" "}
                 <Link href="/legal/cgu" style={{ color: "var(--ep-ink)", textDecoration: "underline" }}>{t("CGU")}</Link>{" "}
                 {t("et la")}{" "}

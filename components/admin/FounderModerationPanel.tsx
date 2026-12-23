@@ -47,7 +47,7 @@ export default function FounderModerationPanel({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mt-4">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3 flex items-center gap-1.5">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3 flex items-center gap-1.5">
         <ShieldAlert size={12} style={{ color: "var(--ep-accent)" }} />
         {t("Modération (fondateur)")}
       </p>
@@ -85,7 +85,7 @@ export default function FounderModerationPanel({
             <button
               onClick={() => setConfirmingDisconnect(false)}
               disabled={isPending}
-              className="text-[11px] font-bold text-(--ep-ink)/40 hover:text-(--ep-ink)/60"
+              className="text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-ink)/60"
             >
               {t("Annuler")}
             </button>
@@ -117,7 +117,7 @@ export default function FounderModerationPanel({
             <button
               onClick={() => setConfirmingDelete(false)}
               disabled={isPending}
-              className="text-[11px] font-bold text-(--ep-ink)/40 hover:text-(--ep-ink)/60"
+              className="text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-ink)/60"
             >
               {t("Annuler")}
             </button>

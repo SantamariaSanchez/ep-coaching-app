@@ -33,7 +33,7 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 const ink = (a: number) => `rgba(var(--ep-ink-rgb),${a})`;
-const label: React.CSSProperties = { fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: ink(0.4) };
+const label: React.CSSProperties = { fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: ink(0.4) };
 const field: React.CSSProperties = {
   width: "100%", background: "rgba(var(--ep-shade-rgb),0.4)", border: `1px solid ${ink(0.12)}`, borderRadius: 8,
   padding: "8px 10px", fontSize: 12.5, color: "var(--ep-ink)", fontFamily: "inherit",
@@ -116,10 +116,10 @@ export default function YoutubeStudio({ script, onPatch }: { script: CoachScript
       >
         <Film size={14} style={{ color: "var(--ep-accent)" }} />
         <span style={{ fontSize: 12.5, fontWeight: 800, flex: 1, textAlign: "left" }}>{tr("Studio YouTube")}</span>
-        {plan.structure && <span style={{ fontSize: 10, fontWeight: 800, color: "var(--ep-accent)" }}>{plan.structure}</span>}
+        {plan.structure && <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-accent)" }}>{plan.structure}</span>}
         <span
           title={ready ? tr("Script et description prêts à tourner") : tr("Ouvre le studio pour voir ce qu'il reste à corriger")}
-          style={{ fontSize: 10.5, fontWeight: 900, padding: "3px 8px", borderRadius: 999, color: ready ? "var(--ep-on-accent, #fff)" : scoreColor(analysis.total ? (analysis.passed / analysis.total) * 100 : 0), background: ready ? "#16a34a" : ink(0.06), whiteSpace: "nowrap" }}
+          style={{ fontSize: 11, fontWeight: 900, padding: "3px 8px", borderRadius: 999, color: ready ? "var(--ep-on-accent, #fff)" : scoreColor(analysis.total ? (analysis.passed / analysis.total) * 100 : 0), background: ready ? "#16a34a" : ink(0.06), whiteSpace: "nowrap" }}
         >
           {ready ? tr("Prêt à tourner") : `${analysis.passed}/${analysis.total}${descOk ? "" : ` · ${tr("description")}`}`}
         </span>
@@ -274,7 +274,7 @@ function TitlesTab({ script, plan, savePlan, applyTitle }: { script: CoachScript
           {candidates.map((c) => (
             <div key={c.text} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 8px", borderRadius: 8, border: `1px solid ${ink(0.08)}` }}>
               <span style={{ fontSize: 12.5, flex: 1 }}>{c.text}</span>
-              <span style={{ fontSize: 9, fontWeight: 800, color: ink(0.4), textTransform: "uppercase" }}>{TITLE_ANGLES.find((a) => a.id === c.angle)?.label}</span>
+              <span style={{ fontSize: 11, fontWeight: 800, color: ink(0.4), textTransform: "uppercase" }}>{TITLE_ANGLES.find((a) => a.id === c.angle)?.label}</span>
               <button type="button" onClick={() => applyTitle(c.text)} style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-accent)", background: "none", border: "none", cursor: "pointer" }}>{tr("Utiliser")}</button>
               <button type="button" onClick={() => savePlan({ ...plan, titles: Array.from(new Set([...(plan.titles ?? []), c.text])).slice(0, 10) })} style={{ fontSize: 11, color: ink(0.5), background: "none", border: "none", cursor: "pointer" }}>{tr("Garder")}</button>
             </div>

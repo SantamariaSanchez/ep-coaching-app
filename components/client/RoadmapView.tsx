@@ -58,7 +58,7 @@ export default function RoadmapView({
       <div className="page-transition" style={{ padding: "24px 20px 80px", maxWidth: 900, margin: "0 auto" }}>
         <div style={{ marginBottom: 20 }}>
           <h1 className="sr-only">{t("Ma Road Map")}</h1>
-          <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "0 0 6px" }}>
+          <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: "0 0 6px" }}>
             {t("Construis toi-même tes phases et tes objectifs, en autonomie, sans suivi coach.")}
           </p>
           {roadmap && <RoadmapStatusLine roadmap={roadmap} phases={phases} today={today} />}
@@ -94,7 +94,7 @@ export default function RoadmapView({
         <h1 style={{ fontSize: 22, fontWeight: 800, color: "var(--ep-ink)", letterSpacing: "-0.02em", marginBottom: 8 }}>
           {t("Road Map non configurée")}
         </h1>
-        <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+        <p style={{ fontSize: 13, color: "var(--ep-muted)" }}>
           {t("Ton coach n'a pas encore configuré ta road map.")}
         </p>
       </div>
@@ -113,7 +113,7 @@ export default function RoadmapView({
 
       {/* Calendar */}
       <section>
-        <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", marginBottom: 12 }}>
+        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", marginBottom: 12 }}>
           {t("Calendrier")}
         </p>
         <div className="ep-card" style={{ padding: 16 }}>

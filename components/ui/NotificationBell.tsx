@@ -132,7 +132,7 @@ export default function NotificationBell({
           background: open ? "rgba(var(--ep-accent-rgb),0.12)" : "rgba(var(--ep-ink-rgb),0.04)",
         }}
       >
-        <Bell size={size} strokeWidth={1.8} style={{ color: count > 0 ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.5)" }} />
+        <Bell size={size} strokeWidth={1.8} style={{ color: count > 0 ? "var(--ep-accent)" : "var(--ep-muted)" }} />
         {count > 0 && (
           <span
             style={{
@@ -148,7 +148,7 @@ export default function NotificationBell({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: 9,
+              fontSize: 11,
               fontWeight: 800,
               border: "1.5px solid var(--ep-bg)",
             }}
@@ -197,11 +197,11 @@ export default function NotificationBell({
             <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ep-ink)" }}>
               {t("Notifications")}
             </span>
-            <CheckCheck size={13} style={{ color: "rgba(var(--ep-ink-rgb),0.25)" }} />
+            <CheckCheck size={13} style={{ color: "var(--ep-muted)" }} />
           </div>
 
           {items.length === 0 ? (
-            <p style={{ padding: "24px 16px", textAlign: "center", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.3)" }}>
+            <p style={{ padding: "24px 16px", textAlign: "center", fontSize: 12, color: "var(--ep-muted)" }}>
               {t("Rien pour l'instant.")}
             </p>
           ) : (
@@ -220,16 +220,16 @@ export default function NotificationBell({
                 <p style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{n.title}</p>
                 {n.sender?.full_name && (
                   <p style={{ display: "flex", alignItems: "center", gap: 5, margin: "3px 0 0" }}>
-                    <span style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.4)", fontWeight: 600 }}>
+                    <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 600 }}>
                       {n.sender.full_name.split(" ")[0]}
                     </span>
                     <RoleBadge label={roleBadge(n.sender)} />
                   </p>
                 )}
                 {n.body && (
-                  <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "2px 0 0" }}>{n.body}</p>
+                  <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "2px 0 0" }}>{n.body}</p>
                 )}
-                <p style={{ fontSize: 9, color: "rgba(var(--ep-ink-rgb),0.22)", margin: "4px 0 0", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "4px 0 0", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   {timeAgo(n.created_at)}
                 </p>
               </Link>

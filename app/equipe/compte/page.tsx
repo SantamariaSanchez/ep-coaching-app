@@ -18,7 +18,7 @@ export default async function StaffAccountPage() {
       <h1 style={{ fontSize: 26, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 6px", letterSpacing: "-0.03em", textTransform: "uppercase" }}>
         {t("Mon compte")}
       </h1>
-      <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 20px" }}>
+      <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: "0 0 20px" }}>
         {t("Connecté en tant que")}{" "}{ctx.member.full_name} ({ctx.member.email}).
       </p>
 

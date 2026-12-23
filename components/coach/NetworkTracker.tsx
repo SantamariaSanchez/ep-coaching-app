@@ -69,11 +69,11 @@ function ContactRow({ contact }: { contact: NetworkContact }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <p className="text-sm font-bold text-(--ep-strong) truncate">{contact.name}</p>
-            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-ink)/40 flex-shrink-0">
+            <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted) flex-shrink-0">
               {CATEGORY_LABELS[contact.category]}
             </span>
           </div>
-          {contact.contact_info && <p className="text-[11px] text-(--ep-ink)/45 mt-0.5 truncate">{contact.contact_info}</p>}
+          {contact.contact_info && <p className="text-[11px] text-(--ep-muted) mt-0.5 truncate">{contact.contact_info}</p>}
         </div>
         <Select
           value={status}
@@ -84,7 +84,7 @@ function ContactRow({ contact }: { contact: NetworkContact }) {
             background: "var(--ep-s2)",
             border: "1px solid rgba(var(--ep-line-rgb),0.3)",
             borderRadius: 8,
-            fontSize: 10.5,
+            fontSize: 11,
             fontWeight: 700,
             padding: "6px 8px",
             color: STATUS_COLORS[status],
@@ -124,7 +124,7 @@ function ContactRow({ contact }: { contact: NetworkContact }) {
                 setNote(contact.note ?? "");
                 setNoteOpen(false);
               }}
-              className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-strong) px-2"
+              className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) px-2"
             >
               {t("Annuler")}
             </button>
@@ -132,7 +132,7 @@ function ContactRow({ contact }: { contact: NetworkContact }) {
               type="button"
               onClick={handleSaveNote}
               disabled={savingNote}
-              className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest rounded-lg px-3 py-1.5"
+              className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest rounded-lg px-3 py-1.5"
             >
               {savingNote ? t("Enregistrement…") : t("Enregistrer")}
             </button>
@@ -142,10 +142,10 @@ function ContactRow({ contact }: { contact: NetworkContact }) {
         <button
           type="button"
           onClick={() => setNoteOpen(true)}
-          className="flex items-center gap-1.5 mt-2 text-[10.5px] text-(--ep-ink)/35 hover:text-(--ep-ink)/70 transition-colors"
+          className="flex items-center gap-1.5 mt-2 text-[11px] text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
         >
           <StickyNote size={11} />
-          {contact.note ? <span className="text-(--ep-ink)/55 italic truncate">{contact.note}</span> : t("Ajouter une note")}
+          {contact.note ? <span className="text-(--ep-muted) italic truncate">{contact.note}</span> : t("Ajouter une note")}
         </button>
       )}
     </div>
@@ -187,11 +187,11 @@ function NewContactForm({ onClose }: { onClose: () => void }) {
             key={c}
             type="button"
             onClick={() => setCategory(c)}
-            className="px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest border"
+            className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest border"
             style={{
               background: category === c ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent",
               borderColor: category === c ? "rgba(var(--ep-accent-rgb),0.5)" : "rgba(var(--ep-line-rgb),0.25)",
-              color: category === c ? "var(--ep-strong)" : "rgba(var(--ep-ink-rgb),0.45)",
+              color: category === c ? "var(--ep-strong)" : "var(--ep-muted)",
             }}
           >
             {CATEGORY_LABELS[c]}
@@ -207,13 +207,13 @@ function NewContactForm({ onClose }: { onClose: () => void }) {
       />
       {error && <p className="text-[11px] text-red-400">{t(error)}</p>}
       <div className="flex gap-2">
-        <button onClick={onClose} className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-strong) px-2">
+        <button onClick={onClose} className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) px-2">
           {t("Annuler")}
         </button>
         <button
           onClick={handleSubmit}
           disabled={saving || !name.trim()}
-          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest rounded-lg py-2.5"
+          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest rounded-lg py-2.5"
         >
           {saving ? t("Ajout…") : t("Ajouter")}
         </button>
@@ -241,11 +241,11 @@ export default function NetworkTracker({ contacts }: { contacts: NetworkContact[
         <div className="flex gap-1.5 flex-wrap">
           <button
             onClick={() => setStatusFilter("all")}
-            className="px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest border"
+            className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest border"
             style={{
               background: statusFilter === "all" ? "rgba(var(--ep-accent-rgb),0.14)" : "transparent",
               borderColor: statusFilter === "all" ? "rgba(var(--ep-accent-rgb),0.35)" : "rgba(var(--ep-line-rgb),0.25)",
-              color: statusFilter === "all" ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.45)",
+              color: statusFilter === "all" ? "var(--ep-accent)" : "var(--ep-muted)",
             }}
           >
             {t("Tous")}{" "}{contacts.length > 0 && <span className="opacity-65">{contacts.length}</span>}
@@ -254,11 +254,11 @@ export default function NetworkTracker({ contacts }: { contacts: NetworkContact[
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
-              className="px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest border"
+              className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest border"
               style={{
                 background: statusFilter === s ? "rgba(var(--ep-accent-rgb),0.14)" : "transparent",
                 borderColor: statusFilter === s ? "rgba(var(--ep-accent-rgb),0.35)" : "rgba(var(--ep-line-rgb),0.25)",
-                color: statusFilter === s ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.45)",
+                color: statusFilter === s ? "var(--ep-accent)" : "var(--ep-muted)",
               }}
             >
               {STATUS_LABELS[s]} {countByStatus[s] > 0 && <span className="opacity-65">{countByStatus[s]}</span>}
@@ -268,7 +268,7 @@ export default function NetworkTracker({ contacts }: { contacts: NetworkContact[
         {!formOpen && (
           <button
             onClick={() => setFormOpen(true)}
-            className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) flex-shrink-0"
+            className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) flex-shrink-0"
           >
             <Plus size={12} />{" "}{t("Contact")}
           </button>
@@ -280,7 +280,7 @@ export default function NetworkTracker({ contacts }: { contacts: NetworkContact[
       {visible.length === 0 ? (
         <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-12 text-center">
           <Users size={22} className="text-(--ep-ink)/15 mx-auto mb-2.5" strokeWidth={1.5} />
-          <p className="text-sm text-(--ep-ink)/35">
+          <p className="text-sm text-(--ep-muted)">
             {contacts.length === 0
               ? t("Aucun contact pour l'instant. Ajoute un partenaire, un affilié ou un influenceur à suivre.")
               : t("Aucun contact ne correspond à ce filtre.")}

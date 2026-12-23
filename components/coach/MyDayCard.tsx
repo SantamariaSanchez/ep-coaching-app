@@ -58,8 +58,8 @@ function Tile({
       <p style={{ margin: 0, fontSize: 16, fontWeight: 900, color: "var(--ep-ink)", letterSpacing: "-0.02em", lineHeight: 1.15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
         {value}
       </p>
-      <p style={{ margin: 0, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.5)" }}>{sub}</p>
-      {microSub && <p style={{ margin: 0, fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.4)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{microSub}</p>}
+      <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)" }}>{sub}</p>
+      {microSub && <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{microSub}</p>}
     </Link>
   );
 }
@@ -105,7 +105,7 @@ function NutritionRing({ n }: { n: MacroDay }) {
         </svg>
         <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
           <span style={{ fontSize: 20, fontWeight: 900, color: "var(--ep-ink)", letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>{Math.round(n.kcal)}</span>
-          <span style={{ fontSize: 10, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.5)" }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)" }}>
             {restant != null ? `${restant} restantes` : "kcal"}
           </span>
         </div>
@@ -150,9 +150,9 @@ export default function MyDayCard({ currentBlock, nextBlock, unreadPreview, unre
               <p style={{ margin: 0, fontSize: 12, color: "var(--ep-ink)", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 <strong style={{ fontWeight: 800 }}>{m.senderName}</strong>
                 {" · "}
-                <span style={{ color: "rgba(var(--ep-ink-rgb),0.55)" }}>{m.content}</span>
+                <span style={{ color: "var(--ep-muted)" }}>{m.content}</span>
               </p>
-              <ArrowRight size={12} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }} />
+              <ArrowRight size={12} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
             </Link>
           ))}
         </div>

@@ -23,7 +23,7 @@ export default function ClientTrackingCard({
   const t = useT();
   return (
     <section className="mb-6">
-      <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-ink)/50 mb-2">{t("Tracking configuré automatiquement")}</p>
+      <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-muted) mb-2">{t("Tracking configuré automatiquement")}</p>
       <TrackingLevelPicker
         level={level} autoLevel={autoLevel} source={source}
         reasons={[...safeguards, ...reasons]} summary={summary} suggestion={suggestion}

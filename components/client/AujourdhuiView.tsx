@@ -254,9 +254,9 @@ export default function AujourdhuiView({
               semaines rondes (4, 8, 12...) — même seuil que côté coach. */}
           {weekNum != null && weekNum > 0 && (
             <span style={{
-              fontSize: 9.5, fontWeight: 800, letterSpacing: "0.06em",
+              fontSize: 11, fontWeight: 800, letterSpacing: "0.06em",
               padding: "2px 7px", borderRadius: 999,
-              color: weekNum % 4 === 0 ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.35)",
+              color: weekNum % 4 === 0 ? "var(--ep-accent)" : "var(--ep-muted)",
               background: weekNum % 4 === 0 ? "rgba(var(--ep-accent-rgb),0.12)" : "rgba(var(--ep-ink-rgb),0.06)",
               border: `1px solid ${weekNum % 4 === 0 ? "rgba(var(--ep-accent-rgb),0.3)" : "rgba(var(--ep-ink-rgb),0.1)"}`,
             }}>
@@ -306,7 +306,7 @@ export default function AujourdhuiView({
               <button
                 type="button"
                 onClick={() => setWeightSaved(false)}
-                style={{ marginLeft: "auto", fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.35)", background: "none", border: "none", cursor: "pointer" }}
+                style={{ marginLeft: "auto", fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", background: "none", border: "none", cursor: "pointer" }}
               >
                 {tr("Modifier")}
               </button>
@@ -351,7 +351,7 @@ export default function AujourdhuiView({
         {/* Attentes calibrées dès le départ (Mastermind) : le poids bouge avec
             l'eau et le glycogène, c'est la moyenne qui compte, et les premières
             semaines ne donnent pas le rythme des suivantes. */}
-        <p style={{ margin: "8px 2px 0", fontSize: 10.5, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+        <p style={{ margin: "8px 2px 0", fontSize: 11, lineHeight: 1.5, color: "var(--ep-muted)" }}>
           {weekNum !== null && weekNum <= 3
             ? tr("Au début, la balance bouge beaucoup (eau). C'est normal. Suis la moyenne de la semaine.")
             : tr("Le poids varie avec l'eau. Suis la moyenne de la semaine.")}
@@ -377,19 +377,19 @@ export default function AujourdhuiView({
             >
               <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--ep-accent)", marginBottom: 6 }}>
                 <Utensils size={12} strokeWidth={2} />
-                <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+                <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
                   {tr("Nutrition")}
                 </span>
                 {/* Repasse détail (audit onglet Aujourd'hui, 2026-09-16) :
                     seule carte-lien de l'écran sans chevron, alors que
                     l'agenda vide et le sommeil (deux sections plus bas)
                     en affichent un pour signaler "ceci mène ailleurs". */}
-                <ChevronRight size={12} style={{ marginLeft: "auto", color: "rgba(var(--ep-ink-rgb),0.2)" }} />
+                <ChevronRight size={12} style={{ marginLeft: "auto", color: "var(--ep-muted)" }} />
               </div>
               <p style={{ margin: 0, fontSize: 16, fontWeight: 900, color: "var(--ep-ink)", letterSpacing: "-0.02em" }}>
                 {nutritionValue}
               </p>
-              <p style={{ margin: "3px 0 0", fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.35)" }}>
+              <p style={{ margin: "3px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
                 {nutritionSub}
               </p>
             </Link>
@@ -400,15 +400,15 @@ export default function AujourdhuiView({
             >
               <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--ep-ok)", marginBottom: 6 }}>
                 <Footprints size={12} strokeWidth={2} />
-                <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+                <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
                   {tr("Pas")}
                 </span>
-                <ChevronRight size={12} style={{ marginLeft: "auto", color: "rgba(var(--ep-ink-rgb),0.2)" }} />
+                <ChevronRight size={12} style={{ marginLeft: "auto", color: "var(--ep-muted)" }} />
               </div>
               <p style={{ margin: 0, fontSize: 16, fontWeight: 900, color: "var(--ep-ink)", letterSpacing: "-0.02em" }}>
                 {stepsValue}
               </p>
-              <p style={{ margin: "3px 0 0", fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.35)" }}>
+              <p style={{ margin: "3px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
                 {stepsSub}
               </p>
             </Link>
@@ -426,8 +426,8 @@ export default function AujourdhuiView({
         <SectionLabel icon={Calendar}>{tr("Ton programme du jour")}</SectionLabel>
         {todayBlocks.length === 0 ? (
           <Link href="/dashboard/client/agenda" className="ep-card" style={{ padding: "16px", display: "flex", alignItems: "center", justifyContent: "space-between", textDecoration: "none" }}>
-            <span style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.4)" }}>{tr("Rien de prévu aujourd'hui dans ton agenda.")}</span>
-            <ChevronRight size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.2)" }} />
+            <span style={{ fontSize: 12.5, color: "var(--ep-muted)" }}>{tr("Rien de prévu aujourd'hui dans ton agenda.")}</span>
+            <ChevronRight size={14} style={{ color: "var(--ep-muted)" }} />
           </Link>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -443,13 +443,13 @@ export default function AujourdhuiView({
                 )}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>{b.label}</p>
-                  <p style={{ margin: 0, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.35)" }}>
+                  <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)" }}>
                     {b.start_time.slice(0, 5)} à {b.end_time.slice(0, 5)}
                   </p>
                   {b.tasks && b.tasks.length > 0 && (
                     <ul style={{ margin: "4px 0 0", padding: 0, listStyle: "none" }}>
                       {b.tasks.map((t, i) => (
-                        <li key={i} style={{ display: "flex", gap: 5, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.4 }}>
+                        <li key={i} style={{ display: "flex", gap: 5, fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.4 }}>
                           <span style={{ color: b.color || "var(--ep-accent)", flexShrink: 0 }}>•</span> {t}
                         </li>
                       ))}
@@ -468,11 +468,11 @@ export default function AujourdhuiView({
         <SectionLabel icon={BedDouble}>{tr("Sommeil & récupération")}</SectionLabel>
         {!isSubscribedClient ? (
           <Link href="/dashboard/client/abonnement" className="ep-card" style={{ padding: "16px", display: "flex", alignItems: "center", gap: 12, textDecoration: "none" }}>
-            <Lock size={16} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }} />
-            <span style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.4)", flex: 1 }}>
+            <Lock size={16} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
+            <span style={{ fontSize: 12.5, color: "var(--ep-muted)", flex: 1 }}>
               {tr("Le suivi sommeil/récupération (connexion Oura) est réservé aux clients coachés.")}
             </span>
-            <ChevronRight size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.2)" }} />
+            <ChevronRight size={14} style={{ color: "var(--ep-muted)" }} />
           </Link>
         ) : biometric ? (
           <div className="ep-card" style={{ padding: "16px" }}>
@@ -501,7 +501,7 @@ export default function AujourdhuiView({
                 <AlertTriangle size={14} style={{ color: SEVERITY_COLOR[insight.severity], flexShrink: 0, marginTop: 1 }} />
                 <div>
                   <p style={{ margin: 0, fontSize: 12, color: "var(--ep-ink)", fontWeight: 700 }}>{insight.message}</p>
-                  <p style={{ margin: "3px 0 0", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)", lineHeight: 1.5 }}>{insight.suggestion}</p>
+                  <p style={{ margin: "3px 0 0", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5 }}>{insight.suggestion}</p>
                 </div>
               </div>
             )}
@@ -509,10 +509,10 @@ export default function AujourdhuiView({
         ) : (
           <Link href="/dashboard/client/tracking" className="ep-card" style={{ padding: "16px", display: "flex", alignItems: "center", gap: 12, textDecoration: "none" }}>
             <HeartPulse size={16} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
-            <span style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.4)", flex: 1 }}>
+            <span style={{ fontSize: 12.5, color: "var(--ep-muted)", flex: 1 }}>
               {tr("Connecte ta bague Oura pour voir ton sommeil et ta récupération ici.")}
             </span>
-            <ChevronRight size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.2)" }} />
+            <ChevronRight size={14} style={{ color: "var(--ep-muted)" }} />
           </Link>
         )}
       </section>
@@ -521,7 +521,7 @@ export default function AujourdhuiView({
       <section className="animate-fade-up stagger-3" style={{ marginBottom: 24 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
           <SectionLabel icon={Check}>{tr("Habitudes du jour")}</SectionLabel>
-          <span style={{ fontSize: 11, fontWeight: 700, color: doneCount === HABITS.length ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.3)" }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: doneCount === HABITS.length ? "var(--ep-ok)" : "var(--ep-muted)" }}>
             {doneCount}/{HABITS.length}
           </span>
         </div>
@@ -532,17 +532,17 @@ export default function AujourdhuiView({
             jusqu'ici. Discrète, sous le compteur du jour plutôt qu'un
             nouvel encart séparé — un complément, pas une nouvelle section. */}
         {weeklyConsistency != null && (
-          <p style={{ margin: "-4px 0 10px", fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.3)" }}>
+          <p style={{ margin: "-4px 0 10px", fontSize: 11, color: "var(--ep-muted)" }}>
             {tr("Cette semaine :")}{" "}{weeklyConsistency}{tr("% de jours actifs")}
           </p>
         )}
         {weekIntention && (
           <div className="ep-card" style={{ padding: 14, marginBottom: 12 }}>
-            <p style={{ margin: "0 0 4px", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+            <p style={{ margin: "0 0 4px", fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
               {tr("Mon intention de la semaine")}
             </p>
             <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--ep-strong)", whiteSpace: "pre-wrap" }}>{weekIntention}</p>
-            <Link href="/dashboard/client/semaine" style={{ display: "inline-block", marginTop: 8, fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)", textDecoration: "underline" }}>
+            <Link href="/dashboard/client/semaine" style={{ display: "inline-block", marginTop: 8, fontSize: 11.5, color: "var(--ep-muted)", textDecoration: "underline" }}>
               {tr("Voir ma revue")}
             </Link>
           </div>
@@ -557,7 +557,7 @@ export default function AujourdhuiView({
                 <p style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 800, color: "var(--ep-strong)" }}>
                   {tr("Commence par une seule habitude")}
                 </p>
-                <p style={{ margin: "0 0 12px", fontSize: 11.5, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.5)" }}>
+                <p style={{ margin: "0 0 12px", fontSize: 11.5, lineHeight: 1.5, color: "var(--ep-muted)" }}>
                   {tr("Une seule, pendant 14 jours. Première victoire rapide.")}
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -580,7 +580,7 @@ export default function AujourdhuiView({
                         <Icon size={15} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
                         <span style={{ flex: 1 }}>
                           <span style={{ display: "block", fontSize: 12.5, fontWeight: 700 }}>{tr(def.label)}</span>
-                          <span style={{ display: "block", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.5)" }}>{tr(def.description)}</span>
+                          <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)" }}>{tr(def.description)}</span>
                         </span>
                       </button>
                     );
@@ -603,7 +603,7 @@ export default function AujourdhuiView({
                   <p style={{ margin: "0 0 4px", fontSize: 13.5, fontWeight: 800, color: "var(--ep-strong)" }}>
                     {tr("Deux semaines tenues.")}{" "}{doneNow}/{FOCUS_HABIT_DAYS} {tr("jours cochés")}
                   </p>
-                  <p style={{ margin: "0 0 12px", fontSize: 11.5, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.55)" }}>
+                  <p style={{ margin: "0 0 12px", fontSize: 11.5, lineHeight: 1.5, color: "var(--ep-muted)" }}>
                     {tr("Première victoire. Garde-la, puis choisis la suivante.")}
                   </p>
                   <button type="button" disabled={focusPending} onClick={() => chooseFocusHabit(null)} className="ep-btn-primary" style={{ width: "100%" }}>
@@ -630,7 +630,7 @@ export default function AujourdhuiView({
                       <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14, fontWeight: 800, color: "var(--ep-strong)" }}>
                         <Icon size={14} style={{ color: "var(--ep-accent)" }} />{tr(focusDef.label)}
                       </span>
-                      <span style={{ display: "block", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", marginTop: 2 }}>{tr(focusDef.description)}</span>
+                      <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)", marginTop: 2 }}>{tr(focusDef.description)}</span>
                     </span>
                   </button>
                   <div style={{ display: "flex", gap: 4, marginTop: 12 }} aria-label={`${tr("Jour")} ${p.dayIndex} / ${FOCUS_HABIT_DAYS}`}>
@@ -645,7 +645,7 @@ export default function AujourdhuiView({
                       />
                     ))}
                   </div>
-                  <p style={{ margin: "8px 0 0", fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+                  <p style={{ margin: "8px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
                     {tr("Jour")} {p.dayIndex} / {FOCUS_HABIT_DAYS} · {doneNow} {tr("jours cochés")}
                   </p>
                 </>
@@ -656,7 +656,7 @@ export default function AujourdhuiView({
 
         <details style={{ marginBottom: 4 }}>
           {focusHabit && (
-            <summary style={{ cursor: "pointer", fontSize: 11.5, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.5)", padding: "4px 0 10px" }}>
+            <summary style={{ cursor: "pointer", fontSize: 11.5, fontWeight: 700, color: "var(--ep-muted)", padding: "4px 0 10px" }}>
               {tr("Toutes les habitudes")} ({doneCount}/{HABITS.length})
             </summary>
           )}
@@ -684,8 +684,8 @@ export default function AujourdhuiView({
                 }}>
                   {checked && <Check size={13} style={{ color: "var(--ep-ok)" }} strokeWidth={3} />}
                 </div>
-                <Icon size={14} style={{ color: checked ? "rgba(var(--ep-ink-rgb),0.3)" : "var(--ep-accent)", flexShrink: 0 }} />
-                <span style={{ fontSize: 12.5, fontWeight: 600, color: checked ? "rgba(var(--ep-ink-rgb),0.4)" : "var(--ep-ink)", textDecoration: checked ? "line-through" : "none" }}>
+                <Icon size={14} style={{ color: checked ? "var(--ep-muted)" : "var(--ep-accent)", flexShrink: 0 }} />
+                <span style={{ fontSize: 12.5, fontWeight: 600, color: checked ? "var(--ep-muted)" : "var(--ep-ink)", textDecoration: checked ? "line-through" : "none" }}>
                   {h.label}
                 </span>
               </button>
@@ -726,11 +726,11 @@ export default function AujourdhuiView({
                     {checked && <Check size={13} style={{ color: "var(--ep-ok)" }} strokeWidth={3} />}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ fontSize: 12.5, fontWeight: 600, color: checked ? "rgba(var(--ep-ink-rgb),0.4)" : "var(--ep-ink)", textDecoration: checked ? "line-through" : "none" }}>
+                    <span style={{ fontSize: 12.5, fontWeight: 600, color: checked ? "var(--ep-muted)" : "var(--ep-ink)", textDecoration: checked ? "line-through" : "none" }}>
                       {s.name}
                     </span>
                     {(s.dosage || s.timing) && (
-                      <span style={{ display: "block", fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.3)" }}>
+                      <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)" }}>
                         {[s.dosage, s.timing].filter(Boolean).join(" · ")}
                       </span>
                     )}
@@ -750,7 +750,7 @@ export default function AujourdhuiView({
             <p style={{ margin: 0, fontSize: 13, color: "var(--ep-ok)", fontWeight: 600 }}>{tr("✓ Enregistré dans ton journal.")}</p>
           ) : (
             <>
-              <p style={{ margin: "0 0 10px", fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.6 }}>
+              <p style={{ margin: "0 0 10px", fontSize: 12.5, color: "var(--ep-muted)", lineHeight: 1.6 }}>
                 {promptOfDay.prompt}
               </p>
               <textarea
@@ -772,7 +772,7 @@ export default function AujourdhuiView({
                         width: 28, height: 28, borderRadius: "50%", cursor: "pointer",
                         border: `1px solid ${journalMood === m ? "var(--ep-accent)" : "rgba(var(--ep-accent-rgb),0.15)"}`,
                         background: journalMood === m ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent",
-                        color: journalMood === m ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.3)",
+                        color: journalMood === m ? "var(--ep-accent)" : "var(--ep-muted)",
                         fontSize: 11, fontWeight: 700,
                       }}
                     >

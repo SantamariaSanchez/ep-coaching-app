@@ -21,9 +21,9 @@ function Card({ href, icon: Icon, title, aside, children, tone = "#F06060" }: { 
     <Link href={href} className="ep-card ep-press" style={{ display: "block", padding: "12px 14px 13px", textDecoration: "none", color: "var(--ep-ink)", minWidth: 0 }}>
       <span style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 8 }}>
         <Icon size={14} style={{ color: tone, flexShrink: 0 }} strokeWidth={2.2} />
-        <span style={{ flexShrink: 0, fontSize: 10.5, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.5)", whiteSpace: "nowrap" }}>{title}</span>
+        <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", whiteSpace: "nowrap" }}>{title}</span>
         <span style={{ flex: 1, minWidth: 0, textAlign: "right", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{aside}</span>
-        <ChevronRight size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.22)", flexShrink: 0 }} />
+        <ChevronRight size={14} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
       </span>
       {children}
     </Link>
@@ -31,7 +31,7 @@ function Card({ href, icon: Icon, title, aside, children, tone = "#F06060" }: { 
 }
 
 const big: React.CSSProperties = { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", fontSize: 17, fontWeight: 900, letterSpacing: "-0.02em", lineHeight: 1.2, overflow: "hidden", wordBreak: "break-word" };
-const sub: React.CSSProperties = { display: "block", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.45, marginTop: 3 };
+const sub: React.CSSProperties = { display: "block", fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.45, marginTop: 3 };
 const line: React.CSSProperties = { display: "flex", alignItems: "baseline", gap: 8, fontSize: 13, lineHeight: 1.5, minWidth: 0 };
 
 export function WidgetSkeleton({ h = 96 }: { h?: number }) {
@@ -58,7 +58,7 @@ export async function AgendaW({ userId, href, hideEmpty = false }: { userId: str
           <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span style={{ width: 7, height: 7, borderRadius: 99, background: "var(--ep-accent)", flexShrink: 0 }} />
             <span style={{ ...big, WebkitLineClamp: 1, flex: 1, minWidth: 0 }}>{a.current.label}</span>
-            <span style={{ fontSize: 12, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.5)", flexShrink: 0 }}>{t("jusqu'à")} {a.current.end}</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-muted)", flexShrink: 0 }}>{t("jusqu'à")} {a.current.end}</span>
           </span>
           <span style={{ display: "block", height: 3, borderRadius: 99, background: "rgba(var(--ep-ink-rgb),0.08)", marginTop: 7, overflow: "hidden" }}>
             <span style={{ display: "block", height: "100%", width: `${Math.round(a.current.progress * 100)}%`, background: "linear-gradient(90deg, var(--ep-line), var(--ep-accent))", borderRadius: 99 }} />
@@ -67,7 +67,7 @@ export async function AgendaW({ userId, href, hideEmpty = false }: { userId: str
       )}
       {a.upcoming.map((b) => (
         <span key={`${b.start}${b.label}`} style={line}>
-          <span style={{ width: 40, flexShrink: 0, fontSize: 12, fontWeight: 800, color: "rgba(var(--ep-ink-rgb),0.45)", fontVariantNumeric: "tabular-nums" }}>{b.start}</span>
+          <span style={{ width: 40, flexShrink: 0, fontSize: 12, fontWeight: 800, color: "var(--ep-muted)", fontVariantNumeric: "tabular-nums" }}>{b.start}</span>
           <span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontWeight: 600 }}>{b.label}</span>
         </span>
       ))}
@@ -95,7 +95,7 @@ export async function MealW({ userId, href }: { userId: string; href: string }) 
     );
   }
   return (
-    <Card href={href} icon={Utensils} title={t(m.label)} tone="var(--ep-ok)" aside={<span style={{ fontSize: 11.5, fontWeight: 800, color: "rgba(var(--ep-ink-rgb),0.55)" }}>{fr(m.kcal)} kcal</span>}>
+    <Card href={href} icon={Utensils} title={t(m.label)} tone="var(--ep-ok)" aside={<span style={{ fontSize: 11.5, fontWeight: 800, color: "var(--ep-muted)" }}>{fr(m.kcal)} kcal</span>}>
       {m.foods.slice(0, 4).map((f) => (
         <span key={f.name} style={line}>
           <span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{f.name}</span>
@@ -120,7 +120,7 @@ export async function WorkoutW({ userId, href }: { userId: string; href: string 
   }
   const when = w.when.replace("aujourd'hui", t("aujourd'hui")).replace("demain", t("demain"));
   return (
-    <Card href={href} icon={Dumbbell} title={t("Séance")} aside={when ? <span style={{ fontSize: 11.5, fontWeight: 800, color: w.isToday ? "#F06060" : "rgba(var(--ep-ink-rgb),0.55)" }}>{when}</span> : undefined}>
+    <Card href={href} icon={Dumbbell} title={t("Séance")} aside={when ? <span style={{ fontSize: 11.5, fontWeight: 800, color: w.isToday ? "#F06060" : "var(--ep-muted)" }}>{when}</span> : undefined}>
       <span style={big}>{w.label}</span>
       {w.exercises.length > 0 ? (
         <span style={{ display: "block", marginTop: 5 }}>
@@ -153,7 +153,7 @@ export async function LiveW({ userId, role, coachId, href }: { userId: string; r
   const d = new Date(l.startsAt);
   const when = l.isNow ? t("En cours") : d.toLocaleString("fr-FR", { weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
   return (
-    <Card href={href} icon={Radio} title={t("Live")} tone="#c084fc" aside={<span style={{ fontSize: 11.5, fontWeight: 800, color: l.isNow ? "var(--ep-bad)" : "rgba(var(--ep-ink-rgb),0.55)" }}>{when}</span>}>
+    <Card href={href} icon={Radio} title={t("Live")} tone="#c084fc" aside={<span style={{ fontSize: 11.5, fontWeight: 800, color: l.isNow ? "var(--ep-bad)" : "var(--ep-muted)" }}>{when}</span>}>
       <span style={big}>{l.title}</span>
     </Card>
   );

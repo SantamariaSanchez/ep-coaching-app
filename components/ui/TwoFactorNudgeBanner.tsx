@@ -24,21 +24,21 @@ export default function TwoFactorNudgeBanner() {
       <ShieldAlert size={15} className="text-(--ep-accent) flex-shrink-0" strokeWidth={2} />
       <p className="text-[12px] text-(--ep-ink)/70 leading-snug flex-1 m-0">
         {t("Active la double authentification sur ton compte fondateur.")}
-        <span className="hidden sm:inline text-(--ep-ink)/40">
+        <span className="hidden sm:inline text-(--ep-muted)">
           {" "}
           {t("Ce compte voit tous les membres de la plateforme, une 2FA le protège si ton mot de passe fuite.")}
         </span>
       </p>
       <Link
         href="/dashboard/coach/parametres"
-        className="flex-shrink-0 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-ink) transition-colors"
+        className="flex-shrink-0 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-ink) transition-colors"
       >
         {t("Activer")}
       </Link>
       <button
         onClick={() => setHidden(true)}
         aria-label={t("Masquer")}
-        className="flex-shrink-0 text-(--ep-ink)/25 hover:text-(--ep-ink)/60 transition-colors"
+        className="flex-shrink-0 text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
       >
         <X size={14} />
       </button>

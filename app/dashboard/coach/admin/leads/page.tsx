@@ -111,7 +111,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
 
   return (
     <div className="px-6 py-8 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/plus" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors mb-6" />
+      <BackButton fallbackHref="/dashboard/coach/plus" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
 
       <div className="mb-6 flex items-start justify-between gap-3 flex-wrap">
         <h1 className="sr-only">{t("Leads")}</h1>
@@ -121,7 +121,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
       {/* KPI fondateur unique (Notion « Pilotage central ») : nouveaux leads entrants, période au choix. */}
       <section className="ep-card mb-4" style={{ padding: "16px 18px" }} aria-labelledby="kpi-leads">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <h2 id="kpi-leads" className="text-[11px] font-black uppercase tracking-widest text-(--ep-ink)/45">{t("Nouveaux leads")}</h2>
+          <h2 id="kpi-leads" className="text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{t("Nouveaux leads")}</h2>
           <nav aria-label={t("Période")} className="flex gap-1">
             {LEAD_PERIODS.map((p) => (
               <Link
@@ -139,7 +139,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
         <p className="mt-2 flex items-baseline gap-2">
           <span style={{ fontSize: 44, lineHeight: 1, fontWeight: 900, color: "var(--ep-ink)", fontVariantNumeric: "tabular-nums" }}>{kpi.total}</span>
           {kpi.previous !== null && (
-            <span className="text-[12px] text-(--ep-ink)/45">{t("période d'avant")} : {kpi.previous}</span>
+            <span className="text-[12px] text-(--ep-muted)">{t("période d'avant")} : {kpi.previous}</span>
           )}
         </p>
         {kpi.byEntry.length > 0 && (
@@ -147,7 +147,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
             {kpi.byEntry.map((e) => `${t(e.label)} ${e.n}`).join(" · ")}
           </p>
         )}
-        <p className="mt-1 text-[11px] text-(--ep-ink)/40">
+        <p className="mt-1 text-[11px] text-(--ep-muted)">
           {t("Une adresse e-mail = un lead, quel que soit le point d'entrée.")}
           {" "}{t("Clics du lien de bio vers l'audit")} : {auditClicks.length}
           {auditClicks.length > 0 && ` (${[...auditClicksBySource.entries()].map(([src, n]) => `${src} ${n}`).join(", ")})`}
@@ -156,39 +156,39 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-8">
         <div className="ep-card col-span-2 sm:col-span-1" style={{ padding: "10px 14px" }}>
-          <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: actionsDue > 0 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
+          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: actionsDue > 0 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
             {t("Actions du jour")}
           </span>
           <p style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>
             {actionsDue}
             {toPlan > 0 && (
-              <span style={{ fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
+              <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)" }}>
                 {" "}· {toPlan} {t("sans prochaine action")}
               </span>
             )}
           </p>
         </div>
         <div className="ep-card" style={{ padding: "10px 14px" }}>
-          <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: waitingLeads.length > 0 && oldestWaitingHours >= 1 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
+          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: waitingLeads.length > 0 && oldestWaitingHours >= 1 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
             {t("À contacter")}
           </span>
           <p style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>
             {waitingLeads.length}
             {waitingLeads.length > 0 && (
-              <span style={{ fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
+              <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)" }}>
                 {" "}{oldestWaitingHours < 1 ? t("depuis moins d'1 h") : `${t("le plus ancien")} ${oldestWaitingHours < 48 ? `${oldestWaitingHours} h` : `${Math.floor(oldestWaitingHours / 24)} j`}`}
               </span>
             )}
           </p>
         </div>
         <div className="ep-card" style={{ padding: "10px 14px" }}>
-          <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: toFollowUp.length > 0 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
+          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: toFollowUp.length > 0 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
             {t("À relancer")}
           </span>
           <p style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>
             {toFollowUp.length}
             {toFollowUp.length > 0 && (
-              <span style={{ fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
+              <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)" }}>
                 {" "}{toFollowUp.slice(0, 2).map((l) => l.email).join(", ")}
               </span>
             )}
@@ -252,7 +252,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
                       ))}
                     </dl>
                   ) : (
-                    <p className="mt-2 text-[11.5px] text-(--ep-ink)/45">{t("Pas de candidature avec cet email : pose les questions de base au début de l'appel.")}</p>
+                    <p className="mt-2 text-[11.5px] text-(--ep-muted)">{t("Pas de candidature avec cet email : pose les questions de base au début de l'appel.")}</p>
                   )}
                 </li>
               );
@@ -263,7 +263,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
 
       <section className="ep-card mb-6" style={{ padding: "14px 16px" }} aria-labelledby="liens-suivis">
         <h2 id="liens-suivis" className="text-sm font-black uppercase tracking-wide mb-1">{t("Tes liens suivis")}</h2>
-        <p className="text-[11.5px] text-(--ep-ink)/50 mb-2">
+        <p className="text-[11.5px] text-(--ep-muted) mb-2">
           {t("Mets ces liens en bio et dans tes mails : chaque visite est rangée sous le bon réseau. Ajoute une page après, ex. /s/instagram/ressources.")}
         </p>
         <ul className="flex flex-col gap-1 text-[12px]">
@@ -274,9 +274,9 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
             </li>
           ))}
         </ul>
-        <h3 className="mt-4 mb-1 text-[11px] font-black uppercase tracking-widest text-(--ep-ink)/45">{t("Clics sur ces liens")}</h3>
+        <h3 className="mt-4 mb-1 text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{t("Clics sur ces liens")}</h3>
         {trackedClicks.length === 0 ? (
-          <p className="text-[11.5px] text-(--ep-ink)/50">{t("Aucun clic compté sur la période (comptage ouvert le 22 décembre 2026).")}</p>
+          <p className="text-[11.5px] text-(--ep-muted)">{t("Aucun clic compté sur la période (comptage ouvert le 22 décembre 2026).")}</p>
         ) : (
           <ul className="flex flex-col gap-1 text-[12px]">
             {trackedClicks.slice(0, 12).map((c) => (
@@ -294,12 +294,12 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
 
       <section className="ep-card mb-8" style={{ padding: "18px 18px 16px" }} aria-labelledby="leads-origine">
         <h2 id="leads-origine" className="text-sm font-black uppercase tracking-wide mb-1">{t("D'où viennent tes leads")}</h2>
-        <p className="text-[11.5px] text-(--ep-ink)/45 mb-4">
+        <p className="text-[11.5px] text-(--ep-muted) mb-4">
           {t("Plateforme d'arrivée, et contenu exact si le visiteur vient d'un lien suivi du Studio.")}
         </p>
 
         {leads.length === 0 ? (
-          <p className="text-xs text-(--ep-ink)/35">{t("Aucun lead pour l'instant.")}</p>
+          <p className="text-xs text-(--ep-muted)">{t("Aucun lead pour l'instant.")}</p>
         ) : (
           <>
             <div className="space-y-1.5 mb-5">
@@ -317,14 +317,14 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
                     />
                   </div>
                   <span className="text-[11px] font-black text-(--ep-strong) w-8 text-right">{p.total}</span>
-                  <span className="text-[10px] text-(--ep-ink)/35 w-16 text-right hidden sm:inline">{p.last30Days} / 30 j</span>
+                  <span className="text-[11px] text-(--ep-muted) w-16 text-right hidden sm:inline">{p.last30Days} / 30 j</span>
                 </div>
               ))}
             </div>
 
-            <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-yellow) mb-2">{t("Contenus qui amènent des leads (lien suivi)")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-yellow) mb-2">{t("Contenus qui amènent des leads (lien suivi)")}</p>
             {origin.byContent.length === 0 ? (
-              <p className="text-xs text-(--ep-ink)/40 mb-4">
+              <p className="text-xs text-(--ep-muted) mb-4">
                 {t("Aucun lead encore arrivé par un lien suivi. Copie le lien d'un script dans")}{" "}
                 <Link href="/dashboard/coach/studio" className="text-(--ep-accent) font-semibold">{t("Studio créatif")}</Link>{" "}{t("et colle-le sous ta prochaine vidéo : les leads s'afficheront ici, contenu par contenu.")}
               </p>
@@ -334,10 +334,10 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
                   const pl = c.platform ? (LEAD_ORIGIN_PLATFORMS as Record<string, string>)[c.platform] ?? null : null;
                   return (
                     <li key={c.scriptId} className="flex items-center gap-3 rounded-lg bg-(--ep-s1) border border-(--ep-line)/20 px-3 py-2">
-                      <span className="text-[10px] font-black text-(--ep-ink)/30 w-4">{i + 1}</span>
+                      <span className="text-[11px] font-black text-(--ep-muted) w-4">{i + 1}</span>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-bold text-(--ep-strong) truncate">{c.title}</p>
-                        <p className="text-[10px] text-(--ep-ink)/40">
+                        <p className="text-[11px] text-(--ep-muted)">
                           {pl}
                           {pl && " · "}
                           {c.last30Days}{" "}{t("sur 30 jours")}{c.converted > 0 && ` · ${c.converted} converti${c.converted > 1 ? "s" : ""}`}
@@ -352,18 +352,18 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
 
             {origin.untrackedTotal > 0 && (
               <details className="group">
-                <summary className="cursor-pointer text-[11px] font-semibold text-(--ep-ink)/55 flex items-center gap-1.5">
+                <summary className="cursor-pointer text-[11px] font-semibold text-(--ep-muted) flex items-center gap-1.5">
                   <Link2 size={12} /> {origin.untrackedTotal}{" "}{t("lead")}{origin.untrackedTotal > 1 ? "s" : ""}{" "}{t("sans lien suivi : pistes par guide")}
                 </summary>
-                <p className="text-[10.5px] text-(--ep-ink)/35 mt-2 mb-2">
+                <p className="text-[11px] text-(--ep-muted) mt-2 mb-2">
                   {t("Scripts dont le CTA cite le même guide. Ce sont des pistes, pas une attribution : plusieurs contenus peuvent citer le même numéro.")}
                 </p>
                 <ul className="space-y-2">
                   {origin.untracked.map((u) => (
                     <li key={u.slug} className="text-[11px]">
                       <span className="font-bold text-(--ep-strong)">{magnetsBySlug.get(u.slug)?.title ?? u.slug}</span>
-                      <span className="text-(--ep-ink)/40"> · {u.total}{" "}{t("lead")}{u.total > 1 ? "s" : ""}</span>
-                      <p className="text-[10.5px] text-(--ep-ink)/45 mt-0.5">
+                      <span className="text-(--ep-muted)"> · {u.total}{" "}{t("lead")}{u.total > 1 ? "s" : ""}</span>
+                      <p className="text-[11px] text-(--ep-muted) mt-0.5">
                         {u.candidateScripts.length > 0
                           ? u.candidateScripts.map((s) => s.title).join(" · ")
                           : t("Aucun script ne cite ce guide (arrivée directe, partage ou recherche).")}

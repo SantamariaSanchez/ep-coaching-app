@@ -87,7 +87,7 @@ export default function VideoSheet({
           />
         </label>
       )}
-      <p className="text-[11px] text-(--ep-ink)/50 mt-2 leading-snug">
+      <p className="text-[11px] text-(--ep-muted) mt-2 leading-snug">
         {t("L'envoi continue pendant que tu reprends ta séance.")}
       </p>
     </Sheet>

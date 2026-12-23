@@ -73,7 +73,7 @@ export default function Error({
 
         <p
           style={{
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: 800,
             letterSpacing: "0.2em",
             textTransform: "uppercase",
@@ -99,7 +99,7 @@ export default function Error({
         <p
           style={{
             fontSize: 13.5,
-            color: "rgba(var(--ep-ink-rgb),0.5)",
+            color: "var(--ep-muted)",
             lineHeight: 1.6,
             marginBottom: 28,
           }}

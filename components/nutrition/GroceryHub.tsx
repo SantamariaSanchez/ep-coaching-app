@@ -103,7 +103,7 @@ export default function GroceryHub({ needs, source, foods, plan = null, today }:
               role="tab"
               aria-selected={view === v}
               onClick={() => setView(v)}
-              className={`min-h-[40px] rounded-md text-[11px] font-bold transition-colors ${view === v ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/55"}`}
+              className={`min-h-[40px] rounded-md text-[11px] font-bold transition-colors ${view === v ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-muted)"}`}
             >
               {label}
             </button>
@@ -124,13 +124,13 @@ export default function GroceryHub({ needs, source, foods, plan = null, today }:
           </button>
           {items && items.length === 0 && (
             <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-8 px-4 text-center">
-              <Package size={22} className="mx-auto text-(--ep-ink)/25 mb-2" />
-              <p className="text-xs text-(--ep-ink)/45">{t("Ton stock est vide. Ajoute tes courses, ou coche ce que tu as acheté dans « À racheter ».")}</p>
+              <Package size={22} className="mx-auto text-(--ep-muted) mb-2" />
+              <p className="text-xs text-(--ep-muted)">{t("Ton stock est vide. Ajoute tes courses, ou coche ce que tu as acheté dans « À racheter ».")}</p>
             </div>
           )}
           {groupByCategory(items ?? []).map(([category, list]) => (
             <div key={category} className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-2">{category}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{category}</p>
               <ul className="space-y-1">
                 {list.map((item) => {
                   const st = statusOf(item, item.food_id ? dailyByFood.get(item.food_id) : undefined);
@@ -138,7 +138,7 @@ export default function GroceryHub({ needs, source, foods, plan = null, today }:
                     <li key={item.id} className="flex items-center gap-2">
                       <button onClick={() => setEditing(item)} className="flex-1 min-w-0 text-left py-2">
                         <span className="block text-sm text-(--ep-strong) truncate">{item.name}</span>
-                        <span className="flex items-center gap-1.5 text-[11px] text-(--ep-ink)/45">
+                        <span className="flex items-center gap-1.5 text-[11px] text-(--ep-muted)">
                           {formatQuantity(item.quantity, item.unit)}
                           {st.status === "vide" && <span className="text-red-400 font-bold">{t("· Vide")}</span>}
                           {st.status === "bas" && <span className="text-amber-400 font-bold">{t("· Bientôt vide")}</span>}
@@ -209,13 +209,13 @@ function BuyListView({ suggestions, source, onBought, onAll, pending }: { sugges
     return (
       <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-8 px-4 text-center">
         <Check size={22} className="mx-auto text-emerald-400 mb-2" />
-        <p className="text-xs text-(--ep-ink)/55">{t("Rien à racheter pour l'instant. Ton stock couvre la semaine.")}</p>
+        <p className="text-xs text-(--ep-muted)">{t("Rien à racheter pour l'instant. Ton stock couvre la semaine.")}</p>
       </div>
     );
   }
   return (
     <div className="space-y-2">
-      <p className="text-[11px] text-(--ep-ink)/50 px-1">
+      <p className="text-[11px] text-(--ep-muted) px-1">
         {source === "plan" ? t("Ce qui manque pour tenir ton plan cette semaine, plus ce qui est vide chez toi.") : t("Ce qui manque d'après tes habitudes, plus ce qui est vide chez toi.")}{" "}{t("Coche ce que tu as acheté : ça passe direct en stock.")}
       </p>
       <ul className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-2 divide-y divide-(--ep-line)/15">
@@ -233,7 +233,7 @@ function BuyListView({ suggestions, source, onBought, onAll, pending }: { sugges
               </button>
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-(--ep-strong) truncate">{s.name}</p>
-                <p className="text-[10px] text-(--ep-ink)/40">{s.reason === "plan" ? t("Pour la semaine") : t("Vide ou presque")}</p>
+                <p className="text-[11px] text-(--ep-muted)">{s.reason === "plan" ? t("Pour la semaine") : t("Vide ou presque")}</p>
               </div>
               <input
                 type="number"
@@ -245,7 +245,7 @@ function BuyListView({ suggestions, source, onBought, onAll, pending }: { sugges
                 aria-label={`Quantité de ${s.name}`}
                 className="w-20 h-10 rounded-lg bg-(--ep-s2) border border-(--ep-line)/30 text-right px-2 text-sm text-(--ep-strong)"
               />
-              <span className="w-12 text-[11px] text-(--ep-ink)/45">{s.unit === "piece" ? t("pièce(s)") : s.unit}</span>
+              <span className="w-12 text-[11px] text-(--ep-muted)">{s.unit === "piece" ? t("pièce(s)") : s.unit}</span>
             </li>
           );
         })}
@@ -295,7 +295,7 @@ function AddSheet({ foods, onClose, onAdd }: { foods: Food[]; onClose: () => voi
       {!picked ? (
         <div className="space-y-2">
           <label className="flex items-center gap-2 rounded-xl bg-(--ep-s2) border border-(--ep-line)/40 px-3">
-            <Search size={15} className="text-(--ep-ink)/40" />
+            <Search size={15} className="text-(--ep-muted)" />
             <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Banane, riz, poulet...")} aria-label={t("Chercher un aliment")} className="flex-1 h-11 bg-transparent text-sm text-(--ep-strong) outline-none" />
           </label>
           <ul className="space-y-1">
@@ -303,7 +303,7 @@ function AddSheet({ foods, onClose, onAdd }: { foods: Food[]; onClose: () => voi
               <li key={f.id}>
                 <button onClick={() => pick({ foodId: f.id, name: f.name, category: f.category ?? "Divers" })} className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-(--ep-s4)">
                   <span className="text-sm text-(--ep-strong)">{f.name}</span>
-                  <span className="block text-[10px] text-(--ep-ink)/40">{f.category ?? t("Divers")}</span>
+                  <span className="block text-[11px] text-(--ep-muted)">{f.category ?? t("Divers")}</span>
                 </button>
               </li>
             ))}
@@ -311,7 +311,7 @@ function AddSheet({ foods, onClose, onAdd }: { foods: Food[]; onClose: () => voi
               <li>
                 <button onClick={() => pick({ foodId: null, name: query.trim(), category: "Divers" })} className="w-full text-left px-3 py-2.5 rounded-lg text-sm text-(--ep-ink)/70 hover:bg-(--ep-s4)">
                   {t("Ajouter «")}{" "}{query.trim()}{" "}{t("» sans fiche aliment")}
-                  <span className="block text-[10px] text-(--ep-ink)/40">{t("Il ne baissera pas tout seul avec tes repas.")}</span>
+                  <span className="block text-[11px] text-(--ep-muted)">{t("Il ne baissera pas tout seul avec tes repas.")}</span>
                 </button>
               </li>
             )}
@@ -321,7 +321,7 @@ function AddSheet({ foods, onClose, onAdd }: { foods: Food[]; onClose: () => voi
         <div className="space-y-3">
           <div className="grid grid-cols-3 gap-1 bg-(--ep-s2) rounded-lg p-1" role="radiogroup" aria-label={t("Unité")}>
             {(Object.keys(UNIT_LABELS) as PantryUnit[]).map((u) => (
-              <button key={u} role="radio" aria-checked={unit === u} onClick={() => setUnit(u)} className={`min-h-[40px] rounded-md text-xs font-bold ${unit === u ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/55"}`}>{UNIT_LABELS[u]}</button>
+              <button key={u} role="radio" aria-checked={unit === u} onClick={() => setUnit(u)} className={`min-h-[40px] rounded-md text-xs font-bold ${unit === u ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-muted)"}`}>{UNIT_LABELS[u]}</button>
             ))}
           </div>
           <NumberField label={unit === "piece" ? t("Combien de pièces ?") : unit === "ml" ? t("Combien de ml ?") : t("Combien de grammes ?")} value={quantity} onChange={setQuantity} />
@@ -367,7 +367,7 @@ function NumberField({ label, value, onChange, hint }: { label: string; value: s
     <label className="block">
       <span className="text-xs font-bold text-(--ep-ink)/70">{label}</span>
       <input type="number" inputMode="decimal" min={0} value={value} onChange={(e) => onChange(e.target.value)} className="mt-1 w-full h-11 rounded-xl bg-(--ep-s2) border border-(--ep-line)/40 px-3 text-sm text-(--ep-strong)" />
-      {hint && <span className="block mt-1 text-[10px] text-(--ep-ink)/40">{hint}</span>}
+      {hint && <span className="block mt-1 text-[11px] text-(--ep-muted)">{hint}</span>}
     </label>
   );
 }

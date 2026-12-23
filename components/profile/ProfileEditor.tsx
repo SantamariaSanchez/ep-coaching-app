@@ -78,7 +78,7 @@ export default function ProfileEditor({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-4">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">
         {t("Modifier mon profil")}
       </p>
 
@@ -86,7 +86,7 @@ export default function ProfileEditor({
       <button
         onClick={() => fileRef.current?.click()}
         disabled={uploading}
-        className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/45 hover:text-(--ep-ink)/75 mb-4 disabled:opacity-40"
+        className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/75 mb-4 disabled:opacity-40"
       >
         <Camera size={13} strokeWidth={1.8} />
         {uploading ? t("Envoi...") : t("Changer ma photo")}
@@ -94,7 +94,7 @@ export default function ProfileEditor({
 
       <div className="space-y-3">
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 block mb-1.5">
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1.5">
             {t("Prénom et nom")}
           </label>
           <input aria-label={t("Prénom et nom")}
@@ -104,7 +104,7 @@ export default function ProfileEditor({
           />
         </div>
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 block mb-1.5">
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1.5">
             {t("Bio")}
           </label>
           <textarea
@@ -115,10 +115,10 @@ export default function ProfileEditor({
             maxLength={280}
             className="w-full bg-(--ep-shade)/30 border border-(--ep-line)/30 focus:border-(--ep-accent)/50 rounded-lg px-3.5 py-2.5 text-sm text-(--ep-strong) placeholder-(--ep-ink)/20 focus:outline-none transition-colors resize-none"
           />
-          <p className="text-[10px] text-(--ep-ink)/20 mt-1 text-right">{bioVal.length}/280</p>
+          <p className="text-[11px] text-(--ep-muted) mt-1 text-right">{bioVal.length}/280</p>
         </div>
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 block mb-1.5">
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1.5">
             {t("Téléphone")}
           </label>
           <input
@@ -130,7 +130,7 @@ export default function ProfileEditor({
           />
         </div>
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 block mb-1.5">
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1.5">
             {t("Instagram")}
           </label>
           <input
@@ -144,7 +144,7 @@ export default function ProfileEditor({
             direct 2026-09-09, "ajoute des choses auxquelles on n'a pas
             encore pensé") — site perso, chaîne YouTube, page de vente... */}
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 block mb-1.5 flex items-center gap-1.5">
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1.5 flex items-center gap-1.5">
             <Globe size={11} />{" "}{t("Site web")}
           </label>
           <input

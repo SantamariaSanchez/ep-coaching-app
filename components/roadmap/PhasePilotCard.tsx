@@ -197,7 +197,7 @@ export default function PhasePilotCard({
       <div aria-hidden="true" style={{ position: "absolute", top: -90, left: -70, width: 240, height: 240, background: `radial-gradient(circle, ${withAlpha(accent, "26")} 0%, transparent 70%)`, pointerEvents: "none" }} />
 
       <div style={{ position: "relative" }}>
-        <p style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.65)", margin: "0 0 10px" }}>
+        <p style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.65)", margin: "0 0 10px" }}>
           <Compass size={12} />{" "}{tr("Pilote de phase")}
         </p>
 
@@ -208,7 +208,7 @@ export default function PhasePilotCard({
               {phase ? `${phase.colors.icon} ${phase.label || phase.colors.label}` : pilot.headline}
             </h2>
             {phase && pilot.weekIndex != null && pilot.totalWeeks != null && (
-              <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "3px 0 0" }}>
+              <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "3px 0 0" }}>
                 {tr("Semaine")}{" "}{pilot.weekIndex}{" "}{tr("sur")}{" "}{pilot.totalWeeks}{" "}{tr("· fin le")}{" "}{fmtDate(phase.end_date, true)}
               </p>
             )}
@@ -220,7 +220,7 @@ export default function PhasePilotCard({
                 flexShrink: 0,
                 background: "rgba(234,179,8,0.12)",
                 border: "1px solid rgba(234,179,8,0.45)",
-                color: "#eab308",
+                color: "var(--ep-yellow)",
                 borderRadius: 20,
                 padding: "4px 10px",
                 fontSize: 11,
@@ -247,7 +247,7 @@ export default function PhasePilotCard({
             >
               <div style={{ width: `${pilot.phaseProgressPct}%`, height: "100%", background: accent, borderRadius: 3, boxShadow: `0 0 10px ${withAlpha(accent, "80")}` }} />
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginTop: 6, fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginTop: 6, fontSize: 11, color: "var(--ep-muted)" }}>
               <span>
                 {pilot.nextPhase
                   ? `J-${pilot.nextPhase.startsInDays} avant ${pilot.nextPhase.label}`
@@ -271,7 +271,7 @@ export default function PhasePilotCard({
         >
           <p style={{ fontSize: 13, lineHeight: 1.5, color: "var(--ep-ink)", margin: 0 }}>{pilot.verdict.text}</p>
           {pilot.weightTrend?.projectedEndKg != null && (
-            <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "6px 0 0" }}>
+            <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "6px 0 0" }}>
               {tr("À ce rythme : environ")}{" "}{nf(pilot.weightTrend.projectedEndKg)}{" "}{tr("kg en fin de phase (projection, pas un objectif).")}
             </p>
           )}
@@ -285,7 +285,7 @@ export default function PhasePilotCard({
                 {tr("Pesées du")}{" "}{fmtDate(pilot.weightSeries[0].date)}{" "}{tr("au")}{" "}{fmtDate(pilot.weightSeries[pilot.weightSeries.length - 1].date)}
               </span>
               {pilot.corridor && pilot.weightTrend && (
-                <span style={{ fontSize: 9.5, color: "rgba(var(--ep-accent-rgb),0.6)", whiteSpace: "nowrap" }}>{tr("zone rouge : couloir repère")}</span>
+                <span style={{ fontSize: 11, color: "rgba(var(--ep-accent-rgb),0.6)", whiteSpace: "nowrap" }}>{tr("zone rouge : couloir repère")}</span>
               )}
             </div>
             <WeightSparkline pilot={pilot} accent={accent} />
@@ -315,7 +315,7 @@ export default function PhasePilotCard({
                 />
               </div>
               <p style={{ fontSize: 17, fontWeight: 800, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: 0, overflowWrap: "anywhere" }}>{t.value}</p>
-              <p style={{ fontSize: 10.5, lineHeight: 1.4, color: "rgba(var(--ep-ink-rgb),0.4)", margin: "3px 0 0", overflowWrap: "anywhere" }}>{t.sub}</p>
+              <p style={{ fontSize: 11, lineHeight: 1.4, color: "var(--ep-muted)", margin: "3px 0 0", overflowWrap: "anywhere" }}>{t.sub}</p>
             </div>
           ))}
         </div>
@@ -326,7 +326,7 @@ export default function PhasePilotCard({
             style={{
               fontSize: 12,
               lineHeight: 1.5,
-              color: pilot.deloadHint.tone === "warn" ? "var(--ep-warn)" : "rgba(var(--ep-ink-rgb),0.55)",
+              color: pilot.deloadHint.tone === "warn" ? "var(--ep-warn)" : "var(--ep-muted)",
               margin: "0 0 12px",
               paddingLeft: 10,
               borderLeft: `2px solid ${pilot.deloadHint.tone === "warn" ? "var(--ep-warn)" : "rgba(139,92,246,0.6)"}`,
@@ -355,7 +355,7 @@ export default function PhasePilotCard({
           </div>
         )}
 
-        <p style={{ fontSize: 9.5, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.28)", margin: 0 }}>
+        <p style={{ fontSize: 11, lineHeight: 1.5, color: "var(--ep-muted)", margin: 0 }}>
           {tr("Repères indicatifs, jamais une consigne. Calculé sur les pesées du bilan, le tracker nutrition, les séances terminées et le sommeil noté.")}
         </p>
       </div>

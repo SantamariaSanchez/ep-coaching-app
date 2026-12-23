@@ -8,11 +8,11 @@ import SalesCallTabs from "@/components/coach/SalesCallTabs";
 function StatCard({ label, value, sub, color = "var(--ep-ink)" }: { label: string; value: string; sub?: string; color?: string }) {
   return (
     <div className="ep-card" style={{ padding: "10px 16px", display: "flex", flexDirection: "column", flexShrink: 0, minWidth: 120 }}>
-      <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.35)" }}>
+      <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
         {label}
       </span>
       <span style={{ fontSize: 17, fontWeight: 900, color, margin: 0 }}>{value}</span>
-      {sub && <span style={{ fontSize: 9.5, color: "rgba(var(--ep-ink-rgb),0.35)" }}>{sub}</span>}
+      {sub && <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>{sub}</span>}
     </div>
   );
 }
@@ -43,7 +43,7 @@ export default async function SalesCallsPage() {
 
   return (
     <div className="px-4 py-4 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/plus" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors mb-6" />
+      <BackButton fallbackHref="/dashboard/coach/plus" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
 
       <div className="flex items-center gap-2 overflow-x-auto pb-1 mb-5" style={{ WebkitOverflowScrolling: "touch" }}>
         <StatCard label={t("Appels bookés")} value={String(calls.length)} />

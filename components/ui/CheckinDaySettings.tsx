@@ -32,7 +32,7 @@ export default function CheckinDaySettings({
       background: "rgba(var(--ep-s1-rgb),0.6)", border: "1px solid rgba(var(--ep-line-rgb),0.25)",
       borderRadius: 10, padding: "10px 14px", marginBottom: 20,
     }}>
-      <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+      <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
         {t("Jour de check-in fixe")}
       </span>
       <form action={action} style={{ display: "flex", alignItems: "center", gap: 8 }}>

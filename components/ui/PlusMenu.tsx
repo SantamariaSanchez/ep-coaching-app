@@ -35,9 +35,9 @@ export default function PlusMenu({ space, hidden, isFounder, isFreeTier }: { spa
         type="button"
         onClick={() => window.dispatchEvent(new Event("ep:open-search"))}
         className="ep-card"
-        style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "13px 14px", marginBottom: 20, cursor: "pointer", color: "rgba(var(--ep-ink-rgb),0.5)", fontSize: 14, textAlign: "left" }}
+        style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "13px 14px", marginBottom: 20, cursor: "pointer", color: "var(--ep-muted)", fontSize: 14, textAlign: "left" }}
       >
-        <Search size={17} /> {t("Rechercher une page, un client, une info...")}
+        <Search size={17} /> {space === "coach" ? t("Rechercher une page, un client, une info...") : t("Rechercher dans l'appli")}
       </button>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>

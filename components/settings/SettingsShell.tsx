@@ -32,7 +32,7 @@ export default function SettingsShell({ sections, backHref = "/dashboard/client/
       <h1 className="sr-only">{t("Paramètres")}</h1>
 
       <div style={{ position: "relative", marginBottom: 12 }}>
-        <Search size={16} style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "rgba(var(--ep-ink-rgb),0.4)" }} />
+        <Search size={16} style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "var(--ep-muted)" }} />
         <input
           type="search"
           value={query}
@@ -43,7 +43,7 @@ export default function SettingsShell({ sections, backHref = "/dashboard/client/
           style={{ width: "100%", paddingLeft: 38, paddingRight: query ? 38 : 12 }}
         />
         {query && (
-          <button type="button" onClick={() => setQuery("")} aria-label={t("Effacer")} style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.5)", cursor: "pointer", padding: 6 }}>
+          <button type="button" onClick={() => setQuery("")} aria-label={t("Effacer")} style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "var(--ep-muted)", cursor: "pointer", padding: 6 }}>
             <X size={15} />
           </button>
         )}
@@ -64,7 +64,7 @@ export default function SettingsShell({ sections, backHref = "/dashboard/client/
       )}
 
       {visible.length === 0 && (
-        <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.5)", padding: "24px 0", textAlign: "center" }}>{t("Aucun réglage ne correspond.")}</p>
+        <p style={{ fontSize: 13, color: "var(--ep-muted)", padding: "24px 0", textAlign: "center" }}>{t("Aucun réglage ne correspond.")}</p>
       )}
 
       {sections.map((s) => (

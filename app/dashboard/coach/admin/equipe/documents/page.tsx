@@ -62,16 +62,16 @@ export default async function FounderTeamDocumentsPage() {
 
   return (
     <div className="px-6 py-8 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/admin/equipe" expect="/dashboard/coach/admin/equipe" label={t("Pilotage de l'équipe")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors mb-6" />
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">{t("Administration")}</p>
+      <BackButton fallbackHref="/dashboard/coach/admin/equipe" expect="/dashboard/coach/admin/equipe" label={t("Pilotage de l'équipe")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">{t("Administration")}</p>
       <h1 className="sr-only">{t("Documents de l'équipe")}</h1>
-      <p className="text-sm text-(--ep-ink)/45 mb-6">{t("Contrats, CV et documents partagés : tout le papier de l'équipe au même endroit.")}</p>
+      <p className="text-sm text-(--ep-muted) mb-6">{t("Contrats, CV et documents partagés : tout le papier de l'équipe au même endroit.")}</p>
 
       <section className="ep-card" style={{ padding: "16px 18px", marginBottom: 14 }}>
         <p className="ep-label" style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
           <FileSignature size={12} />{" "}{t("Contrats (")}{members.filter((m) => m.contract_signed_at).length}/{members.length}{" "}{t("signés)")}
         </p>
-        {members.length === 0 && <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>{t("Personne dans l'équipe pour l'instant.")}</p>}
+        {members.length === 0 && <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>{t("Personne dans l'équipe pour l'instant.")}</p>}
         {members.map((m) => {
           const pdf = contractPdfs.get(m.user_id);
           const upToDate = m.contract_signed_at && m.contract_version === STAFF_CONTRACT_VERSION;
@@ -79,7 +79,7 @@ export default async function FounderTeamDocumentsPage() {
             <div key={m.user_id} style={row}>
               <div style={{ flex: 1, minWidth: 180 }}>
                 <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{m.full_name}</p>
-                <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)", margin: 0 }}>
+                <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: 0 }}>
                   {getRoleCard(m.role_key)?.role.title ?? m.role_key} ·{" "}
                   {m.contract_signed_at ? (
                     <span style={{ color: upToDate ? "var(--ep-ok)" : "var(--ep-yellow)" }}>
@@ -109,12 +109,12 @@ export default async function FounderTeamDocumentsPage() {
         <p className="ep-label" style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
           <FileText size={12} />{" "}{t("CV reçus (")}{cvs.length})
         </p>
-        {cvs.length === 0 && <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>{t("Aucun CV reçu pour l'instant (page Carrières).")}</p>}
+        {cvs.length === 0 && <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>{t("Aucun CV reçu pour l'instant (page Carrières).")}</p>}
         {cvs.slice(0, 60).map((a) => (
           <div key={a.id} style={row}>
             <div style={{ flex: 1, minWidth: 180 }}>
               <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{a.full_name}</p>
-              <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)", margin: 0 }}>
+              <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: 0 }}>
                 {getRoleCard(a.role_key)?.role.title ?? a.role_key} · {new Date(a.created_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} · {a.email}
               </p>
             </div>
@@ -123,14 +123,14 @@ export default async function FounderTeamDocumentsPage() {
             </a>
           </div>
         ))}
-        <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.35)", margin: "8px 0 0" }}>{t("Liens sécurisés temporaires (contrats 10 minutes, CV une heure) : recharge la page pour en générer de nouveaux.")}</p>
+        <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "8px 0 0" }}>{t("Liens sécurisés temporaires (contrats 10 minutes, CV une heure) : recharge la page pour en générer de nouveaux.")}</p>
       </section>
 
       <section>
         <p className="ep-label" style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
           <FolderOpen size={12} />{" "}{t("Documents partagés")}
         </p>
-        <p className="text-sm text-(--ep-ink)/45 mb-4">{t("Ce que tu partages ici apparaît dans l'onglet Documents des personnes concernées.")}</p>
+        <p className="text-sm text-(--ep-muted) mb-4">{t("Ce que tu partages ici apparaît dans l'onglet Documents des personnes concernées.")}</p>
         <DocumentsPanel documents={otherDocs} meId={user.id} founder targets={targets} />
       </section>
     </div>

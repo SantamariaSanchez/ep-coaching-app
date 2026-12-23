@@ -7,10 +7,10 @@ import { createClientSupabase } from "@/lib/supabase-client";
 import { CheckCircle2, Camera, Video, X, Loader2, Sparkles, AlertCircle } from "lucide-react";
 
 const inp =
-  "w-full bg-[rgba(var(--ep-shade-rgb),0.4)] border border-[rgba(var(--ep-line-rgb),0.3)] rounded-lg px-4 py-3 text-sm text-(--ep-ink) placeholder:text-(--ep-ink)/20 focus:outline-none focus:border-(--ep-accent)/60 transition-colors resize-none";
+  "w-full bg-[rgba(var(--ep-shade-rgb),0.4)] border border-[rgba(var(--ep-line-rgb),0.3)] rounded-lg px-4 py-3 text-sm text-(--ep-ink) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors resize-none";
 
 const lbl =
-  "block text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5";
+  "block text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5";
 
 const MAX_PHOTOS = 4;
 const MAX_VIDEOS = 6;
@@ -47,7 +47,7 @@ function Q({
 function Section({ title }: { title: string }) {
   return (
     <p style={{
-      fontSize: 9, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase",
+      fontSize: 11, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase",
       color: "rgba(var(--ep-accent-rgb),0.55)", margin: "0 0 14px",
       borderBottom: "1px solid rgba(var(--ep-line-rgb),0.12)", paddingBottom: 6,
     }}>
@@ -175,7 +175,7 @@ export default function CheckinForm({
         <p style={{ fontSize: 16, fontWeight: 900, color: "var(--ep-ok)", margin: 0, letterSpacing: "-0.01em" }}>
           {t("Check-in envoyé")}
         </p>
-        <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.3)", margin: 0 }}>
+        <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
           {t("Ton coach va recevoir ton bilan et te répondre rapidement.")}
         </p>
       </div>
@@ -246,14 +246,14 @@ export default function CheckinForm({
           borderRadius: 10, padding: "10px 12px", marginBottom: 14,
         }}>
           <Sparkles size={13} style={{ color: "var(--ep-accent)", flexShrink: 0, marginTop: 1 }} />
-          <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.5, margin: 0 }}>
+          <p style={{ fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.5, margin: 0 }}>
             {t("Astuce : l'appli")}{" "}<strong style={{ color: "var(--ep-ink)" }}>{t("Lens Buddy")}</strong>{" "}{t("aide à reprendre exactement la même pose et le même angle chaque semaine, la meilleure façon d'avoir des photos de comparaison vraiment lisibles.")}
           </p>
         </div>
 
         <label className={lbl}>{t("Photos (")}{photos.length}/{MAX_PHOTOS})</label>
         {/* Comparateur photo : c'est l'ordre d'envoi qui donne l'angle. */}
-        <p style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "-2px 0 8px", lineHeight: 1.45 }}>
+        <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "-2px 0 8px", lineHeight: 1.45 }}>
           {t("Dans l'ordre : face, profil, dos. Le comparateur aligne tout seul les mêmes angles d'une semaine à l'autre.")}
         </p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -268,7 +268,7 @@ export default function CheckinForm({
               )}
               {p.error && (
                 <div style={{ position: "absolute", inset: 0, background: "rgba(var(--ep-accent-rgb),0.55)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <span style={{ fontSize: 9, color: "var(--ep-strong)", fontWeight: 800 }}>{t("Échec")}</span>
+                  <span style={{ fontSize: 11, color: "var(--ep-strong)", fontWeight: 800 }}>{t("Échec")}</span>
                 </div>
               )}
               <button
@@ -291,11 +291,11 @@ export default function CheckinForm({
                 width: 64, height: 64, borderRadius: 10, cursor: "pointer",
                 border: "1px dashed rgba(var(--ep-line-rgb),0.4)", background: "rgba(var(--ep-shade-rgb),0.3)",
                 display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3,
-                color: "rgba(var(--ep-ink-rgb),0.4)",
+                color: "var(--ep-muted)",
               }}
             >
               <Camera size={16} />
-              <span style={{ fontSize: 8, fontWeight: 700, textTransform: "uppercase" }}>{t("Photo")}</span>
+              <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase" }}>{t("Photo")}</span>
             </button>
           )}
         </div>
@@ -336,7 +336,7 @@ export default function CheckinForm({
               aria-label={t("Ton attitude sur la semaine")}
               className="w-full accent-(--ep-accent)"
             />
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 8, color: "rgba(var(--ep-ink-rgb),0.25)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--ep-muted)" }}>
               <span>{t("Très négative")}</span>
               <span>{t("Excellente")}</span>
             </div>
@@ -439,7 +439,7 @@ export default function CheckinForm({
                 height: 40, borderRadius: 8,
                 border: feedbackFormat === value ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-line-rgb),0.3)",
                 background: feedbackFormat === value ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent",
-                fontSize: 12, fontWeight: 700, color: feedbackFormat === value ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.4)",
+                fontSize: 12, fontWeight: 700, color: feedbackFormat === value ? "var(--ep-accent)" : "var(--ep-muted)",
               }}>
                 {label}
               </span>
@@ -451,7 +451,7 @@ export default function CheckinForm({
       {/* ── Vidéos d'exécution ───────────────────────────────────────────── */}
       <div>
         <Section title={t("Vidéos d'exécution")} />
-        <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "0 0 10px", lineHeight: 1.5 }}>
+        <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "0 0 10px", lineHeight: 1.5 }}>
           {t("Ajoute les vidéos de tes séries depuis ta galerie (plusieurs d'un coup). Ton coach les regarde en premier pendant ton retour.")}
         </p>
         {videos.length > 0 && (
@@ -468,7 +468,7 @@ export default function CheckinForm({
                     maxLength={80}
                     style={{ width: "100%", background: "rgba(var(--ep-shade-rgb),0.45)", border: "1px solid rgba(var(--ep-line-rgb),0.3)", borderRadius: 8, padding: "8px 10px", fontSize: 13, color: "var(--ep-ink)", outline: "none" }}
                   />
-                  <span style={{ fontSize: 10.5, color: v.error ? "var(--ep-pink)" : v.uploading ? "rgba(var(--ep-ink-rgb),0.5)" : "var(--ep-ok)", display: "flex", alignItems: "center", gap: 5 }}>
+                  <span style={{ fontSize: 11, color: v.error ? "var(--ep-pink)" : v.uploading ? "var(--ep-muted)" : "var(--ep-ok)", display: "flex", alignItems: "center", gap: 5 }}>
                     {v.uploading && <Loader2 size={11} className="animate-spin" />}
                     {v.tooBig ? t("Vidéo trop lourde (100 Mo max) : coupe-la ou colle un lien plus bas.") : v.uploading ? t("Envoi en cours…") : v.error ? t("Échec de l'envoi, retire-la et réessaie.") : t("Vidéo prête")}
                   </span>
@@ -479,7 +479,7 @@ export default function CheckinForm({
                   style={{ background: "none", border: "none", cursor: "pointer", width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
                   aria-label={t("Retirer la vidéo")}
                 >
-                  <X size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.45)" }} />
+                  <X size={15} style={{ color: "var(--ep-muted)" }} />
                 </button>
                 {v.path && !v.error && (
                   <>

@@ -101,7 +101,7 @@ export default function FinancePro({
           <>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
               <span style={{ fontSize: 22, fontWeight: 900, color: "var(--ep-ink)", fontVariantNumeric: "tabular-nums" }}>{eur(p.revenue)}</span>
-              <span style={{ fontSize: 12, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.5)" }}>/ {eur(p.goal)}</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-muted)" }}>/ {eur(p.goal)}</span>
             </div>
             <div style={{ height: 8, borderRadius: 999, background: "rgba(var(--ep-ink-rgb),0.07)", overflow: "hidden", margin: "8px 0 10px" }}>
               <div style={{ width: `${(p.progress ?? 0) * 100}%`, height: "100%", background: (p.progress ?? 0) >= 1 ? "var(--ep-ok)" : "var(--ep-accent)", borderRadius: 999, transition: "width .4s ease" }} />
@@ -238,7 +238,7 @@ function BankImport({ entries, onDone }: { entries: FinanceEntry[]; onDone: () =
                   type="button"
                   aria-label={r.keep ? t("Ne pas importer") : t("Importer")}
                   onClick={() => setRows((prev) => prev && prev.map((x, j) => (j === i ? { ...x, keep: !x.keep } : x)))}
-                  style={{ ...iconBtn, width: 26, height: 26, color: r.keep ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.4)" }}
+                  style={{ ...iconBtn, width: 26, height: 26, color: r.keep ? "var(--ep-ok)" : "var(--ep-muted)" }}
                 >
                   {r.keep ? <Check size={14} /> : <X size={14} />}
                 </button>
@@ -250,12 +250,12 @@ function BankImport({ entries, onDone }: { entries: FinanceEntry[]; onDone: () =
                     value={r.category}
                     aria-label={t("Catégorie")}
                     onChange={(e) => { const v = e.target.value; setRows((prev) => prev && prev.map((x, j) => (j === i ? { ...x, category: v } : x))); }}
-                    style={{ fontSize: 11, background: "transparent", border: "none", color: "rgba(var(--ep-ink-rgb),0.55)", padding: 0, maxWidth: "100%" }}
+                    style={{ fontSize: 11, background: "transparent", border: "none", color: "var(--ep-muted)", padding: 0, maxWidth: "100%" }}
                   >
                     {categoriesFor(r.kind).map((c) => <option key={c} value={c}>{c}</option>)}
                   </Select>
                 </div>
-                <span style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.4)", flexShrink: 0 }}>{r.entry_date.slice(8, 10)}/{r.entry_date.slice(5, 7)}</span>
+                <span style={{ fontSize: 11, color: "var(--ep-muted)", flexShrink: 0 }}>{r.entry_date.slice(8, 10)}/{r.entry_date.slice(5, 7)}</span>
                 <span style={{ fontSize: 12, fontWeight: 800, flexShrink: 0, fontVariantNumeric: "tabular-nums", color: r.kind === "revenu" ? "var(--ep-ok)" : "var(--ep-bad)" }}>
                   {r.kind === "revenu" ? "+" : "-"}{eur(r.amount, 2)}
                 </span>
@@ -284,9 +284,9 @@ function Field({ label, value, onChange, placeholder }: { label: string; value: 
 }
 
 const cardTitle: React.CSSProperties = { margin: 0, display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 900, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--ep-ink)" };
-const miniTitle: React.CSSProperties = { margin: "0 0 4px", display: "flex", alignItems: "center", gap: 6, fontSize: 9, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.45)" };
+const miniTitle: React.CSSProperties = { margin: "0 0 4px", display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" };
 const bigNum: React.CSSProperties = { margin: 0, fontSize: 17, fontWeight: 900, color: "var(--ep-ink)", fontVariantNumeric: "tabular-nums" };
-const hint: React.CSSProperties = { margin: 0, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.45 };
+const hint: React.CSSProperties = { margin: 0, fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.45 };
 const iconBtn: React.CSSProperties = { width: 34, height: 34, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(var(--ep-ink-rgb),0.04)", border: "1px solid rgba(var(--ep-line-rgb),0.25)", color: "var(--ep-ink)", cursor: "pointer", flexShrink: 0 };
 const primaryBtn: React.CSSProperties = { background: "var(--ep-accent)", color: "var(--ep-on-accent)", padding: "10px 16px", borderRadius: 999, fontWeight: 800, fontSize: 12.5, border: "none", cursor: "pointer", minHeight: 40 };
 const ghostBtn: React.CSSProperties = { background: "transparent", color: "var(--ep-ink)", padding: "10px 16px", borderRadius: 999, fontWeight: 700, fontSize: 12.5, border: "1px dashed rgba(var(--ep-accent-rgb),0.45)", cursor: "pointer", minHeight: 40 };

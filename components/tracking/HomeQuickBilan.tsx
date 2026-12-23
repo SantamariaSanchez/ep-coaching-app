@@ -21,9 +21,9 @@ export default function HomeQuickBilan({
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>{t("Bilan du jour fait")}</span>
-          <span style={{ display: "block", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.5)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{summary}</span>
+          <span style={{ display: "block", fontSize: 12, color: "var(--ep-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{summary}</span>
         </span>
-        <ChevronRight size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.3)" }} />
+        <ChevronRight size={15} style={{ color: "var(--ep-muted)" }} />
       </Link>
     );
   }
@@ -31,7 +31,7 @@ export default function HomeQuickBilan({
     <div style={{ marginBottom: 16 }}>
       <QuickBilan {...props} />
       <p style={{ margin: "8px 2px 0", fontSize: 12 }}>
-        <Link href={bilanHref} style={{ color: "rgba(var(--ep-ink-rgb),0.5)", fontWeight: 700 }}>{t("Voir le bilan complet")}</Link>
+        <Link href={bilanHref} style={{ color: "var(--ep-muted)", fontWeight: 700 }}>{t("Voir le bilan complet")}</Link>
       </p>
     </div>
   );

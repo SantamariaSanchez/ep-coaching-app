@@ -178,7 +178,7 @@ export function ClientCard({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: 800,
           }}
         >
@@ -200,7 +200,7 @@ export function ClientCard({
           fontStyle: "italic",
           fontWeight: 800,
           fontSize: 16,
-          color: "var(--ep-ink)",
+          color: "var(--ep-on-accent)",
           flexShrink: 0,
           boxShadow: "0 4px 12px rgba(var(--ep-accent-rgb),0.2)",
         }}>
@@ -227,7 +227,7 @@ export function ClientCard({
                 border: `1px solid ${withAlpha(phaseColor, "28")}`,
                 borderRadius: 20,
                 padding: "2px 10px",
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: 700,
                 letterSpacing: "0.07em",
                 color: phaseColor,
@@ -244,7 +244,7 @@ export function ClientCard({
                 border: "1px solid rgba(var(--ep-accent-rgb),0.24)",
                 borderRadius: 20,
                 padding: "2px 10px",
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: 700,
                 letterSpacing: "0.07em",
                 color: "rgba(var(--ep-ink-rgb),0.72)",
@@ -261,10 +261,10 @@ export function ClientCard({
                 border: "1px solid rgba(var(--ep-ink-rgb),0.18)",
                 borderRadius: 20,
                 padding: "2px 10px",
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: 700,
                 letterSpacing: "0.07em",
-                color: "rgba(var(--ep-ink-rgb),0.45)",
+                color: "var(--ep-muted)",
                 textTransform: "uppercase",
               }}>
                 {statusLabel}
@@ -281,7 +281,7 @@ export function ClientCard({
                   border: `1px solid ${withAlpha(silentColor, "28")}`,
                   borderRadius: 20,
                   padding: "2px 10px",
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: 700,
                   letterSpacing: "0.07em",
                   color: silentColor,
@@ -302,7 +302,7 @@ export function ClientCard({
                   border: "1px solid rgba(var(--ep-info-rgb),0.24)",
                   borderRadius: 20,
                   padding: "2px 10px",
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: 700,
                   letterSpacing: "0.07em",
                   color: "var(--ep-info)",
@@ -323,7 +323,7 @@ export function ClientCard({
                   border: "1px solid rgba(var(--ep-yellow-rgb),0.28)",
                   borderRadius: 20,
                   padding: "2px 10px",
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: 700,
                   letterSpacing: "0.07em",
                   color: "var(--ep-yellow)",
@@ -369,11 +369,11 @@ export function ClientCard({
               {stat.value}
             </div>
             <div style={{
-              fontSize: 9,
+              fontSize: 11,
               fontWeight: 600,
               letterSpacing: "0.1em",
               textTransform: "uppercase",
-              color: "rgba(var(--ep-ink-rgb),0.28)",
+              color: "var(--ep-muted)",
               marginTop: 4,
             }}>
               {stat.label}

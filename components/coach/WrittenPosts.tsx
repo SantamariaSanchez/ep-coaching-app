@@ -160,9 +160,9 @@ export default function WrittenPosts({ initialPosts, publishedToday = NONE, targ
         })}
       </div>}
 
-      {posts.length > 0 && <p style={{ margin: "4px 0 0", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "rgba(var(--ep-ink-rgb),0.45)" }}>{t("À publier")} · {shown.length}</p>}
+      {posts.length > 0 && <p style={{ margin: "4px 0 0", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>{t("À publier")} · {shown.length}</p>}
       {posts.length === 0 && (
-        <p style={{ margin: 0, padding: "4px 2px", fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.5)" }}>
+        <p style={{ margin: 0, padding: "4px 2px", fontSize: 12.5, color: "var(--ep-muted)" }}>
           {t("Rien en attente. Les posts gardés pour plus tard arrivent ici.")}
         </p>
       )}
@@ -249,9 +249,9 @@ function PostCard({ post, platform, copied, onCopy, onPublished, onRemove, onEdi
     <article className="ep-card" style={{ padding: "14px 14px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
         <ContentFormatBadge formatId={formatId} />
-        <span style={{ flex: 1, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.45)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{post.title}</span>
+        <span style={{ flex: 1, fontSize: 12, color: "var(--ep-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{post.title}</span>
         {isText && platform.maxChars && (
-          <span style={{ fontSize: 10.5, fontWeight: 800, color: content.length > platform.maxChars ? "var(--ep-bad)" : "rgba(var(--ep-ink-rgb),0.4)", whiteSpace: "nowrap" }}>
+          <span style={{ fontSize: 11, fontWeight: 800, color: content.length > platform.maxChars ? "var(--ep-bad)" : "var(--ep-muted)", whiteSpace: "nowrap" }}>
             {content.length} / {platform.maxChars}
           </span>
         )}
@@ -281,9 +281,9 @@ function PostCard({ post, platform, copied, onCopy, onPublished, onRemove, onEdi
         <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} style={{ display: "block", width: "100%", textAlign: "left", background: "none", border: "none", padding: 0, cursor: "pointer" }}>
           <p className="ep-selectable" style={{ margin: 0, fontSize: 13.5, color: "var(--ep-ink)", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>
             {expanded || !fold?.cut ? content : fold.visible}
-            {!expanded && fold?.cut && <span style={{ color: "rgba(var(--ep-ink-rgb),0.45)", fontWeight: 700 }}> … {t("voir plus")}</span>}
+            {!expanded && fold?.cut && <span style={{ color: "var(--ep-muted)", fontWeight: 700 }}> … {t("voir plus")}</span>}
           </p>
-          {expanded && fold?.cut && <span style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 6, fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.45)" }}><ChevronDown size={12} style={{ transform: "rotate(180deg)" }} /> {t("Réduire")}</span>}
+          {expanded && fold?.cut && <span style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 6, fontSize: 11, fontWeight: 700, color: "var(--ep-muted)" }}><ChevronDown size={12} style={{ transform: "rotate(180deg)" }} /> {t("Réduire")}</span>}
         </button>
       ) : (
         <div className="ep-selectable"><ScriptBody formatId={formatId} content={content} /></div>
@@ -292,12 +292,12 @@ function PostCard({ post, platform, copied, onCopy, onPublished, onRemove, onEdi
       {platform.hasCaption && (
         <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 10, background: "rgba(var(--ep-shade-rgb),0.3)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
-            <p style={{ margin: 0, flex: 1, fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "rgba(var(--ep-ink-rgb),0.45)" }}>{t("Légende")}</p>
+            <p style={{ margin: 0, flex: 1, fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>{t("Légende")}</p>
             {platform.maxChars && caption && (
-              <span style={{ fontSize: 10.5, fontWeight: 800, color: caption.length > platform.maxChars ? "var(--ep-bad)" : "rgba(var(--ep-ink-rgb),0.4)" }}>{caption.length} / {platform.maxChars}</span>
+              <span style={{ fontSize: 11, fontWeight: 800, color: caption.length > platform.maxChars ? "var(--ep-bad)" : "var(--ep-muted)" }}>{caption.length} / {platform.maxChars}</span>
             )}
           </div>
-          <p className="ep-selectable" style={{ margin: 0, fontSize: 13, color: caption ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.4)", lineHeight: 1.55, whiteSpace: "pre-wrap" }}>
+          <p className="ep-selectable" style={{ margin: 0, fontSize: 13, color: caption ? "var(--ep-ink)" : "var(--ep-muted)", lineHeight: 1.55, whiteSpace: "pre-wrap" }}>
             {caption || t("Pas encore de légende.")}
           </p>
         </div>
@@ -320,7 +320,7 @@ function PostCard({ post, platform, copied, onCopy, onPublished, onRemove, onEdi
             <Pencil size={14} />
           </button>
         )}
-        <button type="button" onClick={onRemove} aria-label={t("Retirer ce post")} style={{ marginLeft: "auto", width: 40, height: 40, borderRadius: 10, border: "none", background: "none", color: "rgba(var(--ep-ink-rgb),0.4)", cursor: "pointer" }}>
+        <button type="button" onClick={onRemove} aria-label={t("Retirer ce post")} style={{ marginLeft: "auto", width: 40, height: 40, borderRadius: 10, border: "none", background: "none", color: "var(--ep-muted)", cursor: "pointer" }}>
           <Trash2 size={15} />
         </button>
       </div>

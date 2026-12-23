@@ -13,6 +13,14 @@ import { ACCESSIBILITY_CHANGE_EVENT, readAccessibility, type AccessibilitySettin
 export default function AccessibilityMotionConfig({ children }: { children: React.ReactNode }) {
   const [reduceMotion, setReduceMotion] = useState(() => readAccessibility().reduceMotion);
 
+  // Safari iOS n'applique :active au toucher que si la page écoute
+  // touchstart : sans ça, l'enfoncement des boutons ne se voit pas.
+  useEffect(() => {
+    const noop = () => {};
+    document.addEventListener("touchstart", noop, { passive: true });
+    return () => document.removeEventListener("touchstart", noop);
+  }, []);
+
   useEffect(() => {
     function onChange(e: Event) {
       const detail = (e as CustomEvent<AccessibilitySettings>).detail;

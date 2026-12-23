@@ -100,7 +100,7 @@ const FOOD_CATEGORIES = [
 ];
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
 
 // Bornes de la table foods, appliquées en base par des contraintes CHECK
 // (voir supabase/migrations/20260805k_input_hardening_constraints.sql). Les
@@ -221,12 +221,12 @@ function MacroRing({
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
           <span className="text-sm font-black text-(--ep-strong)">{fmt(current)}</span>
-          <span className="text-[9px] text-(--ep-ink)/35">
+          <span className="text-[11px] text-(--ep-muted)">
             /{target}{isCalorie ? "" : "g"}
           </span>
         </div>
       </div>
-      <span className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/45">
+      <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
         {label}
       </span>
     </div>
@@ -252,17 +252,17 @@ function FoodResultButton({
       <p className="text-sm text-(--ep-strong) font-medium leading-tight flex items-center gap-1.5">
         {food.name}
         {food.is_custom && (
-          <span className="ml-1.5 text-[9px] text-(--ep-accent) uppercase font-bold">
+          <span className="ml-1.5 text-[11px] text-(--ep-accent) uppercase font-bold">
             {tr("custom")}
           </span>
         )}
         {watchHits.length > 0 && <AlertTriangle size={11} className="text-amber-400 flex-shrink-0" />}
       </p>
-      <p className="text-[10px] text-(--ep-ink)/35 mt-0.5">
+      <p className="text-[11px] text-(--ep-muted) mt-0.5">
         {food.calories_per_100}{" "}{tr("kcal/100g · P")}{" "}
         {food.proteins_per_100}g · G {food.carbs_per_100}g ·
         L {food.fats_per_100}g
-        {watchHits.length > 0 && <span className="text-amber-400/80"> · {watchHits.join(", ")}</span>}
+        {watchHits.length > 0 && <span className="text-amber-400"> · {watchHits.join(", ")}</span>}
       </p>
     </button>
   );
@@ -1673,7 +1673,7 @@ export default function ClientNutritionView({
             aria-selected={activeTab === tab}
             onClick={() => setActiveTab(tab)}
             className={`flex-1 min-h-[38px] px-2 inline-flex items-center justify-center gap-1.5 text-[11px] font-black uppercase tracking-wider rounded-lg transition-colors whitespace-nowrap ${
-              activeTab === tab ? "bg-(--ep-accent)/15 text-(--ep-accent-hi2)" : "text-(--ep-ink)/45 hover:text-(--ep-ink)/75"
+              activeTab === tab ? "bg-(--ep-accent)/15 text-(--ep-accent-hi2)" : "text-(--ep-muted) hover:text-(--ep-ink)/75"
             }`}
           >
             {tab === "courses" && <ShoppingCart size={13} aria-hidden />}
@@ -1734,8 +1734,8 @@ export default function ClientNutritionView({
               <button
                 key={key}
                 onClick={() => setHistoryView(key)}
-                className={`flex-1 text-[10.5px] font-bold uppercase tracking-widest py-2 rounded-lg transition-colors ${
-                  historyView === key ? "bg-(--ep-accent)/15 text-(--ep-accent)" : "text-(--ep-ink)/35 hover:text-(--ep-ink)/60"
+                className={`flex-1 text-[11px] font-bold uppercase tracking-widest py-2 rounded-lg transition-colors ${
+                  historyView === key ? "bg-(--ep-accent)/15 text-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-ink)/60"
                 }`}
               >
                 {label}
@@ -1745,7 +1745,7 @@ export default function ClientNutritionView({
 
           {/* Legend, pertinente pour Semaine et Mois (couleur = adhérence à l'objectif) */}
           {historyView !== "jour" && (
-            <div className="flex items-center gap-4 text-[10px] text-(--ep-ink)/40 font-semibold uppercase tracking-widest">
+            <div className="flex items-center gap-4 text-[11px] text-(--ep-muted) font-semibold uppercase tracking-widest">
               <span className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-sm bg-green-600/60 inline-block" />
                 ≥ 90%
@@ -1776,7 +1776,7 @@ export default function ClientNutritionView({
                         setHistoryView("jour");
                       }}
                       title={`${date} : ${Math.round(cals)} kcal`} aria-label={`${date} : ${Math.round(cals)} kcal`}
-                      className={`aspect-square rounded-md border text-[8px] font-bold transition-all ${getDayColor(
+                      className={`aspect-square rounded-md border text-[11px] font-bold transition-all ${getDayColor(
                         cals,
                         targets.calories
                       )} ${
@@ -1817,11 +1817,11 @@ export default function ClientNutritionView({
                         outOfRange ? "opacity-20 cursor-default border-(--ep-line)/15" : getDayColor(cals, targets.calories)
                       } ${isSelected ? "ring-2 ring-(--ep-hi)/50 ring-offset-1 ring-offset-(--ep-s1)" : ""}`}
                     >
-                      <span className="text-[8px] uppercase font-bold text-(--ep-strong)/50">
+                      <span className="text-[11px] uppercase font-bold text-(--ep-strong)/50">
                         {["dim", "lun", "mar", "mer", "jeu", "ven", "sam"][d.getDay()]}
                       </span>
                       <span className="text-sm font-black text-(--ep-strong)">{d.getDate()}</span>
-                      {!outOfRange && <span className="text-[8px] text-(--ep-strong)/60">{Math.round(cals)}{" "}{tr("kcal")}</span>}
+                      {!outOfRange && <span className="text-[11px] text-(--ep-strong)/60">{Math.round(cals)}{" "}{tr("kcal")}</span>}
                     </button>
                   );
                 })}
@@ -1839,7 +1839,7 @@ export default function ClientNutritionView({
                   onClick={() => shiftHistoryDay(-1)}
                   disabled={!canGoPrevDay}
                   aria-label={tr("Jour précédent")}
-                  className="text-(--ep-ink)/40 hover:text-(--ep-ink)/80 disabled:opacity-20 disabled:hover:text-(--ep-ink)/40 transition-colors"
+                  className="text-(--ep-muted) hover:text-(--ep-ink)/80 disabled:opacity-20 disabled:hover:text-(--ep-ink)/40 transition-colors"
                 >
                   <ChevronLeft size={18} />
                 </button>
@@ -1857,7 +1857,7 @@ export default function ClientNutritionView({
                   {viewedDate !== today && (
                     <button
                       onClick={() => setHistorySelectedDate(today)}
-                      className="text-[9px] font-bold uppercase tracking-widest text-(--ep-accent) mt-0.5"
+                      className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mt-0.5"
                     >
                       {tr("Revenir à aujourd'hui")}
                     </button>
@@ -1867,7 +1867,7 @@ export default function ClientNutritionView({
                   onClick={() => shiftHistoryDay(1)}
                   disabled={!canGoNextDay}
                   aria-label={tr("Jour suivant")}
-                  className="text-(--ep-ink)/40 hover:text-(--ep-ink)/80 disabled:opacity-20 disabled:hover:text-(--ep-ink)/40 transition-colors"
+                  className="text-(--ep-muted) hover:text-(--ep-ink)/80 disabled:opacity-20 disabled:hover:text-(--ep-ink)/40 transition-colors"
                 >
                   <ChevronRight size={18} />
                 </button>
@@ -1911,7 +1911,7 @@ export default function ClientNutritionView({
           {/* Idées de sources — pour varier en plan flexible, sans dépendre
               uniquement de ce qui a déjà été loggué. */}
           <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3 flex items-center gap-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3 flex items-center gap-1.5">
               <Lightbulb size={12} className="text-amber-400" />
               {tr("Idées pour varier")}
             </p>
@@ -1923,7 +1923,7 @@ export default function ClientNutritionView({
                     {group.items.map((item) => (
                       <span
                         key={item}
-                        className="text-[10px] text-(--ep-ink)/55 bg-(--ep-s2) border border-(--ep-line)/20 rounded-full px-2.5 py-1"
+                        className="text-[11px] text-(--ep-muted) bg-(--ep-s2) border border-(--ep-line)/20 rounded-full px-2.5 py-1"
                       >
                         {item}
                       </span>
@@ -1955,7 +1955,7 @@ export default function ClientNutritionView({
               <button
                 onClick={closeModal}
                 aria-label={tr("Fermer")}
-                className="text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+                className="text-(--ep-muted) hover:text-(--ep-ink)/70"
               >
                 <X size={16} />
               </button>
@@ -1968,10 +1968,10 @@ export default function ClientNutritionView({
                   <button
                     key={t}
                     onClick={() => { setSearchTab(t); setSearchQuery(""); }}
-                    className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-lg transition-colors ${
+                    className={`px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest rounded-lg transition-colors ${
                       searchTab === t
                         ? "bg-(--ep-accent)/15 text-(--ep-accent) border border-(--ep-accent)/30"
-                        : "text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+                        : "text-(--ep-muted) hover:text-(--ep-ink)/70"
                     }`}
                   >
                     {t === "aliments" && tr("Aliments")}
@@ -2001,14 +2001,14 @@ export default function ClientNutritionView({
                       onClick={() => setShowScannerModal(true)}
                       disabled={scanningProduct}
                       title={tr("Scanner un code-barres")} aria-label={tr("Scanner un code-barres")}
-                      className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-(--ep-s2) border border-(--ep-line)/30 text-(--ep-ink)/50 hover:text-(--ep-accent) hover:border-(--ep-accent)/40 transition-colors disabled:opacity-40"
+                      className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-(--ep-s2) border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-accent) hover:border-(--ep-accent)/40 transition-colors disabled:opacity-40"
                     >
                       <ScanBarcode size={16} />
                     </button>
                   </div>
                 )}
                 {scanningProduct && (
-                  <p className="px-5 pb-2 text-[11px] text-(--ep-ink)/40 flex-shrink-0">{tr("Recherche du produit…")}</p>
+                  <p className="px-5 pb-2 text-[11px] text-(--ep-muted) flex-shrink-0">{tr("Recherche du produit…")}</p>
                 )}
                 {scanError && (
                   <p className="px-5 pb-2 text-[11px] text-amber-400 flex-shrink-0">{scanError}</p>
@@ -2019,14 +2019,14 @@ export default function ClientNutritionView({
                     {hasWatch && (
                       <div className="mx-1 mt-2 mb-1 flex items-start gap-2 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2">
                         <AlertTriangle size={12} className="text-amber-400 flex-shrink-0 mt-0.5" />
-                        <p className="text-[10.5px] text-amber-300/90 leading-relaxed">
+                        <p className="text-[11px] text-amber-300 leading-relaxed">
                           {tr("À surveiller pour toi :")}{" "}{summarizeFoodWatchContext(watchContext)}.
                         </p>
                       </div>
                     )}
                     {!searchQuery && recentFoods.length > 0 && (
                       <div className="mb-1">
-                        <p className="px-3 pt-2 pb-1 text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 flex items-center gap-1.5">
+                        <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1.5">
                           <Clock size={10} />{" "}{tr("Récents")}
                         </p>
                         {recentFoods.map((food) => (
@@ -2036,7 +2036,7 @@ export default function ClientNutritionView({
                     )}
                     {!searchQuery && mostUsedFoods.length > 0 && (
                       <div className="mb-1">
-                        <p className="px-3 pt-2 pb-1 text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 flex items-center gap-1.5">
+                        <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1.5">
                           <Flame size={10} />{" "}{tr("Les plus utilisés")}
                         </p>
                         {mostUsedFoods.map((food) => (
@@ -2045,7 +2045,7 @@ export default function ClientNutritionView({
                       </div>
                     )}
                     {!searchQuery && (recentFoods.length > 0 || mostUsedFoods.length > 0) && (
-                      <p className="px-3 pt-2 pb-1 text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30">{tr("Tous les aliments")}</p>
+                      <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{tr("Tous les aliments")}</p>
                     )}
                     {filteredFoods.length === 0 ? (
                       searchQuery.trim() ? (
@@ -2055,7 +2055,7 @@ export default function ClientNutritionView({
                         // modale que personne ne remarque.
                         <div className="px-3 py-6 flex flex-col items-center gap-3 text-center">
                           <Search size={20} className="text-(--ep-ink)/15" strokeWidth={1.5} />
-                          <p className="text-xs text-(--ep-ink)/40 leading-relaxed">
+                          <p className="text-xs text-(--ep-muted) leading-relaxed">
                             {tr("Aucun aliment ne correspond à")}
                             <span className="text-(--ep-strong) font-bold"> « {searchQuery.trim()} »</span>.
                             <br />
@@ -2075,14 +2075,14 @@ export default function ClientNutritionView({
                               closeModal();
                               openQuickAdd(slot, q);
                             }}
-                            className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors"
+                            className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors"
                           >
                             <Zap size={11} />
                             {tr("Ou juste les calories")}
                           </button>
                         </div>
                       ) : (
-                        <p className="text-center text-xs text-(--ep-ink)/30 py-8">{tr("Aucun résultat")}</p>
+                        <p className="text-center text-xs text-(--ep-muted) py-8">{tr("Aucun résultat")}</p>
                       )
                     ) : (
                       filteredFoods.map((food) => (
@@ -2104,8 +2104,8 @@ export default function ClientNutritionView({
                           <Bookmark size={13} />
                           {importingPlan ? tr("Import…") : tr("Importer les repas de mon plan")}
                         </button>
-                        {importError && <p className="text-[10.5px] text-red-400 mt-1.5 text-center">{importError}</p>}
-                        <p className="text-[10px] text-(--ep-ink)/25 mt-1.5 text-center leading-relaxed">
+                        {importError && <p className="text-[11px] text-red-400 mt-1.5 text-center">{importError}</p>}
+                        <p className="text-[11px] text-(--ep-muted) mt-1.5 text-center leading-relaxed">
                           {tr("Chaque repas de ton plan devient réutilisable en un tap, sans avoir à tout re-rentrer.")}
                         </p>
                       </div>
@@ -2113,9 +2113,9 @@ export default function ClientNutritionView({
                     {savedMeals.length === 0 ? (
                       <div className="text-center py-8 px-4">
                         <UtensilsCrossed size={22} className="text-(--ep-ink)/15 mx-auto mb-3" strokeWidth={1.5} />
-                        <p className="text-xs text-(--ep-ink)/35 leading-relaxed">
+                        <p className="text-xs text-(--ep-muted) leading-relaxed">
                           {tr("Aucun repas enregistré. Ajoute des aliments à un créneau, puis touche l'icône")}{" "}
-                          <Bookmark size={11} className="inline text-(--ep-ink)/40" />{" "}{tr("à côté pour le sauvegarder et le réutiliser en un tap.")}
+                          <Bookmark size={11} className="inline text-(--ep-muted)" />{" "}{tr("à côté pour le sauvegarder et le réutiliser en un tap.")}
                         </p>
                       </div>
                     ) : (
@@ -2139,7 +2139,7 @@ export default function ClientNutritionView({
                                 </div>
                                 <div className="min-w-0">
                                   <p className="text-sm text-(--ep-strong) font-bold truncate">{meal.name}</p>
-                                  <p className="text-[10px] text-(--ep-ink)/35">
+                                  <p className="text-[11px] text-(--ep-muted)">
                                     {meal.saved_meal_items.length}{" "}{tr("aliment")}{meal.saved_meal_items.length > 1 ? "s" : ""} · {fmt(totalKcal)}{" "}{tr("kcal")}
                                   </p>
                                 </div>
@@ -2147,7 +2147,7 @@ export default function ClientNutritionView({
                               <button
                                 onClick={() => handleDeleteSavedMeal(meal.id)}
                                 aria-label={`Supprimer le repas enregistré ${meal.name}`}
-                                className="text-(--ep-ink)/20 hover:text-red-500 transition-colors flex-shrink-0 p-1"
+                                className="text-(--ep-muted) hover:text-red-500 transition-colors flex-shrink-0 p-1"
                               >
                                 <Trash2 size={13} />
                               </button>
@@ -2171,13 +2171,13 @@ export default function ClientNutritionView({
                         className="w-full text-left px-3 py-2.5 hover:bg-(--ep-s1) rounded-lg transition-colors"
                       >
                         <p className="text-sm text-(--ep-strong) font-medium leading-tight">{r.name}</p>
-                        <p className="text-[10px] text-(--ep-ink)/35 mt-0.5">
+                        <p className="text-[11px] text-(--ep-muted) mt-0.5">
                           {r.kcal}{" "}{tr("kcal/portion · P")}{" "}{r.protein}g · G {r.carbs}g · L {r.fat}g
                         </p>
                       </button>
                     ))}
                     {allRecipes.length === 0 && (
-                      <p className="text-center text-xs text-(--ep-ink)/30 py-8">{tr("Aucune recette disponible")}</p>
+                      <p className="text-center text-xs text-(--ep-muted) py-8">{tr("Aucune recette disponible")}</p>
                     )}
                   </div>
                 )}
@@ -2191,14 +2191,14 @@ export default function ClientNutritionView({
                         closeModal();
                         openQuickAdd(slot, q);
                       }}
-                      className="w-full flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors py-2"
+                      className="w-full flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors py-2"
                     >
                       <Zap size={11} />
                       {tr("Ajout rapide (juste les calories)")}
                     </button>
                     <button
                       onClick={() => openCreateFood(searchQuery, addingToSlot)}
-                      className="w-full flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors py-2"
+                      className="w-full flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors py-2"
                     >
                       <Plus size={11} />
                       {tr("Créer un aliment personnalisé")}
@@ -2210,12 +2210,12 @@ export default function ClientNutritionView({
               // ── Recipe servings view ──
               <div className="px-5 py-4 flex flex-col gap-4 overflow-y-auto flex-1">
                 <div>
-                  <p className="text-[10px] text-(--ep-ink)/35 mb-1">
+                  <p className="text-[11px] text-(--ep-muted) mb-1">
                     {selectedRecipe.kcal}{" "}{tr("kcal/portion · P")}{" "}{selectedRecipe.protein}g · G {selectedRecipe.carbs}g · L {selectedRecipe.fat}g
                   </p>
                 </div>
                 <div>
-                  <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+                  <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
                     {tr("Nombre de portions")}
                   </label>
                   <input
@@ -2236,10 +2236,10 @@ export default function ClientNutritionView({
                         const s = parseFloat(recipeServings) || 1;
                         return (
                           <>
-                            <div><p className="text-(--ep-accent) font-black text-base">{Math.round(selectedRecipe.kcal * s)}</p><p className="text-(--ep-ink)/40 text-[9px]">{tr("kcal")}</p></div>
-                            <div><p className="text-blue-300 font-bold">{Math.round(selectedRecipe.protein * s)}g</p><p className="text-(--ep-ink)/40 text-[9px]">{tr("Prot")}</p></div>
-                            <div><p className="text-amber-300 font-bold">{Math.round(selectedRecipe.carbs * s)}g</p><p className="text-(--ep-ink)/40 text-[9px]">{tr("Gluc")}</p></div>
-                            <div><p className="text-rose-300 font-bold">{Math.round(selectedRecipe.fat * s)}g</p><p className="text-(--ep-ink)/40 text-[9px]">{tr("Lip")}</p></div>
+                            <div><p className="text-(--ep-accent) font-black text-base">{Math.round(selectedRecipe.kcal * s)}</p><p className="text-(--ep-muted) text-[11px]">{tr("kcal")}</p></div>
+                            <div><p className="text-blue-300 font-bold">{Math.round(selectedRecipe.protein * s)}g</p><p className="text-(--ep-muted) text-[11px]">{tr("Prot")}</p></div>
+                            <div><p className="text-amber-300 font-bold">{Math.round(selectedRecipe.carbs * s)}g</p><p className="text-(--ep-muted) text-[11px]">{tr("Gluc")}</p></div>
+                            <div><p className="text-rose-300 font-bold">{Math.round(selectedRecipe.fat * s)}g</p><p className="text-(--ep-muted) text-[11px]">{tr("Lip")}</p></div>
                           </>
                         );
                       })()}
@@ -2255,7 +2255,7 @@ export default function ClientNutritionView({
               // ── Quantity view ──
               <div className="px-5 py-4 flex flex-col gap-4">
                 <div>
-                  <p className="text-[10px] text-(--ep-ink)/35 mb-1">
+                  <p className="text-[11px] text-(--ep-muted) mb-1">
                     {selectedFood.calories_per_100}{" "}{tr("kcal/100g · P")}{" "}
                     {selectedFood.proteins_per_100}g · G{" "}
                     {selectedFood.carbs_per_100}g · L{" "}
@@ -2263,7 +2263,7 @@ export default function ClientNutritionView({
                   </p>
                 </div>
                 <div>
-                  <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+                  <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
                     {tr("Quantité (grammes)")}
                   </label>
                   {/* Retour direct 2026-09-09 : "très très mal fait pour loger
@@ -2314,7 +2314,7 @@ export default function ClientNutritionView({
                         className={`text-[11px] font-bold px-3 py-1.5 rounded-full border transition-colors ${
                           parseFloat(quantityInput) === preset
                             ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                            : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/45 hover:text-(--ep-ink)/75 hover:border-(--ep-line)/50"
+                            : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted) hover:text-(--ep-ink)/75 hover:border-(--ep-line)/50"
                         }`}
                       >
                         {preset}g
@@ -2335,19 +2335,19 @@ export default function ClientNutritionView({
                             <p className="text-(--ep-accent) font-black text-base">
                               {fmt(m.calories)}
                             </p>
-                            <p className="text-(--ep-ink)/40 text-[9px]">{tr("kcal")}</p>
+                            <p className="text-(--ep-muted) text-[11px]">{tr("kcal")}</p>
                           </div>
                           <div>
                             <p className="text-blue-300 font-bold">{fmt(m.proteins)}g</p>
-                            <p className="text-(--ep-ink)/40 text-[9px]">{tr("Prot")}</p>
+                            <p className="text-(--ep-muted) text-[11px]">{tr("Prot")}</p>
                           </div>
                           <div>
                             <p className="text-amber-300 font-bold">{fmt(m.carbs)}g</p>
-                            <p className="text-(--ep-ink)/40 text-[9px]">{tr("Gluc")}</p>
+                            <p className="text-(--ep-muted) text-[11px]">{tr("Gluc")}</p>
                           </div>
                           <div>
                             <p className="text-rose-300 font-bold">{fmt(m.fats)}g</p>
-                            <p className="text-(--ep-ink)/40 text-[9px]">{tr("Lip")}</p>
+                            <p className="text-(--ep-muted) text-[11px]">{tr("Lip")}</p>
                           </div>
                         </div>
                       );
@@ -2390,11 +2390,11 @@ export default function ClientNutritionView({
               <p className="text-xs font-bold uppercase tracking-widest text-(--ep-strong) flex items-center gap-2">
                 <Bookmark size={13} className="text-(--ep-accent)" />{" "}{tr("Enregistrer ce repas")}
               </p>
-              <button onClick={() => setSavingMealSlot(null)} aria-label={tr("Fermer")} className="text-(--ep-ink)/40 hover:text-(--ep-ink)/70">
+              <button onClick={() => setSavingMealSlot(null)} aria-label={tr("Fermer")} className="text-(--ep-muted) hover:text-(--ep-ink)/70">
                 <X size={16} />
               </button>
             </div>
-            <p className="text-[11px] text-(--ep-ink)/40 mb-3 leading-relaxed">
+            <p className="text-[11px] text-(--ep-muted) mb-3 leading-relaxed">
               {tr("Donne-lui un nom pour le retrouver et le reloguer en un tap la prochaine fois.")}
             </p>
             <input
@@ -2438,7 +2438,7 @@ export default function ClientNutritionView({
               <button
                 onClick={() => setShowCreateModal(false)}
                 aria-label={tr("Fermer")}
-                className="text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+                className="text-(--ep-muted) hover:text-(--ep-ink)/70"
               >
                 <X size={16} />
               </button>
@@ -2446,7 +2446,7 @@ export default function ClientNutritionView({
 
             <div className="space-y-3">
               <div>
-                <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+                <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
                   {tr("Nom *")}
                 </label>
                 <input
@@ -2459,7 +2459,7 @@ export default function ClientNutritionView({
                 />
               </div>
               <div>
-                <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+                <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
                   {tr("Catégorie")}
                 </label>
                 <Select aria-label={tr("Catégorie")}
@@ -2485,7 +2485,7 @@ export default function ClientNutritionView({
                   { key: "fibers_per_100", label: tr("Fibres/100g") },
                 ].map(({ key, label }) => (
                   <div key={key}>
-                    <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+                    <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
                       {label}
                     </label>
                     <input
@@ -2545,18 +2545,18 @@ export default function ClientNutritionView({
               <button
                 onClick={() => setShowQuickAddModal(false)}
                 aria-label={tr("Fermer")}
-                className="text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+                className="text-(--ep-muted) hover:text-(--ep-ink)/70"
               >
                 <X size={16} />
               </button>
             </div>
-            <p className="text-[10px] text-(--ep-ink)/35 mb-5">
+            <p className="text-[11px] text-(--ep-muted) mb-5">
               {tr("Au resto ? Indique juste les calories (et les macros si tu les connais).")}
             </p>
 
             <div className="space-y-3">
               <div>
-                <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+                <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
                   {tr("Nom (optionnel)")}
                 </label>
                 <input
@@ -2576,7 +2576,7 @@ export default function ClientNutritionView({
                   { key: "fats", label: tr("Lipides (g)") },
                 ].map(({ key, label }) => (
                   <div key={key}>
-                    <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+                    <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
                       {label}
                     </label>
                     <input
@@ -2948,14 +2948,14 @@ function DietPlanCard({
         aria-expanded={expanded}
       >
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-accent)/70 mb-0.5">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)/70 mb-0.5">
             {isOwnPlan ? tr("Mon plan") : tr("Plan de ton coach")}
             {/* Sur le total des items VISIBLES (variante affichée par créneau),
                 pas dayMeals.length qui compte aussi les items des options
                 masquées — sinon "6/12 cochés" alors que les 6 items affichés
                 sont tous cochés, cf. le fix checkedMap ci-dessus. */}
             {checkable && visibleMeals.length > 0 && (
-              <span className="ml-2 text-(--ep-ink)/30 font-normal">
+              <span className="ml-2 text-(--ep-muted) font-normal">
                 {doneCount}/{visibleMeals.length}{" "}{tr("cochés")}
               </span>
             )}
@@ -2963,9 +2963,9 @@ function DietPlanCard({
           <p className="text-sm font-black text-(--ep-strong)">{plan.name}</p>
         </div>
         {expanded ? (
-          <ChevronUp size={14} className="text-(--ep-ink)/30" />
+          <ChevronUp size={14} className="text-(--ep-muted)" />
         ) : (
-          <ChevronDown size={14} className="text-(--ep-ink)/30" />
+          <ChevronDown size={14} className="text-(--ep-muted)" />
         )}
       </div>
 
@@ -2977,10 +2977,10 @@ function DietPlanCard({
               <button
                 key={d}
                 onClick={(e) => { e.stopPropagation(); setViewDow(d); }}
-                className={`flex-shrink-0 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1.5 rounded-lg border transition-colors ${
+                className={`flex-shrink-0 text-[11px] font-bold uppercase tracking-widest px-2.5 py-1.5 rounded-lg border transition-colors ${
                   active
                     ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)"
-                    : "border-(--ep-line)/25 text-(--ep-ink)/35"
+                    : "border-(--ep-line)/25 text-(--ep-muted)"
                 }`}
               >
                 {DOW_LABELS[d]}
@@ -2992,7 +2992,7 @@ function DietPlanCard({
       )}
 
       {expanded && !isViewingToday && (
-        <p className="px-4 pt-2 text-[10px] text-(--ep-ink)/30 italic">
+        <p className="px-4 pt-2 text-[11px] text-(--ep-muted) italic">
           {tr("Aperçu de")}{" "}{DOW_FULL_LABELS[viewDow]}{tr(", lecture seule, reviens sur")}{" "}{DOW_FULL_LABELS[todayDow]}{" "}{tr("pour cocher.")}
         </p>
       )}
@@ -3001,10 +3001,10 @@ function DietPlanCard({
         <div className="px-4 pt-3 flex items-center gap-2">
           <button
             onClick={(e) => { e.stopPropagation(); setUseHighDay((v) => !v); }}
-            className={`inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border transition-colors ${
+            className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border transition-colors ${
               useHighDay
                 ? "bg-amber-500/15 border-amber-500/40 text-amber-400"
-                : "border-(--ep-line)/25 text-(--ep-ink)/35"
+                : "border-(--ep-line)/25 text-(--ep-muted)"
             }`}
           >
             {tr("Aujourd'hui, c'est jour high")}
@@ -3013,7 +3013,7 @@ function DietPlanCard({
       )}
 
       {expanded && dayMeals.length === 0 && isWeekly && (
-        <p className="px-4 pt-3 text-[10px] text-(--ep-ink)/25 italic">
+        <p className="px-4 pt-3 text-[11px] text-(--ep-muted) italic">
           {tr("Aucun repas prévu pour aujourd'hui dans ce plan, jour libre ou off.")}
         </p>
       )}
@@ -3050,7 +3050,7 @@ function DietPlanCard({
               }
             >
               <div className="flex items-center justify-between gap-2 mb-1.5">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
                   {slot.label}
                 </p>
                 {/* Bouton unique pour valider tout le repas (ou l'option
@@ -3082,7 +3082,7 @@ function DietPlanCard({
                       setValidatingSlot(null);
                     }}
                     disabled={isValidating}
-                    className="flex-shrink-0 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-(--ep-ok) hover:text-[#6ee7a0] disabled:opacity-50 transition-colors"
+                    className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-(--ep-ok) hover:text-(--ep-ok) disabled:opacity-50 transition-colors"
                   >
                     <Check size={11} strokeWidth={3} />
                     {isValidating ? tr("Validation…") : tr("Valider")}
@@ -3099,10 +3099,10 @@ function DietPlanCard({
                         e.stopPropagation();
                         chooseVariant(variantStateKey, v);
                       }}
-                      className={`text-[9px] font-bold uppercase tracking-wider px-2 py-1 rounded-full border transition-colors ${
+                      className={`text-[11px] font-bold uppercase tracking-wider px-2 py-1 rounded-full border transition-colors ${
                         i === activeVariantIndex
                           ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)"
-                          : "border-(--ep-line)/25 text-(--ep-ink)/35"
+                          : "border-(--ep-line)/25 text-(--ep-muted)"
                       }`}
                     >
                       {i === 0 ? tr("Choix habituel") : `Option ${i + 1}`}
@@ -3151,12 +3151,12 @@ function DietPlanCard({
                       <div className="flex-1 flex items-center justify-between min-w-0">
                         <p
                           className={`text-xs font-medium truncate ${
-                            isChecked ? "text-(--ep-ink)/40 line-through" : "text-(--ep-strong)"
+                            isChecked ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"
                           }`}
                         >
                           {m.foods?.name ?? tr("Aliment")}
                         </p>
-                        <p className="text-[10px] text-(--ep-ink)/35 flex-shrink-0 ml-2">
+                        <p className="text-[11px] text-(--ep-muted) flex-shrink-0 ml-2">
                           {m.quantity_g}g
                           {m.foods
                             ? ` · ${fmt(calcMacros(m.foods, m.quantity_g).calories)} kcal`
@@ -3239,10 +3239,10 @@ function MealSlotCard({
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-(--ep-strong) flex items-center gap-2">
               {label}
-              {hasPhoto && <span className="text-purple-400 text-[9px] font-bold">📸</span>}
+              {hasPhoto && <span className="text-purple-400 text-[11px] font-bold">📸</span>}
             </p>
             {logs.length > 0 && (
-              <p className="text-[10px] text-(--ep-ink)/35">
+              <p className="text-[11px] text-(--ep-muted)">
                 {fmt(totalCals)}{" "}{tr("kcal ·")}{" "}{logs.length}{" "}{tr("aliment")}
                 {logs.length > 1 ? "s" : ""}
               </p>
@@ -3256,7 +3256,7 @@ function MealSlotCard({
                 e.stopPropagation();
                 onSaveAsMeal();
               }}
-              className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-(--ep-ink)/25 hover:text-(--ep-accent) transition-colors"
+              className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
               title={tr("Enregistrer ce repas pour le réutiliser en un tap")} aria-label={tr("Enregistrer ce repas pour le réutiliser en un tap")}
             >
               <Bookmark size={13} />
@@ -3266,7 +3266,7 @@ function MealSlotCard({
           <label
             onClick={(e) => e.stopPropagation()}
             className={`inline-flex items-center justify-center w-7 h-7 rounded-lg transition-colors cursor-pointer ${
-              hasPhoto ? "text-purple-400" : "text-(--ep-ink)/20 hover:text-(--ep-ink)/50"
+              hasPhoto ? "text-purple-400" : "text-(--ep-muted) hover:text-(--ep-ink)/50"
             }`}
             title={tr("Prendre une photo pour t'aider à loguer ce soir")}
           >
@@ -3283,15 +3283,15 @@ function MealSlotCard({
               e.stopPropagation();
               onAdd();
             }}
-            className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors px-2 py-1"
+            className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors px-2 py-1"
           >
             <Plus size={11} />
             {tr("Ajouter")}
           </button>
           {expanded ? (
-            <ChevronUp size={14} className="text-(--ep-ink)/30" />
+            <ChevronUp size={14} className="text-(--ep-muted)" />
           ) : (
-            <ChevronDown size={14} className="text-(--ep-ink)/30" />
+            <ChevronDown size={14} className="text-(--ep-muted)" />
           )}
         </div>
       </div>
@@ -3307,7 +3307,7 @@ function MealSlotCard({
                 <p className="text-xs text-(--ep-strong) font-medium truncate">
                   {log.foods?.name ?? tr("Aliment")}
                 </p>
-                <p className="text-[10px] text-(--ep-ink)/35">
+                <p className="text-[11px] text-(--ep-muted)">
                   {log.quantity_g}g ·{" "}
                   <span className="text-(--ep-accent)/70">
                     {fmt(log.calories ?? 0)}{" "}{tr("kcal")}
@@ -3319,7 +3319,7 @@ function MealSlotCard({
               <button
                 onClick={() => onDelete(log.id)}
                 aria-label={tr("Supprimer ce repas logué")}
-                className="text-(--ep-ink)/20 hover:text-red-500 transition-colors ml-3 flex-shrink-0"
+                className="text-(--ep-muted) hover:text-red-500 transition-colors ml-3 flex-shrink-0"
               >
                 <Trash2 size={12} />
               </button>

@@ -48,7 +48,7 @@ export default function CoachDocumentsSpace({
             className={`px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest border-b-2 transition-colors ${
               tab === t.key
                 ? "border-(--ep-accent) text-(--ep-strong)"
-                : "border-transparent text-(--ep-ink)/35 hover:text-(--ep-ink)/60"
+                : "border-transparent text-(--ep-muted) hover:text-(--ep-ink)/60"
             }`}
           >
             {t.label}
@@ -107,11 +107,11 @@ function TemplatesTab() {
                   <FileText size={14} className="text-(--ep-accent) flex-shrink-0" />
                   {t.title}
                 </p>
-                <p className="text-[11px] text-(--ep-ink)/40 mt-1 leading-relaxed">{t.summary}</p>
+                <p className="text-[11px] text-(--ep-muted) mt-1 leading-relaxed">{t.summary}</p>
               </div>
               <ChevronDown
                 size={14}
-                className="text-(--ep-ink)/30 flex-shrink-0 mt-1"
+                className="text-(--ep-muted) flex-shrink-0 mt-1"
                 style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.15s ease" }}
               />
             </button>
@@ -119,13 +119,13 @@ function TemplatesTab() {
             {isOpen && (
               <div className="border-t border-(--ep-line)/20 px-4 py-4">
                 <div className="bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2.5 mb-3">
-                  <p className="text-[11px] text-amber-300/90 leading-relaxed">{t.disclaimer}</p>
+                  <p className="text-[11px] text-amber-300 leading-relaxed">{t.disclaimer}</p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => copy(t.slug, t.content)}
-                  className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/50 hover:text-(--ep-accent) transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2 mb-3"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2 mb-3"
                 >
                   {copiedSlug === t.slug ? <Check size={12} className="text-green-400" /> : <Copy size={12} />}
                   {copiedSlug === t.slug ? tr("Copié") : tr("Copier le texte")}
@@ -199,8 +199,8 @@ function FilesTab({ initialFiles }: { initialFiles: CoachPersonalFile[] }) {
   return (
     <div>
       <label className="flex flex-col items-center justify-center gap-2 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/50 rounded-xl py-8 cursor-pointer transition-colors mb-4">
-        <Upload size={18} className="text-(--ep-ink)/30" />
-        <span className="text-xs font-bold text-(--ep-ink)/50">
+        <Upload size={18} className="text-(--ep-muted)" />
+        <span className="text-xs font-bold text-(--ep-muted)">
           {uploading ? tr("Envoi...") : tr("Choisis un fichier (PDF, image, Word, Excel, ZIP, 20MB max)")}
         </span>
         <input
@@ -221,16 +221,16 @@ function FilesTab({ initialFiles }: { initialFiles: CoachPersonalFile[] }) {
       {files.length === 0 ? (
         <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-16 text-center">
           <FileText size={22} className="text-(--ep-ink)/15 mx-auto mb-3" strokeWidth={1.5} />
-          <p className="text-sm text-(--ep-ink)/35">{tr("Rien encore. Dépose un premier fichier.")}</p>
+          <p className="text-sm text-(--ep-muted)">{tr("Rien encore. Dépose un premier fichier.")}</p>
         </div>
       ) : (
         <div className="space-y-1.5">
           {files.map((f) => (
             <div key={f.id} className="flex items-center gap-3 bg-(--ep-s3) border border-(--ep-line)/20 rounded-xl px-4 py-3">
-              <FileText size={14} className="text-(--ep-ink)/30 flex-shrink-0" />
+              <FileText size={14} className="text-(--ep-muted) flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-[12.5px] font-bold text-(--ep-ink) truncate">{f.filename}</p>
-                <p className="text-[10.5px] text-(--ep-ink)/35 mt-0.5">{formatSize(f.size_bytes)}</p>
+                <p className="text-[11px] text-(--ep-muted) mt-0.5">{formatSize(f.size_bytes)}</p>
               </div>
               {f.url && (
                 <a
@@ -238,7 +238,7 @@ function FilesTab({ initialFiles }: { initialFiles: CoachPersonalFile[] }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={tr("Télécharger")}
-                  className="text-(--ep-ink)/30 hover:text-(--ep-accent) transition-colors flex-shrink-0 p-1"
+                  className="text-(--ep-muted) hover:text-(--ep-accent) transition-colors flex-shrink-0 p-1"
                 >
                   <Download size={14} />
                 </a>
@@ -248,7 +248,7 @@ function FilesTab({ initialFiles }: { initialFiles: CoachPersonalFile[] }) {
                 onClick={() => remove(f.id, f.storage_path)}
                 disabled={isPending}
                 aria-label={tr("Supprimer")}
-                className="text-(--ep-ink)/25 hover:text-red-400 transition-colors flex-shrink-0 p-1 disabled:opacity-30"
+                className="text-(--ep-muted) hover:text-red-400 transition-colors flex-shrink-0 p-1 disabled:opacity-30"
               >
                 <Trash2 size={13} />
               </button>

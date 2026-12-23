@@ -59,7 +59,7 @@ export default function TrainingNutritionCard({ initialPantryAuto }: { initialPa
         <Toggle on={pantryAuto} onChange={changePantry} label={t("Stock de courses automatique")} />
       </SettingRow>
       {error && <p style={{ margin: 0, fontSize: 12, color: "var(--ep-bad)" }}>{t(error)}</p>}
-      <p style={{ margin: 0, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.35)", lineHeight: 1.5 }}>
+      <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.5 }}>
         {t("Le minuteur et les vibrations sont réglés pour cet appareil. Le stock suit ton compte.")}
       </p>
     </CardShell>

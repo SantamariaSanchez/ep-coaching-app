@@ -517,7 +517,7 @@ export default function ProgramBuilder({
                 setDirty(true);
                 setDraftOffer(null);
               }}
-              className="font-bold uppercase tracking-widest text-[10.5px] text-(--ep-strong) bg-sky-600/60 hover:bg-sky-600 rounded-md px-2.5 py-1"
+              className="font-bold uppercase tracking-widest text-[11px] text-(--ep-strong) bg-sky-600/60 hover:bg-sky-600 rounded-md px-2.5 py-1"
             >
               {tr("Reprendre")}
             </button>
@@ -529,7 +529,7 @@ export default function ProgramBuilder({
                 } catch {}
                 setDraftOffer(null);
               }}
-              className="text-[10.5px] font-bold uppercase tracking-widest text-sky-200/70 hover:text-(--ep-strong)"
+              className="text-[11px] font-bold uppercase tracking-widest text-sky-200 hover:text-(--ep-strong)"
             >
               {tr("Ignorer")}
             </button>
@@ -553,7 +553,7 @@ export default function ProgramBuilder({
               onChange={(e) => update((s) => ({ ...s, name: e.target.value }))}
               placeholder={tr("Nom du programme (ex. Prise de muscle, bloc 1)")}
               aria-label={tr("Nom du programme")}
-              className="flex-1 min-w-[200px] bg-transparent text-lg font-black text-(--ep-strong) placeholder:text-(--ep-ink)/25 placeholder:font-semibold focus:outline-none border-b border-transparent focus:border-(--ep-accent)/50"
+              className="flex-1 min-w-[200px] bg-transparent text-lg font-black text-(--ep-strong) placeholder:text-(--ep-muted) placeholder:font-semibold focus:outline-none border-b border-transparent focus:border-(--ep-accent)/50"
             />
             <div className="relative">
               <button
@@ -567,21 +567,21 @@ export default function ProgramBuilder({
                 <div className="absolute right-0 top-full mt-1 z-30 w-72 max-h-80 overflow-y-auto rounded-lg border border-(--ep-line)/50 bg-(--ep-s3) shadow-2xl py-1">
                   <button type="button" onClick={() => generateBase(baseCount)} className="w-full text-left px-3 py-2 text-[12.5px] hover:bg-(--ep-line)/30 border-b border-(--ep-line)/25">
                     <span className="font-semibold text-(--ep-accent)">{tr("Base automatique ({n} séances)", { n: baseCount })}</span>
-                    <span className="block text-[10.5px] text-(--ep-ink)/40">{tr("Pré-remplie selon sa fiche : blessures, matériel, salle ou maison")}</span>
+                    <span className="block text-[11px] text-(--ep-muted)">{tr("Pré-remplie selon sa fiche : blessures, matériel, salle ou maison")}</span>
                   </button>
                   {program && program.days.length > 0 && (
                     <button type="button" onClick={loadCurrentProgram} className="w-full text-left px-3 py-2 text-[12.5px] hover:bg-(--ep-line)/30">
                       <span className="font-semibold text-(--ep-strong)">{tr("Son programme actuel")}</span>
-                      <span className="block text-[10.5px] text-(--ep-ink)/40">{program.name}</span>
+                      <span className="block text-[11px] text-(--ep-muted)">{program.name}</span>
                     </button>
                   )}
                   {templates.length === 0 && (
-                    <p className="px-3 py-2 text-[11.5px] text-(--ep-ink)/40">{tr("Aucun modèle. Enregistre ce programme comme modèle en bas pour le réutiliser.")}</p>
+                    <p className="px-3 py-2 text-[11.5px] text-(--ep-muted)">{tr("Aucun modèle. Enregistre ce programme comme modèle en bas pour le réutiliser.")}</p>
                   )}
                   {templates.map((t) => (
                     <button key={t.id} type="button" onClick={() => loadTemplate(t)} className="w-full text-left px-3 py-2 text-[12.5px] hover:bg-(--ep-line)/30">
                       <span className="font-semibold text-(--ep-strong)">{t.name}</span>
-                      <span className="block text-[10.5px] text-(--ep-ink)/40">
+                      <span className="block text-[11px] text-(--ep-muted)">
                         {t.days.length} {tr("séances")} · {t.days.reduce((a, d) => a + d.exercises.length, 0)} {tr("exercices")}
                       </span>
                     </button>
@@ -593,7 +593,7 @@ export default function ProgramBuilder({
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40">{tr("Séances / sem.")}</span>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{tr("Séances / sem.")}</span>
               <div className="flex rounded-lg overflow-hidden border border-(--ep-line)/40" role="group" aria-label={tr("Nombre de séances par semaine")}>
                 {[1, 2, 3, 4, 5, 6, 7].map((n) => (
                   <button
@@ -603,7 +603,7 @@ export default function ProgramBuilder({
                     aria-pressed={sessionCount === n}
                     title={suggestedCount === n ? tr("Ce que le client souhaite") : undefined}
                     className={`relative w-8 h-8 text-[13px] font-bold transition-colors ${
-                      sessionCount === n ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-shade)/25 text-(--ep-ink)/50 hover:text-(--ep-strong) hover:bg-(--ep-line)/30"
+                      sessionCount === n ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-shade)/25 text-(--ep-muted) hover:text-(--ep-strong) hover:bg-(--ep-line)/30"
                     }`}
                   >
                     {n}
@@ -620,7 +620,7 @@ export default function ProgramBuilder({
                   onClick={() => setSplit(sp.key)}
                   aria-pressed={state.type === sp.key}
                   className={`px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold border transition-colors ${
-                    state.type === sp.key ? "border-(--ep-accent) bg-(--ep-accent)/15 text-(--ep-strong)" : "border-(--ep-line)/35 text-(--ep-ink)/55 hover:text-(--ep-strong)"
+                    state.type === sp.key ? "border-(--ep-accent) bg-(--ep-accent)/15 text-(--ep-strong)" : "border-(--ep-line)/35 text-(--ep-muted) hover:text-(--ep-strong)"
                   }`}
                 >
                   {tr(sp.label)}
@@ -634,7 +634,7 @@ export default function ProgramBuilder({
             onChange={(e) => update((s) => ({ ...s, objective: e.target.value }))}
             placeholder={tr("Objectif de ce bloc, en une phrase (le client le voit en haut de son programme)")}
             aria-label={tr("Objectif du bloc")}
-            className="w-full bg-(--ep-shade)/20 border border-(--ep-line)/25 focus:border-(--ep-accent)/50 rounded-lg px-3 py-2 text-[12.5px] text-(--ep-strong) placeholder:text-(--ep-ink)/25 outline-none"
+            className="w-full bg-(--ep-shade)/20 border border-(--ep-line)/25 focus:border-(--ep-accent)/50 rounded-lg px-3 py-2 text-[12.5px] text-(--ep-strong) placeholder:text-(--ep-muted) outline-none"
           />
         </div>
 
@@ -654,7 +654,7 @@ export default function ProgramBuilder({
               type="button"
               onClick={() => setShowVolume((v) => !v)}
               aria-expanded={showVolume}
-              className="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold text-(--ep-ink)/55 hover:text-(--ep-strong)"
+              className="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-strong)"
             >
               {tr("Volume / semaine")} <ChevronDown size={12} style={{ transform: showVolume ? "rotate(180deg)" : undefined }} />
             </button>
@@ -663,7 +663,7 @@ export default function ProgramBuilder({
         {showVolume && state.days.length > 0 && (
           <div className="mb-3 rounded-lg border border-(--ep-line)/25 bg-(--ep-s5) p-3">
             {volumeGroups.length === 0 ? (
-              <p className="text-[11.5px] text-(--ep-ink)/40">{tr("Choisis des exercices de la bibliothèque (ou renseigne le muscle dans les détails) pour voir le volume.")}</p>
+              <p className="text-[11.5px] text-(--ep-muted)">{tr("Choisis des exercices de la bibliothèque (ou renseigne le muscle dans les détails) pour voir le volume.")}</p>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {volumeGroups.map((g) => {
@@ -673,7 +673,7 @@ export default function ProgramBuilder({
                     <span key={g} className="px-2 py-1 rounded-md bg-(--ep-shade)/30 text-[11.5px]" title={tr("Repères : rouge = trop peu ou trop, vert = zone efficace, orange = élevé")}>
                       <span className="text-(--ep-ink)/60">{g}</span> <b style={{ color: volumeColor(g, now) }}>{now}</b>
                       {before != null && before !== now && program && (
-                        <span className="text-[10px] text-(--ep-ink)/35"> ({tr("avant")} {before})</span>
+                        <span className="text-[11px] text-(--ep-muted)"> ({tr("avant")} {before})</span>
                       )}
                     </span>
                   );
@@ -687,7 +687,7 @@ export default function ProgramBuilder({
         {state.days.length === 0 ? (
           <div className="rounded-xl border border-dashed border-(--ep-line)/40 bg-(--ep-s5) px-4 py-10 text-center">
             <p className="text-sm font-bold text-(--ep-strong) mb-1">{tr("Combien de séances par semaine ?")}</p>
-            <p className="text-[12px] text-(--ep-ink)/45 mb-4">
+            <p className="text-[12px] text-(--ep-muted) mb-4">
               {suggestedCount
                 ? tr("{name} a demandé {n} séances. Touche un chiffre : les séances se créent avec 8 lignes chacune.", { name: firstName, n: suggestedCount })
                 : tr("Touche un chiffre : les séances se créent avec 8 lignes chacune.")}
@@ -704,7 +704,7 @@ export default function ProgramBuilder({
                 </button>
               ))}
             </div>
-            <p className="mt-4 text-[12px] text-(--ep-ink)/50">
+            <p className="mt-4 text-[12px] text-(--ep-muted)">
               {tr("ou")}{" "}
               <button type="button" onClick={() => generateBase(baseCount)} className="font-bold text-(--ep-accent) underline underline-offset-2">
                 {tr("génère une base complète de {n} séances", { n: baseCount })}
@@ -712,7 +712,7 @@ export default function ProgramBuilder({
               {tr("adaptée à sa fiche, puis ajuste")}
             </p>
             {templates.length > 0 && (
-              <p className="mt-4 text-[11.5px] text-(--ep-ink)/40">
+              <p className="mt-4 text-[11.5px] text-(--ep-muted)">
                 {tr("ou")}{" "}
                 <button type="button" onClick={() => setTemplateMenu(true)} className="underline hover:text-(--ep-strong)">
                   {tr("pars d'un de tes modèles")}
@@ -746,7 +746,7 @@ export default function ProgramBuilder({
               <button
                 type="button"
                 onClick={addDay}
-                className="w-full rounded-xl border border-dashed border-(--ep-line)/35 py-3 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-strong) hover:border-(--ep-accent)/50 inline-flex items-center justify-center gap-1.5"
+                className="w-full rounded-xl border border-dashed border-(--ep-line)/35 py-3 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) hover:border-(--ep-accent)/50 inline-flex items-center justify-center gap-1.5"
               >
                 <Plus size={13} /> {tr("Ajouter une séance")}
               </button>
@@ -778,7 +778,7 @@ export default function ProgramBuilder({
                     <button type="button" onClick={saveTemplate} disabled={templateForm.busy} className="rounded-md bg-(--ep-accent)/20 border border-(--ep-accent)/40 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-strong) disabled:opacity-50">
                       {templateForm.busy ? "…" : tr("Enregistrer")}
                     </button>
-                    <button type="button" onClick={() => setTemplateForm(null)} aria-label={tr("Annuler")} className="p-1.5 text-(--ep-ink)/40 hover:text-(--ep-strong)">
+                    <button type="button" onClick={() => setTemplateForm(null)} aria-label={tr("Annuler")} className="p-1.5 text-(--ep-muted) hover:text-(--ep-strong)">
                       <X size={14} />
                     </button>
                     {templateForm.error && <p className="w-full text-[11.5px] text-red-400">{templateForm.error}</p>}
@@ -789,7 +789,7 @@ export default function ProgramBuilder({
               <button
                 type="button"
                 onClick={() => setTemplateForm({ name: state.name, busy: false, done: false, error: null })}
-                className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-strong)"
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong)"
               >
                 <BookmarkPlus size={13} /> {tr("Enregistrer comme modèle réutilisable")}
               </button>
@@ -818,10 +818,10 @@ export default function ProgramBuilder({
             </div>
           ) : (
             <div className="rounded-xl border border-(--ep-line)/45 bg-(--ep-s5)/95 backdrop-blur px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 shadow-2xl">
-              <Link href={backHref} className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/45 hover:text-(--ep-strong)">
+              <Link href={backHref} className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong)">
                 <ArrowLeft size={13} /> {tr("Retour")}
               </Link>
-              <span className="text-[11px] text-(--ep-ink)/35 flex-1 min-w-[120px]">
+              <span className="text-[11px] text-(--ep-muted) flex-1 min-w-[120px]">
                 {totalExercises} {tr("exercices")}
                 {draftSavedAt && dirty && (
                   <> · {tr("brouillon gardé")} {draftSavedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</>
@@ -868,7 +868,7 @@ export default function ProgramBuilder({
         <div className="lg:hidden fixed inset-0 z-[70] flex">
           <div className="absolute inset-0 bg-(--ep-shade)/70" onClick={() => setMobilePanel(false)} />
           <div className="relative ml-auto h-full w-[min(92vw,380px)] bg-(--ep-s5) border-l border-(--ep-line)/40 overflow-y-auto p-3 pt-[calc(env(safe-area-inset-top)+12px)]">
-            <button type="button" onClick={() => setMobilePanel(false)} aria-label={tr("Fermer")} className="absolute top-[calc(env(safe-area-inset-top)+8px)] right-3 p-1.5 text-(--ep-ink)/50 hover:text-(--ep-strong)">
+            <button type="button" onClick={() => setMobilePanel(false)} aria-label={tr("Fermer")} className="absolute top-[calc(env(safe-area-inset-top)+8px)] right-3 p-1.5 text-(--ep-muted) hover:text-(--ep-strong)">
               <X size={18} />
             </button>
             {panel}
@@ -904,12 +904,12 @@ function RowDetailsDialog({ row, onChange, onClose }: { row: SheetRow; onChange:
       <div className="ep-modal-panel relative w-full sm:max-w-md max-h-[88vh] overflow-y-auto bg-(--ep-s2) border border-(--ep-line)/40 rounded-t-2xl sm:rounded-2xl p-4">
         <div className="flex items-start justify-between gap-3 mb-3">
           <p className="text-[14px] font-black text-(--ep-strong)">{row.name || tr("Exercice")}</p>
-          <button type="button" onClick={onClose} aria-label={tr("Fermer")} className="text-(--ep-ink)/40 hover:text-(--ep-strong)">
+          <button type="button" onClick={onClose} aria-label={tr("Fermer")} className="text-(--ep-muted) hover:text-(--ep-strong)">
             <X size={18} />
           </button>
         </div>
         <div className="grid grid-cols-2 gap-2.5">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
+          <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
             {tr("Muscle")}
             <Select value={row.muscle_group} onChange={(e) => onChange({ muscle_group: e.target.value, muscle_subgroup: "" })} className={`${field} mt-1`}>
               <option value="">—</option>
@@ -918,7 +918,7 @@ function RowDetailsDialog({ row, onChange, onClose }: { row: SheetRow; onChange:
               ))}
             </Select>
           </label>
-          <label className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
+          <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
             {tr("Partie")}
             <Select value={row.muscle_subgroup} onChange={(e) => onChange({ muscle_subgroup: e.target.value })} disabled={subgroups.length === 0} className={`${field} mt-1 disabled:opacity-40`}>
               <option value="">—</option>
@@ -934,20 +934,20 @@ function RowDetailsDialog({ row, onChange, onClose }: { row: SheetRow; onChange:
               key={String(v)}
               type="button"
               onClick={() => onChange({ is_direct: v })}
-              className={`flex-1 rounded-md border px-2 py-1.5 text-[11.5px] font-semibold ${row.is_direct === v ? "border-(--ep-accent) bg-(--ep-accent)/15 text-(--ep-strong)" : "border-(--ep-line)/30 text-(--ep-ink)/50"}`}
+              className={`flex-1 rounded-md border px-2 py-1.5 text-[11.5px] font-semibold ${row.is_direct === v ? "border-(--ep-accent) bg-(--ep-accent)/15 text-(--ep-strong)" : "border-(--ep-line)/30 text-(--ep-muted)"}`}
             >
               {v ? tr("Compte dans le volume") : tr("Travail indirect")}
             </button>
           ))}
         </div>
-        <p className="mt-4 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">{tr("Zone de tension visée")}</p>
+        <p className="mt-4 mb-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{tr("Zone de tension visée")}</p>
         <div className="flex flex-wrap gap-1.5">
           {TENSION_FOCUS_OPTIONS.map((t) => (
             <button
               key={t}
               type="button"
               onClick={() => onChange({ tension_focus: row.tension_focus === t ? "" : t })}
-              className={`rounded-md border px-2 py-1 text-[11.5px] ${row.tension_focus === t ? "border-(--ep-accent) bg-(--ep-accent)/15 text-(--ep-strong)" : "border-(--ep-line)/30 text-(--ep-ink)/55"}`}
+              className={`rounded-md border px-2 py-1 text-[11.5px] ${row.tension_focus === t ? "border-(--ep-accent) bg-(--ep-accent)/15 text-(--ep-strong)" : "border-(--ep-line)/30 text-(--ep-muted)"}`}
             >
               {TENSION_FOCUS_LABELS[t]}
             </button>
@@ -962,7 +962,7 @@ function RowDetailsDialog({ row, onChange, onClose }: { row: SheetRow; onChange:
               ["discomfort_notes", tr("Si gêne ou douleur")],
             ] as const
           ).map(([k, label]) => (
-            <label key={k} className="block text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
+            <label key={k} className="block text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
               {label}
               <input value={row[k]} onChange={(e) => onChange({ [k]: e.target.value } as Partial<SheetRow>)} className={`${field} mt-1 normal-case tracking-normal font-normal`} />
             </label>

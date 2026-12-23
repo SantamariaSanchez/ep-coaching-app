@@ -28,7 +28,7 @@ export default function WearableToggle({ value, onSet }: { value: boolean; onSet
         <input type="checkbox" checked={value} disabled={pending} onChange={toggle} style={{ marginTop: 3, width: 18, height: 18 }} />
         <span style={{ fontSize: 13, fontWeight: 700 }}>
           {t("J'ai une bague ou une montre connectée")}
-          <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: "rgba(var(--ep-ink-rgb),0.55)", marginTop: 2 }}>
+          <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: "var(--ep-muted)", marginTop: 2 }}>
             {t("Le bilan ne demande alors que la durée de sommeil et sa qualité.")}
           </span>
         </span>

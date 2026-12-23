@@ -38,7 +38,7 @@ export default async function SleepSummary({ nights }: { nights: SleepNight[] })
     return (
       <div className="rounded-2xl p-4 border border-(--ep-line)/25 bg-(--ep-bg)/80">
         <p className="text-sm font-bold text-(--ep-strong)">{t("Pas encore de nuit enregistrée")}</p>
-        <p className="text-[12.5px] text-(--ep-ink)/55 mt-1 leading-relaxed">
+        <p className="text-[12.5px] text-(--ep-muted) mt-1 leading-relaxed">
           {t("Ton sommeil se remplit avec ton bilan du matin. Reviens dans quelques jours pour voir tes tendances.")}
         </p>
       </div>
@@ -58,25 +58,25 @@ export default async function SleepSummary({ nights }: { nights: SleepNight[] })
     <div className="rounded-2xl p-4 border border-[#818cf8]/20" style={{ background: "linear-gradient(160deg, rgba(49,46,129,0.22), rgba(var(--ep-bg-rgb),0.85))" }}>
       <div className="grid grid-cols-3 gap-2">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/45 flex items-center gap-1"><Moon size={11} /> {t("7 nuits")}</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1"><Moon size={11} /> {t("7 nuits")}</p>
           <p className="text-2xl font-black text-(--ep-strong) tabular-nums">{avg7 != null ? `${avg7.toFixed(1).replace(".", ",")} h` : "N/A"}</p>
           {delta != null && Math.abs(delta) >= 0.1 && (
             <p className="text-[11px] font-bold" style={{ color: delta > 0 ? "var(--ep-ok)" : "var(--ep-orange)" }}>{delta > 0 ? "+" : ""}{delta.toFixed(1).replace(".", ",")} h {t("vs avant")}</p>
           )}
         </div>
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/45 flex items-center gap-1"><Clock size={11} /> {t("Coucher")}</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1"><Clock size={11} /> {t("Coucher")}</p>
           <p className="text-2xl font-black text-(--ep-strong) tabular-nums">{bedAvg != null ? fmtMin(bedAvg) : "N/A"}</p>
-          {spread != null && <p className="text-[11px] text-(--ep-ink)/50">± {Math.round(spread)} min</p>}
+          {spread != null && <p className="text-[11px] text-(--ep-muted)">± {Math.round(spread)} min</p>}
         </div>
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/45">{t("Nuits courtes")}</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Nuits courtes")}</p>
           <p className="text-2xl font-black tabular-nums" style={{ color: short >= 3 ? "var(--ep-orange)" : "var(--ep-strong)" }}>{short}/{last7.length}</p>
-          <p className="text-[11px] text-(--ep-ink)/50">{t("moins de 7 h")}</p>
+          <p className="text-[11px] text-(--ep-muted)">{t("moins de 7 h")}</p>
         </div>
       </div>
       <p className="mt-3 flex gap-2 text-[13px] leading-relaxed text-(--ep-ink)/80">
-        <Sparkles size={14} className="text-[#a5b4fc] shrink-0 mt-0.5" />
+        <Sparkles size={14} className="text-(--ep-info) shrink-0 mt-0.5" />
         <span>{verdict}</span>
       </p>
       {/* 14 dernières nuits en barres : la tendance se lit sans graphique compliqué. */}
@@ -88,7 +88,7 @@ export default async function SleepSummary({ nights }: { nights: SleepNight[] })
           );
         })}
       </div>
-      <p className="text-[10px] text-(--ep-ink)/35 mt-1">{t("14 dernières nuits. Orange : moins de 7 h.")}</p>
+      <p className="text-[11px] text-(--ep-muted) mt-1">{t("14 dernières nuits. Orange : moins de 7 h.")}</p>
     </div>
   );
 }
@@ -105,13 +105,13 @@ export async function SleepUnderstand() {
   ];
   return (
     <section>
-      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-2">{t("Comprendre ton sommeil")}</p>
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Comprendre ton sommeil")}</p>
       <div className="rounded-2xl border border-(--ep-line)/25 bg-(--ep-bg)/80 divide-y divide-(--ep-line)/15">
         {items.map(([title, body]) => (
           <details key={title} className="group px-4 py-3">
             <summary className="list-none cursor-pointer flex items-center justify-between text-[13.5px] font-bold text-(--ep-strong)">
               {t(title)}
-              <span className="text-(--ep-ink)/35 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+              <span className="text-(--ep-muted) group-open:rotate-45 transition-transform text-lg leading-none">+</span>
             </summary>
             <p className="text-[12.5px] text-(--ep-ink)/60 leading-relaxed mt-2">{t(body)}</p>
           </details>

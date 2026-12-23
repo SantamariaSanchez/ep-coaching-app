@@ -12,7 +12,7 @@ export default function CopyField({ label, value }: { label: string; value: stri
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", borderRadius: 10, background: "rgba(var(--ep-shade-rgb),0.25)", border: "1px solid rgba(var(--ep-ink-rgb),0.06)" }}>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>{label}</p>
+        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0 }}>{label}</p>
         <p style={{ fontSize: 11.5, color: "var(--ep-ink)", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{value}</p>
       </div>
       <button

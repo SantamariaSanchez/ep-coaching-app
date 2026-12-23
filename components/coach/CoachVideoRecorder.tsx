@@ -160,7 +160,7 @@ export default function CoachVideoRecorder({
     return (
       <button
         onClick={() => setOpen(true)}
-        className={triggerClassName ?? "inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg border border-(--ep-line)/30 text-(--ep-ink)/50 hover:text-(--ep-ink)/80 hover:border-(--ep-line)/50 transition-colors"}
+        className={triggerClassName ?? "inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-ink)/80 hover:border-(--ep-line)/50 transition-colors"}
       >
         <Video size={13} />
         {triggerLabel}
@@ -174,7 +174,7 @@ export default function CoachVideoRecorder({
       <div className="ep-modal-panel relative w-full max-w-lg bg-(--ep-s2) border border-(--ep-line)/40 rounded-2xl p-5 space-y-4">
         <div className="flex items-center justify-between">
           <p className="text-sm font-black uppercase tracking-widest text-(--ep-strong)">{tr("Retour vidéo")}</p>
-          <button onClick={close} disabled={sending} aria-label={tr("Fermer")} className="p-1 text-(--ep-ink)/40 hover:text-(--ep-strong) transition-colors">
+          <button onClick={close} disabled={sending} aria-label={tr("Fermer")} className="p-1 text-(--ep-muted) hover:text-(--ep-strong) transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -256,7 +256,7 @@ export default function CoachVideoRecorder({
               <button
                 onClick={reset}
                 disabled={sending}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-3 rounded-xl border border-(--ep-line)/30 text-(--ep-ink)/50 hover:text-(--ep-ink)/80 text-xs font-bold uppercase tracking-widest transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 py-3 rounded-xl border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-ink)/80 text-xs font-bold uppercase tracking-widest transition-colors"
               >
                 <RotateCcw size={13} />{" "}{tr("Recommencer")}
               </button>

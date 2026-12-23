@@ -38,7 +38,7 @@ export default function HeadCoachAuditButton() {
         <ShieldCheck size={13} />
         {isPending ? t("Audit en cours…") : t("Lancer l'audit qualité")}
       </button>
-      {result && <p className="text-[11px] text-(--ep-ink)/40 mt-2">{result}</p>}
+      {result && <p className="text-[11px] text-(--ep-muted) mt-2">{result}</p>}
     </div>
   );
 }

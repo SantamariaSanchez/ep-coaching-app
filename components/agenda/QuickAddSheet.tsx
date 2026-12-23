@@ -185,7 +185,7 @@ export default function QuickAddSheet({
             <Minus size={16} />
           </button>
           <p className="flex items-center gap-1.5 text-2xl font-black tabular-nums text-(--ep-strong)">
-            <Clock size={16} className="text-(--ep-ink)/40" /> {clockLabel(start)}
+            <Clock size={16} className="text-(--ep-muted)" /> {clockLabel(start)}
           </p>
           <button type="button" onClick={() => setStart((s) => s + 15)} aria-label={t("15 min plus tard")} className="w-10 h-10 rounded-full border border-(--ep-line)/35 flex items-center justify-center text-(--ep-ink)/70">
             <Plus size={16} />
@@ -208,7 +208,7 @@ export default function QuickAddSheet({
           <button type="button" onClick={() => setCallOpen((v) => !v)} aria-expanded={callOpen} className="w-full flex items-center gap-2 text-left min-h-9">
             <Phone size={16} style={{ color: "var(--ep-pink)" }} />
             <span className="flex-1 text-[14px] font-black text-(--ep-strong)">{t("Appel")}</span>
-            <span className="text-[11px] font-bold text-(--ep-ink)/45">{t("avec rappel")}</span>
+            <span className="text-[11px] font-bold text-(--ep-muted)">{t("avec rappel")}</span>
           </button>
           {callOpen && (
             <div className="mt-2 space-y-2">
@@ -222,7 +222,7 @@ export default function QuickAddSheet({
               />
               <div className="grid grid-cols-4 gap-1.5">
                 {[15, 30, 45, 60].map((m) => (
-                  <button key={m} type="button" onClick={() => onCreate(callBlock(m), once)} className="h-11 rounded-xl text-sm font-black tabular-nums" style={{ background: m === 30 ? "var(--ep-accent)" : "transparent", color: "var(--ep-strong)", border: m === 30 ? "none" : "1px solid rgba(var(--ep-line-rgb),0.35)" }}>
+                  <button key={m} type="button" onClick={() => onCreate(callBlock(m), once)} className="h-11 rounded-xl text-sm font-black tabular-nums" style={{ background: m === 30 ? "var(--ep-accent)" : "transparent", color: m === 30 ? "var(--ep-on-accent)" : "var(--ep-strong)", border: m === 30 ? "none" : "1px solid rgba(var(--ep-line-rgb),0.35)" }}>
                     {durationLabel(m)}
                   </button>
                 ))}
@@ -248,7 +248,7 @@ export default function QuickAddSheet({
                     {Icon && <Icon size={16} style={{ color: p.color, flexShrink: 0 }} />}
                     <span className="flex-1 min-w-0">
                       <span className="block text-[12.5px] font-black text-(--ep-strong) truncate">{t(p.label)}</span>
-                      <span className="block text-[10.5px] font-semibold text-(--ep-ink)/45">{durationLabel(p.minutes)}</span>
+                      <span className="block text-[11px] font-semibold text-(--ep-muted)">{durationLabel(p.minutes)}</span>
                     </span>
                   </button>
                 );
@@ -273,7 +273,7 @@ export default function QuickAddSheet({
                   >
                     {Icon && <Icon size={13} style={{ color: r.color }} />}
                     <span className="truncate max-w-[150px]">{r.label}</span>
-                    <span className="text-(--ep-ink)/40 font-semibold">{durationLabel(r.minutes)}</span>
+                    <span className="text-(--ep-muted) font-semibold">{durationLabel(r.minutes)}</span>
                   </button>
                 );
               })}
@@ -301,7 +301,7 @@ export default function QuickAddSheet({
                     if (ty.key === "autre") return onMore({ s: start, e: start + (free && free <= 120 ? free : 60) }, once);
                     setType(active ? null : ty.key);
                   }}
-                  className="flex flex-col items-center justify-center gap-1 h-16 rounded-xl border text-[10.5px] font-bold leading-tight text-center px-1 transition-colors"
+                  className="flex flex-col items-center justify-center gap-1 h-16 rounded-xl border text-[11px] font-bold leading-tight text-center px-1 transition-colors"
                   style={{
                     borderColor: active ? "rgba(var(--ep-accent-rgb),0.65)" : "rgba(var(--ep-line-rgb),0.3)",
                     background: active ? "rgba(var(--ep-accent-rgb),0.12)" : "transparent",
@@ -347,7 +347,7 @@ export default function QuickAddSheet({
               {workChoices.map((it, i) => (
                 <Chip key={it.label} active={work === i} onClick={() => setWork(i)}>
                   {it.label}
-                  {it.tasks.length > 0 && <span className="text-(--ep-ink)/40">{it.tasks.length}</span>}
+                  {it.tasks.length > 0 && <span className="text-(--ep-muted)">{it.tasks.length}</span>}
                 </Chip>
               ))}
             </div>
@@ -394,13 +394,13 @@ export default function QuickAddSheet({
                   >
                     {durationLabel(m)}
                     {type === "trajet" && travelSteps(mode, m) > 0 && (
-                      <span className="block text-[9.5px] font-semibold text-(--ep-ink)/45">~{formatSteps(travelSteps(mode, m))} {t("pas")}</span>
+                      <span className="block text-[11px] font-semibold text-(--ep-muted)">~{formatSteps(travelSteps(mode, m))} {t("pas")}</span>
                     )}
                   </button>
                 );
               })}
             </div>
-            <button type="button" onClick={() => { const b = blockFor(type, defaultDuration ?? 60); onMore(b, once); }} className="mt-3 text-[11px] font-bold text-(--ep-ink)/45 underline underline-offset-2">
+            <button type="button" onClick={() => { const b = blockFor(type, defaultDuration ?? 60); onMore(b, once); }} className="mt-3 text-[11px] font-bold text-(--ep-muted) underline underline-offset-2">
               {t("Plus d'options (nom, notes, tâches, rappel)")}
             </button>
           </div>

@@ -25,7 +25,7 @@ function ToolCta({ guideSlug, guideTitle }: { guideSlug: string; guideTitle: str
       >
         <BookOpen size={16} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={1.8} />
         <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)", flex: 1 }}>{guideTitle}</p>
-        <ArrowRight size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }} />
+        <ArrowRight size={14} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
       </Link>
       <Link
         href="/auth/client"
@@ -39,8 +39,8 @@ function ToolCta({ guideSlug, guideTitle }: { guideSlug: string; guideTitle: str
 }
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
-const labelCls = "text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+const labelCls = "text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block";
 
 const ACTIVITY_MULTIPLIERS = [
   { key: "sedentaire", label: "Sédentaire (peu ou pas de sport)", value: 1.2 },
@@ -75,12 +75,12 @@ export default function OutilsView() {
       <div style={{ marginBottom: 24 }}>
         <Link
           href="/ressources"
-          className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 hover:text-(--ep-ink)/60 transition-colors mb-4"
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors mb-4"
         >
           <ArrowLeft size={11} />{" "}{t("Ressources")}
         </Link>
         <h1 className="text-3xl font-black uppercase tracking-tight">{t("Outils gratuits")}</h1>
-        <p className="mt-2 text-sm text-(--ep-ink)/45">
+        <p className="mt-2 text-sm text-(--ep-muted)">
           {t("Deux calculateurs, sans compte.")}
         </p>
       </div>
@@ -89,7 +89,7 @@ export default function OutilsView() {
         <button
           onClick={() => setTab("calories")}
           className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
-            tab === "calories" ? "text-(--ep-accent) border-b-2 border-(--ep-accent)" : "text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+            tab === "calories" ? "text-(--ep-accent) border-b-2 border-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-ink)/70"
           }`}
         >
           <Calculator size={13} />{" "}{t("Calories & macros")}
@@ -97,7 +97,7 @@ export default function OutilsView() {
         <button
           onClick={() => setTab("1rm")}
           className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
-            tab === "1rm" ? "text-(--ep-accent) border-b-2 border-(--ep-accent)" : "text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+            tab === "1rm" ? "text-(--ep-accent) border-b-2 border-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-ink)/70"
           }`}
         >
           <Dumbbell size={13} />{" "}{t("Charge maximale (1RM)")}
@@ -150,7 +150,7 @@ function CaloriesCalculator() {
         <button
           onClick={() => setGender("Femme")}
           className={`py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border transition-colors ${
-            gender === "Femme" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+            gender === "Femme" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
           }`}
         >
           {t("Femme")}
@@ -158,7 +158,7 @@ function CaloriesCalculator() {
         <button
           onClick={() => setGender("Homme")}
           className={`py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border transition-colors ${
-            gender === "Homme" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+            gender === "Homme" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
           }`}
         >
           {t("Homme")}
@@ -189,7 +189,7 @@ function CaloriesCalculator() {
         </Select>
       </div>
 
-      <label className="flex items-start gap-2.5 cursor-pointer text-[11.5px] text-(--ep-ink)/55 leading-snug">
+      <label className="flex items-start gap-2.5 cursor-pointer text-[11.5px] text-(--ep-muted) leading-snug">
         <input
           type="checkbox"
           checked={eatingFlag}
@@ -208,11 +208,11 @@ function CaloriesCalculator() {
 
       {result && (
         <div className="ep-card" style={{ padding: 20, marginTop: 4 }}>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">
             {t("Maintenance estimée")}
           </p>
           <p className="text-3xl font-black text-(--ep-strong) mb-4">
-            {result.tdee} <span className="text-sm font-normal text-(--ep-ink)/40">{t("kcal / jour")}</span>
+            {result.tdee} <span className="text-sm font-normal text-(--ep-muted)">{t("kcal / jour")}</span>
           </p>
           <div className="grid grid-cols-3 gap-3 pt-3 border-t border-(--ep-line)/15">
             {[
@@ -222,11 +222,11 @@ function CaloriesCalculator() {
             ].map((m) => (
               <div key={m.label} className="text-center">
                 <p className="text-lg font-black" style={{ color: m.color }}>{m.value}g</p>
-                <p className="text-[9px] uppercase tracking-widest text-(--ep-ink)/30 mt-0.5">{m.label}</p>
+                <p className="text-[11px] uppercase tracking-widest text-(--ep-muted) mt-0.5">{m.label}</p>
               </div>
             ))}
           </div>
-          <p className="text-[10.5px] text-(--ep-ink)/30 mt-4 leading-relaxed">
+          <p className="text-[11px] text-(--ep-muted) mt-4 leading-relaxed">
             {t("Estimation de ta maintenance. Pour prendre du muscle, ajoute environ 5 à 10 % ; pour perdre du gras, retire environ 10 à 20 %. Ensuite, on ajuste sur ton poids réel.")}
           </p>
           <ToolCta guideSlug="guide-macros" guideTitle="Le guide des macros sans prise de tête" />
@@ -274,28 +274,28 @@ function OneRepMaxCalculator() {
 
       {result && (
         <div className="ep-card" style={{ padding: 20, marginTop: 4 }}>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">
             {t("Charge maximale estimée (1RM)")}
           </p>
           <p className="text-3xl font-black text-(--ep-strong) mb-4">
-            {result.oneRm} <span className="text-sm font-normal text-(--ep-ink)/40">{t("kg")}</span>
+            {result.oneRm} <span className="text-sm font-normal text-(--ep-muted)">{t("kg")}</span>
           </p>
           {percentages.length > 0 && (
             <div className="pt-3 border-t border-(--ep-line)/15">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/25 mb-2">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
                 {t("Zones de travail")}
               </p>
               <div className="grid grid-cols-3 gap-2">
                 {percentages.map((p) => (
                   <div key={p.pct} className="bg-(--ep-shade)/20 rounded-lg py-2 text-center">
                     <p className="text-sm font-black text-(--ep-strong)">{p.kg}{t("kg")}</p>
-                    <p className="text-[9px] text-(--ep-ink)/30">{p.pct}%</p>
+                    <p className="text-[11px] text-(--ep-muted)">{p.pct}%</p>
                   </div>
                 ))}
               </div>
             </div>
           )}
-          <p className="text-[10.5px] text-(--ep-ink)/30 mt-4 leading-relaxed">
+          <p className="text-[11px] text-(--ep-muted) mt-4 leading-relaxed">
             {t("Formule d'Epley, fiable jusqu'à 10-12 répétitions. Au delà, l'estimation devient moins précise.")}
           </p>
           <ToolCta guideSlug="checklist-bases-avant-ajouter-poids" guideTitle="Les bases à maîtriser avant d'ajouter du poids sur la barre" />

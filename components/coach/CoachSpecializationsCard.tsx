@@ -48,14 +48,14 @@ export default function CoachSpecializationsCard({
 
   return (
     <div className="mt-8">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         {t("Annuaire public")}
       </p>
       <h2 className="text-xl font-black uppercase tracking-tight mb-4">{t("Spécialisations")}</h2>
       <div className="ep-card" style={{ padding: "16px 20px" }}>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 14 }}>
           <Tags size={18} style={{ color: "var(--ep-accent)", flexShrink: 0, marginTop: 1 }} />
-          <p style={{ margin: 0, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)", lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.5 }}>
             {t("Sert à te trouver dans l'annuaire. Rien coché = généraliste.")}
             {saved && (
               <span style={{ color: "var(--ep-ok)", fontWeight: 700, marginLeft: 8, display: "inline-flex", alignItems: "center", gap: 3 }}>
@@ -81,7 +81,7 @@ export default function CoachSpecializationsCard({
                   cursor: "pointer",
                   border: active ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
                   background: active ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-shade-rgb),0.25)",
-                  color: active ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.55)",
+                  color: active ? "var(--ep-ink)" : "var(--ep-muted)",
                   transition: "background 0.15s ease, border-color 0.15s ease",
                 }}
               >

@@ -275,7 +275,7 @@ export default function CommandPalette({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", borderBottom: "1px solid rgba(var(--ep-line-rgb),0.2)" }}>
-          <Search size={16} style={{ color: "rgba(var(--ep-ink-rgb),0.35)", flexShrink: 0 }} />
+          <Search size={16} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
           <input
             ref={inputRef}
             value={query}
@@ -288,7 +288,7 @@ export default function CommandPalette({
           <button
             onClick={() => setOpen(false)}
             aria-label={tr("Fermer")}
-            style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(var(--ep-ink-rgb),0.3)", padding: 2, display: "flex" }}
+            style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ep-muted)", padding: 2, display: "flex" }}
           >
             <X size={16} />
           </button>
@@ -301,13 +301,13 @@ export default function CommandPalette({
               onClick={() => go(a.href)}
               style={{ display: "block", width: "100%", textAlign: "left", padding: "12px 14px", marginBottom: 6, borderRadius: 10, border: "1px solid rgba(var(--ep-accent-rgb),0.35)", background: "var(--ep-s1)", cursor: "pointer", color: "var(--ep-ink)" }}
             >
-              <span style={{ display: "block", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.5)" }}>{a.title}</span>
+              <span style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{a.title}</span>
               <span style={{ display: "block", fontSize: 17, fontWeight: 900, marginTop: 2 }}>{a.value}</span>
               {a.detail && <span style={{ display: "block", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.6)", marginTop: 2 }}>{a.detail}</span>}
             </button>
           ))}
           {results.length === 0 && shownAnswers.length === 0 && (
-            <p style={{ padding: "20px 14px", fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.35)", textAlign: "center", margin: 0 }}>
+            <p style={{ padding: "20px 14px", fontSize: 12.5, color: "var(--ep-muted)", textAlign: "center", margin: 0 }}>
               {loadingClients ? tr("Chargement des clients...") : tr("Aucun résultat")}
             </p>
           )}
@@ -325,14 +325,14 @@ export default function CommandPalette({
               }}
             >
               <span>{r.label}</span>
-              <span style={{ fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.3)", textTransform: "uppercase", letterSpacing: "0.04em", flexShrink: 0, marginLeft: 10 }}>
+              <span style={{ fontSize: 11, color: "var(--ep-muted)", textTransform: "uppercase", letterSpacing: "0.04em", flexShrink: 0, marginLeft: 10 }}>
                 {r.sub}
               </span>
             </button>
           ))}
         </div>
 
-        <div style={{ display: "flex", gap: 14, padding: "8px 14px", borderTop: "1px solid rgba(var(--ep-line-rgb),0.2)", fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.25)" }}>
+        <div style={{ display: "flex", gap: 14, padding: "8px 14px", borderTop: "1px solid rgba(var(--ep-line-rgb),0.2)", fontSize: 11, color: "var(--ep-muted)" }}>
           <span>{tr("↑↓ naviguer")}</span>
           <span>{tr("↵ ouvrir")}</span>
           <span>{tr("esc fermer")}</span>

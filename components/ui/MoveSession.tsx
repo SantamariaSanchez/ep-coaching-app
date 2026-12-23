@@ -93,13 +93,13 @@ export default function MoveSession({
           <div className="relative w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-(--ep-line)/30 bg-(--ep-s1) p-4 pb-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-widest text-(--ep-accent)">{t("Décaler la séance")}</p>
+                <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-accent)">{t("Décaler la séance")}</p>
                 <h3 className="text-lg font-black uppercase tracking-tight text-(--ep-strong) truncate">{me.label}</h3>
-                <p className="text-[12px] text-(--ep-ink)/55">
+                <p className="text-[12px] text-(--ep-muted)">
                   {me.weekday ? `${t("Prévue")} ${t(WEEKDAY_LONG[me.weekday]).toLowerCase()}` : t("Pas de jour fixe")}
                 </p>
               </div>
-              <button type="button" onClick={close} aria-label={t("Fermer")} className="min-h-11 min-w-11 flex items-center justify-center text-(--ep-ink)/50">
+              <button type="button" onClick={close} aria-label={t("Fermer")} className="min-h-11 min-w-11 flex items-center justify-center text-(--ep-muted)">
                 <X size={18} />
               </button>
             </div>
@@ -121,14 +121,14 @@ export default function MoveSession({
                   }}
                   aria-pressed={scope === key}
                   className={`min-h-11 rounded-xl border text-[12px] font-black ${
-                    scope === key ? "border-(--ep-accent)/60 bg-(--ep-accent)/15 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-ink)/55"
+                    scope === key ? "border-(--ep-accent)/60 bg-(--ep-accent)/15 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-muted)"
                   }`}
                 >
                   {label}
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-[11px] leading-snug text-(--ep-ink)/50">
+            <p className="mt-1.5 text-[11px] leading-snug text-(--ep-muted)">
               {scope === "week" ? t("Seule cette semaine change, ton programme habituel reste le même.") : t("Ton programme habituel change, toutes les semaines.")}
             </p>
 
@@ -158,7 +158,7 @@ export default function MoveSession({
                     } ${past ? "opacity-30" : ""}`}
                   >
                     <span className="text-[11px] font-black uppercase">{t(WEEKDAY_SHORT[wd])}</span>
-                    <span className="w-full truncate text-center text-[9px] font-bold leading-tight text-(--ep-ink)/55">
+                    <span className="w-full truncate text-center text-[11px] font-bold leading-tight text-(--ep-muted)">
                       {current ? t("Ici") : occ ? occ.label : " "}
                     </span>
                   </button>

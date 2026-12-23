@@ -600,7 +600,7 @@ function WarmupStep({
       {/* Timer : gros chrono façon Strava, zone idéale 5 à 15 min dessinée
           sur la barre (10/12/2026). */}
       <div className="mb-6">
-        <p className="text-[13px] font-semibold text-(--ep-ink)/55">
+        <p className="text-[13px] font-semibold text-(--ep-muted)">
           {tr("Échauffement :")}{" "}{dayLabel}
         </p>
         <div className="flex items-end justify-between gap-3 mt-1 mb-3">
@@ -634,16 +634,16 @@ function WarmupStep({
           />
         </div>
         <div className="relative mt-1.5 h-4 text-[11px]">
-          <span className="absolute left-0 text-(--ep-ink)/35">{tr("0 min")}</span>
+          <span className="absolute left-0 text-(--ep-muted)">{tr("0 min")}</span>
           <span className="absolute font-semibold text-(--ep-ink)/60" style={{ left: "33.33%", transform: "translateX(-50%)" }}>{tr("5 min")}</span>
-          <span className="absolute right-0 text-(--ep-ink)/35">{tr("15 min")}</span>
+          <span className="absolute right-0 text-(--ep-muted)">{tr("15 min")}</span>
         </div>
       </div>
 
       {/* Status message */}
       {!canValidate && (
         <div className="flex items-start gap-2 mb-5">
-          <AlertCircle size={15} className="text-(--ep-ink)/45 flex-shrink-0 mt-px" />
+          <AlertCircle size={15} className="text-(--ep-muted) flex-shrink-0 mt-px" />
           <p className="text-[13px] leading-snug text-(--ep-ink)/60">
             {tr("Minimum 5 minutes d'échauffement requis pour préparer tes articulations")}
           </p>
@@ -689,7 +689,7 @@ function WarmupStep({
           poids de travail connu pour chaque mouvement. */}
       {movementPreps.length > 0 && (
         <div className="mb-5">
-          <p className="text-[13px] font-semibold text-(--ep-ink)/55 mb-2">
+          <p className="text-[13px] font-semibold text-(--ep-muted) mb-2">
             {tr("Montée sur tes mouvements du jour")}
           </p>
           <div className="space-y-2">
@@ -700,7 +700,7 @@ function WarmupStep({
                   {mp.ramps.map((r, i) => (
                     <span
                       key={i}
-                      className="text-[10px] font-semibold text-(--ep-ink)/55 bg-(--ep-s2) border border-(--ep-line)/15 rounded-full px-2.5 py-1"
+                      className="text-[11px] font-semibold text-(--ep-muted) bg-(--ep-s2) border border-(--ep-line)/15 rounded-full px-2.5 py-1"
                     >
                       {r.weightKg != null ? `${r.weightKg}kg × ${r.reps}` : r.reps}
                     </span>
@@ -714,7 +714,7 @@ function WarmupStep({
 
       {/* Exercises list — suggestions éditables : retire ce que tu ne veux
           pas, ajoute les tiens. */}
-      <p className="text-[13px] font-semibold text-(--ep-ink)/55 mb-2">
+      <p className="text-[13px] font-semibold text-(--ep-muted) mb-2">
         {tr("Suggestions, modifie librement")}
       </p>
       <div className="space-y-2 mb-3">
@@ -725,7 +725,7 @@ function WarmupStep({
           >
             <div className="flex-1">
               <p className="text-sm font-semibold text-(--ep-strong)">{ex.name}</p>
-              {ex.sets && <p className="text-[12.5px] text-(--ep-ink)/50 mt-0.5">{ex.sets}</p>}
+              {ex.sets && <p className="text-[12.5px] text-(--ep-muted) mt-0.5">{ex.sets}</p>}
             </div>
             <span className="text-[12px] font-medium px-2.5 py-0.5 rounded-full bg-(--ep-ink)/6 text-(--ep-ink)/60">
               {ex.equipment}
@@ -733,14 +733,14 @@ function WarmupStep({
             <button
               onClick={() => removeExercise(i)}
               aria-label={tr("Retirer")}
-              className="-mr-2 h-11 w-11 flex items-center justify-center text-(--ep-ink)/35 hover:text-(--ep-bad) transition-colors flex-shrink-0"
+              className="-mr-2 h-11 w-11 flex items-center justify-center text-(--ep-muted) hover:text-(--ep-bad) transition-colors flex-shrink-0"
             >
               <X size={14} />
             </button>
           </div>
         ))}
         {exercises.length === 0 && (
-          <p className="text-xs text-(--ep-ink)/25 italic text-center py-3">
+          <p className="text-xs text-(--ep-muted) italic text-center py-3">
             {tr("Aucun exercice. Ajoute le tien ci-dessous.")}
           </p>
         )}
@@ -753,7 +753,7 @@ function WarmupStep({
           onChange={(e) => setCustomName(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustomExercise(); } }}
           placeholder={tr("Ajouter ton propre exercice…")} aria-label={tr("Ajouter ton propre exercice…")}
-          className="flex-1 bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/20 focus:outline-none focus:border-(--ep-accent)/50"
+          className="flex-1 bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50"
         />
         <button
           onClick={addCustomExercise}
@@ -772,7 +772,7 @@ function WarmupStep({
         className={`w-full py-4 rounded-xl text-sm font-black uppercase tracking-widest transition-all ${
           canValidate
             ? "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent)"
-            : "bg-(--ep-line)/20 text-(--ep-ink)/20 cursor-not-allowed"
+            : "bg-(--ep-line)/20 text-(--ep-muted) cursor-not-allowed"
         }`}
       >
         {canValidate ? tr("Valider l'échauffement → Commencer") : `Encore ${formatTime(300 - elapsed)}`}
@@ -780,7 +780,7 @@ function WarmupStep({
 
       <button
         onClick={onCancel}
-        className="w-full mt-3 min-h-11 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/45 hover:text-(--ep-bad) transition-colors"
+        className="w-full mt-3 min-h-11 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-bad) transition-colors"
       >
         {tr("Annuler la séance")}
       </button>
@@ -803,7 +803,7 @@ function SliderInput({
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
+        <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
           {label}
         </label>
         <span className="text-sm font-black text-(--ep-accent)">{value}/5</span>
@@ -817,7 +817,7 @@ function SliderInput({
         aria-label={label}
         className="w-full accent-(--ep-accent)"
       />
-      <div className="flex justify-between text-[8px] text-(--ep-ink)/25">
+      <div className="flex justify-between text-[11px] text-(--ep-muted)">
         <span>{tr("Faible")}</span>
         <span>{tr("Excellent")}</span>
       </div>
@@ -1849,7 +1849,7 @@ export default function SessionView({
         {loadFailed ? (
           <>
             <p className="text-(--ep-ink)/60 text-sm mb-1">{tr("Impossible de charger la séance.")}</p>
-            <p className="text-(--ep-ink)/35 text-xs mb-4">
+            <p className="text-(--ep-muted) text-xs mb-4">
               {tr("Vérifie ta connexion : tes séries déjà validées sont enregistrées.")}
             </p>
             <button
@@ -1862,7 +1862,7 @@ export default function SessionView({
             </button>
           </>
         ) : (
-          <p className="text-(--ep-ink)/40">{tr("Séance introuvable")}</p>
+          <p className="text-(--ep-muted)">{tr("Séance introuvable")}</p>
         )}
       </div>
     );
@@ -1953,7 +1953,7 @@ export default function SessionView({
             {tr("Récap de séance")}
           </p>
           <h1 style={{ fontFamily: "var(--font-montserrat), Montserrat, sans-serif", fontWeight: 900, fontStyle: "italic", fontSize: 30, lineHeight: 1.05, letterSpacing: "-0.035em", color: "var(--ep-strong)" }}>{session.day_label}</h1>
-          <p className="text-xs text-(--ep-ink)/35 mt-1">
+          <p className="text-xs text-(--ep-muted) mt-1">
             {/* Séance passée : SA date et SA durée enregistrée. Avant, le
                 récap d'une séance terminée affichait la date du jour et
                 "00:00" (le chrono de séance ne tourne que pendant
@@ -1985,7 +1985,7 @@ export default function SessionView({
             >
               <Icon size={16} style={{ color }} strokeWidth={2.2} />
               <p className="tabular-nums text-(--ep-strong)" style={{ fontFamily: "var(--font-montserrat), Montserrat, sans-serif", fontWeight: 900, fontStyle: "italic", fontSize: 24, letterSpacing: "-0.03em", lineHeight: 1.1 }}>{value}</p>
-              <p className="text-[11.5px] font-semibold text-(--ep-ink)/50">
+              <p className="text-[11.5px] font-semibold text-(--ep-muted)">
                 {label}
               </p>
             </div>
@@ -2017,7 +2017,7 @@ export default function SessionView({
                 publier à sa place : partager reste son choix. */}
             <a
               href={`${communityBasePath}/communaute/victoires?share=${encodeURIComponent(buildPRShareText(sessionPRs))}`}
-              className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest bg-(--ep-gold)/15 hover:bg-(--ep-gold)/25 text-(--ep-gold) px-3 min-h-11 rounded-lg border border-(--ep-gold)/35 transition-colors"
+              className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest bg-(--ep-gold)/15 hover:bg-(--ep-gold)/25 text-(--ep-gold) px-3 min-h-11 rounded-lg border border-(--ep-gold)/35 transition-colors"
             >
               <Trophy size={11} />{" "}{tr("Partager en Victoire")}
             </a>
@@ -2026,7 +2026,7 @@ export default function SessionView({
 
         {/* Feeling sliders */}
         <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-5 space-y-5">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
             {tr("Ressenti global")}
           </p>
           {!session.is_completed && (
@@ -2035,7 +2035,7 @@ export default function SessionView({
               <SliderInput label={tr("Pump")} value={pump} onChange={setPump} />
               <SliderInput label={tr("Feeling global")} value={feeling} onChange={setFeeling} />
               <div>
-                <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 block mb-1.5">
+                <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1.5">
                   {tr("Notes libres")}
                 </label>
                 <textarea
@@ -2043,7 +2043,7 @@ export default function SessionView({
                   onChange={(e) => setSessionNotes(e.target.value)}
                   placeholder={tr("Observations, fatigue particulière, douleurs...")} aria-label={tr("Observations, fatigue particulière, douleurs...")}
                   rows={3}
-                  className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/20 focus:outline-none focus:border-(--ep-accent)/50 resize-none"
+                  className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50 resize-none"
                 />
               </div>
             </>
@@ -2052,15 +2052,15 @@ export default function SessionView({
             <div className="flex gap-4">
               <div className="text-center">
                 <p className="text-2xl font-black text-(--ep-strong)">{session.energy_level ?? "···"}</p>
-                <p className="text-[9px] text-(--ep-ink)/30 uppercase tracking-wider">{tr("Énergie")}</p>
+                <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider">{tr("Énergie")}</p>
               </div>
               <div className="text-center">
                 <p className="text-2xl font-black text-(--ep-strong)">{session.pump ?? "···"}</p>
-                <p className="text-[9px] text-(--ep-ink)/30 uppercase tracking-wider">{tr("Pump")}</p>
+                <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider">{tr("Pump")}</p>
               </div>
               <div className="text-center">
                 <p className="text-2xl font-black text-(--ep-strong)">{session.general_feeling ?? "···"}</p>
-                <p className="text-[9px] text-(--ep-ink)/30 uppercase tracking-wider">{tr("Feeling")}</p>
+                <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider">{tr("Feeling")}</p>
               </div>
             </div>
           )}
@@ -2068,7 +2068,7 @@ export default function SessionView({
               nulle part dans le récap. */}
           {session.is_completed && session.notes && (
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                 {tr("Notes libres")}
               </p>
               <p className="text-sm text-(--ep-ink)/70 leading-relaxed whitespace-pre-wrap break-words">
@@ -2085,7 +2085,7 @@ export default function SessionView({
             relire avant de sauvegarder. */}
         {recapBreakdownSets.length > 0 && (
           <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-5">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
               {tr("Détail des séries")}
             </p>
             <SessionSetsBreakdown
@@ -2124,7 +2124,7 @@ export default function SessionView({
             <button
               onClick={handleCancelSession}
               disabled={saving || canceling}
-              className="w-full mt-3 min-h-11 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/45 hover:text-(--ep-bad) transition-colors disabled:opacity-50"
+              className="w-full mt-3 min-h-11 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-bad) transition-colors disabled:opacity-50"
             >
               {canceling ? tr("Annulation…") : tr("Annuler la séance (rien ne sera enregistré)")}
             </button>
@@ -2144,7 +2144,7 @@ export default function SessionView({
             <button
               onClick={handleReopenSession}
               disabled={reopening}
-              className="w-full py-3 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/35 hover:text-(--ep-warn) border border-(--ep-line)/25 hover:border-(--ep-warn)/40 rounded-xl transition-colors disabled:opacity-50"
+              className="w-full py-3 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-warn) border border-(--ep-line)/25 hover:border-(--ep-warn)/40 rounded-xl transition-colors disabled:opacity-50"
             >
               {reopening ? (
                 <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -2241,7 +2241,7 @@ export default function SessionView({
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-black uppercase tracking-tight text-(--ep-strong) truncate leading-5">{session.day_label}</p>
-              <p className="text-[11px] text-(--ep-ink)/55 tabular-nums leading-4 truncate">
+              <p className="text-[11px] text-(--ep-muted) tabular-nums leading-4 truncate">
                 {doneSetsAll}/{totalSetsAll} {tr("séries")}
                 {avgRIR != null ? ` · ${tr("RIR moy.")} ${Math.round(avgRIR * 10) / 10}` : ""}
               </p>
@@ -2325,7 +2325,7 @@ export default function SessionView({
             dans la séance ça sert à rien, c'est avant d'aller à la salle ». */}
         {exercises.length === 0 && (
           <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-2xl px-5 py-8 text-center">
-            <p className="text-sm text-(--ep-ink)/50">{tr("Séance libre, ajoute tes exercices ci-dessous")}</p>
+            <p className="text-sm text-(--ep-muted)">{tr("Séance libre, ajoute tes exercices ci-dessous")}</p>
           </div>
         )}
 
@@ -2337,9 +2337,9 @@ export default function SessionView({
               key={`ss-${exercises[bl[0]].key}`}
               className="rounded-2xl border border-dashed border-(--ep-accent)/35 p-1.5 space-y-1.5"
             >
-              <p className="px-1.5 pt-0.5 text-[10px] font-black uppercase tracking-widest text-(--ep-accent)">
+              <p className="px-1.5 pt-0.5 text-[11px] font-black uppercase tracking-widest text-(--ep-accent)">
                 {bl.length > 2 ? tr("Circuit") : tr("Superset")} {letter}
-                <span className="ml-1.5 normal-case tracking-normal font-bold text-(--ep-ink)/45">
+                <span className="ml-1.5 normal-case tracking-normal font-bold text-(--ep-muted)">
                   {tr("enchaîne sans repos, repos après le dernier")}
                 </span>
               </p>
@@ -2369,7 +2369,7 @@ export default function SessionView({
               {allSetsDone ? tr("Terminer la séance") : tr("Terminer la séance maintenant")}
             </button>
             {!allSetsDone && totalSetsAll > 0 && (
-              <p className="text-center text-[11px] text-(--ep-ink)/45">
+              <p className="text-center text-[11px] text-(--ep-muted)">
                 {totalSetsAll - doneSetsAll}{" "}
                 {totalSetsAll - doneSetsAll > 1 ? tr("séries pas encore faites") : tr("série pas encore faite")}
               </p>

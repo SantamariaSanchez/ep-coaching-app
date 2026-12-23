@@ -6,7 +6,7 @@ import { Plus, Pill, X, RotateCcw, Trash2 } from "lucide-react";
 import type { ClientSupplement } from "@/utils/supplements";
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
 
 const TIMING_SUGGESTIONS = [
   "Matin",
@@ -83,19 +83,19 @@ export default function SupplementsSection({
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-2">
           <Pill size={14} className="text-(--ep-accent)" />
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {tr("Compléments alimentaires")}
           </p>
         </div>
         <button
           onClick={() => setShowForm((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
         >
           {showForm ? <X size={12} /> : <Plus size={12} />}
           {showForm ? tr("Fermer") : isCoachView ? tr("Suggérer") : tr("Ajouter")}
         </button>
       </div>
-      <p className="text-[10px] text-(--ep-ink)/25 mb-4">
+      <p className="text-[11px] text-(--ep-muted) mb-4">
         {isCoachView
           ? tr("Liste des compléments de ce client. Ajoute une suggestion, il la verra dans son espace nutrition.")
           : tr("Ta liste de compléments : nom, dosage, moment de prise. Ton coach peut aussi t'en suggérer.")}
@@ -150,7 +150,7 @@ export default function SupplementsSection({
       )}
 
       {supplements.length === 0 && !showForm ? (
-        <p className="text-xs text-(--ep-ink)/25 text-center py-4">
+        <p className="text-xs text-(--ep-muted) text-center py-4">
           {isCoachView ? tr("Aucun complément renseigné pour ce client.") : tr("Aucun complément renseigné pour l'instant.")}
         </p>
       ) : (
@@ -167,27 +167,27 @@ export default function SupplementsSection({
               <div className="min-w-0">
                 <p className="text-sm font-bold text-(--ep-strong) truncate">
                   {s.name}
-                  {s.dosage && <span className="text-(--ep-ink)/40 font-normal"> · {s.dosage}</span>}
+                  {s.dosage && <span className="text-(--ep-muted) font-normal"> · {s.dosage}</span>}
                 </p>
-                <p className="text-[10px] text-(--ep-ink)/35 mt-0.5">
+                <p className="text-[11px] text-(--ep-muted) mt-0.5">
                   {s.timing && <span>{s.timing}</span>}
                   {s.suggested_by && (
-                    <span className="text-amber-400/70">
+                    <span className="text-amber-400">
                       {s.timing ? " · " : ""}{tr("Suggéré par")}{" "}{s.suggested_by_name ?? tr("ton coach")}
                     </span>
                   )}
                 </p>
-                {s.notes && <p className="text-[10px] text-(--ep-ink)/25 mt-1">{s.notes}</p>}
+                {s.notes && <p className="text-[11px] text-(--ep-muted) mt-1">{s.notes}</p>}
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
                 <button
                   onClick={() => handleToggle(s)}
                   disabled={busyId === s.id}
                   title={s.status === "active" ? tr("Arrêter") : tr("Reprendre")} aria-label={s.status === "active" ? tr("Arrêter") : tr("Reprendre")}
-                  className={`text-[9px] font-bold uppercase tracking-widest transition-colors disabled:opacity-30 ${
+                  className={`text-[11px] font-bold uppercase tracking-widest transition-colors disabled:opacity-30 ${
                     s.status === "active"
-                      ? "text-(--ep-ink)/30 hover:text-amber-400"
-                      : "text-(--ep-ink)/30 hover:text-green-400"
+                      ? "text-(--ep-muted) hover:text-amber-400"
+                      : "text-(--ep-muted) hover:text-green-400"
                   }`}
                 >
                   {s.status === "active" ? tr("Arrêter") : <RotateCcw size={12} />}
@@ -196,7 +196,7 @@ export default function SupplementsSection({
                   onClick={() => handleDelete(s.id)}
                   disabled={busyId === s.id}
                   aria-label={`Supprimer ${s.name}`}
-                  className="text-(--ep-ink)/20 hover:text-red-400 transition-colors disabled:opacity-30"
+                  className="text-(--ep-muted) hover:text-red-400 transition-colors disabled:opacity-30"
                 >
                   <Trash2 size={12} strokeWidth={1.8} />
                 </button>

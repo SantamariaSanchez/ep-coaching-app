@@ -17,7 +17,7 @@ import { safeAction } from "@/lib/safe-action";
 const STATUS_META: Record<RoleStatus, { label: string; color: string }> = {
   a_pourvoir: { label: "Poste ouvert", color: "var(--ep-ok)" },
   en_recrutement: { label: "En cours de recrutement", color: "var(--ep-warn)" },
-  pourvu: { label: "Poste pourvu", color: "rgba(var(--ep-ink-rgb),0.35)" },
+  pourvu: { label: "Poste pourvu", color: "var(--ep-muted)" },
 };
 
 function ApplyForm({ roleKey, roleTitle }: { roleKey: string; roleTitle: string }) {
@@ -109,28 +109,28 @@ function ApplyForm({ roleKey, roleTitle }: { roleKey: string; roleTitle: string 
         value={fullName}
         onChange={(e) => setFullName(e.target.value)}
         placeholder="Nom complet" aria-label="Nom complet"
-        className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60"
+        className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60"
       />
       <input
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         type="email"
         placeholder="Email" aria-label="Email"
-        className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60"
+        className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60"
       />
       <input
         value={phone}
         onChange={(e) => setPhone(e.target.value)}
         type="tel"
         placeholder="Téléphone (optionnel)" aria-label="Téléphone (optionnel)"
-        className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60"
+        className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60"
       />
 
       {/* Qualification (2026-09-08) : ce qui distingue une candidature
           alignée d'un formulaire rempli au hasard, avant même le premier
           échange. */}
       <div className="pt-1 pb-0.5">
-        <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
           Quelques questions, pour de vrai
         </p>
       </div>
@@ -138,7 +138,7 @@ function ApplyForm({ roleKey, roleTitle }: { roleKey: string; roleTitle: string 
         <div key={q.key}>
           <label className="block text-[11px] font-semibold text-(--ep-ink)/60 mb-1">
             {q.label}
-            {!q.required && <span className="text-(--ep-ink)/25"> (optionnel)</span>}
+            {!q.required && <span className="text-(--ep-muted)"> (optionnel)</span>}
           </label>
           <textarea
             value={answers[q.key] ?? ""}
@@ -146,7 +146,7 @@ function ApplyForm({ roleKey, roleTitle }: { roleKey: string; roleTitle: string 
             placeholder={q.placeholder}
             aria-label={q.label}
             rows={q.key === "motivation" ? 3 : 2}
-            className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 resize-none"
+            className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 resize-none"
           />
         </div>
       ))}
@@ -162,7 +162,7 @@ function ApplyForm({ roleKey, roleTitle }: { roleKey: string; roleTitle: string 
           className="flex items-center gap-2 w-full bg-(--ep-s2) border border-dashed border-(--ep-line)/40 rounded-lg px-3 py-3 text-sm cursor-pointer hover:border-(--ep-accent)/60"
         >
           <FileUp size={15} className="text-(--ep-accent) flex-shrink-0" />
-          <span className={cv ? "text-(--ep-strong) truncate" : "text-(--ep-ink)/35"}>{cv ? cv.name : "Choisir mon CV en PDF"}</span>
+          <span className={cv ? "text-(--ep-strong) truncate" : "text-(--ep-muted)"}>{cv ? cv.name : "Choisir mon CV en PDF"}</span>
         </label>
         <input
           id={`cv-${roleKey}`}
@@ -203,19 +203,19 @@ function RoleCardPublic({
       <div className="flex items-start justify-between gap-3 mb-2">
         <h3 className="text-sm font-bold text-(--ep-strong)">{role.title}</h3>
         <span
-          className="flex-shrink-0 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest px-2 py-1 rounded-full"
+          className="flex-shrink-0 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-2 py-1 rounded-full"
           style={{ color: meta.color, border: `1px solid ${withAlpha(meta.color, "44")}` }}
         >
           <Circle size={6} fill={meta.color} stroke="none" />
           {meta.label}
         </span>
       </div>
-      <p className="text-[12px] text-(--ep-ink)/45 leading-relaxed mb-2.5">{role.mission}</p>
+      <p className="text-[12px] text-(--ep-muted) leading-relaxed mb-2.5">{role.mission}</p>
       <div className="flex flex-wrap gap-1.5 mb-3">
         {role.levels.map((l) => (
           <span
             key={l}
-            className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/40 border border-(--ep-line)/25 rounded-full px-2 py-0.5"
+            className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) border border-(--ep-line)/25 rounded-full px-2 py-0.5"
           >
             {l}
           </span>
@@ -232,7 +232,7 @@ function RoleCardPublic({
       >
         <div className="flex items-center gap-1.5 mb-1.5">
           <Wallet size={11} style={{ color: "var(--ep-gold)" }} />
-          <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: "var(--ep-gold)" }}>
+          <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: "var(--ep-gold)" }}>
             Rémunération
           </span>
         </div>
@@ -259,15 +259,15 @@ function RoleCardPublic({
       {role.nonNegotiable.length > 0 && (
         <div className="mb-3">
           <div className="flex items-center gap-1.5 mb-1.5">
-            <ShieldCheck size={11} className="text-(--ep-ink)/35" />
-            <span className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
+            <ShieldCheck size={11} className="text-(--ep-muted)" />
+            <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
               Non négociable
             </span>
           </div>
           <ul className="space-y-1">
             {role.nonNegotiable.map((n) => (
-              <li key={n} className="text-[11px] text-(--ep-ink)/55 leading-relaxed pl-3 relative">
-                <span className="absolute left-0" style={{ color: "var(--ep-line)" }}>·</span>
+              <li key={n} className="text-[11px] text-(--ep-muted) leading-relaxed pl-3 relative">
+                <span className="absolute left-0" style={{ color: "var(--ep-muted)" }}>·</span>
                 {n}
               </li>
             ))}
@@ -288,7 +288,7 @@ function RoleCardPublic({
           {open && <ApplyForm roleKey={role.key} roleTitle={role.title} />}
         </>
       ) : (
-        <p className="text-[11px] text-(--ep-ink)/30 italic">
+        <p className="text-[11px] text-(--ep-muted) italic">
           Poste actuellement pourvu, reviens vérifier plus tard.
         </p>
       )}
@@ -321,11 +321,11 @@ function PoleSection({
         <div className="flex items-center gap-2.5">
           <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: pole.color }} />
           <span className="text-sm font-bold text-(--ep-strong)">{pole.name}</span>
-          <span className="text-[10px] text-(--ep-ink)/30 font-semibold">
+          <span className="text-[11px] text-(--ep-muted) font-semibold">
             {openCount} poste{openCount > 1 ? "s" : ""} ouvert{openCount > 1 ? "s" : ""}
           </span>
         </div>
-        <ChevronDown size={16} className={`text-(--ep-ink)/30 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown size={16} className={`text-(--ep-muted) transition-transform ${open ? "rotate-180" : ""}`} />
       </div>
       {open && (
         <div className="px-4 pb-4 space-y-2.5">

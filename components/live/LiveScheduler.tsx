@@ -10,7 +10,7 @@ import type { CreateLiveEventInput } from "@/app/dashboard/coach/live/actions";
 import { parisWallClockToIso } from "@/lib/live-time";
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
 
 const TYPE_ORDER: LiveType[] = [
   "1to1", "audit", "checkin_hebdo", "acces_direct", "atelier", "webinaire", "qna",
@@ -123,7 +123,7 @@ export default function LiveScheduler({
   if (step === 0 || !type) {
     return (
       <div className="mb-6">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
           {tr("Programmer un live · étape 1 sur 3 : quel format ?")}
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
@@ -155,10 +155,10 @@ export default function LiveScheduler({
                   <p style={{ margin: 0, fontSize: 12, fontWeight: 800, color: "var(--ep-ink)" }}>
                     {LIVE_TYPE_LABELS[t]}
                   </p>
-                  <p style={{ margin: "2px 0 0", fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.4)", lineHeight: 1.4 }}>
+                  <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.4 }}>
                     {info.tagline}
                   </p>
-                  <p style={{ margin: "6px 0 0", fontSize: 9.5, fontWeight: 700, color: "rgba(var(--ep-accent-rgb),0.55)", lineHeight: 1.4, textTransform: "uppercase", letterSpacing: "0.03em" }}>
+                  <p style={{ margin: "6px 0 0", fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-accent-rgb),0.55)", lineHeight: 1.4, textTransform: "uppercase", letterSpacing: "0.03em" }}>
                     {info.cadence}
                   </p>
                 </div>
@@ -180,7 +180,7 @@ export default function LiveScheduler({
         <button
           onClick={goBack}
           aria-label={tr("Revenir à l'étape précédente")}
-          className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-(--ep-ink)/45 hover:text-(--ep-ink) transition-colors shrink-0"
+          className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-(--ep-muted) hover:text-(--ep-ink) transition-colors shrink-0"
         >
           <ArrowLeft size={14} />{" "}{tr("Retour")}
         </button>
@@ -189,11 +189,11 @@ export default function LiveScheduler({
             <div key={label} className="flex items-center gap-1.5">
               <span
                 style={{
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: 800,
                   textTransform: "uppercase",
                   letterSpacing: "0.06em",
-                  color: i === step ? "var(--ep-accent)" : i < step ? "rgba(var(--ep-ink-rgb),0.5)" : "rgba(var(--ep-ink-rgb),0.22)",
+                  color: i === step ? "var(--ep-accent)" : i < step ? "var(--ep-muted)" : "var(--ep-muted)",
                 }}
               >
                 {label}
@@ -211,7 +211,7 @@ export default function LiveScheduler({
         <button
           onClick={resetAll}
           aria-label={tr("Annuler la création du live")}
-          className="text-(--ep-ink)/30 hover:text-(--ep-strong) transition-colors shrink-0"
+          className="text-(--ep-muted) hover:text-(--ep-strong) transition-colors shrink-0"
         >
           <X size={14} />
         </button>
@@ -230,13 +230,13 @@ export default function LiveScheduler({
           <p style={{ margin: 0, fontSize: 12.5, fontWeight: 800, color: "var(--ep-ink)" }}>
             {LIVE_TYPE_LABELS[type]}
           </p>
-          <p style={{ margin: "1px 0 0", fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+          <p style={{ margin: "1px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
             {info.tagline}
           </p>
         </div>
         <button
           onClick={() => setStep(0)}
-          className="text-[10px] font-bold uppercase tracking-wider text-(--ep-accent) hover:text-(--ep-strong) transition-colors shrink-0"
+          className="text-[11px] font-bold uppercase tracking-wider text-(--ep-accent) hover:text-(--ep-strong) transition-colors shrink-0"
         >
           {tr("Changer")}
         </button>
@@ -245,7 +245,7 @@ export default function LiveScheduler({
       {/* ── Étape 2 : sujet et participants ─────────────────────────────────── */}
       {step === 1 && (
         <div className="space-y-3">
-          <p style={{ margin: 0, fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)", lineHeight: 1.6 }}>
+          <p style={{ margin: 0, fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.6 }}>
             {info.coachDescription}
           </p>
 
@@ -253,7 +253,7 @@ export default function LiveScheduler({
             <div>
               <p className="ep-label" style={{ marginBottom: 6 }}>{tr("Client concerné")}</p>
               {clients.length === 0 ? (
-                <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.35)", margin: 0 }}>
+                <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
                   {tr("Aucun client actif pour l'instant.")}
                 </p>
               ) : (
@@ -316,12 +316,12 @@ export default function LiveScheduler({
             <p className="ep-label" style={{ marginBottom: 3 }}>{tr("Récapitulatif")}</p>
             <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)" }}>{title}</p>
             {isOneToOneType(type) && (
-              <p style={{ margin: "2px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.42)" }}>
+              <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
                 {tr("Avec")}{" "}{clients.find((c) => c.id === clientId)?.full_name ?? tr("un client")}
               </p>
             )}
             {type === "atelier" && guestName.trim() && (
-              <p style={{ margin: "2px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.42)" }}>
+              <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
                 {tr("Intervenant :")}{" "}{guestName.trim()}
               </p>
             )}
@@ -351,7 +351,7 @@ export default function LiveScheduler({
             >
               {submitting ? <Loader2 size={13} className="animate-spin" /> : <><Check size={13} />{" "}{tr("Programmer")}</>}
             </button>
-            <button onClick={resetAll} className="text-xs text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors">
+            <button onClick={resetAll} className="text-xs text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors">
               {tr("Annuler")}
             </button>
           </div>

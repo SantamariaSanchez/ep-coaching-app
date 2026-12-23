@@ -45,7 +45,7 @@ function tile(label: string, value: string | number) {
   return (
     <div className="ep-card" style={{ padding: "12px 14px" }}>
       <p style={{ fontSize: 22, fontWeight: 900, color: "var(--ep-ink)", margin: 0, lineHeight: 1.1 }}>{value}</p>
-      <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "2px 0 0" }}>{label}</p>
+      <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "2px 0 0" }}>{label}</p>
     </div>
   );
 }
@@ -106,7 +106,7 @@ export default async function MyTeamPage() {
               <div key={l.id} className="ep-card" style={{ padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 <div>
                   <p style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>{l.ownerName}</p>
-                  <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.55)", margin: "2px 0 0" }}>
+                  <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "2px 0 0" }}>
                     {l.title || t("Coach")}
                     {l.share_pct !== null ? ` · ${Number(l.share_pct)} % reversé` : ""}
                     {l.accepted_at ? ` · depuis le ${new Date(l.accepted_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" })}` : ""}
@@ -154,14 +154,14 @@ export default async function MyTeamPage() {
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "flex-start" }}>
                       <div style={{ minWidth: 0 }}>
                         <p style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>{s?.name ?? l.email}</p>
-                        <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "2px 0 6px" }}>
+                        <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "2px 0 6px" }}>
                           {l.title || t("Coach")}
                           {l.share_pct !== null ? ` · ${l.share_pct} % reversé` : ""}
                         </p>
                         <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.75)", margin: 0, lineHeight: 1.6 }}>
                           {s ? `${s.clients} clients dont ${s.paying} payants · +${s.newThisMonth} ce mois · ${s.bilansToday} bilans aujourd'hui · ${s.checkinsWaiting} bilans hebdo à traiter` : t("Pas encore de chiffres.")}
                         </p>
-                        {l.note && <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "4px 0 0", fontStyle: "italic" }}>{l.note}</p>}
+                        {l.note && <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "4px 0 0", fontStyle: "italic" }}>{l.note}</p>}
                       </div>
                       <CoachLinkActions id={l.id} title={l.title} share={l.share_pct} note={l.note} pendingInvite={false} />
                     </div>
@@ -171,13 +171,13 @@ export default async function MyTeamPage() {
               {pendingCoaches.map((l) => (
                 <div key={l.id} className="ep-card" style={{ padding: "12px 14px", display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center", opacity: 0.85 }}>
                   <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.75)", margin: 0 }}>
-                    {l.email} <span style={{ color: "rgba(var(--ep-ink-rgb),0.4)" }}>{t("· invité le")}{" "}{new Date(l.created_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "short" })}{t(", en attente")}</span>
+                    {l.email} <span style={{ color: "var(--ep-muted)" }}>{t("· invité le")}{" "}{new Date(l.created_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "short" })}{t(", en attente")}</span>
                   </p>
                   <CoachLinkActions id={l.id} title={l.title} share={l.share_pct} note={l.note} pendingInvite />
                 </div>
               ))}
               {!activeCoaches.length && !pendingCoaches.length && (
-                <p className="ep-card" style={{ padding: "12px 14px", fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.5)", margin: 0 }}>{t("Pas encore de coach dans ton équipe.")}</p>
+                <p className="ep-card" style={{ padding: "12px 14px", fontSize: 13, color: "var(--ep-muted)", margin: 0 }}>{t("Pas encore de coach dans ton équipe.")}</p>
               )}
             </div>
             <InviteCoachForm />
@@ -192,7 +192,7 @@ export default async function MyTeamPage() {
                 <div key={m.user_id} className="ep-card" style={{ padding: "12px 14px", display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
                   <div style={{ minWidth: 0 }}>
                     <Link href={`/dashboard/coach/admin/equipe/${m.user_id}`} style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", textDecoration: "none" }}>{m.full_name}</Link>
-                    <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "2px 0 0" }}>
+                    <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "2px 0 0" }}>
                       {getRoleCard(m.role_key)?.role.title ?? m.role_key}{" "}{t("· accès")}{" "}{STATUS_LABEL[m.status] ?? m.status}
                     </p>
                   </div>
@@ -202,7 +202,7 @@ export default async function MyTeamPage() {
               {staff?.invites.map((i) => (
                 <div key={i.id} className="ep-card" style={{ padding: "12px 14px", display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center", opacity: 0.85 }}>
                   <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.75)", margin: 0 }}>
-                    {i.email} <span style={{ color: "rgba(var(--ep-ink-rgb),0.4)" }}>· {getRoleCard(i.role_key)?.role.title ?? i.role_key}{t(", accès pas encore créé")}</span>
+                    {i.email} <span style={{ color: "var(--ep-muted)" }}>· {getRoleCard(i.role_key)?.role.title ?? i.role_key}{t(", accès pas encore créé")}</span>
                   </p>
                   <RevokeStaffInvite id={i.id} />
                 </div>
@@ -218,7 +218,7 @@ export default async function MyTeamPage() {
               </p>
               <div className="ep-card-hero" style={{ padding: "14px 16px", marginBottom: 8 }}>
                 <p style={{ fontSize: 24, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>{Math.round(payroll.total).toLocaleString("fr-FR")} €</p>
-                <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.55)", margin: "2px 0 0" }}>{t("à verser à ton staff pour ce mois, calculé sur leurs vraies ventes et livraisons")}</p>
+                <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "2px 0 0" }}>{t("à verser à ton staff pour ce mois, calculé sur leurs vraies ventes et livraisons")}</p>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {payroll.lines.map((l) => (
@@ -226,7 +226,7 @@ export default async function MyTeamPage() {
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "flex-start" }}>
                       <div style={{ minWidth: 0 }}>
                         <p style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>{l.name}</p>
-                        <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "2px 0 0" }}>{l.roleTitle} · {l.detail}</p>
+                        <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "2px 0 0" }}>{l.roleTitle} · {l.detail}</p>
                       </div>
                       <p style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)", margin: 0, flexShrink: 0 }}>{Math.round(l.total).toLocaleString("fr-FR")} €</p>
                     </div>

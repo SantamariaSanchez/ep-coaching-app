@@ -64,7 +64,7 @@ export default function ProgressBar({
       {(label || showPercent) && (
         <div className="flex items-center justify-between mb-1.5">
           {label && (
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
               {label}
             </span>
           )}

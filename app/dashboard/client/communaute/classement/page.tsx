@@ -25,21 +25,21 @@ function LeaderboardRow({ entry, isMe }: { entry: LeaderboardEntry; isMe: boolea
         isMe ? "bg-(--ep-accent)/10 border-(--ep-accent)/40" : "bg-(--ep-s1) border-(--ep-line)/20"
       }`}
     >
-      <span className="w-7 text-center text-sm font-black text-(--ep-ink)/45 flex-shrink-0">
+      <span className="w-7 text-center text-sm font-black text-(--ep-muted) flex-shrink-0">
         {MEDALS[entry.position] ?? entry.position}
       </span>
       {entry.avatar_url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={entry.avatar_url} alt="" className="w-9 h-9 rounded-full object-cover flex-shrink-0" />
       ) : (
-        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-(--ep-accent) to-(--ep-line) flex items-center justify-center text-[10px] font-black text-(--ep-strong) flex-shrink-0">
+        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-(--ep-accent) to-(--ep-line) flex items-center justify-center text-[11px] font-black text-(--ep-strong) flex-shrink-0">
           {initials(entry.full_name)}
         </div>
       )}
       <div className="flex-1 min-w-0">
         <p className="text-sm font-bold text-(--ep-strong) truncate">
           {entry.full_name ?? "Membre"}
-          {isMe && <span className="text-(--ep-ink)/35 font-medium"> (toi)</span>}
+          {isMe && <span className="text-(--ep-muted) font-medium"> (toi)</span>}
         </p>
         <RankBadge points={entry.points} />
       </div>
@@ -65,7 +65,7 @@ export default async function ClassementPage() {
       <BackButton fallbackHref="/dashboard/client/communaute/victoires" />
 
       <div className="mb-6">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Communauté")}
         </p>
         <h1 className="text-3xl font-black uppercase tracking-tight flex items-center gap-3">
@@ -76,8 +76,8 @@ export default async function ClassementPage() {
 
       {meHidden && (
         <div className="mb-4 bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl px-4 py-3 flex items-start gap-3">
-          <EyeOff size={16} className="text-(--ep-ink)/45 flex-shrink-0 mt-0.5" strokeWidth={1.8} />
-          <p className="text-xs text-(--ep-ink)/55 leading-relaxed">
+          <EyeOff size={16} className="text-(--ep-muted) flex-shrink-0 mt-0.5" strokeWidth={1.8} />
+          <p className="text-xs text-(--ep-muted) leading-relaxed">
             {t("Tu es masqué du classement : les autres membres ne te voient pas, ta position ici n'est visible que par toi.")}{" "}
             <Link
               href="/dashboard/client/parametres"
@@ -100,12 +100,12 @@ export default async function ClassementPage() {
           <Rocket size={18} className="text-(--ep-accent) flex-shrink-0 mt-0.5" strokeWidth={1.8} />
           <div>
             <p className="text-sm font-bold text-(--ep-strong)">{t("Tu n'es pas encore classé")}</p>
-            <p className="text-xs text-(--ep-ink)/45 mt-1 leading-relaxed">
+            <p className="text-xs text-(--ep-muted) mt-1 leading-relaxed">
               {t("Logue une séance, note un repas ou fais ton bilan du jour : le premier point t'inscrit au classement.")}
             </p>
             <Link
               href="/dashboard/client"
-              className="inline-block mt-3 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-ink) transition-colors"
+              className="inline-block mt-3 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-ink) transition-colors"
             >
               {t("Voir mes actions à faire →")}
             </Link>
@@ -114,7 +114,7 @@ export default async function ClassementPage() {
       )}
 
       {top.length === 0 ? (
-        <p className="text-sm text-(--ep-ink)/35 text-center py-10">
+        <p className="text-sm text-(--ep-muted) text-center py-10">
           {t("Personne n'a encore de points. Sois le ou la première.")}
         </p>
       ) : (

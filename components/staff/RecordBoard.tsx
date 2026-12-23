@@ -108,7 +108,7 @@ function FieldInput({ def, value, onChange, idPrefix }: { def: FieldDef; value: 
   }
   return (
     <div style={{ gridColumn: def.type === "textarea" || def.column === "title" ? "1 / -1" : undefined }}>
-      <label htmlFor={id} style={{ display: "block", fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.45)", marginBottom: 5 }}>
+      <label htmlFor={id} style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 5 }}>
         {def.label}
         {def.required && <span style={{ color: "var(--ep-accent)" }}> *</span>}
       </label>
@@ -152,7 +152,7 @@ function RecordForm({
       style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: 12 }}
     >
       <div>
-        <label htmlFor={`${idPrefix}-status`} style={{ display: "block", fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.45)", marginBottom: 5 }}>
+        <label htmlFor={`${idPrefix}-status`} style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 5 }}>
           {t("Étape")}
         </label>
         <Select id={`${idPrefix}-status`} value={status} onChange={(e) => setStatus(e.target.value)} className="ep-input" style={inputStyle}>
@@ -173,7 +173,7 @@ function RecordForm({
           {pending ? t("Enregistrement...") : submitLabel}
         </button>
         {onCancel && (
-          <button type="button" onClick={onCancel} style={{ background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.45)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+          <button type="button" onClick={onCancel} style={{ background: "none", border: "none", color: "var(--ep-muted)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
             {t("Annuler")}
           </button>
         )}
@@ -248,9 +248,9 @@ function RecordRow({ kind, record, today, nowIso }: { kind: EditableKind; record
         >
           <p style={{ fontSize: 13.5, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.35, display: "flex", alignItems: "center", gap: 6 }}>
             {record.title}
-            <ChevronDown size={13} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", transform: open ? "rotate(180deg)" : undefined, transition: "transform 0.15s", flexShrink: 0 }} />
+            <ChevronDown size={13} style={{ color: "var(--ep-muted)", transform: open ? "rotate(180deg)" : undefined, transition: "transform 0.15s", flexShrink: 0 }} />
           </p>
-          <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", margin: 0, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: 0, lineHeight: 1.5 }}>
             {typeof record.data?._assigned_by_name === "string" && (
               <span style={{ color: "var(--ep-yellow)", fontWeight: 700 }}>{t("Assignée par")}{" "}{record.data._assigned_by_name as string} · </span>
             )}
@@ -259,7 +259,7 @@ function RecordRow({ kind, record, today, nowIso }: { kind: EditableKind; record
           </p>
         </button>
         {links[0] && (
-          <a href={links[0]} target="_blank" rel="noopener noreferrer" aria-label={t("Ouvrir le lien")} style={{ color: "rgba(var(--ep-ink-rgb),0.45)", padding: 4 }}>
+          <a href={links[0]} target="_blank" rel="noopener noreferrer" aria-label={t("Ouvrir le lien")} style={{ color: "var(--ep-muted)", padding: 4 }}>
             <ExternalLink size={14} />
           </a>
         )}
@@ -269,7 +269,7 @@ function RecordRow({ kind, record, today, nowIso }: { kind: EditableKind; record
           disabled={pending}
           onChange={(e) => changeStatus(e.target.value)}
           style={{
-            flexShrink: 0, maxWidth: 150, fontSize: 10.5, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em",
+            flexShrink: 0, maxWidth: 150, fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em",
             color: stage.color, background: "rgba(var(--ep-bg-rgb),0.6)", border: `1px solid ${withAlpha(stage.color, "55")}`, borderRadius: 999, padding: "5px 8px", cursor: "pointer",
           }}
         >
@@ -393,7 +393,7 @@ export default function RecordBoard({ kind, records }: { kind: EditableKind; rec
           {adding ? t("Fermer") : def.addLabel}
         </button>
         <div style={{ position: "relative", flex: "1 1 200px", maxWidth: 320 }}>
-          <Search size={13} style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)", color: "rgba(var(--ep-ink-rgb),0.3)" }} />
+          <Search size={13} style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)", color: "var(--ep-muted)" }} />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Rechercher")} aria-label={t("Rechercher")} className="ep-input" style={{ paddingLeft: 32, height: 40 }} />
         </div>
       </div>
@@ -439,7 +439,7 @@ export default function RecordBoard({ kind, records }: { kind: EditableKind; rec
             aria-pressed={filter === chip.value}
             style={{
               flexShrink: 0, fontSize: 11, fontWeight: 700, padding: "6px 11px", borderRadius: 999, cursor: "pointer", whiteSpace: "nowrap",
-              color: filter === chip.value ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.5)",
+              color: filter === chip.value ? "var(--ep-ink)" : "var(--ep-muted)",
               background: filter === chip.value ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-ink-rgb),0.03)",
               border: `1px solid ${filter === chip.value ? "rgba(var(--ep-accent-rgb),0.4)" : "rgba(var(--ep-ink-rgb),0.08)"}`,
             }}
@@ -451,7 +451,7 @@ export default function RecordBoard({ kind, records }: { kind: EditableKind; rec
 
       {visible.length === 0 ? (
         <div className="ep-card" style={{ padding: "22px 18px", textAlign: "center" }}>
-          <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.45)", margin: 0 }}>{records.length === 0 ? def.emptyText : t("Rien ne correspond à ce filtre.")}</p>
+          <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: 0 }}>{records.length === 0 ? def.emptyText : t("Rien ne correspond à ce filtre.")}</p>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

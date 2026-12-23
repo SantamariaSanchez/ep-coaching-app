@@ -29,7 +29,7 @@ export default async function AdsTrackerPage() {
 
   return (
     <div className="px-4 py-4 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/business" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors mb-6" />
+      <BackButton fallbackHref="/dashboard/coach/business" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
 
       <AdsTracker initialCampaigns={campaigns} />
     </div>

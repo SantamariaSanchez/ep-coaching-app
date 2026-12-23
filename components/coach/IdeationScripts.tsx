@@ -174,7 +174,7 @@ export default function IdeationScripts({
               fontSize: 13, fontWeight: 700,
               border: subTab === id ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
               background: subTab === id ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-shade-rgb),0.25)",
-              color: subTab === id ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.55)",
+              color: subTab === id ? "var(--ep-ink)" : "var(--ep-muted)",
               cursor: "pointer",
             }}
           >
@@ -241,8 +241,8 @@ function CopyButton({ text }: { text: string }) {
         display: "flex", alignItems: "center", gap: 5, flexShrink: 0,
         background: copied ? "rgba(var(--ep-ok-rgb),0.15)" : "rgba(var(--ep-shade-rgb),0.3)",
         border: `1px solid ${copied ? "rgba(var(--ep-ok-rgb),0.4)" : "rgba(var(--ep-ink-rgb),0.15)"}`,
-        borderRadius: 8, padding: "6px 10px", fontSize: 10.5, fontWeight: 700,
-        color: copied ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.5)", cursor: "pointer",
+        borderRadius: 8, padding: "6px 10px", fontSize: 11, fontWeight: 700,
+        color: copied ? "var(--ep-ok)" : "var(--ep-muted)", cursor: "pointer",
       }}
     >
       {copied ? <Check size={12} /> : <Copy size={12} />}
@@ -684,7 +684,7 @@ function MyScripts({
             {tr("Session terminée")} : {shot} / {sessionDone.ids.length} {tr("script(s) tourné(s)")}.
             {shot > 0 && <span style={{ fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.6)" }}> {tr("Ils t'attendent dans « Tourné » pour le montage.")}</span>}
           </p>
-          <button type="button" onClick={() => setSessionDone(null)} aria-label={tr("Fermer")} style={{ background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.5)", cursor: "pointer", fontSize: 18, lineHeight: 1 }}>×</button>
+          <button type="button" onClick={() => setSessionDone(null)} aria-label={tr("Fermer")} style={{ background: "none", border: "none", color: "var(--ep-muted)", cursor: "pointer", fontSize: 18, lineHeight: 1 }}>×</button>
         </div>
         );
       })()}
@@ -699,14 +699,14 @@ function MyScripts({
             style={inputStyle}
             autoFocus
           />
-          <p style={{ margin: "14px 0 6px", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+          <p style={{ margin: "14px 0 6px", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>
             {tr("Format du contenu")}
           </p>
           <ContentFormatPicker value={newContentFormat} onChange={setNewContentFormat} formats={formatsForPlatform(newPlatform)} />
           <div style={{ marginTop: 10 }}>
             <FormatGuide formatId={newContentFormat} platform={newPlatform} reelTitle={title} />
           </div>
-          <p style={{ margin: "14px 0 6px", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+          <p style={{ margin: "14px 0 6px", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>
             {tr("Durée et plateforme")}
           </p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -719,7 +719,7 @@ function MyScripts({
                   fontSize: 11.5, fontWeight: 700, padding: "7px 14px", borderRadius: 999, cursor: "pointer",
                   border: format === f ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
                   background: format === f ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-shade-rgb),0.25)",
-                  color: format === f ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.55)",
+                  color: format === f ? "var(--ep-ink)" : "var(--ep-muted)",
                 }}
               >
                 {f === "court" ? tr("Court") : tr("Long")}
@@ -758,12 +758,12 @@ function MyScripts({
       {scripts.length === 0 ? (
         <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-16 text-center">
           <FileText size={22} className="text-(--ep-ink)/15 mx-auto mb-3" strokeWidth={1.5} />
-          <p className="text-sm text-(--ep-ink)/35">{tr("Aucun script pour l'instant. Pioche un prompt ou un hook dans les onglets à côté pour démarrer.")}</p>
+          <p className="text-sm text-(--ep-muted)">{tr("Aucun script pour l'instant. Pioche un prompt ou un hook dans les onglets à côté pour démarrer.")}</p>
         </div>
       ) : (
         <>
           <div style={{ position: "relative", marginBottom: 10 }}>
-            <Search size={14} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "rgba(var(--ep-ink-rgb),0.3)" }} />
+            <Search size={14} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--ep-muted)" }} />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -785,7 +785,7 @@ function MyScripts({
                   onClick={() => setStatusFilter(id)}
                   style={{
                     flex: 1, minHeight: 40, borderRadius: 11, border: "none", cursor: "pointer", fontSize: 13.5, fontWeight: on ? 800 : 600, whiteSpace: "nowrap",
-                    background: on ? "var(--ep-s2)" : "transparent", color: on ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.55)",
+                    background: on ? "var(--ep-s2)" : "transparent", color: on ? "var(--ep-ink)" : "var(--ep-muted)",
                     boxShadow: on ? "0 1px 4px rgba(0,0,0,0.25)" : "none",
                   }}
                 >
@@ -812,7 +812,7 @@ function MyScripts({
           )}
 
           {activeScripts.length === 0 ? (
-            <p style={{ margin: 0, padding: "36px 12px", textAlign: "center", fontSize: 14, color: "rgba(var(--ep-ink-rgb),0.5)" }}>
+            <p style={{ margin: 0, padding: "36px 12px", textAlign: "center", fontSize: 14, color: "var(--ep-muted)" }}>
               {searchQuery.trim() || statusFilter !== "all" || platformFilter !== "all" || themeFilter !== "all" ? tr("Aucun script ne correspond.") : tr("Tout est posté, rien en attente.")}
             </p>
           ) : (
@@ -833,7 +833,7 @@ function MyScripts({
             >
               <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
                 {rotation.map((c) => (
-                  <li key={c.id} style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 12, lineHeight: 1.45, color: c.ok ? "rgba(var(--ep-ink-rgb),0.55)" : "var(--ep-ink)" }}>
+                  <li key={c.id} style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 12, lineHeight: 1.45, color: c.ok ? "var(--ep-muted)" : "var(--ep-ink)" }}>
                     <span aria-hidden style={{ color: c.ok ? "var(--ep-ok)" : "var(--ep-warn)", fontWeight: 900, flexShrink: 0 }}>{c.ok ? "✓" : "!"}</span>
                     <span>{tr(c.text)}</span>
                   </li>
@@ -854,7 +854,7 @@ function MyScripts({
             <p style={{ fontSize: 13.5, color: "var(--ep-strong)", lineHeight: 1.5, marginBottom: 4 }}>
               {tr("Supprimer «")}{" "}{deleteTarget.title} » ?
             </p>
-            <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.4)", marginBottom: 16 }}>
+            <p style={{ fontSize: 11.5, color: "var(--ep-muted)", marginBottom: 16 }}>
               {tr("Pourquoi ce script ne sert plus ? Ça aide à repérer les piliers/angles qui marchent le moins.")}
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -903,7 +903,7 @@ function MyScripts({
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                style={{ textAlign: "center", padding: "8px 12px", background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.4)", fontSize: 11.5, fontWeight: 700, cursor: "pointer" }}
+                style={{ textAlign: "center", padding: "8px 12px", background: "none", border: "none", color: "var(--ep-muted)", fontSize: 11.5, fontWeight: 700, cursor: "pointer" }}
               >
                 {tr("Annuler")}
               </button>
@@ -978,7 +978,7 @@ function MyScripts({
                 style={{ display: "block", width: "100%", margin: 0, padding: 0, background: "none", border: "none", cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}
               >
                 <span style={{ display: "block", fontSize: 16.5, lineHeight: 1.3, fontWeight: 800, letterSpacing: "-0.01em", color: "var(--ep-ink)" }}>{script.title}</span>
-                <span style={{ display: "block", marginTop: 5, fontSize: 13, lineHeight: 1.45, color: "rgba(var(--ep-ink-rgb),0.55)" }}>
+                <span style={{ display: "block", marginTop: 5, fontSize: 13, lineHeight: 1.45, color: "var(--ep-muted)" }}>
                   <span style={{ color: statusInfo.color, fontWeight: 700 }}>{isNotFilmed(script) && script.status === "a_tourner" ? tr("À poster") : tr(statusInfo.label)}</span>
                   {` · ${platformInfo?.label ?? script.platform}`}{duration ? ` · ${duration}` : ""}{theme ? ` · ${tr(theme)}` : ""}
                   {urgency && <span style={{ color: "var(--ep-accent-hi2)", fontWeight: 700 }}> · {tr(urgency)}</span>}
@@ -1081,7 +1081,7 @@ function MyScripts({
                       const recognized = draft.trim() ? parseScript(f.id, draft).shape !== "texte" : false;
                       return (
                         <div style={{ marginTop: 6, display: "flex", alignItems: "flex-start", gap: 8, flexWrap: "wrap" }}>
-                          <p style={{ margin: 0, flex: 1, minWidth: 180, fontSize: 11, lineHeight: 1.45, color: recognized ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.5)" }}>
+                          <p style={{ margin: 0, flex: 1, minWidth: 180, fontSize: 11, lineHeight: 1.45, color: recognized ? "var(--ep-ok)" : "var(--ep-muted)" }}>
                             {recognized ? `${tr("Forme reconnue")} : ` : `${tr("Forme attendue")} : `}{tr(f.shapeHint)}
                           </p>
                           {!draft.includes(f.template.split("\n")[0]) && (
@@ -1111,7 +1111,7 @@ function MyScripts({
                         type="button"
                         onClick={() => setOpenId(null)}
                         style={{
-                          background: "transparent", color: "rgba(var(--ep-ink-rgb),0.5)", padding: "9px 18px",
+                          background: "transparent", color: "var(--ep-muted)", padding: "9px 18px",
                           borderRadius: "var(--radius-lg)", fontWeight: 700, fontSize: 12.5,
                           border: "1px solid rgba(var(--ep-ink-rgb),0.15)", cursor: "pointer",
                         }}
@@ -1139,7 +1139,7 @@ function MyScripts({
                   >
                     {script.content
                       ? <ScriptBody formatId={script.content_format} content={script.content} />
-                      : <p style={{ margin: 0, fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.25)" }}>{tr("Vide, clique pour écrire.")}</p>}
+                      : <p style={{ margin: 0, fontSize: 13, color: "var(--ep-muted)" }}>{tr("Vide, clique pour écrire.")}</p>}
                   </div>
                 )}
               </div>
@@ -1149,7 +1149,7 @@ function MyScripts({
 
               {script.hook_variants && script.hook_variants.length > 0 && (
                 <details style={{ marginTop: 10 }}>
-                  <summary style={{ cursor: "pointer", fontSize: 11.5, fontWeight: 800, color: "rgba(var(--ep-ink-rgb),0.5)" }}>
+                  <summary style={{ cursor: "pointer", fontSize: 11.5, fontWeight: 800, color: "var(--ep-muted)" }}>
                     {tr("Variantes d'accroche (reels d'essai)")} ({script.hook_variants.length})
                   </summary>
                   <div style={{ marginTop: 6, display: "flex", flexDirection: "column", gap: 6 }}>
@@ -1190,7 +1190,7 @@ function MyScripts({
                   <div style={{ marginTop: 8, background: "rgba(var(--ep-shade-rgb),0.3)", border: "1px solid rgba(var(--ep-yellow-rgb),0.18)", borderRadius: 10, padding: "8px 10px" }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                       <div style={{ minWidth: 0 }}>
-                        <span style={{ fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--ep-yellow)" }}>
+                        <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--ep-yellow)" }}>
                           {tr("Lien du guide")}
                         </span>
                         <p style={{ margin: "2px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.6)" }}>
@@ -1201,7 +1201,7 @@ function MyScripts({
                       </div>
                       <CopyButton text={link} />
                     </div>
-                    <p style={{ margin: "4px 0 0", fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.3)", overflowWrap: "anywhere" }}>{link}</p>
+                    <p style={{ margin: "4px 0 0", fontSize: 11, color: "var(--ep-muted)", overflowWrap: "anywhere" }}>{link}</p>
                   </div>
                 );
               })()}
@@ -1217,7 +1217,7 @@ function MyScripts({
               {!WRITTEN_PLATFORMS.has(script.platform) && (script.instagram_caption || captionOpenId === script.id) && (
                 <div style={{ marginTop: 10, background: "rgba(var(--ep-shade-rgb),0.3)", border: "1px solid rgba(var(--ep-info-rgb),0.15)", borderRadius: 10, padding: "10px 12px" }}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-                    <span style={{ fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--ep-info)" }}>
+                    <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--ep-info)" }}>
                       {tr("Description")}{" "}{platformInfo?.label ?? ""}
                     </span>
                     {script.instagram_caption && <CopyButton text={script.instagram_caption} />}
@@ -1247,7 +1247,7 @@ function MyScripts({
                           type="button"
                           onClick={() => setCaptionOpenId(null)}
                           style={{
-                            background: "transparent", color: "rgba(var(--ep-ink-rgb),0.5)", padding: "9px 18px",
+                            background: "transparent", color: "var(--ep-muted)", padding: "9px 18px",
                             borderRadius: "var(--radius-lg)", fontWeight: 700, fontSize: 12.5,
                             border: "1px solid rgba(var(--ep-ink-rgb),0.15)", cursor: "pointer",
                           }}
@@ -1317,7 +1317,7 @@ function MyScripts({
                       setShowDeleteDetailInput(false);
                     }}
                     aria-label={tr("Supprimer")}
-                    style={{ width: 44, height: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: "rgba(var(--ep-ink-rgb),0.5)" }}
+                    style={{ width: 44, height: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: "var(--ep-muted)" }}
                   >
                     <Trash2 size={18} />
                   </button>
@@ -1345,8 +1345,8 @@ function FoldCard({ title, summary, warn, defaultOpen, children }: { title: stri
         aria-expanded={open}
         style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left", marginBottom: open ? 10 : 0 }}
       >
-        <span style={{ fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "rgba(var(--ep-ink-rgb),0.4)" }}>{title}</span>
-        <span style={{ fontSize: 11.5, fontWeight: 700, color: warn ? "var(--ep-warn)" : "rgba(var(--ep-ink-rgb),0.55)" }}>
+        <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>{title}</span>
+        <span style={{ fontSize: 11.5, fontWeight: 700, color: warn ? "var(--ep-warn)" : "var(--ep-muted)" }}>
           {summary} {open ? "▾" : "▸"}
         </span>
       </button>
@@ -1358,7 +1358,7 @@ function FoldCard({ title, summary, warn, defaultOpen, children }: { title: stri
 function LibrarySearch({ query, onChange, placeholder }: { query: string; onChange: (v: string) => void; placeholder: string }) {
   return (
     <div style={{ position: "relative", marginBottom: 14 }}>
-      <Search size={13} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "rgba(var(--ep-ink-rgb),0.3)" }} />
+      <Search size={13} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--ep-muted)" }} />
       <input
         value={query}
         onChange={(e) => onChange(e.target.value)}
@@ -1412,7 +1412,7 @@ function PromptLibrary({ canvas }: { canvas: BusinessCanvas | null }) {
       ) : (
         <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.18)", borderRadius: 10, padding: "10px 12px", marginBottom: 14 }}>
           <Sparkles size={13} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
-          <p style={{ margin: 0, fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.5, flex: 1 }}>
+          <p style={{ margin: 0, fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5, flex: 1 }}>
             {tr("Remplis ton")}{" "}
             <Link href="/dashboard/coach/business" style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "underline" }}>
               {tr("Business Model Canvas")}
@@ -1422,7 +1422,7 @@ function PromptLibrary({ canvas }: { canvas: BusinessCanvas | null }) {
         </div>
       )}
       <FormatScriptGenerator context={context} />
-      <p style={{ margin: "0 0 12px", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.5 }}>
+      <p style={{ margin: "0 0 12px", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5 }}>
         {tr("Chaque prompt copié emporte aussi les règles d'écriture du dictionnaire (mots à utiliser, mots interdits, appel à l'action selon la plateforme) : Claude écrit avec le vocabulaire des créateurs de ta niche, pas avec le sien.")}
       </p>
       <LibrarySearch query={query} onChange={setQuery} placeholder={tr("Chercher un prompt...")} />
@@ -1430,13 +1430,13 @@ function PromptLibrary({ canvas }: { canvas: BusinessCanvas | null }) {
         {filtered.map((p, i) => (
           <div key={i} className="ep-card" style={{ padding: 16 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-              <span style={{ fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", padding: "3px 8px", borderRadius: 999, background: "rgba(var(--ep-accent-rgb),0.15)", color: "var(--ep-accent)" }}>
+              <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", padding: "3px 8px", borderRadius: 999, background: "rgba(var(--ep-accent-rgb),0.15)", color: "var(--ep-accent)" }}>
                 {p.category}
               </span>
               <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: "var(--ep-ink)", flex: 1 }}>{p.title}</p>
               <CopyButton text={(context ?? "") + VOCABULARY_PROMPT_BLOCK + "\n\n---\n\n" + p.prompt} />
             </div>
-            <p style={{ margin: 0, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.6 }}>{p.prompt}</p>
+            <p style={{ margin: 0, fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.6 }}>{p.prompt}</p>
           </div>
         ))}
       </div>
@@ -1480,7 +1480,7 @@ function FormatScriptGenerator({ context }: { context: string | null }) {
         <p style={{ margin: 0, fontSize: 13.5, fontWeight: 800, color: "var(--ep-ink)", flex: 1 }}>{tr("Script par format")}</p>
         <CopyButton text={prompt} />
       </div>
-      <p style={{ margin: "0 0 10px", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.5 }}>
+      <p style={{ margin: "0 0 10px", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5 }}>
         {tr("Choisis le format, le sujet, copie : Claude écrit le script dans la bonne forme, et le Studio l'affiche et le prépare au tournage tout seul.")}
       </p>
       <ContentFormatPicker value={formatId} onChange={setFormatId} formats={formatsForPlatform(plateforme)} />
@@ -1508,7 +1508,7 @@ function FormatScriptGenerator({ context }: { context: string | null }) {
               fontSize: 11, fontWeight: 700, padding: "6px 10px", borderRadius: 999, cursor: "pointer",
               border: duree === d ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
               background: duree === d ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-shade-rgb),0.25)",
-              color: duree === d ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.55)",
+              color: duree === d ? "var(--ep-ink)" : "var(--ep-muted)",
             }}
           >
             {d}
@@ -1519,13 +1519,13 @@ function FormatScriptGenerator({ context }: { context: string | null }) {
         type="button"
         onClick={() => setShowPrompt((v) => !v)}
         aria-expanded={showPrompt}
-        style={{ marginTop: 10, display: "inline-flex", alignItems: "center", gap: 4, background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11, fontWeight: 800, color: "rgba(var(--ep-ink-rgb),0.5)" }}
+        style={{ marginTop: 10, display: "inline-flex", alignItems: "center", gap: 4, background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11, fontWeight: 800, color: "var(--ep-muted)" }}
       >
         {showPrompt ? tr("Masquer le prompt") : tr("Voir le prompt")}
         <ChevronDown size={12} style={{ transform: showPrompt ? "rotate(180deg)" : "none", transition: "transform 160ms ease" }} />
       </button>
       {showPrompt && (
-        <p style={{ margin: "8px 0 0", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.55, whiteSpace: "pre-wrap", maxHeight: "40vh", overflowY: "auto" }}>{prompt}</p>
+        <p style={{ margin: "8px 0 0", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.55, whiteSpace: "pre-wrap", maxHeight: "40vh", overflowY: "auto" }}>{prompt}</p>
       )}
     </div>
   );
@@ -1553,7 +1553,7 @@ function ChipGroups({ groups }: { groups: { name: string; items: string[] }[] })
               flexShrink: 0, fontSize: 12, fontWeight: 800, padding: "7px 12px", borderRadius: 999, cursor: "pointer", whiteSpace: "nowrap",
               border: g.name === current?.name ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.12)",
               background: g.name === current?.name ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent",
-              color: g.name === current?.name ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.55)",
+              color: g.name === current?.name ? "var(--ep-ink)" : "var(--ep-muted)",
             }}
           >
             {g.name}
@@ -1573,7 +1573,7 @@ function ChipGroups({ groups }: { groups: { name: string; items: string[] }[] })
             }}
           >
             <span style={{ flex: 1, fontSize: 13, lineHeight: 1.45, whiteSpace: "pre-line" }}>{t}</span>
-            {copied === t ? <Check size={14} style={{ color: "var(--ep-ok)", flexShrink: 0 }} /> : <Copy size={13} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }} />}
+            {copied === t ? <Check size={14} style={{ color: "var(--ep-ok)", flexShrink: 0 }} /> : <Copy size={13} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />}
           </button>
         ))}
       </div>
@@ -1632,7 +1632,7 @@ function TechnicalLibrary({ initial }: { initial: Record<string, string> }) {
               flexShrink: 0, fontSize: 12, fontWeight: 800, padding: "7px 12px", borderRadius: 999, cursor: "pointer", whiteSpace: "nowrap",
               border: f.id === formatId ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.12)",
               background: f.id === formatId ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent",
-              color: f.id === formatId ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.55)",
+              color: f.id === formatId ? "var(--ep-ink)" : "var(--ep-muted)",
             }}
           >
             {tr(f.label)}{saved[f.id] ? " ✓" : ""}
@@ -1652,14 +1652,14 @@ function TechnicalLibrary({ initial }: { initial: Record<string, string> }) {
           type="button"
           onClick={save}
           disabled={!dirty || pending}
-          style={{ padding: "9px 18px", borderRadius: "var(--radius-lg)", border: "none", fontWeight: 800, fontSize: 12.5, cursor: dirty ? "pointer" : "default", background: dirty ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.07)", color: dirty ? "#fff" : "rgba(var(--ep-ink-rgb),0.35)" }}
+          style={{ padding: "9px 18px", borderRadius: "var(--radius-lg)", border: "none", fontWeight: 800, fontSize: 12.5, cursor: dirty ? "pointer" : "default", background: dirty ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.07)", color: dirty ? "var(--ep-on-accent)" : "var(--ep-muted)" }}
         >
           {pending ? tr("Enregistrement...") : tr("Enregistrer")}
         </button>
         {err && <span style={{ fontSize: 12, color: "var(--ep-bad)" }}>{err}</span>}
       </div>
       <details style={{ marginTop: 18 }}>
-        <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 800, color: "rgba(var(--ep-ink-rgb),0.5)" }}>{tr("Exemples")}</summary>
+        <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 800, color: "var(--ep-muted)" }}>{tr("Exemples")}</summary>
         <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 10 }}>
           {TECHNICAL_SHEETS.map((sheet) => (
             <div key={sheet.title} className="ep-card" style={{ padding: 14 }}>

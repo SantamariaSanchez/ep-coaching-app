@@ -102,7 +102,7 @@ export default function WeeklyLivedCard({ doneThisWeek }: { doneThisWeek: boolea
               </span>
             </label>
           ))}
-          <button type="button" onClick={save} disabled={!filled || pending} style={{ justifySelf: "start", display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 16px", borderRadius: 999, border: "none", fontWeight: 800, fontSize: 13, cursor: filled ? "pointer" : "default", background: filled ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.07)", color: filled ? "#fff" : "rgba(var(--ep-ink-rgb),0.4)" }}>
+          <button type="button" onClick={save} disabled={!filled || pending} style={{ justifySelf: "start", display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 16px", borderRadius: 999, border: "none", fontWeight: 800, fontSize: 13, cursor: filled ? "pointer" : "default", background: filled ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.07)", color: filled ? "var(--ep-on-accent)" : "var(--ep-muted)" }}>
             <Check size={15} /> {t("Enregistrer ma semaine")}
           </button>
         </div>

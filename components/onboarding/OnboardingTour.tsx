@@ -212,7 +212,7 @@ function BenefitCards({ items }: { items: { title: string; body: string }[] }) {
           }}
         >
           <p style={{ fontSize: 13, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 3px" }}>{b.title}</p>
-          <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.5, margin: 0 }}>{b.body}</p>
+          <p style={{ fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.5, margin: 0 }}>{b.body}</p>
         </div>
       ))}
     </div>
@@ -253,12 +253,12 @@ function StarterCard({ starter }: { starter: PresetRecommendation }) {
       >
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 8 }}>
           <p style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>{preset.name}</p>
-          <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.45)", whiteSpace: "nowrap" }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", whiteSpace: "nowrap" }}>
             {preset.frequency}{t("x / semaine")}
           </span>
         </div>
         {preset.input.days.map((day) => (
-          <p key={day.day_label} style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.5, margin: "4px 0 0" }}>
+          <p key={day.day_label} style={{ fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.5, margin: "4px 0 0" }}>
             <span style={{ fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.8)" }}>{day.day_label}</span>
             {" · "}
             {day.exercises.map((ex) => ex.name).join(", ")}
@@ -273,7 +273,7 @@ function StarterCard({ starter }: { starter: PresetRecommendation }) {
       >
         {installing ? t("Installation…") : <><Play size={14} fill="currentColor" />{" "}{t("Je le prends et je vois ma séance")}</>}
       </button>
-      <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.35)", textAlign: "center", margin: "8px 0 0" }}>
+      <p style={{ fontSize: 11, color: "var(--ep-muted)", textAlign: "center", margin: "8px 0 0" }}>
         {t("Modifiable ou remplaçable à tout moment dans Mon programme.")}
       </p>
       {error && <p style={{ fontSize: 12, color: "var(--ep-bad)", textAlign: "center", margin: "8px 0 0" }}>{t(error)}</p>}
@@ -435,7 +435,7 @@ export default function OnboardingTour({
               {slide.title}
             </h1>
 
-            <p style={{ fontSize: 14, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.6, margin: 0, whiteSpace: "pre-line" }}>
+            <p style={{ fontSize: 14, color: "var(--ep-muted)", lineHeight: 1.6, margin: 0, whiteSpace: "pre-line" }}>
               {slide.desc}
             </p>
 
@@ -469,7 +469,7 @@ export default function OnboardingTour({
             style={{
               width: 52, height: 52, borderRadius: 14, flexShrink: 0,
               border: "1px solid rgba(var(--ep-ink-rgb),0.12)", background: "transparent",
-              color: "rgba(var(--ep-ink-rgb),0.4)", cursor: "pointer", fontSize: 18,
+              color: "var(--ep-muted)", cursor: "pointer", fontSize: 18,
             }}
           >
             ←

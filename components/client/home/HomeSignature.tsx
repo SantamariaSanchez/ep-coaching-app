@@ -40,7 +40,7 @@ export async function ExploreShelf({ title, items, seeAllHref }: { title: string
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginBottom: 10 }}>
         <h2 className="ep-shelf-title">{t(title)}</h2>
         {seeAllHref && (
-          <Link href={seeAllHref} style={{ fontSize: 13, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.55)", textDecoration: "none", padding: "8px 0" }}>
+          <Link href={seeAllHref} style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-muted)", textDecoration: "none", padding: "8px 0" }}>
             {t("Tout voir")}
           </Link>
         )}

@@ -165,22 +165,22 @@ export default function PermissionsCard({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-4">{tr("Autorisations")}</p>
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">{tr("Autorisations")}</p>
       <PushDeliveryAlert />
 
       <div className="pb-4 mb-4 border-b border-(--ep-line)/10">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Bell size={14} className="text-(--ep-ink)/40 flex-shrink-0" />
+            <Bell size={14} className="text-(--ep-muted) flex-shrink-0" />
             <div>
               <p className="text-sm font-semibold text-(--ep-strong)">{tr("Notifications push")}</p>
-              <p className="text-[11px] text-(--ep-ink)/35 mt-0.5">
+              <p className="text-[11px] text-(--ep-muted) mt-0.5">
                 {push ? tr("Activées sur cet appareil") : tr("À activer dans Réglages > Applications > EP Coaching > Notifications")}
               </p>
             </div>
           </div>
           {push ? (
-            <span className="text-[10px] font-bold uppercase tracking-widest text-green-400 bg-green-500/10 border border-green-500/25 px-2.5 py-1 rounded-full flex-shrink-0">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-green-400 bg-green-500/10 border border-green-500/25 px-2.5 py-1 rounded-full flex-shrink-0">
               {tr("Activées")}
             </span>
           ) : (
@@ -203,8 +203,8 @@ export default function PermissionsCard({
             uniquement le son/la vibration la nuit, jamais la notif in-app. */}
         {push && (
           <div className="flex items-center gap-2.5 mt-3.5 pt-3.5 border-t border-(--ep-line)/10">
-            <Moon size={13} className="text-(--ep-ink)/30 flex-shrink-0" />
-            <span className="text-[11px] text-(--ep-ink)/45 flex-shrink-0">{tr("Silence de")}</span>
+            <Moon size={13} className="text-(--ep-muted) flex-shrink-0" />
+            <span className="text-[11px] text-(--ep-muted) flex-shrink-0">{tr("Silence de")}</span>
             <Select
               value={quietStart}
               onChange={(e) => saveQuietHours(Number(e.target.value), quietEnd)}
@@ -216,7 +216,7 @@ export default function PermissionsCard({
                 <option key={h} value={h}>{String(h).padStart(2, "0")}h</option>
               ))}
             </Select>
-            <span className="text-[11px] text-(--ep-ink)/45">à</span>
+            <span className="text-[11px] text-(--ep-muted)">à</span>
             <Select
               value={quietEnd}
               onChange={(e) => saveQuietHours(quietStart, Number(e.target.value))}
@@ -228,7 +228,7 @@ export default function PermissionsCard({
                 <option key={h} value={h}>{String(h).padStart(2, "0")}h</option>
               ))}
             </Select>
-            {quietSaved && <span className="text-[10px] text-green-400 font-semibold">✓</span>}
+            {quietSaved && <span className="text-[11px] text-green-400 font-semibold">✓</span>}
           </div>
         )}
 
@@ -239,7 +239,7 @@ export default function PermissionsCard({
           <button
             onClick={handleTestPush}
             disabled={testPushState === "sending"}
-            className="flex items-center gap-1.5 mt-3 text-[11px] font-bold text-(--ep-ink)/40 hover:text-(--ep-accent) disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1.5 mt-3 text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 transition-colors"
           >
             <Send size={11} />
             {testPushState === "sending" && tr("Envoi…")}
@@ -256,7 +256,7 @@ export default function PermissionsCard({
           <button
             onClick={handleLockedTest}
             disabled={lockedTest === "…"}
-            className="flex items-center gap-1.5 mt-2 text-[11px] font-bold text-(--ep-ink)/40 hover:text-(--ep-accent) disabled:opacity-50 transition-colors text-left"
+            className="flex items-center gap-1.5 mt-2 text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 transition-colors text-left"
           >
             <Moon size={11} />
             {lockedTest === null && tr("Tester appli fermée (notif dans 2 min)")}
@@ -269,7 +269,7 @@ export default function PermissionsCard({
           <div className="mt-2">
             <button
               onClick={() => setShowAndroidHelp((v) => !v)}
-              className="flex items-center gap-1.5 text-[11px] font-bold text-(--ep-ink)/40 hover:text-(--ep-accent) transition-colors"
+              className="flex items-center gap-1.5 text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
             >
               <AlertTriangle size={11} />
               {tr("Les notifs arrivent seulement quand j'ouvre l'appli")}
@@ -303,7 +303,7 @@ export default function PermissionsCard({
           <button
             onClick={enablePush}
             disabled={pushLoading}
-            className="flex items-center gap-1.5 mt-2 text-[11px] font-bold text-(--ep-ink)/40 hover:text-(--ep-accent) disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1.5 mt-2 text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 transition-colors"
           >
             <Bell size={11} />
             {pushLoading ? tr("Réactivation…") : tr("Le test n'arrive pas ? Réactiver les notifications")}
@@ -316,25 +316,25 @@ export default function PermissionsCard({
         className="flex items-center justify-between py-1 mb-1 border-b border-(--ep-line)/10 pb-4 group"
       >
         <div className="flex items-center gap-2.5">
-          <Footprints size={14} className="text-(--ep-ink)/40 flex-shrink-0" />
+          <Footprints size={14} className="text-(--ep-muted) flex-shrink-0" />
           <div>
             <p className="text-sm font-semibold text-(--ep-strong)">{tr("Mouvement (podomètre)")}</p>
-            <p className="text-[11px] text-(--ep-ink)/35 mt-0.5">
+            <p className="text-[11px] text-(--ep-muted) mt-0.5">
               {pedometerEnabled ? tr("Activé, réglages dans Steps") : tr("Non activé")}
             </p>
           </div>
         </div>
-        <ChevronRight size={13} className="text-(--ep-ink)/20 group-hover:text-(--ep-ink)/50 transition-colors flex-shrink-0" />
+        <ChevronRight size={13} className="text-(--ep-muted) group-hover:text-(--ep-ink)/50 transition-colors flex-shrink-0" />
       </Link>
 
       {/* Caméra, photos, micro, localisation : plus de boutons « Autoriser »
           dans l'appli (2026-10-13). Le téléphone demande lui-même au moment où
           la fonction sert, et tout se règle dans les réglages du téléphone. */}
       <div className="flex items-start gap-2.5 py-1 mb-1 border-b border-(--ep-line)/10 pb-4">
-        <Smartphone size={14} className="text-(--ep-ink)/40 flex-shrink-0 mt-0.5" />
+        <Smartphone size={14} className="text-(--ep-muted) flex-shrink-0 mt-0.5" />
         <div>
           <p className="text-sm font-semibold text-(--ep-strong)">{tr("Caméra, photos, micro, localisation")}</p>
-          <p className="text-[11.5px] text-(--ep-ink)/45 mt-0.5 leading-relaxed">
+          <p className="text-[11.5px] text-(--ep-muted) mt-0.5 leading-relaxed">
             {tr("Ton téléphone te les demande la première fois que tu t'en sers (photo de progression, vidéo de technique, dictée). Pour les modifier : Réglages du téléphone > Applications > EP Coaching > Autorisations.")}
           </p>
         </div>

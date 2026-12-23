@@ -48,12 +48,12 @@ export default function PhaseHeader({
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-black uppercase tracking-wide text-(--ep-strong) leading-tight">{title}</p>
-        <p className="text-[10.5px] text-(--ep-ink)/35">{subtitle}</p>
+        <p className="text-[11px] text-(--ep-muted)">{subtitle}</p>
       </div>
       {collapsible && (
         <ChevronDown
           size={16}
-          className="flex-shrink-0 text-(--ep-ink)/30 transition-transform"
+          className="flex-shrink-0 text-(--ep-muted) transition-transform"
           style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)" }}
         />
       )}

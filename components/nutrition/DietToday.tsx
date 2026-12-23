@@ -290,24 +290,24 @@ export default function DietToday({
       <section aria-label={t("Ma semaine")} className="order-5 lg:order-none lg:col-span-2 lg:row-start-1 rounded-2xl border border-(--ep-line)/25 bg-(--ep-s1) px-1.5 pt-2 pb-1.5">
         <div className="flex items-center gap-1 px-1 mb-1">
           {onShiftWeek && (
-            <button type="button" aria-label={t("Semaine précédente")} disabled={!canPrevWeek} onClick={() => onShiftWeek(-7)} className="w-8 h-8 -my-1 rounded-lg flex items-center justify-center text-(--ep-ink)/55 disabled:opacity-25">
+            <button type="button" aria-label={t("Semaine précédente")} disabled={!canPrevWeek} onClick={() => onShiftWeek(-7)} className="w-8 h-8 -my-1 rounded-lg flex items-center justify-center text-(--ep-muted) disabled:opacity-25">
               <ChevronLeft size={15} />
             </button>
           )}
-          <p className="flex-1 min-w-0 truncate text-[10px] font-black uppercase tracking-widest text-(--ep-ink)/50">{weekTitle}</p>
+          <p className="flex-1 min-w-0 truncate text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{weekTitle}</p>
           {onBackToday && !isToday ? (
-            <button type="button" onClick={onBackToday} className="-my-1 min-h-8 px-1.5 text-[10.5px] font-black uppercase tracking-wider text-(--ep-accent-hi2)">
+            <button type="button" onClick={onBackToday} className="-my-1 min-h-8 px-1.5 text-[11px] font-black uppercase tracking-wider text-(--ep-accent-hi2)">
               {t("Aujourd'hui")}
             </button>
           ) : (
             weekAvg != null && (
-              <p className="text-[11px] text-(--ep-ink)/55 whitespace-nowrap">
+              <p className="text-[11px] text-(--ep-muted) whitespace-nowrap">
                 {t("Suivi")} <b className="text-(--ep-strong) tabular-nums">{weekAvg} %</b>
               </p>
             )
           )}
           {onShiftWeek && (
-            <button type="button" aria-label={t("Semaine suivante")} disabled={!canNextWeek} onClick={() => onShiftWeek(7)} className="w-8 h-8 -my-1 rounded-lg flex items-center justify-center text-(--ep-ink)/55 disabled:opacity-25">
+            <button type="button" aria-label={t("Semaine suivante")} disabled={!canNextWeek} onClick={() => onShiftWeek(7)} className="w-8 h-8 -my-1 rounded-lg flex items-center justify-center text-(--ep-muted) disabled:opacity-25">
               <ChevronRight size={15} />
             </button>
           )}
@@ -326,7 +326,7 @@ export default function DietToday({
                 aria-current={d.isSelected ? "date" : undefined}
                 className={`flex flex-col items-center gap-0.5 rounded-xl pt-1 pb-1.5 min-h-[62px] ${d.isSelected ? "bg-(--ep-ink)/[0.07]" : ""} ${d.future || d.disabled ? "opacity-45" : ""}`}
               >
-                <span className={`text-[9.5px] font-black ${d.isToday ? "text-(--ep-accent)" : "text-(--ep-ink)/45"}`}>{d.letter}</span>
+                <span className={`text-[11px] font-black ${d.isToday ? "text-(--ep-accent)" : "text-(--ep-muted)"}`}>{d.letter}</span>
                 <span
                   className={`w-6 h-6 rounded-full flex items-center justify-center text-[12.5px] font-black tabular-nums ${d.isToday ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/80"}`}
                 >
@@ -352,7 +352,7 @@ export default function DietToday({
           <div className="flex items-start gap-2">
             <div className="flex-1 min-w-0">
               <span
-                className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[9.5px] font-black uppercase tracking-wide"
+                className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-black uppercase tracking-wide"
                 style={{ color: focusTag.color, background: `rgba(var(${focusTag.rgb}),0.14)` }}
               >
                 <Clock size={10} aria-hidden /> {focusTag.label}
@@ -361,7 +361,7 @@ export default function DietToday({
             </div>
             <div className="text-right flex-shrink-0">
               <p className="text-[22px] font-black text-(--ep-strong) tabular-nums leading-none">{focusMeal.time}</p>
-              <p className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-(--ep-ink)/45">
+              <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-(--ep-muted)">
                 {focusMeal.fromAgenda ? (
                   <>
                     <CalendarClock size={10} aria-hidden /> {t("Agenda")}
@@ -375,9 +375,9 @@ export default function DietToday({
 
           <p className="mt-2 text-[12.5px] text-(--ep-ink)/60 tabular-nums">
             <b className="text-(--ep-strong) text-[15px]">{fmtInt(focusMeal.macros.calories)}</b> {t("kcal")}
-            <span className="mx-1.5 text-(--ep-ink)/25">·</span>
+            <span className="mx-1.5 text-(--ep-muted)">·</span>
             <b className="text-(--ep-strong) text-[15px]">{fmtInt(focusMeal.macros.proteins)} g</b> {t("de protéines")}
-            <span className="block sm:inline sm:ml-2 text-[11px] text-(--ep-ink)/45">
+            <span className="block sm:inline sm:ml-2 text-[11px] text-(--ep-muted)">
               {t("Glucides")} {fmtInt(focusMeal.macros.carbs)} g · {t("Lipides")} {fmtInt(focusMeal.macros.fats)} g
             </span>
           </p>
@@ -390,7 +390,7 @@ export default function DietToday({
                   <span className="flex-1 min-w-0">
                     <span className="block text-[15px] leading-snug text-(--ep-ink)/90 break-words">{i.food.name}</span>
                     {(eq || i.note) && (
-                      <span className="block text-[11.5px] leading-snug text-(--ep-ink)/50">
+                      <span className="block text-[11.5px] leading-snug text-(--ep-muted)">
                         {eq}
                         {eq && i.note ? " · " : ""}
                         {i.note}
@@ -451,9 +451,9 @@ export default function DietToday({
       <section aria-label={t("Ma journée")} className={`order-1 lg:order-none ${sideCol ? "lg:col-start-1 lg:row-start-3" : "lg:col-span-2 lg:row-start-3"} rounded-2xl border border-(--ep-line)/25 bg-(--ep-s1) overflow-hidden`}>
         <div className="px-3.5 pt-3 pb-3">
           <div className="flex items-center gap-2">
-            <p className="flex-1 min-w-0 truncate text-[10px] font-black uppercase tracking-widest text-(--ep-ink)/50 first-letter:uppercase">{isToday ? t("Ma journée") : dayLabel}</p>
+            <p className="flex-1 min-w-0 truncate text-[11px] font-black uppercase tracking-widest text-(--ep-muted) first-letter:uppercase">{isToday ? t("Ma journée") : dayLabel}</p>
             {dayKind && (
-              <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[9.5px] font-black uppercase tracking-wide bg-(--ep-accent)/10 text-(--ep-accent-hi2) whitespace-nowrap">
+              <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-black uppercase tracking-wide bg-(--ep-accent)/10 text-(--ep-accent-hi2) whitespace-nowrap">
                 <KindIcon kind={dayKind.kind} size={10} />
                 {t(DAY_KIND_LABEL[dayKind.kind])}
                 {dayKind.session ? ` · ${dayKind.session}` : ""}
@@ -465,8 +465,8 @@ export default function DietToday({
             <>
               <div className="mt-2 flex items-baseline gap-1.5 tabular-nums">
                 <span className="text-[26px] font-black text-(--ep-strong) leading-none">{fmtInt(eaten.calories)}</span>
-                <span className="text-[12px] text-(--ep-ink)/55">/ {fmtInt(target.calories)} {t("kcal")}</span>
-                <span className="ml-auto text-[11.5px] text-(--ep-ink)/55 whitespace-nowrap">
+                <span className="text-[12px] text-(--ep-muted)">/ {fmtInt(target.calories)} {t("kcal")}</span>
+                <span className="ml-auto text-[11.5px] text-(--ep-muted) whitespace-nowrap">
                   {eaten.calories > target.calories * 1.05 ? (
                     <b className="text-(--ep-warn)">+{fmtInt(eaten.calories - target.calories)} {t("kcal")}</b>
                   ) : (
@@ -488,7 +488,7 @@ export default function DietToday({
                   ] as const
                 ).map((m) => (
                   <div key={m.key} className="min-w-0">
-                    <p className="text-[9.5px] font-bold uppercase tracking-wider text-(--ep-ink)/45 truncate">{m.label}</p>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-(--ep-muted) truncate">{m.label}</p>
                     <p className="text-[12px] tabular-nums text-(--ep-ink)/60 whitespace-nowrap">
                       <b className="text-(--ep-strong) text-[13.5px]">{fmtInt(eaten[m.key])}</b>/{fmtInt(target[m.key])} g
                     </p>
@@ -500,16 +500,16 @@ export default function DietToday({
               </div>
             </>
           ) : (
-            <p className="mt-1.5 text-[12px] text-(--ep-ink)/50 leading-snug">
+            <p className="mt-1.5 text-[12px] text-(--ep-muted) leading-snug">
               <b className="text-(--ep-strong) tabular-nums">{fmtInt(eaten.calories)} {t("kcal")}</b> · P {fmtInt(eaten.proteins)} · G {fmtInt(eaten.carbs)} · L {fmtInt(eaten.fats)}
             </p>
           )}
 
           {nextKind && dayKind && nextKind.kind !== dayKind.kind && isToday && (
-            <p className="mt-2 text-[11.5px] text-(--ep-ink)/55 leading-snug">
+            <p className="mt-2 text-[11.5px] text-(--ep-muted) leading-snug">
               {t("Demain")} : <b className="text-(--ep-ink)/85">{t(DAY_KIND_LABEL[nextKind.kind]).toLowerCase()}</b>, {fmtInt(nextKind.kcal)} {t("kcal")}
               {nextKind.kcal !== dayKind.kcal && (
-                <span className="text-(--ep-ink)/40">
+                <span className="text-(--ep-muted)">
                   {" "}
                   ({nextKind.kcal > dayKind.kcal ? "+" : "−"}
                   {fmtInt(Math.abs(nextKind.kcal - dayKind.kcal))})
@@ -524,15 +524,15 @@ export default function DietToday({
       {/* 4. La liste des repas du jour */}
       <section aria-label={t("Mes repas")} className={`order-4 lg:order-none ${sideCol ? "lg:col-start-2 lg:row-start-3 lg:row-span-2" : "lg:col-span-2 lg:row-start-4"} rounded-2xl border border-(--ep-line)/25 bg-(--ep-s1) overflow-hidden`}>
         <div className="flex items-center gap-2 px-3.5 pb-2 pt-3">
-          <p className="flex-1 text-[10px] font-black uppercase tracking-widest text-(--ep-ink)/50">{t("Mes repas")}</p>
-          <p className="text-[11px] text-(--ep-ink)/55">
+          <p className="flex-1 text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{t("Mes repas")}</p>
+          <p className="text-[11px] text-(--ep-muted)">
             {adherence.pct != null ? (
               <>
                 <b className="text-(--ep-strong) tabular-nums">{adherence.pct} %</b> {t("suivi")}
-                {adherence.basis === "checks" && <span className="text-(--ep-ink)/40 tabular-nums"> · {adherence.answered}/{adherence.total}</span>}
+                {adherence.basis === "checks" && <span className="text-(--ep-muted) tabular-nums"> · {adherence.answered}/{adherence.total}</span>}
               </>
             ) : plannedMeals.length > 0 ? (
-              <span className="text-(--ep-ink)/40">{t("Coche tes repas")}</span>
+              <span className="text-(--ep-muted)">{t("Coche tes repas")}</span>
             ) : null}
           </p>
         </div>
@@ -589,7 +589,7 @@ export default function DietToday({
                       disabled={locked || !onAdd}
                       onClick={() => onAdd?.(m.slot)}
                       aria-label={`${t("Ajouter un aliment à")} ${m.label}`}
-                      className="w-12 min-h-[56px] flex items-center justify-center flex-shrink-0 text-(--ep-ink)/45 disabled:opacity-50"
+                      className="w-12 min-h-[56px] flex items-center justify-center flex-shrink-0 text-(--ep-muted) disabled:opacity-50"
                     >
                       <span className="w-[26px] h-[26px] rounded-full border-2 border-dashed border-(--ep-ink)/25 flex items-center justify-center">
                         <Plus size={13} />
@@ -599,13 +599,13 @@ export default function DietToday({
                   <button type="button" aria-expanded={isOpen} onClick={() => toggleOpen(m.slot)} className="flex-1 min-w-0 flex items-center gap-2 py-2.5 pr-3 text-left">
                     <span className="flex-1 min-w-0">
                       <span className="flex items-baseline gap-2 min-w-0">
-                        <span className="text-[11.5px] font-bold text-(--ep-ink)/45 tabular-nums flex-shrink-0">{m.time}</span>
-                        <span className={`text-[14px] font-bold truncate ${st === "saute" ? "text-(--ep-ink)/45 line-through" : "text-(--ep-strong)"}`}>{m.label}</span>
+                        <span className="text-[11.5px] font-bold text-(--ep-muted) tabular-nums flex-shrink-0">{m.time}</span>
+                        <span className={`text-[14px] font-bold truncate ${st === "saute" ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>{m.label}</span>
                       </span>
                       {(!isOpen || tag) && (
-                        <span className="block text-[11.5px] text-(--ep-ink)/50 truncate mt-0.5">
+                        <span className="block text-[11.5px] text-(--ep-muted) truncate mt-0.5">
                           {tag && (
-                            <span className="text-[9.5px] font-black uppercase tracking-wider" style={{ color: tag.color }}>
+                            <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: tag.color }}>
                               {tag.label}
                               {!isOpen && " · "}
                             </span>
@@ -617,10 +617,10 @@ export default function DietToday({
                     {!empty && (
                       <span className="text-right flex-shrink-0 tabular-nums leading-tight">
                         <span className="block text-[13px] font-black text-(--ep-ink)/85">{fmtInt(m.macros.calories)}</span>
-                        <span className="block text-[9.5px] text-(--ep-ink)/40">{t("kcal")}</span>
+                        <span className="block text-[11px] text-(--ep-muted)">{t("kcal")}</span>
                       </span>
                     )}
-                    <ChevronDown size={16} className={`text-(--ep-ink)/30 flex-shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                    <ChevronDown size={16} className={`text-(--ep-muted) flex-shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} />
                   </button>
                 </div>
 
@@ -634,7 +634,7 @@ export default function DietToday({
                             type="button"
                             disabled={locked}
                             onClick={() => v !== m.variant && onChooseVariant(m.slot, v)}
-                            className={`px-2.5 py-1 rounded-full border text-[10.5px] font-bold ${m.variant === v ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-accent-hi2)" : "border-(--ep-line)/30 text-(--ep-ink)/50"}`}
+                            className={`px-2.5 py-1 rounded-full border text-[11px] font-bold ${m.variant === v ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-accent-hi2)" : "border-(--ep-line)/30 text-(--ep-muted)"}`}
                           >
                             {v === 1 ? t("Choix habituel") : `${t("Option")} ${v}`}
                           </button>
@@ -643,7 +643,7 @@ export default function DietToday({
                     )}
 
                     {empty ? (
-                      <p className="py-1 text-[12px] text-(--ep-ink)/45">{m.planned ? t("Rien de prévu pour ce repas.") : t("Ajoute ce que tu as mangé.")}</p>
+                      <p className="py-1 text-[12px] text-(--ep-muted)">{m.planned ? t("Rien de prévu pour ce repas.") : t("Ajoute ce que tu as mangé.")}</p>
                     ) : (
                       <ul className="divide-y divide-(--ep-line)/12">
                         {m.items.map((i) => {
@@ -658,7 +658,7 @@ export default function DietToday({
                                 </span>
                                 {/* Allégé (2026-12-15) : plus de kcal ni de macros par aliment, le total du repas est déjà en haut. */}
                                 {(eq || (i.adjusted && i.planGrams != null)) && (
-                                  <span className="block text-[11px] leading-snug text-(--ep-ink)/45 tabular-nums">
+                                  <span className="block text-[11px] leading-snug text-(--ep-muted) tabular-nums">
                                     {eq}
                                     {i.adjusted && i.planGrams != null && (
                                       <span className="text-(--ep-warn)">
@@ -668,7 +668,7 @@ export default function DietToday({
                                     )}
                                   </span>
                                 )}
-                                {i.note && <span className="block text-[11px] leading-snug text-(--ep-ink)/55 italic">{i.note}</span>}
+                                {i.note && <span className="block text-[11px] leading-snug text-(--ep-muted) italic">{i.note}</span>}
                               </span>
                               <span className="text-[15px] font-black text-(--ep-strong) tabular-nums whitespace-nowrap">{fmtGrams(i.grams)}</span>
                             </>
@@ -768,7 +768,7 @@ export default function DietToday({
         {onAddSlot && !readOnly && extraSlots.length > 0 && (
           <div className="border-t border-(--ep-line)/12 px-3.5 py-2">
             {!showExtra ? (
-              <button type="button" onClick={() => setShowExtra(true)} className="min-h-[40px] inline-flex items-center gap-1.5 text-[11.5px] font-bold text-(--ep-ink)/55">
+              <button type="button" onClick={() => setShowExtra(true)} className="min-h-[40px] inline-flex items-center gap-1.5 text-[11.5px] font-bold text-(--ep-muted)">
                 <Plus size={14} /> {plannedMeals.length > 0 ? t("Ajouter un repas hors plan") : t("Ajouter un repas")}
               </button>
             ) : (
@@ -840,7 +840,7 @@ export default function DietToday({
                 }}
                 className="w-full min-h-[52px] rounded-xl border border-(--ep-line)/30 px-3 flex items-center gap-3 text-left disabled:opacity-50"
               >
-                <SkipForward size={16} className="text-(--ep-ink)/50 flex-shrink-0" />
+                <SkipForward size={16} className="text-(--ep-muted) flex-shrink-0" />
                 <span className="block text-sm font-bold text-(--ep-strong)">{t("Je l'ai sauté")}</span>
               </button>
               {status[sheetMeal.slot] && (
@@ -851,7 +851,7 @@ export default function DietToday({
                     onSetStatus(sheetMeal.slot, null);
                     setSheetSlot(null);
                   }}
-                  className="w-full min-h-[44px] rounded-xl text-xs font-bold text-(--ep-ink)/50 inline-flex items-center justify-center gap-1.5"
+                  className="w-full min-h-[44px] rounded-xl text-xs font-bold text-(--ep-muted) inline-flex items-center justify-center gap-1.5"
                 >
                   <Trash2 size={13} /> {t("Effacer ma réponse")} ({t(STATUS_LABEL[status[sheetMeal.slot]!])})
                 </button>
@@ -873,10 +873,10 @@ export default function DietToday({
                 >
                   <span className="flex-1 min-w-0 text-[15px] text-(--ep-strong) break-words">{i.food.name}</span>
                   <span className="text-sm font-bold text-(--ep-ink)/60 tabular-nums whitespace-nowrap">{fmtGrams(i.grams)}</span>
-                  <ChevronRight size={16} className="text-(--ep-ink)/30 flex-shrink-0" />
+                  <ChevronRight size={16} className="text-(--ep-muted) flex-shrink-0" />
                 </button>
               ))}
-              <button type="button" onClick={() => setReplacing(false)} className="w-full min-h-[44px] text-xs font-bold text-(--ep-ink)/50">
+              <button type="button" onClick={() => setReplacing(false)} className="w-full min-h-[44px] text-xs font-bold text-(--ep-muted)">
                 {t("Retour")}
               </button>
             </div>

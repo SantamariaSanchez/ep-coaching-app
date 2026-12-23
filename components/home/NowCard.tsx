@@ -22,7 +22,7 @@ export default function NowCard({
       <Link href={href} className="ep-press" style={row}>
         <span style={{ ...dot, background: "rgba(var(--ep-ok-rgb),0.8)" }} />
         <span style={{ flex: 1, fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.6)" }}>{labels.free}</span>
-        <ChevronRight size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.25)" }} />
+        <ChevronRight size={15} style={{ color: "var(--ep-muted)" }} />
       </Link>
     );
   }
@@ -38,7 +38,7 @@ export default function NowCard({
               <span style={muted}> · {labels.until} {current.until}</span>
             </span>
             {next && (
-              <span style={{ ...line, marginTop: 3, fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
+              <span style={{ ...line, marginTop: 3, fontSize: 11.5, color: "var(--ep-muted)" }}>
                 {labels.next} : {next.label} · {next.at}
               </span>
             )}
@@ -53,7 +53,7 @@ export default function NowCard({
           )
         )}
       </span>
-      <ChevronRight size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.25)", flexShrink: 0 }} />
+      <ChevronRight size={15} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
     </Link>
   );
 }
@@ -65,5 +65,5 @@ const row: React.CSSProperties = {
 };
 const dot: React.CSSProperties = { width: 8, height: 8, borderRadius: 999, flexShrink: 0 };
 const line: React.CSSProperties = { display: "block", fontSize: 13.5, lineHeight: 1.35, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
-const tag: React.CSSProperties = { fontSize: 9.5, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.4)", marginRight: 8 };
-const muted: React.CSSProperties = { color: "rgba(var(--ep-ink-rgb),0.45)", fontWeight: 600 };
+const tag: React.CSSProperties = { fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", marginRight: 8 };
+const muted: React.CSSProperties = { color: "var(--ep-muted)", fontWeight: 600 };

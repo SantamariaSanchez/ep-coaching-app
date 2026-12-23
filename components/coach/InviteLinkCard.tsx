@@ -30,12 +30,12 @@ export default function InviteLinkCard({ inviteCode }: { inviteCode: string | nu
 
   return (
     <div className="mt-8">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         {t("Tes clients")}
       </p>
       <h2 className="text-xl font-black uppercase tracking-tight mb-4">{t("Ton lien d'invitation")}</h2>
       <div className="ep-card" style={{ padding: "16px 20px" }}>
-        <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "0 0 12px", lineHeight: 1.6 }}>
+        <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "0 0 12px", lineHeight: 1.6 }}>
           {t("Partage ce lien à tes clients pour qu'ils s'inscrivent et soient automatiquement rattachés à toi, jamais à un autre coach de la plateforme.")}
         </p>
         {link ? (
@@ -56,7 +56,7 @@ export default function InviteLinkCard({ inviteCode }: { inviteCode: string | nu
               style={{
                 display: "flex", alignItems: "center", gap: 6, flexShrink: 0,
                 height: 38, padding: "0 14px", borderRadius: 8, border: "none",
-                background: copied ? "var(--ep-ok)" : "var(--ep-accent)", color: copied ? "var(--ep-okbg)" : "#fff",
+                background: copied ? "var(--ep-ok)" : "var(--ep-accent)", color: copied ? "var(--ep-okbg)" : "var(--ep-on-accent)",
                 fontWeight: 700, fontSize: 12, cursor: "pointer",
               }}
             >

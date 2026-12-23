@@ -58,7 +58,7 @@ const chipBase: React.CSSProperties = {
   display: "flex", alignItems: "center", justifyContent: "center", padding: "0 8px", flex: 1,
 };
 const chipOn: React.CSSProperties = { background: "var(--ep-accent)", borderColor: "var(--ep-accent)", color: "var(--ep-on-accent)" };
-const labelStyle: React.CSSProperties = { fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 6px" };
+const labelStyle: React.CSSProperties = { fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 6px" };
 
 function Chips<T extends string | number>({ value, options, onPick, label }: { value: T | null; options: { v: T; label: string }[]; onPick: (v: T) => void; label: string }) {
   return (
@@ -130,7 +130,7 @@ function NumberInput({
               border: `1px solid ${invalid ? "var(--ep-bad)" : "rgba(var(--ep-line-rgb),0.3)"}`, padding: unit ? "0 34px 0 8px" : "0 8px",
             }}
           />
-          {unit && <span aria-hidden style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 13, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.45)", pointerEvents: "none" }}>{unit}</span>}
+          {unit && <span aria-hidden style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 13, fontWeight: 700, color: "var(--ep-muted)", pointerEvents: "none" }}>{unit}</span>}
         </label>
         <button type="button" onClick={() => bump(step)} aria-label={`${label} +`} style={{ ...chipBase, flex: "0 0 48px", minHeight: 48 }}><Plus size={18} /></button>
       </div>
@@ -421,7 +421,7 @@ export default function QuickBilan(props: QuickBilanProps) {
           )}
           {details.length > 0 && (
             <details>
-              <summary style={{ listStyle: "none", cursor: "pointer", minHeight: 36, display: "flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 800, color: "rgba(var(--ep-ink-rgb),0.55)" }}>
+              <summary style={{ listStyle: "none", cursor: "pointer", minHeight: 36, display: "flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 800, color: "var(--ep-muted)" }}>
                 {t("Plus de détails")} <ChevronDown size={14} />
               </summary>
               <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 10 }}>{details.map(row)}</div>
@@ -437,7 +437,7 @@ export default function QuickBilan(props: QuickBilanProps) {
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8, transition: "background .2s ease, color .2s ease",
           ...(dirty
             ? { background: "var(--ep-accent)", color: "var(--ep-on-accent)", border: "1px solid var(--ep-accent)" }
-            : { background: "rgba(var(--ep-ink-rgb),0.05)", color: status === "saved" ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.4)", border: "1px dashed rgba(var(--ep-line-rgb),0.35)" }),
+            : { background: "rgba(var(--ep-ink-rgb),0.05)", color: status === "saved" ? "var(--ep-ok)" : "var(--ep-muted)", border: "1px dashed rgba(var(--ep-line-rgb),0.35)" }),
         }}
       >
         {!dirty && status === "saved" && <Check size={17} strokeWidth={3} />}
@@ -468,7 +468,7 @@ function BilanRing({ done, total, complete, title, sub, warn }: { done: number; 
       </div>
       <div style={{ minWidth: 0 }}>
         <p style={{ margin: 0, fontFamily: "var(--font-montserrat), Montserrat, sans-serif", fontWeight: 800, fontStyle: "italic", fontSize: 19, letterSpacing: "-0.02em", color: "var(--ep-strong)" }}>{title}</p>
-        <p style={{ margin: "2px 0 0", fontSize: 12.5, fontWeight: 700, color: warn ? "var(--ep-warn, #d97706)" : "rgba(var(--ep-ink-rgb),0.55)" }}>{sub}</p>
+        <p style={{ margin: "2px 0 0", fontSize: 12.5, fontWeight: 700, color: warn ? "var(--ep-warn, #d97706)" : "var(--ep-muted)" }}>{sub}</p>
       </div>
     </div>
   );
@@ -479,14 +479,14 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
     <div>
       <p style={labelStyle}>{label}</p>
       {children}
-      {hint && <p style={{ margin: "5px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)" }}>{hint}</p>}
+      {hint && <p style={{ margin: "5px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>{hint}</p>}
     </div>
   );
 }
 
 function Scale({ low, high }: { low: string; high: string }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.35)", marginTop: 3 }}>
+    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--ep-muted)", marginTop: 3 }}>
       <span>{low}</span><span>{high}</span>
     </div>
   );
@@ -494,7 +494,7 @@ function Scale({ low, high }: { low: string; high: string }) {
 
 function TimeField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
-    <label style={{ flex: 1, fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
+    <label style={{ flex: 1, fontSize: 11, color: "var(--ep-muted)" }}>
       {label}
       <input type="time" defaultValue={value} onChange={(e) => onChange(e.target.value)} style={{ ...chipBase, width: "100%", marginTop: 3, fontSize: 15 }} />
     </label>
@@ -503,7 +503,7 @@ function TimeField({ label, value, onChange }: { label: string; value: string; o
 
 function NumField({ label, value, min, max, onChange }: { label: string; value: number | null; min: number; max: number; onChange: (v: number | null) => void }) {
   return (
-    <label style={{ flex: 1, fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
+    <label style={{ flex: 1, fontSize: 11, color: "var(--ep-muted)" }}>
       {label}
       <input
         type="number" inputMode="numeric" defaultValue={value ?? ""} min={min} max={max}

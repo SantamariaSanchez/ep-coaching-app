@@ -83,7 +83,7 @@ export default function IntentLauncher({ intents, focus, hints, count = 6, varia
       <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 560, maxHeight: "86vh", overflowY: "auto", background: "var(--ep-s3)", border: "1px solid rgba(var(--ep-line-rgb),0.4)", borderRadius: "18px 18px 0 0", padding: "14px 14px calc(18px + env(safe-area-inset-bottom))" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
           <div style={{ position: "relative", flex: 1 }}>
-            <Search size={15} style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)", color: "rgba(var(--ep-ink-rgb),0.4)" }} />
+            <Search size={15} style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)", color: "var(--ep-muted)" }} />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Je veux... (manger, séance, stats, carrousel)")} aria-label={t("Chercher ce que je veux faire")} className="ep-input" style={{ width: "100%", paddingLeft: 34 }} />
           </div>
           <button type="button" onClick={() => setOpen(false)} aria-label={t("Fermer")} style={{ width: 40, height: 40, background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.6)", cursor: "pointer" }}>
@@ -99,11 +99,11 @@ export default function IntentLauncher({ intents, focus, hints, count = 6, varia
                   <Icon size={16} style={{ color: "var(--ep-accent)" }} />
                 </span>
                 <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 700 }}>{t(i.label)}</span>
-                <ChevronRight size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.25)" }} />
+                <ChevronRight size={15} style={{ color: "var(--ep-muted)" }} />
               </Link>
             );
           })}
-          {filtered.length === 0 && <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.5)", textAlign: "center", padding: 18 }}>{t("Rien ne correspond. Essaie la loupe en haut.")}</p>}
+          {filtered.length === 0 && <p style={{ fontSize: 13, color: "var(--ep-muted)", textAlign: "center", padding: 18 }}>{t("Rien ne correspond. Essaie la loupe en haut.")}</p>}
         </div>
       </div>
     </div>
@@ -125,7 +125,7 @@ export default function IntentLauncher({ intents, focus, hints, count = 6, varia
     <section aria-label={t("Je veux")} style={{ marginBottom: 18 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
         <p className="ep-label" style={{ margin: 0 }}>{t("Je veux")}</p>
-        <button type="button" onClick={() => setOpen(true)} style={{ display: "inline-flex", alignItems: "center", gap: 5, background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.55)", fontSize: 12, fontWeight: 700, cursor: "pointer", padding: "6px 2px", minHeight: 32 }}>
+        <button type="button" onClick={() => setOpen(true)} style={{ display: "inline-flex", alignItems: "center", gap: 5, background: "none", border: "none", color: "var(--ep-muted)", fontSize: 12, fontWeight: 700, cursor: "pointer", padding: "6px 2px", minHeight: 32 }}>
           <LayoutGrid size={13} /> {t("Tout")}
         </button>
       </div>
@@ -140,7 +140,7 @@ export default function IntentLauncher({ intents, focus, hints, count = 6, varia
           <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 560, maxHeight: "86vh", overflowY: "auto", background: "var(--ep-s3)", border: "1px solid rgba(var(--ep-line-rgb),0.4)", borderRadius: "18px 18px 0 0", padding: "14px 14px calc(18px + env(safe-area-inset-bottom))" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
               <div style={{ position: "relative", flex: 1 }}>
-                <Search size={15} style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)", color: "rgba(var(--ep-ink-rgb),0.4)" }} />
+                <Search size={15} style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)", color: "var(--ep-muted)" }} />
                 <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Je veux... (manger, séance, stats, carrousel)")} aria-label={t("Chercher ce que je veux faire")} className="ep-input" style={{ width: "100%", paddingLeft: 34 }} />
               </div>
               <button type="button" onClick={() => setOpen(false)} aria-label={t("Fermer")} style={{ width: 40, height: 40, background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.6)", cursor: "pointer" }}>
@@ -157,13 +157,13 @@ export default function IntentLauncher({ intents, focus, hints, count = 6, varia
                     </span>
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: "block", fontSize: 14, fontWeight: 700 }}>{t(i.label)}</span>
-                      {hints[i.id] && <span style={{ display: "block", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{hints[i.id]}</span>}
+                      {hints[i.id] && <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{hints[i.id]}</span>}
                     </span>
-                    <ChevronRight size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.25)" }} />
+                    <ChevronRight size={15} style={{ color: "var(--ep-muted)" }} />
                   </Link>
                 );
               })}
-              {filtered.length === 0 && <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.5)", textAlign: "center", padding: 18 }}>{t("Rien ne correspond. Essaie la loupe en haut.")}</p>}
+              {filtered.length === 0 && <p style={{ fontSize: 13, color: "var(--ep-muted)", textAlign: "center", padding: 18 }}>{t("Rien ne correspond. Essaie la loupe en haut.")}</p>}
             </div>
           </div>
         </div>
@@ -185,7 +185,7 @@ function Tile({ intent, hint, label, onUse }: { intent: LauncherIntent; hint?: s
         <Icon size={15} style={{ color: "var(--ep-accent)" }} />
       </span>
       <span style={{ fontSize: 13, fontWeight: 800, lineHeight: 1.25 }}>{label}</span>
-      {hint && <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.35, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{hint}</span>}
+      {hint && <span style={{ fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.35, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{hint}</span>}
     </Link>
   );
 }

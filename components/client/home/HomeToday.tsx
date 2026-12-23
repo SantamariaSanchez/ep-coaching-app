@@ -87,7 +87,7 @@ export function HomeHeader({
       </div>
       {title && <h1 className="ep-h1" style={{ fontSize: 26, overflowWrap: "anywhere", lineHeight: 1.12, marginTop: tools ? -2 : 4 }}>{title}</h1>}
       {meta && (
-        <div style={{ marginTop: 4, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 10px", fontSize: 13.5, fontWeight: 500, lineHeight: 1.45, color: "rgba(var(--ep-ink-rgb),0.55)" }}>
+        <div style={{ marginTop: 4, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 10px", fontSize: 13.5, fontWeight: 500, lineHeight: 1.45, color: "var(--ep-muted)" }}>
           {meta}
         </div>
       )}
@@ -173,7 +173,7 @@ async function TaskList({ block }: { block: HomeBlock }) {
     <details className="ep-home-details" style={{ marginTop: 8 }}>
       <summary style={{ listStyle: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 40, fontSize: 12.5, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.6)" }}>
         <span>{left > 0 ? `${left} ${left > 1 ? t("tâches à faire") : t("tâche à faire")}` : t("Tâches faites")}</span>
-        <ChevronDown size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.4)" }} />
+        <ChevronDown size={15} style={{ color: "var(--ep-muted)" }} />
       </summary>
       <ul style={{ listStyle: "none", margin: "2px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 7 }}>
         {block.tasks.map((task, i) => (
@@ -181,9 +181,9 @@ async function TaskList({ block }: { block: HomeBlock }) {
             {task.done ? (
               <CheckCircle2 size={15} strokeWidth={2} style={{ color: "var(--ep-ok)", flexShrink: 0, marginTop: 1 }} />
             ) : (
-              <Circle size={15} strokeWidth={1.8} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0, marginTop: 1 }} />
+              <Circle size={15} strokeWidth={1.8} style={{ color: "var(--ep-muted)", flexShrink: 0, marginTop: 1 }} />
             )}
-            <span style={{ minWidth: 0, overflowWrap: "anywhere", color: task.done ? "rgba(var(--ep-ink-rgb),0.4)" : "rgba(var(--ep-ink-rgb),0.85)", textDecoration: task.done ? "line-through" : "none" }}>
+            <span style={{ minWidth: 0, overflowWrap: "anywhere", color: task.done ? "var(--ep-muted)" : "rgba(var(--ep-ink-rgb),0.85)", textDecoration: task.done ? "line-through" : "none" }}>
               {task.text}
             </span>
           </li>
@@ -210,7 +210,7 @@ function DayBar({ day }: { day: HomeDayData }) {
           />
         ))}
       </div>
-      <div style={{ position: "relative", height: 14, marginTop: 4, fontSize: 10, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.38)", fontVariantNumeric: "tabular-nums" }}>
+      <div style={{ position: "relative", height: 14, marginTop: 4, fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", fontVariantNumeric: "tabular-nums" }}>
         <span style={{ position: "absolute", left: 0 }}>{strip.from}</span>
         <span style={{ position: "absolute", right: 0 }}>{strip.to}</span>
         {strip.nowPct != null && (
@@ -242,7 +242,7 @@ export async function NowCard({ day, agendaHref = `${C}/agenda` }: { day: HomeDa
           <p className="ep-label" style={{ margin: "0 0 10px", color: "rgba(var(--ep-accent-rgb),0.75)" }}>{t("Maintenant")}</p>
           {meal ? (
             <>
-              <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.5)" }}>
+              <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "var(--ep-muted)" }}>
                 {meal.when === "now" ? t("C'est l'heure") : meal.when === "late" ? t("Pas encore noté") : `${t("Vers")} ${meal.time}`}
               </p>
               <p style={{ margin: "2px 0 0", fontSize: 21, fontWeight: 900, letterSpacing: "-0.02em", color: "var(--ep-ink)" }}>{t(meal.label)}</p>
@@ -265,7 +265,7 @@ export async function NowCard({ day, agendaHref = `${C}/agenda` }: { day: HomeDa
             <span style={{ flex: 1, minWidth: 0, fontSize: 12.5, lineHeight: 1.4, color: "rgba(var(--ep-ink-rgb),0.65)" }}>
               {t("Pose ta journée type dans l'agenda (repas, séance, travail) : l'appli te dira quoi faire à chaque moment.")}
             </span>
-            <ChevronRight size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }} />
+            <ChevronRight size={15} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
           </Link>
         </div>
       </section>
@@ -278,7 +278,7 @@ export async function NowCard({ day, agendaHref = `${C}/agenda` }: { day: HomeDa
       <div className="ep-card-hero" style={{ padding: 16 }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
           <p className="ep-label" style={{ margin: 0 }}>{t("Ta journée")}</p>
-          <Link href={agendaHref} style={{ display: "inline-flex", alignItems: "center", gap: 2, fontSize: 11.5, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.5)", textDecoration: "none", minHeight: 24 }}>
+          <Link href={agendaHref} style={{ display: "inline-flex", alignItems: "center", gap: 2, fontSize: 11.5, fontWeight: 700, color: "var(--ep-muted)", textDecoration: "none", minHeight: 24 }}>
             {t("Agenda")}
             <ChevronRight size={13} />
           </Link>
@@ -297,10 +297,10 @@ export async function NowCard({ day, agendaHref = `${C}/agenda` }: { day: HomeDa
                       {t("En cours")}
                     </span>
                   ) : (
-                    <span style={{ color: "rgba(var(--ep-ink-rgb),0.55)" }}>{t("À venir")}</span>
+                    <span style={{ color: "var(--ep-muted)" }}>{t("À venir")}</span>
                   )}
                   {now.minutesLeft != null && (
-                    <span style={{ color: "rgba(var(--ep-ink-rgb),0.45)", fontWeight: 600 }}>
+                    <span style={{ color: "var(--ep-muted)", fontWeight: 600 }}>
                       {now.current ? `${t("encore")} ${minutesLabel(now.minutesLeft)}` : `${t("dans")} ${minutesLabel(now.minutesLeft)}`}
                     </span>
                   )}
@@ -308,7 +308,7 @@ export async function NowCard({ day, agendaHref = `${C}/agenda` }: { day: HomeDa
                 <p style={{ margin: "3px 0 0", fontSize: 20, fontWeight: 900, letterSpacing: "-0.02em", lineHeight: 1.15, color: "var(--ep-ink)", overflowWrap: "anywhere" }}>
                   {focus.label}
                 </p>
-                <p style={{ margin: "3px 0 0", fontSize: 12, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.45)", fontVariantNumeric: "tabular-nums" }}>
+                <p style={{ margin: "3px 0 0", fontSize: 12, fontWeight: 700, color: "var(--ep-muted)", fontVariantNumeric: "tabular-nums" }}>
                   {focus.start === focus.end ? focus.start : `${focus.start} – ${focus.end}`}
                 </p>
 
@@ -337,7 +337,7 @@ export async function NowCard({ day, agendaHref = `${C}/agenda` }: { day: HomeDa
             <IconTile icon={Moon} color="var(--ep-violet)" size={40} />
             <div>
               <p style={{ margin: 0, fontSize: 16, fontWeight: 900, color: "var(--ep-ink)" }}>{t("Plus rien de prévu aujourd'hui")}</p>
-              <p style={{ margin: "2px 0 0", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.5)" }}>{t("Bonne soirée, demain se prépare dans l'agenda.")}</p>
+              <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--ep-muted)" }}>{t("Bonne soirée, demain se prépare dans l'agenda.")}</p>
             </div>
           </div>
         )}
@@ -352,10 +352,10 @@ export async function NowCard({ day, agendaHref = `${C}/agenda` }: { day: HomeDa
                 const c = blockColor(b);
                 return (
                   <Link key={b.id} href={b.href} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 40, textDecoration: "none" }}>
-                    <span style={{ width: 40, flexShrink: 0, fontSize: 12, fontWeight: 800, color: "rgba(var(--ep-ink-rgb),0.55)", fontVariantNumeric: "tabular-nums" }}>{b.start}</span>
+                    <span style={{ width: 40, flexShrink: 0, fontSize: 12, fontWeight: 800, color: "var(--ep-muted)", fontVariantNumeric: "tabular-nums" }}>{b.start}</span>
                     <Icon size={14} strokeWidth={2} style={{ color: c, flexShrink: 0 }} />
                     <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.85)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.label}</span>
-                    <ChevronRight size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.25)", flexShrink: 0 }} />
+                    <ChevronRight size={14} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
                   </Link>
                 );
               })}
@@ -379,7 +379,7 @@ function MiniHead({ icon: Icon, label, color }: { icon: LucideIcon; label: strin
 }
 
 const miniTitle: React.CSSProperties = { margin: 0, fontSize: 17, fontWeight: 900, letterSpacing: "-0.02em", lineHeight: 1.15, color: "var(--ep-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
-const miniMeta: React.CSSProperties = { margin: "4px 0 0", fontSize: 11.5, fontWeight: 600, lineHeight: 1.35, color: "rgba(var(--ep-ink-rgb),0.5)" };
+const miniMeta: React.CSSProperties = { margin: "4px 0 0", fontSize: 11.5, fontWeight: 600, lineHeight: 1.35, color: "var(--ep-muted)" };
 
 export async function TrainingMini({ day, coached }: { day: HomeDayData; coached: boolean }) {
   const t = await getT();
@@ -481,7 +481,7 @@ export async function NutritionMini({ day, coached = false, habits = false }: { 
         <>
           <p style={{ margin: 0, fontSize: 17, fontWeight: 900, letterSpacing: "-0.02em", color: "var(--ep-ink)", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
             {fmt(n.eaten.kcal)}
-            <span style={{ fontSize: 11.5, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.45)", letterSpacing: 0 }}> / {fmt(n.target.kcal)} kcal</span>
+            <span style={{ fontSize: 11.5, fontWeight: 700, color: "var(--ep-muted)", letterSpacing: 0 }}> / {fmt(n.target.kcal)} kcal</span>
           </p>
           <div style={{ margin: "6px 0 8px" }}>
             <Meter value={n.eaten.kcal} max={n.target.kcal} color="var(--ep-accent)" />
@@ -491,7 +491,7 @@ export async function NutritionMini({ day, coached = false, habits = false }: { 
               <p style={{ margin: "0 0 4px", fontSize: 11.5, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.6)", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
                 {t("Prot.")} {fmt(n.eaten.prot)} / {fmt(n.target.prot)} g
               </p>
-              <Meter value={n.eaten.prot} max={n.target.prot} color="rgba(var(--ep-ink-rgb),0.55)" height={4} />
+              <Meter value={n.eaten.prot} max={n.target.prot} color="var(--ep-muted)" height={4} />
             </>
           )}
           <p style={{ ...miniMeta, marginTop: "auto", paddingTop: 10, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
@@ -544,7 +544,7 @@ export async function TodoList({ todos }: { todos: HomeTodo[] }) {
     <section className="animate-fade-up stagger-3" style={{ marginBottom: 16 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
         <p className="ep-section-title" style={{ margin: 0 }}>{t("À faire")}</p>
-        {todos.length > 0 && <span style={{ fontSize: 11, fontWeight: 800, color: "rgba(var(--ep-ink-rgb),0.35)" }}>{todos.length}</span>}
+        {todos.length > 0 && <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-muted)" }}>{todos.length}</span>}
       </div>
       {todos.length === 0 ? (
         <div className="ep-card" style={{ padding: "13px 14px", display: "flex", alignItems: "center", gap: 10 }}>
@@ -564,9 +564,9 @@ export async function TodoList({ todos }: { todos: HomeTodo[] }) {
                 <IconTile icon={st.icon} color={st.color} size={32} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: 13, fontWeight: 800, lineHeight: 1.3, color: "var(--ep-ink)", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{t(todo.label)}</p>
-                  {todo.sub && <p style={{ margin: "1px 0 0", fontSize: 11.5, color: todo.urgent ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.55)", fontWeight: todo.urgent ? 700 : 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t(todo.sub)}</p>}
+                  {todo.sub && <p style={{ margin: "1px 0 0", fontSize: 11.5, color: todo.urgent ? "var(--ep-accent)" : "var(--ep-muted)", fontWeight: todo.urgent ? 700 : 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t(todo.sub)}</p>}
                 </div>
-                <ChevronRight size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.25)", flexShrink: 0 }} />
+                <ChevronRight size={15} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
               </Link>
             );
           })}

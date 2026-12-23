@@ -33,7 +33,7 @@ export default function BilanDayPicker({ basePath, today, selected, logs }: { ba
           const st = bilanState(byDate.get(d));
           const active = d === selected;
           const dt = new Date(`${d}T12:00:00`);
-          const color = st === "complet" ? "var(--ep-ok)" : st === "partiel" ? "var(--ep-yellow)" : "rgba(var(--ep-ink-rgb),0.25)";
+          const color = st === "complet" ? "var(--ep-ok)" : st === "partiel" ? "var(--ep-yellow)" : "var(--ep-muted)";
           return (
             <Link
               key={d}
@@ -53,7 +53,7 @@ export default function BilanDayPicker({ basePath, today, selected, logs }: { ba
                 textDecoration: "none",
               }}
             >
-              <span style={{ fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em", color: active ? "var(--ep-on-accent)" : "rgba(var(--ep-ink-rgb),0.45)", opacity: active ? 0.75 : 1 }}>
+              <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em", color: active ? "var(--ep-on-accent)" : "var(--ep-muted)", opacity: active ? 0.75 : 1 }}>
                 {d === today ? "Auj." : new Intl.DateTimeFormat("fr-FR", { weekday: "short" }).format(dt).replace(".", "")}
               </span>
               <span style={{ fontSize: 15, fontWeight: 900, fontFamily: "var(--font-montserrat), Montserrat, sans-serif", color: active ? "var(--ep-on-accent)" : "rgba(var(--ep-ink-rgb),0.8)" }}>{dt.getDate()}</span>
@@ -63,7 +63,7 @@ export default function BilanDayPicker({ basePath, today, selected, logs }: { ba
         })}
       </div>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 8, flexWrap: "wrap" }}>
-        <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)", margin: 0 }}>
+        <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: 0 }}>
           {missing > 0 ? `${missing} bilan${missing > 1 ? "s" : ""} à compléter cette semaine, touche un jour pour le rattraper.` : "Semaine à jour."}
         </p>
         <BilanOtherDay basePath={basePath} min={shift(today, -30)} max={today} value={selected} />

@@ -34,7 +34,7 @@ export default function PublicPage({
           <Link href="/auth/client" className="ep-btn-primary" style={{ height: 54, borderRadius: 16, fontSize: 13, textDecoration: "none" }}>
             Commencer gratuitement <ArrowRight size={16} />
           </Link>
-          <p style={{ textAlign: "center", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.45)", margin: 0 }}>
+          <p style={{ textAlign: "center", fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
             Sans carte bancaire · Sans engagement
           </p>
         </div>

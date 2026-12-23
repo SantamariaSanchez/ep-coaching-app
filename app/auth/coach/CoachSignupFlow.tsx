@@ -23,7 +23,7 @@ const inputStyle: React.CSSProperties = {
 
 const labelStyle: React.CSSProperties = {
   display: "block",
-  fontSize: 10,
+  fontSize: 11,
   fontWeight: 700,
   letterSpacing: "0.18em",
   textTransform: "uppercase",
@@ -92,7 +92,7 @@ export default function CoachSignupFlow() {
         <p style={{ fontSize: 13, color: "var(--ep-ink)", margin: 0, fontWeight: 700 }}>
           {t("Utilise EP Coaching pour suivre tes propres clients")}
         </p>
-        <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "6px 0 0", lineHeight: 1.5 }}>
+        <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "6px 0 0", lineHeight: 1.5 }}>
           {t("Tes clients restent les tiens, jamais visibles par un autre coach de la plateforme.")}
         </p>
       </div>
@@ -114,7 +114,7 @@ export default function CoachSignupFlow() {
               <span style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)" }}>{t(COACH_TESTER_PLAN.label)}</span>
               <span style={{ fontSize: 14, fontWeight: 900, color: "var(--ep-ok)" }}>{t(COACH_TESTER_PLAN.priceLabel)}</span>
             </span>
-            <span style={{ display: "block", marginTop: 3, fontSize: 12, lineHeight: 1.45, color: "rgba(var(--ep-ink-rgb),0.55)" }}>{t(COACH_TESTER_PLAN.sublabel)}</span>
+            <span style={{ display: "block", marginTop: 3, fontSize: 12, lineHeight: 1.45, color: "var(--ep-muted)" }}>{t(COACH_TESTER_PLAN.sublabel)}</span>
           </button>
           <CoachPlanCards mode="select" compact selectedId={planId} onSelect={setPlanId} />
         </div>
@@ -151,7 +151,7 @@ export default function CoachSignupFlow() {
           inputStyle={inputStyle}
           autoComplete="new-password"
         />
-        <p style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.3)", margin: "6px 0 0" }}>
+        <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "6px 0 0" }}>
           {t("8 caractères minimum.")}
         </p>
       </div>
@@ -163,7 +163,7 @@ export default function CoachSignupFlow() {
           onChange={(e) => setAcceptedTerms(e.target.checked)}
           style={{ marginTop: 3, flexShrink: 0, width: 15, height: 15, accentColor: "var(--ep-accent)" }}
         />
-        <span style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.5 }}>
+        <span style={{ fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5 }}>
           {t("J'accepte les")}{" "}
           <Link href="/legal/cgu" target="_blank" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>
             {t("CGU")}

@@ -6,7 +6,7 @@ import { Plus, Pencil, Trash2, X, Eye, CheckCircle2 } from "lucide-react";
 import type { CoachPost } from "@/utils/coach-posts";
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
 
 function formatDate(dateStr: string) {
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(
@@ -70,7 +70,7 @@ function PostEditor({
         <button
           onClick={onCancel}
           aria-label={t("Annuler")}
-          className="px-4 py-2.5 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-ink)/50 hover:text-(--ep-ink)/80 rounded-lg transition-colors"
+          className="px-4 py-2.5 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors"
         >
           <X size={14} />
         </button>
@@ -103,13 +103,13 @@ export default function CoachPostsManager({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
           {posts.length}{" "}{t("publication")}{posts.length !== 1 ? "s" : ""}
         </p>
         {!showNew && (
           <button
             onClick={() => { setShowNew(true); setEditingId(null); setJustPublished(null); }}
-            className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+            className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
           >
             <Plus size={12} />{" "}{t("Nouveau post")}
           </button>
@@ -138,7 +138,7 @@ export default function CoachPostsManager({
       )}
 
       {posts.length === 0 && !showNew && (
-        <p className="text-xs text-(--ep-ink)/25 italic text-center py-8">
+        <p className="text-xs text-(--ep-muted) italic text-center py-8">
           {t("Aucune publication pour l'instant. Partage une réflexion ou un conseil avec tes membres.")}
         </p>
       )}
@@ -164,14 +164,14 @@ export default function CoachPostsManager({
                   <button
                     onClick={() => { setEditingId(post.id); setShowNew(false); }}
                     aria-label={`Modifier le post ${post.title}`}
-                    className="text-(--ep-ink)/25 hover:text-(--ep-ink)/60 transition-colors"
+                    className="text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
                   >
                     <Pencil size={12} />
                   </button>
                   {confirmDeleteId === post.id ? (
                     <button
                       onClick={() => deleteCoachPost(post.id)}
-                      className="text-[10px] font-bold uppercase tracking-widest text-red-400"
+                      className="text-[11px] font-bold uppercase tracking-widest text-red-400"
                     >
                       {t("Confirmer")}
                     </button>
@@ -179,16 +179,16 @@ export default function CoachPostsManager({
                     <button
                       onClick={() => setConfirmDeleteId(post.id)}
                       aria-label={`Supprimer le post ${post.title}`}
-                      className="text-(--ep-ink)/25 hover:text-red-400 transition-colors"
+                      className="text-(--ep-muted) hover:text-red-400 transition-colors"
                     >
                       <Trash2 size={12} />
                     </button>
                   )}
                 </div>
               </div>
-              <p className="flex items-center gap-2 text-[10px] text-(--ep-ink)/30 mb-2">
+              <p className="flex items-center gap-2 text-[11px] text-(--ep-muted) mb-2">
                 {formatDate(post.created_at)}
-                <span className="inline-flex items-center gap-1 text-(--ep-ink)/25">
+                <span className="inline-flex items-center gap-1 text-(--ep-muted)">
                   <Eye size={10} />{" "}{t("Lu par")}{" "}{viewCounts[post.id] ?? 0}/{totalMembers}
                 </span>
               </p>

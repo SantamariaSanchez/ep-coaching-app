@@ -80,7 +80,7 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
 
   return (
     <main style={{ maxWidth: 560, margin: "0 auto", padding: "24px 16px 64px" }}>
-      <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--ep-accent)" }}>
+      <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--ep-accent)" }}>
         Diagnostic gratuit
       </span>
       <h1 style={{ fontSize: 26, fontWeight: 900, color: "var(--ep-ink)", lineHeight: 1.2, margin: "6px 0 8px" }}>
@@ -92,7 +92,7 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
 
       {q && (
         <div style={card}>
-          <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "0 0 8px", fontVariantNumeric: "tabular-nums" }}>
+          <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "0 0 8px", fontVariantNumeric: "tabular-nums" }}>
             Question {step + 1} / {total}
           </p>
           <div style={{ height: 4, borderRadius: 4, background: "rgba(var(--ep-ink-rgb),0.08)", marginBottom: 16 }}>
@@ -119,7 +119,7 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
             <button
               type="button"
               onClick={() => setStep((s) => s - 1)}
-              style={{ marginTop: 14, background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.5)", fontSize: 13, cursor: "pointer", padding: "8px 0" }}
+              style={{ marginTop: 14, background: "none", border: "none", color: "var(--ep-muted)", fontSize: 13, cursor: "pointer", padding: "8px 0" }}
             >
               ← Question précédente
             </button>
@@ -148,7 +148,7 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
             <button type="submit" disabled={submitting} className="ep-btn-primary" style={{ height: 48, fontSize: 13 }}>
               {submitting ? "..." : "Voir mon résultat"}
             </button>
-            <p style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.35)", textAlign: "center", margin: 0 }}>
+            <p style={{ fontSize: 11, color: "var(--ep-muted)", textAlign: "center", margin: 0 }}>
               Aucun spam. Tu te désinscris quand tu veux.
             </p>
           </form>
@@ -167,7 +167,7 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
               <h2 style={{ fontSize: 18, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 8px" }}>{result.title}</h2>
               <p style={{ fontSize: 14, color: "rgba(var(--ep-ink-rgb),0.7)", lineHeight: 1.65, margin: 0 }}>{result.explanation}</p>
               {result.safety === "watch" && (
-                <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.6, margin: "12px 0 0" }}>{EATING_WATCH_MESSAGE}</p>
+                <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.6, margin: "12px 0 0" }}>{EATING_WATCH_MESSAGE}</p>
               )}
             </div>
           )}

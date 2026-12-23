@@ -60,7 +60,7 @@ export function RoadmapStatusLine({
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-      <span style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{text}</span>
+      <span style={{ fontSize: 12, color: "var(--ep-muted)" }}>{text}</span>
       {cols && activePhase && (
         <span
           style={{
@@ -69,7 +69,7 @@ export function RoadmapStatusLine({
             color: cols.solid,
             borderRadius: 20,
             padding: "2px 10px",
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: 700,
             letterSpacing: "0.05em",
             textTransform: "uppercase",
@@ -146,7 +146,7 @@ export function ObjectiveCard({
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
         <div style={{ minWidth: 0 }}>
-          <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color }}>
+          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color }}>
             {termLabel}
           </span>
           <p style={{
@@ -160,7 +160,7 @@ export function ObjectiveCard({
           <div style={{ textAlign: "right", flexShrink: 0 }}>
             <p style={{ fontSize: 18, fontWeight: 800, color, margin: 0, letterSpacing: "-0.03em" }}>
               {nf(target)}
-              <span style={{ fontSize: 11, fontWeight: 500, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+              <span style={{ fontSize: 11, fontWeight: 500, color: "var(--ep-muted)" }}>
                 {" "}{obj.target_unit ?? ""}
               </span>
             </p>
@@ -187,19 +187,19 @@ export function ObjectiveCard({
             }} />
           </div>
           {progressLabel && (
-            <p style={{ fontSize: 9.5, color: "rgba(var(--ep-ink-rgb),0.35)", margin: "4px 0 0" }}>{progressLabel}</p>
+            <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "4px 0 0" }}>{progressLabel}</p>
           )}
         </div>
       )}
 
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         {obj.is_achieved && obj.achieved_at && (
-          <span style={{ fontSize: 10, color: "rgba(var(--ep-ok-rgb),0.7)" }}>
+          <span style={{ fontSize: 11, color: "rgba(var(--ep-ok-rgb),0.7)" }}>
             ✓ Atteint le {fmt(obj.achieved_at)}
           </span>
         )}
         {!obj.is_achieved && (
-          <span style={{ fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.35)" }}>
+          <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>
             {daysLeft > 0
               ? `Dans ${daysLeft} jour${daysLeft > 1 ? "s" : ""}`
               : daysLeft === 0
@@ -207,7 +207,7 @@ export function ObjectiveCard({
               : `Dépassé de ${Math.abs(daysLeft)} jour${Math.abs(daysLeft) > 1 ? "s" : ""}`}
           </span>
         )}
-        <span style={{ fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.2)", marginLeft: "auto" }}>
+        <span style={{ fontSize: 11, color: "var(--ep-muted)", marginLeft: "auto" }}>
           {fmt(obj.target_date, true)}
         </span>
       </div>
@@ -239,7 +239,7 @@ export function RoadmapObjectivesSummary({
 
   return (
     <section style={{ marginBottom: 28 }}>
-      <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", marginBottom: 10 }}>
+      <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", marginBottom: 10 }}>
         <Target size={11} style={{ display: "inline", marginRight: 5, verticalAlign: "middle" }} />
         {title}
       </p>

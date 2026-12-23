@@ -22,7 +22,7 @@ function weeksSince(dateStr: string): number {
 function InfoRow({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div className="flex items-center justify-between py-2.5 border-b border-(--ep-line)/10 last:border-0">
-      <span className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">{label}</span>
+      <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{label}</span>
       <span className="text-sm font-semibold text-(--ep-ink)/75">{value ?? "···"}</span>
     </div>
   );
@@ -63,7 +63,7 @@ export default async function ClientProfilePage() {
 
       {profile.subscription_status === "active" && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-2">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
             {t("Mon coaching")}
           </p>
           {weeks !== null && <InfoRow label={t("Semaines de coaching")} value={`${weeks} semaine${weeks !== 1 ? "s" : ""}`} />}
@@ -96,7 +96,7 @@ export default async function ClientProfilePage() {
       >
         <Settings size={16} style={{ color: "var(--ep-accent)" }} />
         <span style={{ flex: 1 }}>{t("Paramètres")}</span>
-        <ChevronRight size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.25)" }} />
+        <ChevronRight size={15} style={{ color: "var(--ep-muted)" }} />
       </Link>
     </div>
   );

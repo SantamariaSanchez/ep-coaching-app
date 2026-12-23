@@ -44,12 +44,12 @@ export default function ReferralCard({
 
   return (
     <div className="mt-8" id="parrainage">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         {t("Parrainage")}
       </p>
       <h2 className="text-xl font-black uppercase tracking-tight mb-4">{t("Invite un ami")}</h2>
       <div className="ep-card" style={{ padding: "16px 20px" }}>
-        <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "0 0 12px", lineHeight: 1.6 }}>
+        <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "0 0 12px", lineHeight: 1.6 }}>
           {t("Partage ton lien personnel. Dès qu'un ami s'inscrit avec, tu gagnes")}{" "}
           {pointsPerReferral}{" "}{t("points. Et le jour où il devient client payant, tu reçois un mois offert sur ton abonnement.")}
         </p>
@@ -72,7 +72,7 @@ export default function ReferralCard({
                 style={{
                   display: "flex", alignItems: "center", gap: 6, flexShrink: 0,
                   height: 38, padding: "0 14px", borderRadius: 8, border: "none",
-                  background: copied ? "var(--ep-ok)" : "var(--ep-accent)", color: copied ? "var(--ep-okbg)" : "#fff",
+                  background: copied ? "var(--ep-ok)" : "var(--ep-accent)", color: copied ? "var(--ep-okbg)" : "var(--ep-on-accent)",
                   fontWeight: 700, fontSize: 12, cursor: "pointer",
                 }}
               >
@@ -84,7 +84,7 @@ export default function ReferralCard({
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <Gift size={13} style={{ color: "var(--ep-yellow)", flexShrink: 0 }} />
-                  <span style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", fontWeight: 600 }}>
+                  <span style={{ fontSize: 11.5, color: "var(--ep-muted)", fontWeight: 600 }}>
                     {referredCount}{" "}{t("ami")}{referredCount > 1 ? "s" : ""}{" "}{t("déjà parrainé")}{referredCount > 1 ? "s" : ""}
                   </span>
                 </div>

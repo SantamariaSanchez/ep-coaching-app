@@ -29,7 +29,7 @@ export default async function CoachAssistantPage() {
   return (
     <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
       <div className="mb-2">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Mon espace")}
         </p>
         <h1 className="text-3xl font-black uppercase tracking-tight flex items-center gap-3">
@@ -41,19 +41,19 @@ export default async function CoachAssistantPage() {
       <div className="grid sm:grid-cols-2 gap-3 my-6">
         <div className="ep-card flex items-start gap-3" style={{ padding: "16px 18px" }}>
           <MessageCircle size={16} className="text-(--ep-accent) flex-shrink-0 mt-0.5" />
-          <p className="text-[11.5px] text-(--ep-ink)/45 leading-relaxed">
+          <p className="text-[11.5px] text-(--ep-muted) leading-relaxed">
             {t("Relance automatique dès qu'un client n'a pas fait son bilan depuis 3 jours, jamais plus d'une fois tous les 3 jours pour le même client.")}
           </p>
         </div>
         <div className="ep-card flex items-start gap-3" style={{ padding: "16px 18px" }}>
           <ShieldCheck size={16} className="text-(--ep-accent) flex-shrink-0 mt-0.5" />
-          <p className="text-[11.5px] text-(--ep-ink)/45 leading-relaxed">
+          <p className="text-[11.5px] text-(--ep-muted) leading-relaxed">
             {t("Chaque jour : programmes inachevés et vrais décrochages, rien d'autre.")}
           </p>
         </div>
       </div>
 
-      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
         {t("À vérifier")}
       </p>
       <AssistantTaskList initialTasks={tasks} />

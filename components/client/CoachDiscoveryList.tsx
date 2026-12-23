@@ -28,7 +28,7 @@ export default function CoachDiscoveryList({ coaches }: { coaches: CoachDiscover
   if (coaches.length === 0) {
     return (
       <div className="ep-card" style={{ padding: "24px 20px", textAlign: "center" }}>
-        <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+        <p style={{ fontSize: 13, color: "var(--ep-muted)" }}>
           {t("Aucun coach tiers actif pour le moment. Contacte Santamaria sur Instagram en attendant.")}
         </p>
       </div>
@@ -60,7 +60,7 @@ export default function CoachDiscoveryList({ coaches }: { coaches: CoachDiscover
                 <span
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 3,
-                    fontSize: 9, fontWeight: 800, padding: "2px 7px", borderRadius: 999,
+                    fontSize: 11, fontWeight: 800, padding: "2px 7px", borderRadius: 999,
                     background: "rgba(var(--ep-info-rgb),0.15)", color: "var(--ep-info)",
                     border: "1px solid rgba(var(--ep-info-rgb),0.35)", textTransform: "uppercase", letterSpacing: "0.03em",
                   }}
@@ -71,7 +71,7 @@ export default function CoachDiscoveryList({ coaches }: { coaches: CoachDiscover
             </div>
             {coach.bio && (
               <p style={{
-                margin: 0, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)",
+                margin: 0, fontSize: 11, color: "var(--ep-muted)",
                 display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
               }}>
                 {coach.bio}
@@ -82,7 +82,7 @@ export default function CoachDiscoveryList({ coaches }: { coaches: CoachDiscover
             onClick={() => handleChoose(coach.id)}
             disabled={isPending}
             className="ep-btn-primary"
-            style={{ fontSize: 10.5, padding: "9px 14px", flexShrink: 0 }}
+            style={{ fontSize: 11, padding: "9px 14px", flexShrink: 0 }}
           >
             {isPending && pendingId === coach.id ? "..." : <><Check size={13} />{" "}{t("Choisir")}</>}
           </button>

@@ -269,7 +269,7 @@ export default function SessionSheet({
             onChange={(e) => onChange({ ...day, label: e.target.value })}
             aria-label={tr("Nom de la séance")}
             placeholder={tr("Nom de la séance")}
-            className="min-w-0 flex-1 sm:flex-none sm:w-52 bg-transparent text-[15px] font-black uppercase tracking-wide text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none border-b border-transparent focus:border-(--ep-accent)/50"
+            className="min-w-0 flex-1 sm:flex-none sm:w-52 bg-transparent text-[15px] font-black uppercase tracking-wide text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none border-b border-transparent focus:border-(--ep-accent)/50"
           />
           <div className="flex items-center gap-1" role="group" aria-label={tr("Jour de la semaine")}>
             {[1, 2, 3, 4, 5, 6, 7].map((wd) => {
@@ -283,7 +283,7 @@ export default function SessionSheet({
                   aria-pressed={on}
                   aria-label={WEEKDAY_LONG[wd]}
                   className={`relative w-7 h-7 rounded-md text-[11px] font-bold transition-colors ${
-                    on ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-shade)/30 text-(--ep-ink)/45 hover:text-(--ep-strong) hover:bg-(--ep-line)/30"
+                    on ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-shade)/30 text-(--ep-muted) hover:text-(--ep-strong) hover:bg-(--ep-line)/30"
                   }`}
                 >
                   {WEEKDAY_SHORT[wd]}
@@ -314,7 +314,7 @@ export default function SessionSheet({
               ))}
             </select>
           )}
-          <span className={`text-[11px] ${tooLong ? "text-amber-300" : "text-(--ep-ink)/40"}`}>
+          <span className={`text-[11px] ${tooLong ? "text-amber-300" : "text-(--ep-muted)"}`}>
             {filled.length} {tr("exos")} · {sets} {tr("séries")} · ~{minutes} min
             {tooLong && sessionMinutesTarget ? ` (${tr("il a")} ${sessionMinutesTarget} min)` : ""}
           </span>
@@ -347,12 +347,12 @@ export default function SessionSheet({
             const ss = labels[rowIdx];
             const color = row.superset ? groupColor.get(row.superset) : undefined;
             const linkedWithNext = !!row.superset && day.rows[rowIdx + 1]?.superset === row.superset;
-            const cell = "w-full h-11 rounded-lg bg-(--ep-shade)/15 border border-(--ep-line)/25 text-center text-[16px] font-bold text-(--ep-strong) placeholder:text-(--ep-ink)/25 placeholder:font-normal outline-none focus:border-(--ep-accent)";
-            const lab = "block text-[9.5px] font-bold uppercase tracking-widest text-(--ep-ink)/45 mb-1 text-center";
+            const cell = "w-full h-11 rounded-lg bg-(--ep-shade)/15 border border-(--ep-line)/25 text-center text-[16px] font-bold text-(--ep-strong) placeholder:text-(--ep-muted) placeholder:font-normal outline-none focus:border-(--ep-accent)";
+            const lab = "block text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1 text-center";
             return (
               <div key={row.id} className="px-3 py-3" style={color ? { boxShadow: `inset 4px 0 0 ${color}` } : undefined}>
                 <div className="flex items-center gap-2">
-                  <span className="w-7 text-center text-[13px] font-black flex-shrink-0" style={{ color: color ?? "rgba(var(--ep-ink-rgb),0.35)" }}>
+                  <span className="w-7 text-center text-[13px] font-black flex-shrink-0" style={{ color: color ?? "var(--ep-muted)" }}>
                     {ss ?? (filledRow ? rowIdx + 1 : "+")}
                   </span>
                   <div className="flex-1 min-w-0 rounded-lg bg-(--ep-shade)/15 border border-(--ep-line)/25 focus-within:border-(--ep-accent)">
@@ -380,7 +380,7 @@ export default function SessionSheet({
                       type="button"
                       onClick={(e) => setMenuFor({ rowId: row.id, rect: (e.currentTarget as HTMLElement).getBoundingClientRect() })}
                       aria-label={tr("Plus d'options")}
-                      className="w-10 h-11 flex items-center justify-center rounded-lg text-(--ep-ink)/50 active:bg-(--ep-line)/30 flex-shrink-0"
+                      className="w-10 h-11 flex items-center justify-center rounded-lg text-(--ep-muted) active:bg-(--ep-line)/30 flex-shrink-0"
                     >
                       <MoreHorizontal size={18} />
                     </button>
@@ -432,7 +432,7 @@ export default function SessionSheet({
                       </label>
                       <label>
                         <span className={lab}>{tr("Tech.")}</span>
-                        <select data-cell={`${day.id}:${rowIdx}:6`} value={row.technique} onChange={(e) => updateRow(row.id, { technique: e.target.value })} className={`${cell} text-[13px] px-1 ${row.technique ? "text-amber-300" : "text-(--ep-ink)/40"}`}>
+                        <select data-cell={`${day.id}:${rowIdx}:6`} value={row.technique} onChange={(e) => updateRow(row.id, { technique: e.target.value })} className={`${cell} text-[13px] px-1 ${row.technique ? "text-amber-300" : "text-(--ep-muted)"}`}>
                           <option value="">—</option>
                           {TECHNIQUES.map((t) => (
                             <option key={t.key} value={t.key}>{t.label}</option>
@@ -446,14 +446,14 @@ export default function SessionSheet({
                         value={row.notes}
                         onChange={(e) => updateRow(row.id, { notes: e.target.value })}
                         placeholder={tr("Note pour le client")}
-                        className="flex-1 min-w-0 h-10 rounded-lg bg-transparent border border-dashed border-(--ep-line)/25 px-2.5 text-[15px] text-(--ep-ink)/85 placeholder:text-(--ep-ink)/30 outline-none focus:border-(--ep-accent)"
+                        className="flex-1 min-w-0 h-10 rounded-lg bg-transparent border border-dashed border-(--ep-line)/25 px-2.5 text-[15px] text-(--ep-ink)/85 placeholder:text-(--ep-muted) outline-none focus:border-(--ep-accent)"
                       />
                       {rowIdx < day.rows.length - 1 && isRowFilled(day.rows[rowIdx + 1] ?? emptyRow()) && (
                         <button
                           type="button"
                           onClick={() => setRows(toggleLinkWithNext(day.rows, rowIdx))}
                           aria-pressed={linkedWithNext}
-                          className={`h-10 px-2.5 rounded-lg text-[11px] font-bold flex items-center gap-1 flex-shrink-0 ${linkedWithNext ? "text-white" : "text-(--ep-ink)/55 border border-(--ep-line)/30"}`}
+                          className={`h-10 px-2.5 rounded-lg text-[11px] font-bold flex items-center gap-1 flex-shrink-0 ${linkedWithNext ? "text-white" : "text-(--ep-muted) border border-(--ep-line)/30"}`}
                           style={linkedWithNext ? { background: color } : undefined}
                         >
                           <Link2 size={13} /> {linkedWithNext ? tr("Superset") : tr("+ Superset")}
@@ -482,7 +482,7 @@ export default function SessionSheet({
             <col style={{ width: 64 }} />
           </colgroup>
           <thead>
-            <tr className="text-[9.5px] font-bold uppercase tracking-widest text-(--ep-ink)/35 bg-(--ep-shade)/25">
+            <tr className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) bg-(--ep-shade)/25">
               <th className="py-1.5 sticky left-0 bg-(--ep-bg) z-[1]">#</th>
               <th className="py-1.5 text-left px-2 sticky left-10 bg-(--ep-bg) z-[1]">{tr("Exercice")}</th>
               <th className="py-1.5" title={tr("Nombre de séries")}>{tr("Séries")}</th>
@@ -513,7 +513,7 @@ export default function SessionSheet({
                     className={`${cellBase} text-center sticky left-0 bg-(--ep-s5) z-[1]`}
                     style={color ? { boxShadow: `inset 3px 0 0 ${color}` } : undefined}
                   >
-                    <span className="text-[11px] font-bold" style={{ color: color ?? "rgba(var(--ep-ink-rgb),0.3)" }}>
+                    <span className="text-[11px] font-bold" style={{ color: color ?? "var(--ep-muted)" }}>
                       {ss ?? rowIdx + 1}
                     </span>
                   </td>
@@ -598,7 +598,7 @@ export default function SessionSheet({
                       placeholder={restIsInternal ? "→" : filledRow ? "1:30" : ""}
                       title={restIsInternal ? tr("Superset : enchaîne avec l'exercice suivant, le repos se met sur le dernier du bloc") : undefined}
                       aria-label={tr("Repos")}
-                      className={`${inputBase} ${restIsInternal && !row.rest ? "text-(--ep-ink)/40" : ""}`}
+                      className={`${inputBase} ${restIsInternal && !row.rest ? "text-(--ep-muted)" : ""}`}
                     />
                   </td>
                   <td className={cellBase}>
@@ -619,7 +619,7 @@ export default function SessionSheet({
                       onChange={(e) => updateRow(row.id, { technique: e.target.value })}
                       onKeyDown={(e) => navKey(e, rowIdx, 6)}
                       aria-label={tr("Technique")}
-                      className={`w-full bg-transparent px-1.5 py-2 text-[12px] focus:outline-none focus:bg-(--ep-accent)/[0.07] ${row.technique ? "text-amber-300 font-semibold" : "text-(--ep-ink)/30"}`}
+                      className={`w-full bg-transparent px-1.5 py-2 text-[12px] focus:outline-none focus:bg-(--ep-accent)/[0.07] ${row.technique ? "text-amber-300 font-semibold" : "text-(--ep-muted)"}`}
                     >
                       <option value="" className="bg-(--ep-s3) text-(--ep-strong)">—</option>
                       {TECHNIQUES.map((t) => (
@@ -648,7 +648,7 @@ export default function SessionSheet({
                           aria-label={linkedWithNext ? tr("Délier du suivant") : tr("Superset avec le suivant")}
                           aria-pressed={linkedWithNext}
                           className={`p-1.5 rounded-md transition-colors ${
-                            linkedWithNext ? "text-(--ep-strong)" : "text-(--ep-ink)/25 hover:text-(--ep-strong) sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+                            linkedWithNext ? "text-(--ep-strong)" : "text-(--ep-muted) hover:text-(--ep-strong) sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
                           }`}
                           style={linkedWithNext ? { background: color } : undefined}
                         >
@@ -660,7 +660,7 @@ export default function SessionSheet({
                         onClick={(e) => setMenuFor({ rowId: row.id, rect: (e.currentTarget as HTMLElement).getBoundingClientRect() })}
                         title={tr("Plus d'options")}
                         aria-label={tr("Plus d'options")}
-                        className="p-1.5 rounded-md text-(--ep-ink)/30 hover:text-(--ep-strong) hover:bg-(--ep-line)/30"
+                        className="p-1.5 rounded-md text-(--ep-muted) hover:text-(--ep-strong) hover:bg-(--ep-line)/30"
                       >
                         <MoreHorizontal size={14} />
                       </button>
@@ -681,11 +681,11 @@ export default function SessionSheet({
             pendingFocus.current = { row: day.rows.length, col: 0 };
             insertRow(day.rows.length);
           }}
-          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/45 hover:text-(--ep-strong)"
+          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong)"
         >
           <Plus size={12} /> {tr("Ligne")}
         </button>
-        <p className="hidden md:block ml-auto text-[10.5px] text-(--ep-ink)/25">
+        <p className="hidden md:block ml-auto text-[11px] text-(--ep-muted)">
           {tr("Entrée : ligne suivante · Ctrl+D : recopier la case du dessus · colle directement depuis Google Sheets")}
         </p>
       </div>
@@ -721,7 +721,7 @@ function IconBtn({ children, label, onClick, disabled, danger }: { children: Rea
       disabled={disabled}
       title={label}
       aria-label={label}
-      className={`p-1.5 rounded-md text-(--ep-ink)/35 disabled:opacity-20 transition-colors ${danger ? "hover:text-red-400" : "hover:text-(--ep-strong)"} hover:bg-(--ep-line)/25`}
+      className={`p-1.5 rounded-md text-(--ep-muted) disabled:opacity-20 transition-colors ${danger ? "hover:text-red-400" : "hover:text-(--ep-strong)"} hover:bg-(--ep-line)/25`}
     >
       {children}
     </button>
@@ -740,8 +740,8 @@ function UnitToggle({ unit, onChange }: { unit: RepsUnit; onChange: (u: RepsUnit
       onClick={() => onChange(next.key)}
       title={`${current.label} · ${tr("clic pour passer en")} ${next.label.toLowerCase()}`}
       aria-label={`${tr("Unité")} : ${current.label}`}
-      className={`flex-shrink-0 mr-1 px-1.5 py-0.5 rounded text-[9.5px] font-bold uppercase tracking-wide ${
-        unit === "reps" ? "text-(--ep-ink)/30 hover:text-(--ep-strong)" : "bg-sky-500/15 text-sky-300"
+      className={`flex-shrink-0 mr-1 px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wide ${
+        unit === "reps" ? "text-(--ep-muted) hover:text-(--ep-strong)" : "bg-sky-500/15 text-sky-300"
       }`}
     >
       {current.short}
@@ -828,8 +828,8 @@ function UniToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
       onClick={onToggle}
       aria-pressed={on}
       title={tr("Unilatéral : un côté puis l'autre")}
-      className={`flex-shrink-0 h-7 px-1.5 rounded-md text-[10px] font-black uppercase tracking-wider border transition-colors ${
-        on ? "bg-sky-400/15 text-sky-300 border-sky-400/40" : "text-(--ep-ink)/30 border-transparent hover:border-(--ep-line)/30"
+      className={`flex-shrink-0 h-7 px-1.5 rounded-md text-[11px] font-black uppercase tracking-wider border transition-colors ${
+        on ? "bg-sky-400/15 text-sky-300 border-sky-400/40" : "text-(--ep-muted) border-transparent hover:border-(--ep-line)/30"
       }`}
     >
       {tr("Uni")}

@@ -84,11 +84,11 @@ export default async function CoachClientNutritionPage({
         fallbackHref={`/dashboard/coach/clients/${id}?tab=nutrition`}
         expect={`/dashboard/coach/clients/${id}`}
         label={client.full_name ?? t("Client")}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors mb-6"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6"
       />
 
       <div className="mb-8">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Nutrition")}
         </p>
         <h1 className="text-3xl font-black uppercase tracking-tight flex items-center gap-3">

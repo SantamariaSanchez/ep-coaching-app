@@ -42,7 +42,7 @@ function CopyField({ label, value, secret = false }: { label: string; value: str
   }
   return (
     <div>
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/45 mb-1">{label}</p>
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">{label}</p>
       <div className="flex items-stretch gap-2">
         <code className={`flex-1 min-w-0 rounded-lg bg-(--ep-s2) border border-(--ep-line)/30 px-3 py-2.5 text-[12px] text-(--ep-strong) break-all select-all ${secret ? "font-mono" : ""}`}>{value}</code>
         <button onClick={copy} aria-label={`${t("Copier")} ${label}`} className="w-11 min-h-[44px] flex-shrink-0 rounded-lg border border-(--ep-line)/30 flex items-center justify-center text-(--ep-ink)/70">
@@ -169,13 +169,13 @@ export default function StepsSyncSetup({
       <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-2xl p-4 flex items-center gap-3">
         <span
           className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-          style={{ background: received ? "rgba(var(--ep-ok-rgb),0.15)" : "rgba(var(--ep-ink-rgb),0.06)", color: received ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.5)" }}
+          style={{ background: received ? "rgba(var(--ep-ok-rgb),0.15)" : "rgba(var(--ep-ink-rgb),0.06)", color: received ? "var(--ep-ok)" : "var(--ep-muted)" }}
         >
           {received ? <Check size={18} /> : <RefreshCw size={18} />}
         </span>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-bold text-(--ep-strong)">{received ? t("Synchro active") : hasOura ? t("Oura connectée") : t("Pas encore de synchro")}</p>
-          <p className="text-xs text-(--ep-ink)/50">
+          <p className="text-xs text-(--ep-muted)">
             {received ? `${t("Dernière réception")} ${ago(status.lastUsedAt)}` : hasKey ? t("Clé créée, en attente d'un premier envoi.") : t("Suis les 3 étapes ci-dessous.")}
           </p>
         </div>
@@ -198,7 +198,7 @@ export default function StepsSyncSetup({
             role="tab"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={`min-h-[44px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${tab === k ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/55"}`}
+            className={`min-h-[44px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${tab === k ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-muted)"}`}
           >
             <Icon size={14} /> {label}
           </button>
@@ -218,7 +218,7 @@ export default function StepsSyncSetup({
                 <a href={shortcutUrl} target="_blank" rel="noopener noreferrer" className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold flex items-center justify-center gap-2">
                   <ExternalLink size={15} /> {t("Ajouter le raccourci « Mes pas EP »")}
                 </a>
-                <p className="text-xs text-(--ep-ink)/50">{t("La première fois, autorise l'accès à Santé (nombre de pas) quand l'iPhone le demande.")}</p>
+                <p className="text-xs text-(--ep-muted)">{t("La première fois, autorise l'accès à Santé (nombre de pas) quand l'iPhone le demande.")}</p>
               </>
             ) : (
               <p>{t("Le raccourci prêt à installer arrive très vite. En attendant, tu peux le créer toi-même en 2 minutes :")}</p>
@@ -242,7 +242,7 @@ export default function StepsSyncSetup({
               <div className="px-3 pb-3 space-y-3">
                 <CopyField label={t("Adresse (URL)")} value={endpoint} />
                 <CopyField label={t("En-tête Authorization")} value={headerValue} secret />
-                {!token && <p className="text-[11px] text-(--ep-ink)/45">{t("Ta clé complète ne s'affiche qu'à sa création (étape 1).")}</p>}
+                {!token && <p className="text-[11px] text-(--ep-muted)">{t("Ta clé complète ne s'affiche qu'à sa création (étape 1).")}</p>}
               </div>
             </details>
           </Step>
@@ -263,7 +263,7 @@ export default function StepsSyncSetup({
                 </span>
               </li>
             </ul>
-            <p className="text-xs text-(--ep-ink)/50">{t("Pour tester : lance le raccourci une fois à la main, puis touche Actualiser en haut de cette page.")}</p>
+            <p className="text-xs text-(--ep-muted)">{t("Pour tester : lance le raccourci une fois à la main, puis touche Actualiser en haut de cette page.")}</p>
           </Step>
         </ol>
       )}
@@ -281,11 +281,11 @@ export default function StepsSyncSetup({
             <CopyField label={t("Requête POST vers")} value={endpoint} />
             <CopyField label={t("En-tête Authorization")} value={headerValue} secret />
             <CopyField label={t("Corps JSON")} value={'{"steps": 8532, "source": "android"}'} />
-            <p className="text-xs text-(--ep-ink)/50">{t("Remplace 8532 par la variable du nombre de pas. La date est facultative (aujourd'hui par défaut).")}</p>
+            <p className="text-xs text-(--ep-muted)">{t("Remplace 8532 par la variable du nombre de pas. La date est facultative (aujourd'hui par défaut).")}</p>
           </Step>
           <Step n={3} title={t("Automatise l'envoi")} done={received}>
             <p>{t("Programme la tâche toutes les heures (ou à l'ouverture de l'appli EP Coaching). Une fois le premier envoi reçu, l'étape passe au vert.")}</p>
-            <p className="text-xs text-(--ep-ink)/50">{t("Pas d'appli d'automatisation ? La saisie rapide (+1000, ou ton total) reste là en un tap sur l'onglet Steps.")}</p>
+            <p className="text-xs text-(--ep-muted)">{t("Pas d'appli d'automatisation ? La saisie rapide (+1000, ou ton total) reste là en un tap sur l'onglet Steps.")}</p>
           </Step>
         </ol>
       )}
@@ -320,7 +320,7 @@ export default function StepsSyncSetup({
               </button>
             </div>
           ) : (
-            <button onClick={() => setConfirmRevoke(true)} className="w-full min-h-[44px] rounded-xl text-xs font-bold text-(--ep-ink)/45 flex items-center justify-center gap-2">
+            <button onClick={() => setConfirmRevoke(true)} className="w-full min-h-[44px] rounded-xl text-xs font-bold text-(--ep-muted) flex items-center justify-center gap-2">
               <Trash2 size={13} /> {t("Supprimer ma clé (arrête la synchro)")}
             </button>
           )}

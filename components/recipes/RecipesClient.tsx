@@ -156,7 +156,7 @@ function Chip({
       className={`flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border transition-colors ${
         active
           ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
-          : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-ink)/50 hover:border-(--ep-line)/50 hover:text-(--ep-ink)/75"
+          : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50 hover:text-(--ep-ink)/75"
       }`}
     >
       {children}
@@ -179,7 +179,7 @@ function FilterGroup<T extends string>({
 }) {
   return (
     <div className="mb-3">
-      <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
         {label}
       </p>
       <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
@@ -268,7 +268,7 @@ function RecipeCard({
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-(--ep-strong)/80 truncate">{recipe.name}</p>
-          <p className="text-[10px] text-amber-300/70">
+          <p className="text-[11px] text-amber-300">
             {tr("Recette exclusive, débloquée à")}{" "}{FEATURE_UNLOCK_POINTS.exclusive_recipes}{" "}{tr("pts ou avec l'abonnement")}
           </p>
         </div>
@@ -289,17 +289,17 @@ function RecipeCard({
             <div className="flex items-center gap-2 flex-wrap">
               <p className="text-sm font-bold text-(--ep-strong)">{recipe.name}</p>
               {recipe.isCommunity && (
-                <span className="text-[8px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-(--ep-accent)/15 text-(--ep-accent) border border-(--ep-accent)/25 flex-shrink-0">
+                <span className="text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-(--ep-accent)/15 text-(--ep-accent) border border-(--ep-accent)/25 flex-shrink-0">
                   {tr("Communauté")}
                 </span>
               )}
               {recipe.exclusive && (
-                <span className="inline-flex items-center gap-1 text-[8px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25 flex-shrink-0">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25 flex-shrink-0">
                   <Sparkles size={9} />{" "}{tr("Exclusive")}
                 </span>
               )}
               {recommended && (
-                <span className="inline-flex items-center gap-1 text-[8px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-green-500/15 text-green-300 border border-green-500/25 flex-shrink-0">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-green-500/15 text-green-300 border border-green-500/25 flex-shrink-0">
                   <Sparkles size={9} />{" "}{tr("Recommandé pour toi")}
                 </span>
               )}
@@ -308,7 +308,7 @@ function RecipeCard({
               <Link
                 href={`${basePath}/profile/${recipe.authorId}`}
                 onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1.5 text-[10px] text-(--ep-ink)/35 hover:text-(--ep-ink)/60 transition-colors"
+                className="inline-flex items-center gap-1.5 text-[11px] text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
               >
                 {recipe.authorAvatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -324,26 +324,26 @@ function RecipeCard({
               </Link>
             )}
             <div className="flex items-center gap-3 mt-1.5 flex-wrap">
-              <span className="text-[10px] text-(--ep-ink)/40 flex items-center gap-1">
+              <span className="text-[11px] text-(--ep-muted) flex items-center gap-1">
                 <Clock size={11} strokeWidth={1.8} /> {recipe.prepMinutes}{" "}{tr("min")}
               </span>
-              <span className="text-[10px] text-(--ep-ink)/40 flex items-center gap-1">
+              <span className="text-[11px] text-(--ep-muted) flex items-center gap-1">
                 <MapPin size={11} strokeWidth={1.8} /> {recipe.region}
               </span>
-              <span className="text-[10px] text-(--ep-ink)/40">{PRICE_LABELS[recipe.price]}</span>
-              <span className="text-[10px] text-(--ep-ink)/40 capitalize">{TEMP_LABELS[recipe.temp]}</span>
+              <span className="text-[11px] text-(--ep-muted)">{PRICE_LABELS[recipe.price]}</span>
+              <span className="text-[11px] text-(--ep-muted) capitalize">{TEMP_LABELS[recipe.temp]}</span>
             </div>
             <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-              <span className="text-[10px] font-bold text-(--ep-accent) flex items-center gap-1">
+              <span className="text-[11px] font-bold text-(--ep-accent) flex items-center gap-1">
                 <Flame size={11} strokeWidth={2} /> {recipe.kcal}{" "}{tr("kcal")}
               </span>
-              <span className="text-[10px] text-(--ep-ink)/50">P {recipe.protein}g</span>
-              <span className="text-[10px] text-(--ep-ink)/50">G {recipe.carbs}g</span>
-              <span className="text-[10px] text-(--ep-ink)/50">L {recipe.fat}g</span>
+              <span className="text-[11px] text-(--ep-muted)">P {recipe.protein}g</span>
+              <span className="text-[11px] text-(--ep-muted)">G {recipe.carbs}g</span>
+              <span className="text-[11px] text-(--ep-muted)">L {recipe.fat}g</span>
               {classifyMacroProfiles(recipe)
                 .filter((p) => p !== "equilibre")
                 .map((p) => (
-                  <span key={p} className="text-[8px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-(--ep-line)/20 text-(--ep-ink)/50 border border-(--ep-line)/20">
+                  <span key={p} className="text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-(--ep-line)/20 text-(--ep-muted) border border-(--ep-line)/20">
                     {MACRO_PROFILE_LABELS[p]}
                   </span>
                 ))}
@@ -351,7 +351,7 @@ function RecipeCard({
           </div>
           <ChevronDown
             size={16}
-            className={`text-(--ep-ink)/30 flex-shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`}
+            className={`text-(--ep-muted) flex-shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`}
           />
         </div>
       </button>
@@ -360,43 +360,43 @@ function RecipeCard({
         <div className="px-4 pb-4 border-t border-(--ep-line)/15 pt-3">
           <div className="flex items-center gap-1.5 flex-wrap mb-3">
             {recipe.diet.map((d) => (
-              <span key={d} className="text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-(--ep-line)/15 text-(--ep-ink)/55">
+              <span key={d} className="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-(--ep-line)/15 text-(--ep-muted)">
                 {DIET_LABELS[d]}
               </span>
             ))}
             {recipe.phases.map((p) => (
-              <span key={p} className="text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-green-500/10 text-green-400/80 border border-green-500/20">
+              <span key={p} className="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/20">
                 {PHASE_LABELS[p]}
               </span>
             ))}
             {recipe.season.map((s) => (
-              <span key={s} className="text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400/80 border border-amber-500/20">
+              <span key={s} className="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
                 {SEASON_LABELS[s]}
               </span>
             ))}
             {recipe.texture.map((t) => (
-              <span key={t} className="text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-(--ep-ink)/5 text-(--ep-ink)/40">
+              <span key={t} className="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-(--ep-ink)/5 text-(--ep-muted)">
                 {t}
               </span>
             ))}
           </div>
 
           {recipe.allergens.length > 0 && (
-            <p className="text-[10px] text-(--ep-ink)/35 mb-3">
-              <span className="font-bold text-(--ep-ink)/50">{tr("Allergènes :")}{" "}</span>
+            <p className="text-[11px] text-(--ep-muted) mb-3">
+              <span className="font-bold text-(--ep-muted)">{tr("Allergènes :")}{" "}</span>
               {recipe.allergens.map((a) => ALLERGEN_LABELS[a]).join(", ")}
             </p>
           )}
 
           {recipe.isCommunity && (
-            <p className="text-[10px] text-(--ep-ink)/35 mb-3">
+            <p className="text-[11px] text-(--ep-muted) mb-3">
               {tr(NUTRITION_SOURCE_LABEL[nutritionSource(recipe)])}
               {nutritionSource(recipe) === "auteur" ? ` · ${tr("à vérifier")}` : ""}
             </p>
           )}
 
           <div className="flex items-center gap-2 flex-wrap mb-3">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">{tr("Portions")}</span>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{tr("Portions")}</span>
             <div className="flex items-center rounded-lg border border-(--ep-line)/25">
               <button
                 onClick={(e) => { e.stopPropagation(); setPortions((n) => clampPortions(n - 1)); }}
@@ -413,7 +413,7 @@ function RecipeCard({
               >+</button>
             </div>
             {portions > 1 && (
-              <span className="text-[10px] text-(--ep-ink)/50">
+              <span className="text-[11px] text-(--ep-muted)">
                 {tr("Total :")}{" "}{recipe.kcal * portions}{" "}{tr("kcal")} · P {recipe.protein * portions}g · G {recipe.carbs * portions}g · L {recipe.fat * portions}g
               </span>
             )}
@@ -421,7 +421,7 @@ function RecipeCard({
 
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5">{tr("Ingrédients")}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{tr("Ingrédients")}</p>
               <ul className="space-y-1">
                 {recipe.ingredients.map((ing, i) => (
                   <li key={i} className="text-xs text-(--ep-ink)/65 flex gap-2">
@@ -431,7 +431,7 @@ function RecipeCard({
               </ul>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5">{tr("Préparation")}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{tr("Préparation")}</p>
               <ol className="space-y-1">
                 {recipe.steps.map((step, i) => (
                   <li key={i} className="text-xs text-(--ep-ink)/65 flex gap-2">
@@ -444,7 +444,7 @@ function RecipeCard({
 
           {onToggleCollection && inCollections && allCollections && (
             <div className="mt-3 pt-3 border-t border-(--ep-line)/10" onClick={(e) => e.stopPropagation()}>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5">{tr("Ranger dans")}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{tr("Ranger dans")}</p>
               <div className="flex flex-wrap gap-1.5 items-center">
                 {allCollections.filter((n) => n !== FAVORITES).map((n) => (
                   <button
@@ -455,7 +455,7 @@ function RecipeCard({
                     className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
                       inCollections.includes(n)
                         ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
-                        : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/50"
+                        : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted)"
                     }`}
                   >
                     {n}
@@ -477,7 +477,7 @@ function RecipeCard({
                     placeholder={tr("Nouvelle collection")}
                     aria-label={tr("Nouvelle collection")}
                     enterKeyHint="done"
-                    className="w-36 bg-(--ep-s2) border border-(--ep-line)/25 rounded-full px-2.5 py-1 text-[11px] text-(--ep-strong) placeholder:text-(--ep-ink)/30 focus:outline-none focus:border-(--ep-accent)/60"
+                    className="w-36 bg-(--ep-s2) border border-(--ep-line)/25 rounded-full px-2.5 py-1 text-[11px] text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60"
                   />
                   {newCollection.trim() && (
                     <button type="submit" aria-label={tr("Créer")} className="text-(--ep-accent)"><Plus size={14} /></button>
@@ -489,7 +489,7 @@ function RecipeCard({
 
           {baseUses.length > 0 && foods.length > 0 && (
             <div className="mt-3 pt-3 border-t border-(--ep-line)/10" onClick={(e) => e.stopPropagation()}>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5">{tr("Remplacer un aliment")}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{tr("Remplacer un aliment")}</p>
               <ul className="space-y-1">
                 {uses.map((u, i) => {
                   const f = foodById(u.food_id);
@@ -509,7 +509,7 @@ function RecipeCard({
                           <button
                             type="button"
                             onClick={() => setSwaps((prev) => { const n = { ...prev }; delete n[i]; return n; })}
-                            className="text-[10px] text-(--ep-ink)/40 hover:text-(--ep-accent)"
+                            className="text-[11px] text-(--ep-muted) hover:text-(--ep-accent)"
                           >
                             {tr("Annuler")}
                           </button>
@@ -537,7 +537,7 @@ function RecipeCard({
                 })}
               </ul>
               {swappedTotals && (
-                <p className="text-[10px] font-bold text-(--ep-strong) mt-1.5">
+                <p className="text-[11px] font-bold text-(--ep-strong) mt-1.5">
                   {tr("Avec tes remplacements :")}{" "}{swappedTotals.kcal * portions}{" "}{tr("kcal")} · P {swappedTotals.protein * portions}g · G {swappedTotals.carbs * portions}g · L {swappedTotals.fat * portions}g
                 </p>
               )}
@@ -545,7 +545,7 @@ function RecipeCard({
           )}
 
           {recipe.tip && (
-            <p className="text-xs text-(--ep-ink)/45 italic mt-3 pt-3 border-t border-(--ep-line)/10">
+            <p className="text-xs text-(--ep-muted) italic mt-3 pt-3 border-t border-(--ep-line)/10">
               💡 {recipe.tip}
             </p>
           )}
@@ -559,7 +559,7 @@ function RecipeCard({
                 }}
                 disabled={logging}
                 title={tr("Ajoute chaque ingrédient de cette recette à ton journal alimentaire d'aujourd'hui")} aria-label={tr("Ajoute chaque ingrédient de cette recette à ton journal alimentaire d'aujourd'hui")}
-                className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                className={`flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest transition-colors ${
                   logged ? "text-green-400" : "text-(--ep-accent) hover:text-(--ep-accent-hi)"
                 } disabled:opacity-50`}
               >
@@ -574,22 +574,22 @@ function RecipeCard({
                   onToggleCollection(FAVORITES);
                 }}
                 aria-pressed={inCollections.includes(FAVORITES)}
-                className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                  inCollections.includes(FAVORITES) ? "text-(--ep-accent)" : "text-(--ep-ink)/40 hover:text-(--ep-accent)"
+                className={`flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest transition-colors ${
+                  inCollections.includes(FAVORITES) ? "text-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-accent)"
                 }`}
               >
                 <Heart size={11} fill={inCollections.includes(FAVORITES) ? "currentColor" : "none"} />{" "}
                 {inCollections.includes(FAVORITES) ? tr("Dans mes favoris") : tr("Favori")}
               </button>
             )}
-            {logError && <p className="text-[10px] text-red-400">{logError}</p>}
+            {logError && <p className="text-[11px] text-red-400">{logError}</p>}
             {onEdit && (
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   onEdit();
                 }}
-                className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-accent) transition-colors"
+                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
               >
                 <Pencil size={11} />{" "}{tr("Modifier")}
               </button>
@@ -601,7 +601,7 @@ function RecipeCard({
                   onCopy();
                 }}
                 title={tr("Copie cette recette dans un formulaire pour l'adapter et la publier à ton nom")}
-                className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-accent) transition-colors"
+                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
               >
                 <Copy size={11} />{" "}{tr("Faire ma version")}
               </button>
@@ -612,7 +612,7 @@ function RecipeCard({
                   e.stopPropagation();
                   onDelete();
                 }}
-                className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30 hover:text-red-400 transition-colors"
+                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-red-400 transition-colors"
               >
                 <Trash2 size={11} />{" "}{tr("Supprimer ma recette")}
               </button>
@@ -909,7 +909,7 @@ export default function RecipesClient({
             className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
               tab === key
                 ? "text-(--ep-accent) border-b-2 border-(--ep-accent)"
-                : "text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+                : "text-(--ep-muted) hover:text-(--ep-ink)/70"
             }`}
           >
             <Icon size={13} /> {label}
@@ -1032,12 +1032,12 @@ export default function RecipesClient({
           {/* Recherche, filtres et ajout sur une seule ligne : la bibliothèque s'ouvre sur les recettes, créer est une action secondaire */}
           <div className="flex items-stretch gap-2 mb-3">
             <div className="relative flex-1 min-w-0">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-ink)/30" strokeWidth={1.8} />
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-muted)" strokeWidth={1.8} />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={tr("Rechercher une recette ou un ingrédient...")} aria-label={tr("Rechercher une recette ou un ingrédient...")}
-                className="w-full h-full min-h-[44px] bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl pl-10 pr-4 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/40"
+                className="w-full h-full min-h-[44px] bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl pl-10 pr-4 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/40"
               />
             </div>
             <button
@@ -1046,7 +1046,7 @@ export default function RecipesClient({
               className="flex items-center gap-1.5 min-h-[44px] bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl px-3.5 text-xs font-bold text-(--ep-ink)/70"
             >
               {tr("Filtres")}{activeFilterCount > 0 && ` (${activeFilterCount})`}
-              <ChevronDown size={14} className={`text-(--ep-ink)/40 transition-transform ${showFilters ? "rotate-180" : ""}`} />
+              <ChevronDown size={14} className={`text-(--ep-muted) transition-transform ${showFilters ? "rotate-180" : ""}`} />
             </button>
             {activeFilterCount > 0 && (
               <button onClick={resetFilters} aria-label={tr("Réinitialiser")} className="min-h-[44px] px-2.5 rounded-xl border border-(--ep-line)/20 text-(--ep-accent)">
@@ -1082,7 +1082,7 @@ export default function RecipesClient({
             </div>
           )}
 
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-3 flex items-center gap-1.5 flex-wrap">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3 flex items-center gap-1.5 flex-wrap">
             {filtered.length}{" "}{tr("recette")}{filtered.length > 1 ? "s" : ""}
             {communityRecipes.length > 0 && (
               <span className="flex items-center gap-1 text-(--ep-accent)/70">
@@ -1090,7 +1090,7 @@ export default function RecipesClient({
               </span>
             )}
             {recommendedCount > 0 && (
-              <span className="flex items-center gap-1 text-green-400/70">
+              <span className="flex items-center gap-1 text-green-400">
                 <Sparkles size={10} />{" "}{tr("dont")}{" "}{recommendedCount}{" "}{tr("recommandées pour toi")}
               </span>
             )}
@@ -1109,7 +1109,7 @@ export default function RecipesClient({
                     onClick={() => setActiveCollection(n)}
                     aria-pressed={active}
                     className={`whitespace-nowrap px-3 min-h-[32px] rounded-full text-[11px] font-bold border transition-colors ${
-                      active ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-ink)/55"
+                      active ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-muted)"
                     }`}
                   >
                     {n === null ? tr("Toutes") : n === FAVORITES ? `♥ ${tr(FAVORITES)} · ${count}` : `${n} · ${count}`}
@@ -1123,7 +1123,7 @@ export default function RecipesClient({
           {filtered.length === 0 ? (
             <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-16 text-center">
               <UtensilsCrossed size={26} className="text-(--ep-ink)/15 mx-auto mb-3" strokeWidth={1.5} />
-              <p className="text-sm text-(--ep-ink)/35">{tr("Aucune recette ne correspond à ces filtres.")}</p>
+              <p className="text-sm text-(--ep-muted)">{tr("Aucune recette ne correspond à ces filtres.")}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3" style={{ alignItems: "start" }}>

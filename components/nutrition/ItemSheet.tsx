@@ -101,7 +101,7 @@ export default function ItemSheet({
               aria-label={t("Quantité en grammes")}
               className="w-full h-11 text-center text-xl font-black bg-transparent border border-(--ep-line)/35 rounded-xl text-(--ep-strong) focus:outline-none focus:border-(--ep-accent)/60"
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-(--ep-ink)/40">g</span>
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-(--ep-muted)">g</span>
           </div>
           <button type="button" aria-label={t("Plus")} onClick={() => setQty(String(roundGrams(g + step)))} className="w-11 h-11 rounded-xl border border-(--ep-line)/35 text-(--ep-strong) flex items-center justify-center">
             <Plus size={16} />
@@ -123,17 +123,17 @@ export default function ItemSheet({
 
       {allowSwap && (
         <>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-2 flex items-center gap-1.5">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2 flex items-center gap-1.5">
             <Repeat size={11} />{" "}{t("Remplacer par")}
           </p>
           <div className="relative mb-2">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-ink)/30" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-muted)" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("Chercher un autre aliment")}
               aria-label={t("Chercher un aliment de remplacement")}
-              className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg pl-9 pr-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60"
+              className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg pl-9 pr-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60"
             />
           </div>
           <div className="space-y-1">
@@ -147,15 +147,15 @@ export default function ItemSheet({
                   className={`w-full text-left px-3 py-2.5 rounded-lg border transition-colors ${active ? "border-(--ep-accent)/60 bg-(--ep-accent)/10" : "border-transparent hover:bg-(--ep-s1)"}`}
                 >
                   <p className="text-sm text-(--ep-strong) font-medium leading-tight">
-                    {s.food.name} <span className="text-(--ep-ink)/50 font-normal">· {s.grams} g</span>
+                    {s.food.name} <span className="text-(--ep-muted) font-normal">· {s.grams} g</span>
                   </p>
                 </button>
               );
             })}
-            {searched.length === 0 && similar.length === 0 && <p className="text-xs text-(--ep-ink)/40 py-2">{t("Aucun aliment proche trouvé, cherche-le au-dessus.")}</p>}
+            {searched.length === 0 && similar.length === 0 && <p className="text-xs text-(--ep-muted) py-2">{t("Aucun aliment proche trouvé, cherche-le au-dessus.")}</p>}
           </div>
           {current.id !== food.id && (
-            <button type="button" onClick={() => pick(food, grams)} className="mt-2 text-[11px] font-bold text-(--ep-ink)/50 underline">
+            <button type="button" onClick={() => pick(food, grams)} className="mt-2 text-[11px] font-bold text-(--ep-muted) underline">
               {t("Revenir à")}{" "}{food.name}
             </button>
           )}

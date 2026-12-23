@@ -92,7 +92,7 @@ function StatTile({
             title={trend.deltaLabel}
             style={{
               display: "inline-flex", alignItems: "center", gap: 2,
-              fontSize: 10, fontWeight: 800, color: trendColor, marginBottom: 8,
+              fontSize: 11, fontWeight: 800, color: trendColor, marginBottom: 8,
             }}
           >
             <TrendIcon size={11} strokeWidth={2.5} />
@@ -103,7 +103,7 @@ function StatTile({
 
       <p style={{
         fontSize: 11,
-        color: "rgba(var(--ep-ink-rgb),0.35)",
+        color: "var(--ep-muted)",
         margin: 0,
         fontWeight: 500,
       }}>
@@ -175,7 +175,7 @@ export default function DashboardStats() {
   if (statsError) {
     return (
       <div className="ep-card" style={{ padding: "16px 20px", marginBottom: 24, display: "flex", alignItems: "center", gap: 10 }}>
-        <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>
+        <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>
           {t("Impossible de charger tes statistiques pour l'instant. Recharge la page.")}
         </p>
       </div>
@@ -285,7 +285,7 @@ export default function DashboardStats() {
                   <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>
                     {c.profiles?.full_name ?? t("Client")}
                   </p>
-                  <p style={{ margin: "2px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.35)" }}>
+                  <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
                     {t("Sem.")}{" "}{c.week_number} &nbsp;·&nbsp;{" "}
                     {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(c.created_at))}
                   </p>
@@ -293,7 +293,7 @@ export default function DashboardStats() {
 
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
                   <span className="ep-badge-amber">{t("Répondre")}</span>
-                  <ChevronRight size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.2)" }} />
+                  <ChevronRight size={14} style={{ color: "var(--ep-muted)" }} />
                 </div>
               </Link>
             ))}

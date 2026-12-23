@@ -86,7 +86,7 @@ export function SessionSetsBreakdown({
   const t = useT();
   const groups = groupByExercise(sets);
   if (groups.length === 0) {
-    return <p className="text-xs text-(--ep-ink)/35 italic">{t("Aucune série enregistrée pour cette séance.")}</p>;
+    return <p className="text-xs text-(--ep-muted) italic">{t("Aucune série enregistrée pour cette séance.")}</p>;
   }
 
   return (
@@ -109,7 +109,7 @@ export function SessionSetsBreakdown({
         const notes = [...new Set(exSets.map((s) => s.notes?.trim()).filter((n): n is string => !!n))];
         return (
           <div key={name}>
-            <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5 break-words">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5 break-words">
               {name}
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -123,7 +123,7 @@ export function SessionSetsBreakdown({
                 return (
                   <span
                     key={s.id}
-                    className={`text-[10px] font-bold px-2 py-1 rounded-lg border ${
+                    className={`text-[11px] font-bold px-2 py-1 rounded-lg border ${
                       isPR
                         ? "bg-amber-500/15 text-amber-300 border-amber-500/25"
                         : "bg-(--ep-line)/10 text-(--ep-ink)/60 border-(--ep-line)/20"
@@ -162,10 +162,10 @@ export function SessionSetsBreakdown({
                   return (
                     <p
                       key={note}
-                      className={`text-[10.5px] leading-relaxed px-2 py-1 rounded-lg ${
+                      className={`text-[11px] leading-relaxed px-2 py-1 rounded-lg ${
                         pain
                           ? "bg-red-500/10 text-red-300 border border-red-500/25"
-                          : "text-(--ep-ink)/40 italic"
+                          : "text-(--ep-muted) italic"
                       }`}
                     >
                       {pain && <AlertCircle size={10} className="inline mr-1 -mt-0.5" />}
@@ -183,7 +183,7 @@ export function SessionSetsBreakdown({
 }
 
 function FeelingDots({ value, max = 5 }: { value: number | null; max?: number }) {
-  if (value == null) return <span className="text-(--ep-ink)/25">···</span>;
+  if (value == null) return <span className="text-(--ep-muted)">···</span>;
   return (
     <div className="flex gap-0.5">
       {Array.from({ length: max }).map((_, i) => (
@@ -223,12 +223,12 @@ export default function SessionHistoryCard({
               {session.day_label}
             </p>
             {prCount > 0 && (
-              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 flex-shrink-0">
+              <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 flex-shrink-0">
                 🏆 {prCount}{" "}{t("PR")}
               </span>
             )}
           </div>
-          <p className="text-[10px] text-(--ep-ink)/35 mt-0.5">
+          <p className="text-[11px] text-(--ep-muted) mt-0.5">
             {new Intl.DateTimeFormat("fr-FR", {
               weekday: "short",
               day: "numeric",
@@ -251,15 +251,15 @@ export default function SessionHistoryCard({
                   />
                 ))}
               </div>
-              <span className="text-[8px] text-(--ep-ink)/25 uppercase tracking-wider">
+              <span className="text-[11px] text-(--ep-muted) uppercase tracking-wider">
                 {t("feeling")}
               </span>
             </div>
           )}
           {expanded ? (
-            <ChevronUp size={14} className="text-(--ep-ink)/30" />
+            <ChevronUp size={14} className="text-(--ep-muted)" />
           ) : (
-            <ChevronDown size={14} className="text-(--ep-ink)/30" />
+            <ChevronDown size={14} className="text-(--ep-muted)" />
           )}
         </div>
       </button>
@@ -273,19 +273,19 @@ export default function SessionHistoryCard({
             <div className="flex gap-4">
               {session.general_feeling != null && (
                 <div>
-                  <p className="text-[8px] text-(--ep-ink)/30 uppercase tracking-wider mb-0.5">{t("Feeling")}</p>
+                  <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider mb-0.5">{t("Feeling")}</p>
                   <FeelingDots value={session.general_feeling} />
                 </div>
               )}
               {session.energy_level != null && (
                 <div>
-                  <p className="text-[8px] text-(--ep-ink)/30 uppercase tracking-wider mb-0.5">{t("Énergie")}</p>
+                  <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider mb-0.5">{t("Énergie")}</p>
                   <FeelingDots value={session.energy_level} />
                 </div>
               )}
               {session.pump != null && (
                 <div>
-                  <p className="text-[8px] text-(--ep-ink)/30 uppercase tracking-wider mb-0.5">{t("Pump")}</p>
+                  <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider mb-0.5">{t("Pump")}</p>
                   <FeelingDots value={session.pump} />
                 </div>
               )}
@@ -293,7 +293,7 @@ export default function SessionHistoryCard({
           )}
 
           {session.notes && (
-            <p className="text-xs text-(--ep-ink)/50 italic leading-relaxed whitespace-pre-wrap break-words">
+            <p className="text-xs text-(--ep-muted) italic leading-relaxed whitespace-pre-wrap break-words">
               {session.notes}
             </p>
           )}
@@ -303,7 +303,7 @@ export default function SessionHistoryCard({
           {recapHref && (
             <Link
               href={recapHref}
-              className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent)/80 hover:text-(--ep-accent) transition-colors"
+              className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent)/80 hover:text-(--ep-accent) transition-colors"
             >
               {t("Ouvrir le récap")}
               <ChevronRight size={12} />

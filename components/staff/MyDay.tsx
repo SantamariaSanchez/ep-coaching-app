@@ -27,14 +27,14 @@ export function NextActions({ actions }: { actions: NextAction[] }) {
             href={a.href}
             style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "9px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)", textDecoration: "none" }}
           >
-            <span style={{ flexShrink: 0, marginTop: 2, fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: PRIORITY_COLOR[a.priority], border: `1px solid ${withAlpha(PRIORITY_COLOR[a.priority], "55")}`, borderRadius: 999, padding: "2px 7px", minWidth: 78, textAlign: "center" }}>
+            <span style={{ flexShrink: 0, marginTop: 2, fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: PRIORITY_COLOR[a.priority], border: `1px solid ${withAlpha(PRIORITY_COLOR[a.priority], "55")}`, borderRadius: 999, padding: "2px 7px", minWidth: 78, textAlign: "center" }}>
               {PRIORITY_LABEL[a.priority]}
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", lineHeight: 1.4 }}>{a.title}</span>
-              {a.detail && <span style={{ display: "block", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.5, whiteSpace: "pre-line" }}>{a.detail}</span>}
+              {a.detail && <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5, whiteSpace: "pre-line" }}>{a.detail}</span>}
             </span>
-            <ChevronRight size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.25)", flexShrink: 0, marginTop: 3 }} />
+            <ChevronRight size={14} style={{ color: "var(--ep-muted)", flexShrink: 0, marginTop: 3 }} />
           </Link>
         ))
       )}
@@ -61,7 +61,7 @@ export function MyDay({ playbook, hhmm, isoDow }: { playbook: Playbook; hhmm: st
       ) : focus ? (
         <>
           <p style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 4px" }}>
-            {focus.title} <span style={{ fontSize: 12, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{focus.start} à {focus.end}</span>
+            {focus.title} <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-muted)" }}>{focus.start} à {focus.end}</span>
           </p>
           <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.65)", margin: "0 0 10px", lineHeight: 1.6 }}>{focus.detail}</p>
           {focus.href && (
@@ -81,7 +81,7 @@ export function MyDay({ playbook, hhmm, isoDow }: { playbook: Playbook; hhmm: st
             const active = current === b;
             return (
               <div key={`${b.start}-${b.title}`} style={{ display: "flex", gap: 10, alignItems: "baseline", padding: "4px 0", opacity: done && !active ? 0.4 : 1 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, color: active ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.5)", minWidth: 42 }}>{b.start}</span>
+                <span style={{ fontSize: 11, fontWeight: 800, color: active ? "var(--ep-accent)" : "var(--ep-muted)", minWidth: 42 }}>{b.start}</span>
                 <span style={{ fontSize: 12.5, color: active ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.7)", fontWeight: active ? 800 : 600, textDecoration: done && !active ? "line-through" : undefined }}>{b.title}</span>
               </div>
             );
@@ -114,12 +114,12 @@ export function LoggingGuide({ playbook }: { playbook: Playbook }) {
         {playbook.logRules.map((r) => (
           <Link key={r.when} href={`/equipe/${r.where}`} style={{ display: "block", padding: "8px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)", textDecoration: "none" }}>
             <span style={{ display: "block", fontSize: 12, fontWeight: 800, color: "var(--ep-ink)" }}>
-              {r.when} <span style={{ fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.4)" }}>· {MODULES[r.where].label}</span>
+              {r.when} <span style={{ fontWeight: 600, color: "var(--ep-muted)" }}>· {MODULES[r.where].label}</span>
             </span>
             <span style={{ display: "block", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.55 }}>{r.what}</span>
           </Link>
         ))}
-        <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.35)", margin: "8px 0 0", display: "flex", gap: 6, alignItems: "center" }}>
+        <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "8px 0 0", display: "flex", gap: 6, alignItems: "center" }}>
           <CalendarCheck size={11} /> Rituels de la semaine : {playbook.rituals.map((r) => `${["", "lundi", "mardi", "mercredi", "jeudi", "vendredi"][r.day]} ${r.title.toLowerCase()}`).join(", ")}.
         </p>
       </div>

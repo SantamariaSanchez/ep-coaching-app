@@ -9,7 +9,7 @@ import type { UpdateLiveEventInput } from "@/app/dashboard/coach/live/actions";
 import { parisDateKey, parisHhmm, parisWallClockToIso } from "@/lib/live-time";
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
 
 export default function LiveEditForm({
   event,
@@ -64,8 +64,8 @@ export default function LiveEditForm({
   return (
     <div className="bg-(--ep-s2) border border-(--ep-line)/25 rounded-xl p-4 space-y-3 mt-3">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">{t("Modifier ce live")}</p>
-        <button onClick={onClose} aria-label={t("Fermer")} className="text-(--ep-ink)/30 hover:text-(--ep-strong) transition-colors">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Modifier ce live")}</p>
+        <button onClick={onClose} aria-label={t("Fermer")} className="text-(--ep-muted) hover:text-(--ep-strong) transition-colors">
           <X size={14} />
         </button>
       </div>
@@ -110,7 +110,7 @@ export default function LiveEditForm({
         >
           {submitting ? <Loader2 size={13} className="animate-spin" /> : t("Enregistrer")}
         </button>
-        <button onClick={onClose} className="text-xs text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors">
+        <button onClick={onClose} className="text-xs text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors">
           {t("Annuler")}
         </button>
       </div>

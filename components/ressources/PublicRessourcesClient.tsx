@@ -54,37 +54,38 @@ export default function PublicRessourcesClient({
             position: "sticky",
             top: 0,
             zIndex: 40,
-            background: "#cc0000",
-            color: "var(--ep-strong)",
-            padding: "10px 20px",
+            background: "var(--ep-s1)",
+            borderBottom: "1px solid rgba(var(--ep-ink-rgb),0.08)",
+            color: "var(--ep-ink)",
+            padding: "6px 16px",
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
+            justifyContent: "space-between",
             gap: 14,
-            fontSize: 12,
+            fontSize: 13.5,
             fontWeight: 700,
           }}
         >
-          <span style={{ letterSpacing: "0.04em" }}>
+          <span style={{ fontVariantNumeric: "tabular-nums" }}>
             {tr("Accès libre :")}{" "}{secondsLeft}s
           </span>
           <button
             onClick={() => setManualOpen(true)}
             style={{
-              background: "rgba(var(--ep-hi-rgb),0.15)",
-              border: "1px solid rgba(var(--ep-hi-rgb),0.35)",
-              borderRadius: 999,
-              color: "var(--ep-strong)",
-              fontSize: 11,
+              background: "none",
+              border: "none",
+              minHeight: 44,
+              color: "var(--ep-accent)",
+              fontSize: 13.5,
               fontWeight: 700,
-              padding: "4px 12px",
+              padding: "0 4px",
               cursor: "pointer",
               display: "flex",
               alignItems: "center",
               gap: 5,
             }}
           >
-            <Heart size={11} />{" "}{tr("Rejoindre la communauté")}
+            <Heart size={14} />{" "}{tr("Rejoindre la communauté")}
           </button>
         </div>
       )}
@@ -105,13 +106,13 @@ export default function PublicRessourcesClient({
           className="flex items-center gap-3 bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl px-4 py-3.5 mb-6 no-underline"
         >
           <div className="w-9 h-9 rounded-lg bg-(--ep-line)/10 flex items-center justify-center flex-shrink-0">
-            <Calculator size={15} className="text-(--ep-line)" strokeWidth={1.8} />
+            <Calculator size={15} className="text-(--ep-muted)" strokeWidth={1.8} />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-(--ep-strong)">{tr("Calculateurs gratuits")}</p>
-            <p className="text-[10px] text-(--ep-ink)/35">{tr("Calories, macros, charge maximale (1RM)")}</p>
+            <p className="text-[11px] text-(--ep-muted)">{tr("Calories, macros, charge maximale (1RM)")}</p>
           </div>
-          <ChevronRight size={15} className="text-(--ep-ink)/25 flex-shrink-0" strokeWidth={1.8} />
+          <ChevronRight size={15} className="text-(--ep-muted) flex-shrink-0" strokeWidth={1.8} />
         </Link>
 
         {/* Axe 5 (VISION.md) : annuaire public des coachs, même logique de
@@ -122,13 +123,13 @@ export default function PublicRessourcesClient({
           className="flex items-center gap-3 bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl px-4 py-3.5 mb-6 no-underline"
         >
           <div className="w-9 h-9 rounded-lg bg-(--ep-line)/10 flex items-center justify-center flex-shrink-0">
-            <Users size={15} className="text-(--ep-line)" strokeWidth={1.8} />
+            <Users size={15} className="text-(--ep-muted)" strokeWidth={1.8} />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-(--ep-strong)">{tr("Trouve ton coach")}</p>
-            <p className="text-[10px] text-(--ep-ink)/35">{tr("Annuaire des coachs, par spécialisation")}</p>
+            <p className="text-[11px] text-(--ep-muted)">{tr("Annuaire des coachs, par spécialisation")}</p>
           </div>
-          <ChevronRight size={15} className="text-(--ep-ink)/25 flex-shrink-0" strokeWidth={1.8} />
+          <ChevronRight size={15} className="text-(--ep-muted) flex-shrink-0" strokeWidth={1.8} />
         </Link>
 
         {/* Item 44 : mur de réussites publiques, même logique de découverte
@@ -142,13 +143,13 @@ export default function PublicRessourcesClient({
             className="flex items-center gap-3 bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl px-4 py-3.5 mb-6 no-underline"
           >
             <div className="w-9 h-9 rounded-lg bg-(--ep-line)/10 flex items-center justify-center flex-shrink-0">
-              <Trophy size={15} className="text-(--ep-line)" strokeWidth={1.8} />
+              <Trophy size={15} className="text-(--ep-muted)" strokeWidth={1.8} />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-(--ep-strong)">{tr("Réussites des membres")}</p>
-              <p className="text-[10px] text-(--ep-ink)/35">{tr("Ce qu'ils partagent, avec leur accord")}</p>
+              <p className="text-[11px] text-(--ep-muted)">{tr("Ce qu'ils partagent, avec leur accord")}</p>
             </div>
-            <ChevronRight size={15} className="text-(--ep-ink)/25 flex-shrink-0" strokeWidth={1.8} />
+            <ChevronRight size={15} className="text-(--ep-muted) flex-shrink-0" strokeWidth={1.8} />
           </Link>
         )}
 

@@ -32,12 +32,12 @@ export default async function ReussitesPage() {
   return (
     <div className="page-transition" style={{ padding: "32px 20px 100px", maxWidth: 640, margin: "0 auto" }}>
       <div style={{ marginBottom: 24 }}>
-        <BackButton fallbackHref="/ressources" label="Retour" siteLabel="Retour au site" icon="arrow" className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 hover:text-(--ep-ink)/60 transition-colors mb-4" />
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+        <BackButton fallbackHref="/ressources" label="Retour" siteLabel="Retour au site" icon="arrow" className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors mb-4" />
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           EP Coaching
         </p>
         <h1 className="text-3xl font-black uppercase tracking-tight">Réussites</h1>
-        <p className="mt-2 text-sm text-(--ep-ink)/45">
+        <p className="mt-2 text-sm text-(--ep-muted)">
           Ce que les membres partagent eux-mêmes dans la communauté, avec leur accord pour l&apos;afficher ici.
         </p>
       </div>
@@ -45,7 +45,7 @@ export default async function ReussitesPage() {
       {victories.length === 0 ? (
         <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-16 text-center">
           <Trophy size={22} className="text-(--ep-ink)/15 mx-auto mb-3" strokeWidth={1.5} />
-          <p className="text-sm text-(--ep-ink)/35">Aucune réussite publique pour l&apos;instant.</p>
+          <p className="text-sm text-(--ep-muted)">Aucune réussite publique pour l&apos;instant.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -54,7 +54,7 @@ export default async function ReussitesPage() {
               <div className="flex items-center gap-2 mb-2">
                 <Trophy size={13} className="text-amber-400" />
                 <span className="text-xs font-black text-(--ep-strong)">{v.author_first_name}</span>
-                <span className="text-[10px] text-(--ep-ink)/25">· {fmtDate(v.created_at)}</span>
+                <span className="text-[11px] text-(--ep-muted)">· {fmtDate(v.created_at)}</span>
               </div>
               <p className="text-sm text-(--ep-ink)/70 leading-relaxed mb-3">{v.content}</p>
               {v.image_url && (

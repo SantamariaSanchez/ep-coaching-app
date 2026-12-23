@@ -26,10 +26,10 @@ export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChang
 export function SettingRow({ icon: Icon, title, hint, children, active }: { icon: React.ElementType; title: string; hint?: string; children?: React.ReactNode; active?: boolean }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 44 }}>
-      <Icon size={18} style={{ color: active === false ? "rgba(var(--ep-ink-rgb),0.4)" : "var(--ep-accent)", flexShrink: 0 }} />
+      <Icon size={18} style={{ color: active === false ? "var(--ep-muted)" : "var(--ep-accent)", flexShrink: 0 }} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)" }}>{title}</p>
-        {hint && <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)", lineHeight: 1.45 }}>{hint}</p>}
+        {hint && <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.45 }}>{hint}</p>}
       </div>
       {children}
     </div>

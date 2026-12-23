@@ -955,7 +955,7 @@ export default function NutritionTracker({
           {tr("J'ai suivi mon plan ce jour-là")}
         </button>
       )}
-      {loadingDay && <p className="text-xs text-(--ep-ink)/45 text-center">{tr("Chargement…")}</p>}
+      {loadingDay && <p className="text-xs text-(--ep-muted) text-center">{tr("Chargement…")}</p>}
     </>
   );
 
@@ -1020,16 +1020,16 @@ export default function NutritionTracker({
         }}
         className="w-full min-h-[52px] px-3.5 flex items-center gap-2.5 text-left"
       >
-        <SlidersHorizontal size={15} className="text-(--ep-ink)/40 flex-shrink-0" />
+        <SlidersHorizontal size={15} className="text-(--ep-muted) flex-shrink-0" />
         <span className="flex-1 min-w-0">
-          <span className="block text-[10px] font-black uppercase tracking-widest text-(--ep-ink)/45">{isOwnPlan ? tr("Mon plan") : tr("Plan de ton coach")}</span>
+          <span className="block text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{isOwnPlan ? tr("Mon plan") : tr("Plan de ton coach")}</span>
           <span className="block text-[13px] font-bold text-(--ep-strong) truncate">{plan.name}</span>
         </span>
-        <span className="text-[10px] font-black uppercase tracking-wider text-(--ep-ink)/55 whitespace-nowrap">
+        <span className="text-[11px] font-black uppercase tracking-wider text-(--ep-muted) whitespace-nowrap">
           {tr("Suivi")} {tr(modeInfo.label).toLowerCase()}
         </span>
-        {!onChangeMode && <Lock size={11} className="text-(--ep-ink)/30 flex-shrink-0" />}
-        <ChevronDown size={16} className={`text-(--ep-ink)/40 flex-shrink-0 transition-transform ${showDetail ? "rotate-180" : ""}`} />
+        {!onChangeMode && <Lock size={11} className="text-(--ep-muted) flex-shrink-0" />}
+        <ChevronDown size={16} className={`text-(--ep-muted) flex-shrink-0 transition-transform ${showDetail ? "rotate-180" : ""}`} />
       </button>
       {showDetail && (
         <div className="px-3.5 pb-3.5">
@@ -1040,16 +1040,16 @@ export default function NutritionTracker({
                 type="button"
                 disabled={!onChangeMode || busy || !!readOnly}
                 onClick={() => changeMode(m.key)}
-                className={`py-2 rounded-lg border text-[10.5px] font-black uppercase tracking-wider transition-colors ${
-                  mode === m.key ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-accent-hi2)" : "border-(--ep-line)/25 text-(--ep-ink)/35"
+                className={`py-2 rounded-lg border text-[11px] font-black uppercase tracking-wider transition-colors ${
+                  mode === m.key ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-accent-hi2)" : "border-(--ep-line)/25 text-(--ep-muted)"
                 } ${onChangeMode ? "" : "cursor-default"}`}
               >
                 {tr(m.label)}
               </button>
             ))}
           </div>
-          <p className="text-[11px] text-(--ep-ink)/50 mt-2 leading-snug">{tr(modeInfo.help)}</p>
-          {!onChangeMode && <p className="text-[10.5px] text-(--ep-ink)/40 mt-1">{tr("Ton coach choisit le mode de suivi de ton plan.")}</p>}
+          <p className="text-[11px] text-(--ep-muted) mt-2 leading-snug">{tr(modeInfo.help)}</p>
+          {!onChangeMode && <p className="text-[11px] text-(--ep-muted) mt-1">{tr("Ton coach choisit le mode de suivi de ton plan.")}</p>}
           {mode === "flexible" && Object.keys(dayOverrides).length > 0 && (
             <button
               type="button"
@@ -1057,7 +1057,7 @@ export default function NutritionTracker({
                 setOverrides((p) => ({ ...p, [date]: {} }));
                 writeLS(`ep-flex:${planKey}:${date}`, {});
               }}
-              className="mt-2 w-full min-h-[44px] text-[11px] font-bold text-(--ep-ink)/50 underline"
+              className="mt-2 w-full min-h-[44px] text-[11px] font-bold text-(--ep-muted) underline"
             >
               {tr("Revenir aux repas du plan pour")} {date === today ? tr("aujourd'hui") : tr("ce jour")}
             </button>
@@ -1079,11 +1079,11 @@ export default function NutritionTracker({
           <ul className="mt-1.5 space-y-0.5 text-[12.5px] text-(--ep-ink)/80">
             {planChanges.slice(0, 6).map((c, i) => (
               <li key={i}>
-                <span className="text-(--ep-ink)/50">{slotLabel(c.slot)} · </span>
+                <span className="text-(--ep-muted)">{slotLabel(c.slot)} · </span>
                 {c.kind === "ajout" ? `+ ${c.name} ${c.grams} g` : c.kind === "retrait" ? `− ${c.name}` : `${c.name} : ${c.from} → ${c.to} g`}
               </li>
             ))}
-            {planChanges.length > 6 && <li className="text-(--ep-ink)/50">+ {planChanges.length - 6}</li>}
+            {planChanges.length > 6 && <li className="text-(--ep-muted)">+ {planChanges.length - 6}</li>}
           </ul>
           <button type="button" onClick={dismissPlanChanges} className="mt-2 min-h-[40px] text-[12px] font-black text-(--ep-accent-hi2)">
             {tr("OK, compris")}

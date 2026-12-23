@@ -43,7 +43,7 @@ export default async function DesinscriptionPage({
                 <button
                   name="action"
                   value="unsubscribe"
-                  className="min-h-[44px] rounded-xl bg-(--ep-accent) text-white text-sm font-bold px-4"
+                  className="min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold px-4"
                 >
                   Ne plus recevoir ces emails
                 </button>

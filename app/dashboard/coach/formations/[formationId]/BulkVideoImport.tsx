@@ -37,7 +37,7 @@ const STATUS_STYLE: Record<RowStatus, { label: string; color: string; bg: string
   privee: { label: "Privée", color: "var(--ep-orange)", bg: "rgba(var(--ep-orange-rgb),0.12)" },
   introuvable: { label: "Introuvable", color: "var(--ep-bad)", bg: "rgba(var(--ep-bad-rgb),0.1)" },
   invalide: { label: "URL non reconnue", color: "var(--ep-bad)", bg: "rgba(var(--ep-bad-rgb),0.1)" },
-  inconnue: { label: "Non vérifiée", color: "rgba(var(--ep-ink-rgb),0.5)", bg: "rgba(var(--ep-ink-rgb),0.06)" },
+  inconnue: { label: "Non vérifiée", color: "var(--ep-muted)", bg: "rgba(var(--ep-ink-rgb),0.06)" },
 };
 
 function formatSeconds(sec: number): string {
@@ -228,7 +228,7 @@ export function BulkVideoImport({
       }}
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <p className="ep-label" style={{ margin: 0, display: "flex", alignItems: "center", gap: 6, color: "rgba(var(--ep-ink-rgb),0.5)" }}>
+        <p className="ep-label" style={{ margin: 0, display: "flex", alignItems: "center", gap: 6, color: "var(--ep-muted)" }}>
           <ClipboardPaste size={12} style={{ color: "var(--ep-accent)" }} />{" "}{t("Coller les vidéos de ce module")}
         </p>
         <button
@@ -237,7 +237,7 @@ export function BulkVideoImport({
           aria-label={t("Fermer")}
           style={{ display: "flex", background: "none", border: "none", cursor: "pointer", padding: 4 }}
         >
-          <X size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.4)" }} />
+          <X size={14} style={{ color: "var(--ep-muted)" }} />
         </button>
       </div>
 
@@ -257,7 +257,7 @@ export function BulkVideoImport({
             setReplaceExisting,
             "Remplacer aussi les vidéos déjà renseignées (sinon, seules les leçons sans vidéo sont remplies, dans l'ordre)"
           )}
-          <p style={{ margin: 0, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+          <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)" }}>
             {targets.length === 0
               ? t("Aucune leçon sans vidéo dans ce module.")
               : `${plural(targets.length, "leçon")} à remplir dans ce module.`}
@@ -289,12 +289,12 @@ export function BulkVideoImport({
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                    <span style={{ fontSize: 10, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }}>{i + 1}</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", flexShrink: 0 }}>{i + 1}</span>
                     <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
                       {row.lesson.title}
                     </span>
                     {row.lesson.youtube_id && (
-                      <span style={{ fontSize: 9.5, fontWeight: 700, color: "var(--ep-orange)", flexShrink: 0, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-orange)", flexShrink: 0, textTransform: "uppercase", letterSpacing: "0.06em" }}>
                         {t("Remplace")}
                       </span>
                     )}
@@ -302,17 +302,17 @@ export function BulkVideoImport({
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 5, minWidth: 0 }}>
                     <span
                       style={{
-                        fontSize: 9.5, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase",
+                        fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase",
                         color: st.color, background: st.bg, borderRadius: 20, padding: "2px 8px", flexShrink: 0,
                       }}
                     >
                       {st.label}
                     </span>
-                    <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.5)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
+                    <span style={{ fontSize: 11, color: "var(--ep-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
                       {row.title ?? row.raw}
                     </span>
                     {row.id && row.status !== "introuvable" && (
-                      <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 10.5, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.45)", flexShrink: 0 }}>
+                      <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", flexShrink: 0 }}>
                         <Clock size={10} />
                         {row.durationSec === undefined
                           ? <Loader2 size={10} className="animate-spin" aria-label={t("Détection de la durée")} />
@@ -341,7 +341,7 @@ export function BulkVideoImport({
             </p>
           )}
           {detecting && (
-            <p style={{ margin: 0, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)", lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.5 }}>
               {t("Détection des durées en cours. Tu peux enregistrer maintenant : une durée non détectée garde sa valeur actuelle.")}
             </p>
           )}

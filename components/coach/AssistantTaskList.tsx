@@ -23,7 +23,7 @@ export default function AssistantTaskList({ initialTasks }: { initialTasks: Agen
 
   if (tasks.length === 0) {
     return (
-      <p className="text-[11.5px] text-(--ep-ink)/30 italic">
+      <p className="text-[11.5px] text-(--ep-muted) italic">
         {tr("Rien à signaler pour l'instant, ton assistant garde un œil dessus chaque jour.")}
       </p>
     );
@@ -46,7 +46,7 @@ export default function AssistantTaskList({ initialTasks }: { initialTasks: Agen
           <div className="min-w-0">
             <p className="text-[12.5px] font-bold text-(--ep-strong) leading-snug">{task.title}</p>
             {task.description && (
-              <p className="text-[11px] text-(--ep-ink)/40 mt-1 leading-relaxed">{task.description}</p>
+              <p className="text-[11px] text-(--ep-muted) mt-1 leading-relaxed">{task.description}</p>
             )}
           </div>
         </div>

@@ -90,10 +90,10 @@ function Pills<T extends string>({
           type="button"
           disabled={disabled}
           onClick={() => onChange(opt)}
-          className={`px-2.5 py-1 rounded-md text-[10px] font-bold border transition-colors disabled:opacity-50 disabled:cursor-default ${
+          className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors disabled:opacity-50 disabled:cursor-default ${
             value === opt
               ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)"
-              : "border-(--ep-line)/25 text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+              : "border-(--ep-line)/25 text-(--ep-muted) hover:text-(--ep-ink)/70"
           }`}
         >
           {labels ? labels[opt] : opt}
@@ -127,10 +127,10 @@ function MultiPills({
             type="button"
             disabled={disabled}
             onClick={() => onToggle(opt)}
-            className={`px-2.5 py-1 rounded-md text-[10px] font-bold border transition-colors disabled:opacity-50 disabled:cursor-default ${
+            className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors disabled:opacity-50 disabled:cursor-default ${
               active
                 ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)"
-                : "border-(--ep-line)/25 text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+                : "border-(--ep-line)/25 text-(--ep-muted) hover:text-(--ep-ink)/70"
             }`}
           >
             {opt}
@@ -224,27 +224,27 @@ export default function ExerciseDetailPanel({
           <div className="min-w-0">
             <p className="text-sm font-black text-(--ep-strong) truncate">{ex.name}</p>
             <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s1) border border-(--ep-line)/25 text-(--ep-ink)/45">
+              <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s1) border border-(--ep-line)/25 text-(--ep-muted)">
                 {ex.muscle_group}{ex.muscle_subgroup ? ` · ${ex.muscle_subgroup}` : ""}
               </span>
               {ex.category && (
-                <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s1) border border-(--ep-line)/25 text-(--ep-ink)/45">
+                <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s1) border border-(--ep-line)/25 text-(--ep-muted)">
                   {CATEGORY_LABELS[ex.category]}
                 </span>
               )}
               {ex.difficulty && (
-                <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s1) border border-(--ep-line)/25 text-(--ep-ink)/45">
+                <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s1) border border-(--ep-line)/25 text-(--ep-muted)">
                   {DIFFICULTY_LABELS[ex.difficulty]}
                 </span>
               )}
               {ex.equipment && (
-                <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s1) border border-(--ep-line)/25 text-(--ep-ink)/45">
+                <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s1) border border-(--ep-line)/25 text-(--ep-muted)">
                   {ex.equipment}{ex.brand ? ` (${ex.brand})` : ""}
                 </span>
               )}
             </div>
           </div>
-          <button onClick={onClose} aria-label={t("Fermer")} className="text-(--ep-ink)/40 hover:text-(--ep-strong) flex-shrink-0">
+          <button onClick={onClose} aria-label={t("Fermer")} className="text-(--ep-muted) hover:text-(--ep-strong) flex-shrink-0">
             <X size={18} />
           </button>
         </div>
@@ -267,7 +267,7 @@ export default function ExerciseDetailPanel({
 
           {ex.instructions && (
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">{t("Exécution")}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{t("Exécution")}</p>
               <p className="text-xs text-(--ep-ink)/70 leading-relaxed whitespace-pre-wrap">{ex.instructions}</p>
             </div>
           )}
@@ -275,20 +275,20 @@ export default function ExerciseDetailPanel({
           {/* ── Décisions pour cette séance (propres à ce client) ──────────── */}
           {assignment && onAssignmentChange && (
             <div className="bg-(--ep-s1) border border-(--ep-accent)/25 rounded-xl p-4 -mx-1">
-              <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-(--ep-accent) mb-1">
+              <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-(--ep-accent) mb-1">
                 <ClipboardCheck size={12} />
                 {t("Décisions pour cette séance")}
               </p>
-              <p className="text-[10.5px] text-(--ep-ink)/35 leading-relaxed mb-4">
+              <p className="text-[11px] text-(--ep-muted) leading-relaxed mb-4">
                 {t("Tes choix pour ce client, à cette place du programme.")}
               </p>
 
               <div className="space-y-4">
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                     {t("Tension recherchée pour ce client")}
                     {defaultTensionFromClassification && (
-                      <span className="text-(--ep-ink)/25 normal-case font-normal">
+                      <span className="text-(--ep-muted) normal-case font-normal">
                         {" "}{t("· par défaut sur cet exercice :")}{" "}{defaultTensionFromClassification}
                       </span>
                     )}
@@ -302,7 +302,7 @@ export default function ExerciseDetailPanel({
                 </div>
 
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                     {t("Amplitude visée")}
                   </p>
                   <textarea
@@ -315,7 +315,7 @@ export default function ExerciseDetailPanel({
                 </div>
 
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                     {t("Résistance & accessoires")}
                   </p>
                   <textarea
@@ -328,7 +328,7 @@ export default function ExerciseDetailPanel({
                 </div>
 
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                     {t("Disponibilité vérifiée")}
                   </p>
                   <textarea
@@ -341,10 +341,10 @@ export default function ExerciseDetailPanel({
                 </div>
 
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                     {t("Seuil d'inconfort")}
                   </p>
-                  <p className="text-[10.5px] text-(--ep-ink)/30 leading-relaxed mb-1.5">
+                  <p className="text-[11px] text-(--ep-muted) leading-relaxed mb-1.5">
                     {t("À partir de combien de séries, à quelle intensité, ce mouvement devient inconfortable pour ce client (essoufflement, articulation) au point d'ajuster ?")}
                   </p>
                   <textarea
@@ -366,13 +366,13 @@ export default function ExerciseDetailPanel({
               générale, partagée entre coachs) plutôt qu'une devinette par
               mots-clés sur le nom — voir lib/session-accessories.ts. */}
           <div className="border-t border-(--ep-line)/15 pt-4">
-            <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5 flex items-center gap-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5 flex items-center gap-1.5">
               <Backpack size={11} />{" "}{t("Bagage d'accessoires")}{" "}
               {(ex.accessories ?? []).length === 0 && (
-                <span className="text-amber-400/80 normal-case font-semibold">{t("· non renseigné, rien n'est affiché en séance tant que c'est vide")}</span>
+                <span className="text-amber-400 normal-case font-semibold">{t("· non renseigné, rien n'est affiché en séance tant que c'est vide")}</span>
               )}
             </p>
-            <p className="text-[10.5px] text-(--ep-ink)/40 leading-relaxed mb-2">
+            <p className="text-[11px] text-(--ep-muted) leading-relaxed mb-2">
               {t("Affiché à tous les clients qui font cet exercice.")}
             </p>
             {(() => {
@@ -389,7 +389,7 @@ export default function ExerciseDetailPanel({
                   onClick={() => setField("accessories", [...(ex.accessories ?? []), guess.accessory])}
                   className="w-full text-left mb-2 px-3 py-2 rounded-lg bg-(--ep-s2) border border-dashed border-(--ep-line)/30 hover:border-(--ep-accent)/50 transition-colors disabled:opacity-50"
                 >
-                  <span className="text-[10.5px] text-(--ep-ink)/45">
+                  <span className="text-[11px] text-(--ep-muted)">
                     {t("Suggestion d'après le nom :")}{" "}<strong className="text-(--ep-ink)/70">{guess.accessory}</strong>
                     {" "}<span className="text-(--ep-accent) font-bold">{t("+ Ajouter")}</span>
                   </span>
@@ -412,14 +412,14 @@ export default function ExerciseDetailPanel({
 
           {/* Position / courbe de résistance — seul repère avec citations directes */}
           <div className="border-t border-(--ep-line)/15 pt-4">
-            <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">
-              {t("Position dans l'amplitude (classification générale)")}{" "}{!ex.position && <span className="text-amber-400/80 normal-case font-semibold">{t("· non renseigné")}</span>}
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
+              {t("Position dans l'amplitude (classification générale)")}{" "}{!ex.position && <span className="text-amber-400 normal-case font-semibold">{t("· non renseigné")}</span>}
             </p>
-            <p className="text-[10.5px] text-(--ep-ink)/40 leading-relaxed mb-2">{POSITION_HELP}</p>
+            <p className="text-[11px] text-(--ep-muted) leading-relaxed mb-2">{POSITION_HELP}</p>
             <Pills options={POSITION_OPTIONS} value={ex.position as typeof POSITION_OPTIONS[number] | null} onChange={(v) => setField("position", v)} disabled={!onUpdate || pending === "position"} />
             <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
               {POSITION_SOURCES.map((s) => (
-                <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" className="text-[9px] text-(--ep-ink)/25 hover:text-(--ep-ink)/50 underline">
+                <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" className="text-[11px] text-(--ep-muted) hover:text-(--ep-ink)/50 underline">
                   {s.label}
                 </a>
               ))}
@@ -429,10 +429,10 @@ export default function ExerciseDetailPanel({
           {/* Autres attributs qualitatifs */}
           {(Object.keys(QUAL_INFO) as QualKey[]).map((key) => (
             <div key={key} className="border-t border-(--ep-line)/15 pt-4">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">
-                {QUAL_INFO[key].label} {!ex[key] && <span className="text-amber-400/80 normal-case font-semibold">{t("· non renseigné")}</span>}
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
+                {QUAL_INFO[key].label} {!ex[key] && <span className="text-amber-400 normal-case font-semibold">{t("· non renseigné")}</span>}
               </p>
-              <p className="text-[10.5px] text-(--ep-ink)/40 leading-relaxed mb-2">{QUAL_INFO[key].help}</p>
+              <p className="text-[11px] text-(--ep-muted) leading-relaxed mb-2">{QUAL_INFO[key].help}</p>
               <Pills options={QUALITATIVE_SCALE} value={ex[key] as typeof QUALITATIVE_SCALE[number] | null} onChange={(v) => setField(key, v)} disabled={!onUpdate || pending === key} />
             </div>
           ))}
@@ -440,7 +440,7 @@ export default function ExerciseDetailPanel({
           {/* Unilatéral / Microchargeable */}
           <div className="border-t border-(--ep-line)/15 pt-4 grid grid-cols-2 gap-4">
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">{t("Uni / Bilatéral")}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{t("Uni / Bilatéral")}</p>
               <Pills
                 options={["Unilatéral", "Bilatéral"] as const}
                 value={ex.is_unilateral == null ? null : ex.is_unilateral ? "Unilatéral" : "Bilatéral"}
@@ -449,14 +449,14 @@ export default function ExerciseDetailPanel({
               />
             </div>
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">{t("Microchargeable")}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{t("Microchargeable")}</p>
               <Pills
                 options={["Oui", "Non"] as const}
                 value={ex.microloadable == null ? null : ex.microloadable ? "Oui" : "Non"}
                 onChange={(v) => setField("microloadable", v === "Oui")}
                 disabled={!onUpdate || pending === "microloadable"}
               />
-              <p className="text-[9.5px] text-(--ep-ink)/30 leading-relaxed mt-1.5">
+              <p className="text-[11px] text-(--ep-muted) leading-relaxed mt-1.5">
                 {t("Décisif sur les mouvements où le client plafonne vite (souvent isolation, petits groupes) : sans incrément fin, la seule option est de sauter un palier de charge trop gros.")}
               </p>
             </div>
@@ -464,10 +464,10 @@ export default function ExerciseDetailPanel({
 
           {/* Adaptations / accessoires (fiche générale de l'exercice) */}
           <div className="border-t border-(--ep-line)/15 pt-4">
-            <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
               {t("Adaptations & accessoires (fiche générale de l'exercice)")}
             </p>
-            <p className="text-[10.5px] text-(--ep-ink)/40 leading-relaxed mb-2">
+            <p className="text-[11px] text-(--ep-muted) leading-relaxed mb-2">
               {t("Astuces valables pour tous les clients sur cet exercice.")}
             </p>
             {onUpdate ? (
@@ -483,7 +483,7 @@ export default function ExerciseDetailPanel({
                   <button
                     onClick={saveNotes}
                     disabled={savingNotes}
-                    className="mt-2 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) disabled:opacity-50"
+                    className="mt-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) disabled:opacity-50"
                   >
                     {savingNotes ? t("Enregistrement…") : t("Enregistrer la note")}
                   </button>

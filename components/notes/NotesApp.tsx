@@ -226,7 +226,7 @@ export default function NotesApp({ initialNotes, connect, canScript = false, emb
           aria-label={t("Nouvelle note")}
           rows={2}
           autoFocus={params.get("capture") === "1"}
-          className="block w-full bg-transparent border-none outline-none resize-none px-2 pt-2 text-[16px] leading-relaxed text-(--ep-ink) placeholder:text-(--ep-ink)/40"
+          className="block w-full bg-transparent border-none outline-none resize-none px-2 pt-2 text-[16px] leading-relaxed text-(--ep-ink) placeholder:text-(--ep-muted)"
         />
         <div className="flex items-center gap-1 mt-1">
           <button type="button" onClick={() => fileRef.current?.click()} className={iconBtn}>
@@ -244,17 +244,17 @@ export default function NotesApp({ initialNotes, connect, canScript = false, emb
 
       {visible.length > 0 && (
         <div className="relative mt-3">
-          <Search size={16} aria-hidden className="absolute left-3.5 top-1/2 -translate-y-1/2 text-(--ep-ink)/40" />
+          <Search size={16} aria-hidden className="absolute left-3.5 top-1/2 -translate-y-1/2 text-(--ep-muted)" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("Rechercher")}
             aria-label={t("Chercher dans mes notes")}
-            className="w-full h-11 rounded-[14px] pl-10 pr-11 text-[16px] text-(--ep-ink) outline-none placeholder:text-(--ep-ink)/40"
+            className="w-full h-11 rounded-[14px] pl-10 pr-11 text-[16px] text-(--ep-ink) outline-none placeholder:text-(--ep-muted)"
             style={{ background: "rgba(var(--ep-ink-rgb),0.06)", border: "none" }}
           />
           {query && (
-            <button type="button" onClick={() => setQuery("")} aria-label={t("Effacer")} className="absolute right-0 top-0 w-11 h-11 inline-flex items-center justify-center text-(--ep-ink)/50">
+            <button type="button" onClick={() => setQuery("")} aria-label={t("Effacer")} className="absolute right-0 top-0 w-11 h-11 inline-flex items-center justify-center text-(--ep-muted)">
               <X size={16} />
             </button>
           )}
@@ -275,19 +275,19 @@ export default function NotesApp({ initialNotes, connect, canScript = false, emb
       )}
 
       {shown.length === 0 && (
-        <p className="m-0 px-6 py-12 text-center text-[15px] leading-relaxed text-(--ep-ink)/50">
+        <p className="m-0 px-6 py-12 text-center text-[15px] leading-relaxed text-(--ep-muted)">
           {visible.length === 0 ? t("Rien ici pour l'instant. Écris ta première note, ou ajoute une photo.") : t("Rien ne correspond.")}
         </p>
       )}
 
       {groups.map((g) => (
         <section key={g.label} className="mt-5">
-          <h2 className="m-0 mb-1.5 px-1 text-[14px] font-bold text-(--ep-ink)/55">{t(g.label)}</h2>
+          <h2 className="m-0 mb-1.5 px-1 text-[14px] font-bold text-(--ep-muted)">{t(g.label)}</h2>
           <ul className="m-0 p-0 list-none rounded-[18px] overflow-hidden bg-(--ep-s1)" style={{ border: "1px solid rgba(var(--ep-ink-rgb),0.07)" }}>
             {g.notes.map((n, i) => (
               <li key={n.id} className="flex items-stretch" style={{ borderTop: i ? "1px solid rgba(var(--ep-ink-rgb),0.07)" : undefined }}>
                 {n.kind === "tache" && (
-                  <button type="button" onClick={() => void update(n, { done: !n.done })} aria-label={n.done ? t("Marquer à faire") : t("Marquer fait")} aria-pressed={n.done} className="w-12 flex-shrink-0 inline-flex items-center justify-center" style={{ color: n.done ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.4)" }}>
+                  <button type="button" onClick={() => void update(n, { done: !n.done })} aria-label={n.done ? t("Marquer à faire") : t("Marquer fait")} aria-pressed={n.done} className="w-12 flex-shrink-0 inline-flex items-center justify-center" style={{ color: n.done ? "var(--ep-ok)" : "var(--ep-muted)" }}>
                     {n.done ? <CircleCheck size={22} /> : <Circle size={22} />}
                   </button>
                 )}
@@ -295,9 +295,9 @@ export default function NotesApp({ initialNotes, connect, canScript = false, emb
                   <span className="flex-1 min-w-0">
                     <span className="flex items-center gap-1.5">
                       <span className="truncate text-[15.5px] font-bold text-(--ep-ink)" style={n.done ? { textDecoration: "line-through", opacity: 0.5 } : undefined}>{noteTitle(n)}</span>
-                      {n.kind === "lien" && <Link2 size={14} aria-hidden className="flex-shrink-0 text-(--ep-ink)/40" />}
+                      {n.kind === "lien" && <Link2 size={14} aria-hidden className="flex-shrink-0 text-(--ep-muted)" />}
                     </span>
-                    <span className="block truncate mt-0.5 text-[13.5px] text-(--ep-ink)/50">
+                    <span className="block truncate mt-0.5 text-[13.5px] text-(--ep-muted)">
                       {noteDate(n.updated_at, now)}{noteExcerpt(n) ? ` · ${noteExcerpt(n)}` : ""}
                     </span>
                   </span>
@@ -429,7 +429,7 @@ function NoteEditor({ note, canScript, onClose, onSaved, onUpdate, onDelete }: {
           <button type="button" onClick={() => void close()} className="min-h-11 px-2.5 rounded-xl inline-flex items-center gap-1.5 text-[15px] font-bold text-(--ep-ink)">
             <ArrowLeft size={20} aria-hidden /> {t("Notes")}
           </button>
-          <span role="status" className="ml-auto pr-3 inline-flex items-center gap-1 text-[13px] font-semibold" style={{ color: state === "error" ? "var(--ep-bad)" : "rgba(var(--ep-ink-rgb),0.45)" }}>
+          <span role="status" className="ml-auto pr-3 inline-flex items-center gap-1 text-[13px] font-semibold" style={{ color: state === "error" ? "var(--ep-bad)" : "var(--ep-muted)" }}>
             {state === "saved" ? <><Check size={14} aria-hidden /> {t("Enregistré")}</> : state === "saving" ? t("Enregistrement...") : t("Pas enregistré")}
           </span>
         </div>
@@ -454,7 +454,7 @@ function NoteEditor({ note, canScript, onClose, onSaved, onUpdate, onDelete }: {
             placeholder={note.imageUrl ? t("Ajoute un mot sur cette photo") : t("Écris ici")}
             aria-label={t("Contenu")}
             rows={note.imageUrl ? 3 : 10}
-            className="ep-selectable block w-full bg-transparent border-none outline-none resize-none p-0 text-[17px] leading-[1.6] text-(--ep-ink) placeholder:text-(--ep-ink)/35"
+            className="ep-selectable block w-full bg-transparent border-none outline-none resize-none p-0 text-[17px] leading-[1.6] text-(--ep-ink) placeholder:text-(--ep-muted)"
           />
         </div>
 

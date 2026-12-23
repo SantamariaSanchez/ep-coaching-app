@@ -38,7 +38,7 @@ export default async function CoachInboxPage() {
       <div className="animate-fade-up" style={{ marginBottom: 28 }}>
         <p className="ep-section-title" style={{ marginBottom: 4 }}>{t("Gestion")}</p>
         <h1 className="sr-only">{t("Boîte de réception")}</h1>
-        <p style={{ marginTop: 6, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.3)", fontWeight: 500 }}>
+        <p style={{ marginTop: 6, fontSize: 12, color: "var(--ep-muted)", fontWeight: 500 }}>
           {items.length === 0 ? t("Rien en attente") : `${items.length} point${items.length > 1 ? "s" : ""} à traiter`}
         </p>
       </div>
@@ -64,7 +64,7 @@ export default async function CoachInboxPage() {
           <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 6px" }}>
             {t("Tu es à jour")}
           </p>
-          <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.3)", margin: 0 }}>
+          <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
             {t("Aucun bilan, correction ou photo en attente de réponse.")}
           </p>
         </div>
@@ -95,14 +95,14 @@ export default async function CoachInboxPage() {
                   <p style={{ fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 2px" }}>
                     {item.clientName}
                   </p>
-                  <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>
+                  <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: 0 }}>
                     {item.detail}
                   </p>
                 </div>
-                <span style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.28)", fontWeight: 600, flexShrink: 0 }}>
+                <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 600, flexShrink: 0 }}>
                   {relativeTime(item.createdAt)}
                 </span>
-                <ChevronRight size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.2)", flexShrink: 0 }} />
+                <ChevronRight size={14} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
               </Link>
             );
           })}

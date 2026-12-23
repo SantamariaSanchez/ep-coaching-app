@@ -54,7 +54,7 @@ export default function FreeTierGate() {
         <h1 className="text-xl font-black text-(--ep-strong) uppercase tracking-tight mb-2">
           {t("Ton accès gratuit est terminé")}
         </h1>
-        <p className="text-[13px] text-(--ep-ink)/55 leading-relaxed mb-6">
+        <p className="text-[13px] text-(--ep-muted) leading-relaxed mb-6">
           {t("Tes 60 jours sont finis. Rien n'est perdu : prends un coach et tu retrouves tout.")}
         </p>
 
@@ -70,14 +70,14 @@ export default function FreeTierGate() {
           <button
             type="button"
             onClick={logout}
-            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-ink)/35 hover:text-(--ep-ink)/60 transition-colors"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
           >
             <LogOut size={12} />{" "}{t("Me déconnecter")}
           </button>
           <span className="text-(--ep-ink)/15">·</span>
           <Link
             href="/dashboard/client/parametres"
-            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-ink)/35 hover:text-(--ep-ink)/60 transition-colors"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
           >
             <Trash2 size={12} />{" "}{t("Supprimer mon compte")}
           </Link>

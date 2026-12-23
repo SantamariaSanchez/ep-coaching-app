@@ -60,7 +60,7 @@ function CreateExerciseForm({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl p-4 space-y-3">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
         {t("Créer un nouvel exercice")}
       </p>
       <input
@@ -68,7 +68,7 @@ function CreateExerciseForm({
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder={t("Nom de l'exercice")} aria-label={t("Nom de l'exercice")}
-        className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/50"
+        className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50"
       />
       <div className="grid grid-cols-2 gap-2">
         <Select
@@ -108,7 +108,7 @@ function CreateExerciseForm({
         </button>
         <button
           onClick={onCancel}
-          className="text-xs text-(--ep-ink)/40 hover:text-(--ep-ink)/70 px-4 transition-colors"
+          className="text-xs text-(--ep-muted) hover:text-(--ep-ink)/70 px-4 transition-colors"
         >
           {t("Annuler")}
         </button>
@@ -209,7 +209,7 @@ export default function ExercisePicker({ onAdd }: Props) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="w-full flex items-center justify-center gap-2 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/60 rounded-xl px-4 py-3.5 text-sm text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors"
+        className="w-full flex items-center justify-center gap-2 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/60 rounded-xl px-4 py-3.5 text-sm text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
       >
         <Plus size={15} strokeWidth={2} />
         {t("Ajouter un exercice")}
@@ -233,7 +233,7 @@ export default function ExercisePicker({ onAdd }: Props) {
           <p className="text-sm font-black uppercase tracking-widest text-(--ep-strong)">
             {t("Ajouter un exercice")}
           </p>
-          <button onClick={close} aria-label={t("Fermer")} className="p-1 text-(--ep-ink)/40 hover:text-(--ep-strong) transition-colors">
+          <button onClick={close} aria-label={t("Fermer")} className="p-1 text-(--ep-muted) hover:text-(--ep-strong) transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -250,23 +250,23 @@ export default function ExercisePicker({ onAdd }: Props) {
         ) : (
           <>
             <div className="relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-ink)/25" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-muted)" />
               <input
                 autoFocus
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t("Rechercher un exercice…")} aria-label={t("Rechercher un exercice…")}
-                className="w-full bg-(--ep-s1) border border-(--ep-line)/30 rounded-lg pl-9 pr-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/50"
+                className="w-full bg-(--ep-s1) border border-(--ep-line)/30 rounded-lg pl-9 pr-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50"
               />
             </div>
 
             <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
               <button
                 onClick={() => setActiveGroup(null)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
                   activeGroup === null
                     ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                    : "border-(--ep-line)/25 text-(--ep-ink)/40"
+                    : "border-(--ep-line)/25 text-(--ep-muted)"
                 }`}
               >
                 {t("Tout")}
@@ -275,10 +275,10 @@ export default function ExercisePicker({ onAdd }: Props) {
                 <button
                   key={g}
                   onClick={() => setActiveGroup(g)}
-                  className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                  className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
                     activeGroup === g
                       ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                      : "border-(--ep-line)/25 text-(--ep-ink)/40"
+                      : "border-(--ep-line)/25 text-(--ep-muted)"
                   }`}
                 >
                   {g}
@@ -295,7 +295,7 @@ export default function ExercisePicker({ onAdd }: Props) {
 
               {!loading && !search && !activeGroup && recentExercises.length > 0 && (
                 <>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 pt-0.5">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) pt-0.5">
                     {t("Récents")}
                   </p>
                   {recentExercises.map((ex) => (
@@ -305,11 +305,11 @@ export default function ExercisePicker({ onAdd }: Props) {
                       className="w-full flex items-center gap-3 bg-(--ep-s1) border border-(--ep-line)/20 hover:border-(--ep-accent)/40 rounded-lg px-3 py-2.5 text-left transition-colors"
                     >
                       <div className="w-8 h-8 rounded-lg bg-(--ep-s2) border border-(--ep-line)/25 flex items-center justify-center flex-shrink-0">
-                        <Dumbbell size={14} className="text-(--ep-ink)/30" />
+                        <Dumbbell size={14} className="text-(--ep-muted)" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold text-(--ep-strong) truncate">{ex.name}</p>
-                        <p className="text-[9px] text-(--ep-ink)/35 truncate">{ex.muscleGroup}</p>
+                        <p className="text-[11px] text-(--ep-muted) truncate">{ex.muscleGroup}</p>
                       </div>
                     </button>
                   ))}
@@ -318,7 +318,7 @@ export default function ExercisePicker({ onAdd }: Props) {
 
               {!loading && !search && !activeGroup && mostUsedExercises.length > 0 && (
                 <>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 pt-1.5">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) pt-1.5">
                     {t("Plus loggués")}
                   </p>
                   {mostUsedExercises.map((ex) => (
@@ -328,11 +328,11 @@ export default function ExercisePicker({ onAdd }: Props) {
                       className="w-full flex items-center gap-3 bg-(--ep-s1) border border-(--ep-line)/20 hover:border-(--ep-accent)/40 rounded-lg px-3 py-2.5 text-left transition-colors"
                     >
                       <div className="w-8 h-8 rounded-lg bg-(--ep-s2) border border-(--ep-line)/25 flex items-center justify-center flex-shrink-0">
-                        <Dumbbell size={14} className="text-(--ep-ink)/30" />
+                        <Dumbbell size={14} className="text-(--ep-muted)" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold text-(--ep-strong) truncate">{ex.name}</p>
-                        <p className="text-[9px] text-(--ep-ink)/35 truncate">{ex.muscleGroup}</p>
+                        <p className="text-[11px] text-(--ep-muted) truncate">{ex.muscleGroup}</p>
                       </div>
                     </button>
                   ))}
@@ -340,7 +340,7 @@ export default function ExercisePicker({ onAdd }: Props) {
               )}
 
               {!loading && !search && !activeGroup && (recentExercises.length > 0 || mostUsedExercises.length > 0) && (
-                <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 pt-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) pt-1.5">
                   {t("Toute la bibliothèque")}
                 </p>
               )}
@@ -353,11 +353,11 @@ export default function ExercisePicker({ onAdd }: Props) {
                     className="w-full flex items-center gap-3 bg-(--ep-s1) border border-(--ep-line)/20 hover:border-(--ep-accent)/40 rounded-lg px-3 py-2.5 text-left transition-colors"
                   >
                     <div className="w-8 h-8 rounded-lg bg-(--ep-s2) border border-(--ep-line)/25 flex items-center justify-center flex-shrink-0">
-                      <Dumbbell size={14} className="text-(--ep-ink)/30" />
+                      <Dumbbell size={14} className="text-(--ep-muted)" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-(--ep-strong) truncate">{ex.name}</p>
-                      <p className="text-[9px] text-(--ep-ink)/35 truncate">
+                      <p className="text-[11px] text-(--ep-muted) truncate">
                         {ex.muscle_group}
                         {ex.equipment && ` · ${ex.equipment}`}
                       </p>
@@ -366,13 +366,13 @@ export default function ExercisePicker({ onAdd }: Props) {
                 ))}
 
               {!loading && !fetched && (
-                <p className="text-xs text-(--ep-ink)/25 italic text-center py-8">
+                <p className="text-xs text-(--ep-muted) italic text-center py-8">
                   {t("Chargement de la bibliothèque…")}
                 </p>
               )}
 
               {!loading && fetched && filtered.length === 0 && (
-                <p className="text-xs text-(--ep-ink)/25 italic text-center py-6">
+                <p className="text-xs text-(--ep-muted) italic text-center py-6">
                   {t("Aucun exercice trouvé.")}
                 </p>
               )}
@@ -380,7 +380,7 @@ export default function ExercisePicker({ onAdd }: Props) {
 
             <button
               onClick={() => setCreating(true)}
-              className="w-full flex items-center justify-center gap-1.5 py-2.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 border border-dashed border-(--ep-line)/25 hover:border-(--ep-line)/50 rounded-lg transition-colors"
+              className="w-full flex items-center justify-center gap-1.5 py-2.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 border border-dashed border-(--ep-line)/25 hover:border-(--ep-line)/50 rounded-lg transition-colors"
             >
               <Plus size={12} />
               {search.trim()

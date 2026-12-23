@@ -44,7 +44,7 @@ export default function BrandingCard({ initial, premium }: { initial: { name: st
         <h2 id="brand-title" style={{ margin: 0, fontSize: 15, fontWeight: 900, flex: 1 }}>{t("Ma marque")}</h2>
         {!premium && <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-gold)" }}>{t("Premium")}</span>}
       </div>
-      <p style={{ margin: 0, fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.5 }}>
+      <p style={{ margin: 0, fontSize: 12.5, color: "var(--ep-muted)", lineHeight: 1.5 }}>
         {premium ? t("Ton nom, ta couleur et ton logo remplacent ceux d'EP Coaching dans l'appli de tes clients.") : t("Avec le plan Premium, tes clients voient ton nom, ta couleur et ton logo dans l'appli.")}
       </p>
       {premium && (
@@ -56,21 +56,21 @@ export default function BrandingCard({ initial, premium }: { initial: { name: st
           <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12, fontWeight: 700 }}>
             {t("Couleur")}
             <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label={t("Couleur de ta marque")} style={{ width: 44, height: 34, border: "none", background: "none", cursor: "pointer" }} />
-            <span style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.5)" }}>{color}</span>
+            <span style={{ fontSize: 12, color: "var(--ep-muted)" }}>{color}</span>
           </label>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logo} alt={t("Ton logo")} style={{ height: 40, maxWidth: 140, objectFit: "contain", borderRadius: 8, background: "rgba(var(--ep-shade-rgb),0.4)", padding: 4 }} />
             ) : (
-              <span style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{t("Pas encore de logo")}</span>
+              <span style={{ fontSize: 12, color: "var(--ep-muted)" }}>{t("Pas encore de logo")}</span>
             )}
             <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => upload(e.target.files?.[0])} />
             <button type="button" disabled={pending} onClick={() => file.current?.click()} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "transparent", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 800, cursor: "pointer" }}>
               <Upload size={13} /> {t(logo ? "Changer" : "Ajouter mon logo")}
             </button>
             {logo && (
-              <button type="button" disabled={pending} aria-label={t("Retirer le logo")} onClick={() => start(async () => { const r = await safeAction(() => removeCoachLogo()); if (!r.error) setLogo(null); else setMsg(r.error); })} style={{ width: 36, height: 36, borderRadius: 10, border: "none", background: "none", color: "rgba(var(--ep-ink-rgb),0.45)", cursor: "pointer" }}>
+              <button type="button" disabled={pending} aria-label={t("Retirer le logo")} onClick={() => start(async () => { const r = await safeAction(() => removeCoachLogo()); if (!r.error) setLogo(null); else setMsg(r.error); })} style={{ width: 36, height: 36, borderRadius: 10, border: "none", background: "none", color: "var(--ep-muted)", cursor: "pointer" }}>
                 <Trash2 size={14} />
               </button>
             )}

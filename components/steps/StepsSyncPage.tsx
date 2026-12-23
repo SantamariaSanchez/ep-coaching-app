@@ -21,9 +21,9 @@ export async function StepsSyncPage({ userId, backHref, ouraHref }: { userId: st
   return (
     <div className="px-4 sm:px-6 py-6 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
       <div className="mb-4">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">{t("Steps")}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">{t("Steps")}</p>
         <h1 className="text-2xl font-black uppercase tracking-tight">{t("Synchro automatique")}</h1>
-        <p className="text-sm text-(--ep-ink)/55 mt-1.5 leading-relaxed">{t("Une minute à installer, puis tes pas arrivent tout seuls. Plus rien à taper.")}</p>
+        <p className="text-sm text-(--ep-muted) mt-1.5 leading-relaxed">{t("Une minute à installer, puis tes pas arrivent tout seuls. Plus rien à taper.")}</p>
       </div>
       <StepsSyncSetup
         status={status}

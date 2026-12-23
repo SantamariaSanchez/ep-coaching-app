@@ -42,20 +42,20 @@ export default function ClientReferenceCard({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4 mb-6">
-      <p className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-(--ep-accent) mb-3">
+      <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-3">
         <ClipboardList size={11} /> Fiche client : à garder en tête
       </p>
       <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
         {rows.map(({ label, value }) => (
           <div key={label} className="flex flex-col gap-0.5">
-            <span className="text-[9px] font-semibold uppercase tracking-widest text-(--ep-ink)/30">{label}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{label}</span>
             <span className="text-xs text-(--ep-ink)/75 leading-relaxed">{value}</span>
           </div>
         ))}
       </div>
       {gymEquipmentNotes && (
         <div className="mt-3 pt-3 border-t border-(--ep-line)/15">
-          <span className="text-[9px] font-semibold uppercase tracking-widest text-(--ep-ink)/30 block mb-0.5">
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
             Matériel connu de cette salle (annuaire communautaire)
           </span>
           <span className="text-xs text-(--ep-ink)/75 leading-relaxed whitespace-pre-wrap">{gymEquipmentNotes}</span>

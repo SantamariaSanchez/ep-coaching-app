@@ -91,13 +91,13 @@ function QuizFlow({ onComplete }: { onComplete: (result: QuizResult) => void }) 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
       <div className="flex items-center justify-between mb-4">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
           {tr("Question")}{" "}{step + 1} / {QUIZ_QUESTIONS.length}
         </p>
         {step > 0 && (
           <button
             onClick={() => setStep((s) => s - 1)}
-            className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30 hover:text-(--ep-ink)/60 transition-colors"
+            className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
           >
             <ChevronLeft size={12} />{" "}{tr("Retour")}
           </button>
@@ -121,7 +121,7 @@ function QuizFlow({ onComplete }: { onComplete: (result: QuizResult) => void }) 
             className="w-full text-left px-4 py-3 bg-(--ep-s2) border border-(--ep-line)/25 hover:border-(--ep-accent)/50 hover:bg-(--ep-s4) rounded-lg text-sm text-(--ep-strong) transition-colors flex items-center justify-between gap-3"
           >
             {opt.label}
-            <ChevronRight size={14} className="text-(--ep-ink)/20 flex-shrink-0" />
+            <ChevronRight size={14} className="text-(--ep-muted) flex-shrink-0" />
           </button>
         ))}
       </div>
@@ -133,7 +133,7 @@ function ScoreBar({ label, value, color }: { label: string; value: number; color
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40">{label}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{label}</span>
         <span className="text-xs font-bold text-(--ep-strong)">{value}%</span>
       </div>
       <div className="h-2 bg-(--ep-s2) rounded-full overflow-hidden">
@@ -176,7 +176,7 @@ function ProfileTab({
         {error && <p className="text-xs text-red-400 text-center">{tr(error)}</p>}
         {saving ? (
           <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-8 text-center">
-            <p className="text-xs text-(--ep-ink)/40 uppercase tracking-widest font-semibold">{tr("Sauvegarde…")}</p>
+            <p className="text-xs text-(--ep-muted) uppercase tracking-widest font-semibold">{tr("Sauvegarde…")}</p>
           </div>
         ) : (
           <QuizFlow onComplete={handleComplete} />
@@ -184,7 +184,7 @@ function ProfileTab({
         {profile?.quiz_completed_at && (
           <button
             onClick={() => setShowQuiz(false)}
-            className="text-[10px] text-(--ep-ink)/30 hover:text-(--ep-ink)/60 transition-colors"
+            className="text-[11px] text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
           >
             {tr("Annuler et garder mon profil actuel")}
           </button>
@@ -198,7 +198,7 @@ function ProfileTab({
       <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/30 rounded-xl p-8 text-center">
         <Brain size={32} className="text-(--ep-accent)/40 mx-auto mb-3" strokeWidth={1.5} />
         <p className="text-sm font-bold text-(--ep-strong) mb-1">{tr("Découvre ton profil mindset")}</p>
-        <p className="text-xs text-(--ep-ink)/35 mb-5 max-w-sm mx-auto">
+        <p className="text-xs text-(--ep-muted) mb-5 max-w-sm mx-auto">
           {tr("7 questions pour comprendre ton rapport à la motivation, au stress, à ton image et à la discipline, et recevoir des conseils vraiment adaptés à ta situation.")}
         </p>
         <button
@@ -218,14 +218,14 @@ function ProfileTab({
   return (
     <div className="space-y-4">
       <div className="bg-(--ep-s1) border border-(--ep-accent)/30 rounded-xl p-5">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-accent)/70 mb-1">{tr("Ton profil")}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)/70 mb-1">{tr("Ton profil")}</p>
         <p className="text-lg font-black text-(--ep-strong) mb-1">{profileDef?.label}</p>
-        <p className="text-xs text-(--ep-ink)/40 mb-4 leading-relaxed">{profileDef?.description}</p>
+        <p className="text-xs text-(--ep-muted) mb-4 leading-relaxed">{profileDef?.description}</p>
         <div className="flex flex-wrap gap-2 mb-5">
-          <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-ink)/50">
+          <span className="text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted)">
             {envDef?.label}
           </span>
-          <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-ink)/50">
+          <span className="text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted)">
             {tr("Obstacle principal ·")}{" "}{obstacleDef?.label}
           </span>
         </div>
@@ -240,7 +240,7 @@ function ProfileTab({
 
       <button
         onClick={() => setShowQuiz(true)}
-        className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30 hover:text-(--ep-accent) transition-colors"
+        className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
       >
         <RotateCcw size={12} />{" "}{tr("Refaire le quiz")}
       </button>
@@ -333,7 +333,7 @@ function HabitsTab({
       {error && <p className="text-xs text-red-400">{tr(error)}</p>}
       <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-4 flex items-center justify-between">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-0.5">{tr("Aujourd'hui")}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-0.5">{tr("Aujourd'hui")}</p>
           <p className="text-lg font-black text-(--ep-strong)">{doneCount} / {HABITS.length}{" "}{tr("habitudes")}</p>
         </div>
         <Flame size={28} className={doneCount > 0 ? "text-(--ep-accent)" : "text-(--ep-ink)/15"} strokeWidth={1.7} />
@@ -341,7 +341,7 @@ function HabitsTab({
 
       {Object.entries(byCategory).map(([cat, habits]) => (
         <div key={cat}>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-2">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
             {CATEGORY_TITLES[cat] ?? cat}
           </p>
           <div className="space-y-2">
@@ -364,13 +364,13 @@ function HabitsTab({
                   >
                     {checked && <Check size={13} className="text-(--ep-strong)" strokeWidth={3} />}
                   </span>
-                  <Icon size={16} className={checked ? "text-(--ep-accent)" : "text-(--ep-ink)/30"} strokeWidth={1.8} />
+                  <Icon size={16} className={checked ? "text-(--ep-accent)" : "text-(--ep-muted)"} strokeWidth={1.8} />
                   <div className="flex-1 min-w-0">
                     <p className={`text-sm font-semibold ${checked ? "text-(--ep-strong)" : "text-(--ep-ink)/70"}`}>{h.label}</p>
-                    <p className="text-[10px] text-(--ep-ink)/30 leading-snug">{h.description}</p>
+                    <p className="text-[11px] text-(--ep-muted) leading-snug">{h.description}</p>
                   </div>
                   {streak > 1 && (
-                    <span className="flex-shrink-0 inline-flex items-center gap-1 text-[10px] font-bold text-amber-400">
+                    <span className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-amber-400">
                       <Flame size={11} /> {streak}
                     </span>
                   )}
@@ -419,10 +419,10 @@ function TipsTab({ profile }: { profile: MindsetProfile | null }) {
         {profile && (
           <button
             onClick={() => setActiveCategory("pour_toi")}
-            className={`flex-shrink-0 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-full border transition-colors ${
+            className={`flex-shrink-0 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest rounded-full border transition-colors ${
               activeCategory === "pour_toi"
                 ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                : "border-(--ep-line)/25 text-(--ep-ink)/40"
+                : "border-(--ep-line)/25 text-(--ep-muted)"
             }`}
           >
             {tr("Pour toi")}
@@ -430,8 +430,8 @@ function TipsTab({ profile }: { profile: MindsetProfile | null }) {
         )}
         <button
           onClick={() => setActiveCategory("all")}
-          className={`flex-shrink-0 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-full border transition-colors ${
-            activeCategory === "all" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+          className={`flex-shrink-0 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest rounded-full border transition-colors ${
+            activeCategory === "all" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
           }`}
         >
           {tr("Tout")}
@@ -440,8 +440,8 @@ function TipsTab({ profile }: { profile: MindsetProfile | null }) {
           <button
             key={c}
             onClick={() => setActiveCategory(c)}
-            className={`flex-shrink-0 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-full border transition-colors ${
-              activeCategory === c ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+            className={`flex-shrink-0 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest rounded-full border transition-colors ${
+              activeCategory === c ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
             }`}
           >
             {CATEGORY_LABELS[c]}
@@ -454,16 +454,16 @@ function TipsTab({ profile }: { profile: MindsetProfile | null }) {
           <div key={tip.id} className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4">
             <div className="flex items-center gap-2 mb-1.5">
               <Lightbulb size={13} className="text-amber-400" />
-              <span className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
                 {CATEGORY_LABELS[tip.category]}
               </span>
             </div>
             <p className="text-sm font-bold text-(--ep-strong) mb-1">{tip.title}</p>
-            <p className="text-xs text-(--ep-ink)/45 leading-relaxed">{tip.body}</p>
+            <p className="text-xs text-(--ep-muted) leading-relaxed">{tip.body}</p>
           </div>
         ))}
         {visible.length === 0 && (
-          <p className="text-xs text-(--ep-ink)/25 italic text-center py-6">{tr("Aucun conseil dans cette catégorie.")}</p>
+          <p className="text-xs text-(--ep-muted) italic text-center py-6">{tr("Aucun conseil dans cette catégorie.")}</p>
         )}
       </div>
     </div>
@@ -554,14 +554,14 @@ function JournalTab({
     <div className="space-y-5">
       {error && <p className="text-xs text-red-400">{tr(error)}</p>}
       <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-3">{tr("Choisis un thème")}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">{tr("Choisis un thème")}</p>
         <div className="flex gap-2 overflow-x-auto pb-3">
           {JOURNAL_PROMPTS.map((p) => (
             <button
               key={p.key}
               onClick={() => setSelectedPrompt(p.key)}
-              className={`flex-shrink-0 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-full border transition-colors ${
-                selectedPrompt === p.key ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+              className={`flex-shrink-0 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest rounded-full border transition-colors ${
+                selectedPrompt === p.key ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
               }`}
             >
               {p.label}
@@ -578,12 +578,12 @@ function JournalTab({
           onChange={(e) => setContent(e.target.value)}
           rows={4}
           placeholder={tr("Écris librement…")} aria-label={tr("Écris librement…")}
-          className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/20 focus:outline-none focus:border-(--ep-accent)/60 transition-colors resize-none"
+          className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors resize-none"
         />
 
         <div className="flex items-center justify-between mt-3">
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/30 mr-1">{tr("Humeur")}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mr-1">{tr("Humeur")}</span>
             {MOODS.map((m) => (
               <button
                 key={m.value}
@@ -599,7 +599,7 @@ function JournalTab({
           <button
             onClick={handleSubmit}
             disabled={!content.trim() || saving}
-            className="px-4 py-2 text-[10px] font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) rounded-lg transition-colors"
+            className="px-4 py-2 text-[11px] font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) rounded-lg transition-colors"
           >
             {saving ? "…" : tr("Enregistrer")}
           </button>
@@ -608,7 +608,7 @@ function JournalTab({
 
       <div className="space-y-2">
         {localEntries.length === 0 ? (
-          <p className="text-xs text-(--ep-ink)/25 italic text-center py-6">{tr("Aucune entrée pour l'instant.")}</p>
+          <p className="text-xs text-(--ep-muted) italic text-center py-6">{tr("Aucune entrée pour l'instant.")}</p>
         ) : (
           localEntries.map((entry) => {
             const prompt = JOURNAL_PROMPTS.find((p) => p.key === entry.prompt_key);
@@ -617,11 +617,11 @@ function JournalTab({
               <div key={entry.id} className="bg-(--ep-s2) border border-(--ep-line)/15 rounded-xl p-4">
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30">
+                    <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
                       {fmtDate(entry.entry_date)}
                     </span>
                     {prompt && (
-                      <span className="text-[9px] font-semibold uppercase tracking-widest text-(--ep-accent)/60">
+                      <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)/60">
                         {prompt.label}
                       </span>
                     )}
@@ -694,7 +694,7 @@ export default function MindsetView({
             key={key}
             onClick={() => setTab(key)}
             className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
-              tab === key ? "text-(--ep-accent) border-b-2 border-(--ep-accent)" : "text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+              tab === key ? "text-(--ep-accent) border-b-2 border-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-ink)/70"
             }`}
           >
             <Icon size={13} />

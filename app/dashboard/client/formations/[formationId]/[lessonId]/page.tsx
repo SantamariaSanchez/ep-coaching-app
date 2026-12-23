@@ -91,7 +91,7 @@ export default async function LessonPage({
         href={`/dashboard/client/formations/${formationId}`}
         style={{
           display: "inline-flex", alignItems: "center", gap: 6,
-          color: "rgba(var(--ep-ink-rgb),0.3)", textDecoration: "none",
+          color: "var(--ep-muted)", textDecoration: "none",
           fontSize: 11, fontWeight: 600, marginBottom: 20, letterSpacing: "0.05em",
         }}
         className="animate-fade-in"
@@ -103,13 +103,13 @@ export default async function LessonPage({
       {currentUiSection && (
         <div className="animate-fade-in" style={{ marginBottom: 10 }}>
           <p style={{
-            fontSize: 10, fontWeight: 700, letterSpacing: "0.14em",
+            fontSize: 11, fontWeight: 700, letterSpacing: "0.14em",
             textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.55)",
             margin: 0,
           }}>
             {currentUiSection.title}
             {currentUiModule && (
-              <span style={{ color: "rgba(var(--ep-ink-rgb),0.25)", fontWeight: 500, textTransform: "none", letterSpacing: "0.04em" }}>
+              <span style={{ color: "var(--ep-muted)", fontWeight: 500, textTransform: "none", letterSpacing: "0.04em" }}>
                 {" › "}{currentUiModule.title}
               </span>
             )}
@@ -154,9 +154,9 @@ export default async function LessonPage({
               textDecoration: "none",
             }}
           >
-            <ChevronLeft size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }} />
+            <ChevronLeft size={15} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
             <div style={{ minWidth: 0 }}>
-              <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.25)", margin: "0 0 2px" }}>
+              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>
                 {t("Précédent")}
               </p>
               <p style={{
@@ -188,7 +188,7 @@ export default async function LessonPage({
             }}
           >
             <div style={{ minWidth: 0 }}>
-              <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.25)", margin: "0 0 2px" }}>
+              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>
                 {t("Suivant")}
               </p>
               <p style={{
@@ -198,7 +198,7 @@ export default async function LessonPage({
                 {nextLesson.title}
               </p>
             </div>
-            <ChevronRight size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }} />
+            <ChevronRight size={15} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
           </Link>
         ) : formationDone ? (
           <Link
@@ -217,7 +217,7 @@ export default async function LessonPage({
             }}
           >
             <div>
-              <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ok-rgb),0.5)", margin: "0 0 2px" }}>
+              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ok-rgb),0.5)", margin: "0 0 2px" }}>
                 {t("Formation terminée")}
               </p>
               <p style={{ fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ok-rgb),0.8)", margin: 0 }}>
@@ -245,14 +245,14 @@ export default async function LessonPage({
             }}
           >
             <div style={{ minWidth: 0 }}>
-              <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.25)", margin: "0 0 2px" }}>
+              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>
                 {currentIndex >= 0 ? t("Dernière vidéo") : t("Programme")}
               </p>
               <p style={{ fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.65)", margin: 0 }}>
                 {t("Retour au programme")}{toFinish > 0 ? ` (${toFinish} à terminer)` : ""}
               </p>
             </div>
-            <ListVideo size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }} />
+            <ListVideo size={15} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
           </Link>
         )}
       </div>
@@ -261,7 +261,7 @@ export default async function LessonPage({
       {currentUiModule && currentUiModule.lessons.length > 1 && (
         <div className="ep-card animate-fade-up" style={{ overflow: "hidden" }}>
           <div style={{ padding: "12px 16px", borderBottom: "1px solid rgba(var(--ep-accent-rgb),0.08)" }}>
-            <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.4)", margin: "0 0 1px" }}>
+            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.4)", margin: "0 0 1px" }}>
               {currentUiSection?.title}
             </p>
             <p style={{ fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.6)", margin: 0 }}>
@@ -286,12 +286,12 @@ export default async function LessonPage({
                       borderLeft: isCurrent ? "2px solid var(--ep-accent)" : "2px solid transparent",
                     }}
                   >
-                    <span style={{ fontSize: 11, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.2)", width: 18, flexShrink: 0, textAlign: "right" }}>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", width: 18, flexShrink: 0, textAlign: "right" }}>
                       {i + 1}
                     </span>
                     <span style={{
                       fontSize: 12, fontWeight: isCurrent ? 700 : 500,
-                      color: isCurrent ? "var(--ep-ink)" : isDone ? "rgba(var(--ep-ink-rgb),0.4)" : "rgba(var(--ep-ink-rgb),0.65)",
+                      color: isCurrent ? "var(--ep-ink)" : isDone ? "var(--ep-muted)" : "rgba(var(--ep-ink-rgb),0.65)",
                       flex: 1, lineHeight: 1.3,
                     }}>
                       {l.title}
@@ -302,10 +302,10 @@ export default async function LessonPage({
                   </Link>
                 ) : (
                   <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 16px", opacity: 0.35 }}>
-                    <span style={{ fontSize: 11, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.2)", width: 18, textAlign: "right" }}>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", width: 18, textAlign: "right" }}>
                       {i + 1}
                     </span>
-                    <span style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.4)", flex: 1 }}>{l.title}</span>
+                    <span style={{ fontSize: 12, color: "var(--ep-muted)", flex: 1 }}>{l.title}</span>
                   </div>
                 )}
               </div>

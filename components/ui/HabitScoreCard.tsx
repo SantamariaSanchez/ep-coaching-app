@@ -49,7 +49,7 @@ export default function HabitScoreCard({ habitScore }: { habitScore: HabitScore 
           </div>
         </div>
         <div className="min-w-0 flex-1">
-          <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.35)", margin: "0 0 2px" }}>
+          <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>
             Score du jour
           </p>
           <p style={{ fontSize: 15, fontWeight: 900, color, margin: "0 0 8px" }}>{level}</p>
@@ -58,7 +58,7 @@ export default function HabitScoreCard({ habitScore }: { habitScore: HabitScore 
               const ok = c.ratio >= 1;
               const partial = c.ratio > 0 && c.ratio < 1;
               return (
-                <span key={c.key} className="inline-flex items-center gap-1" style={{ fontSize: 10, color: ok ? "rgba(var(--ep-ok-rgb),0.85)" : "rgba(var(--ep-ink-rgb),0.35)" }}>
+                <span key={c.key} className="inline-flex items-center gap-1" style={{ fontSize: 11, color: ok ? "rgba(var(--ep-ok-rgb),0.85)" : "var(--ep-muted)" }}>
                   {ok ? <Check size={11} strokeWidth={2.5} /> : <X size={11} strokeWidth={2.5} />}
                   {c.label}
                   {partial && <span style={{ opacity: 0.7 }}>({Math.round(c.ratio * 100)}%)</span>}

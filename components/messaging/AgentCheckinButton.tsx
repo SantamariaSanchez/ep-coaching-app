@@ -32,7 +32,7 @@ export default function AgentCheckinButton({ clientId }: { clientId: string }) {
       onClick={handleClick}
       disabled={isPending}
       title={t("Un agent IA regarde l'activité réelle de ce client et envoie une relance personnalisée")}
-      className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1.5 rounded-lg border transition-colors flex-shrink-0 ml-auto disabled:opacity-50"
+      className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-2.5 py-1.5 rounded-lg border transition-colors flex-shrink-0 ml-auto disabled:opacity-50"
       style={
         state === "sent"
           ? { background: "rgba(var(--ep-ok-rgb),0.12)", borderColor: "rgba(var(--ep-ok-rgb),0.35)", color: "var(--ep-ok)" }

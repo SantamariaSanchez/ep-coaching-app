@@ -78,7 +78,7 @@ export default async function CoachMoiFormationsPage() {
           <BookOpen size={26} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
           {t("Formations")}
         </h1>
-        <p style={{ marginTop: 6, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.3)", fontWeight: 500 }}>
+        <p style={{ marginTop: 6, fontSize: 12, color: "var(--ep-muted)", fontWeight: 500 }}>
           {totalLessons}{" "}{t("vidéo")}{totalLessons !== 1 ? "s" : ""}{" "}{t("disponible")}{totalLessons !== 1 ? "s" : ""}
           {totalMin > 0 && ` · ${formatDuration(totalMin)} de contenu`}
         </p>
@@ -107,14 +107,14 @@ export default async function CoachMoiFormationsPage() {
             <Play size={16} style={{ color: "var(--ep-accent)" }} strokeWidth={2} fill="var(--ep-accent)" />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", margin: "0 0 3px" }}>
+            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", margin: "0 0 3px" }}>
               {t("Reprendre")}{" "}{resumeLesson.formationEmoji} {resumeLesson.formationTitle}
             </p>
             <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {resumeLesson.lessonTitle}
             </p>
           </div>
-          <ChevronRight size={16} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }} />
+          <ChevronRight size={16} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
         </Link>
       )}
 
@@ -141,10 +141,10 @@ export default async function CoachMoiFormationsPage() {
       {formations.length === 0 ? (
         <div className="ep-card" style={{ padding: "48px 24px", textAlign: "center" }}>
           <BookOpen size={36} style={{ color: "rgba(var(--ep-accent-rgb),0.25)", margin: "0 auto 16px" }} strokeWidth={1.3} />
-          <p style={{ fontSize: 14, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 6px" }}>
+          <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-muted)", margin: "0 0 6px" }}>
             {t("Formations à venir")}
           </p>
-          <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.25)", margin: 0 }}>
+          <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
             {t("Le contenu sera disponible très prochainement")}
           </p>
         </div>
@@ -208,19 +208,19 @@ export default async function CoachMoiFormationsPage() {
                         {formation.title}
                       </h3>
                       {formation.subtitle && (
-                        <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.4)", margin: "0 0 10px", lineHeight: 1.4 }}>
+                        <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "0 0 10px", lineHeight: 1.4 }}>
                           {formation.subtitle}
                         </p>
                       )}
 
                       {!isTeaser && (
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.3)" }}>
+                          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--ep-muted)" }}>
                             <PlayCircle size={10} />
                             {published}{" "}{t("vidéo")}{published !== 1 ? "s" : ""}
                           </span>
                           {fMin > 0 && (
-                            <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.3)" }}>
+                            <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--ep-muted)" }}>
                               <Clock size={10} />
                               {formatDuration(fMin)}
                             </span>
@@ -230,17 +230,17 @@ export default async function CoachMoiFormationsPage() {
                     </div>
 
                     {isAvailable && (
-                      <ChevronRight size={18} style={{ color: "rgba(var(--ep-ink-rgb),0.2)", flexShrink: 0, marginTop: 4 }} />
+                      <ChevronRight size={18} style={{ color: "var(--ep-muted)", flexShrink: 0, marginTop: 4 }} />
                     )}
                   </div>
 
                   {isAvailable && published > 0 && (
                     <div style={{ marginTop: 14 }}>
                       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                        <span style={{ fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.25)", letterSpacing: "0.08em" }}>
+                        <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", letterSpacing: "0.08em" }}>
                           {t("PROGRESSION")}
                         </span>
-                        <span style={{ fontSize: 10, fontWeight: 700, color: pct >= 100 ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.4)" }}>
+                        <span style={{ fontSize: 11, fontWeight: 700, color: pct >= 100 ? "var(--ep-ok)" : "var(--ep-muted)" }}>
                           {completedCount}/{published}
                         </span>
                       </div>

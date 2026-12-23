@@ -55,7 +55,7 @@ export default function DmProspectForm({ scriptId, guideSlug }: { scriptId: stri
             <button type="button" onClick={submit} disabled={isPending} style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)", border: "none", borderRadius: 999, padding: "7px 14px", fontSize: 12, fontWeight: 800, cursor: "pointer", minHeight: 32 }}>
               {isPending ? "..." : t("Ajouter aux leads")}
             </button>
-            <button type="button" onClick={() => setOpen(false)} style={{ background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.5)", fontSize: 12, cursor: "pointer" }}>
+            <button type="button" onClick={() => setOpen(false)} style={{ background: "none", border: "none", color: "var(--ep-muted)", fontSize: 12, cursor: "pointer" }}>
               {t("Annuler")}
             </button>
           </div>

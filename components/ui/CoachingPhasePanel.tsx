@@ -164,10 +164,10 @@ export default function CoachingPhasePanel({
     return (
       <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl px-4 py-3.5">
         <div className="flex items-center gap-3">
-          <Target size={18} className="text-(--ep-ink)/30 flex-shrink-0" />
+          <Target size={18} className="text-(--ep-muted) flex-shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-(--ep-strong)">{t("Phase de coaching non suivie")}</p>
-            <p className="text-[11px] text-(--ep-ink)/40">
+            <p className="text-[11px] text-(--ep-muted)">
               {t("Ce client est coaché mais aucune phase n'a encore été démarrée (probablement actif avant l'ajout de cette fonctionnalité).")}
             </p>
           </div>
@@ -196,15 +196,15 @@ export default function CoachingPhasePanel({
         <div className="flex-1 min-w-0">
           <p className="flex items-center gap-2 text-sm font-bold text-(--ep-strong)">
             {t("Phase")}{" "}{PHASE_LABELS[phase.phase]}
-            <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-line)/15 text-(--ep-ink)/45 border border-(--ep-line)/20">
+            <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-line)/15 text-(--ep-muted) border border-(--ep-line)/20">
               {t("depuis")}{" "}{age}{" "}{t("jour")}{age !== 1 ? "s" : ""}
             </span>
           </p>
-          <p className="text-[11px] text-(--ep-ink)/40 mt-0.5">
+          <p className="text-[11px] text-(--ep-muted) mt-0.5">
             {PHASE_DESCRIPTIONS[phase.phase]}{" "}{t("Débutée le")}{" "}{formatSince(phase.since)}.
           </p>
           {phase.plannedWeeks ? (
-            <p className="text-[11px] text-(--ep-ink)/55 mt-0.5">
+            <p className="text-[11px] text-(--ep-muted) mt-0.5">
               {t("Semaine")}{" "}{Math.min(phaseWeekNumber(phase.since), phase.plannedWeeks)}{" "}{t("sur")}{" "}{phase.plannedWeeks}
               {plannedPhaseEnd(phase.since, phase.plannedWeeks) ? `${t(", fin prévue le")} ${formatSince(plannedPhaseEnd(phase.since, phase.plannedWeeks) as string)}` : ""}.
             </p>
@@ -218,7 +218,7 @@ export default function CoachingPhasePanel({
           {signals.map((sig) => (
             <div key={sig.id} className="flex items-start gap-2.5">
               {sig.ok === null ? (
-                <MinusCircle size={13} className="text-(--ep-ink)/25 mt-0.5 flex-shrink-0" />
+                <MinusCircle size={13} className="text-(--ep-muted) mt-0.5 flex-shrink-0" />
               ) : sig.ok ? (
                 <CheckCircle2 size={13} className="text-(--ep-strong) mt-0.5 flex-shrink-0" />
               ) : (
@@ -226,7 +226,7 @@ export default function CoachingPhasePanel({
               )}
               <div>
                 <p className="text-xs font-semibold text-(--ep-ink)/75">{sig.label}</p>
-                <p className="text-[10.5px] text-(--ep-ink)/40">{sig.detail}</p>
+                <p className="text-[11px] text-(--ep-muted)">{sig.detail}</p>
               </div>
             </div>
           ))}
@@ -241,7 +241,7 @@ export default function CoachingPhasePanel({
               {s.severity === "warning" ? (
                 <AlertTriangle size={13} className="text-(--ep-accent) mt-0.5 flex-shrink-0" />
               ) : (
-                <Lightbulb size={13} className="text-(--ep-ink)/30 mt-0.5 flex-shrink-0" />
+                <Lightbulb size={13} className="text-(--ep-muted) mt-0.5 flex-shrink-0" />
               )}
               <p className="text-xs text-(--ep-ink)/70 leading-relaxed">{s.text}</p>
             </div>
@@ -268,7 +268,7 @@ export default function CoachingPhasePanel({
 
       {/* Choix de la phase : rien ne s'applique au clic, une confirmation précède toujours. */}
       <div className="mt-3.5 pt-3.5 border-t border-(--ep-line)/15">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-2">{t("Changer de phase")}</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Changer de phase")}</p>
         <div className="grid grid-cols-3 gap-2">
           {PHASE_ORDER.map((p) => {
             const isCurrent = p === phase.phase;
@@ -290,7 +290,7 @@ export default function CoachingPhasePanel({
               >
                 <PIcon size={14} />
                 {PHASE_LABELS[p]}
-                {isCurrent && <span className="text-[8.5px] font-semibold uppercase tracking-wider text-(--ep-ink)/40">{t("en cours")}</span>}
+                {isCurrent && <span className="text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted)">{t("en cours")}</span>}
               </button>
             );
           })}
@@ -305,11 +305,11 @@ export default function CoachingPhasePanel({
                   ? `${t("Revenir à la phase")} ${PHASE_LABELS[target]} ?`
                   : `${t("Passer en phase")} ${PHASE_LABELS[target]} ?`}
             </p>
-            <p className="text-[11px] text-(--ep-ink)/50 leading-relaxed">
+            <p className="text-[11px] text-(--ep-muted) leading-relaxed">
               {t("La phase en cours se clôt à cette date. Invisible pour le client, modifiable ensuite.")}
             </p>
             <div className="grid grid-cols-2 gap-2">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-(--ep-ink)/40">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted)">
                 {t("Date de début")}
                 <input
                   type="date"
@@ -317,9 +317,9 @@ export default function CoachingPhasePanel({
                   onChange={(e) => setStartedOn(e.target.value)}
                   className="mt-1 w-full bg-(--ep-shade)/30 border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-strong) focus:outline-none focus:border-(--ep-accent)/50"
                 />
-                <span className="block mt-0.5 normal-case tracking-normal font-normal text-(--ep-ink)/30">{t("Vide : aujourd'hui")}</span>
+                <span className="block mt-0.5 normal-case tracking-normal font-normal text-(--ep-muted)">{t("Vide : aujourd'hui")}</span>
               </label>
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-(--ep-ink)/40">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted)">
                 {t("Durée prévue (semaines)")}
                 <input
                   type="number"
@@ -349,7 +349,7 @@ export default function CoachingPhasePanel({
               <button
                 onClick={() => setTarget(null)}
                 disabled={isPending}
-                className="flex-shrink-0 text-(--ep-ink)/50 hover:text-(--ep-ink)/80 text-[11px] font-semibold uppercase tracking-widest px-3 py-2.5"
+                className="flex-shrink-0 text-(--ep-muted) hover:text-(--ep-ink)/80 text-[11px] font-semibold uppercase tracking-widest px-3 py-2.5"
               >
                 {t("Annuler")}
               </button>
@@ -364,7 +364,7 @@ export default function CoachingPhasePanel({
         {!editOpen ? (
           <button
             onClick={openEdit}
-            className="w-full flex items-center justify-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/45 hover:text-(--ep-ink)/75 transition-colors"
+            className="w-full flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/75 transition-colors"
           >
             <Pencil size={11} />
             {t("Modifier la phase en cours")}
@@ -372,7 +372,7 @@ export default function CoachingPhasePanel({
         ) : (
           <div className="space-y-2.5">
             <div className="grid grid-cols-2 gap-2">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-(--ep-ink)/40">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted)">
                 {t("Date de début")}
                 <input
                   type="date"
@@ -381,7 +381,7 @@ export default function CoachingPhasePanel({
                   className="mt-1 w-full bg-(--ep-shade)/30 border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-strong) focus:outline-none focus:border-(--ep-accent)/50"
                 />
               </label>
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-(--ep-ink)/40">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted)">
                 {t("Durée prévue (semaines)")}
                 <input
                   type="number"
@@ -405,7 +405,7 @@ export default function CoachingPhasePanel({
               <button
                 onClick={() => setEditOpen(false)}
                 disabled={isPending}
-                className="flex-shrink-0 text-(--ep-ink)/50 hover:text-(--ep-ink)/80 text-[11px] font-semibold uppercase tracking-widest px-3 py-2.5"
+                className="flex-shrink-0 text-(--ep-muted) hover:text-(--ep-ink)/80 text-[11px] font-semibold uppercase tracking-widest px-3 py-2.5"
               >
                 {t("Annuler")}
               </button>
@@ -418,7 +418,7 @@ export default function CoachingPhasePanel({
       <button
         onClick={toggleHistory}
         aria-expanded={historyOpen}
-        className="w-full flex items-center justify-center gap-1.5 mt-3 text-[9px] font-semibold uppercase tracking-widest text-(--ep-ink)/25 hover:text-(--ep-ink)/50 transition-colors"
+        className="w-full flex items-center justify-center gap-1.5 mt-3 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/50 transition-colors"
       >
         <History size={10} />
         {t("Historique des phases")}
@@ -427,8 +427,8 @@ export default function CoachingPhasePanel({
       {historyOpen && history && history.length > 0 && (
         <div className="mt-2.5 space-y-1.5">
           {history.map((h) => (
-            <div key={h.id} className="text-[10.5px] text-(--ep-ink)/45 flex items-start gap-2">
-              <span className="text-(--ep-ink)/25 flex-shrink-0">{formatSince(h.started_at)}</span>
+            <div key={h.id} className="text-[11px] text-(--ep-muted) flex items-start gap-2">
+              <span className="text-(--ep-muted) flex-shrink-0">{formatSince(h.started_at)}</span>
               <span>
                 {PHASE_LABELS[h.phase]}
                 {h.ended_at ? ` (jusqu'au ${formatSince(h.ended_at)})` : t(" (en cours)")}

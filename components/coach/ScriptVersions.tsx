@@ -36,11 +36,11 @@ const field: React.CSSProperties = {
 
 const label: React.CSSProperties = {
   display: "block",
-  fontSize: 10,
+  fontSize: 11,
   fontWeight: 800,
   letterSpacing: "0.06em",
   textTransform: "uppercase",
-  color: "rgba(var(--ep-ink-rgb),0.45)",
+  color: "var(--ep-muted)",
   marginBottom: 4,
 };
 
@@ -62,7 +62,7 @@ function pill(active: boolean): React.CSSProperties {
 
 const primaryBtn: React.CSSProperties = {
   background: "var(--ep-accent)",
-  color: "#fff",
+  color: "var(--ep-on-accent)",
   padding: "8px 16px",
   borderRadius: "var(--radius-lg)",
   fontWeight: 800,
@@ -73,7 +73,7 @@ const primaryBtn: React.CSSProperties = {
 
 const ghostBtn: React.CSSProperties = {
   background: "transparent",
-  color: "rgba(var(--ep-ink-rgb),0.55)",
+  color: "var(--ep-muted)",
   padding: "8px 16px",
   borderRadius: "var(--radius-lg)",
   fontWeight: 700,
@@ -107,7 +107,7 @@ export function ScriptVersionToggle({
         </button>
         <button type="button" role="radio" aria-checked={mode === "points"} onClick={() => onMode("points")} style={pill(mode === "points")}>
           <ListChecks size={12} /> {tr("Points clés")}
-          {!hasBullets && <span style={{ fontSize: 9, opacity: 0.6 }}>({tr("vide")})</span>}
+          {!hasBullets && <span style={{ fontSize: 11, opacity: 0.6 }}>({tr("vide")})</span>}
         </button>
       </div>
       <button type="button" onClick={onDraft} aria-expanded={draftOpen} style={{ ...pill(draftOpen), marginLeft: "auto" }}>
@@ -354,9 +354,9 @@ export function DraftPanel({
         <aside aria-label={tr("Mes dernières notes")} style={{ minWidth: 0 }}>
           <span style={label}>{tr("Mes dernières notes")}</span>
           {loading ? (
-            <p style={{ margin: 0, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{tr("Chargement…")}</p>
+            <p style={{ margin: 0, fontSize: 12, color: "var(--ep-muted)" }}>{tr("Chargement…")}</p>
           ) : items.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.45)", lineHeight: 1.45 }}>
+            <p style={{ margin: 0, fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.45 }}>
               {tr("Aucune note pour l'instant. Écris-les dans l'onglet Notes, elles apparaîtront ici.")}
             </p>
           ) : (
@@ -386,7 +386,7 @@ export function DraftPanel({
                     <span style={{ minWidth: 0 }}>
                       <span style={{ display: "block", fontSize: 12.5, fontWeight: 800, lineHeight: 1.3 }}>{it.title}</span>
                       {it.body && (
-                        <span style={{ display: "block", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.35, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.35, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {it.body}
                         </span>
                       )}

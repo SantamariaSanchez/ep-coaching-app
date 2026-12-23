@@ -114,7 +114,7 @@ const APPLICATION_STATUS_META: Record<ApplicationStatus, { label: string; color:
   nouvelle: { label: "Nouvelle", color: "var(--ep-info)" },
   en_discussion: { label: "En discussion", color: "var(--ep-warn)" },
   acceptee: { label: "Acceptée", color: "var(--ep-ok)" },
-  refusee: { label: "Refusée", color: "rgba(var(--ep-ink-rgb),0.35)" },
+  refusee: { label: "Refusée", color: "var(--ep-muted)" },
 };
 const APPLICATION_STATUS_ORDER: ApplicationStatus[] = ["nouvelle", "en_discussion", "acceptee", "refusee"];
 
@@ -122,7 +122,7 @@ function ChevronToggle({ open }: { open: boolean }) {
   return (
     <ChevronDown
       size={15}
-      className="text-(--ep-ink)/35 transition-transform flex-shrink-0"
+      className="text-(--ep-muted) transition-transform flex-shrink-0"
       style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)" }}
     />
   );
@@ -144,11 +144,11 @@ function RoleStatusPicker({
           <button
             key={s}
             onClick={() => onChange(s)}
-            className="flex-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-1.5 rounded-md border transition-colors"
+            className="flex-1 text-[11px] font-bold uppercase tracking-wider px-1.5 py-1.5 rounded-md border transition-colors"
             style={
               active
                 ? { background: `${withAlpha(meta.color, "1f")}`, borderColor: `${withAlpha(meta.color, "70")}`, color: meta.color }
-                : { background: "transparent", borderColor: "rgba(var(--ep-line-rgb),0.2)", color: "rgba(var(--ep-ink-rgb),0.3)" }
+                : { background: "transparent", borderColor: "rgba(var(--ep-line-rgb),0.2)", color: "var(--ep-muted)" }
             }
           >
             {meta.label}
@@ -180,18 +180,18 @@ function RoleCardView({
       <div className="flex items-start justify-between gap-2 mb-1">
         <p className="text-sm font-black text-(--ep-strong)">{role.title}</p>
         <span
-          className="text-[8.5px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0"
+          className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0"
           style={{ background: `${withAlpha(STATUS_META[status].color, "1a")}`, color: STATUS_META[status].color }}
         >
           {STATUS_META[status].label}
         </span>
       </div>
-      <p className="text-[12px] text-(--ep-ink)/55 leading-relaxed mb-3">{role.mission}</p>
+      <p className="text-[12px] text-(--ep-muted) leading-relaxed mb-3">{role.mission}</p>
       <div className="flex flex-wrap gap-1.5 mb-3">
         {role.levels.map((l) => (
           <span
             key={l}
-            className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border"
+            className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border"
             style={{ background: `${withAlpha(color, "18")}`, borderColor: `${withAlpha(color, "55")}`, color }}
           >
             {l}
@@ -200,7 +200,7 @@ function RoleCardView({
       </div>
       <ul className="space-y-1 mb-1">
         {role.tasks.map((t, i) => (
-          <li key={i} className="text-[11.5px] text-(--ep-ink)/55 flex gap-2 leading-snug">
+          <li key={i} className="text-[11.5px] text-(--ep-muted) flex gap-2 leading-snug">
             <span style={{ color, flexShrink: 0 }}>•</span> {t}
           </li>
         ))}
@@ -208,12 +208,12 @@ function RoleCardView({
       {/* Même rémunération que celle affichée publiquement sur /carrieres
           (2026-09-02) — vue interne, pour que le fondateur voie exactement
           ce qu'un candidat voit avant de publier un changement. */}
-      <div className="text-[10px] text-(--ep-ink)/40 pt-2 mt-2 border-t border-dashed border-(--ep-line)/15 space-y-0.5">
+      <div className="text-[11px] text-(--ep-muted) pt-2 mt-2 border-t border-dashed border-(--ep-line)/15 space-y-0.5">
         {role.compensation.variable && <p>{tr("Variable :")}{" "}{role.compensation.variable}</p>}
         {role.compensation.fixed && <p>{tr("Fixe :")}{" "}{role.compensation.fixed}</p>}
       </div>
-      <p className="text-[10px] text-(--ep-ink)/30 pt-2 mt-2 border-t border-dashed border-(--ep-line)/15">
-        {tr("Rattaché à :")}{" "}<strong className="text-(--ep-ink)/55 font-bold">{role.reportsTo}</strong>
+      <p className="text-[11px] text-(--ep-muted) pt-2 mt-2 border-t border-dashed border-(--ep-line)/15">
+        {tr("Rattaché à :")}{" "}<strong className="text-(--ep-muted) font-bold">{role.reportsTo}</strong>
       </p>
       <RoleStatusPicker status={status} onChange={onChange} />
 
@@ -235,14 +235,14 @@ function RoleCardView({
             <p className="text-[11px] font-bold text-(--ep-ink)/75 truncate">
               {tr("Agent IA :")}{" "}{agent.name}
             </p>
-            <p className="text-[9.5px] text-(--ep-ink)/35 truncate">{tr("Discuter · assigner une tâche")}</p>
+            <p className="text-[11px] text-(--ep-muted) truncate">{tr("Discuter · assigner une tâche")}</p>
           </div>
           {openTaskCount > 0 && (
-            <span className="text-[9px] font-black text-(--ep-on-accent) bg-(--ep-accent) rounded-full px-1.5 py-0.5 min-w-[16px] text-center flex-shrink-0">
+            <span className="text-[11px] font-black text-(--ep-on-accent) bg-(--ep-accent) rounded-full px-1.5 py-0.5 min-w-[16px] text-center flex-shrink-0">
               {openTaskCount}
             </span>
           )}
-          <ArrowRight size={13} className="text-(--ep-ink)/25 group-hover:text-(--ep-ink)/60 transition-colors flex-shrink-0" />
+          <ArrowRight size={13} className="text-(--ep-muted) group-hover:text-(--ep-ink)/60 transition-colors flex-shrink-0" />
         </Link>
       )}
     </div>
@@ -284,11 +284,11 @@ function PoleTabBar({
             <span className="flex flex-col items-start">
               <span
                 className="text-[12px] font-extrabold uppercase tracking-tight"
-                style={{ color: active ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.45)" }}
+                style={{ color: active ? "var(--ep-ink)" : "var(--ep-muted)" }}
               >
                 {pole.name}
               </span>
-              <span className="text-[9px] text-(--ep-ink)/30">
+              <span className="text-[11px] text-(--ep-muted)">
                 {pole.roles.length}{" "}{tr("poste")}{pole.roles.length > 1 ? "s" : ""}
                 {filled > 0 && <span style={{ color: "var(--ep-ok)" }}> · {filled}{" "}{tr("pourvu")}{filled > 1 ? "s" : ""}</span>}
               </span>
@@ -318,7 +318,7 @@ function OnboardingChecklist({
   const doneCount = ONBOARDING_STEPS.filter((s) => doneSet.has(s.key)).length;
   return (
     <div className="mt-2.5 pt-2.5 border-t border-dashed border-(--ep-line)/15">
-      <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-2 flex items-center gap-1.5">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2 flex items-center gap-1.5">
         <ListChecks size={11} className="text-(--ep-ok)" />
         {tr("Parcours d'intégration ·")}{" "}{doneCount}/{ONBOARDING_STEPS.length}
       </p>
@@ -338,10 +338,10 @@ function OnboardingChecklist({
               >
                 {done && <Check size={10} className="text-(--ep-okbg)" strokeWidth={3} />}
               </span>
-              <span className={`text-[11px] ${done ? "text-(--ep-ink)/35 line-through" : "text-(--ep-ink)/65"}`}>
+              <span className={`text-[11px] ${done ? "text-(--ep-muted) line-through" : "text-(--ep-ink)/65"}`}>
                 {step.label}
               </span>
-              <span className="text-[9px] text-(--ep-ink)/25 ml-auto flex-shrink-0">{step.when}</span>
+              <span className="text-[11px] text-(--ep-muted) ml-auto flex-shrink-0">{step.when}</span>
             </button>
           );
         })}
@@ -375,21 +375,21 @@ function ApplicationRow({
       <div className="flex items-start justify-between gap-2 mb-1">
         <div className="min-w-0">
           <p className="text-sm font-black text-(--ep-strong) truncate">{application.full_name}</p>
-          <p className="text-[10.5px] text-(--ep-ink)/35 mt-0.5">{roleTitle} · {fmtAppDate(application.created_at)}</p>
+          <p className="text-[11px] text-(--ep-muted) mt-0.5">{roleTitle} · {fmtAppDate(application.created_at)}</p>
         </div>
         <span
-          className="text-[8.5px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0"
+          className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0"
           style={{ background: `${withAlpha(meta.color, "1a")}`, color: meta.color }}
         >
           {meta.label}
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 mb-1">
-        <a href={`mailto:${application.email}`} className="text-[11.5px] text-(--ep-ink)/55 hover:text-(--ep-strong) flex items-center gap-1.5">
+        <a href={`mailto:${application.email}`} className="text-[11.5px] text-(--ep-muted) hover:text-(--ep-strong) flex items-center gap-1.5">
           <Mail size={11} className="text-(--ep-accent)" /> {application.email}
         </a>
         {application.phone && (
-          <span className="text-[11.5px] text-(--ep-ink)/55">{application.phone}</span>
+          <span className="text-[11.5px] text-(--ep-muted)">{application.phone}</span>
         )}
         {application.cvUrl && (
           <a
@@ -410,7 +410,7 @@ function ApplicationRow({
         <div className="mt-2.5 pt-2.5 border-t border-dashed border-(--ep-line)/15 space-y-2">
           {QUALIFYING_QUESTIONS.filter((q) => application.answers?.[q.key]).map((q) => (
             <div key={q.key}>
-              <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30">{q.label}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{q.label}</p>
               {q.key === "link" ? (
                 <a
                   href={application.answers![q.key]}
@@ -438,11 +438,11 @@ function ApplicationRow({
             <button
               key={s}
               onClick={() => onChange(s)}
-              className="flex-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-1.5 rounded-md border transition-colors"
+              className="flex-1 text-[11px] font-bold uppercase tracking-wider px-1.5 py-1.5 rounded-md border transition-colors"
               style={
                 active
                   ? { background: `${withAlpha(m.color, "1f")}`, borderColor: `${withAlpha(m.color, "70")}`, color: m.color }
-                  : { background: "transparent", borderColor: "rgba(var(--ep-line-rgb),0.2)", color: "rgba(var(--ep-ink-rgb),0.3)" }
+                  : { background: "transparent", borderColor: "rgba(var(--ep-line-rgb),0.2)", color: "var(--ep-muted)" }
               }
             >
               {m.label}
@@ -460,12 +460,12 @@ function ApplicationRow({
           onBlur={() => onSaveNotes(notes)}
           placeholder={tr("Notes d'entretien, impressions, points à vérifier…")} aria-label={tr("Notes d'entretien, impressions, points à vérifier…")}
           rows={2}
-          className="w-full mt-2.5 bg-(--ep-s2) border border-(--ep-line)/25 rounded-lg px-2.5 py-2 text-[11px] text-(--ep-ink)/70 placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/50 resize-none"
+          className="w-full mt-2.5 bg-(--ep-s2) border border-(--ep-line)/25 rounded-lg px-2.5 py-2 text-[11px] text-(--ep-ink)/70 placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50 resize-none"
         />
       ) : (
         <button
           onClick={() => setShowNotes(true)}
-          className="mt-2.5 inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-(--ep-ink)/30 hover:text-(--ep-ink)/60 transition-colors"
+          className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
         >
           <StickyNote size={11} />{" "}{tr("Ajouter une note")}
         </button>
@@ -652,25 +652,25 @@ rapides pour être sûr qu'on te fasse gagner du temps :
       <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-6">
         <div className="flex items-center gap-2 mb-4">
           <Building2 size={14} className="text-(--ep-accent)" />
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
             {tr("Organigramme :")}{" "}{totalRoles}{" "}{tr("postes sur")}{" "}{poles.length}{" "}{tr("pôles")}
           </p>
         </div>
         <div className="grid grid-cols-3 gap-2 mb-4">
           <div className="bg-(--ep-s2) border border-(--ep-line)/15 rounded-lg px-3 py-2.5 text-center">
             <p className="text-lg font-black text-(--ep-strong)">{totalRoles - filledTotal - activeTotal}</p>
-            <p className="text-[9px] font-bold uppercase tracking-wider mt-0.5 text-(--ep-ink)/45">{tr("À pourvoir")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider mt-0.5 text-(--ep-muted)">{tr("À pourvoir")}</p>
           </div>
           <div className="bg-(--ep-s2) border border-amber-500/20 rounded-lg px-3 py-2.5 text-center">
             <p className="text-lg font-black text-amber-400">{activeTotal}</p>
-            <p className="text-[9px] font-bold uppercase tracking-wider mt-0.5 text-amber-400/70">{tr("En recrutement")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider mt-0.5 text-amber-400">{tr("En recrutement")}</p>
           </div>
           <div className="bg-(--ep-s2) border border-green-500/20 rounded-lg px-3 py-2.5 text-center">
             <p className="text-lg font-black text-green-400">{filledTotal}</p>
-            <p className="text-[9px] font-bold uppercase tracking-wider mt-0.5 text-green-400/70">{tr("Pourvus")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider mt-0.5 text-green-400">{tr("Pourvus")}</p>
           </div>
         </div>
-        <p className="text-[10.5px] text-(--ep-ink)/30 leading-relaxed">
+        <p className="text-[11px] text-(--ep-muted) leading-relaxed">
           {tr("Chaque pôle peut démarrer à une seule personne, la structure tient même à 1 recrutement près. Clique un pôle ci-dessous pour voir ses postes, et le statut de chaque poste pour le mettre à jour.")}
         </p>
       </div>
@@ -694,13 +694,13 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             className={`relative flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border text-center transition-colors ${
               activeSection === key
                 ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-ink)/45 hover:border-(--ep-line)/40 hover:text-(--ep-ink)/70"
+                : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-muted) hover:border-(--ep-line)/40 hover:text-(--ep-ink)/70"
             }`}
           >
             <Icon size={17} strokeWidth={activeSection === key ? 2.2 : 1.7} />
-            <span className="text-[9px] font-bold uppercase tracking-wider leading-tight">{label}</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider leading-tight">{label}</span>
             {!!badge && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[8px] font-black bg-(--ep-accent) text-(--ep-on-accent)">
+              <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[11px] font-black bg-(--ep-accent) text-(--ep-on-accent)">
                 {badge}
               </span>
             )}
@@ -723,13 +723,13 @@ rapides pour être sûr qu'on te fasse gagner du temps :
               <div className="flex items-center gap-2">
                 <Bot size={14} className="text-blue-400" />
                 <h2 className="text-base font-black uppercase tracking-tight">{tr("Coachs IA")}</h2>
-                <span className="text-[10px] font-bold text-(--ep-ink)/35">
+                <span className="text-[11px] font-bold text-(--ep-muted)">
                   {aiCoaches.length} · {acceptingAiCoaches}{" "}{tr("dispo ·")}{" "}{totalAiCoachClients}{" "}{tr("client")}{totalAiCoachClients !== 1 ? "s" : ""}
                 </span>
               </div>
             }
           >
-            <p className="text-[10.5px] text-(--ep-ink)/30 leading-relaxed mb-3">
+            <p className="text-[11px] text-(--ep-muted) leading-relaxed mb-3">
               {tr("Coachs à part entière dans ta structure, badgés « Coach IA » partout où un client les voit (annuaire, choix de coach, messagerie). Ils répondent réellement aux messages de leurs clients. Visible aussi sur")}{" "}
               <Link href="/coachs" target="_blank" className="text-(--ep-accent) hover:underline">
                 {tr("l'annuaire public")}
@@ -741,25 +741,25 @@ rapides pour être sûr qu'on te fasse gagner du temps :
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <p className="text-xs font-black text-(--ep-strong) truncate">{coach.full_name ?? tr("Coach IA")}</p>
                     <span
-                      className="text-[8.5px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0"
+                      className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0"
                       style={{
                         background: coach.accepting_new_clients ? "rgba(var(--ep-ok-rgb),0.15)" : "rgba(var(--ep-ink-rgb),0.08)",
-                        color: coach.accepting_new_clients ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.4)",
+                        color: coach.accepting_new_clients ? "var(--ep-ok)" : "var(--ep-muted)",
                       }}
                     >
                       {coach.accepting_new_clients ? tr("Dispo") : tr("Complet")}
                     </span>
                   </div>
                   {coach.bio && (
-                    <p className="text-[10.5px] text-(--ep-ink)/40 leading-relaxed line-clamp-2">{coach.bio}</p>
+                    <p className="text-[11px] text-(--ep-muted) leading-relaxed line-clamp-2">{coach.bio}</p>
                   )}
                   <div className="flex flex-wrap items-center gap-1.5 mt-2">
                     {coach.specializations.slice(0, 2).map((s) => (
-                      <span key={s} className="text-[9px] font-bold text-(--ep-ink)/35 bg-(--ep-hi)/5 rounded-full px-1.5 py-0.5">
+                      <span key={s} className="text-[11px] font-bold text-(--ep-muted) bg-(--ep-hi)/5 rounded-full px-1.5 py-0.5">
                         {s}
                       </span>
                     ))}
-                    <span className="text-[9.5px] text-(--ep-ink)/25 ml-auto flex-shrink-0">
+                    <span className="text-[11px] text-(--ep-muted) ml-auto flex-shrink-0">
                       {coach.clientCount}{" "}{tr("client")}{coach.clientCount !== 1 ? "s" : ""}
                     </span>
                   </div>
@@ -782,7 +782,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             <Inbox size={14} className="text-(--ep-accent)" />
             <h2 className="text-base font-black uppercase tracking-tight">{tr("Candidatures reçues")}</h2>
             {newApplications > 0 && (
-              <span className="text-[9px] font-black text-(--ep-on-accent) bg-(--ep-accent) rounded-full px-1.5 py-0.5 min-w-[16px] text-center">
+              <span className="text-[11px] font-black text-(--ep-on-accent) bg-(--ep-accent) rounded-full px-1.5 py-0.5 min-w-[16px] text-center">
                 {newApplications}
               </span>
             )}
@@ -791,9 +791,9 @@ rapides pour être sûr qu'on te fasse gagner du temps :
         </button>
         {appsOpen && (
           apps.length === 0 ? (
-            <p className="text-[11.5px] text-(--ep-ink)/30 italic px-1">
+            <p className="text-[11.5px] text-(--ep-muted) italic px-1">
               {tr("Aucune candidature pour l'instant. Le lien public est")}{" "}
-              <span className="text-(--ep-ink)/50 font-mono">{tr("/carrieres")}</span>{tr(", à partager.")}
+              <span className="text-(--ep-muted) font-mono">{tr("/carrieres")}</span>{tr(", à partager.")}
             </p>
           ) : (
             <div className="grid sm:grid-cols-2 gap-3">
@@ -821,7 +821,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
           <Building2 size={14} className="text-(--ep-accent)" />
           <h2 className="text-base font-black uppercase tracking-tight">{tr("Pôles & postes")}</h2>
         </div>
-        <p className="text-[11px] text-(--ep-ink)/35 mb-3">
+        <p className="text-[11px] text-(--ep-muted) mb-3">
           {tr("Un onglet par pôle. Chaque poste a son agent IA prêt à discuter en attendant un vrai titulaire.")}
         </p>
         <PoleTabBar poles={poles} activeKey={activePole} onChange={setActivePole} statuses={statuses} />
@@ -856,12 +856,12 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             onToggle={() => toggleIn(setOpenTimeline, i)}
             header={
               <div className="flex items-center gap-3 min-w-0">
-                <span className="text-[10px] font-black text-(--ep-accent) flex-shrink-0">{t.when}</span>
+                <span className="text-[11px] font-black text-(--ep-accent) flex-shrink-0">{t.when}</span>
                 <span className="text-[13px] font-bold text-(--ep-strong) truncate">{t.title}</span>
               </div>
             }
           >
-            <p className="text-[11.5px] text-(--ep-ink)/50 leading-relaxed">{t.desc}</p>
+            <p className="text-[11.5px] text-(--ep-muted) leading-relaxed">{t.desc}</p>
           </SimpleAccordionItem>
         ))}
       </section>
@@ -888,10 +888,10 @@ rapides pour être sûr qu'on te fasse gagner du temps :
               </div>
             }
           >
-            <p className="text-[11.5px] text-(--ep-ink)/50 leading-relaxed mb-2">{phase.desc}</p>
+            <p className="text-[11.5px] text-(--ep-muted) leading-relaxed mb-2">{phase.desc}</p>
             {phase.status && (
               <span
-                className="inline-block text-[10px] font-bold px-2.5 py-1 rounded-full"
+                className="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full"
                 style={
                   phase.ok
                     ? { background: "rgba(var(--ep-ok-rgb),0.1)", color: "var(--ep-ok)", border: "1px solid rgba(var(--ep-ok-rgb),0.3)" }
@@ -918,7 +918,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             <FileText size={14} className="text-(--ep-accent) flex-shrink-0" />
             <div className="min-w-0">
               <h2 className="text-sm font-black uppercase tracking-tight">{tr("Exemple de fiche technique")}</h2>
-              <p className="text-[10.5px] text-(--ep-ink)/35 truncate">{tr("Setter : script, étapes, critères de passage en poste")}</p>
+              <p className="text-[11px] text-(--ep-muted) truncate">{tr("Setter : script, étapes, critères de passage en poste")}</p>
             </div>
           </div>
           <ChevronToggle open={ficheOpen} />
@@ -928,36 +928,36 @@ rapides pour être sûr qu'on te fasse gagner du temps :
           <div className="bg-(--ep-s1) border border-t-0 border-(--ep-line)/25 rounded-b-xl -mt-2 pt-4 p-5">
             <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
               <p className="text-[15px] font-black text-(--ep-strong)">{tr("Setter : qualification de leads")}</p>
-              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300">
+              <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300">
                 {tr("Pôle Sales")}
               </span>
             </div>
 
             <div className="mb-4">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-accent) mb-1.5">{tr("Objectif du poste")}</p>
-              <p className="text-[12px] text-(--ep-ink)/55 leading-relaxed">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-1.5">{tr("Objectif du poste")}</p>
+              <p className="text-[12px] text-(--ep-muted) leading-relaxed">
                 {tr("Transformer un message ou un commentaire de quelqu'un d'intéressé en un rendez-vous qualifié dans l'agenda du closer, sans jamais faire perdre de temps au closer avec un lead qui n'ira nulle part.")}
               </p>
             </div>
 
             <div className="mb-4">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-accent) mb-1.5">{tr("Étapes à maîtriser, dans l'ordre")}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-1.5">{tr("Étapes à maîtriser, dans l'ordre")}</p>
               <ol className="space-y-1 pl-4 list-decimal">
-                <li className="text-[12px] text-(--ep-ink)/55 leading-relaxed">{tr("Répondre en moins de 2h en journée, avec un message qui relance une vraie conversation (jamais un lien direct en premier message)")}</li>
-                <li className="text-[12px] text-(--ep-ink)/55 leading-relaxed">{tr("Poser 3 questions de qualification : objectif, disponibilité budgétaire approximative, urgence")}</li>
-                <li className="text-[12px] text-(--ep-ink)/55 leading-relaxed">{tr("Repérer les signaux d'un lead non qualifié et le laisser partir sans insister")}</li>
-                <li className="text-[12px] text-(--ep-ink)/55 leading-relaxed">{tr("Proposer 2 à 3 créneaux précis, jamais une question ouverte du type \"quand es-tu dispo\"")}</li>
-                <li className="text-[12px] text-(--ep-ink)/55 leading-relaxed">{tr("Confirmer le rendez-vous par écrit et programmer une relance automatique 24h avant")}</li>
-                <li className="text-[12px] text-(--ep-ink)/55 leading-relaxed">{tr("Mettre à jour la fiche CRM du lead à chaque étape")}</li>
+                <li className="text-[12px] text-(--ep-muted) leading-relaxed">{tr("Répondre en moins de 2h en journée, avec un message qui relance une vraie conversation (jamais un lien direct en premier message)")}</li>
+                <li className="text-[12px] text-(--ep-muted) leading-relaxed">{tr("Poser 3 questions de qualification : objectif, disponibilité budgétaire approximative, urgence")}</li>
+                <li className="text-[12px] text-(--ep-muted) leading-relaxed">{tr("Repérer les signaux d'un lead non qualifié et le laisser partir sans insister")}</li>
+                <li className="text-[12px] text-(--ep-muted) leading-relaxed">{tr("Proposer 2 à 3 créneaux précis, jamais une question ouverte du type \"quand es-tu dispo\"")}</li>
+                <li className="text-[12px] text-(--ep-muted) leading-relaxed">{tr("Confirmer le rendez-vous par écrit et programmer une relance automatique 24h avant")}</li>
+                <li className="text-[12px] text-(--ep-muted) leading-relaxed">{tr("Mettre à jour la fiche CRM du lead à chaque étape")}</li>
               </ol>
             </div>
 
             <div className="mb-4">
               <div className="flex items-center justify-between mb-1.5">
-                <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-accent)">{tr("Exemple de script de qualification")}</p>
+                <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent)">{tr("Exemple de script de qualification")}</p>
                 <button
                   onClick={handleCopyScript}
-                  className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-2 py-1 rounded-md border border-(--ep-line)/30 text-(--ep-ink)/50 hover:text-(--ep-strong) hover:border-(--ep-accent)/50 transition-colors"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2 py-1 rounded-md border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-strong) hover:border-(--ep-accent)/50 transition-colors"
                 >
                   {copied ? <Check size={10} className="text-green-400" /> : <Copy size={10} />}
                   {copied ? tr("Copié") : tr("Copier")}
@@ -967,7 +967,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             </div>
 
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-accent) mb-1.5">{tr("Critères de passage en poste rémunéré")}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-1.5">{tr("Critères de passage en poste rémunéré")}</p>
               <div className="grid sm:grid-cols-2 gap-2">
                 {[
                   { k: "Délai de réponse", v: "moins de 2h en journée sur 10 leads test" },
@@ -997,7 +997,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             onToggle={() => toggleIn(setOpenContracts, i)}
             header={<span className="text-[13px] font-bold text-(--ep-strong)">{c.title}</span>}
           >
-            <p className="text-[11.5px] text-(--ep-ink)/45 leading-relaxed">{c.desc}</p>
+            <p className="text-[11.5px] text-(--ep-muted) leading-relaxed">{c.desc}</p>
           </SimpleAccordionItem>
         ))}
 
@@ -1005,7 +1005,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
           <ShieldAlert size={16} className="text-amber-400 flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-[12.5px] font-bold text-amber-300 mb-1">{tr("Ce document ne remplace pas un avocat")}</p>
-            <p className="text-[11.5px] text-amber-300/75 leading-relaxed">
+            <p className="text-[11.5px] text-amber-300 leading-relaxed">
               {tr("Les fiches de poste, la trame d'intégration et le déroulé de formation avant embauche ci-dessus sont des points de départ utilisables tels quels. Les contrats de travail, eux, doivent être rédigés ou validés par un avocat en droit du travail avant toute signature, à faire avant le premier recrutement, pas après.")}
             </p>
           </div>

@@ -84,7 +84,7 @@ export default async function FormationsPage() {
           <BookOpen size={26} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
           {t("Formations")}
         </h1>
-        <p style={{ marginTop: 6, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.3)", fontWeight: 500 }}>
+        <p style={{ marginTop: 6, fontSize: 12, color: "var(--ep-muted)", fontWeight: 500 }}>
           {totalLessons}{" "}{t("vidéo")}{totalLessons !== 1 ? "s" : ""}{" "}{t("disponible")}{totalLessons !== 1 ? "s" : ""}
           {totalMin > 0 && ` · ${formatDuration(totalMin)} de contenu`}
         </p>
@@ -114,14 +114,14 @@ export default async function FormationsPage() {
             <Play size={16} style={{ color: "var(--ep-accent)" }} strokeWidth={2} fill="var(--ep-accent)" />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", margin: "0 0 3px" }}>
+            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", margin: "0 0 3px" }}>
               {t("Reprendre")}{" "}{resumeLesson.formationEmoji} {resumeLesson.formationTitle}
             </p>
             <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {resumeLesson.lessonTitle}
             </p>
           </div>
-          <ChevronRight size={16} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }} />
+          <ChevronRight size={16} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
         </Link>
       )}
 
@@ -144,7 +144,7 @@ export default async function FormationsPage() {
                 : t("L'Académie EP arrive bientôt")}
             </p>
           </div>
-          <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 12px", lineHeight: 1.5 }}>
+          <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "0 0 12px", lineHeight: 1.5 }}>
             {t("Parcours le catalogue librement. Les vidéos se débloquent dès que tu rejoins l'accompagnement.")}
           </p>
           <Link href="/dashboard/client/abonnement" className="ep-btn-primary" style={{ fontSize: 11, textDecoration: "none" }}>
@@ -178,10 +178,10 @@ export default async function FormationsPage() {
       {formations.length === 0 ? (
         <div className="ep-card" style={{ padding: "48px 24px", textAlign: "center" }}>
           <BookOpen size={36} style={{ color: "rgba(var(--ep-accent-rgb),0.25)", margin: "0 auto 16px" }} strokeWidth={1.3} />
-          <p style={{ fontSize: 14, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 6px" }}>
+          <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-muted)", margin: "0 0 6px" }}>
             {t("Formations à venir")}
           </p>
-          <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.25)", margin: 0 }}>
+          <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
             {t("Le contenu sera disponible très prochainement")}
           </p>
         </div>
@@ -246,12 +246,12 @@ export default async function FormationsPage() {
                           {formation.owner_id ? t("Par ton coach") : `Formation ${i + 1}`}
                         </p>
                         {formation.owner_id && !accessById.get(formation.id) && (
-                          <span style={{ fontSize: 10, fontWeight: 800, color: "var(--ep-ink)", background: "rgba(var(--ep-accent-rgb),0.18)", border: "1px solid rgba(var(--ep-accent-rgb),0.4)", borderRadius: 99, padding: "1px 7px" }}>
+                          <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-ink)", background: "rgba(var(--ep-accent-rgb),0.18)", border: "1px solid rgba(var(--ep-accent-rgb),0.4)", borderRadius: 99, padding: "1px 7px" }}>
                             {formation.price_eur ? `${formation.price_eur} €` : t("Accès sur demande")}
                           </span>
                         )}
                         {!isAvailable && (
-                          <Lock size={10} style={{ color: "rgba(var(--ep-ink-rgb),0.2)" }} />
+                          <Lock size={10} style={{ color: "var(--ep-muted)" }} />
                         )}
                         {isAvailable && isFreeTier && !formation.owner_id && (
                           <Crown size={10} style={{ color: "var(--ep-accent)" }} />
@@ -261,7 +261,7 @@ export default async function FormationsPage() {
                         {formation.title}
                       </h3>
                       {formation.subtitle && (
-                        <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.4)", margin: "0 0 10px", lineHeight: 1.4 }}>
+                        <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "0 0 10px", lineHeight: 1.4 }}>
                           {formation.subtitle}
                         </p>
                       )}
@@ -269,12 +269,12 @@ export default async function FormationsPage() {
                       {/* Meta : absente sur une formation en brouillon (teaser) */}
                       {!isDraft && (
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.3)" }}>
+                          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--ep-muted)" }}>
                             <PlayCircle size={10} />
                             {published}{" "}{t("vidéo")}{published !== 1 ? "s" : ""}
                           </span>
                           {fMin > 0 && (
-                            <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.3)" }}>
+                            <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--ep-muted)" }}>
                               <Clock size={10} />
                               {formatDuration(fMin)}
                             </span>
@@ -285,7 +285,7 @@ export default async function FormationsPage() {
 
                     {/* Arrow or lock */}
                     {isAvailable ? (
-                      <ChevronRight size={18} style={{ color: "rgba(var(--ep-ink-rgb),0.2)", flexShrink: 0, marginTop: 4 }} />
+                      <ChevronRight size={18} style={{ color: "var(--ep-muted)", flexShrink: 0, marginTop: 4 }} />
                     ) : (
                       <Lock size={16} style={{ color: "rgba(var(--ep-ink-rgb),0.15)", flexShrink: 0, marginTop: 4 }} />
                     )}
@@ -295,10 +295,10 @@ export default async function FormationsPage() {
                   {isAvailable && (
                     <div style={{ marginTop: 14 }}>
                       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                        <span style={{ fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.25)", letterSpacing: "0.08em" }}>
+                        <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", letterSpacing: "0.08em" }}>
                           {t("PROGRESSION")}
                         </span>
-                        <span style={{ fontSize: 10, fontWeight: 700, color: pct >= 100 ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.4)" }}>
+                        <span style={{ fontSize: 11, fontWeight: 700, color: pct >= 100 ? "var(--ep-ok)" : "var(--ep-muted)" }}>
                           {completedCount}/{published}
                         </span>
                       </div>

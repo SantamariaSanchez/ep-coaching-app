@@ -99,7 +99,7 @@ export default function ClientPreviewFrame({
           </p>
           <span
             style={{
-              display: "inline-block", marginTop: 8, fontSize: 9.5, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase",
+              display: "inline-block", marginTop: 8, fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase",
               padding: "3px 9px", borderRadius: 999, border: "1px solid rgba(var(--ep-ink-rgb),0.2)", color: "rgba(var(--ep-ink-rgb),0.6)",
             }}
           >
@@ -109,7 +109,7 @@ export default function ClientPreviewFrame({
       </div>
 
       {/* Ses onglets (sur son téléphone : la barre du bas). */}
-      <p style={{ margin: "0 0 6px", fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+      <p style={{ margin: "0 0 6px", fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
         {t("Ses onglets")}
       </p>
       <nav
@@ -133,11 +133,11 @@ export default function ClientPreviewFrame({
                 display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "8px 2px", borderRadius: 12,
                 textDecoration: "none", minWidth: 0,
                 background: active ? "rgba(var(--ep-accent-rgb),0.14)" : "transparent",
-                color: active ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.5)",
+                color: active ? "var(--ep-accent)" : "var(--ep-muted)",
               }}
             >
               <Icon size={18} strokeWidth={active ? 2.2 : 1.7} />
-              <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>
+              <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>
                 {t(tab.label)}
               </span>
             </Link>
@@ -156,7 +156,7 @@ export default function ClientPreviewFrame({
               fontSize: 11, fontWeight: 700, textDecoration: "none", whiteSpace: "nowrap",
               border: active ? "1px solid rgba(var(--ep-accent-rgb),0.4)" : "1px solid rgba(var(--ep-line-rgb),0.25)",
               background: active ? "rgba(var(--ep-accent-rgb),0.12)" : "transparent",
-              color: active ? "var(--ep-accent)" : target ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.4)",
+              color: active ? "var(--ep-accent)" : target ? "var(--ep-ink)" : "var(--ep-muted)",
             };
             const Icon = item.icon;
             return target ? (
@@ -196,8 +196,8 @@ export default function ClientPreviewFrame({
                     <div key={item.segment} className="ep-card" style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 16px" }}>
                       <Icon size={17} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={1.8} />
                       <span style={{ flex: 1, fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>{t(item.label)}</span>
-                      {item.locked && <Lock size={13} style={{ color: "rgba(var(--ep-ink-rgb),0.4)" }} />}
-                      <ChevronRight size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.25)" }} />
+                      {item.locked && <Lock size={13} style={{ color: "var(--ep-muted)" }} />}
+                      <ChevronRight size={14} style={{ color: "var(--ep-muted)" }} />
                     </div>
                   );
                 })}

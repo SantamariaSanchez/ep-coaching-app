@@ -33,13 +33,13 @@ export default function HabitScoreTrend({
   return (
     <div className="ep-card" style={{ padding: "14px 18px" }}>
       <div className="flex items-center justify-between mb-3">
-        <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.35)", margin: 0 }}>
+        <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0 }}>
           7 derniers jours
         </p>
         {streak > 0 && (
           <span
             style={{
-              fontSize: 10, fontWeight: 800, color: "var(--ep-warn)",
+              fontSize: 11, fontWeight: 800, color: "var(--ep-warn)",
               background: "rgba(var(--ep-warn-rgb),0.1)", border: "1px solid rgba(var(--ep-warn-rgb),0.25)",
               borderRadius: 999, padding: "2px 8px",
             }}
@@ -70,8 +70,8 @@ export default function HabitScoreTrend({
               </div>
               <span
                 style={{
-                  fontSize: 9, fontWeight: isToday ? 800 : 600,
-                  color: isToday ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.3)",
+                  fontSize: 11, fontWeight: isToday ? 800 : 600,
+                  color: isToday ? "var(--ep-ink)" : "var(--ep-muted)",
                 }}
               >
                 {dowLabel(p.date)}

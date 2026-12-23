@@ -74,7 +74,7 @@ export default function DayTemplatesSheet({
         <section>
           <SectionLabel>{t("Enregistrer")} {DAY_LABELS[col].toLowerCase()} {t("comme journée type")}</SectionLabel>
           {colPlaced.length === 0 ? (
-            <p className="text-xs text-(--ep-ink)/45">{t("Ce jour est vide : remplis-le d'abord, puis enregistre-le ici.")}</p>
+            <p className="text-xs text-(--ep-muted)">{t("Ce jour est vide : remplis-le d'abord, puis enregistre-le ici.")}</p>
           ) : (
             <div className="flex gap-1.5">
               <input
@@ -90,7 +90,7 @@ export default function DayTemplatesSheet({
             </div>
           )}
           {colPlaced.length > 0 && (
-            <p className="text-[11px] text-(--ep-ink)/45 mt-1.5">
+            <p className="text-[11px] text-(--ep-muted) mt-1.5">
               {colPlaced.length} {t("blocs")} · {clockLabel(colPlaced[0].s)} → {clockLabel(colPlaced[colPlaced.length - 1].e)}
             </p>
           )}
@@ -98,7 +98,7 @@ export default function DayTemplatesSheet({
 
         <section>
           <SectionLabel>{t("Mes journées types")}</SectionLabel>
-          {templates.length === 0 && <p className="text-xs text-(--ep-ink)/45">{t("Aucune pour l'instant.")}</p>}
+          {templates.length === 0 && <p className="text-xs text-(--ep-muted)">{t("Aucune pour l'instant.")}</p>}
           <div className="space-y-2">
             {templates.map((tpl) => {
               const open = openId === tpl.id;
@@ -109,7 +109,7 @@ export default function DayTemplatesSheet({
                   <div className="flex items-center gap-2 p-3">
                     <button type="button" onClick={() => { setOpenId(open ? null : tpl.id); setConfirm(false); }} className="flex-1 min-w-0 text-left">
                       <p className="flex items-center gap-1.5 text-sm font-black text-(--ep-strong) truncate"><Layers size={13} className="text-(--ep-accent) flex-shrink-0" /> {tpl.name}</p>
-                      <p className="text-[11px] text-(--ep-ink)/45 mt-0.5">
+                      <p className="text-[11px] text-(--ep-muted) mt-0.5">
                         {tpl.blocks.length} {t("blocs")}{first && last ? ` · ${clockLabel(first.s)} → ${clockLabel(last.e)}` : ""}
                       </p>
                     </button>
@@ -134,14 +134,14 @@ export default function DayTemplatesSheet({
                     <div className="px-3 pb-3 space-y-3 border-t border-(--ep-line)/15 pt-3">
                       <div className="flex flex-wrap gap-1">
                         {tpl.blocks.slice(0, 14).map((b, i) => (
-                          <span key={i} className="text-[10px] px-1.5 py-0.5 rounded" style={{ background: `color-mix(in srgb, ${b.color} 16%, transparent)`, color: "var(--ep-ink)" }}>
+                          <span key={i} className="text-[11px] px-1.5 py-0.5 rounded" style={{ background: `color-mix(in srgb, ${b.color} 16%, transparent)`, color: "var(--ep-ink)" }}>
                             {clockLabel(b.s)} {b.label}
                           </span>
                         ))}
-                        {tpl.blocks.length > 14 && <span className="text-[10px] text-(--ep-ink)/40">+{tpl.blocks.length - 14}</span>}
+                        {tpl.blocks.length > 14 && <span className="text-[11px] text-(--ep-muted)">+{tpl.blocks.length - 14}</span>}
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold text-(--ep-ink)/45 mb-1.5">{t("Appliquer sur")}</p>
+                        <p className="text-[11px] font-bold text-(--ep-muted) mb-1.5">{t("Appliquer sur")}</p>
                         <DayPicker value={days} onChange={(d) => { setDays(d); setConfirm(false); }} />
                       </div>
                       <div className="flex flex-wrap gap-1.5">
@@ -149,7 +149,7 @@ export default function DayTemplatesSheet({
                         <Chip active={mode === "remplacer"} onClick={() => setMode("remplacer")}>{t("Remplacer ces jours")}</Chip>
                       </div>
                       {mode === "remplacer" && days.length > 0 && (
-                        <p className="text-[11px]" style={{ color: confirm ? "var(--ep-bad)" : "rgba(var(--ep-ink-rgb),0.5)" }}>
+                        <p className="text-[11px]" style={{ color: confirm ? "var(--ep-bad)" : "var(--ep-muted)" }}>
                           {replaceCount(days)} {t("blocs de ta semaine type seront remplacés (jamais tes rendez-vous datés ni ton réveil).")}
                         </p>
                       )}

@@ -103,7 +103,7 @@ function PhaseTimelineBar({ phases, startDate, endDate }: {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: 700,
               color: "var(--ep-strong)",
               overflow: "hidden",
@@ -230,7 +230,7 @@ function WeekDetailModal({
         {/* Header */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 16 }}>
           <div style={{ minWidth: 0 }}>
-            <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", margin: 0 }}>
+            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", margin: 0 }}>
               {t("Semaine")}{" "}{week.index}{" "}{t("de la road map")}
             </p>
             <h3 id={titleId} style={{ fontSize: 16, fontWeight: 800, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: "2px 0 0" }}>
@@ -242,7 +242,7 @@ function WeekDetailModal({
             type="button"
             onClick={onClose}
             aria-label={t("Fermer")}
-            style={{ background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.5)", cursor: "pointer", padding: 4, flexShrink: 0 }}
+            style={{ background: "none", border: "none", color: "var(--ep-muted)", cursor: "pointer", padding: 4, flexShrink: 0 }}
           >
             <X size={18} />
           </button>
@@ -280,14 +280,14 @@ function WeekDetailModal({
           marginBottom: 16,
         }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: tiles.length ? 10 : 0 }}>
-            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.35)" }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
               {stat?.isCurrent ? t("Semaine en cours") : t("Performance")}
             </span>
             <span style={{
               background: perfData.bg,
               borderRadius: 20,
               padding: "2px 10px",
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: 700,
               color: "var(--ep-strong)",
             }}>
@@ -302,7 +302,7 @@ function WeekDetailModal({
                   <div style={{ fontSize: 14, fontWeight: 800, color: item.ok ? "var(--ep-ok)" : "var(--ep-warn)", marginBottom: 2 }}>
                     {item.display}
                   </div>
-                  <div style={{ fontSize: 9, color: "rgba(var(--ep-ink-rgb),0.35)", textTransform: "uppercase", letterSpacing: "0.1em" }}>
+                  <div style={{ fontSize: 11, color: "var(--ep-muted)", textTransform: "uppercase", letterSpacing: "0.1em" }}>
                     {item.label}
                   </div>
                 </div>
@@ -316,7 +316,7 @@ function WeekDetailModal({
                 <span>
                   {t("Poids moyen")}{" "}{nf(stat.avgWeight)}{" "}{t("kg")}
                   {weightDelta != null && (
-                    <span style={{ color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+                    <span style={{ color: "var(--ep-muted)" }}>
                       {" "}({weightDelta >= 0 ? "+" : "-"}{nf(Math.abs(weightDelta))}{" "}{t("kg vs semaine d'avant)")}
                     </span>
                   )}
@@ -330,14 +330,14 @@ function WeekDetailModal({
             <p style={{ fontSize: 11, color: "var(--ep-ok)", margin: "8px 0 0" }}>{t("✓ Check-in hebdo envoyé")}</p>
           )}
           {isFuture && (
-            <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.4)", margin: "8px 0 0" }}>{t("Semaine à venir : pas encore de données.")}</p>
+            <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "8px 0 0" }}>{t("Semaine à venir : pas encore de données.")}</p>
           )}
         </div>
 
         {/* Objectives this week */}
         {weekObjectives.length > 0 && (
           <div style={{ marginBottom: 16 }}>
-            <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.35)", marginBottom: 8 }}>
+            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 8 }}>
               {t("Objectifs de la semaine")}
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -361,7 +361,7 @@ function WeekDetailModal({
                       {obj.is_achieved ? "✓ " : ""}{obj.label}
                     </p>
                     {obj.target_value != null && (
-                      <p style={{ fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.4)", margin: "2px 0 0" }}>
+                      <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "2px 0 0" }}>
                         {t("Objectif :")}{" "}{obj.target_value} {obj.target_unit ?? ""}
                       </p>
                     )}
@@ -374,7 +374,7 @@ function WeekDetailModal({
 
         {/* 7-day breakdown */}
         <div>
-          <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.35)", marginBottom: 8 }}>
+          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 8 }}>
             {t("Jour par jour")}
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
@@ -400,14 +400,14 @@ function WeekDetailModal({
                   <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.6)", width: 64, flexShrink: 0 }}>
                     {DAY_NAMES[i]}
                   </span>
-                  <span style={{ fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.35)", width: 44, flexShrink: 0 }}>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", width: 44, flexShrink: 0 }}>
                     {fmt(day, { day: "numeric", month: "short" })}
                   </span>
-                  <span style={{ fontSize: 11, color: parts.length ? "rgba(var(--ep-ink-rgb),0.75)" : "rgba(var(--ep-ink-rgb),0.25)", flex: "1 1 140px", minWidth: 0 }}>
+                  <span style={{ fontSize: 11, color: parts.length ? "rgba(var(--ep-ink-rgb),0.75)" : "var(--ep-muted)", flex: "1 1 140px", minWidth: 0 }}>
                     {future ? t("à venir") : parts.length ? parts.join(" · ") : t("pas de donnée")}
                   </span>
                   {d?.sessionDone && (
-                    <span style={{ fontSize: 10, fontWeight: 700, color: "var(--ep-ok)", flexShrink: 0 }}>{t("● Séance")}</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-ok)", flexShrink: 0 }}>{t("● Séance")}</span>
                   )}
                 </div>
               );
@@ -521,7 +521,7 @@ export default function RoadmapCalendar({
 
   if (!hasWeeks) {
     return (
-      <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.45)", margin: 0 }}>
+      <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>
         {t("Calendrier indisponible : vérifie les dates de début et de fin (période de 10 ans maximum).")}
       </p>
     );
@@ -546,7 +546,7 @@ export default function RoadmapCalendar({
               color: c.solid,
               borderRadius: 20,
               padding: "3px 10px",
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: 700,
               letterSpacing: "0.05em",
               textTransform: "uppercase",
@@ -560,7 +560,7 @@ export default function RoadmapCalendar({
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 12px", alignItems: "center", marginBottom: 6 }}>
         {(["excellent", "good", "average", "poor", "empty", "future"] as PerformanceKey[]).map((k) => (
-          <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
+          <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11, color: "var(--ep-muted)" }}>
             <span aria-hidden="true" style={{
               width: 10,
               height: 10,
@@ -573,7 +573,7 @@ export default function RoadmapCalendar({
           </span>
         ))}
       </div>
-      <p style={{ fontSize: 10, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.3)", margin: "0 0 16px" }}>
+      <p style={{ fontSize: 11, lineHeight: 1.5, color: "var(--ep-muted)", margin: "0 0 16px" }}>
         {WEEK_SCORE_LEGEND}{" "}{t("Touche un numéro de semaine pour le détail jour par jour.")}
       </p>
 
@@ -646,11 +646,11 @@ export default function RoadmapCalendar({
               {DAYS_FR.map((d, i) => (
                 <div key={i} style={{
                   textAlign: "center",
-                  fontSize: 9,
+                  fontSize: 11,
                   fontWeight: 700,
                   letterSpacing: "0.1em",
                   textTransform: "uppercase",
-                  color: "rgba(var(--ep-ink-rgb),0.25)",
+                  color: "var(--ep-muted)",
                   padding: "2px 0",
                 }}>
                   {d}
@@ -717,7 +717,7 @@ export default function RoadmapCalendar({
                         }} />
                       )}
                       <span aria-hidden="true" style={{
-                        fontSize: 9,
+                        fontSize: 11,
                         fontWeight: 800,
                         color: isCurrentWeek ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.6)",
                         letterSpacing: "0.05em",
@@ -726,7 +726,7 @@ export default function RoadmapCalendar({
                         S{week.index}
                       </span>
                       {weekObjs.length > 0 && (
-                        <span aria-hidden="true" style={{ fontSize: 8, color: OBJECTIVE_TERM_COLORS[weekObjs[0].term], position: "relative" }}>
+                        <span aria-hidden="true" style={{ fontSize: 11, color: OBJECTIVE_TERM_COLORS[weekObjs[0].term], position: "relative" }}>
                           ◆
                         </span>
                       )}
@@ -757,8 +757,8 @@ export default function RoadmapCalendar({
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
-                            fontSize: 9,
-                            color: isToday ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.2)",
+                            fontSize: 11,
+                            color: isToday ? "var(--ep-accent)" : "var(--ep-muted)",
                             fontWeight: isToday ? 800 : 400,
                           }}
                         >

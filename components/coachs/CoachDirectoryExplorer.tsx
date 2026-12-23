@@ -55,7 +55,7 @@ export default function CoachDirectoryExplorer({ coaches }: { coaches: CoachDire
       {filtered.length === 0 ? (
         <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-16 text-center">
           <Tags size={22} className="text-(--ep-ink)/15 mx-auto mb-3" strokeWidth={1.5} />
-          <p className="text-sm text-(--ep-ink)/35">{tr("Aucun coach ne correspond à ce critère pour l'instant.")}</p>
+          <p className="text-sm text-(--ep-muted)">{tr("Aucun coach ne correspond à ce critère pour l'instant.")}</p>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -77,7 +77,7 @@ function chipStyle(active: boolean): React.CSSProperties {
     cursor: "pointer",
     border: active ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
     background: active ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-shade-rgb),0.25)",
-    color: active ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.55)",
+    color: active ? "var(--ep-ink)" : "var(--ep-muted)",
     transition: "background 0.15s ease, border-color 0.15s ease",
   };
 }
@@ -131,7 +131,7 @@ function CoachCard({ coach }: { coach: CoachDirectoryEntry }) {
               <span
                 style={{
                   display: "inline-flex", alignItems: "center", gap: 3,
-                  fontSize: 9.5, fontWeight: 800, padding: "3px 8px", borderRadius: 999,
+                  fontSize: 11, fontWeight: 800, padding: "3px 8px", borderRadius: 999,
                   background: "rgba(var(--ep-info-rgb),0.15)", color: "var(--ep-info)",
                   border: "1px solid rgba(var(--ep-info-rgb),0.35)", textTransform: "uppercase", letterSpacing: "0.03em",
                 }}
@@ -140,24 +140,24 @@ function CoachCard({ coach }: { coach: CoachDirectoryEntry }) {
               </span>
             )}
             {coach.accepting_new_clients ? (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, color: "var(--ep-ok)" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 11, fontWeight: 700, color: "var(--ep-ok)" }}>
                 <UserPlus size={11} />{" "}{tr("Places dispo")}
               </span>
             ) : (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 11, fontWeight: 700, color: "var(--ep-muted)" }}>
                 <UserX size={11} />{" "}{tr("Complet")}
               </span>
             )}
           </div>
 
           {coach.bio && (
-            <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.5 }}>
+            <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--ep-muted)", lineHeight: 1.5 }}>
               {coach.bio}
             </p>
           )}
 
           {coach.instagram_handle && (
-            <p style={{ margin: "6px 0 0", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.35)", display: "flex", alignItems: "center", gap: 4 }}>
+            <p style={{ margin: "6px 0 0", fontSize: 11.5, color: "var(--ep-muted)", display: "flex", alignItems: "center", gap: 4 }}>
               <AtSign size={11} /> {coach.instagram_handle}
             </p>
           )}
@@ -167,8 +167,8 @@ function CoachCard({ coach }: { coach: CoachDirectoryEntry }) {
               <span
                 key={tag}
                 style={{
-                  fontSize: 10, fontWeight: 700, padding: "4px 9px", borderRadius: 999,
-                  background: "rgba(var(--ep-ink-rgb),0.06)", color: "rgba(var(--ep-ink-rgb),0.5)",
+                  fontSize: 11, fontWeight: 700, padding: "4px 9px", borderRadius: 999,
+                  background: "rgba(var(--ep-ink-rgb),0.06)", color: "var(--ep-muted)",
                   border: "1px solid rgba(var(--ep-ink-rgb),0.1)",
                 }}
               >
@@ -190,7 +190,7 @@ function CoachCard({ coach }: { coach: CoachDirectoryEntry }) {
                 {tr("Commencer avec")}{" "}{coach.full_name?.split(" ")[0] ?? tr("ce coach")}
               </Link>
             ) : (
-              <p style={{ margin: 0, fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.35)" }}>
+              <p style={{ margin: 0, fontSize: 11.5, color: "var(--ep-muted)" }}>
                 {tr("Complet pour le moment, inscris-toi et rejoins sa liste d'attente depuis ton espace membre.")}
               </p>
             )}

@@ -13,8 +13,8 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   active: { label: "Actif", color: "var(--ep-ok)" },
   past_due: { label: "Paiement en retard", color: "var(--ep-accent)" },
   unpaid: { label: "Impayé", color: "var(--ep-accent)" },
-  canceled: { label: "Annulé", color: "rgba(var(--ep-ink-rgb),0.4)" },
-  incomplete: { label: "Incomplet", color: "rgba(var(--ep-ink-rgb),0.4)" },
+  canceled: { label: "Annulé", color: "var(--ep-muted)" },
+  incomplete: { label: "Incomplet", color: "var(--ep-muted)" },
   erreur: { label: "Erreur Stripe", color: "var(--ep-accent)" },
 };
 
@@ -49,7 +49,7 @@ export default async function CoachAdminPage() {
 
   return (
     <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/plus" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors mb-6" />
+      <BackButton fallbackHref="/dashboard/coach/plus" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
       <h1 className="sr-only">{t("Coachs")}</h1>
 
       <div className="ep-card" style={{ padding: "16px 20px", display: "flex", gap: 24, marginBottom: 24 }}>
@@ -66,7 +66,7 @@ export default async function CoachAdminPage() {
       </div>
 
       {coaches.length === 0 ? (
-        <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.4)" }}>{t("Aucun coach tiers inscrit pour l'instant.")}</p>
+        <p style={{ fontSize: 13, color: "var(--ep-muted)" }}>{t("Aucun coach tiers inscrit pour l'instant.")}</p>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {coaches.map((coach, i) => {
@@ -79,7 +79,7 @@ export default async function CoachAdminPage() {
                     <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>
                       {coach.full_name ?? t("Sans nom")}
                     </p>
-                    <p style={{ margin: 0, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)" }}>{coach.email}</p>
+                    <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)" }}>{coach.email}</p>
                   </div>
                   <CoachStatusToggle coachId={coach.id} status={coach.platform_subscription_status} />
                 </div>
@@ -87,26 +87,26 @@ export default async function CoachAdminPage() {
                 <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid rgba(var(--ep-ink-rgb),0.06)", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                   {statusInfo ? (
                     <span style={{
-                      fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em",
+                      fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em",
                       color: statusInfo.color, border: `1px solid ${withAlpha(statusInfo.color, "55")}`, borderRadius: 999, padding: "2px 8px",
                     }}>
                       {statusInfo.label}
                     </span>
                   ) : (
-                    <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.35)" }}>{t("Pas encore de paiement Stripe")}</span>
+                    <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>{t("Pas encore de paiement Stripe")}</span>
                   )}
                   {b?.amount != null && (
-                    <span style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.55)" }}>
+                    <span style={{ fontSize: 12, color: "var(--ep-muted)" }}>
                       {b.amount}€ / {b.intervalMonths === 1 ? t("mois") : `${b.intervalMonths} mois`}
                     </span>
                   )}
                   {b?.status === "trialing" && b.trialEnd && (
-                    <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+                    <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>
                       {t("Essai jusqu'au")}{" "}{formatDate(b.trialEnd)}
                     </span>
                   )}
                   {b?.status === "active" && b.currentPeriodEnd && (
-                    <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+                    <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>
                       {t("Prochain prélèvement le")}{" "}{formatDate(b.currentPeriodEnd)}
                     </span>
                   )}

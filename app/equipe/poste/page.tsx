@@ -42,7 +42,7 @@ export default async function StaffPostePage() {
       <p className="ep-label" style={{ marginBottom: 4 }}>{tr("Fiche technique ·")}{" "}{pole.name}</p>
       <h1 style={{ fontSize: 26, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 8px", letterSpacing: "-0.03em", textTransform: "uppercase" }}>{role.title}</h1>
       <p style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.65)", margin: "0 0 6px", lineHeight: 1.65 }}>{role.mission}</p>
-      <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "0 0 20px" }}>{cfg.focus}</p>
+      <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: "0 0 20px" }}>{cfg.focus}</p>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))", gap: 12, marginBottom: 12 }}>
         <Card icon={Target} title={tr("Responsabilités")}>
@@ -99,7 +99,7 @@ export default async function StaffPostePage() {
           {allModules(cfg).map((k) => (
             <Link key={k} href={k === "messages" ? "/equipe/messages?avec=general" : `/equipe/${k}`} style={{ display: "block", padding: "4px 0", textDecoration: "none" }}>
               <span style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)" }}>{MODULES[k].label}</span>
-              <span style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)" }}> · {MODULES[k].description}</span>
+              <span style={{ fontSize: 11.5, color: "var(--ep-muted)" }}> · {MODULES[k].description}</span>
             </Link>
           ))}
         </Card>
@@ -135,7 +135,7 @@ export default async function StaffPostePage() {
             <ResendContractButton />
           </div>
           <div style={{ maxHeight: "60vh", overflowY: "auto" }}>{contract && <ContractView contract={contract} />}</div>
-          <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.4)", margin: "14px 0 0" }}>
+          <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "14px 0 0" }}>
             {tr("Voir aussi les")}{" "}<Link href="/legal/equipe" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>{tr("Conditions de collaboration")}</Link>{" "}{tr("et la")}{" "}
             <Link href="/legal/confidentialite" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>{tr("politique de confidentialité")}</Link>.
           </p>

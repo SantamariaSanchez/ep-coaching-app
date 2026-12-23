@@ -165,7 +165,7 @@ function LeadRow({
             {originLabel && (
               <span
                 title={lead.origin_referrer ? `Arrivé depuis ${lead.origin_referrer}` : undefined}
-                className="inline-flex items-center text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-accent)/10 text-(--ep-ink)/70 border border-(--ep-line)/35 max-w-[220px] truncate"
+                className="inline-flex items-center text-[11px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-accent)/10 text-(--ep-ink)/70 border border-(--ep-line)/35 max-w-[220px] truncate"
               >
                 {originLabel}
               </span>
@@ -173,7 +173,7 @@ function LeadRow({
             {lead.newsletter_consent_at && (
               <span
                 title={`${t("Newsletter acceptée le")} ${formatDate(lead.newsletter_consent_at)}`}
-                className="inline-flex items-center text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-ok)/12 text-(--ep-ok) border border-(--ep-ok)/35 flex-shrink-0"
+                className="inline-flex items-center text-[11px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-ok)/12 text-(--ep-ok) border border-(--ep-ok)/35 flex-shrink-0"
               >
                 {t("Newsletter")}
               </span>
@@ -181,7 +181,7 @@ function LeadRow({
             {lead.qualification_sent_at && (
               <span
                 title={`Email de qualification envoyé le ${formatDate(lead.qualification_sent_at)}`}
-                className="inline-flex items-center gap-1 text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/35 flex-shrink-0"
+                className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/35 flex-shrink-0"
               >
                 <Bot size={9} />{" "}{t("Setter IA")}
               </span>
@@ -189,20 +189,20 @@ function LeadRow({
           </div>
           <div className="flex items-center gap-3 mt-0.5 flex-wrap">
             {lead.email && (
-              <span className="flex items-center gap-1 text-[11px] text-(--ep-ink)/50">
+              <span className="flex items-center gap-1 text-[11px] text-(--ep-muted)">
                 <Mail size={10} /> {lead.email}
               </span>
             )}
             {lead.email && status === lead.status && isDueForFollowUp(lead, new Date()) && (
               <a
                 href={mailtoLink(lead.email, followUpMessage({ coachName, guideTitle: isNonGuideLead(lead.lead_magnet_slug) ? null : magnetTitle, bookingUrl: trackedAuditUrl("mail") }))}
-                className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-orange)/15 text-(--ep-orange) border border-(--ep-orange)/35"
+                className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-orange)/15 text-(--ep-orange) border border-(--ep-orange)/35"
               >
                 <Mail size={10} />{" "}{t("Relancer")}
               </a>
             )}
             {lead.phone && (
-              <span className="flex items-center gap-1 text-[11px] text-(--ep-ink)/50">
+              <span className="flex items-center gap-1 text-[11px] text-(--ep-muted)">
                 <Phone size={10} /> {lead.phone}
               </span>
             )}
@@ -210,7 +210,7 @@ function LeadRow({
                 d'email, le pseudo et le contexte sont dans la note. */}
             {lead.source === "instagram_dm" && (
               <span className="flex items-center gap-1 text-[11px] text-(--ep-ink)/60">
-                <span className="text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-pink-500/15 text-pink-400 border border-pink-500/35">{t("DM Instagram")}</span>
+                <span className="text-[11px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-pink-500/15 text-pink-400 border border-pink-500/35">{t("DM Instagram")}</span>
                 {(lead.coach_note ?? "").split("\n")[0]}
               </span>
             )}
@@ -221,7 +221,7 @@ function LeadRow({
           type="button"
           onClick={handleDelete}
           aria-label={t("Supprimer ce lead")}
-          className="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-lg text-(--ep-ink)/35 hover:text-red-400"
+          className="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-lg text-(--ep-muted) hover:text-red-400"
         >
           <Trash2 size={14} />
         </button>
@@ -234,7 +234,7 @@ function LeadRow({
             background: "var(--ep-s2)",
             border: "1px solid rgba(var(--ep-line-rgb),0.3)",
             borderRadius: 8,
-            fontSize: 10.5,
+            fontSize: 11,
             fontWeight: 700,
             padding: "6px 8px",
             color: stageColor(pipeline, status),
@@ -250,7 +250,7 @@ function LeadRow({
           ))}
         </Select>
 
-        <span className="text-[10px] text-(--ep-ink)/25 flex-shrink-0 hidden sm:block">
+        <span className="text-[11px] text-(--ep-muted) flex-shrink-0 hidden sm:block">
           {formatDate(lead.created_at)}
         </span>
       </div>
@@ -273,10 +273,10 @@ function LeadRow({
             aria-label={t("Date de la prochaine action")}
             className="bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-2 py-1.5 text-xs text-(--ep-strong) outline-none"
           />
-          <button type="button" onClick={() => { setNextAction(saved.action); setNextOn(saved.on); setActionOpen(false); }} className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 px-2">
+          <button type="button" onClick={() => { setNextAction(saved.action); setNextOn(saved.on); setActionOpen(false); }} className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) px-2">
             {t("Annuler")}
           </button>
-          <button type="button" onClick={handleSaveAction} className="ep-press bg-(--ep-accent) text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest rounded-lg px-3 py-1.5">
+          <button type="button" onClick={handleSaveAction} className="ep-press bg-(--ep-accent) text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest rounded-lg px-3 py-1.5">
             {t("Enregistrer")}
           </button>
           {actionError && <p role="alert" className="w-full text-[11px] text-(--ep-orange)">{actionError}</p>}
@@ -290,7 +290,7 @@ function LeadRow({
             setActionOpen(true);
           }}
           className="flex items-center gap-1.5 mt-2 text-[11px] font-semibold transition-colors"
-          style={{ color: saved.action && isNextActionDue({ status, next_action_on: saved.on || null }, today) ? "var(--ep-orange)" : saved.action ? "rgba(var(--ep-ink-rgb),0.7)" : "rgba(var(--ep-ink-rgb),0.4)" }}
+          style={{ color: saved.action && isNextActionDue({ status, next_action_on: saved.on || null }, today) ? "var(--ep-orange)" : saved.action ? "rgba(var(--ep-ink-rgb),0.7)" : "var(--ep-muted)" }}
         >
           <CalendarClock size={12} />
           {saved.action
@@ -302,7 +302,7 @@ function LeadRow({
         <button
           type="button"
           onClick={handleDone}
-          className="ep-press inline-flex items-center gap-1 mt-1.5 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-ok)/12 text-(--ep-ok) border border-(--ep-ok)/35"
+          className="ep-press inline-flex items-center gap-1 mt-1.5 text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-ok)/12 text-(--ep-ok) border border-(--ep-ok)/35"
         >
           <Check size={10} />{" "}{t("Fait")}
         </button>
@@ -334,7 +334,7 @@ function LeadRow({
                 setNote(lead.coach_note ?? "");
                 setNoteOpen(false);
               }}
-              className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-strong) px-2"
+              className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) px-2"
             >
               {t("Annuler")}
             </button>
@@ -342,7 +342,7 @@ function LeadRow({
               type="button"
               onClick={handleSaveNote}
               disabled={savingNote}
-              className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest rounded-lg px-3 py-1.5"
+              className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest rounded-lg px-3 py-1.5"
             >
               {savingNote ? t("Enregistrement…") : t("Enregistrer")}
             </button>
@@ -352,10 +352,10 @@ function LeadRow({
         <button
           type="button"
           onClick={() => setNoteOpen(true)}
-          className="flex items-center gap-1.5 mt-2 text-[10.5px] text-(--ep-ink)/35 hover:text-(--ep-ink)/70 transition-colors"
+          className="flex items-center gap-1.5 mt-2 text-[11px] text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
         >
           <StickyNote size={11} />
-          {lead.coach_note ? <span className="text-(--ep-ink)/55 italic truncate">{lead.coach_note}</span> : t("Ajouter une note")}
+          {lead.coach_note ? <span className="text-(--ep-muted) italic truncate">{lead.coach_note}</span> : t("Ajouter une note")}
         </button>
       )}
 
@@ -363,7 +363,7 @@ function LeadRow({
         type="button"
         onClick={() => setHistoryOpen((o) => !o)}
         aria-expanded={historyOpen}
-        className="flex items-center gap-1.5 mt-2 text-[10.5px] text-(--ep-ink)/35 hover:text-(--ep-ink)/70 transition-colors"
+        className="flex items-center gap-1.5 mt-2 text-[11px] text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
       >
         <History size={11} />
         {historyOpen ? t("Masquer l'historique") : t("Historique")}
@@ -381,7 +381,7 @@ function LeadHistory({ items }: { items: TimelineItem[] }) {
         <li key={`${it.at}-${i}`} className="relative text-[11px] leading-snug">
           <span aria-hidden className="absolute -left-[16px] top-[5px] w-[7px] h-[7px] rounded-full bg-(--ep-s1) border border-(--ep-line)/60" />
           <span className="text-(--ep-ink)/75">{t(it.label)}</span>
-          <span className="block text-[10px] text-(--ep-ink)/35">{formatDate(it.at)}</span>
+          <span className="block text-[11px] text-(--ep-muted)">{formatDate(it.at)}</span>
         </li>
       ))}
     </ol>
@@ -447,11 +447,11 @@ export default function LeadsPipeline({
       <div className="flex gap-1.5 flex-wrap mb-3">
         <button
           onClick={() => setStatusFilter("all")}
-          className="px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest border transition-colors"
+          className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest border transition-colors"
           style={{
             background: statusFilter === "all" ? "rgba(var(--ep-accent-rgb),0.14)" : "transparent",
             borderColor: statusFilter === "all" ? "rgba(var(--ep-accent-rgb),0.35)" : "rgba(var(--ep-line-rgb),0.25)",
-            color: statusFilter === "all" ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.45)",
+            color: statusFilter === "all" ? "var(--ep-accent)" : "var(--ep-muted)",
           }}
         >
           {t("Tous")}{" "}{leads.length > 0 && <span className="opacity-65">{leads.length}</span>}
@@ -460,11 +460,11 @@ export default function LeadsPipeline({
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
-            className="px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest border transition-colors"
+            className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest border transition-colors"
             style={{
               background: statusFilter === s ? "rgba(var(--ep-accent-rgb),0.14)" : "transparent",
               borderColor: statusFilter === s ? "rgba(var(--ep-accent-rgb),0.35)" : "rgba(var(--ep-line-rgb),0.25)",
-              color: statusFilter === s ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.45)",
+              color: statusFilter === s ? "var(--ep-accent)" : "var(--ep-muted)",
             }}
           >
             {label} {countByStatus[s] > 0 && <span className="opacity-65">{countByStatus[s]}</span>}
@@ -479,7 +479,7 @@ export default function LeadsPipeline({
       }} />
 
       <div className="relative mb-4" style={{ maxWidth: 340 }}>
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-ink)/25" />
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-muted)" />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -491,7 +491,7 @@ export default function LeadsPipeline({
           <button
             onClick={() => setQuery("")}
             aria-label={t("Effacer la recherche")}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-(--ep-ink)/35 hover:text-(--ep-strong)"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-(--ep-muted) hover:text-(--ep-strong)"
           >
             <X size={13} />
           </button>
@@ -501,7 +501,7 @@ export default function LeadsPipeline({
       {visible.length === 0 ? (
         <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-16 text-center">
           <Mail size={26} className="text-(--ep-ink)/15 mx-auto mb-3" strokeWidth={1.5} />
-          <p className="text-sm text-(--ep-ink)/35">
+          <p className="text-sm text-(--ep-muted)">
             {leads.length === 0 ? t("Aucun lead capté pour l'instant.") : t("Aucun lead ne correspond.")}
           </p>
         </div>

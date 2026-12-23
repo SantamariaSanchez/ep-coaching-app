@@ -38,7 +38,7 @@ function Block({ block }: { block: MasterclassBlock }) {
       return (
         <div className="flex gap-2 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2.5 mb-2.5">
           <AlertTriangle size={13} className="text-amber-400 flex-shrink-0 mt-0.5" />
-          <p className="text-[12px] text-amber-300/90 leading-relaxed">{block.text}</p>
+          <p className="text-[12px] text-amber-300 leading-relaxed">{block.text}</p>
         </div>
       );
     default:
@@ -97,7 +97,7 @@ export default function MasterclassGuideView({
     <div>
       <div className="mb-6">
         <div className="flex items-center gap-2 mb-2">
-          <span className="inline-flex items-center gap-1 text-[11px] text-(--ep-ink)/40">
+          <span className="inline-flex items-center gap-1 text-[11px] text-(--ep-muted)">
             <Clock size={12} />
             {guide.estimatedMinutes}{" "}{t("min")}
           </span>
@@ -105,12 +105,12 @@ export default function MasterclassGuideView({
         <h1 className="text-2xl font-black uppercase tracking-tight text-(--ep-strong) leading-tight">
           {guide.title}
         </h1>
-        <p className="mt-2 text-[13px] text-(--ep-ink)/50 leading-relaxed">{guide.summary}</p>
+        <p className="mt-2 text-[13px] text-(--ep-muted) leading-relaxed">{guide.summary}</p>
 
         <div className="flex gap-2 bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl px-3.5 py-3 mt-4">
           <Target size={14} className="text-(--ep-accent) flex-shrink-0 mt-0.5" />
           <div>
-            <p className="text-[9.5px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">
               {t("Résultat à la fin")}
             </p>
             <p className="text-[12.5px] text-(--ep-ink)/75 leading-relaxed">{guide.finalOutcome}</p>
@@ -119,10 +119,10 @@ export default function MasterclassGuideView({
 
         <div className="mt-4">
           <div className="flex items-center justify-between mb-1.5">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
               {completed.size}/{total}{" "}{t("étapes faites")}
             </p>
-            <p className="text-[10px] font-bold text-(--ep-ink)/40">{percent}%</p>
+            <p className="text-[11px] font-bold text-(--ep-muted)">{percent}%</p>
           </div>
           <div className="h-1.5 bg-(--ep-s5) rounded-full overflow-hidden">
             <div
@@ -168,7 +168,7 @@ export default function MasterclassGuideView({
                 >
                   <p
                     className={`text-[13.5px] font-bold leading-snug ${
-                      isDone ? "text-(--ep-ink)/45 line-through" : "text-(--ep-strong)"
+                      isDone ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"
                     }`}
                   >
                     <span className="text-(--ep-accent)/70 mr-1.5">{index + 1}.</span>
@@ -176,7 +176,7 @@ export default function MasterclassGuideView({
                   </p>
                   <ChevronDown
                     size={14}
-                    className="text-(--ep-ink)/30 flex-shrink-0 mt-1"
+                    className="text-(--ep-muted) flex-shrink-0 mt-1"
                     style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.15s ease" }}
                   />
                 </button>
@@ -190,7 +190,7 @@ export default function MasterclassGuideView({
 
                   {step.deliverables && step.deliverables.length > 0 && (
                     <div className="mt-3 bg-(--ep-s5) border border-(--ep-line)/15 rounded-lg p-3">
-                      <p className="text-[9.5px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5">
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                         {t("À avoir en main à la fin de cette étape")}
                       </p>
                       <ul className="space-y-1">
@@ -207,9 +207,9 @@ export default function MasterclassGuideView({
                   <button
                     type="button"
                     onClick={() => toggle(index)}
-                    className={`mt-3.5 inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg border transition-colors ${
+                    className={`mt-3.5 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg border transition-colors ${
                       isDone
-                        ? "border-(--ep-line)/25 text-(--ep-ink)/40 hover:text-(--ep-strong)"
+                        ? "border-(--ep-line)/25 text-(--ep-muted) hover:text-(--ep-strong)"
                         : "border-(--ep-ok)/40 text-(--ep-ok) hover:bg-(--ep-ok)/10"
                     }`}
                   >

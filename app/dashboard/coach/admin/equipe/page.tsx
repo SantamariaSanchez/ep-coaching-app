@@ -95,8 +95,8 @@ export default async function TeamCockpitPage() {
 
   return (
     <div className="px-6 py-8 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref={founder ? "/dashboard/coach/plus" : "/dashboard/coach/mon-equipe"} label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors mb-6" />
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">{founder ? t("Administration") : t("Mon équipe")}</p>
+      <BackButton fallbackHref={founder ? "/dashboard/coach/plus" : "/dashboard/coach/mon-equipe"} label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">{founder ? t("Administration") : t("Mon équipe")}</p>
       <h1 className="sr-only">{t("Pilotage de l'équipe")}</h1>
       <div className="flex flex-wrap gap-2 mt-4">
         <Link href="/dashboard/coach/admin/equipe/messages" className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-on-accent) bg-(--ep-accent) rounded-lg px-3 py-2">
@@ -106,7 +106,7 @@ export default async function TeamCockpitPage() {
           <FolderOpen size={13} />{" "}{t("Documents partagés")}
         </Link>
       </div>
-      <p className="text-sm text-(--ep-ink)/45 mt-4 mb-6 leading-relaxed">
+      <p className="text-sm text-(--ep-muted) mt-4 mb-6 leading-relaxed">
         {t("Tout ce que fait l'équipe, en un seul endroit. Les accès se gèrent dans")}{" "}
         <Link href={founder ? "/dashboard/coach/admin/organisation" : "/dashboard/coach/mon-equipe"} className="text-(--ep-accent) font-bold">{founder ? t("Organisation") : t("Mon équipe")}</Link>.
       </p>
@@ -119,7 +119,7 @@ export default async function TeamCockpitPage() {
             {f.ok ? <CheckCircle2 size={15} style={{ color: "var(--ep-ok)", flexShrink: 0, marginTop: 1 }} /> : <CircleDashed size={15} style={{ color: "var(--ep-yellow)", flexShrink: 0, marginTop: 1 }} />}
             <span>
               <span style={{ display: "block", fontSize: 12.5, color: "var(--ep-ink)", fontWeight: 700 }}>{f.label}</span>
-              <span style={{ display: "block", fontSize: 11.5, color: f.ok ? "rgba(var(--ep-ink-rgb),0.45)" : "var(--ep-yellow)" }}>{f.who}</span>
+              <span style={{ display: "block", fontSize: 11.5, color: f.ok ? "var(--ep-muted)" : "var(--ep-yellow)" }}>{f.who}</span>
             </span>
           </div>
         ))}
@@ -130,7 +130,7 @@ export default async function TeamCockpitPage() {
         <section className="ep-card" style={{ padding: "16px 18px" }}>
           <p className="ep-label" style={{ margin: "0 0 10px" }}>{t("Pipeline commercial")}</p>
           <p style={{ fontSize: 22, fontWeight: 900, color: "var(--ep-ok)", margin: "0 0 2px" }}>{Math.round(cash).toLocaleString("fr-FR")} €</p>
-          <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "0 0 12px" }}>{t("encaissés ce mois,")}{" "}{closedThisMonth.length}{" "}{t("vente(s)")}</p>
+          <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "0 0 12px" }}>{t("encaissés ce mois,")}{" "}{closedThisMonth.length}{" "}{t("vente(s)")}</p>
           {stageCounts.map((s) => (
             <div key={s.value} style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, padding: "4px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
               <span style={{ color: s.color, fontWeight: 700 }}>{s.label}</span>
@@ -141,13 +141,13 @@ export default async function TeamCockpitPage() {
         <section className="ep-card" style={{ padding: "16px 18px" }}>
           <p className="ep-label" style={{ margin: "0 0 10px", display: "flex", alignItems: "center", gap: 6 }}><CalendarDays size={12} />{" "}{t("Rendez-vous du jour")}</p>
           {appointments.length === 0 ? (
-            <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>{t("Aucun rendez-vous aujourd'hui.")}</p>
+            <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>{t("Aucun rendez-vous aujourd'hui.")}</p>
           ) : (
             appointments.map((a) => (
               <div key={a.id} style={{ display: "flex", gap: 10, padding: "6px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)", fontSize: 12.5 }}>
                 <span style={{ fontWeight: 800, color: "var(--ep-accent)", minWidth: 42 }}>{new Date(a.due_at!).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" })}</span>
                 <span style={{ color: "var(--ep-ink)", flex: 1 }}>{a.title}</span>
-                <span style={{ color: "rgba(var(--ep-ink-rgb),0.45)" }}>{nameOf(a.staff_id)}</span>
+                <span style={{ color: "var(--ep-muted)" }}>{nameOf(a.staff_id)}</span>
               </div>
             ))
           )}
@@ -157,7 +157,7 @@ export default async function TeamCockpitPage() {
       <section className="ep-card" style={{ padding: "16px 18px" }}>
         <p className="ep-label" style={{ margin: "0 0 10px", display: "flex", alignItems: "center", gap: 6 }}><Users size={12} />{" "}{t("L'équipe (")}{active.length}{" "}{t("actif")}{active.length > 1 ? "s" : ""})</p>
         {members.length === 0 ? (
-          <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.45)", margin: 0 }}>
+          <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>
             {t("Personne pour l'instant. Envoie le lien d'un poste depuis Organisation pour recruter ta première personne.")}
           </p>
         ) : (
@@ -171,16 +171,16 @@ export default async function TeamCockpitPage() {
               <Link key={m.user_id} href={`/dashboard/coach/admin/equipe/${m.user_id}`} style={{ display: "block", padding: "10px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)", textDecoration: "none" }}>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline" }}>
                   <span style={{ fontSize: 13.5, fontWeight: 800, color: "var(--ep-ink)" }}>{m.full_name}</span>
-                  {unreadBySender[m.user_id] ? <span style={{ fontSize: 10.5, fontWeight: 800, color: "var(--ep-on-accent)", background: "var(--ep-accent)", borderRadius: 999, padding: "1px 7px" }}>{unreadBySender[m.user_id]}{" "}{t("message(s)")}</span> : null}
-                  <span style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{getRoleCard(m.role_key)?.role.title ?? m.role_key}</span>
-                  {m.status !== "actif" && <span style={{ fontSize: 10.5, color: "var(--ep-bad)", fontWeight: 700 }}>{m.status}</span>}
-                  {!signed && <span style={{ fontSize: 10.5, color: "var(--ep-yellow)", fontWeight: 700 }}>{t("contrat pas signé")}</span>}
-                  <span style={{ marginLeft: "auto", fontSize: 10.5, fontWeight: 700, color: reported ? "var(--ep-ok)" : "var(--ep-yellow)" }}>{reported ? t("Rapport envoyé") : t("Pas de rapport aujourd'hui")}</span>
+                  {unreadBySender[m.user_id] ? <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ep-on-accent)", background: "var(--ep-accent)", borderRadius: 999, padding: "1px 7px" }}>{unreadBySender[m.user_id]}{" "}{t("message(s)")}</span> : null}
+                  <span style={{ fontSize: 11.5, color: "var(--ep-muted)" }}>{getRoleCard(m.role_key)?.role.title ?? m.role_key}</span>
+                  {m.status !== "actif" && <span style={{ fontSize: 11, color: "var(--ep-bad)", fontWeight: 700 }}>{m.status}</span>}
+                  {!signed && <span style={{ fontSize: 11, color: "var(--ep-yellow)", fontWeight: 700 }}>{t("contrat pas signé")}</span>}
+                  <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 700, color: reported ? "var(--ep-ok)" : "var(--ep-yellow)" }}>{reported ? t("Rapport envoyé") : t("Pas de rapport aujourd'hui")}</span>
                 </div>
-                <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.55)", margin: "3px 0 0", lineHeight: 1.55 }}>
+                <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "3px 0 0", lineHeight: 1.55 }}>
                   {kpis.map((k) => `${k.label} : ${k.value}`).join(" · ")}
                   {urgent > 0 && <span style={{ color: "var(--ep-bad)", fontWeight: 700 }}> · {urgent}{" "}{t("action(s) urgente(s) en attente")}</span>}
-                  <ChevronRight size={12} style={{ display: "inline", marginLeft: 6, verticalAlign: "-2px", color: "rgba(var(--ep-ink-rgb),0.3)" }} />
+                  <ChevronRight size={12} style={{ display: "inline", marginLeft: 6, verticalAlign: "-2px", color: "var(--ep-muted)" }} />
                 </p>
               </Link>
             );

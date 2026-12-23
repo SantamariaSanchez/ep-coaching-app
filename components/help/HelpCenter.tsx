@@ -25,18 +25,18 @@ export default function HelpCenter({ space }: { space: HelpSpace }) {
     <div className="page-transition" style={{ padding: "22px 16px 110px", maxWidth: 720, margin: "0 auto" }}>
       <BackLink fallback={space === "staff" ? "/equipe" : `/dashboard/${space}/plus`} />
       <h1 className="sr-only">{t("Aide et tutoriels")}</h1>
-      <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 16px" }}>{t("Tout ce qu'il faut pour utiliser l'appli sans te poser de question.")}</p>
+      <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: "0 0 16px" }}>{t("Tout ce qu'il faut pour utiliser l'appli sans te poser de question.")}</p>
 
       <button type="button" onClick={restartTour} className="ep-card-hero" style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", marginBottom: 16, cursor: "pointer", textAlign: "left", color: "var(--ep-ink)" }}>
         <PlayCircle size={26} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
         <span>
           <span style={{ display: "block", fontSize: 15, fontWeight: 900 }}>{t("Découvrir l'appli en 1 minute")}</span>
-          <span style={{ display: "block", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.55)" }}>{t("La visite guidée, écran par écran")}</span>
+          <span style={{ display: "block", fontSize: 12, color: "var(--ep-muted)" }}>{t("La visite guidée, écran par écran")}</span>
         </span>
       </button>
 
       <div className="ep-card" style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", marginBottom: 12 }}>
-        <Search size={16} style={{ color: "rgba(var(--ep-ink-rgb),0.4)" }} />
+        <Search size={16} style={{ color: "var(--ep-muted)" }} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Chercher un tuto")} aria-label={t("Chercher un tuto")} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "var(--ep-ink)", fontSize: 14 }} />
       </div>
 
@@ -67,7 +67,7 @@ export default function HelpCenter({ space }: { space: HelpSpace }) {
             </div>
           );
         })}
-        {guides.length === 0 && <p style={{ padding: 16, fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.5)", margin: 0 }}>{t("Aucun tuto ne correspond.")}</p>}
+        {guides.length === 0 && <p style={{ padding: 16, fontSize: 13, color: "var(--ep-muted)", margin: 0 }}>{t("Aucun tuto ne correspond.")}</p>}
       </div>
     </div>
   );

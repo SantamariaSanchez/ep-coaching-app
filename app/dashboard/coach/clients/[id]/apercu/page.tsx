@@ -124,7 +124,7 @@ export default async function ClientPreviewPage({
     } else if (!intake) {
       notice = t("Fiche de départ pas encore remplie : il verra d'abord le questionnaire.");
       content = (
-        <div style={{ padding: "40px 20px", textAlign: "center", fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.55)" }}>
+        <div style={{ padding: "40px 20px", textAlign: "center", fontSize: 13, color: "var(--ep-muted)" }}>
           {t("Questionnaire de départ : objectifs, santé, disponibilités, photos.")}
         </div>
       );
@@ -189,7 +189,7 @@ export default async function ClientPreviewPage({
           <p className="ep-section-title" style={{ marginBottom: 4 }}>{isFree ? t("Training") : t("Entraînement")}</p>
           <h1 className="ep-h1">{t("Mon programme")}</h1>
           {program && (
-            <p style={{ marginTop: 6, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.35)", fontWeight: 500 }}>
+            <p style={{ marginTop: 6, fontSize: 12, color: "var(--ep-muted)", fontWeight: 500 }}>
               {program.name}
               {program.frequency ? ` · ${program.frequency}×/semaine` : ""}
               {program.type ? ` · ${program.type}` : ""}
@@ -207,9 +207,9 @@ export default async function ClientPreviewPage({
           />
         ) : (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 10, padding: "48px 16px" }}>
-            <Dumbbell size={22} style={{ color: "rgba(var(--ep-ink-rgb),0.25)" }} strokeWidth={1.5} />
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{t("Aucun programme disponible")}</p>
-            <p style={{ margin: 0, fontSize: 11.5, maxWidth: 320, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+            <Dumbbell size={22} style={{ color: "var(--ep-muted)" }} strokeWidth={1.5} />
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-muted)" }}>{t("Aucun programme disponible")}</p>
+            <p style={{ margin: 0, fontSize: 11.5, maxWidth: 320, lineHeight: 1.5, color: "var(--ep-muted)" }}>
               {isFree
                 ? t("Il voit la liste des programmes prêts à l'emploi et peut en créer un lui-même.")
                 : t("Ton coach prépare ton programme. En attendant, note une séance libre : tes charges sont gardées.")}
@@ -260,9 +260,9 @@ export default async function ClientPreviewPage({
       <div style={{ paddingBottom: 32 }}>
         {isFree && (
           <div className="px-6 pt-8">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">{t("Nutrition")}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">{t("Nutrition")}</p>
             <h1 className="text-3xl font-black uppercase tracking-tight">{t("Calculateur calorique")}</h1>
-            <p className="text-sm text-(--ep-ink)/45 mt-2 mb-4 leading-relaxed">
+            <p className="text-sm text-(--ep-muted) mt-2 mb-4 leading-relaxed">
               {t("En accès gratuit, il calcule lui-même ses besoins et gère ses propres plans. Ci-dessous, sa journée telle qu'il la voit.")}
             </p>
           </div>
@@ -314,7 +314,7 @@ export default async function ClientPreviewPage({
     content = (
       <div style={{ padding: "28px 16px 40px" }}>
         <div className="mb-6">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1 flex items-center gap-1.5">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1 flex items-center gap-1.5">
             <CalendarDays size={11} />{" "}{t("Organisation")}
           </p>
           <h1 className="text-3xl font-black uppercase tracking-tight">{t("Mon agenda")}</h1>

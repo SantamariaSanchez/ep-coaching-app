@@ -74,14 +74,14 @@ export default async function CoachsDirectoryPage() {
         />
       )}
       <div style={{ marginBottom: 24 }}>
-        <BackButton fallbackHref="/ressources" label="Retour" siteLabel="Retour au site" icon="arrow" className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 hover:text-(--ep-ink)/60 transition-colors mb-4" />
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+        <BackButton fallbackHref="/ressources" label="Retour" siteLabel="Retour au site" icon="arrow" className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors mb-4" />
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           EP Coaching
         </p>
         <h1 className="text-3xl font-black uppercase tracking-tight">
           {isDirectory ? "Trouve ton coach" : "Ton coach"}
         </h1>
-        <p className="mt-2 text-sm text-(--ep-ink)/45">
+        <p className="mt-2 text-sm text-(--ep-muted)">
           {isDirectory
             ? "Chaque coach a ses propres points forts. Filtre par ce qui compte pour toi (objectif, contrainte particulière) pour trouver le bon interlocuteur."
             : "Voilà qui t'accompagne, et sur quoi. Pas de plan recopié sur quelqu'un d'autre : ton suivi se construit sur ta situation, et tu comprends chaque choix qu'on fait."}
@@ -90,7 +90,7 @@ export default async function CoachsDirectoryPage() {
 
       {coaches.length === 0 ? (
         <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-16 text-center">
-          <p className="text-sm text-(--ep-ink)/35">Aucun coach disponible pour l&apos;instant.</p>
+          <p className="text-sm text-(--ep-muted)">Aucun coach disponible pour l&apos;instant.</p>
         </div>
       ) : (
         <CoachDirectoryExplorer coaches={coaches} />

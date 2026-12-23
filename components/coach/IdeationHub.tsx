@@ -141,7 +141,7 @@ export default function IdeationHub({
                 border: "none",
                 borderBottom: active ? "2px solid var(--ep-accent)" : "2px solid transparent",
                 background: active ? "rgba(var(--ep-accent-rgb),0.1)" : "transparent",
-                color: active ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.4)",
+                color: active ? "var(--ep-ink)" : "var(--ep-muted)",
               }}
             >
               <Icon size={13} />
@@ -191,9 +191,9 @@ function Count({ n, active }: { n: number; active: boolean }) {
   return (
     <span
       style={{
-        fontSize: 10, fontWeight: 700, padding: "1px 6px", borderRadius: 999,
+        fontSize: 11, fontWeight: 700, padding: "1px 6px", borderRadius: 999,
         background: active ? "rgba(var(--ep-accent-rgb),0.25)" : "rgba(var(--ep-ink-rgb),0.1)",
-        color: active ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.4)",
+        color: active ? "var(--ep-ink)" : "var(--ep-muted)",
       }}
     >
       {n}

@@ -96,14 +96,14 @@ export default function EngagementPanel({
         <div className="flex-1 min-w-0">
           <p className="text-sm font-bold text-(--ep-strong)">{t("Engagement")}</p>
           {engagement && progress ? (
-            <p className="text-[11px] text-(--ep-ink)/50 mt-0.5">
+            <p className="text-[11px] text-(--ep-muted) mt-0.5">
               {progress.status === "ended"
                 ? `${t("Terminé le")} ${fr(engagement.end_date)}`
                 : `${t("Mois")} ${progress.monthIndex} ${t("sur")} ${progress.months}, ${t("fin le")} ${fr(engagement.end_date)}`}
               {" · "}{t("appel bilan dès le")} {fr(reviewDate(engagement.end_date))}
             </p>
           ) : (
-            <p className="text-[11px] text-(--ep-ink)/50 mt-0.5">{t("Aucun engagement enregistré : renseigne la durée et la date de début.")}</p>
+            <p className="text-[11px] text-(--ep-muted) mt-0.5">{t("Aucun engagement enregistré : renseigne la durée et la date de début.")}</p>
           )}
         </div>
       </div>
@@ -113,7 +113,7 @@ export default function EngagementPanel({
       )}
 
       <div className="mt-3.5 pt-3.5 border-t border-(--ep-line)/15 grid grid-cols-2 gap-2">
-        <label className="block text-[10px] font-semibold uppercase tracking-wider text-(--ep-ink)/40">
+        <label className="block text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted)">
           {t("Durée (mois)")}
           <input
             type="number"
@@ -125,7 +125,7 @@ export default function EngagementPanel({
             className="mt-1 w-full bg-(--ep-shade)/30 border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-strong) focus:outline-none focus:border-(--ep-accent)/50"
           />
         </label>
-        <label className="block text-[10px] font-semibold uppercase tracking-wider text-(--ep-ink)/40">
+        <label className="block text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted)">
           {t("Date de début")}
           <input
             type="date"
@@ -134,7 +134,7 @@ export default function EngagementPanel({
             className="mt-1 w-full bg-(--ep-shade)/30 border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-strong) focus:outline-none focus:border-(--ep-accent)/50"
           />
         </label>
-        <label className="block col-span-2 text-[10px] font-semibold uppercase tracking-wider text-(--ep-ink)/40">
+        <label className="block col-span-2 text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted)">
           {t("Suite décidée")}
           <Select
             value={renewal}
@@ -148,7 +148,7 @@ export default function EngagementPanel({
           </Select>
         </label>
       </div>
-      <p className="mt-1.5 text-[10.5px] text-(--ep-ink)/40">{t("Fin calculée")} : {fr(end)}</p>
+      <p className="mt-1.5 text-[11px] text-(--ep-muted)">{t("Fin calculée")} : {fr(end)}</p>
       <div className="mt-2 flex items-center gap-2">
         <button
           onClick={save}
@@ -157,12 +157,12 @@ export default function EngagementPanel({
         >
           {isPending ? "..." : t("Enregistrer l'engagement")}
         </button>
-        {saved && <span className="text-[11px] text-(--ep-ink)/50">{t("Enregistré")}</span>}
+        {saved && <span className="text-[11px] text-(--ep-muted)">{t("Enregistré")}</span>}
       </div>
       {error && <p className="text-[11px] text-(--ep-accent) mt-2">{t(error)}</p>}
 
       <details className="mt-3.5 pt-3.5 border-t border-(--ep-line)/15">
-        <summary className="cursor-pointer text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40">{t("Plan de phases conseillé")}</summary>
+        <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Plan de phases conseillé")}</summary>
         <ul className="mt-2 space-y-1">
           {plan.map((b) => (
             <li key={`${b.kind}-${b.startWeek}`} className="text-[11px] text-(--ep-ink)/60">
@@ -174,7 +174,7 @@ export default function EngagementPanel({
 
       {engagement && (
         <div className="mt-3.5 pt-3.5 border-t border-(--ep-line)/15">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-2">{t("Message de renouvellement (modèle à relire)")}</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Message de renouvellement (modèle à relire)")}</p>
           <textarea
             readOnly
             value={message}
@@ -186,7 +186,7 @@ export default function EngagementPanel({
               <Copy size={12} />
               {copied ? t("Copié") : t("Copier le message")}
             </button>
-            <Link href={`/dashboard/coach/messages/${clientId}`} className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/50 hover:text-(--ep-ink)/80">
+            <Link href={`/dashboard/coach/messages/${clientId}`} className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/80">
               <MessageSquare size={12} />
               {t("Ouvrir la conversation")}
             </Link>

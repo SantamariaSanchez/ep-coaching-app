@@ -106,7 +106,7 @@ export default function CoachOnboardingFlow({
           <h1 className="ep-h1" style={{ marginBottom: 10 }}>
             {t("Bienvenue")}{fullName ? `, ${fullName.split(" ")[0]}` : ""}
           </h1>
-          <p style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.6, maxWidth: 440, margin: "0 auto" }}>
+          <p style={{ fontSize: 13.5, color: "var(--ep-muted)", lineHeight: 1.6, maxWidth: 440, margin: "0 auto" }}>
             {t("Abonnement actif. 3 minutes pour ta fiche et ton lien d'invitation.")}
           </p>
         </div>
@@ -133,7 +133,7 @@ export default function CoachOnboardingFlow({
             title={t("Ton activité")}
             subtitle={t("Sert à personnaliser automatiquement les prompts de contenu dans Studio créatif à TA situation, pas rester générique.")}
           />
-          <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.4)", lineHeight: 1.6, margin: "0 0 14px" }}>
+          <p style={{ fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.6, margin: "0 0 14px" }}>
             {t("Pressé ? Remplis juste « Proposition de valeur » et « Segments de clientèle ».")}
           </p>
           <BusinessCanvasEditor canvas={canvas} />
@@ -164,7 +164,7 @@ export default function CoachOnboardingFlow({
             onClick={back}
             style={{
               display: "flex", alignItems: "center", gap: 4,
-              fontSize: 11.5, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.4)",
+              fontSize: 11.5, fontWeight: 700, color: "var(--ep-muted)",
               background: "none", border: "none", cursor: "pointer",
             }}
           >
@@ -177,7 +177,7 @@ export default function CoachOnboardingFlow({
           <button
             type="button"
             onClick={() => setStepIndex(STEPS.length - 1)}
-            style={{ fontSize: 11.5, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.5)", background: "none", border: "none", cursor: "pointer", padding: "10px 6px", marginLeft: "auto", marginRight: 10 }}
+            style={{ fontSize: 11.5, fontWeight: 700, color: "var(--ep-muted)", background: "none", border: "none", cursor: "pointer", padding: "10px 6px", marginLeft: "auto", marginRight: 10 }}
           >
             {t("Passer, inviter mon premier client")}
           </button>
@@ -204,7 +204,7 @@ function StepHeader({ icon: Icon, title, subtitle }: { icon: React.ElementType; 
         <Icon size={16} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
         <h2 className="ep-h2" style={{ margin: 0 }}>{title}</h2>
       </div>
-      <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.4)", margin: "4px 0 0 26px" }}>{subtitle}</p>
+      <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "4px 0 0 26px" }}>{subtitle}</p>
     </div>
   );
 }

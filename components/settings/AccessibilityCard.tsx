@@ -35,7 +35,7 @@ export default function AccessibilityCard({ className = "mt-8" }: { className?: 
 
   return (
     <div className={className}>
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         {t("Confort de lecture")}
       </p>
       <h2 className="text-xl font-black uppercase tracking-tight mb-4">{t("Accessibilité")}</h2>
@@ -45,7 +45,7 @@ export default function AccessibilityCard({ className = "mt-8" }: { className?: 
             <Type size={18} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>{t("Taille du texte")}</p>
-              <p style={{ margin: "2px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+              <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
                 {t("Agrandit tout l'affichage (textes, boutons, icônes) sur cet appareil.")}
               </p>
             </div>
@@ -69,7 +69,7 @@ export default function AccessibilityCard({ className = "mt-8" }: { className?: 
                   }}
                 >
                   <span style={{ display: "block", fontSize: 12.5, fontWeight: 800 }}>{t(opt.label)}</span>
-                  <span style={{ display: "block", fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.45)", marginTop: 2 }}>{t(opt.hint)}</span>
+                  <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)", marginTop: 2 }}>{t(opt.hint)}</span>
                 </button>
               );
             })}
@@ -79,10 +79,10 @@ export default function AccessibilityCard({ className = "mt-8" }: { className?: 
         <div style={{ height: 1, background: "rgba(var(--ep-ink-rgb),0.06)" }} />
 
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <Sparkles size={18} style={{ color: settings.reduceMotion ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.4)", flexShrink: 0 }} />
+          <Sparkles size={18} style={{ color: settings.reduceMotion ? "var(--ep-ok)" : "var(--ep-muted)", flexShrink: 0 }} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>{t("Réduire les animations")}</p>
-            <p style={{ margin: "2px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+            <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
               {t("Retire les glissements, zooms et le grain animé. Les fondus restent pour signaler les changements.")}
             </p>
           </div>
@@ -104,7 +104,7 @@ export default function AccessibilityCard({ className = "mt-8" }: { className?: 
           </button>
         </div>
 
-        <p style={{ margin: 0, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.35)", lineHeight: 1.5 }}>
+        <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.5 }}>
           {t("Ces réglages sont propres à cet appareil. Si ton téléphone demande déjà moins d'animations, l'appli le respecte automatiquement.")}
         </p>
       </div>

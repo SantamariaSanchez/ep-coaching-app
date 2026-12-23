@@ -51,12 +51,12 @@ export default function PreferencesCard({
 
   return (
     <div className="mt-8">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1 flex items-center gap-1.5">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1 flex items-center gap-1.5">
         <SlidersHorizontal size={12} />{" "}{t("Ton profil")}
       </p>
       <h2 className="text-xl font-black uppercase tracking-tight mb-4">{t("Personnalisation")}</h2>
       <div className="ep-card" style={{ padding: "16px 20px" }}>
-        <p style={{ margin: "0 0 16px", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)", lineHeight: 1.5 }}>
+        <p style={{ margin: "0 0 16px", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.5 }}>
           {t("Tes réponses de bienvenue, modifiables à tout moment. Elles règlent ton tableau de bord et tes messages.")}
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -68,7 +68,7 @@ export default function PreferencesCard({
               }}>
                 {t(question.title)}
                 {savedKey === question.key && (
-                  <span style={{ color: "var(--ep-ok)", fontWeight: 700, fontSize: 10.5, display: "inline-flex", alignItems: "center", gap: 3 }}>
+                  <span style={{ color: "var(--ep-ok)", fontWeight: 700, fontSize: 11, display: "inline-flex", alignItems: "center", gap: 3 }}>
                     <Check size={11} />{" "}{t("Enregistré")}
                   </span>
                 )}
@@ -90,7 +90,7 @@ export default function PreferencesCard({
                         cursor: "pointer",
                         border: active ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
                         background: active ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-shade-rgb),0.25)",
-                        color: active ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.55)",
+                        color: active ? "var(--ep-ink)" : "var(--ep-muted)",
                         transition: "background 0.15s ease, border-color 0.15s ease",
                       }}
                     >

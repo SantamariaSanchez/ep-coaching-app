@@ -55,15 +55,15 @@ export default function NutritionModeSelector({ activeMode, onChange, changing =
             className={`flex-1 flex flex-col items-center gap-1.5 px-3 py-2.5 rounded-xl border transition-all ${
               isActive
                 ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-ink)/30"
+                : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-muted)"
             } ${onChange && !isActive ? "hover:border-(--ep-accent)/30 hover:text-(--ep-ink)/60 cursor-pointer disabled:opacity-40" : ""}`}
           >
             <Icon size={16} strokeWidth={isActive ? 2.5 : 1.8} />
-            <span className="text-[9px] font-black uppercase tracking-widest leading-none">
+            <span className="text-[11px] font-black uppercase tracking-widest leading-none">
               {label}
             </span>
             {isActive && (
-              <span className="text-[8px] text-(--ep-accent)/70 text-center leading-tight hidden sm:block">
+              <span className="text-[11px] text-(--ep-accent)/70 text-center leading-tight hidden sm:block">
                 {description}
               </span>
             )}

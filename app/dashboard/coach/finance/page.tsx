@@ -33,7 +33,7 @@ function StatCard({ label, value, sub, color = "var(--ep-ink)" }: { label: strin
     <div className="ep-card" style={{ padding: "14px 16px" }}>
       <p className="ep-label" style={{ marginBottom: 4 }}>{label}</p>
       <p style={{ fontSize: 20, fontWeight: 900, color, margin: 0 }}>{value}</p>
-      {sub && <p style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.35)", margin: "3px 0 0" }}>{sub}</p>}
+      {sub && <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "3px 0 0" }}>{sub}</p>}
     </div>
   );
 }
@@ -101,7 +101,7 @@ export default async function CoachFinancePage() {
   const activationsLastMonth = (activationEvents ?? []).filter((e) => (e.created_at as string).startsWith(lastMonthPrefix)).length;
   const activationsDelta = activationsThisMonth - activationsLastMonth;
   const TrendIcon = activationsDelta > 0 ? ArrowUp : activationsDelta < 0 ? ArrowDown : Minus;
-  const trendColor = activationsDelta > 0 ? "var(--ep-ok)" : activationsDelta < 0 ? "var(--ep-orange)" : "rgba(var(--ep-ink-rgb),0.35)";
+  const trendColor = activationsDelta > 0 ? "var(--ep-ok)" : activationsDelta < 0 ? "var(--ep-orange)" : "var(--ep-muted)";
 
   // Nouveau : un essai qui va expirer est un signal d'action (relancer avant
   // le churn), pas juste une statistique — rien ne le mettait en évidence
@@ -116,7 +116,7 @@ export default async function CoachFinancePage() {
 
   return (
     <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/plus" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors mb-6" />
+      <BackButton fallbackHref="/dashboard/coach/plus" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
 
       <h1 className="sr-only">{t("Finance")}</h1>
 
@@ -144,7 +144,7 @@ export default async function CoachFinancePage() {
           relancer un coach avant qu'il churn, pas après. */}
       {expiringTrials.length > 0 && (
         <section className="mb-6">
-          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-amber-400/80 mb-3">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-amber-400 mb-3">
             <Crown size={12} />{" "}{t("Essais qui expirent bientôt")}
           </p>
           <div className="space-y-2">
@@ -157,10 +157,10 @@ export default async function CoachFinancePage() {
               >
                 <div style={{ minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>{coach.full_name ?? t("Sans nom")}</p>
-                  <p style={{ margin: "2px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)" }}>{coach.email}</p>
+                  <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>{coach.email}</p>
                 </div>
                 <span style={{
-                  fontSize: 10.5, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em",
+                  fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em",
                   color: daysLeft <= 2 ? "var(--ep-accent)" : "var(--ep-yellow)",
                   border: `1px solid ${withAlpha(daysLeft <= 2 ? "var(--ep-accent)" : "var(--ep-yellow)", "55")}`, borderRadius: 999, padding: "3px 9px",
                   flexShrink: 0,
@@ -176,16 +176,16 @@ export default async function CoachFinancePage() {
       {/* Coachs tiers */}
       <section className="mb-6">
         <div className="flex items-center justify-between mb-3">
-          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
             <Crown size={12} className="text-(--ep-accent)" />{" "}{t("Abonnements plateforme (coachs tiers)")}
           </p>
-          <Link href="/dashboard/coach/admin" className="text-[10px] font-bold text-(--ep-accent) hover:text-(--ep-accent-hi)">
+          <Link href="/dashboard/coach/admin" className="text-[11px] font-bold text-(--ep-accent) hover:text-(--ep-accent-hi)">
             {t("Gérer →")}
           </Link>
         </div>
         <div className="ep-card" style={{ padding: "14px 16px" }}>
           {coaches.length === 0 ? (
-            <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.35)" }}>{t("Aucun coach tiers inscrit pour l'instant.")}</p>
+            <p style={{ fontSize: 12.5, color: "var(--ep-muted)" }}>{t("Aucun coach tiers inscrit pour l'instant.")}</p>
           ) : (
             <div className="grid grid-cols-3 gap-3">
               <div>
@@ -202,7 +202,7 @@ export default async function CoachFinancePage() {
               </div>
             </div>
           )}
-          <p style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.3)", marginTop: 10 }}>
+          <p style={{ fontSize: 11, color: "var(--ep-muted)", marginTop: 10 }}>
             {COACH_PLATFORM_PLANS.map((p) => p.priceLabel).join(" · ")}
           </p>
         </div>
@@ -210,12 +210,12 @@ export default async function CoachFinancePage() {
 
       {/* Clients directs */}
       <section className="mb-6">
-        <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
           <Users size={12} className="text-(--ep-accent)" />{" "}{t("Abonnements clients (paiement direct)")}
         </p>
         <div className="ep-card" style={{ padding: "14px 16px" }}>
           {activeClients.length === 0 ? (
-            <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.35)" }}>{t("Aucun client payant pour l'instant.")}</p>
+            <p style={{ fontSize: 12.5, color: "var(--ep-muted)" }}>{t("Aucun client payant pour l'instant.")}</p>
           ) : (
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -228,7 +228,7 @@ export default async function CoachFinancePage() {
               </div>
             </div>
           )}
-          <p style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.3)", marginTop: 10 }}>
+          <p style={{ fontSize: 11, color: "var(--ep-muted)", marginTop: 10 }}>
             {ACTIVE_SUBSCRIPTION_PLANS.map((p) => p.priceLabel).join(" · ")}
           </p>
         </div>
@@ -236,25 +236,25 @@ export default async function CoachFinancePage() {
 
       {/* Historique */}
       <section>
-        <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
           <History size={12} className="text-(--ep-accent)" />{" "}{t("Historique récent")}
         </p>
         {!recentEvents || recentEvents.length === 0 ? (
-          <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.3)" }}>{t("Aucun changement de statut pour l'instant.")}</p>
+          <p style={{ fontSize: 12.5, color: "var(--ep-muted)" }}>{t("Aucun changement de statut pour l'instant.")}</p>
         ) : (
           <div className="space-y-2">
             {recentEvents.map((e) => (
               <div key={e.id} className="ep-card" style={{ padding: "10px 14px", display: "flex", alignItems: "center", gap: 10 }}>
-                <TrendingUp size={13} style={{ color: e.status === "active" ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }} />
+                <TrendingUp size={13} style={{ color: e.status === "active" ? "var(--ep-ok)" : "var(--ep-muted)", flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ fontSize: 12, color: "var(--ep-ink)", margin: 0 }}>
                     <strong>{nameById.get(e.client_id) ?? t("Client")}</strong>{" "}
                     {e.status === "active" ? t("activé") : e.status === "canceled" ? t("résilié") : t("repassé gratuit")}
                     {e.plan ? ` · ${e.plan}` : ""}
                   </p>
-                  {e.note && <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)", margin: "2px 0 0" }}>{e.note}</p>}
+                  {e.note && <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "2px 0 0" }}>{e.note}</p>}
                 </div>
-                <span style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.25)", flexShrink: 0 }}>
+                <span style={{ fontSize: 11, color: "var(--ep-muted)", flexShrink: 0 }}>
                   {formatDate(e.created_at)}
                 </span>
               </div>
@@ -263,7 +263,7 @@ export default async function CoachFinancePage() {
         )}
       </section>
 
-      <p style={{ fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.2)", marginTop: 20, display: "flex", alignItems: "center", gap: 4 }}>
+      <p style={{ fontSize: 11, color: "var(--ep-muted)", marginTop: 20, display: "flex", alignItems: "center", gap: 4 }}>
         <ExternalLink size={10} />{" "}{t("Détail complet des paiements sur le")}{" "}
         <a href="https://dashboard.stripe.com" target="_blank" rel="noopener noreferrer" style={{ color: "var(--ep-accent)" }}>
           {t("dashboard Stripe")}

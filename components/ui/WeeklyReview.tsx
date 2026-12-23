@@ -29,7 +29,7 @@ function ScoreRing({ score }: { score: number | null }) {
   const circumference = 2 * Math.PI * radius;
   const value = score ?? 0;
   const offset = circumference * (1 - value / 100);
-  const color = score != null ? scoreColor(value) : "rgba(var(--ep-ink-rgb),0.2)";
+  const color = score != null ? scoreColor(value) : "var(--ep-muted)";
   return (
     <div style={{ position: "relative", width: 72, height: 72, flexShrink: 0 }}>
       <svg width={72} height={72} style={{ transform: "rotate(-90deg)" }} aria-hidden>
@@ -48,7 +48,7 @@ function ScoreRing({ score }: { score: number | null }) {
         }}
       >
         <span style={{ fontSize: 17, fontWeight: 900, color: "var(--ep-ink)" }}>{score != null ? score : "?"}</span>
-        <span style={{ fontSize: 8, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.35)", marginTop: 2 }}>SCORE</span>
+        <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", marginTop: 2 }}>SCORE</span>
       </div>
     </div>
   );
@@ -70,7 +70,7 @@ function Tile({
   const valueColor = tone === "good" ? "var(--ep-ok)" : tone === "warn" ? "var(--ep-warn)" : "var(--ep-ink)";
   return (
     <div className="ep-card" style={{ padding: "12px 14px", minWidth: 0 }}>
-      <p className="ep-label" style={{ margin: "0 0 6px", display: "flex", alignItems: "center", gap: 5, fontSize: 9 }}>
+      <p className="ep-label" style={{ margin: "0 0 6px", display: "flex", alignItems: "center", gap: 5, fontSize: 11 }}>
         <Icon size={11} style={{ color: "rgba(var(--ep-accent-rgb),0.6)", flexShrink: 0 }} />
         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>
       </p>
@@ -78,7 +78,7 @@ function Tile({
         {value}
       </p>
       {sub && (
-        <p style={{ margin: "4px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.38)", lineHeight: 1.35, overflowWrap: "anywhere" }}>
+        <p style={{ margin: "4px 0 0", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.35, overflowWrap: "anywhere" }}>
           {sub}
         </p>
       )}
@@ -129,7 +129,7 @@ export default function WeeklyReview({
             <p style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "var(--ep-ink)", lineHeight: 1.3 }}>
               {formatWeekRange(d.weekStart)}
             </p>
-            <p style={{ margin: "4px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)", lineHeight: 1.4 }}>
+            <p style={{ margin: "4px 0 0", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.4 }}>
               {d.avgHabit != null
                 ? `Score d'habitudes moyen sur ${d.isCurrentWeek ? "les jours écoulés" : "la semaine"}`
                 : d.isCurrentWeek && days === 1
@@ -241,7 +241,7 @@ export default function WeeklyReview({
 
       {/* Score d'habitudes jour par jour, du lundi au dimanche */}
       <div className="ep-card" style={{ padding: "14px 18px" }}>
-        <p className="ep-label" style={{ margin: "0 0 10px", fontSize: 9 }}>Score d&apos;habitudes, jour par jour</p>
+        <p className="ep-label" style={{ margin: "0 0 10px", fontSize: 11 }}>Score d&apos;habitudes, jour par jour</p>
         <div className="flex items-end gap-2" style={{ height: 64 }}>
           {d.habitDays.map((p, i) => {
             const future = p.date > today;
@@ -262,7 +262,7 @@ export default function WeeklyReview({
                     }}
                   />
                 </div>
-                <span style={{ fontSize: 9, fontWeight: isToday ? 900 : 700, color: isToday ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.35)" }}>
+                <span style={{ fontSize: 11, fontWeight: isToday ? 900 : 700, color: isToday ? "var(--ep-accent)" : "var(--ep-muted)" }}>
                   {DOW_SHORT[i]}
                 </span>
               </div>

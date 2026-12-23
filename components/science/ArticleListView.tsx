@@ -11,7 +11,7 @@ import type { UpdateArticleInput } from "@/app/dashboard/client/science/actions"
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
 
 interface Props {
   articles: ScienceArticle[];
@@ -65,14 +65,14 @@ export default function ArticleListView({ articles: initial, isCoach, emptyLabel
       {isCoach && needsReview.length > 0 && (
         <div className="bg-amber-500/10 border border-amber-500/25 rounded-xl px-4 py-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <p className="flex items-center gap-2 text-[11.5px] text-amber-300/90 leading-snug">
+            <p className="flex items-center gap-2 text-[11.5px] text-amber-300 leading-snug">
               <AlertTriangle size={14} className="flex-shrink-0" />
               {needsReview.length}{" "}{tr("article")}{needsReview.length > 1 ? "s" : ""}{" "}{tr("importé")}{needsReview.length > 1 ? "s" : ""}{" "}
               {tr("automatiquement sans résumé FR, juste un titre anglais et un lien pour l'instant.")}
             </p>
             <button
               onClick={() => setShowNeedsReview((v) => !v)}
-              className="flex-shrink-0 text-[10px] font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors"
+              className="flex-shrink-0 text-[11px] font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors"
             >
               {showNeedsReview ? tr("Masquer") : tr("Voir la liste")}
             </button>
@@ -81,7 +81,7 @@ export default function ArticleListView({ articles: initial, isCoach, emptyLabel
             <div className="mt-3 pt-3 border-t border-amber-500/15 space-y-1">
               {needsReview.map((a) => (
                 <p key={a.id} className="text-xs text-(--ep-ink)/60 truncate">
-                  {a.title} <span className="text-(--ep-ink)/25">· {a.topic}</span>
+                  {a.title} <span className="text-(--ep-muted)">· {a.topic}</span>
                 </p>
               ))}
             </div>
@@ -95,7 +95,7 @@ export default function ArticleListView({ articles: initial, isCoach, emptyLabel
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-ink)/25" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-muted)" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -119,8 +119,8 @@ export default function ArticleListView({ articles: initial, isCoach, emptyLabel
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         <button
           onClick={() => setActiveTopic(null)}
-          className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-            activeTopic === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+          className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+            activeTopic === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
           }`}
         >
           {tr("Tout (")}{articles.length})
@@ -129,8 +129,8 @@ export default function ArticleListView({ articles: initial, isCoach, emptyLabel
           <button
             key={t}
             onClick={() => setActiveTopic(t)}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-              activeTopic === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+              activeTopic === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
             }`}
           >
             {t} ({topicCounts[t]})
@@ -179,7 +179,7 @@ export default function ArticleListView({ articles: initial, isCoach, emptyLabel
           />
         ))}
         {filtered.length === 0 && (
-          <p className="text-xs text-(--ep-ink)/25 italic text-center py-10">{emptyLabel}</p>
+          <p className="text-xs text-(--ep-muted) italic text-center py-10">{emptyLabel}</p>
         )}
       </div>
     </div>

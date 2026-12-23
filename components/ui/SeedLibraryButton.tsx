@@ -28,13 +28,13 @@ export default function SeedLibraryButton({
       <button
         onClick={handleClick}
         disabled={loading}
-        className="inline-flex items-center gap-1.5 px-3 py-2 text-[10px] font-bold uppercase tracking-widest border border-(--ep-line)/30 text-(--ep-ink)/50 hover:text-(--ep-ink)/80 hover:border-(--ep-line)/60 rounded-lg transition-colors disabled:opacity-50"
+        className="inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-bold uppercase tracking-widest border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-ink)/80 hover:border-(--ep-line)/60 rounded-lg transition-colors disabled:opacity-50"
       >
         <DatabaseZap size={12} />
         {loading ? t("Import en cours…") : label}
       </button>
       {result && !result.error && (
-        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-green-400">
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-green-400">
           <CheckCircle2 size={12} />
           {(result.inserted ?? 0) === 0 && (result.updated ?? 0) === 0
             ? t("Déjà à jour")
@@ -46,7 +46,7 @@ export default function SeedLibraryButton({
                 .join(" · ")}
         </span>
       )}
-      {result?.error && <span className="text-[10px] font-semibold text-red-400">{result.error}</span>}
+      {result?.error && <span className="text-[11px] font-semibold text-red-400">{result.error}</span>}
     </div>
   );
 }

@@ -35,7 +35,7 @@ export default async function ClientCoachPostsPage() {
       {posts.length === 0 ? (
         <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl p-10 text-center">
           <MessageSquareText size={28} className="text-(--ep-ink)/15 mx-auto mb-3" strokeWidth={1.5} />
-          <p className="text-sm text-(--ep-ink)/40">{t("Aucune publication pour l'instant.")}</p>
+          <p className="text-sm text-(--ep-muted)">{t("Aucune publication pour l'instant.")}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -44,12 +44,12 @@ export default async function ClientCoachPostsPage() {
               <div className="flex items-start gap-2 mb-1">
                 <p className="text-base font-black text-(--ep-strong) flex-1">{post.title}</p>
                 {!viewedIds.has(post.id) && (
-                  <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-accent)/15 border border-(--ep-accent)/40 text-(--ep-accent) flex-shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-accent)/15 border border-(--ep-accent)/40 text-(--ep-accent) flex-shrink-0">
                     <Sparkles size={9} />{" "}{t("Nouveau")}
                   </span>
                 )}
               </div>
-              <p className="text-[10px] text-(--ep-ink)/30 mb-3">{formatDate(post.created_at)}</p>
+              <p className="text-[11px] text-(--ep-muted) mb-3">{formatDate(post.created_at)}</p>
               <p className="text-sm text-(--ep-ink)/65 leading-relaxed whitespace-pre-wrap">{post.content}</p>
             </div>
           ))}

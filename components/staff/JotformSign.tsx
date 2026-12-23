@@ -30,7 +30,7 @@ export default function JotformSign({ url, waiting, expectedName }: { url: strin
       <div className="ep-card-hero" style={{ padding: "22px 18px", textAlign: "center" }}>
         <Loader2 size={22} className="animate-spin" style={{ color: "var(--ep-accent)", margin: "0 auto 10px" }} />
         <p style={{ fontSize: 15, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 6px" }}>{tr("Signature reçue, on la vérifie")}</p>
-        <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.55)", margin: 0, lineHeight: 1.6 }}>
+        <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0, lineHeight: 1.6 }}>
           {tries >= 40
             ? tr("La confirmation prend plus de temps que prévu. Recharge la page dans une minute, ou préviens Santamaria dans l'onglet Équipe.")
             : tr("Ton espace s'ouvre tout seul dans quelques secondes. Une copie signée arrive aussi par email.")}
@@ -55,7 +55,7 @@ export default function JotformSign({ url, waiting, expectedName }: { url: strin
           <ContractSignForm expectedName={expectedName} />
         </div>
       ) : (
-        <button type="button" onClick={() => setFallback(true)} style={{ display: "block", margin: "12px auto 0", background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.45)", fontSize: 11.5, textDecoration: "underline", cursor: "pointer" }}>
+        <button type="button" onClick={() => setFallback(true)} style={{ display: "block", margin: "12px auto 0", background: "none", border: "none", color: "var(--ep-muted)", fontSize: 11.5, textDecoration: "underline", cursor: "pointer" }}>
           {tr("JotForm ne s'ouvre pas ? Signer directement ici")}
         </button>
       )}

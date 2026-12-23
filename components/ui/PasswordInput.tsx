@@ -25,7 +25,7 @@ export default function PasswordInput({
         {...props}
         type={visible ? "text" : "password"}
         className={className}
-        style={{ ...inputStyle, paddingRight: 40 }}
+        style={{ ...inputStyle, paddingRight: 48 }}
       />
       <button
         type="button"
@@ -34,19 +34,22 @@ export default function PasswordInput({
         aria-label={visible ? t("Masquer le mot de passe") : t("Afficher le mot de passe")}
         style={{
           position: "absolute",
-          right: 8,
+          right: 2,
           top: "50%",
           transform: "translateY(-50%)",
           background: "none",
           border: "none",
-          padding: 6,
-          color: "rgba(var(--ep-ink-rgb),0.35)",
+          width: 44,
+          height: 44,
+          justifyContent: "center",
+          padding: 0,
+          color: "var(--ep-muted)",
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
         }}
       >
-        {visible ? <EyeOff size={16} /> : <Eye size={16} />}
+        {visible ? <EyeOff size={18} /> : <Eye size={18} />}
       </button>
     </div>
   );

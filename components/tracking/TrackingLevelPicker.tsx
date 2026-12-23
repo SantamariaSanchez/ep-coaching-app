@@ -38,7 +38,7 @@ export default function TrackingLevelPicker({
 
   return (
     <div className="ep-card" style={{ padding: compact ? "12px 12px 10px" : "14px 14px 12px", opacity: pending ? 0.7 : 1 }}>
-      <p style={{ margin: "0 0 8px", fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.5)" }}>
+      <p style={{ margin: "0 0 8px", fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
         {t("Niveau de suivi")}
       </p>
       <div role="radiogroup" aria-label={t("Niveau de suivi")} style={{ display: "flex", gap: 6 }}>
@@ -57,7 +57,7 @@ export default function TrackingLevelPicker({
         ))}
       </div>
       <p style={{ margin: "8px 0 0", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.45 }}>{t(TRACKING_LEVEL_HINT[level])}</p>
-      <p style={{ margin: "4px 0 0", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)", lineHeight: 1.45 }}>
+      <p style={{ margin: "4px 0 0", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.45 }}>
         {source === "auto" ? t("Choisi pour toi d'après ton profil.") : source === "coach" ? t("Fixé par ton coach.") : t("Choisi par toi.")}
         {source !== "auto" && (
           <>
@@ -78,7 +78,7 @@ export default function TrackingLevelPicker({
       )}
       {(reasons.length > 0 || (summary && summary.length > 0)) && (
         <details style={{ marginTop: 8 }}>
-          <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 800, color: "rgba(var(--ep-ink-rgb),0.55)", minHeight: 32, display: "flex", alignItems: "center" }}>
+          <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 800, color: "var(--ep-muted)", minHeight: 32, display: "flex", alignItems: "center" }}>
             {t("Pourquoi ce niveau, et ce qui est suivi")}
           </summary>
           <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 12, lineHeight: 1.55, color: "rgba(var(--ep-ink-rgb),0.65)" }}>

@@ -133,7 +133,7 @@ function InfoRow({
   const t = useT();
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
+      <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
         {label}
       </span>
       <span className="text-sm text-(--ep-strong) font-medium">{value || t("Non renseigné")}</span>
@@ -179,14 +179,14 @@ function IntakeWaitingState({
         {!isClientSubscribed ? (
           <>
             <p className="text-sm font-black text-(--ep-strong) mb-1.5">{t("Coaching pas encore activé")}</p>
-            <p className="text-xs text-(--ep-ink)/45 leading-relaxed max-w-xs">
+            <p className="text-xs text-(--ep-muted) leading-relaxed max-w-xs">
               {t("Active le coaching payant de")}{" "}{clientFirstName}{" "}{t("depuis l'onglet Profil pour débloquer son questionnaire d'onboarding. Il remplira alors sa fiche lui-même, en autonomie.")}
             </p>
           </>
         ) : (
           <>
             <p className="text-sm font-black text-(--ep-strong) mb-1.5">{t("En attente de")}{" "}{clientFirstName}</p>
-            <p className="text-xs text-(--ep-ink)/45 leading-relaxed max-w-xs mb-4">
+            <p className="text-xs text-(--ep-muted) leading-relaxed max-w-xs mb-4">
               {t("Questionnaire pas encore rempli : la fiche se complète toute seule ensuite.")}
             </p>
             <button
@@ -517,14 +517,14 @@ export default function ClientProfileTabs({
             className={`relative flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border text-center transition-colors ${
               activeTab === key
                 ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-ink)/45 hover:border-(--ep-line)/40 hover:text-(--ep-ink)/70"
+                : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-muted) hover:border-(--ep-line)/40 hover:text-(--ep-ink)/70"
             }`}
           >
             <Icon size={17} strokeWidth={activeTab === key ? 2.2 : 1.7} />
-            <span className="text-[9px] font-bold uppercase tracking-wider leading-tight">{label}</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider leading-tight">{label}</span>
             {badge && (
               <span
-                className={`absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[8px] font-black ${
+                className={`absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[11px] font-black ${
                   badge.hasWarning ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-amber-500/90 text-black"
                 }`}
               >
@@ -539,10 +539,10 @@ export default function ClientProfileTabs({
             type="button"
             onClick={() => setShowMoreTabs((v) => !v)}
             aria-expanded={moreOpen}
-            className="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border border-dashed border-(--ep-line)/35 text-(--ep-ink)/50 hover:text-(--ep-ink)/80 transition-colors"
+            className="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border border-dashed border-(--ep-line)/35 text-(--ep-muted) hover:text-(--ep-ink)/80 transition-colors"
           >
             <span className="text-[15px] font-black leading-none">{moreOpen ? "−" : `+${secondary.length}`}</span>
-            <span className="text-[9px] font-bold uppercase tracking-wider leading-tight">{moreOpen ? t("Moins") : t("Plus")}</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider leading-tight">{moreOpen ? t("Moins") : t("Plus")}</span>
           </button>
         )}
       </div>
@@ -611,17 +611,17 @@ export default function ClientProfileTabs({
                 )}
                 <div className="flex flex-wrap gap-1.5">
                   {intake.diet_type && (
-                    <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-ink)/60">
+                    <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-ink)/60">
                       {DIET_LABELS[intake.diet_type]}
                     </span>
                   )}
                   {intake.allergens.map((a) => (
-                    <span key={a} className="text-[10px] font-bold px-2 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400">
+                    <span key={a} className="text-[11px] font-bold px-2 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400">
                       ⚠ {ALLERGEN_LABELS[a]}
                     </span>
                   ))}
                   {intake.injuries && (
-                    <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-red-500/10 border border-red-500/25 text-red-400">
+                    <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-red-500/10 border border-red-500/25 text-red-400">
                       {t("⚠ Blessure/douleur déclarée")}
                     </span>
                   )}
@@ -629,7 +629,7 @@ export default function ClientProfileTabs({
                 <button
                   type="button"
                   onClick={() => setActiveTab("intake")}
-                  className="text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+                  className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
                 >
                   {t("Voir la fiche complète →")}
                 </button>
@@ -637,7 +637,7 @@ export default function ClientProfileTabs({
             </Card>
           ) : (
             <Card title={t("Fiche client : l'essentiel")}>
-              <p className="text-xs text-(--ep-ink)/40 mb-2">
+              <p className="text-xs text-(--ep-muted) mb-2">
                 {client.subscription_status === "active"
                   ? t("En attente de son questionnaire.")
                   : t("Active son coaching payant pour débloquer son questionnaire.")}
@@ -645,7 +645,7 @@ export default function ClientProfileTabs({
               <button
                 type="button"
                 onClick={() => setActiveTab("intake")}
-                className="text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+                className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
               >
                 {t("Voir le statut →")}
               </button>
@@ -705,7 +705,7 @@ export default function ClientProfileTabs({
               <span className="text-sm font-bold text-(--ep-strong)">
                 {rank.label}
               </span>
-              <span className="text-xs text-(--ep-ink)/40">{points}{" "}{t("pts")}</span>
+              <span className="text-xs text-(--ep-muted)">{points}{" "}{t("pts")}</span>
             </div>
             {next && (
               <>
@@ -715,7 +715,7 @@ export default function ClientProfileTabs({
                     style={{ width: `${Math.min(progressPct, 100)}%` }}
                   />
                 </div>
-                <p className="text-[10px] text-(--ep-ink)/35">
+                <p className="text-[11px] text-(--ep-muted)">
                   {t("Encore")}{" "}{next.minPoints - points}{" "}{t("pts avant")}{" "}{next.label}
                 </p>
               </>
@@ -783,7 +783,7 @@ export default function ClientProfileTabs({
       */}
       {activeTab === "agenda" && (
         <div>
-          <p className="text-xs text-(--ep-ink)/40 leading-relaxed mb-4">
+          <p className="text-xs text-(--ep-muted) leading-relaxed mb-4">
             {t("Emploi du temps du client. Lecture seule, c'est lui qui le gère depuis son espace.")}
           </p>
           <WeeklyAgenda blocks={scheduleBlocks} editable={false} />
@@ -798,7 +798,7 @@ export default function ClientProfileTabs({
       */}
       {activeTab === "pas" && (
         <div>
-          <p className="text-xs text-(--ep-ink)/40 leading-relaxed mb-4">
+          <p className="text-xs text-(--ep-muted) leading-relaxed mb-4">
             {t("Lecture seule. L'objectif se règle dans Fiche client.")}
           </p>
           <StepsClient
@@ -819,7 +819,7 @@ export default function ClientProfileTabs({
       */}
       {activeTab === "sommeil" && (
         <div>
-          <p className="text-xs text-(--ep-ink)/40 leading-relaxed mb-4">
+          <p className="text-xs text-(--ep-muted) leading-relaxed mb-4">
             {t("Lecture seule.")}
           </p>
           <TrackingClient logs={biometricLogs} insights={biometricInsights} ouraConnected={clientHasOura} readOnly />
@@ -834,7 +834,7 @@ export default function ClientProfileTabs({
       */}
       {activeTab === "mindset" && (
         <div>
-          <p className="text-xs text-(--ep-ink)/40 leading-relaxed mb-4">
+          <p className="text-xs text-(--ep-muted) leading-relaxed mb-4">
             {t("Lecture seule.")}
           </p>
           <CoachClientMindsetView profile={mindsetProfile} habitLogs={mindsetHabitLogs} />
@@ -851,7 +851,7 @@ export default function ClientProfileTabs({
       {activeTab === "roadmap" && (
         <div>
           <div className="flex items-center justify-between mb-4">
-            <p className="text-xs text-(--ep-ink)/40 uppercase tracking-widest font-semibold">{t("Road Map client")}</p>
+            <p className="text-xs text-(--ep-muted) uppercase tracking-widest font-semibold">{t("Road Map client")}</p>
             <Link
               href={`/dashboard/coach/clients/${client.id}/roadmap`}
               className="inline-flex items-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
@@ -864,13 +864,13 @@ export default function ClientProfileTabs({
           {roadmapLoading ? (
             <Card>
               <div className="flex items-center justify-center py-8">
-                <p className="text-xs text-(--ep-ink)/40">{t("Chargement…")}</p>
+                <p className="text-xs text-(--ep-muted)">{t("Chargement…")}</p>
               </div>
             </Card>
           ) : roadmapError ? (
             <Card>
               <div className="flex flex-col items-center justify-center py-8 text-center gap-3">
-                <p className="text-xs text-(--ep-ink)/40">
+                <p className="text-xs text-(--ep-muted)">
                   {t("Impossible de vérifier si ce client a déjà une road map. Recharge la page avant de cliquer sur « Configurer », pour ne pas risquer d'en créer une en double.")}
                 </p>
               </div>
@@ -878,7 +878,7 @@ export default function ClientProfileTabs({
           ) : !roadmapData ? (
             <Card>
               <div className="flex flex-col items-center justify-center py-8 text-center gap-3">
-                <p className="text-xs text-(--ep-ink)/40">
+                <p className="text-xs text-(--ep-muted)">
                   {t("Clique sur « Configurer » pour créer la road map de ce client.")}
                 </p>
               </div>
@@ -905,7 +905,7 @@ export default function ClientProfileTabs({
                           <span className="text-sm font-semibold" style={{ color: colors.solid }}>
                             {colors.icon} {phase.label}
                           </span>
-                          <span className="text-xs text-(--ep-ink)/40">
+                          <span className="text-xs text-(--ep-muted)">
                             {formatDate(phase.start_date)} → {formatDate(phase.end_date)}
                           </span>
                         </div>
@@ -934,7 +934,7 @@ export default function ClientProfileTabs({
                           {obj.is_achieved ? "✓ " : ""}{obj.label}
                           {obj.target_value ? ` : ${obj.target_value}${obj.target_unit ?? ""}` : ""}
                         </span>
-                        <span className="text-xs text-(--ep-ink)/40">{formatDate(obj.target_date)}</span>
+                        <span className="text-xs text-(--ep-muted)">{formatDate(obj.target_date)}</span>
                       </div>
                     ))}
                   </div>
@@ -1066,7 +1066,7 @@ export default function ClientProfileTabs({
       <div hidden={activeTab !== "checkins"}>
         <div>
           <div className="flex items-start justify-between mb-4">
-            <p className="text-xs text-(--ep-ink)/40 uppercase tracking-widest font-semibold">
+            <p className="text-xs text-(--ep-muted) uppercase tracking-widest font-semibold">
               {checkinsWithAverages.length}{" "}{t("check-in")}{checkinsWithAverages.length !== 1 ? "s" : ""}
               {pendingCheckins > 0 && (
                 <span className="ml-2 text-amber-400 font-semibold normal-case tracking-normal">
@@ -1080,10 +1080,10 @@ export default function ClientProfileTabs({
 
           {checkinsWithAverages.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <p className="text-sm font-semibold text-(--ep-ink)/40 uppercase tracking-widest">
+              <p className="text-sm font-semibold text-(--ep-muted) uppercase tracking-widest">
                 {t("Aucun check-in pour l'instant")}
               </p>
-              <p className="text-xs text-(--ep-ink)/25 mt-1">
+              <p className="text-xs text-(--ep-muted) mt-1">
                 {t("Le client n'a pas encore soumis de bilan hebdomadaire.")}
               </p>
             </div>

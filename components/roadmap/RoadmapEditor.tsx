@@ -170,7 +170,7 @@ export default function RoadmapEditor({
     return (
       <div role="alert" className="ep-card" style={{ padding: "20px", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <AlertCircle size={18} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
-        <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.6, margin: 0, flex: "1 1 220px" }}>
+        <p style={{ fontSize: 12.5, color: "var(--ep-muted)", lineHeight: 1.6, margin: 0, flex: "1 1 220px" }}>
           {tr("Impossible de charger la road map pour l'instant. Ne modifie rien avant de recharger : si une road map existe déjà, l'enregistrer maintenant l'écraserait.")}
         </p>
         <button
@@ -232,7 +232,7 @@ export default function RoadmapEditor({
             padding: "12px 14px",
           }}
         >
-          <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: issues.errors.length > 0 ? "var(--ep-accent)" : "var(--ep-warn)", margin: "0 0 8px", display: "flex", alignItems: "center", gap: 6 }}>
+          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: issues.errors.length > 0 ? "var(--ep-accent)" : "var(--ep-warn)", margin: "0 0 8px", display: "flex", alignItems: "center", gap: 6 }}>
             <AlertTriangle size={12} />
             {issues.errors.length > 0 ? tr("À corriger avant d'enregistrer") : tr("À vérifier (n'empêche pas d'enregistrer)")}
           </p>
@@ -286,7 +286,7 @@ export default function RoadmapEditor({
 
           {showCalendar && startDate && endDate && (
             <section style={{ marginBottom: 28 }}>
-              <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", marginBottom: 12 }}>
+              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", marginBottom: 12 }}>
                 {tr("Ma roadmap : les phases sur les mois et les semaines")}
               </p>
               <div className="ep-card" style={{ padding: 20 }}>

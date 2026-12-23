@@ -71,7 +71,7 @@ export default function ProfileSetupStep({
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px 24px" }}>
         <div className="animate-fade-up" style={{ width: "100%", maxWidth: 420 }}>
           <p style={{
-            fontSize: 13, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 4px", textAlign: "center",
+            fontSize: 13, fontWeight: 600, color: "var(--ep-muted)", margin: "0 0 4px", textAlign: "center",
           }}>
             {t("Ton profil")}
           </p>
@@ -82,7 +82,7 @@ export default function ProfileSetupStep({
           }}>
             {t("Personnalise ta page")}
           </h1>
-          <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.4)", textAlign: "center", margin: "0 0 28px" }}>
+          <p style={{ fontSize: 12, color: "var(--ep-muted)", textAlign: "center", margin: "0 0 28px" }}>
             {t("100% facultatif, tu pourras toujours le faire plus tard.")}
           </p>
 
@@ -103,14 +103,14 @@ export default function ProfileSetupStep({
               {!avatarUrl && (
                 uploading
                   ? <div style={{ width: 18, height: 18, border: "2px solid var(--ep-accent)", borderTopColor: "transparent", borderRadius: "50%" }} className="animate-spin" />
-                  : <User size={28} style={{ color: "rgba(var(--ep-ink-rgb),0.45)" }} strokeWidth={1.6} />
+                  : <User size={28} style={{ color: "var(--ep-muted)" }} strokeWidth={1.6} />
               )}
               <div style={{
                 position: "absolute", bottom: -2, right: -2, width: 26, height: 26, borderRadius: "50%",
                 background: "var(--ep-accent)", display: "flex", alignItems: "center", justifyContent: "center",
                 border: "2px solid var(--ep-s3)",
               }}>
-                <Camera size={12} style={{ color: "#fff" }} />
+                <Camera size={12} style={{ color: "var(--ep-on-accent)" }} />
               </div>
             </button>
           </div>

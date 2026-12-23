@@ -53,7 +53,7 @@ function CopyLink({ url }: { url: string }) {
           toast(t("Copie impossible ici. Garde le doigt sur le texte pour le sélectionner."), { error: true });
         }
       }}
-      className="flex-shrink-0 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1.5 rounded-lg border border-(--ep-accent)/35 text-(--ep-ink) hover:bg-(--ep-accent)/10"
+      className="flex-shrink-0 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-2.5 py-1.5 rounded-lg border border-(--ep-accent)/35 text-(--ep-ink) hover:bg-(--ep-accent)/10"
     >
       {copied ? <Check size={12} className="text-(--ep-ok)" /> : <Copy size={12} />}
       {copied ? t("Copié") : t("Copier le lien")}
@@ -100,15 +100,15 @@ function RoleRow({
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex-1 min-w-[180px] text-left flex items-center gap-2">
           <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: role.poleColor }} />
           <span className="text-[13px] font-bold text-(--ep-strong)">{role.title}</span>
-          <span className="text-[10.5px] text-(--ep-ink)/40">
+          <span className="text-[11px] text-(--ep-muted)">
             {active}{" "}{t("actif")}{active > 1 ? "s" : ""}
             {pendingInvites.length > 0 && ` · ${pendingInvites.length} en attente`}
           </span>
-          <ChevronDown size={13} className={`text-(--ep-ink)/30 transition-transform ${open ? "rotate-180" : ""}`} />
+          <ChevronDown size={13} className={`text-(--ep-muted) transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
         <CopyLink url={role.url} />
       </div>
-      <p className="text-[10.5px] text-(--ep-ink)/30 mt-1.5 break-all flex items-center gap-1">
+      <p className="text-[11px] text-(--ep-muted) mt-1.5 break-all flex items-center gap-1">
         <Link2 size={10} /> {role.url}
       </p>
 
@@ -116,13 +116,13 @@ function RoleRow({
         <div className="mt-3 pt-3 border-t border-dashed border-(--ep-line)/20 space-y-3">
           {members.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30">{t("Accès créés")}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Accès créés")}</p>
               {members.map((m) => {
                 const signed = !!m.contract_signed_at && m.contract_version === contractVersion;
                 return (
                   <div key={m.user_id} className="flex items-center gap-2 flex-wrap text-[11.5px]">
                     <span className="font-bold text-(--ep-strong)">{m.full_name}</span>
-                    <span className="text-(--ep-ink)/45">{m.email}</span>
+                    <span className="text-(--ep-muted)">{m.email}</span>
                     <span className={signed ? "text-(--ep-ok)" : "text-(--ep-yellow)"}>
                       {signed
                         ? `Contrat signé le ${new Date(m.contract_signed_at!).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`
@@ -148,16 +148,16 @@ function RoleRow({
           )}
 
           <div className="space-y-1.5">
-            <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30">{t("Emails autorisés, accès pas encore créé")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Emails autorisés, accès pas encore créé")}</p>
             {pendingInvites.length === 0 ? (
-              <p className="text-[11.5px] text-(--ep-ink)/35">
+              <p className="text-[11.5px] text-(--ep-muted)">
                 {t("Aucun. Une candidature passée en \"Acceptée\" ajoute son email ici automatiquement.")}
               </p>
             ) : (
               pendingInvites.map((i) => (
                 <div key={i.id} className="flex items-center gap-2 text-[11.5px]">
                   <span className="text-(--ep-strong)">{i.email}</span>
-                  {i.application_id && <span className="text-[10px] text-(--ep-ink)/35">{t("(candidature acceptée)")}</span>}
+                  {i.application_id && <span className="text-[11px] text-(--ep-muted)">{t("(candidature acceptée)")}</span>}
                   <button
                     type="button"
                     onClick={() =>
@@ -169,7 +169,7 @@ function RoleRow({
                       })
                     }
                     disabled={pending || sentIds.includes(i.id)}
-                    className="ml-auto inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) disabled:text-(--ep-ok)"
+                    className="ml-auto inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) disabled:text-(--ep-ok)"
                   >
                     {sentIds.includes(i.id) ? <Check size={11} /> : <Send size={11} />}
                     {sentIds.includes(i.id) ? t("Lien envoyé") : t("Envoyer le lien")}
@@ -179,7 +179,7 @@ function RoleRow({
                     onClick={() => run(() => revokeStaffInvite(i.id))}
                     disabled={pending}
                     aria-label={`Retirer l'autorisation de ${i.email}`}
-                    className="text-(--ep-ink)/35 hover:text-(--ep-bad)"
+                    className="text-(--ep-muted) hover:text-(--ep-bad)"
                   >
                     <X size={13} />
                   </button>
@@ -203,7 +203,7 @@ function RoleRow({
               aria-label={`Autoriser un email pour ${role.title}`}
               className="flex-1 bg-(--ep-shade)/30 border border-(--ep-line)/30 rounded-lg px-3 py-2 text-xs text-(--ep-strong) placeholder-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/50"
             />
-            <button type="submit" disabled={pending || !email.trim()} className="inline-flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[10.5px] font-bold uppercase tracking-widest px-3 rounded-lg disabled:opacity-50">
+            <button type="submit" disabled={pending || !email.trim()} className="inline-flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-3 rounded-lg disabled:opacity-50">
               <UserPlus size={12} />{" "}{t("Autoriser")}
             </button>
           </form>
@@ -235,7 +235,7 @@ export default function StaffAccessSection({
         <KeyRound size={14} className="text-(--ep-accent)" />
         <p className="ep-label" style={{ margin: 0 }}>{t("Accès équipe · liens de connexion par métier")}</p>
       </div>
-      <p className="text-[12px] text-(--ep-ink)/50 leading-relaxed mb-3">
+      <p className="text-[12px] text-(--ep-muted) leading-relaxed mb-3">
         {t("1. Passe la candidature en \"Acceptée\" (ou autorise l'email à la main). 2. Envoie le lien du poste. 3. La recrue crée son accès, confirme son email et signe son contrat : elle reçoit alors par email son contrat signé, sa fiche de poste et son parcours d'intégration.")}{" "}{totalActive}{" "}{t("accès actif")}{totalActive > 1 ? "s" : ""}{" "}{t("aujourd'hui.")}
       </p>
       {unavailable && (
@@ -254,7 +254,7 @@ export default function StaffAccessSection({
           />
         ))}
       </div>
-      <p className="text-[10.5px] text-(--ep-ink)/30 mt-3 leading-relaxed">
+      <p className="text-[11px] text-(--ep-muted) mt-3 leading-relaxed">
         {t("Le contrat généré pour chaque poste est une base solide, à faire valider une fois par un avocat avant la première signature réelle.")}
       </p>
     </section>

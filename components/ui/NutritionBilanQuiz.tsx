@@ -354,9 +354,9 @@ export default function NutritionBilanQuiz({
         <div className="w-14 h-14 rounded-2xl bg-(--ep-accent)/15 border border-(--ep-accent)/30 flex items-center justify-center mx-auto mb-4">
           <Sparkles size={24} className="text-(--ep-accent)" strokeWidth={1.8} />
         </div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-1">{t("Journée loggée")}</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">{t("Journée loggée")}</p>
         <p className="text-3xl font-black text-(--ep-strong) mb-1">{summary.cal}{" "}{t("kcal")}</p>
-        <p className="text-xs text-(--ep-ink)/40 mb-5">
+        <p className="text-xs text-(--ep-muted) mb-5">
           {t("estimé sur")}{" "}{activeMealKeys.length}{" "}{t("repas ·")}{" "}{entries(mealFoods)}{" "}{t("aliment")}{entries(mealFoods) !== 1 ? "s" : ""}
         </p>
         <div className="grid grid-cols-3 gap-2 mb-5">
@@ -366,12 +366,12 @@ export default function NutritionBilanQuiz({
             { label: t("Lipides"),   val: summary.fat,   color: "text-rose-300" },
           ].map(({ label, val, color }) => (
             <div key={label} className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-xl p-3">
-              <p className="text-[9px] text-(--ep-ink)/35 mb-0.5">{label}</p>
+              <p className="text-[11px] text-(--ep-muted) mb-0.5">{label}</p>
               <p className={`text-lg font-black ${color}`}>{val}g</p>
             </div>
           ))}
         </div>
-        <p className="text-[10px] text-(--ep-ink)/25">
+        <p className="text-[11px] text-(--ep-muted)">
           {t("Tu peux affiner dans l'onglet \"Aujourd'hui\" si besoin.")}
         </p>
       </div>
@@ -383,7 +383,7 @@ export default function NutritionBilanQuiz({
     return (
       <div className="space-y-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1">{t("Récap")}</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">{t("Récap")}</p>
           <h3 className="text-xl font-black text-(--ep-strong)">{t("Vérifie avant de logger")}</h3>
         </div>
 
@@ -398,7 +398,7 @@ export default function NutritionBilanQuiz({
                 <p className="text-xs font-bold text-(--ep-strong) flex items-center gap-1.5">
                   <span>{slot.emoji}</span> {slot.label}
                 </p>
-                <p className="text-[10px] text-(--ep-ink)/40">{slotCal}{" "}{t("kcal")}</p>
+                <p className="text-[11px] text-(--ep-muted)">{slotCal}{" "}{t("kcal")}</p>
               </div>
               <div className="space-y-1">
                 {foods.map((sf) => {
@@ -406,7 +406,7 @@ export default function NutritionBilanQuiz({
                   return (
                     <div key={sf.food.id} className="flex items-center justify-between">
                       <p className="text-xs text-(--ep-ink)/70 truncate flex-1">{sf.food.name}</p>
-                      <p className="text-[10px] text-(--ep-ink)/35 flex-shrink-0 ml-2">
+                      <p className="text-[11px] text-(--ep-muted) flex-shrink-0 ml-2">
                         {QTY_G[sf.qty]}g · {m.calories}{" "}{t("kcal")}
                       </p>
                     </div>
@@ -419,10 +419,10 @@ export default function NutritionBilanQuiz({
 
         <div className="bg-(--ep-accent)/10 border border-(--ep-accent)/25 rounded-xl p-4">
           <div className="flex gap-4">
-            <div><p className="text-2xl font-black text-(--ep-accent)">{totals.cal}</p><p className="text-[9px] text-(--ep-ink)/35">{t("kcal")}</p></div>
-            <div><p className="text-lg font-black text-blue-300">{totals.prot}g</p><p className="text-[9px] text-(--ep-ink)/35">{t("Prot")}</p></div>
-            <div><p className="text-lg font-black text-amber-300">{totals.carbs}g</p><p className="text-[9px] text-(--ep-ink)/35">{t("Gluc")}</p></div>
-            <div><p className="text-lg font-black text-rose-300">{totals.fat}g</p><p className="text-[9px] text-(--ep-ink)/35">{t("Lip")}</p></div>
+            <div><p className="text-2xl font-black text-(--ep-accent)">{totals.cal}</p><p className="text-[11px] text-(--ep-muted)">{t("kcal")}</p></div>
+            <div><p className="text-lg font-black text-blue-300">{totals.prot}g</p><p className="text-[11px] text-(--ep-muted)">{t("Prot")}</p></div>
+            <div><p className="text-lg font-black text-amber-300">{totals.carbs}g</p><p className="text-[11px] text-(--ep-muted)">{t("Gluc")}</p></div>
+            <div><p className="text-lg font-black text-rose-300">{totals.fat}g</p><p className="text-[11px] text-(--ep-muted)">{t("Lip")}</p></div>
           </div>
         </div>
 
@@ -431,7 +431,7 @@ export default function NutritionBilanQuiz({
         <div className="flex gap-2">
           <button
             onClick={() => { setCurrentSlotIdx(activeMealKeys.length - 1); setPhase("meal"); }}
-            className="flex items-center gap-1 px-4 py-2.5 border border-(--ep-line)/40 rounded-xl text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/50 hover:text-(--ep-ink)/80"
+            className="flex items-center gap-1 px-4 py-2.5 border border-(--ep-line)/40 rounded-xl text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/80"
           >
             <ChevronLeft size={13} />{" "}{t("Modifier")}
           </button>
@@ -441,7 +441,7 @@ export default function NutritionBilanQuiz({
             className="flex-1 flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-3.5 rounded-xl disabled:opacity-40 transition-colors"
           >
             {submitting ? (
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
             ) : (
               <><Sparkles size={13} />{" "}{t("Logger ma journée")}</>
             )}
@@ -456,9 +456,9 @@ export default function NutritionBilanQuiz({
     return (
       <div className="space-y-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1">{t("Étape 1")}</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">{t("Étape 1")}</p>
           <h3 className="text-xl font-black text-(--ep-strong) mb-1">{t("Quels repas as-tu fait aujourd'hui ?")}</h3>
-          <p className="text-xs text-(--ep-ink)/40">{t("Sélectionne tout ce qui s'applique.")}</p>
+          <p className="text-xs text-(--ep-muted)">{t("Sélectionne tout ce qui s'applique.")}</p>
         </div>
 
         <div className="space-y-2">
@@ -481,7 +481,7 @@ export default function NutritionBilanQuiz({
                     {slot.label}
                   </span>
                   {hasPhoto && (
-                    <span className="ml-2 text-[9px] text-purple-400 font-bold">{t("📸 photo")}</span>
+                    <span className="ml-2 text-[11px] text-purple-400 font-bold">{t("📸 photo")}</span>
                   )}
                 </span>
                 {selected && <Check size={15} className="text-(--ep-accent) flex-shrink-0" strokeWidth={2.5} />}
@@ -511,10 +511,10 @@ export default function NutritionBilanQuiz({
         {/* Header */}
         <div>
           <div className="flex items-center justify-between mb-1">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
               {t("Repas")}{" "}{mealProgress}
             </p>
-            <p className="text-[10px] text-(--ep-ink)/30">
+            <p className="text-[11px] text-(--ep-muted)">
               {currentSelections.length > 0 ? `${currentSelections.length} aliment(s)` : ""}
             </p>
           </div>
@@ -529,7 +529,7 @@ export default function NutritionBilanQuiz({
           <div className="relative rounded-xl overflow-hidden">
             <img src={photo} alt={currentSlot.label} className="w-full max-h-36 object-cover" />
             <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-(--ep-shade)/70 to-transparent px-3 py-2">
-              <p className="text-[10px] text-(--ep-strong) font-semibold">{t("📸 Ta photo de ce repas")}</p>
+              <p className="text-[11px] text-(--ep-strong) font-semibold">{t("📸 Ta photo de ce repas")}</p>
             </div>
           </div>
         )}
@@ -544,7 +544,7 @@ export default function NutritionBilanQuiz({
                   <button
                     onClick={() => toggleFood(sf.food)}
                     aria-label={`Retirer ${sf.food.name}`}
-                    className="text-(--ep-ink)/25 hover:text-red-400 ml-2 flex-shrink-0"
+                    className="text-(--ep-muted) hover:text-red-400 ml-2 flex-shrink-0"
                   >
                     <X size={12} />
                   </button>
@@ -554,17 +554,17 @@ export default function NutritionBilanQuiz({
                     <button
                       key={q}
                       onClick={() => setQty(sf.food.id, q)}
-                      className={`text-[9px] font-bold uppercase tracking-widest px-2 py-1 rounded-lg border transition-colors ${
+                      className={`text-[11px] font-bold uppercase tracking-widest px-2 py-1 rounded-lg border transition-colors ${
                         sf.qty === q
                           ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                          : "border-(--ep-line)/25 text-(--ep-ink)/35 hover:border-(--ep-line)/50"
+                          : "border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
                       }`}
                     >
                       {q === "petit" ? t("Petite") : q === "moyen" ? t("Normale") : q === "grand" ? t("Grande") : t("Double")}
                     </button>
                   ))}
                 </div>
-                <p className="text-[9px] text-(--ep-ink)/30">
+                <p className="text-[11px] text-(--ep-muted)">
                   ≈ {QTY_G[sf.qty]}g · {calcMacros(sf.food, sf.qty).calories}{" "}{t("kcal")}
                 </p>
               </div>
@@ -575,7 +575,7 @@ export default function NutritionBilanQuiz({
         {/* History suggestions */}
         {historySuggestions.length > 0 && !showSearch && (
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-2 flex items-center gap-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2 flex items-center gap-1.5">
               <span>⏱</span>{" "}{t("Tes habitudes pour ce créneau")}
             </p>
             <div className="space-y-1.5">
@@ -595,13 +595,13 @@ export default function NutritionBilanQuiz({
                       <p className={`text-xs font-bold truncate ${selected ? "text-(--ep-strong)" : "text-(--ep-ink)/70"}`}>
                         {food.name}
                       </p>
-                      <p className="text-[9px] text-(--ep-ink)/30 mt-0.5">
+                      <p className="text-[11px] text-(--ep-muted) mt-0.5">
                         {food.calories_per_100}{" "}{t("kcal/100g · P")}{" "}{food.proteins_per_100}g
                       </p>
                     </div>
                     {selected
                       ? <Check size={14} className="text-(--ep-accent) flex-shrink-0" strokeWidth={2.5} />
-                      : <Plus size={13} className="text-(--ep-ink)/25 flex-shrink-0" />
+                      : <Plus size={13} className="text-(--ep-muted) flex-shrink-0" />
                     }
                   </button>
                 );
@@ -614,10 +614,10 @@ export default function NutritionBilanQuiz({
         {showSearch ? (
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30 flex-1">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) flex-1">
                 {t("Rechercher un aliment")}
               </p>
-              <button onClick={() => { setShowSearch(false); setSearchQ(""); setShowCreateFood(false); }} aria-label={t("Fermer la recherche")} className="text-(--ep-ink)/30 hover:text-(--ep-ink)/60">
+              <button onClick={() => { setShowSearch(false); setSearchQ(""); setShowCreateFood(false); }} aria-label={t("Fermer la recherche")} className="text-(--ep-muted) hover:text-(--ep-ink)/60">
                 <X size={13} />
               </button>
             </div>
@@ -627,15 +627,15 @@ export default function NutritionBilanQuiz({
               value={searchQ}
               onChange={(e) => setSearchQ(e.target.value)}
               placeholder={t("Ex. riz complet, poulet…")} aria-label={t("Rechercher un aliment")}
-              className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/50 mb-2"
+              className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50 mb-2"
             />
             <div className="space-y-1 max-h-48 overflow-y-auto">
               {searchResults.length === 0 && searchQ.trim() && !showCreateFood && (
                 <div className="py-4 text-center">
-                  <p className="text-xs text-(--ep-ink)/30 mb-2">{t("Aucun résultat pour \"")}{searchQ.trim()}{t("\"")}</p>
+                  <p className="text-xs text-(--ep-muted) mb-2">{t("Aucun résultat pour \"")}{searchQ.trim()}{t("\"")}</p>
                   <button
                     onClick={openCreateFood}
-                    className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
                   >
                     <Plus size={12} />
                     {t("Créer \"")}{searchQ.trim()}{t("\" comme nouvel aliment")}
@@ -654,11 +654,11 @@ export default function NutritionBilanQuiz({
                   >
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold text-(--ep-ink)/80 truncate">{food.name}</p>
-                      <p className="text-[9px] text-(--ep-ink)/30">{food.calories_per_100}{" "}{t("kcal/100g")}</p>
+                      <p className="text-[11px] text-(--ep-muted)">{food.calories_per_100}{" "}{t("kcal/100g")}</p>
                     </div>
                     {selected
                       ? <Check size={14} className="text-(--ep-accent) flex-shrink-0" strokeWidth={2.5} />
-                      : <Plus size={13} className="text-(--ep-ink)/25 flex-shrink-0" />
+                      : <Plus size={13} className="text-(--ep-muted) flex-shrink-0" />
                     }
                   </button>
                 );
@@ -668,10 +668,10 @@ export default function NutritionBilanQuiz({
             {showCreateFood && (
               <div className="mt-3 bg-(--ep-s2) border border-(--ep-line)/30 rounded-xl p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
                     {t("Nouvel aliment")}
                   </p>
-                  <button onClick={() => setShowCreateFood(false)} aria-label={t("Fermer")} className="text-(--ep-ink)/30 hover:text-(--ep-ink)/60">
+                  <button onClick={() => setShowCreateFood(false)} aria-label={t("Fermer")} className="text-(--ep-muted) hover:text-(--ep-ink)/60">
                     <X size={13} />
                   </button>
                 </div>
@@ -679,9 +679,9 @@ export default function NutritionBilanQuiz({
                   value={createForm.name}
                   onChange={(e) => setCreateForm((f) => ({ ...f, name: e.target.value }))}
                   placeholder={t("Nom de l'aliment")} aria-label={t("Nom de l'aliment")}
-                  className="w-full bg-(--ep-s1) border border-(--ep-line)/25 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/50"
+                  className="w-full bg-(--ep-s1) border border-(--ep-line)/25 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50"
                 />
-                <p className="text-[9px] text-(--ep-ink)/25">{t("Valeurs pour 100g")}</p>
+                <p className="text-[11px] text-(--ep-muted)">{t("Valeurs pour 100g")}</p>
                 <div className="grid grid-cols-4 gap-1.5">
                   {([
                     { key: "calories", label: t("Kcal") },
@@ -696,17 +696,17 @@ export default function NutritionBilanQuiz({
                         value={createForm[key]}
                         onChange={(e) => setCreateForm((f) => ({ ...f, [key]: e.target.value }))}
                         placeholder="0" aria-label="0"
-                        className="w-full bg-(--ep-s1) border border-(--ep-line)/25 rounded-lg px-2 py-1.5 text-xs text-(--ep-strong) text-center placeholder:text-(--ep-ink)/20 focus:outline-none focus:border-(--ep-accent)/50"
+                        className="w-full bg-(--ep-s1) border border-(--ep-line)/25 rounded-lg px-2 py-1.5 text-xs text-(--ep-strong) text-center placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50"
                       />
-                      <p className="text-[8px] text-(--ep-ink)/25 text-center mt-0.5">{label}</p>
+                      <p className="text-[11px] text-(--ep-muted) text-center mt-0.5">{label}</p>
                     </div>
                   ))}
                 </div>
-                {createFoodError && <p className="text-[10px] text-red-400">{createFoodError}</p>}
+                {createFoodError && <p className="text-[11px] text-red-400">{createFoodError}</p>}
                 <button
                   onClick={handleCreateFood}
                   disabled={creatingFood}
-                  className="w-full flex items-center justify-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest py-2.5 rounded-lg transition-colors"
+                  className="w-full flex items-center justify-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest py-2.5 rounded-lg transition-colors"
                 >
                   {creatingFood ? t("Création…") : t("Créer et ajouter au repas")}
                 </button>
@@ -716,7 +716,7 @@ export default function NutritionBilanQuiz({
         ) : (
           <button
             onClick={() => setShowSearch(true)}
-            className="w-full flex items-center justify-center gap-2 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/55 rounded-xl px-4 py-2.5 text-xs text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors"
+            className="w-full flex items-center justify-center gap-2 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/55 rounded-xl px-4 py-2.5 text-xs text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
           >
             <Search size={13} />
             {t("Ajouter un autre aliment")}
@@ -727,7 +727,7 @@ export default function NutritionBilanQuiz({
         <div className="flex gap-2 pt-1">
           <button
             onClick={goPrevMeal}
-            className="flex items-center gap-1 px-4 py-2.5 border border-(--ep-line)/30 rounded-xl text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+            className="flex items-center gap-1 px-4 py-2.5 border border-(--ep-line)/30 rounded-xl text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70"
           >
             <ChevronLeft size={13} />{" "}{t("Retour")}
           </button>

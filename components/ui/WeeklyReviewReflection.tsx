@@ -168,7 +168,7 @@ export default function WeeklyReviewReflection({
             ) : null,
           )}
         </div>
-        <p style={{ margin: "14px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.3)" }}>
+        <p style={{ margin: "14px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
           {t("Enregistrée aussi dans ton journal Mindset.")}
         </p>
       </div>
@@ -178,7 +178,7 @@ export default function WeeklyReviewReflection({
   return (
     <div className="ep-card" style={{ padding: "18px" }}>
       <p className="ep-section-title" style={{ marginBottom: 4 }}>{t("Prends 2 minutes de recul")}</p>
-      <p style={{ margin: "0 0 16px", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.4)", lineHeight: 1.5 }}>
+      <p style={{ margin: "0 0 16px", fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.5 }}>
         {t("3 questions, réponds à celles que tu veux. Enregistré dans ton journal Mindset.")}
       </p>
 

@@ -18,7 +18,7 @@ export default function StreakChip({ streakDays, points, href, label }: { streak
         textDecoration: "none", color: "var(--ep-ink)", fontSize: 12, fontWeight: 800,
       }}
     >
-      <Flame size={13} style={{ color: streakDays > 0 ? "var(--ep-orange)" : "rgba(var(--ep-ink-rgb),0.3)" }} strokeWidth={2} />
+      <Flame size={13} style={{ color: streakDays > 0 ? "var(--ep-orange)" : "var(--ep-muted)" }} strokeWidth={2} />
       {streakDays} j
       <span style={{ fontSize: 13, lineHeight: 1 }}>{rank.emoji}</span>
     </Link>

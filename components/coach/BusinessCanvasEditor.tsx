@@ -42,14 +42,14 @@ function CanvasBlockField({
   return (
     <div className="ep-card" style={{ padding: "14px 16px", display: "flex", flexDirection: "column" }}>
       <div className="flex items-center justify-between mb-1">
-        <p className="text-[11px] font-black uppercase tracking-widest text-white">{label}</p>
+        <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-ink)">{label}</p>
         {saved && (
-          <span className="flex items-center gap-1 text-[9px] font-bold text-green-400">
+          <span className="flex items-center gap-1 text-[11px] font-bold text-green-400">
             <Save size={9} />{" "}{t("Enregistré")}
           </span>
         )}
       </div>
-      <p className="text-[10.5px] text-[#F5EDED]/35 leading-relaxed mb-2">{prompt}</p>
+      <p className="text-[11px] text-(--ep-ink)/35 leading-relaxed mb-2">{prompt}</p>
       <textarea
         value={value}
         onChange={(e) => setValue(e.target.value)}
@@ -58,7 +58,7 @@ function CanvasBlockField({
         aria-label={label}
         rows={4}
         maxLength={20000}
-        className="w-full flex-1 bg-[#150000] border border-[#890404]/25 rounded-lg px-3 py-2.5 text-[12.5px] text-white placeholder:text-[#F5EDED]/20 focus:outline-none focus:border-[#E01E1E]/50 resize-none leading-relaxed"
+        className="w-full flex-1 bg-(--ep-s2) border border-(--ep-ink)/12 rounded-lg px-3 py-2.5 text-[12.5px] text-(--ep-ink) placeholder:text-(--ep-muted) focus:outline-none focus:border-[#E01E1E]/50 resize-none leading-relaxed"
       />
     </div>
   );
@@ -70,7 +70,7 @@ export default function BusinessCanvasEditor({ canvas }: { canvas: BusinessCanva
 
   return (
     <div>
-      <p className="text-[10px] font-bold uppercase tracking-widest text-[#F5EDED]/35 mb-3">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
         {filledCount}/{CANVAS_BLOCKS.length}{" "}{t("blocs remplis")}
       </p>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">

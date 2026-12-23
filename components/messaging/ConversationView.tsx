@@ -157,11 +157,11 @@ function VoicePlayer({
           />
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-[9px] text-(--ep-strong)/60">
+          <span className="text-[11px] text-(--ep-strong)/60">
             {playing ? `${elapsed}s` : duration > 0 ? `${duration}s` : tr("vocal")}
           </span>
           {hoursLeft !== null && hoursLeft < 24 && (
-            <span className="text-[8px] font-bold text-amber-400 flex items-center gap-0.5">
+            <span className="text-[11px] font-bold text-amber-400 flex items-center gap-0.5">
               <Clock size={8} />
               {hoursLeft}h
             </span>
@@ -253,7 +253,7 @@ function VoiceRecorderButton({
       {recording ? (
         <div className="flex items-center gap-1">
           <MicOff size={14} className="text-(--ep-strong)" />
-          <span className="text-[9px] font-black text-(--ep-strong)">{elapsed}s</span>
+          <span className="text-[11px] font-black text-(--ep-strong)">{elapsed}s</span>
         </div>
       ) : (
         <Mic size={16} />
@@ -289,7 +289,7 @@ function MessageBubble({
       <div className={`max-w-[75%] ${isOwn ? "" : "flex flex-col items-start"}`}>
         {fromFounder && (
           <span
-            className="inline-flex items-center rounded-full font-bold uppercase tracking-wide mb-1 text-[8px] px-1.5 py-0.5"
+            className="inline-flex items-center rounded-full font-bold uppercase tracking-wide mb-1 text-[11px] px-1.5 py-0.5"
             style={{ background: "rgba(var(--ep-accent-rgb),0.12)", border: "1px solid rgba(var(--ep-accent-rgb),0.35)", color: "var(--ep-accent)" }}
           >
             {tr("Santamaria · Fondateur")}
@@ -339,7 +339,7 @@ function MessageBubble({
             {msg.content ?? ""}
           </p>
         )}
-        <p className="text-[8px] mt-1 text-(--ep-strong)/40 text-right">{time}</p>
+        <p className="text-[11px] mt-1 text-(--ep-strong)/40 text-right">{time}</p>
       </div>
       </div>
     </div>
@@ -785,23 +785,23 @@ export default function ConversationView({
         <div className="flex-shrink-0 border-b border-(--ep-line)/15">
           {searchOpen ? (
             <div className="flex items-center gap-2 px-3 py-2">
-              <Search size={14} className="text-(--ep-ink)/30 flex-shrink-0" />
+              <Search size={14} className="text-(--ep-muted) flex-shrink-0" />
               <input
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={tr("Chercher dans la conversation…")} aria-label={tr("Chercher dans la conversation…")}
-                className="flex-1 bg-transparent text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 outline-none"
+                className="flex-1 bg-transparent text-sm text-(--ep-strong) placeholder:text-(--ep-muted) outline-none"
               />
               {searchTerm && (
-                <span className="text-[10px] text-(--ep-ink)/30 flex-shrink-0">
+                <span className="text-[11px] text-(--ep-muted) flex-shrink-0">
                   {visibleMessages.length}{" "}{tr("résultat")}{visibleMessages.length !== 1 ? "s" : ""}
                 </span>
               )}
               <button
                 onClick={() => { setSearchOpen(false); setSearchQuery(""); }}
                 aria-label={tr("Fermer la recherche")}
-                className="text-(--ep-ink)/40 hover:text-(--ep-strong) flex-shrink-0"
+                className="text-(--ep-muted) hover:text-(--ep-strong) flex-shrink-0"
               >
                 <X size={14} />
               </button>
@@ -809,7 +809,7 @@ export default function ConversationView({
           ) : (
             <button
               onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold text-(--ep-ink)/30 hover:text-(--ep-ink)/55 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-ink)/55 transition-colors"
             >
               <Search size={11} />{" "}{tr("Chercher dans la conversation")}
             </button>
@@ -847,12 +847,12 @@ export default function ConversationView({
             n'avoir aucun historique. */}
         {loaded && loadError && messages.length > 0 && (
           <div className="flex items-center justify-center gap-2 pb-2" role="alert">
-            <p className="text-[10px] text-(--ep-ink)/45">
+            <p className="text-[11px] text-(--ep-muted)">
               {tr("L'historique n'a pas pu être chargé.")}
             </p>
             <button
               onClick={() => { setLoadError(false); setReloadKey((k) => k + 1); }}
-              className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-(--ep-ink)/60 hover:text-(--ep-strong) transition-colors"
+              className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-(--ep-ink)/60 hover:text-(--ep-strong) transition-colors"
             >
               <RotateCw size={10} />{" "}{tr("Réessayer")}
             </button>
@@ -860,7 +860,7 @@ export default function ConversationView({
         )}
         {loaded && !loadError && messages.length === 0 && (
           <div className="flex items-center justify-center h-full">
-            <p className="text-sm text-(--ep-ink)/25 text-center">
+            <p className="text-sm text-(--ep-muted) text-center">
               {tr("Aucun message pour l'instant.")}
               <br />
               {tr("Démarre la conversation 👋")}
@@ -875,19 +875,19 @@ export default function ConversationView({
             <button
               onClick={loadOlder}
               disabled={loadingOlder}
-              className="text-[10px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full border border-(--ep-line)/30 text-(--ep-ink)/45 hover:text-(--ep-ink)/75 hover:border-(--ep-line)/60 disabled:opacity-50 transition-colors"
+              className="text-[11px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-ink)/75 hover:border-(--ep-line)/60 disabled:opacity-50 transition-colors"
             >
               {loadingOlder ? tr("Chargement…") : tr("Voir les messages plus anciens")}
             </button>
             {olderError && (
-              <p className="text-[10px] text-red-400" role="alert">
+              <p className="text-[11px] text-red-400" role="alert">
                 {tr("Chargement impossible, réessaie.")}
               </p>
             )}
           </div>
         )}
         {messages.length > 0 && visibleMessages.length === 0 && (
-          <p className="text-xs text-(--ep-ink)/25 text-center py-8">
+          <p className="text-xs text-(--ep-muted) text-center py-8">
             {tr("Aucun message ne correspond à ta recherche.")}
           </p>
         )}
@@ -902,7 +902,7 @@ export default function ConversationView({
             <Fragment key={msg.id}>
               {showDay && (
                 <div className="flex justify-center py-2">
-                  <span className="text-[10px] font-semibold text-(--ep-ink)/40 bg-(--ep-s1) border border-(--ep-line)/25 rounded-full px-2.5 py-0.5">
+                  <span className="text-[11px] font-semibold text-(--ep-muted) bg-(--ep-s1) border border-(--ep-line)/25 rounded-full px-2.5 py-0.5">
                     {formatDayLabel(msg.created_at)}
                   </span>
                 </div>
@@ -921,7 +921,7 @@ export default function ConversationView({
       {sendError && (
         <div className="px-3 pb-1 flex items-center justify-between gap-2">
           <p className="text-[11px] text-red-400">{sendError}</p>
-          <button onClick={() => setSendError(null)} aria-label={tr("Fermer le message d'erreur")} className="text-red-400/60 hover:text-red-400">
+          <button onClick={() => setSendError(null)} aria-label={tr("Fermer le message d'erreur")} className="text-red-400 hover:text-red-400">
             <X size={12} />
           </button>
         </div>
@@ -930,7 +930,7 @@ export default function ConversationView({
       {/* Input zone */}
       {!canSend ? (
         <div className="border-t border-(--ep-line)/20 bg-(--ep-s2) px-4 py-4 text-center">
-          <p className="text-[11px] text-(--ep-ink)/35 leading-relaxed">
+          <p className="text-[11px] text-(--ep-muted) leading-relaxed">
             {tr("Ton coach n'a pas encore ouvert cette conversation.")}
             <br />
             {tr("Tu pourras lui répondre dès qu'il t'aura écrit.")}
@@ -938,7 +938,7 @@ export default function ConversationView({
         </div>
       ) : (
       <div className="border-t border-(--ep-line)/20 bg-(--ep-s2) px-3 pt-1.5 pb-3 flex flex-col gap-1">
-      <p className="text-[9px] text-(--ep-ink)/25 pl-1">{tr("Maintiens l'icône micro pour enregistrer un message vocal.")}</p>
+      <p className="text-[11px] text-(--ep-muted) pl-1">{tr("Maintiens l'icône micro pour enregistrer un message vocal.")}</p>
       <div className="flex items-center gap-2">
         <VoiceRecorderButton onSend={sendVoice} />
 
@@ -983,7 +983,7 @@ export default function ConversationView({
           }}
           placeholder={`Message à ${peerName.split(" ")[0]}…`}
           aria-label={`Message à ${peerName.split(" ")[0]}`}
-          className="flex-1 min-w-0 bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl px-3.5 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/20 focus:outline-none focus:border-(--ep-line)/60"
+          className="flex-1 min-w-0 bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl px-3.5 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-line)/60"
         />
 
         <button

@@ -43,9 +43,9 @@ export default async function CoachClientMessagesPage({
 
       {/* Header */}
       <div className="px-5 py-4 border-b border-(--ep-line)/20 flex items-center gap-3">
-        <BackButton fallbackHref="/dashboard/coach/messages" label="" iconSize={18} className="p-1.5 text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors" />
+        <BackButton fallbackHref="/dashboard/coach/messages" label="" iconSize={18} className="p-1.5 text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors" />
         <div className="w-8 h-8 rounded-full bg-(--ep-line)/20 border border-(--ep-line)/30 flex items-center justify-center flex-shrink-0">
-          <span className="text-[10px] font-black text-(--ep-accent) uppercase">
+          <span className="text-[11px] font-black text-(--ep-accent) uppercase">
             {(client.full_name ?? "?")
               .split(" ")
               .map((n) => n[0])

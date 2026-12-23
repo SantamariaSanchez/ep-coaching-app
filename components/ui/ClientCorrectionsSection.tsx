@@ -11,12 +11,12 @@ import EmbeddedVideo from "@/components/ui/EmbeddedVideo";
 function StatusBadge({ status }: { status: "pending" | "answered" }) {
   const t = useT();
   return status === "answered" ? (
-    <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-ok)/15 text-(--ep-ok) border border-(--ep-ok)/25">
+    <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-ok)/15 text-(--ep-ok) border border-(--ep-ok)/25">
       <CheckCircle2 size={10} />
       {t("Corrigé")}
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-warn)/15 text-(--ep-warn) border border-(--ep-warn)/25">
+    <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-warn)/15 text-(--ep-warn) border border-(--ep-warn)/25">
       <Clock size={10} />
       {t("En attente")}
     </span>
@@ -38,21 +38,21 @@ function CorrectionCard({ c }: { c: ExerciseCorrectionResolved }) {
           <p className="text-sm font-bold text-(--ep-strong) truncate">
             {c.exercise_name}
           </p>
-          <p className="text-[10px] text-(--ep-ink)/30 mt-0.5">{date}</p>
+          <p className="text-[11px] text-(--ep-muted) mt-0.5">{date}</p>
         </div>
         <StatusBadge status={c.status} />
       </div>
 
       <div className="space-y-1.5 text-xs text-(--ep-ink)/60">
         <p>
-          <span className="text-(--ep-ink)/35 font-semibold uppercase tracking-widest text-[9px]">
+          <span className="text-(--ep-muted) font-semibold uppercase tracking-widest text-[11px]">
             {t("Objectif :")}{" "}
           </span>
           {c.objective}
         </p>
         {c.client_question && (
           <p>
-            <span className="text-(--ep-ink)/35 font-semibold uppercase tracking-widest text-[9px]">
+            <span className="text-(--ep-muted) font-semibold uppercase tracking-widest text-[11px]">
               {t("Question :")}{" "}
             </span>
             {c.client_question}
@@ -67,7 +67,7 @@ function CorrectionCard({ c }: { c: ExerciseCorrectionResolved }) {
 
       {c.status === "answered" && (
         <div className="pt-3 border-t border-(--ep-line)/15 space-y-2">
-          <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ok)/80">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-ok)/80">
             {t("Retour de ton coach")}
           </p>
           <p className="text-xs text-(--ep-ink)/75 leading-relaxed">
@@ -159,7 +159,7 @@ export default function ClientCorrectionsSection({
   const inputClass =
     "w-full bg-(--ep-s2) border border-(--ep-line)/30 focus:border-(--ep-accent)/60 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder-(--ep-ink)/20 outline-none transition-colors";
   const labelClass =
-    "block text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5";
+    "block text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5";
 
   return (
     <section className="mt-6 max-w-2xl mx-auto">
@@ -175,13 +175,13 @@ export default function ClientCorrectionsSection({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[13px] font-black uppercase tracking-tight text-(--ep-strong)">{t("Corrections & Questions")}</span>
-            <span className="block mt-0.5 text-[11.5px] leading-snug text-(--ep-ink)/50">
+            <span className="block mt-0.5 text-[11.5px] leading-snug text-(--ep-muted)">
               {t("Envoie une vidéo de ton exercice, ton coach te donne un retour.")}
             </span>
           </span>
           <ChevronDown
             size={16}
-            className="shrink-0 text-(--ep-ink)/40 transition-transform"
+            className="shrink-0 text-(--ep-muted) transition-transform"
             style={{ transform: formOpen || state?.error ? "rotate(180deg)" : undefined }}
           />
         </button>
@@ -239,7 +239,7 @@ export default function ClientCorrectionsSection({
                   type="button"
                   onClick={() => { setVideoPath(null); setVideoName(null); if (videoInputRef.current) videoInputRef.current.value = ""; }}
                   aria-label={t("Retirer la vidéo")}
-                  className="text-(--ep-ink)/30 hover:text-(--ep-ink)/60"
+                  className="text-(--ep-muted) hover:text-(--ep-ink)/60"
                 >
                   <X size={14} />
                 </button>
@@ -301,7 +301,7 @@ export default function ClientCorrectionsSection({
       {/* Past submissions */}
       {corrections.length > 0 && (
         <div className="space-y-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
             {t("Mes dépôts (")}{corrections.length})
           </p>
           {corrections.map((c) => (

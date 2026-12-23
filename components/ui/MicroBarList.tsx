@@ -46,7 +46,7 @@ export default function MicroBarList({
 
   if (stats.every((s) => s.consumed === 0)) {
     return (
-      <p className="text-xs text-(--ep-ink)/25 italic">
+      <p className="text-xs text-(--ep-muted) italic">
         {t("Données micronutriments non disponibles pour les aliments loggés.")}
       </p>
     );
@@ -60,7 +60,7 @@ export default function MicroBarList({
           <div key={s.key}>
             <div className="flex items-center gap-3">
               {/* Name */}
-              <span className="text-[10px] font-semibold text-(--ep-ink)/50 w-28 flex-shrink-0 truncate">
+              <span className="text-[11px] font-semibold text-(--ep-muted) w-28 flex-shrink-0 truncate">
                 {s.name}
               </span>
 
@@ -77,13 +77,13 @@ export default function MicroBarList({
 
               {/* Value + % */}
               <div className="flex items-center gap-2 flex-shrink-0">
-                <span className="text-[9px] text-(--ep-ink)/30 w-20 text-right">
+                <span className="text-[11px] text-(--ep-muted) w-20 text-right">
                   {s.consumed}
                   {s.unit} / {s.target}
                   {s.unit}
                 </span>
                 <span
-                  className={`text-[9px] font-black px-1.5 py-0.5 rounded border w-12 text-center ${pctBg(s.pct)}`}
+                  className={`text-[11px] font-black px-1.5 py-0.5 rounded border w-12 text-center ${pctBg(s.pct)}`}
                 >
                   {s.pct}%
                 </span>
@@ -91,13 +91,13 @@ export default function MicroBarList({
 
               {/* No data indicator */}
               {!s.hasData && s.consumed === 0 && (
-                <span className="text-[8px] text-(--ep-ink)/20 italic flex-shrink-0">
+                <span className="text-[11px] text-(--ep-muted) italic flex-shrink-0">
                   n/a
                 </span>
               )}
             </div>
             {suggestions.length > 0 && (
-              <p className="text-[9px] text-(--ep-ink)/25 pl-28 mt-0.5">
+              <p className="text-[11px] text-(--ep-muted) pl-28 mt-0.5">
                 {t("Riche en")}{" "}{s.name.toLowerCase()} : {suggestions.map((f) => f.name).join(", ")}
               </p>
             )}

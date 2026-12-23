@@ -139,13 +139,13 @@ export default function RestBar({
                   {finished ? `+${formatClockSeconds(-remainingMs / 1000)}` : formatClockSeconds(Math.ceil(remainingMs / 1000))}
                 </span>
                 <span
-                  className="text-[10px] font-black uppercase tracking-wider"
+                  className="text-[11px] font-black uppercase tracking-wider"
                   style={{ color: finished ? "var(--ep-ok)" : "var(--ep-yellow)" }}
                 >
                   {finished ? t("C'est reparti") : rest.kind === "pause" ? t("Pause") : t("Repos")}
                 </span>
               </div>
-              <p className="text-[11px] text-(--ep-ink)/55 truncate leading-4">
+              <p className="text-[11px] text-(--ep-muted) truncate leading-4">
                 {rest.label || nextLabel || ""}
               </p>
             </div>
@@ -183,7 +183,7 @@ export default function RestBar({
             <CheckCircle2 size={18} className="text-(--ep-ok) shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="text-[13px] font-black text-(--ep-strong) leading-5 truncate">{t("Tout est fait")}</p>
-              <p className="text-[11px] text-(--ep-ink)/55 leading-4 tabular-nums">
+              <p className="text-[11px] text-(--ep-muted) leading-4 tabular-nums">
                 {doneSets}/{totalSets} {t("séries")}
               </p>
             </div>

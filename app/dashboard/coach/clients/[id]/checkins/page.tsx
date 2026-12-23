@@ -46,18 +46,18 @@ export default async function ClientCheckinsPage({
         fallbackHref={`/dashboard/coach/clients/${id}?tab=checkins`}
         expect={`/dashboard/coach/clients/${id}`}
         label={client.full_name ?? t("Client")}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors mb-6"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6"
       />
 
       <div className="flex items-start justify-between mb-8">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
             {t("Check-ins")}
           </p>
           <h1 className="text-3xl font-black uppercase tracking-tight">
             {client.full_name}
           </h1>
-          <p className="mt-1 text-xs text-(--ep-ink)/30">
+          <p className="mt-1 text-xs text-(--ep-muted)">
             {checkins.length}{" "}{t("check-in")}{checkins.length !== 1 ? "s" : ""}
             {pendingCount > 0 && (
               <span className="ml-2 text-amber-400 font-semibold">
@@ -78,10 +78,10 @@ export default async function ClientCheckinsPage({
 
       {checkins.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <p className="text-sm font-semibold text-(--ep-ink)/40 uppercase tracking-widest">
+          <p className="text-sm font-semibold text-(--ep-muted) uppercase tracking-widest">
             {t("Aucun check-in pour l'instant")}
           </p>
-          <p className="text-xs text-(--ep-ink)/25 mt-1">
+          <p className="text-xs text-(--ep-muted) mt-1">
             {t("Le client n'a pas encore soumis de bilan hebdomadaire.")}
           </p>
         </div>

@@ -127,7 +127,7 @@ export function EditorialCalendar({ records }: { records: StaffRecord[] }) {
           {r.occurred_on ? new Date(`${r.occurred_on}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" }) : ""}
         </span>
         <span style={{ flex: 1, fontSize: 12.5, color: "var(--ep-ink)", fontWeight: 600 }}>{r.title}</span>
-        <span style={{ fontSize: 10, fontWeight: 800, textTransform: "uppercase", color: st?.color ?? "#999" }}>{st?.label ?? r.status}</span>
+        <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", color: st?.color ?? "#999" }}>{st?.label ?? r.status}</span>
       </div>
     );
   };
@@ -143,7 +143,7 @@ export function EditorialCalendar({ records }: { records: StaffRecord[] }) {
       {weeks.map((w) => (
         <section key={w.key} className="ep-card" style={{ padding: "13px 15px" }}>
           <p className="ep-label" style={{ margin: "0 0 6px" }}>{w.label} ({w.list.length})</p>
-          {w.list.length === 0 ? <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.35)", margin: "6px 0 0" }}>Rien de prévu.</p> : w.list.map((r) => <Row key={r.id} r={r} />)}
+          {w.list.length === 0 ? <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "6px 0 0" }}>Rien de prévu.</p> : w.list.map((r) => <Row key={r.id} r={r} />)}
         </section>
       ))}
       {undated.length > 0 && (
@@ -168,13 +168,13 @@ export function ScorecardsPanel({ onlyPoleKeys }: { onlyPoleKeys?: string[] }) {
             <summary style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 8, listStyle: "none" }}>
               <span style={{ width: 8, height: 8, borderRadius: 999, background: pole.color }} />
               <span style={{ fontSize: 13.5, fontWeight: 800, color: "var(--ep-ink)" }}>{r.title}</span>
-              <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)" }}>{pole.name}</span>
+              <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>{pole.name}</span>
             </summary>
             <div style={{ marginTop: 12, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 12 }}>
               <div>
                 <p className="ep-label" style={{ margin: "0 0 6px", display: "flex", gap: 6, alignItems: "center" }}><Target size={11} /> Mission</p>
                 <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.75)", margin: 0, lineHeight: 1.6 }}>{r.mission}</p>
-                <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "6px 0 0" }}>Rattachement : {r.reportsTo}</p>
+                <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "6px 0 0" }}>Rattachement : {r.reportsTo}</p>
               </div>
               <div>
                 <p className="ep-label" style={{ margin: "0 0 6px", display: "flex", gap: 6, alignItems: "center" }}><ListChecks size={11} /> Résultats attendus</p>
@@ -183,7 +183,7 @@ export function ScorecardsPanel({ onlyPoleKeys }: { onlyPoleKeys?: string[] }) {
               <div>
                 <p className="ep-label" style={{ margin: "0 0 6px", display: "flex", gap: 6, alignItems: "center" }}><ShieldCheck size={11} /> Non négociable</p>
                 <ul style={{ margin: 0, paddingLeft: 16 }}>{r.nonNegotiable.map((t) => <li key={t} style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.75)", lineHeight: 1.55 }}>{t}</li>)}</ul>
-                <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "8px 0 0", lineHeight: 1.5 }}>
+                <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "8px 0 0", lineHeight: 1.5 }}>
                   Mise en situation : donne au candidat une vraie tâche du poste (un lead à qualifier, un texte à écrire, un ticket à traiter) et note-la sur ces critères.
                 </p>
               </div>

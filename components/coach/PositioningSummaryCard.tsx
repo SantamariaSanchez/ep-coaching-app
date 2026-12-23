@@ -17,7 +17,7 @@ export default async function PositioningSummaryCard({ positioning }: { position
     >
       <Crosshair size={18} style={{ flexShrink: 0, color: "var(--ep-accent-hi2)" }} />
       <div style={{ minWidth: 0, flex: 1 }}>
-        <p style={{ margin: 0, fontSize: 12, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "rgba(var(--ep-ink-rgb),0.5)" }}>
+        <p style={{ margin: 0, fontSize: 12, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>
           {done ? t("Mon positionnement") : t("À poser une seule fois")}
         </p>
         <p style={{ margin: "2px 0 0", fontSize: 13.5, fontWeight: 700, lineHeight: 1.4, overflow: "hidden", textOverflow: "ellipsis", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>

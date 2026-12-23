@@ -216,15 +216,15 @@ function VolumeBudgetReviewPanel({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         {tr("Volume & intensité")}
       </p>
-      <p className="text-[10.5px] text-(--ep-ink)/30 mb-3 leading-relaxed max-w-2xl">
+      <p className="text-[11px] text-(--ep-muted) mb-3 leading-relaxed max-w-2xl">
         {tr("Séries directes/semaine par groupe musculaire, comparées au budget visé. Départ à 8 à 12 séries difficiles par groupe, puis jusqu'à 10 à 25 seulement si le client récupère en avance. Un repère, pas une règle : récupération, historique et priorités du client comptent tout autant.")}
       </p>
 
       {displayedGroups.length === 0 ? (
-        <p className="text-[11px] text-(--ep-ink)/25 italic">{tr("Aucun groupe travaillé pour l'instant.")}</p>
+        <p className="text-[11px] text-(--ep-muted) italic">{tr("Aucun groupe travaillé pour l'instant.")}</p>
       ) : (
         <div className="space-y-1.5">
           {displayedGroups.map((group) => {
@@ -237,7 +237,7 @@ function VolumeBudgetReviewPanel({
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold text-(--ep-strong) truncate">{group}</p>
                   {landmark && (
-                    <p className="text-[9px] text-(--ep-ink)/25">
+                    <p className="text-[11px] text-(--ep-muted)">
                       {tr("départ")}{" "}{landmark.mev}-{landmark.mav}{" "}{tr("· jusqu'à")}{" "}{landmark.mrv}
                     </p>
                   )}
@@ -250,17 +250,17 @@ function VolumeBudgetReviewPanel({
                     onChange={(e) => onSetTarget(group, e.target.value)}
                     placeholder={landmark ? String(landmark.mav) : "0"}
                     aria-label={`${group}, séries par semaine visées`}
-                    className="w-12 bg-(--ep-s1) border border-(--ep-line)/30 rounded px-1.5 py-1 text-xs text-center text-(--ep-strong) placeholder:text-(--ep-ink)/20 focus:outline-none focus:border-(--ep-accent)/60 transition-colors"
+                    className="w-12 bg-(--ep-s1) border border-(--ep-line)/30 rounded px-1.5 py-1 text-xs text-center text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors"
                   />
-                  <span className="text-[9px] text-(--ep-ink)/20">{tr("visé")}</span>
+                  <span className="text-[11px] text-(--ep-muted)">{tr("visé")}</span>
                 </div>
                 <div className="text-right flex-shrink-0" style={{ width: 64 }}>
                   <p className="text-sm font-black" style={{ color: status.color }}>
                     {sets}
-                    {target != null && <span className="text-(--ep-ink)/25 font-normal"> /{target}</span>}
+                    {target != null && <span className="text-(--ep-muted) font-normal"> /{target}</span>}
                   </p>
                   {status.label && (
-                    <p className="text-[8.5px] font-bold uppercase tracking-wider" style={{ color: status.color }}>
+                    <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: status.color }}>
                       {status.label}
                     </p>
                   )}
@@ -275,7 +275,7 @@ function VolumeBudgetReviewPanel({
         <button
           type="button"
           onClick={() => setShowAll((v) => !v)}
-          className="mt-3 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30 hover:text-(--ep-ink)/60 transition-colors"
+          className="mt-3 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
         >
           {showAll
             ? tr("Masquer les groupes non travaillés")
@@ -309,10 +309,10 @@ function EquipmentInventoryPanel({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         {tr("Inventaire matériel de cette séance")}
       </p>
-      <p className="text-[10.5px] text-(--ep-ink)/30 mb-3 leading-relaxed max-w-2xl">
+      <p className="text-[11px] text-(--ep-muted) mb-3 leading-relaxed max-w-2xl">
         {tr("Le lieu d'entraînement de la fiche client filtre déjà le gros du matériel injouable. Ici, affine pour la salle précise de")}{" "}{subjectLabel}{" "}{tr("et son horaire : une catégorie théoriquement disponible peut être absente de cette salle, ou son poste habituellement pris d'assaut à l'heure d'entraînement habituelle.")}
       </p>
       <div className="flex flex-wrap gap-2">
@@ -323,7 +323,7 @@ function EquipmentInventoryPanel({
               key={type}
               type="button"
               onClick={() => onToggle(type)}
-              className={`px-3 py-1.5 rounded-lg text-[10.5px] font-bold border transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${
                 isExcluded
                   ? "bg-amber-500/10 border-amber-500/40 text-amber-300"
                   : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/60 hover:border-(--ep-line)/45"
@@ -380,18 +380,18 @@ function DeliveryReviewPanel({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl p-4">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-3">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
         {tr("Bilan avant sauvegarde")}
       </p>
       <div className="space-y-1.5">
         {items.map((item, i) => (
-          <p key={i} className={`text-[11px] flex items-start gap-2 ${item.ok ? "text-(--ep-ink)/45" : "text-amber-300/85"}`}>
+          <p key={i} className={`text-[11px] flex items-start gap-2 ${item.ok ? "text-(--ep-muted)" : "text-amber-300"}`}>
             <span className="flex-shrink-0 mt-0.5">{item.ok ? "✓" : "!"}</span>
             {item.ok ? item.okText : item.warnText}
           </p>
         ))}
       </div>
-      <p className="text-[10px] text-(--ep-ink)/25 mt-3 leading-relaxed">
+      <p className="text-[11px] text-(--ep-muted) mt-3 leading-relaxed">
         {tr("Rien ici n'empêche d'enregistrer, un point ouvert peut être un choix assumé. C'est un rappel, pas un blocage.")}
       </p>
     </div>
@@ -445,10 +445,10 @@ function PositionCoveragePanel({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         {tr("Diversité des positions de résistance")}
       </p>
-      <p className="text-[10.5px] text-(--ep-ink)/30 mb-3 leading-relaxed max-w-2xl">
+      <p className="text-[11px] text-(--ep-muted) mb-3 leading-relaxed max-w-2xl">
         {tr("Un groupe travaillé uniquement en position Mi-course, Allongée ou Raccourcie sous-exploite l'hypertrophie par rapport à un mix des 3 (la tension mécanique maximale se déplace selon la longueur du muscle à laquelle il travaille). Un repère, pas une règle bloquante.")}
       </p>
       <div className="space-y-1.5">
@@ -458,7 +458,7 @@ function PositionCoveragePanel({
             className="flex items-center gap-2.5 bg-(--ep-s2) border border-amber-500/25 rounded-lg px-3 py-2"
           >
             <p className="text-xs font-bold text-(--ep-strong) flex-1">{group}</p>
-            <p className="text-[10.5px] text-amber-300/85 text-right">
+            <p className="text-[11px] text-amber-300 text-right">
               {v.total}{" "}{tr("exercice")}{v.total > 1 ? "s" : ""}{tr(", tous en position")}{" "}{[...v.positions][0]}
             </p>
           </div>
@@ -527,7 +527,7 @@ export function rowAssignment(row: ExerciseRow): AssignmentDecisions {
 }
 
 export const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
 
 // Champ nom d'exercice avec recherche dans la bibliothèque — un choix
 // remplit aussi groupe/sous-groupe musculaire d'un coup. Reste un champ
@@ -612,14 +612,14 @@ export function ExerciseNameField({
             if (e.key === "Escape") setOpen(false);
           }}
           placeholder={tr("Exercice (recherche...)")} aria-label={tr("Exercice (recherche...)")}
-          className="w-full bg-transparent text-sm font-semibold text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none border-b border-transparent focus:border-(--ep-ink)/20 pb-0.5 min-w-0"
+          className="w-full bg-transparent text-sm font-semibold text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none border-b border-transparent focus:border-(--ep-ink)/20 pb-0.5 min-w-0"
         />
         <button
           type="button"
           onClick={() => { setOpen(true); setShowFilters((v) => !v); }}
           title={tr("Filtrer par muscle / matériel")} aria-label={tr("Filtrer par muscle / matériel")}
           className={`flex-shrink-0 p-1 rounded transition-colors ${
-            hasActiveFilters ? "text-(--ep-accent)" : "text-(--ep-ink)/20 hover:text-(--ep-ink)/50"
+            hasActiveFilters ? "text-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-ink)/50"
           }`}
         >
           <SlidersHorizontal size={13} />
@@ -631,7 +631,7 @@ export function ExerciseNameField({
           <p className="text-xs font-bold text-(--ep-strong) mb-1.5">{pendingPick.lib.name}</p>
           <div className="space-y-1 mb-3">
             {pendingPick.conflicts.map((c, i) => (
-              <p key={i} className="text-[10px] text-amber-300/90 flex items-start gap-1.5">
+              <p key={i} className="text-[11px] text-amber-300 flex items-start gap-1.5">
                 <AlertCircle size={11} className="flex-shrink-0 mt-0.5" />
                 <span><strong>{conflictSourceLabel(c.source)}</strong>{" "}{tr(": correspond à «")}{" "}{c.keyword} »</span>
               </p>
@@ -641,14 +641,14 @@ export function ExerciseNameField({
             <button
               type="button"
               onClick={() => { onPick(pendingPick.lib); setPendingPick(null); setOpen(false); setShowFilters(false); }}
-              className="flex-1 py-1.5 text-[10px] font-black uppercase tracking-widest bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 rounded-lg transition-colors"
+              className="flex-1 py-1.5 text-[11px] font-black uppercase tracking-widest bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 rounded-lg transition-colors"
             >
               {tr("Ajouter quand même")}
             </button>
             <button
               type="button"
               onClick={() => setPendingPick(null)}
-              className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-ink)/50 hover:text-(--ep-ink)/80 rounded-lg transition-colors"
+              className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors"
             >
               {tr("Annuler")}
             </button>
@@ -662,7 +662,7 @@ export function ExerciseNameField({
             value={filterGroup}
             onChange={(e) => setFilterGroup(e.target.value)}
             aria-label={tr("Filtrer par groupe musculaire")}
-            className="flex-1 min-w-0 bg-(--ep-s2) border border-(--ep-line)/30 rounded px-1.5 py-1 text-[10px] text-(--ep-strong) focus:outline-none"
+            className="flex-1 min-w-0 bg-(--ep-s2) border border-(--ep-line)/30 rounded px-1.5 py-1 text-[11px] text-(--ep-strong) focus:outline-none"
           >
             <option value="">{tr("Tout muscle")}</option>
             {LIBRARY_MUSCLE_GROUPS.map((g) => (
@@ -673,7 +673,7 @@ export function ExerciseNameField({
             value={filterEquipment}
             onChange={(e) => setFilterEquipment(e.target.value as EquipmentType | "")}
             aria-label={tr("Filtrer par matériel")}
-            className="flex-1 min-w-0 bg-(--ep-s2) border border-(--ep-line)/30 rounded px-1.5 py-1 text-[10px] text-(--ep-strong) focus:outline-none"
+            className="flex-1 min-w-0 bg-(--ep-s2) border border-(--ep-line)/30 rounded px-1.5 py-1 text-[11px] text-(--ep-strong) focus:outline-none"
           >
             <option value="">{tr("Tout matériel")}</option>
             {EQUIPMENT_TYPES.map((t) => (
@@ -703,30 +703,30 @@ export function ExerciseNameField({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate font-semibold">{lib.name}</span>
-                    <span className="text-[9px] text-(--ep-ink)/30 flex-shrink-0">{lib.muscle_group}</span>
+                    <span className="text-[11px] text-(--ep-muted) flex-shrink-0">{lib.muscle_group}</span>
                   </div>
                   <div className="flex items-center gap-1 mt-1 flex-wrap">
                     {conflicts.length > 0 && (
-                      <span className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 flex items-center gap-0.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 flex items-center gap-0.5">
                         <AlertCircle size={9} />{" "}{tr("à vérifier")}
                       </span>
                     )}
                     {lib.category && (
-                      <span className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/20 text-(--ep-ink)/40">
+                      <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/20 text-(--ep-muted)">
                         {CATEGORY_LABELS[lib.category]}
                       </span>
                     )}
                     {lib.difficulty && (
-                      <span className={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${
+                      <span className={`text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${
                         lib.difficulty === "avance"
                           ? "bg-amber-500/10 border-amber-500/25 text-amber-400"
-                          : "bg-(--ep-s2) border-(--ep-line)/20 text-(--ep-ink)/40"
+                          : "bg-(--ep-s2) border-(--ep-line)/20 text-(--ep-muted)"
                       }`}>
                         {DIFFICULTY_LABELS[lib.difficulty]}
                       </span>
                     )}
                     {lib.equipment && (
-                      <span className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/20 text-(--ep-ink)/40">
+                      <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/20 text-(--ep-muted)">
                         {lib.equipment}
                       </span>
                     )}
@@ -736,7 +736,7 @@ export function ExerciseNameField({
                   type="button"
                   onClick={() => setDetailFor(lib)}
                   title={tr("Fiche exercice détaillée")} aria-label={tr("Fiche exercice détaillée")}
-                  className="flex-shrink-0 px-2 flex items-center justify-center text-(--ep-ink)/25 hover:text-(--ep-accent) hover:bg-(--ep-line)/20 transition-colors"
+                  className="flex-shrink-0 px-2 flex items-center justify-center text-(--ep-muted) hover:text-(--ep-accent) hover:bg-(--ep-line)/20 transition-colors"
                 >
                   <Info size={13} />
                 </button>
@@ -747,8 +747,8 @@ export function ExerciseNameField({
       )}
       {open && !pendingPick && q.length >= 2 && !hasActiveFilters && matches.length === 0 && (
         <div className="absolute z-20 top-full left-0 right-0 mt-1 bg-(--ep-s3) border border-(--ep-line)/40 rounded-lg shadow-xl px-3 py-2 flex items-center gap-2">
-          <Search size={11} className="text-(--ep-ink)/20 flex-shrink-0" />
-          <span className="text-[10px] text-(--ep-ink)/30">{tr("Aucun résultat, nom libre conservé")}</span>
+          <Search size={11} className="text-(--ep-muted) flex-shrink-0" />
+          <span className="text-[11px] text-(--ep-muted)">{tr("Aucun résultat, nom libre conservé")}</span>
         </div>
       )}
       {detailFor && (
@@ -792,21 +792,21 @@ function AssignmentOnlyPanel({
         <div className="sticky top-0 flex items-start justify-between gap-3 px-5 pt-5 pb-3 bg-(--ep-s2) border-b border-(--ep-line)/20 z-10">
           <div className="min-w-0">
             <p className="text-sm font-black text-(--ep-strong) truncate">{name || tr("Exercice")}</p>
-            <p className="text-[10px] text-amber-400/80 font-semibold mt-1">
+            <p className="text-[11px] text-amber-400 font-semibold mt-1">
               {tr("Hors bibliothèque, ajoute-le à la bibliothèque pour avoir sa fiche de classification.")}
             </p>
           </div>
-          <button onClick={onClose} aria-label={tr("Fermer")} className="text-(--ep-ink)/40 hover:text-(--ep-strong) flex-shrink-0">
+          <button onClick={onClose} aria-label={tr("Fermer")} className="text-(--ep-muted) hover:text-(--ep-strong) flex-shrink-0">
             <X size={18} />
           </button>
         </div>
         <div className="p-5">
           <div className="bg-(--ep-s1) border border-(--ep-accent)/25 rounded-xl p-4">
-            <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-(--ep-accent) mb-1">
+            <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-(--ep-accent) mb-1">
               <ClipboardCheck size={12} />
               {tr("Décisions pour cette séance")}
             </p>
-            <p className="text-[10.5px] text-(--ep-ink)/35 leading-relaxed mb-4">
+            <p className="text-[11px] text-(--ep-muted) leading-relaxed mb-4">
               {tr("Ce que toi tu choisis pour ce client précis, à cette place précise du programme.")}
             </p>
             <div className="space-y-4">
@@ -819,7 +819,7 @@ function AssignmentOnlyPanel({
                 ] as const
               ).map(({ field, label, placeholder }) => (
                 <div key={field}>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">{label}</p>
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{label}</p>
                   <textarea
                     value={assignment[field]}
                     onChange={(e) => onChange(field, e.target.value)}
@@ -1374,7 +1374,7 @@ export default function ProgramEditor({
           l'état réel de chaque phase du travail, pour ne jamais perdre de
           vue l'ensemble en travaillant une section précise. */}
       <div className="bg-(--ep-s2) border border-(--ep-line)/25 rounded-xl p-3 flex flex-wrap items-center gap-2">
-        <span className="text-[9px] font-black uppercase tracking-widest text-(--ep-ink)/25 mr-1">{tr("Ce projet :")}</span>
+        <span className="text-[11px] font-black uppercase tracking-widest text-(--ep-muted) mr-1">{tr("Ce projet :")}</span>
         {[
           { n: 1, label: tr("Contexte"), detail: intake ? tr("fiche client chargée") : tr("fiche client absente") },
           {
@@ -1400,8 +1400,8 @@ export default function ProgramEditor({
                 : { background: "var(--ep-s1)", border: "1px solid rgba(var(--ep-line-rgb),0.25)" }
             }
           >
-            <span className="text-[10px] font-black uppercase tracking-widest text-(--ep-strong)">{phase.label}</span>
-            <span className="text-[9px] text-(--ep-ink)/35">{phase.detail}</span>
+            <span className="text-[11px] font-black uppercase tracking-widest text-(--ep-strong)">{phase.label}</span>
+            <span className="text-[11px] text-(--ep-muted)">{phase.detail}</span>
           </button>
         ))}
       </div>
@@ -1423,24 +1423,24 @@ export default function ProgramEditor({
       {(templates.length > 0 || templatesHref) && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
           <div className="flex items-center justify-between gap-3 mb-1">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
-              {tr("Point de départ")}{" "}<span className="text-(--ep-ink)/20 font-normal normal-case tracking-normal">{tr("(optionnel)")}</span>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
+              {tr("Point de départ")}{" "}<span className="text-(--ep-muted) font-normal normal-case tracking-normal">{tr("(optionnel)")}</span>
             </p>
             {templates.length > 0 && (
               <button
                 onClick={() => setShowStartingPoint((v) => !v)}
-                className="text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors flex-shrink-0"
+                className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors flex-shrink-0"
               >
                 {showStartingPoint ? tr("Masquer") : `Voir mes ${templates.length} modèle${templates.length !== 1 ? "s" : ""}`}
               </button>
             )}
           </div>
-          <p className="text-[11px] text-(--ep-ink)/30 leading-relaxed">
+          <p className="text-[11px] text-(--ep-muted) leading-relaxed">
             {tr("Pars d'un de tes modèles et personnalise le à la volée pour")}{" "}{subjectLabel}{tr(", ou conçois tout sur mesure ci dessous. Charger un modèle ne le modifie jamais, c'est une copie de travail.")}
           </p>
 
           {loadedTemplateName && (
-            <p className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) bg-(--ep-accent)/10 border border-(--ep-accent)/30 rounded-lg px-3 py-1.5">
+            <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) bg-(--ep-accent)/10 border border-(--ep-accent)/30 rounded-lg px-3 py-1.5">
               <Check size={11} />
               {tr("Chargé depuis «")}{" "}{loadedTemplateName}{" "}{tr("», personnalise librement")}
             </p>
@@ -1460,18 +1460,18 @@ export default function ProgramEditor({
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-bold text-(--ep-strong) leading-tight">{t.name}</p>
                       {t.type && (
-                        <span className="flex-shrink-0 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s1) border border-(--ep-line)/25 text-(--ep-ink)/40">
+                        <span className="flex-shrink-0 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s1) border border-(--ep-line)/25 text-(--ep-muted)">
                           {t.type}
                         </span>
                       )}
                     </div>
-                    {t.objective && <p className="text-[11px] text-(--ep-ink)/40 mt-1">{t.objective}</p>}
-                    <p className="text-[10px] text-(--ep-ink)/25 mt-1.5">
+                    {t.objective && <p className="text-[11px] text-(--ep-muted) mt-1">{t.objective}</p>}
+                    <p className="text-[11px] text-(--ep-muted) mt-1.5">
                       {t.days.length}{" "}{tr("séance")}{t.days.length !== 1 ? "s" : ""} · {exerciseCount}{" "}{tr("exercice")}
                       {exerciseCount !== 1 ? "s" : ""}
                       {t.frequency ? ` · ${t.frequency}×/semaine` : ""}
                     </p>
-                    <span className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 group-hover:text-(--ep-accent) transition-colors">
+                    <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) group-hover:text-(--ep-accent) transition-colors">
                       <LayoutTemplate size={11} />
                       {tr("Charger et personnaliser")}
                     </span>
@@ -1484,7 +1484,7 @@ export default function ProgramEditor({
           {templatesHref && (
             <Link
               href={templatesHref}
-              className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 hover:text-(--ep-ink)/70 transition-colors"
+              className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
             >
               <ExternalLink size={11} />
               {tr("Gérer la bibliothèque de modèles")}
@@ -1509,12 +1509,12 @@ export default function ProgramEditor({
 
       {/* ── 1. Structure ──────────────────────────────────────────────────── */}
       <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-4">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">
           {tr("Structure du programme")}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="sm:col-span-1">
-            <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+            <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
               {tr("Nom du programme")}
             </label>
             <input
@@ -1525,7 +1525,7 @@ export default function ProgramEditor({
             />
           </div>
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+            <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
               {tr("Split")}
             </label>
             <Select aria-label={tr("Split")}
@@ -1539,7 +1539,7 @@ export default function ProgramEditor({
             </Select>
           </div>
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+            <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
               {tr("Fréquence (séances/semaine)")}
             </label>
             <input
@@ -1555,7 +1555,7 @@ export default function ProgramEditor({
         </div>
 
         <div className="mt-4">
-          <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
             {tr("Objectif de phase")}
           </label>
           <input
@@ -1567,9 +1567,9 @@ export default function ProgramEditor({
         </div>
 
         <div className="mt-4">
-          <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
             {tr("Notes de conception")}{" "}
-            <span className="text-(--ep-ink)/25 font-normal">{tr("(pour toi, jamais affichées côté client)")}</span>
+            <span className="text-(--ep-muted) font-normal">{tr("(pour toi, jamais affichées côté client)")}</span>
           </label>
           <textarea
             value={state.coach_notes}
@@ -1589,7 +1589,7 @@ export default function ProgramEditor({
             {state.days.length === 0 ? tr("Séances vides de cette structure") : tr("Regénérer les séances vides")}
           </button>
         </div>
-        <p className="mt-2 text-[10px] text-(--ep-ink)/25 leading-relaxed">
+        <p className="mt-2 text-[11px] text-(--ep-muted) leading-relaxed">
           {tr("Ça pose seulement les séances vides du split choisi, aucun exercice n'est choisi à ta place. Chaque exercice ajouté ensuite passe par sa propre configuration complète (position, amplitude, matériel, risque…), volontairement plus lente qu'un remplissage automatique.")}
         </p>
       </div>
@@ -1612,27 +1612,27 @@ export default function ProgramEditor({
 
       {/* Vérification exercices — fiche client + contraintes ajoutées à la volée */}
       <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           {tr("Vérification automatique des exercices")}
         </p>
         {intake && (intake.injuries || intake.exercises_problematic || intake.disliked_equipment) ? (
           <div className="space-y-1.5 mb-3">
             {intake.injuries && (
-              <p className="text-[11px] text-(--ep-ink)/50"><strong className="text-(--ep-ink)/75">{tr("Blessures/douleurs :")}</strong> {intake.injuries}</p>
+              <p className="text-[11px] text-(--ep-muted)"><strong className="text-(--ep-ink)/75">{tr("Blessures/douleurs :")}</strong> {intake.injuries}</p>
             )}
             {intake.exercises_problematic && (
-              <p className="text-[11px] text-(--ep-ink)/50"><strong className="text-(--ep-ink)/75">{tr("Exercices problématiques :")}</strong> {intake.exercises_problematic}</p>
+              <p className="text-[11px] text-(--ep-muted)"><strong className="text-(--ep-ink)/75">{tr("Exercices problématiques :")}</strong> {intake.exercises_problematic}</p>
             )}
             {intake.disliked_equipment && (
-              <p className="text-[11px] text-(--ep-ink)/50"><strong className="text-(--ep-ink)/75">{tr("Matériel détesté :")}</strong> {intake.disliked_equipment}</p>
+              <p className="text-[11px] text-(--ep-muted)"><strong className="text-(--ep-ink)/75">{tr("Matériel détesté :")}</strong> {intake.disliked_equipment}</p>
             )}
           </div>
         ) : (
-          <p className="text-[11px] text-(--ep-ink)/30 italic mb-3">
+          <p className="text-[11px] text-(--ep-muted) italic mb-3">
             {tr("Rien de déclaré dans la fiche client sur ce point. Remplis-la ou ajoute une contrainte ci-dessous.")}
           </p>
         )}
-        <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+        <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
           {tr("Autres contraintes à vérifier (pas dans la fiche client)")}
         </label>
         <textarea
@@ -1642,7 +1642,7 @@ export default function ProgramEditor({
           placeholder={tr("Ex. tendinite épaule droite non notée dans la fiche, évite le rameur…")} aria-label={tr("Contraintes particulières")}
           className={`${inputCls} resize-none`}
         />
-        <p className="text-[10px] text-(--ep-ink)/25 mt-1.5">
+        <p className="text-[11px] text-(--ep-muted) mt-1.5">
           {tr("Chaque exercice sélectionné depuis la bibliothèque est comparé à tout ça. En cas de correspondance, une confirmation est demandée avant de l'ajouter, jamais un blocage silencieux.")}
         </p>
       </div>
@@ -1662,15 +1662,15 @@ export default function ProgramEditor({
       <>
 
       {/* Days */}
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 px-1">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) px-1">
         {tr("Séances & exercices")}
       </p>
       {state.days.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-14 bg-(--ep-s1) border border-dashed border-(--ep-line)/30 rounded-xl gap-4">
-          <p className="text-xs text-(--ep-ink)/35 font-semibold uppercase tracking-widest">
+          <p className="text-xs text-(--ep-muted) font-semibold uppercase tracking-widest">
             {tr("Aucune séance")}
           </p>
-          <p className="text-[11px] text-(--ep-ink)/25 max-w-sm text-center">
+          <p className="text-[11px] text-(--ep-muted) max-w-sm text-center">
             {tr("Choisis un split et une fréquence ci dessus puis génère les séances, charge un de tes modèles, ou ajoute une séance vide directement.")}
           </p>
           <button
@@ -1698,11 +1698,11 @@ export default function ProgramEditor({
                   {/* Day header */}
                   <div className="mb-4 pb-3 border-b border-(--ep-line)/20">
                     {day.weekday ? (
-                      <p className="text-[9px] font-black uppercase tracking-widest text-(--ep-accent)/70 mb-1">
+                      <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-accent)/70 mb-1">
                         {DAY_LABELS[day.weekday]}
                       </p>
                     ) : (
-                      <p className="text-[9px] font-bold uppercase tracking-widest text-amber-400/70 mb-1">
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-amber-400 mb-1">
                         {tr("Pas encore placée, voir Planification hebdomadaire")}
                       </p>
                     )}
@@ -1719,7 +1719,7 @@ export default function ProgramEditor({
                       onClick={() => moveDay(day.localId, -1)}
                       disabled={dayIdx === 0}
                       title={tr("Déplacer à gauche")} aria-label={tr("Déplacer à gauche")}
-                      className="text-(--ep-ink)/30 hover:text-(--ep-ink)/70 disabled:opacity-20 transition-colors flex-shrink-0"
+                      className="text-(--ep-muted) hover:text-(--ep-ink)/70 disabled:opacity-20 transition-colors flex-shrink-0"
                     >
                       <ChevronLeft size={14} />
                     </button>
@@ -1727,21 +1727,21 @@ export default function ProgramEditor({
                       onClick={() => moveDay(day.localId, 1)}
                       disabled={dayIdx === state.days.length - 1}
                       title={tr("Déplacer à droite")} aria-label={tr("Déplacer à droite")}
-                      className="text-(--ep-ink)/30 hover:text-(--ep-ink)/70 disabled:opacity-20 transition-colors flex-shrink-0"
+                      className="text-(--ep-muted) hover:text-(--ep-ink)/70 disabled:opacity-20 transition-colors flex-shrink-0"
                     >
                       <ChevronRight size={14} />
                     </button>
                     <button
                       onClick={() => duplicateDay(day.localId)}
                       title={tr("Dupliquer cette séance")} aria-label={tr("Dupliquer cette séance")}
-                      className="text-(--ep-ink)/30 hover:text-(--ep-ink)/70 transition-colors flex-shrink-0"
+                      className="text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors flex-shrink-0"
                     >
                       <Copy size={12} />
                     </button>
                     <button
                       onClick={() => removeDay(day.localId)}
                       title={tr("Supprimer la séance")} aria-label={tr("Supprimer la séance")}
-                      className="text-(--ep-ink)/25 hover:text-red-500 transition-colors flex-shrink-0"
+                      className="text-(--ep-muted) hover:text-red-500 transition-colors flex-shrink-0"
                     >
                       <Trash2 size={13} />
                     </button>
@@ -1774,7 +1774,7 @@ export default function ProgramEditor({
                               }
                               disabled={exIdx === 0}
                               title={tr("Monter")} aria-label={tr("Monter")}
-                              className="text-(--ep-ink)/25 hover:text-(--ep-ink)/60 disabled:opacity-10 transition-colors p-0.5"
+                              className="text-(--ep-muted) hover:text-(--ep-ink)/60 disabled:opacity-10 transition-colors p-0.5"
                             >
                               <svg
                                 width="9"
@@ -1791,7 +1791,7 @@ export default function ProgramEditor({
                               }
                               disabled={exIdx === day.exercises.length - 1}
                               title={tr("Descendre")} aria-label={tr("Descendre")}
-                              className="text-(--ep-ink)/25 hover:text-(--ep-ink)/60 disabled:opacity-10 transition-colors p-0.5"
+                              className="text-(--ep-muted) hover:text-(--ep-ink)/60 disabled:opacity-10 transition-colors p-0.5"
                             >
                               <svg
                                 width="9"
@@ -1806,7 +1806,7 @@ export default function ProgramEditor({
                               <button
                                 onClick={() => swapExercise(day.localId, ex.localId)}
                                 title={tr("Remplacer par un autre exercice du même groupe/catégorie")} aria-label={tr("Remplacer par un autre exercice du même groupe/catégorie")}
-                                className="text-(--ep-ink)/25 hover:text-green-400 transition-colors p-0.5 ml-0.5"
+                                className="text-(--ep-muted) hover:text-green-400 transition-colors p-0.5 ml-0.5"
                               >
                                 <RefreshCw size={11} />
                               </button>
@@ -1816,7 +1816,7 @@ export default function ProgramEditor({
                                 removeExercise(day.localId, ex.localId)
                               }
                               title={tr("Supprimer")} aria-label={tr("Supprimer")}
-                              className="text-(--ep-ink)/25 hover:text-red-500 transition-colors p-0.5 ml-0.5"
+                              className="text-(--ep-muted) hover:text-red-500 transition-colors p-0.5 ml-0.5"
                             >
                               <Trash2 size={11} />
                             </button>
@@ -1831,7 +1831,7 @@ export default function ProgramEditor({
                           <button
                             type="button"
                             onClick={() => setConfigTarget({ dayId: day.localId, exId: ex.localId })}
-                            className={`w-full flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[9.5px] font-black uppercase tracking-widest border transition-colors ${
+                            className={`w-full flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[11px] font-black uppercase tracking-widest border transition-colors ${
                               isAssignmentConfigured(rowAssignment(ex))
                                 ? "bg-green-500/10 border-green-500/30 text-green-400 hover:bg-green-500/15"
                                 : "bg-amber-500/10 border-amber-500/40 text-amber-300 hover:bg-amber-500/20 animate-pulse"
@@ -1853,7 +1853,7 @@ export default function ProgramEditor({
                             ] as const
                           ).map(({ field, label, type, placeholder }) => (
                             <div key={field}>
-                              <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-ink)/30 block mb-0.5">
+                              <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                                 {label}
                               </label>
                               <input aria-label={label}
@@ -1869,7 +1869,7 @@ export default function ProgramEditor({
                                   )
                                 }
                                 placeholder={placeholder}
-                                className="w-full bg-(--ep-s1)/80 border border-(--ep-line)/20 rounded px-2 py-1 text-xs text-(--ep-strong) placeholder:text-(--ep-ink)/20 focus:outline-none focus:border-(--ep-line)/50 transition-colors"
+                                className="w-full bg-(--ep-s1)/80 border border-(--ep-line)/20 rounded px-2 py-1 text-xs text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-line)/50 transition-colors"
                               />
                             </div>
                           ))}
@@ -1887,13 +1887,13 @@ export default function ProgramEditor({
                             )
                           }
                           placeholder={tr("Notes (optionnel)")} aria-label={tr("Notes (optionnel)")}
-                          className="w-full bg-transparent text-[10px] text-(--ep-ink)/40 placeholder:text-(--ep-ink)/20 focus:outline-none border-b border-transparent focus:border-(--ep-ink)/10 pb-0.5 transition-colors"
+                          className="w-full bg-transparent text-[11px] text-(--ep-muted) placeholder:text-(--ep-muted) focus:outline-none border-b border-transparent focus:border-(--ep-ink)/10 pb-0.5 transition-colors"
                         />
 
                         {/* Muscle group + Direct/Indirect */}
                         <div className="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-(--ep-line)/10">
                           <div>
-                            <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-ink)/25 block mb-0.5">
+                            <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                               {tr("Groupe musculaire")}
                             </label>
                             <Select aria-label={tr("Groupe musculaire")}
@@ -1901,7 +1901,7 @@ export default function ProgramEditor({
                               onChange={(e) =>
                                 updateExerciseMuscleGroup(day.localId, ex.localId, e.target.value)
                               }
-                              className="w-full bg-(--ep-s1)/80 border border-(--ep-line)/20 rounded px-2 py-1 text-[10px] text-(--ep-strong) focus:outline-none focus:border-(--ep-line)/50 transition-colors"
+                              className="w-full bg-(--ep-s1)/80 border border-(--ep-line)/20 rounded px-2 py-1 text-[11px] text-(--ep-strong) focus:outline-none focus:border-(--ep-line)/50 transition-colors"
                             >
                               <option value="">{tr("Non défini")}</option>
                               {MUSCLE_GROUPS.map((g) => (
@@ -1910,7 +1910,7 @@ export default function ProgramEditor({
                             </Select>
                           </div>
                           <div>
-                            <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-ink)/25 block mb-0.5">
+                            <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                               {tr("Type")}
                             </label>
                             <div className="flex gap-1.5 pt-1">
@@ -1926,7 +1926,7 @@ export default function ProgramEditor({
                                     }
                                     className="sr-only peer"
                                   />
-                                  <span className="text-[9px] font-bold px-2 py-0.5 rounded border border-(--ep-line)/20 text-(--ep-ink)/30 peer-checked:border-(--ep-accent)/50 peer-checked:text-(--ep-accent) transition-colors cursor-pointer">
+                                  <span className="text-[11px] font-bold px-2 py-0.5 rounded border border-(--ep-line)/20 text-(--ep-muted) peer-checked:border-(--ep-accent)/50 peer-checked:text-(--ep-accent) transition-colors cursor-pointer">
                                     {val === "true" ? tr("Direct") : tr("Indirect")}
                                   </span>
                                 </label>
@@ -1939,7 +1939,7 @@ export default function ProgramEditor({
                         {ex.muscle_group &&
                           MUSCLE_SUBGROUPS[ex.muscle_group as MuscleGroup]?.length > 0 && (
                             <div>
-                              <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-ink)/25 block mb-0.5">
+                              <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                                 {tr("Sous-groupe")}
                               </label>
                               <Select aria-label={tr("Sous-groupe")}
@@ -1952,7 +1952,7 @@ export default function ProgramEditor({
                                     e.target.value
                                   )
                                 }
-                                className="w-full bg-(--ep-s1)/80 border border-(--ep-line)/20 rounded px-2 py-1 text-[10px] text-(--ep-strong) focus:outline-none focus:border-(--ep-line)/50 transition-colors"
+                                className="w-full bg-(--ep-s1)/80 border border-(--ep-line)/20 rounded px-2 py-1 text-[11px] text-(--ep-strong) focus:outline-none focus:border-(--ep-line)/50 transition-colors"
                               >
                                 <option value="">{tr("Non défini")}</option>
                                 {MUSCLE_SUBGROUPS[ex.muscle_group as MuscleGroup].map((sg) => (
@@ -1968,7 +1968,7 @@ export default function ProgramEditor({
                   {/* Add exercise */}
                   <button
                     onClick={() => addExercise(day.localId)}
-                    className="w-full flex items-center justify-center gap-1.5 py-2 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30 hover:text-(--ep-ink)/60 border border-dashed border-(--ep-line)/20 hover:border-(--ep-line)/40 rounded-lg transition-colors"
+                    className="w-full flex items-center justify-center gap-1.5 py-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 border border-dashed border-(--ep-line)/20 hover:border-(--ep-line)/40 rounded-lg transition-colors"
                   >
                     <Plus size={11} />
                     {tr("Exercice")}
@@ -2008,7 +2008,7 @@ export default function ProgramEditor({
           ) : templateFormOpen ? (
             <div className="space-y-3">
               <div>
-                <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+                <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
                   {tr("Nom du modèle")}
                 </label>
                 <input aria-label={tr("Nom du modèle")}
@@ -2022,14 +2022,14 @@ export default function ProgramEditor({
               <div className="flex gap-2">
                 <button
                   onClick={() => { setTemplateFormOpen(false); setTemplateError(null); }}
-                  className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-ink)/50 hover:text-(--ep-ink)/80 transition-colors"
+                  className="px-4 py-2 text-[11px] font-bold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-muted) hover:text-(--ep-ink)/80 transition-colors"
                 >
                   {tr("Annuler")}
                 </button>
                 <button
                   onClick={handleSaveAsTemplate}
                   disabled={templateBusy}
-                  className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest bg-(--ep-accent)/15 border border-(--ep-accent)/40 rounded-lg text-(--ep-accent) hover:bg-(--ep-accent)/25 disabled:opacity-50 transition-colors"
+                  className="px-4 py-2 text-[11px] font-bold uppercase tracking-widest bg-(--ep-accent)/15 border border-(--ep-accent)/40 rounded-lg text-(--ep-accent) hover:bg-(--ep-accent)/25 disabled:opacity-50 transition-colors"
                 >
                   {templateBusy ? tr("Enregistrement…") : tr("Enregistrer le modèle")}
                 </button>
@@ -2037,12 +2037,12 @@ export default function ProgramEditor({
             </div>
           ) : (
             <div className="flex items-center justify-between gap-3 flex-wrap">
-              <p className="text-[11px] text-(--ep-ink)/35 leading-relaxed max-w-md">
+              <p className="text-[11px] text-(--ep-muted) leading-relaxed max-w-md">
                 {tr("Cette structure te resservira ? Enregistre la comme modèle réutilisable, sans quitter cette page.")}
               </p>
               <button
                 onClick={() => { setTemplateName(state.name); setTemplateFormOpen(true); }}
-                className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors flex-shrink-0"
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors flex-shrink-0"
               >
                 <BookmarkPlus size={12} />
                 {tr("Enregistrer comme modèle")}
@@ -2086,7 +2086,7 @@ export default function ProgramEditor({
       <div className="flex items-center justify-end gap-3 pt-2 border-t border-(--ep-line)/15">
         <button
           onClick={() => router.back()}
-          className="text-xs font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 px-4 py-2.5 transition-colors"
+          className="text-xs font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 px-4 py-2.5 transition-colors"
         >
           {tr("Annuler")}
         </button>

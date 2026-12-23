@@ -75,7 +75,7 @@ export default function MailingStatsCard({
           type="button"
           onClick={refresh}
           disabled={isPending}
-          className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 hover:text-(--ep-accent) disabled:opacity-40 transition-colors"
+          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-40 transition-colors"
         >
           <RefreshCw size={11} className={isPending ? "animate-spin" : ""} />
           {isPending ? t("Récupération…") : t("Voir les statistiques")}
@@ -90,12 +90,12 @@ export default function MailingStatsCard({
               {pct(stats.clickRate)}{" "}{t("clic")}
             </span>
             {stats.unsubscriptions > 0 && (
-              <span className="text-[11px] text-(--ep-ink)/40">
+              <span className="text-[11px] text-(--ep-muted)">
                 {stats.unsubscriptions}{" "}{t("désabonnement")}{stats.unsubscriptions > 1 ? "s" : ""}
               </span>
             )}
             {stats.hardBounces > 0 && (
-              <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-amber-400">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-400">
                 <AlertTriangle size={11} />
                 {stats.hardBounces}{" "}{t("email")}{stats.hardBounces > 1 ? "s" : ""}{" "}{t("invalide")}{stats.hardBounces > 1 ? "s" : ""}{" "}{t("à nettoyer")}
               </span>
@@ -106,19 +106,19 @@ export default function MailingStatsCard({
               disabled={isPending}
               aria-label={t("Rafraîchir les stats")}
               title={t("Rafraîchir les stats")}
-              className="text-(--ep-ink)/25 hover:text-(--ep-accent) disabled:opacity-40 transition-colors"
+              className="text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-40 transition-colors"
             >
               <RefreshCw size={11} className={isPending ? "animate-spin" : ""} />
             </button>
           </div>
           {lowOpenRateWarning && (
-            <p className="mt-1 flex items-center gap-1 text-[10.5px] font-bold text-amber-400">
+            <p className="mt-1 flex items-center gap-1 text-[11px] font-bold text-amber-400">
               <TrendingDown size={11} />
               {t("Taux d'ouverture nettement plus bas que tes autres envois : l'objet mérite peut-être d'être retravaillé.")}
             </p>
           )}
           {fetchedAt && (
-            <p className="mt-1 text-[9.5px] text-(--ep-ink)/25">
+            <p className="mt-1 text-[11px] text-(--ep-muted)">
               {t("Stats au")}{" "}
               {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(
                 new Date(fetchedAt)
@@ -128,7 +128,7 @@ export default function MailingStatsCard({
           )}
         </div>
       )}
-      {error && <p className="mt-1 text-[10.5px] text-red-400">{t(error)}</p>}
+      {error && <p className="mt-1 text-[11px] text-red-400">{t(error)}</p>}
     </div>
   );
 }

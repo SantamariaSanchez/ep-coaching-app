@@ -102,7 +102,7 @@ export default function AgendaPushBanner() {
         <p style={{ margin: 0, fontSize: 12.5, fontWeight: 800, color: "var(--ep-ink)" }}>
           {state === "denied" ? t("Rappels bloqués sur cet appareil") : t("Tes rappels ne sonneront pas sur cet appareil")}
         </p>
-        <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.45 }}>
+        <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.45 }}>
           {state === "denied"
             ? t("Autorise les notifications pour ce site dans les réglages du navigateur (ou du téléphone), puis recharge.")
             : t("Un tap pour recevoir chaque bloc à l'heure.")}

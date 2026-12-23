@@ -41,14 +41,14 @@ export default function CoachMoiRoadmapView({
     <div className="page-transition" style={{ padding: "24px 20px 80px", maxWidth: 900, margin: "0 auto" }}>
       <div style={{ marginBottom: 20 }}>
         <span style={{
-          fontSize: 10, fontWeight: 700, letterSpacing: "0.2em",
+          fontSize: 11, fontWeight: 700, letterSpacing: "0.2em",
           textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)",
           display: "flex", alignItems: "center", gap: 6, marginBottom: 4,
         }}>
           <Map size={12} />{" "}{t("Mon Suivi")}
         </span>
         <h1 className="sr-only">{t("Ma Road Map")}</h1>
-        <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "0 0 6px" }}>
+        <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: "0 0 6px" }}>
           {t("Construis et visualise tes propres objectifs et phases de progression.")}
         </p>
         {roadmap && <RoadmapStatusLine roadmap={roadmap} phases={phases} today={today} />}

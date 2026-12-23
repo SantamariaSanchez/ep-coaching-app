@@ -32,11 +32,11 @@ export default function BookingLinkCard({ initialLink }: { initialLink: string |
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-2 flex items-center gap-1.5">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2 flex items-center gap-1.5">
         <LinkIcon size={12} style={{ color: "var(--ep-accent)" }} />
         {t("Mon lien pour réserver un appel")}
       </p>
-      <p className="text-sm text-(--ep-ink)/50 mb-4 leading-relaxed">
+      <p className="text-sm text-(--ep-muted) mb-4 leading-relaxed">
         {t("Le lien que tes clientes voient pour réserver un appel avec toi (Calendly, formulaire…). Vide : le formulaire EP Coaching.")}
       </p>
       <div className="flex gap-2">

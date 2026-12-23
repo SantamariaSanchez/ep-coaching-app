@@ -109,7 +109,7 @@ function EditableTitle({
       style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", ...textStyle }}
     >
       {value}
-      <Pencil size={11} style={{ color: "rgba(var(--ep-ink-rgb),0.2)", flexShrink: 0 }} />
+      <Pencil size={11} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
     </span>
   );
 }
@@ -450,7 +450,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
             <EditableTitle
               value={formation.subtitle ?? "Ajouter un sous-titre"}
               onSave={(v) => saveMetaField("subtitle", v)}
-              textStyle={{ fontSize: 13, fontWeight: 600, color: formation.subtitle ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.3)" }}
+              textStyle={{ fontSize: 13, fontWeight: 600, color: formation.subtitle ? "var(--ep-ink)" : "var(--ep-muted)" }}
             />
           </div>
         </div>
@@ -460,7 +460,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
           <EditableTitle
             value={formation.description ?? "Ajouter une description"}
             onSave={(v) => saveMetaField("description", v)}
-            textStyle={{ fontSize: 12, fontWeight: 500, color: formation.description ? "rgba(var(--ep-ink-rgb),0.7)" : "rgba(var(--ep-ink-rgb),0.3)", lineHeight: 1.5 }}
+            textStyle={{ fontSize: 12, fontWeight: 500, color: formation.description ? "rgba(var(--ep-ink-rgb),0.7)" : "var(--ep-muted)", lineHeight: 1.5 }}
             inputStyle={{ width: "100%" }}
           />
         </div>
@@ -468,7 +468,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
           <div style={{ flex: "1 1 180px", minWidth: 0 }}>
             <p className="ep-label" style={{ marginBottom: 4 }}>{t("Statut publication")}</p>
-            <p style={{ fontSize: 13, fontWeight: 700, color: formation.is_published ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>
+            <p style={{ fontSize: 13, fontWeight: 700, color: formation.is_published ? "var(--ep-ok)" : "var(--ep-muted)", margin: 0 }}>
               {formation.is_published ? t("✓ Publiée : visible par les membres") : t("Brouillon : les membres ne voient que le titre, en Bientôt disponible")}
             </p>
           </div>
@@ -527,7 +527,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.55)", flexShrink: 0 }}>
+                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.55)", flexShrink: 0 }}>
                   S{mi + 1}
                 </span>
                 <EditableTitle
@@ -535,7 +535,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                   onSave={(title) => renameModule(mod.id, title)}
                   textStyle={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", letterSpacing: "-0.02em" }}
                 />
-                <span style={{ fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.25)", fontWeight: 600, flexShrink: 0 }}>
+                <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 600, flexShrink: 0 }}>
                   ({mod.sections.length}{" "}{t("module")}{mod.sections.length !== 1 ? "s" : ""} · {totalLessons}{" "}{t("vidéo")}{totalLessons !== 1 ? "s" : ""})
                 </span>
               </div>
@@ -546,7 +546,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                   title={t("Monter")} aria-label={t("Monter")}
                   style={{ display: "flex", background: "none", border: "none", cursor: mi === 0 ? "default" : "pointer", padding: 2, opacity: mi === 0 ? 0.2 : 1 }}
                 >
-                  <ArrowUp size={13} style={{ color: "rgba(var(--ep-ink-rgb),0.4)" }} />
+                  <ArrowUp size={13} style={{ color: "var(--ep-muted)" }} />
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); handleMoveModule(mod.id, "down"); }}
@@ -554,7 +554,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                   title={t("Descendre")} aria-label={t("Descendre")}
                   style={{ display: "flex", background: "none", border: "none", cursor: mi === formation.modules.length - 1 ? "default" : "pointer", padding: 2, opacity: mi === formation.modules.length - 1 ? 0.2 : 1 }}
                 >
-                  <ArrowDown size={13} style={{ color: "rgba(var(--ep-ink-rgb),0.4)" }} />
+                  <ArrowDown size={13} style={{ color: "var(--ep-muted)" }} />
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); handleDuplicateModule(mod.id); }}
@@ -562,7 +562,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                   title={t("Dupliquer cette section (structure, sans les vidéos)")} aria-label={t("Dupliquer cette section (structure, sans les vidéos)")}
                   style={{ display: "flex", background: "none", border: "none", cursor: "pointer", padding: 2 }}
                 >
-                  <Copy size={13} style={{ color: "rgba(var(--ep-ink-rgb),0.3)" }} />
+                  <Copy size={13} style={{ color: "var(--ep-muted)" }} />
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); handleDeleteModule(mod.id, mod.title); }}
@@ -572,8 +572,8 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                   <Trash2 size={13} style={{ color: "rgba(var(--ep-accent-rgb),0.4)" }} />
                 </button>
                 {openModules.has(mod.id)
-                  ? <ChevronUp size={16} style={{ color: "rgba(var(--ep-ink-rgb),0.3)" }} />
-                  : <ChevronDown size={16} style={{ color: "rgba(var(--ep-ink-rgb),0.3)" }} />
+                  ? <ChevronUp size={16} style={{ color: "var(--ep-muted)" }} />
+                  : <ChevronDown size={16} style={{ color: "var(--ep-muted)" }} />
                 }
               </div>
             </div>
@@ -604,7 +604,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                     >
                       <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
                         <Layers size={11} style={{ color: "rgba(var(--ep-accent-rgb),0.4)", flexShrink: 0 }} />
-                        <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.4)", flexShrink: 0 }}>
+                        <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", flexShrink: 0 }}>
                           M{si + 1}
                         </span>
                         <EditableTitle
@@ -612,7 +612,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                           onSave={(title) => renameSection(sec.id, title)}
                           textStyle={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "rgba(var(--ep-ink-rgb),0.65)" }}
                         />
-                        <span style={{ fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.2)", fontWeight: 600, flexShrink: 0 }}>
+                        <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 600, flexShrink: 0 }}>
                           ({sec.lessons.length})
                         </span>
                       </div>
@@ -626,7 +626,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                           aria-expanded={pasteOpen === sec.id}
                           style={{ display: "flex", background: "none", border: "none", cursor: "pointer", padding: 2 }}
                         >
-                          <ClipboardPaste size={12} style={{ color: pasteOpen === sec.id ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.3)" }} />
+                          <ClipboardPaste size={12} style={{ color: pasteOpen === sec.id ? "var(--ep-accent)" : "var(--ep-muted)" }} />
                         </button>
                         {sec.lessons.some((l) => l.youtube_id) && (
                           <button
@@ -638,7 +638,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                             title={sec.lessons.every((l) => l.is_published) ? t("Masquer toutes les vidéos de ce module") : t("Publier toutes les vidéos de ce module (celles avec une URL renseignée)")} aria-label={sec.lessons.every((l) => l.is_published) ? t("Masquer toutes les vidéos de ce module") : t("Publier toutes les vidéos de ce module (celles avec une URL renseignée)")}
                             style={{ display: "flex", alignItems: "center", gap: 4, background: "none", border: "none", cursor: "pointer", padding: 2 }}
                           >
-                            <CheckSquare size={12} style={{ color: sec.lessons.every((l) => l.is_published) ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.3)" }} />
+                            <CheckSquare size={12} style={{ color: sec.lessons.every((l) => l.is_published) ? "var(--ep-ok)" : "var(--ep-muted)" }} />
                           </button>
                         )}
                         <button
@@ -647,7 +647,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                           title={t("Monter")} aria-label={t("Monter")}
                           style={{ display: "flex", background: "none", border: "none", cursor: si === 0 ? "default" : "pointer", padding: 2, opacity: si === 0 ? 0.2 : 1 }}
                         >
-                          <ArrowUp size={12} style={{ color: "rgba(var(--ep-ink-rgb),0.3)" }} />
+                          <ArrowUp size={12} style={{ color: "var(--ep-muted)" }} />
                         </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); handleMoveSection(mod.id, sec.id, "down"); }}
@@ -655,7 +655,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                           title={t("Descendre")} aria-label={t("Descendre")}
                           style={{ display: "flex", background: "none", border: "none", cursor: si === mod.sections.length - 1 ? "default" : "pointer", padding: 2, opacity: si === mod.sections.length - 1 ? 0.2 : 1 }}
                         >
-                          <ArrowDown size={12} style={{ color: "rgba(var(--ep-ink-rgb),0.3)" }} />
+                          <ArrowDown size={12} style={{ color: "var(--ep-muted)" }} />
                         </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); handleDeleteSection(sec.id, sec.title); }}
@@ -665,8 +665,8 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                           <Trash2 size={12} style={{ color: "rgba(var(--ep-accent-rgb),0.35)" }} />
                         </button>
                         {openSections.has(sec.id)
-                          ? <ChevronUp size={13} style={{ color: "rgba(var(--ep-ink-rgb),0.2)" }} />
-                          : <ChevronDown size={13} style={{ color: "rgba(var(--ep-ink-rgb),0.2)" }} />
+                          ? <ChevronUp size={13} style={{ color: "var(--ep-muted)" }} />
+                          : <ChevronDown size={13} style={{ color: "var(--ep-muted)" }} />
                         }
                       </div>
                     </div>
@@ -831,8 +831,8 @@ function LessonEditor({
               style={{ display: "flex", background: "none", border: "none", cursor: "pointer", padding: 0, flexShrink: 0 }}
             >
               {showDetails
-                ? <ChevronUp size={12} style={{ color: "rgba(var(--ep-ink-rgb),0.3)" }} />
-                : <ChevronDown size={12} style={{ color: "rgba(var(--ep-ink-rgb),0.3)" }} />
+                ? <ChevronUp size={12} style={{ color: "var(--ep-muted)" }} />
+                : <ChevronDown size={12} style={{ color: "var(--ep-muted)" }} />
               }
             </button>
           </div>
@@ -843,7 +843,7 @@ function LessonEditor({
                 size={13}
                 style={{
                   position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)",
-                  color: url ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.2)",
+                  color: url ? "var(--ep-accent)" : "var(--ep-muted)",
                 }}
               />
               <input
@@ -879,7 +879,7 @@ function LessonEditor({
             >
               {published
                 ? <Eye size={13} style={{ color: "var(--ep-ok)" }} />
-                : <EyeOff size={13} style={{ color: "rgba(var(--ep-ink-rgb),0.2)" }} />
+                : <EyeOff size={13} style={{ color: "var(--ep-muted)" }} />
               }
             </button>
 
@@ -911,7 +911,7 @@ function LessonEditor({
               aria-label={t("Monter")}
               style={{ display: "flex", background: "none", border: "none", cursor: canMoveUp ? "pointer" : "default", padding: 2, opacity: canMoveUp ? 1 : 0.2 }}
             >
-              <ChevronUp size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.3)" }} />
+              <ChevronUp size={14} style={{ color: "var(--ep-muted)" }} />
             </button>
             <button
               onClick={() => onMove("down")}
@@ -920,7 +920,7 @@ function LessonEditor({
               aria-label={t("Descendre")}
               style={{ display: "flex", background: "none", border: "none", cursor: canMoveDown ? "pointer" : "default", padding: 2, opacity: canMoveDown ? 1 : 0.2 }}
             >
-              <ChevronDown size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.3)" }} />
+              <ChevronDown size={14} style={{ color: "var(--ep-muted)" }} />
             </button>
 
             <button
@@ -950,7 +950,7 @@ function LessonEditor({
                 }}
               />
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <label style={{ fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.35)", fontWeight: 600 }}>{t("Durée (min)")}</label>
+                <label style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 600 }}>{t("Durée (min)")}</label>
                 <input aria-label={t("Durée (min)")}
                   type="number"
                   min={1}
@@ -968,7 +968,7 @@ function LessonEditor({
                     style={{
                       background: "rgba(var(--ep-accent-rgb),0.12)", border: "1px solid rgba(var(--ep-accent-rgb),0.25)", borderRadius: 8,
                       padding: "6px 9px", cursor: isSavingDetails ? "wait" : "pointer", display: "flex", alignItems: "center", gap: 4,
-                      fontSize: 10, fontWeight: 700, color: "var(--ep-accent)",
+                      fontSize: 11, fontWeight: 700, color: "var(--ep-accent)",
                     }}
                   >
                     <Save size={12} /> {isSavingDetails ? "…" : t("Enregistrer")}

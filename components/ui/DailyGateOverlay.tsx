@@ -201,7 +201,7 @@ export default function DailyGateOverlay({
         </div>
         <a href={href} onClick={dismiss} style={{ flex: 1, minWidth: 0, textDecoration: "none" }}>
           <p style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-strong)", margin: 0, letterSpacing: "-0.01em" }}>{meta.title}</p>
-          <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.55)", margin: "1px 0 0", lineHeight: 1.35, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: "1px 0 0", lineHeight: 1.35, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {subtitle}
           </p>
         </a>
@@ -221,7 +221,7 @@ export default function DailyGateOverlay({
             flexShrink: 0, width: 36, height: 44,
             display: "flex", alignItems: "center", justifyContent: "center",
             background: "none", border: "none",
-            color: "rgba(var(--ep-ink-rgb),0.45)", cursor: "pointer",
+            color: "var(--ep-muted)", cursor: "pointer",
           }}
         >
           <X size={16} />

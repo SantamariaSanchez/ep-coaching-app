@@ -52,7 +52,7 @@ export default function QuickNote({ notesHref }: { notesHref: string }) {
         onClick={save}
         disabled={!text.trim()}
         aria-label={t("Enregistrer la note")}
-        style={{ width: 34, height: 34, flexShrink: 0, borderRadius: 999, border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", background: text.trim() ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.06)", color: text.trim() ? "#fff" : "rgba(var(--ep-ink-rgb),0.35)", transition: "background 0.15s" }}
+        style={{ width: 34, height: 34, flexShrink: 0, borderRadius: 999, border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", background: text.trim() ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.06)", color: text.trim() ? "var(--ep-on-accent)" : "var(--ep-muted)", transition: "background 0.15s" }}
       >
         {saved ? <Check size={16} /> : <ArrowUp size={16} />}
       </button>

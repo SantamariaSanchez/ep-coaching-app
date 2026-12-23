@@ -69,7 +69,7 @@ export default function LeadPipelineEditor({
           setDraft(pipeline);
           setOpen(true);
         }}
-        className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-ink)/50 hover:text-(--ep-strong)"
+        className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-strong)"
       >
         <Settings2 size={13} /> {t("Modifier les étapes")}
       </button>
@@ -100,13 +100,13 @@ export default function LeadPipelineEditor({
       )}
       {editable && typeof i === "number" && (
         <>
-          <button type="button" onClick={() => move(s.key, -1)} disabled={i === 0} aria-label={t("Monter")} className="w-9 h-9 flex items-center justify-center text-(--ep-ink)/45 disabled:opacity-25">
+          <button type="button" onClick={() => move(s.key, -1)} disabled={i === 0} aria-label={t("Monter")} className="w-9 h-9 flex items-center justify-center text-(--ep-muted) disabled:opacity-25">
             <ArrowUp size={13} />
           </button>
-          <button type="button" onClick={() => move(s.key, 1)} disabled={i === middle.length - 1} aria-label={t("Descendre")} className="w-9 h-9 flex items-center justify-center text-(--ep-ink)/45 disabled:opacity-25">
+          <button type="button" onClick={() => move(s.key, 1)} disabled={i === middle.length - 1} aria-label={t("Descendre")} className="w-9 h-9 flex items-center justify-center text-(--ep-muted) disabled:opacity-25">
             <ArrowDown size={13} />
           </button>
-          <button type="button" onClick={() => remove(s.key)} aria-label={t("Supprimer l'étape")} className="w-9 h-9 flex items-center justify-center text-(--ep-ink)/35 hover:text-red-400">
+          <button type="button" onClick={() => remove(s.key)} aria-label={t("Supprimer l'étape")} className="w-9 h-9 flex items-center justify-center text-(--ep-muted) hover:text-red-400">
             <Trash2 size={13} />
           </button>
         </>
@@ -116,7 +116,7 @@ export default function LeadPipelineEditor({
 
   return (
     <div className="mb-4 bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-3">
-      <p className="text-[11px] text-(--ep-ink)/50 mb-2.5">
+      <p className="text-[11px] text-(--ep-muted) mb-2.5">
         {t("Nouveau, Converti et Perdu restent au début et à la fin. Les leads d'une étape supprimée repartent à Nouveau.")}
       </p>
       <ul className="space-y-1.5">
@@ -141,13 +141,13 @@ export default function LeadPipelineEditor({
         </div>
       )}
       <div className="mt-3 flex items-center gap-2">
-        <button type="button" onClick={save} disabled={saving} className="px-3 h-9 rounded-lg text-xs font-bold bg-(--ep-accent) text-white disabled:opacity-50">
+        <button type="button" onClick={save} disabled={saving} className="px-3 h-9 rounded-lg text-xs font-bold bg-(--ep-accent) text-(--ep-on-accent) disabled:opacity-50">
           {saving ? t("Enregistrement…") : t("Enregistrer")}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="px-3 h-9 rounded-lg text-xs text-(--ep-ink)/55">
+        <button type="button" onClick={() => setOpen(false)} className="px-3 h-9 rounded-lg text-xs text-(--ep-muted)">
           {t("Fermer")}
         </button>
-        {msg && <span className="text-[11px] text-(--ep-ink)/55">{msg}</span>}
+        {msg && <span className="text-[11px] text-(--ep-muted)">{msg}</span>}
       </div>
     </div>
   );

@@ -78,7 +78,7 @@ const STATUS_BADGE = {
   },
   ended: {
     label: "Terminé",
-    className: "bg-(--ep-ink)/10 text-(--ep-ink)/40 border border-(--ep-ink)/10",
+    className: "bg-(--ep-ink)/10 text-(--ep-muted) border border-(--ep-ink)/10",
   },
 };
 
@@ -235,7 +235,7 @@ export default async function ClientDetailPage({
           </h1>
         </div>
         <span
-          className={`text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${badge.className}`}
+          className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${badge.className}`}
         >
           {badge.label}
         </span>
@@ -247,21 +247,21 @@ export default async function ClientDetailPage({
             onglets, son accueil, son programme, sa diète, son agenda). */}
         <Link
           href={`/dashboard/coach/clients/${id}/apercu`}
-          className="ml-auto inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:bg-(--ep-accent)/10 transition-colors border border-(--ep-accent)/40 rounded-lg px-3 py-2"
+          className="ml-auto inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:bg-(--ep-accent)/10 transition-colors border border-(--ep-accent)/40 rounded-lg px-3 py-2"
         >
           <Eye size={12} />
           {t("Voir comme mon client")}
         </Link>
         <Link
           href="/dashboard/coach/programmation"
-          className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-accent) transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2"
+          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2"
         >
           <LayoutTemplate size={12} />
           {t("Modèles")}
         </Link>
         <Link
           href={`/dashboard/coach/clients/${id}/notes`}
-          className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-accent) transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2"
+          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2"
         >
           <FileText size={12} />
           {t("Mes notes")}

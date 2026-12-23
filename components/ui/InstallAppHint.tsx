@@ -94,7 +94,7 @@ export default function InstallAppHint() {
     <div className="flex justify-center">
       <button
         onClick={handleClick}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-(--ep-ink)/55 hover:text-(--ep-ink)/80 transition-colors min-h-11"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-(--ep-muted) hover:text-(--ep-ink)/80 transition-colors min-h-11"
       >
         {deferredPrompt ? <Download size={11} strokeWidth={1.8} /> : <Smartphone size={11} strokeWidth={1.8} />}
         {platform === "desktop" ? t("Installer l'appli sur ton ordinateur") : t("Installer l'appli sur ton téléphone")}
@@ -109,7 +109,7 @@ export default function InstallAppHint() {
             <button
               onClick={() => setOpen(false)}
               aria-label={t("Fermer")}
-              className="absolute top-3 right-3 text-(--ep-ink)/30 hover:text-(--ep-ink)/60"
+              className="absolute top-3 right-3 text-(--ep-muted) hover:text-(--ep-ink)/60"
             >
               <X size={14} />
             </button>
@@ -151,7 +151,7 @@ export default function InstallAppHint() {
 
             <button
               onClick={dismiss}
-              className="mt-4 text-[10px] font-semibold text-(--ep-ink)/25 hover:text-(--ep-ink)/50"
+              className="mt-4 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-ink)/50"
             >
               {t("Ne plus afficher")}
             </button>

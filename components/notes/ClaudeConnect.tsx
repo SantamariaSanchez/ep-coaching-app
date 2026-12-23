@@ -34,7 +34,7 @@ export default function ClaudeConnect({ tokens, defaultOpen = false }: { tokens:
         <Sparkles size={16} style={{ color: "var(--ep-accent)" }} />
         <span style={{ flex: 1 }}>
           <span style={{ display: "block", fontSize: 13.5, fontWeight: 800 }}>{tr("Relier Claude et Notion")}</span>
-          <span style={{ display: "block", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)" }}>{tr("Range tes idées et tes pages Notion ici en parlant à Claude")}</span>
+          <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)" }}>{tr("Range tes idées et tes pages Notion ici en parlant à Claude")}</span>
         </span>
         {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
       </button>
@@ -91,7 +91,7 @@ export default function ClaudeConnect({ tokens, defaultOpen = false }: { tokens:
           )}
           {tokens.length > 0 && (
             <div style={{ marginTop: 8, paddingTop: 10, borderTop: "1px solid rgba(var(--ep-ink-rgb),0.07)" }}>
-              <p style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.45)", margin: "0 0 6px" }}>{tr("Mes clés")}</p>
+              <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 6px" }}>{tr("Mes clés")}</p>
               {tokens.map((t) => (
                 <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.75)", marginBottom: 4 }}>
                   <span style={{ flex: 1 }}>
@@ -108,7 +108,7 @@ export default function ClaudeConnect({ tokens, defaultOpen = false }: { tokens:
                         router.refresh();
                       });
                     }}
-                    style={{ background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.45)", cursor: "pointer" }}
+                    style={{ background: "none", border: "none", color: "var(--ep-muted)", cursor: "pointer" }}
                   >
                     <Trash2 size={14} />
                   </button>

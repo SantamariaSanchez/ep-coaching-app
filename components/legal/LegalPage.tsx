@@ -56,7 +56,7 @@ export function LegalPage({
           siteLabel="Retour au site"
           variant="plain"
           icon="arrow"
-          style={{ fontSize: 12, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.45)", marginBottom: 24 }}
+          style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-muted)", marginBottom: 24 }}
         />
 
         <div style={{ marginBottom: 10 }}>
@@ -80,7 +80,7 @@ export function LegalPage({
         >
           {title}
         </h1>
-        <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.35)", marginBottom: 28, fontWeight: 500 }}>
+        <p style={{ fontSize: 12, color: "var(--ep-muted)", marginBottom: 28, fontWeight: 500 }}>
           Dernière mise à jour : {lastUpdated}
         </p>
 
@@ -102,11 +102,11 @@ export function LegalPage({
         <nav className="ep-card" style={{ padding: "16px 18px", marginBottom: 32 }}>
           <p
             style={{
-              fontSize: 10.5,
+              fontSize: 11,
               fontWeight: 800,
               letterSpacing: "0.12em",
               textTransform: "uppercase",
-              color: "rgba(var(--ep-ink-rgb),0.3)",
+              color: "var(--ep-muted)",
               margin: "0 0 10px",
             }}
           >
@@ -153,8 +153,8 @@ export function LegalPage({
           style={{
             textAlign: "center",
             marginTop: 40,
-            fontSize: 10.5,
-            color: "rgba(var(--ep-ink-rgb),0.2)",
+            fontSize: 11,
+            color: "var(--ep-muted)",
             fontWeight: 600,
           }}
         >

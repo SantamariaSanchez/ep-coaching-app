@@ -42,7 +42,7 @@ export default function PersonalCoachCard({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-2">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
         {t("Mon coaching personnel")}
       </p>
 
@@ -73,7 +73,7 @@ export default function PersonalCoachCard({
         </>
       ) : (
         <>
-          <p className="text-sm text-(--ep-ink)/50 mb-4 leading-relaxed">
+          <p className="text-sm text-(--ep-muted) mb-4 leading-relaxed">
             {t("Toi aussi tu peux être suivi par un autre coach de la plateforme : renseigne son code d'invitation pour accéder à ton propre espace client.")}
           </p>
           <div className="flex gap-2">

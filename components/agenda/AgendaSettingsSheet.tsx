@@ -91,7 +91,7 @@ export default function AgendaSettingsSheet({
             t("Choisis une heure de fin différente de l'heure de début.")
           )}
         </div>
-        <p className="text-[11px] text-(--ep-ink)/45 leading-relaxed">
+        <p className="text-[11px] text-(--ep-muted) leading-relaxed">
           {t("La grille, les créneaux libres et « Construire ma semaine » suivent ces heures. Un bloc en dehors reste visible.")}
         </p>
         {!ready && (

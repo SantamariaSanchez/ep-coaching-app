@@ -54,10 +54,10 @@ const PHASE_ADJUSTMENTS: Record<string, { label: string; value: number }[]> = {
 };
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
 
 const labelCls =
-  "text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block";
+  "text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block";
 
 // Repliable (2026-08-19, retour direct : "regarde sur toute l'appli si tu
 // trouve des endroit où c'est mieux de mettre un bouton... pour pas que ya
@@ -91,11 +91,11 @@ function CollapsibleSection({
       >
         <p className={labelCls + " mb-0 flex-shrink-0"}>{title}</p>
         {!open && summary && (
-          <span className="text-[11px] text-(--ep-ink)/35 truncate">{summary}</span>
+          <span className="text-[11px] text-(--ep-muted) truncate">{summary}</span>
         )}
         <ChevronDown
           size={14}
-          className="flex-shrink-0 ml-auto text-(--ep-ink)/30 transition-transform"
+          className="flex-shrink-0 ml-auto text-(--ep-muted) transition-transform"
           style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)" }}
         />
       </button>
@@ -382,7 +382,7 @@ export default function NutritionForm({
       {mustAskRelation && (
         <div className="bg-(--ep-s1) border border-(--ep-ink)/10 rounded-2xl p-5">
           <p className="text-[15px] font-semibold leading-snug text-(--ep-strong) mb-1.5">{tr(EATING_RELATION_QUESTION)}</p>
-          <p className="text-[11px] text-(--ep-ink)/45 mb-3 leading-relaxed">
+          <p className="text-[11px] text-(--ep-muted) mb-3 leading-relaxed">
             {tr("Une seule question, pour te proposer un objectif qui respecte ta santé. Ta réponse reste privée.")}
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -413,7 +413,7 @@ export default function NutritionForm({
         </div>
       )}
       {safetyLevel === "watch" && (
-        <p className="text-[11px] text-(--ep-ink)/55 leading-relaxed bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl px-4 py-3">
+        <p className="text-[11px] text-(--ep-muted) leading-relaxed bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl px-4 py-3">
           {viewerIsCoach
             ? tr("Il a déjà eu un trouble alimentaire : avance sans pression sur les chiffres, privilégie la maintenance et les habitudes.")
             : tr(EATING_WATCH_MESSAGE)}
@@ -432,17 +432,17 @@ export default function NutritionForm({
               { label: tr("Lipides"), value: existingProfile.fats_target, unit: "g" },
             ].map(({ label, value, unit }) => (
               <div key={label}>
-                <p className="text-[10px] text-(--ep-ink)/35 uppercase tracking-widest font-semibold">
+                <p className="text-[11px] text-(--ep-muted) uppercase tracking-widest font-semibold">
                   {label}
                 </p>
                 <p className="text-2xl font-black text-(--ep-strong)">
                   {value ?? "-"}
-                  <span className="text-xs font-normal text-(--ep-ink)/40 ml-1">{unit}</span>
+                  <span className="text-xs font-normal text-(--ep-muted) ml-1">{unit}</span>
                 </p>
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-(--ep-ink)/25 mt-3">
+          <p className="text-[11px] text-(--ep-muted) mt-3">
             {tr("Phase :")}{" "}
             <span className="text-(--ep-accent) font-semibold capitalize">
               {existingProfile.phase ?? "-"}
@@ -467,16 +467,16 @@ export default function NutritionForm({
               <p className="text-xs font-bold text-amber-400 mb-1">
                 {tr("Écart entre TDEE formule et TDEE réel observé")}
               </p>
-              <p className="text-[11px] text-(--ep-ink)/55 leading-relaxed">
+              <p className="text-[11px] text-(--ep-muted) leading-relaxed">
                 {tr("Sur les")}{" "}{observed.days}{" "}{tr("derniers jours,")}{" "}{observed.weightChangeKg >= 0 ? "+" : ""}
                 {observed.weightChangeKg}{tr("kg pour ~")}{observed.avgCalories}{" "}{tr("kcal/jour loggés → TDEE réel estimé à ~")}{observed.tdee}{" "}{tr("kcal, contre")}{" "}{calc?.tdee}{" "}{tr("kcal côté formule (")}{tdeeGap > 0 ? "+" : ""}{tdeeGap}{" "}{tr("kcal).")}
               </p>
-              <p className="text-[10.5px] text-(--ep-ink)/40 leading-relaxed mt-1">
+              <p className="text-[11px] text-(--ep-muted) leading-relaxed mt-1">
                 {tr("Le poids varie avec l'eau et le glycogène : seule la moyenne sur plusieurs semaines compte, jamais une pesée isolée.")}
               </p>
               <button
                 onClick={applySuggestion}
-                className="mt-2.5 text-[10px] font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors underline"
+                className="mt-2.5 text-[11px] font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors underline"
               >
                 {tr("Ajuster l'objectif en conséquence")}
               </button>
@@ -503,7 +503,7 @@ export default function NutritionForm({
                 className={`flex-1 py-2 text-xs font-bold uppercase tracking-widest rounded-lg border transition-colors ${
                   form.gender === g
                     ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                    : "border-(--ep-line)/30 text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+                    : "border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-ink)/70"
                 }`}
               >
                 {g}
@@ -526,7 +526,7 @@ export default function NutritionForm({
               <button
                 type="button"
                 onClick={() => set("weight", String(clientWeight))}
-                className="text-[9px] font-semibold text-(--ep-ink)/30 hover:text-(--ep-ink)/60 mt-1"
+                className="text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-ink)/60 mt-1"
               >
                 {tr("Dernier pesé :")}{" "}{clientWeight}{tr("kg, utiliser")}
               </button>
@@ -635,7 +635,7 @@ export default function NutritionForm({
                 </option>
               ))}
             </Select>
-            <p className="text-[10px] text-(--ep-ink)/25 mt-1.5">
+            <p className="text-[11px] text-(--ep-muted) mt-1.5">
               {tr("Indépendant de tes pas quotidiens, déjà comptés ci-contre.")}
             </p>
           </div>
@@ -654,7 +654,7 @@ export default function NutritionForm({
               className={`py-2.5 text-xs font-bold uppercase tracking-widest rounded-lg border transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${
                 form.phase === p
                   ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                  : "border-(--ep-line)/30 text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+                  : "border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-ink)/70"
               }`}
             >
               {p === "deficit" ? tr("Déficit") : p === "maintenance" ? tr("Maintenance") : tr("Surplus")}
@@ -683,7 +683,7 @@ export default function NutritionForm({
           absorbés en glucides (protéines/lipides stables). */}
       <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
         <p className={labelCls + " mb-1"}>{tr("Jours de repos / high day (optionnel)")}</p>
-        <p className="text-[10px] text-(--ep-ink)/30 mb-4">
+        <p className="text-[11px] text-(--ep-muted) mb-4">
           {tr("L'objectif ci-dessus est celui des jours d'entraînement. Défini un écart pour les jours de repos ou les journées « high ». L'écart est absorbé en glucides, protéines et lipides restent stables.")}
         </p>
         <div className="grid grid-cols-2 gap-3">
@@ -730,12 +730,12 @@ export default function NutritionForm({
                 key={label}
                 className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg px-3 py-2.5"
               >
-                <p className="text-[10px] text-(--ep-ink)/35 uppercase tracking-widest font-semibold">
+                <p className="text-[11px] text-(--ep-muted) uppercase tracking-widest font-semibold">
                   {label}
                 </p>
                 <p className="text-xl font-black text-(--ep-strong)">
                   {value}
-                  <span className="text-[10px] text-(--ep-ink)/40 ml-1">{tr("kcal")}</span>
+                  <span className="text-[11px] text-(--ep-muted) ml-1">{tr("kcal")}</span>
                 </p>
               </div>
             ))}
@@ -743,18 +743,18 @@ export default function NutritionForm({
 
           {/* TDEE — repère de maintenance, jamais modifié directement */}
           <div className="bg-(--ep-line)/15 border border-(--ep-line)/30 rounded-lg px-3 py-2.5 mb-4">
-            <p className="text-[10px] text-(--ep-ink)/35 uppercase tracking-widest font-semibold">
+            <p className="text-[11px] text-(--ep-muted) uppercase tracking-widest font-semibold">
               {tr("TDEE total (repère de maintenance)")}
             </p>
             <p className="text-3xl font-black text-(--ep-accent)">
               {calc.tdee}
-              <span className="text-sm text-(--ep-ink)/40 ml-1 font-normal">{tr("kcal/j")}</span>
+              <span className="text-sm text-(--ep-muted) ml-1 font-normal">{tr("kcal/j")}</span>
             </p>
           </div>
         </div>
       ) : (
         <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl p-8 text-center">
-          <p className="text-xs text-(--ep-ink)/30 font-semibold uppercase tracking-widest">
+          <p className="text-xs text-(--ep-muted) font-semibold uppercase tracking-widest">
             {tr("Remplis poids, taille et âge pour voir le calcul")}
           </p>
         </div>
@@ -770,13 +770,13 @@ export default function NutritionForm({
             <button
               type="button"
               onClick={resetTargetsToCalc}
-              className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 hover:text-(--ep-ink)/60 transition-colors"
+              className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
             >
               {tr("Recalculer depuis le TDEE")}
             </button>
           )}
         </div>
-        <p className="text-[10px] text-(--ep-ink)/30 mb-4">
+        <p className="text-[11px] text-(--ep-muted) mb-4">
           {tr("Modifiable librement, indépendamment du calcul TDEE ci-dessus (qui reste un repère de maintenance). Pré-rempli par le calcul tant que rien n'est tapé ici.")}
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -789,7 +789,7 @@ export default function NutritionForm({
             ]
           ).map(({ key, label, unit, color }) => (
             <div key={key} className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg px-3 py-2.5">
-              <label className="text-[10px] text-(--ep-ink)/35 uppercase tracking-widest font-semibold block mb-1">
+              <label className="text-[11px] text-(--ep-muted) uppercase tracking-widest font-semibold block mb-1">
                 {label}
               </label>
               <div className="flex items-baseline gap-1">
@@ -800,7 +800,7 @@ export default function NutritionForm({
                   aria-label={label}
                   className={`w-full bg-transparent text-2xl font-black ${color} focus:outline-none`}
                 />
-                <span className="text-[10px] text-(--ep-ink)/40 font-normal">{unit}</span>
+                <span className="text-[11px] text-(--ep-muted) font-normal">{unit}</span>
               </div>
             </div>
           ))}

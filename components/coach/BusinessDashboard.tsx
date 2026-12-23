@@ -41,9 +41,9 @@ function KpiCard({
         </div>
         <ArrowRight size={13} className="text-(--ep-ink)/15 group-hover:text-(--ep-accent) transition-colors" />
       </div>
-      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-0.5">{label}</p>
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-0.5">{label}</p>
       <p className="text-xl font-black text-(--ep-strong)">{value}</p>
-      {sub && <p className="text-[10.5px] text-(--ep-ink)/35 mt-0.5">{sub}</p>}
+      {sub && <p className="text-[11px] text-(--ep-muted) mt-0.5">{sub}</p>}
     </button>
   );
 }
@@ -87,11 +87,11 @@ export default function BusinessDashboard({
           style={{ padding: "18px 20px", borderColor: "rgba(var(--ep-accent-rgb),0.3)" }}
         >
           <div className="flex items-center justify-between mb-2.5">
-            <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
               <Target size={12} className="text-(--ep-accent)" />{" "}{t("Prochain objectif")}
             </p>
             {nearestGoal.goal.target_date && (
-              <span className="text-[10px] font-bold text-(--ep-ink)/35">
+              <span className="text-[11px] font-bold text-(--ep-muted)">
                 {t("dans")}{" "}{daysUntil(nearestGoal.goal.target_date)}j
               </span>
             )}
@@ -100,7 +100,7 @@ export default function BusinessDashboard({
           <div className="h-2 bg-(--ep-s2) rounded-full overflow-hidden">
             <div className="h-full rounded-full bg-(--ep-accent) transition-all" style={{ width: `${nearestPct}%` }} />
           </div>
-          <p className="text-[10.5px] text-(--ep-ink)/35 mt-1.5">{nearestPct}{t("% atteint")}</p>
+          <p className="text-[11px] text-(--ep-muted) mt-1.5">{nearestPct}{t("% atteint")}</p>
         </button>
       )}
 

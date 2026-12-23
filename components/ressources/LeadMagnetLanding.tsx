@@ -97,7 +97,7 @@ function AppCta({ isLoggedIn, isCoach, category }: { isLoggedIn: boolean; isCoac
           <p style={{ fontSize: 15, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 6px" }}>
             {t("Retrouve tout ça directement dans l'appli")}
           </p>
-          <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.6, margin: "0 0 18px" }}>
+          <p style={{ fontSize: 12.5, color: "var(--ep-muted)", lineHeight: 1.6, margin: "0 0 18px" }}>
             {t("Suivi nutrition, programme, road map de progression : tout est déjà là pour toi.")}
           </p>
           <Link
@@ -113,7 +113,7 @@ function AppCta({ isLoggedIn, isCoach, category }: { isLoggedIn: boolean; isCoac
           <p style={{ fontSize: 15, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 6px" }}>
             {t(bridge.title)}
           </p>
-          <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.6, margin: "0 0 18px" }}>
+          <p style={{ fontSize: 12.5, color: "var(--ep-muted)", lineHeight: 1.6, margin: "0 0 18px" }}>
             {t(bridge.text)}
           </p>
           <Link
@@ -124,7 +124,7 @@ function AppCta({ isLoggedIn, isCoach, category }: { isLoggedIn: boolean; isCoac
             {t("Faire mon diagnostic")}{" "}<ArrowRight size={15} />
           </Link>
           <p style={{ fontSize: 12, margin: "14px 0 0" }}>
-            <Link href="/auth/client" style={{ color: "rgba(var(--ep-ink-rgb),0.5)", textDecoration: "underline" }}>
+            <Link href="/auth/client" style={{ color: "var(--ep-muted)", textDecoration: "underline" }}>
               {t("Ou crée directement ton compte gratuit")}
             </Link>
           </p>
@@ -141,7 +141,7 @@ function RelatedMagnets({ items }: { items: LeadMagnetSummary[] }) {
   if (items.length === 0) return null;
   return (
     <div style={{ marginTop: 20 }}>
-      <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.35)", marginBottom: 10 }}>
+      <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 10 }}>
         {t("Continue ta lecture")}
       </p>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -169,7 +169,7 @@ function RelatedMagnets({ items }: { items: LeadMagnetSummary[] }) {
               <div style={{ minWidth: 0, flex: 1 }}>
                 <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", lineHeight: 1.3 }}>{m.title}</p>
               </div>
-              <ChevronRight size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.25)", flexShrink: 0 }} />
+              <ChevronRight size={15} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
             </Link>
           );
         })}
@@ -224,7 +224,7 @@ function CaptureForm({
   return (
     <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <div style={{ position: "relative" }}>
-        <Mail size={14} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: "rgba(var(--ep-ink-rgb),0.3)" }} />
+        <Mail size={14} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: "var(--ep-muted)" }} />
         <input
           type="email" name="email" autoComplete="email" inputMode="email" autoCapitalize="none" enterKeyHint="go"
           value={email}
@@ -236,7 +236,7 @@ function CaptureForm({
       </div>
       {showPhone ? (
         <div style={{ position: "relative" }}>
-          <Phone size={14} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: "rgba(var(--ep-ink-rgb),0.3)" }} />
+          <Phone size={14} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: "var(--ep-muted)" }} />
           <input
             type="tel" name="tel" autoComplete="tel" inputMode="tel"
             value={phone}
@@ -273,7 +273,7 @@ function CaptureForm({
       >
         {submitting ? "..." : ctaLabel}
       </button>
-      <p style={{ fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.25)", textAlign: "center", margin: 0 }}>
+      <p style={{ fontSize: 11, color: "var(--ep-muted)", textAlign: "center", margin: 0 }}>
         {t("Aucun spam. Juste ce contenu, et rien d'autre sans ton accord.")}
       </p>
     </form>
@@ -288,8 +288,8 @@ function Header({ magnet, Icon, showKeyword }: { magnet: LeadMagnet; Icon: Lucid
     <div style={{ marginBottom: 28 }}>
       {/* Fil d'Ariane visible, le même que le JSON-LD BreadcrumbList. */}
       <nav aria-label={t("Fil d'Ariane")} style={{ display: "flex", flexWrap: "wrap", gap: 6, fontSize: 12, fontWeight: 600, marginBottom: 16 }}>
-        <Link href="/" style={{ color: "rgba(var(--ep-ink-rgb),0.5)", textDecoration: "none", padding: "6px 0" }}>{t("Accueil")}</Link>
-        <span aria-hidden style={{ color: "rgba(var(--ep-ink-rgb),0.3)", padding: "6px 0" }}>/</span>
+        <Link href="/" style={{ color: "var(--ep-muted)", textDecoration: "none", padding: "6px 0" }}>{t("Accueil")}</Link>
+        <span aria-hidden style={{ color: "var(--ep-muted)", padding: "6px 0" }}>/</span>
         <Link href="/ressources" style={{ color: "var(--ep-accent)", textDecoration: "none", padding: "6px 0" }}>{t("Guides")}</Link>
       </nav>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
@@ -303,10 +303,10 @@ function Header({ magnet, Icon, showKeyword }: { magnet: LeadMagnet; Icon: Lucid
           <Icon size={22} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
         </div>
         <div>
-          <span style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.65)" }}>
+          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.65)" }}>
             {magnet.category}
           </span>
-          <p style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.35)", margin: "2px 0 0" }}>
+          <p style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11, color: "var(--ep-muted)", margin: "2px 0 0" }}>
             <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
               <Clock size={10} /> {magnet.readTime}
             </span>
@@ -321,7 +321,7 @@ function Header({ magnet, Icon, showKeyword }: { magnet: LeadMagnet; Icon: Lucid
       <h1 style={{ fontSize: 26, fontWeight: 900, color: "var(--ep-ink)", lineHeight: 1.2, letterSpacing: "-0.01em", margin: "0 0 10px" }}>
         {magnet.title}
       </h1>
-      <p style={{ fontSize: 14, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.6, margin: 0 }}>{magnet.hook}</p>
+      <p style={{ fontSize: 14, color: "var(--ep-muted)", lineHeight: 1.6, margin: 0 }}>{magnet.hook}</p>
     </div>
   );
 }
@@ -409,7 +409,7 @@ function ChecklistContent({ magnet }: { magnet: ChecklistMagnet }) {
       <p style={{ fontSize: 14, color: "rgba(var(--ep-ink-rgb),0.7)", lineHeight: 1.7, marginBottom: 18 }}>{magnet.intro}</p>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-        <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.3)" }}>
+        <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
           {checked.size} / {total}{" "}{t("cochés")}
         </span>
         <div style={{ width: 100, height: 5, borderRadius: 3, background: "rgba(var(--ep-accent-rgb),0.12)", overflow: "hidden" }}>
@@ -420,7 +420,7 @@ function ChecklistContent({ magnet }: { magnet: ChecklistMagnet }) {
       {magnet.groups.map((group, gi) => (
         <div key={gi} style={{ marginBottom: 18 }}>
           {group.heading && (
-            <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", marginBottom: 8 }}>
+            <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", marginBottom: 8 }}>
               {group.heading}
             </p>
           )}
@@ -450,7 +450,7 @@ function ChecklistContent({ magnet }: { magnet: ChecklistMagnet }) {
                   >
                     {isChecked && <Check size={12} style={{ color: "var(--ep-bg)" }} strokeWidth={3} />}
                   </span>
-                  <span style={{ fontSize: 13, color: isChecked ? "rgba(var(--ep-ink-rgb),0.5)" : "var(--ep-ink)", lineHeight: 1.5, textDecoration: isChecked ? "line-through" : "none" }}>
+                  <span style={{ fontSize: 13, color: isChecked ? "var(--ep-muted)" : "var(--ep-ink)", lineHeight: 1.5, textDecoration: isChecked ? "line-through" : "none" }}>
                     {item}
                   </span>
                 </button>
@@ -554,7 +554,7 @@ function QuizFlow({
     return (
       <div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-          <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.35)" }}>
+          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
             {t("Question")}{" "}{step + 1} / {magnet.questions.length}
           </span>
         </div>
@@ -574,7 +574,7 @@ function QuizFlow({
               }}
             >
               {opt.label}
-              <ChevronRight size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.2)", flexShrink: 0 }} />
+              <ChevronRight size={15} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
             </button>
           ))}
         </div>
@@ -587,7 +587,7 @@ function QuizFlow({
   if (!unlocked) {
     if (autoUnlocking) {
       return (
-        <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.4)", textAlign: "center", padding: "24px 0" }}>
+        <p style={{ fontSize: 13, color: "var(--ep-muted)", textAlign: "center", padding: "24px 0" }}>
           {t("Déblocage en cours...")}
         </p>
       );
@@ -602,7 +602,7 @@ function QuizFlow({
         >
           <Sparkles size={22} style={{ color: "var(--ep-accent)", marginBottom: 10 }} />
           <p style={{ fontSize: 15, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 6px" }}>{t("Ton résultat est prêt.")}</p>
-          <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.45)", margin: 0 }}>
+          <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>
             {t("Laisse ton email ou ton numéro pour le débloquer.")}
           </p>
         </div>
@@ -620,7 +620,7 @@ function QuizFlow({
           border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
         }}
       >
-        <span style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.65)" }}>
+        <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.65)" }}>
           {t("Ton résultat")}
         </span>
         <p style={{ fontSize: 19, fontWeight: 900, color: "var(--ep-ink)", margin: "6px 0 10px" }}>{result.title}</p>
@@ -745,7 +745,7 @@ export default function LeadMagnetLanding({
         // formulaire pour un aller-retour qui va se résoudre en un instant,
         // juste un état d'attente bref plutôt qu'un flash visuel du
         // formulaire suivi immédiatement de son remplacement.
-        <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.4)", textAlign: "center", padding: "24px 0" }}>
+        <p style={{ fontSize: 13, color: "var(--ep-muted)", textAlign: "center", padding: "24px 0" }}>
           {t("Déblocage en cours...")}
         </p>
       ) : (
@@ -774,19 +774,19 @@ export default function LeadMagnetLanding({
               background: "var(--ep-s3)", border: "1px solid rgba(var(--ep-line-rgb),0.25)",
             }}
           >
-            <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.35)", marginBottom: 10 }}>
+            <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 10 }}>
               {magnet.format === "guide" && magnet.sections.length > 1 ? `${t("La suite, gratuite")} : ${magnet.sections.length - 1} ${magnet.sections.length - 1 > 1 ? t("parties") : t("partie")}` : t("Ce que tu vas trouver dedans")}
             </p>
             {magnet.format === "guide" ? (
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {magnet.sections.slice(1).map((s, i) => (
-                  <p key={i} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.55)", margin: 0 }}>
+                  <p key={i} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--ep-muted)", margin: 0 }}>
                     <Check size={13} style={{ color: "var(--ep-accent)", flexShrink: 0 }} /> {s.heading}
                   </p>
                 ))}
               </div>
             ) : (
-              <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.6, margin: 0 }}>
+              <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.6, margin: 0 }}>
                 {magnet.groups.reduce((n, g) => n + g.items.length, 0)}{" "}{t("points concrets à checker, prêts à l'emploi.")}
               </p>
             )}

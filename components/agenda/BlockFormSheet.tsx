@@ -101,7 +101,7 @@ export default function BlockFormSheet({
                 type="button"
                 onClick={() => setForm((f) => ({ ...f, day_of_week: d }))}
                 className="h-9 rounded-lg text-[11px] font-black border"
-                style={{ background: form.day_of_week === d ? "rgba(var(--ep-accent-rgb),0.18)" : "transparent", borderColor: form.day_of_week === d ? "rgba(var(--ep-accent-rgb),0.6)" : "rgba(var(--ep-line-rgb),0.3)", color: form.day_of_week === d ? "var(--ep-strong)" : "rgba(var(--ep-ink-rgb),0.55)" }}
+                style={{ background: form.day_of_week === d ? "rgba(var(--ep-accent-rgb),0.18)" : "transparent", borderColor: form.day_of_week === d ? "rgba(var(--ep-accent-rgb),0.6)" : "rgba(var(--ep-line-rgb),0.3)", color: form.day_of_week === d ? "var(--ep-strong)" : "var(--ep-muted)" }}
               >
                 {DAY_SHORT[d]}
               </button>
@@ -150,7 +150,7 @@ export default function BlockFormSheet({
         )}
 
         <details>
-          <summary className="cursor-pointer text-[11px] font-black uppercase tracking-wider text-(--ep-ink)/45 min-h-9 flex items-center">{t("Plus : type, couleur, tâches, notes")}</summary>
+          <summary className="cursor-pointer text-[11px] font-black uppercase tracking-wider text-(--ep-muted) min-h-9 flex items-center">{t("Plus : type, couleur, tâches, notes")}</summary>
           <div className="space-y-4 pt-2">
         <section>
           <SectionLabel>{t("Type")}</SectionLabel>
@@ -164,7 +164,7 @@ export default function BlockFormSheet({
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, icon: p.key, color: p.color, label: f.label.trim() ? f.label : p.label }))}
                   className="inline-flex items-center gap-1.5 min-h-9 px-2.5 rounded-lg text-[11px] font-bold border"
-                  style={{ background: active ? withAlpha(p.color, "22") : "transparent", borderColor: active ? withAlpha(p.color, "88") : "rgba(var(--ep-line-rgb),0.25)", color: active ? "var(--ep-strong)" : "rgba(var(--ep-ink-rgb),0.55)" }}
+                  style={{ background: active ? withAlpha(p.color, "22") : "transparent", borderColor: active ? withAlpha(p.color, "88") : "rgba(var(--ep-line-rgb),0.25)", color: active ? "var(--ep-strong)" : "var(--ep-muted)" }}
                 >
                   <PIcon size={12} strokeWidth={2.2} style={{ color: p.color }} /> {t(p.label)}
                 </button>
@@ -196,7 +196,7 @@ export default function BlockFormSheet({
               {form.tasks.map((task, i) => (
                 <div key={i} className="flex items-center gap-2 bg-(--ep-bg) border border-(--ep-line)/20 rounded-lg px-3 py-2">
                   <span className="flex-1 text-xs text-(--ep-ink) break-words">{task}</span>
-                  <button type="button" onClick={() => setForm((f) => ({ ...f, tasks: f.tasks.filter((_, j) => j !== i) }))} aria-label={t("Supprimer la tâche")} className="text-(--ep-ink)/30">
+                  <button type="button" onClick={() => setForm((f) => ({ ...f, tasks: f.tasks.filter((_, j) => j !== i) }))} aria-label={t("Supprimer la tâche")} className="text-(--ep-muted)">
                     <X size={13} />
                   </button>
                 </div>

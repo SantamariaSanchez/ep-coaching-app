@@ -73,7 +73,7 @@ export default function PostComposer({ platforms, onSaved }: {
       <button type="button" onClick={() => setOpen(true)} className="ep-card" style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", width: "100%", cursor: "pointer", border: "1px dashed rgba(var(--ep-accent-rgb),0.45)", background: "transparent", color: "var(--ep-ink)", textAlign: "left" }}>
         <PenLine size={16} style={{ color: "var(--ep-accent)" }} />
         <span style={{ flex: 1, fontSize: 14, fontWeight: 800 }}>{t("Écrire un post")}</span>
-        <span style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{platforms.map((p) => t(p.label)).join(" · ")}</span>
+        <span style={{ fontSize: 11.5, color: "var(--ep-muted)" }}>{platforms.map((p) => t(p.label)).join(" · ")}</span>
       </button>
     );
   }
@@ -115,7 +115,7 @@ export default function PostComposer({ platforms, onSaved }: {
       />
 
       <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11.5, fontWeight: 700 }}>
-        <span style={{ color: over ? "var(--ep-bad)" : "rgba(var(--ep-ink-rgb),0.45)" }}>
+        <span style={{ color: over ? "var(--ep-bad)" : "var(--ep-muted)" }}>
           {len}{platform.maxChars ? ` / ${platform.maxChars}` : ""} {t("caractères")}
         </span>
         {left > 0 && <span style={{ color: "var(--ep-warn)" }}>· {left} {t(left > 1 ? "lignes à remplacer" : "ligne à remplacer")}</span>}
@@ -123,9 +123,9 @@ export default function PostComposer({ platforms, onSaved }: {
 
       {fold && (
         <div style={{ padding: "10px 12px", borderRadius: 10, background: withAlpha(platform.color, "12"), border: `1px solid ${withAlpha(platform.color, "33")}` }}>
-          <p style={{ margin: "0 0 4px", fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "rgba(var(--ep-ink-rgb),0.45)" }}>{t("Ce qu'on voit avant « voir plus »")}</p>
+          <p style={{ margin: "0 0 4px", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>{t("Ce qu'on voit avant « voir plus »")}</p>
           <p style={{ margin: 0, fontSize: 13, color: "var(--ep-ink)", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>
-            {fold.visible}{fold.cut && <span style={{ color: "rgba(var(--ep-ink-rgb),0.45)", fontWeight: 700 }}> … {t("voir plus")}</span>}
+            {fold.visible}{fold.cut && <span style={{ color: "var(--ep-muted)", fontWeight: 700 }}> … {t("voir plus")}</span>}
           </p>
         </div>
       )}
@@ -150,11 +150,11 @@ export default function PostComposer({ platforms, onSaved }: {
         <button type="button" disabled={!len || over || pending} onClick={() => save(false)} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 14px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "transparent", color: "var(--ep-ink)", fontSize: 13, fontWeight: 800, cursor: "pointer", minHeight: 42, opacity: len && !over ? 1 : 0.45 }}>
           <Save size={14} /> {t("Garder pour plus tard")}
         </button>
-        <button type="button" onClick={() => setOpen(false)} style={{ marginLeft: "auto", padding: "10px 12px", borderRadius: 10, border: "none", background: "none", color: "rgba(var(--ep-ink-rgb),0.5)", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}>
+        <button type="button" onClick={() => setOpen(false)} style={{ marginLeft: "auto", padding: "10px 12px", borderRadius: 10, border: "none", background: "none", color: "var(--ep-muted)", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}>
           {t("Fermer")}
         </button>
       </div>
-      {pending && <p style={{ margin: 0, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)" }}><Check size={11} /> {t("Enregistrement…")}</p>}
+      {pending && <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)" }}><Check size={11} /> {t("Enregistrement…")}</p>}
     </section>
   );
 }

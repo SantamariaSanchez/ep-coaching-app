@@ -11,8 +11,8 @@ import { safeExternalUrl } from "@/lib/sanitize";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
-const labelCls = "block text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+const labelCls = "block text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5";
 
 const GYM_TYPE_LABELS: Record<GymType, string> = {
   commerciale: "Commerciale",
@@ -118,8 +118,8 @@ function GymForm({
               key={t}
               type="button"
               onClick={() => setType(t)}
-              className={`flex-1 py-2 rounded-lg border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                type === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+              className={`flex-1 py-2 rounded-lg border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+                type === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
               }`}
             >
               {GYM_TYPE_LABELS[t]}
@@ -135,17 +135,17 @@ function GymForm({
               key={t}
               type="button"
               onClick={() => toggleType(t)}
-              className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-bold uppercase tracking-widest transition-colors ${
+              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold uppercase tracking-widest transition-colors ${
                 equipmentTypes.includes(t)
                   ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                  : "border-(--ep-line)/25 text-(--ep-ink)/40"
+                  : "border-(--ep-line)/25 text-(--ep-muted)"
               }`}
             >
               {EQUIPMENT_TYPE_LABELS[t]}
             </button>
           ))}
         </div>
-        <p className="mt-1 text-[9px] text-(--ep-ink)/25">
+        <p className="mt-1 text-[11px] text-(--ep-muted)">
           {tr("Sert au filtre et au croisement avec la bibliothèque d'exercices.")}
         </p>
       </div>
@@ -172,7 +172,7 @@ function GymForm({
         >
           {saving ? tr("Enregistrement…") : initial ? tr("Mettre à jour") : tr("Ajouter à l'annuaire")}
         </button>
-        <button onClick={onCancel} aria-label={tr("Annuler")} className="px-4 py-2.5 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-ink)/50 hover:text-(--ep-ink)/80 rounded-lg transition-colors">
+        <button onClick={onCancel} aria-label={tr("Annuler")} className="px-4 py-2.5 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors">
           <X size={14} />
         </button>
       </div>
@@ -208,11 +208,11 @@ function ReviewForm({
         <button
           onClick={async () => { setSaving(true); await onSave(rating, comment); setSaving(false); }}
           disabled={saving}
-          className="flex-1 py-2 text-[10px] font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
+          className="flex-1 py-2 text-[11px] font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
         >
           {saving ? "…" : tr("Publier l'avis")}
         </button>
-        <button onClick={onCancel} className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-ink)/50 rounded-lg">
+        <button onClick={onCancel} className="px-3 py-2 text-[11px] font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) rounded-lg">
           {tr("Annuler")}
         </button>
       </div>
@@ -293,26 +293,26 @@ function GymCard({
         <div className="flex-1 min-w-0">
           <p className="text-sm font-black text-(--ep-strong) leading-snug">{gym.name}</p>
           {gym.city && (
-            <p className="inline-flex items-center gap-1 text-[10px] text-(--ep-ink)/40 mt-0.5">
+            <p className="inline-flex items-center gap-1 text-[11px] text-(--ep-muted) mt-0.5">
               <MapPin size={10} /> {gym.city}
             </p>
           )}
           <div className="flex items-center gap-1.5 mt-2 flex-wrap">
             {isMyGym && (
-              <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border bg-(--ep-accent)/15 border-(--ep-accent)/40 text-(--ep-accent)">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border bg-(--ep-accent)/15 border-(--ep-accent)/40 text-(--ep-accent)">
                 <Pin size={9} />{" "}{tr("Ta salle")}
               </span>
             )}
             {gym.type && (
               <span
-                className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border"
+                className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border"
                 style={{ background: typeAccent.bg, borderColor: typeAccent.border, color: typeAccent.text }}
               >
                 {GYM_TYPE_LABELS[gym.type]}
               </span>
             )}
             {gym.avgRating != null && (
-              <span className="inline-flex items-center gap-1 text-[10px] text-(--ep-ink)/45">
+              <span className="inline-flex items-center gap-1 text-[11px] text-(--ep-muted)">
                 <StarDisplay value={gym.avgRating} /> {gym.avgRating} ({gym.reviews.length})
               </span>
             )}
@@ -322,18 +322,18 @@ function GymCard({
 
       {expanded && (
         <div className="px-4 pb-4 border-t border-(--ep-line)/15 pt-3 space-y-3">
-          {gym.address && <p className="text-xs text-(--ep-ink)/50">{gym.address}</p>}
+          {gym.address && <p className="text-xs text-(--ep-muted)">{gym.address}</p>}
           {gym.equipment_types.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {gym.equipment_types.map((t) => (
-                <span key={t} className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-(--ep-line)/25 text-(--ep-ink)/45">
+                <span key={t} className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-(--ep-line)/25 text-(--ep-muted)">
                   {EQUIPMENT_TYPE_LABELS[t]}
                 </span>
               ))}
             </div>
           )}
           {matchingExerciseCount != null && (
-            <p className="text-xs text-(--ep-ink)/40">
+            <p className="text-xs text-(--ep-muted)">
               <strong className="text-(--ep-ink)/70">{matchingExerciseCount}</strong>{" "}{tr("exercice")}{matchingExerciseCount !== 1 ? "s" : ""}{" "}{tr("de la bibliothèque réalisable")}{matchingExerciseCount !== 1 ? "s" : ""}{" "}{tr("avec ce matériel.")}
             </p>
           )}
@@ -341,22 +341,22 @@ function GymCard({
             <button
               onClick={async () => { setSettingMyGym(true); await onSetAsMyGym(); setSettingMyGym(false); }}
               disabled={settingMyGym}
-              className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-accent) disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 transition-colors"
             >
               <Pin size={11} /> {settingMyGym ? "…" : tr("Marquer comme ma salle")}
             </button>
           )}
           {gym.equipment_notes && (
-            <p className="text-xs text-(--ep-ink)/45 leading-relaxed italic">&ldquo;{gym.equipment_notes}&rdquo;</p>
+            <p className="text-xs text-(--ep-muted) leading-relaxed italic">&ldquo;{gym.equipment_notes}&rdquo;</p>
           )}
           {gym.website && (
-            <a href={safeExternalUrl(gym.website) ?? "#"} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[10px] font-bold text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors">
+            <a href={safeExternalUrl(gym.website) ?? "#"} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[11px] font-bold text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors">
               <Globe size={11} />{" "}{tr("Site web")}
             </a>
           )}
 
           <div className="border-t border-(--ep-line)/10 pt-3 space-y-2">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
               {tr("Avis (")}{gym.reviews.length})
             </p>
             {gym.reviews.map((r) => (
@@ -364,18 +364,18 @@ function GymCard({
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-2">
                     <StarDisplay value={r.rating} />
-                    <span className="text-[10px] text-(--ep-ink)/30">{r.profiles?.full_name ?? tr("Membre")}</span>
+                    <span className="text-[11px] text-(--ep-muted)">{r.profiles?.full_name ?? tr("Membre")}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[9px] text-(--ep-ink)/20">{formatDate(r.created_at)}</span>
+                    <span className="text-[11px] text-(--ep-muted)">{formatDate(r.created_at)}</span>
                     {r.author_id === currentUserId && (
-                      <button onClick={() => onDeleteReview(r.id)} aria-label={tr("Supprimer ton avis")} className="text-(--ep-ink)/20 hover:text-red-400 transition-colors">
+                      <button onClick={() => onDeleteReview(r.id)} aria-label={tr("Supprimer ton avis")} className="text-(--ep-muted) hover:text-red-400 transition-colors">
                         <Trash2 size={10} />
                       </button>
                     )}
                   </div>
                 </div>
-                {r.comment && <p className="text-xs text-(--ep-ink)/55">{r.comment}</p>}
+                {r.comment && <p className="text-xs text-(--ep-muted)">{r.comment}</p>}
               </div>
             ))}
 
@@ -387,7 +387,7 @@ function GymCard({
             ) : (
               <button
                 onClick={() => setReviewing(true)}
-                className="text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+                className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
               >
                 {myReview ? tr("Modifier mon avis") : tr("Laisser un avis")}
               </button>
@@ -396,13 +396,13 @@ function GymCard({
 
           {isCoach && (
             <div className="flex gap-2 pt-2 border-t border-(--ep-line)/10">
-              <button onClick={() => setEditing(true)} className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors">
+              <button onClick={() => setEditing(true)} className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors">
                 <Pencil size={11} />{" "}{tr("Modifier")}
               </button>
               {confirmDelete ? (
-                <button onClick={onDelete} className="text-[10px] font-bold uppercase tracking-widest text-red-400">{tr("Confirmer")}</button>
+                <button onClick={onDelete} className="text-[11px] font-bold uppercase tracking-widest text-red-400">{tr("Confirmer")}</button>
               ) : (
-                <button onClick={() => setConfirmDelete(true)} className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30 hover:text-red-400 transition-colors ml-auto">
+                <button onClick={() => setConfirmDelete(true)} className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-red-400 transition-colors ml-auto">
                   <Trash2 size={11} />{" "}{tr("Supprimer")}
                 </button>
               )}
@@ -487,7 +487,7 @@ export default function GymsDirectoryView({
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-ink)/25" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-muted)" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("Rechercher une salle ou une ville…")} aria-label={tr("Rechercher une salle ou une ville…")} className={`${inputCls} pl-9`} />
         </div>
         <button
@@ -498,15 +498,15 @@ export default function GymsDirectoryView({
         </button>
       </div>
 
-      <p className="text-[10px] text-(--ep-ink)/25">
+      <p className="text-[11px] text-(--ep-muted)">
         {gyms.length}{" "}{tr("salle")}{gyms.length !== 1 ? "s" : ""}{" "}{tr("référencée")}{gyms.length !== 1 ? "s" : ""}{tr(", partage la tienne et note celles que tu connais.")}
       </p>
 
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         <button
           onClick={() => setActiveType(null)}
-          className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-            activeType === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+          className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+            activeType === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
           }`}
         >
           {tr("Toutes (")}{gyms.length})
@@ -515,8 +515,8 @@ export default function GymsDirectoryView({
           <button
             key={t}
             onClick={() => setActiveType(t)}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-              activeType === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+              activeType === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
             }`}
           >
             {GYM_TYPE_LABELS[t]} ({typeCounts[t]})
@@ -528,8 +528,8 @@ export default function GymsDirectoryView({
         <div className="flex gap-1.5 overflow-x-auto pb-1">
           <button
             onClick={() => setActiveEquipment(null)}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-              activeEquipment === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+              activeEquipment === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
             }`}
           >
             {tr("Tout matériel")}
@@ -538,8 +538,8 @@ export default function GymsDirectoryView({
             <button
               key={t}
               onClick={() => setActiveEquipment(t)}
-              className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                activeEquipment === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-ink)/40"
+              className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+                activeEquipment === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
               }`}
             >
               {EQUIPMENT_TYPE_LABELS[t]} ({equipmentCounts[t]})
@@ -576,7 +576,7 @@ export default function GymsDirectoryView({
           />
         ))}
         {filtered.length === 0 && (
-          <p className="text-xs text-(--ep-ink)/25 italic text-center py-10">{tr("Aucune salle ne correspond à ta recherche.")}</p>
+          <p className="text-xs text-(--ep-muted) italic text-center py-10">{tr("Aucune salle ne correspond à ta recherche.")}</p>
         )}
       </div>
     </div>

@@ -78,7 +78,7 @@ export default function ClaudeHub({ role, tokens }: { role: ClaudeRole; tokens: 
         </div>
       </section>
 
-      <p style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>
+      <p style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "var(--ep-muted)", margin: 0 }}>
         <ShieldCheck size={13} /> {t("Claude ne peut rien supprimer dans ton compte.")}
       </p>
     </div>

@@ -180,7 +180,7 @@ export default function ShoppingList({
     <div className="space-y-3">
       {/* Période */}
       <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-2xl p-3">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/45 mb-2 px-1">{t("Courses pour")}</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2 px-1">{t("Courses pour")}</p>
         <div className="grid grid-cols-4 gap-1 bg-(--ep-s2) rounded-xl p-1" role="radiogroup" aria-label={t("Nombre de jours")}>
           {PERIODS.map((d) => (
             <button
@@ -194,7 +194,7 @@ export default function ShoppingList({
             </button>
           ))}
         </div>
-        <p className="text-[11px] text-(--ep-ink)/50 mt-2 px-1 leading-snug">
+        <p className="text-[11px] text-(--ep-muted) mt-2 px-1 leading-snug">
           {plan ? t("Calculé jour par jour depuis ton plan, à partir d'aujourd'hui.") : t("Pas de plan : d'après ce que tu manges le plus.")}
           {canDeduct && (
             <>
@@ -230,7 +230,7 @@ export default function ShoppingList({
 
           {byRayon.map(([rayon, list]) => (
             <section key={rayon} className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-2xl overflow-hidden">
-              <p className="px-4 pt-3 pb-1 text-[11px] font-black uppercase tracking-widest text-(--ep-ink)/50">{rayon}</p>
+              <p className="px-4 pt-3 pb-1 text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{rayon}</p>
               <ul>
                 {list.map((r) => {
                   const done = checked.has(r.foodId);
@@ -245,12 +245,12 @@ export default function ShoppingList({
                           {done && <Check size={14} strokeWidth={3} className="text-(--ep-bg)" />}
                         </span>
                         <span className="flex-1 min-w-0">
-                          <span className={`block text-[15px] leading-snug ${done ? "text-(--ep-ink)/40 line-through" : "text-(--ep-strong)"}`}>{r.food.name}</span>
-                          {r.have > 0 && <span className="block text-[11px] text-(--ep-ink)/45">{t("Tu en as")} {fmtGrams(r.have)}</span>}
+                          <span className={`block text-[15px] leading-snug ${done ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>{r.food.name}</span>
+                          {r.have > 0 && <span className="block text-[11px] text-(--ep-muted)">{t("Tu en as")} {fmtGrams(r.have)}</span>}
                         </span>
                         <span className="text-right flex-shrink-0">
-                          <span className={`block text-sm font-black tabular-nums ${done ? "text-(--ep-ink)/40" : "text-(--ep-strong)"}`}>{fmtGrams(r.buy)}</span>
-                          {eq && <span className="block text-[11px] text-(--ep-ink)/45">{eq}</span>}
+                          <span className={`block text-sm font-black tabular-nums ${done ? "text-(--ep-muted)" : "text-(--ep-strong)"}`}>{fmtGrams(r.buy)}</span>
+                          {eq && <span className="block text-[11px] text-(--ep-muted)">{eq}</span>}
                         </span>
                       </button>
                     </li>

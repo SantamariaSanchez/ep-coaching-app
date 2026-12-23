@@ -53,7 +53,7 @@ export default function CoachAdjustmentsPanel({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4">
-      <p className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-(--ep-accent) mb-3">
+      <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-3">
         <Compass size={11} /> {t("Ajustements suggérés")}
       </p>
       {done.length > 0 && (
@@ -92,7 +92,7 @@ export default function CoachAdjustmentsPanel({
               type="button"
               aria-label={t("Ignorer")}
               onClick={() => setDismissed((d) => [...d, s.id])}
-              className="p-1 text-(--ep-ink)/30 hover:text-(--ep-ink)/60"
+              className="p-1 text-(--ep-muted) hover:text-(--ep-ink)/60"
             >
               <X size={13} />
             </button>

@@ -124,7 +124,7 @@ export default function SubscriptionToggle({
           <p className="text-sm font-bold text-(--ep-strong)">
             {isActive ? t("Client coaché (payant)") : t("Membre gratuit")}
           </p>
-          <p className="text-[11px] text-(--ep-ink)/40">
+          <p className="text-[11px] text-(--ep-muted)">
             {isActive
               ? `${planLabel(displayPlan)}${displayBillingDate ? ` · échéance le ${new Date(displayBillingDate).toLocaleDateString("fr-FR")}` : ""}`
               : t("Autonome, accès aux outils gratuits uniquement.")}
@@ -133,7 +133,7 @@ export default function SubscriptionToggle({
         </div>
         <button
           onClick={() => setExpanded((v) => !v)}
-          className="flex-shrink-0 text-(--ep-ink)/30 hover:text-(--ep-ink)/60"
+          className="flex-shrink-0 text-(--ep-muted) hover:text-(--ep-ink)/60"
           aria-label={t("Détails")}
           aria-expanded={expanded}
         >
@@ -145,7 +145,7 @@ export default function SubscriptionToggle({
         <div className="mt-3.5 pt-3.5 border-t border-(--ep-line)/15 space-y-3">
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[9px] font-semibold uppercase tracking-widest text-(--ep-ink)/30 block mb-1">
+              <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">
                 {t("Plan")}
               </label>
               <Select aria-label={t("Plan")}
@@ -162,7 +162,7 @@ export default function SubscriptionToggle({
               </Select>
             </div>
             <div>
-              <label className="text-[9px] font-semibold uppercase tracking-widest text-(--ep-ink)/30 block mb-1">
+              <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">
                 {t("Prochaine échéance")}
               </label>
               <input aria-label={t("Prochaine échéance")}
@@ -175,7 +175,7 @@ export default function SubscriptionToggle({
           </div>
 
           <div>
-            <label className="text-[9px] font-semibold uppercase tracking-widest text-(--ep-ink)/30 block mb-1">
+            <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">
               {t("Note (visible dans l'historique)")}
             </label>
             <input
@@ -208,7 +208,7 @@ export default function SubscriptionToggle({
                   key={days}
                   onClick={() => startTrial(days)}
                   disabled={trialPending || isPending}
-                  className="flex-1 border border-(--ep-line)/40 text-(--ep-ink)/60 hover:text-(--ep-strong) text-[10.5px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg transition-colors disabled:opacity-50"
+                  className="flex-1 border border-(--ep-line)/40 text-(--ep-ink)/60 hover:text-(--ep-strong) text-[11px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg transition-colors disabled:opacity-50"
                 >
                   {trialPending ? "..." : `Essai ${days}j`}
                 </button>
@@ -216,19 +216,19 @@ export default function SubscriptionToggle({
             </div>
           )}
           {trialStarted && (
-            <p className="text-[10.5px] text-green-400 font-semibold text-center">{t("✓ Essai gratuit démarré")}</p>
+            <p className="text-[11px] text-green-400 font-semibold text-center">{t("✓ Essai gratuit démarré")}</p>
           )}
 
           {history && history.length > 0 && (
             <div>
-              <p className="text-[9px] font-semibold uppercase tracking-widest text-(--ep-ink)/30 flex items-center gap-1 mb-2">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1 mb-2">
                 <History size={10} />
                 {t("Historique")}
               </p>
               <div className="space-y-1.5">
                 {history.map((h) => (
-                  <div key={h.id} className="text-[10.5px] text-(--ep-ink)/45 flex items-start gap-2">
-                    <span className="text-(--ep-ink)/25 flex-shrink-0">
+                  <div key={h.id} className="text-[11px] text-(--ep-muted) flex items-start gap-2">
+                    <span className="text-(--ep-muted) flex-shrink-0">
                       {new Date(h.created_at).toLocaleDateString("fr-FR")}
                     </span>
                     <span>

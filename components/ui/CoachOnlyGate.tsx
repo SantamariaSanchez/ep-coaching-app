@@ -69,7 +69,7 @@ export default async function CoachOnlyGate({
           <h2 style={{ fontSize: 18, fontWeight: 900, letterSpacing: "-0.02em", color: "var(--ep-ink)", margin: "0 0 8px" }}>
             {title}
           </h2>
-          <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.6, margin: "0 0 22px" }}>
+          <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.6, margin: "0 0 22px" }}>
             Cette section est réservée aux membres coaching. Tu veux en discuter avec {booking.withWho} ?
           </p>
           <a
@@ -90,13 +90,13 @@ export default async function CoachOnlyGate({
               moins engageant qu'un appel tout de suite. */}
           <Link
             href="/dashboard/client/abonnement"
-            style={{ display: "block", marginTop: 12, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.45)", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 2 }}
+            style={{ display: "block", marginTop: 12, fontSize: 12, color: "var(--ep-muted)", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 2 }}
           >
             Voir ce que ça change concrètement
           </Link>
           <Link
             href="/dashboard/client"
-            style={{ display: "block", marginTop: 14, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.3)", fontWeight: 600, textDecoration: "none" }}
+            style={{ display: "block", marginTop: 14, fontSize: 12, color: "var(--ep-muted)", fontWeight: 600, textDecoration: "none" }}
           >
             Retour à l&apos;accueil
           </Link>

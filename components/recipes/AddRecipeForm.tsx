@@ -13,7 +13,7 @@ import type { Food } from "@/utils/nutrition";
 import { computeRecipeNutrition } from "@/lib/recipe-nutrition";
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
 
 function Chip<T extends string>({
   options,
@@ -38,7 +38,7 @@ function Chip<T extends string>({
             className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
               active
                 ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
-                : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/50 hover:border-(--ep-line)/50"
+                : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
             }`}
           >
             {labels[opt]}
@@ -167,7 +167,7 @@ export default function AddRecipeForm({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 space-y-4">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
         {editing ? t("Modifier ma recette") : t("Ajouter ma recette")}
       </p>
 
@@ -179,7 +179,7 @@ export default function AddRecipeForm({
       />
 
       <div>
-        <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">{t("Type de repas")}</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{t("Type de repas")}</p>
         <Select value={meal} onChange={(e) => setMeal(e.target.value as MealType)} aria-label={t("Type de repas")} className={inputCls}>
           {Object.entries(MEAL_LABELS).map(([k, l]) => (
             <option key={k} value={k}>{l}</option>
@@ -188,22 +188,22 @@ export default function AddRecipeForm({
       </div>
 
       <div>
-        <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">{t("Régime(s) compatible(s)")}</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{t("Régime(s) compatible(s)")}</p>
         <Chip options={Object.keys(DIET_LABELS) as Diet[]} labels={DIET_LABELS} selected={diet} toggle={(v) => toggleSet(setDiet, v)} />
       </div>
 
       <div>
-        <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">{t("Phase(s)")}</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{t("Phase(s)")}</p>
         <Chip options={Object.keys(PHASE_LABELS) as Phase[]} labels={PHASE_LABELS} selected={phases} toggle={(v) => toggleSet(setPhases, v)} />
       </div>
 
       <div>
-        <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">{t("Saison")}</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{t("Saison")}</p>
         <Chip options={Object.keys(SEASON_LABELS) as Season[]} labels={SEASON_LABELS} selected={season} toggle={(v) => toggleSet(setSeason, v)} />
       </div>
 
       <div>
-        <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">{t("Allergènes présents")}</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{t("Allergènes présents")}</p>
         <Chip options={Object.keys(ALLERGEN_LABELS) as Allergen[]} labels={ALLERGEN_LABELS} selected={allergens} toggle={(v) => toggleSet(setAllergens, v)} />
       </div>
 
@@ -230,7 +230,7 @@ export default function AddRecipeForm({
       <input value={region} onChange={(e) => setRegion(e.target.value)} placeholder={t("Région / localité")} aria-label={t("Région / localité")} className={inputCls} />
 
       <div>
-        <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">{t("Valeurs nutritionnelles (optionnel)")}</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{t("Valeurs nutritionnelles (optionnel)")}</p>
         <div className="grid grid-cols-4 gap-2">
           <input type="number" value={kcal} onChange={(e) => setKcal(e.target.value)} placeholder={t("kcal (calculées si vide)")} aria-label={t("kcal")} className={inputCls} />
           <input type="number" value={protein} onChange={(e) => setProtein(e.target.value)} placeholder={t("Prot. (g)")} aria-label={t("Prot. (g)")} className={inputCls} />
@@ -240,7 +240,7 @@ export default function AddRecipeForm({
       </div>
 
       <div>
-        <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">{t("Ingrédients")}</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{t("Ingrédients")}</p>
         <div className="space-y-1.5">
           {ingredients.map((ing, i) => (
             <div key={i} className="flex gap-1.5">
@@ -252,7 +252,7 @@ export default function AddRecipeForm({
                 className={inputCls}
               />
               {ingredients.length > 1 && (
-                <button type="button" onClick={() => setIngredients(ingredients.filter((_, idx) => idx !== i))} aria-label={`Supprimer l'ingrédient ${i + 1}`} className="text-(--ep-ink)/30 hover:text-red-400 px-1">
+                <button type="button" onClick={() => setIngredients(ingredients.filter((_, idx) => idx !== i))} aria-label={`Supprimer l'ingrédient ${i + 1}`} className="text-(--ep-muted) hover:text-red-400 px-1">
                   <Trash2 size={14} />
                 </button>
               )}
@@ -262,7 +262,7 @@ export default function AddRecipeForm({
         <button
           type="button"
           onClick={() => setIngredients([...ingredients, ""])}
-          className="flex items-center gap-1 text-[10px] font-bold text-(--ep-accent) mt-1.5"
+          className="flex items-center gap-1 text-[11px] font-bold text-(--ep-accent) mt-1.5"
         >
           <Plus size={11} />{" "}{t("Ajouter un ingrédient")}
         </button>
@@ -275,14 +275,14 @@ export default function AddRecipeForm({
                   ? `${calc.perPortion.kcal} kcal · P ${calc.perPortion.protein}g · G ${calc.perPortion.carbs}g · L ${calc.perPortion.fat}g`
                   : t("Rien à calculer pour l'instant")}
               </p>
-              <div className="flex items-center gap-1 text-[10px] text-(--ep-ink)/50">
+              <div className="flex items-center gap-1 text-[11px] text-(--ep-muted)">
                 <button type="button" aria-label={t("Moins de portions")} disabled={portions <= 1} onClick={() => setPortions((p) => Math.max(1, p - 1))} className="w-6 h-6 rounded-md border border-(--ep-line)/30 disabled:opacity-30">−</button>
                 <span className="tabular-nums w-14 text-center">{portions} {portions > 1 ? t("portions") : t("portion")}</span>
                 <button type="button" aria-label={t("Plus de portions")} disabled={portions >= 8} onClick={() => setPortions((p) => Math.min(8, p + 1))} className="w-6 h-6 rounded-md border border-(--ep-line)/30 disabled:opacity-30">+</button>
               </div>
             </div>
             {notCounted.length > 0 && (
-              <ul className="text-[10px] text-(--ep-ink)/50 space-y-0.5">
+              <ul className="text-[11px] text-(--ep-muted) space-y-0.5">
                 {notCounted.map((l, i) => (
                   <li key={i}>
                     <span className="text-amber-400">•</span> {l.text} :{" "}
@@ -306,7 +306,7 @@ export default function AddRecipeForm({
       </div>
 
       <div>
-        <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">{t("Préparation")}</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{t("Préparation")}</p>
         <div className="space-y-1.5">
           {steps.map((s, i) => (
             <div key={i} className="flex gap-1.5">
@@ -318,7 +318,7 @@ export default function AddRecipeForm({
                 className={inputCls}
               />
               {steps.length > 1 && (
-                <button type="button" onClick={() => setSteps(steps.filter((_, idx) => idx !== i))} aria-label={`Supprimer l'étape ${i + 1}`} className="text-(--ep-ink)/30 hover:text-red-400 px-1">
+                <button type="button" onClick={() => setSteps(steps.filter((_, idx) => idx !== i))} aria-label={`Supprimer l'étape ${i + 1}`} className="text-(--ep-muted) hover:text-red-400 px-1">
                   <Trash2 size={14} />
                 </button>
               )}
@@ -328,7 +328,7 @@ export default function AddRecipeForm({
         <button
           type="button"
           onClick={() => setSteps([...steps, ""])}
-          className="flex items-center gap-1 text-[10px] font-bold text-(--ep-accent) mt-1.5"
+          className="flex items-center gap-1 text-[11px] font-bold text-(--ep-accent) mt-1.5"
         >
           <Plus size={11} />{" "}{t("Ajouter une étape")}
         </button>
@@ -350,7 +350,7 @@ export default function AddRecipeForm({
         >
           {submitting ? <Loader2 size={13} className="animate-spin" /> : editing ? t("Enregistrer") : t("Publier ma recette")}
         </button>
-        <button onClick={onDone} className="text-xs text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors">
+        <button onClick={onDone} className="text-xs text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors">
           {t("Annuler")}
         </button>
       </div>

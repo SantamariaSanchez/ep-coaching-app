@@ -52,7 +52,7 @@ export default function ContractSignForm({ expectedName }: { expectedName: strin
         </span>
       </label>
 
-      <label htmlFor="contract-signature" style={{ display: "block", fontSize: 10, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.8)", marginBottom: 8 }}>
+      <label htmlFor="contract-signature" style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.8)", marginBottom: 8 }}>
         {t("Signature : tape ton nom complet (")}{expectedName})
       </label>
       <input
@@ -79,7 +79,7 @@ export default function ContractSignForm({ expectedName }: { expectedName: strin
         <PenLine size={15} />
         {pending ? t("Signature...") : t("Signer mon contrat")}
       </button>
-      <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.35)", margin: "10px 0 0", lineHeight: 1.5 }}>
+      <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "10px 0 0", lineHeight: 1.5 }}>
         {t("Signature électronique horodatée (date, heure, adresse IP, version du contrat). Une copie t'est envoyée par email.")}
       </p>
     </div>

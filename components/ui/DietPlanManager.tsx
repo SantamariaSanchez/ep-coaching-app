@@ -70,8 +70,8 @@ export function MacroCoverage({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2 mb-1">
-        <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/35">{label}</p>
-        <p className="text-[10px] text-(--ep-ink)/35">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{label}</p>
+        <p className="text-[11px] text-(--ep-muted)">
           <span className="font-black" style={{ color }}>{Math.round(current)}</span>
           {target > 0 ? ` / ${Math.round(target)}` : ""}{unit}
         </p>
@@ -83,7 +83,7 @@ export function MacroCoverage({
         />
       </div>
       {target > 0 && (
-        <p className="text-[9px] mt-1 text-(--ep-ink)/30">
+        <p className="text-[11px] mt-1 text-(--ep-muted)">
           {delta > 0 ? `Reste ${delta}${unit}` : delta < 0 ? `Dépasse de ${-delta}${unit}` : tr("Pile sur la cible")}
         </p>
       )}
@@ -203,10 +203,10 @@ function NutritionalContextPanel({ intake }: { intake: ClientIntake | null }) {
   if (!intake) {
     return (
       <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {tr("Contexte nutritionnel")}
         </p>
-        <p className="text-[11px] text-(--ep-ink)/30">
+        <p className="text-[11px] text-(--ep-muted)">
           {tr("Fiche client absente, impossible de raisonner appétit/stress/habitudes sans elle.")}
         </p>
       </div>
@@ -258,26 +258,26 @@ function NutritionalContextPanel({ intake }: { intake: ClientIntake | null }) {
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         {tr("Contexte nutritionnel")}
       </p>
-      <p className="text-[10.5px] text-(--ep-ink)/30 mb-3 leading-relaxed">
+      <p className="text-[11px] text-(--ep-muted) mb-3 leading-relaxed">
         {tr("Ce que la cible calorique/macro (onglet Objectifs TDEE) ne dit pas à elle seule, à prendre en compte avant de fixer un total définitif, pas après.")}
       </p>
       {signals.length === 0 ? (
-        <p className="text-[11px] text-(--ep-ink)/25 italic">{tr("Rien de renseigné sur ces points dans la fiche client.")}</p>
+        <p className="text-[11px] text-(--ep-muted) italic">{tr("Rien de renseigné sur ces points dans la fiche client.")}</p>
       ) : (
         <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2 mb-3">
           {signals.map((s) => (
             <div key={s.label} className="flex flex-col gap-0.5">
-              <span className="text-[9px] font-semibold uppercase tracking-widest text-(--ep-ink)/30">{s.label}</span>
+              <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{s.label}</span>
               <span className={`text-xs leading-relaxed ${s.flag ? "text-amber-300" : "text-(--ep-ink)/75"}`}>{s.value}</span>
             </div>
           ))}
         </div>
       )}
       {highStressPoorSleep && (
-        <p className="text-[11px] text-amber-300/90 leading-relaxed border-t border-amber-500/20 pt-2.5">
+        <p className="text-[11px] text-amber-300 leading-relaxed border-t border-amber-500/20 pt-2.5">
           {tr("Stress élevé + sommeil faible : risque réel d'appétit dérégulé. Une marge plus généreuse qu'un déficit agressif est souvent plus tenable ici, une décision à toi, pas une règle automatique.")}
         </p>
       )}
@@ -320,7 +320,7 @@ export const MODE_LABELS: Record<DietMode, string> = {
 };
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
 
 // ── Plan builder ──────────────────────────────────────────────────────────────
 
@@ -791,24 +791,24 @@ export function PlanBuilder({
       {(templates.length > 0 || templatesHref) && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl p-4">
           <div className="flex items-center justify-between gap-3 mb-1">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
-              {tr("Point de départ")}{" "}<span className="text-(--ep-ink)/20 font-normal normal-case tracking-normal">{tr("(optionnel)")}</span>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
+              {tr("Point de départ")}{" "}<span className="text-(--ep-muted) font-normal normal-case tracking-normal">{tr("(optionnel)")}</span>
             </p>
             {templates.length > 0 && (
               <button
                 onClick={() => setShowStartingPoint((v) => !v)}
-                className="text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors flex-shrink-0"
+                className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors flex-shrink-0"
               >
                 {showStartingPoint ? tr("Masquer") : `Voir mes ${templates.length} modèle${templates.length !== 1 ? "s" : ""}`}
               </button>
             )}
           </div>
-          <p className="text-[11px] text-(--ep-ink)/30 leading-relaxed">
+          <p className="text-[11px] text-(--ep-muted) leading-relaxed">
             {tr("Pars d'un de tes modèles de diète et ajuste le pour")}{" "}{subjectLabel}{tr(", ou construis tout sur mesure ci dessous.")}
           </p>
 
           {loadedTemplateName && (
-            <p className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) bg-(--ep-accent)/10 border border-(--ep-accent)/30 rounded-lg px-3 py-1.5">
+            <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) bg-(--ep-accent)/10 border border-(--ep-accent)/30 rounded-lg px-3 py-1.5">
               <Check size={11} />
               {tr("Chargé depuis «")}{" "}{loadedTemplateName}{" "}{tr("», ajuste librement")}
             </p>
@@ -824,13 +824,13 @@ export function PlanBuilder({
                   className="text-left bg-(--ep-s2) border border-(--ep-line)/25 hover:border-(--ep-accent)/45 rounded-xl px-4 py-3 transition-colors group"
                 >
                   <p className="text-sm font-bold text-(--ep-strong) leading-tight">{t.name}</p>
-                  {t.objective && <p className="text-[11px] text-(--ep-ink)/40 mt-1">{t.objective}</p>}
-                  <p className="text-[10px] text-(--ep-ink)/25 mt-1.5">
+                  {t.objective && <p className="text-[11px] text-(--ep-muted) mt-1">{t.objective}</p>}
+                  <p className="text-[11px] text-(--ep-muted) mt-1.5">
                     {MODE_LABELS[t.mode]}
                     {t.structure === "weekly" ? tr(" · hebdo") : ""} · {t.diet_plan_template_meals.length}{" "}{tr("aliment")}
                     {t.diet_plan_template_meals.length !== 1 ? "s" : ""}
                   </p>
-                  <span className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 group-hover:text-(--ep-accent) transition-colors">
+                  <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) group-hover:text-(--ep-accent) transition-colors">
                     <LayoutTemplate size={11} />
                     {tr("Charger et personnaliser")}
                   </span>
@@ -842,7 +842,7 @@ export function PlanBuilder({
           {templatesHref && (
             <Link
               href={templatesHref}
-              className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 hover:text-(--ep-ink)/70 transition-colors"
+              className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
             >
               <ExternalLink size={11} />
               {tr("Gérer la bibliothèque de modèles")}
@@ -851,14 +851,14 @@ export function PlanBuilder({
         </div>
       )}
 
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
         {tr("1. Objectif & structure")}
       </p>
 
       {/* Plan name + mode */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
             {tr("Nom du plan")}
           </label>
           <input
@@ -869,7 +869,7 @@ export function PlanBuilder({
           />
         </div>
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
             {tr("Mode")}
           </label>
           <div className="flex gap-2">
@@ -877,10 +877,10 @@ export function PlanBuilder({
               <button
                 key={key}
                 onClick={() => setMode(key)}
-                className={`flex-1 flex flex-col items-center gap-1 py-2 rounded-lg border text-[9px] font-bold uppercase tracking-widest transition-colors ${
+                className={`flex-1 flex flex-col items-center gap-1 py-2 rounded-lg border text-[11px] font-bold uppercase tracking-widest transition-colors ${
                   mode === key
                     ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                    : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-ink)/30 hover:border-(--ep-line)/40"
+                    : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-muted) hover:border-(--ep-line)/40"
                 }`}
               >
                 <Icon size={14} />
@@ -888,15 +888,15 @@ export function PlanBuilder({
               </button>
             ))}
           </div>
-          <p className="text-[10px] text-(--ep-ink)/30 mt-1.5">
+          <p className="text-[11px] text-(--ep-muted) mt-1.5">
             {MODES.find((m) => m.key === mode)?.desc}
           </p>
         </div>
       </div>
 
       <div>
-        <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
-          {tr("Objectif du plan")}{" "}<span className="text-(--ep-ink)/25 font-normal">{tr("(optionnel)")}</span>
+        <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
+          {tr("Objectif du plan")}{" "}<span className="text-(--ep-muted) font-normal">{tr("(optionnel)")}</span>
         </label>
         <input
           value={objective}
@@ -907,8 +907,8 @@ export function PlanBuilder({
       </div>
 
       <div>
-        <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
-          {tr("Sorties, repas en famille, contraintes sociales connues")}{" "}<span className="text-(--ep-ink)/25 font-normal">{tr("(optionnel)")}</span>
+        <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
+          {tr("Sorties, repas en famille, contraintes sociales connues")}{" "}<span className="text-(--ep-muted) font-normal">{tr("(optionnel)")}</span>
         </label>
         <textarea
           value={socialNotes}
@@ -917,7 +917,7 @@ export function PlanBuilder({
           placeholder={tr("Ex. Repas de famille le dimanche midi, sort au restaurant le vendredi soir avec ses amis…")} aria-label={tr("Notes sur le contexte social")}
           className={`${inputCls} resize-none`}
         />
-        <p className="text-[10px] text-(--ep-ink)/25 mt-1.5">
+        <p className="text-[11px] text-(--ep-muted) mt-1.5">
           {tr("Pour que la diète reste tenable dans sa vraie vie, pas seulement sur le papier, à prendre en compte dans la structure de la semaine ci-dessous.")}
         </p>
       </div>
@@ -925,8 +925,8 @@ export function PlanBuilder({
       {/* Structure: daily (simple) vs weekly (different days, optional) */}
       {mode !== "flexible" && (
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
-            {tr("Structure")}{" "}<span className="text-(--ep-ink)/25 font-normal">{tr("(optionnel)")}</span>
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
+            {tr("Structure")}{" "}<span className="text-(--ep-muted) font-normal">{tr("(optionnel)")}</span>
           </label>
           <div className="flex gap-2 mb-2">
             {[
@@ -936,17 +936,17 @@ export function PlanBuilder({
               <button
                 key={key}
                 onClick={() => setStructure(key)}
-                className={`flex-1 py-2 rounded-lg border text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                className={`flex-1 py-2 rounded-lg border text-[11px] font-bold uppercase tracking-widest transition-colors ${
                   structure === key
                     ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                    : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-ink)/30 hover:border-(--ep-line)/40"
+                    : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-muted) hover:border-(--ep-line)/40"
                 }`}
               >
                 {label}
               </button>
             ))}
           </div>
-          <p className="text-[10px] text-(--ep-ink)/30">
+          <p className="text-[11px] text-(--ep-muted)">
             {structure === "weekly"
               ? tr("Construis chaque jour séparément, utile pour des jours \"on\"/\"off\" ou un jour de recharge glucidique.")
               : tr("Un seul jour-type, répété tous les jours.")}
@@ -963,10 +963,10 @@ export function PlanBuilder({
               <button
                 key={d.key}
                 onClick={() => setActiveDay(d.key)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
                   activeDay === d.key
                     ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                    : "border-(--ep-line)/25 text-(--ep-ink)/40"
+                    : "border-(--ep-line)/25 text-(--ep-muted)"
                 }`}
               >
                 {d.label}
@@ -979,8 +979,8 @@ export function PlanBuilder({
 
       {mode !== "flexible" && structure === "weekly" && (
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
-            {tr("Pourquoi")}{" "}{DAY_TABS.find((d) => d.key === activeDay)?.label}{" "}{tr("est structuré ainsi")}{" "}<span className="text-(--ep-ink)/25 font-normal">{tr("(optionnel)")}</span>
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
+            {tr("Pourquoi")}{" "}{DAY_TABS.find((d) => d.key === activeDay)?.label}{" "}{tr("est structuré ainsi")}{" "}<span className="text-(--ep-muted) font-normal">{tr("(optionnel)")}</span>
           </label>
           <textarea
             value={dayNotes[activeDay] ?? ""}
@@ -995,7 +995,7 @@ export function PlanBuilder({
       {/* Mode flexible: no meals needed */}
       {mode === "flexible" && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-5 text-center">
-          <p className="text-xs text-(--ep-ink)/40">
+          <p className="text-xs text-(--ep-muted)">
             {tr("En mode Flexible, tu logues librement tes repas, aucun plan prédéfini nécessaire.")}
           </p>
         </div>
@@ -1004,11 +1004,11 @@ export function PlanBuilder({
       {/* Répartition macro : la cible d'abord, le détail des aliments ensuite */}
       {mode !== "flexible" && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-4">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
             {tr("Répartition macro")}
             {structure === "weekly" ? ` · ${DAY_TABS.find((d) => d.key === activeDay)?.label}` : ""}
             {!targets && (
-              <span className="ml-2 font-normal normal-case tracking-normal text-(--ep-ink)/25">
+              <span className="ml-2 font-normal normal-case tracking-normal text-(--ep-muted)">
                 {tr("aucune cible définie, remplis l'onglet Objectifs TDEE pour piloter au macro près")}
               </span>
             )}
@@ -1025,18 +1025,18 @@ export function PlanBuilder({
               <button
                 type="button"
                 onClick={handleAutoAdjust}
-                className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/50 hover:text-(--ep-ink)/80 transition-colors"
+                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/80 transition-colors"
               >
                 <RefreshCw size={11} />{" "}{tr("Ajuster automatiquement les grammages sur la cible")}
               </button>
-              <p className="text-[9px] text-(--ep-ink)/25 mt-1">
+              <p className="text-[11px] text-(--ep-muted) mt-1">
                 {tr("Garde les aliments choisis, réajuste seulement les quantités par macro dominante (protéine/glucide/lipide) pour coller à l'objectif.")}
               </p>
               {autoAdjustDone && (
-                <p className="text-[10px] text-green-400 font-semibold mt-1.5">{tr("✓ Grammages ajustés")}</p>
+                <p className="text-[11px] text-green-400 font-semibold mt-1.5">{tr("✓ Grammages ajustés")}</p>
               )}
               {autoAdjustError && (
-                <p className="text-[10px] text-red-400 mt-1.5">{autoAdjustError}</p>
+                <p className="text-[11px] text-red-400 mt-1.5">{autoAdjustError}</p>
               )}
             </div>
           )}
@@ -1059,7 +1059,7 @@ export function PlanBuilder({
       {/* Meal slots for fixed modes */}
       {mode !== "flexible" && openPhase === 3 && (
         <>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {tr("Détail des repas")}
           </p>
           <div className="space-y-3">
@@ -1077,7 +1077,7 @@ export function PlanBuilder({
                         {slot.label}
                       </p>
                       {slotMeals.length > 0 && (
-                        <p className="text-[10px] text-(--ep-ink)/35 mt-0.5">
+                        <p className="text-[11px] text-(--ep-muted) mt-0.5">
                           {Math.round(st.calories)}{" "}{tr("kcal · P")}{" "}{Math.round(st.proteins)}g · G {Math.round(st.carbs)}g · L{" "}
                           {Math.round(st.fats)}g
                           {variantGroups.length > 1 && tr(" · option principale")}
@@ -1095,7 +1095,7 @@ export function PlanBuilder({
                             setQty("100");
                           }}
                           title={tr("Ajouter une option alternative pour ce créneau (ex : 2e choix)")}
-                          className="inline-flex items-center gap-1 text-[10px] font-bold text-(--ep-ink)/45 hover:text-(--ep-ink)/80 transition-colors"
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-ink)/80 transition-colors"
                         >
                           <Shuffle size={11} />{" "}{tr("Variante")}
                         </button>
@@ -1108,20 +1108,20 @@ export function PlanBuilder({
                           setSearch("");
                           setQty("100");
                         }}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
                       >
                         <Plus size={11} />{" "}{tr("Ajouter")}
                       </button>
                     </div>
                   </div>
                   {slotMeals.length === 0 ? (
-                    <p className="text-[10px] text-(--ep-ink)/20 italic">{tr("Aucun aliment")}</p>
+                    <p className="text-[11px] text-(--ep-muted) italic">{tr("Aucun aliment")}</p>
                   ) : (
                     <div className="space-y-3">
                       {variantGroups.map((vg) => (
                         <div key={vg}>
                           {variantGroups.length > 1 && (
-                            <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1">
+                            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">
                               {vg === 1 ? tr("Option principale") : `${vg}e choix`}
                             </p>
                           )}
@@ -1135,15 +1135,15 @@ export function PlanBuilder({
                                 >
                                   <div className="min-w-0">
                                     <p className="text-xs text-(--ep-strong)">{m.foodName}</p>
-                                    <p className="text-[10px] text-(--ep-ink)/35">{m.quantityG}g</p>
-                                    {m.notes && <p className="text-[10px] text-(--ep-ink)/30 italic mt-0.5">{m.notes}</p>}
+                                    <p className="text-[11px] text-(--ep-muted)">{m.quantityG}g</p>
+                                    {m.notes && <p className="text-[11px] text-(--ep-muted) italic mt-0.5">{m.notes}</p>}
                                   </div>
                                   <div className="flex items-center gap-1 flex-shrink-0">
                                     {canSwapFood(m.foodId) && (
                                       <button
                                         onClick={() => swapFood(m.localId)}
                                         title={tr("Remplacer par un autre aliment de la même catégorie (rotation)")} aria-label={tr("Remplacer par un autre aliment de la même catégorie (rotation)")}
-                                        className="text-(--ep-ink)/20 hover:text-green-400 transition-colors p-0.5"
+                                        className="text-(--ep-muted) hover:text-green-400 transition-colors p-0.5"
                                       >
                                         <RefreshCw size={12} />
                                       </button>
@@ -1151,7 +1151,7 @@ export function PlanBuilder({
                                     <button
                                       onClick={() => setMeals((prev) => prev.filter((meal) => meal.localId !== m.localId))}
                                       aria-label={tr("Supprimer cet aliment")}
-                                      className="text-(--ep-ink)/20 hover:text-red-500 transition-colors p-0.5"
+                                      className="text-(--ep-muted) hover:text-red-500 transition-colors p-0.5"
                                     >
                                       <Trash2 size={12} />
                                     </button>
@@ -1184,7 +1184,7 @@ export function PlanBuilder({
       <>
       {mode !== "flexible" && dayMeals.length > 0 && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-4">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
             {tr("Couverture des micronutriments")}{" "}{structure === "weekly" && currentDay ? `· ${DAY_TABS.find((d) => d.key === currentDay)?.label ?? ""}` : ""}
           </p>
           <MicroBarList logs={microLogs} foods={foods} />
@@ -1193,11 +1193,11 @@ export function PlanBuilder({
 
       {draftShoppingItems.length > 0 && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-4">
-          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">
             <ShoppingCart size={12} />
             {tr("Liste de courses de ce plan")}
           </p>
-          <p className="text-[10.5px] text-(--ep-ink)/30 mb-3 leading-relaxed">
+          <p className="text-[11px] text-(--ep-muted) mb-3 leading-relaxed">
             {structure === "weekly"
               ? tr("Somme réelle des jours déjà remplis.")
               : tr("Le jour affiché, extrapolé sur 7 jours (structure journalière : mêmes repas chaque jour).")}
@@ -1215,7 +1215,7 @@ export function PlanBuilder({
 
       {draftShoppingItems.length > 0 && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-2">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
             {tr("Organisation des préparations de repas")}
           </p>
           <ul className="space-y-1.5">
@@ -1226,7 +1226,7 @@ export function PlanBuilder({
               "Légumes et crudités se préparent la veille pour le lendemain, pas plusieurs jours à l'avance (perte de vitamines et de texture).",
               "Un jour de préparation type : féculent + protéine de la semaine cuits ensemble, légumes lavés/coupés pour 2-3 jours, sauces/assaisonnements préparés à part pour varier le goût sans recuisiner.",
             ].map((tip) => (
-              <li key={tip} className="text-[11px] text-(--ep-ink)/55 leading-relaxed flex gap-2">
+              <li key={tip} className="text-[11px] text-(--ep-muted) leading-relaxed flex gap-2">
                 <span className="text-(--ep-accent) flex-shrink-0">•</span>
                 {tip}
               </li>
@@ -1237,7 +1237,7 @@ export function PlanBuilder({
 
       {mode !== "flexible" && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl p-4">
-          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-3">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
             <ClipboardCheck size={12} />
             {tr("Bilan avant sauvegarde")}
           </p>
@@ -1268,14 +1268,14 @@ export function PlanBuilder({
                   : []),
               ];
               return items.map((item, i) => (
-                <p key={i} className={`text-[11px] flex items-start gap-2 ${item.ok ? "text-(--ep-ink)/45" : "text-amber-300/85"}`}>
+                <p key={i} className={`text-[11px] flex items-start gap-2 ${item.ok ? "text-(--ep-muted)" : "text-amber-300"}`}>
                   <span className="flex-shrink-0 mt-0.5">{item.ok ? "✓" : "!"}</span>
                   {item.ok ? item.okText : item.warnText}
                 </p>
               ));
             })()}
           </div>
-          <p className="text-[10px] text-(--ep-ink)/25 mt-3 leading-relaxed">
+          <p className="text-[11px] text-(--ep-muted) mt-3 leading-relaxed">
             {tr("Rien ici n'empêche d'enregistrer, un rappel, pas un blocage.")}
           </p>
         </div>
@@ -1292,7 +1292,7 @@ export function PlanBuilder({
           ) : templateFormOpen ? (
             <div className="space-y-3">
               <div>
-                <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+                <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
                   {tr("Nom du modèle")}
                 </label>
                 <input aria-label={tr("Nom du modèle")}
@@ -1306,14 +1306,14 @@ export function PlanBuilder({
               <div className="flex gap-2">
                 <button
                   onClick={() => { setTemplateFormOpen(false); setTemplateError(null); }}
-                  className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-ink)/50 hover:text-(--ep-ink)/80 transition-colors"
+                  className="px-4 py-2 text-[11px] font-bold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-muted) hover:text-(--ep-ink)/80 transition-colors"
                 >
                   {tr("Annuler")}
                 </button>
                 <button
                   onClick={handleSaveAsTemplate}
                   disabled={templateBusy}
-                  className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest bg-(--ep-accent)/15 border border-(--ep-accent)/40 rounded-lg text-(--ep-accent) hover:bg-(--ep-accent)/25 disabled:opacity-50 transition-colors"
+                  className="px-4 py-2 text-[11px] font-bold uppercase tracking-widest bg-(--ep-accent)/15 border border-(--ep-accent)/40 rounded-lg text-(--ep-accent) hover:bg-(--ep-accent)/25 disabled:opacity-50 transition-colors"
                 >
                   {templateBusy ? tr("Enregistrement…") : tr("Enregistrer le modèle")}
                 </button>
@@ -1321,12 +1321,12 @@ export function PlanBuilder({
             </div>
           ) : (
             <div className="flex items-center justify-between gap-3 flex-wrap">
-              <p className="text-[11px] text-(--ep-ink)/35 leading-relaxed max-w-md">
+              <p className="text-[11px] text-(--ep-muted) leading-relaxed max-w-md">
                 {tr("Cette structure de repas te resservira ? Enregistre la comme modèle réutilisable, sans quitter cette page.")}
               </p>
               <button
                 onClick={() => { setTemplateName(planName); setTemplateFormOpen(true); }}
-                className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors flex-shrink-0"
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors flex-shrink-0"
               >
                 <BookmarkPlus size={12} />
                 {tr("Enregistrer comme modèle")}
@@ -1361,12 +1361,12 @@ export function PlanBuilder({
                   {selectedFood ? selectedFood.name : MEAL_SLOTS.find((s) => s.key === addingToSlot)?.label}
                 </p>
                 {addingVariantGroup && (
-                  <p className="text-[10px] text-(--ep-ink)/40 mt-0.5">
+                  <p className="text-[11px] text-(--ep-muted) mt-0.5">
                     {addingVariantGroup}{tr("e choix, une option alternative pour ce créneau")}
                   </p>
                 )}
               </div>
-              <button onClick={() => setAddingToSlot(null)} aria-label={tr("Fermer")} className="text-(--ep-ink)/40 hover:text-(--ep-strong)">
+              <button onClick={() => setAddingToSlot(null)} aria-label={tr("Fermer")} className="text-(--ep-muted) hover:text-(--ep-strong)">
                 <X size={16} />
               </button>
             </div>
@@ -1376,7 +1376,7 @@ export function PlanBuilder({
                 {hasWatch && (
                   <div className="mx-5 mt-3 mb-1 flex items-start gap-2 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2 flex-shrink-0">
                     <AlertTriangle size={12} className="text-amber-400 flex-shrink-0 mt-0.5" />
-                    <p className="text-[10.5px] text-amber-300/90 leading-relaxed">
+                    <p className="text-[11px] text-amber-300 leading-relaxed">
                       {tr("À surveiller pour ce client :")}{" "}{summarizeFoodWatchContext(watchContext)}{tr(". Détection approximative sur le nom/la catégorie, vérifie toujours toi-même.")}
                     </p>
                   </div>
@@ -1390,7 +1390,7 @@ export function PlanBuilder({
                     className={inputCls}
                   />
                   {watchContext.diet && (
-                    <label className="flex items-center gap-2 text-[10.5px] text-(--ep-ink)/45 cursor-pointer select-none">
+                    <label className="flex items-center gap-2 text-[11px] text-(--ep-muted) cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={hideIncompatible}
@@ -1406,7 +1406,7 @@ export function PlanBuilder({
                   {filtered.length === 0 && search.trim() && (
                     <div className="px-3 py-8 flex flex-col items-center gap-2 text-center">
                       <Search size={18} className="text-(--ep-ink)/15" strokeWidth={1.5} />
-                      <p className="text-xs text-(--ep-ink)/35 leading-relaxed">
+                      <p className="text-xs text-(--ep-muted) leading-relaxed">
                         {tr("Aucun aliment ne correspond à")}
                         <span className="text-(--ep-strong) font-bold"> « {search.trim()} »</span>.
                         <br />
@@ -1418,7 +1418,7 @@ export function PlanBuilder({
                   {filtered.length === 0 && !search.trim() && (
                     <div className="px-3 py-8 flex flex-col items-center gap-2 text-center">
                       <Search size={18} className="text-(--ep-ink)/15" strokeWidth={1.5} />
-                      <p className="text-xs text-(--ep-ink)/35 leading-relaxed">
+                      <p className="text-xs text-(--ep-muted) leading-relaxed">
                         {tr("Aucun aliment compatible régime")}{" "}{watchContext.dietLabel?.toLowerCase()}{" "}{tr("trouvé.")}
                         <br />
                         {tr("Désactive le filtre ci-dessus pour voir aussi les aliments non vérifiés.")}
@@ -1437,10 +1437,10 @@ export function PlanBuilder({
                           {food.name}
                           {watchHits.length > 0 && <AlertTriangle size={11} className="text-amber-400 flex-shrink-0" />}
                         </p>
-                        <p className="text-[10px] text-(--ep-ink)/35">
+                        <p className="text-[11px] text-(--ep-muted)">
                           {food.calories_per_100}{" "}{tr("kcal/100g · P")}{" "}{food.proteins_per_100}g
                           {watchHits.length > 0 && (
-                            <span className="text-amber-400/80"> · {watchHits.join(", ")}</span>
+                            <span className="text-amber-400"> · {watchHits.join(", ")}</span>
                           )}
                         </p>
                       </button>
@@ -1456,14 +1456,14 @@ export function PlanBuilder({
                   return (
                     <div className="flex items-start gap-2 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2.5">
                       <AlertTriangle size={13} className="text-amber-400 flex-shrink-0 mt-0.5" />
-                      <p className="text-[11px] text-amber-300/90 leading-relaxed">
+                      <p className="text-[11px] text-amber-300 leading-relaxed">
                         {selectedFood.name} : {hits.join(", ")}.
                       </p>
                     </div>
                   );
                 })()}
                 <div>
-                  <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+                  <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
                     {tr("Quantité (g)")}
                   </label>
                   <input aria-label={tr("Quantité (g)")}
@@ -1478,8 +1478,8 @@ export function PlanBuilder({
 
                 {/* Pourquoi ce choix — décision propre à ce repas, ce client. */}
                 <div>
-                  <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
-                    {tr("Pourquoi ce choix pour ce repas")}{" "}<span className="text-(--ep-ink)/25 font-normal">{tr("(optionnel)")}</span>
+                  <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
+                    {tr("Pourquoi ce choix pour ce repas")}{" "}<span className="text-(--ep-muted) font-normal">{tr("(optionnel)")}</span>
                   </label>
                   <textarea
                     value={mealNotes}
@@ -1492,7 +1492,7 @@ export function PlanBuilder({
 
                 {/* Référence partagée sur l'aliment — cuisson, association, conservation. */}
                 <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-lg p-3">
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1.5">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                     {tr("Préparation & association (fiche partagée de l'aliment)")}
                   </p>
                   {editingPrepNotes ? (
@@ -1517,14 +1517,14 @@ export function PlanBuilder({
                             }
                           }}
                           disabled={savingPrepNotes}
-                          className="text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) disabled:opacity-50"
+                          className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) disabled:opacity-50"
                         >
                           {savingPrepNotes ? tr("Enregistrement…") : tr("Enregistrer")}
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditingPrepNotes(false)}
-                          className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+                          className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70"
                         >
                           {tr("Annuler")}
                         </button>
@@ -1538,7 +1538,7 @@ export function PlanBuilder({
                       <button
                         type="button"
                         onClick={() => setEditingPrepNotes(true)}
-                        className="text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi)"
+                        className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi)"
                       >
                         {selectedFood.prep_notes ? tr("Modifier") : tr("Ajouter une note")}
                       </button>
@@ -1554,19 +1554,19 @@ export function PlanBuilder({
                         <>
                           <div>
                             <p className="text-(--ep-accent) font-black text-base">{Math.round(n.calories)}</p>
-                            <p className="text-(--ep-ink)/40 text-[9px]">{tr("kcal")}</p>
+                            <p className="text-(--ep-muted) text-[11px]">{tr("kcal")}</p>
                           </div>
                           <div>
                             <p className="text-blue-300 font-bold">{Math.round(n.proteins)}g</p>
-                            <p className="text-(--ep-ink)/40 text-[9px]">{tr("Prot.")}</p>
+                            <p className="text-(--ep-muted) text-[11px]">{tr("Prot.")}</p>
                           </div>
                           <div>
                             <p className="text-amber-300 font-bold">{Math.round(n.carbs)}g</p>
-                            <p className="text-(--ep-ink)/40 text-[9px]">{tr("Gluc.")}</p>
+                            <p className="text-(--ep-muted) text-[11px]">{tr("Gluc.")}</p>
                           </div>
                           <div>
                             <p className="text-rose-300 font-bold">{Math.round(n.fats)}g</p>
-                            <p className="text-(--ep-ink)/40 text-[9px]">{tr("Lip.")}</p>
+                            <p className="text-(--ep-muted) text-[11px]">{tr("Lip.")}</p>
                           </div>
                         </>
                       );
@@ -1672,18 +1672,18 @@ function PlanDetailRow({
           <div className="min-w-0">
             <p className="text-sm font-bold text-(--ep-strong) truncate">{plan.name}</p>
             {plan.objective && (
-              <p className="text-[11px] text-(--ep-ink)/40 truncate">{plan.objective}</p>
+              <p className="text-[11px] text-(--ep-muted) truncate">{plan.objective}</p>
             )}
-            <p className="text-[10px] text-(--ep-ink)/35 uppercase tracking-widest">
+            <p className="text-[11px] text-(--ep-muted) uppercase tracking-widest">
               {plan.mode} {isWeekly && tr("· hebdo")} · {plan.diet_plan_meals.length}{" "}{tr("aliment")}{plan.diet_plan_meals.length !== 1 ? "s" : ""} ·{" "}
               {new Date(plan.created_at).toLocaleDateString("fr-FR")}
             </p>
           </div>
         </div>
         {expanded ? (
-          <ChevronUp size={14} className="text-(--ep-ink)/30 flex-shrink-0" />
+          <ChevronUp size={14} className="text-(--ep-muted) flex-shrink-0" />
         ) : (
-          <ChevronDown size={14} className="text-(--ep-ink)/30 flex-shrink-0" />
+          <ChevronDown size={14} className="text-(--ep-muted) flex-shrink-0" />
         )}
       </button>
 
@@ -1695,10 +1695,10 @@ function PlanDetailRow({
                 <button
                   key={d.key}
                   onClick={() => setViewDay(d.key)}
-                  className={`flex-shrink-0 px-2.5 py-1 rounded-full border text-[9px] font-bold uppercase tracking-widest transition-colors ${
+                  className={`flex-shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
                     viewDay === d.key
                       ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                      : "border-(--ep-line)/25 text-(--ep-ink)/35"
+                      : "border-(--ep-line)/25 text-(--ep-muted)"
                   }`}
                 >
                   {d.label}
@@ -1707,9 +1707,9 @@ function PlanDetailRow({
             </div>
           )}
           {plan.diet_plan_meals.length === 0 ? (
-            <p className="text-[10px] text-(--ep-ink)/25 italic">{tr("Plan flexible, aucun aliment prédéfini.")}</p>
+            <p className="text-[11px] text-(--ep-muted) italic">{tr("Plan flexible, aucun aliment prédéfini.")}</p>
           ) : visibleMeals.length === 0 ? (
-            <p className="text-[10px] text-(--ep-ink)/25 italic">{tr("Aucun aliment pour ce jour.")}</p>
+            <p className="text-[11px] text-(--ep-muted) italic">{tr("Aucun aliment pour ce jour.")}</p>
           ) : (
             <>
               {MEAL_SLOTS.filter((slot) => bySlot[slot.key]?.length).map((slot) => {
@@ -1718,14 +1718,14 @@ function PlanDetailRow({
                 );
                 return (
                   <div key={slot.key}>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5">
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                       {slot.label}
                     </p>
                     <div className="space-y-2">
                       {variantGroups.map((vg) => (
                         <div key={vg}>
                           {variantGroups.length > 1 && (
-                            <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1">
+                            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">
                               {vg === 1 ? tr("Option principale") : `${vg}e choix`}
                             </p>
                           )}
@@ -1736,9 +1736,9 @@ function PlanDetailRow({
                                 <div key={m.id} className="flex items-center justify-between py-1">
                                   <div className="min-w-0">
                                     <p className="text-xs text-(--ep-strong)">{m.foods?.name ?? tr("Aliment")}</p>
-                                    {m.notes && <p className="text-[10px] text-(--ep-ink)/30 italic">{m.notes}</p>}
+                                    {m.notes && <p className="text-[11px] text-(--ep-muted) italic">{m.notes}</p>}
                                   </div>
-                                  <p className="text-[10px] text-(--ep-ink)/35 flex-shrink-0">{m.quantity_g}g</p>
+                                  <p className="text-[11px] text-(--ep-muted) flex-shrink-0">{m.quantity_g}g</p>
                                 </div>
                               ))}
                           </div>
@@ -1762,7 +1762,7 @@ function PlanDetailRow({
               <button
                 disabled={busy}
                 onClick={async () => { setBusy(true); await onDeactivate(); setBusy(false); }}
-                className="flex-1 py-2 text-[10px] font-bold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-ink)/60 hover:text-(--ep-ink)/80 transition-colors disabled:opacity-50"
+                className="flex-1 py-2 text-[11px] font-bold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-ink)/60 hover:text-(--ep-ink)/80 transition-colors disabled:opacity-50"
               >
                 {tr("Désactiver")}
               </button>
@@ -1770,7 +1770,7 @@ function PlanDetailRow({
               <button
                 disabled={busy}
                 onClick={async () => { setBusy(true); await onActivate(); setBusy(false); }}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-[10px] font-bold uppercase tracking-widest bg-(--ep-accent)/15 border border-(--ep-accent)/40 rounded-lg text-(--ep-accent) hover:bg-(--ep-accent)/25 transition-colors disabled:opacity-50"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-[11px] font-bold uppercase tracking-widest bg-(--ep-accent)/15 border border-(--ep-accent)/40 rounded-lg text-(--ep-accent) hover:bg-(--ep-accent)/25 transition-colors disabled:opacity-50"
               >
                 <PlayCircle size={12} />{" "}{tr("Activer")}
               </button>
@@ -1784,7 +1784,7 @@ function PlanDetailRow({
                 setBusy(false);
               }}
               aria-label={tr("Supprimer le plan")}
-              className="px-3 py-2 text-(--ep-ink)/30 hover:text-red-400 transition-colors disabled:opacity-50"
+              className="px-3 py-2 text-(--ep-muted) hover:text-red-400 transition-colors disabled:opacity-50"
             >
               <Trash2 size={13} />
             </button>
@@ -1811,7 +1811,7 @@ export function PlansListView({
   const tr = useT();
   if (plans.length === 0) {
     return (
-      <p className="text-xs text-(--ep-ink)/25 italic text-center py-6">
+      <p className="text-xs text-(--ep-muted) italic text-center py-6">
         {tr("Aucun plan créé pour l'instant.")}
       </p>
     );

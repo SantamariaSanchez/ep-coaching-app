@@ -81,10 +81,10 @@ export default async function EditProgramPage({ params }: { params: Promise<{ id
           fallbackHref={`/dashboard/coach/clients/${id}/program`}
           label=""
           iconSize={18}
-          className="p-1.5 -ml-1.5 rounded-lg text-(--ep-ink)/45 hover:text-(--ep-strong) hover:bg-(--ep-line)/25"
+          className="p-1.5 -ml-1.5 rounded-lg text-(--ep-muted) hover:text-(--ep-strong) hover:bg-(--ep-line)/25"
         />
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {program ? t("Modifier le programme") : t("Nouveau programme")}
           </p>
           <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight truncate">{clientName}</h1>

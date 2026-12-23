@@ -36,7 +36,7 @@ const DECISION_TYPE_COLORS: Record<string, string> = {
   nutrition: "bg-blue-500/15 text-blue-400 border-blue-500/25",
   programme: "bg-green-500/15 text-green-400 border-green-500/25",
   "stratégie": "bg-purple-500/15 text-purple-400 border-purple-500/25",
-  autre: "bg-(--ep-ink)/10 text-(--ep-ink)/40 border-(--ep-ink)/15",
+  autre: "bg-(--ep-ink)/10 text-(--ep-muted) border-(--ep-ink)/15",
 };
 
 const RATING_COLORS: Record<number, string> = {
@@ -46,9 +46,9 @@ const RATING_COLORS: Record<number, string> = {
 };
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/20 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
 const labelCls =
-  "text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block";
+  "text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block";
 const textareaCls = inputCls + " resize-none";
 
 function formatDate(dateStr: string) {
@@ -63,7 +63,7 @@ function PhaseBadge({ phase }: { phase: string | null }) {
   if (!phase) return null;
   return (
     <span
-      className={`text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border ${PHASE_COLORS[phase] ?? "bg-(--ep-ink)/10 text-(--ep-ink)/40 border-(--ep-ink)/15"}`}
+      className={`text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border ${PHASE_COLORS[phase] ?? "bg-(--ep-ink)/10 text-(--ep-muted) border-(--ep-ink)/15"}`}
     >
       {phase}
     </span>
@@ -74,7 +74,7 @@ function RatingBadge({ rating }: { rating: number | null }) {
   if (!rating) return null;
   return (
     <span
-      className={`text-[9px] font-black px-2 py-0.5 rounded-full text-(--ep-strong) ${RATING_COLORS[rating] ?? "bg-(--ep-ink)/20"}`}
+      className={`text-[11px] font-black px-2 py-0.5 rounded-full text-(--ep-strong) ${RATING_COLORS[rating] ?? "bg-(--ep-ink)/20"}`}
     >
       {rating}/10
     </span>
@@ -192,11 +192,11 @@ function WeeklyNoteForm({
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5 space-y-5">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
           {tr("Semaine")}{" "}{weekNumber} : {formatDate(weekStart)}
         </p>
         {isEditing && (
-          <span className="text-[9px] font-bold uppercase tracking-widest text-(--ep-accent) bg-(--ep-accent)/10 border border-(--ep-accent)/25 px-2 py-0.5 rounded-full">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) bg-(--ep-accent)/10 border border-(--ep-accent)/25 px-2 py-0.5 rounded-full">
             {tr("Édition")}
           </span>
         )}
@@ -247,10 +247,10 @@ function WeeklyNoteForm({
               <button
                 key={n}
                 onClick={() => set("rating", form.rating === n ? null : n)}
-                className={`w-7 h-7 rounded text-[10px] font-black transition-colors ${
+                className={`w-7 h-7 rounded text-[11px] font-black transition-colors ${
                   form.rating === n
                     ? `${RATING_COLORS[n]} text-(--ep-strong)`
-                    : "bg-(--ep-s2) border border-(--ep-line)/30 text-(--ep-ink)/40 hover:text-(--ep-strong)"
+                    : "bg-(--ep-s2) border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-strong)"
                 }`}
               >
                 {n}
@@ -328,15 +328,15 @@ function NoteCard({ note }: { note: CoachNote }) {
           <span className="text-sm font-bold text-(--ep-strong)">
             S{note.week_number ?? "?"}
           </span>
-          <span className="text-xs text-(--ep-ink)/40">
+          <span className="text-xs text-(--ep-muted)">
             {formatDate(note.week_start)}
           </span>
           {note.weight != null && (
-            <span className="text-[10px] text-(--ep-ink)/50">
+            <span className="text-[11px] text-(--ep-muted)">
               {note.weight}{" "}{tr("kg")}
               {note.weight_variation != null && (
                 <span
-                  className={`ml-1 font-semibold ${note.weight_variation < 0 ? "text-blue-400" : note.weight_variation > 0 ? "text-amber-400" : "text-(--ep-ink)/40"}`}
+                  className={`ml-1 font-semibold ${note.weight_variation < 0 ? "text-blue-400" : note.weight_variation > 0 ? "text-amber-400" : "text-(--ep-muted)"}`}
                 >
                   ({note.weight_variation > 0 ? "+" : ""}
                   {note.weight_variation})
@@ -348,9 +348,9 @@ function NoteCard({ note }: { note: CoachNote }) {
           <RatingBadge rating={note.rating} />
         </div>
         {expanded ? (
-          <ChevronUp size={14} className="text-(--ep-ink)/30 flex-shrink-0" />
+          <ChevronUp size={14} className="text-(--ep-muted) flex-shrink-0" />
         ) : (
-          <ChevronDown size={14} className="text-(--ep-ink)/30 flex-shrink-0" />
+          <ChevronDown size={14} className="text-(--ep-muted) flex-shrink-0" />
         )}
       </button>
 
@@ -444,7 +444,7 @@ function KeyDecisionForm({
         </button>
       ) : (
         <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5 space-y-4">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {tr("Nouvelle décision clé")}
           </p>
           <div className="grid grid-cols-2 gap-3">
@@ -508,7 +508,7 @@ function KeyDecisionForm({
           <div className="flex gap-2 justify-end">
             <button
               onClick={() => setOpen(false)}
-              className="text-xs font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 px-4 py-2 transition-colors"
+              className="text-xs font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 px-4 py-2 transition-colors"
             >
               {tr("Annuler")}
             </button>
@@ -565,12 +565,12 @@ function DecisionCard({
           className="flex-1 text-left"
         >
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] text-(--ep-ink)/35">
+            <span className="text-[11px] text-(--ep-muted)">
               {formatDate(decision.decision_date)}
             </span>
             {decision.type && (
               <span
-                className={`text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border ${DECISION_TYPE_COLORS[decision.type] ?? ""}`}
+                className={`text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border ${DECISION_TYPE_COLORS[decision.type] ?? ""}`}
               >
                 {decision.type}
               </span>
@@ -581,7 +581,7 @@ function DecisionCard({
           </p>
           {expanded && decision.reason && (
             <div className="mt-2">
-              <p className="text-[10px] text-(--ep-ink)/35 uppercase tracking-widest font-semibold mb-0.5">
+              <p className="text-[11px] text-(--ep-muted) uppercase tracking-widest font-semibold mb-0.5">
                 {tr("Raison")}
               </p>
               <p className="text-xs text-(--ep-ink)/60">{decision.reason}</p>
@@ -589,7 +589,7 @@ function DecisionCard({
           )}
           {expanded && decision.result && (
             <div className="mt-2">
-              <p className="text-[10px] text-(--ep-ink)/35 uppercase tracking-widest font-semibold mb-0.5">
+              <p className="text-[11px] text-(--ep-muted) uppercase tracking-widest font-semibold mb-0.5">
                 {tr("Résultat observé")}
               </p>
               <p className="text-xs text-(--ep-ink)/60">{decision.result}</p>
@@ -601,7 +601,7 @@ function DecisionCard({
             onClick={() => setExpanded((e) => !e)}
             aria-label={expanded ? tr("Réduire") : tr("Développer")}
             aria-expanded={expanded}
-            className="text-(--ep-ink)/25 hover:text-(--ep-ink)/60 transition-colors"
+            className="text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
           >
             {expanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
           </button>
@@ -609,7 +609,7 @@ function DecisionCard({
             onClick={handleDelete}
             disabled={deleting}
             aria-label={tr("Supprimer")}
-            className="text-(--ep-ink)/20 hover:text-red-500 transition-colors disabled:opacity-40"
+            className="text-(--ep-muted) hover:text-red-500 transition-colors disabled:opacity-40"
           >
             <Trash2 size={12} />
           </button>
@@ -671,7 +671,7 @@ export default function CoachNotesView({
             className={`px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px ${
               activeTab === tab
                 ? "text-(--ep-accent) border-b-2 border-(--ep-accent)"
-                : "text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+                : "text-(--ep-muted) hover:text-(--ep-ink)/70"
             }`}
           >
             {tab === "journal"
@@ -706,7 +706,7 @@ export default function CoachNotesView({
           {/* Past notes */}
           {pastNotes.length > 0 && (
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
                 {tr("Historique")}
               </p>
               <div className="space-y-2">
@@ -717,7 +717,7 @@ export default function CoachNotesView({
               {pastNotes.length > INITIAL_NOTES_SHOWN && (
                 <button
                   onClick={() => setShowAllNotes((s) => !s)}
-                  className="mt-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors"
+                  className="mt-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
                 >
                   {showAllNotes ? (
                     <><ChevronUp size={13} />{" "}{tr("Réduire")}</>
@@ -741,13 +741,13 @@ export default function CoachNotesView({
 
           {decisions.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-1.5 py-12 px-6 bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl text-center">
-              <p className="text-xs text-(--ep-ink)/30 uppercase tracking-widest font-semibold">
+              <p className="text-xs text-(--ep-muted) uppercase tracking-widest font-semibold">
                 {tr("Aucune décision enregistrée")}
               </p>
               {/* Item 40 : le formulaire juste au-dessus suffit à comprendre
                   quoi faire, mais un mot sur l'utilité évite de se demander
                   si "décision" a un sens précis ici. */}
-              <p className="text-[11px] text-(--ep-ink)/22 max-w-xs leading-relaxed">
+              <p className="text-[11px] text-(--ep-muted) max-w-xs leading-relaxed">
                 {tr("Sert à garder une trace des choix structurants pour ce client (changement de phase, ajustement majeur...), pas un journal de suivi au quotidien.")}
               </p>
             </div>

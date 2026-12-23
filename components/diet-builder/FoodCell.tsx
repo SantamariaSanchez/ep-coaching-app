@@ -125,7 +125,7 @@ export default function FoodCell({
         aria-label={tr("Aliment")}
         autoComplete="off"
         spellCheck={false}
-        className="w-full bg-transparent px-2 py-2 text-[13px] font-semibold text-(--ep-strong) placeholder:text-(--ep-ink)/25 placeholder:font-normal focus:outline-none"
+        className="w-full bg-transparent px-2 py-2 text-[13px] font-semibold text-(--ep-strong) placeholder:text-(--ep-muted) placeholder:font-normal focus:outline-none"
       />
       {show &&
         pos &&
@@ -151,19 +151,19 @@ export default function FoodCell({
                   <span className="min-w-0">
                     <span className="block text-[13px] font-semibold text-(--ep-strong) truncate">{f.name}</span>
                     {hits.length > 0 && (
-                      <span className="flex items-center gap-1 text-[10.5px] text-amber-300 truncate">
+                      <span className="flex items-center gap-1 text-[11px] text-amber-300 truncate">
                         <AlertTriangle size={10} className="flex-shrink-0" /> {hits.join(", ")}
                       </span>
                     )}
                   </span>
-                  <span className="text-[10px] text-(--ep-ink)/40 flex-shrink-0 text-right">
+                  <span className="text-[11px] text-(--ep-muted) flex-shrink-0 text-right">
                     {Math.round(f.calories_per_100)} kcal
                     <br />P {Math.round(f.proteins_per_100)} · G {Math.round(f.carbs_per_100)} · L {Math.round(f.fats_per_100)}
                   </span>
                 </button>
               );
             })}
-            <p className="px-3 py-1.5 text-[10px] text-(--ep-ink)/35 bg-(--ep-shade)/10">{tr("Valeurs pour 100 g · Entrée pour choisir")}</p>
+            <p className="px-3 py-1.5 text-[11px] text-(--ep-muted) bg-(--ep-shade)/10">{tr("Valeurs pour 100 g · Entrée pour choisir")}</p>
           </div>,
           document.body
         )}

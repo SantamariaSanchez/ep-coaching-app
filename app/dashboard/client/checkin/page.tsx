@@ -35,7 +35,7 @@ function BilanRating({ rating }: { rating: number }) {
         }} />
       ))}
       <span style={{ marginLeft: 8, fontSize: 14, fontWeight: 900, color: "var(--ep-warn)" }}>
-        {rating}<span style={{ fontSize: 10, fontWeight: 400, color: "rgba(var(--ep-warn-rgb),0.4)" }}>/10</span>
+        {rating}<span style={{ fontSize: 11, fontWeight: 400, color: "rgba(var(--ep-warn-rgb),0.4)" }}>/10</span>
       </span>
     </div>
   );
@@ -45,7 +45,7 @@ function QA({ q, a }: { q: string; a: string | null | undefined }) {
   if (!a) return null;
   return (
     <div style={{ paddingBottom: 14, marginBottom: 14, borderBottom: "1px solid rgba(var(--ep-line-rgb),0.06)" }}>
-      <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.45)", margin: "0 0 5px" }}>{q}</p>
+      <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.45)", margin: "0 0 5px" }}>{q}</p>
       <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.72)", lineHeight: 1.6, margin: 0 }}>{a}</p>
     </div>
   );
@@ -70,7 +70,7 @@ function PastCheckinCard({ checkin }: { checkin: CheckIn }) {
           <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>
             Semaine {checkin.week_number}
           </p>
-          <p style={{ margin: "2px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.3)" }}>{date}</p>
+          <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>{date}</p>
         </div>
         {hasBilan ? (
           <span className="ep-badge-green" style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
@@ -88,13 +88,13 @@ function PastCheckinCard({ checkin }: { checkin: CheckIn }) {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 16px", marginBottom: 12 }}>
           {checkin.weight != null && (
             <div>
-              <p style={{ fontSize: 9, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.25)", margin: "0 0 2px" }}>Poids</p>
+              <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>Poids</p>
               <p style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>{checkin.weight} kg</p>
             </div>
           )}
           {checkin.weight_avg != null && (
             <div>
-              <p style={{ fontSize: 9, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.25)", margin: "0 0 2px" }}>Moy. semaine</p>
+              <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>Moy. semaine</p>
               <p style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>{checkin.weight_avg} kg</p>
             </div>
           )}
@@ -104,7 +104,7 @@ function PastCheckinCard({ checkin }: { checkin: CheckIn }) {
       {/* Attitude */}
       {checkin.attitude_rating != null && (
         <div style={{ marginBottom: 12 }}>
-          <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.45)", margin: "0 0 5px" }}>
+          <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.45)", margin: "0 0 5px" }}>
             Attitude sur la semaine
           </p>
           <p style={{ fontSize: 14, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>{checkin.attitude_rating}/10</p>
@@ -254,7 +254,7 @@ export default async function CheckinPage() {
                 <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ok)" }}>
                   {t("Check-in envoyé")}
                 </p>
-                <p style={{ margin: "2px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.3)" }}>
+                <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
                   {new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" })
                     .format(new Date(existing.created_at))}
                 </p>
@@ -269,13 +269,13 @@ export default async function CheckinPage() {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 16px", marginBottom: 14 }}>
                 {existing.weight != null && (
                   <div>
-                    <p style={{ fontSize: 9, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.25)", margin: "0 0 2px" }}>{t("Poids")}</p>
+                    <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>{t("Poids")}</p>
                     <p style={{ fontSize: 16, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>{existing.weight}{" "}{t("kg")}</p>
                   </div>
                 )}
                 {existing.weight_avg != null && (
                   <div>
-                    <p style={{ fontSize: 9, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.25)", margin: "0 0 2px" }}>{t("Moy. semaine")}</p>
+                    <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>{t("Moy. semaine")}</p>
                     <p style={{ fontSize: 16, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>{existing.weight_avg}{" "}{t("kg")}</p>
                   </div>
                 )}
@@ -283,7 +283,7 @@ export default async function CheckinPage() {
             )}
             {existing.attitude_rating != null && (
               <div style={{ marginBottom: 12 }}>
-                <p style={{ fontSize: 9, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.25)", margin: "0 0 2px" }}>
+                <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>
                   {t("Attitude sur la semaine")}
                 </p>
                 <p style={{ fontSize: 16, fontWeight: 900, color: "var(--ep-ink)", margin: 0 }}>{existing.attitude_rating}/10</p>
@@ -361,7 +361,7 @@ export default async function CheckinPage() {
             <div className="ep-card" style={{ padding: "16px 18px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <Clock size={14} style={{ color: "rgba(var(--ep-warn-rgb),0.5)" }} />
-                <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.3)", margin: 0 }}>
+                <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
                   {t("En attente du bilan coach…")}
                 </p>
               </div>
@@ -387,7 +387,7 @@ export default async function CheckinPage() {
               {/* Point de départ pour la question "Performances entraînement"
                   du formulaire : le résumé factuel, prêt à être complété. */}
               <div className="ep-card" style={{ padding: "12px 16px" }}>
-                <p className="ep-label" style={{ margin: "0 0 4px", fontSize: 9 }}>{t("Pour la question entraînement")}</p>
+                <p className="ep-label" style={{ margin: "0 0 4px", fontSize: 11 }}>{t("Pour la question entraînement")}</p>
                 <p style={{ margin: 0, fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.75)", lineHeight: 1.5 }}>
                   {trainingSummary(weekReview)}
                 </p>

@@ -144,7 +144,7 @@ function FieldControl({
             );
           })}
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, color: "#8a6a6a", marginTop: 6 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#8a6a6a", marginTop: 6 }}>
           <span>{t("Faible")}</span>
           <span>{t("Élevé")}</span>
         </div>
@@ -219,7 +219,7 @@ function PhotoSlot({
           </button>
           <div style={{ position: "absolute", bottom: 6, left: 6, display: "flex", alignItems: "center", gap: 4, background: "rgba(var(--ep-ok-rgb),0.15)", border: "1px solid rgba(var(--ep-ok-rgb),0.4)", borderRadius: 999, padding: "2px 8px" }}>
             <Check size={10} style={{ color: "var(--ep-ok)" }} />
-            <span style={{ fontSize: 10, fontWeight: 700, color: "var(--ep-ok)" }}>{label}</span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-ok)" }}>{label}</span>
           </div>
         </div>
       ) : (
@@ -229,7 +229,7 @@ function PhotoSlot({
           style={{
             width: "100%", height: 140, borderRadius: 12, border: "1px dashed rgba(var(--ep-accent-rgb),0.35)",
             background: "rgba(var(--ep-ink-rgb),0.04)", display: "flex", flexDirection: "column", alignItems: "center",
-            justifyContent: "center", gap: 8, cursor: "pointer", color: "rgba(var(--ep-ink-rgb),0.4)",
+            justifyContent: "center", gap: 8, cursor: "pointer", color: "var(--ep-muted)",
           }}
         >
           <Upload size={22} style={{ color: "var(--ep-accent)" }} strokeWidth={1.6} />
@@ -363,7 +363,7 @@ export default function ClientOnboardingIntake() {
         }}>
           {t("EP Coaching")}
         </p>
-        <p style={{ fontSize: 10, letterSpacing: 3, textTransform: "uppercase", color: "#a97", margin: "2px 0 0" }}>
+        <p style={{ fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: "#a97", margin: "2px 0 0" }}>
           {t("Onboarding")}
         </p>
       </div>
@@ -406,7 +406,7 @@ export default function ClientOnboardingIntake() {
 
         {current.kind === "fields" && (
           <div>
-            <span style={{ fontSize: 10.5, letterSpacing: 2, textTransform: "uppercase", color: "var(--ep-accent)", marginBottom: 16, display: "block" }}>
+            <span style={{ fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: "var(--ep-accent)", marginBottom: 16, display: "block" }}>
               {current.section.kicker} · {current.section.title}
             </span>
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -438,7 +438,7 @@ export default function ClientOnboardingIntake() {
 
         {current.kind === "gym-photos" && (
           <div>
-            <span style={{ fontSize: 10.5, letterSpacing: 2, textTransform: "uppercase", color: "var(--ep-accent)", marginBottom: 16, display: "block" }}>
+            <span style={{ fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: "var(--ep-accent)", marginBottom: 16, display: "block" }}>
               {t("Section 7 · Ta salle de sport")}
             </span>
             <p style={{ fontSize: 14, fontWeight: 700, color: "#f0e0e0", marginBottom: 12 }}>
@@ -474,7 +474,7 @@ export default function ClientOnboardingIntake() {
                 style={{
                   height: 140, borderRadius: 12, border: "1px dashed rgba(var(--ep-accent-rgb),0.35)",
                   background: "rgba(var(--ep-ink-rgb),0.04)", display: "flex", flexDirection: "column", alignItems: "center",
-                  justifyContent: "center", gap: 8, cursor: "pointer", color: "rgba(var(--ep-ink-rgb),0.4)",
+                  justifyContent: "center", gap: 8, cursor: "pointer", color: "var(--ep-muted)",
                 }}
               >
                 <Upload size={22} style={{ color: "var(--ep-accent)" }} strokeWidth={1.6} />
@@ -491,7 +491,7 @@ export default function ClientOnboardingIntake() {
 
         {current.kind === "physique-photos" && (
           <div>
-            <span style={{ fontSize: 10.5, letterSpacing: 2, textTransform: "uppercase", color: "var(--ep-accent)", marginBottom: 16, display: "block" }}>
+            <span style={{ fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: "var(--ep-accent)", marginBottom: 16, display: "block" }}>
               {t("Section 8 · Photos physique")}
             </span>
             <p style={{ fontSize: 14, fontWeight: 700, color: "#f0e0e0", marginBottom: 12 }}>

@@ -19,7 +19,7 @@ type ScheduleAction = (
 
 const inp =
   "w-full bg-[rgba(var(--ep-shade-rgb),0.4)] border border-[rgba(var(--ep-line-rgb),0.3)] rounded-lg px-3 py-2.5 text-sm text-(--ep-ink) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
-const lbl = "block text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5";
+const lbl = "block text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5";
 
 function toMinutes(hhmm: string): number {
   const [h, m] = hhmm.split(":").map(Number);
@@ -72,11 +72,11 @@ export default function SleepScheduleCard({
     <div className="ep-card" style={{ padding: "18px 16px", marginBottom: 20 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
         <BedDouble size={14} style={{ color: "var(--ep-accent)" }} strokeWidth={2} />
-        <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.5)", margin: 0, flex: 1 }}>
+        <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0, flex: 1 }}>
           {tr("Routine de sommeil")}
         </p>
         {streak > 0 && (
-          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 800, color: "#f59e0b" }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 800, color: "var(--ep-warn)" }}>
             <Flame size={13} /> {streak}j
           </span>
         )}
@@ -93,7 +93,7 @@ export default function SleepScheduleCard({
             <input name="target_wake_time" type="time" defaultValue={targetWakeTime?.slice(0, 5) ?? ""} className={inp} aria-label={tr("Heure de lever visée")} />
           </div>
         </div>
-        <p style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.3)", margin: "0 0 10px", lineHeight: 1.5 }}>
+        <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "0 0 10px", lineHeight: 1.5 }}>
           {tr("Le bilan du soir devient obligatoire 15 min avant l'heure de coucher visée.")}
         </p>
         {state?.error && <p style={{ fontSize: 11, color: "var(--ep-pink)", margin: "0 0 8px" }}>{state.error}</p>}
@@ -109,7 +109,7 @@ export default function SleepScheduleCard({
 
       {last7.length > 0 && (targetBedtime || targetWakeTime) && (
         <div>
-          <p style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(var(--ep-ink-rgb),0.35)", margin: "0 0 8px" }}>
+          <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ep-muted)", margin: "0 0 8px" }}>
             {tr("7 derniers jours")}
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -123,10 +123,10 @@ export default function SleepScheduleCard({
                   style={{
                     display: "flex", alignItems: "center", gap: 10, padding: "7px 10px",
                     borderRadius: 8, background: "rgba(var(--ep-shade-rgb),0.25)",
-                    fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.55)",
+                    fontSize: 11.5, color: "var(--ep-muted)",
                   }}
                 >
-                  <span style={{ width: 42, flexShrink: 0, color: "rgba(var(--ep-ink-rgb),0.35)" }}>
+                  <span style={{ width: 42, flexShrink: 0, color: "var(--ep-muted)" }}>
                     {new Intl.DateTimeFormat("fr-FR", { weekday: "short" }).format(new Date(log.log_date + "T12:00:00"))}
                   </span>
                   {hasData ? (
@@ -139,10 +139,10 @@ export default function SleepScheduleCard({
                       </span>
                     </>
                   ) : (
-                    <span style={{ color: "rgba(var(--ep-ink-rgb),0.25)" }}>{tr("Non renseigné")}</span>
+                    <span style={{ color: "var(--ep-muted)" }}>{tr("Non renseigné")}</span>
                   )}
                   {log.sleep_hours != null && (
-                    <span style={{ marginLeft: "auto", color: "rgba(var(--ep-ink-rgb),0.35)" }}>{log.sleep_hours}h</span>
+                    <span style={{ marginLeft: "auto", color: "var(--ep-muted)" }}>{log.sleep_hours}h</span>
                   )}
                 </div>
               );

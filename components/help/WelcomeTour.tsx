@@ -68,7 +68,7 @@ export default function WelcomeTour() {
     <div role="dialog" aria-modal="true" aria-label={tr("Découvrir l'appli")} style={{ position: "fixed", inset: 0, zIndex: 400, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
       <div onClick={close} style={{ position: "absolute", inset: 0, background: "rgba(var(--ep-shade-rgb),0.72)", backdropFilter: "blur(3px)" }} />
       <div className="ep-modal-panel" style={{ position: "relative", width: "100%", maxWidth: 480, margin: "0 12px", marginBottom: "calc(16px + env(safe-area-inset-bottom, 0px))", background: "linear-gradient(160deg, var(--ep-s4), var(--ep-bg))", border: "1px solid rgba(var(--ep-accent-rgb),0.35)", borderRadius: 20, padding: "22px 20px 18px", boxShadow: "0 20px 60px rgba(var(--ep-shade-rgb),0.6)" }}>
-        <button type="button" onClick={close} aria-label={tr("Fermer")} style={{ position: "absolute", top: 12, right: 12, background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.45)", cursor: "pointer" }}>
+        <button type="button" onClick={close} aria-label={tr("Fermer")} style={{ position: "absolute", top: 12, right: 12, background: "none", border: "none", color: "var(--ep-muted)", cursor: "pointer" }}>
           <X size={18} />
         </button>
         <div style={{ display: "flex", gap: 5, marginBottom: 16 }}>

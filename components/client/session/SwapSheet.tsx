@@ -148,16 +148,16 @@ export default function SwapSheet({
             <Clock3 size={18} className="text-(--ep-yellow) shrink-0" />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-black text-(--ep-strong)">{t("Passer, j'y reviens plus tard")}</span>
-              <span className="block text-[11px] text-(--ep-ink)/55 leading-snug">
+              <span className="block text-[11px] text-(--ep-muted) leading-snug">
                 {t("L'exercice passe après le suivant, rien n'est perdu.")}
               </span>
             </span>
-            <ChevronRight size={16} className="text-(--ep-ink)/35 shrink-0" />
+            <ChevronRight size={16} className="text-(--ep-muted) shrink-0" />
           </button>
         )}
 
         <div>
-          <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5">
+          <p className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
             <MapPin size={11} className="shrink-0" />
             {t("Où tu t'entraînes aujourd'hui")}
           </p>
@@ -183,7 +183,7 @@ export default function SwapSheet({
             })}
           </div>
           {place !== "habituelle" && (
-            <p className="text-[11px] text-(--ep-ink)/50 mt-1.5 leading-snug">
+            <p className="text-[11px] text-(--ep-muted) mt-1.5 leading-snug">
               {placeHint ? `${t(placeHint)}. ` : ""}
               {t("Seuls les exercices faisables ici sont proposés. Ton programme ne change pas.")}
             </p>
@@ -191,23 +191,23 @@ export default function SwapSheet({
         </div>
 
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-1">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">
             {mode === "busy" ? t("Ou remplace-le par") : t("Remplace-le par")}
             {muscleGroup ? ` · ${muscleGroup}` : ""}
           </p>
           {doneSets > 0 && (
-            <p className="text-[11px] text-(--ep-ink)/50 mb-2 leading-snug">
+            <p className="text-[11px] text-(--ep-muted) mb-2 leading-snug">
               {t("Tes séries déjà faites restent, le remplaçant prend les séries restantes.")}
             </p>
           )}
           <label className="flex items-center gap-2 rounded-xl border border-(--ep-line)/30 bg-(--ep-s2) px-3 min-h-11 mb-2">
-            <Search size={14} className="text-(--ep-ink)/35 shrink-0" />
+            <Search size={14} className="text-(--ep-muted) shrink-0" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("Chercher ou taper un exercice")}
               aria-label={t("Chercher ou taper un exercice")}
-              className="flex-1 min-w-0 bg-transparent py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/30 focus:outline-none"
+              className="flex-1 min-w-0 bg-transparent py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none"
             />
           </label>
 
@@ -225,15 +225,15 @@ export default function SwapSheet({
           )}
 
           {loading ? (
-            <div className="flex items-center justify-center py-8 text-(--ep-ink)/40">
+            <div className="flex items-center justify-center py-8 text-(--ep-muted)">
               <Loader2 size={18} className="animate-spin" />
             </div>
           ) : failed ? (
-            <p className="text-xs text-(--ep-ink)/50 py-4 text-center">
+            <p className="text-xs text-(--ep-muted) py-4 text-center">
               {t("Liste indisponible, tape le nom de l'exercice ci-dessus.")}
             </p>
           ) : filtered.length === 0 ? (
-            <p className="text-xs text-(--ep-ink)/50 py-4 text-center">{t("Aucun exercice trouvé.")}</p>
+            <p className="text-xs text-(--ep-muted) py-4 text-center">{t("Aucun exercice trouvé.")}</p>
           ) : (
             <ul className="divide-y divide-(--ep-line)/15 rounded-xl border border-(--ep-line)/20 overflow-hidden">
               {filtered.map((a) => (
@@ -245,11 +245,11 @@ export default function SwapSheet({
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-bold text-(--ep-strong) truncate">{a.name}</span>
-                      <span className="block text-[11px] text-(--ep-ink)/45 truncate">
+                      <span className="block text-[11px] text-(--ep-muted) truncate">
                         {[a.equipment, a.muscle_subgroup].filter(Boolean).join(" · ") || a.muscle_group}
                       </span>
                     </span>
-                    <ChevronRight size={15} className="text-(--ep-ink)/30 shrink-0" />
+                    <ChevronRight size={15} className="text-(--ep-muted) shrink-0" />
                   </button>
                 </li>
               ))}

@@ -57,7 +57,7 @@ function DayDot({ day }: { day: NonNegotiablesDay }) {
       >
         {respected && <Check size={13} color={RED} strokeWidth={3} />}
       </div>
-      <span style={{ fontSize: 9, color: DIM, textTransform: "uppercase" }}>{label}</span>
+      <span style={{ fontSize: 11, color: DIM, textTransform: "uppercase" }}>{label}</span>
     </div>
   );
 }
@@ -70,7 +70,7 @@ function StatTile({ label, value, target }: { label: string; value: string | num
   const t = useT();
   return (
     <div className="rounded-xl px-3 py-2.5" style={{ background: "rgba(var(--ep-line-rgb),0.06)", border: `1px solid ${BORDER}` }}>
-      <p style={{ margin: 0, fontSize: 8.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: DIM }}>
+      <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: DIM }}>
         {label}
       </p>
       <p style={{ margin: "2px 0 0", fontSize: 17, fontWeight: 800, color: "var(--ep-strong)" }}>
@@ -133,7 +133,7 @@ export default function NonNegotiablesTracker({
     const value = form[key] as number | null;
     return (
       <div>
-        <label style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: DIM, display: "block", marginBottom: 4 }}>
+        <label style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: DIM, display: "block", marginBottom: 4 }}>
           {label}
         </label>
         <div className="flex items-center gap-2">
@@ -216,7 +216,7 @@ export default function NonNegotiablesTracker({
         </div>
 
         <div>
-          <label style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: DIM, display: "block", marginBottom: 6 }}>
+          <label style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: DIM, display: "block", marginBottom: 6 }}>
             {t("Objectifs revus (Reflect / Review / Reaffirm)")}
           </label>
           <div className="flex gap-2 flex-wrap">

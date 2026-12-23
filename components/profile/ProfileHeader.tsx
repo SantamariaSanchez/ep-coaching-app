@@ -11,7 +11,7 @@ function BadgePill({ badge }: { badge: ReturnType<typeof roleBadge> }) {
       ? { bg: "rgba(var(--ep-accent-rgb),0.14)", border: "rgba(var(--ep-accent-rgb),0.35)", color: "var(--ep-accent)", Icon: ShieldCheck }
       : badge === "Premium"
       ? { bg: "rgba(var(--ep-yellow-rgb),0.1)", border: "rgba(var(--ep-yellow-rgb),0.3)", color: "var(--ep-yellow)", Icon: Crown }
-      : { bg: "rgba(var(--ep-ink-rgb),0.06)", border: "rgba(var(--ep-ink-rgb),0.15)", color: "rgba(var(--ep-ink-rgb),0.55)", Icon: Heart };
+      : { bg: "rgba(var(--ep-ink-rgb),0.06)", border: "rgba(var(--ep-ink-rgb),0.15)", color: "var(--ep-muted)", Icon: Heart };
   const { bg, border, color, Icon } = styles;
   return (
     <span
@@ -83,7 +83,7 @@ export default function ProfileHeader({
         {stats.map((st, k) => (
           <div key={st.label} className={`py-3 text-center ${k ? "border-l border-(--ep-ink)/8" : ""}`}>
             <p className="text-[17px] font-bold text-(--ep-strong) tabular-nums tracking-[-0.01em] capitalize">{st.value}</p>
-            <p className="text-[12px] text-(--ep-ink)/50 mt-0.5">{st.label}</p>
+            <p className="text-[12px] text-(--ep-muted) mt-0.5">{st.label}</p>
           </div>
         ))}
       </div>

@@ -36,7 +36,7 @@ const chipStyle = (active: boolean): React.CSSProperties => ({
   transition: "background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s var(--ep-ease-out)",
   background: active ? "rgba(var(--ep-accent-rgb),0.14)" : "rgba(var(--ep-ink-rgb),0.04)",
   border: active ? "1px solid rgba(var(--ep-accent-rgb),0.35)" : "1px solid rgba(var(--ep-line-rgb),0.25)",
-  color: active ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.45)",
+  color: active ? "var(--ep-accent)" : "var(--ep-muted)",
 });
 
 export default function CoachConversationsList({ rows }: { rows: ConversationRow[] }) {
@@ -74,7 +74,7 @@ export default function CoachConversationsList({ rows }: { rows: ConversationRow
           <div style={{ position: "relative" }}>
             <Search
               size={14}
-              style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "rgba(var(--ep-ink-rgb),0.28)" }}
+              style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--ep-muted)" }}
             />
             <input
               value={query}
@@ -99,7 +99,7 @@ export default function CoachConversationsList({ rows }: { rows: ConversationRow
                 style={{
                   position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)",
                   background: "none", border: "none", cursor: "pointer",
-                  color: "rgba(var(--ep-ink-rgb),0.35)", display: "flex", padding: 0,
+                  color: "var(--ep-muted)", display: "flex", padding: 0,
                 }}
               >
                 <X size={13} />
@@ -123,10 +123,10 @@ export default function CoachConversationsList({ rows }: { rows: ConversationRow
 
       {visible.length === 0 ? (
         <div className="ep-card" style={{ padding: "36px 20px", textAlign: "center" }}>
-          <p style={{ fontSize: 13, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.55)", margin: "0 0 4px" }}>
+          <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-muted)", margin: "0 0 4px" }}>
             {t("Aucune conversation ne correspond")}
           </p>
-          <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.3)", margin: 0 }}>
+          <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
             {t("Change de filtre ou vide la recherche pour revoir toute la liste.")}
           </p>
         </div>
@@ -161,7 +161,7 @@ export default function CoachConversationsList({ rows }: { rows: ConversationRow
                   justifyContent: "center",
                   fontSize: 13,
                   fontWeight: 800,
-                  color: "var(--ep-ink)",
+                  color: "var(--ep-on-accent)",
                   flexShrink: 0,
                   position: "relative",
                 }}>
@@ -175,7 +175,7 @@ export default function CoachConversationsList({ rows }: { rows: ConversationRow
                       borderRadius: "50%",
                       width: 16, height: 16,
                       display: "flex", alignItems: "center", justifyContent: "center",
-                      fontSize: 8, fontWeight: 800, color: "var(--ep-on-accent)",
+                      fontSize: 11, fontWeight: 800, color: "var(--ep-on-accent)",
                     }}>
                       {row.unread > 9 ? "9+" : row.unread}
                     </span>
@@ -198,7 +198,7 @@ export default function CoachConversationsList({ rows }: { rows: ConversationRow
                     <p style={{
                       margin: "2px 0 0",
                       fontSize: 11,
-                      color: row.unread > 0 ? "rgba(var(--ep-ink-rgb),0.7)" : "rgba(var(--ep-ink-rgb),0.35)",
+                      color: row.unread > 0 ? "rgba(var(--ep-ink-rgb),0.7)" : "var(--ep-muted)",
                       fontWeight: row.unread > 0 ? 600 : 400,
                       whiteSpace: "nowrap",
                       overflow: "hidden",
@@ -216,11 +216,11 @@ export default function CoachConversationsList({ rows }: { rows: ConversationRow
                 {/* Right */}
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, flexShrink: 0 }}>
                   {row.lastTime && (
-                    <span style={{ fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.22)" }}>
+                    <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>
                       {row.lastTime}
                     </span>
                   )}
-                  <ChevronRight size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.2)" }} />
+                  <ChevronRight size={14} style={{ color: "var(--ep-muted)" }} />
                 </div>
               </Link>
             );

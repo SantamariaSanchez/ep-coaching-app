@@ -187,7 +187,7 @@ async function NoCoachBanner() {
             <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "var(--ep-strong)", letterSpacing: "-0.01em" }}>
               {t("Pas encore de coach")}
             </p>
-            <p style={{ margin: "2px 0 0", fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.45 }}>
+            <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.45 }}>
               {t("Écris à Santamaria sur Instagram, ou choisis un autre coach.")}
             </p>
           </div>
@@ -236,7 +236,7 @@ async function StartChecklist({ items, hide = [] }: { items: OnboardingChecklist
           </svg>
           <div style={{ minWidth: 0 }}>
             <p style={{ margin: 0, fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em", color: "var(--ep-strong)" }}>{t("Tes premiers pas")}</p>
-            <p style={{ margin: "2px 0 0", fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.55)" }}>
+            <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--ep-muted)" }}>
               {doneCount === 0 ? t("Quatre gestes pour prendre l'appli en main.") : t("Continue, tu y es presque.")}
             </p>
           </div>
@@ -254,23 +254,23 @@ async function StartChecklist({ items, hide = [] }: { items: OnboardingChecklist
             {done ? (
               <CheckCircle2 size={22} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={2} />
             ) : (
-              <Circle size={22} style={{ color: "rgba(var(--ep-ink-rgb),0.22)", flexShrink: 0 }} strokeWidth={1.6} />
+              <Circle size={22} style={{ color: "var(--ep-muted)", flexShrink: 0 }} strokeWidth={1.6} />
             )}
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{
                 margin: 0, fontSize: 14.5, fontWeight: 600, letterSpacing: "-0.01em",
-                color: done ? "rgba(var(--ep-ink-rgb),0.4)" : "var(--ep-strong)",
+                color: done ? "var(--ep-muted)" : "var(--ep-strong)",
                 textDecoration: done ? "line-through" : "none",
               }}>
                 {t(title)}
               </p>
               {!done && (
-                <p style={{ margin: "2px 0 0", fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.5)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <p style={{ margin: "2px 0 0", fontSize: 12.5, color: "var(--ep-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {t(description)}
                 </p>
               )}
             </div>
-            {!done && <ChevronRight size={16} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }} />}
+            {!done && <ChevronRight size={16} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />}
           </Link>
         ))}
       </div>
@@ -342,9 +342,9 @@ async function PremiumCta({ pitch }: { pitch: { title: string; subtitle: string 
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, letterSpacing: "-0.01em", color: "var(--ep-strong)" }}>{t(pitch.title)}</p>
-        <p style={{ margin: "2px 0 0", fontSize: 12.5, lineHeight: 1.45, color: "rgba(var(--ep-ink-rgb),0.55)" }}>{t(pitch.subtitle)}</p>
+        <p style={{ margin: "2px 0 0", fontSize: 12.5, lineHeight: 1.45, color: "var(--ep-muted)" }}>{t(pitch.subtitle)}</p>
       </div>
-      <ChevronRight size={16} style={{ color: "rgba(var(--ep-ink-rgb),0.35)", flexShrink: 0 }} />
+      <ChevronRight size={16} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
     </Link>
   );
 }
@@ -441,7 +441,7 @@ export async function WelcomeGuide({
                     <Lightbulb size={16} style={{ color: "var(--ep-accent)", flexShrink: 0, marginTop: 2 }} strokeWidth={1.8} />
                     <div>
                       <p style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>{m.title}</p>
-                      <p style={{ margin: 0, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.6 }}>{m.body}</p>
+                      <p style={{ margin: 0, fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.6 }}>{m.body}</p>
                     </div>
                   </div>
                 ))}
@@ -495,7 +495,7 @@ async function CoachNoteMini({ note }: { note: CoachNote }) {
             <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 900, color: "var(--ep-warn)" }}>
               <Star size={11} fill="var(--ep-warn)" style={{ color: "var(--ep-warn)" }} />
               {note.rating}
-              <span style={{ fontSize: 10, fontWeight: 500, color: "rgba(var(--ep-warn-rgb),0.55)" }}>/10</span>
+              <span style={{ fontSize: 11, fontWeight: 500, color: "rgba(var(--ep-warn-rgb),0.55)" }}>/10</span>
             </span>
           )}
         </div>
@@ -532,14 +532,14 @@ async function ProgressRow({ start, current, goal }: { start: number | null; cur
       <Link href="/dashboard/client/progress" className="ep-card" style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 16px", textDecoration: "none" }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ margin: 0, fontSize: 14, fontWeight: 900, color: "var(--ep-ink)", fontVariantNumeric: "tabular-nums" }}>
-            <span style={{ color: "rgba(var(--ep-ink-rgb),0.5)", fontWeight: 700 }}>{kg(start)}</span>
+            <span style={{ color: "var(--ep-muted)", fontWeight: 700 }}>{kg(start)}</span>
             {" → "}
             {kg(current)}
           </p>
-          {goal && <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{goal}</p>}
+          {goal && <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "var(--ep-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{goal}</p>}
         </div>
         {delta != null && <WeightDelta delta={delta} good={good} />}
-        <ChevronRight size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.25)", flexShrink: 0 }} />
+        <ChevronRight size={15} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
       </Link>
     </section>
   );

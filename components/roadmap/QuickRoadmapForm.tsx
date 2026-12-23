@@ -160,13 +160,13 @@ export default function QuickRoadmapForm({
             {t("Départ le")}
             <input type="date" value={start} onChange={(e) => e.target.value && commit(rows, e.target.value)} className={field} aria-label={t("Date de départ")} />
           </label>
-          <span className="text-[12px] text-(--ep-ink)/55">
+          <span className="text-[12px] text-(--ep-muted)">
             {phases.length
               ? `${totalWeeks} ${t("semaines")} · ${t("jusqu'au")} ${formatIsoFr(endDate, { day: "numeric", month: "long", year: "numeric" })}`
               : t("Choisis une trajectoire ou ajoute une phase")}
           </span>
         </div>
-        <p className="mt-3 mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/45">
+        <p className="mt-3 mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
           <Sparkles size={12} /> {t("Road maps toutes faites")}
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -186,8 +186,8 @@ export default function QuickRoadmapForm({
       {/* Phases */}
       <section>
         <div className="flex items-center justify-between mb-2">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/50">
-            {t("Phases")} <span className="text-(--ep-ink)/30">· {t("elles s'enchaînent automatiquement")}</span>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+            {t("Phases")} <span className="text-(--ep-muted)">· {t("elles s'enchaînent automatiquement")}</span>
           </p>
           <button type="button" onClick={addPhase} className="inline-flex items-center gap-1 text-[11.5px] font-bold text-(--ep-accent)">
             <Plus size={13} /> {t("Phase")}
@@ -234,17 +234,17 @@ export default function QuickRoadmapForm({
                     +
                   </button>
                 </div>
-                <span className="text-[11px] text-(--ep-ink)/50 w-[120px]">
+                <span className="text-[11px] text-(--ep-muted) w-[120px]">
                   {formatIsoFr(r.start_date, { day: "numeric", month: "short" })} → {formatIsoFr(r.end_date, { day: "numeric", month: "short" })}
                 </span>
                 <div className="flex items-center ml-auto">
-                  <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t("Monter")} className="p-1.5 text-(--ep-ink)/40 disabled:opacity-20">
+                  <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t("Monter")} className="p-1.5 text-(--ep-muted) disabled:opacity-20">
                     <ChevronUp size={14} />
                   </button>
-                  <button type="button" onClick={() => move(i, 1)} disabled={i === rows.length - 1} aria-label={t("Descendre")} className="p-1.5 text-(--ep-ink)/40 disabled:opacity-20">
+                  <button type="button" onClick={() => move(i, 1)} disabled={i === rows.length - 1} aria-label={t("Descendre")} className="p-1.5 text-(--ep-muted) disabled:opacity-20">
                     <ChevronDown size={14} />
                   </button>
-                  <button type="button" onClick={() => commit(rows.filter((_, k) => k !== i))} aria-label={t("Supprimer la phase")} className="p-1.5 text-(--ep-ink)/40 hover:text-red-400">
+                  <button type="button" onClick={() => commit(rows.filter((_, k) => k !== i))} aria-label={t("Supprimer la phase")} className="p-1.5 text-(--ep-muted) hover:text-red-400">
                     <Trash2 size={14} />
                   </button>
                 </div>
@@ -253,7 +253,7 @@ export default function QuickRoadmapForm({
                   onChange={(e) => setRow(i, { notes: e.target.value || null })}
                   placeholder={t("Note pour cette phase (facultatif)")}
                   aria-label={t("Note de phase")}
-                  className="w-full bg-transparent border-b border-transparent focus:border-(--ep-line)/40 text-[12px] text-(--ep-ink)/70 placeholder:text-(--ep-ink)/25 outline-none px-1"
+                  className="w-full bg-transparent border-b border-transparent focus:border-(--ep-line)/40 text-[12px] text-(--ep-ink)/70 placeholder:text-(--ep-muted) outline-none px-1"
                 />
               </div>
             );
@@ -263,7 +263,7 @@ export default function QuickRoadmapForm({
 
       {/* Objectifs */}
       <section>
-        <p className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/50">
+        <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
           <Target size={12} /> {t("Objectifs")}
         </p>
         <div className="space-y-1.5">
@@ -271,7 +271,7 @@ export default function QuickRoadmapForm({
             const kind = OBJ_KINDS.find((k) => k.type === o.type) ?? OBJ_KINDS[4];
             return (
               <div key={o.localId} className="ep-card flex flex-wrap items-center gap-2" style={{ padding: "8px 10px" }}>
-                <span className="text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded bg-(--ep-accent)/12 text-(--ep-accent)">{t(kind.label)}</span>
+                <span className="text-[11px] font-black uppercase tracking-widest px-2 py-1 rounded bg-(--ep-accent)/12 text-(--ep-accent)">{t(kind.label)}</span>
                 <input
                   value={o.label}
                   onChange={(e) => setObjectives(objectives.map((x) => (x.localId === o.localId ? { ...x, label: e.target.value } : x)))}
@@ -292,7 +292,7 @@ export default function QuickRoadmapForm({
                       aria-label={t("Valeur cible")}
                       className={`${field} w-20 text-center`}
                     />
-                    <span className="text-[12px] text-(--ep-ink)/55">{o.target_unit || kind.unit}</span>
+                    <span className="text-[12px] text-(--ep-muted)">{o.target_unit || kind.unit}</span>
                   </span>
                 )}
                 <label className="flex items-center gap-1 text-[11.5px] text-(--ep-ink)/60">
@@ -314,7 +314,7 @@ export default function QuickRoadmapForm({
                   />
                   {t("Atteint")}
                 </label>
-                <button type="button" onClick={() => setObjectives(objectives.filter((x) => x.localId !== o.localId))} aria-label={t("Supprimer l'objectif")} className="p-1.5 text-(--ep-ink)/40 hover:text-red-400 ml-auto">
+                <button type="button" onClick={() => setObjectives(objectives.filter((x) => x.localId !== o.localId))} aria-label={t("Supprimer l'objectif")} className="p-1.5 text-(--ep-muted) hover:text-red-400 ml-auto">
                   <Trash2 size={14} />
                 </button>
               </div>

@@ -12,11 +12,11 @@ import { isPasswordPwned, PWNED_PASSWORD_MESSAGE } from "@/lib/pwned-password";
 
 const inputStyle: React.CSSProperties = {
   width: "100%",
-  background: "rgba(var(--ep-shade-rgb),0.4)",
-  border: "1px solid rgba(var(--ep-accent-rgb),0.15)",
-  borderRadius: 8,
+  background: "var(--ep-s2)",
+  border: "1px solid rgba(var(--ep-ink-rgb),0.16)",
+  borderRadius: 12,
   color: "var(--ep-ink)",
-  padding: "11px 14px",
+  padding: "14px 16px",
   fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
   fontWeight: 500,
   fontSize: 14,
@@ -25,11 +25,9 @@ const inputStyle: React.CSSProperties = {
 
 const labelStyle: React.CSSProperties = {
   display: "block",
-  fontSize: 10,
-  fontWeight: 700,
-  letterSpacing: "0.18em",
-  textTransform: "uppercase",
-  color: "rgba(var(--ep-accent-rgb),0.8)",
+  fontSize: 14,
+  fontWeight: 600,
+  color: "var(--ep-ink)",
   marginBottom: 7,
 };
 
@@ -42,7 +40,6 @@ export default function ResetPasswordPage() {
   const t = useT();
   const router = useRouter();
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -51,10 +48,6 @@ export default function ResetPasswordPage() {
     e.preventDefault();
     if (password.length < 8) {
       setError("8 caractères minimum.");
-      return;
-    }
-    if (password !== confirm) {
-      setError("Les deux mots de passe ne correspondent pas.");
       return;
     }
     setSubmitting(true);
@@ -103,7 +96,7 @@ export default function ResetPasswordPage() {
           <div style={{ textAlign: "center" }}>
             <CheckCircle2 size={40} style={{ color: "var(--ep-ok)", margin: "0 auto 14px" }} />
             <p style={{ color: "var(--ep-ink)", fontSize: 15, fontWeight: 700 }}>{t("Mot de passe mis à jour.")}</p>
-            <p style={{ color: "rgba(var(--ep-ink-rgb),0.4)", fontSize: 13, marginTop: 6 }}>{t("Redirection...")}</p>
+            <p style={{ color: "var(--ep-muted)", fontSize: 13, marginTop: 6 }}>{t("Redirection...")}</p>
           </div>
         ) : (
           <>
@@ -112,26 +105,21 @@ export default function ResetPasswordPage() {
             </h2>
             <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <div>
-                <label style={labelStyle}>{t("Nouveau mot de passe")}</label>
+                {/* Un seul champ : l'œil montre ce qui est tapé, le retaper
+                    n'apprend rien de plus. */}
+                <label htmlFor="new-password" style={labelStyle}>{t("Nouveau mot de passe")}</label>
                 <PasswordInput
+                  id="new-password"
+                  autoFocus
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
                   inputStyle={inputStyle}
                   autoComplete="new-password"
                   required
                 />
-              </div>
-              <div>
-                <label style={labelStyle}>{t("Confirme le mot de passe")}</label>
-                <PasswordInput
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  placeholder="••••••••"
-                  inputStyle={inputStyle}
-                  autoComplete="new-password"
-                  required
-                />
+                <p style={{ fontSize: 13, margin: "8px 0 0", color: password.length >= 8 ? "var(--ep-ok)" : "var(--ep-muted)" }}>
+                  {t("8 caractères minimum.")}
+                </p>
               </div>
 
               {error && (
@@ -144,8 +132,8 @@ export default function ResetPasswordPage() {
                 </div>
               )}
 
-              <button type="submit" disabled={submitting} className="ep-btn-primary" style={{ width: "100%", height: 48, fontSize: 13 }}>
-                {submitting ? t("Mise à jour...") : t("METTRE À JOUR")}
+              <button type="submit" disabled={submitting} className="ep-btn-primary" style={{ width: "100%", minHeight: 50 }}>
+                {submitting ? t("Enregistrement...") : t("Enregistrer le mot de passe")}
               </button>
             </form>
 
@@ -153,7 +141,7 @@ export default function ResetPasswordPage() {
               href="/"
               style={{
                 display: "block", width: "100%", textAlign: "center",
-                marginTop: 18, color: "rgba(var(--ep-ink-rgb),0.3)", fontSize: 12, fontWeight: 600, textDecoration: "none",
+                marginTop: 8, lineHeight: "44px", color: "var(--ep-muted)", fontSize: 14, fontWeight: 600, textDecoration: "none",
               }}
             >
               {t("Retour à l'accueil")}

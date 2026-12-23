@@ -26,7 +26,7 @@ const MOTIVATION_SUGGESTIONS = [
 ];
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
 
 function timeAgo(dateStr: string | null): string {
   if (!dateStr) return "jamais";
@@ -139,7 +139,7 @@ export default function CoachClientTasksView({
     <div className="space-y-6">
       {/* ── Create task ── */}
       <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           {tr("Nouveau rappel")}
         </p>
 
@@ -176,7 +176,7 @@ export default function CoachClientTasksView({
 
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
               {tr("Relance toutes les")}
             </span>
             <Select
@@ -206,11 +206,11 @@ export default function CoachClientTasksView({
 
       {/* ── Pending tasks ── */}
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           {tr("En attente (")}{pending.length})
         </p>
         {pending.length === 0 ? (
-          <p className="text-xs text-(--ep-ink)/30 italic">{tr("Aucun rappel en attente.")}</p>
+          <p className="text-xs text-(--ep-muted) italic">{tr("Aucun rappel en attente.")}</p>
         ) : (
           <div className="space-y-2">
             {pending.map((t) => (
@@ -222,7 +222,7 @@ export default function CoachClientTasksView({
                   <span className="text-lg">{t.icon}</span>
                   <div>
                     <p className="text-sm font-semibold text-(--ep-strong)">{t.label}</p>
-                    <p className="text-[10px] text-(--ep-ink)/35 flex items-center gap-1">
+                    <p className="text-[11px] text-(--ep-muted) flex items-center gap-1">
                       <Bell size={9} />{" "}{tr("relance /")}{" "}{t.nag_minutes}{" "}{tr("min · dernière")}{" "}{timeAgo(t.last_notified_at)}
                     </p>
                   </div>
@@ -230,7 +230,7 @@ export default function CoachClientTasksView({
                 <button
                   onClick={() => handleDelete(t.id)}
                   aria-label={`Supprimer la tâche ${t.label}`}
-                  className="text-(--ep-ink)/20 hover:text-red-500 transition-colors"
+                  className="text-(--ep-muted) hover:text-red-500 transition-colors"
                 >
                   <Trash2 size={14} />
                 </button>
@@ -243,7 +243,7 @@ export default function CoachClientTasksView({
       {/* ── Done tasks ── */}
       {done.length > 0 && (
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
             {tr("Terminés (")}{done.length})
           </p>
           <div className="space-y-2">
@@ -256,7 +256,7 @@ export default function CoachClientTasksView({
                   <CheckCircle2 size={15} className="text-green-400" />
                   <p className="text-sm text-(--ep-strong)/70">{t.label}</p>
                 </div>
-                <span className="text-[10px] text-(--ep-ink)/30 flex items-center gap-1">
+                <span className="text-[11px] text-(--ep-muted) flex items-center gap-1">
                   <Clock size={9} /> {timeAgo(t.completed_at)}
                 </span>
               </div>
@@ -267,7 +267,7 @@ export default function CoachClientTasksView({
 
       {/* ── Motivation message ── */}
       <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           {tr("Message de motivation")}
         </p>
         <div className="flex flex-wrap gap-2 mb-3">
@@ -299,7 +299,7 @@ export default function CoachClientTasksView({
           </button>
         </div>
         {motivationResult && (
-          <p className="text-xs mt-2 text-(--ep-ink)/50">{motivationResult}</p>
+          <p className="text-xs mt-2 text-(--ep-muted)">{motivationResult}</p>
         )}
       </div>
     </div>

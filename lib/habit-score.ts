@@ -32,7 +32,7 @@ const LEVELS: Array<{ min: number; label: string }> = [
   { min: 90, label: "Parfait" },
   { min: 70, label: "Solide" },
   { min: 40, label: "En chantier" },
-  { min: 0, label: "À la ramasse" },
+  { min: 0, label: "Ça démarre" },
 ];
 
 function levelFor(score: number): string {

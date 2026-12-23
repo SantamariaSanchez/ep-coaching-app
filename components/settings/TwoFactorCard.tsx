@@ -37,7 +37,7 @@ export default function TwoFactorCard({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mt-4">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-4">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">
         {t("Double authentification")}
       </p>
 
@@ -46,7 +46,7 @@ export default function TwoFactorCard({
           <p className="text-sm font-semibold text-(--ep-strong)">
             {enabled ? t("Activée") : t("Non activée")}
           </p>
-          <p className="text-[11px] text-(--ep-ink)/40 mt-1 leading-relaxed">
+          <p className="text-[11px] text-(--ep-muted) mt-1 leading-relaxed">
             {enabled
               ? t("Un code à 6 chiffres est demandé à chaque connexion, en plus du mot de passe.")
               : mandatory
@@ -56,7 +56,7 @@ export default function TwoFactorCard({
         </div>
 
         {enabled ? (
-          <span className="text-[10px] font-bold uppercase tracking-widest text-green-400 bg-green-500/10 border border-green-500/25 px-2.5 py-1 rounded-full flex-shrink-0">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-green-400 bg-green-500/10 border border-green-500/25 px-2.5 py-1 rounded-full flex-shrink-0">
             {t("Active")}
           </span>
         ) : (
@@ -85,7 +85,7 @@ export default function TwoFactorCard({
         <button
           onClick={disable}
           disabled={busy}
-          className="flex items-center justify-center gap-2 w-full mt-4 py-2.5 text-(--ep-ink)/25 hover:text-red-400 font-bold text-[11px] uppercase tracking-widest transition-colors"
+          className="flex items-center justify-center gap-2 w-full mt-4 py-2.5 text-(--ep-muted) hover:text-red-400 font-bold text-[11px] uppercase tracking-widest transition-colors"
         >
           <ShieldOff size={12} /> {busy ? t("Désactivation…") : t("Désactiver")}
         </button>

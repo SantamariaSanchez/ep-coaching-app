@@ -59,7 +59,7 @@ export default async function LiveTypeDetailPage({
           <Icon size={20} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
         </div>
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
             {t("Live")}
           </p>
           <h1 className="text-2xl font-black uppercase tracking-tight">{LIVE_TYPE_LABELS[type]}</h1>
@@ -87,7 +87,7 @@ export default async function LiveTypeDetailPage({
       </div>
 
       <div className="ep-card" style={{ padding: "18px 20px", marginBottom: 24 }}>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
           {t("Ce qui est inclus")}
         </p>
         <div style={{ display: "grid", gap: 8 }}>
@@ -102,7 +102,7 @@ export default async function LiveTypeDetailPage({
 
       {needsSlots && (
         <div className="mb-6">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
             {info.bookingMode === "recurring-self-service" ? t("Réserver ton suivi hebdomadaire") : t("Réserver un créneau")}
           </p>
           {coachId ? (
@@ -113,7 +113,7 @@ export default async function LiveTypeDetailPage({
             />
           ) : (
             <div className="ep-card" style={{ padding: 20, textAlign: "center" }}>
-              <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.4)" }}>{t("Aucun coach rattaché pour l'instant.")}</p>
+              <p style={{ fontSize: 13, color: "var(--ep-muted)" }}>{t("Aucun coach rattaché pour l'instant.")}</p>
             </div>
           )}
         </div>
@@ -121,10 +121,10 @@ export default async function LiveTypeDetailPage({
 
       {info.bookingMode === "flash-request" && (
         <div className="mb-6">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
             {t("Demander un point flash")}
           </p>
-          <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.45)", lineHeight: 1.6, marginBottom: 10 }}>
+          <p style={{ fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.6, marginBottom: 10 }}>
             {t("Ton coach peut te programmer un call à tout moment. Plus urgent ? Demande un point flash :")}
           </p>
           <FlashRequestButton />
@@ -147,7 +147,7 @@ export default async function LiveTypeDetailPage({
       )}
 
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
           {typeEvents.length > 0 ? t("Tes sessions") : t("Aucune session pour l'instant")}
         </p>
         {typeEvents.length > 0 && (

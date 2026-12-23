@@ -61,7 +61,7 @@ export default async function CarrieresPage() {
         fallbackHref="/"
         label="Retour"
         siteLabel="Retour au site"
-        className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 hover:text-(--ep-ink)/60 transition-colors mb-6"
+        className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors mb-6"
       />
 
       <div className="flex justify-center mb-5">
@@ -74,14 +74,14 @@ export default async function CarrieresPage() {
           gratuite, clients illimités, en échange de retours. Les postes
           restent consultables plus bas, repliés. */}
       <div className="text-center mb-7">
-        <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) mb-3">
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-3">
           <Users size={12} /> Coachs : accès gratuit
         </div>
         <h1 className="text-2xl font-black text-(--ep-strong) uppercase tracking-tight mb-3">
           Coachs : l&apos;appli complète, gratuite, pour tous tes clients
         </h1>
         <p className="ep-tagline mb-3">Tu gagnes un outil. On gagne tes retours.</p>
-        <p className="text-sm text-(--ep-ink)/50 leading-relaxed max-w-md mx-auto">
+        <p className="text-sm text-(--ep-muted) leading-relaxed max-w-md mx-auto">
           On ne recrute pas pour l&apos;instant. On cherche des coachs qui suivent leurs propres
           clients dans EP Coaching et qui nous disent ce qui marche et ce qui coince.
         </p>
@@ -96,7 +96,7 @@ export default async function CarrieresPage() {
       </Link>
 
       <div className="bg-(--ep-s2) border border-(--ep-line)/25 rounded-2xl p-5 mb-4">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) mb-3">Ce que tu as, gratuitement</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-3">Ce que tu as, gratuitement</p>
         <ul className="space-y-2.5">
           {[
             "Clients illimités, et ils restent les tiens, jamais visibles par un autre coach",
@@ -117,25 +117,25 @@ export default async function CarrieresPage() {
         <div className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-xl p-4">
           <MessageCircle size={16} className="text-(--ep-accent) mb-2" />
           <p className="text-[12px] font-bold text-(--ep-strong) mb-1">Ce qu&apos;on te demande</p>
-          <p className="text-[11.5px] text-(--ep-ink)/45 leading-relaxed">
+          <p className="text-[11.5px] text-(--ep-muted) leading-relaxed">
             Utiliser l&apos;appli avec tes vrais clients, et nous dire franchement ce qui te fait gagner du temps et ce qui te gêne. Un message suffit.
           </p>
         </div>
         <div className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-xl p-4">
           <ShieldCheck size={16} className="text-(--ep-accent) mb-2" />
           <p className="text-[12px] font-bold text-(--ep-strong) mb-1">Le pire scénario</p>
-          <p className="text-[11.5px] text-(--ep-ink)/45 leading-relaxed">
+          <p className="text-[11.5px] text-(--ep-muted) leading-relaxed">
             Tu testes, ça ne te convient pas, tu arrêtes. Tu as perdu zéro euro. Sans engagement, sans carte bancaire.
           </p>
         </div>
       </div>
 
       <details className="group bg-(--ep-s5) border border-(--ep-line)/15 rounded-xl px-4 py-3">
-        <summary className="cursor-pointer list-none text-[12px] font-bold text-(--ep-ink)/55 flex items-center justify-between">
+        <summary className="cursor-pointer list-none text-[12px] font-bold text-(--ep-muted) flex items-center justify-between">
           Les postes de l&apos;équipe (recrutement en pause)
-          <span className="text-(--ep-ink)/30 group-open:rotate-90 transition-transform">›</span>
+          <span className="text-(--ep-muted) group-open:rotate-90 transition-transform">›</span>
         </summary>
-        <p className="text-[11.5px] text-(--ep-ink)/40 leading-relaxed mt-3 mb-4">
+        <p className="text-[11.5px] text-(--ep-muted) leading-relaxed mt-3 mb-4">
           Tous les postes sont des collaborations indépendantes, rémunérées à la performance. Tu peux candidater, mais on recrutera vraiment une fois un chiffre d&apos;affaires récurrent en place.
         </p>
       <CareersClient poles={POLES} statuses={statuses} />

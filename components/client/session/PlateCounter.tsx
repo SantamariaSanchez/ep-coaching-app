@@ -77,7 +77,7 @@ export default function PlateCounter({
   return (
     <div className="rounded-xl border border-(--ep-line)/25 bg-(--ep-s2) px-2.5 pt-2 pb-2.5 space-y-2">
       <div className="flex items-center gap-2">
-        <span className="text-[10px] font-black uppercase tracking-widest text-(--ep-ink)/50">{t("Par côté")}</span>
+        <span className="text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{t("Par côté")}</span>
         <button
           type="button"
           onClick={cycleBar}
@@ -89,7 +89,7 @@ export default function PlateCounter({
         <button
           type="button"
           onClick={onClose}
-          className="ml-auto -mr-1.5 h-9 w-9 flex items-center justify-center text-(--ep-ink)/35"
+          className="ml-auto -mr-1.5 h-9 w-9 flex items-center justify-center text-(--ep-muted)"
           aria-label={t("Masquer les disques")}
         >
           <X size={14} />
@@ -101,7 +101,7 @@ export default function PlateCounter({
         <span className="h-2.5 w-5 rounded-l-sm bg-(--ep-ink)/35 shrink-0" aria-hidden />
         <span className="h-4 w-1.5 bg-(--ep-ink)/50 shrink-0" aria-hidden />
         {load.perSide.length === 0 ? (
-          <span className="ml-2 text-[12px] text-(--ep-ink)/45">
+          <span className="ml-2 text-[12px] text-(--ep-muted)">
             {below ? t("Moins lourd que la barre") : bar === 0 ? t("Rien sur la presse") : t("Barre seule")}
           </span>
         ) : (
@@ -126,7 +126,7 @@ export default function PlateCounter({
         {load.perSide.length > 0 && (
           <span className="ml-auto pl-2 text-right text-[15px] font-black tabular-nums text-(--ep-strong) leading-tight">
             {formatPerSide(load.perSide)}
-            <span className="block text-[9px] font-bold uppercase tracking-wider text-(--ep-ink)/40">{t("kg par côté")}</span>
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-(--ep-muted)">{t("kg par côté")}</span>
           </span>
         )}
       </div>
@@ -152,7 +152,7 @@ export default function PlateCounter({
               style={{ height: `${Math.round(plateSize(p) * 16)}px`, background: PLATE_COLORS[String(p)] }}
               aria-hidden
             />
-            <span className="text-[10px] font-black tabular-nums text-(--ep-strong) leading-none">{fmt(p)}</span>
+            <span className="text-[11px] font-black tabular-nums text-(--ep-strong) leading-none">{fmt(p)}</span>
           </button>
         ))}
       </div>

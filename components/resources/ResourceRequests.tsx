@@ -100,7 +100,7 @@ export default function ResourceRequests({
     <div>
       <div className="flex items-center gap-2 mb-3">
         <Lightbulb size={15} className="text-(--ep-accent)" />
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
           {t("Demandes de guides")}
         </p>
       </div>
@@ -111,14 +111,14 @@ export default function ResourceRequests({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t("Sujet du guide souhaité (ex. Comment gérer une stagnation)")} aria-label={t("Sujet du guide souhaité (ex. Comment gérer une stagnation)")}
-            className="w-full bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/40 mb-2"
+            className="w-full bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/40 mb-2"
           />
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder={t("Détaille ta demande...")} aria-label={t("Détaille ta demande...")}
             rows={2}
-            className="w-full bg-transparent text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none resize-none mb-2"
+            className="w-full bg-transparent text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none resize-none mb-2"
           />
           <div className="flex items-center justify-end pt-2 border-t border-(--ep-line)/15">
             <button
@@ -127,7 +127,7 @@ export default function ResourceRequests({
               className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
             >
               {posting ? (
-                <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
               ) : (
                 <Send size={13} strokeWidth={2} />
               )}
@@ -141,7 +141,7 @@ export default function ResourceRequests({
       {requests.length === 0 ? (
         <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-10 text-center">
           <MessageCircle size={22} className="text-(--ep-ink)/15 mx-auto mb-2" strokeWidth={1.5} />
-          <p className="text-sm text-(--ep-ink)/35">{t("Aucune demande pour l'instant.")}</p>
+          <p className="text-sm text-(--ep-muted)">{t("Aucune demande pour l'instant.")}</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -150,16 +150,16 @@ export default function ResourceRequests({
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-(--ep-strong)">{r.title}</p>
-                  <p className="text-[10px] text-(--ep-ink)/30">
+                  <p className="text-[11px] text-(--ep-muted)">
                     {r.author_name} · {timeAgo(r.created_at)}
                   </p>
                 </div>
                 {r.status === "answered" ? (
-                  <span className="flex-shrink-0 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/25">
+                  <span className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/25">
                     <CheckCircle2 size={10} />{" "}{t("Répondu")}
                   </span>
                 ) : (
-                  <span className="flex-shrink-0 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/25">
+                  <span className="flex-shrink-0 text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/25">
                     {t("En attente")}
                   </span>
                 )}
@@ -168,7 +168,7 @@ export default function ResourceRequests({
 
               {r.coach_response && (
                 <div className="mt-3 pt-3 border-t border-(--ep-line)/15">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) mb-1">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-1">
                     {t("Réponse du coach")}
                   </p>
                   <p className="text-xs text-(--ep-ink)/70 whitespace-pre-wrap">{r.coach_response}</p>
@@ -184,19 +184,19 @@ export default function ResourceRequests({
                         onChange={(e) => setResponseText(e.target.value)}
                         placeholder={t("Ta réponse...")} aria-label={t("Ta réponse...")}
                         rows={2}
-                        className="w-full bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg px-3 py-2 text-xs text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/40 mb-2 resize-none"
+                        className="w-full bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg px-3 py-2 text-xs text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/40 mb-2 resize-none"
                       />
                       <div className="flex gap-2">
                         <button
                           onClick={() => handleRespond(r.id)}
                           disabled={!responseText.trim() || savingResponse}
-                          className="text-[10px] font-bold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) px-3 py-1.5 rounded-lg"
+                          className="text-[11px] font-bold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) px-3 py-1.5 rounded-lg"
                         >
                           {t("Répondre")}
                         </button>
                         <button
                           onClick={() => setRespondingId(null)}
-                          className="text-[10px] font-bold text-(--ep-ink)/40"
+                          className="text-[11px] font-bold text-(--ep-muted)"
                         >
                           {t("Annuler")}
                         </button>
@@ -205,7 +205,7 @@ export default function ResourceRequests({
                   ) : (
                     <button
                       onClick={() => setRespondingId(r.id)}
-                      className="text-[10px] font-bold uppercase tracking-widest text-(--ep-accent)"
+                      className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent)"
                     >
                       {t("Répondre à cette demande")}
                     </button>
@@ -216,7 +216,7 @@ export default function ResourceRequests({
               {isCoach && (
                 <button
                   onClick={() => handleDelete(r.id)}
-                  className="flex items-center gap-1 text-[10px] text-(--ep-ink)/25 hover:text-red-400 transition-colors mt-2"
+                  className="flex items-center gap-1 text-[11px] text-(--ep-muted) hover:text-red-400 transition-colors mt-2"
                 >
                   <Trash2 size={10} />{" "}{t("Supprimer")}
                 </button>

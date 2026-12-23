@@ -19,7 +19,7 @@ export default async function ClientCoachsPage() {
       <div className="animate-fade-up" style={{ marginBottom: 24 }}>
         <p className="ep-section-title" style={{ marginBottom: 4 }}>{t("Coaching")}</p>
         <h1 className="ep-h1">{t("Choisis ton coach")}</h1>
-        <p style={{ marginTop: 8, fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.45)", lineHeight: 1.6 }}>
+        <p style={{ marginTop: 8, fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.6 }}>
           {t("Voici les coachs actifs sur la plateforme. Tu peux aussi contacter Santamaria directement sur Instagram si tu préfères qu'il te suive personnellement.")}
         </p>
         <a
@@ -27,7 +27,7 @@ export default async function ClientCoachsPage() {
           target="_blank"
           rel="noopener noreferrer"
           className="ep-btn-primary"
-          style={{ display: "inline-flex", marginTop: 12, textDecoration: "none", fontSize: 10.5, padding: "10px 16px" }}
+          style={{ display: "inline-flex", marginTop: 12, textDecoration: "none", fontSize: 11, padding: "10px 16px" }}
         >
           {t("Contacter Santamaria sur Instagram")}
         </a>

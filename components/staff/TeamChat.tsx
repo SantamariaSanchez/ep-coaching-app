@@ -83,22 +83,22 @@ export default function TeamChat({
         <p style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>
           {active === "general" ? tr("Canal équipe") : activePerson?.name ?? tr("Choisis une conversation")}
         </p>
-        <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>
+        <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: 0 }}>
           {active === "general" ? tr("Visible par toute l'équipe et le fondateur") : activePerson?.subtitle ?? ""}
         </p>
       </div>
       <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px", display: "flex", flexDirection: "column", gap: 8 }}>
         {!active ? (
-          <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.4)", margin: "auto", textAlign: "center" }}>{tr("Sélectionne une personne ou le canal équipe.")}</p>
+          <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: "auto", textAlign: "center" }}>{tr("Sélectionne une personne ou le canal équipe.")}</p>
         ) : messages.length === 0 ? (
-          <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.4)", margin: "auto", textAlign: "center" }}>{tr("Aucun message pour l'instant. Lance la conversation.")}</p>
+          <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: "auto", textAlign: "center" }}>{tr("Aucun message pour l'instant. Lance la conversation.")}</p>
         ) : (
           messages.map((m) => {
             const mine = m.sender_id === meId;
             return (
               <div key={m.id} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "82%" }}>
                 {!mine && active === "general" && (
-                  <p style={{ fontSize: 10.5, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "0 0 2px 4px" }}>{nameById[m.sender_id] ?? tr("Ancien membre")}</p>
+                  <p style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", margin: "0 0 2px 4px" }}>{nameById[m.sender_id] ?? tr("Ancien membre")}</p>
                 )}
                 <div
                   style={{
@@ -106,8 +106,8 @@ export default function TeamChat({
                     borderRadius: 14,
                     background: mine ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.06)",
                     border: mine ? "none" : "1px solid rgba(var(--ep-ink-rgb),0.08)",
-                    color: "var(--ep-ink)",
-                    fontSize: 13,
+                    color: mine ? "var(--ep-on-accent)" : "var(--ep-ink)",
+                    fontSize: 14,
                     lineHeight: 1.5,
                     whiteSpace: "pre-wrap",
                     wordBreak: "break-word",
@@ -115,7 +115,7 @@ export default function TeamChat({
                 >
                   {m.body}
                 </div>
-                <p style={{ fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.3)", margin: "2px 6px 0", textAlign: mine ? "right" : "left" }}>{stamp(m.created_at)}</p>
+                <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "2px 6px 0", textAlign: mine ? "right" : "left" }}>{stamp(m.created_at)}</p>
               </div>
             );
           })
@@ -165,7 +165,7 @@ export default function TeamChat({
           <span style={{ fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>{tr("Canal équipe")}</span>
         </Link>
         <p className="ep-label" style={{ margin: "10px 10px 4px" }}>{tr("Membres (")}{others.length})</p>
-        {others.length === 0 && <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.4)", margin: "4px 10px 8px" }}>{tr("Personne d'autre dans l'équipe pour l'instant.")}</p>}
+        {others.length === 0 && <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "4px 10px 8px" }}>{tr("Personne d'autre dans l'équipe pour l'instant.")}</p>}
         {others.map((p) => (
           <Link
             key={p.id}
@@ -177,10 +177,10 @@ export default function TeamChat({
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</span>
-              <span style={{ display: "block", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{p.subtitle}</span>
+              <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)" }}>{p.subtitle}</span>
             </span>
             {unread[p.id] ? (
-              <span style={{ minWidth: 20, height: 20, borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 10.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 6px" }}>{unread[p.id]}</span>
+              <span style={{ minWidth: 20, height: 20, borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 6px" }}>{unread[p.id]}</span>
             ) : null}
           </Link>
         ))}

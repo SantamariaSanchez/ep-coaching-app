@@ -54,7 +54,7 @@ export default async function ClientRessourcesPage() {
             <Lock size={18} style={{ color: "var(--ep-gold)" }} />
           </div>
           <h2 className="text-lg font-black text-(--ep-strong) mb-2">{t("La bibliothèque est réservée aux clients accompagnés")}</h2>
-          <p className="text-[12.5px] text-(--ep-ink)/50 leading-relaxed mb-5 max-w-sm mx-auto">
+          <p className="text-[12.5px] text-(--ep-muted) leading-relaxed mb-5 max-w-sm mx-auto">
             {t("Le catalogue complet fait partie de l'accompagnement.")}
           </p>
           <Link

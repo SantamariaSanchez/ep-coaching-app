@@ -33,7 +33,7 @@ export default function MemberPrivacyCard({ initialVisible }: { initialVisible: 
 
   return (
     <div className="mt-8">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         {t("Confidentialité")}
       </p>
       <h2 className="text-xl font-black uppercase tracking-tight mb-4">{t("Visibilité")}</h2>
@@ -48,7 +48,7 @@ export default function MemberPrivacyCard({ initialVisible }: { initialVisible: 
             <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>
               {visible ? t("Visible dans le classement communautaire") : t("Masqué du classement communautaire")}
             </p>
-            <p style={{ margin: "2px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+            <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
               {visible
                 ? t("Les autres membres voient ton nom, ta photo et tes points dans le classement.")
                 : t("Les autres membres ne te voient plus dans le classement. Toi, tu gardes ta position et tu continues de gagner des points.")}
@@ -75,7 +75,7 @@ export default function MemberPrivacyCard({ initialVisible }: { initialVisible: 
         {error && (
           <p role="alert" style={{ margin: "10px 0 0", fontSize: 11, color: "var(--ep-accent)" }}>{t(error)}</p>
         )}
-        <p style={{ margin: "12px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.35)", lineHeight: 1.5 }}>
+        <p style={{ margin: "12px 0 0", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.5 }}>
           {t("Uniquement le classement. Tes posts restent signés, ton coach voit ton suivi.")}{" "}
           <Link href="/dashboard/client/communaute/classement" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>
             {t("Voir le classement")}

@@ -40,16 +40,16 @@ export default function WeeklyStructurePlanner({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
-      <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         <CalendarDays size={12} />
         {tr("Planification hebdomadaire")}
       </p>
-      <p className="text-[10.5px] text-(--ep-ink)/30 mb-4 leading-relaxed max-w-2xl">
+      <p className="text-[11px] text-(--ep-muted) mb-4 leading-relaxed max-w-2xl">
         {tr("Place chaque séance sur un vrai jour de la semaine, en tenant compte de ce que")}{" "}{subjectLabel}{" "}{tr("fait déjà ce jour-là (travail, sommeil, autres créneaux, depuis son agenda). Un jour libre sur le papier peut être un mauvais jour dans les faits (rentre tard, dort peu la veille...).")}
       </p>
 
       {scheduleBlocks.length === 0 && (
-        <p className="text-[10.5px] text-amber-300/70 italic mb-4">
+        <p className="text-[11px] text-amber-300 italic mb-4">
           {tr("Ce client n'a pas encore renseigné son agenda (onglet Agenda), le placement ci-dessous se fait à l'aveugle pour l'instant.")}
         </p>
       )}
@@ -61,7 +61,7 @@ export default function WeeklyStructurePlanner({
             const daysForWeekday = days.filter((d) => d.weekday === wd);
             return (
               <div key={wd} className="w-40 flex-shrink-0 bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg p-2.5">
-                <p className="text-[10px] font-black uppercase tracking-widest text-(--ep-accent) mb-2">
+                <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-accent) mb-2">
                   {DAY_LABELS[wd]}
                 </p>
 
@@ -70,7 +70,7 @@ export default function WeeklyStructurePlanner({
                   {blocksForDay.map((b) => (
                     <div
                       key={b.id}
-                      className="text-[9px] leading-tight px-1.5 py-1 rounded"
+                      className="text-[11px] leading-tight px-1.5 py-1 rounded"
                       style={{ backgroundColor: `${withAlpha(b.color, "18")}`, color: b.color, border: `1px solid ${withAlpha(b.color, "40")}` }}
                     >
                       <span className="font-bold">{timeShort(b.start_time)}-{timeShort(b.end_time)}</span> {b.label}
@@ -85,12 +85,12 @@ export default function WeeklyStructurePlanner({
                       key={d.localId}
                       className="flex items-center justify-between gap-1 bg-(--ep-accent)/10 border border-(--ep-accent)/30 rounded px-1.5 py-1"
                     >
-                      <span className="text-[10px] font-bold text-(--ep-strong) truncate">{d.day_label || tr("Séance")}</span>
+                      <span className="text-[11px] font-bold text-(--ep-strong) truncate">{d.day_label || tr("Séance")}</span>
                       <button
                         type="button"
                         onClick={() => onSetWeekday(d.localId, null)}
                         title={tr("Détacher de ce jour")} aria-label={tr("Détacher de ce jour")}
-                        className="text-(--ep-ink)/30 hover:text-red-400 flex-shrink-0"
+                        className="text-(--ep-muted) hover:text-red-400 flex-shrink-0"
                       >
                         <X size={10} />
                       </button>
@@ -101,7 +101,7 @@ export default function WeeklyStructurePlanner({
                 <button
                   type="button"
                   onClick={() => onAddDay(wd)}
-                  className="w-full flex items-center justify-center gap-1 py-1.5 text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/30 hover:text-(--ep-ink)/60 border border-dashed border-(--ep-line)/25 hover:border-(--ep-line)/45 rounded transition-colors"
+                  className="w-full flex items-center justify-center gap-1 py-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 border border-dashed border-(--ep-line)/25 hover:border-(--ep-line)/45 rounded transition-colors"
                 >
                   <Plus size={10} />
                   {tr("Séance")}
@@ -114,18 +114,18 @@ export default function WeeklyStructurePlanner({
 
       {unassigned.length > 0 && (
         <div className="mt-4 pt-4 border-t border-(--ep-line)/15">
-          <p className="text-[9px] font-bold uppercase tracking-widest text-amber-300/80 mb-2">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-amber-300 mb-2">
             {tr("Séances pas encore placées sur un jour précis")}
           </p>
           <div className="flex flex-wrap gap-2">
             {unassigned.map((d) => (
               <div key={d.localId} className="flex items-center gap-1.5 bg-(--ep-s2) border border-amber-500/25 rounded-lg px-2 py-1.5">
-                <span className="text-[10px] font-bold text-(--ep-strong)">{d.day_label || tr("Séance")}</span>
+                <span className="text-[11px] font-bold text-(--ep-strong)">{d.day_label || tr("Séance")}</span>
                 <Select
                   value=""
                   onChange={(e) => e.target.value && onSetWeekday(d.localId, parseInt(e.target.value, 10))}
                   aria-label={`Placer ${d.day_label || "la séance"}`}
-                  className="bg-(--ep-s1) border border-(--ep-line)/30 rounded px-1 py-0.5 text-[9px] text-(--ep-ink)/70 focus:outline-none"
+                  className="bg-(--ep-s1) border border-(--ep-line)/30 rounded px-1 py-0.5 text-[11px] text-(--ep-ink)/70 focus:outline-none"
                 >
                   <option value="">{tr("Placer…")}</option>
                   {WEEKDAYS.map((wd) => (
@@ -136,7 +136,7 @@ export default function WeeklyStructurePlanner({
                   type="button"
                   onClick={() => onRemoveDay(d.localId)}
                   title={tr("Supprimer cette séance")} aria-label={tr("Supprimer cette séance")}
-                  className="text-(--ep-ink)/25 hover:text-red-400"
+                  className="text-(--ep-muted) hover:text-red-400"
                 >
                   <X size={11} />
                 </button>

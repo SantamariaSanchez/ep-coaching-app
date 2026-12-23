@@ -103,7 +103,7 @@ function StartSessionButton({
       <span className="flex-1 min-w-0 text-left">
         <span className="block text-[15px] font-bold text-(--ep-strong) truncate">{dayLabel}</span>
         {muscleGroups.length > 0 && (
-          <span className="block text-xs text-(--ep-ink)/50 truncate">{muscleGroups.join(" · ")}</span>
+          <span className="block text-xs text-(--ep-muted) truncate">{muscleGroups.join(" · ")}</span>
         )}
         {bag.length > 0 && (
           <span className="mt-1 flex items-start gap-1 text-[11.5px] text-(--ep-ink)/75">
@@ -114,7 +114,7 @@ function StartSessionButton({
           </span>
         )}
         {lastSession && (
-          <span className="block text-[11px] text-(--ep-ink)/35 mt-0.5">
+          <span className="block text-[11px] text-(--ep-muted) mt-0.5">
             {t("Dernier passage :")}{" "}
             {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(lastSession.session_date + "T12:00:00"))}
           </span>
@@ -149,7 +149,7 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
   if (asking) {
     return (
       <div className="border border-dashed border-(--ep-line)/30 rounded-xl px-4 py-3.5">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-2">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
           {t("Quelle séance veux-tu faire ?")}
         </p>
         <div className="flex gap-2">
@@ -159,7 +159,7 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
             onChange={(e) => setDayLabel(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleStart(); } }}
             placeholder={t("Ex. Dos triceps quad")} aria-label={t("Nom de la séance")}
-            className="flex-1 bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/20 focus:outline-none focus:border-(--ep-accent)/50"
+            className="flex-1 bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50"
           />
           <button
             onClick={handleStart}
@@ -169,7 +169,7 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
             {loading ? "…" : t("Démarrer")}
           </button>
         </div>
-        <p className="text-xs text-(--ep-ink)/45 mt-2">
+        <p className="text-xs text-(--ep-muted) mt-2">
           {t("Sert à proposer un échauffement adapté, modifiable ensuite si besoin.")}
         </p>
         {startError && (
@@ -187,7 +187,7 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
         </span>
         <span className="flex-1 min-w-0 text-left">
           <span className="ep-play-hero-title">{t("Séance libre")}</span>
-          <span className="block text-[13px] text-(--ep-ink)/55 mt-1">{t("Tu choisis tes exercices au fil de la séance.")}</span>
+          <span className="block text-[13px] text-(--ep-muted) mt-1">{t("Tu choisis tes exercices au fil de la séance.")}</span>
         </span>
         <span className="ep-play-btn ep-play-btn--lg" aria-hidden>
           <Play size={20} fill="currentColor" strokeWidth={0} style={{ marginLeft: 3 }} />
@@ -279,7 +279,7 @@ function ImportLogbookButton() {
       <button
         onClick={() => inputRef.current?.click()}
         disabled={importing}
-        className="w-full flex items-center justify-center gap-2 min-h-11 px-4 text-sm font-medium text-(--ep-ink)/50 hover:text-(--ep-ink)/80 transition-colors disabled:opacity-50"
+        className="w-full flex items-center justify-center gap-2 min-h-11 px-4 text-sm font-medium text-(--ep-muted) hover:text-(--ep-ink)/80 transition-colors disabled:opacity-50"
       >
         {importing ? (
           <div className="w-4 h-4 border-2 border-(--ep-ink)/40 border-t-transparent rounded-full animate-spin" />
@@ -375,7 +375,7 @@ export default function LogbookClient({
             <span className="block text-[11px] font-bold text-(--ep-accent) mb-0.5">{t("Séance en cours")}</span>
             <span className="block text-[15px] font-bold text-(--ep-strong) truncate">{activeSession.day_label}</span>
             {activeSession.muscle_groups && activeSession.muscle_groups.length > 0 && (
-              <span className="block text-xs text-(--ep-ink)/50 truncate">{activeSession.muscle_groups.join(" · ")}</span>
+              <span className="block text-xs text-(--ep-muted) truncate">{activeSession.muscle_groups.join(" · ")}</span>
             )}
           </span>
           <span className="ep-play-btn" aria-hidden>
@@ -461,7 +461,7 @@ export default function LogbookClient({
                 </p>
                 <Link
                   href={`${sessionBasePath}?historique=tout`}
-                  className="inline-block mt-1.5 text-[10px] font-bold uppercase tracking-widest text-red-300 hover:text-red-200 transition-colors"
+                  className="inline-block mt-1.5 text-[11px] font-bold uppercase tracking-widest text-red-300 hover:text-red-200 transition-colors"
                 >
                   {t("Réessayer")}
                 </Link>
@@ -471,7 +471,7 @@ export default function LogbookClient({
           {!showingAllHistory && !historyError && sessions.length > 3 && (
             <Link
               href={`${sessionBasePath}?historique=tout`}
-              className="mt-3 w-full flex items-center justify-center gap-1.5 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/60 rounded-xl px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/45 hover:text-(--ep-ink)/75 transition-colors"
+              className="mt-3 w-full flex items-center justify-center gap-1.5 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/60 rounded-xl px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/75 transition-colors"
             >
               {t("Voir tout l'historique")}
               <ChevronRight size={13} />
@@ -480,13 +480,13 @@ export default function LogbookClient({
           {showingAllHistory && (
             <div className="mt-3 flex flex-col items-center gap-1">
               {sessions.length >= historyLimit && (
-                <p className="text-[10px] text-(--ep-ink)/30 text-center">
+                <p className="text-[11px] text-(--ep-muted) text-center">
                   {t("Les")}{" "}{historyLimit}{" "}{t("séances les plus récentes sont affichées.")}
                 </p>
               )}
               <Link
                 href={sessionBasePath}
-                className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 hover:text-(--ep-ink)/65 transition-colors py-2"
+                className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/65 transition-colors py-2"
               >
                 {t("Revenir aux dernières séances")}
               </Link>

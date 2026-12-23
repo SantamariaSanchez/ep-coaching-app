@@ -41,7 +41,7 @@ export default function LeadsExportButton({ leads, originLabelById = {} }: { lea
     <button
       onClick={handleExport}
       disabled={leads.length === 0}
-      className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-accent) disabled:opacity-30 transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2"
+      className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-30 transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2"
     >
       <Download size={12} />{" "}{t("Exporter en CSV")}
     </button>

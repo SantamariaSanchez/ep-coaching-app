@@ -332,7 +332,7 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
           top: 8,
           ...(pos === "left" ? { left: 8 } : pos === "right" ? { right: 8 } : { left: "50%", transform: "translateX(-50%)" }),
           zIndex: 3,
-          fontSize: 10,
+          fontSize: 11,
           fontWeight: 800,
           letterSpacing: "0.1em",
           textTransform: "uppercase",
@@ -452,7 +452,7 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
           className="flex-1 min-w-0 flex flex-col items-center justify-center py-1 text-center"
           aria-label={side === "before" ? t("Choisir la photo Avant") : t("Choisir la photo Après")}
         >
-          <span className={`text-[9px] font-black uppercase tracking-wide whitespace-nowrap truncate max-w-full ${side === "after" ? "text-(--ep-accent)" : "text-(--ep-ink)/45"}`}>
+          <span className={`text-[11px] font-black uppercase tracking-wide whitespace-nowrap truncate max-w-full ${side === "after" ? "text-(--ep-accent)" : "text-(--ep-muted)"}`}>
             {side === "before" ? t("Avant") : t("Après")}
           </span>
           <span className="text-[13px] font-bold text-(--ep-strong) whitespace-nowrap truncate max-w-full">{formatSetDate(set.date)}</span>
@@ -493,7 +493,7 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
           <X size={20} />
         </button>
         <div className="flex-1 min-w-0">
-          <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/45 truncate">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) truncate">
             {audience === "coach" && subjectName ? `${t("Photos de")} ${subjectName}` : t("Mes photos")}
           </p>
           <p className="text-[15px] font-black uppercase tracking-tight text-(--ep-strong) truncate">
@@ -554,7 +554,7 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
           </button>
         )}
         {tool && (
-          <p className="absolute left-1/2 -translate-x-1/2 top-2 z-10 text-[10px] font-semibold px-3 py-1.5 rounded-full bg-(--ep-page)/85 text-(--ep-ink)/80 pointer-events-none whitespace-nowrap">
+          <p className="absolute left-1/2 -translate-x-1/2 top-2 z-10 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-(--ep-page)/85 text-(--ep-ink)/80 pointer-events-none whitespace-nowrap">
             {tool === "circle" ? t("Glisse pour entourer") : t("Dessine")} · {t("effacé après 5 s")}
           </p>
         )}
@@ -728,7 +728,7 @@ function SetPicker({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={s.urls[angle] ?? s.urls[0]} alt="" loading="lazy" className="w-full aspect-[3/4] object-cover bg-(--ep-s2)" />
-              <span className="block px-1.5 pt-1 text-[9px] font-black uppercase tracking-wider text-(--ep-ink)/50">
+              <span className="block px-1.5 pt-1 text-[11px] font-black uppercase tracking-wider text-(--ep-muted)">
                 {t("Sem.")} {weekIndex(firstDate, s.date)}
               </span>
               <span className="block px-1.5 pb-1.5 text-[11px] font-bold text-(--ep-strong)">{formatSetDate(s.date)}</span>

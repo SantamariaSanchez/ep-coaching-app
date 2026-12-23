@@ -87,7 +87,7 @@ export default async function StaffDashboardPage({ searchParams }: { searchParam
               <Link href="/equipe/agenda" style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-accent)", textDecoration: "none" }}>{t("Agenda")}</Link>
             </div>
             {agenda.length === 0 ? (
-              <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>{t("Aucun rendez-vous aujourd'hui.")}</p>
+              <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>{t("Aucun rendez-vous aujourd'hui.")}</p>
             ) : (
               agenda.map((a) => (
                 <div key={a.id} style={{ display: "flex", gap: 10, padding: "7px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
@@ -138,9 +138,9 @@ export default async function StaffDashboardPage({ searchParams }: { searchParam
             >
               <span>
                 <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>{MODULES[k].label}</span>
-                <span style={{ display: "block", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{MODULES[k].description}</span>
+                <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)" }}>{MODULES[k].description}</span>
               </span>
-              <ChevronRight size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }} />
+              <ChevronRight size={14} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
             </Link>
           ))}
         </section>

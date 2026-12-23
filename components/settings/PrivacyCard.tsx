@@ -32,7 +32,7 @@ export default function PrivacyCard({ initialVisible }: { initialVisible: boolea
 
   return (
     <div className="mt-8">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         {t("Confidentialité")}
       </p>
       <h2 className="text-xl font-black uppercase tracking-tight mb-4">{t("Visibilité")}</h2>
@@ -47,7 +47,7 @@ export default function PrivacyCard({ initialVisible }: { initialVisible: boolea
             <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>
               {visible ? t("Visible dans l'annuaire public des coachs") : t("Masqué de l'annuaire public")}
             </p>
-            <p style={{ margin: "2px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)" }}>
+            <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
               {visible
                 ? t("N'importe quel visiteur de /coachs peut te trouver et te contacter.")
                 : t("Personne ne te trouve depuis /coachs. Tes clients déjà liés à toi ne sont pas affectés.")}

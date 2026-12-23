@@ -110,7 +110,7 @@ export default async function BioPage({ searchParams }: { searchParams: Promise<
           style={{
             textAlign: "center",
             fontSize: 13,
-            color: "rgba(var(--ep-ink-rgb),0.45)",
+            color: "var(--ep-muted)",
             fontWeight: 600,
             margin: "0 0 32px",
           }}
@@ -189,7 +189,7 @@ export default async function BioPage({ searchParams }: { searchParams: Promise<
               height: 40,
               borderRadius: "50%",
               border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
-              color: "rgba(var(--ep-ink-rgb),0.5)",
+              color: "var(--ep-muted)",
             }}
           >
             <MessageCircle size={17} />

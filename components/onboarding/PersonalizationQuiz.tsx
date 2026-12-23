@@ -106,10 +106,10 @@ export default function PersonalizationQuiz({
 
       {/* Header */}
       <div style={{ padding: "28px 24px 0", maxWidth: 460, margin: "0 auto", width: "100%" }}>
-        <p style={{ fontSize: 13, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 2px" }}>
+        <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-muted)", margin: "0 0 2px" }}>
           {t("Question")}{" "}{step + 1}{" "}{t("sur")}{" "}{QUESTIONS.length}
         </p>
-        <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>
+        <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: 0 }}>
           {t("5 minutes pour adapter l'appli à toi. 100% optionnel.")}
         </p>
       </div>
@@ -181,7 +181,7 @@ export default function PersonalizationQuiz({
           <button
             onClick={() => setStep((s) => s - 1)}
             style={{
-              background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.55)",
+              background: "none", border: "none", color: "var(--ep-muted)",
               fontSize: 14, fontWeight: 600, cursor: "pointer", padding: "10px 0", minHeight: 44,
             }}
           >

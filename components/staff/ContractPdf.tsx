@@ -31,7 +31,7 @@ export default function ContractPdf({ viewUrl, downloadUrl, title, downloadLabel
           <FileText size={28} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
           <div style={{ minWidth: 0 }}>
             <p style={{ fontSize: 14, fontWeight: 800, color: "var(--ep-ink)", margin: 0 }}>{title}</p>
-            <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "2px 0 0" }}>Ouvre-le pour le lire en entier avant de signer.</p>
+            <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "2px 0 0" }}>Ouvre-le pour le lire en entier avant de signer.</p>
           </div>
         </div>
       </div>
@@ -45,7 +45,7 @@ export default function ContractPdf({ viewUrl, downloadUrl, title, downloadLabel
           <Download size={14} /> {downloadLabel}
         </a>
       </div>
-      <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.35)", margin: "8px 0 0" }}>Lien sécurisé valable 10 minutes, recharge la page s&apos;il a expiré.</p>
+      <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "8px 0 0" }}>Lien sécurisé valable 10 minutes, recharge la page s&apos;il a expiré.</p>
     </div>
   );
 }

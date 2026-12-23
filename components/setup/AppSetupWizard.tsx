@@ -57,7 +57,7 @@ export default function AppSetupWizard({ role, initialAnswers, doneHref }: { rol
         <p className="ep-label" style={{ margin: 0, display: "flex", alignItems: "center", gap: 6 }}>
           <Sparkles size={12} />{" "}{t("Mon appli")}
         </p>
-        <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
+        <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>
           {Math.min(index, questions.length - 1) + 1} / {questions.length}
         </span>
       </div>
@@ -66,8 +66,8 @@ export default function AppSetupWizard({ role, initialAnswers, doneHref }: { rol
       </div>
 
       <h2 style={{ fontSize: 20, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.25 }}>{t(q.title)}</h2>
-      {q.subtitle && <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.55)", margin: "0 0 14px" }}>{t(q.subtitle)}</p>}
-      <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.35)", margin: "0 0 10px" }}>{q.multi ? t("Plusieurs choix possibles") : t("Un seul choix")}</p>
+      {q.subtitle && <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: "0 0 14px" }}>{t(q.subtitle)}</p>}
+      <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "0 0 10px" }}>{q.multi ? t("Plusieurs choix possibles") : t("Un seul choix")}</p>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {q.options.map((o) => {
@@ -88,7 +88,7 @@ export default function AppSetupWizard({ role, initialAnswers, doneHref }: { rol
               </span>
               <span style={{ minWidth: 0 }}>
                 <span style={{ display: "block", fontSize: 14, fontWeight: 700, color: "var(--ep-ink)" }}>{t(o.label)}</span>
-                {o.hint && <span style={{ display: "block", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)", marginTop: 2 }}>{t(o.hint)}</span>}
+                {o.hint && <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)", marginTop: 2 }}>{t(o.hint)}</span>}
               </span>
             </button>
           );

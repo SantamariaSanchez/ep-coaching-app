@@ -32,7 +32,7 @@ export default function SalesCallScripts() {
               flexShrink: 0, whiteSpace: "nowrap", fontSize: 12, fontWeight: 800, padding: "7px 12px", borderRadius: 999, cursor: "pointer",
               border: c.id === cat?.id ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.12)",
               background: c.id === cat?.id ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent",
-              color: c.id === cat?.id ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.55)",
+              color: c.id === cat?.id ? "var(--ep-ink)" : "var(--ep-muted)",
             }}
           >
             {c.label}
@@ -53,7 +53,7 @@ export default function SalesCallScripts() {
             }}
           >
             <span style={{ flex: 1, fontSize: 13, lineHeight: 1.45 }}>{q.text}</span>
-            {copied === q.text ? <Check size={14} style={{ color: "var(--ep-ok)", flexShrink: 0 }} /> : <Copy size={13} style={{ color: "rgba(var(--ep-ink-rgb),0.3)", flexShrink: 0 }} />}
+            {copied === q.text ? <Check size={14} style={{ color: "var(--ep-ok)", flexShrink: 0 }} /> : <Copy size={13} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />}
           </button>
         ))}
       </div>

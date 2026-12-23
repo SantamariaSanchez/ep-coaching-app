@@ -32,7 +32,7 @@ const input: React.CSSProperties = {
   color: "var(--ep-ink)",
   outline: "none",
 };
-const lbl: React.CSSProperties = { display: "block", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.45)", marginBottom: 4 };
+const lbl: React.CSSProperties = { display: "block", fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 4 };
 const primary: React.CSSProperties = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "11px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 900, letterSpacing: "0.04em", textTransform: "uppercase", cursor: "pointer" };
 const ghost: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 11px", borderRadius: 10, border: "1px solid rgba(var(--ep-line-rgb),0.45)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.75)", fontSize: 11.5, fontWeight: 800, cursor: "pointer" };
 
@@ -252,7 +252,7 @@ export function InviteStaffForm({ roles }: { roles: { pole: string; items: { key
       >
         {pending ? "..." : tr("Donner l'accès")}
       </button>
-      <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)", margin: "8px 0 0" }}>{tr("La recrue reçoit son lien de connexion et retrouve un espace adapté à son métier.")}</p>
+      <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "8px 0 0" }}>{tr("La recrue reçoit son lien de connexion et retrouve un espace adapté à son métier.")}</p>
       {note}
     </div>
   );

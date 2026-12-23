@@ -18,8 +18,8 @@ export function EngagementChip({ progress }: { progress: EngagementProgressData 
   return (
     <span
       style={{
-        fontSize: 9.5, fontWeight: 800, letterSpacing: "0.06em", padding: "2px 7px", borderRadius: 999,
-        color: "rgba(var(--ep-ink-rgb),0.35)", background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-ink-rgb),0.1)",
+        fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", padding: "2px 7px", borderRadius: 999,
+        color: "var(--ep-muted)", background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-ink-rgb),0.1)",
       }}
     >
       {t("Mois")} {progress.monthIndex} {t("sur")} {progress.months}
@@ -35,7 +35,7 @@ export default function EngagementProgressCard({ progress }: { progress: Engagem
         <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-strong)" }}>
           {t("Mois")} {progress.monthIndex} {t("sur")} {progress.months}
         </span>
-        <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)" }}>
+        <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>
           {t("Semaine")} {progress.weekIndex} {t("sur")} {progress.totalWeeks}
         </span>
       </div>

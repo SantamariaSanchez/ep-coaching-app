@@ -116,7 +116,7 @@ export default function PushDeliveryAlert() {
               : t("Un réglage d'une minute :")}
           </span>
         </span>
-        <ChevronDown size={16} className={`text-(--ep-ink)/50 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown size={16} className={`text-(--ep-muted) transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <div className="mt-2.5 pl-6 space-y-1.5 text-[12px] leading-relaxed text-(--ep-ink)/75">

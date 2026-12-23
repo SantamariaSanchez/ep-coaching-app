@@ -23,7 +23,7 @@ function formatDate(iso: string): string {
 function TriState({ value, onChange, labelYes, labelNo }: { value: boolean | null; onChange: (v: boolean | null) => void; labelYes: string; labelNo: string }) {
   const next = value === null ? true : value === true ? false : null;
   const text = value === null ? "···" : value ? labelYes : labelNo;
-  const color = value === null ? "rgba(var(--ep-ink-rgb),0.35)" : value ? "var(--ep-ok)" : "var(--ep-bad)";
+  const color = value === null ? "var(--ep-muted)" : value ? "var(--ep-ok)" : "var(--ep-bad)";
   return (
     <button
       type="button"
@@ -58,7 +58,7 @@ function CallDetails({ call, patch }: { call: SalesCall; patch: (p: CallPatch) =
   const [notes, setNotes] = useState(call.notes ?? "");
   const [transcript, setTranscript] = useState(call.transcript ?? "");
   const [info, setInfo] = useState<string | null>(null);
-  const labelCls = "text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1 block";
+  const labelCls = "text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1 block";
 
   function keepAsNote() {
     startTransition(async () => {
@@ -94,7 +94,7 @@ function CallDetails({ call, patch }: { call: SalesCall; patch: (p: CallPatch) =
           onChange={(e) => setRecording(e.target.value)}
           onBlur={() => patch({ recording_url: recording.trim() || null })}
         />
-        <label className="flex items-center gap-2 mt-2 text-[11px] text-(--ep-ink)/55 cursor-pointer">
+        <label className="flex items-center gap-2 mt-2 text-[11px] text-(--ep-muted) cursor-pointer">
           <input
             type="checkbox"
             checked={call.recording_consent === true}
@@ -141,11 +141,11 @@ function CallDetails({ call, patch }: { call: SalesCall; patch: (p: CallPatch) =
           type="button"
           onClick={keepAsNote}
           disabled={isPending || !questions.trim()}
-          className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) disabled:opacity-40"
+          className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) disabled:opacity-40"
         >
           <Lightbulb size={12} />{" "}{t("Garder ces questions dans mes notes")}
         </button>
-        {info && <span className="ml-3 text-[11px] text-(--ep-ink)/50">{info}</span>}
+        {info && <span className="ml-3 text-[11px] text-(--ep-muted)">{info}</span>}
       </div>
       <div style={{ gridColumn: "1 / -1" }}>
         <label className={labelCls}>{t("Notes")}</label>
@@ -178,7 +178,7 @@ function CallRow({ call }: { call: SalesCall }) {
     <div className="flex items-center gap-3 bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl px-4 py-3.5 flex-wrap" style={{ opacity: isPending ? 0.6 : 1 }}>
       <div className="flex-1 min-w-[140px]">
         <p className="text-sm font-bold text-(--ep-strong) truncate">{call.lead_name}</p>
-        <span className="text-[10px] text-(--ep-ink)/35">{formatDate(call.call_date)}</span>
+        <span className="text-[11px] text-(--ep-muted)">{formatDate(call.call_date)}</span>
       </div>
       <TriState value={call.show_up} onChange={(v) => patch({ show_up: v })} labelYes="Venu" labelNo="Absent" />
       <TriState value={call.closed} onChange={(v) => patch({ closed: v })} labelYes="Signé" labelNo="Perdu" />
@@ -197,14 +197,14 @@ function CallRow({ call }: { call: SalesCall }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={t("Détails de l'appel")}
-        style={{ color: "rgba(var(--ep-ink-rgb),0.4)", background: "none", border: "none", cursor: "pointer", padding: 4 }}
+        style={{ color: "var(--ep-muted)", background: "none", border: "none", cursor: "pointer", padding: 4 }}
       >
         <ChevronDown size={14} style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform .15s" }} />
       </button>
       <button
         type="button"
         onClick={() => startTransition(async () => { await safeAction(() => deleteSalesCall(call.id)); })}
-        style={{ color: "rgba(var(--ep-ink-rgb),0.25)", background: "none", border: "none", cursor: "pointer", padding: 4 }}
+        style={{ color: "var(--ep-muted)", background: "none", border: "none", cursor: "pointer", padding: 4 }}
         aria-label={t("Supprimer")}
       >
         <Trash2 size={14} />

@@ -49,7 +49,7 @@ export default function PerformanceHub({
   const [pending, startTransition] = useTransition();
 
   if (disciplines.length === 0) {
-    if (readOnly) return <p className="text-sm text-(--ep-ink)/50">{t("Aucune discipline suivie pour l'instant.")}</p>;
+    if (readOnly) return <p className="text-sm text-(--ep-muted)">{t("Aucune discipline suivie pour l'instant.")}</p>;
     return (
       <PracticePicker
         current={currentPractices}
@@ -89,13 +89,13 @@ export default function PerformanceHub({
         </div>
       )}
 
-      <p className="text-xs text-(--ep-ink)/55 leading-relaxed">{t(discipline.description)}</p>
+      <p className="text-xs text-(--ep-muted) leading-relaxed">{t(discipline.description)}</p>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl bg-(--ep-s1) border border-(--ep-line)/25 px-3 py-3">
             <p className="text-lg font-black text-(--ep-strong) leading-tight">{s.value}</p>
-            <p className="text-[10px] uppercase tracking-wider font-bold text-(--ep-ink)/40 mt-1">{t(s.label)}</p>
+            <p className="text-[11px] uppercase tracking-wider font-bold text-(--ep-muted) mt-1">{t(s.label)}</p>
           </div>
         ))}
       </div>
@@ -109,12 +109,12 @@ export default function PerformanceHub({
 
       {records.length > 0 && (
         <section className="rounded-xl bg-(--ep-s1) border border-(--ep-line)/25 p-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-2 flex items-center gap-1.5"><Trophy size={12} className="text-amber-400" />{" "}{t("Records")}</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2 flex items-center gap-1.5"><Trophy size={12} className="text-amber-400" />{" "}{t("Records")}</p>
           <ul className="grid sm:grid-cols-2 gap-x-4 gap-y-1.5">
             {records.map((r) => (
               <li key={r.key} className="flex items-baseline justify-between gap-2 text-sm">
                 <span className="text-(--ep-ink)/70 truncate">{t(r.label)}</span>
-                <span className="font-bold text-(--ep-strong) whitespace-nowrap">{r.display} <span className="text-[10px] font-normal text-(--ep-ink)/35">{frDate(r.date)}</span></span>
+                <span className="font-bold text-(--ep-strong) whitespace-nowrap">{r.display} <span className="text-[11px] font-normal text-(--ep-muted)">{frDate(r.date)}</span></span>
               </li>
             ))}
           </ul>
@@ -123,7 +123,7 @@ export default function PerformanceHub({
 
       {logbook && discipline.key === "force" && (logbook.lifts.length > 0 || logbook.total != null) && (
         <section className="rounded-xl bg-(--ep-s1) border border-(--ep-line)/25 p-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-2">{t("Depuis ton logbook")}</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Depuis ton logbook")}</p>
           <ul className="grid sm:grid-cols-2 gap-x-4 gap-y-1.5">
             {logbook.lifts.map((l) => (
               <li key={l.lift} className="flex items-baseline justify-between gap-2 text-sm">
@@ -143,7 +143,7 @@ export default function PerformanceHub({
 
       {logbook && discipline.key === "calisthenics" && (logbook.skills.length > 0 || logbook.maxReps.length > 0) && (
         <section className="rounded-xl bg-(--ep-s1) border border-(--ep-line)/25 p-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-2">{t("Depuis ton logbook")}</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Depuis ton logbook")}</p>
           <ul className="grid sm:grid-cols-2 gap-x-4 gap-y-1.5">
             {logbook.skills.map((s) => (
               <li key={s.key} className="flex items-baseline justify-between gap-2 text-sm">
@@ -162,26 +162,26 @@ export default function PerformanceHub({
       )}
 
       <section>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-2">{t("Historique")}</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Historique")}</p>
         {list.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-(--ep-line)/30 py-8 text-center text-xs text-(--ep-ink)/40">{readOnly ? t("Rien de noté pour l'instant.") : t("Ta première saisie apparaîtra ici.")}</div>
+          <div className="rounded-xl border border-dashed border-(--ep-line)/30 py-8 text-center text-xs text-(--ep-muted)">{readOnly ? t("Rien de noté pour l'instant.") : t("Ta première saisie apparaîtra ici.")}</div>
         ) : (
           <ul className="rounded-xl bg-(--ep-s1) border border-(--ep-line)/20 divide-y divide-(--ep-line)/15">
             {list.slice(0, 60).map((e) => {
               const kind = discipline.kinds.find((k) => k.key === e.kind);
               return (
                 <li key={e.id} className="flex items-center gap-3 px-3 py-2.5">
-                  <div className="w-12 shrink-0 text-[11px] font-bold text-(--ep-ink)/45">{frDate(e.performed_on)}</div>
+                  <div className="w-12 shrink-0 text-[11px] font-bold text-(--ep-muted)">{frDate(e.performed_on)}</div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[10px] uppercase tracking-wider font-bold text-(--ep-accent)/80">{kind?.label ?? e.kind}</p>
+                    <p className="text-[11px] uppercase tracking-wider font-bold text-(--ep-accent)/80">{kind?.label ?? e.kind}</p>
                     <p className="text-sm text-(--ep-strong)">{kind?.summary(e.data) ?? ""}</p>
-                    {e.data.notes ? <p className="text-[11px] text-(--ep-ink)/45 mt-0.5">{String(e.data.notes)}</p> : null}
+                    {e.data.notes ? <p className="text-[11px] text-(--ep-muted) mt-0.5">{String(e.data.notes)}</p> : null}
                   </div>
                   {!readOnly && (
                     <button
                       aria-label={t("Supprimer cette saisie")}
                       onClick={() => startTransition(async () => { const r = await safeAction(() => deletePerformanceEntryAction(e.id)); if (r.error) setError(r.error); else router.refresh(); })}
-                      className="w-10 h-10 flex items-center justify-center text-(--ep-ink)/30 hover:text-red-400"
+                      className="w-10 h-10 flex items-center justify-center text-(--ep-muted) hover:text-red-400"
                     >
                       <Trash2 size={15} />
                     </button>
@@ -193,7 +193,7 @@ export default function PerformanceHub({
         )}
       </section>
 
-      {discipline.tip && <p className="text-[11px] text-(--ep-ink)/45 leading-relaxed border-l-2 border-(--ep-accent)/60 pl-3">{t(discipline.tip)}</p>}
+      {discipline.tip && <p className="text-[11px] text-(--ep-muted) leading-relaxed border-l-2 border-(--ep-accent)/60 pl-3">{t(discipline.tip)}</p>}
 
       {adding && (
         <EntrySheet
@@ -243,7 +243,7 @@ function PracticePicker({ current, onSave, pending, error }: { current: string[]
               className={`text-left rounded-xl border p-3 min-h-[64px] ${on ? "border-(--ep-accent) bg-(--ep-accent)/15" : "border-(--ep-line)/35 bg-(--ep-s1)"}`}
             >
               <p className="text-sm font-bold text-(--ep-strong)">{t(d.label)}</p>
-              <p className="text-[11px] text-(--ep-ink)/50 leading-snug mt-0.5">{t(d.description)}</p>
+              <p className="text-[11px] text-(--ep-muted) leading-snug mt-0.5">{t(d.description)}</p>
             </button>
           );
         })}
@@ -308,7 +308,7 @@ function FieldInput({ field, value, onChange }: { field: FieldDef; value: string
     <span className="text-xs font-bold text-(--ep-ink)/70">
       {t(field.label)}
       {field.unit ? ` (${field.unit})` : ""}
-      {field.required ? "" : <span className="font-normal text-(--ep-ink)/35">{" "}{t("· facultatif")}</span>}
+      {field.required ? "" : <span className="font-normal text-(--ep-muted)">{" "}{t("· facultatif")}</span>}
     </span>
   );
   if (field.type === "select") {
@@ -322,7 +322,7 @@ function FieldInput({ field, value, onChange }: { field: FieldDef; value: string
             </button>
           ))}
         </div>
-        {field.hint && <span className="block mt-1 text-[10px] text-(--ep-ink)/40">{t(field.hint)}</span>}
+        {field.hint && <span className="block mt-1 text-[11px] text-(--ep-muted)">{t(field.hint)}</span>}
       </div>
     );
   }
@@ -339,7 +339,7 @@ function FieldInput({ field, value, onChange }: { field: FieldDef; value: string
             </button>
           ))}
         </div>
-        {field.hint && <span className="block mt-1 text-[10px] text-(--ep-ink)/40">{t(field.hint)}</span>}
+        {field.hint && <span className="block mt-1 text-[11px] text-(--ep-muted)">{t(field.hint)}</span>}
       </div>
     );
   }
@@ -354,9 +354,9 @@ function FieldInput({ field, value, onChange }: { field: FieldDef; value: string
         placeholder={field.placeholder ?? (field.type === "duration" ? t("mm:ss ou h:mm:ss") : undefined)}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1 w-full h-11 rounded-xl bg-(--ep-s2) border border-(--ep-line)/40 px-3 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25"
+        className="mt-1 w-full h-11 rounded-xl bg-(--ep-s2) border border-(--ep-line)/40 px-3 text-sm text-(--ep-strong) placeholder:text-(--ep-muted)"
       />
-      {field.hint && <span className="block mt-1 text-[10px] text-(--ep-ink)/40">{t(field.hint)}</span>}
+      {field.hint && <span className="block mt-1 text-[11px] text-(--ep-muted)">{t(field.hint)}</span>}
     </label>
   );
 }

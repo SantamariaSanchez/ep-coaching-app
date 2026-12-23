@@ -46,7 +46,7 @@ export default function HighlightsStrip({ records }: { records: PersonalRecord[]
 
   return (
     <div className="mb-8">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-2.5 flex items-center gap-1.5">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2.5 flex items-center gap-1.5">
         <Trophy size={11} className="text-amber-400" /> Records récents
       </p>
       <div className="flex gap-2.5 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
@@ -58,12 +58,12 @@ export default function HighlightsStrip({ records }: { records: PersonalRecord[]
           >
             <p className="text-lg font-black text-(--ep-strong) leading-none">
               {r.weight_kg}
-              <span className="text-[11px] font-bold text-(--ep-ink)/40 ml-0.5">kg</span>
+              <span className="text-[11px] font-bold text-(--ep-muted) ml-0.5">kg</span>
             </p>
-            <p className="text-[10.5px] text-(--ep-ink)/55 font-semibold mt-1.5 leading-tight line-clamp-2">
+            <p className="text-[11px] text-(--ep-muted) font-semibold mt-1.5 leading-tight line-clamp-2">
               {r.exercise_name}
             </p>
-            <p className="text-[9px] text-(--ep-ink)/25 mt-1 uppercase tracking-wide">{fmtDate(r.achieved_at)}</p>
+            <p className="text-[11px] text-(--ep-muted) mt-1 uppercase tracking-wide">{fmtDate(r.achieved_at)}</p>
           </div>
         ))}
       </div>

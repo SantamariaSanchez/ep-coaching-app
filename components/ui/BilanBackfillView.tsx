@@ -52,7 +52,7 @@ export default function BilanBackfillView({
 
   return (
     <div>
-      <p className="text-[12px] text-(--ep-ink)/40 leading-relaxed mb-4">
+      <p className="text-[12px] text-(--ep-muted) leading-relaxed mb-4">
         {t("Un jour manqué ? Complète-le ici, jusqu'à")}{" "}{BILAN_BACKFILL_DAYS}{" "}{t("jours en arrière.")}
       </p>
       <div className="space-y-2">
@@ -75,18 +75,18 @@ export default function BilanBackfillView({
                 className="w-full flex items-center justify-between gap-3 px-4 py-3 cursor-pointer"
               >
                 <div className="flex items-center gap-2.5">
-                  <CalendarClock size={14} className="text-(--ep-ink)/30 flex-shrink-0" />
+                  <CalendarClock size={14} className="text-(--ep-muted) flex-shrink-0" />
                   <span className="text-[13px] font-bold text-(--ep-strong) capitalize">{fmtDate(date)}</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <span
-                    className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                    className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
                     style={
                       complete
                         ? { background: "rgba(var(--ep-ok-rgb),0.1)", color: "var(--ep-ok)" }
                         : partial
                         ? { background: "rgba(var(--ep-warn-rgb),0.1)", color: "var(--ep-warn)" }
-                        : { background: "rgba(var(--ep-ink-rgb),0.06)", color: "rgba(var(--ep-ink-rgb),0.35)" }
+                        : { background: "rgba(var(--ep-ink-rgb),0.06)", color: "var(--ep-muted)" }
                     }
                   >
                     {complete ? <Check size={10} /> : <CircleDashed size={10} />}
@@ -94,7 +94,7 @@ export default function BilanBackfillView({
                   </span>
                   <ChevronDown
                     size={15}
-                    className="text-(--ep-ink)/30 transition-transform flex-shrink-0"
+                    className="text-(--ep-muted) transition-transform flex-shrink-0"
                     style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0deg)" }}
                   />
                 </div>
@@ -112,7 +112,7 @@ export default function BilanBackfillView({
       {!showAll && visibleDays < BILAN_BACKFILL_DAYS && (
         <button
           onClick={() => setShowAll(true)}
-          className="mt-3 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30 hover:text-(--ep-ink)/60 transition-colors"
+          className="mt-3 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
         >
           {t("Voir les")}{" "}{BILAN_BACKFILL_DAYS}{" "}{t("derniers jours")}
         </button>

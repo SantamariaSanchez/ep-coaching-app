@@ -16,7 +16,7 @@ function LightChip({ light, label }: { light: TrafficLight; label: string }) {
   const m = LIGHT_META[light];
   return (
     <span
-      className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full flex-shrink-0"
+      className="text-[11px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full flex-shrink-0"
       style={{ color: m.color, background: m.bg, border: `1px solid ${m.border}` }}
     >
       {label}
@@ -52,8 +52,8 @@ export default async function CoachPrioritairesPage() {
 
       {flagged.length === 0 && quiet.length === 0 && onTrack.length === 0 ? (
         <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-16 text-center">
-          <CheckCircle2 size={22} className="text-green-400/40 mx-auto mb-3" strokeWidth={1.5} />
-          <p className="text-sm text-(--ep-ink)/35">{t("Rien à signaler. Tous tes clients actifs sont suivis.")}</p>
+          <CheckCircle2 size={22} className="text-green-400 mx-auto mb-3" strokeWidth={1.5} />
+          <p className="text-sm text-(--ep-muted)">{t("Rien à signaler. Tous tes clients actifs sont suivis.")}</p>
         </div>
       ) : (
         <>
@@ -61,10 +61,10 @@ export default async function CoachPrioritairesPage() {
             <section className="mb-10">
               <div className="flex items-center gap-2 mb-4">
                 <AlertTriangle size={13} className="text-red-400" />
-                <h2 className="text-xs font-black uppercase tracking-widest text-red-400/80">
+                <h2 className="text-xs font-black uppercase tracking-widest text-red-400">
                   {t("Signal explicite")}
                 </h2>
-                <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/25">
+                <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/25">
                   {flagged.length}
                 </span>
               </div>
@@ -78,7 +78,7 @@ export default async function CoachPrioritairesPage() {
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <p className="text-sm font-black text-(--ep-strong) flex-1 min-w-0 truncate">{c.clientName ?? t("Client")}</p>
                       <LightChip light={c.light} label={t(TRAFFIC_LIGHT_LABEL[c.light])} />
-                      <ChevronRight size={14} className="text-(--ep-ink)/25 flex-shrink-0" />
+                      <ChevronRight size={14} className="text-(--ep-muted) flex-shrink-0" />
                     </div>
                     <p className="text-[11px] font-semibold text-(--ep-ink)/70 mb-2">{t(TRAFFIC_LIGHT_QUESTION[c.light])}</p>
                     <div className="flex flex-col gap-1.5">
@@ -88,7 +88,7 @@ export default async function CoachPrioritairesPage() {
                         return (
                           <div key={i} className="flex items-start gap-2">
                             <Icon size={11} style={{ color: meta.color, flexShrink: 0, marginTop: 2 }} />
-                            <p className="text-[11px] text-(--ep-ink)/55 leading-snug">{a.label}</p>
+                            <p className="text-[11px] text-(--ep-muted) leading-snug">{a.label}</p>
                           </div>
                         );
                       })}
@@ -102,15 +102,15 @@ export default async function CoachPrioritairesPage() {
           {quiet.length > 0 && (
             <section>
               <div className="flex items-center gap-2 mb-4">
-                <Clock3 size={13} className="text-(--ep-ink)/40" />
-                <h2 className="text-xs font-black uppercase tracking-widest text-(--ep-ink)/45">
+                <Clock3 size={13} className="text-(--ep-muted)" />
+                <h2 className="text-xs font-black uppercase tracking-widest text-(--ep-muted)">
                   {t("Silencieux, sans signal")}
                 </h2>
-                <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-(--ep-ink)/10 text-(--ep-ink)/50 border border-(--ep-ink)/15">
+                <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-(--ep-ink)/10 text-(--ep-muted) border border-(--ep-ink)/15">
                   {quiet.length}
                 </span>
               </div>
-              <p className="text-[11px] text-(--ep-ink)/35 mb-3 leading-relaxed">
+              <p className="text-[11px] text-(--ep-muted) mb-3 leading-relaxed">
                 {t("Aucune alerte, mais pas d'appel live depuis 30 jours ou plus. Rien ne clignote, ça ne veut pas dire qu'il n'y a rien à faire.")}
               </p>
               <div className="space-y-2">
@@ -121,7 +121,7 @@ export default async function CoachPrioritairesPage() {
                     className="flex items-center justify-between gap-2 bg-(--ep-s1) border border-(--ep-line)/15 hover:border-(--ep-line)/30 rounded-xl px-4 py-3 transition-colors"
                   >
                     <p className="text-xs font-bold text-(--ep-strong)">{c.clientName ?? t("Client")}</p>
-                    <span className="text-[10px] text-(--ep-ink)/35 flex-shrink-0">
+                    <span className="text-[11px] text-(--ep-muted) flex-shrink-0">
                       {c.lastContactDays == null ? t("Jamais eu d'appel") : `Depuis ${c.lastContactDays} jours`}
                     </span>
                   </Link>
@@ -139,7 +139,7 @@ export default async function CoachPrioritairesPage() {
                 </h2>
                 <LightChip light="vert" label={String(onTrack.length)} />
               </div>
-              <p className="text-[11px] text-(--ep-ink)/45 mb-3 leading-relaxed">
+              <p className="text-[11px] text-(--ep-muted) mb-3 leading-relaxed">
                 {t(TRAFFIC_LIGHT_QUESTION.vert)}
               </p>
               <div className="flex flex-wrap gap-2">

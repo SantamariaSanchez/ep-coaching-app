@@ -164,13 +164,13 @@ export default async function ClientNutritionPage() {
             <details className="group rounded-2xl border border-(--ep-ink)/8 bg-(--ep-s1)">
               <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer min-h-[52px] px-3.5 flex items-center gap-2.5">
                 <span className="flex-1 min-w-0">
-                  <span className="block text-xs font-medium text-(--ep-ink)/50">{t("Mes besoins")}</span>
+                  <span className="block text-xs font-medium text-(--ep-muted)">{t("Mes besoins")}</span>
                   <span className="block text-[13px] font-bold text-(--ep-strong) truncate">
                     {nutritionProfile.calories_target ? `${nutritionProfile.calories_target} kcal · P ${nutritionProfile.proteins_target ?? 0} g · G ${nutritionProfile.carbs_target ?? 0} g · L ${nutritionProfile.fats_target ?? 0} g` : t("Calculateur calorique")}
                   </span>
                 </span>
                 <span className="text-[13px] font-semibold text-(--ep-accent-hi2) whitespace-nowrap">{t("Recalculer")}</span>
-                <ChevronDown size={16} className="text-(--ep-ink)/40 transition-transform group-open:rotate-180" />
+                <ChevronDown size={16} className="text-(--ep-muted) transition-transform group-open:rotate-180" />
               </summary>
               <div className="px-3.5 pb-4">{calculator}</div>
             </details>
@@ -269,7 +269,7 @@ function MaybeFold({ folded, label, children }: { folded: boolean; label: string
       <details className="group rounded-2xl border border-(--ep-ink)/8 bg-(--ep-s1)">
         <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer min-h-[52px] px-4 flex items-center gap-2.5 text-[15px] font-semibold text-(--ep-strong)">
           <span className="flex-1">{label}</span>
-          <ChevronDown size={16} className="text-(--ep-ink)/40 transition-transform group-open:rotate-180" />
+          <ChevronDown size={16} className="text-(--ep-muted) transition-transform group-open:rotate-180" />
         </summary>
         <div className="-mx-4 pb-4">{children}</div>
       </details>

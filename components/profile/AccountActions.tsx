@@ -91,19 +91,19 @@ export default function AccountActions({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-4">{t("Compte")}</p>
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">{t("Compte")}</p>
 
       <button
         onClick={resetPwd}
         className="flex items-center justify-between w-full py-3 border-b border-(--ep-line)/10"
       >
         <div className="flex items-center gap-2.5">
-          <Lock size={14} className="text-(--ep-ink)/40" />
+          <Lock size={14} className="text-(--ep-muted)" />
           <span className="text-sm text-(--ep-strong) font-medium">
             {resetSent ? t("Email envoyé !") : t("Changer mon mot de passe")}
           </span>
         </div>
-        <ChevronRight size={13} className="text-(--ep-ink)/20" />
+        <ChevronRight size={13} className="text-(--ep-muted)" />
       </button>
 
       {changingEmail ? (
@@ -115,14 +115,14 @@ export default function AccountActions({
           ) : (
             <>
               <div className="flex items-center gap-2.5 mb-2.5">
-                <Mail size={14} className="text-(--ep-ink)/40 flex-shrink-0" />
+                <Mail size={14} className="text-(--ep-muted) flex-shrink-0" />
                 <input
                   type="email"
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
                   placeholder={t("nouvelle.adresse@email.com")}
                   aria-label={t("Nouvelle adresse email")}
-                  className="flex-1 bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/20 focus:outline-none focus:border-(--ep-accent)/60"
+                  className="flex-1 bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60"
                 />
               </div>
               {emailChangeError && <p className="text-xs text-red-400 mb-2.5">{emailChangeError}</p>}
@@ -140,7 +140,7 @@ export default function AccountActions({
                     setEmailChangeError(null);
                     setNewEmail("");
                   }}
-                  className="px-3 text-xs text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors"
+                  className="px-3 text-xs text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
                 >
                   {t("Annuler")}
                 </button>
@@ -154,10 +154,10 @@ export default function AccountActions({
           className="flex items-center justify-between w-full py-3 border-b border-(--ep-line)/10"
         >
           <div className="flex items-center gap-2.5">
-            <Mail size={14} className="text-(--ep-ink)/40" />
+            <Mail size={14} className="text-(--ep-muted)" />
             <span className="text-sm text-(--ep-strong) font-medium">{t("Changer mon email")}</span>
           </div>
-          <ChevronRight size={13} className="text-(--ep-ink)/20" />
+          <ChevronRight size={13} className="text-(--ep-muted)" />
         </button>
       )}
 
@@ -168,10 +168,10 @@ export default function AccountActions({
         className="flex items-center justify-between w-full py-3 border-b border-(--ep-line)/10"
       >
         <div className="flex items-center gap-2.5">
-          <Download size={14} className="text-(--ep-ink)/40" />
+          <Download size={14} className="text-(--ep-muted)" />
           <span className="text-sm text-(--ep-strong) font-medium">{t("Exporter mes données")}</span>
         </div>
-        <ChevronRight size={13} className="text-(--ep-ink)/20" />
+        <ChevronRight size={13} className="text-(--ep-muted)" />
       </a>
 
       <button
@@ -187,7 +187,7 @@ export default function AccountActions({
       <button
         onClick={signOutEverywhere}
         disabled={signingOutEverywhere}
-        className="flex items-center justify-center gap-2 w-full mt-2 py-2.5 text-(--ep-ink)/25 hover:text-(--ep-accent) disabled:opacity-50 font-bold text-[11px] uppercase tracking-widest transition-colors"
+        className="flex items-center justify-center gap-2 w-full mt-2 py-2.5 text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 font-bold text-[11px] uppercase tracking-widest transition-colors"
       >
         <ShieldOff size={12} />
         {signingOutEverywhere ? t("Déconnexion…") : t("Se déconnecter partout")}
@@ -197,7 +197,7 @@ export default function AccountActions({
         <div className="mt-3 bg-red-500/5 border border-red-500/25 rounded-lg p-3.5">
           <div className="flex items-start gap-2 mb-3">
             <AlertTriangle size={14} className="text-red-400 flex-shrink-0 mt-0.5" />
-            <p className="text-xs text-red-300/90 leading-relaxed">
+            <p className="text-xs text-red-300 leading-relaxed">
               {t("Cette action est définitive : ton compte et ton accès seront supprimés, sans retour en arrière possible.")}
             </p>
           </div>
@@ -216,7 +216,7 @@ export default function AccountActions({
                 setDeleteError(null);
               }}
               disabled={deleting}
-              className="px-4 text-xs text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors"
+              className="px-4 text-xs text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
             >
               {t("Annuler")}
             </button>
@@ -225,7 +225,7 @@ export default function AccountActions({
       ) : (
         <button
           onClick={() => setConfirmingDelete(true)}
-          className="flex items-center justify-center gap-2 w-full mt-2 py-2.5 text-(--ep-ink)/25 hover:text-red-400 font-bold text-[11px] uppercase tracking-widest transition-colors"
+          className="flex items-center justify-center gap-2 w-full mt-2 py-2.5 text-(--ep-muted) hover:text-red-400 font-bold text-[11px] uppercase tracking-widest transition-colors"
         >
           <Trash2 size={12} />{" "}{t("Supprimer mon compte")}
         </button>

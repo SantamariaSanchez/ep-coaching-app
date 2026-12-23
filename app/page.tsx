@@ -227,9 +227,6 @@ export default async function HomePage() {
               <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--ghost lp-btn--lg">Réserver mon Audit Stratégique</a>
             </div>
             <p className="lp-hero-note animate-fade-up stagger-2">60 jours gratuits · sans carte bancaire · Audit Stratégique de 30 min, sans frais</p>
-            <p className="lp-already animate-fade-up stagger-2">
-              <Link href="/diagnostic">Tu sais pas ce qui te bloque ? Fais le diagnostic gratuit</Link>
-            </p>
             <div className="lp-hero-mobile animate-fade-up stagger-2">
               <GoogleAppleCta />
               <p className="lp-already">
@@ -239,6 +236,9 @@ export default async function HomePage() {
                 Déjà un compte ? <Link href="/auth/client?mode=login">Se connecter</Link>
               </p>
             </div>
+            <p className="lp-already animate-fade-up stagger-2">
+              <Link href="/diagnostic">Tu sais pas ce qui te bloque ? Fais le diagnostic gratuit</Link>
+            </p>
           </div>
         </section>
 

@@ -40,7 +40,7 @@ function OptionGrid<T extends string>({
             className={`text-left px-4 py-3.5 rounded-xl border text-sm font-bold transition-all ${
               active
                 ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)"
-                : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-ink)/55 hover:border-(--ep-line)/50"
+                : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
             }`}
           >
             {labels[opt]}
@@ -164,7 +164,7 @@ export default function ProgramCreatorWizard({
           {step === "goal" && (
             <div>
               <h2 className="text-xl font-black text-(--ep-strong) mb-1">{t("Ton objectif principal ?")}</h2>
-              <p className="text-xs text-(--ep-ink)/40 mb-5">{t("On calibre séries, reps et repos en fonction.")}</p>
+              <p className="text-xs text-(--ep-muted) mb-5">{t("On calibre séries, reps et repos en fonction.")}</p>
               <OptionGrid options={Object.keys(GOAL_LABELS) as Goal[]} labels={GOAL_LABELS} value={goal} onSelect={setGoal} />
             </div>
           )}
@@ -172,7 +172,7 @@ export default function ProgramCreatorWizard({
           {step === "level" && (
             <div>
               <h2 className="text-xl font-black text-(--ep-strong) mb-1">{t("Ton niveau ?")}</h2>
-              <p className="text-xs text-(--ep-ink)/40 mb-5">{t("Pour choisir des exercices adaptés à ta maîtrise technique.")}</p>
+              <p className="text-xs text-(--ep-muted) mb-5">{t("Pour choisir des exercices adaptés à ta maîtrise technique.")}</p>
               <OptionGrid options={Object.keys(LEVEL_LABELS) as Level[]} labels={LEVEL_LABELS} value={level} onSelect={setLevel} cols={1} />
             </div>
           )}
@@ -180,7 +180,7 @@ export default function ProgramCreatorWizard({
           {step === "days" && (
             <div>
               <h2 className="text-xl font-black text-(--ep-strong) mb-1">{t("Combien de jours par semaine ?")}</h2>
-              <p className="text-xs text-(--ep-ink)/40 mb-5">{t("On choisit le split (full body, haut/bas, push/pull/legs...) en fonction.")}</p>
+              <p className="text-xs text-(--ep-muted) mb-5">{t("On choisit le split (full body, haut/bas, push/pull/legs...) en fonction.")}</p>
               <div className="grid grid-cols-5 gap-2">
                 {DAYS_OPTIONS.map((d) => (
                   <button
@@ -189,7 +189,7 @@ export default function ProgramCreatorWizard({
                     className={`py-3.5 rounded-xl border text-sm font-black transition-all ${
                       daysPerWeek === d
                         ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)"
-                        : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-ink)/55 hover:border-(--ep-line)/50"
+                        : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
                     }`}
                   >
                     {d}j
@@ -202,7 +202,7 @@ export default function ProgramCreatorWizard({
           {step === "equipment" && (
             <div>
               <h2 className="text-xl font-black text-(--ep-strong) mb-1">{t("Quel matériel as-tu ?")}</h2>
-              <p className="text-xs text-(--ep-ink)/40 mb-5">{t("On ne te proposera que des exercices réalisables.")}</p>
+              <p className="text-xs text-(--ep-muted) mb-5">{t("On ne te proposera que des exercices réalisables.")}</p>
               <OptionGrid options={Object.keys(EQUIPMENT_PREF_LABELS) as EquipmentPref[]} labels={EQUIPMENT_PREF_LABELS} value={equipment} onSelect={setEquipment} cols={1} />
             </div>
           )}
@@ -210,7 +210,7 @@ export default function ProgramCreatorWizard({
           {step === "length" && (
             <div>
               <h2 className="text-xl font-black text-(--ep-strong) mb-1">{t("Durée de séance visée ?")}</h2>
-              <p className="text-xs text-(--ep-ink)/40 mb-5">{t("Détermine le nombre d'exercices par séance.")}</p>
+              <p className="text-xs text-(--ep-muted) mb-5">{t("Détermine le nombre d'exercices par séance.")}</p>
               <OptionGrid options={Object.keys(SESSION_LENGTH_LABELS) as SessionLength[]} labels={SESSION_LENGTH_LABELS} value={sessionLength} onSelect={setSessionLength} cols={1} />
             </div>
           )}
@@ -218,9 +218,9 @@ export default function ProgramCreatorWizard({
           {step === "priority" && (
             <div>
               <h2 className="text-xl font-black text-(--ep-strong) mb-1">
-                {t("Des zones à prioriser ?")}{" "}<span className="text-(--ep-ink)/30 font-normal text-sm">{t("(optionnel, max 3)")}</span>
+                {t("Des zones à prioriser ?")}{" "}<span className="text-(--ep-muted) font-normal text-sm">{t("(optionnel, max 3)")}</span>
               </h2>
-              <p className="text-xs text-(--ep-ink)/40 mb-5">{t("Elles recevront un exercice de plus à chaque séance où elles apparaissent.")}</p>
+              <p className="text-xs text-(--ep-muted) mb-5">{t("Elles recevront un exercice de plus à chaque séance où elles apparaissent.")}</p>
               <div className="flex flex-wrap gap-2">
                 {MUSCLE_GROUPS.map((g) => {
                   const active = priorityGroups.has(g);
@@ -231,7 +231,7 @@ export default function ProgramCreatorWizard({
                       className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-colors ${
                         active
                           ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
-                          : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-ink)/50 hover:border-(--ep-line)/50"
+                          : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
                       }`}
                     >
                       {g}
@@ -245,31 +245,31 @@ export default function ProgramCreatorWizard({
           {step === "result" && (
             <div>
               {!result ? (
-                <p className="text-sm text-(--ep-ink)/40 text-center py-10">{t("Erreur de génération, réessaie.")}</p>
+                <p className="text-sm text-(--ep-muted) text-center py-10">{t("Erreur de génération, réessaie.")}</p>
               ) : (
                 <div>
                   <div className="flex items-center gap-2 mb-4">
                     <Sparkles size={16} className="text-(--ep-accent)" />
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-accent)">
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent)">
                       {t("Ton programme sur mesure")}
                     </p>
                   </div>
                   <h2 className="text-2xl font-black text-(--ep-strong) mb-1">{result.name}</h2>
-                  <p className="text-xs text-(--ep-ink)/40 mb-5">
+                  <p className="text-xs text-(--ep-muted) mb-5">
                     {result.days.length}{" "}{t("séance")}{result.days.length !== 1 ? "s" : ""} · {totalExercises}{" "}{t("exercice")}{totalExercises !== 1 ? "s" : ""}{" "}{t("au total")}
                   </p>
 
                   <div className="space-y-3 mb-5 max-h-80 overflow-y-auto pr-1">
                     {result.days.map((day, di) => (
                       <div key={di} className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-3.5">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) mb-2">
+                        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-2">
                           {day.day_label}
                         </p>
                         <div className="space-y-1.5">
                           {day.exercises.map((ex, ei) => (
                             <div key={ei} className="flex items-center justify-between gap-2">
                               <p className="text-xs text-(--ep-ink)/75 truncate">{ex.name}</p>
-                              <p className="text-[10px] text-(--ep-ink)/35 flex-shrink-0">
+                              <p className="text-[11px] text-(--ep-muted) flex-shrink-0">
                                 {ex.sets} × {ex.reps}
                               </p>
                             </div>
@@ -282,7 +282,7 @@ export default function ProgramCreatorWizard({
                   <div className="flex gap-2 flex-wrap">
                     <button
                       onClick={handleRestart}
-                      className="flex-1 text-xs font-bold uppercase tracking-widest text-(--ep-ink)/50 border border-(--ep-line)/25 hover:border-(--ep-line)/50 rounded-lg px-4 py-2.5"
+                      className="flex-1 text-xs font-bold uppercase tracking-widest text-(--ep-muted) border border-(--ep-line)/25 hover:border-(--ep-line)/50 rounded-lg px-4 py-2.5"
                     >
                       {t("Recommencer")}
                     </button>
@@ -306,7 +306,7 @@ export default function ProgramCreatorWizard({
                     <p className="text-[11px] text-red-400 font-semibold mt-2">⚠ {t(saveError)}</p>
                   )}
                   {saveStatus === "saved" && (
-                    <p className="text-[11px] text-(--ep-ink)/35 mt-2">
+                    <p className="text-[11px] text-(--ep-muted) mt-2">
                       {t("Remplace ton programme actif, visible dans l'onglet Programme.")}
                     </p>
                   )}
@@ -323,7 +323,7 @@ export default function ProgramCreatorWizard({
             <button
               onClick={() => go(stepIdx - 1, -1)}
               aria-label={t("Étape précédente")}
-              className="w-12 h-12 flex items-center justify-center rounded-xl border border-(--ep-line)/25 text-(--ep-ink)/40 flex-shrink-0"
+              className="w-12 h-12 flex items-center justify-center rounded-xl border border-(--ep-line)/25 text-(--ep-muted) flex-shrink-0"
             >
               <ArrowLeft size={16} />
             </button>

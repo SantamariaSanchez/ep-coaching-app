@@ -112,7 +112,7 @@ function DayPills({
               borderRadius: 8,
               border: `1px solid ${active ? "var(--ep-accent)" : "rgba(var(--ep-accent-rgb),0.15)"}`,
               background: active ? "rgba(var(--ep-accent-rgb),0.15)" : "rgba(var(--ep-shade-rgb),0.3)",
-              color: active ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.3)",
+              color: active ? "var(--ep-accent)" : "var(--ep-muted)",
               fontWeight: 700,
               fontSize: 11,
               cursor: "pointer",
@@ -175,7 +175,7 @@ function ReminderForm({
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {/* Label */}
         <div>
-          <label style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", display: "block", marginBottom: 8 }}>
+          <label style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", display: "block", marginBottom: 8 }}>
             {t("Nom du rappel")}
           </label>
           <input
@@ -188,7 +188,7 @@ function ReminderForm({
 
         {/* Time */}
         <div>
-          <label style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", display: "block", marginBottom: 8 }}>
+          <label style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", display: "block", marginBottom: 8 }}>
             {t("Heure")}
           </label>
           <input aria-label={t("Heure")}
@@ -201,7 +201,7 @@ function ReminderForm({
 
         {/* Days */}
         <div>
-          <label style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", display: "block", marginBottom: 8 }}>
+          <label style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", display: "block", marginBottom: 8 }}>
             {t("Jours")}
           </label>
           <DayPills selected={days} onChange={setDays} />
@@ -278,7 +278,7 @@ function ReminderCard({
         }}>
           {reminder.is_active
             ? <Bell size={17} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
-            : <BellOff size={17} style={{ color: "rgba(var(--ep-ink-rgb),0.2)" }} strokeWidth={1.8} />
+            : <BellOff size={17} style={{ color: "var(--ep-muted)" }} strokeWidth={1.8} />
           }
         </div>
 
@@ -308,8 +308,8 @@ function ReminderCard({
                     width: 22, height: 22,
                     borderRadius: 5,
                     background: active ? "rgba(var(--ep-accent-rgb),0.15)" : "rgba(var(--ep-ink-rgb),0.04)",
-                    color: active ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.2)",
-                    fontSize: 9, fontWeight: 700,
+                    color: active ? "var(--ep-accent)" : "var(--ep-muted)",
+                    fontSize: 11, fontWeight: 700,
                     display: "flex", alignItems: "center", justifyContent: "center",
                   }}>
                     {DAY_LABELS[day]}
@@ -337,7 +337,7 @@ function ReminderCard({
               transition: "background 0.15s, border-color 0.15s, transform 0.12s var(--ep-ease-out)",
             }}
           >
-            <Check size={14} style={{ color: reminder.is_active ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.2)" }} strokeWidth={2.5} />
+            <Check size={14} style={{ color: reminder.is_active ? "var(--ep-ok)" : "var(--ep-muted)" }} strokeWidth={2.5} />
           </button>
 
           {/* Delete */}
@@ -367,7 +367,7 @@ function ReminderCard({
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}
             >
-              <Trash2 size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.25)" }} strokeWidth={1.8} />
+              <Trash2 size={14} style={{ color: "var(--ep-muted)" }} strokeWidth={1.8} />
             </button>
           )}
         </div>
@@ -514,7 +514,7 @@ export default function RemindersView() {
             <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-warn)", margin: "0 0 2px" }}>
               {t("Active les notifications")}
             </p>
-            <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>
+            <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: 0 }}>
               {t("Pour recevoir tes rappels sur ton téléphone.")}
             </p>
           </div>
@@ -582,7 +582,7 @@ export default function RemindersView() {
       ) : !showForm ? (
         /* Suggestions */
         <div>
-          <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.25)", margin: "0 0 12px" }}>
+          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 12px" }}>
             {t("Rappels recommandés")}
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -609,7 +609,7 @@ export default function RemindersView() {
                 <span style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-ink)" }}>{s.label}</span>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span style={{ fontSize: 13, fontWeight: 800, color: "var(--ep-accent)" }}>{s.time}</span>
-                  <Plus size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.25)" }} />
+                  <Plus size={14} style={{ color: "var(--ep-muted)" }} />
                 </div>
               </button>
             ))}

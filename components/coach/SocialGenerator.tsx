@@ -10,7 +10,7 @@ import { fetchGuidesForGenerator } from "@/app/dashboard/coach/studio/actions";
 import { CONTENT_FORMATS, formatPromptBlock, getContentFormat } from "@/lib/content-formats";
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60";
 
 // Élargi le 2026-09-16 (retour direct : "je veux être une référence pour
 // tout sujet dans ma niche... media... systeme pour le faire pour X,
@@ -210,7 +210,7 @@ export default function SocialGenerator({ active }: { active: boolean }) {
 
   if (guides === null) {
     return (
-      <div className="flex items-center gap-2 text-[12px] text-(--ep-ink)/40">
+      <div className="flex items-center gap-2 text-[12px] text-(--ep-muted)">
         <div className="w-3.5 h-3.5 border-2 border-(--ep-accent)/40 border-t-(--ep-accent) rounded-full animate-spin" />
         {t("Chargement des guides...")}
       </div>
@@ -219,7 +219,7 @@ export default function SocialGenerator({ active }: { active: boolean }) {
 
   if (guides.length === 0) {
     return (
-      <p className="text-[12px] text-(--ep-ink)/35 italic">
+      <p className="text-[12px] text-(--ep-muted) italic">
         {t("Aucun guide publié pour l'instant, reviens ici une fois un premier guide en ligne dans Ressources.")}
       </p>
     );
@@ -246,7 +246,7 @@ export default function SocialGenerator({ active }: { active: boolean }) {
           />
         </div>
         {kw && (
-          <p className="text-[11.5px] font-bold" style={{ color: selected ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.4)" }}>
+          <p className="text-[11.5px] font-bold" style={{ color: selected ? "var(--ep-ok)" : "var(--ep-muted)" }}>
             {selected ? selected.title : t("Aucun guide avec ce mot-clé")}
           </p>
         )}
@@ -260,11 +260,11 @@ export default function SocialGenerator({ active }: { active: boolean }) {
                   type="button"
                   onClick={() => togglePlatform(p.id)}
                   aria-pressed={active}
-                  className="text-[10.5px] font-bold px-2.5 py-1.5 rounded-full transition-colors"
+                  className="text-[11px] font-bold px-2.5 py-1.5 rounded-full transition-colors"
                   style={{
                     border: active ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
                     background: active ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-shade-rgb),0.25)",
-                    color: active ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.5)",
+                    color: active ? "var(--ep-ink)" : "var(--ep-muted)",
                   }}
                 >
                   {p.label}
@@ -273,7 +273,7 @@ export default function SocialGenerator({ active }: { active: boolean }) {
             })}
           </div>
           <div className="flex flex-wrap items-center gap-2 mt-2.5">
-            <label className="text-[10.5px] font-bold text-(--ep-ink)/50" htmlFor="generator-script-format">
+            <label className="text-[11px] font-bold text-(--ep-muted)" htmlFor="generator-script-format">
               {t("Script vidéo")}
             </label>
             <Select
@@ -296,7 +296,7 @@ export default function SocialGenerator({ active }: { active: boolean }) {
         onClick={copy}
         disabled={!selected}
         className="w-full inline-flex items-center justify-center gap-2 rounded-xl font-extrabold text-sm"
-        style={{ minHeight: 48, border: "none", cursor: selected ? "pointer" : "default", background: selected ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.07)", color: selected ? "var(--ep-strong)" : "rgba(var(--ep-ink-rgb),0.35)" }}
+        style={{ minHeight: 48, border: "none", cursor: selected ? "pointer" : "default", background: selected ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.07)", color: selected ? "var(--ep-on-accent)" : "var(--ep-muted)" }}
       >
         {copied ? <Check size={16} /> : <Copy size={16} />}
         {copied ? t("Copié") : t("Copier le prompt")}

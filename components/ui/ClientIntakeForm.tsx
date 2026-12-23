@@ -9,11 +9,11 @@ import { ALLERGEN_LABELS, DIET_LABELS, type Allergen, type Diet } from "@/lib/re
 
 const inputClass =
   "w-full bg-(--ep-s2) border border-(--ep-line)/30 focus:border-(--ep-accent)/60 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder-(--ep-ink)/20 outline-none transition-colors";
-const labelClass = "block text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5";
+const labelClass = "block text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5";
 
 function Section({ title }: { title: string }) {
   return (
-    <p className="text-[10px] font-black uppercase tracking-widest text-(--ep-accent) mt-8 mb-4 first:mt-0 border-b border-(--ep-line)/15 pb-2">
+    <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-accent) mt-8 mb-4 first:mt-0 border-b border-(--ep-line)/15 pb-2">
       {title}
     </p>
   );
@@ -177,7 +177,7 @@ export default function ClientIntakeForm({
 
   return (
     <div className="space-y-1">
-      <p className="text-xs text-(--ep-ink)/40 leading-relaxed mb-2">
+      <p className="text-xs text-(--ep-muted) leading-relaxed mb-2">
         {t("Les infos de ton questionnaire, à remplir une seule fois. Elles servent ensuite partout dans l'appli.")}
       </p>
 
@@ -231,11 +231,11 @@ export default function ClientIntakeForm({
         <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4 mb-4">
           <div className="flex items-center gap-2 mb-2">
             <Target size={13} className="text-(--ep-accent)" />
-            <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-strong)">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-strong)">
               {t("Objectif de pas imposé au client")}
             </p>
           </div>
-          <p className="text-[11px] text-(--ep-ink)/40 mb-3 leading-relaxed">
+          <p className="text-[11px] text-(--ep-muted) mb-3 leading-relaxed">
             {t("Ce chiffre est celui affiché dans l'app du client, dans \"Steps\". Le client ne peut plus le modifier lui-même. C'est toi, le coach, qui le règles ici.")}
           </p>
           <div className="flex items-center gap-2">
@@ -247,12 +247,12 @@ export default function ClientIntakeForm({
               aria-label={t("Objectif de pas quotidien")}
               className={`${inputClass} w-32`}
             />
-            <span className="text-[10px] text-(--ep-ink)/30">{t("pas / jour")}</span>
+            <span className="text-[11px] text-(--ep-muted)">{t("pas / jour")}</span>
             <button
               type="button"
               onClick={handleSaveGoal}
               disabled={goalSaving}
-              className="ml-auto bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[10px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg transition-colors"
+              className="ml-auto bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg transition-colors"
             >
               {goalSaving ? "…" : goalSaved ? t("✓ Enregistré") : t("Enregistrer")}
             </button>
@@ -351,7 +351,7 @@ export default function ClientIntakeForm({
               className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
                 form.diet_type === d
                   ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
-                  : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/50 hover:border-(--ep-line)/50"
+                  : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
               }`}
             >
               {DIET_LABELS[d]}
@@ -370,7 +370,7 @@ export default function ClientIntakeForm({
               className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
                 form.allergens.includes(a)
                   ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
-                  : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/50 hover:border-(--ep-line)/50"
+                  : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
               }`}
             >
               {ALLERGEN_LABELS[a]}

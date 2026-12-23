@@ -70,7 +70,7 @@ export default function AppFeedbackCard() {
         <MessageSquareHeart size={15} style={{ color: "var(--ep-accent)" }} />
         <p style={{ margin: 0, flex: 1, fontSize: 13.5, fontWeight: 900, color: "var(--ep-ink)" }}>{done ? t("Merci, c'est bien reçu") : t("Ton avis en 20 secondes ?")}</p>
         {!done && (
-          <button type="button" onClick={later} aria-label={t("Plus tard")} style={{ width: 32, height: 32, borderRadius: 8, border: "none", background: "none", color: "rgba(var(--ep-ink-rgb),0.45)", cursor: "pointer" }}>
+          <button type="button" onClick={later} aria-label={t("Plus tard")} style={{ width: 32, height: 32, borderRadius: 8, border: "none", background: "none", color: "var(--ep-muted)", cursor: "pointer" }}>
             <X size={15} />
           </button>
         )}
@@ -109,7 +109,7 @@ export default function AppFeedbackCard() {
               rows={2}
               style={{ marginTop: 6, width: "100%", borderRadius: 10, padding: "8px 10px", fontSize: 13, border: "1px solid rgba(var(--ep-ink-rgb),0.15)", background: "rgba(var(--ep-shade-rgb),0.25)", color: "var(--ep-ink)" }}
             />
-            <span style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.4)" }}>{t("Pas d'information de santé ici : parle de l'appli.")}</span>
+            <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>{t("Pas d'information de santé ici : parle de l'appli.")}</span>
           </label>
 
           {error && <p style={{ margin: "8px 0 0", fontSize: 12, color: "#fca5a5" }}>{t(error)}</p>}

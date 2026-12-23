@@ -57,15 +57,15 @@ function ExerciseRow({ ex, index, tag, color, restShown }: { ex: Exercise; index
   return (
     <li className="flex items-baseline gap-2 py-1.5 first:pt-0.5 last:pb-0.5">
       <span
-        className="w-5 shrink-0 text-center text-[10px] font-black tabular-nums"
-        style={tag ? { color: color ?? undefined } : { color: "rgba(var(--ep-ink-rgb),0.45)" }}
+        className="w-5 shrink-0 text-center text-[11px] font-black tabular-nums"
+        style={tag ? { color: color ?? undefined } : { color: "var(--ep-muted)" }}
       >
         {tag ?? index}
       </span>
       <span className="min-w-0 flex-1 text-[13px] font-bold leading-snug text-(--ep-strong) break-words">{ex.name}</span>
       <span className="shrink-0 text-right text-[12px] leading-4 tabular-nums">
         <span className="font-black text-(--ep-ink)/90">{target ?? t("à définir")}</span>
-        {restShown && <span className="ml-1.5 text-(--ep-ink)/50">{restShown}</span>}
+        {restShown && <span className="ml-1.5 text-(--ep-muted)">{restShown}</span>}
       </span>
     </li>
   );
@@ -83,7 +83,7 @@ function ExerciseList({ day }: { day: ProgramDay }) {
           style={b.color ? { borderColor: b.color, background: withAlpha(b.color, "0d") } : undefined}
         >
           {b.label && (
-            <p className="flex items-center gap-1 text-[9.5px] font-black uppercase tracking-widest" style={{ color: b.color ?? undefined }}>
+            <p className="flex items-center gap-1 text-[11px] font-black uppercase tracking-widest" style={{ color: b.color ?? undefined }}>
               <Link2 size={11} aria-hidden /> {t(b.label)}
             </p>
           )}
@@ -230,7 +230,7 @@ function SessionCard({
       <div className="flex items-start justify-between gap-2">
         <h2 className="min-w-0 text-[22px] font-black uppercase tracking-tight leading-[1.05] text-(--ep-strong) break-words">{day.day_label}</h2>
         {status && (
-          <span className="mt-1 shrink-0 rounded-md px-1.5 py-0.5 text-[9.5px] font-black uppercase tracking-wide" style={{ color: status.color, background: `rgba(var(${status.rgb}),0.14)` }}>
+          <span className="mt-1 shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-black uppercase tracking-wide" style={{ color: status.color, background: `rgba(var(${status.rgb}),0.14)` }}>
             {status.label}
           </span>
         )}
@@ -267,12 +267,12 @@ function SessionCard({
           )}
         </p>
         <p className={factRow}>
-          <MapPin size={13} className={`shrink-0 ${gymLabel ? "text-(--ep-accent)" : "text-(--ep-ink)/40"}`} aria-hidden />
+          <MapPin size={13} className={`shrink-0 ${gymLabel ? "text-(--ep-accent)" : "text-(--ep-muted)"}`} aria-hidden />
           {gymLabel ? (
             <span className="min-w-0 truncate font-bold text-(--ep-ink)/90">{gymLabel}</span>
           ) : (
             <>
-              <span className="text-(--ep-ink)/55">{t("Pas de salle choisie.")}</span>
+              <span className="text-(--ep-muted)">{t("Pas de salle choisie.")}</span>
               <Link href={gymsHref} className="inline-flex items-center gap-1 -my-2 min-h-11 font-bold text-(--ep-accent)">
                 {t("Ajouter ma salle")} →
               </Link>
@@ -309,10 +309,10 @@ function SessionCard({
         </div>
       )}
       <details className="mt-2 border-t border-(--ep-line)/15 pt-1">
-        <summary className="cursor-pointer min-h-10 flex items-center text-[11px] font-black uppercase tracking-wider text-(--ep-ink)/50">
+        <summary className="cursor-pointer min-h-10 flex items-center text-[11px] font-black uppercase tracking-wider text-(--ep-muted)">
           {day.exercises.length} {day.exercises.length > 1 ? t("exos") : t("exo")}
         </summary>
-        {day.exercises.length === 0 ? <p className="text-[12px] italic text-(--ep-ink)/40">{t("Aucun exercice")}</p> : <ExerciseList day={day} />}
+        {day.exercises.length === 0 ? <p className="text-[12px] italic text-(--ep-muted)">{t("Aucun exercice")}</p> : <ExerciseList day={day} />}
       </details>
     </section>
   );
@@ -341,7 +341,7 @@ function WeekStrip({
   return (
     <div className="ep-card mb-3" style={{ padding: "10px 6px 8px" }}>
       <div className="flex items-center justify-between gap-2 px-1.5 mb-1.5">
-        <p className="text-[10px] font-black uppercase tracking-widest text-(--ep-ink)/50">{t("Cette semaine")}</p>
+        <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{t("Cette semaine")}</p>
         <div className="flex items-center gap-2">
           <div className="flex gap-0.5" aria-hidden>
             {Array.from({ length: total }).map((_, i) => (
@@ -372,7 +372,7 @@ function WeekStrip({
                   : "var(--ep-strong)";
           const content = (
             <>
-              <span className={`text-[9.5px] font-black ${isToday ? "text-(--ep-accent)" : "text-(--ep-ink)/45"}`}>{t(WEEKDAY_LETTER[wd])}</span>
+              <span className={`text-[11px] font-black ${isToday ? "text-(--ep-accent)" : "text-(--ep-muted)"}`}>{t(WEEKDAY_LETTER[wd])}</span>
               <span
                 className={`mt-0.5 w-6 h-6 rounded-full flex items-center justify-center text-[12.5px] font-black tabular-nums ${
                   isToday ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/75"
@@ -383,28 +383,28 @@ function WeekStrip({
               {first ? (
                 <>
                   <span
-                    className="mt-1 w-full px-px text-center text-[9px] font-black leading-[11px] tracking-[-0.02em] break-words line-clamp-2"
+                    className="mt-1 w-full px-px text-center text-[11px] font-black leading-[11px] tracking-[-0.02em] break-words line-clamp-2"
                     style={{ color: tone, textDecoration: first.missed ? "line-through" : undefined }}
                   >
                     {first.day.day_label}
                   </span>
-                  <span className="mt-auto pt-0.5 h-4 flex items-center justify-center text-[9.5px] font-bold tabular-nums leading-3">
+                  <span className="mt-auto pt-0.5 h-4 flex items-center justify-center text-[11px] font-bold tabular-nums leading-3">
                     {first.resume ? (
                       <span className="w-2 h-2 rounded-full bg-(--ep-warn) animate-pulse" aria-hidden />
                     ) : first.done ? (
                       <Check size={13} strokeWidth={3.25} className="text-(--ep-ok)" aria-hidden />
                     ) : first.missed ? (
-                      <span className="text-(--ep-ink)/35">{t("manquée")}</span>
+                      <span className="text-(--ep-muted)">{t("manquée")}</span>
                     ) : slot ? (
-                      <span className="text-(--ep-ink)/55">{shortHour(slot.start)}</span>
+                      <span className="text-(--ep-muted)">{shortHour(slot.start)}</span>
                     ) : (
-                      <span className="text-(--ep-ink)/30">·</span>
+                      <span className="text-(--ep-muted)">·</span>
                     )}
                   </span>
-                  {on.length > 1 && <span className="text-[9px] font-black text-(--ep-accent)">+{on.length - 1}</span>}
+                  {on.length > 1 && <span className="text-[11px] font-black text-(--ep-accent)">+{on.length - 1}</span>}
                 </>
               ) : (
-                <span className="mt-1 text-[9px] leading-3 text-(--ep-ink)/30">{t("repos")}</span>
+                <span className="mt-1 text-[11px] leading-3 text-(--ep-muted)">{t("repos")}</span>
               )}
             </>
           );
@@ -435,7 +435,7 @@ function WeekStrip({
       </div>
       {unplaced.length > 0 && (
         <div className="mt-1.5 px-1.5 flex flex-wrap items-center gap-1.5">
-          <span className="text-[10.5px] text-(--ep-ink)/50">{t("Sans jour fixe")} :</span>
+          <span className="text-[11px] text-(--ep-muted)">{t("Sans jour fixe")} :</span>
           {unplaced.map((i) => (
             <button
               key={i.day.id}
@@ -545,7 +545,7 @@ export default function ProgramWeekView({
     <div>
       {/* En-tête : programme, fréquence, avancée du bloc */}
       <div className="mb-3">
-        <p className="text-[12.5px] leading-snug text-(--ep-ink)/55">
+        <p className="text-[12.5px] leading-snug text-(--ep-muted)">
           <span className="font-bold text-(--ep-ink)/85">{program.name}</span>
           {` · ${program.days.length} ${program.days.length > 1 ? t("séances") : t("séance")} ${t("par semaine")}`}
         </p>
@@ -559,7 +559,7 @@ export default function ProgramWeekView({
             <button
               type="button"
               onClick={() => setSelectedId(featured.id)}
-              className="mb-1 -mt-1 min-h-9 inline-flex items-center gap-1 px-1 text-[11.5px] font-bold text-(--ep-ink)/55"
+              className="mb-1 -mt-1 min-h-9 inline-flex items-center gap-1 px-1 text-[11.5px] font-bold text-(--ep-muted)"
             >
               ← {featured.kind === "today" ? t("Revenir à la séance du jour") : t("Revenir à la prochaine séance")}
             </button>

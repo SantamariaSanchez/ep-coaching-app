@@ -125,10 +125,10 @@ function CopyButton({ text }: { text: string }) {
     <div className="flex flex-col items-end gap-1">
       <button
         onClick={handleCopy}
-        className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg transition-all ${
+        className={`flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg transition-all ${
           copied
             ? "bg-green-500/20 text-green-400 border border-green-500/30"
-            : "bg-(--ep-ink)/5 text-(--ep-ink)/40 hover:text-(--ep-ink)/70 hover:bg-(--ep-ink)/10 border border-(--ep-line)/20"
+            : "bg-(--ep-ink)/5 text-(--ep-muted) hover:text-(--ep-ink)/70 hover:bg-(--ep-ink)/10 border border-(--ep-line)/20"
         }`}
       >
         {copied ? (
@@ -144,7 +144,7 @@ function CopyButton({ text }: { text: string }) {
         )}
       </button>
       {copyFailed && (
-        <p role="alert" className="text-[10px] text-red-400">
+        <p role="alert" className="text-[11px] text-red-400">
           {t("Copie impossible ici, sélectionne le texte à la main.")}
         </p>
       )}
@@ -178,7 +178,7 @@ function TemplateCard({
           </div>
           <div>
             <p className="text-sm font-bold text-(--ep-strong)">{template.label}</p>
-            <p className="text-[10px] text-(--ep-ink)/35 uppercase tracking-widest mt-0.5 font-semibold">
+            <p className="text-[11px] text-(--ep-muted) uppercase tracking-widest mt-0.5 font-semibold">
               {template.subject}
             </p>
           </div>
@@ -188,7 +188,7 @@ function TemplateCard({
           height="14"
           viewBox="0 0 14 14"
           fill="none"
-          className={`flex-shrink-0 transition-transform text-(--ep-ink)/30 ${expanded ? "rotate-180" : ""}`}
+          className={`flex-shrink-0 transition-transform text-(--ep-muted) ${expanded ? "rotate-180" : ""}`}
         >
           <path
             d="M2.5 5L7 9.5L11.5 5"
@@ -212,7 +212,7 @@ function TemplateCard({
             {conversationHref && (
               <Link
                 href={conversationHref}
-                className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg bg-(--ep-accent)/15 text-(--ep-ink)/80 hover:text-(--ep-strong) hover:bg-(--ep-accent)/25 border border-(--ep-accent)/30 transition-colors"
+                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg bg-(--ep-accent)/15 text-(--ep-ink)/80 hover:text-(--ep-strong) hover:bg-(--ep-accent)/25 border border-(--ep-accent)/30 transition-colors"
               >
                 <Send size={11} />
                 {t("Ouvrir sa conversation")}

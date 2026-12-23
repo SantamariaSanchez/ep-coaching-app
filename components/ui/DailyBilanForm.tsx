@@ -15,9 +15,9 @@ export type BilanAction = (
 ) => Promise<{ error?: string; success?: boolean }>;
 
 const inp =
-  "w-full bg-[rgba(var(--ep-shade-rgb),0.4)] border border-[rgba(var(--ep-line-rgb),0.3)] rounded-lg px-3 py-2.5 text-sm text-(--ep-ink) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
-const lbl = "block text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5";
-const hint = "text-[10.5px] text-(--ep-ink)/30 mt-1.5 leading-snug";
+  "w-full bg-[rgba(var(--ep-shade-rgb),0.4)] border border-[rgba(var(--ep-line-rgb),0.3)] rounded-lg px-3 py-2.5 text-sm text-(--ep-ink) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+const lbl = "block text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5";
+const hint = "text-[11px] text-(--ep-muted) mt-1.5 leading-snug";
 
 function TriScale({ name, defaultValue }: { name: string; defaultValue?: string | null }) {
   const opts = [
@@ -35,7 +35,7 @@ function TriScale({ name, defaultValue }: { name: string; defaultValue?: string 
             height: 38, borderRadius: 8,
             border: "1px solid rgba(var(--ep-line-rgb),0.3)",
             fontSize: 11, fontWeight: 700, letterSpacing: "0.04em",
-            color: "rgba(var(--ep-ink-rgb),0.4)",
+            color: "var(--ep-muted)",
             cursor: "pointer",
             transition: "background 0.15s, border-color 0.15s, color 0.15s",
           }}
@@ -58,7 +58,7 @@ function FiveScale({ name, defaultValue, low, high }: { name: string; defaultVal
           <label key={v} style={{ flex: 1, cursor: "pointer" }}>
             <input type="radio" name={name} value={v} defaultChecked={defaultValue === v} className="sr-only peer" />
             <span
-              style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 38, borderRadius: 8, border: "1px solid rgba(var(--ep-line-rgb),0.3)", fontSize: 13, fontWeight: 800, color: "rgba(var(--ep-ink-rgb),0.45)", cursor: "pointer", transition: "background 0.15s, border-color 0.15s, color 0.15s" }}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 38, borderRadius: 8, border: "1px solid rgba(var(--ep-line-rgb),0.3)", fontSize: 13, fontWeight: 800, color: "var(--ep-muted)", cursor: "pointer", transition: "background 0.15s, border-color 0.15s, color 0.15s" }}
               className="peer-checked:bg-(--ep-accent) peer-checked:border-(--ep-accent) peer-checked:text-(--ep-on-accent)"
             >
               {v}
@@ -66,7 +66,7 @@ function FiveScale({ name, defaultValue, low, high }: { name: string; defaultVal
           </label>
         ))}
       </div>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.3)", marginTop: 4 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--ep-muted)", marginTop: 4 }}>
         <span>{low}</span>
         <span>{high}</span>
       </div>
@@ -145,11 +145,11 @@ function CardShell({
     <div className="ep-card" style={{ padding: "18px 16px", position: "relative" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
         <Icon size={14} style={{ color: "var(--ep-accent)" }} strokeWidth={2} />
-        <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.5)", margin: 0, flex: 1 }}>
+        <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0, flex: 1 }}>
           {title}
         </p>
         {saved && (
-          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10, fontWeight: 700, color: "var(--ep-ok)" }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 700, color: "var(--ep-ok)" }}>
             <Check size={12} />{" "}{t("Enregistré")}
           </span>
         )}
@@ -250,7 +250,7 @@ export function TrainingCard({ today, existing, action, onSaved, logbookHref = "
               flex: 1, height: 38, borderRadius: 8, fontSize: 11.5, fontWeight: 700,
               border: `1px solid ${!isRestDay ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.3)"}`,
               background: !isRestDay ? "var(--ep-accent)" : "transparent",
-              color: !isRestDay ? "#fff" : "rgba(var(--ep-ink-rgb),0.5)", cursor: "pointer",
+              color: !isRestDay ? "#fff" : "var(--ep-muted)", cursor: "pointer",
             }}
           >
             {t("Jour d'entraînement")}
@@ -262,7 +262,7 @@ export function TrainingCard({ today, existing, action, onSaved, logbookHref = "
               flex: 1, height: 38, borderRadius: 8, fontSize: 11.5, fontWeight: 700,
               border: `1px solid ${isRestDay ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.3)"}`,
               background: isRestDay ? "var(--ep-accent)" : "transparent",
-              color: isRestDay ? "#fff" : "rgba(var(--ep-ink-rgb),0.5)", cursor: "pointer",
+              color: isRestDay ? "#fff" : "var(--ep-muted)", cursor: "pointer",
             }}
           >
             {t("Jour de repos")}
@@ -272,7 +272,7 @@ export function TrainingCard({ today, existing, action, onSaved, logbookHref = "
         {isRestDay ? (
           <>
             <input type="hidden" name="training_name" value="Repos" />
-            <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>{t("Aujourd'hui, ton corps récupère.")}</p>
+            <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>{t("Aujourd'hui, ton corps récupère.")}</p>
           </>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -560,12 +560,12 @@ export function NutritionCard({
 
           {!showNutrition ? null : nutritionTotals ? (
             <div style={{ borderRadius: 10, border: "1px solid rgba(var(--ep-ok-rgb),0.25)", background: "rgba(var(--ep-ok-rgb),0.06)", padding: "10px 12px" }}>
-              <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ok-rgb),0.8)", margin: "0 0 6px" }}>
+              <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ok-rgb),0.8)", margin: "0 0 6px" }}>
                 {t("Depuis ton tracker")}
               </p>
               <p style={{ fontSize: 14, color: "var(--ep-ink)", margin: 0 }}>
                 <b>{Math.round(nutritionTotals.calories)}{" "}{t("kcal")}</b>
-                <span style={{ color: "rgba(var(--ep-ink-rgb),0.55)", fontSize: 12 }}>
+                <span style={{ color: "var(--ep-muted)", fontSize: 12 }}>
                   {" "}· P {Math.round(nutritionTotals.proteins)} g · G {Math.round(nutritionTotals.carbs)} g · L {Math.round(nutritionTotals.fats)} g
                 </span>
               </p>
@@ -583,7 +583,7 @@ export function NutritionCard({
 
           {showNutrition && !nutritionTotals && (
             <details>
-              <summary style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)", cursor: "pointer" }}>{t("Saisir les chiffres à la main")}</summary>
+              <summary style={{ fontSize: 11, color: "var(--ep-muted)", cursor: "pointer" }}>{t("Saisir les chiffres à la main")}</summary>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
                 <div>
                   <label className={lbl}>{t("Protéines (g)")}</label>
@@ -626,7 +626,7 @@ export function NutritionCard({
 // seul bouton Modifier, le formulaire complet ne revient que sur demande
 // (ou tant qu'il manque des champs obligatoires, voir lib/daily-gate.ts).
 
-const summaryStat = { fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.35)" };
+const summaryStat = { fontSize: 11, color: "var(--ep-muted)" };
 const summaryValue = { fontSize: 15, fontWeight: 800, color: "var(--ep-ink)" };
 
 function EditButton({ onClick }: { onClick: () => void }) {
@@ -638,8 +638,8 @@ function EditButton({ onClick }: { onClick: () => void }) {
       style={{
         display: "flex", alignItems: "center", gap: 5,
         background: "transparent", border: "1px solid rgba(var(--ep-ink-rgb),0.15)",
-        borderRadius: 999, padding: "5px 12px", fontSize: 10.5, fontWeight: 700,
-        color: "rgba(var(--ep-ink-rgb),0.5)", cursor: "pointer",
+        borderRadius: 999, padding: "5px 12px", fontSize: 11, fontWeight: 700,
+        color: "var(--ep-muted)", cursor: "pointer",
       }}
     >
       <Pencil size={11} />{" "}{t("Modifier")}
@@ -710,7 +710,7 @@ function EveningSummary({ existing, onEdit }: { existing: DailyLog; onEdit: () =
         <EditButton onClick={onEdit} />
       </div>
       {existing.training_name && (
-        <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.45)", margin: 0 }}>
+        <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
           {existing.training_name === "Repos" ? t("Jour de repos") : `Séance : ${existing.training_name}`}
         </p>
       )}

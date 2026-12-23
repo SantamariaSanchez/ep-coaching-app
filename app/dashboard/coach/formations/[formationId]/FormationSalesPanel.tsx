@@ -22,7 +22,7 @@ const input: React.CSSProperties = {
   color: "var(--ep-ink)",
   outline: "none",
 };
-const lbl: React.CSSProperties = { display: "block", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.45)", marginBottom: 4 };
+const lbl: React.CSSProperties = { display: "block", fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 4 };
 const ghost: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 11px", borderRadius: 10, border: "1px solid rgba(var(--ep-line-rgb),0.45)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.75)", fontSize: 11.5, fontWeight: 800, cursor: "pointer" };
 
 function chip(active: boolean): React.CSSProperties {
@@ -106,7 +106,7 @@ export default function FormationSalesPanel({
           </div>
         </div>
       )}
-      <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "0 0 10px", lineHeight: 1.5 }}>
+      <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "0 0 10px", lineHeight: 1.5 }}>
         {mode === "inclus"
           ? t("Tous tes clients la voient dès qu'elle est publiée. Tu peux aussi l'offrir à quelqu'un d'autre ci-dessous.")
           : t("Tes clients voient la formation et son prix, avec ton lien de paiement. Après l'achat, donne l'accès à la personne ci-dessous.")}
@@ -150,9 +150,9 @@ export default function FormationSalesPanel({
               <div key={g.userId} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.8)" }}>
                 <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
                   {g.name}
-                  {g.email ? <span style={{ color: "rgba(var(--ep-ink-rgb),0.4)" }}> · {g.email}</span> : null}
+                  {g.email ? <span style={{ color: "var(--ep-muted)" }}> · {g.email}</span> : null}
                 </span>
-                <button type="button" disabled={pending} aria-label={t("Retirer l'accès")} style={{ background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.45)", cursor: "pointer" }} onClick={() => run(() => revokeFormationAccessAction(formationId, g.userId), "Accès retiré.")}>
+                <button type="button" disabled={pending} aria-label={t("Retirer l'accès")} style={{ background: "none", border: "none", color: "var(--ep-muted)", cursor: "pointer" }} onClick={() => run(() => revokeFormationAccessAction(formationId, g.userId), "Accès retiré.")}>
                   <X size={14} />
                 </button>
               </div>

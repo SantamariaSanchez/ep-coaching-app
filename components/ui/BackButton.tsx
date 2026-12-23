@@ -52,8 +52,8 @@ export default function BackButton({
 
   const base =
     variant === "caps"
-      ? "inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors mb-6"
-      : "inline-flex items-center gap-1.5 text-[13px] font-bold text-(--ep-ink)/55 hover:text-(--ep-ink)/80 transition-colors";
+      ? "inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6"
+      : "inline-flex items-center gap-1.5 text-[13px] font-bold text-(--ep-muted) hover:text-(--ep-ink)/80 transition-colors";
 
   return (
     <button

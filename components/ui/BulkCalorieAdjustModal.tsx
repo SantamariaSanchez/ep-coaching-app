@@ -6,7 +6,7 @@ import { X, Check, Users, AlertCircle } from "lucide-react";
 import type { ApplyTemplateClient } from "./ApplyTemplateModal";
 
 const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
 
 // Item 11 (actions groupées) : même geste que ApplyTemplateModal, mais pour
 // décaler l'objectif calorique de plusieurs clients à la fois au lieu
@@ -74,10 +74,10 @@ export default function BulkCalorieAdjustModal({
       <div className="ep-modal-panel relative w-full sm:max-w-md bg-(--ep-s2) border border-(--ep-line)/40 rounded-t-2xl sm:rounded-2xl max-h-[85vh] flex flex-col z-10">
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-(--ep-line)/20 flex-shrink-0">
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">{t("Ajuster les calories")}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Ajuster les calories")}</p>
             <p className="text-sm font-bold text-(--ep-strong) truncate">{t("Plusieurs clients à la fois")}</p>
           </div>
-          <button onClick={onClose} aria-label={t("Fermer")} className="text-(--ep-ink)/40 hover:text-(--ep-strong) flex-shrink-0">
+          <button onClick={onClose} aria-label={t("Fermer")} className="text-(--ep-muted) hover:text-(--ep-strong) flex-shrink-0">
             <X size={16} />
           </button>
         </div>
@@ -98,7 +98,7 @@ export default function BulkCalorieAdjustModal({
         ) : (
           <>
             <div className="px-5 pt-4 pb-2 flex-shrink-0">
-              <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+              <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
                 {t("Écart de calories (kcal)")}
               </label>
               <input
@@ -108,21 +108,21 @@ export default function BulkCalorieAdjustModal({
                 placeholder={t("ex : +200 ou -150")} aria-label={t("ex : +200 ou -150")}
                 className={inputCls}
               />
-              <p className="text-[10px] text-(--ep-ink)/25 mt-1.5">
+              <p className="text-[11px] text-(--ep-muted) mt-1.5">
                 {t("Seuls les glucides bougent. Plan actif de chaque client réajusté.")}
               </p>
             </div>
 
             <div className="px-5 pt-2 pb-1 flex items-center gap-1.5 flex-shrink-0">
-              <Users size={12} className="text-(--ep-ink)/30" />
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
+              <Users size={12} className="text-(--ep-muted)" />
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
                 {clients.length}{" "}{t("client")}{clients.length !== 1 ? "s" : ""} · {selected.size}{" "}{t("sélectionné")}{selected.size !== 1 ? "s" : ""}
               </p>
             </div>
 
             <div className="flex-1 overflow-y-auto px-3 py-2">
               {clients.length === 0 ? (
-                <p className="text-xs text-(--ep-ink)/25 italic text-center py-6">{t("Aucun client actif pour l'instant.")}</p>
+                <p className="text-xs text-(--ep-muted) italic text-center py-6">{t("Aucun client actif pour l'instant.")}</p>
               ) : (
                 clients.map((c) => {
                   const checked = selected.has(c.id);

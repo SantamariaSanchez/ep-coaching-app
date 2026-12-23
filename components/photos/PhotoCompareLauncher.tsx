@@ -76,7 +76,7 @@ export default function PhotoCompareLauncher({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={s.urls[0]} alt="" loading="lazy" className="w-full h-full object-cover" />
               <span
-                className={`absolute bottom-0 inset-x-0 text-center text-[8px] font-black uppercase tracking-wider py-0.5 ${
+                className={`absolute bottom-0 inset-x-0 text-center text-[11px] font-black uppercase tracking-wider py-0.5 ${
                   i === 1 ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-page)/75 text-(--ep-ink)"
                 }`}
               >
@@ -86,11 +86,11 @@ export default function PhotoCompareLauncher({
           ))}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/45">{t("Comparateur photo")}</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Comparateur photo")}</p>
           <p className="text-[15px] font-black uppercase tracking-tight text-(--ep-strong) leading-tight">
             {gap > 0 ? `${durationLabel(gap)} ${t("de progression")}` : t("Avant / Après")}
           </p>
-          <p className="text-[11px] text-(--ep-ink)/55 mt-0.5">
+          <p className="text-[11px] text-(--ep-muted) mt-0.5">
             {sets.length} {t("séances photo depuis le")} {formatSetDate(first.date, true)}
           </p>
         </div>

@@ -32,8 +32,8 @@ export default function ClientProgramView({
       <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
         <div className="min-w-0">
           {program?.objective && (
-            <p className="text-xs text-(--ep-ink)/45">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/30 mr-2">
+            <p className="text-xs text-(--ep-muted)">
+              <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mr-2">
                 {t("Objectif de phase")}
               </span>
               {program.objective}
@@ -63,10 +63,10 @@ export default function ClientProgramView({
           intensité après. */}
       {!program || program.days.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <p className="text-sm font-semibold text-(--ep-ink)/40 uppercase tracking-widest">
+          <p className="text-sm font-semibold text-(--ep-muted) uppercase tracking-widest">
             {t("Aucun programme actif")}
           </p>
-          <p className="text-xs text-(--ep-ink)/25 mt-1">
+          <p className="text-xs text-(--ep-muted) mt-1">
             {t("Crée le premier programme d'entraînement pour ce client.")}
           </p>
         </div>
@@ -92,12 +92,12 @@ export default function ClientProgramView({
                 )}
                 {accessories.length > 0 && (
                   <p className="mt-1 flex items-start gap-1.5 text-[12px] text-(--ep-ink)/80">
-                    <Backpack size={12} className="mt-0.5 shrink-0 text-(--ep-ink)/45" aria-hidden />
+                    <Backpack size={12} className="mt-0.5 shrink-0 text-(--ep-muted)" aria-hidden />
                     <span className="font-bold">{accessories.map((a) => t(a.accessory)).join(" · ")}</span>
                   </p>
                 )}
                 {day.exercises.length === 0 ? (
-                  <p className="mt-2 text-xs text-(--ep-ink)/25 italic">{t("Aucun exercice")}</p>
+                  <p className="mt-2 text-xs text-(--ep-muted) italic">{t("Aucun exercice")}</p>
                 ) : (
                   <ul className="mt-2 divide-y divide-(--ep-line)/10">
                     {day.exercises.map((ex) => (
@@ -105,7 +105,7 @@ export default function ClientProgramView({
                         <span className="min-w-0 flex-1 text-[12.5px] font-bold text-(--ep-strong) break-words">{ex.name}</span>
                         <span className="shrink-0 text-[11.5px] tabular-nums text-(--ep-ink)/80">
                           <span className="font-black">{ex.sets && ex.reps ? `${ex.sets} × ${ex.reps} ${unitShort(ex.reps_unit)}` : ex.sets ? `${ex.sets} ${t("séries")}` : ex.reps ?? ""}</span>
-                          {formatRest(ex.rest_seconds) && <span className="ml-1.5 text-(--ep-ink)/50">{formatRest(ex.rest_seconds)}</span>}
+                          {formatRest(ex.rest_seconds) && <span className="ml-1.5 text-(--ep-muted)">{formatRest(ex.rest_seconds)}</span>}
                         </span>
                       </li>
                     ))}

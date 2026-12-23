@@ -107,16 +107,16 @@ export default function ClientContextPanel({
   return (
     <div className="space-y-2 text-[12px]">
       <div className="flex items-center justify-between gap-2 px-1">
-        <p className="text-[10px] font-black uppercase tracking-widest text-(--ep-accent)">{tr("Fiche de")} {clientName.split(" ")[0]}</p>
+        <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-accent)">{tr("Fiche de")} {clientName.split(" ")[0]}</p>
         {clientHref && (
-          <Link href={clientHref} className="text-[10px] text-(--ep-ink)/35 hover:text-(--ep-strong) inline-flex items-center gap-1">
+          <Link href={clientHref} className="text-[11px] text-(--ep-muted) hover:text-(--ep-strong) inline-flex items-center gap-1">
             {tr("Fiche complète")} <ExternalLink size={10} />
           </Link>
         )}
       </div>
 
       {!intake && (
-        <p className="px-3 py-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-200/90 leading-relaxed">
+        <p className="px-3 py-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-200 leading-relaxed">
           {tr("Pas encore d'onboarding rempli. Tu peux programmer quand même, la fiche s'affichera ici dès qu'il l'aura faite.")}
         </p>
       )}
@@ -141,7 +141,7 @@ export default function ClientContextPanel({
 
       <Section icon={<CalendarDays size={12} />} title={tr("Son agenda")} defaultOpen>
         {scheduleBlocks.length === 0 && !intake?.availability ? (
-          <p className="text-(--ep-ink)/35">{tr("Agenda pas encore rempli.")}</p>
+          <p className="text-(--ep-muted)">{tr("Agenda pas encore rempli.")}</p>
         ) : (
           <>
             <div className="grid grid-cols-7 gap-1">
@@ -153,8 +153,8 @@ export default function ClientContextPanel({
                     className={`rounded-md px-1 py-1.5 text-center ${sport.length ? "bg-green-500/10 border border-green-500/30" : "bg-(--ep-shade)/25 border border-transparent"}`}
                     title={sport.map((b) => `${b.start_time.slice(0, 5)} ${b.label}`).join("\n") || undefined}
                   >
-                    <p className="text-[9.5px] font-bold text-(--ep-ink)/50">{DAY_SHORT[d]}</p>
-                    <p className={`text-[10px] font-semibold ${sport.length ? "text-green-300" : "text-(--ep-ink)/25"}`}>
+                    <p className="text-[11px] font-bold text-(--ep-muted)">{DAY_SHORT[d]}</p>
+                    <p className={`text-[11px] font-semibold ${sport.length ? "text-green-300" : "text-(--ep-muted)"}`}>
                       {sport.length ? sport[0].start_time.slice(0, 5) : busyByDay.get(d) ? "·" : "—"}
                     </p>
                   </div>
@@ -162,7 +162,7 @@ export default function ClientContextPanel({
               })}
             </div>
             {intake?.availability && <p className="mt-2 text-(--ep-ink)/60 leading-relaxed">{intake.availability}</p>}
-            {intake?.work_hours && <p className="mt-1 text-(--ep-ink)/40">{tr("Travail")} : {intake.work_hours}</p>}
+            {intake?.work_hours && <p className="mt-1 text-(--ep-muted)">{tr("Travail")} : {intake.work_hours}</p>}
           </>
         )}
       </Section>
@@ -170,17 +170,17 @@ export default function ClientContextPanel({
       {currentProgram && currentProgram.days.length > 0 && (
         <Section icon={<Dumbbell size={12} />} title={tr("Programme actuel")}>
           <p className="text-(--ep-ink)/75 font-semibold">{currentProgram.name}</p>
-          <p className="text-(--ep-ink)/40 mb-2">
+          <p className="text-(--ep-muted) mb-2">
             {currentProgram.days.length} {tr("séances")} ·{" "}
             {new Date(currentProgram.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
           </p>
           {volEntries.length > 0 && (
             <>
-              <p className="text-[9.5px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1">{tr("Volume actuel (séries / semaine)")}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">{tr("Volume actuel (séries / semaine)")}</p>
               <div className="flex flex-wrap gap-1">
                 {volEntries.map(([g, s]) => (
-                  <span key={g} className="px-1.5 py-0.5 rounded bg-(--ep-shade)/30 text-[10.5px]">
-                    <span className="text-(--ep-ink)/55">{g}</span> <b style={{ color: volumeColor(g, s) }}>{s}</b>
+                  <span key={g} className="px-1.5 py-0.5 rounded bg-(--ep-shade)/30 text-[11px]">
+                    <span className="text-(--ep-muted)">{g}</span> <b style={{ color: volumeColor(g, s) }}>{s}</b>
                   </span>
                 ))}
               </div>
@@ -193,13 +193,13 @@ export default function ClientContextPanel({
         <Section icon={<ImageIcon size={12} />} title={tr("Photos")}>
           {photos.physique.length > 0 && (
             <>
-              <p className="text-[9.5px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1">{tr("Physique")}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">{tr("Physique")}</p>
               <div className="grid grid-cols-3 gap-1.5 mb-2">
                 {photos.physique.map((p) => (
                   <button key={p.url} type="button" onClick={() => setLightbox(p.url)} className="relative aspect-[3/4] rounded-md overflow-hidden bg-(--ep-shade)/40">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={p.url} alt={p.label} className="w-full h-full object-cover" loading="lazy" />
-                    <span className="absolute bottom-0 inset-x-0 text-[9px] bg-(--ep-shade)/60 text-center py-0.5">{p.label}</span>
+                    <span className="absolute bottom-0 inset-x-0 text-[11px] bg-(--ep-shade)/60 text-center py-0.5">{p.label}</span>
                   </button>
                 ))}
               </div>
@@ -207,7 +207,7 @@ export default function ClientContextPanel({
           )}
           {photos.gym.length > 0 && (
             <>
-              <p className="text-[9.5px] font-bold uppercase tracking-widest text-(--ep-ink)/30 mb-1">{tr("Machines de sa salle")}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">{tr("Machines de sa salle")}</p>
               <div className="grid grid-cols-3 gap-1.5">
                 {photos.gym.map((url, i) => (
                   <button key={url} type="button" onClick={() => setLightbox(url)} className="aspect-square rounded-md overflow-hidden bg-(--ep-shade)/40">
@@ -228,7 +228,7 @@ export default function ClientContextPanel({
           rows={3}
           placeholder={tr("Ex. épaule droite à surveiller, monter le volume dos…")}
           aria-label={tr("Notes privées de conception")}
-          className="w-full bg-(--ep-shade)/30 border border-(--ep-line)/25 focus:border-(--ep-accent)/50 rounded-md px-2 py-1.5 text-[12px] text-(--ep-strong) placeholder:text-(--ep-ink)/20 outline-none resize-y min-h-[58px] max-h-48"
+          className="w-full bg-(--ep-shade)/30 border border-(--ep-line)/25 focus:border-(--ep-accent)/50 rounded-md px-2 py-1.5 text-[12px] text-(--ep-strong) placeholder:text-(--ep-muted) outline-none resize-y min-h-[58px] max-h-48"
         />
       </Section>
 
@@ -265,7 +265,7 @@ export function Section({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`w-full flex items-center gap-1.5 px-3 py-2 text-[10px] font-black uppercase tracking-widest ${tone === "danger" ? "text-red-300" : "text-(--ep-ink)/55"}`}
+        className={`w-full flex items-center gap-1.5 px-3 py-2 text-[11px] font-black uppercase tracking-widest ${tone === "danger" ? "text-red-300" : "text-(--ep-muted)"}`}
       >
         {icon}
         <span className="flex-1 text-left">{title}</span>
@@ -281,7 +281,7 @@ export function KV({ items }: { items: { k: string; v: string }[] }) {
     <dl className="space-y-1.5">
       {items.map(({ k, v }) => (
         <div key={k}>
-          <dt className="text-[9.5px] font-bold uppercase tracking-widest text-(--ep-ink)/30">{k}</dt>
+          <dt className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{k}</dt>
           <dd className="text-(--ep-ink)/80 leading-snug whitespace-pre-line line-clamp-4" title={v}>{v}</dd>
         </div>
       ))}

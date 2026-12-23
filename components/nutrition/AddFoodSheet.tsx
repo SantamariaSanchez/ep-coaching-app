@@ -57,11 +57,11 @@ const RECIPE_MEALS = [
 
 const chip = (active: boolean) =>
   `shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold whitespace-nowrap transition-colors ${
-    active ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-accent-hi2)" : "border-(--ep-line)/30 text-(--ep-ink)/55"
+    active ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-accent-hi2)" : "border-(--ep-line)/30 text-(--ep-muted)"
   }`;
 
 const input =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/60";
+  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60";
 
 export default function AddFoodSheet({
   slot,
@@ -273,7 +273,7 @@ export default function AddFoodSheet({
               onClick={() => onAddFoods(yesterdayItems)}
               className="w-full text-left mb-3 px-3 py-2.5 rounded-xl border border-(--ep-accent)/40 bg-(--ep-accent)/[0.08] disabled:opacity-50"
             >
-              <span className="block text-[10px] font-black uppercase tracking-widest text-(--ep-accent-hi2)">
+              <span className="block text-[11px] font-black uppercase tracking-widest text-(--ep-accent-hi2)">
                 {tr("Comme hier")} · {Math.round(yesterdayItems.reduce((t, i) => t + macrosFor(i.food, i.grams).calories, 0))} {tr("kcal")}
               </span>
               <span className="block text-sm text-(--ep-strong) mt-0.5 leading-snug">
@@ -283,7 +283,7 @@ export default function AddFoodSheet({
           )}
           <div className="flex gap-2 mb-2.5">
             <div className="relative flex-1">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-ink)/30" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-muted)" />
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Riz, poulet, skyr...")} aria-label={tr("Chercher un aliment")} className={`${input} pl-9`} />
             </div>
             <button type="button" onClick={() => setScanning(true)} aria-label={tr("Scanner un code-barres")} className="px-3 rounded-lg border border-(--ep-line)/35 text-(--ep-ink)/70">
@@ -306,9 +306,9 @@ export default function AddFoodSheet({
                   <button type="button" onClick={() => pick(f)} className="flex-1 min-w-0 text-left px-3 py-2.5">
                     <p className="text-sm text-(--ep-strong) font-medium leading-tight">
                       {f.name}
-                      {tag && <span className="ml-2 text-[9px] font-bold uppercase tracking-wider text-(--ep-accent-hi2)">{tag}</span>}
+                      {tag && <span className="ml-2 text-[11px] font-bold uppercase tracking-wider text-(--ep-accent-hi2)">{tag}</span>}
                     </p>
-                    <p className="text-[10.5px] text-(--ep-ink)/40 mt-0.5">
+                    <p className="text-[11px] text-(--ep-muted) mt-0.5">
                       {Math.round(f.calories_per_100)} {tr("kcal/100 g")}
                     </p>
                   </button>
@@ -327,7 +327,7 @@ export default function AddFoodSheet({
             })}
             {results.length === 0 && (
               <div className="py-4 text-center">
-                <p className="text-sm text-(--ep-ink)/50">{tr("Aucun aliment trouvé.")}</p>
+                <p className="text-sm text-(--ep-muted)">{tr("Aucun aliment trouvé.")}</p>
                 <button
                   type="button"
                   onClick={() => {
@@ -353,7 +353,7 @@ export default function AddFoodSheet({
             .filter((s) => s.list.length > 0)
             .map((s) => (
               <div key={s.title}>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5 mt-1">{s.title}</p>
+                <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5 mt-1">{s.title}</p>
                 {s.list.map((meal) => {
                   const t = planTotals(meal.items);
                   return (
@@ -365,8 +365,8 @@ export default function AddFoodSheet({
                       className="w-full text-left rounded-xl border border-(--ep-line)/25 bg-(--ep-shade)/25 px-3 py-2.5 mb-1.5 hover:border-(--ep-accent)/40 disabled:opacity-50"
                     >
                       <p className="text-sm font-bold text-(--ep-strong)">{meal.label}</p>
-                      <p className="text-[11px] text-(--ep-ink)/45 mt-0.5 line-clamp-2">{meal.items.map((i) => `${i.food.name} ${i.grams} g`).join(", ")}</p>
-                      <p className="text-[10.5px] text-(--ep-ink)/60 mt-1">
+                      <p className="text-[11px] text-(--ep-muted) mt-0.5 line-clamp-2">{meal.items.map((i) => `${i.food.name} ${i.grams} g`).join(", ")}</p>
+                      <p className="text-[11px] text-(--ep-ink)/60 mt-1">
                         {Math.round(t.calories)}{" "}{tr("kcal · P")}{" "}{Math.round(t.proteins)} · G {Math.round(t.carbs)} · L {Math.round(t.fats)}
                       </p>
                     </button>
@@ -381,10 +381,10 @@ export default function AddFoodSheet({
         (recipe ? (
           <div>
             <p className="text-base font-black text-(--ep-strong)">{recipe.name}</p>
-            <p className="text-xs text-(--ep-ink)/50 mt-1">
+            <p className="text-xs text-(--ep-muted) mt-1">
               {tr("Par portion :")}{" "}{recipe.kcal}{" "}{tr("kcal · P")}{" "}{recipe.protein} · G {recipe.carbs} · L {recipe.fat}
             </p>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mt-4 mb-1.5">{tr("Portions")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mt-4 mb-1.5">{tr("Portions")}</p>
             <div className="flex gap-1.5">
               {[0.5, 1, 1.5, 2].map((v) => (
                 <button key={v} type="button" onClick={() => setServings(v)} className={chip(servings === v)}>
@@ -409,7 +409,7 @@ export default function AddFoodSheet({
         ) : (
           <>
             <div className="relative mb-2.5">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-ink)/30" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-muted)" />
               <input value={recipeQuery} onChange={(e) => setRecipeQuery(e.target.value)} placeholder={tr("Chercher une recette")} aria-label={tr("Chercher une recette")} className={`${input} pl-9`} />
             </div>
             <div className="flex gap-1.5 overflow-x-auto -mx-4 px-4 pb-2.5 no-scrollbar">
@@ -424,14 +424,14 @@ export default function AddFoodSheet({
                 <button key={`${r.source}-${r.id}`} type="button" onClick={() => { setRecipe(r); setServings(1); }} className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-(--ep-s1)">
                   <p className="text-sm text-(--ep-strong) font-medium leading-tight">
                     {r.name}
-                    {r.source === "communaute" && <span className="ml-2 text-[9px] font-bold uppercase tracking-wider text-(--ep-ink)/40">{tr("Communauté")}</span>}
+                    {r.source === "communaute" && <span className="ml-2 text-[11px] font-bold uppercase tracking-wider text-(--ep-muted)">{tr("Communauté")}</span>}
                   </p>
-                  <p className="text-[10.5px] text-(--ep-ink)/40 mt-0.5">
+                  <p className="text-[11px] text-(--ep-muted) mt-0.5">
                     {r.kcal}{" "}{tr("kcal · P")}{" "}{r.protein} · G {r.carbs} · L {r.fat}
                   </p>
                 </button>
               ))}
-              {recipeResults.length === 0 && <p className="text-sm text-(--ep-ink)/50 py-4 text-center">{tr("Aucune recette.")}</p>}
+              {recipeResults.length === 0 && <p className="text-sm text-(--ep-muted) py-4 text-center">{tr("Aucune recette.")}</p>}
             </div>
           </>
         ))}
@@ -450,8 +450,8 @@ export default function AddFoodSheet({
                 className="w-full text-left rounded-xl border border-(--ep-line)/25 bg-(--ep-shade)/25 px-3 py-2.5 hover:border-(--ep-accent)/40 disabled:opacity-50"
               >
                 <p className="text-sm font-bold text-(--ep-strong)">{meal.name}</p>
-                <p className="text-[11px] text-(--ep-ink)/45 mt-0.5 line-clamp-2">{items.map((i) => `${i.foods!.name} ${i.quantity_g} g`).join(", ")}</p>
-                <p className="text-[10.5px] text-(--ep-ink)/60 mt-1">{Math.round(kcal)}{" "}{tr("kcal")}</p>
+                <p className="text-[11px] text-(--ep-muted) mt-0.5 line-clamp-2">{items.map((i) => `${i.foods!.name} ${i.quantity_g} g`).join(", ")}</p>
+                <p className="text-[11px] text-(--ep-ink)/60 mt-1">{Math.round(kcal)}{" "}{tr("kcal")}</p>
               </button>
             );
           })}

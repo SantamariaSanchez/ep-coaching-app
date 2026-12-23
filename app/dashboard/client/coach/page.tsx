@@ -49,7 +49,7 @@ export default async function ClientMonCoachPage() {
             <img src={avatarSrc} alt={coach.full_name ?? t("Coach")} className="w-16 h-16 rounded-2xl object-cover flex-shrink-0" />
           ) : (
             <div
-              className="w-16 h-16 rounded-2xl flex-shrink-0 flex items-center justify-center text-xl font-black text-(--ep-strong)"
+              className="w-16 h-16 rounded-2xl flex-shrink-0 flex items-center justify-center text-xl font-black text-(--ep-on-accent)"
               style={{ background: "var(--ep-accent)" }}
             >
               {initials}
@@ -58,7 +58,7 @@ export default async function ClientMonCoachPage() {
           <div className="min-w-0">
             <p className="text-lg font-black text-(--ep-strong) truncate">{coach.full_name ?? t("Ton coach")}</p>
             {coach.instagram_handle && (
-              <p className="text-xs text-(--ep-ink)/40 flex items-center gap-1 mt-0.5">
+              <p className="text-xs text-(--ep-muted) flex items-center gap-1 mt-0.5">
                 <AtSign size={11} /> {coach.instagram_handle}
               </p>
             )}
@@ -79,7 +79,7 @@ export default async function ClientMonCoachPage() {
       </div>
 
       <section className="mb-6">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           {t("Ce qui est inclus dans ton accompagnement")}
         </p>
         <div className="flex flex-col gap-2">
@@ -98,9 +98,9 @@ export default async function ClientMonCoachPage() {
       >
         <div className="flex-1 min-w-0">
           <p className="text-sm font-bold text-(--ep-strong)">{t("Mot du coach")}</p>
-          <p className="text-[10px] text-(--ep-ink)/35">{t("Les dernières publications de ton coach")}</p>
+          <p className="text-[11px] text-(--ep-muted)">{t("Les dernières publications de ton coach")}</p>
         </div>
-        <ChevronRight size={15} className="text-(--ep-ink)/25 flex-shrink-0" strokeWidth={1.8} />
+        <ChevronRight size={15} className="text-(--ep-muted) flex-shrink-0" strokeWidth={1.8} />
       </Link>
     </div>
   );

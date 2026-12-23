@@ -127,12 +127,12 @@ export default async function ClientProgramPage() {
             alignItems: "center",
             justifyContent: "center",
           }}>
-            <Dumbbell size={22} style={{ color: "rgba(var(--ep-ink-rgb),0.2)" }} strokeWidth={1.5} />
+            <Dumbbell size={22} style={{ color: "var(--ep-muted)" }} strokeWidth={1.5} />
           </div>
-          <p style={{ fontSize: 13, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.35)", margin: 0 }}>
+          <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-muted)", margin: 0 }}>
             {t("Aucun programme disponible")}
           </p>
-          <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.35)", margin: 0, maxWidth: 320, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: 0, maxWidth: 320, lineHeight: 1.5 }}>
             {t("Ton coach prépare ton programme. En attendant, note une séance libre : tes charges sont gardées.")}
           </p>
           {/* Cet écran était un cul-de-sac (aucune action possible) : les

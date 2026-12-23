@@ -157,13 +157,13 @@ export default function Select({ value, defaultValue, onChange, children, name, 
             >
               <div className="flex items-center gap-2 pl-5 pr-2 pt-2 pb-1 flex-shrink-0">
                 <p className="flex-1 min-w-0 m-0 text-[15px] font-extrabold text-(--ep-ink) truncate">{heading}</p>
-                <button type="button" onClick={close} aria-label={t("Fermer")} className="w-11 h-11 inline-flex items-center justify-center text-(--ep-ink)/50">
+                <button type="button" onClick={close} aria-label={t("Fermer")} className="w-11 h-11 inline-flex items-center justify-center text-(--ep-muted)">
                   <X size={18} />
                 </button>
               </div>
               {options.length >= SEARCH_FROM && (
                 <div className="relative mx-4 mb-2 flex-shrink-0">
-                  <Search size={15} aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-ink)/40" />
+                  <Search size={15} aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-muted)" />
                   <input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
@@ -179,7 +179,7 @@ export default function Select({ value, defaultValue, onChange, children, name, 
                   const on = o.value === current?.value;
                   return (
                     <Fragment key={`${o.value}-${i}`}>
-                      {o.group && o.group !== shown[i - 1]?.group && <p className="m-0 px-3 pt-3 pb-1 text-[12px] font-bold text-(--ep-ink)/50">{o.group}</p>}
+                      {o.group && o.group !== shown[i - 1]?.group && <p className="m-0 px-3 pt-3 pb-1 text-[12px] font-bold text-(--ep-muted)">{o.group}</p>}
                       <button
                         type="button"
                         role="option"
@@ -195,7 +195,7 @@ export default function Select({ value, defaultValue, onChange, children, name, 
                     </Fragment>
                   );
                 })}
-                {shown.length === 0 && <p className="m-0 px-3 py-6 text-center text-[14px] text-(--ep-ink)/50">{t("Rien ne correspond.")}</p>}
+                {shown.length === 0 && <p className="m-0 px-3 py-6 text-center text-[14px] text-(--ep-muted)">{t("Rien ne correspond.")}</p>}
               </div>
             </div>
           </div>,

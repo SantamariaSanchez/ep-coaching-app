@@ -70,8 +70,8 @@ function CopyLinkButton({ url }: { url: string }) {
       }}
       title={t("Copier le lien de cette ressource")}
       style={{
-        display: "flex", alignItems: "center", gap: 4, fontSize: 9, fontWeight: 700,
-        color: copied ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.3)",
+        display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 700,
+        color: copied ? "var(--ep-ok)" : "var(--ep-muted)",
         background: "none", border: "none", padding: 0, cursor: "pointer",
         fontFamily: "inherit",
       }}
@@ -136,8 +136,8 @@ function MagnetCard({
           {showKeyword && (
             <span
               style={{
-                display: "flex", alignItems: "center", gap: 3, fontSize: 9, fontWeight: 800,
-                letterSpacing: "0.04em", color: "rgba(var(--ep-ink-rgb),0.3)", fontVariantNumeric: "tabular-nums",
+                display: "flex", alignItems: "center", gap: 3, fontSize: 11, fontWeight: 800,
+                letterSpacing: "0.04em", color: "var(--ep-muted)", fontVariantNumeric: "tabular-nums",
               }}
               title={t("Code à utiliser dans un reel pour renvoyer directement ici")}
             >
@@ -146,8 +146,8 @@ function MagnetCard({
           )}
           <span
             style={{
-              display: "flex", alignItems: "center", gap: 4, fontSize: 9, fontWeight: 800,
-              letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.35)",
+              display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 800,
+              letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)",
             }}
           >
             <FormatIcon size={10} /> {formatLabel}
@@ -158,13 +158,13 @@ function MagnetCard({
         <p style={{ fontSize: 13.5, fontWeight: 800, color: "var(--ep-ink)", lineHeight: 1.35, margin: "0 0 4px" }}>
           {magnet.title}
         </p>
-        <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.4)", lineHeight: 1.5, margin: 0 }}>{magnet.hook}</p>
+        <p style={{ fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.5, margin: 0 }}>{magnet.hook}</p>
       </div>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.3)" }}>
+        <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: "var(--ep-muted)" }}>
           <Clock size={10} /> {magnet.readTime}
         </span>
-        <ChevronRight size={14} className="text-(--ep-ink)/20 group-hover:text-(--ep-accent) transition-colors" />
+        <ChevronRight size={14} className="text-(--ep-muted) group-hover:text-(--ep-accent) transition-colors" />
       </div>
       {showCopyLink && (
         <div style={{ borderTop: "1px solid rgba(var(--ep-line-rgb),0.15)", paddingTop: 8, marginTop: -2 }}>
@@ -308,9 +308,9 @@ export default function LeadMagnetsExplorer({
   return (
     <section style={{ marginBottom: 32 }}>
       <div className="flex items-center justify-between mb-1">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">{t("Gratuit, sans compte")}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Gratuit, sans compte")}</p>
         {magnets.length > 0 && (
-          <span className="text-[10px] font-semibold text-(--ep-ink)/25">{magnets.length}{" "}{t("ressources")}</span>
+          <span className="text-[11px] font-semibold text-(--ep-muted)">{magnets.length}{" "}{t("ressources")}</span>
         )}
       </div>
       <h2 style={{ fontSize: 18, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 14px" }}>
@@ -319,19 +319,19 @@ export default function LeadMagnetsExplorer({
 
       {/* Recherche */}
       <div className="relative mb-3">
-        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-ink)/30" strokeWidth={1.8} />
+        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-muted)" strokeWidth={1.8} />
         <input
           value={search}
           onChange={(e) => runSearch(e.target.value)}
           placeholder={isCoach ? t("Rechercher, ou taper un code (076)...") : t("Rechercher un guide, une checklist, un quiz...")}
           aria-label={t("Rechercher")}
-          className="w-full bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl pl-10 pr-9 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/40"
+          className="w-full bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl pl-10 pr-9 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/40"
         />
         {search && (
           <button
             onClick={() => runSearch("")}
             aria-label={t("Effacer la recherche")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-(--ep-ink)/30 hover:text-(--ep-ink)/60 transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
           >
             <X size={14} />
           </button>
@@ -341,12 +341,12 @@ export default function LeadMagnetsExplorer({
       {/* Recherches récentes, visibles seulement champ vide */}
       {!search && recentSearches.length > 0 && (
         <div className="flex items-center gap-1.5 flex-wrap mb-3">
-          <span className="text-[10px] text-(--ep-ink)/25 mr-0.5">{t("Récent :")}</span>
+          <span className="text-[11px] text-(--ep-muted) mr-0.5">{t("Récent :")}</span>
           {recentSearches.map((term) => (
             <button
               key={term}
               onClick={() => runSearch(term)}
-              className="text-[11px] text-(--ep-ink)/50 hover:text-(--ep-ink)/80 bg-(--ep-s1) border border-(--ep-line)/20 rounded-full px-2.5 py-1 transition-colors"
+              className="text-[11px] text-(--ep-muted) hover:text-(--ep-ink)/80 bg-(--ep-s1) border border-(--ep-line)/20 rounded-full px-2.5 py-1 transition-colors"
             >
               {term}
             </button>
@@ -362,7 +362,7 @@ export default function LeadMagnetsExplorer({
           style={{
             background: category === null ? "var(--ep-accent)" : "var(--ep-s1)",
             border: `1px solid ${category === null ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.25)"}`,
-            color: category === null ? "#fff" : "rgba(var(--ep-ink-rgb),0.55)",
+            color: category === null ? "#fff" : "var(--ep-muted)",
           }}
         >
           {t("Tout")}
@@ -375,7 +375,7 @@ export default function LeadMagnetsExplorer({
             style={{
               background: category === c ? "var(--ep-accent)" : "var(--ep-s1)",
               border: `1px solid ${category === c ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.25)"}`,
-              color: category === c ? "#fff" : "rgba(var(--ep-ink-rgb),0.55)",
+              color: category === c ? "#fff" : "var(--ep-muted)",
             }}
           >
             {c}
@@ -387,7 +387,7 @@ export default function LeadMagnetsExplorer({
           style={{
             background: filtersOpen || format ? "rgba(var(--ep-accent-rgb),0.12)" : "var(--ep-s1)",
             border: `1px solid ${filtersOpen || format ? "rgba(var(--ep-accent-rgb),0.4)" : "rgba(var(--ep-line-rgb),0.25)"}`,
-            color: filtersOpen || format ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.55)",
+            color: filtersOpen || format ? "var(--ep-accent)" : "var(--ep-muted)",
           }}
         >
           <SlidersHorizontal size={11} />{" "}{t("Format")}
@@ -399,11 +399,11 @@ export default function LeadMagnetsExplorer({
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 mb-2" style={{ WebkitOverflowScrolling: "touch" }}>
           <button
             onClick={() => setSubcategory(null)}
-            className="flex-shrink-0 text-[10.5px] px-2.5 py-1 rounded-full transition-colors"
+            className="flex-shrink-0 text-[11px] px-2.5 py-1 rounded-full transition-colors"
             style={{
               background: subcategory === null ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent",
               border: "1px solid rgba(var(--ep-line-rgb),0.2)",
-              color: subcategory === null ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.4)",
+              color: subcategory === null ? "var(--ep-accent)" : "var(--ep-muted)",
             }}
           >
             {t("Tous les sous-thèmes")}
@@ -412,11 +412,11 @@ export default function LeadMagnetsExplorer({
             <button
               key={sc}
               onClick={() => setSubcategory(sc === subcategory ? null : sc)}
-              className="flex-shrink-0 text-[10.5px] px-2.5 py-1 rounded-full transition-colors"
+              className="flex-shrink-0 text-[11px] px-2.5 py-1 rounded-full transition-colors"
               style={{
                 background: subcategory === sc ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent",
                 border: "1px solid rgba(var(--ep-line-rgb),0.2)",
-                color: subcategory === sc ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.4)",
+                color: subcategory === sc ? "var(--ep-accent)" : "var(--ep-muted)",
               }}
             >
               {sc}
@@ -439,7 +439,7 @@ export default function LeadMagnetsExplorer({
                 style={{
                   background: active ? "rgba(var(--ep-accent-rgb),0.12)" : "var(--ep-s1)",
                   border: `1px solid ${active ? "rgba(var(--ep-accent-rgb),0.4)" : "rgba(var(--ep-line-rgb),0.2)"}`,
-                  color: active ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.5)",
+                  color: active ? "var(--ep-accent)" : "var(--ep-muted)",
                 }}
               >
                 <Icon size={12} /> {label}
@@ -455,7 +455,7 @@ export default function LeadMagnetsExplorer({
             selectCategory(null);
             setFormat(null);
           }}
-          className="text-[10.5px] text-(--ep-ink)/35 hover:text-(--ep-ink)/60 underline mb-3 inline-block"
+          className="text-[11px] text-(--ep-muted) hover:text-(--ep-ink)/60 underline mb-3 inline-block"
         >
           {t("Réinitialiser les filtres")}
         </button>
@@ -465,7 +465,7 @@ export default function LeadMagnetsExplorer({
       {filtered.length === 0 ? (
         <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-14 text-center">
           <LayoutGrid size={24} className="text-(--ep-ink)/15 mx-auto mb-3" strokeWidth={1.5} />
-          <p className="text-sm text-(--ep-ink)/35">
+          <p className="text-sm text-(--ep-muted)">
             {isCoach && normalizeKeyword(search)
               ? `Aucun lead magnet avec le code ${normalizeKeyword(search)}.`
               : t("Aucune ressource ne correspond à ces critères.")}
@@ -474,7 +474,7 @@ export default function LeadMagnetsExplorer({
       ) : (
         <>
           {keywordMatch && (
-            <p className="text-[11px] text-(--ep-ink)/40 mb-2">
+            <p className="text-[11px] text-(--ep-muted) mb-2">
               {t("Résultat direct pour le code")}{" "}<span className="text-(--ep-accent) font-bold">{keywordMatch.keyword}</span>
             </p>
           )}
@@ -499,7 +499,7 @@ export default function LeadMagnetsExplorer({
           {visibleCount < filtered.length && (
             <button
               onClick={() => setVisibleCount((v) => v + PAGE_SIZE)}
-              className="w-full mt-4 text-center text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/45 hover:text-(--ep-ink)/70 bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl py-3 transition-colors"
+              className="w-full mt-4 text-center text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl py-3 transition-colors"
             >
               {t("Voir plus (")}{filtered.length - visibleCount}{" "}{t("de plus)")}
             </button>

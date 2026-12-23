@@ -54,11 +54,11 @@ export default async function CoachClientNotesPage({
           fallbackHref={`/dashboard/coach/clients/${id}`}
           expect={`/dashboard/coach/clients/${id}`}
           label={client.full_name ?? t("Client")}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
         />
         <Link
           href={`/dashboard/coach/clients/${id}/notes/templates`}
-          className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 border border-(--ep-line)/30 hover:border-(--ep-line)/60 px-3 py-2 rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 border border-(--ep-line)/30 hover:border-(--ep-line)/60 px-3 py-2 rounded-lg transition-colors"
         >
           <FileText size={12} />
           {t("Templates messages")}
@@ -66,13 +66,13 @@ export default async function CoachClientNotesPage({
       </div>
 
       <div className="mb-8">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Notes coach")}
         </p>
         <h1 className="text-3xl font-black uppercase tracking-tight">
           {client.full_name}
         </h1>
-        <p className="mt-1 text-xs text-(--ep-ink)/30">
+        <p className="mt-1 text-xs text-(--ep-muted)">
           {t("Semaine")}{" "}{weekNumber} · {notes.length}{" "}{t("note")}{notes.length !== 1 ? "s" : ""}{" "}
           · {decisions.length}{" "}{t("décision")}{decisions.length !== 1 ? "s" : ""}
         </p>

@@ -48,9 +48,9 @@ export default function Sheet({
         <div className="flex items-start gap-3 px-4 pt-4 pb-3 border-b border-(--ep-line)/20">
           <div className="flex-1 min-w-0">
             <p className="text-sm font-black uppercase tracking-tight text-(--ep-strong) truncate">{title}</p>
-            {subtitle && <p className="text-[11px] text-(--ep-ink)/45 mt-0.5 truncate">{subtitle}</p>}
+            {subtitle && <p className="text-[11px] text-(--ep-muted) mt-0.5 truncate">{subtitle}</p>}
           </div>
-          <button type="button" onClick={onClose} aria-label={t("Fermer")} className="p-1.5 -m-1 rounded-lg text-(--ep-ink)/50 hover:text-(--ep-strong)">
+          <button type="button" onClick={onClose} aria-label={t("Fermer")} className="p-1.5 -m-1 rounded-lg text-(--ep-muted) hover:text-(--ep-strong)">
             <X size={18} />
           </button>
         </div>

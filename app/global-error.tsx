@@ -50,7 +50,7 @@ export default function GlobalError({
         >
           <p
             style={{
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: 800,
               letterSpacing: "0.2em",
               textTransform: "uppercase",

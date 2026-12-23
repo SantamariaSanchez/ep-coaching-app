@@ -104,7 +104,7 @@ export default function SocialProofSheet({
       >
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/45">{t("Format Instagram 4:5")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Format Instagram 4:5")}</p>
             <p className="text-[15px] font-black uppercase tracking-tight text-(--ep-strong)">{t("Post preuve sociale")}</p>
           </div>
           <button type="button" onClick={onClose} aria-label={t("Fermer")} className="w-11 h-11 flex items-center justify-center text-(--ep-ink)/60">
@@ -122,13 +122,13 @@ export default function SocialProofSheet({
             </div>
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <Loader2 size={22} className="animate-spin text-(--ep-ink)/50" />
+              <Loader2 size={22} className="animate-spin text-(--ep-muted)" />
             </div>
           )}
         </div>
 
         <div className="mt-3 flex items-center gap-1.5" role="group" aria-label={t("Visage")}>
-          <ScanFace size={16} className="text-(--ep-ink)/50 flex-shrink-0" />
+          <ScanFace size={16} className="text-(--ep-muted) flex-shrink-0" />
           {MASKS.map((m) => (
             <button
               key={m.key}

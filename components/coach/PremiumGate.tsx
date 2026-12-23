@@ -27,13 +27,13 @@ export default async function PremiumGate({ feature, children }: { feature: keyo
   return (
     <div className="px-6 py-10 max-w-xl mx-auto pb-24 md:pb-10 page-transition">
       <div className="ep-card" style={{ padding: 24 }}>
-        <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-(--ep-accent)">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-(--ep-accent)">
           <Lock size={12} /> {t("Réservé à Premium")}
         </span>
         <h1 className="mt-2 text-2xl font-black text-(--ep-strong)">{t(current.title)}</h1>
         <p className="mt-1.5 text-sm text-(--ep-ink)/60 leading-relaxed">{t(current.detail)}</p>
 
-        <p className="mt-5 mb-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/40">{t("Premium débloque aussi")}</p>
+        <p className="mt-5 mb-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Premium débloque aussi")}</p>
         <ul className="space-y-2">
           {others.map(([k, f]) => (
             <li key={k} className="flex gap-2.5 text-[13px] text-(--ep-ink)/75">
@@ -52,7 +52,7 @@ export default async function PremiumGate({ feature, children }: { feature: keyo
         >
           {t("Passer à Premium")} · {premium.priceLabel}
         </a>
-        <p className="mt-3 text-center text-[11.5px] text-(--ep-ink)/45">
+        <p className="mt-3 text-center text-[11.5px] text-(--ep-muted)">
           {t("Ta formule Standard est remplacée, sans engagement.")}{" "}
           <Link href="/dashboard/coach" className="underline">{t("Retour à mes clients")}</Link>
         </p>

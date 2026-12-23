@@ -58,10 +58,10 @@ export default function ProgramPresetSelector({
   return (
     <div>
       <div className="mb-5">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Choisir un programme")}
         </p>
-        <p className="text-sm text-(--ep-ink)/45 leading-relaxed">
+        <p className="text-sm text-(--ep-muted) leading-relaxed">
           {t("Sélectionne un programme adapté à ton niveau et tes disponibilités. Tu peux en changer à tout moment.")}
         </p>
       </div>
@@ -99,33 +99,33 @@ export default function ProgramPresetSelector({
                   <Dumbbell
                     size={18}
                     strokeWidth={1.8}
-                    className={isSelected ? "text-(--ep-accent)" : "text-(--ep-ink)/40"}
+                    className={isSelected ? "text-(--ep-accent)" : "text-(--ep-muted)"}
                   />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-sm font-black text-(--ep-strong)">{preset.name}</p>
                     <span
-                      className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
+                      className="text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
                       style={{
                         background: "rgba(var(--ep-line-rgb),0.2)",
-                        color: "rgba(var(--ep-ink-rgb),0.5)",
+                        color: "var(--ep-muted)",
                       }}
                     >
                       {preset.frequency}{t("x / semaine")}
                     </span>
                     {isActive && (
-                      <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-green-500/15 text-green-400">
+                      <span className="text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-green-500/15 text-green-400">
                         {t("Actif")}
                       </span>
                     )}
                     {isRecommended && !isActive && (
-                      <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-(--ep-accent)/15 text-(--ep-accent)">
+                      <span className="text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-(--ep-accent)/15 text-(--ep-accent)">
                         {t("Conseillé pour toi")}
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-(--ep-ink)/40 mt-0.5 leading-relaxed">
+                  <p className="text-xs text-(--ep-muted) mt-0.5 leading-relaxed">
                     {preset.description}
                   </p>
                   {isRecommended && (
@@ -144,7 +144,7 @@ export default function ProgramPresetSelector({
                 <button
                   onClick={() => setExpanded(isExpanded ? null : preset.id)}
                   aria-expanded={isExpanded}
-                  className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/30 hover:text-(--ep-ink)/55 transition-colors py-1"
+                  className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/55 transition-colors py-1"
                 >
                   {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                   {t("Voir les séances")}
@@ -156,7 +156,7 @@ export default function ProgramPresetSelector({
                         key={di}
                         className="bg-(--ep-shade)/25 border border-(--ep-line)/12 rounded-lg p-3"
                       >
-                        <p className="text-[10px] font-black uppercase tracking-widest text-(--ep-accent)/70 mb-2">
+                        <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-accent)/70 mb-2">
                           {day.day_label}
                         </p>
                         <div className="space-y-1.5">
@@ -165,7 +165,7 @@ export default function ProgramPresetSelector({
                               <span className="text-xs font-semibold text-(--ep-ink)/75">
                                 {ex.name}
                               </span>
-                              <span className="text-[10px] text-(--ep-ink)/35 whitespace-nowrap">
+                              <span className="text-[11px] text-(--ep-muted) whitespace-nowrap">
                                 {ex.sets} x {ex.reps}
                                 {ex.rir !== null ? ` · RIR ${ex.rir}` : ""}
                               </span>
@@ -195,7 +195,7 @@ export default function ProgramPresetSelector({
         className="w-full py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all disabled:opacity-30 disabled:cursor-not-allowed"
         style={{
           background: selected && selected !== activePreset?.id ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.15)",
-          color: selected && selected !== activePreset?.id ? "#fff" : "rgba(var(--ep-ink-rgb),0.35)",
+          color: selected && selected !== activePreset?.id ? "var(--ep-on-accent)" : "var(--ep-muted)",
         }}
       >
         {isPending ? t("Activation...") : selected === activePreset?.id ? t("Programme actif") : t("Activer ce programme")}

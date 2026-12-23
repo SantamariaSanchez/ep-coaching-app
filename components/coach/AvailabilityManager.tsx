@@ -109,7 +109,7 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
   return (
     <div>
       <div className="ep-card" style={{ padding: "16px 18px", marginBottom: 20 }}>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
           {tr("Ajouter un créneau récurrent")}
         </p>
 
@@ -134,7 +134,7 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
                   transition: "background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s var(--ep-ease-out)",
                   background: active ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-ink-rgb),0.04)",
                   border: active ? "1px solid rgba(var(--ep-accent-rgb),0.4)" : "1px solid rgba(var(--ep-line-rgb),0.25)",
-                  color: active ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.45)",
+                  color: active ? "var(--ep-accent)" : "var(--ep-muted)",
                 }}
               >
                 {d.short}
@@ -148,7 +148,7 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
             <button
               key={p.label}
               onClick={() => applyPreset(p.days)}
-              className="text-[10px] font-bold uppercase tracking-wider text-(--ep-ink)/40 hover:text-(--ep-accent) transition-colors"
+              className="text-[11px] font-bold uppercase tracking-wider text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
               style={{
                 padding: "4px 10px",
                 borderRadius: 8,
@@ -194,7 +194,7 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
         </div>
 
         {/* Aperçu avant validation : combien de rendez-vous cela ouvre. */}
-        <p className="text-[11px] text-(--ep-ink)/40 mb-3">
+        <p className="text-[11px] text-(--ep-muted) mb-3">
           {selectedDays.length === 0 || previewSlots === 0 ? (
             tr("Choisis au moins un jour et une plage horaire valide.")
           ) : (
@@ -221,11 +221,11 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
 
       {/* Semaine type, groupée par jour */}
       <div className="flex items-center justify-between mb-3">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
           {tr("Ma semaine type")}
         </p>
         {totalWeeklySlots > 0 && (
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-(--ep-accent)">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-(--ep-accent)">
             <CalendarClock size={11} />
             {totalWeeklySlots}{" "}{tr("créneau")}{totalWeeklySlots !== 1 ? "x" : ""}{" "}{tr("par semaine")}
           </span>
@@ -234,10 +234,10 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
 
       {byDay.length === 0 ? (
         <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/30 rounded-xl py-10 text-center">
-          <p className="text-[12px] text-(--ep-ink)/35 m-0">
+          <p className="text-[12px] text-(--ep-muted) m-0">
             {tr("Aucune disponibilité définie pour l'instant.")}
           </p>
-          <p className="text-[11px] text-(--ep-ink)/22 mt-1 m-0">
+          <p className="text-[11px] text-(--ep-muted) mt-1 m-0">
             {tr("Tant que rien n'est ouvert ici, tes clients ne peuvent pas réserver d'appel 1:1 eux mêmes.")}
           </p>
         </div>
@@ -245,7 +245,7 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
         <div className="space-y-3">
           {byDay.map((day) => (
             <div key={day.value}>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/25 mb-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                 {day.label}
               </p>
               <div className="space-y-1.5">
@@ -260,7 +260,7 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
                         <p className="text-xs font-bold text-(--ep-strong) m-0">
                           {rule.start_time.slice(0, 5)} à {rule.end_time.slice(0, 5)}
                         </p>
-                        <p className="text-[10.5px] text-(--ep-ink)/38 m-0 mt-0.5">
+                        <p className="text-[11px] text-(--ep-muted) m-0 mt-0.5">
                           {count}{" "}{tr("créneau")}{count !== 1 ? "x" : ""}{" "}{tr("de")}{" "}{formatDuration(rule.slot_duration_minutes)}
                         </p>
                       </div>
@@ -268,7 +268,7 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
                         onClick={() => handleDelete(rule.id)}
                         disabled={isPending}
                         aria-label={tr("Supprimer ce créneau")}
-                        className="text-(--ep-ink)/25 hover:text-red-400 transition-colors shrink-0"
+                        className="text-(--ep-muted) hover:text-red-400 transition-colors shrink-0"
                       >
                         <Trash2 size={14} />
                       </button>

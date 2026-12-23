@@ -38,7 +38,7 @@ export default function EmailVerificationBanner({ email }: { email: string | nul
         ) : (
           <>
             {t("Confirme ton adresse email pour sécuriser ton compte.")}
-            <span className="hidden sm:inline text-(--ep-ink)/40">
+            <span className="hidden sm:inline text-(--ep-muted)">
               {" "}
               {t("C'est ce qui te permet de le récupérer si tu perds ton mot de passe.")}
             </span>
@@ -50,7 +50,7 @@ export default function EmailVerificationBanner({ email }: { email: string | nul
         <button
           onClick={resend}
           disabled={sending}
-          className="flex-shrink-0 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-ink) disabled:opacity-50 transition-colors"
+          className="flex-shrink-0 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-ink) disabled:opacity-50 transition-colors"
         >
           {sending ? t("Envoi…") : t("Renvoyer")}
         </button>
@@ -59,13 +59,13 @@ export default function EmailVerificationBanner({ email }: { email: string | nul
       <button
         onClick={() => setHidden(true)}
         aria-label={t("Masquer")}
-        className="flex-shrink-0 text-(--ep-ink)/25 hover:text-(--ep-ink)/60 transition-colors"
+        className="flex-shrink-0 text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
       >
         <X size={14} />
       </button>
 
       {error && (
-        <span className="text-[10px] text-red-400 flex-shrink-0">{t(error)}</span>
+        <span className="text-[11px] text-red-400 flex-shrink-0">{t(error)}</span>
       )}
     </div>
   );

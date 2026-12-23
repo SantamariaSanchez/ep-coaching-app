@@ -78,7 +78,7 @@ export default function ContentTargetsCard({
         onChange={(e) => setTime((p) => ({ ...p, [key]: Math.max(0, Number(e.target.value) || 0) }))}
         style={input} aria-label={t(label)}
       />
-      <span style={{ width: 34, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{t(unit)}</span>
+      <span style={{ width: 34, fontSize: 11, color: "var(--ep-muted)" }}>{t(unit)}</span>
     </label>
   );
 
@@ -131,11 +131,11 @@ export default function ContentTargetsCard({
                   onChange={(e) => setDraft((p) => ({ ...p, [d.key]: e.target.value }))}
                   style={input} aria-label={`${t(d.label)} ${t("par jour")}`}
                 />
-                <span style={{ width: 34, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{t("/ jour")}</span>
+                <span style={{ width: 34, fontSize: 11, color: "var(--ep-muted)" }}>{t("/ jour")}</span>
               </label>
             ))}
           </div>
-          <p style={{ margin: 0, fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)" }}>{t("Vide ou 0 : pas d'objectif pour ce type.")}</p>
+          <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)" }}>{t("Vide ou 0 : pas d'objectif pour ce type.")}</p>
 
           <button type="button" onClick={() => setShowCalc((v) => !v)} aria-expanded={showCalc} style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 5, background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11.5, fontWeight: 800, color: "var(--ep-accent-hi2)" }}>
             <Calculator size={12} /> {t("Calculer mes reels depuis mon temps")}

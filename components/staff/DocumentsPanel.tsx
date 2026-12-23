@@ -78,7 +78,7 @@ export default function DocumentsPanel({
         <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder={tr("Lien (ou un fichier ci-contre)")} aria-label={tr("Lien")} className="ep-input" type="url" />
         <label className="ep-input" style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
           <Upload size={14} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
-          <span style={{ fontSize: 12.5, color: fileName ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.4)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{fileName ?? tr("Fichier (10 Mo max)")}</span>
+          <span style={{ fontSize: 12.5, color: fileName ? "var(--ep-ink)" : "var(--ep-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{fileName ?? tr("Fichier (10 Mo max)")}</span>
           <input ref={fileRef} type="file" className="sr-only" onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)} accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.docx,.xlsx,.pptx" />
         </label>
         {founder && (
@@ -99,7 +99,7 @@ export default function DocumentsPanel({
 
       {documents.length === 0 ? (
         <div className="ep-card" style={{ padding: "18px 16px" }}>
-          <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.45)", margin: 0 }}>{tr("Aucun document pour l'instant.")}</p>
+          <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>{tr("Aucun document pour l'instant.")}</p>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -108,7 +108,7 @@ export default function DocumentsPanel({
               {d.storage_path ? <FileText size={17} style={{ color: "var(--ep-accent)", flexShrink: 0 }} /> : <Link2 size={17} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{d.title}</p>
-                <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.45)", margin: 0 }}>
+                <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: 0 }}>
                   {d.scope} · {new Date(d.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}
                   {d.note ? ` · ${d.note}` : ""}
                 </p>
@@ -119,7 +119,7 @@ export default function DocumentsPanel({
                 </a>
               )}
               {(founder || d.uploaded_by === meId) && (
-                <button type="button" onClick={() => remove(d.id, d.title)} aria-label={`Supprimer ${d.title}`} style={{ background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.35)", cursor: "pointer", padding: 6 }}>
+                <button type="button" onClick={() => remove(d.id, d.title)} aria-label={`Supprimer ${d.title}`} style={{ background: "none", border: "none", color: "var(--ep-muted)", cursor: "pointer", padding: 6 }}>
                   <Trash2 size={15} />
                 </button>
               )}

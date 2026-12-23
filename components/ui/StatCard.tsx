@@ -95,7 +95,7 @@ export function StatCard({
       {sub && (
         <p style={{
           fontSize: 11,
-          color: "rgba(var(--ep-ink-rgb),0.35)",
+          color: "var(--ep-muted)",
           margin: 0,
           fontWeight: 500,
         }}>

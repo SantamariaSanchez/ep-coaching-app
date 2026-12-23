@@ -91,8 +91,8 @@ export default function MetricGauge({
           </span>
           {unit && (
             <span style={{
-              fontSize: 8,
-              color: "rgba(var(--ep-ink-rgb),0.35)",
+              fontSize: 11,
+              color: "var(--ep-muted)",
               textTransform: "uppercase",
               letterSpacing: "0.07em",
               marginTop: 2,
@@ -104,11 +104,11 @@ export default function MetricGauge({
       </div>
       {label && (
         <p style={{
-          fontSize: 9,
+          fontSize: 11,
           fontWeight: 700,
           letterSpacing: "0.1em",
           textTransform: "uppercase",
-          color: "rgba(var(--ep-ink-rgb),0.3)",
+          color: "var(--ep-muted)",
           margin: 0,
           textAlign: "center",
         }}>

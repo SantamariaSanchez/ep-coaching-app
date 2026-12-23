@@ -2,7 +2,8 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { AlertTriangle, X } from "lucide-react";
+import { X } from "lucide-react";
+import { confirmWording } from "@/lib/confirm-label";
 
 // Remplace confirm() natif du navigateur (2026-09-08) : plus de 15 endroits
 // dans l'appli (supprimer une photo, un post, un plan, annuler une séance,
@@ -15,7 +16,7 @@ import { AlertTriangle, X } from "lucide-react";
 // logique de dialogue.
 
 export interface ConfirmOptions {
-  /** Bouton de confirmation en rouge (par défaut, la quasi-totalité des cas sont des suppressions). */
+  /** Bouton de confirmation en rouge. Par défaut, déduit du verbe de la question (lib/confirm-label.ts). */
   danger?: boolean;
   confirmLabel?: string;
   cancelLabel?: string;
@@ -103,6 +104,8 @@ export default function ConfirmDialogProvider({ children }: { children: React.Re
     return () => document.removeEventListener("keydown", onKey);
   }, [pending]);
 
+  const wording = pending ? confirmWording(pending.message) : null;
+
   return (
     <ConfirmContext.Provider value={confirm}>
       <ToastContext.Provider value={showToast}>{children}</ToastContext.Provider>
@@ -111,7 +114,7 @@ export default function ConfirmDialogProvider({ children }: { children: React.Re
           <div
             key={toast.id}
             role={toast.options.error ? "alert" : "status"}
-            className="pointer-events-auto flex items-center gap-2 w-full max-w-md rounded-2xl bg-(--ep-s2) pl-4 pr-1.5 py-1.5 shadow-2xl"
+            className="ep-sheet-in pointer-events-auto flex items-center gap-2 w-full max-w-md rounded-2xl bg-(--ep-s2) pl-4 pr-1.5 py-1.5 shadow-2xl"
             style={{ border: `1px solid ${toast.options.error ? "var(--ep-bad)" : "rgba(var(--ep-ink-rgb),0.16)"}` }}
           >
             <p className="flex-1 min-w-0 text-[13.5px] font-semibold leading-snug text-(--ep-ink) py-2">{toast.message}</p>
@@ -127,42 +130,49 @@ export default function ConfirmDialogProvider({ children }: { children: React.Re
                 {toast.options.actionLabel ?? t("Annuler")}
               </button>
             ) : (
-              <button type="button" onClick={() => setToast(null)} aria-label={t("Fermer")} className="flex-shrink-0 w-11 h-11 inline-flex items-center justify-center text-(--ep-ink)/50">
+              <button type="button" onClick={() => setToast(null)} aria-label={t("Fermer")} className="flex-shrink-0 w-11 h-11 inline-flex items-center justify-center text-(--ep-muted)">
                 <X size={16} />
               </button>
             )}
           </div>
         </div>
       )}
-      {pending && (
+      {pending && wording && (
         <div className="fixed inset-0 z-[999] flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="absolute inset-0 bg-(--ep-shade)/75 backdrop-blur-sm" onClick={() => settle(false)} />
-          <div className="relative w-full sm:max-w-sm bg-(--ep-s2) border border-(--ep-line)/40 rounded-t-2xl sm:rounded-2xl z-10 p-5">
-            <div className="flex items-start gap-3 mb-5">
-              <div
-                className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
-                style={{
-                  background: pending.options.danger === false ? "rgba(var(--ep-accent-rgb),0.08)" : "rgba(var(--ep-accent-rgb),0.12)",
-                  border: "1px solid rgba(var(--ep-accent-rgb),0.3)",
-                }}
-              >
-                <AlertTriangle size={16} className="text-(--ep-accent)" />
-              </div>
-              <p className="text-[13.5px] text-(--ep-strong) leading-relaxed pt-1.5">{pending.message}</p>
-            </div>
-            <div className="flex gap-2">
+          <div className="absolute inset-0 bg-(--ep-shade)/70 ep-fade-in" onClick={() => settle(false)} />
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-describedby="ep-confirm-message"
+            className="relative w-full sm:max-w-sm bg-(--ep-s2) rounded-t-[22px] sm:rounded-[20px] z-10 px-5 pt-6 ep-sheet-in"
+            style={{ border: "1px solid rgba(var(--ep-ink-rgb),0.1)", paddingBottom: "calc(16px + env(safe-area-inset-bottom,0px))" }}
+          >
+            <p id="ep-confirm-message" className="m-0 mb-6 text-[16px] font-semibold text-(--ep-ink) leading-snug whitespace-pre-line">
+              {pending.message}
+            </p>
+            {/* L'action d'abord, « Annuler » dessous et à l'écart : le pouce ne
+                tombe pas sur la suppression en visant la sortie. */}
+            <div className="flex flex-col gap-3">
               <button
-                onClick={() => settle(false)}
-                autoFocus
-                className="flex-1 py-3 text-xs font-black uppercase tracking-widest text-(--ep-ink)/50 hover:text-(--ep-strong) transition-colors"
+                type="button"
+                onClick={() => settle(true)}
+                className="w-full min-h-12 px-4 rounded-full text-[15px] font-bold"
+                style={
+                  !(pending.options.danger ?? wording.danger)
+                    ? { background: "var(--ep-accent)", color: "var(--ep-on-accent)" }
+                    : { background: "var(--ep-bad)", color: "var(--ep-page)" }
+                }
               >
-                {pending.options.cancelLabel ?? t("Annuler")}
+                {pending.options.confirmLabel ?? t(wording.confirm)}
               </button>
               <button
-                onClick={() => settle(true)}
-                className="flex-1 py-3 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-xl transition-colors"
+                type="button"
+                onClick={() => settle(false)}
+                autoFocus
+                className="w-full min-h-12 px-4 rounded-full text-[15px] font-semibold text-(--ep-ink)"
+                style={{ background: "rgba(var(--ep-ink-rgb),0.07)" }}
               >
-                {pending.options.confirmLabel ?? t("Confirmer")}
+                {pending.options.cancelLabel ?? t(wording.cancel)}
               </button>
             </div>
           </div>

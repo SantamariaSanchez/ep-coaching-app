@@ -44,11 +44,11 @@ const TOOLTIP_STYLE = {
   labelStyle: { color: "rgba(var(--ep-ink-rgb),0.6)", fontSize: "10px" },
 };
 
-const TICK_STYLE = { fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 9 };
+const TICK_STYLE = { fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 11 };
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+    <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
       {children}
     </p>
   );
@@ -89,13 +89,13 @@ function WeeklyOverview({ sessions }: { sessions: SessionWithSets[] }) {
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5">
       <div className="flex items-center justify-between mb-4">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
           {t("7 derniers jours")}
         </p>
         {daysSinceLastSession != null && daysSinceLastSession > 2 && (
           <div className="flex items-center gap-1.5">
             <AlertCircle size={12} className="text-red-400" />
-            <span className="text-[9px] font-bold text-red-400 uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-red-400 uppercase tracking-wider">
               {t("Absent depuis")}{" "}{daysSinceLastSession}j
             </span>
           </div>
@@ -109,7 +109,7 @@ function WeeklyOverview({ sessions }: { sessions: SessionWithSets[] }) {
           ];
           return (
             <div key={i} className="flex flex-col items-center gap-1">
-              <span className="text-[8px] text-(--ep-ink)/30 uppercase">
+              <span className="text-[11px] text-(--ep-muted) uppercase">
                 {dayLabel}
               </span>
               <div
@@ -135,13 +135,13 @@ function WeeklyOverview({ sessions }: { sessions: SessionWithSets[] }) {
           <p className="text-2xl font-black text-(--ep-strong)">
             {recentSessions.length}
           </p>
-          <p className="text-[9px] text-(--ep-ink)/30 uppercase tracking-wider">
+          <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider">
             {t("Cette semaine")}
           </p>
         </div>
         <div className="text-center">
           <p className="text-2xl font-black text-(--ep-strong)">{sessions.length}</p>
-          <p className="text-[9px] text-(--ep-ink)/30 uppercase tracking-wider">
+          <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider">
             {t("Total sessions")}
           </p>
         </div>
@@ -156,7 +156,7 @@ function WeeklyOverview({ sessions }: { sessions: SessionWithSets[] }) {
                 )
               : "···"}
           </p>
-          <p className="text-[9px] text-(--ep-ink)/30 uppercase tracking-wider">
+          <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider">
             {t("Dernière")}
           </p>
         </div>
@@ -190,7 +190,7 @@ function QualityAnalysis({ sessions }: { sessions: SessionWithSets[] }) {
   if (avgScores.length === 0) {
     return (
       <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-8 text-center">
-        <p className="text-sm text-(--ep-ink)/40">
+        <p className="text-sm text-(--ep-muted)">
           {t("Les scores de standardisation apparaîtront ici")}
         </p>
       </div>
@@ -223,7 +223,7 @@ function QualityAnalysis({ sessions }: { sessions: SessionWithSets[] }) {
       )}
 
       <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-4">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">
           {t("Score d'exécution moyen")}
         </p>
         <div className="h-48">
@@ -294,16 +294,16 @@ export default function CoachLogbookClient({ sessions, records, declaredInjuries
       {(declaredInjuries || declaredHealthIssues) && (
         <div className="flex items-start gap-2.5 bg-red-500/10 border border-red-500/25 rounded-xl px-4 py-3 mb-5">
           <HeartPulse size={14} className="text-red-300 mt-0.5 flex-shrink-0" />
-          <div className="text-xs text-red-200/90 leading-relaxed">
+          <div className="text-xs text-red-200 leading-relaxed">
             {declaredInjuries && (
               <p>
-                <span className="font-bold uppercase tracking-wider text-[10px] text-red-300">{t("Blessures déclarées :")}{" "}</span>
+                <span className="font-bold uppercase tracking-wider text-[11px] text-red-300">{t("Blessures déclarées :")}{" "}</span>
                 {declaredInjuries}
               </p>
             )}
             {declaredHealthIssues && (
               <p className={declaredInjuries ? "mt-1" : undefined}>
-                <span className="font-bold uppercase tracking-wider text-[10px] text-red-300">{t("Santé déclarée :")}{" "}</span>
+                <span className="font-bold uppercase tracking-wider text-[11px] text-red-300">{t("Santé déclarée :")}{" "}</span>
                 {declaredHealthIssues}
               </p>
             )}
@@ -323,7 +323,7 @@ export default function CoachLogbookClient({ sessions, records, declaredInjuries
             className={`flex-shrink-0 whitespace-nowrap px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px ${
               activeTab === key
                 ? "text-(--ep-accent) border-b-2 border-(--ep-accent)"
-                : "text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+                : "text-(--ep-muted) hover:text-(--ep-ink)/70"
             }`}
           >
             {label}
@@ -364,13 +364,13 @@ export default function CoachLogbookClient({ sessions, records, declaredInjuries
           {sessions.length === 0 ? (
             <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-8 text-center">
               <Clock size={24} className="text-(--ep-ink)/15 mx-auto mb-3" strokeWidth={1.5} />
-              <p className="text-sm text-(--ep-ink)/40 font-semibold mb-1">
+              <p className="text-sm text-(--ep-muted) font-semibold mb-1">
                 {t("Aucune séance enregistrée")}
               </p>
               {/* Item 40 : évite de laisser croire à un problème (logbook
                   cassé, séance perdue) quand c'est juste que le client n'a
                   encore rien validé lui-même. */}
-              <p className="text-xs text-(--ep-ink)/25 max-w-xs mx-auto leading-relaxed">
+              <p className="text-xs text-(--ep-muted) max-w-xs mx-auto leading-relaxed">
                 {t("Se remplit automatiquement dès que le client valide une séance depuis son programme.")}
               </p>
             </div>

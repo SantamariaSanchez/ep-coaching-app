@@ -92,7 +92,7 @@ export default async function AbonnementPage() {
       <div className="animate-fade-up" style={{ marginBottom: 32 }}>
         <p
           style={{
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: 700,
             letterSpacing: "0.18em",
             textTransform: "uppercase",
@@ -118,7 +118,7 @@ export default async function AbonnementPage() {
         <p
           style={{
             fontSize: 14,
-            color: "rgba(var(--ep-ink-rgb),0.5)",
+            color: "var(--ep-muted)",
             lineHeight: 1.7,
             margin: "0 0 14px",
           }}
@@ -211,7 +211,7 @@ export default async function AbonnementPage() {
             style={{
               fontSize: 11,
               fontWeight: 700,
-              color: "rgba(var(--ep-ink-rgb),0.35)",
+              color: "var(--ep-muted)",
               marginBottom: 10,
               letterSpacing: "0.06em",
               textTransform: "uppercase",
@@ -227,7 +227,7 @@ export default async function AbonnementPage() {
               <p
                 style={{
                   fontSize: 13,
-                  color: "rgba(var(--ep-ink-rgb),0.45)",
+                  color: "var(--ep-muted)",
                   lineHeight: 1.65,
                   margin: "0 0 24px",
                 }}
@@ -247,7 +247,7 @@ export default async function AbonnementPage() {
               <p
                 style={{
                   fontSize: 13,
-                  color: "rgba(var(--ep-ink-rgb),0.45)",
+                  color: "var(--ep-muted)",
                   lineHeight: 1.65,
                   margin: "0 0 24px",
                 }}
@@ -313,7 +313,7 @@ export default async function AbonnementPage() {
           >
             {t("Ton coach, c'est moi. Pas un algorithme.")}
           </h2>
-          <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.7, margin: 0 }}>
+          <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.7, margin: 0 }}>
             {t("Je regarde ton programme, ton bilan et ta nutrition chaque semaine. J'ajuste ce qui marche pas. Tu me parles, je te réponds, moi, pas un bot. Aucun plan généré automatiquement.")}
           </p>
         </div>
@@ -323,11 +323,11 @@ export default async function AbonnementPage() {
       <section style={{ marginBottom: 28 }}>
         <p
           style={{
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: 700,
             letterSpacing: "0.18em",
             textTransform: "uppercase",
-            color: "rgba(var(--ep-ink-rgb),0.22)",
+            color: "var(--ep-muted)",
             marginBottom: 14,
           }}
         >
@@ -378,7 +378,7 @@ export default async function AbonnementPage() {
               <p
                 style={{
                   fontSize: 12,
-                  color: "rgba(var(--ep-ink-rgb),0.5)",
+                  color: "var(--ep-muted)",
                   lineHeight: 1.7,
                   margin: 0,
                   paddingLeft: 48,
@@ -407,7 +407,7 @@ export default async function AbonnementPage() {
               style={{
                 fontSize: 13,
                 fontWeight: 700,
-                color: "rgba(var(--ep-ink-rgb),0.5)",
+                color: "var(--ep-muted)",
                 margin: "0 0 16px",
                 lineHeight: 1.5,
               }}
@@ -456,11 +456,11 @@ export default async function AbonnementPage() {
       <section>
         <p
           style={{
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: 700,
             letterSpacing: "0.18em",
             textTransform: "uppercase",
-            color: "rgba(var(--ep-ink-rgb),0.22)",
+            color: "var(--ep-muted)",
             marginBottom: 12,
           }}
         >

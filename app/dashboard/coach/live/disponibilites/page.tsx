@@ -42,12 +42,12 @@ export default async function CoachAvailabilityPage() {
                 {t("Prochains créneaux libres :")}{" "}
                 {preview.map((s) => capitalize(formatLiveDateTime(s.startsAt))).join(", ")}.
               </p>
-              <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.35)", margin: "4px 0 0" }}>
+              <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "4px 0 0" }}>
                 {slots.length}{" "}{t("créneau")}{slots.length > 1 ? "x" : ""}{" "}{t("proposé")}{slots.length > 1 ? "s" : ""}{" "}{t("sur les 14 prochains jours.")}
               </p>
             </>
           ) : (
-            <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.5)", margin: 0 }}>
+            <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>
               {t("Aucun créneau libre sur les 14 prochains jours : ton planning est plein ou tes plages sont trop courtes.")}
             </p>
           )}

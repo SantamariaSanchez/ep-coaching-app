@@ -93,15 +93,15 @@ function TodayLogsView({
             { label: tr("Lipides"), v: totals.fats, t: targets.fats, unit: "g", color: "#fb7185" },
           ].map(({ label, v, t, unit, color }) => (
             <div key={label} className="text-center">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
                 {label}
               </p>
               <p className="text-lg font-black" style={{ color }}>
                 {Math.round(v)}
-                <span className="text-xs font-normal text-(--ep-ink)/30 ml-0.5">{unit}</span>
+                <span className="text-xs font-normal text-(--ep-muted) ml-0.5">{unit}</span>
               </p>
               {t > 0 && (
-                <p className="text-[9px] text-(--ep-ink)/25">
+                <p className="text-[11px] text-(--ep-muted)">
                   / {t}{unit}
                 </p>
               )}
@@ -112,7 +112,7 @@ function TodayLogsView({
 
       {/* Slots */}
       {logs.length === 0 ? (
-        <p className="text-sm text-(--ep-ink)/25 italic text-center py-6">
+        <p className="text-sm text-(--ep-muted) italic text-center py-6">
           {tr("Aucun aliment logué aujourd'hui.")}
         </p>
       ) : (
@@ -121,7 +121,7 @@ function TodayLogsView({
           if (slotLogs.length === 0) return null;
           return (
             <div key={slot.key} className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40 mb-2">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
                 {slot.label}
               </p>
               <div className="space-y-1">
@@ -129,9 +129,9 @@ function TodayLogsView({
                   <div key={l.id} className="flex items-center justify-between py-1.5 border-b border-(--ep-line)/10 last:border-0">
                     <div>
                       <p className="text-xs text-(--ep-strong) font-medium">{l.foods?.name ?? tr("Aliment supprimé")}</p>
-                      <p className="text-[10px] text-(--ep-ink)/35">{l.quantity_g}g</p>
+                      <p className="text-[11px] text-(--ep-muted)">{l.quantity_g}g</p>
                     </div>
-                    <div className="text-right text-[10px] text-(--ep-ink)/40">
+                    <div className="text-right text-[11px] text-(--ep-muted)">
                       <p className="text-(--ep-accent)/70 font-bold">{Math.round(l.calories ?? 0)}{" "}{tr("kcal")}</p>
                       <p>P {Math.round(l.proteins ?? 0)}g · G {Math.round(l.carbs ?? 0)}g · L {Math.round(l.fats ?? 0)}g</p>
                     </div>
@@ -146,7 +146,7 @@ function TodayLogsView({
       {/* Micros */}
       {logs.length > 0 && (
         <div className="mt-4">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
             {tr("Micronutriments du jour")}
           </p>
           <MicroBarList logs={logs} foods={foods} />
@@ -206,7 +206,7 @@ function HistoryView({
                 key={date}
                 onClick={() => setSelectedDate(isSelected ? null : date)}
                 title={`${date} : ${Math.round(cals)} kcal`} aria-label={`${date} : ${Math.round(cals)} kcal`}
-                className={`aspect-square rounded-md border text-[8px] font-bold transition-all ${getDayColor(cals, targets.calories)} ${isSelected ? "ring-2 ring-(--ep-hi)/50 ring-offset-1 ring-offset-(--ep-s1)" : ""}`}
+                className={`aspect-square rounded-md border text-[11px] font-bold transition-all ${getDayColor(cals, targets.calories)} ${isSelected ? "ring-2 ring-(--ep-hi)/50 ring-offset-1 ring-offset-(--ep-s1)" : ""}`}
               >
                 <span className="text-(--ep-strong)/70">{new Date(date + "T12:00:00").getDate()}</span>
               </button>
@@ -221,12 +221,12 @@ function HistoryView({
             <p className="text-xs font-bold uppercase tracking-widest text-(--ep-strong)">
               {new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(selectedDate + "T12:00:00"))}
             </p>
-            <button onClick={() => setSelectedDate(null)} aria-label={tr("Fermer le détail du jour")} className="text-(--ep-ink)/40 hover:text-(--ep-strong)">
+            <button onClick={() => setSelectedDate(null)} aria-label={tr("Fermer le détail du jour")} className="text-(--ep-muted) hover:text-(--ep-strong)">
               <X size={14} />
             </button>
           </div>
           {dayLogs.length === 0 ? (
-            <p className="text-xs text-(--ep-ink)/30 italic">{tr("Aucun aliment logué.")}</p>
+            <p className="text-xs text-(--ep-muted) italic">{tr("Aucun aliment logué.")}</p>
           ) : (
             <>
               <div className="space-y-1 mb-4">
@@ -234,14 +234,14 @@ function HistoryView({
                   <div key={l.id} className="flex items-center justify-between py-1.5 border-b border-(--ep-line)/10 last:border-0">
                     <div>
                       <p className="text-xs text-(--ep-strong)">{l.foods?.name ?? tr("Aliment supprimé")}</p>
-                      <p className="text-[10px] text-(--ep-ink)/35">{l.quantity_g}g · {l.meal_slot}</p>
+                      <p className="text-[11px] text-(--ep-muted)">{l.quantity_g}g · {l.meal_slot}</p>
                     </div>
                     <p className="text-xs text-(--ep-accent)/70 font-bold">{Math.round(l.calories ?? 0)}{" "}{tr("kcal")}</p>
                   </div>
                 ))}
               </div>
               <div className="pt-2 border-t border-(--ep-line)/15">
-                <p className="text-xs font-bold text-(--ep-ink)/50">
+                <p className="text-xs font-bold text-(--ep-muted)">
                   {tr("Total :")}{" "}{Math.round(calsByDate[selectedDate] ?? 0)}{" "}{tr("kcal")}
                 </p>
               </div>
@@ -379,7 +379,7 @@ export default function CoachClientNutritionTabs({
             className={`px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
               tab === key
                 ? "text-(--ep-accent) border-b-2 border-(--ep-accent)"
-                : "text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+                : "text-(--ep-muted) hover:text-(--ep-ink)/70"
             }`}
           >
             {label}
@@ -409,10 +409,10 @@ export default function CoachClientNutritionTabs({
                       await updateDietPlanMode(clientId, activePlan.id, m);
                       setChangingMode(false);
                     }}
-                    className={`text-[9px] font-bold uppercase tracking-widest px-2 py-1 rounded-md border transition-colors disabled:cursor-default ${
+                    className={`text-[11px] font-bold uppercase tracking-widest px-2 py-1 rounded-md border transition-colors disabled:cursor-default ${
                       activePlan.mode === m
                         ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                        : "border-(--ep-line)/25 text-(--ep-ink)/35 hover:text-(--ep-ink)/70"
+                        : "border-(--ep-line)/25 text-(--ep-muted) hover:text-(--ep-ink)/70"
                     }`}
                   >
                     {MODE_LABELS[m]}
@@ -420,13 +420,13 @@ export default function CoachClientNutritionTabs({
                 ))}
               </div>
             ) : (
-              <span className="text-[10px] text-(--ep-ink)/30 uppercase font-normal">
+              <span className="text-[11px] text-(--ep-muted) uppercase font-normal">
                 {MODE_LABELS[activePlan.mode]}
               </span>
             )}
             <button
               onClick={() => deactivateDietPlan(clientId, activePlan.id)}
-              className="text-[10px] text-(--ep-ink)/30 hover:text-red-400 transition-colors"
+              className="text-[11px] text-(--ep-muted) hover:text-red-400 transition-colors"
             >
               {tr("Désactiver")}
             </button>
@@ -457,7 +457,7 @@ export default function CoachClientNutritionTabs({
               onClick={() => setShowObjectifs((v) => !v)}
               className="w-full flex items-center justify-between px-4 py-3 text-left"
             >
-              <span className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/50">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
                 {tr("Objectifs TDEE")}
                 {nutritionProfile?.calories_target ? (
                   <span className="ml-2 text-(--ep-accent) normal-case font-normal">
@@ -465,7 +465,7 @@ export default function CoachClientNutritionTabs({
                   </span>
                 ) : null}
               </span>
-              <span className="text-(--ep-ink)/35 text-xs">{showObjectifs ? tr("Réduire") : tr("Modifier")}</span>
+              <span className="text-(--ep-muted) text-xs">{showObjectifs ? tr("Réduire") : tr("Modifier")}</span>
             </button>
             {showObjectifs && (
               <div className="px-4 pb-4">
@@ -484,7 +484,7 @@ export default function CoachClientNutritionTabs({
 
           {isOwnPlan && <ClientReferenceCard intake={intake} />}
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
               {allPlans.length}{" "}{tr("plan")}{allPlans.length !== 1 ? "s" : ""}
             </p>
             <div className="flex items-center gap-4">

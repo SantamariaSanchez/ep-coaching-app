@@ -67,7 +67,7 @@ export default function FlashRequestsPanel({ requests }: { requests: FlashReques
 
   return (
     <div className="ep-card" style={{ padding: "16px 18px", marginBottom: 16 }}>
-      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3 flex items-center gap-1.5">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3 flex items-center gap-1.5">
         <Zap size={12} style={{ color: "var(--ep-accent)" }} />
         {t("Demandes de point flash (")}{requests.length})
       </p>
@@ -80,13 +80,13 @@ export default function FlashRequestsPanel({ requests }: { requests: FlashReques
               <p className="text-xs text-(--ep-strong) font-bold">{r.client_name ?? t("Client")}</p>
               <span
                 title={t("Depuis combien de temps cette demande attend une réponse")}
-                style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, color: URGENCY_COLOR[wait.urgency], flexShrink: 0 }}
+                style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 11, fontWeight: 700, color: URGENCY_COLOR[wait.urgency], flexShrink: 0 }}
               >
                 <Clock size={10} />
                 {wait.label}
               </span>
             </div>
-            <p className="text-xs text-(--ep-ink)/55 mt-1">{r.reason}</p>
+            <p className="text-xs text-(--ep-muted) mt-1">{r.reason}</p>
 
             {schedulingId === r.id ? (
               <div className="mt-2.5 space-y-2">
@@ -98,7 +98,7 @@ export default function FlashRequestsPanel({ requests }: { requests: FlashReques
                   <button onClick={() => handleSchedule(r.id)} disabled={isPending} className="text-[11px] font-bold text-(--ep-accent)">
                     {t("Confirmer")}
                   </button>
-                  <button onClick={() => setSchedulingId(null)} className="text-[11px] font-bold text-(--ep-ink)/40">
+                  <button onClick={() => setSchedulingId(null)} className="text-[11px] font-bold text-(--ep-muted)">
                     {t("Annuler")}
                   </button>
                 </div>
@@ -115,7 +115,7 @@ export default function FlashRequestsPanel({ requests }: { requests: FlashReques
                 <button
                   onClick={() => handleDecline(r.id)}
                   disabled={isPending}
-                  className="flex items-center gap-1 text-[11px] font-bold text-(--ep-ink)/35 hover:text-red-400"
+                  className="flex items-center gap-1 text-[11px] font-bold text-(--ep-muted) hover:text-red-400"
                 >
                   <X size={12} />{" "}{t("Refuser")}
                 </button>

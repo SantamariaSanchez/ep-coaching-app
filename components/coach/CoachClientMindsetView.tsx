@@ -16,7 +16,7 @@ function ScoreBar({ label, value, color }: { label: string; value: number; color
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40">{label}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{label}</span>
         <span className="text-xs font-bold text-(--ep-strong)">{value}%</span>
       </div>
       <div className="h-2 bg-(--ep-s2) rounded-full overflow-hidden">
@@ -59,7 +59,7 @@ export default function CoachClientMindsetView({
         <div className="flex flex-col items-center text-center py-8 px-2">
           <Brain size={28} className="text-(--ep-accent)/40 mb-3" strokeWidth={1.5} />
           <p className="text-sm font-bold text-(--ep-strong) mb-1">Quiz mindset pas encore fait</p>
-          <p className="text-xs text-(--ep-ink)/40 max-w-xs">
+          <p className="text-xs text-(--ep-muted) max-w-xs">
             Ce client n&apos;a pas encore complété son quiz mindset (Profil, dans son espace).
           </p>
         </div>
@@ -80,10 +80,10 @@ export default function CoachClientMindsetView({
       <Card title="Profil mindset">
         <p className="text-lg font-black text-(--ep-strong) mb-1">{profileDef?.label}</p>
         <div className="flex flex-wrap gap-2 mb-4">
-          <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-ink)/50">
+          <span className="text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted)">
             {envDef?.label}
           </span>
-          <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-ink)/50">
+          <span className="text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted)">
             Obstacle principal · {obstacleDef?.label}
           </span>
         </div>
@@ -97,7 +97,7 @@ export default function CoachClientMindsetView({
 
       <Card title="Habitudes en cours">
         {activeHabits.length === 0 ? (
-          <p className="text-xs text-(--ep-ink)/35">Aucune série en cours sur les 30 derniers jours.</p>
+          <p className="text-xs text-(--ep-muted)">Aucune série en cours sur les 30 derniers jours.</p>
         ) : (
           <div className="space-y-2">
             {activeHabits.map(({ h, streak }) => (
@@ -112,7 +112,7 @@ export default function CoachClientMindsetView({
         )}
       </Card>
 
-      <p className="text-[10px] text-(--ep-ink)/25 leading-relaxed">
+      <p className="text-[11px] text-(--ep-muted) leading-relaxed">
         Le journal reste privé, seul le client peut le consulter.
       </p>
     </div>

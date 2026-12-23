@@ -47,7 +47,7 @@ export default function TargetsCard({
           <Target size={12} />{" "}{tr("Mes objectifs de")}{" "}{monthLabel}
         </p>
         {!editing && (
-          <button type="button" onClick={() => setEditing(true)} aria-label={tr("Modifier mes objectifs")} style={{ background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.45)", cursor: "pointer", padding: 4 }}>
+          <button type="button" onClick={() => setEditing(true)} aria-label={tr("Modifier mes objectifs")} style={{ background: "none", border: "none", color: "var(--ep-muted)", cursor: "pointer", padding: 4 }}>
             <Pencil size={13} />
           </button>
         )}
@@ -55,7 +55,7 @@ export default function TargetsCard({
 
       {editing ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.5)", margin: 0, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0, lineHeight: 1.5 }}>
             {tr("Fixe-toi un chiffre réaliste mais ambitieux pour le mois. Il s'affiche en barre de progression, calculée sur ce que tu notes.")}
           </p>
           {defs.map((d) => (
@@ -95,7 +95,7 @@ export default function TargetsCard({
                 <div style={{ height: 6, borderRadius: 3, background: "rgba(var(--ep-accent-rgb),0.1)", overflow: "hidden" }}>
                   <div style={{ height: "100%", width: `${goal ? pct : 0}%`, borderRadius: 3, background: pct >= 100 ? "linear-gradient(90deg,var(--ep-ok),#22c55e)" : "linear-gradient(90deg,var(--ep-line),var(--ep-accent))" }} />
                 </div>
-                {!goal && <p style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.35)", margin: "4px 0 0" }}>{tr("Pas d'objectif fixé.")}</p>}
+                {!goal && <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "4px 0 0" }}>{tr("Pas d'objectif fixé.")}</p>}
               </div>
             );
           })}

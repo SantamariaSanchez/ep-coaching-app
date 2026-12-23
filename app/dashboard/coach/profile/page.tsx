@@ -46,7 +46,7 @@ export default async function CoachProfilePage() {
       />
 
       <div className="mt-8">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Ma fiche")}
         </p>
         <h2 className="text-xl font-black uppercase tracking-tight mb-4">{t("Mes infos personnelles")}</h2>
@@ -64,7 +64,7 @@ export default async function CoachProfilePage() {
       >
         <Settings size={16} style={{ color: "var(--ep-accent)" }} />
         <span style={{ flex: 1 }}>{t("Paramètres")}</span>
-        <ChevronRight size={15} style={{ color: "rgba(var(--ep-ink-rgb),0.25)" }} />
+        <ChevronRight size={15} style={{ color: "var(--ep-muted)" }} />
       </Link>
     </div>
   );

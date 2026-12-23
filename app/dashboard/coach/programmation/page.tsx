@@ -31,16 +31,16 @@ export default async function ProgrammationPage() {
   return (
     <div className="px-6 py-8 ep-page-wide page-transition">
       <div className="mb-8">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Programmation")}
         </p>
         <h1 className="sr-only">{t("Bibliothèque de modèles")}</h1>
-        <p className="mt-1 text-xs text-(--ep-ink)/30 max-w-2xl">
+        <p className="mt-1 text-xs text-(--ep-muted) max-w-2xl">
           {t("Tes modèles de programme, diète et road map, à reprendre dans chaque fiche client.")}
         </p>
         <Link
           href="/dashboard/coach/clients"
-          className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+          className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
         >
           <Users size={12} />
           {t("Aller travailler sur un client")}

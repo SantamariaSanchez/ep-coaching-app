@@ -192,10 +192,10 @@ export default function TwoFactorSetup({
         </p>
       )}
 
-      <p className="text-[10px] text-(--ep-ink)/30 text-center mb-1 uppercase tracking-widest font-bold">
+      <p className="text-[11px] text-(--ep-muted) text-center mb-1 uppercase tracking-widest font-bold">
         {t("Ou saisis cette clé à la main")}
       </p>
-      <p className="text-[11px] text-(--ep-ink)/55 text-center font-mono break-all mb-4">
+      <p className="text-[11px] text-(--ep-muted) text-center font-mono break-all mb-4">
         {enrollment.secret}
       </p>
 

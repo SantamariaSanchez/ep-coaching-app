@@ -92,7 +92,7 @@ export default async function StaffModulePage({
             <FileSignature size={18} style={{ color: "var(--ep-ok)", flexShrink: 0 }} />
             <span style={{ flex: 1 }}>
               <span style={{ display: "block", fontSize: 13.5, fontWeight: 800, color: "var(--ep-ink)" }}>{t("Mon contrat de collaboration")}</span>
-              <span style={{ display: "block", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)" }}>
+              <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)" }}>
                 {t("Signé le")}{" "}{member.contract_signed_at ? new Date(member.contract_signed_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "?"}
                 {signedPdf ? t(" · télécharger le PDF signé") : templatePdf ? t(" · télécharger le PDF") : t(", avec ta fiche technique")}
               </span>
@@ -170,7 +170,7 @@ export default async function StaffModulePage({
       <h1 style={{ fontSize: 26, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 6px", letterSpacing: "-0.03em", textTransform: "uppercase" }}>
         {mod.label}
       </h1>
-      <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 20px" }}>{mod.description}</p>
+      <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: "0 0 20px" }}>{mod.description}</p>
       {body}
     </div>
   );

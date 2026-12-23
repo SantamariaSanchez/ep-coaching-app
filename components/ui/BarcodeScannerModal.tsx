@@ -95,7 +95,7 @@ export default function BarcodeScannerModal({
           <p className="text-xs font-black uppercase tracking-widest text-(--ep-strong) flex items-center gap-2">
             <ScanBarcode size={14} className="text-(--ep-accent)" />{" "}{tr("Scanner un code-barres")}
           </p>
-          <button onClick={onClose} aria-label={tr("Fermer")} className="text-(--ep-ink)/40 hover:text-(--ep-strong)">
+          <button onClick={onClose} aria-label={tr("Fermer")} className="text-(--ep-muted) hover:text-(--ep-strong)">
             <X size={16} />
           </button>
         </div>
@@ -106,7 +106,7 @@ export default function BarcodeScannerModal({
             <p className="text-sm text-(--ep-ink)/70">
               {tr("Ton navigateur ne permet pas le scan de code-barres ici.")}
             </p>
-            <p className="text-xs text-(--ep-ink)/35">
+            <p className="text-xs text-(--ep-muted)">
               {tr("Ça marche avec Chrome sur Android. En attendant, ajoute l'aliment manuellement.")}
             </p>
           </div>
@@ -119,7 +119,7 @@ export default function BarcodeScannerModal({
           <div className="relative aspect-square bg-black">
             <video ref={videoRef} muted playsInline className="w-full h-full object-cover" />
             <div className="absolute inset-8 border-2 border-(--ep-accent)/70 rounded-xl pointer-events-none" />
-            <p className="absolute bottom-3 left-0 right-0 text-center text-[10px] text-(--ep-strong)/70 font-semibold">
+            <p className="absolute bottom-3 left-0 right-0 text-center text-[11px] text-(--ep-strong)/70 font-semibold">
               {tr("Centre le code-barres dans le cadre")}
             </p>
           </div>

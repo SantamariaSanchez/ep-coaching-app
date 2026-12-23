@@ -281,12 +281,12 @@ export default function ProgramTemplateEditor({
     <div className="space-y-6">
       {/* Structure — phase de réflexion avant de remplir le moindre exercice */}
       <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-4">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">
           {tr("1. Structure du modèle")}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+            <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
               {tr("Nom du modèle")}
             </label>
             <input
@@ -297,7 +297,7 @@ export default function ProgramTemplateEditor({
             />
           </div>
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+            <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
               {tr("Split")}
             </label>
             <Select aria-label={tr("Split")} value={state.type} onChange={(e) => updateMeta("type", e.target.value)} className={inputCls}>
@@ -307,7 +307,7 @@ export default function ProgramTemplateEditor({
             </Select>
           </div>
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+            <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
               {tr("Fréquence (séances/semaine)")}
             </label>
             <input
@@ -322,7 +322,7 @@ export default function ProgramTemplateEditor({
           </div>
         </div>
         <div className="mb-4">
-          <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
             {tr("Objectif de phase")}
           </label>
           <input
@@ -333,8 +333,8 @@ export default function ProgramTemplateEditor({
           />
         </div>
         <div>
-          <label className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-1.5 block">
-            {tr("Notes de conception")}{" "}<span className="text-(--ep-ink)/25 font-normal">{tr("(privé, jamais montré au client)")}</span>
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block">
+            {tr("Notes de conception")}{" "}<span className="text-(--ep-muted) font-normal">{tr("(privé, jamais montré au client)")}</span>
           </label>
           <textarea
             value={state.notes}
@@ -358,16 +358,16 @@ export default function ProgramTemplateEditor({
 
       {/* Days */}
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-3 px-1">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3 px-1">
           {tr("2. Séances & exercices")}
         </p>
 
         {state.days.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-14 bg-(--ep-s1) border border-dashed border-(--ep-line)/30 rounded-xl gap-4">
-            <p className="text-xs text-(--ep-ink)/35 font-semibold uppercase tracking-widest">
+            <p className="text-xs text-(--ep-muted) font-semibold uppercase tracking-widest">
               {tr("Aucune séance pour l'instant")}
             </p>
-            <p className="text-[11px] text-(--ep-ink)/25 max-w-sm text-center">
+            <p className="text-[11px] text-(--ep-muted) max-w-sm text-center">
               {tr("Choisis un split et une fréquence ci-dessus puis génère les séances, ou ajoute une séance vide directement.")}
             </p>
             <button
@@ -395,7 +395,7 @@ export default function ProgramTemplateEditor({
                         onClick={() => moveDay(day.localId, -1)}
                         disabled={dayIdx === 0}
                         title={tr("Déplacer à gauche")} aria-label={tr("Déplacer à gauche")}
-                        className="text-(--ep-ink)/30 hover:text-(--ep-ink)/70 disabled:opacity-20 transition-colors flex-shrink-0"
+                        className="text-(--ep-muted) hover:text-(--ep-ink)/70 disabled:opacity-20 transition-colors flex-shrink-0"
                       >
                         <ChevronLeft size={14} />
                       </button>
@@ -403,21 +403,21 @@ export default function ProgramTemplateEditor({
                         onClick={() => moveDay(day.localId, 1)}
                         disabled={dayIdx === state.days.length - 1}
                         title={tr("Déplacer à droite")} aria-label={tr("Déplacer à droite")}
-                        className="text-(--ep-ink)/30 hover:text-(--ep-ink)/70 disabled:opacity-20 transition-colors flex-shrink-0"
+                        className="text-(--ep-muted) hover:text-(--ep-ink)/70 disabled:opacity-20 transition-colors flex-shrink-0"
                       >
                         <ChevronRight size={14} />
                       </button>
                       <button
                         onClick={() => duplicateDay(day.localId)}
                         title={tr("Dupliquer cette séance")} aria-label={tr("Dupliquer cette séance")}
-                        className="text-(--ep-ink)/30 hover:text-(--ep-ink)/70 transition-colors flex-shrink-0"
+                        className="text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors flex-shrink-0"
                       >
                         <Copy size={12} />
                       </button>
                       <button
                         onClick={() => removeDay(day.localId)}
                         title={tr("Supprimer la séance")} aria-label={tr("Supprimer la séance")}
-                        className="text-(--ep-ink)/25 hover:text-red-500 transition-colors flex-shrink-0"
+                        className="text-(--ep-muted) hover:text-red-500 transition-colors flex-shrink-0"
                       >
                         <Trash2 size={13} />
                       </button>
@@ -441,7 +441,7 @@ export default function ProgramTemplateEditor({
                                 onClick={() => moveExercise(day.localId, ex.localId, -1)}
                                 disabled={exIdx === 0}
                                 title={tr("Monter")} aria-label={tr("Monter")}
-                                className="text-(--ep-ink)/25 hover:text-(--ep-ink)/60 disabled:opacity-10 transition-colors p-0.5"
+                                className="text-(--ep-muted) hover:text-(--ep-ink)/60 disabled:opacity-10 transition-colors p-0.5"
                               >
                                 <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor"><path d="M5 2 L9 8 L1 8 Z" /></svg>
                               </button>
@@ -449,14 +449,14 @@ export default function ProgramTemplateEditor({
                                 onClick={() => moveExercise(day.localId, ex.localId, 1)}
                                 disabled={exIdx === day.exercises.length - 1}
                                 title={tr("Descendre")} aria-label={tr("Descendre")}
-                                className="text-(--ep-ink)/25 hover:text-(--ep-ink)/60 disabled:opacity-10 transition-colors p-0.5"
+                                className="text-(--ep-muted) hover:text-(--ep-ink)/60 disabled:opacity-10 transition-colors p-0.5"
                               >
                                 <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor"><path d="M5 8 L1 2 L9 2 Z" /></svg>
                               </button>
                               <button
                                 onClick={() => removeExercise(day.localId, ex.localId)}
                                 title={tr("Supprimer")} aria-label={tr("Supprimer")}
-                                className="text-(--ep-ink)/25 hover:text-red-500 transition-colors p-0.5 ml-0.5"
+                                className="text-(--ep-muted) hover:text-red-500 transition-colors p-0.5 ml-0.5"
                               >
                                 <Trash2 size={11} />
                               </button>
@@ -473,7 +473,7 @@ export default function ProgramTemplateEditor({
                               ] as const
                             ).map(({ field, label, type, placeholder }) => (
                               <div key={field}>
-                                <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-ink)/30 block mb-0.5">
+                                <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                                   {label}
                                 </label>
                                 <input aria-label={label}
@@ -482,7 +482,7 @@ export default function ProgramTemplateEditor({
                                   value={ex[field]}
                                   onChange={(e) => updateExercise(day.localId, ex.localId, field, e.target.value)}
                                   placeholder={placeholder}
-                                  className="w-full bg-(--ep-s1)/80 border border-(--ep-line)/20 rounded px-2 py-1 text-xs text-(--ep-strong) placeholder:text-(--ep-ink)/20 focus:outline-none focus:border-(--ep-line)/50 transition-colors"
+                                  className="w-full bg-(--ep-s1)/80 border border-(--ep-line)/20 rounded px-2 py-1 text-xs text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-line)/50 transition-colors"
                                 />
                               </div>
                             ))}
@@ -492,18 +492,18 @@ export default function ProgramTemplateEditor({
                             value={ex.notes}
                             onChange={(e) => updateExercise(day.localId, ex.localId, "notes", e.target.value)}
                             placeholder={tr("Notes (optionnel)")} aria-label={tr("Notes (optionnel)")}
-                            className="w-full bg-transparent text-[10px] text-(--ep-ink)/40 placeholder:text-(--ep-ink)/20 focus:outline-none border-b border-transparent focus:border-(--ep-ink)/10 pb-0.5 transition-colors"
+                            className="w-full bg-transparent text-[11px] text-(--ep-muted) placeholder:text-(--ep-muted) focus:outline-none border-b border-transparent focus:border-(--ep-ink)/10 pb-0.5 transition-colors"
                           />
 
                           <div className="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-(--ep-line)/10">
                             <div>
-                              <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-ink)/25 block mb-0.5">
+                              <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                                 {tr("Groupe musculaire")}
                               </label>
                               <Select aria-label={tr("Groupe musculaire")}
                                 value={ex.muscle_group}
                                 onChange={(e) => updateExerciseMuscleGroup(day.localId, ex.localId, e.target.value)}
-                                className="w-full bg-(--ep-s1)/80 border border-(--ep-line)/20 rounded px-2 py-1 text-[10px] text-(--ep-strong) focus:outline-none focus:border-(--ep-line)/50 transition-colors"
+                                className="w-full bg-(--ep-s1)/80 border border-(--ep-line)/20 rounded px-2 py-1 text-[11px] text-(--ep-strong) focus:outline-none focus:border-(--ep-line)/50 transition-colors"
                               >
                                 <option value="">{tr("Non défini")}</option>
                                 {MUSCLE_GROUPS.map((g) => (
@@ -512,7 +512,7 @@ export default function ProgramTemplateEditor({
                               </Select>
                             </div>
                             <div>
-                              <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-ink)/25 block mb-0.5">
+                              <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                                 {tr("Type")}
                               </label>
                               <div className="flex gap-1.5 pt-1">
@@ -526,7 +526,7 @@ export default function ProgramTemplateEditor({
                                       onChange={() => updateExercise(day.localId, ex.localId, "is_direct", val)}
                                       className="sr-only peer"
                                     />
-                                    <span className="text-[9px] font-bold px-2 py-0.5 rounded border border-(--ep-line)/20 text-(--ep-ink)/30 peer-checked:border-(--ep-accent)/50 peer-checked:text-(--ep-accent) transition-colors cursor-pointer">
+                                    <span className="text-[11px] font-bold px-2 py-0.5 rounded border border-(--ep-line)/20 text-(--ep-muted) peer-checked:border-(--ep-accent)/50 peer-checked:text-(--ep-accent) transition-colors cursor-pointer">
                                       {val === "true" ? tr("Direct") : tr("Indirect")}
                                     </span>
                                   </label>
@@ -537,13 +537,13 @@ export default function ProgramTemplateEditor({
 
                           {ex.muscle_group && MUSCLE_SUBGROUPS[ex.muscle_group as MuscleGroup]?.length > 0 && (
                             <div>
-                              <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-ink)/25 block mb-0.5">
+                              <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                                 {tr("Sous-groupe")}
                               </label>
                               <Select aria-label={tr("Sous-groupe")}
                                 value={ex.muscle_subgroup}
                                 onChange={(e) => updateExercise(day.localId, ex.localId, "muscle_subgroup", e.target.value)}
-                                className="w-full bg-(--ep-s1)/80 border border-(--ep-line)/20 rounded px-2 py-1 text-[10px] text-(--ep-strong) focus:outline-none focus:border-(--ep-line)/50 transition-colors"
+                                className="w-full bg-(--ep-s1)/80 border border-(--ep-line)/20 rounded px-2 py-1 text-[11px] text-(--ep-strong) focus:outline-none focus:border-(--ep-line)/50 transition-colors"
                               >
                                 <option value="">{tr("Non défini")}</option>
                                 {MUSCLE_SUBGROUPS[ex.muscle_group as MuscleGroup].map((sg) => (
@@ -558,7 +558,7 @@ export default function ProgramTemplateEditor({
 
                     <button
                       onClick={() => addExercise(day.localId)}
-                      className="w-full flex items-center justify-center gap-1.5 py-2 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/30 hover:text-(--ep-ink)/60 border border-dashed border-(--ep-line)/20 hover:border-(--ep-line)/40 rounded-lg transition-colors"
+                      className="w-full flex items-center justify-center gap-1.5 py-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 border border-dashed border-(--ep-line)/20 hover:border-(--ep-line)/40 rounded-lg transition-colors"
                     >
                       <Plus size={11} />
                       {tr("Exercice")}
@@ -589,7 +589,7 @@ export default function ProgramTemplateEditor({
       <div className="flex items-center justify-end gap-3 pt-2 border-t border-(--ep-line)/15">
         <button
           onClick={() => router.back()}
-          className="text-xs font-bold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 px-4 py-2.5 transition-colors"
+          className="text-xs font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 px-4 py-2.5 transition-colors"
         >
           {tr("Annuler")}
         </button>

@@ -34,11 +34,11 @@ export default function MasterclassList({
             style={{ background: `linear-gradient(155deg, color-mix(in srgb, ${hue} 22%, var(--ep-s2)) 0%, var(--ep-bg) 100%)`, textDecoration: "none" }}
           >
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-(--ep-ink)/50">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-(--ep-muted)">
                 <Clock size={11} />
                 {guide.estimatedMinutes} min
               </span>
-              {percent === 100 ? <CheckCircle2 size={16} style={{ color: "var(--ep-ok)" }} /> : <ChevronRight size={15} className="text-(--ep-ink)/30" />}
+              {percent === 100 ? <CheckCircle2 size={16} style={{ color: "var(--ep-ok)" }} /> : <ChevronRight size={15} className="text-(--ep-muted)" />}
             </div>
             <p className="text-[15px] font-black text-(--ep-strong) leading-tight my-3">{guide.title}</p>
             <div className="h-1.5 bg-(--ep-ink)/10 rounded-full overflow-hidden">

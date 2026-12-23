@@ -28,7 +28,7 @@ export default function ClaudePrompt({ title, hint, prompt, compact }: { title: 
     <div className="ep-card" style={{ padding: compact ? "12px 14px" : "14px 16px", display: "flex", flexDirection: "column", gap: 8 }}>
       <div>
         <p style={{ margin: 0, fontSize: 13.5, fontWeight: 800, color: "var(--ep-ink)" }}>{title}</p>
-        {hint && <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.45 }}>{hint}</p>}
+        {hint && <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.45 }}>{hint}</p>}
       </div>
       {!compact && (
         <p style={{ margin: 0, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.7)", lineHeight: 1.55, background: "rgba(var(--ep-shade-rgb),0.3)", border: "1px solid rgba(var(--ep-ink-rgb),0.06)", borderRadius: 10, padding: "8px 10px", maxHeight: 110, overflow: "hidden", whiteSpace: "pre-wrap" }}>

@@ -172,7 +172,7 @@ export default function CookMode({
         <ChefHat size={22} className="text-(--ep-accent-hi2) flex-shrink-0" />
         <div className="flex-1 min-w-0">
           <p className="text-xl font-black text-(--ep-strong) truncate">{title}</p>
-          <p className="text-xs text-(--ep-ink)/50">
+          <p className="text-xs text-(--ep-muted)">
             {time}
             {wake === "on" && (
               <span className="ml-2 inline-flex items-center gap-1 text-(--ep-ok)">
@@ -188,14 +188,14 @@ export default function CookMode({
 
       <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-5">
         {wake === "unsupported" && (
-          <p className="text-xs text-(--ep-ink)/50 bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl px-3 py-2">
+          <p className="text-xs text-(--ep-muted) bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl px-3 py-2">
             {t("Ton téléphone ne permet pas de garder l'écran allumé depuis l'appli. Pas grave : si l'écran se verrouille, cette vue se rouvre telle quelle.")}
           </p>
         )}
 
         {/* Portions : cuisiner plusieurs repas d'un coup */}
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/45 mb-2">{t("Je prépare")}</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Je prépare")}</p>
           <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label={t("Nombre de repas")}>
             {[1, 2, 3, 4].map((n) => (
               <button
@@ -231,9 +231,9 @@ export default function CookMode({
                     {done && <Check size={20} strokeWidth={3} className="text-(--ep-bg)" />}
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className={`block text-[22px] leading-tight font-black tabular-nums ${done ? "text-(--ep-ink)/45 line-through" : "text-(--ep-strong)"}`}>{fmtGrams(g)}</span>
-                    <span className={`block text-lg leading-snug ${done ? "text-(--ep-ink)/40" : "text-(--ep-ink)/85"}`}>{i.food.name}</span>
-                    {eq && <span className="block text-sm text-(--ep-ink)/50 mt-0.5">{eq}</span>}
+                    <span className={`block text-[22px] leading-tight font-black tabular-nums ${done ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>{fmtGrams(g)}</span>
+                    <span className={`block text-lg leading-snug ${done ? "text-(--ep-muted)" : "text-(--ep-ink)/85"}`}>{i.food.name}</span>
+                    {eq && <span className="block text-sm text-(--ep-muted) mt-0.5">{eq}</span>}
                   </span>
                 </button>
               </li>
@@ -243,7 +243,7 @@ export default function CookMode({
 
         {prepNotes.length > 0 && (
           <div className="rounded-2xl border border-(--ep-line)/25 bg-(--ep-s1) p-4">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/45 mb-2">{t("Préparation")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Préparation")}</p>
             <ul className="space-y-2 text-base text-(--ep-ink)/85 leading-relaxed">
               {prepNotes.map((n, idx) => (
                 <li key={idx}>
@@ -258,17 +258,17 @@ export default function CookMode({
           <details className="group rounded-2xl border border-(--ep-line)/25 bg-(--ep-s1)">
             <summary className="list-none cursor-pointer flex items-center gap-2 px-4 min-h-[52px]">
               <span className="flex-1 min-w-0">
-                <span className="block text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/45">{t("Idée de recette avec ces aliments")}</span>
+                <span className="block text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Idée de recette avec ces aliments")}</span>
                 <span className="block text-base font-bold text-(--ep-strong) truncate">{recipe.name}</span>
               </span>
-              <ChevronDown size={18} className="text-(--ep-ink)/40 transition-transform group-open:rotate-180" />
+              <ChevronDown size={18} className="text-(--ep-muted) transition-transform group-open:rotate-180" />
             </summary>
             <ol className="px-4 pb-4 space-y-3 list-decimal list-inside text-base text-(--ep-ink)/85 leading-relaxed marker:font-black marker:text-(--ep-accent-hi2)">
               {recipe.steps.map((s, idx) => (
                 <li key={idx}>{s}</li>
               ))}
             </ol>
-            <p className="px-4 pb-4 text-xs text-(--ep-ink)/45">{t("Garde les quantités de ton plan ci-dessus, la recette sert de méthode.")}</p>
+            <p className="px-4 pb-4 text-xs text-(--ep-muted)">{t("Garde les quantités de ton plan ci-dessus, la recette sert de méthode.")}</p>
           </details>
         )}
       </div>

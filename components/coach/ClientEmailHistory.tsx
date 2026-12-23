@@ -33,7 +33,7 @@ export default function ClientEmailHistory({ clientId }: { clientId: string }) {
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4 mb-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/40">
+        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
           <Mail size={12} /> {t("Emails envoyés")}
         </p>
         {emails === null && (
@@ -45,18 +45,18 @@ export default function ClientEmailHistory({ clientId }: { clientId: string }) {
       {error && <p className="text-[11px] text-red-400 mt-2">{error}</p>}
       {emails !== null && (
         <div className="mt-2 space-y-1.5">
-          {emails.length === 0 && <p className="text-xs text-(--ep-ink)/45">{t("Aucun email envoyé à cette personne.")}</p>}
+          {emails.length === 0 && <p className="text-xs text-(--ep-muted)">{t("Aucun email envoyé à cette personne.")}</p>}
           {emails.map((e, i) => (
             <div key={i} className="flex items-center justify-between gap-3 text-xs">
               <span className="text-(--ep-ink)/70 truncate">{e.subject}</span>
-              <span className="text-[10px] text-(--ep-ink)/40 whitespace-nowrap">
+              <span className="text-[11px] text-(--ep-muted) whitespace-nowrap">
                 {dateFr(e.date)}
                 {e.status === "echec" ? ` · ${t("échec")}` : ""}
                 {e.clicked ? ` · ${t("cliqué")}` : e.opened ? ` · ${t("ouvert")}` : e.opened === false ? ` · ${t("pas ouvert")}` : ""}
               </span>
             </div>
           ))}
-          {!brevoOk && <p className="text-[10px] text-(--ep-ink)/35">{t("Campagnes groupées indisponibles pour le moment (Brevo).")}</p>}
+          {!brevoOk && <p className="text-[11px] text-(--ep-muted)">{t("Campagnes groupées indisponibles pour le moment (Brevo).")}</p>}
         </div>
       )}
     </div>

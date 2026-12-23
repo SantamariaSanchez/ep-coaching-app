@@ -22,7 +22,7 @@ export default async function CoachContraintesPage() {
   return (
     <div className="px-6 py-8 max-w-3xl mx-auto pb-24 md:pb-8 page-transition">
       <div className="mb-2">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Bibliothèque")}
         </p>
         <h1 className="text-3xl font-black uppercase tracking-tight flex items-center gap-3">
@@ -33,7 +33,7 @@ export default async function CoachContraintesPage() {
 
       <div className="flex items-start gap-3 bg-amber-500/5 border border-amber-500/25 rounded-xl px-4 py-3.5 mt-6 mb-8">
         <ShieldAlert size={16} className="text-amber-400 flex-shrink-0 mt-0.5" />
-        <p className="text-[11.5px] text-amber-300/85 leading-relaxed">
+        <p className="text-[11.5px] text-amber-300 leading-relaxed">
           {t("Un repère, pas un avis médical. Signal d'alerte : oriente vers un professionnel de santé avant d'ajuster.")}
         </p>
       </div>
@@ -48,9 +48,9 @@ export default async function CoachContraintesPage() {
           >
             <div className="flex items-start justify-between gap-2">
               <p className="text-sm font-black text-(--ep-strong) leading-tight">{c.title}</p>
-              <ChevronRight size={15} className="text-(--ep-ink)/20 group-hover:text-(--ep-accent) transition-colors flex-shrink-0 mt-0.5" />
+              <ChevronRight size={15} className="text-(--ep-muted) group-hover:text-(--ep-accent) transition-colors flex-shrink-0 mt-0.5" />
             </div>
-            <p className="text-[11.5px] text-(--ep-ink)/40 mt-2 leading-relaxed">{c.summary}</p>
+            <p className="text-[11.5px] text-(--ep-muted) mt-2 leading-relaxed">{c.summary}</p>
           </Link>
         ))}
       </div>

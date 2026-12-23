@@ -174,20 +174,20 @@ export default async function OrganisationAdminPage() {
 
   return (
     <div className="px-6 py-8 max-w-3xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/plus" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors mb-6" />
+      <BackButton fallbackHref="/dashboard/coach/plus" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
 
       <div className="mb-6">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Administration")}
         </p>
         <h1 className="sr-only">{t("Organisation")}</h1>
-        <p className="text-sm text-(--ep-ink)/45 mt-2 leading-relaxed">
+        <p className="text-sm text-(--ep-muted) mt-2 leading-relaxed">
           {t("Qui fait quoi, qui rapporte à qui, et ce qu'il faut régler avant d'embaucher.")}
         </p>
         <Link
           href="/carrieres"
           target="_blank"
-          className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-accent) border border-(--ep-accent)/30 rounded-lg px-3 py-2 hover:bg-(--ep-accent)/10 transition-colors mt-4"
+          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) border border-(--ep-accent)/30 rounded-lg px-3 py-2 hover:bg-(--ep-accent)/10 transition-colors mt-4"
         >
           {t("Voir la page publique de candidature")}{" "}<ExternalLink size={11} />
         </Link>

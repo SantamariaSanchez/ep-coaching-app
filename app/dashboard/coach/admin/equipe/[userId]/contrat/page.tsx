@@ -41,7 +41,7 @@ export default async function MemberContractPage({ params }: { params: Promise<{
 
   return (
     <div className="px-6 py-8 max-w-3xl mx-auto pb-24 md:pb-8 page-transition">
-      <Link href="/dashboard/coach/admin/equipe/documents" className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors mb-6">
+      <Link href="/dashboard/coach/admin/equipe/documents" className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6">
         <ChevronLeft size={13} />{" "}{t("Documents de l'équipe")}
       </Link>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
@@ -69,7 +69,7 @@ export default async function MemberContractPage({ params }: { params: Promise<{
       ) : (
         <>
           {m.contract_signed_at && (
-            <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 10px" }}>{t("Signé dans l'appli (pas de PDF JotForm) : voici le texte accepté.")}</p>
+            <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "0 0 10px" }}>{t("Signé dans l'appli (pas de PDF JotForm) : voici le texte accepté.")}</p>
           )}
           <div className="ep-card" style={{ padding: "22px 20px" }}>{contract && <ContractView contract={contract} />}</div>
         </>

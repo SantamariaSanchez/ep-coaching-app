@@ -32,7 +32,7 @@ export default async function ClientAppSetupPage() {
     <div className="page-transition" style={{ maxWidth: 560, margin: "0 auto", padding: "28px 16px 90px" }}>
       <BackLink fallback="/dashboard/client/plus" />
       <h1 className="sr-only">{t("Mon appli")}</h1>
-      <p style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.55)", margin: "0 0 18px", lineHeight: 1.6 }}>
+      <p style={{ fontSize: 13.5, color: "var(--ep-muted)", margin: "0 0 18px", lineHeight: 1.6 }}>
         {t("Dis-nous ce que tu veux suivre : ton menu et ton bilan ne garderont que ça. Tu peux changer à tout moment.")}
       </p>
       <div style={{ marginBottom: 14 }}>

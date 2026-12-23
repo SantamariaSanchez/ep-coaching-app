@@ -76,14 +76,14 @@ function VolumeGaugeRow({
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-xs font-bold text-(--ep-strong) flex-shrink-0">{group}</span>
-          <span className="text-[10px] text-(--ep-ink)/35 truncate">
+          <span className="text-[11px] text-(--ep-muted) truncate">
             {direct} directs
             {indirect > 0 && ` + ${indirect} indirects`}
             {" "}= <strong className="text-(--ep-ink)/60">{total} sets</strong>
           </span>
         </div>
         <span
-          className={`flex-shrink-0 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border ${badgeCls}`}
+          className={`flex-shrink-0 text-[11px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border ${badgeCls}`}
         >
           {zone}
         </span>
@@ -116,19 +116,19 @@ function VolumeGaugeRow({
       {/* Scale labels */}
       <div className="relative h-3">
         <span
-          className="absolute text-[8px] text-(--ep-ink)/25 font-bold -translate-x-1/2"
+          className="absolute text-[11px] text-(--ep-muted) font-bold -translate-x-1/2"
           style={{ left: `${mevPct}%` }}
         >
           Départ {landmark.mev}
         </span>
         <span
-          className="absolute text-[8px] text-(--ep-ink)/25 font-bold -translate-x-1/2"
+          className="absolute text-[11px] text-(--ep-muted) font-bold -translate-x-1/2"
           style={{ left: `${mavPct}%` }}
         >
           Jusqu&apos;à {landmark.mav}
         </span>
         <span
-          className="absolute text-[8px] text-(--ep-bad)/50 font-bold -translate-x-1/2"
+          className="absolute text-[11px] text-(--ep-bad)/50 font-bold -translate-x-1/2"
           style={{ left: `${mrvPct}%` }}
         >
           Utile {landmark.mrv}
@@ -143,7 +143,7 @@ function VolumeGaugeRow({
             .map(([sub, sets]) => (
               <span
                 key={sub}
-                className="text-[8px] font-semibold text-(--ep-ink)/40 bg-(--ep-s2) border border-(--ep-line)/15 rounded-full px-2 py-0.5"
+                className="text-[11px] font-semibold text-(--ep-muted) bg-(--ep-s2) border border-(--ep-line)/15 rounded-full px-2 py-0.5"
               >
                 {sub} · {sets}
               </span>
@@ -172,19 +172,19 @@ function IntensityRow({
   if (currentWeight === undefined) {
     // No log found for this exercise
     badge = (
-      <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-(--ep-ink)/5 border border-(--ep-ink)/10 text-(--ep-ink)/30">
+      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-(--ep-ink)/5 border border-(--ep-ink)/10 text-(--ep-muted)">
         Première session
       </span>
     );
   } else if (currentWeight === null) {
     badge = (
-      <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-(--ep-ink)/5 border border-(--ep-ink)/10 text-(--ep-ink)/30">
+      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-(--ep-ink)/5 border border-(--ep-ink)/10 text-(--ep-muted)">
         = Stable
       </span>
     );
   } else {
     badge = (
-      <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-(--ep-ok)/15 border border-(--ep-ok)/25 text-(--ep-ok)">
+      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-(--ep-ok)/15 border border-(--ep-ok)/25 text-(--ep-ok)">
         ▲ Données disponibles
       </span>
     );
@@ -194,11 +194,11 @@ function IntensityRow({
     <div className="flex items-center justify-between gap-3 py-2 border-b border-(--ep-line)/10 last:border-0">
       <div className="min-w-0">
         <p className="text-xs font-semibold text-(--ep-strong) truncate">{name}</p>
-        <p className="text-[9px] text-(--ep-ink)/30">{dayLabel}</p>
+        <p className="text-[11px] text-(--ep-muted)">{dayLabel}</p>
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
         {rir !== null && (
-          <span className="text-[9px] font-bold text-(--ep-ink)/40 border border-(--ep-line)/20 px-1.5 py-0.5 rounded">
+          <span className="text-[11px] font-bold text-(--ep-muted) border border-(--ep-line)/20 px-1.5 py-0.5 rounded">
             RIR {rir}
           </span>
         )}
@@ -306,7 +306,7 @@ export default function VolumeIntensitySection({
   return (
     <div className="space-y-5 mb-8">
       {(hasRealized || hasVolume) && (
-        <p className="text-[10px] text-(--ep-ink)/25 leading-relaxed">
+        <p className="text-[11px] text-(--ep-muted) leading-relaxed">
           Départ à 8 à 12 séries difficiles par groupe et par semaine, jusqu&apos;à 10 à 25 seulement si le client récupère en avance. Un repère, pas une règle.
         </p>
       )}

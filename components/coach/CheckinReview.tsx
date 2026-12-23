@@ -76,7 +76,7 @@ const card: React.CSSProperties = {
 };
 const btnPrimary: React.CSSProperties = {
   display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 48, padding: "0 20px",
-  borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "#FFFFFF", fontWeight: 800, fontSize: 14, cursor: "pointer",
+  borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 800, fontSize: 14, cursor: "pointer",
 };
 const btnGhost: React.CSSProperties = {
   display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 48, padding: "0 18px",
@@ -230,7 +230,7 @@ export default function CheckinReview({
         {/* Vrai retour (accueil, priorités ou liste des check-ins selon d'où l'on vient). */}
         <BackButton fallbackHref={`/dashboard/coach/clients/${clientId}/checkins`} label="" iconSize={18} className="" style={{ ...btnGhost, minHeight: 40, width: 40, padding: 0, justifyContent: "center" }} />
         <div style={{ minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 10, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.45)" }}>
+          <p style={{ margin: 0, fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
             {t("Check-in de la semaine du")} {formatDate(checkin.week_start)}
           </p>
           <h1 style={{ margin: 0, fontSize: 22, fontWeight: 900, color: "var(--ep-strong)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{clientName}</h1>
@@ -259,7 +259,7 @@ export default function CheckinReview({
                 flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 6, minHeight: 36, padding: "0 12px", borderRadius: 999, cursor: "pointer",
                 border: active ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-line-rgb),0.3)",
                 background: active ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent",
-                color: active ? "var(--ep-strong)" : done ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.55)",
+                color: active ? "var(--ep-strong)" : done ? "var(--ep-ok)" : "var(--ep-muted)",
                 fontSize: 12, fontWeight: 800,
               }}
             >
@@ -294,7 +294,7 @@ export default function CheckinReview({
                   {x.label}
                   {x.url && <ExternalLink size={13} style={{ opacity: 0.5 }} />}
                 </span>
-                <span style={{ fontSize: 12, lineHeight: 1.45, color: "rgba(var(--ep-ink-rgb),0.55)" }}>{t(x.hint)}</span>
+                <span style={{ fontSize: 12, lineHeight: 1.45, color: "var(--ep-muted)" }}>{t(x.hint)}</span>
               </button>
             ))}
           </div>
@@ -351,7 +351,7 @@ export default function CheckinReview({
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={before} alt={t("Photo précédente")} style={{ width: "100%", aspectRatio: "3 / 4", objectFit: "cover", borderRadius: 10, background: "#000" }} />
                         </button>
-                        <figcaption style={{ fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.5)", marginTop: 4 }}>{formatDate(previous!.week_start)}</figcaption>
+                        <figcaption style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", marginTop: 4 }}>{formatDate(previous!.week_start)}</figcaption>
                       </figure>
                     )}
                     <figure style={{ margin: 0 }}>
@@ -376,7 +376,7 @@ export default function CheckinReview({
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 8 }}>
               {metrics.map((m) => (
                 <div key={m.label} style={{ ...card, padding: 12 }}>
-                  <p style={{ margin: 0, fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(var(--ep-ink-rgb),0.45)" }}>{m.label}</p>
+                  <p style={{ margin: 0, fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ep-muted)" }}>{m.label}</p>
                   <p style={{ margin: "4px 0 0", fontSize: 18, fontWeight: 900, color: "var(--ep-strong)" }}>{m.value}</p>
                 </div>
               ))}
@@ -392,7 +392,7 @@ export default function CheckinReview({
           )}
           {answers.map((a) => (
             <div key={a.label} style={card}>
-              <p style={{ margin: "0 0 6px", fontSize: 12, fontWeight: 800, color: "rgba(var(--ep-ink-rgb),0.55)" }}>{t(a.label)}</p>
+              <p style={{ margin: "0 0 6px", fontSize: 12, fontWeight: 800, color: "var(--ep-muted)" }}>{t(a.label)}</p>
               <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: "var(--ep-ink)", whiteSpace: "pre-wrap" }}>{a.value}</p>
             </div>
           ))}
@@ -420,7 +420,7 @@ export default function CheckinReview({
                     <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
                       {d.exercises.map((e, i) => (
                         <li key={i} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, color: "var(--ep-ink)" }}>
-                          <span style={{ minWidth: 0 }}>{e.name}{e.technique ? <span style={{ color: "rgba(var(--ep-ink-rgb),0.5)" }}> · {e.technique}</span> : null}</span>
+                          <span style={{ minWidth: 0 }}>{e.name}{e.technique ? <span style={{ color: "var(--ep-muted)" }}> · {e.technique}</span> : null}</span>
                           <span style={{ flexShrink: 0, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.65)" }}>
                             {e.sets ?? "?"}×{e.reps ?? "?"}{e.rir != null ? ` · RIR ${e.rir}` : ""}
                           </span>
@@ -510,7 +510,7 @@ export default function CheckinReview({
               {audioPath ? (
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ok)" }}>{t("✓ Vocal joint")}</span>
-                  <button type="button" onClick={async () => { const r = await attachCoachAudio(checkin.id, clientId, null); if (!r.error) setAudioPath(null); }} style={{ background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.5)", fontSize: 12, fontWeight: 700, textDecoration: "underline", cursor: "pointer", minHeight: 40 }}>
+                  <button type="button" onClick={async () => { const r = await attachCoachAudio(checkin.id, clientId, null); if (!r.error) setAudioPath(null); }} style={{ background: "none", border: "none", color: "var(--ep-muted)", fontSize: 12, fontWeight: 700, textDecoration: "underline", cursor: "pointer", minHeight: 40 }}>
                     {t("Refaire")}
                   </button>
                 </div>
@@ -546,7 +546,7 @@ export default function CheckinReview({
             {pending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
             {pending ? t("Envoi…") : `${t("Envoyer le retour à")} ${firstName}`}
           </button>
-          <p style={{ margin: 0, fontSize: 12, textAlign: "center", color: "rgba(var(--ep-ink-rgb),0.5)" }}>
+          <p style={{ margin: 0, fontSize: 12, textAlign: "center", color: "var(--ep-muted)" }}>
             {firstName} {t("reçoit une notification et un e-mail tout de suite.")}
           </p>
         </section>

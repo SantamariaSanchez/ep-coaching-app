@@ -58,7 +58,7 @@ export default function CoachStatusToggle({
           type="button"
           onClick={() => setConfirming(false)}
           disabled={pending}
-          style={{ fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.4)", background: "none", border: "none", cursor: "pointer" }}
+          style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", background: "none", border: "none", cursor: "pointer" }}
         >
           {t("Annuler")}
         </button>

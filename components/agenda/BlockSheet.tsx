@@ -144,13 +144,13 @@ export default function BlockSheet({
     const { session, moved } = resolveSession(ctx, b, placed.col);
     linked = (
       <section className="rounded-2xl border border-(--ep-accent)/30 bg-(--ep-s1) p-3.5">
-        <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-(--ep-accent) mb-1.5">
+        <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-(--ep-accent) mb-1.5">
           <Dumbbell size={12} /> {t("Séance du programme")}
         </p>
         {session ? (
           <>
             <p className="text-base font-black text-(--ep-strong)">{session.label}</p>
-            <p className="text-[11px] text-(--ep-ink)/50 mt-0.5">
+            <p className="text-[11px] text-(--ep-muted) mt-0.5">
               {session.exercises.length} {t("exercices")}
               {ctx.programName ? ` · ${ctx.programName}` : ""}
             </p>
@@ -181,10 +181,10 @@ export default function BlockSheet({
             {showDetail && <ol className="mt-2.5 space-y-1.5">
               {session.exercises.map((ex, i) => (
                 <li key={i} className="flex gap-2 text-[12px] leading-snug">
-                  <span className="w-4 text-right text-(--ep-ink)/35 font-bold tabular-nums flex-shrink-0">{i + 1}</span>
+                  <span className="w-4 text-right text-(--ep-muted) font-bold tabular-nums flex-shrink-0">{i + 1}</span>
                   <span className="min-w-0 flex-1">
                     <span className="font-bold text-(--ep-strong)">{ex.name}</span>
-                    <span className="text-(--ep-ink)/50">
+                    <span className="text-(--ep-muted)">
                       {ex.sets ? ` · ${ex.sets}×${ex.reps ?? "?"}` : ""}
                       {fmtRest(ex.rest) ? ` · ${t("repos")} ${fmtRest(ex.rest)}` : ""}
                       {ex.equipment ? ` · ${ex.equipment}` : ""}
@@ -194,7 +194,7 @@ export default function BlockSheet({
               ))}
             </ol>}
             {session.exercises.length > 0 && (
-              <button type="button" onClick={() => setShowDetail((v) => !v)} className="mt-1.5 text-[11px] font-bold text-(--ep-ink)/50 underline underline-offset-2">
+              <button type="button" onClick={() => setShowDetail((v) => !v)} className="mt-1.5 text-[11px] font-bold text-(--ep-muted) underline underline-offset-2">
                 {showDetail ? t("Masquer les exercices") : t("Voir les exercices")}
               </button>
             )}
@@ -212,11 +212,11 @@ export default function BlockSheet({
             <ErrorText>{startError}</ErrorText>
           </>
         ) : (
-          <p className="text-xs text-(--ep-ink)/55">
+          <p className="text-xs text-(--ep-muted)">
             {ctx.sessions.length ? t("Ton programme ne prévoit pas de séance ce jour-là.") : t("Pas encore de programme actif.")}
           </p>
         )}
-        <Link href={programHref} onClick={onClose} className="mt-2 flex items-center justify-center gap-1 text-[11px] font-bold text-(--ep-ink)/55 py-1.5">
+        <Link href={programHref} onClick={onClose} className="mt-2 flex items-center justify-center gap-1 text-[11px] font-bold text-(--ep-muted) py-1.5">
           {t("Voir mon programme")} <ChevronRight size={13} />
         </Link>
       </section>
@@ -228,11 +228,11 @@ export default function BlockSheet({
     const prot = items.reduce((s, i) => s + i.proteins, 0);
     linked = (
       <section className="rounded-2xl border bg-(--ep-s1) p-3.5" style={{ borderColor: "rgba(var(--ep-warn-rgb),0.35)" }}>
-        <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest mb-1.5" style={{ color: "var(--ep-warn)" }}>
+        <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest mb-1.5" style={{ color: "var(--ep-warn)" }}>
           <UtensilsCrossed size={12} /> {t("Repas de ta diète")}
         </p>
         <p className="text-base font-black text-(--ep-strong)">
-          {t(MEAL_SLOT_NAMES[slot] ?? "Repas")} <span className="text-(--ep-ink)/45 font-bold text-sm">· {clockLabel(placed.s)}</span>
+          {t(MEAL_SLOT_NAMES[slot] ?? "Repas")} <span className="text-(--ep-muted) font-bold text-sm">· {clockLabel(placed.s)}</span>
         </p>
         {items.length > 0 ? (
           <>
@@ -250,13 +250,13 @@ export default function BlockSheet({
             </p>
           </>
         ) : (
-          <p className="text-xs text-(--ep-ink)/55 mt-1">
+          <p className="text-xs text-(--ep-muted) mt-1">
             {ctx.diet ? t("Ce repas n'est pas dans ta diète ce jour-là.") : t("Pas encore de diète active : tu peux quand même noter ce que tu manges.")}
           </p>
         )}
         {editable && handlers.onSetLink && showDetail && (
           <div className="mt-2.5">
-            <p className="text-[10px] font-bold text-(--ep-ink)/40 mb-1.5">{t("Ce bloc correspond à")}</p>
+            <p className="text-[11px] font-bold text-(--ep-muted) mb-1.5">{t("Ce bloc correspond à")}</p>
             <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
               {MEAL_SLOT_ORDER.map((sl) => (
                 <Chip key={sl} tone="warn" active={sl === slot} onClick={() => handlers.onSetLink!({ link_ref: sl, label: MEAL_SLOT_NAMES[sl] })}>
@@ -282,7 +282,7 @@ export default function BlockSheet({
     const steps = travelSteps(mode, minutes);
     linked = (
       <section className="rounded-2xl border bg-(--ep-s1) p-3.5" style={{ borderColor: "rgba(var(--ep-ok-rgb),0.35)" }}>
-        <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest mb-1.5" style={{ color: "var(--ep-ok)" }}>
+        <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest mb-1.5" style={{ color: "var(--ep-ok)" }}>
           <Footprints size={12} /> {t("Trajet / pas")}
         </p>
         <p className="text-sm text-(--ep-strong)">
@@ -298,7 +298,7 @@ export default function BlockSheet({
             ))}
           </div>
         )}
-        <Link href={`${me}/steps`} onClick={onClose} className="mt-2 flex items-center justify-center gap-1 text-[11px] font-bold text-(--ep-ink)/55 py-1.5">
+        <Link href={`${me}/steps`} onClick={onClose} className="mt-2 flex items-center justify-center gap-1 text-[11px] font-bold text-(--ep-muted) py-1.5">
           {t("Voir mes pas")} <ChevronRight size={13} />
         </Link>
       </section>
@@ -367,7 +367,7 @@ export default function BlockSheet({
             )}
             {handlers.onCopy && (
               <>
-                <p className="text-[11px] font-bold text-(--ep-ink)/50">{oneOff ? t("Même heure, toutes les semaines, le :") : t("Même heure, le :")}</p>
+                <p className="text-[11px] font-bold text-(--ep-muted)">{oneOff ? t("Même heure, toutes les semaines, le :") : t("Même heure, le :")}</p>
                 <div className="grid grid-cols-6 gap-1">
                   {dayCols.map((d) => (
                     <button key={d} type="button" disabled={busy} onClick={() => void copyTo([d])} aria-label={t(DAY_LABELS[d])} className="h-10 rounded-lg border border-(--ep-line)/35 text-[13px] font-black text-(--ep-strong) disabled:opacity-40">
@@ -442,7 +442,7 @@ export default function BlockSheet({
           <section>
             <div className="flex items-center justify-between mb-1.5">
               <SectionLabel className="mb-0">{t("À faire")}</SectionLabel>
-              {tasks.length > 0 && <span className="text-[11px] font-black tabular-nums text-(--ep-ink)/50">{done}/{tasks.length}</span>}
+              {tasks.length > 0 && <span className="text-[11px] font-black tabular-nums text-(--ep-muted)">{done}/{tasks.length}</span>}
             </div>
             {tasks.length > 0 && (
               <ul className="space-y-1">
@@ -464,10 +464,10 @@ export default function BlockSheet({
                         >
                           {isDone && <Check size={13} strokeWidth={3} style={{ color: "var(--ep-bg)" }} />}
                         </span>
-                        <span className="text-[13px] leading-snug" style={{ color: isDone ? "rgba(var(--ep-ink-rgb),0.4)" : "var(--ep-strong)", textDecoration: isDone ? "line-through" : "none" }}>{task}</span>
+                        <span className="text-[13px] leading-snug" style={{ color: isDone ? "var(--ep-muted)" : "var(--ep-strong)", textDecoration: isDone ? "line-through" : "none" }}>{task}</span>
                       </button>
                       {editable && handlers.onSetTasks && (
-                        <button type="button" aria-label={t("Retirer la tâche")} onClick={() => run(() => handlers.onSetTasks!(tasks.filter((_, j) => j !== i), i)).then((e) => e && setErr(e))} className="p-2 text-(--ep-ink)/30">
+                        <button type="button" aria-label={t("Retirer la tâche")} onClick={() => run(() => handlers.onSetTasks!(tasks.filter((_, j) => j !== i), i)).then((e) => e && setErr(e))} className="p-2 text-(--ep-muted)">
                           <X size={14} />
                         </button>
                       )}
@@ -503,12 +503,12 @@ export default function BlockSheet({
         {editable && (handlers.onReplaceDay || handlers.onAddOnce || (!oneOff && handlers.onDelete)) && (
           <div className="flex flex-wrap gap-x-4 gap-y-1 pt-2 border-t border-(--ep-line)/15">
             {handlers.onReplaceDay && (
-              <button type="button" onClick={handlers.onReplaceDay} className="flex items-center gap-1 min-h-9 text-[11.5px] font-bold text-(--ep-ink)/55">
+              <button type="button" onClick={handlers.onReplaceDay} className="flex items-center gap-1 min-h-9 text-[11.5px] font-bold text-(--ep-muted)">
                 <Replace size={12} /> {t("Remplacer ce jour")}
               </button>
             )}
             {handlers.onAddOnce && (
-              <button type="button" onClick={handlers.onAddOnce} className="flex items-center gap-1 min-h-9 text-[11.5px] font-bold text-(--ep-ink)/55">
+              <button type="button" onClick={handlers.onAddOnce} className="flex items-center gap-1 min-h-9 text-[11.5px] font-bold text-(--ep-muted)">
                 <CalendarPlus size={12} /> {t("Ajouter un rdv")}
               </button>
             )}

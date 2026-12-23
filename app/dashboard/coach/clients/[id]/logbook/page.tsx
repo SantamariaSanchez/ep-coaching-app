@@ -35,12 +35,12 @@ export default async function CoachClientLogbookPage({
         fallbackHref={`/dashboard/coach/clients/${id}?tab=logbook`}
         expect={`/dashboard/coach/clients/${id}`}
         label={client.full_name ?? t("Client")}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors mb-6"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6"
       />
 
       <div className="flex items-center justify-between mb-8">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
             {t("Logbook")}
           </p>
           <h1 className="text-3xl font-black uppercase tracking-tight">
@@ -49,7 +49,7 @@ export default async function CoachClientLogbookPage({
         </div>
         <a
           href={`/api/export-logbook?clientId=${id}`}
-          className="inline-flex items-center gap-2 border border-(--ep-line)/30 hover:border-(--ep-line)/60 text-(--ep-ink)/50 hover:text-(--ep-ink)/80 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 border border-(--ep-line)/30 hover:border-(--ep-line)/60 text-(--ep-muted) hover:text-(--ep-ink)/80 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
         >
           {t("Exporter CSV")}
         </a>

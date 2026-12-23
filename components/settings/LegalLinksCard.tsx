@@ -15,7 +15,7 @@ export default function LegalLinksCard() {
   const t = useT();
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
         {t("Assistance & légal")}
       </p>
       <div className="space-y-0.5">
@@ -26,10 +26,10 @@ export default function LegalLinksCard() {
             className="flex items-center justify-between py-2.5 border-b border-(--ep-line)/10 last:border-0 group"
           >
             <span className="flex items-center gap-2.5 text-sm text-(--ep-strong) font-medium">
-              <Icon size={14} className="text-(--ep-ink)/40" />
+              <Icon size={14} className="text-(--ep-muted)" />
               {t(label)}
             </span>
-            <ChevronRight size={13} className="text-(--ep-ink)/20 group-hover:text-(--ep-ink)/50 transition-colors" />
+            <ChevronRight size={13} className="text-(--ep-muted) group-hover:text-(--ep-ink)/50 transition-colors" />
           </Link>
         ))}
       </div>

@@ -44,7 +44,7 @@ export default function SignupGateModal() {
         >
           {t("Accède à toutes les ressources gratuitement.")}
         </h2>
-        <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.45)", lineHeight: 1.6, margin: "0 0 26px" }}>
+        <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.6, margin: "0 0 26px" }}>
           {t("Crée ton compte EP Coaching en 30 secondes.")}
         </p>
 
@@ -63,7 +63,7 @@ export default function SignupGateModal() {
             marginTop: 16,
             fontSize: 12,
             fontWeight: 600,
-            color: "rgba(var(--ep-ink-rgb),0.3)",
+            color: "var(--ep-muted)",
             textDecoration: "none",
           }}
         >

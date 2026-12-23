@@ -89,9 +89,9 @@ export default function VideoPlayer({
               {title}
             </h2>
             <span style={{
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: 600,
-              color: "rgba(var(--ep-ink-rgb),0.3)",
+              color: "var(--ep-muted)",
               letterSpacing: "0.1em",
               textTransform: "uppercase",
             }}>
@@ -111,7 +111,7 @@ export default function VideoPlayer({
               borderRadius: 10,
               border: `1px solid ${completed ? "rgba(var(--ep-ok-rgb),0.3)" : "rgba(var(--ep-accent-rgb),0.2)"}`,
               background: completed ? "rgba(var(--ep-ok-rgb),0.08)" : "rgba(var(--ep-ink-rgb),0.06)",
-              color: completed ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.5)",
+              color: completed ? "var(--ep-ok)" : "var(--ep-muted)",
               fontSize: 11,
               fontWeight: 700,
               letterSpacing: "0.06em",
@@ -140,7 +140,7 @@ export default function VideoPlayer({
         {description && (
           <>
             <div className="ep-divider-subtle" style={{ margin: "14px 0" }} />
-            <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.55)", lineHeight: 1.65, margin: 0 }}>
+            <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.65, margin: 0 }}>
               {description}
             </p>
           </>
@@ -182,7 +182,7 @@ export function VideoComingSoon({ title, durationMin = 10 }: { title: string; du
         }}>
           <Play size={26} style={{ color: "rgba(var(--ep-accent-rgb),0.4)" }} strokeWidth={1.5} />
         </div>
-        <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.25)", margin: 0, fontWeight: 600 }}>
+        <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0, fontWeight: 600 }}>
           {t("Vidéo bientôt disponible")}
         </p>
       </div>
@@ -191,7 +191,7 @@ export function VideoComingSoon({ title, durationMin = 10 }: { title: string; du
         <h2 style={{ fontSize: 18, fontWeight: 800, letterSpacing: "-0.03em", color: "var(--ep-ink)", margin: "0 0 6px" }}>
           {title}
         </h2>
-        <span style={{ fontSize: 10, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.3)", letterSpacing: "0.1em", textTransform: "uppercase" }}>
+        <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", letterSpacing: "0.1em", textTransform: "uppercase" }}>
           {durationMin}{" "}{t("min · En cours de production")}
         </span>
       </div>

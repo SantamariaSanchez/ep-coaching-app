@@ -29,10 +29,10 @@ export default async function FeedbackPage() {
 
   return (
     <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/admin" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 mb-6" />
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-1">{t("Administration")}</p>
+      <BackButton fallbackHref="/dashboard/coach/admin" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) mb-6" />
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">{t("Administration")}</p>
       <h1 className="sr-only">{t("Avis des membres")}</h1>
-      <p className="text-[12.5px] text-(--ep-ink)/55 mb-5 leading-relaxed">
+      <p className="text-[12.5px] text-(--ep-muted) mb-5 leading-relaxed">
         {t("Avis volontaires laissés depuis l'accueil (3 questions, au plus tous les 60 jours). Peu de réponses = tendance, pas une preuve.")}
       </p>
 
@@ -44,7 +44,7 @@ export default async function FeedbackPage() {
         ].map((x) => (
           <div key={x.k} className="ep-card" style={{ padding: "12px 10px", textAlign: "center" }}>
             <p className="text-xl font-black">{x.v}</p>
-            <p className="text-[9.5px] font-bold uppercase tracking-widest text-(--ep-ink)/40">{x.k}</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{x.k}</p>
           </div>
         ))}
       </div>
@@ -65,12 +65,12 @@ export default async function FeedbackPage() {
 
       <section>
         <p className="text-[13px] font-black mb-2">{t("Ce qui manque ou bloque")} ({comments.length})</p>
-        {comments.length === 0 && <p className="text-[12.5px] text-(--ep-ink)/45">{t("Aucun commentaire pour l'instant.")}</p>}
+        {comments.length === 0 && <p className="text-[12.5px] text-(--ep-muted)">{t("Aucun commentaire pour l'instant.")}</p>}
         <ul className="flex flex-col gap-2">
           {comments.map((r, i) => (
             <li key={i} className="ep-card" style={{ padding: "10px 12px" }}>
               <p className="text-[13px] leading-relaxed whitespace-pre-wrap">{r.missing}</p>
-              <p className="text-[10.5px] text-(--ep-ink)/40 mt-1">
+              <p className="text-[11px] text-(--ep-muted) mt-1">
                 {fmt.format(new Date(r.created_at))} · {r.usefulness}/5{r.most_useful ? ` · ${t(label.get(r.most_useful) ?? r.most_useful)}` : ""}{r.access_type ? ` · ${r.access_type}` : ""}
               </p>
             </li>

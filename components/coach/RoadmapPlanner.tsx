@@ -100,7 +100,7 @@ export default function RoadmapPlanner({
               className={`flex-shrink-0 px-4 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition-colors ${
                 active
                   ? "bg-(--ep-accent) text-(--ep-on-accent)"
-                  : "bg-(--ep-s2) text-(--ep-ink)/40 border border-(--ep-line)/25 hover:text-(--ep-ink)/70"
+                  : "bg-(--ep-s2) text-(--ep-muted) border border-(--ep-line)/25 hover:text-(--ep-ink)/70"
               }`}
             >
               {ROADMAP_HORIZON_INFO[h].label}
@@ -121,11 +121,11 @@ export default function RoadmapPlanner({
           aria-label={info.prompt}
           rows={4}
           maxLength={20000}
-          className="w-full mt-2 bg-(--ep-s2) border border-(--ep-line)/25 rounded-lg px-3.5 py-3 text-[13px] text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/50 resize-none leading-relaxed"
+          className="w-full mt-2 bg-(--ep-s2) border border-(--ep-line)/25 rounded-lg px-3.5 py-3 text-[13px] text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50 resize-none leading-relaxed"
         />
         <div className="flex items-center justify-end gap-1.5 mt-1.5 h-4">
           {visionSaved && (
-            <span className="flex items-center gap-1 text-[10px] font-bold text-green-400">
+            <span className="flex items-center gap-1 text-[11px] font-bold text-green-400">
               <Save size={10} />{" "}{t("Enregistré")}
             </span>
           )}
@@ -133,12 +133,12 @@ export default function RoadmapPlanner({
 
         {/* Repères, jamais insérés automatiquement — juste pour amorcer la réflexion. */}
         <div className="flex items-start gap-2 mt-3 pt-3 border-t border-(--ep-line)/10">
-          <Lightbulb size={13} className="text-(--ep-ink)/25 flex-shrink-0 mt-0.5" />
+          <Lightbulb size={13} className="text-(--ep-muted) flex-shrink-0 mt-0.5" />
           <div className="flex flex-wrap gap-1.5">
             {info.examples.map((ex) => (
               <span
                 key={ex}
-                className="text-[10px] text-(--ep-ink)/35 bg-(--ep-s2) border border-(--ep-line)/15 rounded-full px-2.5 py-1"
+                className="text-[11px] text-(--ep-muted) bg-(--ep-s2) border border-(--ep-line)/15 rounded-full px-2.5 py-1"
               >
                 {ex}
               </span>
@@ -149,7 +149,7 @@ export default function RoadmapPlanner({
 
       {/* Jalons de cet horizon */}
       <div className="mt-4">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-2.5">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2.5">
           {t("Jalons ·")}{" "}{doneCount}/{horizonMilestones.length || 0}
         </p>
         <div className="space-y-1.5 mb-2.5">
@@ -168,13 +168,13 @@ export default function RoadmapPlanner({
               >
                 {m.done && <Check size={12} className="text-(--ep-okbg)" strokeWidth={3} />}
               </button>
-              <span className={`flex-1 min-w-0 text-[13px] ${m.done ? "text-(--ep-ink)/35 line-through" : "text-(--ep-strong)"}`}>
+              <span className={`flex-1 min-w-0 text-[13px] ${m.done ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>
                 {m.label}
               </span>
               <button
                 type="button"
                 onClick={() => removeMilestone(m.id)}
-                className="flex-shrink-0 text-(--ep-ink)/20 hover:text-red-400 transition-colors"
+                className="flex-shrink-0 text-(--ep-muted) hover:text-red-400 transition-colors"
                 aria-label={t("Supprimer ce jalon")}
               >
                 <X size={14} />
@@ -188,7 +188,7 @@ export default function RoadmapPlanner({
             onChange={(e) => setNewMilestone(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addMilestone()}
             placeholder={t("Ajouter un jalon pour cet horizon...")} aria-label={t("Ajouter un jalon pour cet horizon...")}
-            className="flex-1 min-w-0 bg-(--ep-s2) border border-(--ep-line)/25 rounded-lg px-3.5 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/50"
+            className="flex-1 min-w-0 bg-(--ep-s2) border border-(--ep-line)/25 rounded-lg px-3.5 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50"
           />
           <button
             type="button"

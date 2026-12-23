@@ -19,9 +19,9 @@ import { withAlpha } from "@/lib/theme-color";
 
 const TOOLTIP_STYLE = {
   contentStyle: { backgroundColor: "var(--ep-s1)", border: "1px solid rgba(var(--ep-line-rgb),0.4)", borderRadius: 8, color: "var(--ep-ink)", fontSize: 11 },
-  labelStyle: { color: "rgba(var(--ep-ink-rgb),0.6)", fontSize: 10 },
+  labelStyle: { color: "rgba(var(--ep-ink-rgb),0.6)", fontSize: 11 },
 };
-const TICK_STYLE = { fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 9 };
+const TICK_STYLE = { fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 11 };
 
 function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
@@ -66,7 +66,7 @@ function TrendChart({ title, data, unit, color }: {
   const chartData = withRollingAverage(data);
   return (
     <div className="ep-card" style={{ padding: 16 }}>
-      <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.35)", margin: "0 0 10px" }}>
+      <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 10px" }}>
         {title}
       </p>
       {hasData ? (
@@ -86,7 +86,7 @@ function TrendChart({ title, data, unit, color }: {
           </ResponsiveContainer>
         </div>
       ) : (
-        <p className="text-xs text-(--ep-ink)/25 italic py-8 text-center">{t("Pas encore de données.")}</p>
+        <p className="text-xs text-(--ep-muted) italic py-8 text-center">{t("Pas encore de données.")}</p>
       )}
     </div>
   );
@@ -131,7 +131,7 @@ export default function BilanProgressView({
   if (logs.length === 0) {
     return (
       <div className="ep-card" style={{ textAlign: "center", padding: "40px 20px" }}>
-        <p style={{ color: "rgba(var(--ep-ink-rgb),0.3)", fontSize: 13, margin: 0 }}>
+        <p style={{ color: "var(--ep-muted)", fontSize: 13, margin: 0 }}>
           {t("Remplis ton bilan du jour ci-dessus pour voir ta progression apparaître ici.")}
         </p>
       </div>
@@ -196,7 +196,7 @@ export default function BilanProgressView({
                   padding: "6px 12px", borderRadius: 99, fontSize: 11.5, fontWeight: 800, cursor: "pointer",
                   border: `1px solid ${range === r.key ? "rgba(var(--ep-accent-rgb),0.6)" : "rgba(var(--ep-ink-rgb),0.1)"}`,
                   background: range === r.key ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent",
-                  color: range === r.key ? "var(--ep-accent-hi2)" : "rgba(var(--ep-ink-rgb),0.55)",
+                  color: range === r.key ? "var(--ep-accent-hi2)" : "var(--ep-muted)",
                 }}
               >
                 {t(r.label)}
@@ -208,7 +208,7 @@ export default function BilanProgressView({
               href={exportHref}
               style={{
                 display: "inline-flex", alignItems: "center", gap: 6,
-                fontSize: 10, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase",
+                fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase",
                 color: "var(--ep-ink)", textDecoration: "none",
                 background: "rgba(var(--ep-line-rgb),0.2)", border: "1px solid rgba(var(--ep-line-rgb),0.3)",
                 borderRadius: 8, padding: "7px 12px",
@@ -229,7 +229,7 @@ export default function BilanProgressView({
 
       {/* Détail semaine par semaine : la plus récente ouverte, un tableau compact par semaine */}
       <div>
-        <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", margin: "0 0 10px" }}>
+        <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", margin: "0 0 10px" }}>
           {t("Détail par semaine")}
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -247,12 +247,12 @@ export default function BilanProgressView({
                   {averages.steps != null && <span>{Math.round(averages.steps).toLocaleString("fr-FR")} {t("pas")}</span>}
                   {averages.sleep_hours != null && <span>{averages.sleep_hours} h</span>}
                 </span>
-                <span style={{ fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.4)", fontWeight: 700 }}>{wLogs.length} {t("jour")}{wLogs.length > 1 ? "s" : ""}</span>
+                <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 700 }}>{wLogs.length} {t("jour")}{wLogs.length > 1 ? "s" : ""}</span>
               </summary>
               <div style={{ overflowX: "auto", padding: "0 6px 8px" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, fontVariantNumeric: "tabular-nums" }}>
                   <thead>
-                    <tr style={{ color: "rgba(var(--ep-ink-rgb),0.45)", fontSize: 9.5, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                    <tr style={{ color: "var(--ep-muted)", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.06em" }}>
                       <th style={thStyle("left")}>{t("Jour")}</th>
                       <th style={thStyle("right")}>{t("Poids")}</th>
                       <th style={thStyle("right")}>{t("Kcal")}</th>
@@ -266,7 +266,7 @@ export default function BilanProgressView({
                       <tr key={log.id} style={{ borderTop: "1px solid rgba(var(--ep-line-rgb),0.1)" }}>
                         <td style={tdStyle("left")}>
                           <span style={{ fontWeight: 800 }}>{fmtShort(log.log_date)}</span>
-                          {log.training_name && <span style={{ display: "block", fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.5)", fontWeight: 600 }}>{log.training_name}</span>}
+                          {log.training_name && <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)", fontWeight: 600 }}>{log.training_name}</span>}
                         </td>
                         <td style={tdStyle("right")}>{log.weight_morning != null ? `${log.weight_morning} kg` : "–"}</td>
                         <td style={tdStyle("right")}>{log.calories_kcal != null ? log.calories_kcal : "–"}</td>

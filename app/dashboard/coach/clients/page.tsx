@@ -71,9 +71,9 @@ export default async function ClientsPage() {
                 <Icon size={15} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={1.8} />
                 <p style={{ margin: 0, flex: 1, minWidth: 0, fontSize: 12.5, color: "var(--ep-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   <strong style={{ fontWeight: 800 }}>{item.clientName}</strong>
-                  <span style={{ color: "rgba(var(--ep-ink-rgb),0.5)" }}> · {item.detail}</span>
+                  <span style={{ color: "var(--ep-muted)" }}> · {item.detail}</span>
                 </p>
-                <ChevronRight size={14} style={{ color: "rgba(var(--ep-ink-rgb),0.25)", flexShrink: 0 }} />
+                <ChevronRight size={14} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
               </Link>
             );
           })}

@@ -195,7 +195,7 @@ export default function PositioningBuilder({ initial, hasClaudeKey }: { initial:
               return (
                 <label key={f.key} style={{ display: "block" }}>
                   <span style={{ display: "block", fontSize: 13, fontWeight: 800, color: "var(--ep-ink)", marginBottom: 2 }}>{t(f.label)}</span>
-                  <span style={{ display: "block", fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", marginBottom: 6, lineHeight: 1.45 }}>{t(f.help)}</span>
+                  <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)", marginBottom: 6, lineHeight: 1.45 }}>{t(f.help)}</span>
                   {f.long ? (
                     <textarea className="ep-input" rows={3} value={data[f.key]} placeholder={typeof ex === "string" ? ex : ""} onChange={(e) => set(f.key, e.target.value)} style={{ width: "100%", resize: "vertical" }} />
                   ) : (

@@ -160,10 +160,10 @@ function Composer({
         placeholder={placeholder}
         aria-label={placeholder}
         rows={3}
-        className="w-full bg-transparent text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none resize-none"
+        className="w-full bg-transparent text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none resize-none"
       />
       {image && (
-        <p className="text-[10px] text-(--ep-ink)/40 mb-2 truncate">📎 {image.name}</p>
+        <p className="text-[11px] text-(--ep-muted) mb-2 truncate">📎 {image.name}</p>
       )}
       {type === "victory" && (
         <label className="flex items-center gap-2 mb-2 cursor-pointer">
@@ -173,15 +173,15 @@ function Composer({
             onChange={(e) => setMakePublic(e.target.checked)}
             className="accent-(--ep-accent)"
           />
-          <span className="text-[10.5px] text-(--ep-ink)/35 leading-relaxed">
+          <span className="text-[11px] text-(--ep-muted) leading-relaxed">
             {t("Autoriser à afficher sur le mur public du site (prénom uniquement, sans nom de famille)")}
           </span>
         </label>
       )}
       {type === "question" && !isCoach && (
-        <p className="text-[10px] text-(--ep-ink)/30 mb-2 leading-relaxed">
+        <p className="text-[11px] text-(--ep-muted) mb-2 leading-relaxed">
           {t("Visible par le coach et toute la communauté, quelqu'un d'autre a probablement la même question. Pour quelque chose de plus personnel,")}{" "}
-          <Link href={`${basePath}/messages`} className="text-(--ep-ink)/50 hover:text-(--ep-ink)/80 underline underline-offset-2">
+          <Link href={`${basePath}/messages`} className="text-(--ep-muted) hover:text-(--ep-ink)/80 underline underline-offset-2">
             {t("écris plutôt en privé")}
           </Link>
           .
@@ -200,24 +200,24 @@ function Composer({
             />
             <button
               onClick={() => fileRef.current?.click()}
-              className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 hover:text-(--ep-ink)/60 transition-colors"
+              className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
             >
               <ImageIcon size={14} strokeWidth={1.8} />
               {t("Photo")}
             </button>
           </>
         ) : (
-          <span className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/25">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
             +{pointsEarned}{" "}{t("points à la publication")}
           </span>
         )}
         <button
           onClick={handleSubmit}
           disabled={!content.trim() || posting}
-          className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
+          className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-[14px] font-bold min-h-11 px-5 rounded-full transition-colors"
         >
           {posting ? (
-            <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
           ) : (
             <Send size={13} strokeWidth={2} />
           )}
@@ -225,7 +225,7 @@ function Composer({
         </button>
       </div>
       {type === "victory" && (
-        <p className="text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/25 mt-2">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mt-2">
           +{pointsEarned}{" "}{t("points à la publication")}
         </p>
       )}
@@ -334,12 +334,12 @@ function CommentsThread({
               size={24}
             />
           ) : (
-            <div className="w-6 h-6 rounded-full bg-(--ep-line)/20 flex items-center justify-center text-[8px] font-black text-(--ep-ink)/60 flex-shrink-0">
+            <div className="w-6 h-6 rounded-full bg-(--ep-line)/20 flex items-center justify-center text-[11px] font-black text-(--ep-ink)/60 flex-shrink-0">
               {initials(c.author_name)}
             </div>
           )}
           <div className="min-w-0">
-            <p className="text-[10px] font-bold text-(--ep-ink)/60">
+            <p className="text-[11px] font-bold text-(--ep-ink)/60">
               {c.author_id ? (
                 <Link href={`${basePath}/profile/${c.author_id}`} className="hover:text-(--ep-ink)/90">
                   {c.author_name}
@@ -347,11 +347,11 @@ function CommentsThread({
               ) : (
                 c.author_name
               )}{" "}
-              <span className="text-[8px] font-bold uppercase tracking-wide text-(--ep-ink)/25">
+              <span className="text-[11px] font-bold uppercase tracking-wide text-(--ep-muted)">
                 · {badgeLabel(c.author_role, c.author_subscription_status)}
               </span>{" "}
               {c.author_points != null && <RankBadge points={c.author_points} />}
-              <span className="text-(--ep-ink)/25 font-normal"> · {timeAgo(c.created_at)}</span>
+              <span className="text-(--ep-muted) font-normal"> · {timeAgo(c.created_at)}</span>
             </p>
             <p className="text-xs text-(--ep-ink)/70">{c.content}</p>
           </div>
@@ -363,7 +363,7 @@ function CommentsThread({
           onChange={(e) => setContent(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSend()}
           placeholder={t("Répondre...")} aria-label={t("Répondre...")}
-          className="flex-1 bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg px-3 py-2 text-xs text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/40"
+          className="flex-1 bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg px-3 py-2 text-xs text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/40"
         />
         <button
           onClick={handleSend}
@@ -375,7 +375,7 @@ function CommentsThread({
         </button>
       </div>
       {error && (
-        <p className="animate-slide-up text-[10px] text-red-400 font-semibold mt-1.5">⚠ {t(error)}</p>
+        <p className="animate-slide-up text-[11px] text-red-400 font-semibold mt-1.5">⚠ {t(error)}</p>
       )}
     </>
   );
@@ -504,11 +504,11 @@ function PostCard({
             <Link href={`${basePath}/profile/${post.author_id}`} className="text-xs font-bold text-(--ep-strong) truncate hover:underline">
               {post.author_name}
             </Link>
-            <span className="text-[9px] font-bold uppercase tracking-wide text-(--ep-ink)/30 flex-shrink-0">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-(--ep-muted) flex-shrink-0">
               {badgeLabel(post.author_role, post.author_subscription_status)}
             </span>
             {post.author_points != null && <RankBadge points={post.author_points} />}
-            <span className="text-[10px] text-(--ep-ink)/30 flex-shrink-0">
+            <span className="text-[11px] text-(--ep-muted) flex-shrink-0">
               · {timeAgo(post.created_at)}
             </span>
           </div>
@@ -525,11 +525,11 @@ function PostCard({
           {post.type === "question" && (
             <div className="mt-2.5">
               {post.status === "answered" ? (
-                <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/25">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/25">
                   <CheckCircle2 size={10} />{" "}{t("Répondu")}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/25">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/25">
                   {t("En attente")}
                 </span>
               )}
@@ -537,7 +537,7 @@ function PostCard({
                 <button
                   onClick={toggleAnswered}
                   disabled={updatingStatus}
-                  className="ml-2 text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/35 hover:text-(--ep-ink)/60 transition-colors"
+                  className="ml-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
                 >
                   {t("Marquer")}{" "}{post.status === "answered" ? t("non répondu") : t("répondu")}
                 </button>
@@ -546,7 +546,7 @@ function PostCard({
                 <button
                   onClick={saveAsNote}
                   disabled={savingNote || noteSaved}
-                  className="ml-2 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest text-(--ep-ink)/35 hover:text-(--ep-ink)/60 transition-colors disabled:opacity-60"
+                  className="ml-2 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors disabled:opacity-60"
                 >
                   <Sparkles size={10} />
                   {noteSaved ? t("Dans tes notes") : t("Garder en note")}
@@ -560,15 +560,15 @@ function PostCard({
               onClick={toggleReaction}
               disabled={reacting}
               aria-pressed={post.reacted_by_me}
-              className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest transition-colors disabled:opacity-60"
-              style={{ color: post.reacted_by_me ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.35)" }}
+              className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest transition-colors disabled:opacity-60"
+              style={{ color: post.reacted_by_me ? "var(--ep-accent)" : "var(--ep-muted)" }}
             >
               <ThumbsUp size={12} strokeWidth={1.8} fill={post.reacted_by_me ? "var(--ep-accent)" : "none"} />
               {post.reaction_count > 0 ? post.reaction_count : t("Bravo")}
             </button>
             <button
               onClick={onToggleExpand}
-              className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 hover:text-(--ep-ink)/55 transition-colors"
+              className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/55 transition-colors"
             >
               <MessageCircle size={12} strokeWidth={1.8} />
               {post.comment_count > 0 ? `${post.comment_count} réponse${post.comment_count > 1 ? "s" : ""}` : t("Répondre")}
@@ -577,7 +577,7 @@ function PostCard({
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/20 hover:text-red-400 transition-colors disabled:opacity-30"
+                className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-red-400 transition-colors disabled:opacity-30"
               >
                 <Trash2 size={11} strokeWidth={1.8} />
                 {t("Supprimer")}
@@ -735,14 +735,14 @@ export default function CommunityFeed({
         <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-10 px-6 text-center">
           <Icon size={28} className="text-(--ep-accent)/70 mx-auto mb-4" strokeWidth={1.5} />
           <p className="text-base font-black uppercase tracking-tight text-(--ep-strong) mb-2">
-            {type === "victory" ? t("Sois le premier à partager") : t("Sois le premier à demander")}
+            {type === "victory" ? t("Partage la première victoire") : t("Pose la première question")}
           </p>
-          <p className="text-sm text-(--ep-ink)/45 max-w-sm mx-auto leading-relaxed">
+          <p className="text-sm text-(--ep-muted) max-w-sm mx-auto leading-relaxed">
             {type === "victory"
               ? t("Une séance réussie, un kilo perdu, un record : partage-le.")
               : t("Aucune question n'est trop basique.")}
           </p>
-          <div className="inline-flex items-center gap-1.5 mt-4 text-[10px] font-bold uppercase tracking-widest text-amber-400/80 bg-amber-500/10 border border-amber-500/20 rounded-full px-3 py-1.5">
+          <div className="inline-flex items-center gap-1.5 mt-4 text-[11px] font-bold uppercase tracking-widest text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-full px-3 py-1.5">
             <Trophy size={11} strokeWidth={2} />
             +{emptyPoints}{" "}{t("points à la première publication")}
           </div>
@@ -775,7 +775,7 @@ export default function CommunityFeed({
             </div>
           )}
           {!nextCursor && posts.length > 0 && (
-            <p className="text-center text-[10px] text-(--ep-ink)/20 py-4 uppercase tracking-widest font-bold">
+            <p className="text-center text-[11px] text-(--ep-muted) py-4 uppercase tracking-widest font-bold">
               {t("Fin du fil")}
             </p>
           )}

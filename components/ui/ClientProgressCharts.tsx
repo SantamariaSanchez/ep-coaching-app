@@ -39,7 +39,7 @@ const TOOLTIP_STYLE = {
     fontSize: "12px",
     color: "var(--ep-ink)",
   },
-  labelStyle: { color: "rgba(var(--ep-ink-rgb),0.5)", fontWeight: 600 },
+  labelStyle: { color: "var(--ep-muted)", fontWeight: 600 },
   cursor: { stroke: "rgba(var(--ep-line-rgb),0.3)", strokeWidth: 1 },
 };
 
@@ -50,7 +50,7 @@ function WeightChart({ data }: { data: WeightPoint[] }) {
   if (data.length === 0) {
     return (
       <div className="flex items-center justify-center h-40 bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl">
-        <p className="text-xs text-(--ep-ink)/30 uppercase tracking-widest font-semibold">
+        <p className="text-xs text-(--ep-muted) uppercase tracking-widest font-semibold">
           {t("Pas encore de données")}
         </p>
       </div>
@@ -67,13 +67,13 @@ function WeightChart({ data }: { data: WeightPoint[] }) {
         <CartesianGrid strokeDasharray="3 3" stroke="rgba(var(--ep-line-rgb),0.12)" />
         <XAxis
           dataKey="label"
-          tick={{ fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 10 }}
+          tick={{ fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 11 }}
           tickLine={false}
           axisLine={false}
         />
         <YAxis
           domain={[minW, maxW]}
-          tick={{ fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 10 }}
+          tick={{ fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 11 }}
           tickLine={false}
           axisLine={false}
           unit=" kg"
@@ -102,7 +102,7 @@ function AdherenceChart({ data }: { data: AdherencePoint[] }) {
   if (data.length === 0) {
     return (
       <div className="flex items-center justify-center h-40 bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl">
-        <p className="text-xs text-(--ep-ink)/30 uppercase tracking-widest font-semibold">
+        <p className="text-xs text-(--ep-muted) uppercase tracking-widest font-semibold">
           {t("Pas encore de données")}
         </p>
       </div>
@@ -115,13 +115,13 @@ function AdherenceChart({ data }: { data: AdherencePoint[] }) {
         <CartesianGrid strokeDasharray="3 3" stroke="rgba(var(--ep-line-rgb),0.12)" vertical={false} />
         <XAxis
           dataKey="week"
-          tick={{ fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 10 }}
+          tick={{ fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 11 }}
           tickLine={false}
           axisLine={false}
         />
         <YAxis
           domain={[0, 100]}
-          tick={{ fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 10 }}
+          tick={{ fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 11 }}
           tickLine={false}
           axisLine={false}
           unit="%"
@@ -195,7 +195,7 @@ export default function ClientProgressCharts({
     <div className="space-y-8">
       {/* Weight chart */}
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
           {t("Évolution du poids")}
         </p>
         <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4">
@@ -205,7 +205,7 @@ export default function ClientProgressCharts({
 
       {/* Adherence chart */}
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
           {t("Adhésion nutrition par semaine")}
         </p>
         <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4">

@@ -121,7 +121,7 @@ export default function ProgressRing({
             <span
               style={{
                 fontSize: unitFontSize,
-                color: "rgba(var(--ep-ink-rgb),0.35)",
+                color: "var(--ep-muted)",
                 textTransform: "uppercase",
                 letterSpacing: "0.06em",
                 marginTop: 2,
@@ -137,11 +137,11 @@ export default function ProgressRing({
       {label && (
         <p
           style={{
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: 700,
             letterSpacing: "0.1em",
             textTransform: "uppercase",
-            color: "rgba(var(--ep-ink-rgb),0.35)",
+            color: "var(--ep-muted)",
             margin: 0,
             textAlign: "center",
           }}
@@ -152,9 +152,9 @@ export default function ProgressRing({
       {sublabel && (
         <p
           style={{
-            fontSize: 9,
+            fontSize: 11,
             fontWeight: 500,
-            color: "rgba(var(--ep-ink-rgb),0.2)",
+            color: "var(--ep-muted)",
             margin: 0,
             textAlign: "center",
           }}

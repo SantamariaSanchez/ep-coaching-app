@@ -32,7 +32,7 @@ export default function ScienceSubNav({
             className={`px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
               active
                 ? "text-(--ep-accent) border-b-2 border-(--ep-accent)"
-                : "text-(--ep-ink)/40 hover:text-(--ep-ink)/70"
+                : "text-(--ep-muted) hover:text-(--ep-ink)/70"
             }`}
           >
             {label}

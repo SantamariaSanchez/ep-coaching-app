@@ -41,12 +41,12 @@ export default async function ClientMessagesPage() {
     return (
       <div className="px-6 py-16 text-center max-w-sm mx-auto page-transition">
         <div className="w-14 h-14 rounded-2xl bg-(--ep-line)/10 flex items-center justify-center mx-auto mb-4">
-          <Users size={22} className="text-(--ep-ink)/25" strokeWidth={1.5} />
+          <Users size={22} className="text-(--ep-muted)" strokeWidth={1.5} />
         </div>
         <p className="text-(--ep-ink)/60 text-sm font-semibold mb-1">
           {t("Tu n'as pas encore de coach.")}
         </p>
-        <p className="text-(--ep-ink)/35 text-xs mb-5">
+        <p className="text-(--ep-muted) text-xs mb-5">
           {t("Choisis un coach pour pouvoir lui écrire directement.")}
         </p>
         <Link
@@ -105,13 +105,13 @@ export default async function ClientMessagesPage() {
             {coachName}
             <RoleBadge label={coachBadge} />
             {coachIsAI && (
-              <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wide px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/35">
+              <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wide px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/35">
                 <Bot size={9} />{" "}{t("Coach IA")}
               </span>
             )}
           </p>
           {coachIsAI && (
-            <p className="text-[10px] text-(--ep-ink)/35 mt-0.5">
+            <p className="text-[11px] text-(--ep-muted) mt-0.5">
               {t("Réponses automatiques par IA, disponible 24/7.")}
             </p>
           )}

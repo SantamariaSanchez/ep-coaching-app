@@ -175,7 +175,7 @@ export default function LiveRoomLobby({
       >
         <Link
           href={backHref}
-          style={{ display: "flex", alignItems: "center", gap: 4, color: "rgba(var(--ep-ink-rgb),0.5)", fontSize: 12, fontWeight: 700, textDecoration: "none", flexShrink: 0 }}
+          style={{ display: "flex", alignItems: "center", gap: 4, color: "var(--ep-muted)", fontSize: 12, fontWeight: 700, textDecoration: "none", flexShrink: 0 }}
         >
           <ChevronLeft size={14} />{" "}{t("Quitter")}
         </Link>
@@ -199,7 +199,7 @@ export default function LiveRoomLobby({
             <h1 style={{ fontSize: 20, fontWeight: 900, color: "var(--ep-ink)", margin: 0, lineHeight: 1.25, overflowWrap: "anywhere" }}>
               {title}
             </h1>
-            <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.45)", margin: "6px 0 0" }}>
+            <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "6px 0 0" }}>
               {capitalize(formatLiveDateTime(startsAt))} · {durationMinutes}{" "}{t("min · heure de Paris")}
             </p>
 
@@ -270,7 +270,7 @@ export default function LiveRoomLobby({
               {TIPS.map(({ icon: Icon, text }) => (
                 <li key={text} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
                   <Icon size={13} style={{ color: "var(--ep-accent)", flexShrink: 0, marginTop: 2 }} />
-                  <span style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.5 }}>{text}</span>
+                  <span style={{ fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5 }}>{text}</span>
                 </li>
               ))}
             </ul>
@@ -291,7 +291,7 @@ export default function LiveRoomLobby({
                   <Square size={11} />
                   {ending ? t("Clôture...") : t("Terminer le live")}
                 </button>
-                <p style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.35)", margin: "6px 0 0", textAlign: "center" }}>
+                <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "6px 0 0", textAlign: "center" }}>
                   {t("Pense à raccrocher aussi dans l'onglet Jitsi.")}
                 </p>
                 {endError && (

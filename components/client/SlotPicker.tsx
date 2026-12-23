@@ -107,7 +107,7 @@ export default function SlotPicker({
   if (slots.length === 0) {
     return (
       <div className="ep-card" style={{ padding: "24px 20px", textAlign: "center" }}>
-        <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>
+        <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: 0 }}>
           {t("Aucun créneau disponible pour l'instant. Contacte ton coach directement.")}
         </p>
         <Link
@@ -131,7 +131,7 @@ export default function SlotPicker({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.6, margin: 0 }}>
+      <p style={{ fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.6, margin: 0 }}>
         {mode === "recurring"
           ? t("En choisissant un créneau, il sera automatiquement réservé chaque semaine à la même heure, pendant 8 semaines. ")
           : ""}
@@ -170,7 +170,7 @@ export default function SlotPicker({
 
       {[...byDay.entries()].map(([dayKey, daySlots]) => (
         <div key={dayKey}>
-          <p style={{ fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.4)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+          <p style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.04em" }}>
             {formatDayLabel(daySlots[0].startsAt)}
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>

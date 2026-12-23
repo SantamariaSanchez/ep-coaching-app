@@ -84,20 +84,20 @@ export default function BilanKpiBoard({ logs, streakDays }: { logs: DailyLog[]; 
         const tone = positive == null ? "rgba(var(--ep-ink-rgb),0.5)" : positive ? "var(--ep-ok)" : "var(--ep-warn)";
         return (
           <div key={m.key} className="ep-card" style={{ padding: "11px 12px 8px", minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 9.5, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.5)" }}>{t(m.label)}</p>
-            <p style={{ margin: "3px 0 0", fontSize: 22, fontWeight: 900, letterSpacing: "-0.02em", color: now != null ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.25)", lineHeight: 1.1 }}>
+            <p style={{ margin: 0, fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{t(m.label)}</p>
+            <p style={{ margin: "3px 0 0", fontSize: 22, fontWeight: 900, letterSpacing: "-0.02em", color: now != null ? "var(--ep-ink)" : "var(--ep-muted)", lineHeight: 1.1 }}>
               {now != null ? fmtNum(now, m.decimals) : "–"}
-              {now != null && m.unit && <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.45)", marginLeft: 3 }}>{m.unit}</span>}
+              {now != null && m.unit && <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", marginLeft: 3 }}>{m.unit}</span>}
             </p>
             <p style={{ margin: "2px 0 4px", fontSize: 11, fontWeight: 800, color: tone, display: "flex", alignItems: "center", gap: 2 }}>
               {rounded == null ? (
-                <span style={{ color: "rgba(var(--ep-ink-rgb),0.35)", fontWeight: 600 }}>{t("7 derniers jours")}</span>
+                <span style={{ color: "var(--ep-muted)", fontWeight: 600 }}>{t("7 derniers jours")}</span>
               ) : (
                 <>
                   {up ? <ArrowUpRight size={13} /> : down ? <ArrowDownRight size={13} /> : <Minus size={13} />}
                   {up ? "+" : ""}
                   {fmtNum(rounded, m.decimals)} {m.unit}
-                  <span style={{ marginLeft: 3, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.4)" }}>{t("vs semaine d'avant")}</span>
+                  <span style={{ marginLeft: 3, fontWeight: 600, color: "var(--ep-muted)" }}>{t("vs semaine d'avant")}</span>
                 </>
               )}
             </p>
@@ -107,7 +107,7 @@ export default function BilanKpiBoard({ logs, streakDays }: { logs: DailyLog[]; 
       })}
       {streakDays != null && streakDays > 0 && (
         <div className="ep-card" style={{ padding: "11px 12px", borderColor: "rgba(var(--ep-gold-rgb),0.4)" }}>
-          <p style={{ margin: 0, fontSize: 9.5, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.5)" }}>{t("Bilans d'affilée")}</p>
+          <p style={{ margin: 0, fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{t("Bilans d'affilée")}</p>
           <p style={{ margin: "3px 0 0", fontSize: 22, fontWeight: 900, color: "var(--ep-gold)", lineHeight: 1.1 }}>{streakDays}<span style={{ fontSize: 11, marginLeft: 3 }}>{t("jours")}</span></p>
         </div>
       )}

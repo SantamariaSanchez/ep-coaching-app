@@ -129,7 +129,7 @@ export default function InviteFirstClientCard({
           <h2 id="invite-first-client-title" style={{ margin: 0, fontSize: 13, fontWeight: 800, color: "var(--ep-ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {title}
           </h2>
-          <p style={{ margin: "1px 0 0", fontSize: 11, lineHeight: 1.4, color: "rgba(var(--ep-ink-rgb),0.5)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          <p style={{ margin: "1px 0 0", fontSize: 11, lineHeight: 1.4, color: "var(--ep-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {t("Il sera rattaché à toi")}
           </p>
         </div>
@@ -165,14 +165,14 @@ export default function InviteFirstClientCard({
 
       {(link || showSteps) && (
         <details style={{ marginTop: 8 }}>
-          <summary style={{ cursor: "pointer", fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.45)", listStylePosition: "inside" }}>
+          <summary style={{ cursor: "pointer", fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", listStylePosition: "inside" }}>
             {t("Autres options")}
           </summary>
           {link && (
             <>
               <div style={{ display: "flex", alignItems: "center", gap: 6, margin: "10px 0 8px", minWidth: 0 }}>
-                <Link2 size={12} style={{ color: "rgba(var(--ep-ink-rgb),0.4)", flexShrink: 0 }} />
-                <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.55)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
+                <Link2 size={12} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
+                <span style={{ fontSize: 11, color: "var(--ep-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
                   {link}
                 </span>
               </div>

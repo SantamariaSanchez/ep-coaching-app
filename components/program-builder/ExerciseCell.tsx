@@ -157,7 +157,7 @@ export default function ExerciseCell({
         aria-label={tr("Exercice")}
         autoComplete="off"
         spellCheck={false}
-        className="w-full h-full bg-transparent px-2 py-2 text-[13px] font-semibold text-(--ep-strong) placeholder:text-(--ep-ink)/20 placeholder:font-normal focus:outline-none"
+        className="w-full h-full bg-transparent px-2 py-2 text-[13px] font-semibold text-(--ep-strong) placeholder:text-(--ep-muted) placeholder:font-normal focus:outline-none"
       />
       {showList &&
         pos &&
@@ -190,20 +190,20 @@ export default function ExerciseCell({
                   <span className="min-w-0">
                     <span className="block text-[13px] font-semibold text-(--ep-strong) truncate">{lib.name}</span>
                     {conflicts.length > 0 && (
-                      <span className="flex items-center gap-1 text-[10.5px] text-amber-300/90 truncate">
+                      <span className="flex items-center gap-1 text-[11px] text-amber-300 truncate">
                         <AlertTriangle size={10} className="flex-shrink-0" />
                         {conflictSourceLabel(conflicts[0].source)} : {conflicts[0].keyword}
                       </span>
                     )}
                   </span>
-                  <span className="text-[10px] text-(--ep-ink)/35 flex-shrink-0">
+                  <span className="text-[11px] text-(--ep-muted) flex-shrink-0">
                     {lib.muscle_group}
                     {lib.equipment ? ` · ${lib.equipment}` : ""}
                   </span>
                 </button>
               );
             })}
-            <p className="px-3 py-1.5 text-[10px] text-(--ep-ink)/30 bg-(--ep-shade)/20">
+            <p className="px-3 py-1.5 text-[11px] text-(--ep-muted) bg-(--ep-shade)/20">
               {tr("Entrée pour choisir · ou continue à taper un nom libre")}
             </p>
           </div>,

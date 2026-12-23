@@ -26,7 +26,7 @@ const TIER_COLORS: Record<string, string> = {
 
 const muted = "rgba(var(--ep-ink-rgb),0.5)";
 const faint = "rgba(var(--ep-ink-rgb),0.35)";
-const microLabel: React.CSSProperties = { fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em" };
+const microLabel: React.CSSProperties = { fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em" };
 
 // ── Badge ────────────────────────────────────────────────────────────────
 
@@ -87,7 +87,7 @@ export function ContentFormatPicker({ value, onChange, formats }: { value: strin
 /** Maquette 9:16 : où vont le titre, les sous-titres et les incrustations. Couleurs fixes, c'est une image de reel. */
 function ReelFrame({ title }: { title: string }) {
   const tr = useT();
-  const tag: React.CSSProperties = { position: "absolute", border: "1px dashed rgba(255,255,255,0.55)", borderRadius: 6, color: "#fff", fontSize: 9, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 3, lineHeight: 1.2 };
+  const tag: React.CSSProperties = { position: "absolute", border: "1px dashed rgba(255,255,255,0.55)", borderRadius: 6, color: "#fff", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 3, lineHeight: 1.2 };
   return (
     <div role="img" aria-label={tr("Maquette d'un reel")} style={{ position: "relative", width: 150, aspectRatio: "9 / 16", borderRadius: 14, overflow: "hidden", background: "linear-gradient(180deg,#4a4e57,#23262c)", flexShrink: 0 }}>
       <div style={{ position: "absolute", top: "11%", left: "8%", right: "8%", display: "flex", justifyContent: "center" }}>
@@ -418,17 +418,17 @@ function StoryCard({ frame, color, first, tr }: { frame: StoryFrame; color: stri
       </div>
       <p style={{ margin: 0, fontSize: first ? 13.5 : 12.5, fontWeight: first ? 900 : 700, color: "var(--ep-ink)", lineHeight: 1.35, whiteSpace: "pre-wrap", overflow: "hidden", flex: 1 }}>{frame.text}</p>
       {frame.visuel && (
-        <p style={{ margin: 0, fontSize: 10.5, color: muted, lineHeight: 1.35, display: "flex", gap: 4 }}>
+        <p style={{ margin: 0, fontSize: 11, color: muted, lineHeight: 1.35, display: "flex", gap: 4 }}>
           <ImageIcon size={11} style={{ flexShrink: 0, marginTop: 1 }} /><span style={{ whiteSpace: "pre-wrap" }}>{frame.visuel}</span>
         </p>
       )}
       {frame.sticker && (
-        <span style={{ alignSelf: "flex-start", fontSize: 10.5, fontWeight: 800, padding: "4px 8px", borderRadius: 8, background: "var(--ep-ink)", color: "var(--ep-bg)", lineHeight: 1.3 }}>
+        <span style={{ alignSelf: "flex-start", fontSize: 11, fontWeight: 800, padding: "4px 8px", borderRadius: 8, background: "var(--ep-ink)", color: "var(--ep-bg)", lineHeight: 1.3 }}>
           {tr(STICKER_LABELS[frame.sticker.kind])}{frame.sticker.detail ? ` : ${frame.sticker.detail}` : ""}
         </span>
       )}
       {frame.lien && (
-        <span style={{ fontSize: 10.5, fontWeight: 700, color, display: "inline-flex", alignItems: "center", gap: 4, wordBreak: "break-all" }}>
+        <span style={{ fontSize: 11, fontWeight: 700, color, display: "inline-flex", alignItems: "center", gap: 4, wordBreak: "break-all" }}>
           <Link2 size={11} style={{ flexShrink: 0 }} />{frame.lien}
         </span>
       )}

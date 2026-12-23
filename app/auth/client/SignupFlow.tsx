@@ -139,7 +139,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
             <h2 style={{ fontWeight: 800, fontSize: 19, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: "0 0 4px" }}>
               {t("Crée ton compte")}
             </h2>
-            <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0, lineHeight: 1.5 }}>
               {t("Accès immédiat à ton entraînement, ta nutrition et ton suivi de progression. Gratuit pendant 60 jours, en 30 secondes.")}
             </p>
           </div>
@@ -168,7 +168,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
                 visible qu'après un premier échec de soumission. Le dire
                 avant évite cet aller-retour, surtout ici où la promesse
                 affichée juste au-dessus est "en 30 secondes". */}
-            <p style={{ fontSize: 10.5, color: "rgba(var(--ep-ink-rgb),0.3)", margin: "6px 0 0" }}>
+            <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "6px 0 0" }}>
               {t("8 caractères minimum.")}
             </p>
           </div>
@@ -191,7 +191,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
               onChange={(e) => setAcceptedTerms(e.target.checked)}
               style={{ width: 17, height: 17, marginTop: 1, accentColor: "var(--ep-accent)", flexShrink: 0, cursor: "pointer" }}
             />
-            <span style={{ fontSize: 11.5, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.55)" }}>
+            <span style={{ fontSize: 11.5, lineHeight: 1.5, color: "var(--ep-muted)" }}>
               {t("J'accepte les")}{" "}
               <a href="/legal/cgu" target="_blank" rel="noopener noreferrer" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>
                 {t("conditions d'utilisation")}
@@ -218,7 +218,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
             </div>
           )}
 
-          <button type="submit" disabled={creatingAccount} className="ep-btn-primary" style={{ width: "100%", height: 48, fontSize: 13, marginTop: 4 }}>
+          <button type="submit" disabled={creatingAccount} className="ep-btn-primary" style={{ width: "100%", minHeight: 50, marginTop: 4 }}>
             {creatingAccount ? t("Création du compte…") : t("Créer mon compte")}
           </button>
         </form>
@@ -230,7 +230,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
             <h2 style={{ fontWeight: 800, fontSize: 19, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: "0 0 4px" }}>
               {t("Compte créé")}
             </h2>
-            <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>
+            <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: 0 }}>
               {t("Rejoins la communauté gratuitement, ou passe directement en coaching premium.")}
             </p>
           </div>
@@ -250,7 +250,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
             <Heart size={20} style={{ color: "var(--ep-ink)", flexShrink: 0 }} strokeWidth={1.8} />
             <span style={{ flex: 1 }}>
               <span style={{ display: "block", fontWeight: 800, fontSize: 14 }}>{t("Rejoindre la communauté")}</span>
-              <span style={{ display: "block", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.5)", marginTop: 2 }}>
+              <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)", marginTop: 2 }}>
                 {t("Gratuit · Victoires, Questions, Ressources")}
               </span>
             </span>
@@ -263,7 +263,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
 
           <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "2px 0" }}>
             <div style={{ flex: 1, height: 1, background: "rgba(var(--ep-ink-rgb),0.08)" }} />
-            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.15em", color: "rgba(var(--ep-ink-rgb),0.25)", textTransform: "uppercase" }}>{t("ou")}</span>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", color: "var(--ep-muted)", textTransform: "uppercase" }}>{t("ou")}</span>
             <div style={{ flex: 1, height: 1, background: "rgba(var(--ep-ink-rgb),0.08)" }} />
           </div>
 
@@ -282,7 +282,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
             <PhoneCall size={18} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={1.8} />
             <span style={{ flex: 1 }}>
               <span style={{ display: "block", fontWeight: 800, fontSize: 14 }}>{t("Je veux un coaching individuel")}</span>
-              <span style={{ display: "block", fontSize: 10, color: "rgba(var(--ep-ink-rgb),0.35)", marginTop: 2 }}>
+              <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)", marginTop: 2 }}>
                 {t("Ton Audit Stratégique, 30 min sans frais")}
               </span>
             </span>
@@ -301,8 +301,8 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
           onClick={onLoginClick}
           style={{
             display: "block", width: "100%", textAlign: "center",
-            marginTop: 18, background: "none", border: "none",
-            color: "rgba(var(--ep-ink-rgb),0.3)", fontSize: 12, fontWeight: 600, cursor: "pointer",
+            marginTop: 8, minHeight: 44, background: "none", border: "none",
+            color: "var(--ep-muted)", fontSize: 14, fontWeight: 600, cursor: "pointer",
           }}
         >
           {t("Déjà membre ?")}{" "}<span style={{ color: "var(--ep-accent)" }}>{t("Me connecter")}</span>

@@ -45,7 +45,7 @@ export default async function CoachClientBilanPage({
           expect={`/dashboard/coach/clients/${id}`}
           label={t("Retour")}
           icon="arrow"
-          style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.3)", marginBottom: 14, letterSpacing: "0.06em", textTransform: "uppercase" }}
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", marginBottom: 14, letterSpacing: "0.06em", textTransform: "uppercase" }}
         />
         <p className="ep-section-title" style={{ marginBottom: 4 }}>{t("Bilans quotidiens")}</p>
         <h1 className="ep-h1">{clientProfile.full_name ?? t("Membre")}</h1>

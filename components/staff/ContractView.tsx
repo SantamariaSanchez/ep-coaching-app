@@ -7,7 +7,7 @@ export default function ContractView({ contract }: { contract: StaffContract }) 
     <div>
       <p className="ep-label" style={{ marginBottom: 4 }}>{contract.poleName}</p>
       <h2 style={{ fontSize: 20, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 4px" }}>{contract.title}</h2>
-      <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.5)", margin: "0 0 18px" }}>Poste : {contract.roleTitle}</p>
+      <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: "0 0 18px" }}>Poste : {contract.roleTitle}</p>
       {contract.articles.map((a) => (
         <section key={a.title} style={{ marginBottom: 16 }}>
           <h3 style={{ fontSize: 13, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 6px" }}>{a.title}</h3>

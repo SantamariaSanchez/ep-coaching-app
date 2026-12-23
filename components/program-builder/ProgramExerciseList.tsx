@@ -61,7 +61,7 @@ export default function ProgramExerciseList({ exercises, dayNotes }: { exercises
           style={b.color ? { borderColor: `${withAlpha(b.color, "55")}`, background: `${withAlpha(b.color, "0d")}` } : undefined}
         >
           {b.label && (
-            <p className="flex items-center gap-1 px-1.5 py-1 text-[9.5px] font-black uppercase tracking-widest" style={{ color: b.color ?? undefined }}>
+            <p className="flex items-center gap-1 px-1.5 py-1 text-[11px] font-black uppercase tracking-widest" style={{ color: b.color ?? undefined }}>
               <Link2 size={11} /> {t(b.label)} · {t("enchaîne sans repos, repos après le dernier")}
             </p>
           )}
@@ -82,19 +82,19 @@ export default function ProgramExerciseList({ exercises, dayNotes }: { exercises
                 <div key={ex.id} className="bg-(--ep-shade)/35 border border-(--ep-line)/20 rounded-xl px-3.5 py-2.5">
                   <p className="text-[13px] font-bold text-(--ep-ink) leading-snug flex items-center gap-1.5">
                     {tag && (
-                      <span className="text-[10px] font-black px-1.5 py-0.5 rounded" style={{ background: `${withAlpha(b.color, "26")}`, color: b.color ?? undefined }}>
+                      <span className="text-[11px] font-black px-1.5 py-0.5 rounded" style={{ background: `${withAlpha(b.color, "26")}`, color: b.color ?? undefined }}>
                         {tag}
                       </span>
                     )}
                     <span className="min-w-0">{ex.name}</span>
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
-                    <span className="text-[11px] text-(--ep-ink)/55 font-semibold">{prescription || t("à définir avec ton coach")}</span>
+                    <span className="text-[11px] text-(--ep-muted) font-semibold">{prescription || t("à définir avec ton coach")}</span>
                     {tech && (
                       <button
                         type="button"
                         onClick={() => setHintFor(hintFor === ex.id ? null : ex.id)}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-(--ep-gold)/15 text-(--ep-gold)"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-(--ep-gold)/15 text-(--ep-gold)"
                         aria-expanded={hintFor === ex.id}
                       >
                         {tech} <Info size={10} />
@@ -104,7 +104,7 @@ export default function ProgramExerciseList({ exercises, dayNotes }: { exercises
                   {tech && hintFor === ex.id && (
                     <p className="mt-1.5 text-[11px] text-(--ep-ink)/70 leading-relaxed">{t(techniqueHint(ex.technique) ?? "")}</p>
                   )}
-                  {ex.notes && <p className="text-[11px] text-(--ep-ink)/40 mt-1.5 italic leading-snug">{ex.notes}</p>}
+                  {ex.notes && <p className="text-[11px] text-(--ep-muted) mt-1.5 italic leading-snug">{ex.notes}</p>}
                 </div>
               );
             })}

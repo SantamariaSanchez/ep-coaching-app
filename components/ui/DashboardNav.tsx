@@ -901,14 +901,14 @@ export default function DashboardNav({
             display: "flex", alignItems: "center", justifyContent: collapsed ? "center" : "flex-start", gap: 8,
             minHeight: 40, padding: "8px 10px",
             background: "rgba(var(--ep-ink-rgb),0.04)", border: "1px solid rgba(var(--ep-accent-rgb),0.14)",
-            borderRadius: 10, color: "rgba(var(--ep-ink-rgb),0.35)", cursor: "pointer",
+            borderRadius: 10, color: "var(--ep-muted)", cursor: "pointer",
             fontSize: 12, fontWeight: 600, textAlign: "left",
           }}
         >
           <Search size={13} style={{ flexShrink: 0 }} />
           {!collapsed && <span style={{ flex: 1 }}>{t("Rechercher")}</span>}
           {!collapsed && <span style={{
-            fontSize: 10, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.45)",
+            fontSize: 11, fontWeight: 700, color: "var(--ep-muted)",
             border: "1px solid rgba(var(--ep-ink-rgb),0.2)", borderRadius: 4, padding: "1px 5px",
           }}>
             ⌘K
@@ -939,11 +939,11 @@ export default function DashboardNav({
               {group.group && collapsed && gi > 0 && <div className="ep-divider-subtle" style={{ margin: "8px 10px" }} />}
               {group.group && !collapsed && (
                 <p style={{
-                  fontSize: 9,
+                  fontSize: 11,
                   fontWeight: 700,
                   letterSpacing: "0.18em",
                   textTransform: "uppercase",
-                  color: "rgba(var(--ep-ink-rgb),0.45)",
+                  color: "var(--ep-muted)",
                   padding: "14px 10px 5px",
                   margin: 0,
                 }}>
@@ -1022,7 +1022,7 @@ export default function DashboardNav({
                     />
                     {!collapsed && <span style={{ flex: 1 }}>{t(label)}</span>}
                     {locked && !collapsed && (
-                      <Lock size={11} style={{ color: "rgba(var(--ep-ink-rgb),0.25)", flexShrink: 0 }} strokeWidth={2} />
+                      <Lock size={11} style={{ color: "var(--ep-muted)", flexShrink: 0 }} strokeWidth={2} />
                     )}
                     {count > 0 && (
                       <span
@@ -1037,7 +1037,7 @@ export default function DashboardNav({
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          fontSize: 9,
+                          fontSize: 11,
                           fontWeight: 800,
                           flexShrink: 0,
                         }}
@@ -1065,7 +1065,7 @@ export default function DashboardNav({
               justifyContent: "center",
               fontSize: 12,
               fontWeight: 800,
-              color: "var(--ep-ink)",
+              color: "var(--ep-on-accent)",
               flexShrink: 0,
             }}>
               {initials}
@@ -1082,8 +1082,8 @@ export default function DashboardNav({
                 {userName ?? "…"}
               </div>
               <div style={{
-                fontSize: 10,
-                color: "rgba(var(--ep-ink-rgb),0.28)",
+                fontSize: 11,
+                color: "var(--ep-muted)",
                 textTransform: "capitalize",
               }}>
                 {userRole ?? "…"}
@@ -1104,7 +1104,7 @@ export default function DashboardNav({
                 padding: "7px 10px",
                 borderRadius: 8,
                 background: "transparent",
-                color: "rgba(var(--ep-ink-rgb),0.4)",
+                color: "var(--ep-muted)",
                 fontSize: 12,
                 fontWeight: 600,
                 textDecoration: "none",
@@ -1118,7 +1118,7 @@ export default function DashboardNav({
               }}
               onMouseLeave={(e) => {
                 const el = e.currentTarget as HTMLAnchorElement;
-                el.style.color = "rgba(var(--ep-ink-rgb),0.4)";
+                el.style.color = "var(--ep-muted)";
                 el.style.background = "transparent";
               }}
             >
@@ -1140,7 +1140,7 @@ export default function DashboardNav({
                 padding: "7px 10px",
                 borderRadius: 8,
                 background: "transparent",
-                color: "rgba(var(--ep-ink-rgb),0.4)",
+                color: "var(--ep-muted)",
                 fontSize: 12,
                 fontWeight: 600,
                 textDecoration: "none",
@@ -1154,7 +1154,7 @@ export default function DashboardNav({
               }}
               onMouseLeave={(e) => {
                 const el = e.currentTarget as HTMLAnchorElement;
-                el.style.color = "rgba(var(--ep-ink-rgb),0.4)";
+                el.style.color = "var(--ep-muted)";
                 el.style.background = "transparent";
               }}
             >
@@ -1178,7 +1178,7 @@ export default function DashboardNav({
               borderRadius: 8,
               background: "transparent",
               border: "none",
-              color: "rgba(var(--ep-ink-rgb),0.5)",
+              color: "var(--ep-muted)",
               fontSize: 12,
               fontWeight: 600,
               cursor: "pointer",
@@ -1191,7 +1191,7 @@ export default function DashboardNav({
             }}
             onMouseLeave={(e) => {
               const el = e.currentTarget as HTMLButtonElement;
-              el.style.color = "rgba(var(--ep-ink-rgb),0.5)";
+              el.style.color = "var(--ep-muted)";
               el.style.background = "transparent";
             }}
           >
@@ -1209,7 +1209,7 @@ export default function DashboardNav({
             style={{
               display: "flex", alignItems: "center", justifyContent: collapsed ? "center" : "flex-start", gap: 8,
               width: "100%", minHeight: 40, padding: "7px 10px", marginTop: 2, borderRadius: 8,
-              background: "transparent", border: "none", color: "rgba(var(--ep-ink-rgb),0.5)",
+              background: "transparent", border: "none", color: "var(--ep-muted)",
               fontSize: 12, fontWeight: 600, cursor: "pointer",
             }}
           >
@@ -1294,7 +1294,7 @@ export default function DashboardNav({
                     alignSelf: "center",
                     borderRadius: 999,
                     background: active ? "rgba(var(--ep-ink-rgb),0.10)" : "rgba(var(--ep-ink-rgb),0.04)",
-                    color: active ? "var(--ep-strong)" : "rgba(var(--ep-ink-rgb),0.55)",
+                    color: active ? "var(--ep-strong)" : "var(--ep-muted)",
                     fontWeight: active ? 700 : 600,
                     fontSize: 12,
                     whiteSpace: "nowrap",
@@ -1318,7 +1318,7 @@ export default function DashboardNav({
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        fontSize: 8,
+                        fontSize: 11,
                         fontWeight: 800,
                         flexShrink: 0,
                       }}
@@ -1417,7 +1417,7 @@ export default function DashboardNav({
                     size={18}
                     strokeWidth={active ? 2.3 : 1.6}
                     style={{
-                      color: active ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.45)",
+                      color: active ? "var(--ep-accent)" : "var(--ep-muted)",
                       transition: "color 0.2s, stroke-width 0.2s",
                     }}
                   />
@@ -1434,7 +1434,7 @@ export default function DashboardNav({
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      fontSize: 8,
+                      fontSize: 11,
                       fontWeight: 800,
                       border: "1.5px solid var(--ep-bg)",
                     }}>
@@ -1445,10 +1445,10 @@ export default function DashboardNav({
 
                 {/* Label */}
                 <span style={{
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: active ? 700 : 600,
                   letterSpacing: "0.01em",
-                  color: active ? "var(--ep-strong)" : "rgba(var(--ep-ink-rgb),0.5)",
+                  color: active ? "var(--ep-strong)" : "var(--ep-muted)",
                   transition: "color 0.2s",
                   lineHeight: 1,
                   whiteSpace: "nowrap",

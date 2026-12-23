@@ -23,7 +23,9 @@
 
   --ep-border:         rgba(var(--ep-ink-rgb), 0.08);
   --ep-border-accent:  rgba(var(--ep-accent-rgb), 0.35);
-  --ep-muted:          rgba(var(--ep-ink-rgb), 0.35);
+  /* Texte secondaire : le gris le plus pâle qui reste lisible (4,5:1 au
+     moins sur toutes les surfaces). Seul gris à utiliser pour du texte. */
+  --ep-muted:          rgba(var(--ep-ink-rgb), 0.58);
 
   --radius-sm:   10px;
   --radius-md:   16px;
@@ -122,6 +124,7 @@
 }
 /* Clair : rose EP approfondi (#B84A62) pour rester lisible sur fond blanc. */
 html[data-theme="claire"] {
+  --ep-muted: rgba(var(--ep-ink-rgb), 0.70);
   --ep-on-accent: #FFFFFF;
   --ep-ink: #2A1B1F;
   --ep-ink-rgb: 42, 27, 31;
@@ -178,6 +181,7 @@ html[data-theme="claire"] {
   color-scheme: light;
 }
 html[data-theme="douce"] {
+  --ep-muted: rgba(var(--ep-ink-rgb), 0.76);
   --ep-on-accent: #FFFFFF;
   --ep-ink: #3B2530;
   --ep-ink-rgb: 59, 37, 48;
@@ -675,6 +679,26 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
   ::-webkit-scrollbar-thumb  { background: rgba(var(--ep-line-rgb), 0.55); border-radius: 2px; }
   ::-webkit-scrollbar-thumb:hover { background: rgba(var(--ep-accent-rgb), 0.75); }
 
+  /* Tout ce qui se touche répond au doigt (23/12/2026) : seules les classes
+     .ep-btn-* / .ep-press réagissaient, des centaines de boutons stylés à la
+     main restaient inertes. Propriété « scale » et non « transform » : elle
+     s'ajoute au placement (translate) du bouton au lieu de l'écraser. */
+  :where(button, [role="button"], summary) { transition: scale 0.12s var(--ep-ease-out); }
+  :where(button, [role="button"], summary):where(:not(:disabled, .ep-btn-primary, .ep-btn-secondary, .ep-btn-icon, .ep-press, .ep-card, .ep-msg-row, .ep-nav-tab, .ep-nav-link, .ep-social-btn, .ep-quick-action, .ep-shelf-card, .ep-play-row, .ep-now-playing, .ep-play-hero, .ep-app-tile)):active {
+    scale: 0.97;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(button, [role="button"], summary):active { scale: none; }
+  }
+  html[data-reduce-motion="true"] :where(button, [role="button"], summary):active { scale: none; }
+
+  /* Cible du pouce : les petits boutons icône gardent leur taille à l'écran
+     mais se touchent sur 40 à 48 px (au doigt seulement). */
+  @media (pointer: coarse) {
+    :where(button, a):where(.w-6, .w-7, .w-8, .w-9):where(.h-6, .h-7, .h-8, .h-9) { position: relative; }
+    :where(button, a):where(.w-6, .w-7, .w-8, .w-9):where(.h-6, .h-7, .h-8, .h-9)::after { content: ""; position: absolute; inset: -6px; }
+  }
+
   /* Aucun style de focus clavier nulle part dans l'appli avant ça — un
      utilisateur au clavier (Tab) n'avait que l'anneau bleu par défaut du
      navigateur, jamais pensé pour ce fond noir/rouge très sombre.
@@ -788,7 +812,7 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     border-color: var(--ep-red);
     box-shadow: 0 0 0 3px rgba(var(--ep-accent-rgb), 0.14);
   }
-  .ep-input::placeholder { color: rgba(var(--ep-ink-rgb), 0.40); }
+  .ep-input::placeholder { color: var(--ep-muted); }
 
   /* ────────────────────────────── BUTTONS ─────────────────────────────────── */
 
@@ -847,7 +871,7 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     background: transparent;
     border: 1px solid transparent;
     border-radius: 999px;
-    color: rgba(var(--ep-ink-rgb), 0.45);
+    color: var(--ep-muted);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -910,7 +934,7 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
   }
   .ep-badge-subtle {
     background: rgba(var(--ep-ink-rgb), 0.05);
-    color: rgba(var(--ep-ink-rgb), 0.45);
+    color: var(--ep-muted);
     border: 1px solid rgba(var(--ep-ink-rgb), 0.10);
     border-radius: 20px;
     padding: 3px 11px;
@@ -1151,14 +1175,14 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     font-size: 13.5px;
     font-weight: 500;
     line-height: 1.6;
-    color: rgba(var(--ep-ink-rgb), 0.55);
+    color: var(--ep-muted);
     margin: 0;
   }
   .ep-caption {
     font-size: 11px;
     font-weight: 600;
     line-height: 1.5;
-    color: rgba(var(--ep-ink-rgb), 0.35);
+    color: var(--ep-muted);
     margin: 0;
   }
 }
@@ -1379,7 +1403,7 @@ html.ep-native .ep-selectable {
   color: var(--ep-ink); background: rgba(var(--ep-accent-rgb), 0.1);
   border: 1px solid rgba(var(--ep-accent-rgb), 0.3);
 }
-.ep-social-sep { display: flex; align-items: center; gap: 12px; margin: 16px 0 2px; color: rgba(var(--ep-ink-rgb), 0.5); font-size: 13px; font-weight: 600; }
+.ep-social-sep { display: flex; align-items: center; gap: 12px; margin: 16px 0 2px; color: var(--ep-muted); font-size: 13px; font-weight: 600; }
 .ep-social-sep::before, .ep-social-sep::after { content: ""; flex: 1; height: 1px; background: rgba(var(--ep-ink-rgb), 0.14); }
 @media (prefers-reduced-motion: reduce) { .ep-social-spin { animation-duration: 1.6s; } .ep-social-btn:active { transform: none; } }
 
@@ -1396,7 +1420,7 @@ html.ep-native .ep-selectable {
   .ep-h1 { font-size: 26px; }
   .ep-tagline { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 }
-.ep-input::placeholder { color: rgba(var(--ep-ink-rgb), 0.42); }
+.ep-input::placeholder { color: var(--ep-muted); }
 
 /* Barre du haut des pages publiques (PublicTopBar, 2026-11-17). */
 .ep-topbar { position: sticky; top: 0; z-index: 60; padding-top: env(safe-area-inset-top, 0px); background: rgba(var(--ep-bg-rgb), 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(var(--ep-ink-rgb), 0.08); }
@@ -1528,7 +1552,7 @@ html:not([data-theme]):not([data-accent]) body {
   font-size: 10px; font-weight: 800; background: rgba(13, 0, 0, 0.55); color: #F5EDED;
 }
 .ep-shelf-desc {
-  font-size: 12.5px; line-height: 1.35; color: rgba(var(--ep-ink-rgb), 0.55);
+  font-size: 12.5px; line-height: 1.35; color: var(--ep-muted);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 
@@ -1678,10 +1702,10 @@ html:not([data-theme]):not([data-accent]) body {
 .ep-disclosure-text small {
   font-size: 12px;
   font-weight: 600;
-  color: rgba(var(--ep-ink-rgb), 0.5);
+  color: var(--ep-muted);
 }
 .ep-disclosure-chev {
-  color: rgba(var(--ep-ink-rgb), 0.4);
+  color: var(--ep-muted);
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .ep-disclosure[open] .ep-disclosure-chev { transform: rotate(180deg); }

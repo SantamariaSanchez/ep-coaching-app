@@ -48,14 +48,14 @@ export default function StagnationBanner() {
           <p style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 800, color: "var(--ep-ink)" }}>
             {t("On dirait que ça coince depuis")}{" "}{status.daysSince}j
           </p>
-          <p style={{ margin: 0, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.5)", lineHeight: 1.6 }}>
+          <p style={{ margin: 0, fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.6 }}>
             {t("Ton coach est prévenu. Un échange règle plus vite qu'une appli : réserve un créneau, deux minutes.")}
           </p>
         </div>
         <Link
           href="/dashboard/client/live/reserver"
           className="ep-btn-primary"
-          style={{ textDecoration: "none", fontSize: 10.5, padding: "10px 16px", display: "inline-flex", alignItems: "center", gap: 6, width: "fit-content" }}
+          style={{ textDecoration: "none", fontSize: 11, padding: "10px 16px", display: "inline-flex", alignItems: "center", gap: 6, width: "fit-content" }}
         >
           <PhoneCall size={13} strokeWidth={2} />
           {t("Réserver un appel avec mon coach")}

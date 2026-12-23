@@ -71,7 +71,7 @@ export default function ClientTasksView() {
       {pending.length === 0 ? (
         <div style={{ textAlign: "center", padding: "48px 20px" }}>
           <ClipboardList size={32} style={{ color: "rgba(var(--ep-accent-rgb),0.3)", margin: "0 auto 12px" }} strokeWidth={1.5} />
-          <p style={{ color: "rgba(var(--ep-ink-rgb),0.4)", fontSize: 13 }}>
+          <p style={{ color: "var(--ep-muted)", fontSize: 13 }}>
             {tr("Rien à faire pour l'instant.")}
           </p>
         </div>
@@ -114,7 +114,7 @@ export default function ClientTasksView() {
 
       {done.length > 0 && (
         <div>
-          <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-ink-rgb),0.25)", margin: "0 0 12px" }}>
+          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 12px" }}>
             {tr("Terminées")}
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

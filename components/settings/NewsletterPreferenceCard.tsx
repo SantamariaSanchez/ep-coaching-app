@@ -48,13 +48,13 @@ export default function NewsletterPreferenceCard({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-      <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+      <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
         <Mail size={12} />{" "}{t("Newsletter")}
       </p>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-(--ep-strong)">{t("EP Coaching par email")}</p>
-          <p className="text-[11px] text-(--ep-ink)/35 mt-0.5 leading-relaxed">
+          <p className="text-[11px] text-(--ep-muted) mt-0.5 leading-relaxed">
             {t("Conseils entraînement, nutrition, mindset. Désinscription en un clic à tout moment depuis n'importe quel email reçu.")}
           </p>
         </div>
@@ -76,7 +76,7 @@ export default function NewsletterPreferenceCard({
       <div className="flex items-center justify-between gap-3 mt-4 pt-4 border-t border-(--ep-line)/15">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-(--ep-strong)">{t("Relances et suggestions par email")}</p>
-          <p className="text-[11px] text-(--ep-ink)/35 mt-0.5 leading-relaxed">
+          <p className="text-[11px] text-(--ep-muted) mt-0.5 leading-relaxed">
             {t("Newsletter, rappels quand tu décroches, guides conseillés. Les emails de sécurité et d'abonnement arrivent toujours.")}
           </p>
         </div>

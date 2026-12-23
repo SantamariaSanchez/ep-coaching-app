@@ -140,7 +140,7 @@ export default function PersonalPhotosView({
               <Trophy size={16} className="text-(--ep-accent) flex-shrink-0" />
               <div>
                 <p className="text-sm font-black text-(--ep-strong)">{competitionCategory}</p>
-                <p className="text-[10.5px] text-(--ep-ink)/40 mt-0.5">
+                <p className="text-[11px] text-(--ep-muted) mt-0.5">
                   {competitionDate ? formatDate(competitionDate) : t("Date à définir")}
                 </p>
               </div>
@@ -157,7 +157,7 @@ export default function PersonalPhotosView({
               <button
                 type="button"
                 onClick={() => setShowPosing((v) => !v)}
-                className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-widest text-(--ep-ink)/45 hover:text-(--ep-strong) transition-colors mt-3.5 pt-3.5 border-t border-(--ep-line)/15 w-full"
+                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) transition-colors mt-3.5 pt-3.5 border-t border-(--ep-line)/15 w-full"
               >
                 {showPosing ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                 {t("Guide de posing")}{" "}{competitionCategory}
@@ -165,31 +165,31 @@ export default function PersonalPhotosView({
               {showPosing && (
                 <div className="mt-3 space-y-3">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5">
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                       {t("Poses obligatoires")}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {posingData.mandatory_poses.map((pose) => (
-                        <span key={pose} className="text-[10.5px] font-semibold text-(--ep-ink)/65 bg-(--ep-shade)/25 border border-(--ep-line)/20 rounded-full px-2.5 py-1">
+                        <span key={pose} className="text-[11px] font-semibold text-(--ep-ink)/65 bg-(--ep-shade)/25 border border-(--ep-line)/20 rounded-full px-2.5 py-1">
                           {pose}
                         </span>
                       ))}
                     </div>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5">
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                       {t("Routine posing ·")}{" "}{posingData.posing_routine.duration}
                     </p>
-                    <p className="text-xs text-(--ep-ink)/55 leading-relaxed">{posingData.posing_routine.instructions}</p>
+                    <p className="text-xs text-(--ep-muted) leading-relaxed">{posingData.posing_routine.instructions}</p>
                   </div>
                   {posingData.tips.length > 0 && (
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-1.5">
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                         {t("Astuces")}
                       </p>
                       <ul className="space-y-1">
                         {posingData.tips.map((tip, i) => (
-                          <li key={i} className="text-xs text-(--ep-ink)/55 leading-relaxed flex gap-1.5">
+                          <li key={i} className="text-xs text-(--ep-muted) leading-relaxed flex gap-1.5">
                             <span className="text-(--ep-accent) flex-shrink-0">·</span> {tip}
                           </li>
                         ))}
@@ -197,7 +197,7 @@ export default function PersonalPhotosView({
                     </div>
                   )}
                   {posingData.notes && (
-                    <p className="text-[10.5px] text-(--ep-ink)/35 italic leading-relaxed">{posingData.notes}</p>
+                    <p className="text-[11px] text-(--ep-muted) italic leading-relaxed">{posingData.notes}</p>
                   )}
                 </div>
               )}
@@ -207,8 +207,8 @@ export default function PersonalPhotosView({
       )}
 
       <div className="flex items-start gap-2.5 bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl px-4 py-3 mb-6">
-        <Lock size={14} className="text-(--ep-ink)/30 flex-shrink-0 mt-0.5" />
-        <p className="text-xs text-(--ep-ink)/40 leading-relaxed">
+        <Lock size={14} className="text-(--ep-muted) flex-shrink-0 mt-0.5" />
+        <p className="text-xs text-(--ep-muted) leading-relaxed">
           {t("Photos privées. Visibles par toi seul.")}
         </p>
       </div>
@@ -223,7 +223,7 @@ export default function PersonalPhotosView({
           onChange={(e) => setNotes(e.target.value)}
           placeholder={t("Note (facultatif) : poids du jour, ressenti...")} aria-label={t("Note (facultatif) : poids du jour, ressenti...")}
           rows={2}
-          className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/50 resize-none"
+          className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50 resize-none"
         />
         {error && <p className="text-xs text-red-400">{t(error)}</p>}
         <button
@@ -269,7 +269,7 @@ export default function PersonalPhotosView({
       {/* Gallery */}
       {photos.length > 0 ? (
         <section>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
             {t("Historique")}
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -287,11 +287,11 @@ export default function PersonalPhotosView({
                   />
                 )}
                 <div className="p-2">
-                  <p className="text-[9px] font-bold text-(--ep-ink)/50">
+                  <p className="text-[11px] font-bold text-(--ep-muted)">
                     {formatDate(photo.taken_at)}
                   </p>
                   {photo.notes && (
-                    <p className="text-[9px] text-(--ep-ink)/30 truncate mt-0.5">{photo.notes}</p>
+                    <p className="text-[11px] text-(--ep-muted) truncate mt-0.5">{photo.notes}</p>
                   )}
                 </div>
                 <button
@@ -307,7 +307,7 @@ export default function PersonalPhotosView({
           </div>
         </section>
       ) : (
-        <p className="text-xs text-(--ep-ink)/25 italic text-center py-10">
+        <p className="text-xs text-(--ep-muted) italic text-center py-10">
           {t("Aucune photo pour le moment. Ajoute la première ci-dessus.")}
         </p>
       )}

@@ -62,7 +62,7 @@ function ForgotPassword({ initialEmail, onDone }: { initialEmail: string; onDone
             <button
               type="button"
               onClick={onDone}
-              style={{ background: "none", border: "none", color: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
+              style={{ background: "none", border: "none", color: "var(--ep-muted)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
             >
               {tr("Annuler")}
             </button>
@@ -104,15 +104,16 @@ export default function CoachLoginPage() {
             display: "inline-flex",
             alignItems: "center",
             gap: 6,
-            color: "rgba(var(--ep-ink-rgb),0.28)",
+            color: "var(--ep-muted)",
             textDecoration: "none",
-            fontSize: 11,
+            fontSize: 14,
             fontWeight: 600,
-            marginBottom: 24,
-            letterSpacing: "0.05em",
+            minHeight: 44,
+            paddingRight: 12,
+            marginBottom: 8,
           }}
         >
-          <ChevronLeft size={13} />
+          <ChevronLeft size={18} />
           {tr("Retour")}
         </Link>
 
@@ -127,7 +128,7 @@ export default function CoachLoginPage() {
           <div className="animate-fade-up stagger-2" style={{ textAlign: "center", marginBottom: 32 }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
               <Shield size={12} style={{ color: "rgba(var(--ep-accent-rgb),0.65)" }} strokeWidth={2} />
-              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.65)" }}>
+              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.65)" }}>
                 {tr("Espace professionnel")}
               </span>
             </div>
@@ -157,7 +158,7 @@ export default function CoachLoginPage() {
                   flex: 1, height: 38, borderRadius: 8, cursor: "pointer",
                   border: `1px solid ${tab === t ? "rgba(var(--ep-accent-rgb),0.5)" : "rgba(var(--ep-ink-rgb),0.12)"}`,
                   background: tab === t ? "rgba(var(--ep-accent-rgb),0.14)" : "transparent",
-                  color: tab === t ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.4)",
+                  color: tab === t ? "var(--ep-ink)" : "var(--ep-muted)",
                   fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em",
                 }}
               >
@@ -169,7 +170,7 @@ export default function CoachLoginPage() {
           <div style={{ marginBottom: 18 }}>
             <SocialAuthButtons role="coach" separator />
             {tab === "inscription" && (
-              <p style={{ margin: "8px 0 0", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.55)", textAlign: "center" }}>
+              <p style={{ margin: "8px 0 0", fontSize: 12, color: "var(--ep-muted)", textAlign: "center" }}>
                 {tr("Avec Google ou Apple, ton espace coach s'ouvre en accès gratuit.")}
               </p>
             )}
@@ -189,7 +190,7 @@ export default function CoachLoginPage() {
             <div>
               <label style={{
                 display: "block",
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: 700,
                 letterSpacing: "0.2em",
                 textTransform: "uppercase",
@@ -213,7 +214,7 @@ export default function CoachLoginPage() {
             <div>
               <label style={{
                 display: "block",
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: 700,
                 letterSpacing: "0.2em",
                 textTransform: "uppercase",
@@ -234,7 +235,7 @@ export default function CoachLoginPage() {
                 onClick={() => setForgotOpen((v) => !v)}
                 style={{
                   display: "block", marginTop: 8, background: "none", border: "none",
-                  color: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 11, fontWeight: 600, cursor: "pointer", padding: 0,
+                  color: "var(--ep-muted)", fontSize: 11, fontWeight: 600, cursor: "pointer", padding: 0,
                 }}
               >
                 {tr("Mot de passe oublié ?")}

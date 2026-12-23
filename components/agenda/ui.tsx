@@ -9,7 +9,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { ALL_DAYS, DAY_SHORT, WEEK_DAYS } from "@/lib/agenda-engine";
 
 export function SectionLabel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <p className={`text-[10px] font-black uppercase tracking-widest text-(--ep-ink)/45 mb-2 ${className}`}>{children}</p>;
+  return <p className={`text-[11px] font-black uppercase tracking-widest text-(--ep-muted) mb-2 ${className}`}>{children}</p>;
 }
 
 export function Chip({
@@ -80,7 +80,7 @@ export function DayPicker({
               style={{
                 background: on ? "rgba(var(--ep-accent-rgb),0.18)" : "transparent",
                 borderColor: on ? "rgba(var(--ep-accent-rgb),0.6)" : "rgba(var(--ep-line-rgb),0.3)",
-                color: on ? "var(--ep-strong)" : "rgba(var(--ep-ink-rgb),0.55)",
+                color: on ? "var(--ep-strong)" : "var(--ep-muted)",
               }}
             >
               {DAY_SHORT[d]}
@@ -111,7 +111,7 @@ export function ToggleRow({ on, onChange, label, hint }: { on: boolean; onChange
     >
       <span className="min-w-0">
         <span className="block text-xs font-bold text-(--ep-strong)">{label}</span>
-        {hint && <span className="block text-[11px] text-(--ep-ink)/45 leading-snug mt-0.5">{hint}</span>}
+        {hint && <span className="block text-[11px] text-(--ep-muted) leading-snug mt-0.5">{hint}</span>}
       </span>
       <span className="relative flex-shrink-0 rounded-full transition-colors" style={{ width: 36, height: 20, background: on ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.18)" }}>
         <span className="absolute rounded-full transition-all" style={{ top: 2, left: on ? 18 : 2, width: 16, height: 16, background: "var(--ep-bg)" }} />
@@ -127,7 +127,7 @@ export function PrimaryButton({ children, onClick, disabled, danger, type = "but
       onClick={onClick}
       disabled={disabled}
       className="w-full flex items-center justify-center gap-2 rounded-xl text-xs font-black uppercase tracking-widest py-3 transition-opacity disabled:opacity-45"
-      style={{ background: danger ? "var(--ep-bad)" : "var(--ep-accent)", color: danger ? "var(--ep-bg)" : "var(--ep-strong)" }}
+      style={{ background: danger ? "var(--ep-bad)" : "var(--ep-accent)", color: danger ? "var(--ep-bg)" : "var(--ep-on-accent)" }}
     >
       {children}
     </button>

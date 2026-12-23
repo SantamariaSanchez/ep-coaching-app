@@ -97,10 +97,10 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ use
 
   return (
     <div className="px-6 py-8 max-w-5xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/admin/equipe" expect="/dashboard/coach/admin/equipe" label={tr("Pilotage de l'équipe")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/40 hover:text-(--ep-ink)/70 transition-colors mb-6" />
-      <p className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: card?.pole.color }}>{card?.pole.name}</p>
+      <BackButton fallbackHref="/dashboard/coach/admin/equipe" expect="/dashboard/coach/admin/equipe" label={tr("Pilotage de l'équipe")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
+      <p className="text-[11px] font-semibold uppercase tracking-widest mb-1" style={{ color: card?.pole.color }}>{card?.pole.name}</p>
       <h1 className="text-3xl font-black uppercase tracking-tight">{member.full_name}</h1>
-      <p className="text-sm text-(--ep-ink)/55 mt-1 mb-2">
+      <p className="text-sm text-(--ep-muted) mt-1 mb-2">
         {card?.role.title} · {member.email}
       </p>
       <p className="text-xs mb-6" style={{ color: member.status === "actif" ? "var(--ep-ok)" : "var(--ep-bad)" }}>
@@ -118,20 +118,20 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ use
             <AssignTaskForm memberId={userId} memberName={member.full_name.split(" ")[0]} />
           </div>
           {tasks.length === 0 ? (
-            <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>{tr("Aucune tâche.")}</p>
+            <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>{tr("Aucune tâche.")}</p>
           ) : (
             tasks.map((t) => {
               const st = taskStage(t.status);
               const late = t.status !== "fait" && t.occurred_on && t.occurred_on < new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
               return (
                 <div key={t.id} style={{ display: "flex", gap: 10, alignItems: "baseline", padding: "7px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
-                  <span style={{ fontSize: 10, fontWeight: 800, textTransform: "uppercase", color: st?.color, minWidth: 64 }}>{st?.label}</span>
-                  <span style={{ flex: 1, fontSize: 12.5, color: t.status === "fait" ? "rgba(var(--ep-ink-rgb),0.4)" : "var(--ep-ink)", textDecoration: t.status === "fait" ? "line-through" : undefined }}>
+                  <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", color: st?.color, minWidth: 64 }}>{st?.label}</span>
+                  <span style={{ flex: 1, fontSize: 12.5, color: t.status === "fait" ? "var(--ep-muted)" : "var(--ep-ink)", textDecoration: t.status === "fait" ? "line-through" : undefined }}>
                     {t.title}
-                    {typeof t.data?._assigned_by_name === "string" && <span style={{ fontSize: 10.5, color: "var(--ep-yellow)" }}>{" "}{tr("· de toi")}</span>}
+                    {typeof t.data?._assigned_by_name === "string" && <span style={{ fontSize: 11, color: "var(--ep-yellow)" }}>{" "}{tr("· de toi")}</span>}
                   </span>
                   {t.occurred_on && (
-                    <span style={{ fontSize: 11, color: late ? "var(--ep-bad)" : "rgba(var(--ep-ink-rgb),0.45)" }}>
+                    <span style={{ fontSize: 11, color: late ? "var(--ep-bad)" : "var(--ep-muted)" }}>
                       {new Date(`${t.occurred_on}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
                     </span>
                   )}
@@ -164,14 +164,14 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ use
             return (
               <div key={p.key} style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, padding: "5px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
                 <span style={{ color: "var(--ep-ink)" }}>{p.label}</span>
-                <span style={{ color: n === list.length ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.55)", fontWeight: 700 }}>{n}/{list.length}</span>
+                <span style={{ color: n === list.length ? "var(--ep-ok)" : "var(--ep-muted)", fontWeight: 700 }}>{n}/{list.length}</span>
               </div>
             );
           })}
         </Section>
         <Section icon={FileBarChart} title={tr("Derniers rapports")}>
           {reports.length === 0 ? (
-            <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.4)", margin: 0 }}>{tr("Aucun rapport envoyé.")}</p>
+            <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>{tr("Aucun rapport envoyé.")}</p>
           ) : (
             reports.map((r) => {
               const metrics = (r.data?.metrics as Record<string, number> | undefined) ?? {};
@@ -181,7 +181,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ use
                   <p style={{ fontSize: 12, fontWeight: 800, color: "var(--ep-ink)", margin: 0, textTransform: "capitalize" }}>
                     {new Date(`${r.occurred_on}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "short" })}
                   </p>
-                  <p style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.55)", margin: 0 }}>
+                  <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: 0 }}>
                     {Object.entries(metrics).map(([k, v]) => `${labels[k] ?? k} : ${v}`).join(" · ") || tr("Aucun chiffre")}
                   </p>
                   {typeof r.data?.blocker === "string" && <p style={{ fontSize: 11.5, color: "var(--ep-yellow)", margin: 0 }}>{tr("Blocage :")}{" "}{r.data.blocker as string}</p>}
@@ -198,7 +198,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ use
             {boards.map((k) => (
               <div key={k} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "8px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
                 <span style={{ fontSize: 12.5, color: "var(--ep-ink)" }}>
-                  {KINDS[k].plural} <span style={{ color: "rgba(var(--ep-ink-rgb),0.45)" }}>· {records.filter((r) => r.kind === k).length}</span>
+                  {KINDS[k].plural} <span style={{ color: "var(--ep-muted)" }}>· {records.filter((r) => r.kind === k).length}</span>
                 </span>
                 <CsvExport kind={k} memberId={userId} label={tr("CSV")} />
               </div>
@@ -210,7 +210,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ use
       <Section icon={FolderOpen} title={tr("Documents")}>
         <DocumentsPanel documents={documents} meId={user.id} founder targets={docTargets} defaultTarget={`user:${userId}`} />
       </Section>
-      <p style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.3)", marginTop: 10 }}>{tr("Poste :")}{" "}{card?.role.mission}</p>
+      <p style={{ fontSize: 11, color: "var(--ep-muted)", marginTop: 10 }}>{tr("Poste :")}{" "}{card?.role.mission}</p>
     </div>
   );
 }
