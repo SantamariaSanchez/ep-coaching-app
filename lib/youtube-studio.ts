@@ -1,6 +1,6 @@
 // Studio YouTube. Ce qui aide à faire une vidéo longue qui retient :
 // structure (question ou douleur d'entrée, promesse, parties annoncées à
-// l'oral, récap, demandes de fin), titres, description au format d'Emmanuel,
+// l'oral, récap, une seule suite), titres, description au format d'Emmanuel,
 // idées de miniatures A/B, clips pour les reels et checklist de publication.
 // JAMAIS de chapitres ni de timecodes : les vrais scripts de référence n'en
 // ont pas (décision d'Emmanuel, 2026-10-28).
@@ -33,7 +33,7 @@ export interface YtStructure {
 }
 
 export const YT_STRUCTURES: YtStructure[] = [
-  { id: "Y01", name: "Question fréquente", steps: ["Question que tout le monde se pose", "Présentation courte", "Promesse", "Nuance", "3 à 5 parties", "Cas type chiffré", "Récap", "2 ou 3 demandes"], bestFor: "Une question qui revient souvent (combien, comment, est-ce que)." },
+  { id: "Y01", name: "Question fréquente", steps: ["Question que tout le monde se pose", "Présentation courte", "Promesse", "Nuance", "3 à 5 parties", "Cas type chiffré", "Récap", "Une seule suite"], bestFor: "Une question qui revient souvent (combien, comment, est-ce que)." },
   { id: "Y02", name: "Les N seules façons", steps: ["Chiffre fermé (pas 10, non N)", "Classées de la plus sûre à la plus rapide", "Un nom imagé par façon", "La plus forte en dernier"], bestFor: "Un sujet où tu peux fermer la liste (les raisons, les façons, les causes)." },
   { id: "Y03", name: "Les niveaux", steps: ["Débutant", "Intermédiaire", "Avancé", "À chaque niveau : l'erreur typique et ce qui débloque"], bestFor: "Quand la bonne réponse change selon l'expérience." },
   { id: "Y04", name: "Audit filmé", steps: ["Un vrai volontaire", "Questions courtes", "Verdict en une phrase", "Plan en 3 étapes", "Un mois après si possible"], bestFor: "Une assiette, une semaine, un compte de coach. Uniquement avec un vrai volontaire." },
@@ -436,9 +436,9 @@ const RELANCE_IDEAS = [
 
 /**
  * Chronologie d'une vidéo longue : hook 0-30 s, promesse, plan, N parties,
- * récap, demandes de fin ; avec une relance toutes les 2 à 3 minutes, la
+ * récap, une seule suite à la fin ; avec une relance toutes les 2 à 3 minutes, la
  * boucle ouverte posée dans la promesse et refermée sur le dernier point, et
- * le rappel de la ressource vers le milieu.
+ * la ressource donnée au premier tiers.
  */
 export function buildVideoBlueprint(input: { durationMin?: number; parts?: number }): VideoBlueprint {
   const durationMin = Math.min(16, Math.max(8, input.durationMin ?? 12));
@@ -456,7 +456,7 @@ export function buildVideoBlueprint(input: { durationMin?: number; parts?: numbe
 
   const segments: BlueprintSegment[] = [
     { id: "hook", label: "Hook", startSec: 0, endSec: hookEnd, words: w(0, hookEnd), note: "Une douleur précise ou une question, avec les mots du spectateur. Jamais « aujourd'hui on va parler de », jamais « salut c'est » en première phrase. La promesse du titre est tenue dans les 5 premières secondes, dite et montrée à l'image (l'aperçu muet en survol doit déjà dire de quoi parle la vidéo). Le meilleur plan de la vidéo (résultat, démonstration) apparaît ici, pas seulement plus loin." },
-    { id: "promesse", label: "Présentation, promesse et plan", startSec: hookEnd, endSec: promiseEnd, words: w(hookEnd, promiseEnd), note: "Une phrase de présentation, ce que la personne repart avec, le nombre de parties annoncées, la ressource gratuite en description, et la boucle ouverte (« reste jusqu'au dernier point »). Juste assez de contexte pour qu'elle s'y intéresse, le reste plus tard. Au moins une question laissée ouverte (une contradiction posée à voix haute, une réponse annoncée puis coupée). Ce qui rend cette vidéo différente des autres sur le sujet : le métier montré, le travail derrière, la preuve montrée tôt. L'intro complète tient en 45 secondes au plus. Une nuance si besoin." },
+    { id: "promesse", label: "Présentation, promesse et plan", startSec: hookEnd, endSec: promiseEnd, words: w(hookEnd, promiseEnd), note: "Une phrase de présentation, ce que la personne repart avec, le nombre de parties annoncées, la ressource gratuite en description, et la boucle ouverte (« reste jusqu'au dernier point »). Juste assez de contexte pour qu'elle s'y intéresse, le reste plus tard. Au moins une question laissée ouverte (une contradiction posée à voix haute, une réponse annoncée puis coupée). Ce qui rend cette vidéo différente des autres sur le sujet : le métier montré, le travail derrière, la preuve montrée tôt. Dis pour qui est la vidéo, et rassure celle qui doute (« même si t'as jamais mis un pied à la salle »). L'intro complète tient en 45 secondes au plus. Une nuance si besoin." },
   ];
   for (let i = 0; i < parts; i++) {
     const a = Math.round(bodyStart + i * partLen);
@@ -471,7 +471,7 @@ export function buildVideoBlueprint(input: { durationMin?: number; parts?: numbe
     });
   }
   segments.push({ id: "recap", label: "Récapitulatif", startSec: bodyEnd, endSec: bodyEnd + recapLen, words: w(bodyEnd, bodyEnd + recapLen), note: "« Donc si je devais récapituler » : une phrase par partie, puis la phrase règle." });
-  segments.push({ id: "fin", label: "Demandes de fin", startSec: bodyEnd + recapLen, endSec: durationSec, words: w(bodyEnd + recapLen, durationSec), note: "2 ou 3 demandes : s'abonner, le guide gratuit en description, l'appel ou l'accompagnement en description. Une sortie simple." });
+  segments.push({ id: "fin", label: "Une seule suite", startSec: bodyEnd + recapLen, endSec: durationSec, words: w(bodyEnd + recapLen, durationSec), note: "Une seule direction. Si la vidéo qui suit est déjà en ligne : « Aujourd'hui t'as réglé X. Il reste Y, et je te le montre dans cette vidéo juste ici. » Sinon, le guide gratuit. L'abonnement en une phrase au plus. La question va dans le commentaire épinglé, l'audit reste dans la description." });
 
   const beats: RetentionBeat[] = [
     { atSec: 20, kind: "boucle", idea: "Boucle ouverte posée dans la promesse : le point que tu révèles à la fin." },
@@ -481,7 +481,7 @@ export function buildVideoBlueprint(input: { durationMin?: number; parts?: numbe
     beats.push({ atSec: t, kind: "relance", idea: RELANCE_IDEAS[ri % RELANCE_IDEAS.length] });
     ri++;
   }
-  beats.push({ atSec: Math.round(durationSec * 0.5), kind: "rappel_ressource", idea: "Juste après un moment de forte valeur : « petite parenthèse, le guide est dans la description », une raison d'y aller maintenant, puis « on reprend »." });
+  beats.push({ atSec: Math.round(durationSec / 3), kind: "rappel_ressource", idea: "Au premier tiers, là où il reste du monde et où elle te fait déjà confiance, juste après un moment de forte valeur. Tu donnes la suite logique de ce que tu viens d'expliquer : « petite parenthèse, le guide est dans la description », une raison d'y aller maintenant, puis « on reprend »." });
   beats.push({ atSec: bodyEnd - 5, kind: "boucle", idea: "Tu refermes la boucle : « le point que je t'avais annoncé »." });
   beats.push({ atSec: bodyEnd, kind: "recap", idea: "Récap et phrase règle." });
   beats.sort((a, b) => a.atSec - b.atSec);
@@ -616,6 +616,16 @@ const LOOP_CLOSE = /dont je te parlais|(?:celui|celle|point|truc|chose) que je t
  * peut-être la seule qu'elle verra : elle doit se comprendre seule.
  */
 const PRIOR_VIEWING = /dans (?:ma|la|mes|les|une de mes) (?:derni[èe]re|pr[ée]c[ée]dente|ancienne)s? vid[ée]os?|dans (?:l'|un )?(?:[ée]pisode|vid[ée]o) pr[ée]c[ée]dente?|si tu me suis depuis|(?:comme )?tu le sais si tu me suis|tu me connais|les habitu[ée]e?s|comme d'habitude sur (?:la|ma) cha[îi]ne/i;
+const AUDIENCE = /(?:filles?|femmes?|celles?|gens|personnes?) qui (?:d[ée]but|commenc|veulent|repren)|si (?:tu es|t'es|tu d[ée]butes|tu commences|tu reprends|tu viens de)|(?:cette vid[ée]o|c'est) (?:est )?(?:faite? )?pour (?:toi|celles)|m[êe]me si (?:tu|t')|que tu (?:d[ée]butes|sois)/i;
+/** Demandes possibles à la fin : au-delà de deux, elle n'en fait aucune. */
+const END_ASKS: { label: string; re: RegExp }[] = [
+  { label: "abonnement", re: /abonne[- ]toi|t'abonner/i },
+  { label: "commentaire", re: /en commentaires?|dans les commentaires|laisse[- ]moi un commentaire/i },
+  { label: "guide", re: /(?:guide|quiz|test|checklist)[^.]*description|description[^.]*(?:guide|quiz|test|checklist)/i },
+  { label: "appel", re: /r[ée]server (?:un|ton|une) |audit (?:gratuit|strat[ée]gique)/i },
+  { label: "partage", re: /envoie[- ]lui|partage cette vid[ée]o/i },
+  { label: "vidéo suivante", re: /vid[ée]o (?:qui s'affiche|juste ici|juste l[àa])/i },
+];
 const RELANCE = /regarde bien|retiens bien|retiens (?:ça|ces|celle|celui)|[ée]coute bien|mets pause|note-le|note ça|ça change tout|dernière pièce|nerf de la guerre|tu dois te dire|je m'explique|on change de|maintenant,? (?:passons|on passe)|jusqu'ici on a parl[ée]|avant ça|hyper important|ce passage est important|tu sais ce que je fais/i;
 
 interface Para {
@@ -686,6 +696,9 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
   add("promise", "Promesse claire (« dans cette vidéo, je te montre... ») dans les 90 premières secondes", /dans cette vid[ée]o|l'objectif de cette vid[ée]o|voilà ce que tu vas|à la fin,? tu (?:sauras|auras)|je vais te (?:montrer|donner|dire|expliquer)|tu vas (?:comprendre|voir|repartir)/i.test(early), "Dis concrètement ce que la personne repart avec.", 10);
   add("plan", "Plan annoncé (nombre de parties) dans les 90 premières secondes", /\b(?:deux|trois|quatre|cinq|six|sept|2|3|4|5|6|7)\s+(?:points?|choses?|raisons?|erreurs?|parties|étapes|croyances|leviers|idées|trucs?|fuites|situations)/i.test(early), "Annonce le nombre de parties : on reste quand on sait où on va.", 8);
 
+  // 2 bis. Pour qui : la dernière raison de partir est « c'est pas pour moi ».
+  add("audience", "L'intro dit pour qui est la vidéo", AUDIENCE.test(textBetween(0, Math.round(120 * WORDS_PER_SECOND))), "Dis à qui tu parles et rassure celle qui doute (« même si t'as jamais mis un pied à la salle »).", 6);
+
   // 3. Boucle ouverte, refermée
   const openLoop = LOOP_OPEN.test(textBetween(0, wordsAt(0.3)));
   const closeLoop = LOOP_CLOSE.test(textBetween(wordsAt(0.45), words));
@@ -696,7 +709,7 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
   const resourceEarly = /description/i.test(textBetween(0, wordsAt(0.25)));
   add("resource_early", "La ressource gratuite est annoncée dans le premier quart", resourceEarly, "Annonce le guide gratuit dès la promesse : « le lien est dans la description ».", 5);
   const mid = textBetween(wordsAt(0.3), wordsAt(0.7));
-  add("resource_mid", "Rappel de la description vers le milieu", /description/i.test(mid), "Place une courte parenthèse juste après un moment de forte valeur, puis « on reprend ».", 8);
+  add("resource_mid", "La ressource est redonnée entre le premier tiers et le milieu", /description/i.test(mid), "Vise le premier tiers : il reste du monde et elle te fait déjà confiance. Une courte parenthèse juste après un moment de forte valeur, puis « on reprend ».", 8);
 
   // 5. Relances : pas plus de 3 minutes sans relance
   const markers: number[] = [0];
@@ -726,7 +739,8 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
   // 6. Récap et fin
   add("recap", "Récapitulatif (« donc si je devais récapituler »)", /r[ée]capitul|si tu ne retiens qu'une chose|si tu dois retenir|en r[ée]sum[ée]/i.test(textBetween(wordsAt(0.7), words)), "Une phrase par partie, puis la phrase règle.", 6);
   const end = textBetween(wordsAt(0.88), words);
-  add("end_asks", "2 ou 3 demandes en fin de vidéo (abonnement, guide en description, appel en description)", /abonne/i.test(end) && /description/i.test(end), "Termine par l'abonnement et le renvoi vers la description.", 6);
+  const asks = END_ASKS.filter((a) => a.re.test(end)).map((a) => a.label);
+  add("end_asks", "Une seule suite en fin de vidéo (deux demandes au plus)", asks.length >= 1 && asks.length <= 2, asks.length > 2 ? `${asks.length} demandes à la suite (${asks.join(", ")}) : garde la vidéo suivante ou le guide, et l'abonnement en une phrase. La question va en commentaire épinglé, l'audit reste dans la description.` : asks.length === 0 ? "Donne une suite : la vidéo qui règle le problème d'après, ou le guide gratuit." : "", 6);
 
   // 9. Règles de marque
   const issues = checkVocabulary(content).filter((i) => !i.why.startsWith("Interdit (sauf pour la dénoncer)"));
@@ -866,6 +880,7 @@ export const CHECKLIST_GROUPS: { id: ChecklistItem["group"]; label: string }[] =
 
 export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "filtre_offre", group: "avant", label: "Filtre avant tout : ce sujet la rapproche d'un pas de ce que le coaching lui apporte (perdre du gras, se muscler, être à l'aise à la salle). Sinon on ne tourne pas, même si l'idée est tendance" },
+  { id: "rates_regardes", group: "avant", label: "Les vidéos ratées du même format regardées aussi, pas seulement celles qui ont percé : ce qui change entre les deux est noté" },
   { id: "titre_choisi", group: "avant", label: "Titre choisi parmi plusieurs candidats (moins de 60 caractères, une vraie phrase)" },
   { id: "hooks_testes", group: "avant", label: "3 hooks écrits de 3 types différents, le plus fort gardé" },
   { id: "structure_choisie", group: "avant", label: "Structure Y choisie, différente des dernières vidéos (Journal de rotation)" },
@@ -880,10 +895,10 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "description_collee", group: "publication", label: "Description collée : lien du guide en première ligne, liens nus, 3 à 5 hashtags" },
   { id: "miniature_posee", group: "publication", label: "Miniature A posée" },
   { id: "commentaire_epingle", group: "publication", label: "Commentaire épinglé avec la ressource gratuite" },
-  { id: "playlist_fin", group: "publication", label: "Playlist, écran de fin et carte vers la vidéo suivante" },
+  { id: "playlist_fin", group: "publication", label: "Playlist, écran de fin et carte vers une seule vidéo, celle qui règle le problème d'après" },
   { id: "journal_rotation", group: "publication", label: "Ligne ajoutée au Journal de rotation" },
   { id: "retention_lue", group: "apres", label: "Courbe de rétention regardée : à quel moment ça décroche, et pourquoi" },
-  { id: "ctr_lu", group: "apres", label: "Taux de clic lu : sous ta moyenne, remplace par la miniature B" },
+  { id: "ctr_lu", group: "apres", label: "Taux de clic lu source par source (accueil, suggestions, recherche) : bas à l'accueil et peu d'impressions, essaie la miniature B. S'il baisse pendant que les impressions montent, ne touche à rien" },
   { id: "diagnostic_patient", group: "apres", label: "Pas de diagnostic dans les premiers jours : les chiffres disent où regarder, pas quoi changer" },
   { id: "commentaires_positifs", group: "apres", label: "Commentaires lus : beaucoup de « meilleure vidéo sur le sujet », c'est bon signe même si les vues n'ont pas encore décollé" },
   { id: "pourquoi_note", group: "apres", label: "Pourquoi elle a marché, ou ce qui l'a freinée, noté dans Notion. Un sujet raté reste sur la carte, on y revient avec une meilleure vidéo" },

@@ -42,7 +42,7 @@ export const YOUTUBE_TOOLS: ToolDef[] = [
   {
     name: "structure_video_youtube",
     roles: ["coach"],
-    description: "Plan d'une vidéo YouTube longue : chronologie (hook 0-30 s, promesse, plan, parties, récap, demandes de fin), nombre de mots, relances toutes les 2 à 3 minutes, boucle ouverte, rappel de la ressource. Jamais de chapitres ni de timecodes. Renvoie aussi les 16 structures Y01 à Y16 et les types de hook pour en choisir une différente des dernières vidéos.",
+    description: "Plan d'une vidéo YouTube longue : chronologie (hook 0-30 s, promesse, plan, parties, récap, une seule suite), nombre de mots, relances toutes les 2 à 3 minutes, boucle ouverte, rappel de la ressource. Jamais de chapitres ni de timecodes. Renvoie aussi les 16 structures Y01 à Y16 et les types de hook pour en choisir une différente des dernières vidéos.",
     inputSchema: {
       type: "object",
       properties: {

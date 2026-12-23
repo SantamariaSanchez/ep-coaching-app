@@ -201,3 +201,20 @@ test("la vidéo tient seule et le sujet passe le filtre de l'offre", () => {
   assert.match(check?.detail ?? "", /dans ma dernière vidéo/);
   assert.equal(PUBLISH_CHECKLIST[0].id, "filtre_offre");
 });
+
+test("fin de vidéo : deux demandes au plus, l'intro dit pour qui", () => {
+  const base = script();
+  const four = base.replace("Abonne-toi, et le lien du guide est dans la description.", "Abonne-toi, le guide est dans la description, dis-moi en commentaire ce que tu en penses, et tu peux réserver un audit gratuit.");
+  const end = (c: string) => analyzeYoutubeScript({ content: c, durationSec: 720 }).checks.find((x) => x.id === "end_asks")!;
+  assert.equal(end(base).ok, true);
+  assert.equal(end(four).ok, false);
+  assert.match(end(four).detail, /4 demandes/);
+  const aud = (c: string) => analyzeYoutubeScript({ content: c, durationSec: 720 }).checks.find((x) => x.id === "audience")!.ok;
+  assert.equal(aud(base), false);
+  assert.equal(aud(base.replace("Dans cette vidéo", "J'accompagne des filles qui débutent la muscu. Dans cette vidéo")), true);
+});
+
+test("plan : la ressource est donnée au premier tiers", () => {
+  const bp = buildVideoBlueprint({ durationMin: 12, parts: 4 });
+  assert.equal(bp.beats.find((b) => b.kind === "rappel_ressource")!.atSec, 240);
+});
