@@ -500,7 +500,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       let current: string | null = null;
       const today = new Date();
       ordered.forEach((r, i) => {
-        const left = r.platform === "reel" ? daysLeftToFilm(r.title, today) : null;
+        const left = r.platform === "reel" ? daysLeftToFilm(r.title, today, r.content) : null;
         const urgency = left === null ? "" : left < 0 ? " · hors saison, à garder pour l'an prochain" : left === 0 ? " · À TOURNER AUJOURD'HUI" : ` · à tourner sous ${left} j`;
         const label = getContentFormat(r.content_format).label;
         if (label !== current) {

@@ -2466,6 +2466,8 @@ export const EN: Record<string, string> = {
   "Tenue des poses": "Holding the poses",
   "Facilité à tenir les poses sans trembler": "How easily you hold the poses without shaking",
   "À corriger": "To fix",
+  "Dernier jour": "Last day",
+  "Reel lié à une date : après, il attend l'an prochain": "Tied to a date: after that, it waits until next year",
   "Ouvrir plus les dorsaux, rentrer le ventre au profil...": "Open the lats more, vacuum on the side pose...",
   "Jour de peak week": "Peak week day",
   "Eau": "Water",

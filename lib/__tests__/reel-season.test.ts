@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { daysLeftToFilm, seasonFirst } from "../reel-season";
+import { daysLeftToFilm, seasonFirst, seasonLabel } from "../reel-season";
 import { shootingOrder } from "../shooting-session";
 
 const day = (d: string) => new Date(`${d}T12:00:00Z`);
@@ -33,4 +33,19 @@ test("session : le plus pressé en tête, tous formats confondus, le hors saison
 test("saison : une vidéo YouTube garde sa place", () => {
   const rows = [{ title: "Le reel" }, { title: "Reprendre en janvier", platform: "youtube" }];
   assert.deepEqual(seasonFirst(rows, day("2026-12-22")).map((r) => r.title), ["Le reel", "Reprendre en janvier"]);
+});
+
+test("saison : sans date dans le titre, l'ouverture compte, le milieu du texte non", () => {
+  const now = day("2026-12-23");
+  assert.equal(daysLeftToFilm("Un cadeau ou un souvenir", now, "Un cadeau ou un souvenir ? Le débat qui revient à chaque Noël.\n\nLa suite."), 1);
+  assert.equal(daysLeftToFilm("La séance pour te punir", now, "Le 26 décembre, neuf heures, t'es déjà sur le tapis.\n\nLa suite."), 5);
+  assert.equal(daysLeftToFilm("Ton programme est trop dur", now, "Change-le.\n\nEn janvier, tu verras."), null);
+});
+
+test("saison : l'étiquette n'apparaît que quand ça presse", () => {
+  assert.equal(seasonLabel(1), "Encore 1 j");
+  assert.equal(seasonLabel(0), "Dernier jour");
+  assert.equal(seasonLabel(23), null);
+  assert.equal(seasonLabel(-1), null);
+  assert.equal(seasonLabel(null), null);
 });

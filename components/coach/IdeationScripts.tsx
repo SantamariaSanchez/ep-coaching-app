@@ -23,6 +23,7 @@ import YoutubeStudio from "@/components/coach/YoutubeStudio";
 import { CONTENT_FORMATS, DEFAULT_CONTENT_FORMAT, buildFormatScriptPrompt, getContentFormat, parseScript } from "@/lib/content-formats";
 import { ContentFormatPicker, FormatGuide, ScriptBody, ShootingMode } from "@/components/coach/ScriptFormatView";
 import { isFilmableScript, shootingOrder } from "@/lib/shooting-session";
+import { daysLeftToFilm, seasonFirst, seasonLabel } from "@/lib/reel-season";
 import { defaultFormatFor, formatsForPlatform, isWrittenPlatform, writtenPromptRules } from "@/lib/written-content";
 
 const STATUS_LABELS: Record<ScriptStatus, { label: string; color: string }> = {
@@ -561,9 +562,13 @@ function MyScripts({
   // posté) n'a plus de sens avec le repli "publiés" — dans ce cas, une
   // seule liste plate qui respecte le filtre, sans repli.
   const filtered = scripts.filter(matchesSearch).filter(matchesFilters);
-  const activeScripts = (statusFilter === "all" ? filtered.filter((s) => s.status !== "publie") : filtered)
-    .slice()
-    .sort((a, b) => daysInStage(b) - daysInStage(a));
+  // Les reels liés à une date passent devant tant qu'il est temps (lib/reel-season.ts).
+  const activeScripts = seasonFirst(
+    (statusFilter === "all" ? filtered.filter((s) => s.status !== "publie") : filtered)
+      .slice()
+      .sort((a, b) => daysInStage(b) - daysInStage(a)),
+    new Date(now)
+  );
   const publishedScripts =
     statusFilter === "all" ? filtered.filter((s) => s.status === "publie") : [];
 
@@ -1193,6 +1198,10 @@ function MyScripts({
     const threshold = script.status === "a_tourner" ? staleDaysFor(script.platform) : STALE_DAYS[script.status];
     const isStale = stageDays >= threshold;
     const isVeryStale = stageDays >= threshold * 2;
+    const urgency =
+      script.status === "a_tourner" && script.platform === "reel"
+        ? seasonLabel(daysLeftToFilm(script.title, new Date(now), script.content))
+        : null;
     // Cartes compactes par défaut (retour direct 2026-10-07 : la liste était
     // interminable, chaque carte affichant le script entier). Ouverte : la
     // carte cliquée, celle en cours d'édition, ou celle ciblée par un lien.
@@ -1236,6 +1245,14 @@ function MyScripts({
                 >
                   {script.title}
                 </button>
+                {urgency && (
+                  <span
+                    title={tr("Reel lié à une date : après, il attend l'an prochain")}
+                    style={{ fontSize: 9, fontWeight: 800, padding: "3px 7px", borderRadius: 999, background: "rgba(var(--ep-accent-rgb),0.15)", color: "var(--ep-accent)", border: "1px solid rgba(var(--ep-accent-rgb),0.4)" }}
+                  >
+                    {tr(urgency)}
+                  </span>
+                )}
                 {isStale && (
                   <span
                     title={script.status === "a_tourner" ? `Pas tourné depuis ${Math.floor(stageDays)} jours : le script n'est pas assez bon, à réécrire` : `Dans cette étape depuis ${Math.floor(stageDays)} jour${Math.floor(stageDays) > 1 ? "s" : ""}, au-delà du délai normal`}
