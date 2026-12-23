@@ -20,3 +20,18 @@ test("une description qui demande un autre numéro que la vidéo est refusée", 
   assert.equal(captionAskRefusal("Commente 089.", ["commente 089", null]), null);
   assert.equal(captionAskRefusal("Lequel tu connaissais pas ?", ["Abonne-toi"]), null);
 });
+
+test("un reel sans lien avec le coaching ne promet pas de perte de gras", () => {
+  const maths = buildReelCaption("Envoie ça à ton pote", { title: "Personne a résolu ce calcul", content: "Prends un nombre, disons 57.", pillar: "Sous tes yeux" });
+  assert.match(maths ?? "", /à table$/);
+  assert.doesNotMatch(maths ?? "", /gras/);
+  assert.match(buildReelCaption("T'es laquelle ?", { content: "Deux filles rigolent au fond de la salle.", pillar: "Ça t'est arrivé" }) ?? "", /reconnue/);
+});
+
+test("un reel de coaching, de guide ou d'audit garde la promesse de coaching", () => {
+  for (const reel of [
+    { cta: "Dis-le en commentaire", content: "Ta séance dure une heure.", pillar: "Ça t'est arrivé" },
+    { cta: "Abonne-toi, commente 234", content: "Ton jus d'orange du matin.", pillar: "Ce qu'on te vend" },
+    { cta: "T'en es où ?", content: "Prends deux minutes.", pillar: "On fait le point" },
+  ]) assert.ok(buildReelCaption(reel.cta, reel)?.endsWith(REEL_CAPTION_FOLLOW), reel.content);
+});

@@ -571,7 +571,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
         : isContentFormatId(args.format_contenu) ? args.format_contenu : DEFAULT_CONTENT_FORMAT;
       const spokenCta = typeof args.cta === "string" ? splitInternalNote(args.cta).clean?.slice(0, 500) ?? null : null;
       const givenCaption = typeof args.description === "string" && args.description.trim() ? args.description.trim().slice(0, SCRIPT_CONTENT_MAX) : null;
-      const caption = givenCaption ?? (platform === "reel" ? buildReelCaption(spokenCta) : null);
+      const caption = givenCaption ?? (platform === "reel" ? buildReelCaption(spokenCta, { title, content, pillar: typeof args.pilier === "string" ? args.pilier : null }) : null);
       if (platform === "reel") {
         const mismatch = captionAskRefusal(caption, [spokenCta, content]);
         if (mismatch) return text(mismatch);

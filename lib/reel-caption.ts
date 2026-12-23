@@ -1,3 +1,5 @@
+import { reelSeriesOf, type ReelSeriesId } from "./reel-series";
+
 /**
  * Description d'un reel : la demande dite à la caméra, une ligne vide, puis la
  * phrase d'abonnement. Une description qui demande autre chose que la vidéo
@@ -6,10 +8,33 @@
  */
 export const REEL_CAPTION_FOLLOW = "Follow si t'es débutante et que tu veux perdre du gras et atteindre tes objectifs";
 
-export function buildReelCaption(cta: string | null | undefined): string | null {
+/**
+ * Un reel qui parle d'autre chose que d'entraînement ou de perte de gras promet
+ * la suite de CE qu'on vient de voir, selon son format (23/12/2026 : un reel de
+ * maths se terminait par « tu veux perdre du gras »).
+ */
+const FOLLOW_BY_SERIES: Partial<Record<ReelSeriesId, string>> = {
+  sous_tes_yeux: "Abonne-toi si t'aimes apprendre des trucs que tu vas ressortir à table",
+  on_te_le_vend: "Abonne-toi si tu veux savoir ce qu'il y a derrière ce qu'on te vend",
+  histoire_vraie: "Abonne-toi si t'aimes les histoires vraies, il y en a d'autres sur le compte",
+  ca_t_est_arrive: "Abonne-toi si tu t'es reconnue, on parle de tout ça ici",
+};
+
+const COACHING_WORDS = /muscu|à la salle(?! de)|ta salle(?! de)|séance|calorie|protéin|régime|perdre du (?:gras|ventre|poids)|maigrir|déficit|glucide|fessier|abdos|coaching|ton sport/i;
+
+export function reelFollowLine(reel: { cta?: string | null; title?: string | null; content?: string | null; pillar?: string | null }): string {
+  const series = reelSeriesOf(reel.pillar);
+  const line = series ? FOLLOW_BY_SERIES[series.id] : undefined;
+  const text = [reel.title, reel.content, reel.cta].filter(Boolean).join("\n");
+  // Une demande de guide ou d'audit reste une promesse de coaching.
+  if (!line || !text || commentAsks(text).length || COACHING_WORDS.test(text)) return REEL_CAPTION_FOLLOW;
+  return line;
+}
+
+export function buildReelCaption(cta: string | null | undefined, reel: { title?: string | null; content?: string | null; pillar?: string | null } = {}): string | null {
   const ask = (cta ?? "").trim();
   if (!ask) return null;
-  return `${/[.?!…]$/.test(ask) ? ask : `${ask}.`}\n\n${REEL_CAPTION_FOLLOW}`;
+  return `${/[.?!…]$/.test(ask) ? ask : `${ask}.`}\n\n${reelFollowLine({ ...reel, cta: ask })}`;
 }
 
 /** Ce qu'on demande d'écrire en commentaire : un numéro de guide ou un mot en capitales. */

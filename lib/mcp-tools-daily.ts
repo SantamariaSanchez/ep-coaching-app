@@ -458,8 +458,8 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       // La description demande la même chose que la vidéo, jamais un autre guide.
       // CTA changé sans description : elle est réécrite depuis le nouveau CTA.
       if (script.platform === "reel" && (patch.cta !== undefined || patch.content !== undefined || patch.instagram_caption !== undefined)) {
-        if (patch.cta && patch.instagram_caption === undefined) patch.instagram_caption = buildReelCaption(patch.cta as string);
-        const { data: cur } = await admin.from("coach_scripts").select("content, cta, instagram_caption").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
+        const { data: cur } = await admin.from("coach_scripts").select("title, content, cta, instagram_caption, pillar").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
+        if (patch.cta && patch.instagram_caption === undefined) patch.instagram_caption = buildReelCaption(patch.cta as string, { ...(cur as Record<string, string | null> | null), ...patch });
         const merged = { ...(cur as Record<string, string | null> | null), ...patch } as Record<string, string | null>;
         const mismatch = captionAskRefusal(merged.instagram_caption, [merged.cta, merged.content]);
         if (mismatch) return text(mismatch);
