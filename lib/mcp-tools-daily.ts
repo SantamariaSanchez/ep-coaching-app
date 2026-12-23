@@ -9,7 +9,7 @@ import { buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject,
 import { reelTopicRefusal } from "@/lib/reel-topics";
 import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
 import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
-import { claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks, REEL_MIX_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
+import { claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks, REEL_MIX_RULE, REEL_STAKES_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
 import { withSpokenEnding } from "@/lib/reel-ending";
 import { bulletsDriftRefusal, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
@@ -95,7 +95,7 @@ export const DAILY_TOOLS: ToolDef[] = [
   {
     name: "modifier_script",
     roles: ["coach"],
-    description: "Met à jour un script du Studio créatif : titre, accroche, contenu, appel à l'action, description (légende du post), version Points clés (points_cles), format de contenu (format_contenu) ou statut (a_tourner, tourne). Claude n'écrit que du face caméra pour les reels et YouTube ; aucun carrousel. " + REAL_SOURCE_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Seuls les champs donnés changent.",
+    description: "Met à jour un script du Studio créatif : titre, accroche, contenu, appel à l'action, description (légende du post), version Points clés (points_cles), format de contenu (format_contenu) ou statut (a_tourner, tourne). Claude n'écrit que du face caméra pour les reels et YouTube ; aucun carrousel. " + REAL_SOURCE_RULE + " " + REEL_STAKES_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Seuls les champs donnés changent.",
     inputSchema: {
       type: "object",
       properties: {
@@ -407,7 +407,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       if (typeof args.accroche === "string") patch.hook = str(args.accroche, 500) || null;
       if (typeof args.contenu === "string") {
         patch.content = str(args.contenu, SCRIPT_CONTENT_MAX) || null;
-        const tooLong = reelLengthRefusal(script.platform, patch.content);
+        const tooLong = reelLengthRefusal(script.platform, patch.content, typeof args.pilier === "string" && args.pilier.trim() ? args.pilier : script.pillar);
         if (tooLong) return text(tooLong);
         // Contenu réécrit sans nouvelle accroche : l'accroche suit la première ligne dite.
         if (typeof args.accroche !== "string") {

@@ -4,6 +4,7 @@
 // LinkedIn reste en post texte. Les autres formats restent dans l'appli pour
 // le coach : la règle ne s'applique qu'aux écritures faites par Claude.
 // Fichier pur, testé.
+import { reelSeriesOf } from "./reel-series";
 
 // D'où vient un script (22/12) : un passage réel d'un autre créateur, qui a déjà
 // fait des vues. Les reels d'Emmanuel ne servent pas de modèle (peu de vues), et
@@ -15,7 +16,13 @@ export const REAL_SOURCE_RULE =
 // muscu). Resserrée le 23/12 (« les scripts convertissent pas, faut ma brand ») :
 // un reel sur quatre était une anecdote d'encyclopédie que n'importe qui peut poster.
 export const REEL_MIX_RULE =
-  "Un reel sert à faire connaître Emmanuel, coach de filles qui débutent. Sur dix reels : quatre où il aide pour de vrai (une situation précise de débutante, son avis, les étapes, puis un guide ou COACHING), deux histoires racontées du début à la fin avec un enjeu (quelqu'un veut quelque chose, ça bloque, on apprend à la fin), trois sujets larges du quotidien où il donne son avis (regard des autres, culpabilité, comparaison, famille, arnaques, habitudes), un seul de pure curiosité. Une anecdote d'encyclopédie sans personne, sans enjeu et sans avis n'est pas un reel. Ne ramène jamais de force un sujet de vie vers le sport.";
+  "Un reel sert à faire connaître Emmanuel, coach de filles qui débutent. Sur dix reels : trois où il aide pour de vrai (une situation précise de débutante, son avis, les étapes, puis un guide ou COACHING), quatre histoires racontées du début à la fin, trois sujets larges du quotidien où il prend une position avec laquelle on peut être en désaccord (regard des autres, culpabilité, comparaison, famille, arnaques, habitudes). Une petite remarque sur la vie, sans personne et sans position, n'est pas un reel. Une anecdote d'encyclopédie sans personne, sans enjeu et sans avis n'est pas un reel. Ne ramène jamais de force un sujet de vie vers le sport.";
+
+// 23/12, en plein tournage (« affreux », « ça ne convertit pas ») : les scripts
+// étaient des remarques justes sur la vie, sans personnage ni suspense. Méthode
+// tirée de la conférence « 120 jours » et des podcasts lus en entier.
+export const REEL_STAKES_RULE =
+  "Une histoire se raconte avec une seule personne, à un moment précis, qui veut quelque chose et peut le perdre. Il lui arrive au moins deux choses qui changent la situation, avec des sauts de temps (« la semaine d'après », « un an après ») et ce que les gens se disent vraiment, entre guillemets. L'information la plus forte (le chiffre, le nom, ce qui s'est passé) arrive dans le dernier quart. Aucune leçon avant la fin, et une seule phrase après, ou rien. Tout détail vient de la source : ce qu'elle ne dit pas, on ne l'ajoute pas. Le test : est-ce qu'elle la raconterait ce soir à table ?";
 
 export const CLAUDE_STOPPED_PLATFORMS = ["post_insta", "story_insta", "threads"] as const;
 
@@ -43,6 +50,9 @@ export const MISSING_POINTS_REFUSAL =
 // tout le stock faisait plus de 200 mots (moyenne 299, environ 2 min). Cible
 // 90 à 160 mots, soit 35 à 60 secondes à l'oral ; refus au-delà de 180.
 export const REEL_MAX_WORDS = 180;
+// 23/12 : une histoire avec un début, deux retournements et une chute ne tient pas
+// en 180 mots. « Histoire vraie » va jusqu'à 240, environ 80 secondes.
+export const STORY_MAX_WORDS = 240;
 // 23/12 : un reel est parti coupé au milieu d'une phrase, à 45 mots, sans aucun refus.
 export const REEL_MIN_WORDS = 70;
 
@@ -80,12 +90,13 @@ export function hookFromContent(content: string | null | undefined): string | nu
   return n >= 5 && n <= 25 ? first : null;
 }
 
-export function reelLengthRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
+export function reelLengthRefusal(platform: string | null | undefined, content: string | null | undefined, series?: string | null): string | null {
   if (platform !== "reel" || !content) return null;
+  const max = reelSeriesOf(series)?.id === "histoire_vraie" ? STORY_MAX_WORDS : REEL_MAX_WORDS;
   const n = spokenWordCount(content);
   if (n < REEL_MIN_WORDS) return `Refusé : ${n} mots, le texte a l'air coupé (cible 90 à 160 mots, minimum ${REEL_MIN_WORDS}). Rien n'a été enregistré.`;
-  if (n <= REEL_MAX_WORDS) return null;
-  return `Refusé : ${n} mots, c'est trop long pour un reel (cible 90 à 160 mots, 35 à 60 secondes, maximum ${REEL_MAX_WORDS}). Une seule idée, le hook dans la première phrase, coupe les explications. Rien n'a été enregistré.`;
+  if (n <= max) return null;
+  return `Refusé : ${n} mots, c'est trop long pour un reel (cible 90 à 160 mots, 35 à 60 secondes, maximum ${max} dans ce format, ${STORY_MAX_WORDS} pour une Histoire vraie). Une seule idée, le hook dans la première phrase, coupe les explications. Rien n'a été enregistré.`;
 }
 
 /**

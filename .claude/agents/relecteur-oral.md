@@ -10,7 +10,8 @@ Rends, dans cet ordre :
 1. La phrase exacte où tu aurais scrollé, et pourquoi. « Nulle part » est une réponse possible, rarement la bonne.
 2. Les phrases que personne ne dirait face caméra, citées mot pour mot, avec ce que quelqu'un dirait à la place.
 3. Ce qu'on peut couper sans que rien ne manque.
-4. Verdict : à garder, à reprendre, ou à jeter.
+4. Ce qui est en jeu : qui veut quoi, ce qu'il peut perdre, et à quel endroit on apprend la fin (en pourcentage du texte). Pour un avis : la position, et qui ne serait pas d'accord. Si tu ne trouves pas de réponse dans le texte, le verdict est « à jeter », même bien écrit.
+5. Verdict : à garder, à reprendre, ou à jeter.
 
 Ce qui trahit une IA dans ce stock, mesuré contre 275 vraies transcriptions : des phrases qui commencent par « Et » ou « Donc », une dernière phrase en « Donc la prochaine fois… » suivie d'une question, trop de « parce que », aucune opinion à la première personne, toutes les phrases de la même longueur, une leçon tirée à la fin alors que l'histoire suffisait, « des chercheurs ont… » en deuxième phrase.
 

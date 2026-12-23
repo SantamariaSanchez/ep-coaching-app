@@ -8,7 +8,7 @@ import { reelTitleRefusal } from "../lib/reel-title";
 import { bulletsDriftRefusal, sanitizeBullets } from "../lib/script-bullets";
 import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal, rhythmRefusal, stampRefusal } from "../lib/script-repetition";
 
-type Reel = { id: string; title: string; content: string; cta?: string | null; bullets?: unknown };
+type Reel = { id: string; title: string; content: string; cta?: string | null; bullets?: unknown; pillar?: string | null };
 const read = (path: string): Reel[] => JSON.parse(fs.readFileSync(path, "utf8"));
 
 const [file, stockFile] = process.argv.slice(2);
@@ -25,7 +25,7 @@ for (const r of reels) {
   const weak = findWeakHooks(null, r.content);
   const problems = [
     reelTitleRefusal(r.title),
-    reelLengthRefusal("reel", r.content),
+    reelLengthRefusal("reel", r.content, r.pillar),
     bodyRefusal("reel", r.content),
     rhythmRefusal("reel", r.content),
     connectorRefusal("reel", r.content),

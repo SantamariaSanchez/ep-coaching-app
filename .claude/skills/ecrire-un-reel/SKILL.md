@@ -5,7 +5,13 @@ description: Écrire ou reprendre un reel du compte d'Emmanuel, du passage d'ori
 
 Résultat attendu : un seul reel, qu'on ne distingue pas d'une vraie transcription, et qui donne envie de l'envoyer à quelqu'un. Un script à la fois, jamais une série écrite d'un trait.
 
-Avant d'écrire, quatre choses doivent être claires en une ligne chacune : le passage réel d'où il vient (agent `chasseur-de-sujets`), le format du compte (`lib/reel-series.ts`), la question que la personne se pose jusqu'à la fin, et à qui elle l'enverrait (ça lui rappelle quelqu'un, ça sert tout de suite, ou ça divise). Pas de destinataire, pas de reel. Une anecdote d'encyclopédie sans personne, sans enjeu et sans avis non plus : change de sujet.
+Avant d'écrire, quatre choses doivent être claires en une ligne chacune : le passage réel d'où il vient (agent `chasseur-de-sujets`), le format du compte (`lib/reel-series.ts`), la question que la personne se pose jusqu'à la fin, et à qui elle l'enverrait (ça lui rappelle quelqu'un, ça sert tout de suite, ou ça divise). Pas de destinataire, pas de reel.
+
+Le défaut du 23/12, vu en plein tournage : des remarques justes sur la vie, sans personne à suivre. Avant d'écrire, réponds en une ligne chacune, et change de sujet s'il en manque une :
+- Qui veut quoi, et qu'est-ce que cette personne perd si ça rate ?
+- Quelles sont les deux choses qui changent la situation en route ?
+- Quelle information est gardée pour le dernier quart ?
+Un reel d'aide ou d'opinion n'a pas de personnage : il lui faut alors une position avec laquelle on peut être en désaccord, défendue du début à la fin. La règle complète est `REEL_STAKES_RULE` dans `lib/claude-writing-policy.ts`. « Histoire vraie » va jusqu'à 240 mots, le reste 180.
 
 Écris-le comme on le dirait à une copine. Lis deux ou trois vraies transcriptions du même créateur juste avant : c'est la voix, pas une liste de règles. La première phrase est une vraie phrase, souvent longue : elle dit pour qui c'est et ce qu'elle va avoir (« Je te montre comment… », « Si t'es débutante et que… », « Hier j'ai… »). Le titre en reprend le début ; ce n'est jamais une étiquette lue puis un point. Chaque reel finit à sa façon, et souvent sans blague ni conseil : la dernière information suffit. Le contrôle laisse passer « donc du coup », « tout simplement parce que », « il n'y a pas de problème », et une fois « sauf que » ou « résultat » : ce sont leurs mots, garde-les. Une vraie personne redit son idée importante et donne son avis (« moi je trouve que ») ; elle ne place pas une petite phrase qui claque après chaque explication, et elle n'invente pas une tante ou une grand-mère pour décorer.
 

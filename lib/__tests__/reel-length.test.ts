@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reelLengthRefusal, wordCount, spokenWordCount, REEL_MAX_WORDS, readyStockRefusal, READY_SCRIPTS_CAP, hookFromContent } from "../claude-writing-policy";
+import { reelLengthRefusal, wordCount, spokenWordCount, REEL_MAX_WORDS, STORY_MAX_WORDS, readyStockRefusal, READY_SCRIPTS_CAP, hookFromContent } from "../claude-writing-policy";
 
 test("un reel de plus de 180 mots est refusé, YouTube et LinkedIn ne sont pas concernés", () => {
   const long = Array.from({ length: REEL_MAX_WORDS + 1 }, () => "mot").join(" ");
@@ -45,4 +45,12 @@ test("hookFromContent : première ligne dite, jamais une étiquette de format", 
 test("un reel coupé au milieu est refusé", () => {
   assert.match(reelLengthRefusal("reel", "Ton iPhone a deux écrans d'appel différents, et c'est fait exprès. J'étais persuadé que")!, /l'air coupé/);
   assert.equal(reelLengthRefusal("youtube", "Trop court"), null);
+});
+
+test("une Histoire vraie a droit à 240 mots, les autres formats restent à 180", () => {
+  const words = (n: number) => Array.from({ length: n }, () => "mot").join(" ");
+  assert.equal(reelLengthRefusal("reel", words(STORY_MAX_WORDS), "Histoire vraie"), null);
+  assert.match(reelLengthRefusal("reel", words(STORY_MAX_WORDS + 1), "Histoire vraie") ?? "", /trop long/);
+  assert.match(reelLengthRefusal("reel", words(STORY_MAX_WORDS), "On fait le point") ?? "", /maximum 180/);
+  assert.match(reelLengthRefusal("reel", words(STORY_MAX_WORDS)) ?? "", /trop long/);
 });
