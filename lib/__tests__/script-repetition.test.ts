@@ -50,7 +50,7 @@ test("reel : le renvoi vers un médecin passe dans la légende, pas à l'oral", 
 test("signature IA : trop de phrases en « Et » ou « Donc » est refusé", () => {
   const ours = "Tu regardes ton téléphone le soir dans ton lit. Et là tu vois une story de ta copine. Et en fait elle est à la mer. Donc tu te dis que ta vie est nulle. ".repeat(3);
   assert.match(connectorRefusal("reel", ours)!, /75 %/);
-  const real = "Tu regardes ton téléphone le soir dans ton lit, et là tu vois une story de ta copine. Elle est à la mer. Toi tu trouves ta vie nulle, alors que t'as passé une bonne journée. ".repeat(3);
+  const real = "Tu regardes ton téléphone le soir dans ton lit et tu tombes sur une story de ta copine. Elle est à la mer. Toi tu trouves ta vie nulle, alors que t'as passé une bonne journée. ".repeat(3);
   assert.equal(connectorRefusal("reel", real), null);
   assert.equal(connectorStartShare("Et oui. Elle rentre chez elle."), 0.5);
   assert.match(connectorRefusal("reel", real + "Bon, donc oui, donc non, donc peut-être, donc voilà.")!, /4 « donc »/);
