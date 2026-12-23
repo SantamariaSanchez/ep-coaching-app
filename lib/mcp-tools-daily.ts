@@ -5,7 +5,7 @@
 // propriétaire de la clé et, pour un coach, sur SES clients (coach_id), jamais
 // ceux d'un autre coach. Toutes les entrées sont bornées et validées ici.
 import { reelTitleRefusal } from "@/lib/reel-title";
-import { buildReelCaption, captionAskRefusal } from "@/lib/reel-caption";
+import { buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject, captionSubjectRefusal, withCaptionSubject } from "@/lib/reel-caption";
 import { reelTopicRefusal } from "@/lib/reel-topics";
 import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
 import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
@@ -104,6 +104,7 @@ export const DAILY_TOOLS: ToolDef[] = [
         accroche: { type: "string" },
         contenu: { type: "string" },
         cta: { type: "string" },
+        sujet: { type: "string", description: "Reel : de quoi parle la vidéo, en une phrase naturelle (20 à 140 caractères, sans hashtag), avec les mots que quelqu'un taperait dans la recherche Instagram. Posée dans la description, jamais dite. Obligatoire pour un nouveau reel ou un nouveau sujet, sauf si « description » est donnée." },
         description: { type: "string", description: "Légende / description du post" },
         format_contenu: { type: "string", enum: ["face_cam", "post_texte"], description: "face_cam pour un reel ou YouTube, post_texte pour LinkedIn" },
         statut: { type: "string", enum: ["a_tourner", "tourne"] },
@@ -444,7 +445,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const newSubject = typeof patch.title === "string" && patch.title !== script.title && patch.content !== undefined;
       const staleHooks = staleTrialHooksRefusal(script.platform, newSubject, trialHooks);
       if (staleHooks) return text(staleHooks);
-      if (Object.keys(patch).length === 1) return text("Aucun champ à modifier.");
+      if (Object.keys(patch).length === 1 && !(script.platform === "reel" && typeof args.sujet === "string")) return text("Aucun champ à modifier.");
       // Points clés et texte doivent raconter le même reel (16/12) : le coach
       // tourne depuis les points. On compare l'état final des deux.
       if (script.platform === "reel" && (patch.content !== undefined || patch.bullets !== undefined)) {
@@ -457,9 +458,19 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       }
       // La description demande la même chose que la vidéo, jamais un autre guide.
       // CTA changé sans description : elle est réécrite depuis le nouveau CTA.
-      if (script.platform === "reel" && (patch.cta !== undefined || patch.content !== undefined || patch.instagram_caption !== undefined)) {
+      if (script.platform === "reel" && (patch.cta !== undefined || patch.content !== undefined || patch.instagram_caption !== undefined || typeof args.sujet === "string")) {
         const { data: cur } = await admin.from("coach_scripts").select("title, content, cta, instagram_caption, pillar").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
-        if (patch.cta && patch.instagram_caption === undefined) patch.instagram_caption = buildReelCaption(patch.cta as string, { ...(cur as Record<string, string | null> | null), ...patch });
+        const given = typeof args.sujet === "string" ? args.sujet : null;
+        if (patch.instagram_caption === undefined) {
+          // Nouveau reel dans une ancienne fiche : l'ancienne ligne de sujet ne vaut plus rien.
+          const noSubject = newSubject || given !== null ? captionSubjectRefusal(given) : null;
+          if (noSubject) return text(noSubject);
+          const before = (cur as Record<string, string | null> | null)?.instagram_caption;
+          if (patch.cta || given) {
+            const base = patch.cta ? buildReelCaption(patch.cta as string, { ...(cur as Record<string, string | null> | null), ...patch }) : before;
+            patch.instagram_caption = withCaptionSubject(base, given ?? captionSubject(before), newSubject ? null : captionHealthLine(before));
+          }
+        }
         const merged = { ...(cur as Record<string, string | null> | null), ...patch } as Record<string, string | null>;
         const mismatch = captionAskRefusal(merged.instagram_caption, [merged.cta, merged.content]);
         if (mismatch) return text(mismatch);

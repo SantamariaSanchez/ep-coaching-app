@@ -54,3 +54,41 @@ export function captionAskRefusal(caption: string | null | undefined, spoken: (s
   if (!extra.length) return null;
   return `Description refusée, rien n'est enregistré : elle demande de commenter ${extra.join(", ")}, alors que la vidéo ${said.size ? `demande ${[...said].join(", ")}` : "ne le demande pas"}. La description reprend la demande dite à la caméra. Sans description, elle est écrite toute seule depuis le CTA.`;
 }
+
+const FOLLOW_LINE = /^(?:follow|abonne-toi)\b/i;
+
+/** Une ligne d'aide (3114, médecin) n'est jamais remplacée ni perdue. */
+const HEALTH_LINE = /\b3114\b|médecin|professionnel(?:le)? de santé/i;
+const paragraphs = (caption: string | null | undefined) => (caption ?? "").trim().split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+
+/** Ligne de sujet d'une description : le deuxième paragraphe, s'il n'est ni l'abonnement ni une ligne d'aide. */
+export function captionSubject(caption: string | null | undefined): string | null {
+  const second = paragraphs(caption)[1];
+  return second && !FOLLOW_LINE.test(second) && !HEALTH_LINE.test(second) ? second : null;
+}
+
+export function captionHealthLine(caption: string | null | undefined): string | null {
+  return paragraphs(caption).slice(1).find((p) => HEALTH_LINE.test(p)) ?? null;
+}
+
+/**
+ * Pose le sujet du reel sous la demande, avec les mots que quelqu'un taperait
+ * dans la recherche Instagram (23/12/2026 : les descriptions ne disaient jamais
+ * de quoi parlait la vidéo). Remplace la ligne de sujet déjà là.
+ */
+export function withCaptionSubject(caption: string | null | undefined, subject: string | null | undefined, health?: string | null): string | null {
+  const [ask, ...rest] = paragraphs(caption);
+  const line = (subject ?? "").trim();
+  if (!ask) return line || null;
+  const old = captionSubject(caption);
+  const kept = line && old ? rest.slice(1) : rest;
+  return [ask, line, ...kept, health && !kept.includes(health) ? health : ""].filter(Boolean).join("\n\n");
+}
+
+export const CAPTION_SUBJECT_MAX = 140;
+
+export function captionSubjectRefusal(subject: string | null | undefined): string | null {
+  const line = (subject ?? "").trim();
+  if (line.length >= 20 && line.length <= CAPTION_SUBJECT_MAX && !/[#\n]/.test(line)) return null;
+  return `Sujet manquant ou mal formé, rien n'est enregistré. Donne « sujet » : une phrase de 20 à ${CAPTION_SUBJECT_MAX} caractères, sans hashtag, qui dit de quoi parle le reel avec les mots que quelqu'un taperait dans la recherche Instagram. Exemple : « Pourquoi les salles de bain étaient roses dans les années 50. »`;
+}

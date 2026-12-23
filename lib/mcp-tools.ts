@@ -35,7 +35,7 @@ import { SCRIPT_CONTENT_MAX } from "@/lib/script-limits";
 import { getLeadMagnetTitleByAnyKeyword } from "@/lib/lead-magnets";
 import { ctaGuideRecap } from "@/lib/cta-keywords";
 import { reelTitleRefusal } from "@/lib/reel-title";
-import { buildReelCaption, captionAskRefusal } from "@/lib/reel-caption";
+import { buildReelCaption, captionAskRefusal, captionSubjectRefusal, withCaptionSubject } from "@/lib/reel-caption";
 import { reelTopicRefusal } from "@/lib/reel-topics";
 import { daysSince, isStaleScript, SCRIPT_STALE_DAYS, SCRIPT_STALE_DAYS_YOUTUBE, staleScripts } from "@/lib/script-staleness";
 import { voiceMarkdown } from "@/lib/client-voice";
@@ -143,6 +143,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
         format_contenu: { type: "string", enum: ["face_cam", "post_texte"], description: "face_cam par défaut, post_texte pour LinkedIn" },
         cta: { type: "string", description: "L'appel à l'action de fin" },
         plateforme: { type: "string", enum: ["reel", "youtube", "linkedin"], description: "reel = format court (Instagram, TikTok, Facebook), par défaut. linkedin = post écrit." },
+        sujet: { type: "string", description: "Reel : de quoi parle la vidéo, en une phrase naturelle (20 à 140 caractères, sans hashtag), avec les mots que quelqu'un taperait dans la recherche Instagram. Posée dans la description, jamais dite. Obligatoire pour un nouveau reel ou un nouveau sujet, sauf si « description » est donnée." },
         description: { type: "string", description: "Légende publiée sous un post Instagram (post_insta) ou sous un reel" },
         pilier: { type: "string", description: `Reel : le format du compte, obligatoire (${REEL_SERIES.map((s) => s.label).join(", ")}). YouTube et LinkedIn : libre.` },
         points_cles: {
@@ -571,7 +572,11 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
         : isContentFormatId(args.format_contenu) ? args.format_contenu : DEFAULT_CONTENT_FORMAT;
       const spokenCta = typeof args.cta === "string" ? splitInternalNote(args.cta).clean?.slice(0, 500) ?? null : null;
       const givenCaption = typeof args.description === "string" && args.description.trim() ? args.description.trim().slice(0, SCRIPT_CONTENT_MAX) : null;
-      const caption = givenCaption ?? (platform === "reel" ? buildReelCaption(spokenCta, { title, content, pillar: typeof args.pilier === "string" ? args.pilier : null }) : null);
+      if (platform === "reel" && !givenCaption) {
+        const noSubject = captionSubjectRefusal(args.sujet as string | undefined);
+        if (noSubject) return text(noSubject);
+      }
+      const caption = givenCaption ?? (platform === "reel" ? withCaptionSubject(buildReelCaption(spokenCta, { title, content, pillar: typeof args.pilier === "string" ? args.pilier : null }), args.sujet as string) : null);
       if (platform === "reel") {
         const mismatch = captionAskRefusal(caption, [spokenCta, content]);
         if (mismatch) return text(mismatch);

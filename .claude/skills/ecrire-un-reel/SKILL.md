@@ -17,4 +17,4 @@ Preuve avant d'enregistrer :
 3. L'agent `relecteur-oral` ne dit ni « à reprendre » ni « à jeter ».
 4. Avec un chiffre ou une histoire vraie : l'agent `verificateur-de-faits` n'a laissé ni FAUX ni TROP FORT. Lis la source en entier : le meilleur détail y est souvent, plus que dans la vidéo d'origine.
 
-Enregistre ensuite avec `modifier_script` (ou `ajouter_script` si le stock le permet). Si une erreur revient deux fois, corrige ce fichier ou le contrôle, pas seulement le script. Pour ajouter une règle, enlèves-en une.
+Enregistre ensuite avec `modifier_script` (ou `ajouter_script` si le stock le permet), avec `sujet` : une phrase qui dit de quoi parle le reel, avec les mots qu'on taperait dans la recherche Instagram. Elle va dans la description, jamais dans le texte dit. Si une erreur revient deux fois, corrige ce fichier ou le contrôle, pas seulement le script. Pour ajouter une règle, enlèves-en une.

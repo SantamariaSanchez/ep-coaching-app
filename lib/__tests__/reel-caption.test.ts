@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { REEL_CAPTION_FOLLOW, buildReelCaption, captionAskRefusal, commentAsks } from "../reel-caption";
+import { REEL_CAPTION_FOLLOW, buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject, captionSubjectRefusal, commentAsks, withCaptionSubject } from "../reel-caption";
 
 test("la description reprend la demande dite, puis l'abonnement", () => {
   assert.equal(buildReelCaption("T'es laquelle des deux ?"), `T'es laquelle des deux ?\n\n${REEL_CAPTION_FOLLOW}`);
@@ -38,4 +38,26 @@ test("un reel de coaching, de guide ou d'audit garde la promesse de coaching", (
 
 test("l'abonnement n'est pas demandé deux fois de suite", () => {
   assert.equal(buildReelCaption("Abonne-toi si tu viens de regarder ton clavier bizarrement.", { content: "Ton clavier fait du bruit.", pillar: "Sous tes yeux" }), "Abonne-toi si tu viens de regarder ton clavier bizarrement.");
+});
+
+test("le sujet se pose sous la demande et remplace l'ancien", () => {
+  const base = buildReelCaption("Il a les yeux de quelle couleur ?", { content: "Ton chat.", pillar: "Sous tes yeux" });
+  const once = withCaptionSubject(base, "Pourquoi les chats blancs aux yeux bleus sont souvent sourds.");
+  assert.equal(captionSubject(base), null);
+  assert.equal(captionSubject(once), "Pourquoi les chats blancs aux yeux bleus sont souvent sourds.");
+  const twice = withCaptionSubject(once, "La surdité du chat blanc expliquée simplement.");
+  assert.equal(twice?.split("\n\n").length, 3);
+  assert.match(twice ?? "", /à table$/);
+});
+
+test("la ligne d'aide 3114 survit au changement de sujet", () => {
+  const before = "Partage ça.\n\nSi ça va vraiment pas, le 3114 répond jour et nuit.";
+  assert.equal(captionSubject(before), null);
+  assert.match(withCaptionSubject(before, "Parler à une IA comme à un psy.") ?? "", /psy\.\n\nSi ça va/);
+  assert.match(withCaptionSubject("Nouvelle demande.", null, captionHealthLine(before)) ?? "", /3114/);
+});
+
+test("un sujet vide, trop court ou avec hashtag est refusé", () => {
+  for (const bad of [null, "", "Les chats", "#chat blanc sourd aux yeux bleus", "a".repeat(141)]) assert.match(captionSubjectRefusal(bad) ?? "", /Sujet manquant/);
+  assert.equal(captionSubjectRefusal("Pourquoi les salles de bain étaient roses dans les années 50."), null);
 });
