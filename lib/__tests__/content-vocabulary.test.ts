@@ -56,11 +56,13 @@ test("bibliothèque du Studio : revue hebdomadaire et matrice sans rien inventer
   assert.match(byTitle("Matrice sujet, angle, format et appel à l'action"), /aucun témoignage ni aucun résultat inventé/);
 });
 
-test("règles d'écriture : rétention d'un reel (relance, liste annoncée, précision, fin sans demande d'abonnement)", () => {
+test("règles d'écriture : rétention d'un reel (relance, liste annoncée, précision, une seule action à la fin)", () => {
   assert.match(VOCABULARY_PROMPT_BLOCK, /4 à 7 secondes/);
   assert.match(VOCABULARY_PROMPT_BLOCK, /annonce son nombre/);
   assert.match(VOCABULARY_PROMPT_BLOCK, /situation exacte/);
-  assert.match(VOCABULARY_PROMPT_BLOCK, /Jamais « abonne-toi »/);
+  // 23/12 : objectif abonnés, « abonne-toi » passe dans la phrase du guide (avant : interdit en fin de reel).
+  assert.match(VOCABULARY_PROMPT_BLOCK, /abonne-toi, commente \[numéro\]/);
+  assert.match(VOCABULARY_PROMPT_BLOCK, /Voilà, ce soir tu te couches moins bête/);
 });
 
 test("règles d'écriture : exemple, geste applicable et longueur de phrases variée", () => {
