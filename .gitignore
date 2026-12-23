@@ -60,7 +60,12 @@ scripts/*
 !scripts/social-report.ts
 !scripts/demo-accounts.ts
 !scripts/screenshots.ts
-.claude/
+!scripts/check-reel.mts
+.claude/*
+!.claude/agents/
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/ecrire-un-reel/
 
 # Ruflo local secrets and runtime data
 .env
