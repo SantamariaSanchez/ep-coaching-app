@@ -5,9 +5,10 @@ import fs from "node:fs";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "../lib/ai-tics";
 import { reelLengthRefusal } from "../lib/claude-writing-policy";
 import { reelTitleRefusal } from "../lib/reel-title";
+import { bulletsDriftRefusal, sanitizeBullets } from "../lib/script-bullets";
 import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal, rhythmRefusal, stampRefusal } from "../lib/script-repetition";
 
-type Reel = { id: string; title: string; content: string; cta?: string | null };
+type Reel = { id: string; title: string; content: string; cta?: string | null; bullets?: unknown };
 const read = (path: string): Reel[] => JSON.parse(fs.readFileSync(path, "utf8"));
 
 const [file, stockFile] = process.argv.slice(2);
@@ -30,6 +31,7 @@ for (const r of reels) {
     connectorRefusal("reel", r.content),
     officialToneRefusal("reel", spoken(r)),
     stampRefusal(spoken(r), others, "reel"),
+    bulletsDriftRefusal(sanitizeBullets(stock.get(r.id)?.bullets), r.content),
     tics.length ? aiTicsRefusal(tics) : null,
     weak.length ? weakHooksRefusal(weak) : null,
   ].filter(Boolean);
