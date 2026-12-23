@@ -190,6 +190,9 @@ export async function selfSignup(input: SelfSignupInput): Promise<SelfSignupResu
     // rester opposable si les CGU évoluent ensuite.
     free_tier_started_at: new Date().toISOString(),
     cgu_accepted_at: new Date().toISOString(),
+    // Lue par les mails de bienvenue et les compteurs d'inscriptions : sans
+    // elle, une inscrite par e-mail ne recevait rien et ne comptait pas.
+    terms_accepted_at: new Date().toISOString(),
     cgu_version: CGU_VERSION,
   });
 

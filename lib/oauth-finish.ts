@@ -113,6 +113,7 @@ export async function completeOAuthUser(user: User, ctx: OAuthCtx, ip: string): 
     // L'acceptation est affichée sous les boutons (« En continuant, tu acceptes
     // les CGU… ») : horodatée avec la version, comme l'inscription par e-mail.
     cgu_accepted_at: nowIso,
+    terms_accepted_at: nowIso,
     cgu_version: CGU_VERSION,
   });
   if (error) {

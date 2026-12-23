@@ -5,7 +5,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FIRST_SOURCE_KEY } from "@/lib/visit-tracking";
-import { ChevronRight, Heart, PhoneCall } from "lucide-react";
+import { ChevronRight, Dumbbell, PhoneCall } from "lucide-react";
 import PasswordInput from "@/components/ui/PasswordInput";
 import { selfSignup } from "./actions";
 import { prequalPrefill } from "@/lib/prequal-prefill";
@@ -135,7 +135,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
   return (
     <div>
       {step === "info" && (
-        <form onSubmit={handleCreateAccount} className="animate-fade-up" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <form method="post" onSubmit={handleCreateAccount} className="animate-fade-up" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ marginBottom: 2 }}>
             <h2 style={{ fontWeight: 800, fontSize: 19, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: "0 0 4px" }}>
               {t("Crée ton compte")}
@@ -205,7 +205,8 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
               <a href="/legal/confidentialite" target="_blank" rel="noopener noreferrer" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>
                 {t("politique de confidentialité")}
               </a>
-              {t(". Je comprends que le compte gratuit dure 60 jours, qu'il est suspendu ensuite si je ne prends pas d'accompagnement, et qu'un compte laissé sans connexion pendant 60 jours est supprimé.")}
+              {t(". Je comprends que le compte gratuit dure 60 jours, qu'il est suspendu ensuite si je ne prends pas d'accompagnement, et qu'un compte laissé sans connexion pendant 60 jours est supprimé.")}{" "}
+              {t("Tu recevras aussi la newsletter, désinscription en un clic dans chaque e-mail.")}
             </span>
           </label>
 
@@ -232,7 +233,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
               {t("Compte créé")}
             </h2>
             <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: 0 }}>
-              {t("Rejoins la communauté gratuitement, ou passe directement en coaching premium.")}
+              {t("Ton espace est prêt. Commence à ton rythme, ou fais-toi accompagner.")}
             </p>
           </div>
 
@@ -248,11 +249,11 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
               color: "var(--ep-ink)", cursor: "pointer", textAlign: "left",
             }}
           >
-            <Heart size={20} style={{ color: "var(--ep-ink)", flexShrink: 0 }} strokeWidth={1.8} />
+            <Dumbbell size={20} style={{ color: "var(--ep-ink)", flexShrink: 0 }} strokeWidth={1.8} />
             <span style={{ flex: 1 }}>
-              <span style={{ display: "block", fontWeight: 800, fontSize: 14 }}>{t("Rejoindre la communauté")}</span>
+              <span style={{ display: "block", fontWeight: 800, fontSize: 14 }}>{t("Commencer gratuitement")}</span>
               <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)", marginTop: 2 }}>
-                {t("Gratuit · Victoires, Questions, Ressources")}
+                {t("Tes séances, ta nutrition, ton suivi, pendant 60 jours")}
               </span>
             </span>
             {submitting === "free" ? (
@@ -282,7 +283,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
           >
             <PhoneCall size={18} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={1.8} />
             <span style={{ flex: 1 }}>
-              <span style={{ display: "block", fontWeight: 800, fontSize: 14 }}>{t("Je veux un coaching individuel")}</span>
+              <span style={{ display: "block", fontWeight: 800, fontSize: 14 }}>{t("Avoir un coach avec moi")}</span>
               <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)", marginTop: 2 }}>
                 {t("Ton Audit Stratégique, 30 min sans frais")}
               </span>
