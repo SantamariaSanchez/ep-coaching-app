@@ -42,3 +42,19 @@ test("engagement sans argent avant le prix, question ≠ objection, réassurance
   assert.ok(byId("objections").questions.some((q) => /pas une objection/.test(q.note)));
   assert.ok(byId("closing").questions.some((q) => /Après le oui/.test(q.text)));
 });
+
+test("après l'appel de lancement : un récap écrit avec une seule action et des dates, et une seule offre présentée", () => {
+  const byId = (id: string) => SALES_CALL_LIBRARY.find((s) => s.id === id)!;
+  const recap = byId("apres-signature").questions.find((q) => /Message récap/.test(q.text));
+  assert.ok(recap);
+  assert.match(recap.text, /seule chose à faire cette semaine/);
+  assert.match(recap.text, /check-in/);
+  assert.match(recap.note, /mineure/);
+  assert.ok(byId("transition-offre").questions.some((q) => /Une seule offre/.test(q.note)));
+});
+
+test("découverte : on fait dire à la prospecte ce qu'elle croit être la solution", () => {
+  const q = SALES_CALL_LIBRARY.flatMap((c) => c.questions).find((q) => /c'est quoi la solution/.test(q.text));
+  assert.ok(q);
+  assert.match(q.note, /sans la corriger/);
+});

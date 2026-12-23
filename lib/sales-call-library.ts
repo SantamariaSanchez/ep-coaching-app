@@ -120,6 +120,10 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
         note: "La réponse dit souvent plus sur le vrai blocage (manque de suivi, mauvaise nutrition, pas assez de temps) que n'importe quelle question directe sur le blocage.",
       },
       {
+        text: "D'après toi, c'est quoi la solution ? Qu'est-ce qu'il te faudrait pour que ça marche cette fois ?",
+        note: "Fait sortir ce qu'elle croit déjà : manger moins, plus de cardio, plus de volonté. Tant que cette idée n'est pas dite, elle compare ta proposition à la sienne sans te le dire. On l'écoute sans la corriger tout de suite, et on y revient au moment de l'offre. Note ses mots : une croyance qui revient souvent devient un reel.",
+      },
+      {
         text: "Depuis combien de temps t'es sur ce problème précis ?",
         note: "Une durée longue renforce naturellement l'urgence sans avoir à la créer artificiellement, la personne s'en rend compte elle-même en répondant.",
       },
@@ -199,7 +203,7 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
       },
       {
         text: "Vu tout ce que tu m'as dit, voilà ce que je te propose, et pourquoi je pense que c'est ce dont tu as besoin.",
-        note: "Chaque point de l'offre doit être relié explicitement à une phrase dite par la personne plus tôt dans l'appel, jamais une présentation générique récitée pareil à chaque appel.",
+        note: "Chaque point de l'offre doit être relié explicitement à une phrase dite par la personne plus tôt dans l'appel, jamais une présentation générique récitée pareil à chaque appel. Une seule offre présentée, celle qui correspond à son objectif : aligner trois formules lui laisse le travail de choisir et montre que tu hésites.",
       },
       {
         text: "Est-ce que ça correspond à ce que tu cherches, avant que je te parle des modalités ?",
@@ -315,6 +319,10 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
       {
         text: "Si dans trois mois tu as réussi une seule chose, laquelle te ferait dire que c'était une bonne décision ?",
         note: "Fixe l'objectif prioritaire du suivi et le critère qu'on vérifiera au bilan. Rester sur un objectif de comportement ou de performance, pas un chiffre de poids imposé.",
+      },
+      {
+        text: "Message récap, juste après l'appel : « [Prénom], je te remets tout au même endroit. Ce que tu veux : [sa phrase, avec ses mots]. Ta seule chose à faire cette semaine : [une action]. Ton programme arrive le [date]. Ton premier check-in, c'est le [date]. Et si un truc te bloque, tu m'écris ici, dans l'appli. »",
+        note: "En plus du message vocal : le vocal rassure, l'écrit se retrouve. Une seule action, des dates que tu tiens vraiment. Avec une mineure, le parent reçoit le même récap.",
       },
     ],
   },
