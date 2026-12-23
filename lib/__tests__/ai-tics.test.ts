@@ -32,6 +32,7 @@ test("tics d'IA : les tournures signalées par Emmanuel sont trouvées", () => {
     "Cent crunchs tous les soirs. Non, je vire. Je vire direct.",
     "Ta charge qui monte. Je garde totalement.",
     "Tu manges propre, sauf que tu grignotes le soir.",
+    "Sauf qu'à treize ans, tu rêvais plus grand.",
     "Concrètement, tu fais trois séances.",
     "La vérité, c'est que personne ne tient ça.",
     "Et là, ça devient intéressant.",

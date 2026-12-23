@@ -104,3 +104,8 @@ test("prompt du Studio : problème d'abord, miroir, phrase à retenir, déroulé
   for (const re of [/Le problème avant la solution/, /Le miroir/, /La phrase à retenir : dix mots/]) assert.match(VOCABULARY_PROMPT_BLOCK, re);
   assert.match(SCRIPT_VOICE_NOTES, /l'erreur la plus commune/);
 });
+
+test("les structures des vraies vidéos arrivent dans la règle d'écriture", () => {
+  const source = VOCABULARY_PROMPT_BLOCK;
+  for (const s of ["au lieu de X, dis Y", "un petit twist", "quoi répondre mot pour mot"]) assert.ok(source.includes(s), s);
+});

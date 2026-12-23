@@ -99,7 +99,7 @@ const PATTERNS: Pattern[] = [
   // pas assez bien »). Ces mots sont déjà dans la liste « Jamais » de la règle
   // d'écriture (content-vocabulary.ts) mais rien ne les bloquait.
   {
-    re: /\bsauf que\b/gi,
+    re: /\bsauf (?:que\b|qu['’])/gi,
     why: "« Sauf que » : connecteur d'IA (liste « Jamais »), dis « mais », « le truc », « et là »",
   },
   {
