@@ -1,0 +1,76 @@
+// Répétitions et rythme (2026-12-23, Emmanuel : « il y a quasiment tout le
+// temps "ton corps", c'est chiant », « tes scripts sont repérables »).
+// Mesuré sur 467 transcriptions françaises : « ton corps » est dans 4 d'entre
+// elles et dans aucune des 96 de Marvin ; il revenait 59 fois dans nos scripts
+// YouTube. « Ce soir tu te couches moins bête » était collé sur 16 reels, et nos
+// phrases faisaient 9,5 mots en moyenne contre 14 à 16 chez les créateurs.
+// Fichier pur, testé dans lib/__tests__/script-repetition.test.ts.
+
+const BODY = /(?<!\p{L})(?:ton|le) corps(?!\p{L})/giu;
+
+/** Fois où « ton corps » passe dans un script : une dans un reel ou un post, deux dans une vidéo longue. */
+export const BODY_MAX = { short: 1, youtube: 2 } as const;
+
+/** En dessous, le texte sonne haché (9 vraies transcriptions sur 10 sont au-dessus). */
+export const MIN_WORDS_PER_SENTENCE = 10;
+
+/** Une suite de 5 mots déjà présente dans ce nombre d'autres scripts prêts est un tampon. */
+export const STAMP_WORDS = 5;
+export const STAMP_MAX_OTHERS = 3;
+
+function words(text: string): string[] {
+  return (text.toLowerCase().replace(/’/g, "'").match(/[\p{L}\p{N}]+'?/gu) ?? []) as string[];
+}
+
+export function wordsPerSentence(text: string): number {
+  const lengths = text.split(/[.!?…\n]+/).map((s) => words(s).length).filter((n) => n > 0);
+  return lengths.length ? lengths.reduce((a, b) => a + b, 0) / lengths.length : 0;
+}
+
+export function bodyRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
+  if (!content) return null;
+  const n = (content.match(BODY) ?? []).length;
+  const max = platform === "youtube" ? BODY_MAX.youtube : BODY_MAX.short;
+  if (n <= max) return null;
+  return `Refusé : « ton corps » (ou « le corps ») revient ${n} fois, maximum ${max}. Les créateurs ne le disent presque jamais. Nomme ce dont tu parles : « tu », tes muscles, tes fessiers, ton poids, ta dépense, ton gras. Rien n'a été enregistré.`;
+}
+
+export function rhythmRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
+  if (platform !== "reel" || !content || words(content).length < 60) return null;
+  const avg = wordsPerSentence(content);
+  if (avg >= MIN_WORDS_PER_SENTENCE) return null;
+  return `Refusé : ${avg.toFixed(1).replace(".", ",")} mots par phrase, c'est haché. Dans les vraies vidéos c'est autour de 15. Relie tes phrases comme à l'oral, avec « parce que », « mais », « donc », « et si », « alors que ». Rien n'a été enregistré.`;
+}
+
+// L'appel à l'action des guides et du coaching est volontairement identique partout.
+const ALLOWED = /commente \S+ et (?:je t'envoie|on )|abonne-toi, commente|et je t'envoie le guide|envoie le guide en privé|pendant ton audit stratégique/i;
+
+/** Suites de 5 mots de ce texte déjà collées dans plusieurs autres scripts prêts. */
+export function findStamps(text: string | null | undefined, others: string[]): { found: string; count: number }[] {
+  if (!text) return [];
+  const own = text.split(/[.!?…\n]+/).filter((s) => !ALLOWED.test(s.replace(/’/g, "'")));
+  const sets = others.map((o) => ` ${words(o).join(" ")} `);
+  const out: { found: string; count: number }[] = [];
+  for (const sentence of own) {
+    const w = words(sentence);
+    for (let i = 0; i + STAMP_WORDS <= w.length; i++) {
+      const g = w.slice(i, i + STAMP_WORDS).join(" ");
+      const count = sets.filter((s) => s.includes(` ${g} `)).length;
+      if (count >= STAMP_MAX_OTHERS) {
+        out.push({ found: sentence.trim(), count });
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+export function stampRefusal(text: string | null | undefined, others: string[]): string | null {
+  const stamps = findStamps(text, others);
+  if (!stamps.length) return null;
+  return [
+    "Refusé : phrase déjà collée dans plusieurs autres scripts prêts, elle rend les reels repérables.",
+    ...stamps.slice(0, 5).map((s) => `- « ${s.found} » : déjà dans ${s.count} autres`),
+    "Écris une fin qui n'existe que pour ce sujet. Rien n'a été enregistré.",
+  ].join("\n");
+}

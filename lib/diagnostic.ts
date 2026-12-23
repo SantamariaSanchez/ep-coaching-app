@@ -101,12 +101,12 @@ const BLOCKER_COPY: Record<Blocker, { title: string; explanation: string }> = {
   programme: {
     title: "Ton blocage : pas de programme",
     explanation:
-      "Tu bosses, mais chaque séance repart de zéro. Sans programme, ton corps n'a aucune raison de changer. Le même programme, plusieurs semaines, avec un peu plus à chaque fois : c'est ça qui fait bouger les choses.",
+      "Tu bosses, mais chaque séance repart de zéro. Sans programme, tes muscles n'ont aucune raison de changer. Le même programme, plusieurs semaines, avec un peu plus à chaque fois : c'est ça qui fait bouger les choses.",
   },
   suivi: {
     title: "Ton blocage : tu ne suis pas ta progression",
     explanation:
-      "Si tu notes rien, tu sais pas si tu progresses. Et si tu progresses pas en salle, ton corps a aucune raison de changer. Un logbook, c'est 30 secondes par exercice, et c'est ce qui sépare celles qui avancent de celles qui tournent en rond.",
+      "Si tu notes rien, tu sais pas si tu progresses. Et si tu progresses pas en salle, y'a aucune raison que ça bouge. Un logbook, c'est 30 secondes par exercice, et c'est ce qui sépare celles qui avancent de celles qui tournent en rond.",
   },
   alimentation: {
     title: "Ton blocage : l'alimentation tout ou rien",

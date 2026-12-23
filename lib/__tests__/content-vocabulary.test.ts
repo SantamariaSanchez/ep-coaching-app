@@ -62,7 +62,8 @@ test("règles d'écriture : rétention d'un reel (relance, liste annoncée, pré
   assert.match(VOCABULARY_PROMPT_BLOCK, /situation exacte/);
   // 23/12 : objectif abonnés, « abonne-toi » passe dans la phrase du guide (avant : interdit en fin de reel).
   assert.match(VOCABULARY_PROMPT_BLOCK, /abonne-toi, commente \[numéro\]/);
-  assert.match(VOCABULARY_PROMPT_BLOCK, /Voilà, ce soir tu te couches moins bête/);
+  assert.match(VOCABULARY_PROMPT_BLOCK, /aucune phrase signature recopiée/);
+  assert.doesNotMatch(VOCABULARY_PROMPT_BLOCK, /Voilà, ce soir tu te couches moins bête/);
 });
 
 test("règles d'écriture : exemple, geste applicable et longueur de phrases variée", () => {

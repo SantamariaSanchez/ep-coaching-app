@@ -1,0 +1,29 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { bodyRefusal, findStamps, rhythmRefusal, stampRefusal, wordsPerSentence } from "../script-repetition";
+
+test("« ton corps » : une fois dans un reel, deux dans une vidéo longue", () => {
+  assert.equal(bodyRefusal("reel", "Ton corps garde de l'eau après un repas salé."), null);
+  assert.match(bodyRefusal("reel", "Ton corps s'adapte et ton corps change.")!, /2 fois/);
+  assert.equal(bodyRefusal("youtube", "Ton corps s'adapte et ton corps change."), null);
+  assert.match(bodyRefusal("youtube", "Ton corps. Ton corps. Le corps.")!, /maximum 2/);
+  assert.equal(bodyRefusal("reel", "le haut du corps et le bas du corps"), null);
+});
+
+test("rythme : un texte haché est refusé, une phrase parlée passe", () => {
+  const hache = "T'as mangé pareil. T'as fait tes séances. Et t'es là. Tu cherches. ".repeat(8);
+  assert.match(rhythmRefusal("reel", hache)!, /haché/);
+  const parle = "Parce que quand tu manges plus salé que d'habitude tu gardes de l'eau, donc ton poids monte et c'est normal. ".repeat(5);
+  assert.equal(rhythmRefusal("reel", parle), null);
+  assert.equal(rhythmRefusal("youtube", hache), null);
+  assert.equal(rhythmRefusal("reel", "Court. Très court."), null);
+  assert.equal(wordsPerSentence("un deux trois. quatre"), 2);
+});
+
+test("tampon : une phrase déjà dans trois autres scripts est refusée, le CTA du guide reste permis", () => {
+  const others = Array(3).fill("Blabla. Voilà, ce soir tu te couches moins bête. Abonne-toi, commente 415 et je t'envoie le guide en privé.");
+  assert.match(stampRefusal("Une info. Voilà, ce soir tu te couches moins bête.", others)!, /3 autres/);
+  assert.equal(stampRefusal("Si tu te compares, abonne-toi, commente 866 et je t’envoie le guide en privé.", others), null);
+  assert.equal(stampRefusal("Et ça te fait une petite anecdote à raconter.", others), null);
+  assert.equal(findStamps("Voilà, ce soir tu te couches moins bête.", others.slice(1)).length, 0);
+});

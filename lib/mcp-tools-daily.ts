@@ -11,6 +11,7 @@ import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
 import { claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks, REEL_MIX_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
+import { bodyRefusal, rhythmRefusal, stampRefusal } from "@/lib/script-repetition";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { todayInParis, nowInParis } from "@/lib/dates";
 import { fuzzyScore } from "@/lib/fuzzy-search";
@@ -461,6 +462,16 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       // Accroches interdites (Bible J2), sur l'accroche ou le contenu modifiés.
       const weak = findWeakHooks(typeof patch.hook === "string" ? patch.hook : null, typeof patch.content === "string" ? patch.content : null);
       if (weak.length) return text(weakHooksRefusal(weak));
+      // Répétitions entre scripts, « ton corps » et phrases hachées (23/12).
+      if (typeof patch.content === "string") {
+        const repeated = bodyRefusal(script.platform, patch.content) ?? rhythmRefusal(script.platform, patch.content);
+        if (repeated) return text(repeated);
+      }
+      if (script.platform === "reel" && (typeof patch.content === "string" || typeof patch.cta === "string")) {
+        const { data: ready } = await admin.from("coach_scripts").select("content, cta").eq("coach_id", ownerId).eq("platform", "reel").eq("status", "a_tourner").neq("id", script.id).limit(300);
+        const stamp = stampRefusal([patch.content, patch.cta].filter((x) => typeof x === "string").join("\n"), ((ready ?? []) as { content: string | null; cta: string | null }[]).map((r) => `${r.content ?? ""}\n${r.cta ?? ""}`));
+        if (stamp) return text(stamp);
+      }
       // Sauvegarde l'ancien texte avant de le remplacer (colonne previous_version),
       // pour pouvoir revenir en arrière. Le plus ancien état reste dans `earlier_version`.
       if (patch.title !== undefined || patch.hook !== undefined || patch.content !== undefined || patch.cta !== undefined || patch.instagram_caption !== undefined) {

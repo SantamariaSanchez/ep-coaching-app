@@ -6,6 +6,7 @@ import { splitInternalNote } from "@/lib/internal-note";
 import { claudeFormatRefusal, MISSING_POINTS_REFUSAL, REAL_SOURCE_RULE, REEL_MIX_RULE, reelLengthRefusal, readyStockRefusal, READY_SCRIPTS_CAP } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, sanitizeBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
+import { bodyRefusal, rhythmRefusal, stampRefusal } from "@/lib/script-repetition";
 import { findRepeatedForms, findSaturatedThemes, repeatedFormsRefusal, saturatedRefusal, subjectText } from "@/lib/saturated-themes";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { startOfTodayInParis, todayInParis } from "@/lib/dates";
@@ -516,6 +517,13 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (policy) return text(policy);
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
+      const repeated = bodyRefusal(platform, content) ?? rhythmRefusal(platform, content);
+      if (repeated) return text(repeated);
+      if (platform === "reel") {
+        const { data: ready } = await admin.from("coach_scripts").select("content, cta").eq("coach_id", ownerId).eq("platform", "reel").eq("status", "a_tourner").limit(300);
+        const stamp = stampRefusal([content, args.cta].filter((x) => typeof x === "string").join("\n"), ((ready ?? []) as { content: string | null; cta: string | null }[]).map((r) => `${r.content ?? ""}\n${r.cta ?? ""}`));
+        if (stamp) return text(stamp);
+      }
       if (platform === "reel") {
         const badTitle = reelTitleRefusal(title);
         if (badTitle) return text(badTitle);
