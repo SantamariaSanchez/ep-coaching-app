@@ -5,6 +5,7 @@
 // propriétaire de la clé et, pour un coach, sur SES clients (coach_id), jamais
 // ceux d'un autre coach. Toutes les entrées sont bornées et validées ici.
 import { reelTitleRefusal } from "@/lib/reel-title";
+import { buildReelCaption, captionAskRefusal } from "@/lib/reel-caption";
 import { reelTopicRefusal } from "@/lib/reel-topics";
 import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
 import { claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks, REEL_MIX_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
@@ -444,6 +445,15 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         const finalBullets = patch.bullets !== undefined ? (patch.bullets as ScriptBullets | null) : sanitizeBullets(row?.bullets);
         const drift = bulletsDriftRefusal(finalBullets, finalContent);
         if (drift) return text(drift);
+      }
+      // La description demande la même chose que la vidéo, jamais un autre guide.
+      // CTA changé sans description : elle est réécrite depuis le nouveau CTA.
+      if (script.platform === "reel" && (patch.cta !== undefined || patch.content !== undefined || patch.instagram_caption !== undefined)) {
+        if (patch.cta && patch.instagram_caption === undefined) patch.instagram_caption = buildReelCaption(patch.cta as string);
+        const { data: cur } = await admin.from("coach_scripts").select("content, cta, instagram_caption").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
+        const merged = { ...(cur as Record<string, string | null> | null), ...patch } as Record<string, string | null>;
+        const mismatch = captionAskRefusal(merged.instagram_caption, [merged.cta, merged.content]);
+        if (mismatch) return text(mismatch);
       }
       // Tournures d'IA absentes des transcripts : refusées, rien n'est modifié.
       const tics = findAiTics([patch.title, patch.hook, patch.content, patch.cta, patch.instagram_caption, ...trialHooks].filter((x): x is string => typeof x === "string").join("\n"));

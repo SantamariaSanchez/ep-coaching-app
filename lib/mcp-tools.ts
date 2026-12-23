@@ -32,6 +32,7 @@ import { SCRIPT_CONTENT_MAX } from "@/lib/script-limits";
 import { getLeadMagnetTitleByAnyKeyword } from "@/lib/lead-magnets";
 import { ctaGuideRecap } from "@/lib/cta-keywords";
 import { reelTitleRefusal } from "@/lib/reel-title";
+import { buildReelCaption, captionAskRefusal } from "@/lib/reel-caption";
 import { reelTopicRefusal } from "@/lib/reel-topics";
 import { daysSince, isStaleScript, SCRIPT_STALE_DAYS, SCRIPT_STALE_DAYS_YOUTUBE, staleScripts } from "@/lib/script-staleness";
 import { voiceMarkdown } from "@/lib/client-voice";
@@ -556,13 +557,19 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const contentFormat = written
         ? defaultFormatFor(platform, isContentFormatId(args.format_contenu) ? args.format_contenu : null)
         : isContentFormatId(args.format_contenu) ? args.format_contenu : DEFAULT_CONTENT_FORMAT;
-      const caption = typeof args.description === "string" && args.description.trim() ? args.description.trim().slice(0, SCRIPT_CONTENT_MAX) : null;
+      const spokenCta = typeof args.cta === "string" ? splitInternalNote(args.cta).clean?.slice(0, 500) ?? null : null;
+      const givenCaption = typeof args.description === "string" && args.description.trim() ? args.description.trim().slice(0, SCRIPT_CONTENT_MAX) : null;
+      const caption = givenCaption ?? (platform === "reel" ? buildReelCaption(spokenCta) : null);
+      if (platform === "reel") {
+        const mismatch = captionAskRefusal(caption, [spokenCta, content]);
+        if (mismatch) return text(mismatch);
+      }
       // Écrit : « à publier » (statut a_tourner), il sort du Studio quand le
       // coach touche « Publié » (journal content_published_log).
       const row = {
         coach_id: ownerId, title, content, status: "a_tourner", platform, format: platform === "youtube" ? "long" : "court",
         hook: typeof args.accroche === "string" ? args.accroche.slice(0, 500) : null,
-        cta: typeof args.cta === "string" ? splitInternalNote(args.cta).clean?.slice(0, 500) ?? null : null,
+        cta: spokenCta,
         pillar: typeof args.pilier === "string" ? args.pilier.slice(0, 100) : null,
         source_reference: "Claude",
       };

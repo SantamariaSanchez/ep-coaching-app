@@ -13,6 +13,7 @@ import { getMagnetIcon } from "@/components/ressources/lead-magnet-icons";
 import { normalizeLeadPlatform, UUID_RE, type LeadOriginInput } from "@/lib/lead-origin";
 import { readRememberedContact, rememberContact } from "@/lib/lead-contact";
 import { guideBridge } from "@/lib/lead-magnet-bridge";
+import { checklistPreview } from "@/lib/checklist-preview";
 
 const UNLOCK_PREFIX = "ep-unlocked-";
 function readUnlocked(slug: string): boolean {
@@ -469,6 +470,22 @@ function ChecklistContent({ magnet }: { magnet: ChecklistMagnet }) {
   );
 }
 
+// Aperçu d'une checklist avant l'email : ses premiers points, lisibles en
+// entier. Sans eux, on demandait un email contre une promesse seule, alors
+// que les guides montrent déjà leur première partie.
+function ChecklistPreview({ items }: { items: string[] }) {
+  return (
+    <ul style={{ listStyle: "none", margin: "0 0 20px", padding: 0, display: "flex", flexDirection: "column", gap: 10 }}>
+      {items.map((item, i) => (
+        <li key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, lineHeight: 1.55, color: "var(--ep-ink)" }}>
+          <Check size={16} aria-hidden style={{ color: "var(--ep-accent)", flexShrink: 0, marginTop: 3 }} />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // ── Quiz ──────────────────────────────────────────────────────────────
 
 function QuizFlow({
@@ -720,6 +737,7 @@ export default function LeadMagnetLanding({
   }, [authChecked, isLoggedIn, storedUnlock, magnet.slug, submitLeadWithOrigin]);
 
   const unlocked = isLoggedIn || storedUnlock;
+  const preview = magnet.format === "checklist" ? checklistPreview(magnet.groups) : null;
 
   if (magnet.format === "quiz") {
     return (
@@ -768,6 +786,7 @@ export default function LeadMagnetLanding({
               )}
             </div>
           )}
+          {preview && <ChecklistPreview items={preview.items} />}
           <div
             style={{
               padding: "20px", borderRadius: 16, marginBottom: 20,
@@ -787,11 +806,13 @@ export default function LeadMagnetLanding({
               </div>
             ) : (
               <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.6, margin: 0 }}>
-                {magnet.groups.reduce((n, g) => n + g.items.length, 0)}{" "}{t("points concrets à checker, prêts à l'emploi.")}
+                {preview && preview.remaining > 0
+                  ? <>{preview.remaining}{" "}{t(preview.remaining > 1 ? "autres points à cocher, un par un." : "autre point à cocher.")}</>
+                  : t("La liste entière, à cocher point par point.")}
               </p>
             )}
           </div>
-          <CaptureForm slug={magnet.slug} submitLead={submitLeadWithOrigin} onUnlocked={() => setStoredUnlock(true)} ctaLabel={magnet.format === "guide" && magnet.sections.length > 1 ? t("Lire la suite gratuitement") : t("Débloquer gratuitement")} />
+          <CaptureForm slug={magnet.slug} submitLead={submitLeadWithOrigin} onUnlocked={() => setStoredUnlock(true)} ctaLabel={magnet.format === "guide" && magnet.sections.length > 1 ? t("Lire la suite gratuitement") : preview ? t("Voir toute la liste gratuitement") : t("Débloquer gratuitement")} />
           {/* Maillage interne même avant déblocage : chaque guide mène à
               d'autres guides du même thème (SEO 2026-10-14). */}
           <RelatedMagnets items={relatedMagnets} />
