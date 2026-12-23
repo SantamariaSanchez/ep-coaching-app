@@ -40,6 +40,12 @@ Posts et stories : uniquement les textes, jamais de design.
 Il filme face caméra et envoie son reel ; on pose uniquement les motion designs, avec `scripts/montage-reel/` (lire son README d'abord).
 Ne jamais toucher au son, ne rien couper sans demande, ne monter un reel que quand il en envoie un.
 
+# Guides (lead magnets)
+
+Être inscrit n'ouvre aucun guide. On arrive par le lien d'un guide (reçu après un commentaire sous un reel), on laisse son email, on lit ce guide et lui seul.
+Aucune liste, recherche, visite d'accueil ni email aux membres ne montre les guides. Seul le coach a la liste, pour copier un lien.
+Le texte entier ne quitte jamais le serveur avant l'email (`lib/guide-access.ts`, test `guide-access.test.ts`).
+
 # Interface
 
 Jamais de fenêtre du navigateur (`alert`, `confirm`, `prompt`) ni de `<select>` natif : `useConfirm` et `useToast` (`components/ui/ConfirmDialogProvider.tsx`), `components/ui/Select.tsx`.

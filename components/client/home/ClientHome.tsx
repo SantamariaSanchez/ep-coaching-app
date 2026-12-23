@@ -156,8 +156,8 @@ const GUIDE_ITEMS = [
   {
     href: "/dashboard/client/ressources",
     icon: BookOpen,
-    title: "Ressources",
-    desc: "Guides et lead magnets gratuits, ajoutés régulièrement.",
+    title: "Demandes",
+    desc: "Un sujet te bloque ? Demande un contenu à ton coach.",
     locked: false,
   },
   {

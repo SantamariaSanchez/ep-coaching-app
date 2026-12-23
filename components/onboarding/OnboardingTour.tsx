@@ -5,12 +5,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Dumbbell, Crown, ArrowRight, X, Lightbulb, BookOpen, Play,
+  Dumbbell, Crown, ArrowRight, X, Lightbulb, Play,
   Palette, LayoutGrid, ClipboardCheck, Bell, Home, TrendingUp, MessageCircle,
 } from "lucide-react";
 import AmbiancePicker from "@/components/settings/AmbiancePicker";
 import type { PersonalizationProfile } from "@/lib/personalization";
-import type { GuideRef } from "@/lib/reengagement";
 import type { PresetRecommendation } from "@/lib/preset-programs";
 import { completeOnboarding, installStarterProgram } from "@/app/onboarding/actions";
 
@@ -21,7 +20,6 @@ interface Slide {
   desc: string;
   bullets?: string[];
   benefits?: { title: string; body: string }[];
-  guideLink?: { href: string; label: string };
   starter?: PresetRecommendation;
   /** Écran spécial : choix de l'ambiance, carte des onglets, bilans. */
   kind?: "ambiance" | "tabs" | "bilans";
@@ -144,15 +142,9 @@ function BilansSteps({ coached }: { coached: boolean }) {
 
 // Insère un slide "on répond direct" juste après l'accueil quand le
 // questionnaire de personnalisation a identifié des freins/idées reçues —
-// jamais pour les profils confirmés qui n'en ont pas besoin. Insère aussi,
-// juste après, un slide "premier guide" quand un guide a pu être choisi
-// (voir OnboardingFlow.tsx) : volontairement tôt dans le tour, avant que le
-// bouton "Passer" ait une chance d'être utilisé, pour maximiser les chances
-// qu'un membre gratuit reparte avec un vrai contenu reçu, pas juste une
-// visite guidée de fonctionnalités.
+// jamais pour les profils confirmés qui n'en ont pas besoin.
 function buildSlides(
   personalization: PersonalizationProfile,
-  guide: GuideRef | null,
   starter: PresetRecommendation | null,
   coached: boolean,
   checkinDayLabel: string | null
@@ -169,17 +161,6 @@ function buildSlides(
       bullets: personalization.mythBusters.map((m) => m.title.replace(/^"|"$/g, "")),
     };
     slides = [SLIDES[0], mythSlide, ...SLIDES.slice(1)];
-  }
-
-  if (guide) {
-    const guideSlide: Slide = {
-      icon: BookOpen,
-      eyebrow: "Cadeau de bienvenue",
-      title: guide.title,
-      desc: guide.hook?.trim() || "Un guide choisi pour toi selon ton objectif, à lire en 5 minutes.",
-      guideLink: { href: `/ressources/${guide.slug}`, label: "Lire le guide" },
-    };
-    slides = [slides[0], guideSlide, ...slides.slice(1)];
   }
 
   // Programme de départ (membre gratuit sans programme, voir
@@ -298,7 +279,6 @@ function BulletRow({ items }: { items: string[] }) {
 
 export default function OnboardingTour({
   personalization,
-  guide,
   starter,
   onSkip,
   onFinish,
@@ -309,7 +289,6 @@ export default function OnboardingTour({
   coached?: boolean;
   checkinDayLabel?: string | null;
   personalization: PersonalizationProfile;
-  guide: GuideRef | null;
   starter: PresetRecommendation | null;
   onSkip: () => void;
   onFinish: () => void;
@@ -319,7 +298,7 @@ export default function OnboardingTour({
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
 
-  const slides = buildSlides(personalization, guide, starter, coached, checkinDayLabel);
+  const slides = buildSlides(personalization, starter, coached, checkinDayLabel);
   const isLast = step === slides.length - 1;
   const slide = slides[step];
   const Icon = slide.icon;
@@ -445,17 +424,6 @@ export default function OnboardingTour({
             {slide.bullets && <BulletRow items={slide.bullets} />}
             {slide.benefits && <BenefitCards items={slide.benefits} />}
             {slide.starter && <StarterCard starter={slide.starter} />}
-            {slide.guideLink && (
-              <a
-                href={slide.guideLink.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ep-btn-primary"
-                style={{ marginTop: 22, textDecoration: "none" }}
-              >
-                {slide.guideLink.label} <ArrowRight size={16} />
-              </a>
-            )}
           </motion.div>
         </AnimatePresence>
       </div>

@@ -2,7 +2,10 @@
 
 import { captureLead } from "@/lib/lead-capture";
 import { checkRateLimit, PRESETS } from "@/lib/rate-limit";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { getLeadMagnet, type LeadMagnet } from "@/lib/lead-magnets";
+import { GUIDE_COOKIE, guideCookiePath, guideKey, verifyGuideKey } from "@/lib/guide-access";
+import { getProfile, getUser } from "@/utils/auth";
 import type { LeadOriginInput } from "@/lib/lead-origin";
 
 // La logique de capture (base, setter, mail de livraison, newsletter) vit
@@ -38,7 +41,7 @@ export async function submitLead(
   phone: string,
   origin?: LeadOriginInput | null,
   newsletterOptIn?: boolean
-): Promise<{ error?: string }> {
+): Promise<{ error?: string; magnet?: LeadMagnet }> {
   // Masterclass Axe P : action publique, sans authentification, qui insère
   // en base via le client admin (RLS contournée) ET déclenche un envoi
   // d'email — strictement aucune limite avant ce fix. Même preset que les
@@ -52,10 +55,10 @@ export async function submitLead(
   const trimmedEmail = email.trim();
   const trimmedPhone = phone.trim();
 
-  if (!trimmedEmail && !trimmedPhone) {
-    return { error: "Laisse au moins ton email ou ton numéro." };
+  if (!trimmedEmail) {
+    return { error: "Mets ton email pour ouvrir le guide." };
   }
-  if (trimmedEmail && !EMAIL_RE.test(trimmedEmail)) {
+  if (!EMAIL_RE.test(trimmedEmail)) {
     return { error: "Cet email ne semble pas valide." };
   }
   const normalizedPhone = trimmedPhone ? normalizePhone(trimmedPhone) : null;
@@ -63,5 +66,35 @@ export async function submitLead(
     return { error: "Ce numéro ne semble pas valide." };
   }
 
-  return captureLead({ slug, email: trimmedEmail, phone: normalizedPhone, origin, source: "ressources_public", newsletterOptIn: newsletterOptIn === true });
+  const res = await captureLead({ slug, email: trimmedEmail, phone: normalizedPhone, origin, source: "ressources_public", newsletterOptIn: newsletterOptIn === true });
+  if (res.error) return res;
+  await rememberGuide(slug);
+  return { magnet: await getLeadMagnet(slug) };
+}
+
+async function rememberGuide(slug: string) {
+  const key = guideKey(slug);
+  if (!key) return;
+  (await cookies()).set(GUIDE_COOKIE, key, {
+    path: guideCookiePath(slug),
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 365 * 86_400,
+  });
+}
+
+/**
+ * Rouvre un guide déjà demandé : clé du navigateur, ou clé du lien reçu par
+ * email. Être connecté ne suffit pas (règle du 23/12/2026). Seul un coach lit
+ * sans email : il doit relire ce qu'il envoie.
+ */
+export async function openGuide(slug: string, linkKey?: string | null): Promise<{ magnet: LeadMagnet | null; isCoach: boolean }> {
+  const fromLink = verifyGuideKey(slug, linkKey);
+  const known = fromLink || verifyGuideKey(slug, (await cookies()).get(GUIDE_COOKIE)?.value);
+  const user = await getUser();
+  const isCoach = user ? (await getProfile(user.id))?.role === "coach" : false;
+  if (!known && !isCoach) return { magnet: null, isCoach };
+  if (fromLink) await rememberGuide(slug);
+  return { magnet: (await getLeadMagnet(slug)) ?? null, isCoach };
 }

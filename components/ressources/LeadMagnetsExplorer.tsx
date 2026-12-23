@@ -1,11 +1,10 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, X, ChevronRight, Clock, BookOpen, ListChecks, HelpCircle, LayoutGrid, SlidersHorizontal, Hash, Copy, Check, type LucideIcon } from "lucide-react";
 import { normalizeKeyword } from "@/lib/lead-magnet-keyword";
-import { splitForNewcomers } from "@/lib/starter-guides";
 import type { LeadMagnetSummary, LeadMagnetFormat } from "@/lib/lead-magnets";
 import { RESOURCE_CATEGORIES, RESOURCE_SUBCATEGORIES, type ResourceCategory } from "@/lib/resource-categories";
 import { getMagnetIcon } from "@/components/ressources/lead-magnet-icons";
@@ -188,24 +187,11 @@ function MagnetCard({
 // aller retour serveur par frappe.
 export default function LeadMagnetsExplorer({
   magnets,
-  isCoach = false,
-  initialQuery = "",
-  afterStarters,
 }: {
   magnets: LeadMagnetSummary[];
-  // Préremplit la recherche depuis un lien de campagne (/ressources?guide=xxx,
-  // voir lib/guide-keywords.ts) : auparavant reçu par PublicRessourcesClient
-  // mais jamais transmis jusqu'ici, donc sans effet réel.
-  initialQuery?: string;
-  // Affiche les codes et les liens à copier sur les cartes. La recherche par
-  // numéro, elle, marche pour tout le monde : les reels disent « commente 798 »,
-  // et taper ce numéro ici doit mener au guide (23/12/2026).
-  isCoach?: boolean;
-  /** Inséré entre les guides pour débuter et le reste de la liste. */
-  afterStarters?: ReactNode;
 }) {
   const t = useT();
-  const [search, setSearch] = useState(initialQuery);
+  const [search, setSearch] = useState("");
   const [category, setCategory] = useState<ResourceCategory | null>(null);
   const [subcategory, setSubcategory] = useState<string | null>(null);
   const [format, setFormat] = useState<LeadMagnetFormat | null>(null);
@@ -219,15 +205,20 @@ export default function LeadMagnetsExplorer({
   // navigateur a stocké) — même compromis assumé ailleurs dans l'appli
   // (PermissionsCard, DashboardNav, LeadMagnetLanding).
   useEffect(() => {
-    setRecentSearches(readRecentSearches());
-    try {
-      const lastCategory = localStorage.getItem(LAST_CATEGORY_KEY);
-      if (lastCategory && (RESOURCE_CATEGORIES as readonly string[]).includes(lastCategory)) {
-        setCategory(lastCategory as ResourceCategory);
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      setRecentSearches(readRecentSearches());
+      try {
+        const lastCategory = localStorage.getItem(LAST_CATEGORY_KEY);
+        if (lastCategory && (RESOURCE_CATEGORIES as readonly string[]).includes(lastCategory)) {
+          setCategory(lastCategory as ResourceCategory);
+        }
+      } catch {
+        // ignore
       }
-    } catch {
-      // ignore
-    }
+    });
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
@@ -302,12 +293,7 @@ export default function LeadMagnetsExplorer({
   }
 
   const activeFilterCount = (category ? 1 : 0) + (subcategory ? 1 : 0) + (format ? 1 : 0);
-  // Liste d'accueil (rien de cherché, rien de filtré) : les guides pour débuter
-  // d'abord. Un coach garde l'ordre par date, il vient y chercher ses nouveautés.
-  const newcomers = useMemo(() => (isCoach ? null : splitForNewcomers(magnets)), [magnets, isCoach]);
-  const home = newcomers && newcomers.starters.length > 0 && !search.trim() && activeFilterCount === 0 ? newcomers : null;
-  const listed = home ? home.others : filtered;
-  const visible = listed.slice(0, visibleCount);
+  const visible = filtered.slice(0, visibleCount);
   const gridStyle = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 };
   const renderCard = (m: LeadMagnetSummary) => {
     const fmt = FORMAT_LABELS[m.format];
@@ -319,8 +305,8 @@ export default function LeadMagnetsExplorer({
         FormatIcon={fmt.icon}
         formatLabel={fmt.label}
         spotlight={!!keywordMatch}
-        showKeyword={isCoach}
-        showCopyLink={isCoach}
+        showKeyword
+        showCopyLink
       />
     );
   };
@@ -328,7 +314,7 @@ export default function LeadMagnetsExplorer({
   return (
     <section style={{ marginBottom: 32 }}>
       <div className="flex items-center justify-between mb-1">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Gratuit, sans compte")}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("À envoyer par lien")}</p>
         {magnets.length > 0 && (
           <span className="text-[11px] font-semibold text-(--ep-muted)">{magnets.length}{" "}{t("ressources")}</span>
         )}
@@ -343,7 +329,7 @@ export default function LeadMagnetsExplorer({
         <input
           value={search}
           onChange={(e) => runSearch(e.target.value)}
-          placeholder={isCoach ? t("Rechercher, ou taper un code (076)...") : t("Un sujet, ou le numéro du reel")}
+          placeholder={t("Rechercher, ou taper un code (076)...")}
           aria-label={t("Rechercher")}
           className="w-full bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl pl-10 pr-9 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/40"
         />
@@ -498,22 +484,14 @@ export default function LeadMagnetsExplorer({
               {t("Guide numéro")}{" "}<span className="text-(--ep-accent) font-bold">{keywordMatch.keyword}</span>
             </p>
           )}
-          {home && (
-            <>
-              <h3 style={{ fontSize: 15, fontWeight: 800, color: "var(--ep-ink)", margin: "12px 0 10px" }}>{t("Pour commencer")}</h3>
-              <div style={gridStyle}>{home.starters.map(renderCard)}</div>
-              {afterStarters}
-              <h3 style={{ fontSize: 15, fontWeight: 800, color: "var(--ep-ink)", margin: "28px 0 10px" }}>{t("Tous les guides")}</h3>
-            </>
-          )}
           <div style={gridStyle}>{visible.map(renderCard)}</div>
 
-          {visibleCount < listed.length && (
+          {visibleCount < filtered.length && (
             <button
               onClick={() => setVisibleCount((v) => v + PAGE_SIZE)}
               className="w-full mt-4 text-center text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl py-3 transition-colors"
             >
-              {t("Voir plus (")}{listed.length - visibleCount}{" "}{t("de plus)")}
+              {t("Voir plus (")}{filtered.length - visibleCount}{" "}{t("de plus)")}
             </button>
           )}
         </>

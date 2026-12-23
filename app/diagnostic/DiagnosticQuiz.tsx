@@ -142,7 +142,7 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
             <input
               type="tel" name="tel" autoComplete="tel" inputMode="tel"
               value={phone} onChange={(e) => setPhone(e.target.value)}
-              placeholder="Ou ton numéro (optionnel si email rempli)" aria-label="Ou ton numéro" className="ep-input"
+              placeholder="Ton numéro (facultatif)" aria-label="Ton numéro (facultatif)" className="ep-input"
             />
             {error && <p style={{ fontSize: 12, color: "var(--ep-pink)", margin: 0 }}>{error}</p>}
             <button type="submit" disabled={submitting} className="ep-btn-primary" style={{ height: 48, fontSize: 13 }}>

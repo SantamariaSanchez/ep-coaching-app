@@ -42,7 +42,7 @@ export default function PublicPage({
           <Link href="/" style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "none" }}>Accueil</Link>
           <Link href="/a-propos" style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "none" }}>À propos</Link>
           <Link href="/coach-sportif-annecy" style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "none" }}>Coach sportif à Annecy</Link>
-          <Link href="/ressources" style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "none" }}>Guides gratuits</Link>
+          <Link href="/diagnostic" style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "none" }}>Diagnostic gratuit</Link>
           <Link href="/coachs" style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "none" }}>Les coachs</Link>
           <Link href="/outils" style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "none" }}>Calculateurs gratuits</Link>
           <a href={SHOWCASE_URL} target="_blank" rel="noopener" style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "none" }}>Le site EP Coaching</a>

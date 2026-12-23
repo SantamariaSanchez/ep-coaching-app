@@ -9,12 +9,8 @@ import { sendBrevoEmail } from "@/utils/brevo";
 import {
   REENGAGEMENT_STEPS,
   buildMessage,
-  categoryForGoal,
-  pickGuide,
-  type GuideRef,
 } from "@/lib/reengagement";
 import { cronBearer } from "@/lib/cron-auth";
-import { isMemberFacingGuide } from "@/lib/resource-categories";
 
 // Relance des membres dormants, en séquence (voir lib/reengagement.ts
 // pour le contenu et le raisonnement derrière chaque étape). Le nom de la
@@ -145,8 +141,8 @@ export async function GET(req: Request) {
 
     const step = (client.reengagement_step ?? 0) + 1;
 
-    // Objectif réellement déclaré par le membre, jamais supposé : sert à la
-    // fois à personnaliser le texte et à choisir la catégorie du guide offert.
+    // Objectif réellement déclaré par le membre, jamais supposé : sert à
+    // personnaliser le texte.
     const { data: intake } = await supabase
       .from("client_intake")
       .select("goal_3_months")
@@ -154,18 +150,9 @@ export async function GET(req: Request) {
       .maybeSingle();
     const goal = (intake as { goal_3_months: string | null } | null)?.goal_3_months ?? null;
 
-    const { data: guides } = await supabase
-      .from("lead_magnets")
-      .select("slug, title, hook")
-      .eq("published", true)
-      .eq("category", categoryForGoal(goal))
-      .limit(60);
-    const guide = pickGuide(((guides as GuideRef[] | null) ?? []).filter((g) => isMemberFacingGuide({ title: g.title })), client.id, step);
-
     const message = buildMessage(step, {
       firstName: client.full_name?.split(" ")[0] ?? "",
       goal,
-      guide,
       appUrl,
     });
 

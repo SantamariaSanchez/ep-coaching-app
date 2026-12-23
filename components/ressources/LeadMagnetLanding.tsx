@@ -1,38 +1,19 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Check, Mail, Phone, ChevronRight, Sparkles, ArrowRight, Clock, Zap,
+  Check, Mail, ChevronRight, Sparkles, ArrowRight, Clock, Zap,
   type LucideIcon,
 } from "lucide-react";
 import { createClientSupabase } from "@/lib/supabase-client";
-import type { LeadMagnet, LeadMagnetSummary, GuideMagnet, ChecklistMagnet, QuizMagnet } from "@/lib/lead-magnets";
+import type { LeadMagnet, GuideMagnet, ChecklistMagnet, QuizMagnet } from "@/lib/lead-magnets";
+import type { GuideTeaser } from "@/lib/guide-access";
 import { getMagnetIcon } from "@/components/ressources/lead-magnet-icons";
 import { normalizeLeadPlatform, UUID_RE, type LeadOriginInput } from "@/lib/lead-origin";
 import { readRememberedContact, rememberContact } from "@/lib/lead-contact";
 import { guideBridge } from "@/lib/lead-magnet-bridge";
-import { checklistPreview } from "@/lib/checklist-preview";
-
-const UNLOCK_PREFIX = "ep-unlocked-";
-function readUnlocked(slug: string): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    return localStorage.getItem(UNLOCK_PREFIX + slug) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function markUnlocked(slug: string) {
-  try {
-    localStorage.setItem(UNLOCK_PREFIX + slug, "1");
-  } catch {
-    // stockage indisponible, tant pis, le déblocage reste valable pour cette session
-  }
-}
-
 
 // Origine du visiteur (voir lib/lead-origin.ts), mémorisée pour la session :
 // quelqu'un arrivé par le lien suivi d'une vidéo puis qui ouvre un guide
@@ -135,72 +116,23 @@ function AppCta({ isLoggedIn, isCoach, category }: { isLoggedIn: boolean; isCoac
   );
 }
 
-// ── Continue ta lecture (suggestions, une fois débloqué) ──────────────────
-
-function RelatedMagnets({ items }: { items: LeadMagnetSummary[] }) {
-  const t = useT();
-  if (items.length === 0) return null;
-  return (
-    <div style={{ marginTop: 20 }}>
-      <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 10 }}>
-        {t("Continue ta lecture")}
-      </p>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {items.map((m) => {
-          const Icon = getMagnetIcon(m.icon);
-          return (
-            <Link
-              key={m.slug}
-              href={`/ressources/${m.slug}`}
-              className="ep-card"
-              style={{
-                display: "flex", alignItems: "center", gap: 12, padding: "12px 14px",
-                textDecoration: "none",
-              }}
-            >
-              <div
-                style={{
-                  width: 34, height: 34, borderRadius: 10, flexShrink: 0,
-                  background: "rgba(var(--ep-ink-rgb),0.06)",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                }}
-              >
-                <Icon size={16} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
-              </div>
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", lineHeight: 1.3 }}>{m.title}</p>
-              </div>
-              <ChevronRight size={15} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
-            </Link>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 // ── Formulaire de capture email / téléphone ───────────────────────────────
 
-function CaptureForm({
-  slug,
-  submitLead,
-  onUnlocked,
-  ctaLabel,
-}: {
-  slug: string;
-  submitLead: (slug: string, email: string, phone: string, newsletterOptIn?: boolean) => Promise<{ error?: string }>;
-  onUnlocked: () => void;
-  ctaLabel: string;
-}) {
+type Submit = (email: string, newsletterOptIn: boolean) => Promise<{ error?: string; magnet?: LeadMagnet }>;
+
+function CaptureForm({ submit, ctaLabel }: { submit: Submit; ctaLabel: string }) {
   const t = useT();
-  // Pré-rempli si ce visiteur a déjà laissé son contact sur un guide
-  // précédent (voir CONTACT_KEY plus haut) : il n'a alors qu'à valider,
-  // jamais à retaper depuis zéro. Lazy initializer, jamais recalculé au
-  // re-render.
-  const [email, setEmail] = useState(() => readRememberedContact()?.email ?? "");
-  const [phone, setPhone] = useState(() => readRememberedContact()?.phone ?? "");
-  // Un seul champ à l'arrivée : l'email. Le numéro s'ouvre à la demande.
-  const [showPhone, setShowPhone] = useState(() => !!readRememberedContact()?.phone);
+  // Pré-rempli si ce visiteur a déjà laissé son email ailleurs : il valide,
+  // il ne retape pas. Mais il valide pour chaque guide.
+  const [email, setEmail] = useState("");
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      const known = readRememberedContact()?.email;
+      if (!cancelled && known) setEmail((v) => v || known);
+    });
+    return () => { cancelled = true; };
+  }, []);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Consentement newsletter distinct du guide (chantier Notion 48) : décoché
@@ -211,15 +143,13 @@ function CaptureForm({
     e.preventDefault();
     setSubmitting(true);
     setError(null);
-    const res = await submitLead(slug, email, phone, newsletter);
+    const res = await submit(email, newsletter).catch(() => ({ error: "Erreur inattendue, réessaie." }));
     setSubmitting(false);
     if (res.error) {
       setError(res.error);
       return;
     }
-    rememberContact(email, phone);
-    markUnlocked(slug);
-    onUnlocked();
+    rememberContact(email, readRememberedContact()?.phone ?? "");
   }
 
   return (
@@ -227,7 +157,7 @@ function CaptureForm({
       <div style={{ position: "relative" }}>
         <Mail size={14} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: "var(--ep-muted)" }} />
         <input
-          type="email" name="email" autoComplete="email" inputMode="email" autoCapitalize="none" enterKeyHint="go"
+          type="email" name="email" required autoComplete="email" inputMode="email" autoCapitalize="none" enterKeyHint="go"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder={t("Ton email")} aria-label={t("Ton email")}
@@ -235,27 +165,6 @@ function CaptureForm({
           style={{ paddingLeft: 38 }}
         />
       </div>
-      {showPhone ? (
-        <div style={{ position: "relative" }}>
-          <Phone size={14} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: "var(--ep-muted)" }} />
-          <input
-            type="tel" name="tel" autoComplete="tel" inputMode="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder={t("Ou ton numéro (optionnel si email rempli)")} aria-label={t("Ou ton numéro (optionnel si email rempli)")}
-            className="ep-input"
-            style={{ paddingLeft: 38 }}
-          />
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setShowPhone(true)}
-          style={{ alignSelf: "flex-start", minHeight: 44, padding: "0 2px", background: "none", border: "none", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.6)", textDecoration: "underline", cursor: "pointer" }}
-        >
-          {t("Je préfère laisser mon numéro")}
-        </button>
-      )}
       <label style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 12, lineHeight: 1.4, color: "rgba(var(--ep-ink-rgb),0.7)", cursor: "pointer", padding: "4px 2px", minHeight: 44 }}>
         <input
           type="checkbox"
@@ -283,7 +192,7 @@ function CaptureForm({
 
 // ── En tête commun ─────────────────────────────────────────────────────
 
-function Header({ magnet, Icon, showKeyword }: { magnet: LeadMagnet; Icon: LucideIcon; showKeyword: boolean }) {
+function Header({ magnet, Icon, keyword }: { magnet: GuideTeaser; Icon: LucideIcon; keyword?: string }) {
   const t = useT();
   return (
     <div style={{ marginBottom: 28 }}>
@@ -291,7 +200,7 @@ function Header({ magnet, Icon, showKeyword }: { magnet: LeadMagnet; Icon: Lucid
       <nav aria-label={t("Fil d'Ariane")} style={{ display: "flex", flexWrap: "wrap", gap: 6, fontSize: 12, fontWeight: 600, marginBottom: 16 }}>
         <Link href="/" style={{ color: "var(--ep-muted)", textDecoration: "none", padding: "6px 0" }}>{t("Accueil")}</Link>
         <span aria-hidden style={{ color: "var(--ep-muted)", padding: "6px 0" }}>/</span>
-        <Link href="/ressources" style={{ color: "var(--ep-accent)", textDecoration: "none", padding: "6px 0" }}>{t("Guides")}</Link>
+        <span style={{ color: "var(--ep-accent)", padding: "6px 0" }}>{t("Ton guide")}</span>
       </nav>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
         <div
@@ -311,11 +220,8 @@ function Header({ magnet, Icon, showKeyword }: { magnet: LeadMagnet; Icon: Lucid
             <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
               <Clock size={10} /> {magnet.readTime}
             </span>
-            {/* Code CTA reels (voir LeadMagnetsExplorer) — réservé aux
-                coachs (déterminé côté client, cette page est mise en cache
-                ISR et partagée entre visiteurs, un rôle ne peut pas être
-                figé dans le HTML pré-rendu). */}
-            {showKeyword && <span style={{ fontVariantNumeric: "tabular-nums" }}>#{magnet.keyword}</span>}
+            {/* Numéro à faire commenter : visible par un coach seulement. */}
+            {keyword && <span style={{ fontVariantNumeric: "tabular-nums" }}>#{keyword}</span>}
           </p>
         </div>
       </div>
@@ -489,61 +395,23 @@ function ChecklistPreview({ items }: { items: string[] }) {
 // ── Quiz ──────────────────────────────────────────────────────────────
 
 function QuizFlow({
-  magnet,
-  submitLead,
-  skipCapture,
+  teaser,
+  full,
+  submit,
+  isLoggedIn,
   isCoach,
-  relatedMagnets,
 }: {
-  magnet: QuizMagnet;
-  submitLead: (slug: string, email: string, phone: string, newsletterOptIn?: boolean) => Promise<{ error?: string }>;
-  // true dès qu'un compte est détecté (voir le composant principal) : un
-  // membre de l'appli n'a jamais besoin de laisser email/téléphone, seul un
-  // lead qui ne l'est pas encore doit passer par ce formulaire.
-  skipCapture: boolean;
+  teaser: Extract<GuideTeaser, { format: "quiz" }>;
+  /** Le quiz avec ses résultats : seulement une fois l'email laissé. */
+  full: QuizMagnet | null;
+  submit: Submit;
+  isLoggedIn: boolean;
   isCoach: boolean;
-  relatedMagnets: LeadMagnetSummary[];
 }) {
   const t = useT();
   const [step, setStep] = useState(0);
-  const [storedUnlock, setStoredUnlock] = useState(false);
-  const [autoUnlocking, setAutoUnlocking] = useState(false);
-  const unlocked = skipCapture || storedUnlock;
-
-  // localStorage n'existe pas côté serveur : lire un déblocage déjà acquis
-  // pendant le rendu produirait un mismatch d'hydratation (même compromis
-  // assumé ailleurs dans l'appli pour ce genre de lecture, ex. DashboardNav).
-  useEffect(() => {
-    let cancelled = false;
-    // Hors du corps synchrone de l'effet (règle react-hooks/set-state-in-effect).
-    Promise.resolve().then(() => { if (!cancelled) setStoredUnlock(readUnlocked(magnet.slug)); });
-    return () => { cancelled = true; };
-  }, [magnet.slug]);
   const [answers, setAnswers] = useState<string[]>([]);
-
-  const finished = step >= magnet.questions.length;
-
-  // Même déblocage silencieux que la page guide/checklist (voir CONTACT_KEY) :
-  // seulement une fois le quiz terminé, jamais avant, pas la peine de
-  // deviner si ce visiteur ira au bout.
-  useEffect(() => {
-    if (!finished || unlocked) return;
-    const remembered = readRememberedContact();
-    if (!remembered) return;
-    let cancelled = false;
-    Promise.resolve().then(() => { if (!cancelled) setAutoUnlocking(true); });
-    submitLead(magnet.slug, remembered.email, remembered.phone).then((res) => {
-      if (cancelled) return;
-      setAutoUnlocking(false);
-      if (!res.error) {
-        markUnlocked(magnet.slug);
-        setStoredUnlock(true);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [finished, unlocked, magnet.slug, submitLead]);
+  const finished = step >= teaser.questions.length;
 
   function selectAnswer(resultKey: string) {
     const next = [...answers, resultKey];
@@ -551,7 +419,7 @@ function QuizFlow({
     setStep((s) => s + 1);
   }
 
-  function computeResult(): QuizMagnet["outcomes"][number] {
+  function computeResult(magnet: QuizMagnet): QuizMagnet["outcomes"][number] {
     const counts: Record<string, number> = {};
     for (const key of answers) counts[key] = (counts[key] ?? 0) + 1;
     let bestKey = magnet.outcomes[0].key;
@@ -566,13 +434,13 @@ function QuizFlow({
   }
 
   if (!finished) {
-    const q = magnet.questions[step];
-    const progress = Math.round(((step + 1) / magnet.questions.length) * 100);
+    const q = teaser.questions[step];
+    const progress = Math.round(((step + 1) / teaser.questions.length) * 100);
     return (
       <div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
           <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
-            {t("Question")}{" "}{step + 1} / {magnet.questions.length}
+            {t("Question")}{" "}{step + 1} / {teaser.questions.length}
           </span>
         </div>
         <div style={{ height: 5, borderRadius: 3, background: "rgba(var(--ep-accent-rgb),0.12)", overflow: "hidden", marginBottom: 20 }}>
@@ -599,16 +467,7 @@ function QuizFlow({
     );
   }
 
-  const result = computeResult();
-
-  if (!unlocked) {
-    if (autoUnlocking) {
-      return (
-        <p style={{ fontSize: 13, color: "var(--ep-muted)", textAlign: "center", padding: "24px 0" }}>
-          {t("Déblocage en cours...")}
-        </p>
-      );
-    }
+  if (!full) {
     return (
       <div>
         <div
@@ -620,13 +479,15 @@ function QuizFlow({
           <Sparkles size={22} style={{ color: "var(--ep-accent)", marginBottom: 10 }} />
           <p style={{ fontSize: 15, fontWeight: 900, color: "var(--ep-ink)", margin: "0 0 6px" }}>{t("Ton résultat est prêt.")}</p>
           <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>
-            {t("Laisse ton email ou ton numéro pour le débloquer.")}
+            {t("Mets ton email pour le voir.")}
           </p>
         </div>
-        <CaptureForm slug={magnet.slug} submitLead={submitLead} onUnlocked={() => setStoredUnlock(true)} ctaLabel={t("Voir mon résultat")} />
+        <CaptureForm submit={submit} ctaLabel={t("Voir mon résultat")} />
       </div>
     );
   }
+
+  const result = computeResult(full);
 
   return (
     <div>
@@ -643,8 +504,7 @@ function QuizFlow({
         <p style={{ fontSize: 19, fontWeight: 900, color: "var(--ep-ink)", margin: "6px 0 10px" }}>{result.title}</p>
         <p style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.65)", lineHeight: 1.7, margin: 0 }}>{result.description}</p>
       </div>
-      <AppCta isLoggedIn={skipCapture} isCoach={isCoach} category={magnet.category} />
-      <RelatedMagnets items={relatedMagnets} />
+      <AppCta isLoggedIn={isLoggedIn} isCoach={isCoach} category={teaser.category} />
     </div>
   );
 }
@@ -652,170 +512,109 @@ function QuizFlow({
 // ── Composant principal ───────────────────────────────────────────────
 
 export default function LeadMagnetLanding({
-  magnet,
+  teaser,
   submitLead,
-  relatedMagnets = [],
+  openGuide,
 }: {
-  magnet: LeadMagnet;
-  submitLead: (slug: string, email: string, phone: string, origin?: LeadOriginInput | null, newsletterOptIn?: boolean) => Promise<{ error?: string }>;
-  relatedMagnets?: LeadMagnetSummary[];
+  teaser: GuideTeaser;
+  submitLead: (slug: string, email: string, phone: string, origin?: LeadOriginInput | null, newsletterOptIn?: boolean) => Promise<{ error?: string; magnet?: LeadMagnet }>;
+  openGuide: (slug: string, linkKey?: string | null) => Promise<{ magnet: LeadMagnet | null; isCoach: boolean }>;
 }) {
   const t = useT();
-  const Icon = getMagnetIcon(magnet.icon);
-  // Lu dès l'arrivée (pas seulement à l'envoi) : le lien suivi et le
-  // referrer sont gardés même si le visiteur passe d'abord par un autre guide.
-  useEffect(() => {
-    captureLeadOrigin();
-  }, []);
-  const submitLeadWithOrigin = useCallback(
-    (slug: string, email: string, phone: string, newsletterOptIn?: boolean) => submitLead(slug, email, phone, captureLeadOrigin(), newsletterOptIn),
-    [submitLead]
-  );
-  const [storedUnlock, setStoredUnlock] = useState(false);
+  const Icon = getMagnetIcon(teaser.icon);
+  const { slug } = teaser;
+  // null tant que ce guide précis n'a pas été ouvert par un email. Un compte
+  // connecté n'y change rien (règle du 23/12/2026).
+  const [full, setFull] = useState<LeadMagnet | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isCoach, setIsCoach] = useState(false);
-  const [authChecked, setAuthChecked] = useState(false);
-  const [autoUnlocking, setAutoUnlocking] = useState(false);
 
-  // Cette page est mise en cache (ISR, voir app/ressources/[slug]/page.tsx)
-  // et donc partagée entre visiteurs : le statut de connexion ne peut pas
-  // être décidé côté serveur sous peine de figer le compte du premier
-  // visiteur dans le HTML pré-rendu pour tout le monde. On le détermine ici,
-  // côté client, une fois la page hydratée (même compromis que pour la
-  // lecture localStorage juste en dessous : léger flash possible, jamais de
-  // contenu erroné affiché à un mauvais visiteur).
-  // Un membre déjà inscrit (client comme coach) n'a jamais besoin de
-  // laisser email/téléphone pour débloquer un contenu : ce formulaire n'a
-  // de sens que pour un lead qui ne l'est pas encore. Voir aussi le rôle
-  // pour le code CTA reels (Header) et le libellé du CTA final (AppCta),
-  // tous deux réservés/adaptés aux membres.
+  // Page en cache, partagée entre visiteurs : tout ce qui est personnel se
+  // décide ici, après l'affichage de l'aperçu.
   useEffect(() => {
     let cancelled = false;
-    const sb = createClientSupabase();
-    sb.auth.getUser().then(({ data: { user } }) => {
+    // Lu dès l'arrivée : le lien suivi et le referrer ne sont plus là après.
+    captureLeadOrigin();
+    const url = new URL(window.location.href);
+    const linkKey = url.searchParams.get("cle");
+    if (linkKey) {
+      // Retiré de la barre d'adresse : partager la page ne donne pas la clé.
+      url.searchParams.delete("cle");
+      window.history.replaceState(window.history.state, "", url);
+    }
+    createClientSupabase().auth.getUser().then(({ data: { user } }) => {
+      if (!cancelled) setIsLoggedIn(!!user);
+    }).catch(() => {});
+    openGuide(slug, linkKey).then((res) => {
       if (cancelled) return;
-      if (!user) {
-        setStoredUnlock(readUnlocked(magnet.slug));
-        setAuthChecked(true);
-        return;
-      }
-      setIsLoggedIn(true);
-      setAuthChecked(true);
-      sb.from("profiles").select("role").eq("id", user.id).single().then(({ data }) => {
-        if (!cancelled) setIsCoach((data as { role?: string } | null)?.role === "coach");
-      });
-    });
+      setIsCoach(res.isCoach);
+      if (res.magnet) setFull(res.magnet);
+    }).catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [magnet.slug]);
+  }, [slug, openGuide]);
 
-  // Débloque en silence un guide jamais vu si ce visiteur a déjà laissé son
-  // contact sur un autre guide (voir CONTACT_KEY) : `authChecked` attend que
-  // l'effet ci-dessus ait vraiment tranché membre/anonyme et lu le
-  // déblocage propre à CE slug, pour ne jamais soumettre inutilement pour
-  // quelqu'un déjà connecté ou déjà débloqué. `submitLead` reste appelé
-  // normalement (même ligne `leads` par guide qu'un déblocage manuel),
-  // seule l'interaction humaine disparaît.
-  useEffect(() => {
-    if (!authChecked || isLoggedIn || storedUnlock) return;
-    const remembered = readRememberedContact();
-    if (!remembered) return;
-    let cancelled = false;
-    Promise.resolve().then(() => { if (!cancelled) setAutoUnlocking(true); });
-    submitLeadWithOrigin(magnet.slug, remembered.email, remembered.phone).then((res) => {
-      if (cancelled) return;
-      setAutoUnlocking(false);
-      if (!res.error) {
-        markUnlocked(magnet.slug);
-        setStoredUnlock(true);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [authChecked, isLoggedIn, storedUnlock, magnet.slug, submitLeadWithOrigin]);
-
-  const unlocked = isLoggedIn || storedUnlock;
-  const preview = magnet.format === "checklist" ? checklistPreview(magnet.groups) : null;
-
-  if (magnet.format === "quiz") {
-    return (
-      <div className="page-transition" style={{ padding: "32px 20px 80px", maxWidth: 600, margin: "0 auto" }}>
-        <Header magnet={magnet} Icon={Icon} showKeyword={isCoach} />
-        <QuizFlow magnet={magnet} submitLead={submitLeadWithOrigin} skipCapture={isLoggedIn} isCoach={isCoach} relatedMagnets={relatedMagnets} />
-      </div>
-    );
-  }
+  const submit: Submit = async (email, newsletterOptIn) => {
+    const res = await submitLead(slug, email, "", captureLeadOrigin(), newsletterOptIn);
+    if (res.magnet) setFull(res.magnet);
+    return res;
+  };
 
   return (
     <div className="page-transition" style={{ padding: "32px 20px 80px", maxWidth: 600, margin: "0 auto" }}>
-      <Header magnet={magnet} Icon={Icon} showKeyword={isCoach} />
+      <Header magnet={teaser} Icon={Icon} keyword={isCoach ? full?.keyword : undefined} />
 
-      {unlocked ? (
+      {teaser.format === "quiz" ? (
+        <QuizFlow teaser={teaser} full={full?.format === "quiz" ? full : null} submit={submit} isLoggedIn={isLoggedIn} isCoach={isCoach} />
+      ) : full ? (
         <>
-          {magnet.format === "guide" ? <GuideContent magnet={magnet} /> : <ChecklistContent magnet={magnet} />}
-          <AppCta isLoggedIn={isLoggedIn} isCoach={isCoach} category={magnet.category} />
-          <RelatedMagnets items={relatedMagnets} />
+          {full.format === "guide" && <GuideContent magnet={full} />}
+          {full.format === "checklist" && <ChecklistContent magnet={full} />}
+          <AppCta isLoggedIn={isLoggedIn} isCoach={isCoach} category={teaser.category} />
         </>
-      ) : autoUnlocking ? (
-        // Contact déjà connu (voir CONTACT_KEY) : pas la peine de montrer le
-        // formulaire pour un aller-retour qui va se résoudre en un instant,
-        // juste un état d'attente bref plutôt qu'un flash visuel du
-        // formulaire suivi immédiatement de son remplacement.
-        <p style={{ fontSize: 13, color: "var(--ep-muted)", textAlign: "center", padding: "24px 0" }}>
-          {t("Déblocage en cours...")}
-        </p>
       ) : (
         <div>
-          {/* Introduction visible par tous (visiteur comme moteur de
-              recherche, même HTML, aucun contenu caché aux uns ou aux
-              autres) : sans elle, la page n'offrait qu'un titre et une
-              accroche, trop peu pour être indexée (SEO 2026-10-14). */}
-          {magnet.intro && (
-            <p style={{ fontSize: 14, color: "rgba(var(--ep-ink-rgb),0.7)", lineHeight: 1.7, margin: "0 0 20px" }}>{magnet.intro}</p>
+          {/* Introduction et première partie visibles par tous, visiteur comme
+              moteur de recherche : on sait ce qu'on va lire avant l'email. */}
+          {teaser.intro && (
+            <p style={{ fontSize: 14, color: "rgba(var(--ep-ink-rgb),0.7)", lineHeight: 1.7, margin: "0 0 20px" }}>{teaser.intro}</p>
           )}
-          {/* Aperçu (26/11) : la première partie se lit en entier avant
-              l'email. Quelqu'un à qui on a promis le guide en DM voyait
-              un mur de formulaire : 0 lead sur toutes les visites. */}
-          {magnet.format === "guide" && magnet.sections[0] && (
+          {teaser.format === "guide" && teaser.firstSection && (
             <div style={{ position: "relative" }}>
-              <GuideSection s={magnet.sections[0]} />
-              {magnet.sections.length > 1 && (
+              <GuideSection s={teaser.firstSection} />
+              {teaser.nextHeadings.length > 0 && (
                 <div aria-hidden style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 60, background: "linear-gradient(to bottom, transparent, var(--ep-bg, var(--ep-s1)))", pointerEvents: "none" }} />
               )}
             </div>
           )}
-          {preview && <ChecklistPreview items={preview.items} />}
+          {teaser.format === "checklist" && teaser.previewItems.length > 0 && <ChecklistPreview items={teaser.previewItems} />}
           <div
             style={{
               padding: "20px", borderRadius: 16, marginBottom: 20,
               background: "var(--ep-s3)", border: "1px solid rgba(var(--ep-line-rgb),0.25)",
             }}
           >
-            <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 10 }}>
-              {magnet.format === "guide" && magnet.sections.length > 1 ? `${t("La suite, gratuite")} : ${magnet.sections.length - 1} ${magnet.sections.length - 1 > 1 ? t("parties") : t("partie")}` : t("Ce que tu vas trouver dedans")}
+            <p style={{ fontSize: 13, fontWeight: 800, color: "var(--ep-ink)", margin: "0 0 10px" }}>
+              {t("La suite du guide")}
             </p>
-            {magnet.format === "guide" ? (
+            {teaser.format === "guide" && teaser.nextHeadings.length > 0 ? (
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                {magnet.sections.slice(1).map((s, i) => (
+                {teaser.nextHeadings.map((heading, i) => (
                   <p key={i} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--ep-muted)", margin: 0 }}>
-                    <Check size={13} style={{ color: "var(--ep-accent)", flexShrink: 0 }} /> {s.heading}
+                    <Check size={13} style={{ color: "var(--ep-accent)", flexShrink: 0 }} /> {heading}
                   </p>
                 ))}
               </div>
             ) : (
               <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.6, margin: 0 }}>
-                {preview && preview.remaining > 0
-                  ? <>{preview.remaining}{" "}{t(preview.remaining > 1 ? "autres points à cocher, un par un." : "autre point à cocher.")}</>
+                {teaser.format === "checklist" && teaser.remaining > 0
+                  ? <>{teaser.remaining}{" "}{t(teaser.remaining > 1 ? "autres points à cocher, un par un." : "autre point à cocher.")}</>
                   : t("La liste entière, à cocher point par point.")}
               </p>
             )}
           </div>
-          <CaptureForm slug={magnet.slug} submitLead={submitLeadWithOrigin} onUnlocked={() => setStoredUnlock(true)} ctaLabel={magnet.format === "guide" && magnet.sections.length > 1 ? t("Lire la suite gratuitement") : preview ? t("Voir toute la liste gratuitement") : t("Débloquer gratuitement")} />
-          {/* Maillage interne même avant déblocage : chaque guide mène à
-              d'autres guides du même thème (SEO 2026-10-14). */}
-          <RelatedMagnets items={relatedMagnets} />
+          <CaptureForm submit={submit} ctaLabel={t("Ouvrir ce guide")} />
         </div>
       )}
     </div>

@@ -403,7 +403,7 @@ export default async function HomePage() {
             <nav aria-label="Plus sur EP Coaching" style={{ marginTop: 10 }}>
               <Link href="/a-propos">À propos</Link>
               <Link href="/coach-sportif-annecy">Coach sportif à Annecy</Link>
-              <Link href="/ressources">Guides gratuits</Link>
+              <Link href="/diagnostic">Diagnostic gratuit</Link>
               <Link href="/outils">Calculateurs</Link>
               <Link href="/coachs">Les coachs</Link>
               <a href={SHOWCASE_URL} target="_blank" rel="noopener">Le site EP Coaching</a>

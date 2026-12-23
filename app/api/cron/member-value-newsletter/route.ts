@@ -1,9 +1,6 @@
-import { escapeHtml } from "@/lib/sanitize";
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase-admin";
 import { sendCoachCampaign, wrapBrandedEmail } from "@/lib/brevo-mailing";
 import { cronBearer } from "@/lib/cron-auth";
-import { isMemberFacingGuide } from "@/lib/resource-categories";
 
 // Newsletter quotidienne "valeur app" pour tous les membres EP Coaching
 // (demande explicite 2026-08-30 : "que le mailing des membres soit
@@ -20,8 +17,9 @@ import { isMemberFacingGuide } from "@/lib/resource-categories";
 // automatiser avec du contenu qui tourne.
 //
 // Angle du jour : rotation déterministe par jour de l'année (aucun état à
-// stocker) sur 7 jours : feature/leadmagnet en alternance, une relance
+// stocker) sur 7 jours : une fonction de l'appli par jour, une relance
 // coaching douce tous les 7 jours seulement (valeur d'abord, vente rare).
+// Aucun guide : être inscrit n'ouvre pas les lead magnets (23/12/2026).
 
 const APP_URL = "https://ep-coaching.vercel.app";
 const OWNER_ID = "845b826a-0e2f-4c44-8130-a8fe1e925351";
@@ -81,14 +79,6 @@ const FEATURES: FeatureSpot[] = [
     cta: "Suivre mes pas",
   },
   {
-    path: "/dashboard/client/ressources",
-    subject: "La réponse à ta question existe déjà",
-    eyebrow: "Les guides gratuits",
-    hook: "Plus de 1000 guides, checklists et quiz. Gratuits. Chacun répond à une vraie question.",
-    body: "Ce qui te bloque en ce moment, il y a de grandes chances qu'un guide le règle en 5 minutes. Tape ton problème, lis, applique. C'est tout.",
-    cta: "Trouver mon guide",
-  },
-  {
     path: "/dashboard/client/science",
     subject: "Arrête de croire tout ce que tu lis sur les réseaux",
     eyebrow: "La bibliothèque",
@@ -114,49 +104,12 @@ const FEATURES: FeatureSpot[] = [
   },
 ];
 
-interface LeadMagnetRow {
-  slug: string;
-  title: string;
-  hook: string;
-  category: string;
-}
-
-async function pickLeadMagnet(): Promise<LeadMagnetRow | null> {
-  const admin = createAdminClient();
-  // Jamais un guide écrit pour les coachs (Entrepreneuriat, « ton client »...) :
-  // le 10/12, « Ton client t'avoue qu'il prend des SARMs » est parti aux membres.
-  const { count } = await admin
-    .from("lead_magnets")
-    .select("*", { count: "exact", head: true })
-    .eq("published", true)
-    .neq("category", "Entrepreneuriat");
-  if (!count || count === 0) return null;
-
-  const batch = 20;
-  const offset = Math.floor(Math.random() * Math.max(1, count - batch));
-  const { data } = await admin
-    .from("lead_magnets")
-    .select("slug, title, hook, category")
-    .eq("published", true)
-    .neq("category", "Entrepreneuriat")
-    .order("keyword", { ascending: true })
-    .range(offset, offset + batch - 1);
-  return ((data as LeadMagnetRow[] | null) ?? []).find(isMemberFacingGuide) ?? null;
-}
-
 function featureEmailBody(f: FeatureSpot): string {
   return `<p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#E01E1E;">${f.eyebrow}</p>
 <h1 style="margin:0 0 16px;font-size:20px;font-weight:800;color:#ffffff;line-height:1.3;">${f.subject}</h1>
 <p style="margin:0 0 12px;">${f.hook}</p>
 <p style="margin:0 0 4px;color:rgba(245,237,237,0.75);">${f.body}</p>
 <div style="text-align:center;">${ctaButton(f.cta, `${APP_URL}${f.path}`)}</div>`;
-}
-
-function leadMagnetEmailBody(lm: LeadMagnetRow): string {
-  return `<p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#E01E1E;">${escapeHtml(lm.category)}</p>
-<h1 style="margin:0 0 16px;font-size:20px;font-weight:800;color:#ffffff;line-height:1.3;">${escapeHtml(lm.title)}</h1>
-<p style="margin:0 0 4px;color:rgba(245,237,237,0.75);">${escapeHtml(lm.hook)}</p>
-<div style="text-align:center;">${ctaButton("Lire le guide gratuit", `${APP_URL}/ressources/${encodeURIComponent(lm.slug)}`)}</div>`;
 }
 
 function coachingNudgeBody(): string {
@@ -185,16 +138,6 @@ export async function GET(req: Request) {
   if (slot === 6) {
     subject = "L'appli te donne les outils. Pas le plan.";
     bodyHtml = coachingNudgeBody();
-  } else if (slot % 2 === 0) {
-    const lm = await pickLeadMagnet();
-    if (!lm) {
-      const f = FEATURES[doy % FEATURES.length];
-      subject = f.subject;
-      bodyHtml = featureEmailBody(f);
-    } else {
-      subject = lm.title.replace(/^\d+\s*-\s*/, "");
-      bodyHtml = leadMagnetEmailBody(lm);
-    }
   } else {
     const f = FEATURES[doy % FEATURES.length];
     subject = f.subject;

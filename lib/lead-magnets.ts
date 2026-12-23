@@ -358,20 +358,6 @@ export async function getLeadMagnetSlugs(): Promise<string[]> {
   return all.map((m) => m.slug);
 }
 
-export interface LeadMagnetSearchParams {
-  query?: string;
-  category?: ResourceCategory;
-  subcategory?: string;
-  format?: LeadMagnetFormat;
-  limit?: number;
-  offset?: number;
-}
-
-export interface LeadMagnetSearchResult {
-  items: LeadMagnetSummary[];
-  total: number;
-}
-
 // Lead magnets ajoutés par CE coach lui-même (coach_id non NULL), distincts
 // du catalogue officiel (coach_id NULL, produit par la routine cloud IA) —
 // voir 20260902b_lead_magnets_coach_owned.sql. Liste courte et propre à un
@@ -405,13 +391,21 @@ export async function getCoachLeadMagnets(coachId: string): Promise<CoachLeadMag
   }
 }
 
-// Recherche/filtre côté serveur (utilisée par la palette de commande, voir
-// app/api/library-search/route.ts, qui n'affiche que slug+titre) : pas de
-// cache ici (dépend d'une saisie utilisateur arbitraire), la recherche plein
-// texte Postgres (colonne search_text, config 'french') est largement assez
-// rapide à l'échelle visée. SELECT_FIELDS_LIST (pas FULL) : appelée
-// potentiellement à chaque frappe, `content`/`sources` n'y sont jamais
-// affichés.
+export interface LeadMagnetSearchParams {
+  query?: string;
+  category?: ResourceCategory;
+  subcategory?: string;
+  format?: LeadMagnetFormat;
+  limit?: number;
+  offset?: number;
+}
+
+export interface LeadMagnetSearchResult {
+  items: LeadMagnetSummary[];
+  total: number;
+}
+
+// Recherche côté serveur, pour le connecteur du coach (lib/mcp-tools-daily.ts).
 export async function searchLeadMagnets(params: LeadMagnetSearchParams): Promise<LeadMagnetSearchResult> {
   try {
     const supabase = createAdminClient();

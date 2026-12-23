@@ -9,6 +9,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { sendBrevoEmail, addBrevoContactToList, NEWSLETTER_LIST_ID } from "@/utils/brevo";
 import { wrapBrandedEmail } from "@/lib/mailing-audience";
 import { getLeadMagnet } from "@/lib/lead-magnets";
+import { guideUrlWithKey } from "@/lib/guide-access";
 import { maybeSendLeadQualification } from "@/lib/lead-qualification";
 import { escapeHtml } from "@/lib/sanitize";
 import { pushFounder } from "@/lib/admin-notify";
@@ -117,7 +118,7 @@ export async function captureLead({
       // Titre injecté dans du HTML : échappé (un titre de lead magnet de
       // coach tiers est une saisie libre). Le sujet reste du texte brut.
       const safeTitle = escapeHtml(magnet.title);
-      const magnetUrl = `${appUrl}/ressources/${encodeURIComponent(slug)}`;
+      const magnetUrl = guideUrlWithKey(appUrl, slug);
       after(() => sendBrevoEmail({
         to: email,
         subject: `${magnet.title} : ton contenu EP Coaching`,

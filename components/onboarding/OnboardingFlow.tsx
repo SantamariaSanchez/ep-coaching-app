@@ -6,13 +6,12 @@ import ProfileSetupStep from "./ProfileSetupStep";
 import PersonalizationQuiz, { type Parcours } from "./PersonalizationQuiz";
 import { saveTrackingParcoursAction } from "@/app/actions/tracking";
 import OnboardingTour from "./OnboardingTour";
-import { completeOnboarding, getWelcomeGuide, saveMemberPreferences } from "@/app/onboarding/actions";
+import { completeOnboarding, saveMemberPreferences } from "@/app/onboarding/actions";
 import {
   derivePersonalization,
   type MemberPreferences,
   type PersonalizationProfile,
 } from "@/lib/personalization";
-import type { GuideRef } from "@/lib/reengagement";
 import { recommendPreset, type PresetRecommendation } from "@/lib/preset-programs";
 
 type Step = "profile" | "quiz" | "tour";
@@ -31,10 +30,6 @@ export default function OnboardingFlow({
   const [personalization, setPersonalization] = useState<PersonalizationProfile>(() =>
     derivePersonalization(null)
   );
-  // Chargé en tâche de fond pendant le quiz déjà terminé : le tour a
-  // plusieurs slides avant celui du guide, largement le temps que cette
-  // requête revienne. Reste null (slide simplement absente) si elle échoue.
-  const [guide, setGuide] = useState<GuideRef | null>(null);
   const [finishing, setFinishing] = useState(false);
   // Programme de départ conseillé d'après le quiz, proposé en un tap dans le
   // tour (voir StarterProgramSlide). null si la personne n'y a pas droit.
@@ -65,11 +60,6 @@ export default function OnboardingFlow({
       // Best-effort — si la sauvegarde échoue, l'utilisateur voit quand
       // même un tour personnalisé pour cette session (juste pas persisté).
     });
-    getWelcomeGuide(answers.primary_goal ?? null)
-      .then(setGuide)
-      .catch(() => {
-        // Best-effort — le tour reste utilisable sans slide guide.
-      });
     if (canInstallStarter) setStarter(recommendPreset(answers));
     setPersonalization(
       derivePersonalization({
@@ -98,7 +88,6 @@ export default function OnboardingFlow({
       coached={coached}
       checkinDayLabel={checkinDayLabel}
       personalization={personalization}
-      guide={guide}
       starter={starter}
       onSkip={goToApp}
       onFinish={goToApp}

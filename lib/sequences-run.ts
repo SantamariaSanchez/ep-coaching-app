@@ -1,3 +1,4 @@
+import { guideUrlWithKey } from "@/lib/guide-access";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { isNonGuideLead } from "@/lib/lead-followup";
 import { sendBrevoEmail, isBrevoContactSubscribed, NEWSLETTER_LIST_ID } from "@/utils/brevo";
@@ -109,7 +110,7 @@ export async function runSequences(now = Date.now()): Promise<SequenceRunResult>
       const mail = leadMail({
         step: step.key,
         guideTitle: titleOf.get(l.lead_magnet_slug) ?? "ton guide",
-        guideUrl: `${APP_URL}/ressources/${encodeURIComponent(l.lead_magnet_slug)}?src=email`,
+        guideUrl: guideUrlWithKey(APP_URL, l.lead_magnet_slug, "email"),
         appUrl: APP_URL,
         candidatureUrl: CANDIDATURE_URL,
       });

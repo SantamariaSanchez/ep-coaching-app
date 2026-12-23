@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { captureLead } from "@/lib/lead-capture";
+import { guideUrlWithKey } from "@/lib/guide-access";
 import { enforceRateLimit, clientIp, PRESETS } from "@/lib/rate-limit";
 
 // Capture d'un lead depuis le site vitrine (ep-site, statique sur GitHub
@@ -66,5 +67,5 @@ export async function POST(req: Request) {
   if (res.error) return NextResponse.json({ ok: false, error: res.error }, { status: 400, headers });
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
-  return NextResponse.json({ ok: true, url: `${appUrl}/ressources/${encodeURIComponent(slug)}` }, { headers });
+  return NextResponse.json({ ok: true, url: guideUrlWithKey(appUrl, slug) }, { headers });
 }

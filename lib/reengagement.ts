@@ -1,5 +1,4 @@
 import { wrapBrandedEmail } from "@/lib/mailing-audience";
-import type { PrimaryGoal } from "@/lib/personalization";
 import { FREE_TIER_DAYS, INACTIVITY_DELETE_DAYS } from "@/lib/free-tier";
 import { escapeHtml } from "@/lib/sanitize";
 
@@ -15,100 +14,18 @@ import { escapeHtml } from "@/lib/sanitize";
 // l'onboarding — donc jamais à ceux qui décrochent le premier jour, c'est-à-dire
 // exactement la population à récupérer.
 //
-// Principe de cette séquence : chaque message DONNE quelque chose d'utile
-// (un vrai guide de la bibliothèque, choisi selon l'objectif déclaré du membre)
-// avant de demander quoi que ce soit. On ne répète jamais deux fois le même
+// Principe de cette séquence : chaque message a son angle et mène à un écran
+// utile de l'appli. Aucun guide n'y est joint : être inscrit n'ouvre pas les
+// lead magnets (règle d'Emmanuel, 23/12/2026). On ne répète jamais deux fois le même
 // angle, et la séquence se termine proprement plutôt que de harceler.
 
 export const REENGAGEMENT_STEPS = 5;
-
-/** Catégories de la bibliothèque de lead magnets, pour le ciblage par objectif. */
-export type GuideCategory =
-  | "Entraînement"
-  | "Nutrition"
-  | "Récupération"
-  | "Psychologie"
-  | "Steps & activité quotidienne"
-  | "Général";
-
-export interface GuideRef {
-  slug: string;
-  title: string;
-  hook: string | null;
-}
 
 export interface ReengagementContext {
   firstName: string;
   /** Objectif 3 mois déclaré à l'intake, s'il existe. Jamais inventé. */
   goal: string | null;
-  guide: GuideRef | null;
   appUrl: string;
-}
-
-/**
- * Devine la catégorie de guide la plus pertinente à partir de l'objectif écrit
- * par le membre lui-même. Volontairement simple et lisible : mieux vaut un
- * ciblage grossier mais explicable qu'une heuristique opaque impossible à
- * corriger quand un membre reçoit un guide à côté de la plaque.
- */
-export function categoryForGoal(goal: string | null): GuideCategory {
-  const g = (goal ?? "").toLowerCase();
-  if (!g.trim()) return "Général";
-  if (/(muscle|masse|prendre du|volume|force|hypertroph|grossir)/.test(g)) return "Entraînement";
-  if (/(perdre|gras|sèche|seche|maigrir|poids|ventre|affiner)/.test(g)) return "Nutrition";
-  if (/(sommeil|dormir|fatigue|récup|recup|blessure|douleur)/.test(g)) return "Récupération";
-  if (/(motivation|discipline|régularité|regularite|tête|tete|stress|confiance|mental)/.test(g))
-    return "Psychologie";
-  if (/(marche|pas |bouger|sédentaire|sedentaire|actif|activité|activite)/.test(g))
-    return "Steps & activité quotidienne";
-  return "Général";
-}
-
-/**
- * Équivalent de categoryForGoal() mais à partir de la réponse structurée
- * (primary_goal) du quiz d'onboarding, pas du texte libre de l'intake —
- * utilisé pour offrir un premier guide dès la fin du quiz, avant même
- * qu'un client_intake existe.
- */
-export function categoryForPrimaryGoal(goal: PrimaryGoal | null): GuideCategory {
-  switch (goal) {
-    case "perte_poids":
-      return "Nutrition";
-    case "prise_muscle":
-    case "performance":
-      return "Entraînement";
-    case "sante_bien_etre":
-      return "Psychologie";
-    case "remise_en_forme":
-      return "Steps & activité quotidienne";
-    default:
-      return "Général";
-  }
-}
-
-/**
- * Choix déterministe d'un guide dans la liste candidate : le même membre à la
- * même étape reçoit toujours le même guide (donc un renvoi n'envoie pas un
- * contenu différent), mais deux étapes successives en donnent deux différents.
- */
-export function pickGuide(candidates: GuideRef[], clientId: string, step: number): GuideRef | null {
-  if (candidates.length === 0) return null;
-  let hash = step * 31;
-  for (const char of clientId) hash = (hash * 33 + char.charCodeAt(0)) % 100000;
-  return candidates[hash % candidates.length];
-}
-
-function guideBlock(guide: GuideRef | null, appUrl: string): string {
-  if (!guide) return "";
-  return `
-    <div style="background:#1f0101;border:1px solid rgba(137,4,4,0.35);border-radius:12px;padding:16px;margin:0 0 20px;">
-      <p style="margin:0 0 6px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(245,237,237,0.45);">Pour toi, à lire en 5 minutes</p>
-      <p style="margin:0 0 8px;font-size:16px;font-weight:700;color:#ffffff;">${escapeHtml(guide.title)}</p>
-      ${guide.hook ? `<p style="margin:0 0 14px;font-size:14px;line-height:1.5;color:rgba(245,237,237,0.65);">${escapeHtml(guide.hook)}</p>` : ""}
-      <a href="${appUrl}/ressources/${encodeURIComponent(guide.slug)}" style="background:#E01E1E;color:#ffffff;padding:11px 22px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;font-size:14px;">
-        Lire le guide
-      </a>
-    </div>`;
 }
 
 function ctaBlock(appUrl: string, label: string, path: string): string {
@@ -133,8 +50,8 @@ export interface ReengagementMessage {
  * l'appli fait réellement.
  */
 export function buildMessage(step: number, ctx: ReengagementContext): ReengagementMessage {
-  const { firstName, goal, guide, appUrl } = ctx;
-  // Prénom, objectif et guide viennent de saisies libres : échappés avant
+  const { firstName, goal, appUrl } = ctx;
+  // Prénom et objectif viennent de saisies libres : échappés avant
   // d'entrer dans le HTML de l'email.
   const hi = firstName ? `Salut ${escapeHtml(firstName)}` : "Salut";
   const goalLine = goal?.trim()
@@ -152,7 +69,6 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
           <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi}</h2>
           <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Tu as créé ton compte, et je ne t'ai pas encore montré grand-chose. Je répare ça tout de suite, sans rien te demander en retour.</p>
           ${goalLine}
-          ${guideBlock(guide, appUrl)}
           <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Quand tu veux passer à ton propre suivi : ton espace calcule tes besoins, garde tes séances et suit ta progression. C'est gratuit pendant ${FREE_TIER_DAYS} jours.</p>
           ${ctaBlock(appUrl, "Ouvrir mon espace", "/dashboard/client")}
         `),
@@ -163,14 +79,11 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
         subject: "Ce qui bloque presque tout le monde au début",
         pushTitle: "Le vrai blocage du début",
         pushBody: "Ce n'est pas la motivation. Explication en 5 min.",
-        // Le catalogue de guides n'est pas ouvert aux membres gratuits dans
-        // l'appli (lib/free-tier.ts) : la notification mène au guide offert.
-        pushUrl: guide ? `/ressources/${encodeURIComponent(guide.slug)}` : "/dashboard/client",
+        pushUrl: "/dashboard/client/bilan",
         html: wrapBrandedEmail(`
           <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi}</h2>
           <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Au début, la plupart des gens qui décrochent ont un seul souci : ils savent pas si ce qu'ils font marche. Du coup, ils arrêtent.</p>
           <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">C'est exactement le trou que ton espace remplit : un chiffre de départ, puis une comparaison honnête semaine après semaine.</p>
-          ${guideBlock(guide, appUrl)}
           ${ctaBlock(appUrl, "Poser mon point de départ", "/dashboard/client/bilan")}
         `),
       };
@@ -187,11 +100,9 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
           <ul style="margin:0 0 16px;padding-left:18px;font-size:15px;line-height:1.8;color:rgba(245,237,237,0.75);">
             <li>Un calcul de tes besoins caloriques et protéiques, adapté à ton objectif</li>
             <li>Un suivi de séances qui garde tes charges et te montre si tu progresses</li>
-            <li>Des guides choisis selon ton objectif, que je t'envoie au fil des semaines</li>
             <li>Un bilan hebdo qui te dit où tu en es, sans te juger</li>
           </ul>
           <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Tout ça est déjà actif sur ton compte, gratuitement pendant tes ${FREE_TIER_DAYS} premiers jours. Et si tu veux qu'un coach ajuste tout ça pour toi, tu peux réserver un appel depuis ton espace.</p>
-          ${guideBlock(guide, appUrl)}
           ${ctaBlock(appUrl, "Voir mon espace", "/dashboard/client")}
         `),
       };
@@ -206,7 +117,6 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
           <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi}</h2>
           <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Tu as créé ton compte, et depuis, plus de nouvelles. Je le prends pas mal, mais j'aimerais comprendre, parce que si quelque chose ne va pas dans l'appli je préfère le corriger.</p>
           <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Réponds juste à cet email en un mot si tu veux : trop compliqué, pas le temps, pas ce que j'attendais, autre chose. Ça prend dix secondes et ça m'aide énormément.</p>
-          ${guideBlock(guide, appUrl)}
           ${ctaBlock(appUrl, "M'écrire dans l'appli", "/dashboard/client/messages")}
         `),
       };
@@ -220,8 +130,7 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
         html: wrapBrandedEmail(`
           <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi}</h2>
           <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">C'est mon dernier message de relance, je ne vais pas t'écrire toutes les semaines pour rien. Ton compte reste ouvert pour l'instant : un compte laissé ${INACTIVITY_DELETE_DAYS} jours sans aucune connexion est supprimé, et tu es prévenu avant. Pour garder tes données, il suffit de te reconnecter une fois.</p>
-          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Je te laisse avec un dernier truc utile, même si tu ne remets jamais les pieds dans l'appli :</p>
-          ${guideBlock(guide, appUrl)}
+          ${ctaBlock(appUrl, "Garder mon compte", "/dashboard/client")}
           <p style="margin:0;font-size:14px;line-height:1.6;color:rgba(245,237,237,0.55);">Bon courage pour la suite, sincèrement.</p>
         `),
       };

@@ -37,11 +37,9 @@ export default async function CoachRessourcesPage() {
     <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
       <h1 className="sr-only">{t("Ressources")}</h1>
 
-      {/* Les guides/checklists/quiz publics de /ressources, aussi accessibles
-          depuis le dashboard : utile au coach pour se rappeler ce qui existe
-          déjà, le recommander à un client, et retrouver le code CTA reels
-          d'un lead magnet précis (isCoach=true, voir LeadMagnetsExplorer). */}
-      <LeadMagnetsExplorer magnets={leadMagnets} isCoach />
+      {/* Seule liste des guides de toute l'appli : le coach y retrouve le
+          numéro d'un guide et copie son lien pour l'envoyer. */}
+      <LeadMagnetsExplorer magnets={leadMagnets} />
 
       {!isPlatformOwner && <CoachLeadMagnetManager ownMagnets={ownLeadMagnets} />}
 

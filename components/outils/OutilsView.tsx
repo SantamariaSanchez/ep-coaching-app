@@ -74,10 +74,10 @@ export default function OutilsView() {
     <div className="page-transition" style={{ padding: "32px 20px 100px", maxWidth: 520, margin: "0 auto" }}>
       <div style={{ marginBottom: 24 }}>
         <Link
-          href="/ressources"
+          href="/"
           className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors mb-4"
         >
-          <ArrowLeft size={11} />{" "}{t("Ressources")}
+          <ArrowLeft size={11} />{" "}{t("Accueil")}
         </Link>
         <h1 className="text-3xl font-black uppercase tracking-tight">{t("Outils gratuits")}</h1>
         <p className="mt-2 text-sm text-(--ep-muted)">

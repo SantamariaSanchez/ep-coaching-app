@@ -285,13 +285,6 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
     body: "<p>Salut {{contact.PRENOM}},</p><p>Un nouvel article, basé sur une vraie étude scientifique récente, vient d'être ajouté dans l'onglet Science. Résumé en français, sans jargon inutile.</p><p>Si le sujet te concerne directement, ça vaut clairement les cinq minutes de lecture.</p>",
   },
   {
-    key: "contenu-04",
-    category: "contenu",
-    name: "Nouvelle ressource / guide gratuit",
-    subject: "Un nouveau guide gratuit est disponible",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Un nouveau guide gratuit vient d'être ajouté dans l'onglet Ressources. Direct, concret, sans blabla, comme d'habitude.</p><p>Télécharge-le, garde-le sous la main, il peut te servir de référence rapide au quotidien.</p>",
-  },
-  {
     key: "contenu-05",
     category: "contenu",
     name: "Module de formation complété (félicitations)",

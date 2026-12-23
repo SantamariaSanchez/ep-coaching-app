@@ -32,7 +32,7 @@ export default async function ReussitesPage() {
   return (
     <div className="page-transition" style={{ padding: "32px 20px 100px", maxWidth: 640, margin: "0 auto" }}>
       <div style={{ marginBottom: 24 }}>
-        <BackButton fallbackHref="/ressources" label="Retour" siteLabel="Retour au site" icon="arrow" className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors mb-4" />
+        <BackButton fallbackHref="/" label="Retour" siteLabel="Retour au site" icon="arrow" className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors mb-4" />
         <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           EP Coaching
         </p>

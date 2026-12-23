@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canBrowseLeadMagnetLibrary, FREE_TIER_DAYS, freeTierStatus, freeTierUrgencyLabel } from "../free-tier";
+import { FREE_TIER_DAYS, freeTierStatus, freeTierUrgencyLabel } from "../free-tier";
 
 const now = new Date("2026-11-14T12:00:00Z");
 const startedDaysAgo = (d: number) => new Date(now.getTime() - d * 86_400_000).toISOString();
@@ -33,9 +33,4 @@ test("freeTierUrgencyLabel", () => {
   assert.equal(at(FREE_TIER_DAYS - 1), "Plus que 1 jour d'accès gratuit");
   assert.equal(at(FREE_TIER_DAYS + 3), "Ton accès gratuit est terminé");
   assert.equal(freeTierUrgencyLabel(freeTierStatus(null, "membre_gratuit", now)), null);
-});
-
-test("canBrowseLeadMagnetLibrary", () => {
-  assert.equal(canBrowseLeadMagnetLibrary("membre_gratuit"), false);
-  assert.equal(canBrowseLeadMagnetLibrary("client_accompagne"), true);
 });

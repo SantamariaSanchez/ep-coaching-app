@@ -4,7 +4,6 @@ import { getAllFoods } from "@/utils/nutrition";
 import { getExerciseLibrary } from "@/utils/exercise-library";
 import { getGymsWithReviews } from "@/utils/gyms";
 import { getScienceArticles } from "@/utils/science";
-import { searchLeadMagnets } from "@/lib/lead-magnets";
 import { RECIPES } from "@/lib/recipes-data";
 import { getCommunityRecipes } from "@/utils/community-recipes";
 import { cleanText, LIMITS } from "@/lib/sanitize";
@@ -17,14 +16,12 @@ import { fuzzyMatch } from "@/lib/fuzzy-search";
 // 4 premières lectures passent déjà par unstable_cache (item 1/4), donc
 // filtrer ici ne recharge rien : c'est la même donnée déjà en mémoire, juste
 // servie à travers un seul point d'entrée au lieu d'ouvrir plusieurs pages
-// différentes. Les ressources (2026-09-08, ~600+ lignes) passent par une
-// vraie recherche full-text côté base plutôt qu'un chargement complet en
-// mémoire comme les 4 autres — même fonction que la recherche déjà en place
-// sur /ressources (LeadMagnetsExplorer), juste appelée d'un endroit de plus.
+// différentes. Les guides (lead magnets) n'y sont pas : ils s'ouvrent par
+// leur lien et un email, jamais depuis l'appli (23/12/2026).
 export interface LibrarySearchResult {
   key: string;
   label: string;
-  category: "Aliment" | "Exercice" | "Salle" | "Science" | "Ressource" | "Recette";
+  category: "Aliment" | "Exercice" | "Salle" | "Science" | "Recette";
 }
 
 export async function GET(req: Request) {
@@ -42,12 +39,11 @@ export async function GET(req: Request) {
   const q = cleanText(searchParams.get("q"), LIMITS.searchQuery)?.toLowerCase().trim();
   if (!q || q.length < 2) return NextResponse.json({ results: [] });
 
-  const [foods, exercises, gyms, articles, leadMagnets, communityRecipes] = await Promise.all([
+  const [foods, exercises, gyms, articles, communityRecipes] = await Promise.all([
     getAllFoods(),
     getExerciseLibrary(),
     getGymsWithReviews(),
     getScienceArticles(),
-    searchLeadMagnets({ query: q, limit: 5 }),
     getCommunityRecipes(),
   ]);
   // Recettes (item 38 étendu, 2026-09-18) : RECIPES (bibliothèque figée,
@@ -82,7 +78,6 @@ export async function GET(req: Request) {
       .filter((a) => fuzzyMatch(a.title_fr ?? a.title, q))
       .slice(0, 5)
       .map((a) => ({ key: `sci-${a.id}`, label: a.title_fr ?? a.title, category: "Science" as const })),
-    ...leadMagnets.items.map((m) => ({ key: `lm-${m.slug}`, label: m.title, category: "Ressource" as const })),
     ...recipes
       .filter((r) => fuzzyMatch(r.name, q))
       .slice(0, 5)

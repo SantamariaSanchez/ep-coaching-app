@@ -13,7 +13,7 @@ import { getPublicVictories } from "@/utils/community";
 
 export const dynamic = "force-dynamic";
 
-const TITLE = "Liens EP Coaching : appli, guides gratuits et coaching";
+const TITLE = "Liens EP Coaching : appli, diagnostic et coaching";
 const DESCRIPTION = "Tous les liens EP Coaching d'Emmanuel Santamaria Sanchéz au même endroit : l'appli gratuite, les guides d'entraînement et de nutrition, le coaching.";
 
 export const metadata: Metadata = {
@@ -57,10 +57,10 @@ const LINKS: BioLink[] = [
     desc: "Le coach, ses spécialités",
   },
   {
-    href: "/ressources",
+    href: "/diagnostic",
     icon: BookOpen,
-    title: "Ressources gratuites",
-    desc: "Guides et fiches sans inscription",
+    title: "Trouver ce qui te bloque",
+    desc: "6 questions, et le guide qui va avec",
   },
 ];
 

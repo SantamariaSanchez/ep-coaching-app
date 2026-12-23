@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getLeadMagnet, getLeadMagnetSlugs, getAllLeadMagnets } from "@/lib/lead-magnets";
+import { getLeadMagnet, getLeadMagnetSlugs } from "@/lib/lead-magnets";
 import LeadMagnetLanding from "@/components/ressources/LeadMagnetLanding";
-import { submitLead } from "../actions";
+import { openGuide, submitLead } from "../actions";
+import { toTeaser } from "@/lib/guide-access";
 import { SANTAMARIA_SOCIALS } from "@/lib/brand-links";
 import { FOUNDER, FOUNDER_REF, SITE_URL, breadcrumbNode } from "@/lib/seo-entity";
 
@@ -64,20 +65,6 @@ export default async function LeadMagnetPage({
   const magnet = await getLeadMagnet(slug);
   if (!magnet) notFound();
 
-  // "Continue ta lecture" (2026-09-17) : rien jusqu'ici n'invitait à
-  // consulter un autre guide après celui-ci, alors qu'à l'échelle de ~700+
-  // lead magnets c'est justement le lead qui en consulte plusieurs qui est
-  // le plus qualifié à convertir (voir aussi le déblocage automatique du
-  // contact déjà connu, LeadMagnetLanding.tsx). Même sous-catégorie
-  // d'abord pour rester vraiment pertinent, puis le reste de la catégorie
-  // pour compléter jusqu'à 3 suggestions.
-  const sameCategory = (await getAllLeadMagnets()).filter(
-    (m) => m.category === magnet.category && m.slug !== slug
-  );
-  const sameSubcategory = sameCategory.filter((m) => m.subcategory === magnet.subcategory);
-  const restOfCategory = sameCategory.filter((m) => m.subcategory !== magnet.subcategory);
-  const relatedMagnets = [...sameSubcategory, ...restOfCategory].slice(0, 3);
-
   // Titre/accroche/catégorie sont déjà affichés sans capture (voir Header
   // dans LeadMagnetLanding, rendu hors du bloc `unlocked`) : reprendre
   // exactement ces mêmes champs ici n'expose rien de plus à un robot qu'à un
@@ -106,7 +93,6 @@ export default async function LeadMagnetPage({
         url: pageUrl,
         mainEntityOfPage: pageUrl,
         image: `${APP_URL}/og-image.jpg`,
-        isAccessibleForFree: true,
         ...(magnet.publishedAt ? { datePublished: magnet.publishedAt } : {}),
         ...(magnet.updatedAt ?? magnet.publishedAt ? { dateModified: magnet.updatedAt ?? magnet.publishedAt } : {}),
         author,
@@ -114,7 +100,6 @@ export default async function LeadMagnetPage({
       },
       breadcrumbNode([
         { name: "Accueil", path: "/" },
-        { name: "Ressources gratuites", path: "/ressources" },
         { name: magnet.title, path: `/ressources/${slug}` },
       ]),
     ],
@@ -131,7 +116,9 @@ export default async function LeadMagnetPage({
         // valide pour tout lecteur JSON-LD, mais ne ferme plus rien.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <LeadMagnetLanding magnet={magnet} submitLead={submitLead} relatedMagnets={relatedMagnets} />
+      {/* Seul l'aperçu part dans la page : le texte entier est renvoyé par
+          submitLead, une fois l'email laissé pour CE guide. */}
+      <LeadMagnetLanding teaser={toTeaser(magnet)} submitLead={submitLead} openGuide={openGuide} />
     </>
   );
 }

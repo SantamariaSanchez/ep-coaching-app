@@ -97,22 +97,6 @@ export function freeTierStatus(
   };
 }
 
-/**
- * Fonctionnalités coupées pour un membre gratuit (indépendamment de l'échéance).
- * La bibliothèque de lead magnets en fait partie : demande explicite du
- * 2026-09-08, "les lead magnets en tant que membre gratuit on ne peut pas y
- * accéder sur l'appli, seulement quand moi je les envoie par Insta". Les liens
- * directs (/ressources/[slug]) restent volontairement ouverts : c'est par eux
- * que passe l'acquisition, et c'est ce que Santamaria partage lui-même.
- */
-export const FREE_TIER_BLOCKED = {
-  leadMagnetLibrary: true,
-} as const;
-
-export function canBrowseLeadMagnetLibrary(accessType: AccessType): boolean {
-  return accessType !== "membre_gratuit";
-}
-
 /** Message d'échéance affiché au membre, calibré selon ce qu'il lui reste. */
 export function freeTierUrgencyLabel(status: FreeTierStatus): string | null {
   if (!status.applies) return null;

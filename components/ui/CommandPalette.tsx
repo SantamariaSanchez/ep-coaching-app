@@ -20,7 +20,7 @@ interface ClientResult {
 interface LibraryResult {
   key: string;
   label: string;
-  category: "Aliment" | "Exercice" | "Salle" | "Science" | "Ressource" | "Recette";
+  category: "Aliment" | "Exercice" | "Salle" | "Science" | "Recette";
 }
 
 interface Result {
@@ -33,9 +33,7 @@ interface Result {
 // Item 38 : où renvoyer chaque type de contenu trouvé par /api/library-search
 // — mêmes chemins que la nav (voir DashboardNav), pas de page dédiée par
 // résultat individuel pour la plupart des bibliothèques (elles ont leur
-// propre recherche interne une fois sur place). Les ressources font
-// exception : /ressources/[slug] existe et se laisse deep-linker
-// directement, pas de raison de renvoyer vers une liste à re-filtrer.
+// propre recherche interne une fois sur place).
 function libraryHref(result: LibraryResult, isCoach: boolean): string {
   const base = isCoach ? "/dashboard/coach" : "/dashboard/client";
   switch (result.category) {
@@ -46,8 +44,6 @@ function libraryHref(result: LibraryResult, isCoach: boolean): string {
       return isCoach ? "/dashboard/coach/moi/nutrition" : "/dashboard/client/nutrition";
     case "Science":
       return `${base}/science/recherche`;
-    case "Ressource":
-      return `/ressources/${result.key.replace(/^lm-/, "")}`;
     // Les recettes n'ont pas de page dédiée par id (voir components/recipes/
     // RecipesClient.tsx) : ?q= pré-remplit sa propre barre de recherche
     // interne, qui filtre par nom exact et ouvre directement la fiche.
