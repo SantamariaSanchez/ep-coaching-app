@@ -50,9 +50,17 @@ test("reel : le renvoi vers un médecin passe dans la légende, pas à l'oral", 
 test("signature IA : trop de phrases en « Et » ou « Donc » est refusé", () => {
   const ours = "Tu regardes ton téléphone le soir dans ton lit. Et là tu vois une story de ta copine. Et en fait elle est à la mer. Donc tu te dis que ta vie est nulle. ".repeat(3);
   assert.match(connectorRefusal("reel", ours)!, /75 %/);
-  const real = "Tu regardes ton téléphone le soir dans ton lit, et là tu vois une story de ta copine. Elle est à la mer. Toi tu te dis que ta vie est nulle, alors que t'as passé une bonne journée. ".repeat(3);
+  const real = "Tu regardes ton téléphone le soir dans ton lit, et là tu vois une story de ta copine. Elle est à la mer. Toi tu trouves ta vie nulle, alors que t'as passé une bonne journée. ".repeat(3);
   assert.equal(connectorRefusal("reel", real), null);
   assert.equal(connectorStartShare("Et oui. Elle rentre chez elle."), 0.5);
   assert.match(connectorRefusal("reel", real + "Bon, donc oui, donc non, donc peut-être, donc voilà.")!, /4 « donc »/);
   assert.equal(connectorRefusal("youtube", ours), null);
+});
+
+test("le moule d'ouverture et « tu te dis » sont refusés dans un reel", () => {
+  const body = " Le petit rond ouvert en haut avec un trait dedans, celui de ton ordi et de la machine à café. ".repeat(4);
+  assert.match(connectorRefusal("reel", "Ce bouton cache deux chiffres, et t'appuies dessus tous les jours." + body)!, /deux morceaux/);
+  assert.match(connectorRefusal("reel", "Ce bouton cache deux chiffres." + body + "Là tu te dis que c'est rien.")!, /tu te dis/);
+  assert.equal(connectorRefusal("reel", "Ce bouton cache deux chiffres, tu les avais vus ?" + body), null);
+  assert.equal(connectorRefusal("youtube", "Ce bouton cache deux chiffres, et t'appuies dessus." + body), null);
 });

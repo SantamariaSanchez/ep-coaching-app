@@ -58,13 +58,26 @@ export function connectorStartShare(text: string): number {
   return starts.length ? starts.filter((w) => w === "et" || w === "donc").length / starts.length : 0;
 }
 
+/**
+ * 23/12, test à l'aveugle : un lecteur a reconnu 28 textes sur 28. Première
+ * cause mesurée ensuite : 47 % de nos reels s'ouvraient par « X, et Y », contre
+ * 3 % sur 188 vraies vidéos, et 17 sur 96 disaient « tu te dis », contre 2 sur 188.
+ */
+function openingMould(content: string): string | null {
+  const text = content.replace(/’/g, "'").trim();
+  const first = text.split(/(?<=[.!?…])\s|\n/)[0] ?? "";
+  if (/, et |et pourtant|, alors que /i.test(first)) return "Refusé : la première phrase est en deux morceaux (« …, et … », « …, alors que … »). La moitié de nos reels s'ouvraient comme ça, 3 % des vrais. Mets un point après le titre, puis enchaîne par un fait, une question ou un détail. Rien n'a été enregistré.";
+  if (/(?<!\p{L})(?:tu te dis|tu t'es dit)(?!\p{L})/iu.test(text)) return "Refusé : « tu te dis », notre tic le plus visible (17 reels sur 96, 2 vraies vidéos sur 188). Mets la pensée directement entre guillemets, ou montre ce qu'elle fait. Rien n'a été enregistré.";
+  return null;
+}
+
 export function connectorRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
   if (platform !== "reel" || !content || words(content).length < 60) return null;
   const share = connectorStartShare(content);
   if (share > CONNECTOR_START_MAX) return `Refusé : ${Math.round(share * 100)} % des phrases commencent par « Et » ou « Donc », contre 12 % dans les vraies vidéos. Commence par la personne, l'objet, l'action ou une question. Rien n'a été enregistré.`;
   const donc = words(content).filter((w) => w === "donc").length;
   if (donc > DONC_MAX) return `Refusé : ${donc} « donc », maximum ${DONC_MAX}. La plupart des vraies vidéos n'en ont aucun. Rien n'a été enregistré.`;
-  return null;
+  return openingMould(content);
 }
 
 // 23/12, Emmanuel : « mec c'est Insta ». Aucun créateur ne finit un reel par
