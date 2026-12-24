@@ -81,3 +81,7 @@ Le style des références du 24/12/2026. `detourer.py` découpe la personne sur 
 ## `film/` : le montage écrit à la main
 
 Pour un reel où tout le dessin est créé pour lui (reel 1, 24/12/2026). Une page dessine l'instant demandé : vidéo, objets 3D, mots. Mode d'emploi en tête de `film/rendu.cjs`. Les mots de `BLOCS` doivent suivre la transcription dans l'ordre : au moindre mot différent, le rendu s'arrête. `anneau` demande en plus `f/cut/` (la personne détourée, en webp).
+
+## `pub/` : une pub Instagram sans voix
+
+Style envoyé le 24/12/2026 : le logo ne quitte pas le centre, le monde autour change à chaque temps, puis les vrais écrans de l'appli, puis la signature. `logo.json` est le tracé exact du logo, prêt pour la 3D. Tous les textes viennent de la page d'accueil du site : on n'en invente aucun, et on vérifie qu'ils y sont encore avant de refaire la pub (durée gratuite, bouton). `musique.py` fabrique la bande son à 120 battements par minute, calée sur `ORDRE` dans `film.js`.
