@@ -743,7 +743,7 @@ export function PromptLibrary({ canvas }: { canvas: BusinessCanvas | null }) {
         <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(var(--ep-ok-rgb),0.06)", border: "1px solid rgba(var(--ep-ok-rgb),0.2)", borderRadius: 10, padding: "10px 12px", marginBottom: 14 }}>
           <Sparkles size={13} style={{ color: "var(--ep-ok)", flexShrink: 0 }} />
           <p style={{ margin: 0, fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.5 }}>
-            {tr("Ces prompts sont personnalisés avec ton Business Model Canvas : le contexte sur ton activité est automatiquement ajouté quand tu cliques Copier.")}
+            {tr("Ton modèle économique est ajouté tout seul quand tu copies un prompt.")}
           </p>
         </div>
       ) : (
@@ -752,9 +752,9 @@ export function PromptLibrary({ canvas }: { canvas: BusinessCanvas | null }) {
           <p style={{ margin: 0, fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5, flex: 1 }}>
             {tr("Remplis ton")}{" "}
             <Link href="/dashboard/coach/business" style={{ color: "var(--ep-accent)", fontWeight: 600, textDecoration: "underline" }}>
-              {tr("Business Model Canvas")}
+              {tr("modèle économique")}
             </Link>{" "}
-            {tr("(au moins ta clientèle cible et ta proposition de valeur) pour que ces prompts se personnalisent automatiquement à ta situation au lieu de rester génériques.")}
+            {tr("et ces prompts parleront de ton activité.")}
           </p>
         </div>
       )}

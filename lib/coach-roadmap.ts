@@ -36,7 +36,7 @@ export const ROADMAP_HORIZON_INFO: Record<RoadmapHorizon, RoadmapHorizonInfo> = 
     prompt: "Qu'est-ce qui doit tourner sans toi à 100 % dessus en permanence ?",
     placeholder: "Ex : des process écrits, peut-être un premier recrutement, une marque reconnue sur ta niche...",
     examples: [
-      "Un ou plusieurs process délégables ou automatisés",
+      "Une tâche que je ne fais plus moi-même",
       "Une spécialisation claire, reconnue sur le marché",
       "Un premier recrutement si le volume le justifie",
     ],

@@ -6,11 +6,9 @@ import { enforceRateLimit, PRESETS } from "@/lib/rate-limit";
 import { revalidatePath } from "next/cache";
 import { todayInParis } from "@/lib/dates";
 
-// Pilotage business du coach (non-négociables quotidiens + objectifs
-// mensuels) — voir lib/business-non-negotiables.ts pour le contexte et les
-// migrations 20260922_business_non_negotiables.sql pour le schéma.
+// Les gestes du jour du coach (page Stratégie). Voir lib/business-habits.ts.
 
-const PATH = "/dashboard/coach/business/pilotage";
+const PATH = "/dashboard/coach/business";
 
 function parseNonNegativeInt(value: number | null | undefined, label: string): { ok: true; value: number | null } | { ok: false; error: string } {
   if (value === null || value === undefined) return { ok: true, value: null };
@@ -36,8 +34,8 @@ export async function upsertNonNegotiablesDay(input: {
   if (limited) return { error: "Trop d'enregistrements d'un coup, réessaie dans un instant." };
 
   const logDate = input.logDate || todayInParis();
-  // Jamais une date future — les non-négociables se logguent pour un jour vécu, pas à l'avance.
-  if (logDate > todayInParis()) return { error: "Impossible de logger un jour qui n'est pas encore arrivé." };
+  // Jamais une date future : on note un jour vécu.
+  if (logDate > todayInParis()) return { error: "Ce jour n'est pas encore arrivé." };
 
   const patch: Record<string, string | number | boolean | null> = {
     coach_id: guard.userId,
@@ -50,7 +48,7 @@ export async function upsertNonNegotiablesDay(input: {
     ["mindfulnessMinutes", "mindfulness_minutes", "Minutes de pleine conscience"],
     ["contentMinutes", "content_minutes", "Minutes de création"],
     ["contentPosts", "content_posts", "Posts publiés"],
-    ["outreachConversations", "outreach_conversations", "Conversations outreach"],
+    ["outreachConversations", "outreach_conversations", "Conversations"],
   ] as const) {
     if (input[key] === undefined) continue;
     const parsed = parseNonNegativeInt(input[key] as number | null, label);
@@ -66,27 +64,6 @@ export async function upsertNonNegotiablesDay(input: {
   const { error } = await admin
     .from("business_non_negotiables_log")
     .upsert(patch, { onConflict: "coach_id,log_date" });
-  if (error) return { error: error.message };
-
-  revalidatePath(PATH);
-  return { success: true };
-}
-
-export async function saveMonthlyObjectives(objectives: string[]): Promise<{ error?: string; success?: boolean }> {
-  const guard = await requireCoach();
-  if (!guard.ok) return { error: guard.error };
-
-  const cleaned = objectives.map((o) => o.trim()).filter(Boolean).slice(0, 5);
-  if (cleaned.some((o) => o.length > 300)) return { error: "Un objectif est trop long (300 caractères max)." };
-
-  const monthStart = todayInParis().slice(0, 7) + "-01";
-  const admin = createAdminClient();
-  const { error } = await admin
-    .from("business_monthly_objectives")
-    .upsert(
-      { coach_id: guard.userId, month_start: monthStart, objectives: cleaned, updated_at: new Date().toISOString() },
-      { onConflict: "coach_id,month_start" }
-    );
   if (error) return { error: error.message };
 
   revalidatePath(PATH);

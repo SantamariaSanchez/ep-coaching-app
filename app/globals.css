@@ -3342,3 +3342,26 @@ input.ep-title-input.ep-title-input { margin-top: 20px; font-size: 25px !importa
 .ep-fin-import .ep-tick[aria-pressed="true"] { background: var(--ep-accent); border-color: var(--ep-accent); color: var(--ep-on-accent); }
 .ep-fin-import .ep-group-row[data-off] { opacity: 0.55; }
 .ep-fin-import .ep-group-row + .ep-group-row::before { left: 68px; }
+
+/* Stratégie du coach (24/12/2026). */
+.ep-habit > button { flex-shrink: 0; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 99px; background: var(--ep-field); color: var(--ep-strong); cursor: pointer; transition: scale 0.22s var(--ep-ease-out), background-color 0.18s, color 0.18s; }
+.ep-habit > button + button { margin-left: -6px; }
+.ep-habit > button:active { scale: 0.88; }
+.ep-habit > button:disabled { opacity: 0.35; }
+.ep-habit[data-on] > button[data-add] { background: var(--ep-accent); color: var(--ep-on-accent); }
+.ep-habit.ep-group-row + .ep-habit.ep-group-row::before, .ep-biz-goal.ep-group-row + .ep-biz-goal.ep-group-row::before, .ep-biz-list .ep-group-row + .ep-group-row::before { left: 16px; }
+.ep-biz-goal .ep-group-text { gap: 8px; }
+.ep-biz-goal .ep-group-side b { font-weight: 540; color: var(--ep-strong); }
+.ep-biz-goal[data-done] .ep-group-side b { color: var(--ep-muted); }
+.ep-biz-list .ep-group-row { align-items: flex-start; }
+.ep-biz-list .ep-group-text { min-height: 40px; justify-content: center; padding: 0; border: 0; background: none; font: inherit; text-align: left; color: inherit; cursor: pointer; }
+.ep-biz-list .ep-group-text small { margin-top: 6px; padding-bottom: 6px; line-height: 1.45; }
+.ep-biz-list .ep-tick[aria-pressed="true"] { background: var(--ep-accent); border-color: var(--ep-accent); color: var(--ep-on-accent); }
+.ep-biz-steps { background: var(--ep-field); }
+.ep-biz-steps .ep-check-row[aria-pressed="true"] strong { color: var(--ep-muted); text-decoration: line-through; }
+.ep-biz-steps .ep-check-row:not([aria-pressed="true"]) i { background: rgba(var(--ep-ink-rgb), 0.1); }
+.ep-amount > input:only-child { flex: 1; width: 100%; text-align: center; }
+.ep-sec-head > .ep-flame { margin: -10px -4px -10px 0; align-self: center; }
+.ep-biz-add { display: flex; align-items: center; gap: 10px; }
+.ep-biz-add .ep-input { flex: 1; min-width: 0; }
+.ep-biz-add .ep-round-btn:disabled { opacity: 0.4; }

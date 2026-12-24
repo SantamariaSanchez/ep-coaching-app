@@ -396,7 +396,7 @@ const COACH_SEGMENTS: Partial<Record<ModuleKey, string[]>> = {
   science: SCIENCE_SEGMENTS,
   contenu: ["studio", "masterclass"],
   lives: ["live"],
-  business: ["business/pilotage", "business/ads", "admin/ventes"],
+  business: ["business", "business/ads", "admin/ventes"],
 };
 
 export function hiddenSegments(setup: AppSetup | null, space: "client" | "coach"): Set<string> {
