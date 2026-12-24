@@ -14,7 +14,7 @@ import { todayInParis } from "@/lib/dates";
 import type { Lead, LeadStatus } from "@/utils/leads";
 import { leadTimeline, type LeadEvent, type TimelineItem } from "@/lib/lead-timeline";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
-import { followUpMessage, isDueForFollowUp, isNonGuideLead, mailtoLink } from "@/lib/lead-followup";
+import { firstMessage, followUpMessage, isDueForFirstMessage, isDueForFollowUp, isNonGuideLead, mailtoLink } from "@/lib/lead-followup";
 import { trackedAuditUrl } from "@/lib/source-links";
 
 // Pipeline de suivi manuel des leads (20260909b/c) : avant, cet écran
@@ -196,9 +196,17 @@ function LeadRow({
             {lead.email && status === lead.status && isDueForFollowUp(lead, new Date()) && (
               <a
                 href={mailtoLink(lead.email, followUpMessage({ coachName, guideTitle: isNonGuideLead(lead.lead_magnet_slug) ? null : magnetTitle, bookingUrl: trackedAuditUrl("mail") }))}
-                className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-orange)/15 text-(--ep-orange) border border-(--ep-orange)/35"
+                className="inline-flex min-h-[36px] items-center gap-1.5 text-[13px] font-semibold px-3.5 rounded-full bg-(--ep-accent) text-(--ep-on-accent)"
               >
-                <Mail size={10} />{" "}{t("Relancer")}
+                <Mail size={14} />{" "}{t("Relancer")}
+              </a>
+            )}
+            {lead.email && status === lead.status && isDueForFirstMessage(lead, new Date()) && (
+              <a
+                href={mailtoLink(lead.email, firstMessage({ coachName, guideTitle: isNonGuideLead(lead.lead_magnet_slug) ? null : magnetTitle }))}
+                className="inline-flex min-h-[36px] items-center gap-1.5 text-[13px] font-semibold px-3.5 rounded-full bg-(--ep-accent) text-(--ep-on-accent)"
+              >
+                <Mail size={14} />{" "}{t("Lui écrire")}
               </a>
             )}
             {lead.phone && (

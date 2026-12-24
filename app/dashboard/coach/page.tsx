@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ChevronRight, Clapperboard, ClipboardList, Megaphone, MessageCircle, PhoneCall, Users, type LucideIcon } from "lucide-react";
+import { ChevronRight, Clapperboard, ClipboardList, Mail, Megaphone, MessageCircle, PhoneCall, Users, type LucideIcon } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getUser, getProfile, getClients, getAllMessageableMembers } from "@/utils/auth";
 import { getPendingReplies } from "@/utils/checkins";
@@ -11,6 +11,8 @@ import { isOn } from "@/lib/app-setup";
 import { getHomeQuickData } from "@/lib/tracking-home-server";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { todayInParis, parisDateOf } from "@/lib/dates";
+import { addDaysToDate } from "@/lib/weekly-review-helpers";
+import { leadsToWrite } from "@/lib/lead-followup";
 import { auditWhen } from "@/lib/prequal-inbox";
 import { homePaths, selfHomeDay } from "@/lib/home-paths";
 import { getLocale, getT } from "@/lib/i18n-server";
@@ -28,6 +30,7 @@ import { upsertCoachDailyLog } from "@/app/dashboard/coach/moi/bilan/actions";
 // mêmes cartes que ses clientes. Ensuite ce qui attend une réponse, puis le
 // business. Les chiffres et la liste complète vivent dans l'onglet Clients.
 
+type LeadToWrite = { status: string | null; email: string | null; created_at: string; status_updated_at: string | null; lead_magnet_slug: string | null };
 type Row = { key: string; href: string; icon: LucideIcon; label: string; sub?: string | null; side?: string };
 
 export default async function CoachDashboard() {
@@ -59,7 +62,7 @@ export default async function CoachDashboard() {
   const owner = !!profile?.is_platform_owner;
   const supabase = await createServerSupabase();
   const appSetupP = getAppSetup(user.id);
-  const [t, locale, appSetup, rawDay, quick, streak, unread, pendingReplies, prequalOpen, audits, businessLoop] = await Promise.all([
+  const [t, locale, appSetup, rawDay, quick, streak, unread, pendingReplies, prequalOpen, audits, leadsWaiting, businessLoop] = await Promise.all([
     getT(),
     getLocale(),
     appSetupP,
@@ -90,6 +93,14 @@ export default async function CoachDashboard() {
           .order("starts_at")
           .then((r) => ((r.data ?? []) as { starts_at: string; name: string | null }[]).filter((a) => parisDateOf(a.starts_at) === todayStr), () => [])
       : Promise.resolve([] as { starts_at: string; name: string | null }[]),
+    owner
+      ? createAdminClient()
+          .from("leads")
+          .select("status, email, created_at, status_updated_at, lead_magnet_slug")
+          .gte("created_at", `${addDaysToDate(todayStr, -90)}T00:00:00Z`)
+          .limit(1000)
+          .then((r) => leadsToWrite((r.data ?? []) as LeadToWrite[], new Date()).length, () => 0)
+      : Promise.resolve(0),
     owner ? loadBusinessLoop(user.id).catch(() => null) : Promise.resolve(null),
   ]);
 
@@ -114,6 +125,9 @@ export default async function CoachDashboard() {
     })),
     ...(prequalOpen > 0
       ? [{ key: "prequal", href: "/dashboard/coach/admin/leads#candidatures", icon: Megaphone, label: `${prequalOpen} ${prequalOpen > 1 ? t("candidatures à rappeler") : t("candidature à rappeler")}` }]
+      : []),
+    ...(leadsWaiting > 0
+      ? [{ key: "leads", href: "/dashboard/coach/admin/leads#leads-liste", icon: Mail, label: `${leadsWaiting} ${leadsWaiting > 1 ? t("personnes à qui écrire") : t("personne à qui écrire")}`, sub: t("Le message est prêt") }]
       : []),
     ...talks.slice(0, 3).map((m) => ({
       key: m.id, href: `/dashboard/coach/messages/${m.conversation_id}`, icon: MessageCircle,

@@ -79,6 +79,33 @@ export function followUpMessage(opts: { coachName?: string | null; guideTitle?: 
 }
 
 /**
+ * Premier contact à la main : une personne arrivée depuis moins de deux semaines
+ * et jamais contactée. Tant qu'il y a peu de leads, chaque réponse apprend ce
+ * qu'elle veut vraiment, mieux qu'un écran de plus. Un audit réservé a déjà son
+ * rendez-vous, une newsletter n'a rien demandé.
+ */
+export function isDueForFirstMessage(l: FollowUpLead & { lead_magnet_slug: string | null; email?: string | null }, now: Date): boolean {
+  if ((l.status ?? "nouveau") !== "nouveau" || !l.email) return false;
+  if (l.lead_magnet_slug === NEWSLETTER_LEAD_SLUG || l.lead_magnet_slug === AUDIT_LEAD_SLUG) return false;
+  return inFollowUpWindow(l.created_at, now, 0);
+}
+
+/** Message de premier contact : une seule question, aucune offre. Le coach le relit et l'envoie. */
+export function firstMessage(opts: { coachName?: string | null; guideTitle?: string | null }): { subject: string; body: string } {
+  const who = (opts.coachName ?? "").trim().split(" ")[0];
+  const guide = (opts.guideTitle ?? "").trim();
+  return {
+    subject: guide ? `Ton guide « ${guide} »` : "Bienvenue",
+    body: `Salut, c'est ${who || "l'équipe"} d'EP Coaching.\n\n${guide ? `J'ai vu que tu avais pris le guide « ${guide} ».` : "J'ai vu que tu venais de t'inscrire."} Qu'est-ce qui te bloque le plus en ce moment ?\n\nRéponds directement à ce mail, c'est moi qui lis.`,
+  };
+}
+
+/** Combien de personnes attendent un message aujourd'hui (accueil du coach). */
+export function leadsToWrite<L extends FollowUpLead & { lead_magnet_slug: string | null; email?: string | null }>(leads: L[], now: Date): L[] {
+  return leads.filter((l) => isDueForFirstMessage(l, now) || isDueForFollowUp(l, now));
+}
+
+/**
  * Rappel du matin au fondateur (passage quotidien de l'assistant coach) :
  * null s'il n'y a personne à relancer, pour ne jamais envoyer de rappel vide.
  */

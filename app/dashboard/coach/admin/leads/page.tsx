@@ -377,6 +377,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
         )}
       </section>
 
+      <span id="leads-liste" className="block scroll-mt-24" aria-hidden />
       <LeadsPipeline
         leads={leads}
         eventsByLead={eventsByLead}

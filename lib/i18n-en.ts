@@ -6435,4 +6435,7 @@ export const EN: Record<string, string> = {
   "Rappels activés sur cet appareil.": "Reminders are on for this device.",
   "Tes rappels ne sonneront pas sur cet appareil": "Your reminders won't ring on this device",
   "Un tap pour recevoir chaque bloc à l'heure.": "One tap to get every block on time.",
+  "personnes à qui écrire": "people to write to",
+  "personne à qui écrire": "person to write to",
+  "Le message est prêt": "The message is ready",
 };
