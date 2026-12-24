@@ -23,7 +23,6 @@ import { MUTABLE_CATEGORIES, type NotificationCategory, type NotificationPrefere
 import { getNewsletterSubscriptionStatus, getMarketingEmailsEnabled } from "@/app/actions/newsletter";
 import { getUserSettingsAction } from "@/app/actions/user-settings";
 import { getMemberPreferences } from "@/utils/member-preferences";
-import { isOuraConfigured } from "@/lib/oura";
 import { appVersion } from "@/lib/app-version";
 
 export default async function ClientParametresPage() {
@@ -37,7 +36,7 @@ export default async function ClientParametresPage() {
 
   const supabase = await createServerSupabase();
   const admin = createAdminClient();
-  const [{ data: pushSub }, { data: notifRow }, newsletterSubscribed, memberPreferences, settings, { data: tokens }, { data: oura }] = await Promise.all([
+  const [{ data: pushSub }, { data: notifRow }, newsletterSubscribed, memberPreferences, settings, { data: tokens }] = await Promise.all([
     supabase
       .from("push_subscriptions")
       .select("id, quiet_hours_start, quiet_hours_end")
@@ -53,7 +52,6 @@ export default async function ClientParametresPage() {
     getMemberPreferences(user.id),
     getUserSettingsAction(),
     admin.from("api_tokens").select("id, name, created_at, last_used_at").eq("owner_id", user.id).order("created_at", { ascending: false }),
-    admin.from("oura_connections").select("client_id").eq("client_id", user.id).maybeSingle(),
   ]);
   const notifPrefs = (notifRow?.notification_preferences as NotificationPreferences | null) ?? {};
   const mutedCategories = MUTABLE_CATEGORIES.filter((c) => notifPrefs[c] === true) as NotificationCategory[];
@@ -104,7 +102,7 @@ export default async function ClientParametresPage() {
           node: (
             <>
               <ClaudeConnect tokens={(tokens ?? []) as { id: string; name: string; created_at: string; last_used_at: string | null }[]} />
-              <ConnectionsCard ouraConnected={!!oura} ouraConfigured={isOuraConfigured()} ouraHref="/dashboard/client/tracking" />
+              <ConnectionsCard href="/dashboard/client/applis" />
             </>
           ),
         },

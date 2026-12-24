@@ -4,8 +4,7 @@ import { getUser, getProfile } from "@/utils/auth";
 import { getAppSetup } from "@/lib/app-setup-server";
 import { defaultAnswers } from "@/lib/app-setup-defaults";
 import { getClientIntake } from "@/utils/client-intake";
-import AppSetupWizard from "@/components/setup/AppSetupWizard";
-import BackLink from "@/components/ui/BackLink";
+import AppSetupList from "@/components/setup/AppSetupList";
 import BrandingCard from "@/components/coach/BrandingCard";
 import { getCoachTier } from "@/lib/coach-tier";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -29,16 +28,12 @@ export default async function CoachAppSetupPage() {
   const brand = (brandRow.data ?? {}) as { brand_name?: string | null; brand_color?: string | null; brand_logo_url?: string | null };
   const initial = defaultAnswers(setup, { role: "coach", isWoman: intake?.gender === "Femme" });
   return (
-    <div className="page-transition" style={{ maxWidth: 560, margin: "0 auto", padding: "28px 16px 90px" }}>
-      <BackLink fallback="/dashboard/coach/plus" />
+    <div className="page-transition ep-page-medium ep-stack px-4 py-4">
       <h1 className="sr-only">{t("Mon appli")}</h1>
-      <p style={{ fontSize: 13.5, color: "var(--ep-muted)", margin: "0 0 18px", lineHeight: 1.6 }}>
-        {t("Ta façon de travailler, tes objectifs et tes plateformes : l'appli s'adapte et évolue avec toi. Tu peux changer à tout moment.")}
-      </p>
       {!profile.is_platform_owner && (
         <BrandingCard premium={tier === "premium"} initial={{ name: brand.brand_name ?? null, color: brand.brand_color ?? null, logoUrl: brand.brand_logo_url ?? null }} />
       )}
-      <AppSetupWizard role="coach" initialAnswers={initial} doneHref="/dashboard/coach" />
+      <AppSetupList role="coach" initialAnswers={initial} />
     </div>
   );
 }

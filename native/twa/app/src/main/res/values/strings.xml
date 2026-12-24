@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">EP Coaching</string>
+    <string name="r_noter">Noter un repas</string>
+    <string name="r_bilan">Bilan du jour</string>
+    <string name="r_agenda">Mon agenda</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://ep-coaching.vercel.app\"}}]</string>
+</resources>

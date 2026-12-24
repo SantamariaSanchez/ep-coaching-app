@@ -1,56 +1,44 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
-import { ListChecks, MessageCircleQuestion } from "lucide-react";
+import { MessageCircle, Phone, Quote } from "lucide-react";
+import { useT } from "@/components/i18n/I18nProvider";
 import type { SalesCall } from "@/lib/sales-calls";
+import { SALES_CALL_LIBRARY } from "@/lib/sales-call-library";
+import CopyLine from "@/components/ui/CopyLine";
 import SalesCallsTable from "@/components/coach/SalesCallsTable";
-import SalesCallScripts from "@/components/coach/SalesCallScripts";
+import SettingBoard, { type SettingLead } from "@/components/coach/SettingBoard";
 
-// Deux natures de contenu bien distinctes (retour direct 2026-09-18) :
-// "Suivi" reste le tableau existant (un appel = une ligne), "Questions
-// de closing" est la nouvelle bibliothèque de contenu, jamais mélangés
-// dans le même bloc.
-type Tab = "suivi" | "closing";
+// Vendre en trois temps : écrire (Setting), appeler (Appels), conclure
+// (Closing). Une icône chacun, dans l'ordre où ça se passe.
+const TABS = [["setting", "Setting", MessageCircle], ["appels", "Appels", Phone], ["closing", "Closing", Quote]] as const;
+type Tab = (typeof TABS)[number][0];
+const CLOSING = SALES_CALL_LIBRARY.filter((c) => !c.id.startsWith("dm"));
+const short = (label: string) => label.replace(/\s*\(.*\)$/, "");
 
-export default function SalesCallTabs({ calls }: { calls: SalesCall[] }) {
+export default function SalesCallTabs({ calls, leads }: { calls: SalesCall[]; leads: SettingLead[] }) {
   const t = useT();
-  const [tab, setTab] = useState<Tab>("suivi");
+  const [tab, setTab] = useState<Tab>(leads.length > 0 ? "setting" : "appels");
+  const [cat, setCat] = useState(CLOSING[0]?.id);
+  const current = CLOSING.find((c) => c.id === cat) ?? CLOSING[0];
 
   return (
-    <div>
-      <div style={{ display: "flex", gap: 6, marginBottom: 16 }}>
-        {(
-          [
-            { id: "suivi", label: t("Mes appels"), icon: ListChecks },
-            { id: "closing", label: t("Closing"), icon: MessageCircleQuestion },
-          ] as const
-        ).map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setTab(id)}
-            style={{
-              display: "flex", alignItems: "center", gap: 5,
-              padding: "6px 12px", borderRadius: 999,
-              fontSize: 11, fontWeight: 600,
-              border: tab === id ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
-              background: tab === id ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-shade-rgb),0.25)",
-              color: tab === id ? "var(--ep-ink)" : "var(--ep-muted)",
-              cursor: "pointer",
-            }}
-          >
-            <Icon size={12} /> {label}
-          </button>
+    <>
+      <div className="ep-seg" role="tablist">
+        {TABS.map(([id, label, Icon]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} aria-label={t(label)} title={t(label)} onClick={() => setTab(id)}><Icon size={20} aria-hidden /></button>
         ))}
       </div>
-
-      <div hidden={tab !== "suivi"}>
-        <SalesCallsTable calls={calls} />
-      </div>
-      <div hidden={tab !== "closing"}>
-        <SalesCallScripts />
-      </div>
-    </div>
+      <div hidden={tab !== "setting"}><SettingBoard leads={leads} /></div>
+      <div hidden={tab !== "appels"}><SalesCallsTable calls={calls} /></div>
+      {tab === "closing" && (
+        <div className="ep-stack">
+          <div className="ep-chips">
+            {CLOSING.map((c) => <button key={c.id} type="button" className="ep-chip" aria-pressed={c.id === current.id} onClick={() => setCat(c.id)}>{t(short(c.label))}</button>)}
+          </div>
+          <div className="ep-copylines">{current.questions.map((q) => <CopyLine key={q.text} text={q.text} note={q.note} />)}</div>
+        </div>
+      )}
+    </>
   );
 }

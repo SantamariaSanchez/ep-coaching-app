@@ -10,7 +10,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { todayInParis, isWithinBilanBackfillWindow } from "@/lib/dates";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getStepsSyncStatus, type StepsSyncStatus } from "@/utils/steps";
-import { hashStepsToken, isMissingTable, MAX_STEPS, newStepsToken, tokenHint, upsertStepTotal } from "@/lib/steps-sync";
+import { hashStepsToken, isMissingTable, isWellFormedStepsToken, MAX_STEPS, newStepsToken, tokenHint, upsertStepTotal } from "@/lib/steps-sync";
 import { after } from "next/server";
 
 // Les pas sont suivis côté client (/dashboard/client/steps) comme côté coach
@@ -229,6 +229,26 @@ export async function createStepsSyncToken(): Promise<{ error?: string; token?: 
     console.error("createStepsSyncToken error:", e);
     return { error: "Erreur inattendue." };
   }
+}
+
+/**
+ * Relie l'appli Android : la clé est née sur le téléphone, on n'en garde que
+ * l'empreinte. Toujours après un toucher sur « Relier », jamais tout seul.
+ */
+export async function linkPhone(token: string): Promise<{ error?: string }> {
+  const guard = await requireAuth();
+  if (!guard.ok) return { error: guard.error };
+  if (!isWellFormedStepsToken(token)) return { error: "Relance la connexion depuis l'appli." };
+  if (!(await checkRateLimit(`steps-token:${guard.userId}`, 10, 3600)).allowed) return { error: "Réessaie dans un moment." };
+  const { error } = await createAdminClient().from("step_sync_tokens").upsert(
+    { user_id: guard.userId, token_hash: hashStepsToken(token), token_hint: tokenHint(token), created_at: new Date().toISOString(), last_used_at: null, last_source: "android" },
+    { onConflict: "user_id" }
+  );
+  if (error) return { error: "Impossible de relier ce téléphone, réessaie." };
+  revalidateSteps();
+  revalidatePath("/dashboard/client/applis");
+  revalidatePath("/dashboard/coach/moi/applis");
+  return {};
 }
 
 /** Supprime la clé : le raccourci ou l'appli qui l'utilise est aussitôt refusé. */

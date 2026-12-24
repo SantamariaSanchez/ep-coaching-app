@@ -5,7 +5,6 @@ import { MeProvider } from "@/components/ui/MyAvatar";
 import Link from "next/link";
 import { hiddenSegments, isOn, type AppSetup, type Modules } from "@/lib/app-setup";
 import { cleanPositioning, isPositioningDone } from "@/lib/positioning";
-import AppSetupPrompt from "@/components/setup/AppSetupPrompt";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
@@ -1251,7 +1250,6 @@ export default function DashboardNav({
           </div>
         )}
 
-        {appSetup && !appSetup.completed && pathname === base && <AppSetupPrompt href={`${base}/mon-appli`} />}
         <SwipeNavigator enabled={!isDesktop && !onSessionPage} ctx={swipeCtx}>
           {children}
         </SwipeNavigator>

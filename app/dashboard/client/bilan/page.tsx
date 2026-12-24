@@ -151,13 +151,9 @@ export default async function ClientBilanPage({ searchParams }: { searchParams: 
             <div className="flex flex-col gap-3 pb-3">
           <TrackingLevelPicker
             level={tracking.level}
-            autoLevel={tracking.autoLevel}
             source={tracking.source}
-            reasons={tracking.reasons}
-            summary={describeTracking(tracking)}
             suggestion={tracking.suggestion}
             onPick={setTrackingLevelAction}
-            compact
           />
           <WearableToggle value={tracking.wearable} onSet={setWearableAction} />
             </div>

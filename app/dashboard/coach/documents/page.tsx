@@ -16,7 +16,7 @@ export default async function CoachDocumentsPage() {
   const files = await getCoachPersonalFiles(user.id);
 
   return (
-    <div className="px-4 py-4 max-w-3xl mx-auto pb-24 md:pb-8 page-transition">
+    <div className="ep-page-medium px-4 py-4">
       <CoachDocumentsSpace initialFiles={files} />
     </div>
   );

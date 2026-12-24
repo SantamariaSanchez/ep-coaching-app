@@ -1,5 +1,4 @@
 import { getT } from "@/lib/i18n-server";
-import BackButton from "@/components/ui/BackButton";
 import { redirect } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
 import { getCoachAdCampaigns } from "@/lib/ad-campaigns";
@@ -28,9 +27,8 @@ export default async function AdsTrackerPage() {
   const campaigns = await getCoachAdCampaigns(user.id);
 
   return (
-    <div className="px-4 py-4 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/business" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
-
+    <div className="ep-page-medium px-4 py-4">
+      <h1 className="sr-only">{t("Pub")}</h1>
       <AdsTracker initialCampaigns={campaigns} />
     </div>
   );

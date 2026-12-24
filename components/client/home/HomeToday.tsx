@@ -83,9 +83,7 @@ export async function TrainingHero({ day, coached, self = false }: { day: HomeDa
       <section data-compact className="ep-hero animate-fade-up stagger-1">
         <Pic name={sessionPic(s.dayLabel, s.muscleGroups)} size={88} bare className="ep-hero-pic" />
         <Link href={P.program} className="ep-hero-text">
-          <span className="ep-hero-kicker">
-            {s.state === "resume" ? t("Séance en cours") : s.time ? `${t("Ta séance à")} ${shortHour(s.time)}` : t("Ta séance")}
-          </span>
+          {(s.state === "resume" || s.time) && <span className="ep-hero-kicker">{s.state === "resume" ? t("En cours") : shortHour(s.time!)}</span>}
           <span className="ep-hero-title">{s.dayLabel}</span>
           <span className="ep-hero-meta">
             <span>{s.exercises} {s.exercises > 1 ? t("exercices") : t("exercice")}</span>

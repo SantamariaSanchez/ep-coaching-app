@@ -1,0 +1,13 @@
+<resources>
+    <color name="fond">#0D0000</color>
+    <color name="rose">#FBC4C4</color>
+    <style name="App" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/rose</item>
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+    <style name="App.Launch" parent="App">
+        <item name="android:windowDisablePreview">false</item>
+    </style>
+    <color name="ic_launcher_background">#0D0000</color>
+</resources>

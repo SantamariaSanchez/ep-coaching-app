@@ -121,6 +121,9 @@ export function simpleEquivalent(food: Pick<Food, "name" | "category">, grams: n
     const count = grams / g;
     if (count < 0.4 || count > 20) return null;
     const r = Math.round(count * 2) / 2;
+    // « Banane, ≈ 1 banane » ne dit rien : seul le nombre compte (24/12/2026).
+    const piece = normalize(one).split(" ")[0];
+    if (hasWord(n, piece) || hasWord(n, `${piece}s`)) return r === 1 ? null : `× ${fmtHalf(count)}`;
     return `≈ ${fmtHalf(count)} ${r > 1 ? many : one}`;
   }
   const fam = foodFamily(food);

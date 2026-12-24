@@ -1,0 +1,15 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { SETTING_STEPS, fillMessage, stepForStatus } from "../setting-playbook";
+
+test("prénom rempli ou retiré", () => {
+  assert.equal(fillMessage("[prénom] !", "Léa"), "Léa !");
+  assert.equal(fillMessage("[prénom] !", ""), "Salut !");
+  assert.equal(fillMessage("Coucou [prénom], ça va ?", null), "Coucou ça va ?");
+});
+
+test("une seule question par message, et l'étape suit le lead", () => {
+  for (const s of SETTING_STEPS) for (const m of s.messages) assert.ok((m.match(/\?/g) ?? []).length <= 1, m);
+  const ids = SETTING_STEPS.map((s) => s.id);
+  for (const st of [null, "nouveau", "contacte", "interesse", "etape_perso"]) assert.ok(ids.includes(stepForStatus(st)));
+});

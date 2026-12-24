@@ -19,6 +19,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ target: 
     bilan: `${me}/bilan`,
     agenda: `${me}/agenda`,
     nutrition: `${me}/nutrition`,
+    repas: `${me}/nutrition?noter=1`,
+    applis: `${me}/applis`,
     recherche: `${base}?recherche=1`,
     messages: `${base}/messages`,
   };

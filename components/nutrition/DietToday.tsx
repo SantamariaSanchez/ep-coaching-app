@@ -323,7 +323,7 @@ export default function DietToday({
         <section aria-label={t("Repas du moment")} data-compact className="ep-hero order-2 lg:order-none lg:col-start-1 lg:row-start-4">
           <Pic name={mealPic(focusMeal.slot === "snack" ? "collation" : focusMeal.label, focusMeal.time)} size={84} bare className="ep-hero-pic" />
           <div className="ep-hero-text">
-            <span className="ep-hero-kicker">{focus.when === "now" ? t("C'est l'heure") : focus.when === "next" ? t("Prochain repas") : t("Pas encore coché")}, {focusMeal.time}</span>
+            <span className="ep-hero-kicker">{focusMeal.time}</span>
             <h2 className="ep-hero-title ep-hero-meal">{focusMeal.label}</h2>
           </div>
           <ul className="ep-hero-list">

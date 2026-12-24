@@ -1,59 +1,47 @@
-import { getT } from "@/lib/i18n-server";
-import BackButton from "@/components/ui/BackButton";
 import { redirect } from "next/navigation";
+import { getT } from "@/lib/i18n-server";
 import { getUser, getProfile } from "@/utils/auth";
+import { getAllLeads, type Lead } from "@/utils/leads";
 import { getMySalesCalls } from "@/lib/sales-calls";
+import { isNextActionDue, isOpenLead } from "@/lib/lead-next-action";
+import { getLeadPipeline } from "@/lib/lead-pipeline-store";
+import { stageLabel } from "@/lib/lead-pipeline";
+import { todayInParis } from "@/lib/dates";
 import SalesCallTabs from "@/components/coach/SalesCallTabs";
+import type { SettingLead } from "@/components/coach/SettingBoard";
 
-function StatCard({ label, value, sub, color = "var(--ep-ink)" }: { label: string; value: string; sub?: string; color?: string }) {
-  return (
-    <div className="ep-card" style={{ padding: "10px 16px", display: "flex", flexDirection: "column", flexShrink: 0, minWidth: 120 }}>
-      <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
-        {label}
-      </span>
-      <span style={{ fontSize: 17, fontWeight: 600, color, margin: 0 }}>{value}</span>
-      {sub && <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>{sub}</span>}
-    </div>
-  );
-}
-
-// Tableau simple de suivi des appels de vente (TODO Notion #13, source
-// synthèse webinaire Matis Clouet) : appels bookés, show up, closing, CA.
-// Rempli manuellement après chaque appel, base du futur revenu par call et
-// LTV/CAC une fois assez de volume. Réservé aux coachs (leur propre
-// portefeuille, RLS sur coach_id = auth.uid()), pas au seul propriétaire de
-// plateforme, contrairement à /admin/leads qui est une donnée plateforme.
+// Setting, appels, closing. Les appels sont ceux du coach (RLS) ; les leads
+// sont une donnée de la plateforme : seul son propriétaire les voit.
 export default async function SalesCallsPage() {
   const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
-
   const profile = await getProfile(user.id);
   if (profile?.role !== "coach") redirect("/dashboard/client");
+  const owner = !!profile.is_platform_owner;
+  const [calls, leads, pipeline] = await Promise.all([getMySalesCalls(), owner ? getAllLeads() : Promise.resolve([] as Lead[]), getLeadPipeline(user.id)]);
 
-  const calls = await getMySalesCalls();
-
-  const known = calls.filter((c) => c.show_up !== null);
-  const shownUp = calls.filter((c) => c.show_up === true);
-  const closed = calls.filter((c) => c.closed === true);
-  const revenue = calls.reduce((sum, c) => sum + (c.revenue_amount ?? 0), 0);
-  const showUpRate = known.length > 0 ? Math.round((shownUp.length / known.length) * 100) : null;
-  const closingRate = shownUp.length > 0 ? Math.round((closed.length / shownUp.length) * 100) : null;
-  const revenuePerCall = calls.length > 0 ? Math.round(revenue / calls.length) : null;
+  const today = todayInParis();
+  const seen = new Set<string>();
+  const setting: SettingLead[] = leads
+    .filter((l) => {
+      const who = (l.email ?? l.phone ?? l.id).toLowerCase();
+      if (!isOpenLead(l) || seen.has(who)) return false;
+      seen.add(who);
+      return true;
+    })
+    .map((l) => {
+      const name = l.email?.split("@")[0] ?? l.phone ?? t("Sans nom");
+      const due = (l.status ?? "nouveau") === "nouveau" || isNextActionDue(l, today);
+      return { id: l.id, name, firstName: null, status: l.status ?? "nouveau", due, line: l.next_action?.trim() || t(stageLabel(pipeline, l.status)) };
+    })
+    .sort((a, b) => Number(b.due) - Number(a.due))
+    .slice(0, 30);
 
   return (
-    <div className="px-4 py-4 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/plus" label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
-
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 mb-5" style={{ WebkitOverflowScrolling: "touch" }}>
-        <StatCard label={t("Appels bookés")} value={String(calls.length)} />
-        <StatCard label={t("Show up")} value={showUpRate !== null ? `${showUpRate}%` : "···"} sub={`${shownUp.length}/${known.length}`} color="var(--ep-info)" />
-        <StatCard label={t("Closing")} value={closingRate !== null ? `${closingRate}%` : "···"} sub={`${closed.length}/${shownUp.length}`} color="var(--ep-ok)" />
-        <StatCard label={t("CA total")} value={`${revenue.toLocaleString("fr-FR")}€`} color="var(--ep-accent)" />
-        <StatCard label={t("CA / appel")} value={revenuePerCall !== null ? `${revenuePerCall}€` : "···"} />
-      </div>
-
-      <SalesCallTabs calls={calls} />
+    <div className="ep-page-medium ep-stack px-4 py-4">
+      <h1 className="sr-only">{t("Ventes")}</h1>
+      <SalesCallTabs calls={calls} leads={setting} />
     </div>
   );
 }

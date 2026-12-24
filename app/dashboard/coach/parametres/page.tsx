@@ -24,7 +24,6 @@ import MyPlatformSubscriptionCard from "@/components/coach/MyPlatformSubscriptio
 import LegalLinksCard from "@/components/settings/LegalLinksCard";
 import TwoFactorCard from "@/components/settings/TwoFactorCard";
 import ConnectionsCard from "@/components/settings/ConnectionsCard";
-import { isOuraConfigured } from "@/lib/oura";
 import LanguageDisplayCard from "@/components/settings/LanguageDisplayCard";
 import TrainingNutritionCard from "@/components/settings/TrainingNutritionCard";
 import DeviceAboutCard from "@/components/settings/DeviceAboutCard";
@@ -69,7 +68,7 @@ export default async function CoachParametresPage() {
   // Item 45 : lecture ciblée (pas dans PROFILE_FIELDS), même convention que
   // referral_code/trial_ends_at côté client — évite d'alourdir getProfile()
   // utilisé partout avec des colonnes que seule cette page consulte.
-  const [acceptingRow, waitlist, notifRow, ouraRow, newsletterSubscribed] = await Promise.all([
+  const [acceptingRow, waitlist, notifRow, newsletterSubscribed] = await Promise.all([
     createAdminClient()
       .from("profiles")
       .select("accepting_new_clients, specializations, directory_visible")
@@ -79,7 +78,6 @@ export default async function CoachParametresPage() {
     supabase.from("profiles").select("notification_preferences").eq("id", user.id).maybeSingle(),
     // Nouveau : carte "Connexions" — statut Oura visible depuis Paramètres,
     // pas seulement sur Moi > Sommeil.
-    createAdminClient().from("oura_connections").select("client_id").eq("client_id", user.id).maybeSingle(),
     getNewsletterSubscriptionStatus(),
   ]);
   const [settings, { data: tokens }] = await Promise.all([
@@ -167,7 +165,7 @@ export default async function CoachParametresPage() {
           node: (
             <>
               <ClaudeConnect tokens={(tokens ?? []) as { id: string; name: string; created_at: string; last_used_at: string | null }[]} />
-              <ConnectionsCard ouraConnected={!!ouraRow.data} ouraConfigured={isOuraConfigured()} ouraHref="/dashboard/coach/moi/tracking" />
+              <ConnectionsCard href="/dashboard/coach/moi/applis" />
             </>
           ),
         },

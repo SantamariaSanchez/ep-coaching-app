@@ -128,7 +128,7 @@ export default async function CoachMonBilanPage({ searchParams }: { searchParams
           <details className="rounded-xl border border-(--ep-line)/20 px-3">
             <summary className="cursor-pointer min-h-11 flex items-center text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted)">{t("Réglages")}</summary>
             <div className="flex flex-col gap-3 pb-3">
-          <TrackingLevelPicker level={tracking.level} autoLevel={tracking.autoLevel} source={tracking.source} reasons={tracking.reasons} summary={describeTracking(tracking)} suggestion={tracking.suggestion} onPick={setTrackingLevelAction} compact />
+          <TrackingLevelPicker level={tracking.level} source={tracking.source} suggestion={tracking.suggestion} onPick={setTrackingLevelAction} />
           <WearableToggle value={tracking.wearable} onSet={setWearableAction} />
             </div>
           </details>

@@ -25,6 +25,8 @@ export const SOURCES: Record<string, string> = {
   // Page d'accueil publique de l'appli : ses boutons d'audit passaient tout
   // droit sur Calendly (non comptés) ; ils passent par /s/app/audit.
   app: "app",
+  // Invitation envoyée depuis les contacts, dans l'appli Android.
+  ami: "ami",
 };
 
 /** Cible interne sûre (jamais un autre site), avec la source ajoutée ; null si la source est inconnue. */

@@ -1,0 +1,11 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="noter" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/r_noter">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.epcoaching.app" android:targetClass="com.epcoaching.app.Launcher" android:data="https://ep-coaching.vercel.app/go/repas" />
+    </shortcut>
+    <shortcut android:shortcutId="bilan" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/r_bilan">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.epcoaching.app" android:targetClass="com.epcoaching.app.Launcher" android:data="https://ep-coaching.vercel.app/go/bilan" />
+    </shortcut>
+    <shortcut android:shortcutId="agenda" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/r_agenda">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.epcoaching.app" android:targetClass="com.epcoaching.app.Launcher" android:data="https://ep-coaching.vercel.app/go/agenda" />
+    </shortcut>
+</shortcuts>

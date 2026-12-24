@@ -4,12 +4,11 @@ import { getUser, getProfile } from "@/utils/auth";
 import { getAppSetup } from "@/lib/app-setup-server";
 import { defaultAnswers } from "@/lib/app-setup-defaults";
 import { getClientIntake } from "@/utils/client-intake";
-import AppSetupWizard from "@/components/setup/AppSetupWizard";
+import AppSetupList from "@/components/setup/AppSetupList";
 import TrackingLevelPicker from "@/components/tracking/TrackingLevelPicker";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
 import { describeTracking } from "@/lib/tracking-profile";
 import { setTrackingLevelAction } from "@/app/actions/tracking";
-import BackLink from "@/components/ui/BackLink";
 
 export const dynamic = "force-dynamic";
 
@@ -29,16 +28,12 @@ export default async function ClientAppSetupPage() {
   const coachNiches = Array.isArray(coachSetup?.answers?.niches) ? (coachSetup.answers.niches as string[]) : [];
   const initial = defaultAnswers(setup, { role: "client", isWoman: intake?.gender === "Femme", coachNiches });
   return (
-    <div className="page-transition" style={{ maxWidth: 560, margin: "0 auto", padding: "28px 16px 90px" }}>
-      <BackLink fallback="/dashboard/client/plus" />
+    <div className="page-transition ep-page-medium ep-stack px-4 py-4">
       <h1 className="sr-only">{t("Mon appli")}</h1>
-      <p style={{ fontSize: 13.5, color: "var(--ep-muted)", margin: "0 0 18px", lineHeight: 1.6 }}>
-        {t("Dis-nous ce que tu veux suivre : ton menu et ton bilan ne garderont que ça. Tu peux changer à tout moment.")}
-      </p>
       <div style={{ marginBottom: 14 }}>
-        <TrackingLevelPicker level={tracking.level} autoLevel={tracking.autoLevel} source={tracking.source} reasons={tracking.reasons} summary={describeTracking(tracking)} suggestion={tracking.suggestion} onPick={setTrackingLevelAction} />
+        <TrackingLevelPicker level={tracking.level} source={tracking.source} suggestion={tracking.suggestion} onPick={setTrackingLevelAction} />
       </div>
-      <AppSetupWizard role="client" initialAnswers={initial} doneHref="/dashboard/client" />
+      <AppSetupList role="client" initialAnswers={initial} />
     </div>
   );
 }

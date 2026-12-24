@@ -25,8 +25,7 @@ export default function ClientTrackingCard({
     <section className="mb-6">
       <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Tracking configuré automatiquement")}</p>
       <TrackingLevelPicker
-        level={level} autoLevel={autoLevel} source={source}
-        reasons={[...safeguards, ...reasons]} summary={summary} suggestion={suggestion}
+        level={level} source={source} suggestion={suggestion}
         onPick={(v) => setClientTrackingLevelAction(clientId, v)}
       />
     </section>

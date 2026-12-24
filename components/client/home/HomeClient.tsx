@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { NotebookPen, Search } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useStartSession } from "@/hooks/useStartSession";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import { isAtGym } from "@/lib/gym";
 import type { HomeSession } from "@/lib/client-home";
 
 // Petits morceaux interactifs de l'accueil « Aujourd'hui » (le reste est
@@ -37,12 +39,30 @@ export function HomeStartSession({ session, base = "/dashboard/client/logbook" }
   const t = useT();
   const { start, loading, error } = useStartSession(base);
   const resume = session.state === "resume";
+  const toast = useToast();
+  const begin = () => start({ dayLabel: session.dayLabel, programId: session.programId, muscleGroups: session.muscleGroups });
+  const go = useRef(begin);
+  useEffect(() => { go.current = begin; });
+
+  // À la salle (position gardée sur le téléphone, lib/gym.ts) : la séance se
+  // propose d'elle-même, une fois par ouverture de l'appli.
+  useEffect(() => {
+    let gone = false;
+    if (sessionStorage.getItem("ep-salle-vu")) return;
+    isAtGym().then((here) => {
+      if (!here || gone) return;
+      sessionStorage.setItem("ep-salle-vu", "1");
+      toast(t("T'es à la salle"), { actionLabel: t(resume ? "Reprendre" : "Démarrer"), onAction: () => go.current() });
+    });
+    return () => { gone = true; };
+  }, [toast, t, resume]);
+
   return (
     <div style={{ flex: 1, minWidth: 0 }}>
       <button
         type="button"
         disabled={loading}
-        onClick={() => start({ dayLabel: session.dayLabel, programId: session.programId, muscleGroups: session.muscleGroups })}
+        onClick={begin}
         className="ep-hero-btn"
       >
         {loading && <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />}

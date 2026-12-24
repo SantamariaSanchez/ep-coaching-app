@@ -1,14 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { Phone, Mail, MessageCircle, ChevronDown, Copy, Check } from "lucide-react";
+import { useState } from "react";
+import { Mail, MessageCircle, Phone, Video } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import CopyLine from "@/components/ui/CopyLine";
+import Sheet from "@/components/ui/Sheet";
 import { safeAction } from "@/lib/safe-action";
 import { updatePrequalStatus } from "@/app/dashboard/coach/admin/leads/actions";
-import {
-  PREQUAL_STATUSES, PREQUAL_STATUS_LABELS, firstContactMessage, isPartialPrequal, prequalAnswerLines, waitingDays, whatsappNumber,
-  type PrequalStatus,
-} from "@/lib/prequal-inbox";
+import { PREQUAL_STATUSES, PREQUAL_STATUS_LABELS, firstContactMessage, prequalAnswerLines, waitingDays, whatsappNumber, type PrequalStatus } from "@/lib/prequal-inbox";
 
 export interface PrequalRow {
   id: string;
@@ -21,112 +21,95 @@ export interface PrequalRow {
   status: PrequalStatus;
   created_at: string;
 }
+export interface AuditCall {
+  id: string;
+  name: string;
+  when: string;
+  joinUrl: string | null;
+  email: string | null;
+  phone: string | null;
+  message: string;
+  lines: { label: string; value: string }[];
+}
 
-// Candidatures à rappeler : nom, attente, et le contact en un geste
-// (appel, WhatsApp avec un premier message prêt, mail). Les réponses du
-// formulaire restent repliées. Un statut se change en un tap.
-export default function PrequalInbox({ rows, coachName }: { rows: PrequalRow[]; coachName: string | null }) {
+function Contact({ phone, email, message, subject, first }: { phone: string | null; email: string | null; message: string; subject: string; first?: React.ReactNode }) {
   const t = useT();
-  const [items, setItems] = useState(rows);
-  const [showDone, setShowDone] = useState(false);
-  const open = items.filter((r) => r.status === "nouveau");
-  const done = items.filter((r) => r.status !== "nouveau");
-
-  function setStatus(id: string, status: PrequalStatus) {
-    const backup = items;
-    setItems((p) => p.map((r) => (r.id === id ? { ...r, status } : r)));
-    void safeAction(() => updatePrequalStatus(id, status)).then((res) => { if (res.error) setItems(backup); });
-  }
-
+  const wa = whatsappNumber(phone);
   return (
-    <section id="candidatures" className="ep-card mb-8" style={{ padding: "16px 16px 12px", scrollMarginTop: 80 }} aria-labelledby="candidatures-titre">
-      <div className="flex items-baseline gap-2 mb-3">
-        <h2 id="candidatures-titre" className="text-sm font-semibold uppercase tracking-wide">{t("Candidatures à rappeler")}</h2>
-        <span className="text-[12px] font-semibold" style={{ color: open.length ? "var(--ep-accent)" : "var(--ep-muted)" }}>{open.length}</span>
-      </div>
-      {open.length === 0 && <p className="text-xs text-(--ep-muted) mb-2">{t("Personne à rappeler. Tout est traité.")}</p>}
-      <ul className="flex flex-col gap-2">
-        {open.map((r) => <Row key={r.id} r={r} coachName={coachName} onStatus={setStatus} />)}
-      </ul>
-      {done.length > 0 && (
-        <>
-          <button type="button" onClick={() => setShowDone((v) => !v)} aria-expanded={showDone} className="mt-3 text-[11.5px] font-semibold text-(--ep-muted) inline-flex items-center gap-1">
-            <ChevronDown size={12} style={{ transform: showDone ? "rotate(180deg)" : "none" }} /> {t("Déjà traitées")} ({done.length})
-          </button>
-          {showDone && <ul className="flex flex-col gap-2 mt-2">{done.map((r) => <Row key={r.id} r={r} coachName={coachName} onStatus={setStatus} />)}</ul>}
-        </>
-      )}
-    </section>
+    <div className="ep-contact">
+      {first}
+      {phone && <a className="ep-btn-secondary" href={`tel:${phone}`}><Phone size={19} aria-hidden />{t("Appeler")}</a>}
+      {wa && <a className="ep-btn-secondary" href={`https://wa.me/${wa}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={19} aria-hidden />WhatsApp</a>}
+      {email && <a className="ep-btn-secondary" href={`mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`}><Mail size={19} aria-hidden />{t("Mail")}</a>}
+    </div>
   );
 }
 
-function Row({ r, coachName, onStatus }: { r: PrequalRow; coachName: string | null; onStatus: (id: string, s: PrequalStatus) => void }) {
+function Answers({ lines }: { lines: { label: string; value: string }[] }) {
   const t = useT();
-  const [expanded, setExpanded] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [, start] = useTransition();
-  const name = `${r.first_name ?? ""} ${r.last_name ?? ""}`.trim() || r.email || t("Sans nom");
-  const days = waitingDays(r.created_at);
-  const wa = whatsappNumber(r.phone);
-  const msg = firstContactMessage(r.first_name, coachName);
-  const lines = prequalAnswerLines(r.answers);
-  const btn = "h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-[12px] font-semibold border";
-  const btnStyle = { borderColor: "rgba(var(--ep-ink-rgb),0.14)", color: "var(--ep-ink)" } as const;
+  return lines.length === 0 ? null : <dl className="ep-answers">{lines.map((l) => <div key={l.label}><dt>{t(l.label)}</dt><dd>{l.value}</dd></div>)}</dl>;
+}
 
+/** Les personnes à appeler : audits réservés, puis candidatures reçues. */
+export default function PrequalInbox({ rows, audits, coachName }: { rows: PrequalRow[]; audits: AuditCall[]; coachName: string | null }) {
+  const t = useT();
+  const toast = useToast();
+  const [items, setItems] = useState(rows);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const waiting = items.filter((r) => r.status === "nouveau");
+  const audit = audits.find((a) => a.id === openId);
+  const row = items.find((r) => r.id === openId);
+  const nameOf = (r: PrequalRow) => `${r.first_name ?? ""} ${r.last_name ?? ""}`.trim() || r.email || t("Sans nom");
+  const ago = (iso: string) => { const d = waitingDays(iso); return d === 0 ? t("Aujourd'hui") : t("il y a {n} j", { n: d }); };
+
+  async function setStatus(id: string, status: PrequalStatus) {
+    const before = items;
+    setItems((p) => p.map((r) => (r.id === id ? { ...r, status } : r)));
+    const res = await safeAction(() => updatePrequalStatus(id, status));
+    if (res.error) { setItems(before); toast(t(res.error), { error: true }); }
+  }
+
+  if (audits.length === 0 && waiting.length === 0) return null;
   return (
-    <li className="rounded-xl p-3" style={{ background: "rgba(var(--ep-shade-rgb),0.3)" }}>
-      <div className="flex items-center gap-2">
-        <p className="flex-1 min-w-0 truncate text-[13.5px] font-semibold text-(--ep-ink)">{name}</p>
-        {isPartialPrequal(r.answers) && (
-          <span title={t("Elle a donné son numéro puis s'est arrêtée avant la fin : à rappeler.")} className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: "rgba(var(--ep-accent-rgb),0.16)", color: "var(--ep-accent)" }}>
-            {t("Non terminée")}
-          </span>
-        )}
-        <span className="text-[11px] font-semibold shrink-0" style={{ color: r.status === "nouveau" && days >= 2 ? "var(--ep-warn)" : "var(--ep-muted)" }}>
-          {r.form_type === "business" ? t("Business") : t("Physique")} · {days === 0 ? t("aujourd'hui") : t("il y a {n} j", { n: days })}
-        </span>
-      </div>
-      <div className="flex flex-wrap gap-1.5 mt-2">
-        {r.phone && <a href={`tel:${r.phone}`} className={btn} style={btnStyle}><Phone size={13} /> {t("Appeler")}</a>}
-        {wa && <a href={`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" className={btn} style={btnStyle}><MessageCircle size={13} /> WhatsApp</a>}
-        {r.email && <a href={`mailto:${r.email}?subject=${encodeURIComponent(t("Ton formulaire EP Coaching"))}&body=${encodeURIComponent(msg)}`} className={btn} style={btnStyle}><Mail size={13} /> {t("Mail")}</a>}
-        <button type="button" className={btn} style={btnStyle} onClick={() => { void navigator.clipboard?.writeText(msg).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); }}>
-          {copied ? <Check size={13} /> : <Copy size={13} />} {t("Message")}
-        </button>
-      </div>
-      <div className="flex items-center gap-1.5 mt-2 overflow-x-auto" role="radiogroup" aria-label={t("Statut")}>
-        {PREQUAL_STATUSES.map((s) => (
-          <button
-            key={s} type="button" role="radio" aria-checked={r.status === s}
-            onClick={() => start(() => onStatus(r.id, s))}
-            className="shrink-0 h-7 px-2.5 rounded-full text-[11px] font-semibold border"
-            style={{
-              borderColor: r.status === s ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.12)",
-              background: r.status === s ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent",
-              color: r.status === s ? "var(--ep-ink)" : "var(--ep-muted)",
-            }}
-          >
-            {t(PREQUAL_STATUS_LABELS[s])}
+    <section id="candidatures" className="ep-sec">
+      <div className="ep-sec-head"><h2>{t("À appeler")}</h2></div>
+      <div className="ep-group">
+        {audits.map((a) => (
+          <button key={a.id} type="button" className="ep-group-row" onClick={() => setOpenId(a.id)}>
+            <span className="ep-initial" data-due><Video size={19} aria-hidden /></span>
+            <span className="ep-group-text"><strong>{a.name}</strong><small>{a.when}</small></span>
+          </button>
+        ))}
+        {waiting.map((r) => (
+          <button key={r.id} type="button" className="ep-group-row" onClick={() => setOpenId(r.id)}>
+            <span className="ep-initial">{nameOf(r).charAt(0).toUpperCase()}</span>
+            <span className="ep-group-text"><strong>{nameOf(r)}</strong><small>{ago(r.created_at)}</small></span>
           </button>
         ))}
       </div>
-      {lines.length > 0 && (
-        <>
-          <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="mt-2 text-[11.5px] font-semibold text-(--ep-muted) inline-flex items-center gap-1">
-            <ChevronDown size={12} style={{ transform: expanded ? "rotate(180deg)" : "none" }} /> {t("Ses réponses")}
-          </button>
-          {expanded && (
-            <dl className="mt-1.5 grid gap-1">
-              {lines.map((l) => (
-                <div key={l.label} className="text-[12px] leading-snug">
-                  <dt className="inline font-semibold text-(--ep-muted)">{t(l.label)} : </dt>
-                  <dd className="inline text-(--ep-ink)">{l.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </>
+      {audit && (
+        <Sheet label={audit.name} onClose={() => setOpenId(null)}>
+          <h2 className="ep-sheet-title" style={{ paddingRight: 52 }}>{audit.name}</h2>
+          <p className="ep-sheet-sub">{audit.when}</p>
+          <div className="ep-form" style={{ marginTop: 18, gap: 16 }}>
+            <Contact phone={audit.phone} email={audit.email} message={audit.message} subject="Ton audit EP Coaching" first={audit.joinUrl && <a className="ep-btn-primary" href={audit.joinUrl} target="_blank" rel="noopener noreferrer"><Video size={19} aria-hidden />{t("Rejoindre")}</a>} />
+            <Answers lines={audit.lines} />
+          </div>
+        </Sheet>
       )}
-    </li>
+      {row && (
+        <Sheet label={nameOf(row)} onClose={() => setOpenId(null)}>
+          <h2 className="ep-sheet-title" style={{ paddingRight: 52 }}>{nameOf(row)}</h2>
+          <div className="ep-form" style={{ marginTop: 18, gap: 16 }}>
+            <Contact phone={row.phone} email={row.email} message={firstContactMessage(row.first_name, coachName)} subject="Ton formulaire EP Coaching" />
+            <CopyLine text={firstContactMessage(row.first_name, coachName)} />
+            <div className="ep-chips">
+              {PREQUAL_STATUSES.map((s) => <button key={s} type="button" className="ep-chip" aria-pressed={row.status === s} onClick={() => void setStatus(row.id, s)}>{t(PREQUAL_STATUS_LABELS[s])}</button>)}
+            </div>
+            <Answers lines={prequalAnswerLines(row.answers)} />
+          </div>
+        </Sheet>
+      )}
+    </section>
   );
 }

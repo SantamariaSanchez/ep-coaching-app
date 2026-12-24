@@ -3,7 +3,7 @@
 import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
-import { Check, ChevronDown, UtensilsCrossed } from "lucide-react";
+import { X, Check, ChevronDown, UtensilsCrossed } from "lucide-react";
 import DietToday, { slotAt, type DayMeal, type DayMealItem, type WeekDay } from "@/components/nutrition/DietToday";
 import CookMode, { readCookSession, type CookItem, type CookSession } from "@/components/nutrition/CookMode";
 import { dayAdherence, dayKindOf, slotTime, type MealStatus, type TrainingDay } from "@/lib/diet-day";
@@ -1021,32 +1021,20 @@ export default function NutritionTracker({
   const canSwitch = !!plan && !!onChangeMode;
   const toFree = canSwitch && isFixedLike;
   const lightBanner = showLight ? (
-    <section role="note" className="ep-tile">
-      <p className="ep-fit-title">{toFree ? tr("Le plan te suit plus ?") : tr("On simplifie ?")}</p>
-      <p className="ep-tile-sub">
-        {toFree
-          ? tr("Mange ce que tu veux et écris-le en une phrase, « 2 œufs, du pain, un skyr ». Vise juste tes calories et tes protéines.")
-          : canSwitch
-            ? tr("En suivi fixe, ta journée se remplit toute seule. Tu coches ce que tu as mangé.")
-            : plan
-              ? tr("Coche juste tes repas du plan, ça suffit pour suivre ta semaine.")
-              : tr("Écris ton repas en une phrase, « 2 œufs, du pain, un skyr », et c'est noté.")}
-      </p>
-      <div className="flex flex-wrap gap-2 mt-4">
-        {canSwitch && (
-          <button type="button" disabled={busy} onClick={() => simplify(toFree ? "flexible" : "fixed")} className="ep-btn-primary">{toFree ? tr("Noter librement") : tr("Passer en suivi fixe")}</button>
-        )}
-        <button
-          type="button"
-          onClick={() => {
-            writeLS(LIGHT_DISMISS_KEY, today);
-            setLightDismissedAt(today);
-          }}
-          className="ep-btn-secondary"
-        >
-          {tr(canSwitch ? "Garder comme ça" : "Compris")}
-        </button>
-      </div>
+    <section role="note" className="ep-nudge-row">
+      <strong>{tr(toFree ? "Noter en une phrase ?" : canSwitch ? "Cocher des repas prêts ?" : plan ? "Coche juste tes repas" : "Note en une phrase")}</strong>
+      {canSwitch && <button type="button" disabled={busy} onClick={() => simplify(toFree ? "flexible" : "fixed")} className="ep-pill-btn">{tr("Essayer")}</button>}
+      <button
+        type="button"
+        aria-label={tr("Garder comme ça")}
+        onClick={() => {
+          writeLS(LIGHT_DISMISS_KEY, today);
+          setLightDismissedAt(today);
+        }}
+        className="ep-round-btn"
+      >
+        <X size={18} aria-hidden />
+      </button>
     </section>
   ) : null;
 
