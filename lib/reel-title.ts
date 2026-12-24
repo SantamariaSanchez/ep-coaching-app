@@ -43,7 +43,7 @@ export function reelTitleRefusal(title: string): string | null {
 // différence »). Jamais un détail de l'histoire.
 const SUBJECTS =
   "gras|graisse|ventre|taille|hanches?|fessiers?|fesses?|cuisses?|jambes?|bras|dos|epaules?|abdos|visage|cellulite|vergetures|peau|silhouette|physique|corps|formes|" +
-  "poids|kilos?|kg|maigri\\w*|minci\\w*|grossi\\w*|mincir|perdre|muscl\\w*|muscu|tonique|seche|regimes?|dietes?|calories?|proteines?|creatine|whey|glucides?|sucres?|manger?|manges?|mange|faim|fringales?|craqu\\w*|grignot\\w*|repas|assiette|dessert|petit-dej|restos?|frigo|aliments?|" +
+  "poids|kilos?|kg|maigri\\w*|minci\\w*|grossi\\w*|mincir|perdre|muscl\\w*|muscu|tonique|seche|regimes?|dietes?|calories?|proteines?|creatine|whey|complements?|coupe-faim|glucides?|sucres?|manger?|manges?|mange|faim|fringales?|craqu\\w*|grignot\\w*|repas|assiette|dessert|petit-dej|restos?|frigo|aliments?|" +
   "salle|seances?|series?|repetitions?|repos|programme|exercices?|machines?|charges?|cardio|courir|course|marche|pas|pilates|sport|sportive|gym|squat|courbatures?|echauffement|progress\\w*|resultats?|debut\\w*|coach\\w*|entrain\\w*|routine|traction|leg curl|" +
   "motivation|discipline|regle|regles|cycle|sommeil|dors|fatigu\\w*|stress|complex\\w*|miroir|photo|photos|maillot|bikini|jean|tenue|legging|regarde\\w*|regard|jug\\w*|compar\\w*|confiance|honte";
 const SUBJECT = new RegExp(`(^|[^a-z])(${SUBJECTS})(?![a-z])`);
