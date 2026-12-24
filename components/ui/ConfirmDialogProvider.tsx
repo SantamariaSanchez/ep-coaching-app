@@ -110,7 +110,7 @@ export default function ConfirmDialogProvider({ children }: { children: React.Re
     <ConfirmContext.Provider value={confirm}>
       <ToastContext.Provider value={showToast}>{children}</ToastContext.Provider>
       {toast && (
-        <div className="fixed inset-x-0 z-[998] flex justify-center px-4 pointer-events-none bottom-[calc(88px+env(safe-area-inset-bottom,0px))] md:bottom-6">
+        <div className="ep-toast fixed inset-x-0 z-[998] flex justify-center px-4 pointer-events-none bottom-[calc(88px+env(safe-area-inset-bottom,0px))] md:bottom-6">
           <div
             key={toast.id}
             role={toast.options.error ? "alert" : "status"}

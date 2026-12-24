@@ -10,16 +10,11 @@ import {
   addScheduleBlocksBulk,
   updateScheduleBlock,
   deleteScheduleBlock,
-  duplicateDayBlocks,
-  clearDayBlocks,
   saveScheduleBlockTaskCompletion,
-  shiftDayFromBlock,
-  setBlockSkippedOnDate,
-  replaceBlockOnDate,
+  applyAgendaOps,
   saveAgendaWindow,
   saveAgendaPrefs,
   saveDayTemplates,
-  setScheduleBlockTimes,
   setScheduleBlockTasks,
   placeColumnBlocks,
 } from "@/app/dashboard/client/agenda/actions";
@@ -41,7 +36,7 @@ export default async function CoachMoiAgendaPage() {
   ]);
 
   return (
-    <div className="px-4 py-4 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
+    <div className="px-4 py-4 ep-ag-page mx-auto pb-24 md:pb-8 page-transition">
       <PushDeliveryAlert />
 
       <WeeklyAgenda
@@ -51,18 +46,13 @@ export default async function CoachMoiAgendaPage() {
         addScheduleBlocksBulk={addScheduleBlocksBulk}
         updateScheduleBlock={updateScheduleBlock}
         deleteScheduleBlock={deleteScheduleBlock}
-        duplicateDayBlocks={duplicateDayBlocks}
-        clearDayBlocks={clearDayBlocks}
         today={today}
         initialCompletedTaskKeys={completedTaskKeys}
         saveTaskCompletion={saveScheduleBlockTaskCompletion}
-        shiftDayFromBlock={shiftDayFromBlock}
-        setBlockSkippedOnDate={setBlockSkippedOnDate}
-        replaceBlockOnDate={replaceBlockOnDate}
+        applyAgendaOps={applyAgendaOps}
         saveAgendaWindow={saveAgendaWindow}
         saveAgendaPrefs={saveAgendaPrefs}
         saveDayTemplates={saveDayTemplates}
-        setScheduleBlockTimes={setScheduleBlockTimes}
         setScheduleBlockTasks={setScheduleBlockTasks}
         placeColumnBlocks={placeColumnBlocks}
         settings={agendaSettings}

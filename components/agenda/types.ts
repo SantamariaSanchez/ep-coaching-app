@@ -1,4 +1,5 @@
 import type { ScheduleBlock } from "@/utils/agenda";
+import type { AgendaOps } from "@/lib/agenda-bulk";
 import type { AgendaPrefs, DayTemplate, DayWindow, TemplateBlock } from "@/lib/agenda-engine";
 
 export interface BlockFormData {
@@ -28,16 +29,11 @@ export interface AgendaActions {
   addScheduleBlocksBulk?: (data: BlockFormData, days: number[]) => Promise<{ error?: string; blocks?: ScheduleBlock[] }>;
   updateScheduleBlock?: (blockId: string, data: BlockFormData) => Promise<{ error?: string }>;
   deleteScheduleBlock?: (blockId: string) => Promise<{ error?: string }>;
-  duplicateDayBlocks?: (fromDay: number, toDays: number[]) => Promise<{ error?: string; blocks?: ScheduleBlock[] }>;
-  clearDayBlocks?: (day: number) => Promise<{ error?: string }>;
   saveTaskCompletion?: (date: string, completedKeys: string[]) => Promise<{ error?: string }>;
-  shiftDayFromBlock?: (input: { blockId: string; deltaMinutes: number; scope: "jour" | "toujours"; date: string; withFollowing?: boolean }) => Promise<{ error?: string; moved?: number }>;
-  setBlockSkippedOnDate?: (blockId: string, date: string, skip: boolean) => Promise<{ error?: string }>;
-  replaceBlockOnDate?: (blockId: string, date: string, data: BlockFormData) => Promise<{ error?: string; block?: ScheduleBlock; removed?: boolean }>;
+  applyAgendaOps?: (ops: AgendaOps) => Promise<{ error?: string; blocks?: ScheduleBlock[] }>;
   saveAgendaWindow?: (start: number, end: number) => Promise<{ error?: string }>;
   saveAgendaPrefs?: (prefs: AgendaPrefs) => Promise<{ error?: string }>;
   saveDayTemplates?: (templates: DayTemplate[]) => Promise<{ error?: string }>;
-  setScheduleBlockTimes?: (blockId: string, dayOfWeek: number, startTime: string, endTime: string) => Promise<{ error?: string }>;
   setScheduleBlockTasks?: (blockId: string, tasks: string[]) => Promise<{ error?: string }>;
   placeColumnBlocks?: (input: ColumnBlockInput[], mode: "completer" | "remplacer") => Promise<PlaceResult>;
 }

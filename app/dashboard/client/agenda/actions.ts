@@ -21,6 +21,7 @@ import {
   type DayTemplate,
   type TemplateBlock,
 } from "@/lib/agenda-engine";
+import type { AgendaOps } from "@/lib/agenda-bulk";
 import { dbErrorResult } from "@/lib/db-error";
 
 // Chacun (client ou coach pour lui-même) gère uniquement son propre agenda —
@@ -211,99 +212,6 @@ export async function deleteScheduleBlock(blockId: string): Promise<{ error?: st
   return {};
 }
 
-// Copie tous les blocs d'un jour vers un ou plusieurs autres jours — pour
-// les semaines très répétitives (ex. Lundi/Mercredi/Vendredi identiques),
-// évite de ressaisir chaque créneau à la main jour par jour.
-export async function duplicateDayBlocks(
-  fromDay: number,
-  toDays: number[]
-): Promise<{ error?: string; blocks?: ScheduleBlock[] }> {
-  const guard = await requireAuth();
-  if (!guard.ok) return { error: guard.error };
-
-  const targets = Array.from(new Set(toDays)).filter((d) => d >= 1 && d <= 7 && d !== fromDay);
-  if (targets.length === 0) return { error: "Aucun jour cible sélectionné." };
-
-  const supabase = createAdminClient();
-  // Uniquement la semaine type (pas les rendez-vous ponctuels d'une date).
-  const { data: sourceRows, error: fetchError } = await supabase
-    .from("schedule_blocks")
-    .select("*")
-    .eq("owner_id", guard.userId)
-    .eq("day_of_week", fromDay)
-    .is("specific_date", null);
-
-  if (fetchError) return { error: fetchError.message };
-  const source = (sourceRows ?? []) as ScheduleBlock[];
-  if (source.length === 0) return { error: "Ce jour n'a aucun bloc à copier." };
-
-  const toInsert = targets.flatMap((day_of_week) =>
-    source.map((b) => ({
-      owner_id: guard.userId,
-      day_of_week,
-      start_time: b.start_time,
-      end_time: b.end_time,
-      label: b.label,
-      color: b.color,
-      icon: b.icon,
-      notes: b.notes,
-      tasks: b.tasks ?? [],
-      notify: b.notify,
-      link_ref: b.link_ref ?? null,
-      last_notified_at: initialLastNotifiedAt(day_of_week, b.start_time),
-    }))
-  );
-
-  const { data: rows, error } = await insertRows(supabase, toInsert);
-  if (error || !rows) return { error: error ?? "Erreur." };
-
-  revalidateAgendaPaths();
-  return { blocks: rows as ScheduleBlock[] };
-}
-
-// Supprime tous les blocs d'un jour donné — pour repartir de zéro sur une
-// journée sans les supprimer un par un.
-export async function clearDayBlocks(day: number): Promise<{ error?: string }> {
-  const guard = await requireAuth();
-  if (!guard.ok) return { error: guard.error };
-
-  const supabase = createAdminClient();
-  const { error } = await supabase
-    .from("schedule_blocks")
-    .delete()
-    .eq("owner_id", guard.userId)
-    .eq("day_of_week", day);
-
-  if (error) return dbErrorResult(error, "agenda");
-
-  revalidateAgendaPaths();
-  return {};
-}
-
-// Transforme un bloc d'agenda en rappel push actif ("Rendez-vous" à 18h le
-// mardi → rappel réel dans Mes rappels) — relie les deux fonctionnalités
-// sans dupliquer l'infra de notification (même table, même cron déjà en
-// place, voir app/api/cron/send-reminders). Client uniquement : "Mes
-// rappels" n'existe pas côté coach.
-export async function createReminderFromBlock(
-  label: string,
-  time: string,
-  dayCode: string
-): Promise<{ error?: string }> {
-  const guard = await requireAuth();
-  if (!guard.ok) return { error: guard.error };
-
-  const supabase = createAdminClient();
-  const { error } = await supabase
-    .from("reminders")
-    .insert({ client_id: guard.userId, label, time, days: [dayCode] });
-
-  if (error) return dbErrorResult(error, "agenda");
-
-  revalidatePath("/dashboard/client/reminders");
-  return {};
-}
-
 // Tâches à cocher dans un bloc d'agenda (voir supabase/migrations/
 // 20260815e_schedule_block_task_logs.sql) — le client envoie l'ensemble des
 // clés cochées pour la journée (même mécanique que logSteps/completed_items
@@ -333,97 +241,64 @@ export async function saveScheduleBlockTaskCompletion(
   return {};
 }
 
-// ── Réorganiser la journée (2026-09-30) ────────────────────────────────────
-// "Si c'est le rush et que les blocs sautent, je bouge un bloc et le reste
-// s'ajuste." Décale un bloc ET tous ceux qui le suivent ce jour-là.
-//   scope "jour"     : aujourd'hui seulement. Les blocs récurrents sont
-//                      masqués à cette date (skipped_dates) et remplacés par
-//                      une copie datée décalée : la semaine type ne bouge pas.
-//   scope "toujours" : la semaine type elle-même est décalée.
-function toMin(t: string): number {
-  const [h, m] = t.slice(0, 5).split(":").map(Number);
-  return h * 60 + m;
-}
-function toTime(min: number): string {
-  const c = Math.max(0, Math.min(23 * 60 + 59, Math.round(min)));
-  return `${String(Math.floor(c / 60)).padStart(2, "0")}:${String(c % 60).padStart(2, "0")}:00`;
-}
+// ── Bouger, copier, supprimer un ou plusieurs blocs (24/12) ─────────────────
+// Le calcul (ce jour seulement ou chaque semaine) est dans lib/agenda-bulk.ts.
+// Ici : une seule écriture pour toute la sélection, toujours limitée aux blocs
+// de la personne connectée. Une étape ratée retire les copies déjà posées.
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d(:00)?$|^24:00(:00)?$/;
+const MAX_OPS = 200;
 
-export async function shiftDayFromBlock(input: {
-  blockId: string;
-  deltaMinutes: number;
-  scope: "jour" | "toujours";
-  /** Date concernée (YYYY-MM-DD, heure de Paris) pour le scope "jour". */
-  date: string;
-  /** Faux : seul ce bloc bouge, la suite de la journée reste où elle est. */
-  withFollowing?: boolean;
-}): Promise<{ error?: string; moved?: number }> {
+export async function applyAgendaOps(ops: AgendaOps): Promise<{ error?: string; blocks?: ScheduleBlock[] }> {
   const guard = await requireAuth();
   if (!guard.ok) return { error: guard.error };
-  const delta = Math.round(Number(input.deltaMinutes));
-  if (!Number.isFinite(delta) || delta === 0 || Math.abs(delta) > 12 * 60) return { error: "Décalage invalide." };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) return { error: "Date invalide." };
+  const { times, skip, add, remove } = ops;
+  if (![times, skip, add, remove].every((x) => Array.isArray(x) && x.length <= MAX_OPS)) return { error: "Trop de blocs d'un coup." };
+  const goodSpan = (x: { day_of_week: number; start_time: string; end_time: string }) =>
+    x.day_of_week >= 1 && x.day_of_week <= 7 && TIME_RE.test(x.start_time) && TIME_RE.test(x.end_time) && !x.start_time.startsWith("24") && x.end_time.slice(0, 5) > x.start_time.slice(0, 5);
+  if (![...times, ...add].every(goodSpan) || !skip.every((x) => DATE_RE.test(x.date))) return { error: "Heure invalide." };
 
   const supabase = createAdminClient();
-  const { data: anchor } = await supabase.from("schedule_blocks").select("*").eq("id", input.blockId).eq("owner_id", guard.userId).maybeSingle();
-  if (!anchor) return { error: "Bloc introuvable." };
-  const a = anchor as ScheduleBlock;
-
-  const { data: dayRows } = await supabase.from("schedule_blocks").select("*").eq("owner_id", guard.userId).eq("day_of_week", a.day_of_week);
-  const sameDay = ((dayRows ?? []) as ScheduleBlock[]).filter((b) =>
-    input.scope === "toujours"
-      ? !b.specific_date
-      : b.specific_date ? b.specific_date === input.date : !(b.skipped_dates ?? []).includes(input.date)
-  );
-  const following = sameDay
-    .filter((b) => (input.withFollowing === false ? b.id === a.id : b.start_time >= a.start_time))
-    .sort((x, y) => x.start_time.localeCompare(y.start_time));
-  if (!following.length) return { moved: 0 };
-
-  let moved = 0;
-  for (const b of following) {
-    const start = toTime(toMin(b.start_time) + delta);
-    const end = toTime(Math.max(toMin(b.end_time) + delta, toMin(start) + 5));
-    if (input.scope === "toujours" || b.specific_date) {
-      const { error } = await supabase.from("schedule_blocks").update({ start_time: start, end_time: end }).eq("id", b.id).eq("owner_id", guard.userId);
-      if (!error) moved++;
-      continue;
-    }
-    // Aujourd'hui seulement : copie datée décalée, puis le modèle récurrent
-    // est masqué à cette date.
-    const { data: copy, error: insErr } = await supabase.from("schedule_blocks").insert({
+  const { data: created, error: insErr } = await insertRows(
+    supabase,
+    add.map((d) => ({
+      ...stripProtected(d),
       owner_id: guard.userId,
-      day_of_week: b.day_of_week,
-      start_time: start,
-      end_time: end,
-      label: b.label,
-      color: b.color,
-      icon: b.icon,
-      notes: b.notes,
-      tasks: b.tasks ?? [],
-      notify: b.notify,
-      ...(b.link_ref ? { link_ref: b.link_ref } : {}),
-      specific_date: input.date,
-      last_notified_at: initialLastNotifiedAt(b.day_of_week, start),
-    }).select("id").single();
-    if (insErr || !copy) continue;
-    const { error: skipErr } = await supabase
-      .from("schedule_blocks")
-      .update({ skipped_dates: [...new Set([...(b.skipped_dates ?? []), input.date])] })
-      .eq("id", b.id)
-      .eq("owner_id", guard.userId);
-    // Modèle pas masqué : la copie est retirée, sinon le bloc apparaissait
-    // deux fois ce jour-là (heure d'origine + heure décalée) et notifiait
-    // deux fois.
-    if (skipErr) {
-      await supabase.from("schedule_blocks").delete().eq("id", copy.id).eq("owner_id", guard.userId);
-      continue;
-    }
-    moved++;
+      link_ref: cleanLinkRef(d.link_ref),
+      specific_date: cleanDate(d.specific_date),
+      last_notified_at: initialLastNotifiedAt(d.day_of_week, d.start_time),
+    }))
+  );
+  if (insErr || !created) return { error: insErr ?? "Erreur." };
+
+  const skipIds = [...new Set(skip.map((x) => x.id))];
+  const { data: rows, error: readErr } = skipIds.length
+    ? await supabase.from("schedule_blocks").select("id, skipped_dates").in("id", skipIds).eq("owner_id", guard.userId)
+    : { data: [], error: null };
+  const current = new Map(((rows ?? []) as Pick<ScheduleBlock, "id" | "skipped_dates">[]).map((r) => [r.id, new Set(r.skipped_dates ?? [])]));
+  for (const x of skip) {
+    if (x.on) current.get(x.id)?.add(x.date);
+    else current.get(x.id)?.delete(x.date);
+  }
+  const results = readErr
+    ? [{ error: readErr }]
+    : await Promise.all([
+        ...[...current].map(([id, dates]) => supabase.from("schedule_blocks").update({ skipped_dates: [...dates] }).eq("id", id).eq("owner_id", guard.userId)),
+        ...times.map((x) =>
+          supabase
+            .from("schedule_blocks")
+            .update({ day_of_week: x.day_of_week, start_time: `${x.start_time.slice(0, 5)}:00`, end_time: `${x.end_time.slice(0, 5)}:00`, specific_date: cleanDate(x.specific_date), last_notified_at: initialLastNotifiedAt(x.day_of_week, x.start_time) })
+            .eq("id", x.id)
+            .eq("owner_id", guard.userId)
+        ),
+        ...(remove.length ? [supabase.from("schedule_blocks").delete().in("id", remove).eq("owner_id", guard.userId)] : []),
+      ]);
+  const failed = results.find((r) => r.error);
+  if (failed?.error) {
+    if (created.length) await supabase.from("schedule_blocks").delete().in("id", created.map((c) => c.id)).eq("owner_id", guard.userId);
+    return dbErrorResult(failed.error, "agenda");
   }
   revalidateAgendaPaths();
-  revalidatePath("/dashboard/coach");
-  return { moved };
+  return { blocks: created };
 }
 
 // ── Imprévus du jour (2026-10-21) ──────────────────────────────────────────
@@ -431,69 +306,6 @@ export async function shiftDayFromBlock(input: {
 // modifier » : un bloc récurrent peut être retiré d'une date précise (« Pas
 // aujourd'hui ») ou remplacé ce jour-là par un bloc ponctuel. La semaine type
 // ne bouge jamais : seule la colonne skipped_dates du modèle change.
-
-/** Retire (skip = true) ou remet (skip = false) un bloc récurrent à une date. */
-export async function setBlockSkippedOnDate(blockId: string, date: string, skip: boolean): Promise<{ error?: string }> {
-  const guard = await requireAuth();
-  if (!guard.ok) return { error: guard.error };
-  if (!DATE_RE.test(date)) return { error: "Date invalide." };
-  const supabase = createAdminClient();
-  const { data: row } = await supabase.from("schedule_blocks").select("id, specific_date, skipped_dates").eq("id", blockId).eq("owner_id", guard.userId).maybeSingle();
-  if (!row) return { error: "Bloc introuvable." };
-  const b = row as Pick<ScheduleBlock, "id" | "specific_date" | "skipped_dates">;
-  if (b.specific_date) return { error: "Ce bloc est déjà ponctuel : supprime-le plutôt." };
-  const current = b.skipped_dates ?? [];
-  const next = skip ? [...new Set([...current, date])] : current.filter((d) => d !== date);
-  const { error } = await supabase.from("schedule_blocks").update({ skipped_dates: next }).eq("id", blockId).eq("owner_id", guard.userId);
-  if (error) return dbErrorResult(error, "agenda");
-  revalidateAgendaPaths();
-  return {};
-}
-
-/**
- * « Remplacer aujourd'hui par… » : le bloc d'origine disparaît de cette date
- * (masqué s'il est récurrent, supprimé s'il était déjà ponctuel) et un bloc
- * ponctuel prend sa place. La semaine type n'est pas touchée.
- */
-export async function replaceBlockOnDate(
-  blockId: string,
-  date: string,
-  data: BlockData
-): Promise<{ error?: string; block?: ScheduleBlock; removed?: boolean }> {
-  const guard = await requireAuth();
-  if (!guard.ok) return { error: guard.error };
-  if (!DATE_RE.test(date)) return { error: "Date invalide." };
-  const supabase = createAdminClient();
-  const { data: row } = await supabase.from("schedule_blocks").select("*").eq("id", blockId).eq("owner_id", guard.userId).maybeSingle();
-  if (!row) return { error: "Bloc introuvable." };
-  const original = row as ScheduleBlock;
-
-  const { data: rows, error: insErr } = await insertRows(supabase, [
-    {
-      ...stripProtected(data),
-      owner_id: guard.userId,
-      link_ref: cleanLinkRef(data.link_ref),
-      specific_date: date,
-      last_notified_at: initialLastNotifiedAt(data.day_of_week, data.start_time),
-    },
-  ]);
-  if (insErr || !rows?.[0]) return { error: insErr ?? "Erreur." };
-
-  const { error } = original.specific_date
-    ? await supabase.from("schedule_blocks").delete().eq("id", original.id).eq("owner_id", guard.userId)
-    : await supabase
-        .from("schedule_blocks")
-        .update({ skipped_dates: [...new Set([...(original.skipped_dates ?? []), date])] })
-        .eq("id", original.id)
-        .eq("owner_id", guard.userId);
-  if (error) {
-    // Sans ça, les deux blocs s'afficheraient (et notifieraient) ce jour-là.
-    await supabase.from("schedule_blocks").delete().eq("id", rows[0].id).eq("owner_id", guard.userId);
-    return dbErrorResult(error, "agenda");
-  }
-  revalidateAgendaPaths();
-  return { block: rows[0], removed: !!original.specific_date };
-}
 
 // ── Agenda productivité (2026-10-20) ────────────────────────────────────────
 // Réglages (heures de la journée), journées types, « Construire ma semaine »,
@@ -537,31 +349,6 @@ export async function saveDayTemplates(templates: DayTemplate[]): Promise<{ erro
   const res = await upsertSettings(guard.userId, { agenda_templates: sanitizeTemplates(templates) });
   if (!res.error) revalidateAgendaPaths();
   return res;
-}
-
-/** Les heures d'un bloc (glisser / étirer dans la grille). */
-export async function setScheduleBlockTimes(
-  blockId: string,
-  dayOfWeek: number,
-  startTime: string,
-  endTime: string
-): Promise<{ error?: string }> {
-  const guard = await requireAuth();
-  if (!guard.ok) return { error: guard.error };
-  const re = /^([01]\d|2[0-3]):[0-5]\d(:00)?$|^24:00(:00)?$/;
-  if (!re.test(startTime) || !re.test(endTime) || startTime.startsWith("24")) return { error: "Heure invalide." };
-  if (!(dayOfWeek >= 1 && dayOfWeek <= 7)) return { error: "Jour invalide." };
-  const s = startTime.slice(0, 5) + ":00";
-  const e = endTime.slice(0, 5) + ":00";
-  if (e <= s) return { error: "L'heure de fin doit être après l'heure de début." };
-  const { error } = await createAdminClient()
-    .from("schedule_blocks")
-    .update({ day_of_week: dayOfWeek, start_time: s, end_time: e, last_notified_at: initialLastNotifiedAt(dayOfWeek, s) })
-    .eq("id", blockId)
-    .eq("owner_id", guard.userId);
-  if (error) return dbErrorResult(error, "agenda");
-  revalidateAgendaPaths();
-  return {};
 }
 
 /** Sous-tâches d'un bloc (ajout / retrait depuis la fiche du bloc). */

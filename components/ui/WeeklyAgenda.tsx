@@ -28,7 +28,7 @@ import { useLocale, useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  AlarmClock, Columns3, ChevronRight, Clock, Copy, Footprints, GripVertical, Layers, MoreHorizontal, Pencil, Plus, Trash2, Wand2,
+  AlarmClock, Columns3, ChevronLeft, ChevronRight, Clock, Footprints, Layers, ListChecks, Pencil, Plus, Wand2,
   Car, Bike, TramFront, CircleCheck,
 } from "lucide-react";
 import type { ScheduleBlock } from "@/utils/agenda";
@@ -37,7 +37,6 @@ import { withAlpha } from "@/lib/theme-color";
 import {
   ALL_DAYS,
   DAY_LABELS,
-  DAY_SHORT,
   DEFAULT_PREFS,
   DEFAULT_WINDOW,
   KIND_STYLE,
@@ -57,7 +56,6 @@ import {
   placeAll,
   placeBlock,
   prevDay,
-  snap,
   toCalendar,
   toMin,
   travelModeOf,
@@ -90,8 +88,9 @@ import BlockFormSheet from "@/components/agenda/BlockFormSheet";
 import WeekBuilderSheet from "@/components/agenda/WeekBuilderSheet";
 import AgendaSettingsSheet from "@/components/agenda/AgendaSettingsSheet";
 import DayTemplatesSheet from "@/components/agenda/DayTemplatesSheet";
-import Sheet from "@/components/nutrition/Sheet";
-import { DayPicker, ErrorText, SectionLabel } from "@/components/agenda/ui";
+import SelectionBar, { type SelectionMode } from "@/components/agenda/SelectionBar";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import { AUTO, applyOps, dataOf, draftBlock, isEmptyOps, planCopy, planDelete, planTimes, undoOps, type AgendaOps, type Scope } from "@/lib/agenda-bulk";
 import type { AgendaActions, AgendaSettingsProp, BlockFormData, ColumnBlockInput, PlaceResult } from "@/components/agenda/types";
 
 export type { BlockFormData } from "@/components/agenda/types";
@@ -122,6 +121,10 @@ function dateOfDow(weekStart: string, dow: number): string {
   d.setUTCDate(d.getUTCDate() + dow - 1);
   return d.toISOString().slice(0, 10);
 }
+
+/** Identifiant provisoire d'un bloc montré avant la réponse de la base. */
+let drafts = 0;
+const draftId = () => `tmp-${++drafts}`;
 
 /** Au-delà de ce déplacement du doigt (px), c'est un défilement, pas un tap. */
 const TAP_SLOP = 8;
@@ -163,26 +166,6 @@ function shownColor(b: ScheduleBlock): string {
   return /^(#e01e1e|#ef4444|#dc2626|#f87171|var\(--ep-(accent|bad))/i.test(b.color) ? "var(--hue-lip)" : b.color;
 }
 
-/** Séance et repas prévus par le programme et la diète, pas encore posés : affichés d'office. */
-const AUTO = "auto:";
-
-function formOf(b: ScheduleBlock): BlockFormData {
-  return {
-    day_of_week: b.day_of_week,
-    start_time: b.start_time.slice(0, 5),
-    end_time: b.end_time.slice(0, 5),
-    label: b.label,
-    color: b.color,
-    icon: b.icon,
-    notes: b.notes,
-    tasks: b.tasks ?? [],
-    notify: b.notify ?? false,
-    link_ref: b.link_ref ?? null,
-    specific_date: b.specific_date ?? null,
-  };
-}
-
-/** Voies (colonnes internes) pour des blocs qui se chevauchent. */
 function assignLanes<T extends { s: number; e: number }>(items: T[]): Map<T, { lane: number; lanes: number }> {
   const res = new Map<T, { lane: number; lanes: number }>();
   const sorted = [...items].sort((a, b) => a.s - b.s || b.e - a.e);
@@ -211,8 +194,9 @@ function assignLanes<T extends { s: number; e: number }>(items: T[]): Map<T, { l
 
 interface DragState {
   id: string;
-  col: number;
+  p: Placed<ScheduleBlock>;
   mode: "move" | "resize";
+  startX: number;
   startY: number;
   origS: number;
   origE: number;
@@ -221,7 +205,7 @@ interface DragState {
   active: boolean;
   timer: ReturnType<typeof setTimeout> | null;
   /** Dernière position proposée pendant le glisser. */
-  last: { s: number; e: number } | null;
+  last: { s: number; e: number; col: number } | null;
 }
 
 export default function WeeklyAgenda({
@@ -277,20 +261,21 @@ export default function WeeklyAgenda({
   const [now, setNow] = useState<Date | null>(null);
   const [selectedCol, setSelectedCol] = useState(1);
 
-  const [quickAdd, setQuickAdd] = useState<{ col: number; start: number; gapEnd: number | null; once: boolean; replace?: Placed<ScheduleBlock>; preset?: "appel" } | null>(null);
+  const [quickAdd, setQuickAdd] = useState<{ col: number; start: number; gapEnd: number | null; once: boolean} | null>(null);
   const [sheetId, setSheetId] = useState<string | null>(null);
-  const [form, setForm] = useState<{ initial: BlockFormData; editingId: string | null; replace?: Placed<ScheduleBlock> | null } | null>(null);
+  const [form, setForm] = useState<{ initial: BlockFormData; editingId: string | null } | null>(null);
   const [builder, setBuilder] = useState<{ scopeCol: number | null } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [templatesFor, setTemplatesFor] = useState<number | null>(null);
-  const [dayOptionsFor, setDayOptionsFor] = useState<number | null>(null);
-  const [toast, setToast] = useState<{ text: string; undo?: () => void; tone?: "ok" | "bad" } | null>(null);
+  const showToast = useToast();
+  // Sélection de plusieurs blocs (24/12) : appui long, clic droit, ou « Copier » dans une fiche.
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [selMode, setSelMode] = useState<SelectionMode>(null);
+  const [scopeChoice, setScopeChoice] = useState<Scope | null>(null);
+  // Semaine affichée : 0 = celle d'aujourd'hui.
+  const [week, setWeek] = useState(0);
+  const [wide, setWide] = useState(false);
 
-  useEffect(() => {
-    if (!toast) return;
-    const id = setTimeout(() => setToast(null), 5000);
-    return () => clearTimeout(id);
-  }, [toast]);
 
   // Vue par défaut (semaine sur grand écran) et heure courante : uniquement
   // côté navigateur, après montage.
@@ -302,6 +287,7 @@ export default function WeeklyAgenda({
     const mq = window.matchMedia("(min-width: 768px)");
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setViewMode(mq.matches ? "week" : "day");
+    setWide(window.matchMedia("(min-width: 1024px)").matches);
     const n = new Date();
     setNow(n);
     const w = initialWindow.current;
@@ -312,7 +298,13 @@ export default function WeeklyAgenda({
   }, []);
 
   // ── Données dérivées ──────────────────────────────────────────────────
-  const weekBounds = now ? currentWeekBounds(now) : null;
+  const shownNow = useMemo(() => {
+    if (!now || week === 0) return now;
+    const d = new Date(now);
+    d.setDate(d.getDate() + week * 7);
+    return d;
+  }, [now, week]);
+  const weekBounds = shownNow ? currentWeekBounds(shownNow) : null;
   const relevant = useMemo(() => blocks.filter((b) => isRelevantThisWeek(b, weekBounds)), [blocks, weekBounds?.start]); // eslint-disable-line react-hooks/exhaustive-deps
   const gridBlocks = useMemo(() => relevant.filter((b) => !isReveilLabel(b.label)), [relevant]);
   const placed = useMemo(() => placeAll(gridBlocks, win), [gridBlocks, win]);
@@ -321,7 +313,7 @@ export default function WeeklyAgenda({
   const recurringPlaced = useMemo(() => placeAll(blocks.filter((b) => !b.specific_date && !isReveilLabel(b.label)), win), [blocks, win]);
   const alarmCols = useMemo(() => [...new Set(placeAll(blocks.filter((b) => isReveilLabel(b.label) && !b.specific_date), win).map((p) => p.col))], [blocks, win]);
 
-  const todayDow = now ? isoWeekday(now) : null;
+  const todayDow = now && week === 0 ? isoWeekday(now) : null;
   const nowMin = now ? now.getHours() * 60 + now.getMinutes() : null;
   const nowCol = todayDow !== null && nowMin !== null ? (isOvernight(win) && nowMin < win.end ? prevDay(todayDow) : todayDow) : null;
   const nowAbs = nowCol !== null && nowMin !== null ? (nowCol !== todayDow ? nowMin + 1440 : nowMin) : null;
@@ -333,6 +325,8 @@ export default function WeeklyAgenda({
     const r = relevant.filter((b) => isReveilLabel(b.label)).map((b) => placeBlock(b, win)).find((p) => p.col === col);
     return r ?? null;
   };
+
+  const pickDay = (col: number) => { setSelected(new Set(colPlaced(col).map((p) => p.block.id))); setSelMode(null); };
 
   const recents: RecentBlock[] = useMemo(() => {
     const map = new Map<string, { b: ScheduleBlock; count: number; durations: Map<number, number> }>();
@@ -359,9 +353,49 @@ export default function WeeklyAgenda({
       }));
   }, [blocks]);
 
+  const savingRef = useRef(false);
+
   // ── Actions ───────────────────────────────────────────────────────────
   function notify(text: string, undo?: () => void, tone: "ok" | "bad" = "ok") {
-    setToast({ text, undo, tone });
+    showToast(t(text), { onAction: undo, error: tone === "bad" });
+  }
+
+  const dateOf = (col: number, day: number) => onceDateFor(col, day);
+  const scope: Scope = scopeChoice ?? (editing ? "toujours" : "jour");
+  const endSelection = () => { setSelected(new Set()); setSelMode(null); setScopeChoice(null); };
+
+  /** Tout ce qui bouge, copie ou supprime passe ici : à l'écran tout de suite, puis en base, avec « Annuler ». */
+  async function runOps(ops: AgendaOps, message: string, keep = false): Promise<void> {
+    if (!actions.applyAgendaOps || isEmptyOps(ops) || savingRef.current) return;
+    savingRef.current = true;
+    const before = blocks;
+    const drafts = ops.add.map((d) => draftBlock(d, draftId()));
+    const after = applyOps(before, ops, drafts);
+    setBlocks(after);
+    if (keep) setSelected(new Set([...ops.times.map((x) => x.id), ...drafts.map((d) => d.id)]));
+    const res = await actions.applyAgendaOps(ops).catch(() => ({ error: "Connexion perdue, réessaie." }) as { error?: string; blocks?: ScheduleBlock[] });
+    savingRef.current = false;
+    if (res.error || !res.blocks) {
+      setBlocks(before);
+      if (keep) endSelection();
+      return notify(res.error ?? "Erreur.", undefined, "bad");
+    }
+    const created = res.blocks;
+    const tmp = new Set(drafts.map((d) => d.id));
+    setBlocks((prev) => [...prev.filter((b) => !tmp.has(b.id) && !created.some((c) => c.id === b.id)), ...created]);
+    if (keep) setSelected(new Set([...ops.times.map((x) => x.id), ...created.map((c) => c.id)]));
+    const back = undoOps(before, ops, created.map((c) => c.id));
+    notify(message, () => {
+      setBlocks(before);
+      endSelection();
+      void actions.applyAgendaOps?.(back).then((r) => {
+        if (r.error) return notify(r.error, undefined, "bad");
+        if (r.blocks?.length) {
+          const gone = new Set(ops.remove);
+          setBlocks((prev) => [...prev.filter((b) => !gone.has(b.id)), ...r.blocks!]);
+        }
+      });
+    });
   }
 
   async function toggleTaskKey(key: string) {
@@ -375,7 +409,6 @@ export default function WeeklyAgenda({
     if (res.error) setCompletedKeys(prev);
   }
 
-  const tmpSeq = useRef(0);
   /** Pose un bloc exprimé dans une colonne (coupé en deux s'il passe minuit). */
   /** Date réelle (cette semaine) d'un morceau de bloc posé dans la colonne `col`. */
   function onceDateFor(col: number, day: number): string | null {
@@ -393,8 +426,7 @@ export default function WeeklyAgenda({
     const pieces = toCalendar(col, tb.s, tb.e);
     const created: ScheduleBlock[] = [];
     for (const piece of pieces) {
-      tmpSeq.current += 1;
-      const tmpId = `tmp-${tmpSeq.current}`;
+      const tmpId = draftId();
       const specific = opts.once ? onceDateFor(col, piece.day_of_week) : null;
       const data: BlockFormData = { ...piece, start_time: piece.start_time.slice(0, 5), end_time: piece.end_time.slice(0, 5), label: tb.label, color: tb.color, icon: tb.icon, notes: tb.notes, tasks: tb.tasks, notify: tb.notify, link_ref: tb.link_ref, ...(specific ? { specific_date: specific } : {}) };
       const temp = { id: tmpId, owner_id: "", created_at: "", last_notified_at: null, ...data, specific_date: specific, start_time: piece.start_time, end_time: piece.end_time } as ScheduleBlock;
@@ -419,107 +451,18 @@ export default function WeeklyAgenda({
     return true;
   }
 
-  async function commitTimes(p: Placed<ScheduleBlock>, s: number, e: number) {
-    if (!actions.setScheduleBlockTimes) return;
-    let ns = Math.max(0, snap(s));
-    let ne = Math.min(2880, snap(e));
-    if (ne - ns < 5) ne = ns + 5;
-    // Un bloc ne traverse pas minuit : il reste du côté où il est le plus.
-    const boundary = Math.floor(ns / 1440) * 1440 + 1440;
-    if (ns < boundary && ne > boundary) {
-      if (boundary - ns >= ne - boundary) ne = boundary;
-      else ns = boundary;
-    }
-    const piece = toCalendar(p.col, ns, ne)[0];
-    if (!piece) return;
-    const before = p.block;
-    const updated = { ...before, day_of_week: piece.day_of_week, start_time: piece.start_time, end_time: piece.end_time };
-    setBlocks((prev) => prev.map((b) => (b.id === before.id ? updated : b)));
-    const res = await actions.setScheduleBlockTimes(before.id, piece.day_of_week, piece.start_time, piece.end_time).catch(() => ({ error: "Connexion perdue, réessaie." }));
-    if (res.error) {
-      setBlocks((prev) => prev.map((b) => (b.id === before.id ? before : b)));
-      notify(res.error, undefined, "bad");
-    } else {
-      notify(`${before.label} · ${clockLabel(ns)} – ${clockLabel(ne)}`, () => {
-        setBlocks((prev) => prev.map((b) => (b.id === before.id ? before : b)));
-        actions.setScheduleBlockTimes?.(before.id, before.day_of_week, before.start_time, before.end_time);
-      });
-    }
-  }
-
-  async function removeBlock(b: ScheduleBlock) {
-    setSheetId(null);
-    setForm(null);
-    setBlocks((prev) => prev.filter((x) => x.id !== b.id));
-    const res = await actions.deleteScheduleBlock?.(b.id).catch(() => ({ error: "Connexion perdue, réessaie." }));
-    if (res?.error) {
-      setBlocks((prev) => [...prev, b]);
-      return notify(res.error, undefined, "bad");
-    }
-    notify(`${b.label} ${t("supprimé")}`, async () => {
-      const again = await actions.addScheduleBlock?.(formOf(b));
-      if (again?.block) setBlocks((prev) => [...prev, again.block!]);
-    });
-  }
-
-  /** Libellé du jour d'un bloc : « aujourd'hui » ou « ce mardi ». */
-  function dayNameOf(day: number): string {
-    return day === todayDow ? t("aujourd'hui") : `${t("ce")} ${t(DAY_LABELS[day]).toLowerCase()}`;
-  }
-
-  /** « Pas aujourd'hui » : le bloc récurrent disparaît de cette date seulement. */
-  async function skipOnDay(b: ScheduleBlock) {
-    if (!actions.setBlockSkippedOnDate || !weekBounds) return;
-    const date = dateOfDow(weekBounds.start, b.day_of_week);
-    const withDate = (x: ScheduleBlock) => ({ ...x, skipped_dates: [...new Set([...(x.skipped_dates ?? []), date])] });
-    const withoutDate = (x: ScheduleBlock) => ({ ...x, skipped_dates: (x.skipped_dates ?? []).filter((d) => d !== date) });
-    setSheetId(null);
-    setBlocks((prev) => prev.map((x) => (x.id === b.id ? withDate(x) : x)));
-    const res = await actions.setBlockSkippedOnDate(b.id, date, true).catch(() => ({ error: "Connexion perdue, réessaie." }));
-    if (res.error) {
-      setBlocks((prev) => prev.map((x) => (x.id === b.id ? withoutDate(x) : x)));
-      return notify(res.error, undefined, "bad");
-    }
-    notify(`${b.label} : ${t("pas")} ${dayNameOf(b.day_of_week)}`, () => {
-      setBlocks((prev) => prev.map((x) => (x.id === b.id ? withoutDate(x) : x)));
-      void actions.setBlockSkippedOnDate?.(b.id, date, false);
-    });
-  }
-
-  /** « Remplacer par… » : un bloc ponctuel prend la place de celui-ci ce jour-là. */
-  async function replaceOnDay(p: Placed<ScheduleBlock>, tb: TemplateBlock) {
-    if (!actions.replaceBlockOnDate || !weekBounds) return;
-    const before = p.block;
-    const piece = toCalendar(p.col, tb.s, tb.e)[0];
-    if (!piece) return;
-    if (piece.day_of_week !== before.day_of_week) return notify(t("Garde le remplacement sur le même jour."), undefined, "bad");
-    const date = dateOfDow(weekBounds.start, before.day_of_week);
-    const data: BlockFormData = { day_of_week: piece.day_of_week, start_time: piece.start_time.slice(0, 5), end_time: piece.end_time.slice(0, 5), label: tb.label, color: tb.color, icon: tb.icon, notes: tb.notes, tasks: tb.tasks, notify: tb.notify, link_ref: tb.link_ref, specific_date: date };
-    tmpSeq.current += 1;
-    const tmpId = `tmp-${tmpSeq.current}`;
-    const temp = { id: tmpId, owner_id: "", created_at: "", last_notified_at: null, ...data, start_time: piece.start_time, end_time: piece.end_time } as ScheduleBlock;
-    const hide = (x: ScheduleBlock) => ({ ...x, skipped_dates: [...new Set([...(x.skipped_dates ?? []), date])] });
-    setBlocks((prev) => [...(before.specific_date ? prev.filter((x) => x.id !== before.id) : prev.map((x) => (x.id === before.id ? hide(x) : x))), temp]);
-    const res = await actions.replaceBlockOnDate(before.id, date, data).catch(() => ({ error: "Connexion perdue, réessaie." }) as { error?: string; block?: ScheduleBlock; removed?: boolean });
-    if (res.error || !res.block) {
-      setBlocks((prev) => [...prev.filter((x) => x.id !== tmpId && x.id !== before.id), before]);
-      return notify(res.error ?? "Erreur.", undefined, "bad");
-    }
-    const created = res.block;
-    setBlocks((prev) => prev.map((x) => (x.id === tmpId ? created : x)));
-    notify(`${before.label} → ${tb.label} · ${dayNameOf(before.day_of_week)}`, async () => {
-      setBlocks((prev) => [...prev.filter((x) => x.id !== created.id && x.id !== before.id), before]);
-      await actions.deleteScheduleBlock?.(created.id);
-      if (res.removed) {
-        const again = await actions.addScheduleBlock?.(formOf(before));
-        if (again?.block) setBlocks((prev) => [...prev.filter((x) => x.id !== before.id), again.block!]);
-      } else void actions.setBlockSkippedOnDate?.(before.id, date, false);
-    });
+  /** Fin d'un glisser : le bloc tenu, et toute la sélection s'il en fait partie. */
+  async function commitMoves(moves: { p: Placed<ScheduleBlock>; s: number; e: number; col: number }[], keep = false) {
+    const ops = planTimes(moves, scope, dateOf);
+    const [m] = moves;
+    const once = scope === "jour" && !m.p.block.specific_date;
+    const what = moves.length > 1 ? t("{n} blocs déplacés", { n: moves.length }) : `${m.p.block.label}, ${clockLabel(m.s)} – ${clockLabel(m.e)}`;
+    await runOps(ops, once ? `${what}, ${t("ce jour seulement")}` : what, keep);
   }
 
   async function updateBlock(b: ScheduleBlock, patch: Partial<BlockFormData>): Promise<string | null> {
     if (!actions.updateScheduleBlock) return null;
-    const data = { ...formOf(b), ...patch };
+    const data = { ...dataOf(b), ...patch };
     const before = b;
     setBlocks((prev) => prev.map((x) => (x.id === b.id ? { ...x, ...data, start_time: `${data.start_time}:00`, end_time: `${data.end_time}:00` } : x)));
     const res = await actions.updateScheduleBlock(b.id, data).catch(() => ({ error: "Connexion perdue, réessaie." }));
@@ -538,20 +481,6 @@ export default function WeeklyAgenda({
     setBlocks((prev) => [...prev.filter((b) => !removed.has(b.id)), ...(res.blocks ?? [])]);
     router.refresh();
     return null;
-  }
-
-  function columnItemsFrom(p: Placed<ScheduleBlock>, col: number): ColumnBlockInput {
-    const b = p.block;
-    return { col, s: p.s, e: p.e, label: b.label, icon: b.icon, color: b.color, tasks: b.tasks ?? [], notes: b.notes, notify: b.notify, link_ref: b.link_ref ?? null };
-  }
-
-  async function copyBlockTo(p: Placed<ScheduleBlock>, cols: number[]): Promise<string> {
-    if (!actions.placeColumnBlocks) return "";
-    const res = await actions.placeColumnBlocks(cols.map((c) => columnItemsFrom(p, c)), "completer").catch(() => ({ error: "Connexion perdue, réessaie." }) as { error?: string; blocks?: ScheduleBlock[]; skipped?: number });
-    if (res.error) return res.error;
-    setBlocks((prev) => [...prev, ...(res.blocks ?? [])]);
-    const added = cols.length - (res.skipped ?? 0);
-    return `${t("Copié sur")} ${added} ${added > 1 ? t("jours") : t("jour")}${res.skipped ? ` · ${res.skipped} ${t("déjà occupé(s) à cette heure, laissé(s) tel(s) quel(s)")}` : ""}.`;
   }
 
   /** « À caler » : séance / repas prévus par le programme ou la diète mais absents de la journée. */
@@ -602,6 +531,14 @@ export default function WeeklyAgenda({
 
   /** Un bloc posé ouvre sa fiche ; un bloc du programme ou de la diète ouvre la vraie page. */
   function openBlock(b: ScheduleBlock) {
+    if (selected.size) {
+      if (b.id.startsWith(AUTO)) return;
+      const next = new Set(selected);
+      if (!next.delete(b.id)) next.add(b.id);
+      if (next.size) setSelected(next);
+      else endSelection();
+      return;
+    }
     if (!b.id.startsWith(AUTO)) return setSheetId(b.id);
     const me = space === "coach" ? "/dashboard/coach/moi" : "/dashboard/client";
     router.push(blockKind(b) === "seance" ? `${me}/${space === "coach" ? "programme" : "program"}` : `${me}/nutrition`);
@@ -610,7 +547,7 @@ export default function WeeklyAgenda({
   // ── Glisser / étirer ──────────────────────────────────────────────────
   const dragRef = useRef<DragState | null>(null);
   const suppressClickRef = useRef(false);
-  const [dragPreview, setDragPreview] = useState<{ id: string; s: number; e: number } | null>(null);
+  const [dragPreview, setDragPreview] = useState<{ p: Placed<ScheduleBlock>; mode: "move" | "resize"; s: number; e: number; col: number } | null>(null);
   const cancelDragRef = useRef<(() => void) | null>(null);
 
   // ── Zoom vertical (pincement, Ctrl/⌘ + molette, boutons) ───────────────
@@ -651,50 +588,70 @@ export default function WeeklyAgenda({
     storeRow(live.view, r);
   }, [absAt]);
 
+  const canDrag = editable && !!actions.applyAgendaOps;
+  const isPicked = (id: string) => selected.has(id);
+
+  /** Où un bloc s'affiche pendant un glisser : la sélection entière suit celui qu'on tient. */
+  function previewOf(p: Placed<ScheduleBlock>): { s: number; e: number; col: number } | null {
+    const d = dragPreview;
+    if (!d) return null;
+    if (d.p.block.id === p.block.id) return d;
+    if (d.mode !== "move" || !isPicked(d.p.block.id) || !isPicked(p.block.id)) return null;
+    return { s: p.s + d.s - d.p.s, e: p.e + d.s - d.p.s, col: Math.min(7, Math.max(1, p.col + d.col - d.p.col)) };
+  }
+
   /**
-   * Glisser / étirer, uniquement en mode « Modifier ». `immediate` : prise
-   * par une poignée (le geste démarre tout de suite) ; sinon appui long.
+   * Souris : on attrape et on glisse, d'un jour à l'autre aussi. Doigt : appui
+   * long, puis on glisse ; relâcher sans bouger sélectionne le bloc.
    */
-  function startDrag(e: React.PointerEvent, p: Placed<ScheduleBlock>, mode: "move" | "resize", row: number, immediate = false) {
-    if (!editable || !editing || !actions.setScheduleBlockTimes || p.block.id.startsWith("tmp-")) return;
+  function startDrag(e: React.PointerEvent, p: Placed<ScheduleBlock>, mode: "move" | "resize", row: number) {
+    if (!canDrag || p.block.id.startsWith("tmp-")) return;
     if (e.button !== undefined && e.button !== 0) return;
     // Deuxième doigt posé : c'est un pincement (zoom), pas un glisser.
     if (pinchRef.current || dragRef.current) return;
-    const grabbed = mode === "resize" || immediate;
-    if (grabbed) e.stopPropagation();
-    const st: DragState = { id: p.block.id, col: p.col, mode, startY: e.clientY, origS: p.s, origE: p.e, row, pointerType: e.pointerType, active: grabbed, timer: null, last: null };
-    if (grabbed) e.preventDefault();
+    const grabbed = mode === "resize";
+    if (grabbed) { e.stopPropagation(); e.preventDefault(); }
+    const at = (s: number, en: number, col = p.col) => ({ p, mode, s, e: en, col });
+    const st: DragState = { id: p.block.id, p, mode, startX: e.clientX, startY: e.clientY, origS: p.s, origE: p.e, row, pointerType: e.pointerType, active: grabbed, timer: null, last: null };
     if (!grabbed && e.pointerType !== "mouse") {
       st.timer = setTimeout(() => {
         st.active = true;
         navigator.vibrate?.(12);
-        setDragPreview({ id: st.id, s: st.origS, e: st.origE });
+        setDragPreview(at(st.origS, st.origE));
       }, 380);
     }
     dragRef.current = st;
-    if (st.active) setDragPreview({ id: st.id, s: st.origS, e: st.origE });
+    if (st.active) setDragPreview(at(st.origS, st.origE));
 
     const onMove = (ev: PointerEvent) => {
       const d = dragRef.current;
       if (!d) return;
       const dy = ev.clientY - d.startY;
+      const far = Math.max(Math.abs(dy), Math.abs(ev.clientX - d.startX));
       if (!d.active) {
-        if (d.pointerType === "mouse" && Math.abs(dy) > 4) {
+        if (d.pointerType === "mouse" && far > 4) {
           d.active = true;
         } else {
-          if (Math.abs(dy) > 8) cleanup(); // c'est un défilement
+          if (far > 8) cleanup(); // c'est un défilement
           return;
         }
       }
-      const delta = snap((dy / d.row) * 60);
+      // Un quart d'heure à la fois ; 5 min quand la grille est zoomée.
+      const step = d.row > 90 ? 5 : 15;
+      const delta = Math.round(((dy / d.row) * 60) / step) * step;
       let s = d.origS;
       let en = d.origE;
+      let col = p.col;
       if (d.mode === "move") {
         s = Math.max(0, d.origS + delta);
         en = s + (d.origE - d.origS);
+        if (d.pointerType === "mouse") {
+          const over = document.elementsFromPoint(ev.clientX, ev.clientY).find((x) => x instanceof HTMLElement && x.dataset.col) as HTMLElement | undefined;
+          col = over ? Number(over.dataset.col) : d.last?.col ?? col;
+        }
       } else en = Math.max(d.origS + 5, d.origE + delta);
-      d.last = { s, e: en };
-      setDragPreview({ id: d.id, s, e: en });
+      d.last = { s, e: en, col };
+      setDragPreview(at(s, en, col));
     };
     const onTouchMove = (ev: TouchEvent) => {
       if (dragRef.current?.active) ev.preventDefault();
@@ -705,11 +662,14 @@ export default function WeeklyAgenda({
         suppressClickRef.current = true;
         editSeenRef.current = Date.now();
         setDragPreview(null);
-        // Hors d'un updater de state : commitTimes met à jour d'autres états.
         const last = d.last;
-        if (last && (last.s !== d.origS || last.e !== d.origE)) {
-          const target = placedById.get(d.id);
-          if (target) void commitTimes(target, last.s, last.e);
+        const moved = !!last && (last.s !== d.origS || last.e !== d.origE || last.col !== p.col);
+        if (moved) {
+          const group = d.mode === "move" && isPicked(d.id) ? placed.filter((x) => isPicked(x.block.id)) : [p];
+          void commitMoves(group.map((x) => (d.mode === "resize" ? { p: x, s: last.s, e: last.e, col: x.col } : { p: x, s: x.s + last.s - d.origS, e: x.e + last.s - d.origS, col: Math.min(7, Math.max(1, x.col + last.col - p.col)) })));
+          if (d.mode === "move") endSelection();
+        } else if (d.mode === "move" && d.pointerType !== "mouse" && !d.id.startsWith(AUTO)) {
+          setSelected((prev) => new Set(prev).add(d.id));
         }
       }
       cleanup();
@@ -776,6 +736,7 @@ export default function WeeklyAgenda({
   const downRef = useRef<{ x: number; y: number } | null>(null);
   const onZonePointerDown = (e: React.PointerEvent) => {
     downRef.current = { x: e.clientX, y: e.clientY };
+    suppressClickRef.current = false; // un glisser au doigt ne finit pas toujours par un clic
   };
   /** Vrai pour un vrai tap (doigt quasi immobile), faux après un défilement. */
   function isTap(e: React.MouseEvent): boolean {
@@ -786,11 +747,11 @@ export default function WeeklyAgenda({
   }
 
   function renderColumn(col: number, row: number, range: { from: number; to: number }, compact: boolean, reveil: Placed | null) {
-    const list = editing ? colPlaced(col) : [...colPlaced(col), ...autoFor(col)].sort((a, c) => a.s - c.s);
+    const own = editing ? colPlaced(col) : [...colPlaced(col), ...autoFor(col)];
+    const visitors = dragPreview ? [...placed, dragPreview.p].filter((p, i, a) => p.col !== col && a.findIndex((x) => x.block.id === p.block.id) === i && previewOf(p)?.col === col) : [];
+    const list = [...own.filter((p) => (previewOf(p)?.col ?? col) === col), ...visitors].sort((a, c) => a.s - c.s);
     const height = ((range.to - range.from) / 60) * row;
     const y = (abs: number) => ((abs - range.from) / 60) * row;
-    // Lecture : une heure vide reste vide. Les créneaux libres ne se voient qu'en modification.
-    const gaps = editable && editing ? findGaps(list, win, 5) : [];
     const lanes = assignLanes(list);
     const isNowCol = nowCol === col;
     const step = lineStep(row);
@@ -798,11 +759,12 @@ export default function WeeklyAgenda({
     for (let m = range.from; m < range.to; m += step) lines.push(m);
     // Sous cette hauteur, le nom ne tient pas dans le bloc : étiquette à côté.
     const inlineMin = 11;
-    const labelH = compact ? 14 : 18;
-    const pillH = compact ? 16 : 20;
+    const small = compact && !wide;
+    const labelH = small ? 14 : 18;
+    const pillH = small ? 16 : 20;
 
     const geo = list.map((p) => {
-      const preview = dragPreview?.id === p.block.id ? dragPreview : null;
+      const preview = previewOf(p);
       const s = preview?.s ?? p.s;
       const e = preview?.e ?? p.e;
       const top = y(s);
@@ -829,17 +791,18 @@ export default function WeeklyAgenda({
       return w > 0 ? `min(${Math.round(w)}px, 60%)` : undefined;
     };
     const hitExpand = (hgt: number) => ({ top: -Math.max(0, (28 - hgt) / 2), bottom: -Math.max(0, (28 - hgt) / 2) });
-    const canDrag = editable && editing && !!actions.setScheduleBlockTimes;
 
     return (
       <div
         className="relative"
-        style={{ height, background: isNowCol ? "rgba(var(--ep-ink-rgb),0.03)" : "transparent", borderLeft: "1px solid rgba(var(--ep-line-rgb),0.12)", cursor: editable ? (editing ? "copy" : "pointer") : "default" }}
+        data-col={col}
+        style={{ height, background: isNowCol ? "rgba(var(--ep-ink-rgb),0.03)" : "transparent", borderLeft: "1px solid rgba(var(--ep-line-rgb),0.12)", cursor: editable ? "pointer" : "default" }}
         onClick={(e) => {
           if (suppressClickRef.current) {
             suppressClickRef.current = false;
             return;
           }
+          if (selected.size) return endSelection();
           if (performance.now() < pinchUntilRef.current || !isTap(e)) return;
           const rect = e.currentTarget.getBoundingClientRect();
           openAddAt(col, range.from + ((e.clientY - rect.top) / row) * 60);
@@ -854,27 +817,6 @@ export default function WeeklyAgenda({
         {range.from < ws && <div className="absolute left-0 right-0 pointer-events-none" style={{ top: 0, height: y(ws), background: "rgba(var(--ep-ink-rgb),0.035)" }} />}
         {range.to > we && <div className="absolute left-0 right-0 pointer-events-none" style={{ top: y(we), bottom: 0, background: "rgba(var(--ep-ink-rgb),0.035)" }} />}
 
-        {gaps.map((g) => {
-          const top = y(g.s);
-          const h = y(g.e) - top;
-          return (
-            <div
-              key={`gap-${g.s}`}
-              className="absolute left-0.5 right-0.5 rounded-md flex items-center justify-center gap-1 pointer-events-none"
-              // Lecture : un créneau libre reste discret, les blocs passent devant.
-              style={{ top: top + 1, height: Math.max(3, h - 2), border: editing ? "1.5px dashed rgba(var(--ep-accent-rgb),0.35)" : "1px dashed rgba(var(--ep-line-rgb),0.22)", background: editing ? "rgba(var(--ep-ink-rgb),0.04)" : "transparent" }}
-            >
-              {h >= 18 && (
-                <span className="flex items-center gap-1 text-[11px] font-semibold" style={{ color: editing ? "rgba(var(--ep-accent-rgb),0.85)" : "var(--ep-muted)" }}>
-                  <Plus size={11} />
-                  {!compact && <>{t("Libre")} · {clockLabel(g.s)} · {durationLabel(g.e - g.s)}</>}
-                  {compact && h >= 26 && durationLabel(g.e - g.s)}
-                </span>
-              )}
-            </div>
-          );
-        })}
-
         {geo.map(({ p, s, e, top, h, kind, dragging }) => {
           const b = p.block;
           const color = shownColor(b);
@@ -884,7 +826,6 @@ export default function WeeklyAgenda({
           const leftPct = lane.lane * widthPct;
           const spot = spots.get(b.id) ?? null;
           const common = {
-            // Lecture : aucun geste ne déplace un bloc. Modifier : appui long.
             onPointerDown: canDrag ? (ev: React.PointerEvent) => startDrag(ev, p, "move", row) : undefined,
             onClick: (ev: React.MouseEvent) => {
               ev.stopPropagation();
@@ -895,7 +836,10 @@ export default function WeeklyAgenda({
               if (performance.now() < pinchUntilRef.current || !isTap(ev)) return;
               openBlock(b);
             },
-            onContextMenu: (ev: React.MouseEvent) => ev.preventDefault(),
+            onContextMenu: (ev: React.MouseEvent) => {
+              ev.preventDefault();
+              if (canDrag && !auto && (ev.nativeEvent as PointerEvent).pointerType === "mouse") setSelected((prev) => new Set(prev).add(b.id));
+            },
           };
           const touchAction = compact ? "pan-x pan-y" : "pan-y";
 
@@ -922,7 +866,7 @@ export default function WeeklyAgenda({
                     right: 2,
                     height: pillH,
                     padding: compact ? "0 5px" : "0 8px",
-                    fontSize: compact ? 9 : 10.5,
+                    fontSize: small ? 9 : 11,
                     background: "var(--ep-s2)",
                     border: "1px solid rgba(var(--ep-ok-rgb),0.5)",
                     color: "var(--ep-ink)",
@@ -939,7 +883,8 @@ export default function WeeklyAgenda({
           }
 
           const Icon = b.icon ? AGENDA_ICON_MAP[b.icon] : null;
-          const cursor = canDrag ? "grab" : "pointer";
+          const cursor = dragging ? "grabbing" : "pointer";
+          const picked = isPicked(b.id);
           // Ce qui se passe maintenant ressort ; ce qui est fini aujourd'hui s'efface.
           const isCurrent = currentPlaced?.block.id === b.id && !dragging;
           const isPast = isNowCol && nowAbs !== null && e <= nowAbs && !dragging;
@@ -987,8 +932,8 @@ export default function WeeklyAgenda({
                       : { left: `calc(${leftPct}% + 6px)`, maxWidth: `calc(${widthPct}% - 10px)` }),
                     zIndex: dragging ? 31 : 22,
                     opacity: isPast ? 0.6 : 1,
-                    padding: compact ? "0 4px" : "0 7px",
-                    fontSize: compact ? 9 : 10.5,
+                    padding: small ? "0 4px" : "0 7px",
+                    fontSize: small ? 9 : 11,
                     background: "var(--ep-s2)",
                     border: `1px solid ${withAlpha(color, "99")}`,
                     color: "var(--ep-strong)",
@@ -1010,7 +955,6 @@ export default function WeeklyAgenda({
           const tasks = b.tasks ?? [];
           const isTodayBlock = todayDow === b.day_of_week;
           const done = isTodayBlock ? tasks.filter((_, i) => completedKeys.has(`${b.id}:${i}`)).length : 0;
-          const linked = kind === "seance" || kind === "repas";
           const oneLine = h < 26;
           return (
             <div
@@ -1020,7 +964,8 @@ export default function WeeklyAgenda({
               aria-label={`${b.label}, ${clockLabel(s)} à ${clockLabel(e)}`}
               {...common}
               onKeyDown={(ev) => ev.key === "Enter" && openBlock(b)}
-              className="absolute overflow-hidden rounded-md text-left select-none"
+              className="ep-ag-block absolute overflow-hidden rounded-md text-left select-none"
+              data-picked={picked || undefined}
               style={{
                 top: top + 0.5,
                 height: Math.max(3, h - 1),
@@ -1029,8 +974,8 @@ export default function WeeklyAgenda({
                 background: `color-mix(in srgb, ${color} ${dragging ? 34 : isCurrent ? 30 : auto ? 9 : 19}%, var(--ep-bg))`,
                 borderLeft: `3px solid ${color}`,
                 borderRadius: 8,
-                boxShadow: dragging ? "0 8px 24px rgba(var(--ep-shade-rgb),0.55)" : isCurrent ? `inset 0 0 0 1.5px ${color}` : "none",
-                opacity: isPast ? 0.5 : 1,
+                boxShadow: dragging ? "0 8px 24px rgba(var(--ep-shade-rgb),0.55)" : picked ? "inset 0 0 0 2px var(--ep-strong)" : isCurrent ? `inset 0 0 0 1.5px ${color}` : "none",
+                opacity: isPast && !picked ? 0.5 : 1,
                 zIndex: dragging ? 30 : isCurrent ? 8 : 5,
                 padding: oneLine ? (compact ? "0 4px" : "0 6px") : compact ? "2px 4px" : "4px 8px",
                 touchAction,
@@ -1040,7 +985,7 @@ export default function WeeklyAgenda({
             >
               <p
                 className="flex items-center gap-1 font-semibold text-(--ep-strong) leading-tight"
-                style={{ fontSize: compact ? 9.5 : oneLine && h < 14 ? 10 : oneLine && h < 17 ? 11 : 12, lineHeight: oneLine ? `${Math.max(3, h - 1)}px` : undefined, paddingRight: padFor(top, h) ?? (canDrag && h >= 22 ? (compact ? 14 : 24) : undefined) }}
+                style={{ fontSize: small ? 9.5 : oneLine && h < 14 ? 10 : oneLine && h < 17 ? 11 : wide ? 13 : 12.5, lineHeight: oneLine ? `${Math.max(3, h - 1)}px` : undefined, paddingRight: padFor(top, h) }}
               >
                 {Icon && !compact && h >= 11 && <Icon size={oneLine && h < 14 ? 10 : oneLine && h < 17 ? 11 : 12} style={{ color: color, flexShrink: 0 }} strokeWidth={2.2} />}
                 <span className="truncate">{b.label}</span>
@@ -1048,10 +993,10 @@ export default function WeeklyAgenda({
                 {isCurrent && !compact && h >= 14 && (
                   <span className="flex-shrink-0 rounded-full px-1.5 text-[11px] font-semibold uppercase tracking-wider" style={{ background: color, color: "var(--ep-bg)", lineHeight: "15px" }}>{t("En cours")}</span>
                 )}
-                {linked && !compact && !canDrag && <ChevronRight size={12} className="text-(--ep-muted) flex-shrink-0 ml-auto" />}
+                
               </p>
               {h >= 40 && (
-                <p className="flex items-center gap-1.5 tabular-nums text-(--ep-muted)" style={{ fontSize: compact ? 8.5 : 10.5 }}>
+                <p className="flex items-center gap-1.5 tabular-nums text-(--ep-muted)" style={{ fontSize: small ? 8.5 : 11.5 }}>
                   {dragging ? <b className="text-(--ep-strong)">{clockLabel(s)} – {clockLabel(e)}</b> : <>{clockLabel(s)} – {clockLabel(e)}</>}
                   {tasks.length > 0 && !compact && (
                     <span className="flex items-center gap-0.5 font-semibold" style={{ color: done === tasks.length && done > 0 ? "var(--ep-ok)" : "var(--ep-muted)" }}>
@@ -1063,28 +1008,9 @@ export default function WeeklyAgenda({
               {dragging && h < 40 && (
                 <span className="absolute right-1 top-0 text-[11px] font-semibold tabular-nums text-(--ep-strong)" style={{ lineHeight: oneLine ? `${Math.max(3, h - 1)}px` : undefined, background: withAlpha(color, "40") }}>{clockLabel(s)} – {clockLabel(e)}</span>
               )}
-              {/* Poignées, en mode « Modifier » seulement : déplacer (en haut à droite) et allonger (en bas). */}
+              {/* Le bas du bloc s'étire : au survol à la souris, ou quand le bloc est sélectionné. */}
               {canDrag && h >= 22 && (
-                <div
-                  aria-hidden
-                  onPointerDown={(ev) => startDrag(ev, p, "move", row, true)}
-                  onClick={(ev) => ev.stopPropagation()}
-                  className="absolute right-0 top-0 flex items-center justify-center"
-                  style={{ width: compact ? 20 : 30, height: Math.min(30, h - 10), cursor: "grab", touchAction: "none", color: color }}
-                >
-                  <GripVertical size={compact ? 12 : 15} strokeWidth={2.4} />
-                </div>
-              )}
-              {canDrag && h >= 22 && (
-                <div
-                  aria-hidden
-                  onPointerDown={(ev) => startDrag(ev, p, "resize", row)}
-                  onClick={(ev) => ev.stopPropagation()}
-                  className="absolute left-0 right-0 bottom-0 flex justify-center items-end"
-                  style={{ height: Math.min(14, Math.round(h / 3)), cursor: "ns-resize", touchAction: "none" }}
-                >
-                  <span className="mb-[3px] rounded-full" style={{ width: 28, height: 4, background: color }} />
-                </div>
+                <div aria-hidden className="ep-ag-grip" data-on={editing || picked || undefined} onPointerDown={(ev) => startDrag(ev, p, "resize", row)} onClick={(ev) => ev.stopPropagation()} style={{ height: Math.min(14, Math.round(h / 3)) }}><i style={{ background: color }} /></div>
               )}
             </div>
           );
@@ -1101,8 +1027,8 @@ export default function WeeklyAgenda({
             right: spot.lateral ? 4 : undefined,
             height: labelH,
             zIndex: 22,
-            padding: compact ? "0 4px" : "0 7px",
-            fontSize: compact ? 9 : 10.5,
+            padding: small ? "0 4px" : "0 7px",
+            fontSize: small ? 9 : 11,
             background: "var(--ep-s2)",
             border: "1px solid rgba(var(--ep-violet-rgb),0.55)",
             color: "var(--ep-violet)",
@@ -1124,7 +1050,7 @@ export default function WeeklyAgenda({
                   onClick={(ev) => {
                     ev.stopPropagation();
                     if (performance.now() < pinchUntilRef.current) return;
-                    setForm({ initial: formOf(reveil.block as ScheduleBlock), editingId: reveil.block.id });
+                    setForm({ initial: dataOf(reveil.block as ScheduleBlock), editingId: reveil.block.id });
                   }}
                   className="absolute flex items-center gap-1 rounded-full whitespace-nowrap font-semibold"
                   style={style}
@@ -1176,9 +1102,21 @@ export default function WeeklyAgenda({
     );
   }
 
+  async function placeMissing(key: string) {
+    const tb = missingFor(selectedCol).find((m) => m.key === key)?.make();
+    if (!tb) return notify("Pas de place libre pour ça ce jour-là.", undefined, "bad");
+    await createInColumn(selectedCol, tb);
+  }
+
   const sel = selectedCol;
+  const picks = placed.filter((p) => isPicked(p.block.id));
+  const first = picks[0] && picks.reduce((a, p) => (p.s < a.s ? p : a));
+  const following = first && picks.every((p) => p.col === first.col) ? colPlaced(first.col).filter((p) => p.s >= first.s) : [];
+  /** Décaler garde la sélection : on peut toucher plusieurs fois. */
+  async function shiftPicks(d: number) {
+    await commitMoves(picks.map((p) => ({ p, s: p.s + d, e: p.e + d, col: p.col })), true);
+  }
   const selList = colPlaced(sel);
-  const selGaps = findGaps(selList, win, 5);
   const missing = editable ? missingFor(sel) : [];
   const reveilSel = reveilFor(sel);
   const sheetPlaced = sheetId ? placedById.get(sheetId) ?? null : null;
@@ -1188,7 +1126,7 @@ export default function WeeklyAgenda({
   const dayRange = rangeOf(reveilSel ? [...selAll, reveilSel] : selAll);
 
   const zoomView: ZoomView = viewMode;
-  const row = rows[zoomView];
+  const row = wide && viewMode === "week" && rows.week === ZOOM_DEFAULT.week ? 52 : rows[zoomView];
   const activeFrom = viewMode === "week" ? weekRange.from : dayRange.from;
   useLayoutEffect(() => {
     liveRef.current = { view: zoomView, row, from: activeFrom };
@@ -1289,10 +1227,22 @@ export default function WeeklyAgenda({
     };
   }, [editing]);
 
+  const changeWeek = (d: number) => { endSelection(); setWeek((w) => Math.max(-8, Math.min(26, w + d))); };
+  // Téléphone : on glisse la rangée des jours pour changer de semaine.
+  const swipeX = useRef<number | null>(null);
+
   function toggleEditing() {
     if (editing) cancelDragRef.current?.();
     setEditing((v) => !v);
   }
+
+  // Semaine au téléphone : 3 jours à l'écran, aujourd'hui d'abord.
+  useEffect(() => {
+    const zone = zoneRef.current;
+    if (viewMode !== "week" || !zone || zone.scrollWidth <= zone.clientWidth) return;
+    const col = zone.querySelector<HTMLElement>(`[data-col="${nowCol ?? 1}"]`);
+    if (col) zone.scrollLeft += col.getBoundingClientRect().left - zone.getBoundingClientRect().left - 36;
+  }, [viewMode, week]); // eslint-disable-line react-hooks/exhaustive-deps -- à l'ouverture de la vue seulement
 
   // ── À l'ouverture : l'heure actuelle à l'écran ──────────────────────────
   const autoScrolledRef = useRef(false);
@@ -1311,7 +1261,7 @@ export default function WeeklyAgenda({
     return () => cancelAnimationFrame(raf);
   }, [now]);
 
-  const canEditGrid = editable && !!(actions.setScheduleBlockTimes || actions.placeColumnBlocks || actions.addScheduleBlock);
+  const canEditGrid = editable && !!(actions.applyAgendaOps || actions.placeColumnBlocks || actions.addScheduleBlock);
   const editToggle = canEditGrid ? (
     <button type="button" onClick={toggleEditing} aria-pressed={editing} aria-label={t("Modifier")} title={t("Modifier")} className="ep-round-btn">
       <Pencil size={17} />
@@ -1319,27 +1269,21 @@ export default function WeeklyAgenda({
   ) : null;
 
   const editBand = editing ? (
-    <div className="flex items-center gap-2.5 rounded-xl px-3 py-2" style={{ background: "rgba(var(--ep-accent-rgb),0.12)", border: "1px dashed rgba(var(--ep-accent-rgb),0.55)" }} role="status">
-      <Pencil size={14} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
-      <p className="flex-1 min-w-0 text-[11.5px] leading-snug text-(--ep-strong)">
-        <b>{t("Modification de ta semaine type")}</b>
-        <span className="block text-(--ep-ink)/60">{t("Poignée pour déplacer, bas du bloc pour allonger. Se ferme seul après 1 min sans action.")}</span>
-      </p>
-      <button type="button" onClick={toggleEditing} className="flex-shrink-0 h-8 px-3 rounded-lg text-[11px] font-semibold uppercase tracking-wider" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
-        {t("Terminé")}
-      </button>
+    <div className="ep-ag-edit" role="status">
+      <Pencil size={16} aria-hidden /><span>{t("Semaine type")}</span>
+      <button type="button" onClick={toggleEditing} className="ep-pill-btn">{t("Terminé")}</button>
     </div>
   ) : null;
-  const zoneEditStyle: React.CSSProperties = editing ? { outline: "2px dashed rgba(var(--ep-accent-rgb),0.45)", outlineOffset: 3, borderRadius: 10 } : {};
 
   return (
     <div className="ep-agenda space-y-3" onPointerDownCapture={editing ? () => { editSeenRef.current = Date.now(); } : undefined}>
       {editable && <AgendaPushBanner />}
       <div className="ep-ag-head">
-        <strong>{now ? new Intl.DateTimeFormat(locale, { month: "long" }).format(viewMode === "day" && weekBounds ? new Date(`${dateOfDow(weekBounds.start, sel)}T12:00:00`) : now) : ""}</strong>
-        {editable && editing && (
-          <button type="button" onClick={() => setSettingsOpen(true)} className="ep-chip" aria-label={t("Mes heures")}><Clock size={15} aria-hidden /> {clockLabel(ws)} – {clockLabel(we)}</button>
-        )}
+        <strong onClick={() => setWeek(0)}>{now ? new Intl.DateTimeFormat(locale, { month: "long" }).format(viewMode === "day" && weekBounds ? new Date(`${dateOfDow(weekBounds.start, sel)}T12:00:00`) : shownNow ?? now) : ""}</strong>
+        <span className="ep-ag-weeks">
+          <button type="button" className="ep-round-btn" onClick={() => changeWeek(-1)} aria-label={t("Semaine précédente")} title={t("Semaine précédente")}><ChevronLeft size={18} aria-hidden /></button>
+          <button type="button" className="ep-round-btn" onClick={() => changeWeek(1)} aria-label={t("Semaine suivante")} title={t("Semaine suivante")}><ChevronRight size={18} aria-hidden /></button>
+        </span>
         <button type="button" className="ep-round-btn" aria-pressed={viewMode === "week"} data-on={viewMode === "week" || undefined} onClick={() => setViewMode(viewMode === "week" ? "day" : "week")} aria-label={viewMode === "week" ? t("Jour") : t("Semaine")} title={viewMode === "week" ? t("Jour") : t("Semaine")}><Columns3 size={18} aria-hidden /></button>
         {!editing && editToggle}
         {editable && actions.addScheduleBlock && !editing && (
@@ -1347,40 +1291,38 @@ export default function WeeklyAgenda({
         )}
       </div>
       {editBand}
-      {/* Construire : en mode « Modifier », ou d'office tant que l'agenda est vide. */}
+      {/* Semaine type : tout ce qui sert à la construire, sur une rangée. */}
       {editable && actions.placeColumnBlocks && (editing || placed.length === 0) && (
-        <div className="grid grid-cols-[1fr_auto] gap-2">
-          <button type="button" onClick={() => setBuilder({ scopeCol: null })} className="flex items-center justify-center gap-2 h-11 px-2 rounded-xl text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
-            <Wand2 size={15} /> {t("Construire ma semaine")}
-          </button>
-          <button type="button" onClick={() => setTemplatesFor(sel)} className="flex items-center justify-center gap-1.5 h-11 px-3 rounded-xl border border-(--ep-line)/35 text-[11px] font-semibold text-(--ep-ink)/80">
-            <Layers size={14} /> {t("Modèles")}
-          </button>
+        <div className="ep-chips">
+          <button type="button" className="ep-chip" data-main="" onClick={() => setBuilder({ scopeCol: null })}><Wand2 size={15} aria-hidden /> {t("Construire ma semaine")}</button>
+          {editing && viewMode === "day" && selList.length > 0 && <button type="button" className="ep-chip" onClick={() => pickDay(sel)}><ListChecks size={16} aria-hidden /> {t("Tout sélectionner")}</button>}
+          <button type="button" className="ep-chip" onClick={() => setTemplatesFor(sel)}><Layers size={15} aria-hidden /> {t("Modèles")}</button>
+          <button type="button" className="ep-chip" onClick={() => setSettingsOpen(true)} aria-label={t("Mes heures")}><Clock size={15} aria-hidden /> {clockLabel(ws)} – {clockLabel(we)}</button>
+          {viewMode === "day" && missing.map((m) => (
+            <button
+              key={m.key} type="button" className="ep-chip"
+              onClick={() => void placeMissing(m.key)}
+            ><Plus size={15} aria-hidden /> {m.label}</button>
+          ))}
         </div>
       )}
 
       {viewMode === "week" ? (
         <div className="space-y-1.5">
-        <div ref={zoneRef} onPointerDownCapture={onZonePointerDown} className="overflow-x-auto -mx-1 px-1" style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-x pan-y", ...zoneEditStyle }}>
+        <div ref={zoneRef} onPointerDownCapture={onZonePointerDown} className="overflow-x-auto" style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-x pan-y" }}>
           <div className="flex" style={{ minWidth: 760 }}>
-            <div style={{ width: 34, flexShrink: 0 }}>
-              <div style={{ height: 28 }} />
+            <div className="ep-ag-hours">
+              <div style={{ height: wide ? 40 : 28 }} />
               {renderHourLabels(row, weekRange)}
             </div>
             {ALL_DAYS.map((col) => {
-              const r = reveilFor(col);
               return (
                 <div key={col} style={{ flex: 1, minWidth: 100 }}>
-                  <div className="flex items-center justify-center gap-1" style={{ height: 28 }}>
-                    <button type="button" onClick={() => { setSelectedCol(col); setViewMode("day"); }} className="text-[11px] font-semibold uppercase tracking-widest" style={{ color: nowCol === col ? "var(--ep-accent)" : "var(--ep-muted)" }}>
-                      {DAY_SHORT[col]}
+                  <div className="flex items-center justify-center gap-1" style={{ height: wide ? 40 : 28 }}>
+                    <button type="button" className="ep-ag-day" data-today={nowCol === col || undefined} aria-label={t(DAY_LABELS[col])} onClick={() => { setSelectedCol(col); setViewMode("day"); }}>
+                      {t(DAY_LABELS[col]).slice(0, 3)} <b>{weekBounds ? Number(dateOfDow(weekBounds.start, col).slice(8)) : ""}</b>
                     </button>
-                    {r && <span className="flex items-center gap-0.5 text-[11px] font-semibold text-(--ep-violet)"><AlarmClock size={9} />{clockLabel(r.s)}</span>}
-                    {editable && editing && (
-                      <button onClick={() => setDayOptionsFor(col)} className="text-(--ep-muted) hover:text-(--ep-accent)" aria-label={`${t("Options du")} ${DAY_LABELS[col]}`}>
-                        <MoreHorizontal size={12} />
-                      </button>
-                    )}
+                    {editing && <button type="button" className="ep-ag-all" onClick={() => pickDay(col)} aria-label={t("Tout sélectionner")} title={t("Tout sélectionner")}><ListChecks size={15} aria-hidden /></button>}
                   </div>
                   {renderColumn(col, row, weekRange, true, weekReveils[col - 1])}
                 </div>
@@ -1388,11 +1330,10 @@ export default function WeeklyAgenda({
             })}
           </div>
         </div>
-        {editing && editBand}
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="ep-day-pick" data-solo>
+          <div className="ep-day-pick" data-solo data-no-swipe onTouchStart={(e) => { swipeX.current = e.touches[0].clientX; }} onTouchEnd={(e) => { const dx = swipeX.current === null ? 0 : e.changedTouches[0].clientX - swipeX.current; swipeX.current = null; if (Math.abs(dx) > 50) changeWeek(dx < 0 ? 1 : -1); }}>
             <ol className="ep-week" data-pick="true" aria-label={t("Jour")}>
               {ALL_DAYS.map((d) => {
                 const date = weekBounds ? new Date(`${dateOfDow(weekBounds.start, d)}T12:00:00`) : null;
@@ -1407,48 +1348,17 @@ export default function WeeklyAgenda({
               })}
             </ol>
           </div>
-          {(reveilSel || (editable && editing)) && (
+          {reveilSel && (
             <div className="ep-chips">
-              {reveilSel && (
-                <button type="button" className="ep-chip" onClick={() => editable && setForm({ initial: formOf(reveilSel.block as ScheduleBlock), editingId: reveilSel.block.id })} aria-label={t("Heure de réveil (alarme réelle)")}><AlarmClock size={15} aria-hidden /> {clockLabel(reveilSel.s)}</button>
-              )}
-              {editable && editing && (
-                <button type="button" className="ep-chip" onClick={() => setDayOptionsFor(sel)} aria-label={t("Options du jour")}><MoreHorizontal size={16} aria-hidden /></button>
-              )}
+              <button type="button" className="ep-chip" onClick={() => editable && setForm({ initial: dataOf(reveilSel.block as ScheduleBlock), editingId: reveilSel.block.id })} aria-label={t("Heure de réveil (alarme réelle)")}><AlarmClock size={15} aria-hidden /> {clockLabel(reveilSel.s)}</button>
             </div>
           )}
 
-          {editable && editing && (missing.length > 0 || (selGaps.length > 0 && actions.placeColumnBlocks)) && (
-            <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
-              {missing.map((m) => (
-                <button
-                  key={m.key}
-                  type="button"
-                  onClick={async () => {
-                    const tb = m.make();
-                    if (!tb) return notify(t("Pas de place libre pour ça ce jour-là."), undefined, "bad");
-                    await createInColumn(sel, tb);
-                  }}
-                  className="flex-shrink-0 inline-flex items-center gap-1 h-8 px-2.5 rounded-full text-[11px] font-semibold whitespace-nowrap"
-                  style={{ border: "1px dashed rgba(var(--ep-warn-rgb),0.6)", color: "var(--ep-strong)", background: "rgba(var(--ep-warn-rgb),0.08)" }}
-                >
-                  <Plus size={12} /> {m.label}
-                </button>
-              ))}
-              {selGaps.length > 0 && actions.placeColumnBlocks && (
-                <button type="button" onClick={() => setBuilder({ scopeCol: sel })} className="flex-shrink-0 inline-flex items-center gap-1 h-8 px-2.5 rounded-full text-[11px] font-semibold whitespace-nowrap" style={{ border: "1px solid rgba(var(--ep-accent-rgb),0.5)", color: "var(--ep-strong)", background: "rgba(var(--ep-accent-rgb),0.1)" }}>
-                  <Wand2 size={12} /> {t("Combler les trous")}
-                </button>
-              )}
-            </div>
-          )}
-
-            <div ref={zoneRef} data-no-swipe onPointerDownCapture={onZonePointerDown} className="flex" style={{ touchAction: "pan-y", ...zoneEditStyle }}>
+            <div ref={zoneRef} data-no-swipe onPointerDownCapture={onZonePointerDown} className="flex" style={{ touchAction: "pan-y" }}>
             <div style={{ width: 34, flexShrink: 0 }}>{renderHourLabels(row, dayRange)}</div>
             <div style={{ flex: 1, minWidth: 0 }}>{renderColumn(sel, row, dayRange, false, reveilSel)}</div>
           </div>
-          {editing && editBand}
-        </div>
+          </div>
       )}
 
       {/* ── Panneaux ── */}
@@ -1461,25 +1371,20 @@ export default function WeeklyAgenda({
           prefs={prefs}
           ctx={ctx}
           recents={recents}
-          title={quickAdd.replace ? `${t("Remplacer")} ${quickAdd.replace.block.label} ${dayNameOf(quickAdd.replace.block.day_of_week)}` : quickAdd.once ? t("Ajouter un rdv") : undefined}
-          onceLabel={weekBounds && actions.addScheduleBlock ? (quickAdd.col === nowCol ? t("Aujourd'hui seulement") : `${t(DAY_LABELS[quickAdd.col])} ${t("seulement")}`) : undefined}
+          onceLabel={weekBounds ? (quickAdd.col === nowCol ? t("Aujourd'hui") : t(DAY_LABELS[quickAdd.col])) : undefined}
           defaultOnce={quickAdd.once}
-          lockOnce={!!quickAdd.replace}
-          initialPreset={quickAdd.preset}
           onClose={() => setQuickAdd(null)}
           onCreate={(tb, once) => {
-            const { col, replace } = quickAdd;
+            const { col } = quickAdd;
             setQuickAdd(null);
-            if (replace) void replaceOnDay(replace, tb);
-            else void createInColumn(col, tb, { once });
+            void createInColumn(col, tb, { once });
           }}
           onMore={(prefill, once) => {
-            const { col, replace } = quickAdd;
+            const { col } = quickAdd;
             setQuickAdd(null);
             const piece = toCalendar(col, prefill.s, prefill.e)[0];
-            const specific = once || replace ? onceDateFor(col, piece?.day_of_week ?? col) : null;
+            const specific = once ? onceDateFor(col, piece?.day_of_week ?? col) : null;
             setForm({
-              replace: replace ?? null,
               initial: {
                 day_of_week: piece?.day_of_week ?? col,
                 start_time: (piece?.start_time ?? "09:00").slice(0, 5),
@@ -1506,7 +1411,6 @@ export default function WeeklyAgenda({
           space={space}
           editable={editable}
           isToday={todayDow === sheetPlaced.block.day_of_week}
-          nowAbs={nowCol === sheetPlaced.col ? nowAbs : null}
           completedKeys={completedKeys}
           destination={destinationFor(sheetPlaced.block, space)}
           canCheck={editable && !!actions.saveTaskCompletion && !!today && todayDow === sheetPlaced.block.day_of_week}
@@ -1542,47 +1446,9 @@ export default function WeeklyAgenda({
                         return null;
                       }
                     : undefined,
-                  onCopy: actions.placeColumnBlocks ? (cols) => copyBlockTo(sheetPlaced, cols) : undefined,
-                  // Dupliquer juste après (2026-11-15, « dupliquer un bloc en 3 s ») :
-                  // même bloc, même durée, collé derrière, ponctuel s'il l'était.
-                  onDuplicateAfter: actions.addScheduleBlock
-                    ? async () => {
-                        const p = sheetPlaced;
-                        const b = p.block;
-                        const dur = p.e - p.s;
-                        const ok = await createInColumn(p.col, { s: p.e, e: p.e + dur, label: b.label, icon: b.icon, color: b.color, tasks: b.tasks ?? [], notes: b.notes, notify: b.notify, link_ref: b.link_ref ?? null }, { once: !!b.specific_date, toast: false });
-                        return ok ? null : t("Duplication impossible, réessaie.");
-                      }
-                    : undefined,
-                  onShift:
-                    actions.shiftDayFromBlock && weekBounds
-                      ? async (delta, scope, withFollowing) => {
-                          const res = await actions.shiftDayFromBlock!({ blockId: sheetPlaced.block.id, deltaMinutes: delta, scope, withFollowing, date: dateOfDow(weekBounds.start, sheetPlaced.block.day_of_week) }).catch(() => ({ error: "Connexion perdue, réessaie." }));
-                          if (res.error) return res.error;
-                          setSheetId(null);
-                          const what = withFollowing ? t("Journée décalée") : `${sheetPlaced.block.label} ${t("décalé")}`;
-                          notify(`${what} (${delta > 0 ? "+" : "−"}${Math.abs(delta)} min${scope === "toujours" ? `, ${t("toutes les semaines")}` : ""}).`);
-                          router.refresh();
-                          return null;
-                        }
-                      : undefined,
-                  onSkipDay: actions.setBlockSkippedOnDate && weekBounds && !sheetPlaced.block.specific_date ? () => void skipOnDay(sheetPlaced.block) : undefined,
-                  onReplaceDay: actions.replaceBlockOnDate && weekBounds ? () => { const p = sheetPlaced; setSheetId(null); setQuickAdd({ col: p.col, start: p.s, gapEnd: p.e, once: true, replace: p }); } : undefined,
-                  onAddOnce: actions.addScheduleBlock && weekBounds ? () => { const p = sheetPlaced; setSheetId(null); setQuickAdd({ col: p.col, start: p.s, gapEnd: null, once: true }); } : undefined,
-                  onResize: actions.setScheduleBlockTimes ? (d) => void commitTimes(sheetPlaced, sheetPlaced.s, sheetPlaced.e + d) : undefined,
-                  onSetLink: actions.updateScheduleBlock
-                    ? (patch) => {
-                        void updateBlock(sheetPlaced.block, { link_ref: patch.link_ref, ...(patch.label ? { label: patch.label } : {}), ...(patch.icon ? { icon: patch.icon } : {}) }).then((e) => e && notify(e, undefined, "bad"));
-                      }
-                    : undefined,
-                  onMoveToDay: actions.setScheduleBlockTimes
-                    ? (day) => {
-                        setSheetId(null);
-                        void commitTimes({ ...sheetPlaced, col: day }, sheetPlaced.s, sheetPlaced.e).then(() => setSelectedCol(day));
-                      }
-                    : undefined,
-                  onEdit: actions.updateScheduleBlock ? () => { const b = sheetPlaced.block; setSheetId(null); setForm({ initial: formOf(b), editingId: b.id }); } : undefined,
-                  onDelete: actions.deleteScheduleBlock ? () => void removeBlock(sheetPlaced.block) : undefined,
+                  onCopy: canDrag ? () => { const id = sheetPlaced.block.id; setSheetId(null); setSelected(new Set([id])); setSelMode("copier"); } : undefined,
+                  onEdit: actions.updateScheduleBlock ? () => { const b = sheetPlaced.block; setSheetId(null); setForm({ initial: dataOf(b), editingId: b.id }); } : undefined,
+                  onDelete: canDrag ? (sc) => { const p = sheetPlaced; setSheetId(null); void runOps(planDelete([p], sc, dateOf), t("{nom} supprimé", { nom: p.block.label })); } : undefined,
                 }
               : {}
           }
@@ -1610,18 +1476,12 @@ export default function WeeklyAgenda({
             return r ? { start: hhmm(r.s), end: hhmm(r.e) } : null;
           }}
           onClose={() => setForm(null)}
-          onDelete={form.editingId ? () => { const b = blocks.find((x) => x.id === form.editingId); if (b) void removeBlock(b); } : undefined}
           onSave={async (data, repeat) => {
             if (form.editingId) {
               const b = blocks.find((x) => x.id === form.editingId);
               if (!b) return "Bloc introuvable.";
               const e = await updateBlock(b, data);
               if (e) return e;
-            } else if (form.replace) {
-              const r = form.replace;
-              setForm(null);
-              void replaceOnDay(r, { s: r.s + (toMin(data.start_time) - toMin(r.block.start_time)), e: r.s + ((data.end_time === "24:00" ? 1440 : toMin(data.end_time)) - toMin(r.block.start_time)), label: data.label, icon: data.icon, color: data.color, tasks: data.tasks, notes: data.notes, notify: data.notify, link_ref: data.link_ref ?? null });
-              return null;
             } else {
               const days = [...new Set([data.day_of_week, ...repeat])];
               if (days.length > 1 && actions.addScheduleBlocksBulk) {
@@ -1709,133 +1569,22 @@ export default function WeeklyAgenda({
         />
       )}
 
-      {dayOptionsFor !== null && (
-        <DayOptionsSheet
-          col={dayOptionsFor}
-          list={colPlaced(dayOptionsFor)}
-          canBuild={!!actions.placeColumnBlocks}
-          onClose={() => setDayOptionsFor(null)}
-          onFill={() => { const c = dayOptionsFor; setDayOptionsFor(null); setBuilder({ scopeCol: c }); }}
-          onTemplates={() => { const c = dayOptionsFor; setDayOptionsFor(null); setTemplatesFor(c); }}
-          onDuplicate={async (cols) => {
-            const items = cols.flatMap((c) => colPlaced(dayOptionsFor).filter((p) => !p.block.specific_date).map((p) => columnItemsFrom(p, c)));
-            const e = await placeItems(items, "completer");
-            if (!e) {
-              setDayOptionsFor(null);
-              notify(`${DAY_LABELS[dayOptionsFor]} ${t("copié sur")} ${cols.length} ${cols.length > 1 ? t("jours (créneaux libres)") : t("jour (créneaux libres)")}.`);
-            }
-            return e;
-          }}
-          onClear={async () => {
-            const list = colPlaced(dayOptionsFor);
-            setBlocks((prev) => prev.filter((b) => !list.some((p) => p.block.id === b.id)));
-            const results = await Promise.all(list.map((p) => actions.deleteScheduleBlock?.(p.block.id).catch(() => ({ error: "Connexion perdue." }))));
-            setDayOptionsFor(null);
-            if (results.some((r) => r?.error)) {
-              router.refresh();
-              return t("Certains blocs n'ont pas pu être supprimés.");
-            }
-            notify(`${DAY_LABELS[dayOptionsFor]} ${t("vidé (réveil conservé).")}`);
-            return null;
-          }}
+      {picks.length > 0 && !dragPreview && (
+        <SelectionBar
+          key={selMode ?? "sel"}
+          count={picks.length}
+          scope={scope}
+          showScope={picks.some((p) => !p.block.specific_date)}
+          initialMode={selMode}
+          onScope={setScopeChoice}
+          onShift={(d) => void shiftPicks(d)}
+          onFollowing={following.length > picks.length ? () => setSelected(new Set(following.map((p) => p.block.id))) : undefined}
+          onMoveTo={(col) => { const from = Math.min(...picks.map((p) => p.col)); endSelection(); void commitMoves(picks.map((p) => ({ p, s: p.s, e: p.e, col: Math.min(7, p.col + col - from) }))); if (viewMode === "day") setSelectedCol(col); }}
+          onCopyTo={(cols) => { endSelection(); void runOps(planCopy(picks, cols, scope, dateOf), t(cols.length > 1 ? "Copié sur {n} jours" : "Copié", { n: cols.length })); }}
+          onDelete={() => { endSelection(); void runOps(planDelete(picks, scope, dateOf), picks.length > 1 ? t("{n} blocs supprimés", { n: picks.length }) : t("{nom} supprimé", { nom: picks[0].block.label })); }}
+          onClose={endSelection}
         />
       )}
-
-      {toast && (
-        <div className="fixed left-0 right-0 z-[2147483002] flex justify-center px-4 pointer-events-none" style={{ bottom: "calc(88px + env(safe-area-inset-bottom, 0px))" }}>
-          <div role="status" className="pointer-events-auto flex items-center gap-3 rounded-xl px-4 py-2.5 shadow-xl max-w-sm w-full" style={{ background: "var(--ep-s3)", border: `1px solid ${toast.tone === "bad" ? "rgba(var(--ep-bad-rgb),0.5)" : "rgba(var(--ep-line-rgb),0.4)"}` }}>
-            <span className="text-xs font-semibold flex-1 min-w-0 truncate" style={{ color: toast.tone === "bad" ? "var(--ep-bad)" : "var(--ep-strong)" }}>{t(toast.text)}</span>
-            {toast.undo && (
-              <button type="button" onClick={() => { toast.undo!(); setToast(null); }} className="text-[11px] font-semibold uppercase tracking-widest flex-shrink-0" style={{ color: "var(--ep-accent)" }}>
-                {t("Annuler")}
-              </button>
-            )}
-          </div>
-        </div>
-      )}
     </div>
-  );
-}
-
-function DayOptionsSheet({
-  col,
-  list,
-  canBuild,
-  onClose,
-  onFill,
-  onTemplates,
-  onDuplicate,
-  onClear,
-}: {
-  col: number;
-  list: Placed<ScheduleBlock>[];
-  canBuild: boolean;
-  onClose: () => void;
-  onFill: () => void;
-  onTemplates: () => void;
-  onDuplicate: (cols: number[]) => Promise<string | null>;
-  onClear: () => Promise<string | null>;
-}) {
-  const t = useT();
-  const [targets, setTargets] = useState<number[]>([]);
-  const [confirm, setConfirm] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  return (
-    <Sheet title={DAY_LABELS[col]} subtitle={`${list.length} ${t("blocs")}`} onClose={onClose}>
-      <div className="space-y-5 pb-2">
-        {canBuild && (
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={onFill} className="flex items-center justify-center gap-1.5 h-11 rounded-xl text-[11px] font-semibold uppercase tracking-widest" style={{ background: "rgba(var(--ep-accent-rgb),0.15)", border: "1px solid rgba(var(--ep-accent-rgb),0.5)", color: "var(--ep-strong)" }}>
-              <Wand2 size={14} /> {t("Combler les trous")}
-            </button>
-            <button type="button" onClick={onTemplates} className="flex items-center justify-center gap-1.5 h-11 rounded-xl border border-(--ep-line)/35 text-[11px] font-semibold text-(--ep-ink)/80">
-              <Layers size={14} /> {t("Journées types")}
-            </button>
-          </div>
-        )}
-        {canBuild && list.length > 0 && (
-          <section>
-            <SectionLabel>{t("Copier cette journée vers")}</SectionLabel>
-            <DayPicker value={targets} onChange={setTargets} exclude={col} />
-            <p className="text-[11px] text-(--ep-muted) mt-1.5">{t("Seuls les créneaux libres de ces jours sont remplis, rien n'est écrasé.")}</p>
-            <button
-              type="button"
-              disabled={busy || targets.length === 0}
-              onClick={async () => {
-                setBusy(true);
-                const e = await onDuplicate(targets);
-                setBusy(false);
-                if (e) setErr(e);
-              }}
-              className="mt-2 w-full flex items-center justify-center gap-1.5 h-11 rounded-xl text-xs font-semibold uppercase tracking-widest disabled:opacity-40"
-              style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}
-            >
-              <Copy size={13} /> {busy ? "…" : `${t("Copier")} (${targets.length})`}
-            </button>
-          </section>
-        )}
-        {list.length > 0 && (
-          <section className="pt-1 border-t border-(--ep-line)/15">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={async () => {
-                if (!confirm) return setConfirm(true);
-                setBusy(true);
-                const e = await onClear();
-                setBusy(false);
-                if (e) setErr(e);
-              }}
-              className="mt-3 w-full flex items-center justify-center gap-1.5 h-11 rounded-xl text-xs font-semibold uppercase tracking-widest"
-              style={{ border: "1px solid rgba(var(--ep-bad-rgb),0.4)", color: "var(--ep-bad)", background: confirm ? "rgba(var(--ep-bad-rgb),0.1)" : "transparent" }}
-            >
-              <Trash2 size={13} /> {confirm ? `${t("Confirmer : supprimer")} ${list.length} ${t("blocs")}` : t("Vider ce jour")}
-            </button>
-          </section>
-        )}
-        <ErrorText>{err}</ErrorText>
-      </div>
-    </Sheet>
   );
 }
