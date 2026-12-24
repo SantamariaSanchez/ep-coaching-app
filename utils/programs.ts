@@ -356,3 +356,20 @@ export async function saveProgramForClient(
     return { error: "Une erreur inattendue est survenue." };
   }
 }
+
+/**
+ * Retire le programme actif d'une personne, ou remet le dernier retiré.
+ * Jamais effacé : l'historique du logbook s'appuie sur ses exercices.
+ */
+export async function toggleActiveProgram(supabase: SupabaseClient, clientId: string, restore = false): Promise<{ error?: string }> {
+  if (!restore) {
+    const { error } = await supabase.from("programs").update({ is_active: false }).eq("client_id", clientId).eq("is_active", true);
+    return error ? { error: "Impossible de supprimer le programme, réessaie." } : {};
+  }
+  const { data: active } = await supabase.from("programs").select("id").eq("client_id", clientId).eq("is_active", true).limit(1);
+  if (active?.length) return {};
+  const { data: last } = await supabase.from("programs").select("id").eq("client_id", clientId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (!last) return { error: "Programme introuvable." };
+  const { error } = await supabase.from("programs").update({ is_active: true }).eq("id", last.id).eq("client_id", clientId);
+  return error ? { error: "Impossible de remettre le programme, réessaie." } : {};
+}

@@ -90,7 +90,7 @@ export async function updateNoteAction(id: string, patch: { title?: string; body
   if (typeof patch.body === "string" && !Array.isArray(patch.tags)) {
     // Un #tag tapé dans le texte rejoint les tags de la note.
     const { data: cur } = await createAdminClient().from("notes").select("tags").eq("id", id).eq("owner_id", guard.userId).maybeSingle();
-    row.tags = [...new Set([...((cur?.tags as string[]) ?? []), ...parseTags(patch.body)])];
+    row.tags = [...new Set([...((cur?.tags as string[]) ?? []), ...parseTags(`${patch.title ?? ""} ${patch.body}`)])];
   }
   if (typeof patch.pinned === "boolean") row.pinned = patch.pinned;
   if (typeof patch.done === "boolean") row.done = patch.done;

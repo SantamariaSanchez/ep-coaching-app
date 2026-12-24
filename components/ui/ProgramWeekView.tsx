@@ -9,7 +9,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, ChevronRight, Link2 } from "lucide-react";
+import { Check, ChevronRight, Link2, Pencil } from "lucide-react";
 import { minutesLabel } from "@/lib/client-home";
 import Pic from "@/components/ui/Pic";
 import { musclePic, sessionPic } from "@/lib/pics";
@@ -155,7 +155,9 @@ function SessionCard({
   gymsHref,
   canMove,
   onSelect,
+  editHref,
 }: {
+  editHref?: string;
   info: DayInfo;
   featured: Featured;
   nextAfter: { info: DayInfo; date: string | null } | null;
@@ -222,7 +224,9 @@ function SessionCard({
       <section className="ep-sec">
         <div className="ep-sec-head">
           <h2>{t("Exercices")}</h2>
-          {!gymLabel && <Link href={gymsHref}>{t("Ajouter ma salle")}</Link>}
+          {editHref
+            ? <Link href={`${editHref}?seance=${program.days.findIndex((d) => d.id === day.id)}`} className="ep-round-btn" aria-label={t("Modifier")} title={t("Modifier")}><Pencil size={18} aria-hidden /></Link>
+            : !gymLabel && <Link href={gymsHref}>{t("Ajouter ma salle")}</Link>}
         </div>
         {day.exercises.length === 0 ? <div className="ep-group"><p className="ep-group-empty">{t("Aucun exercice")}</p></div> : <ExerciseList day={day} />}
       </section>
@@ -294,7 +298,10 @@ export default function ProgramWeekView({
   gymsHref,
   canMove = false,
   topCard,
+  editHref,
 }: {
+  /** Espace de création du programme : crayon à côté des exercices. */
+  editHref?: string;
   program: ProgramWithDays;
   ctx: ProgramWeekContext;
   sessionBasePath: string;
@@ -383,6 +390,7 @@ export default function ProgramWeekView({
             gymsHref={gymsHref}
             canMove={canMove}
             onSelect={select}
+            editHref={editHref}
           />
         </div>
       )}

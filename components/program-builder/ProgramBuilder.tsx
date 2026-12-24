@@ -28,6 +28,7 @@ import { findSwapCandidate, generateProgramPlan, recoveryFromIntake } from "@/li
 import type { RecoveryStatus, TrainingLevel } from "@/lib/coaching-knowledge";
 import { spreadWeekdays } from "@/lib/lighter-program";
 import Sheet from "@/components/nutrition/Sheet";
+import ProgramSpace from "./ProgramSpace";
 import QuickStart, { type QuickAnswers } from "./QuickStart";
 import SessionSheet from "./SessionSheet";
 import ClientContextPanel, { plannedVolume, volumeColor, SPORT_BLOCK, type ContextPhotos } from "./ClientContextPanel";
@@ -36,6 +37,7 @@ import {
   type SheetRow,
   SPLITS,
   DEFAULT_ROWS,
+  daysFromInput,
   daysFromProgram,
   daysFromTemplate,
   daysToInput,
@@ -57,7 +59,8 @@ interface BuilderState {
 
 function initState(program: ProgramWithDays | null): BuilderState {
   return {
-    name: program?.name ?? "",
+    // « Custom » : nom posé d'office par d'anciens enregistrements.
+    name: program?.name && program.name !== "Custom" ? program.name : "",
     objective: program?.objective ?? "",
     coach_notes: program?.coach_notes ?? "",
     type: program?.type ?? "Custom",
@@ -94,6 +97,9 @@ export default function ProgramBuilder({
   gyms = [],
   saveProgram,
   saveAsTemplate,
+  removeProgram,
+  presets = [],
+  startDay = 0,
   mode = "client",
   simple = false,
   programHref,
@@ -114,9 +120,15 @@ export default function ProgramBuilder({
   gyms?: TrainingGym[];
   saveProgram: SaveProgramFn;
   saveAsTemplate?: (input: ProgramTemplateInput) => Promise<{ id?: string; error?: string }>;
+  /** Retire le programme actif (rendu possible par « Annuler »). */
+  removeProgram?: (restore?: boolean) => Promise<{ error?: string }>;
+  /** Programmes tout prêts, proposés comme modèles. */
+  presets?: { id: string; name: string; input: ProgramInput }[];
+  /** Séance ouverte à l'arrivée. */
+  startDay?: number;
   /** "self" : le coach programme pour lui-même (pas de fiche client ni de notif). */
   mode?: "client" | "self";
-  /** Liste d'exercices à toucher plutôt que le tableau, même sur ordinateur (pages étroites). */
+  /** Toujours l'espace plein écran, même sur ordinateur. */
   simple?: boolean;
   programHref: string;
   clientHref?: string;
@@ -143,6 +155,19 @@ export default function ProgramBuilder({
   const [detailsFor, setDetailsFor] = useState<{ dayId: string; rowId: string } | null>(null);
   const [library, setLibrary] = useState<LibraryExercise[]>([]);
 
+  const [currentId, setCurrentId] = useState<string | null>(() => program?.days[startDay] ? `p${startDay}` : null);
+  const [picking, setPicking] = useState(false);
+  // Téléphone : l'espace plein écran au lieu du tableau (même seuil que la nav).
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const set = () => setIsMobile(mq.matches);
+    set();
+    mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  }, []);
+  const space = simple || isMobile;
+
   useEffect(() => {
     fetch("/api/exercise-library")
       .then((r) => r.json())
@@ -161,10 +186,18 @@ export default function ProgramBuilder({
         localStorage.removeItem(draftKey);
         return;
       }
+      if (simple || window.matchMedia("(max-width: 767px)").matches) {
+        // Dans l'espace plein écran, on reprend là où on en était.
+        setState(draft.state);
+        setDirty(true);
+        toast(tr("Brouillon repris."), { actionLabel: tr("Repartir du programme"), onAction: () => { localStorage.removeItem(draftKey); setState(initState(program)); setDirty(false); } });
+        return;
+      }
       setDraftOffer({ savedAt: draft.savedAt, state: draft.state });
     } catch {
       // stockage indisponible : pas de brouillon, rien de grave
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule reprise, à l'arrivée
   }, [draftKey, program?.id]);
 
   useEffect(() => {
@@ -211,15 +244,6 @@ export default function ProgramBuilder({
   // ── Séances ──────────────────────────────────────────────────────────────
   const sessionCount = state.days.length;
   const suggestedCount = intake?.sessions_desired && intake.sessions_desired >= 1 && intake.sessions_desired <= 7 ? intake.sessions_desired : null;
-
-  function setSessionCount(n: number) {
-    if (n > sessionCount) {
-      const labels = splitLabels(state.type, n);
-      update((s) => ({ ...s, days: [...s.days, ...Array.from({ length: n - s.days.length }, (_, i) => emptyDay(labels[s.days.length + i]))] }));
-    } else if (n < sessionCount) {
-      replaceWithUndo(tr("Programme passé à {n} séances.", { n }), (s) => ({ ...s, days: s.days.slice(0, n) }));
-    }
-  }
 
   function setSplit(key: string) {
     update((s) => {
@@ -445,7 +469,36 @@ export default function ProgramBuilder({
     setDirty(false);
     setDelivered(true);
     setDraftOffer(null);
+    if (space) {
+      toast(mode === "client" ? (notify ? tr("Livré. {name} est au courant.", { name: firstName }) : tr("Programme enregistré.")) : tr("Programme enregistré."));
+      router.push(programHref);
+    }
     router.refresh();
+  }
+
+  async function deleteProgram() {
+    if (!removeProgram) return;
+    const res = await removeProgram().catch(() => ({ error: tr("Connexion perdue, réessaie.") }));
+    if (res.error) { toast(res.error, { error: true }); return; }
+    try { localStorage.removeItem(draftKey); } catch {}
+    setDirty(false);
+    toast(tr("Programme supprimé."), { onAction: async () => { await removeProgram(true); router.refresh(); } });
+    router.push(programHref);
+    router.refresh();
+  }
+
+  async function keepAsTemplate(name: string): Promise<boolean> {
+    if (!saveAsTemplate) return false;
+    const res = await saveAsTemplate({
+      name,
+      type: state.type || null,
+      frequency: state.days.length || null,
+      objective: state.objective.trim() || null,
+      notes: state.coach_notes.trim() || null,
+      days: daysToInput(state.days).map((d) => ({ ...d, weekday: null })),
+    }).catch(() => ({ error: tr("Connexion perdue, réessaie.") }));
+    toast(res.error ?? tr("Modèle enregistré"), res.error ? { error: true } : undefined);
+    return !res.error;
   }
 
   async function saveTemplate() {
@@ -496,6 +549,83 @@ export default function ProgramBuilder({
         clientHref={clientHref}
       />
     ) : null;
+
+  // Écran pas encore mesuré : rien, plutôt que le tableau qui clignote.
+  if (!simple && isMobile === null) return null;
+  if (space) {
+    const idx = Math.max(0, state.days.findIndex((d) => d.id === currentId));
+    const cur = state.days[idx] ?? null;
+    const models = [...templates.map((t) => ({ id: t.id, name: t.name, sessions: t.days.length })), ...presets.map((p) => ({ id: p.id, name: p.name, sessions: p.input.days.length }))];
+    const addSession = () => {
+      const day = emptyDay(splitLabels(state.type, state.days.length + 1)[state.days.length]);
+      update((s) => ({ ...s, days: [...s.days, day] }));
+      setCurrentId(day.id);
+    };
+    return (
+      <ProgramSpace
+        name={state.name}
+        onName={(name) => update((s) => ({ ...s, name }))}
+        days={state.days}
+        currentId={cur?.id ?? null}
+        onCurrent={setCurrentId}
+        onAddDay={addSession}
+        onAddExercise={() => setPicking(true)}
+        canSave={dirty && totalExercises > 0}
+        saving={saving}
+        saveLabel={mode === "client" ? tr("Livrer") : tr("Enregistrer")}
+        onSave={deliver}
+        onClose={() => router.push(programHref)}
+        error={error}
+        volume={liveVolume}
+        volumeBefore={program ? previousVolume : {}}
+        quick={{ initial: quickInitial, busy: library.length === 0, self: mode === "self" }}
+        onCreate={generateBase}
+        onBlank={addSession}
+        templates={models}
+        onTemplate={(id) => {
+          const t = templates.find((x) => x.id === id);
+          if (t) return loadTemplate(t);
+          const p = presets.find((x) => x.id === id);
+          if (p) replaceWithUndo(tr("Modèle « {name} » chargé.", { name: p.name }), (s) => ({ ...s, name: s.name || p.name, type: p.input.type ?? s.type, days: daysFromInput(p.input.days) }));
+        }}
+        onSaveTemplate={saveAsTemplate && totalExercises > 0 ? keepAsTemplate : undefined}
+        onDeleteProgram={program && removeProgram ? deleteProgram : undefined}
+        notify={notify}
+        onNotify={mode === "client" ? setNotify : undefined}
+        clientName={firstName}
+        panel={panel}
+      >
+        {cur && (
+          <SessionSheet
+            key={cur.id}
+            day={cur}
+            index={idx}
+            total={state.days.length}
+            library={library}
+            simple
+            gyms={gyms}
+            intake={intake}
+            agendaDays={agendaDays}
+            sessionMinutesTarget={sessionMinutesTarget}
+            picking={picking}
+            onPicking={setPicking}
+            onChange={updateDay}
+            onMove={(dir) => moveDay(idx, dir)}
+            onDuplicate={() => duplicateDay(idx)}
+            onRemove={() => { setCurrentId((state.days[idx + 1] ?? state.days[idx - 1])?.id ?? null); removeDay(idx); }}
+            onOpenDetails={() => {}}
+            onSwap={(rowId) => swapRow(cur.id, rowId)}
+          />
+        )}
+      </ProgramSpace>
+    );
+  }
+
+  const templateList = templates.length > 0 && (
+    <div className="ep-group mt-6">
+      {templates.map((m) => <button key={m.id} type="button" className="ep-group-row" onClick={() => loadTemplate(m)}><span className="ep-group-text"><strong>{m.name}</strong></span><span className="ep-group-side">{m.days.length} ×</span></button>)}
+    </div>
+  );
 
   return (
     <div className={mode === "client" ? "lg:grid lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)] lg:gap-5" : ""}>
@@ -564,7 +694,7 @@ export default function ProgramBuilder({
               aria-label={tr("Objectif du bloc")}
               className="ep-build-input"
             />
-            <div className={`${simple ? "hidden" : "hidden md:flex"} flex-wrap items-center gap-2`} role="group" aria-label={tr("Split")}>
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label={tr("Split")}>
               {SPLITS.map((sp) => (
                 <button key={sp.key} type="button" onClick={() => setSplit(sp.key)} aria-pressed={state.type === sp.key} className="ep-chip">{tr(sp.label)}</button>
               ))}
@@ -577,38 +707,29 @@ export default function ProgramBuilder({
             {program && program.days.length > 0 && dirty && (
               <button type="button" onClick={loadCurrentProgram} className="ep-btn-secondary w-full mb-6">{tr("Revenir au programme enregistré")}</button>
             )}
-            <QuickStart
+            <>
+<QuickStart
               initial={quickInitial}
               self={mode === "self"}
               busy={library.length === 0}
-              onCreate={generateBase}
-              onBlank={(n) => {
-                setTemplateMenu(false);
-                replaceWithUndo(tr("Séances vides créées."), (s) => ({ ...s, days: splitLabels(s.type, n).map((l) => emptyDay(l)) }));
-              }}
-              templates={templates.map((t) => ({ id: t.id, name: t.name, sessions: t.days.length }))}
-              onTemplate={(id) => {
-                const t = templates.find((x) => x.id === id);
-                if (t) loadTemplate(t);
-              }}
+              onCreate={(a) => { setTemplateMenu(false); generateBase(a); }}
             />
+{templateList}
+</>
           </Sheet>
         )}
 
         {/* Séances */}
         {state.days.length === 0 ? (
-          <QuickStart
+          <>
+<QuickStart
             initial={quickInitial}
             self={mode === "self"}
             busy={library.length === 0}
             onCreate={generateBase}
-            onBlank={setSessionCount}
-            templates={templates.map((t) => ({ id: t.id, name: t.name, sessions: t.days.length }))}
-            onTemplate={(id) => {
-              const t = templates.find((x) => x.id === id);
-              if (t) loadTemplate(t);
-            }}
           />
+{templateList}
+</>
         ) : (
           <div className="space-y-4">
             {state.days.map((d, i) => (
@@ -618,7 +739,6 @@ export default function ProgramBuilder({
                 index={i}
                 total={state.days.length}
                 library={library}
-                simple={simple}
                 gyms={gyms}
                 gymsHref={mode === "client" ? `/dashboard/coach/clients/${clientId}/salles` : programHref.includes("/coach/") ? "/dashboard/coach/exercises?tab=mine" : "/dashboard/client/exercises?tab=mine"}
                 intake={intake}

@@ -273,6 +273,21 @@ export function daysFromTemplate(template: ProgramTemplateWithDays): SheetDay[] 
   });
 }
 
+/** Un programme tout prêt (lib/preset-programs) posé dans la grille. */
+export function daysFromInput(days: DayInput[]): SheetDay[] {
+  const prefix = uid();
+  return days.map((d, i) => {
+    const key = `${prefix}${i}`;
+    return {
+      id: key,
+      label: d.day_label,
+      weekday: d.weekday ?? null,
+      notes: d.notes ?? "",
+      rows: padRows(normalizeSupersets(d.exercises.map((e, j) => rowFromExercise(`${key}r${j}`, { ...e, is_direct: e.is_direct !== false }, key))), key),
+    };
+  });
+}
+
 /** Convertit la grille en DayInput[] (lignes vides ignorées, supersets en A/B/C). */
 export function daysToInput(days: SheetDay[]): DayInput[] {
   return days.map((d, i) => {

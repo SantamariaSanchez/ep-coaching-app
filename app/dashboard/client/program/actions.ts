@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { notifyCoachNewCorrection } from "@/lib/coach-client-notify";
 import { requireClient } from "@/lib/auth-guards";
-import { saveProgramForClient } from "@/utils/programs";
+import { saveProgramForClient, toggleActiveProgram } from "@/utils/programs";
 import { syncSessionBlocks } from "@/utils/program-agenda";
 import { getAccessType } from "@/utils/auth-client";
 import { ownStoragePath } from "@/lib/storage-path";
@@ -38,6 +38,18 @@ export async function saveOwnProgram(
 
   revalidatePath(`/dashboard/client/program`);
   return {};
+}
+
+/** Retire son propre programme (ou le remet, bouton « Annuler »). */
+export async function removeOwnProgram(restore = false): Promise<{ error?: string }> {
+  const guard = await requireClient();
+  if (!guard.ok) return { error: guard.error };
+  const supabase = await createServerSupabase();
+  const { data: profile } = await supabase.from("profiles").select("role, subscription_status").eq("id", guard.userId).maybeSingle();
+  if (!profile || getAccessType(profile) !== "membre_gratuit") return { error: "Ton programme est préparé par ton coach." };
+  const res = await toggleActiveProgram(supabase, guard.userId, restore === true);
+  revalidatePath("/dashboard/client/program");
+  return res;
 }
 
 export async function submitCorrection(

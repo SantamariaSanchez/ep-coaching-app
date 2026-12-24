@@ -3,7 +3,7 @@
 import { createServerSupabase } from "@/lib/supabase-server";
 import { revalidatePath } from "next/cache";
 import { requireCoach } from "@/lib/auth-guards";
-import { saveProgramForClient } from "@/utils/programs";
+import { saveProgramForClient, toggleActiveProgram } from "@/utils/programs";
 import { syncSessionBlocks } from "@/utils/program-agenda";
 import type { ProgramInput } from "@/utils/programs";
 
@@ -24,4 +24,13 @@ export async function saveOwnCoachProgram(
 
   revalidatePath("/dashboard/coach/moi/programme");
   return {};
+}
+
+/** Retire son propre programme (ou le remet, bouton « Annuler »). */
+export async function removeOwnCoachProgram(restore = false): Promise<{ error?: string }> {
+  const guard = await requireCoach();
+  if (!guard.ok) return { error: guard.error };
+  const res = await toggleActiveProgram(await createServerSupabase(), guard.userId, restore === true);
+  revalidatePath("/dashboard/coach/moi/programme");
+  return res;
 }

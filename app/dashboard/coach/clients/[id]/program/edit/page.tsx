@@ -11,7 +11,7 @@ import { getClientDailyLogs } from "@/utils/daily-logs";
 import { getCoachProgramTemplates } from "@/utils/program-templates";
 import { getScheduleBlocks } from "@/utils/agenda";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { saveProgram, saveCurrentProgramAsTemplate } from "../actions";
+import { removeClientProgram, saveProgram, saveCurrentProgramAsTemplate } from "../actions";
 import ProgramBuilder from "@/components/program-builder/ProgramBuilder";
 import type { ContextPhotos } from "@/components/program-builder/ClientContextPanel";
 
@@ -103,6 +103,7 @@ export default async function EditProgramPage({ params }: { params: Promise<{ id
         photos={photos}
         gyms={gyms}
         saveProgram={saveProgram}
+        removeProgram={removeClientProgram.bind(null, id)}
         saveAsTemplate={saveCurrentProgramAsTemplate}
         programHref={`/dashboard/coach/clients/${id}/program`}
         clientHref={`/dashboard/coach/clients/${id}`}

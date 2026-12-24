@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { notifyUser } from "@/lib/notify";
 import type { ProgramInput } from "@/utils/programs";
-import { saveProgramForClient } from "@/utils/programs";
+import { saveProgramForClient, toggleActiveProgram } from "@/utils/programs";
 import type { ProgramTemplateInput } from "@/utils/program-templates";
 import { saveProgramTemplate } from "@/app/dashboard/coach/programmation/programmes/actions";
 
@@ -45,6 +45,16 @@ export async function saveProgram(
   revalidatePath(`/dashboard/client/program`);
   revalidatePath(`/dashboard/client`);
   return {};
+}
+
+/** Retire le programme actif d'une cliente (ou le remet, bouton « Annuler »). */
+export async function removeClientProgram(clientId: string, restore = false): Promise<{ error?: string }> {
+  const guard = await requireOwnClient(clientId);
+  if (!guard.ok) return { error: guard.error };
+  const res = await toggleActiveProgram(createAdminClient(), clientId, restore === true);
+  revalidatePath(`/dashboard/coach/clients/${clientId}/program`);
+  revalidatePath(`/dashboard/client/program`);
+  return res;
 }
 
 // Chemin inverse de l'application d'un modèle : le travail sur mesure fait

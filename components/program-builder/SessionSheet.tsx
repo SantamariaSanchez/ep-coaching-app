@@ -79,6 +79,8 @@ export default function SessionSheet({
   onRemove,
   onOpenDetails,
   onSwap,
+  picking = false,
+  onPicking = () => {},
 }: {
   day: SheetDay;
   index: number;
@@ -101,6 +103,8 @@ export default function SessionSheet({
   onRemove: () => void;
   onOpenDetails: (rowId: string) => void;
   onSwap: (rowId: string) => void;
+  picking?: boolean;
+  onPicking?: (open: boolean) => void;
 }) {
   const tr = useT();
   const gymEquipment = useMemo(() => equipmentFilterFor(gyms.find((g) => g.id === day.gym_id)), [gyms, day.gym_id]);
@@ -115,15 +119,6 @@ export default function SessionSheet({
   }, [day.rows]);
   const [menuFor, setMenuFor] = useState<{ rowId: string; rect: DOMRect } | null>(null);
   const pendingFocus = useRef<{ row: number; col: number } | null>(null);
-  // Téléphone : cartes au lieu du tableau (largeur 768 px, même seuil que la nav).
-  const [isMobile, setIsMobile] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const set = () => setIsMobile(mq.matches);
-    set();
-    mq.addEventListener("change", set);
-    return () => mq.removeEventListener("change", set);
-  }, []);
 
   // Focus différé après ajout de ligne (la cellule n'existe pas encore au moment du clavier).
   useLayoutEffect(() => {
@@ -270,7 +265,7 @@ export default function SessionSheet({
   const inputBase =
     "w-full bg-transparent px-2 py-2 text-[13px] text-(--ep-strong) text-center placeholder:text-(--ep-ink)/18 focus:outline-none focus:bg-(--ep-accent)/[0.07]";
 
-  if (simple || isMobile) {
+  if (simple) {
     return (
       <MobileSession
         day={day}
@@ -290,7 +285,8 @@ export default function SessionSheet({
         onAddFree={(name) => addExercise(name, null)}
         onRows={setRows}
         onRemoveRow={removeRow}
-        onMoveRow={moveRow}
+        picking={picking}
+        onPicking={onPicking}
         onLink={(i) => setRows(toggleLinkWithNext(day.rows, i))}
         onSwap={onSwap}
         onMove={onMove}

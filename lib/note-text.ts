@@ -43,9 +43,61 @@ export function parseLinks(text: string): string[] {
   return [...out];
 }
 
+// ── Mise en forme (24/12/2026) ─────────────────────────────────────────
+// Une note est du texte Markdown : elle reste lisible partout (recherche,
+// connecteur Claude, scripts), et l'éditeur en fait des titres et des cases.
+
+/** Une ligne sans ses marques (#, -, [ ], >, **). */
+export function plainLine(line: string): string {
+  return line
+    .replace(/^\s*(?:>\s*)*(?:#{1,6}\s+|[-*+]\s+\[[ xX]\]\s*|[-*+]\s+|\d+[.)]\s+)?/, "")
+    .replace(/!?\[([^\]]*)\]\((?:[^()\s]|\([^)]*\))*\)/g, "$1")
+    .replace(/(\*\*|__|~~|`)(.+?)\1/g, "$2")
+    .replace(/\\([\\`*_{}[\]()#+\-.!>~|])/g, "$1")
+    .replace(/&nbsp;/g, " ")
+    .trim();
+}
+
+const RULE = /^\s*(?:[-*_]\s*){3,}$/;
+const BLOCK = /^\s*(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|>|\||```)/;
+
+/** Anciennes notes : chaque retour à la ligne devient un vrai paragraphe. */
+export function toMarkdown(text: string): string {
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  const out: string[] = [];
+  let fence = false;
+  lines.forEach((l, i) => {
+    if (/^\s*```/.test(l)) fence = !fence;
+    out.push(l);
+    const next = lines[i + 1];
+    if (fence || !l.trim() || !next?.trim() || / {2}$|\\$/.test(l) || BLOCK.test(l) && BLOCK.test(next) || /^\s{2,}/.test(next)) return;
+    out.push("");
+  });
+  return out.join("\n").trim();
+}
+
+/** Ce que l'éditeur rend, sans les échappements inutiles (« #idée\_reel »). */
+export function cleanMarkdown(md: string): string {
+  return md.replace(/([\p{L}\p{N}])\\_(?=[\p{L}\p{N}])/gu, "$1_").replace(/^&nbsp;$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/** Cases cochées sur le total, null sans case. */
+export function noteProgress(body: string): { done: number; total: number } | null {
+  const boxes = body.match(/^\s*[-*+]\s+\[[ xX]\]/gm) ?? [];
+  return boxes.length ? { done: boxes.filter((b) => /x\]$/i.test(b)).length, total: boxes.length } : null;
+}
+
+const EMOJI = /^(\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic}\uFE0F?)*)\s*/u;
+
+/** « 🍓 Courses » : l'icône de la page, et son titre sans elle. */
+export function splitIcon(title: string): { icon: string | null; title: string } {
+  const m = title.match(EMOJI);
+  return m ? { icon: m[1], title: title.slice(m[0].length) } : { icon: null, title };
+}
+
 /** Titre par défaut : première ligne, sans les #tags. */
 export function deriveTitle(text: string): string {
-  const first = (text.split("\n").find((l) => l.trim()) ?? "").replace(/(^|\s)#[\p{L}\p{N}_-]+/gu, " ").trim();
+  const first = plainLine(text.split("\n").find((l) => plainLine(l) && !RULE.test(l)) ?? "").replace(/(^|\s)#[\p{L}\p{N}_-]+/gu, " ").trim();
   return first.length > 80 ? `${first.slice(0, 77).trimEnd()}...` : first;
 }
 
@@ -71,9 +123,19 @@ export function noteText(n: Pick<Note, "title" | "body">): string {
   return n.body ? `${title}\n${n.body}` : title;
 }
 
+/** Le corps sans sa première ligne quand elle est déjà le titre. */
+export function noteBody(n: Pick<Note, "title" | "body">): string {
+  const title = n.title.trim();
+  if (!title || deriveTitle(n.body) !== title) return n.body;
+  const lines = n.body.split("\n");
+  const i = lines.findIndex((l) => plainLine(l) && !RULE.test(l));
+  // Un titre coupé (plus de 80 signes) : la ligne entière reste dans le corps.
+  return plainLine(lines[i]).replace(/(^|\s)#[\p{L}\p{N}_-]+/gu, " ").trim() === title && !/(^|\s)#[\p{L}\p{N}]/u.test(lines[i]) ? lines.slice(i + 1).join("\n").trim() : n.body;
+}
+
 /** La suite du texte sous le titre, sur une ligne. */
 export function noteExcerpt(n: Pick<Note, "title" | "body">): string {
-  const lines = noteText(n).split("\n").filter((l) => l.trim());
+  const lines = noteText(n).split("\n").filter((l) => !RULE.test(l)).map(plainLine).filter(Boolean);
   return lines.slice(1).join(" ").replace(/\s+/g, " ").trim().slice(0, 160);
 }
 
