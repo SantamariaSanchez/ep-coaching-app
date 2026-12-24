@@ -88,3 +88,11 @@ test("tics d'IA : « Le vrai problème : » et « Fais ça dans les 10 minutes �
   assert.ok(findAiTics("Fais ça dans les 10 minutes.\nOuvre ton logbook.").length > 0);
   assert.equal(findAiTics("Le problème de ton programme, il est ailleurs.").length, 0);
 });
+
+// 24/12/2026 : une réplique seule sur sa ligne, le même plan dans 14 reels sur 72.
+test("tics d'IA : « Oui mais… » seul sur sa ligne est refusé, dans une phrase il passe", () => {
+  assert.ok(findAiTics("Garde tes séances.\n\n« Oui mais moi j'aime pas trop y aller. »\n\nAlors change un truc.").length > 0);
+  assert.ok(findAiTics("Tu remontes.\n\n« Moi ça se calme jamais. »\n\nGarde tes 2 séances.").length > 0);
+  assert.equal(findAiTics("Là tu vas me dire oui mais j'aime pas trop y aller, et je comprends.").length, 0);
+  assert.equal(findAiTics("« T'as changé depuis que tu vas à la salle », on te l'a déjà dit.").length, 0);
+});

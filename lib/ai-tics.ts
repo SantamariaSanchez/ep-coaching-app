@@ -67,6 +67,13 @@ const PATTERNS: Pattern[] = [
     why: "« Fais ça dans les 10 minutes » : consigne collée partout, dis juste quoi faire",
   },
   {
+    // 24/12/2026 : 14 reels sur 72 avaient cette réplique seule sur sa ligne, contre
+    // 8 vraies vidéos sur 210 qui disent « oui mais » (et jamais posé comme ça).
+    always: true,
+    re: /(?:^|\n)\s*«\s*(?:oui,?\s+mais|mais\s+moi|moi\s+(?:ça|j|je|si))(?!\p{L})[^»\n]*»\s*(?=\n|$)/giu,
+    why: "« Oui mais… » seul sur sa ligne : même plan dans trop de reels, glisse l'objection dans une phrase ou enlève-la si la source ne la pose pas",
+  },
+  {
     // Corrections d'Emmanuel (24/12) : elles passent avant les mots du créateur.
     // Liste tenue dans Notion, page CERVEAU CLAUDE.
     always: true,
