@@ -60,7 +60,7 @@ Sur dix reels : six d'aide concrète pour la débutante, deux avis tranchés, de
 Le titre dit ce qu'elle veut ou ce qu'elle vit (gras, ventre, fessiers, salle, manger), jamais un détail de l'histoire ni une énigme (`REEL_TITLE_RULE`, 24/12/2026). Aucun sujet de culture générale.
 Écrire ou reprendre un reel : suivre `.claude/skills/ecrire-un-reel/SKILL.md` (un seul script à la fois, preuve avant d'enregistrer). Un choix business difficile à annuler passe par l'agent `jury-business`.
 Posts et stories : uniquement les textes, jamais de design.
-Il filme face caméra et envoie son reel déjà coupé ; on pose uniquement motion design et sous-titres : suivre `.claude/skills/monter-un-reel/SKILL.md`.
+Il filme face caméra et envoie son reel ou sa vidéo YouTube déjà coupés ; on pose uniquement motion design et sous-titres, dans le style des vidéos YouTube de Marvin Ndiaye : suivre `.claude/skills/monter-un-reel/SKILL.md`.
 Ne jamais toucher au son, ne rien couper sans demande, ne monter un reel que quand il en envoie un.
 
 # Guides (lead magnets)

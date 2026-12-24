@@ -4,8 +4,7 @@
     python composer.py plan.json 3.2 a.jpg …  des images fixes
     python composer.py plan.json --part 0 700 un morceau (lancé par la commande du haut, un par cœur)
 
-La vidéo garde ses couleurs. Seuls les changements de cadre la déplacent, et le
-voile la floute derrière une explication. Le son est recopié sans être décodé.
+La vidéo garde ses couleurs, les bords s'assombrissent à peine. Le son est recopié sans être décodé.
 """
 import json
 import os
@@ -57,10 +56,10 @@ class Detoureur:
         self.seg = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(base_options=BaseOptions(model_asset_path=str(pathlib.Path.home() / ".cache/ep-montage/modeles/selfie.tflite")), output_confidence_masks=True))
 
     def __call__(self, img):
-        petit = cv2.resize(img, (540, 960), interpolation=cv2.INTER_AREA)
+        petit = cv2.resize(img, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
         r = self.seg.segment(self.mp.Image(image_format=self.mp.ImageFormat.SRGB, data=cv2.cvtColor(petit, cv2.COLOR_BGR2RGB).copy()))
         m = np.squeeze(r.confidence_masks[-1].numpy_view()).astype(np.float32)
-        m = cv2.resize(m, (540, 960))
+        m = cv2.resize(m, (W // 2, H // 2))
         # Filtre guidé : le bord suit les cheveux, pas la grille du modèle.
         g, k = cv2.cvtColor(petit, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255, (25, 25)
         mg, mm = cv2.blur(g, k), cv2.blur(m, k)
@@ -76,14 +75,16 @@ def cadrer(img, z, cx, cy):
         return img.copy()
     lw, lh = W / z, H / z
     x, y = min(max(cx - lw / 2, 0), W - lw), min(max(cy - lh / 2, 0), H - lh)
-    return cv2.warpAffine(img, np.float32([[z, 0, -x * z], [0, z, -y * z]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    # Linéaire puis un soupçon de netteté : même piqué que le bicubique, 4 fois plus vite.
+    r = cv2.warpAffine(img, np.float32([[z, 0, -x * z], [0, z, -y * z]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return cv2.addWeighted(r, 1.45, cv2.GaussianBlur(r, (3, 3), 0), -0.45, 0)
 
 
 def voiler(img, k):
     """Vidéo floue et assombrie : le regard va sur l'explication, le lieu reste le même."""
     if k <= 0:
         return img
-    petit = cv2.GaussianBlur(cv2.resize(img, (270, 480), interpolation=cv2.INTER_AREA), (0, 0), 9)
+    petit = cv2.GaussianBlur(cv2.resize(img, (W // 4, H // 4), interpolation=cv2.INTER_AREA), (0, 0), 9)
     flou = cv2.resize(petit, (W, H), interpolation=cv2.INTER_CUBIC)
     return cv2.addWeighted(img, 1 - k, flou, 0.42 * k, 0)
 
@@ -184,6 +185,71 @@ class Plans:
         return self.remplir(c[2], 1)
 
 
+def affine(im, z, tx, ty, bord=cv2.BORDER_CONSTANT):
+    return cv2.warpAffine(im, np.float32([[z, 0, tx], [0, z, ty]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=bord)
+
+
+def flouter(im, s):
+    """Flou large, calculé en petit : même rendu, 10 fois plus vite."""
+    if s < 0.6:
+        return im
+    e = max(1, int(s // 3))
+    petit = cv2.GaussianBlur(cv2.resize(im, (W // e, H // e), interpolation=cv2.INTER_AREA), (0, 0), s / e)
+    return cv2.resize(petit, (W, H), interpolation=cv2.INTER_LINEAR)
+
+
+def decor_seul(img, masque):
+    """Le lieu flou, sans la personne : la moyenne ne prend que le décor autour d'elle."""
+    t = (W // 8, H // 8)
+    vide = 1 - cv2.dilate(cv2.resize(masque, t), np.ones((9, 9)))
+    v = np.clip(vide, 0, 1)[..., None]
+    petit = cv2.resize(img, t, interpolation=cv2.INTER_AREA).astype(np.float32) * v
+    somme = sum(cv2.GaussianBlur(petit, (0, 0), s) * f for s, f in ((5, 1), (22, 0.02), (60, 0.002)))
+    poids = sum(cv2.GaussianBlur(v, (0, 0), s) * f for s, f in ((5, 1), (22, 0.02), (60, 0.002)))
+    return cv2.convertScaleAbs(cv2.resize(cv2.GaussianBlur(somme / (poids[..., None] + 1e-5), (0, 0), 4), (W, H), interpolation=cv2.INTER_CUBIC), alpha=0.5)
+
+
+def mise_au_point(img, fond, masque, k, z, tx, ty):
+    """La personne passe floue au premier plan pendant que l'image derrière devient nette."""
+    s = 13 * k * H / 1080 if W > H else 13 * k
+    m = affine(np.clip((masque - 0.3) / 0.6, 0, 1), z, tx, ty)
+    # On floute la personne sans son décor : son ancien fond ne bave pas autour d'elle.
+    p = flouter(affine(img, z, tx, ty).astype(np.float32) * m[..., None], s) * (1 - 0.22 * k)
+    f = flouter(fond, 11 * (1 - k)).astype(np.float32) * 0.86
+    return cv2.convertScaleAbs(f * (1 - flouter(m, s))[..., None] + p)
+
+
+def noir_et_blanc(img, masque, k, poser, couleur):
+    """Carte de nom : tout passe en gris, le nom se pose derrière, un trait de lumière suit la personne."""
+    g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    gris = lambda a, b: cv2.merge([cv2.convertScaleAbs(g, alpha=a, beta=b)] * 3)
+    fond = gris(0.42, 0)
+    poser(fond)
+    net = np.clip((masque - 0.45) / 0.3, 0, 1)
+    trait = np.clip(cv2.dilate(net, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) - net, 0, 1)
+    halo = np.clip(trait + 0.9 * flouter(trait, 12), 0, 1)[..., None]
+    out = melange(gris(1.06, -8), fond, net).astype(np.float32)
+    out = out * (1 - halo) + np.float32(couleur) * halo
+    return cv2.convertScaleAbs(out * k + img.astype(np.float32) * (1 - k))
+
+
+def passage(img, x):
+    """Filé d'un plan à l'autre (x de 0 à 1 puis de -1 à 0), ou éclat de lumière (2 et plus)."""
+    if x >= 2:
+        return cv2.convertScaleAbs(img, alpha=1 + 1.2 * (x - 2), beta=100 * (x - 2))
+    if not x:
+        return img
+    d = np.float32([[1, 0, -x * W * 0.16], [0, 1, 0]])
+    return cv2.blur(cv2.warpAffine(img, d, (W, H), borderMode=cv2.BORDER_REFLECT), (max(1, int(abs(x) * W * 0.13)), 1), borderType=cv2.BORDER_REFLECT)
+
+
+def bords_sombres(force):
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    r = np.sqrt(((x - W / 2) / (W * 0.62)) ** 2 + ((y - H / 2) / (H * 0.62)) ** 2)
+    v = 1 - force * np.clip((r - 0.45) / 0.75, 0, 1) ** 1.6
+    return cv2.merge([cv2.convertScaleAbs(v * 255)] * 3)
+
+
 def morceau(plan, de):
     return f"{plan}.{de:06d}.mp4"
 
@@ -203,29 +269,48 @@ def assembler(plan, p, n):
 
 
 def main(plan: str, *fixes: str) -> None:
+    global W, H
     p = json.loads(pathlib.Path(plan).read_text())
+    W, H = p["taille"]
     T, fps, n = p["trames"], p["fps"], len(p["trames"])
     calques, plans, detoureur = Calques(p["dossier"]), Plans(p["medias"]), None
-    fonds = Fonds(calques)
+    fonds, ombre = Fonds(calques), bords_sombres(p["vignette"]) if p["vignette"] else None
 
     def composer(img, i):
         nonlocal detoureur
-        av, ar, mode, k, z, cx, cy, media, tm, km = T[i]
-        if mode >= 2:
+        av, ar, mode, k, z, cx, cy, media, tm, km, fx = T[i]
+        if mode in (2, 3):
             detoureur = detoureur or Detoureur()
             m = detoureur(img)[..., 0]
             img = carte(img, fonds(ar), m, k, z, cx, cy) if mode == 2 else decoupe(img, fonds(ar), m, k, z, cx, cy, tm)
             calques.poser(img, av)
             return img
-        img = plans(media, tm, km) if media >= 0 else voiler(cadrer(img, z, cx, cy), k)
+        if mode >= 4:
+            detoureur = detoureur or Detoureur()
+            m = detoureur(img)[..., 0]
+            if mode == 5:
+                img = noir_et_blanc(img, m, k, lambda f: calques.poser(f, ar), p["accent"])
+            else:
+                if media >= 0:
+                    fond = plans(media, tm, km)
+                else:
+                    fond = decor_seul(img, m)
+                    calques.poser(fond, ar)
+                img = mise_au_point(img, fond, m, k, z, cx, cy)
+            ar = -1
+        else:
+            img = plans(media, tm, km) if media >= 0 else voiler(cadrer(img, z, cx, cy), k)
+        if ombre is not None and media < 0:
+            img = cv2.multiply(img, ombre, scale=1 / 255)
         if ar >= 0:
             detoureur = detoureur or Detoureur()
             m = detoureur(img)
             fond = img.copy()
             calques.poser(fond, ar)
             img = melange(img, fond, m[..., 0])
-        elif detoureur:
+        elif detoureur and mode < 4:
             detoureur.avant = None
+        img = passage(img, fx)
         calques.poser(img, av)
         return img
 

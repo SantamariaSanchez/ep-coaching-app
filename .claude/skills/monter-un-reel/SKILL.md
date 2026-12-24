@@ -1,9 +1,9 @@
 ---
 name: monter-un-reel
-description: Monter un reel face caméra qu'Emmanuel vient d'envoyer, du fichier reçu à la vidéo prête à poster. À utiliser dès qu'il envoie une vidéo de lui à monter, ou demande une retouche sur un reel monté.
+description: Monter un reel ou une vidéo YouTube face caméra qu'Emmanuel vient d'envoyer, du fichier reçu à la vidéo prête à poster. À utiliser dès qu'il envoie une vidéo de lui à monter, ou demande une retouche sur un reel monté.
 ---
 
-Résultat attendu : une vidéo où chaque dessin fait comprendre plus vite ce qu'il dit, avec des sous-titres vivants. La voix, la durée et les coupes sont les siennes : on n'y touche pas.
+Résultat attendu : une vidéo dans le style ci-dessous, où chaque dessin fait comprendre plus vite ce qu'il dit, avec des sous-titres vivants. La voix, la durée et les coupes sont les siennes : on n'y touche pas.
 
 Commandes et champs : `scripts/montage-reel/README.md`. Une vidéo par dossier hors du dépôt, jamais commitée.
 
@@ -15,6 +15,23 @@ Commandes et champs : `scripts/montage-reel/README.md`. Une vidéo par dossier h
 4. Les 3 premières secondes d'abord : `affiche` ou `accroche`, qui complète la phrase dite sans la recopier. Puis `sommaire` s'il annonce un nombre de points, puis 1 scène utile toutes les 6 à 10 secondes.
 5. `--images`, regarder la planche en petit comme sur un téléphone, corriger. `--extrait` sur l'ouverture et sur chaque passage chargé. Puis le rendu entier.
 6. Regarder la vidéo finie, contrôler que le son et la durée sont identiques au rush, l'envoyer avec 1 ou 2 phrases. Sa correction s'ajoute ci-dessous si elle vaut pour les prochains.
+
+## Le style à répliquer : les vidéos YouTube de Marvin Ndiaye
+
+5 ouvertures envoyées par Emmanuel le 24/12/2026 (« faudra que tu le répliques »), mesurées image par image. Le moteur fait déjà ces mouvements ; le travail est de choisir.
+
+- **La phrase se construit en bloc.** 1 à 4 lignes serrées, tailles mêlées : petits mots fins, mots pleins gras, 1 mot fort 2 à 3 fois plus gros. Chaque mot arrive quand il est dit : il monte de quelques pixels, flou puis net, en 7 images. Aucun point ni virgule à l'écran.
+- **3 façons de marquer, toujours en alternance** : serif italique coloré (l'émotion, le verbe), cartouche qui s'ouvre de gauche à droite (la notion, le nom), nombre énorme chiffre après chiffre. Le mot est choisi pour son sens. Presque jamais 2 fois la même façon de suite, et 1 bloc sur 4 environ sans mot fort.
+- **Le texte vit dans le vide** : à côté du visage si la personne est décalée, sur la poitrine si elle est au milieu. Sur le côté, la phrase d'avant remonte floue ; sur la poitrine, elle disparaît d'un coup.
+- **Le nombre ou le mot de la vidéo passe derrière la tête**, énorme (`geant`). 1 ou 2 fois par vidéo.
+- **Ce dont il parle apparaît derrière lui** (`fond`) : la mise au point passe de lui à l'image en une demi-seconde. Une vraie capture, une vraie photo.
+- **1 couleur vive par vidéo** (jaune, vert citron, orange, rose chez lui). Celle d'Emmanuel est un rose vif, sauf si le sujet en demande une autre.
+- **La caméra avance à peine**, puis change de cadre d'un coup. Filé ou éclat entre 2 parties seulement, 1 à 3 par minute.
+- **Des passages sans rien.** Sa vidéo la plus simple (`texte: "sobre"`) n'écrit que le mot qui compte : 1 petite ligne en capitales, 1 mot énorme. À prendre quand le propos est grave ou très direct.
+
+Choisir les `accents` : lire la phrase à voix haute, prendre le mot sur lequel sa voix appuie. Si c'est le dernier de la phrase à chaque fois, recommencer.
+L'ouverture (10 premières secondes) porte le plus d'effets : `geant`, `fond`, un cartouche. Ensuite, respirer.
+Pour YouTube, le format couché est reconnu tout seul ; s'occuper surtout de l'ouverture et des changements de partie, puis `sobre` sur les longs passages.
 
 ## Montrer l'idée, pas l'écrire
 
@@ -37,9 +54,9 @@ Ses références (captures du 24/12/2026, 35 reels) partagent 5 choses :
 - **Les tailles s'opposent.** Un petit mot, puis un mot 3 fois plus gros. Deux écritures dans une accroche (gras et manuscrit, ou serif et manuscrit), une seule dans les sous-titres.
 - **De la vraie matière** : photos, captures, objets détourés, papier. Pas d'icônes plates ni de rectangles vides.
 - **Une seule couleur vive** par reel.
-- **Des sous-titres courts**, blancs, 1 à 4 mots, qui laissent la place quand un dessin parle.
+- **Des sous-titres qui laissent la place** quand un dessin parle.
 
-Dans un reel qu'il a liké (melvynxdev, Notion), les signes d'un montage fait par une IA : dernier mot de chaque phrase surligné ou en italique, dégradé en fond, filtre VHS, caméra qui suit le visage, pas une seconde sans effet. N'en faire aucun.
+Dans un reel qu'il a liké (melvynxdev, Notion), les signes d'un montage fait par une IA : dernier mot de chaque phrase surligné ou en italique, dégradé en fond, filtre VHS, caméra qui suit le visage, pas une seconde sans effet. N'en faire aucun : l'italique et le cartouche demandés par Emmanuel se posent pour le sens, jamais par automatisme.
 
 Marvin Ndiaye seul face caméra donne le rythme : changement de cadre sec à chaque phrase, étiquette et note, beaucoup de passages bruts.
 

@@ -1,7 +1,8 @@
-# Montage des reels
+# Montage des reels et des vidéos YouTube
 
-Emmanuel envoie un reel face caméra, déjà coupé, avec sa voix. On pose **uniquement** l'image : motion design et sous-titres.
+Emmanuel envoie une vidéo face caméra, déjà coupé, avec sa voix. On pose **uniquement** l'image : motion design et sous-titres.
 Aucun son ajouté ni touché (la piste est recopiée sans décodage), aucune coupe sauf demande (`gardes` n'existe plus : la durée ne change jamais), aucun reel fabriqué sans lui.
+Le format se règle tout seul : une vidéo debout sort en 1080 × 1920, une vidéo couchée en 1920 × 1080.
 Le déroulé et le goût sont dans `.claude/skills/monter-un-reel/SKILL.md`. Ici : les commandes et les réglages.
 
 ```bash
@@ -18,6 +19,14 @@ $R montage.json                                                      # le reel e
 ## montage.json
 
 `rush`, `sortie`, `mots` (liste ou fichier), `titre` et `titreJusqua` (5 s par défaut), `accent` (couleur, rose par défaut), `cles` (mots en gros dans les sous-titres), `forts` (temps forts calés sur la voix), `sommaire`, `scenes`.
+Une vidéo couchée accepte les scènes `jeu`, `geant`, `fond`, `nom` et `plein`.
+
+Texte, repris de ses références YouTube :
+- `accents` : `[{ "a": 3.7, "texte": "recules", "style": "serif" }]`. `style` : `serif` (italique coloré), `boite` (cartouche qui s'ouvre), `gras`, `nombre`. `blanc: true` pour rester blanc. 1 à 3 mots, exactement ceux qui sont dits, sinon refus. Les chiffres sont mis en valeur tout seuls.
+- `texte: "sobre"` : rien d'écrit, sauf les accents, en capitales serrées énormes avec leur petite ligne. Pour YouTube surtout : dans un reel, on lit souvent sans le son.
+- `places` : `[{ "a": 12, "cote": "gauche" }]` (`droite`, `torse`), si la place trouvée seule ne va pas.
+- `transitions` : `[{ "a": 7.7, "type": "file" }]` (filé flou) ou `flash`. `vignette` : bords assombris, 0.3 par défaut, 0 pour aucun.
+
 `a` est l'instant où la chose est **dite**. Dans un `titre`, `*mot*` passe en couleur. Une image est un nom de `objets/` (`poulet`, `haltere`…) ou un fichier.
 
 | scène | à quoi elle sert | champs |
@@ -33,7 +42,9 @@ $R montage.json                                                      # le reel e
 | `mur` | montrer qu'il y a beaucoup de choses | `titre`, 4 à 12 images |
 | `empile`, `arc` | une phrase courte à retenir, mot après mot | `elements` avec `texte`, `accent` |
 | `cotes` | 2 mots opposés, de chaque côté de la tête | 2 `elements`, `fort` |
-| `geant` | 1 mot derrière la tête | `texte` |
+| `geant` | 1 mot ou nombre énorme derrière la tête, lettre après lettre | `texte`, `a`, `couleur: "vif"` (blanc lumineux sinon) |
+| `fond` | montrer une image derrière lui : la mise au point passe de lui à l'image | `image` (photo ou vidéo pleine) ou 1 à 3 `elements` avec `image` (captures en 3D) ; `cote` (`gauche`, `droite`) en format couché |
+| `nom` | présenter quelqu'un : noir et blanc, contour lumineux, nom géant derrière | `texte`, `sous` |
 | `liste`, `courbe`, `barre`, `telephone`, `choix`, `classement` | expliquer : la vidéo se range dans une carte, la tête dépasse | voir `scene.html` |
 | `semaine`, `proportion`, `compteur`, `compare`, `messages`, `colonnes` | un repère chiffré ou une opposition | voir `scene.html` |
 | `note`, `verdict`, `etapes`, `recap` | noter, trancher, compter les étapes (langage de Marvin Ndiaye) | voir `scene.html` |

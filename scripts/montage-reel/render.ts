@@ -9,7 +9,7 @@ import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
-import { MARGES, REEL_H, REEL_W, cadrages, groupBlocs, placerForts, verifierScenes, yTitre, zonesLibres, type Fort, type MontageScene, type Sommaire, verifierSommaire, type MontageWord, type Visage } from "../../lib/reel-montage";
+import { cadrages, empiler, formatDe, groupBlocs, placerForts, placerPile, type Accent, verifierScenes, yTitre, zonesLibres, type Fort, type MontageScene, type Sommaire, verifierSommaire, type MontageWord, type Visage } from "../../lib/reel-montage";
 import { reelTitleRefusal } from "../../lib/reel-title";
 import { toDigits } from "../../lib/digits";
 
@@ -29,7 +29,18 @@ interface Spec {
   scenes?: MontageScene[];
   /** Liste affichée au-dessus de la tête, qui se remplit au fil du reel. */
   sommaire?: Sommaire;
+  /** Couleur vive de la vidéo, une seule (#RRVVBB). */
   accent?: string;
+  /** Mots choisis pour leur sens, tels qu'ils sont dits : serif italique, cartouche, gras ou nombre. */
+  accents?: Accent[];
+  /** `pile` (par défaut) : la phrase se construit mot à mot. `sobre` : rien d'écrit, sauf les accents, énormes. */
+  texte?: "pile" | "sobre";
+  /** Côté du texte à partir de `a`, quand la place trouvée seule ne va pas. */
+  places?: { a: number; cote: "gauche" | "droite" | "torse" }[];
+  /** Entre deux plans : `file` (filé flou) ou `flash` (éclat). Rare. */
+  transitions?: { a: number; type: "file" | "flash" }[];
+  /** Bords assombris, de 0 à 1. */
+  vignette?: number;
 }
 const PY = join(homedir(), ".cache/ep-montage/venv/bin/python");
 const PAGES = 4;
@@ -71,9 +82,14 @@ async function main() {
   const fps = cadence > 31 || !cadence ? 30 : Math.abs(cadence - Math.round(cadence)) < 0.05 ? Math.round(cadence) : Number(cadence.toFixed(3));
   const codec = probe(rush, ["-select_streams", "a:0", "-show_entries", "stream=codec_name"]).split(",")[0];
   // iPhone filme souvent en HDR : sans conversion, l'image sort délavée.
+  const [lv, hv] = [Number(flux("width")), Number(flux("height"))];
+  const tourne = /(-?90|270)/.test(probe(rush, ["-select_streams", "v:0", "-show_entries", "stream_side_data=rotation"]));
+  const format = tourne ? formatDe(hv, lv) : formatDe(lv, hv);
+  const { W, H, marges } = format;
+  if (spec.accent && !/^#[0-9a-f]{6}$/i.test(spec.accent)) throw new Error("accent : une couleur #RRVVBB");
   const hdr = /arib-std-b67|smpte2084/.test(flux("color_transfer"));
   const matrice = /bt470bg|smpte170m/.test(flux("color_space")) ? "bt601" : "bt709";
-  const filtre = `${hdr ? "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:param=0.8:desat=0:peak=5,zscale=t=bt709:m=bt709:r=tv,format=yuv420p," : ""}scale=${REEL_W}:${REEL_H}:force_original_aspect_ratio=increase:in_color_matrix=${matrice}:flags=lanczos,crop=${REEL_W}:${REEL_H},setsar=1`;
+  const filtre = `${hdr ? "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:param=0.8:desat=0:peak=5,zscale=t=bt709:m=bt709:r=tv,format=yuv420p," : ""}scale=${W}:${H}:force_original_aspect_ratio=increase:in_color_matrix=${matrice}:flags=lanczos,crop=${W}:${H},setsar=1`;
 
   const tmp = mkdtempSync(join(tmpdir(), "reel-"));
   const browser = await chromium.launch();
@@ -82,7 +98,7 @@ async function main() {
     const cache = join(homedir(), ".cache/ep-montage/visages");
     mkdirSync(cache, { recursive: true });
     const fv = join(cache, `${createHash("md5").update(readFileSync(rush)).digest("hex")}-2.json`);
-    if (!existsSync(fv)) execFileSync(PY, [join(__dirname, "visage.py"), rush, filtre, fv], { stdio: "inherit" });
+    if (!existsSync(fv)) execFileSync(PY, [join(__dirname, "visage.py"), rush, filtre, fv, String(W), String(H)], { stdio: "inherit" });
     const { vus, images, coupes } = JSON.parse(readFileSync(fv, "utf8")) as { vus: number[][]; images: number; coupes: number[] };
     const suivi = vus.length >= images * 0.3;
     if (!suivi) console.log("À regarder : visage rarement trouvé, cadrage habituel utilisé. Vérifier les images de près.");
@@ -94,7 +110,7 @@ async function main() {
 
     const zones = zonesLibres(visage);
     const cales = placerForts(spec.forts ?? [], mots);
-    const { scenes, alertes } = verifierScenes(spec.scenes ?? [], cales.forts, total, zones);
+    const { scenes, alertes } = verifierScenes(spec.scenes ?? [], cales.forts, total, zones, format.nom);
     const fichiers = new Set<string>();
     const image = (nom: string) => {
       const p = resolve(base, nom);
@@ -116,15 +132,27 @@ async function main() {
       if (!existsSync(chemin)) throw new Error(`Plan « ${nom} » introuvable`);
       return medias.push({ chemin, video: /\.(mp4|mov|m4v|webm|mkv)$/i.test(chemin) }) - 1;
     };
-    const prets: { type: string; debut: number; fin: number; image?: unknown }[] = scenes.map((s) => s.type === "plein" ? { ...s, media: media(s.image as string), elements: undefined } : ({ ...s, ...(s.image ? { image: image(s.image as string) } : {}), elements: s.elements?.map((e) => (e.image ? { ...e, image: image(e.image) } : e)) }));
+    const prets: { type: string; debut: number; fin: number; image?: unknown }[] = scenes.map((s) => (s.type === "plein" || (s.type === "fond" && s.image)) ? { ...s, media: media(s.image as string), elements: undefined } : ({ ...s, ...(s.image ? { image: image(s.image as string) } : {}), elements: s.elements?.map((e) => (e.image ? { ...e, image: image(e.image) } : e)) }));
     prets.forEach((s) => { if (s.type === "telephone" && !(s.image && "f" in (s.image as object))) throw new Error(`Scène téléphone (${s.debut} s) : il faut une vraie capture de l'appli`); });
 
     if (visage && scenes.some((s) => s.type === "cotes") && Math.min(visage.x - visage.w * 0.1 - 40, 1040 - (visage.x + visage.w * 1.1)) < 200) console.log("À regarder : cotes : trop peu de place à côté de la tête, prendre plutôt « empile » ou « geant »");
     const zooms = spec.zooms ?? cadrages(mots, coupes, scenes.filter((s) => s.cadre !== "plein"), total);
     if (spec.sommaire) verifierSommaire(spec.sommaire, total);
-    const data = { sommaire: spec.sommaire, titre: spec.titre, titreJusqua: spec.titreJusqua ?? 5, zooms, accent: spec.accent, scenes: prets, forts: cales.forts, blocs: groupBlocs(cales.captions, spec.cles), visage, zones, yTitre: yTitre(visage), marges: MARGES, fichiers: [...fichiers] };
+    // Chaque phrase se pose selon la place du visage à ce moment-là : la caméra peut avoir changé de plan.
+    const piles = cales.reste.flatMap((m) => empiler(m, (spec.accents ?? []).filter((x) => m.some((y) => Math.abs(y.debut - x.a) <= 2 && x.texte.toLowerCase().startsWith(y.texte.toLowerCase().replace(/[.,;:!?…]+$/, "")))), spec.cles)).map((p) => {
+      const la = vus.filter((v) => v[0] >= p.debut - 0.3 && v[0] <= p.fin + 0.3);
+      const med = (i: number) => mediane(la.map((v) => v[i]));
+      const v = la.length ? { x: med(1), y: med(2), w: med(3), h: med(4) } : visage;
+      const place = placerPile(v, format, [...(spec.places ?? [])].reverse().find((x) => x.a <= p.debut + 0.05)?.cote);
+      const f = scenes.find((s) => s.type === "fond" && Math.min(s.fin, p.fin) - Math.max(s.debut, p.debut) > (p.fin - p.debut) / 2);
+      if (f) Object.assign(place, { cote: "torse", x: format.nom === "reel" ? W / 2 : W * (f.cote === "droite" ? 0.72 : 0.28), y: marges.bas - (format.nom === "reel" ? 330 : 340), w: format.nom === "reel" ? 780 : 760 });
+      return { ...p, place, fin: Math.min(p.fin, cales.forts.find((x) => x.debut >= p.debut)?.debut ?? Infinity) };
+    });
+    const vus4 = piles.flatMap((p) => p.lignes.flatMap((l) => l.mots)).filter((m) => m.accent !== undefined).map((m) => m.style);
+    if (vus4.some((x, i) => i > 3 && [1, 2, 3].every((j) => vus4[i - j] === x))) alertes.push("4 mots forts de suite dans le même style : alterner italique, cartouche et passages sans mot fort");
+    const data = { format, piles, sobre: spec.texte === "sobre", transitions: spec.transitions, sommaire: spec.sommaire, titre: spec.titre, titreJusqua: spec.titreJusqua ?? 5, zooms, accent: spec.accent, scenes: prets, forts: cales.forts, blocs: groupBlocs(cales.captions, spec.cles), visage, zones, yTitre: yTitre(visage), marges, fichiers: [...fichiers] };
     const ouvrir = async () => {
-      const page = await browser.newPage({ viewport: { width: REEL_W, height: REEL_H } });
+      const page = await browser.newPage({ viewport: { width: W, height: H } });
       page.on("pageerror", (e) => { throw e; });
       await page.goto(pathToFileURL(join(__dirname, "scene.html")).href);
       await page.evaluate((d) => (window as never as { init: (d: unknown) => Promise<void> }).init(d), data);
@@ -138,7 +166,7 @@ async function main() {
     // Quels instants ? Tout, un extrait, ou une image par moment.
     let de = 0, a = n, instants: number[] = [];
     if (mode === "--extrait") [de, a] = [Math.round(Number(a1) * fps), Math.min(n, Math.round(Number(a2) * fps))];
-    if (mode === "--images") instants = [...new Set([0.5, ...prets.flatMap((s) => [s.debut + (s.fin - s.debut) * 0.45, s.fin - 0.45]), ...cales.forts.map((f) => f.fin - 0.08), ...zooms.slice(0, 2).map((z) => (z.debut + z.fin) / 2)])].map((t) => Math.min(t, total - 0.1)).sort((x, y) => x - y);
+    if (mode === "--images") instants = [...new Set([0.5, ...prets.flatMap((s) => [s.debut + (s.fin - s.debut) * 0.45, s.fin - 0.45]), ...cales.forts.map((f) => f.fin - 0.08), ...piles.filter((_, i) => i % Math.ceil(piles.length / 24) === 0).map((p) => Number((p.fin - 0.25).toFixed(2))), ...zooms.slice(0, 2).map((z) => (z.debut + z.fin) / 2)])].map((t) => Math.min(t, total - 0.1)).sort((x, y) => x - y);
     const trames = mode === "--images" ? instants.map((t) => plan.trames[Math.min(n - 1, Math.floor(t * fps))]) : plan.trames.slice(de, a);
     const utiles = [...new Set(trames.flatMap((t) => [t[0], t[1]]))].filter((i) => i >= 0);
 
@@ -154,14 +182,15 @@ async function main() {
         await page.screenshot({ path: join(tmp, `${i}.png`), omitBackground: true });
         const [, , mode2, k2, z, cx, cy, plan2] = plan.trames[Math.min(n - 1, Math.round(im.t * fps))];
         const v = vus.filter((v) => Math.abs(v[0] - im.t) <= 0.3);
-        const gx = Math.min(Math.max(cx - REEL_W / z / 2, 0), REEL_W - REEL_W / z), gy = Math.min(Math.max(cy - REEL_H / z / 2, 0), REEL_H - REEL_H / z);
-        const cache = (mode2 === 1 && k2 > 0.3) || (mode2 === 2 && k2 < 1) || plan2 >= 0;
+        const gx = Math.min(Math.max(cx - W / z / 2, 0), W - W / z), gy = Math.min(Math.max(cy - H / z / 2, 0), H - H / z);
+        const cache = (mode2 === 1 && k2 > 0.3) || (mode2 === 2 && k2 < 1) || (mode2 === 4 && k2 > 0.3) || plan2 >= 0;
         const st = blocs.find((b) => b.nom === "sous-titre");
         for (const b of blocs) {
+          if (b.nom === "phrase passée") continue;
           if (st && b !== st && Math.min(b.x + b.w, st.x + st.w) - Math.max(b.x, st.x) > 8 && Math.min(b.y + b.h, st.y + st.h) - Math.max(b.y, st.y) > 14) rate(im.t, `${b.nom} : passe sur les sous-titres`);
           if (b.deborde > 40 && !/^(photos|mur|accroche|affiche|vitrine)$/.test(b.nom)) rate(im.t, `${b.nom} : le contenu déborde de ${Math.round(b.deborde)} px`);
-          if (b.x < MARGES.gauche - 1 || b.x + b.w > MARGES.droite + 1 || b.y < MARGES.haut - 1 || b.y + b.h > MARGES.bas + 1) rate(im.t, `${b.nom} : hors de la zone visible sur Instagram`);
-          else if (b.y + b.h > MARGES.icones && b.x + b.w > MARGES.droiteIcones + (b.nom === "sous-titre" ? 40 : 25)) rate(im.t, `${b.nom} : sous les boutons Instagram, à droite`);
+          if (b.x < marges.gauche - 1 || b.x + b.w > marges.droite + 1 || b.y < marges.haut - 1 || b.y + b.h > marges.bas + 1) rate(im.t, `${b.nom} : hors de la zone visible`);
+          else if (b.y + b.h > marges.icones && b.x + b.w > marges.droiteIcones + (b.nom === "sous-titre" ? 40 : 25)) rate(im.t, `${b.nom} : ${format.nom === "reel" ? "sous les boutons Instagram, à droite" : "sous la durée affichée par YouTube"}`);
           for (const [, x, y, w, h] of cache ? [] : v) {
             const fx = mode2 > 1 ? x * z + cx : (x - gx) * z, fy = mode2 > 1 ? y * z + cy : (y - gy) * z;
             const c = Math.max(0, Math.min(b.x + b.w, fx + w * z) - Math.max(b.x, fx)) * Math.max(0, Math.min(b.y + b.h, fy + h * z) - Math.max(b.y, fy));
@@ -174,7 +203,7 @@ async function main() {
 
     const audio = !codec || mode === "--extrait" ? null : codec === "aac" ? ["-c:a", "copy"] : ["-c:a", "aac", "-b:a", "320k"];
     const planche = join(tmp, "plan.json");
-    const ecrire = (p: object) => writeFileSync(planche, JSON.stringify({ rush, filtre, fps, dossier: tmp, medias, audio, ...p }));
+    const ecrire = (p: object) => writeFileSync(planche, JSON.stringify({ rush, filtre, fps, dossier: tmp, medias, audio, taille: [W, H], vignette: spec.vignette ?? 0.3, accent: [5, 3, 1].map((i) => parseInt((spec.accent ?? "#F0467F").slice(i, i + 2), 16)), ...p }));
     if (mode === "--images") {
       const dir = join(dirname(out), "images");
       rmSync(dir, { recursive: true, force: true });
