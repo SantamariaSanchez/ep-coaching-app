@@ -85,3 +85,7 @@ Pour un reel où tout le dessin est créé pour lui (reel 1, 24/12/2026). Une pa
 ## `pub/` : une pub Instagram sans voix
 
 Style envoyé le 24/12/2026 : le logo ne quitte pas le centre, le monde autour change à chaque temps, puis les vrais écrans de l'appli, puis la signature. `logo.json` est le tracé exact du logo, prêt pour la 3D. Tous les textes viennent de la page d'accueil du site : on n'en invente aucun, et on vérifie qu'ils y sont encore avant de refaire la pub (durée gratuite, bouton). `musique.py` fabrique la bande son à 120 battements par minute, calée sur `ORDRE` dans `film.js`.
+
+## `piece/soustitres.js` : les sous-titres
+
+Dans `film.js` : `const st = sousTitres(TEXTE, mots, contour, { accent })`, puis `st.derriere(t)` dans `#mur`, `st.devant(t)` dans `#dev`, `st.cadre(t)` pour la caméra. `TEXTE` reprend tout ce qui est dit : 1 ligne = 1 bloc, `/` empile, `>` passe sur la poitrine, `_italique`, `#énorme`, `*mot coloré`, `!` en tête = changement de plan. Exemple : `! ton / #muscle > _sait juste que / *c'est lourd`. Police Inter Tight et Playfair Display, licences libres dans `fonts/`.

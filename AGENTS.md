@@ -62,6 +62,7 @@ Le titre dit ce qu'elle veut ou ce qu'elle vit (gras, ventre, fessiers, salle, m
 Posts et stories : uniquement les textes, jamais de design.
 Il filme face caméra et envoie son reel ou sa vidéo YouTube déjà coupés ; on pose uniquement motion design et sous-titres, dans le style des vidéos YouTube de Marvin Ndiaye : suivre `.claude/skills/monter-un-reel/SKILL.md`.
 Même une démo ou un essai reprend un passage réel d'un créateur, mot pour mot : jamais une phrase écrite par Claude (24/12/2026).
+Sous-titres : toujours le bloc empilé derrière la tête (`scripts/montage-reel/piece/soustitres.js`, 24/12/2026).
 Sa voix n'est jamais retraitée ; on ajoute dessous de petits bruitages, peu (`scripts/montage-reel/bruitages.py`). Jamais de b-roll. Ne rien couper sans demande, ne monter un reel que quand il en envoie un.
 
 # Guides (lead magnets)

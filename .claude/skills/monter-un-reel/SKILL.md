@@ -54,6 +54,21 @@ Pour les autres passages, c'est la scène `jeu`. Une carte, une liste ou un tabl
 **Aucun texte inventé, nulle part** : à l'écran, seulement ses mots, ou rien. Une démo ou un essai reprend un passage réel d'un créateur, relu mot pour mot dans Notion, avec son nom et l'identifiant de la page. Les scripts du Studio dont la source est « Claude » ne comptent pas comme une source.
 Quand le dessin montre déjà le nombre ou le mot, le sous-titre se tait (`muet`). Jamais un cliché de muscu (« 5 erreurs fessiers », œuf et riz) : ses idées sont la culpabilité, le tout ou rien, la vraie vie.
 
+## Les sous-titres : toujours ceux-ci
+
+Vidéo de k.elsie envoyée le 24/12/2026 : « c'est exactement le style de sous-titres que je veux ». Remplace tout autre style de sous-titres dans les prochains reels. Moteur : `scripts/montage-reel/piece/soustitres.js`.
+
+- **Un bloc de 1 à 3 lignes serrées derrière la tête**, presque collées : une petite ligne blanche, une petite italique, puis le mot fort énorme sur toute la largeur. Les cheveux passent devant ses lettres.
+- **La fin de la phrase tombe sur la poitrine**, devant lui, 2 lignes au plus.
+- **2 façons d'être fort, en alternance** : gros blanc très gras, ou serif italique dans la couleur du reel. 1 seul mot coloré par bloc. C'est le mot qui porte le sens.
+- **Le mouvement** : chaque ligne monte d'en dessous, étirée par la vitesse, et pousse le bloc vers le haut. Sur la poitrine elle arrive de côté. Tout le bloc file sur le côté en 4 images quand la phrase est finie.
+- **Le plan reste calme**, il avance à peine, puis coupe franche avec un éclat de lumière à une nouvelle idée. Pas de voyage de caméra pendant ces passages.
+- **Tout ce qu'il dit est écrit**, sans point ni virgule. Le moteur refuse de tourner s'il manque un mot.
+
+Pendant un objet 3D ou un plein écran, le bloc se tait ou reste sur la poitrine : jamais les 2 au même endroit.
+
+**3 visuels envoyés le même jour**, à prendre comme moments forts (1 par reel au plus), modélisés par nous : un objet rétro qui tombe au milieu de cubes flous avec le mot écrit dessus (télé, holcdenis) ; des messages en panneaux de verre qui sortent d'un téléphone posé sur une table (warmblu.studio), utile quand il parle de l'appli ; une forme en milliers de points qui se défait en filaments sur fond noir (aartstock), pour une idée grave. Pas encore modélisés : à écrire dans la scène du reel qui en a besoin.
+
 ## Le style à prendre par défaut : tout se passe dans sa pièce
 
 10 exemples envoyés le 24/12/2026 après le reel 1 (« vraiment c'est ce travail que tu dois avoir »). La différence avec le reel 1 : **la personne reste à l'image presque tout le temps et le motion design vit autour d'elle.** Le plein écran devient l'exception, 1 à 3 secondes, pour une phrase qui le mérite. Moteur : `scripts/montage-reel/piece/`.
