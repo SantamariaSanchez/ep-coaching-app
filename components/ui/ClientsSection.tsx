@@ -3,9 +3,9 @@
 import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { syncSearchParams } from "@/lib/nav-trail";
-import { Users, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import type { Profile } from "@/utils/auth";
 // Import "type" uniquement : purement effacé à la compilation, donc sans
 // risque même si lib/coaching-phase.ts importe du code serveur ailleurs
@@ -16,13 +16,10 @@ import type { CoachingPhaseSummary } from "@/lib/coaching-phase";
 import { PHASE_LABELS } from "@/lib/coaching-phase-helpers";
 import type { ClientActivity } from "@/lib/client-activity";
 import { weekNumber } from "@/lib/dates";
+import { clientLine, SILENT_THRESHOLD_DAYS } from "@/lib/client-line";
 import { ClientCard } from "./ClientCard";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 
-// Silencieux depuis 5 jours ou plus (ou jamais vu sur la fenêtre regardée) —
-// même seuil pour le filtre "Inactifs" et pour le point de couleur affiché
-// sur chaque carte, voir ClientCard.
-const SILENT_THRESHOLD_DAYS = 5;
 function isSilent(days: number | null | undefined): boolean {
   return days == null || days >= SILENT_THRESHOLD_DAYS;
 }
@@ -52,26 +49,11 @@ const FILTERS: { key: FilterKey; label: string }[] = [
 ];
 
 const SORTS: { key: SortKey; label: string }[] = [
+  { key: "alerts", label: "À voir en premier" },
   { key: "name", label: "Ordre alphabétique" },
-  { key: "alerts", label: "Alertes en premier" },
   { key: "recent", label: "Arrivés récemment" },
   { key: "seniority", label: "Les plus anciens" },
 ];
-
-const chipStyle = (active: boolean): React.CSSProperties => ({
-  padding: "6px 13px",
-  borderRadius: 999,
-  fontSize: 11,
-  fontWeight: 700,
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
-  cursor: "pointer",
-  whiteSpace: "nowrap",
-  transition: "background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s var(--ep-ease-out)",
-  background: active ? "rgba(var(--ep-accent-rgb),0.14)" : "rgba(var(--ep-ink-rgb),0.04)",
-  border: active ? "1px solid rgba(var(--ep-accent-rgb),0.35)" : "1px solid rgba(var(--ep-line-rgb),0.25)",
-  color: active ? "var(--ep-accent)" : "var(--ep-muted)",
-});
 
 export default function ClientsSection({
   clients,
@@ -79,7 +61,6 @@ export default function ClientsSection({
   phaseOverview = {},
   activity = {},
   intakeComplete = {},
-  weeklyConsistency = {},
   relaunchMember,
   hideTitle = false,
 }: {
@@ -91,13 +72,10 @@ export default function ClientsSection({
   activity?: Record<string, ClientActivity>;
   /** Item 14 : qui n'a jamais terminé sa fiche client (goal_3_months rempli). */
   intakeComplete?: Record<string, boolean>;
-  /** Item 36 : % de jours actifs cette semaine, par client. */
-  weeklyConsistency?: Record<string, number>;
   /** Relance manuelle en un clic — même action que la page Communauté > Membres. */
   relaunchMember?: (memberId: string) => Promise<{ error?: string }>;
 }) {
   const t = useT();
-  const router = useRouter();
   // Recherche, filtre et tri inscrits dans l'adresse (?q=&filtre=&tri=) :
   // en revenant d'une fiche client, la liste est retrouvée telle qu'on l'a
   // laissée (retour direct 2026-10-20, « ça nous enlève de l'endroit où on
@@ -110,7 +88,7 @@ export default function ClientsSection({
   });
   const [sort, setSortState] = useState<SortKey>(() => {
     const v = searchParams.get("tri");
-    return SORTS.some((x) => x.key === v) ? (v as SortKey) : "name";
+    return SORTS.some((x) => x.key === v) ? (v as SortKey) : "alerts";
   });
   const setQuery = (v: string) => {
     setQueryState(v);
@@ -122,10 +100,19 @@ export default function ClientsSection({
   };
   const setSort = (v: SortKey) => {
     setSortState(v);
-    syncSearchParams({ tri: v === "name" ? null : v });
+    syncSearchParams({ tri: v === "alerts" ? null : v });
   };
 
   const alertCount = (id: string) => phaseOverview[id]?.suggestionCount ?? 0;
+  const lineOf = (c: Profile) =>
+    clientLine({
+      status: c.status,
+      weekNum: weekNumber(c.start_date),
+      alerts: alertCount(c.id),
+      daysSinceActivity: activity[c.id]?.daysSinceActivity ?? null,
+      intakeIncomplete: !intakeComplete[c.id],
+      phaseLabel: phaseOverview[c.id] ? PHASE_LABELS[phaseOverview[c.id].phase.phase] : null,
+    });
 
   // Un client "nouveau" = moins de 4 semaines de coaching : c'est la période
   // où il a le plus besoin d'attention, et celle où le coach veut pouvoir
@@ -162,7 +149,7 @@ export default function ClientsSection({
 
     return [...filtered].sort((a, b) => {
       if (sort === "alerts") {
-        const diff = alertCount(b.id) - alertCount(a.id);
+        const diff = Number(lineOf(b).urgent) - Number(lineOf(a).urgent) || alertCount(b.id) - alertCount(a.id);
         return diff !== 0 ? diff : byName(a, b);
       }
       if (sort === "recent") return startTime(b) - startTime(a) || byName(a, b);
@@ -178,213 +165,89 @@ export default function ClientsSection({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clients, phaseOverview, activity, intakeComplete, query, filter, sort]);
 
-  const totalAlerts = clients.reduce((sum, c) => sum + alertCount(c.id), 0);
-  // La barre d'outils n'a de sens qu'à partir de quelques clients : en
-  // dessous, la liste tient à l'écran et chercher n'apporte rien.
+  // La barre d'outils n'a de sens qu'à partir de quelques clients.
   const showToolbar = clients.length > 3;
+  const countOf = (key: FilterKey) =>
+    key === "all" ? clients.length
+    : key === "alerts" ? clients.filter((c) => alertCount(c.id) > 0).length
+    : key === "silent" ? clients.filter((c) => isSilent(activity[c.id]?.daysSinceActivity)).length
+    : key === "recent_activity" ? clients.filter(isRecentlyActive).length
+    : key === "incomplete" ? clients.filter((c) => !intakeComplete[c.id]).length
+    : key === "paused" ? clients.filter((c) => c.status === "paused" || c.status === "ended").length
+    : clients.filter(isNew).length;
+  // Un filtre vide ne mène nulle part : il n'apparaît que s'il a quelqu'un.
+  const filters = FILTERS.filter((f) => f.key === "all" || f.key === filter || countOf(f.key) > 0);
+
+  if (clients.length === 0) {
+    return (
+      <div className="ep-group">
+        <p className="ep-group-empty">
+          <strong style={{ display: "block", color: "var(--ep-strong)", marginBottom: 4 }}>{t("Aucun client pour l'instant")}</strong>
+          {t("Envoie ton lien d'invitation : chaque inscrit apparaît ici.")}
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <>
-      {/* Header */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, gap: 12, flexWrap: "wrap" }}>
-        <div>
-          {!hideTitle && <span className="ep-section-title" style={{ marginBottom: 2 }}>{t("Mes clients")}</span>}
-          <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
-            {visible.length === clients.length
-              ? `${clients.length} client${clients.length !== 1 ? "s" : ""}`
-              : `${visible.length} sur ${clients.length}`}
-            {totalAlerts > 0 && (
-              <span style={{ color: "rgba(var(--ep-accent-rgb),0.75)", fontWeight: 700 }}>
-                {" "}{t(" · ")}{" "}{totalAlerts}{" "}{t("point")}{totalAlerts !== 1 ? "s" : ""}{" "}{t("à traiter")}
-              </span>
+    <section style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      {!hideTitle && <h2 className="ep-h2">{t("Mes clients")}</h2>}
+      {showToolbar && (
+        <>
+          <label className="ep-searchbar">
+            <Search size={20} strokeWidth={1.8} aria-hidden style={{ flexShrink: 0 }} />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("Chercher un client")}
+              aria-label={t("Chercher un client")}
+              style={{ flex: 1, minWidth: 0, border: 0, outline: "none", background: "none", font: "inherit", color: "var(--ep-strong)" }}
+            />
+            {query && (
+              <button type="button" onClick={() => setQuery("")} aria-label={t("Effacer la recherche")} style={{ width: 44, height: 44, marginRight: -12, display: "grid", placeItems: "center", background: "none", border: 0, color: "inherit", cursor: "pointer" }}>
+                <X size={18} />
+              </button>
             )}
-          </p>
-        </div>
+          </label>
+          <div className="ep-chips">
+            {filters.map((f) => (
+              <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)} className="ep-chip">
+                {t(f.label)} {countOf(f.key) > 0 && <span style={{ opacity: 0.6 }}>{countOf(f.key)}</span>}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      <div className="ep-sec-head" style={{ marginBottom: -4 }}>
+        <span style={{ fontSize: 15, color: "var(--ep-muted)" }}>
+          {visible.length === clients.length
+            ? `${clients.length} ${clients.length > 1 ? t("clients") : t("client")}`
+            : `${visible.length} ${t("sur")} ${clients.length}`}
+        </span>
+        {showToolbar && (
+          <Select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label={t("Trier les clients")} style={{ background: "none", border: 0, padding: "8px 0", fontSize: 15, color: "var(--ep-ink)" }}>
+            {SORTS.map((s) => <option key={s.key} value={s.key}>{t(s.label)}</option>)}
+          </Select>
+        )}
       </div>
 
-      {/* Barre d'outils : chercher, filtrer, trier. Avant, la seule façon de
-          retrouver un client était de parcourir la grille à l'œil. */}
-      {showToolbar && (
-        <div style={{ marginBottom: 20, display: "flex", flexDirection: "column", gap: 10 }}>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-            <div style={{ position: "relative", flex: "1 1 220px", minWidth: 200 }}>
-              <Search
-                size={14}
-                style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--ep-muted)" }}
-              />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("Chercher un client")}
-                aria-label={t("Chercher un client")}
-                style={{
-                  width: "100%",
-                  background: "var(--ep-s2)",
-                  border: "1px solid rgba(var(--ep-line-rgb),0.3)",
-                  borderRadius: 10,
-                  padding: "9px 32px 9px 34px",
-                  fontSize: 13,
-                  color: "var(--ep-ink)",
-                  outline: "none",
-                }}
-              />
-              {query && (
-                <button
-                  onClick={() => setQuery("")}
-                  aria-label={t("Effacer la recherche")}
-                  style={{
-                    position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)",
-                    background: "none", border: "none", cursor: "pointer",
-                    color: "var(--ep-muted)", display: "flex", padding: 0,
-                  }}
-                >
-                  <X size={13} />
-                </button>
-              )}
-            </div>
-
-            <Select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortKey)}
-              aria-label={t("Trier les clients")}
-              style={{
-                background: "var(--ep-s2)",
-                border: "1px solid rgba(var(--ep-line-rgb),0.3)",
-                borderRadius: 10,
-                padding: "9px 12px",
-                fontSize: 12.5,
-                color: "rgba(var(--ep-ink-rgb),0.75)",
-                outline: "none",
-                cursor: "pointer",
-              }}
-            >
-              {SORTS.map((s) => (
-                <option key={s.key} value={s.key}>{s.label}</option>
-              ))}
-            </Select>
-          </div>
-
-          <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
-            {FILTERS.map((f) => {
-              const count =
-                f.key === "all" ? clients.length
-                : f.key === "alerts" ? clients.filter((c) => alertCount(c.id) > 0).length
-                : f.key === "silent" ? clients.filter((c) => isSilent(activity[c.id]?.daysSinceActivity)).length
-                : f.key === "recent_activity" ? clients.filter(isRecentlyActive).length
-                : f.key === "incomplete" ? clients.filter((c) => !intakeComplete[c.id]).length
-                : f.key === "paused" ? clients.filter((c) => c.status === "paused" || c.status === "ended").length
-                : clients.filter(isNew).length;
-              return (
-                <button key={f.key} onClick={() => setFilter(f.key)} className="ep-press" style={chipStyle(filter === f.key)}>
-                  {f.label} {count > 0 && <span style={{ opacity: 0.65 }}>{count}</span>}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Empty state */}
-      {clients.length === 0 ? (
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "48px 24px",
-            background: "linear-gradient(160deg, var(--ep-s5) 0%, var(--ep-bg) 100%)",
-            border: "1px solid var(--ep-border)",
-            borderRadius: "var(--radius-lg)",
-            textAlign: "center",
-          }}
-        >
-          <div
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 14,
-              background: "rgba(var(--ep-accent-rgb),0.1)",
-              border: "1px solid rgba(var(--ep-accent-rgb),0.2)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: 16,
-            }}
-          >
-            <Users size={24} style={{ color: "rgba(var(--ep-accent-rgb),0.6)" }} strokeWidth={1.5} />
-          </div>
-          <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 6px" }}>
-            {t("Aucun client pour l'instant")}
-          </p>
-          <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
-            {t("Envoie ton lien d'invitation : chaque inscrit apparaît ici.")}
-          </p>
-        </div>
-      ) : visible.length === 0 ? (
-        <div
-          style={{
-            padding: "36px 24px",
-            background: "linear-gradient(160deg, var(--ep-s5) 0%, var(--ep-bg) 100%)",
-            border: "1px dashed rgba(var(--ep-line-rgb),0.35)",
-            borderRadius: "var(--radius-lg)",
-            textAlign: "center",
-          }}
-        >
-          <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-muted)", margin: "0 0 4px" }}>
-            {t("Aucun client ne correspond")}
-          </p>
-          <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
-            {t("Change de filtre ou vide la recherche pour revoir toute la liste.")}
-          </p>
-        </div>
+      {visible.length === 0 ? (
+        <div className="ep-group"><p className="ep-group-empty">{t("Aucun client ne correspond")}</p></div>
       ) : (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-            gap: 16,
-          }}
-        >
-          {visible.map((client, i) => {
-            const summary = phaseOverview[client.id];
-            const weekNum = weekNumber(client.start_date);
-            return (
-              <ClientCard
-                key={client.id}
-                name={client.full_name ?? "Sans nom"}
-                phase={null}
-                weight={client.weight_start}
-                weekNum={weekNum}
-                // Idée #11 (2026-09-09) : semaine ronde de coaching (4, 8,
-                // 12...) — un repère positif à célébrer, pas une alerte.
-                isAnniversary={weekNum != null && weekNum > 0 && weekNum % 4 === 0}
-                delay={Math.min(i, 12) * 45}
-                href={`/dashboard/coach/clients/${client.id}`}
-                onClick={() => router.push(`/dashboard/coach/clients/${client.id}`)}
-                ouraEligible={ouraEligibleIds.includes(client.id)}
-                // Phase de coaching en cours, visible sans ouvrir la fiche.
-                coachingPhase={summary ? PHASE_LABELS[summary.phase.phase] : null}
-                status={client.status}
-                // Nombre de suggestions de phase de coaching en attente
-                // (décrochage, prêt à changer de phase...) — voir
-                // lib/coaching-phase.ts, jamais affiché côté client.
-                alerts={summary?.suggestionCount ?? 0}
-                // Silence depuis combien de temps (entraînement/nutrition/
-                // bilan) — distinct des suggestions de phase ci-dessus.
-                daysSinceActivity={activity[client.id]?.daysSinceActivity ?? null}
-                // Fiche client jamais terminée (item 14) — relance directe
-                // sans repasser par la page Communauté > Membres.
-                intakeIncomplete={!intakeComplete[client.id]}
-                // Item 36 : % de jours actifs cette semaine, comparable d'une
-                // carte à l'autre sans ouvrir chaque fiche.
-                weeklyConsistency={weeklyConsistency[client.id] ?? null}
-                onRelaunch={relaunchMember ? () => relaunchMember(client.id) : undefined}
-              />
-            );
-          })}
-        </div>
+        <ul className="ep-group" style={{ listStyle: "none" }}>
+          {visible.map((client) => (
+            <ClientCard
+              key={client.id}
+              name={client.full_name ?? t("Sans nom")}
+              href={`/dashboard/coach/clients/${client.id}`}
+              line={lineOf(client)}
+              ouraEligible={ouraEligibleIds.includes(client.id)}
+              onRelaunch={relaunchMember && !intakeComplete[client.id] && (client.status == null || client.status === "active") ? () => relaunchMember(client.id) : undefined}
+            />
+          ))}
+        </ul>
       )}
-    </>
+    </section>
   );
 }
