@@ -31,6 +31,8 @@ test("tampon : une phrase déjà dans trois autres scripts est refusée, le CTA 
 test("tampon : les petits mots de liaison (« parce qu'il y a ») ne sont pas des tampons", () => {
   const others = Array(5).fill("Tu payes plus parce qu'il y a une option.");
   assert.equal(stampRefusal("Et en fait non, parce qu'il y a cinquante-deux semaines.", others), null);
+  const gym = Array.from({ length: 4 }, () => "Depuis que tu vas à la salle, tu fais 2 séances par semaine.");
+  assert.equal(stampRefusal("Personne sait que tu vas à la salle.", gym), null);
 });
 
 test("tampon YouTube : une phrase recopiée est refusée, la présentation et la phrase santé restent permises", () => {
