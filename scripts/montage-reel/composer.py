@@ -34,7 +34,8 @@ class Calques:
             x, y, w, h = cv2.boundingRect((im[..., 3] > 0).astype(np.uint8))
             im = im[y:y + h, x:x + w]
             a = im[..., 3:].astype(np.float32) / 255
-            self.c[i] = (x, y, w, h, im[..., :3].astype(np.float32) * a, 1 - a) if w else None
+            plein = w and im[..., 3].min() == 255  # Rien à mélanger : on pose tel quel.
+            self.c[i] = (x, y, w, h, im[..., :3] if plein else im[..., :3].astype(np.float32) * a, None if plein else 1 - a) if w else None
         return self.c[i]
 
     def poser(self, img, i):
@@ -42,6 +43,9 @@ class Calques:
         if q is None:
             return
         x, y, w, h, prem, inv = q
+        if inv is None:
+            img[y:y + h, x:x + w] = prem
+            return
         z = img[y:y + h, x:x + w]
         img[y:y + h, x:x + w] = cv2.convertScaleAbs(cv2.add(cv2.multiply(z.astype(np.float32), cv2.merge([inv] * 3)), prem))
 

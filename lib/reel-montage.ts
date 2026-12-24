@@ -275,7 +275,7 @@ export function zonesLibres(visage: Visage | null): Zones {
 }
 
 /** Motion designs (dessinés dans scripts/montage-reel/scene.html). */
-export const SCENE_TYPES = ["objets", "compare", "compteur", "courbe", "semaine", "proportion", "liste", "barre", "choix", "messages", "telephone", "classement", "geant", "note", "verdict", "etapes", "recap", "saisie", "commentaire", "colonnes", "photos", "plein", "mur", "empile", "arc", "cotes", "defile", "accroche", "decoupe", "affiche", "autocollants", "vitrine", "decor", "jeu", "fond", "nom"] as const;
+export const SCENE_TYPES = ["objets", "compare", "compteur", "courbe", "semaine", "proportion", "liste", "barre", "choix", "messages", "telephone", "classement", "geant", "note", "verdict", "etapes", "recap", "saisie", "commentaire", "colonnes", "photos", "plein", "mur", "empile", "arc", "cotes", "defile", "accroche", "decoupe", "affiche", "autocollants", "vitrine", "decor", "jeu", "fond", "nom", "libre"] as const;
 export type SceneType = (typeof SCENE_TYPES)[number];
 export interface SceneElement { a: number; texte?: string; image?: string; [cle: string]: unknown }
 export interface MontageScene {
@@ -292,9 +292,9 @@ export interface MontageScene {
 
 const MAX_MOTS_ELEMENT = 5;
 const BORNES: Partial<Record<SceneType, [number, number]>> = { objets: [1, 4], compare: [2, 3], semaine: [1, 7], liste: [2, 4], choix: [2, 2], messages: [1, 3], classement: [2, 6], recap: [2, 6], colonnes: [2, 8], photos: [1, 3], mur: [4, 12], empile: [2, 5], arc: [2, 7], cotes: [1, 2], defile: [3, 9], accroche: [1, 3], affiche: [1, 4], autocollants: [1, 4], vitrine: [1, 3], decor: [2, 6], jeu: [1, 16], fond: [1, 3] };
-const CADRES: Partial<Record<SceneType, Cadre>> = { geant: "visage", objets: "visage", note: "haut", verdict: "haut", etapes: "haut", recap: "haut", saisie: "sous", commentaire: "sous", plein: "plein", photos: "voile", telephone: "carte", liste: "carte", choix: "carte", classement: "carte", mur: "carte", empile: "sous", arc: "sous", cotes: "visage", defile: "sous", accroche: "sous", decoupe: "papier", affiche: "haut", autocollants: "visage", vitrine: "sous", decor: "visage", jeu: "visage", fond: "visage", nom: "visage" };
+const CADRES: Partial<Record<SceneType, Cadre>> = { geant: "visage", objets: "visage", note: "haut", verdict: "haut", etapes: "haut", recap: "haut", saisie: "sous", commentaire: "sous", plein: "plein", photos: "voile", telephone: "carte", liste: "carte", choix: "carte", classement: "carte", mur: "carte", empile: "sous", arc: "sous", cotes: "visage", defile: "sous", accroche: "sous", decoupe: "papier", affiche: "haut", autocollants: "visage", vitrine: "sous", decor: "visage", jeu: "visage", fond: "visage", nom: "visage", libre: "visage" };
 /** Les seules scènes dessinées aussi pour le format couché. */
-const YOUTUBE = new Set<SceneType>(["jeu", "geant", "fond", "nom", "plein"]);
+const YOUTUBE = new Set<SceneType>(["jeu", "geant", "fond", "nom", "plein", "libre"]);
 /** Cadres au choix pour un dessin. */
 const LIBRES: Cadre[] = ["torse", "carte", "voile"];
 /** Un plan qui remplace le visage : 5 secondes et 4 par minute au plus (page 66 de Notion). */
@@ -345,6 +345,7 @@ export function verifierScenes(scenes: MontageScene[], forts: FortCale[], duree:
       manque("texte, image, nombre ou forme", Boolean(x.texte || x.image || x.nombre || x.forme));
       if (!cles?.length || cles.some((c, j) => !(c.a >= s.debut && c.a < s.fin) || (j > 0 && c.a < cles[j - 1].a))) throw new Error(`${nom} : les états (« cles ») se suivent, pendant la scène`);
     });
+    if (s.type === "libre") manque("page", Boolean(s.page));
     if (s.type === "plein") {
       manque("image", Boolean(s.image));
       if (s.fin - s.debut > PLAN_MAX) throw new Error(`${nom} : ${PLAN_MAX} secondes au plus sans voir le visage`);

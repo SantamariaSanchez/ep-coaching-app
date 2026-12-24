@@ -128,3 +128,9 @@ test("scènes YouTube : seulement celles dessinées pour le format couché", () 
   assert.doesNotThrow(s({ type: "nom", debut: 1, fin: 4, texte: "Marie Durand" }));
   non({ type: "fond", debut: 1, fin: 4 }, /éléments/);
 });
+
+test("scène libre : il faut sa page, elle marche aussi en format couché", () => {
+  const s = (page?: string): MontageScene => ({ type: "libre", debut: 1, fin: 4, ...(page ? { page } : {}) });
+  assert.throws(() => verifierScenes([s()], [], 20, zonesLibres(visage)), /page/);
+  assert.equal(verifierScenes([s("jet.js")], [], 20, zonesLibres(visage), "youtube").scenes.length, 1);
+});

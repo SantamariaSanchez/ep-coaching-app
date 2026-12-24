@@ -8,6 +8,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameS
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { buildSync } from "esbuild";
 import { chromium } from "playwright";
 import { cadrages, empiler, formatDe, groupBlocs, placerForts, placerPile, type Accent, verifierScenes, yTitre, zonesLibres, type Fort, type MontageScene, type Sommaire, verifierSommaire, type MontageWord, type Visage } from "../../lib/reel-montage";
 import { reelTitleRefusal } from "../../lib/reel-title";
@@ -92,7 +93,7 @@ async function main() {
   const filtre = `${hdr ? "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:param=0.8:desat=0:peak=5,zscale=t=bt709:m=bt709:r=tv,format=yuv420p," : ""}scale=${W}:${H}:force_original_aspect_ratio=increase:in_color_matrix=${matrice}:flags=lanczos,crop=${W}:${H},setsar=1`;
 
   const tmp = mkdtempSync(join(tmpdir(), "reel-"));
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(!spec.scenes?.some((s) => s.type === "libre") ? {} : { args: ["--allow-file-access-from-files", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   try {
     // Le visage ne se cherche qu'une fois par vidéo.
     const cache = join(homedir(), ".cache/ep-montage/visages");
@@ -132,14 +133,26 @@ async function main() {
       if (!existsSync(chemin)) throw new Error(`Plan « ${nom} » introuvable`);
       return medias.push({ chemin, video: /\.(mp4|mov|m4v|webm|mkv)$/i.test(chemin) }) - 1;
     };
-    const prets: { type: string; debut: number; fin: number; image?: unknown }[] = scenes.map((s) => (s.type === "plein" || (s.type === "fond" && s.image)) ? { ...s, media: media(s.image as string), elements: undefined } : ({ ...s, ...(s.image ? { image: image(s.image as string) } : {}), elements: s.elements?.map((e) => (e.image ? { ...e, image: image(e.image) } : e)) }));
+    // Une scène libre est un petit programme à elle (3D, objets, caméra) : « jet.js » à côté de montage.json, ou dans libres/.
+    // Il rend une fonction qui dessine l'instant demandé. On l'emballe avec ses bibliothèques dans une page.
+    const page3 = (nom: string) => {
+      const f = [resolve(base, nom), join(__dirname, "libres", nom)].find(existsSync);
+      if (!f) throw new Error(`Scène libre « ${nom} » introuvable`);
+      const cle = createHash("md5").update(f).digest("hex").slice(0, 8), page = join(tmp, `${cle}.html`);
+      buildSync({ entryPoints: [f], bundle: true, format: "iife", globalName: "scene", outfile: join(tmp, `${cle}.js`), logLevel: "error", minify: true, alias: { outils: join(__dirname, "libres/outils.js") }, nodePaths: [join(homedir(), ".cache/ep-montage/web/node_modules")] });
+      const polices = readFileSync(join(__dirname, "scene.html"), "utf8").match(/@font-face\s*{[^}]*}/g)!.join("\n").replaceAll("url(fonts/", `url(${pathToFileURL(join(__dirname, "fonts")).href}/`).replaceAll('url("fonts/', `url("${pathToFileURL(join(__dirname, "fonts")).href}/`);
+      writeFileSync(page, `<!doctype html><meta charset="utf-8"><style>${polices}\nhtml,body{margin:0;background:transparent;overflow:hidden}</style><div id="racine"></div><script src="${cle}.js"></script>`);
+      return pathToFileURL(page).href;
+    };
+    const prets: { type: string; debut: number; fin: number; image?: unknown }[] = scenes.map((s) => (s.type === "plein" || (s.type === "fond" && s.image)) ? { ...s, media: media(s.image as string), elements: undefined } : ({ ...s, ...(s.image ? { image: image(s.image as string) } : {}), ...(s.type === "libre" ? { page: page3(s.page as string) } : {}), elements: s.elements?.map((e) => (e.image ? { ...e, image: image(e.image) } : e)) }));
     prets.forEach((s) => { if (s.type === "telephone" && !(s.image && "f" in (s.image as object))) throw new Error(`Scène téléphone (${s.debut} s) : il faut une vraie capture de l'appli`); });
 
     if (visage && scenes.some((s) => s.type === "cotes") && Math.min(visage.x - visage.w * 0.1 - 40, 1040 - (visage.x + visage.w * 1.1)) < 200) console.log("À regarder : cotes : trop peu de place à côté de la tête, prendre plutôt « empile » ou « geant »");
     const zooms = spec.zooms ?? cadrages(mots, coupes, scenes.filter((s) => s.cadre !== "plein"), total);
     if (spec.sommaire) verifierSommaire(spec.sommaire, total);
     // Chaque phrase se pose selon la place du visage à ce moment-là : la caméra peut avoir changé de plan.
-    const piles = cales.reste.flatMap((m) => empiler(m, (spec.accents ?? []).filter((x) => m.some((y) => Math.abs(y.debut - x.a) <= 2 && x.texte.toLowerCase().startsWith(y.texte.toLowerCase().replace(/[.,;:!?…]+$/, "")))), spec.cles)).map((p) => {
+    const muet = (a: number) => scenes.some((x) => ((x.muet ?? []) as [number, number][]).some(([d, f]) => a >= d && a < f));
+    const piles = cales.reste.map((m) => m.filter((y) => !muet(y.debut))).filter((m) => m.length).flatMap((m) => empiler(m, (spec.accents ?? []).filter((x) => m.some((y) => Math.abs(y.debut - x.a) <= 2 && x.texte.toLowerCase().startsWith(y.texte.toLowerCase().replace(/[.,;:!?…]+$/, "")))), spec.cles)).map((p) => {
       const la = vus.filter((v) => v[0] >= p.debut - 0.3 && v[0] <= p.fin + 0.3);
       const med = (i: number) => mediane(la.map((v) => v[i]));
       const v = la.length ? { x: med(1), y: med(2), w: med(3), h: med(4) } : visage;
@@ -166,7 +179,7 @@ async function main() {
     // Quels instants ? Tout, un extrait, ou une image par moment.
     let de = 0, a = n, instants: number[] = [];
     if (mode === "--extrait") [de, a] = [Math.round(Number(a1) * fps), Math.min(n, Math.round(Number(a2) * fps))];
-    if (mode === "--images") instants = [...new Set([0.5, ...prets.flatMap((s) => [s.debut + (s.fin - s.debut) * 0.45, s.fin - 0.45]), ...cales.forts.map((f) => f.fin - 0.08), ...piles.filter((_, i) => i % Math.ceil(piles.length / 24) === 0).map((p) => Number((p.fin - 0.25).toFixed(2))), ...zooms.slice(0, 2).map((z) => (z.debut + z.fin) / 2)])].map((t) => Math.min(t, total - 0.1)).sort((x, y) => x - y);
+    if (mode === "--images") instants = a1 ? process.argv.slice(4).map(Number) : [...new Set([0.5, ...prets.flatMap((s) => [s.debut + (s.fin - s.debut) * 0.45, s.fin - 0.45]), ...cales.forts.map((f) => f.fin - 0.08), ...piles.filter((_, i) => i % Math.ceil(piles.length / 24) === 0).map((p) => Number((p.fin - 0.25).toFixed(2))), ...zooms.slice(0, 2).map((z) => (z.debut + z.fin) / 2)])].map((t) => Math.min(t, total - 0.1)).sort((x, y) => x - y);
     const trames = mode === "--images" ? instants.map((t) => plan.trames[Math.min(n - 1, Math.floor(t * fps))]) : plan.trames.slice(de, a);
     const utiles = [...new Set(trames.flatMap((t) => [t[0], t[1]]))].filter((i) => i >= 0);
 
@@ -174,12 +187,17 @@ async function main() {
     const rate = (t: number, quoi: string) => { if (!soucis.has(quoi)) soucis.set(quoi, `${t.toFixed(1)} s : ${quoi}`); };
     while (pages.length < Math.min(PAGES, Math.ceil(utiles.length / 10))) pages.push(await ouvrir());
     let k = 0;
+    const t0 = Date.now();
     await Promise.all(pages.map(async (page) => {
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
       while (k < utiles.length) {
         const i = utiles[k++], im = plan.images[i];
         type Bloc = { nom: string; x: number; y: number; w: number; h: number; deborde: number };
         const blocs = await page.evaluate((im) => (window as never as { dessiner: (i: unknown) => Bloc[] }).dessiner(im), im);
-        await page.screenshot({ path: join(tmp, `${i}.png`), omitBackground: true });
+        // Capture directe : même image, compression rapide (Playwright compresse au maximum, ce qui prenait l'essentiel du rendu).
+        const { data } = await cdp.send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true });
+        writeFileSync(join(tmp, `${i}.png`), Buffer.from(data, "base64"));
         const [, , mode2, k2, z, cx, cy, plan2] = plan.trames[Math.min(n - 1, Math.round(im.t * fps))];
         const v = vus.filter((v) => Math.abs(v[0] - im.t) <= 0.3);
         const gx = Math.min(Math.max(cx - W / z / 2, 0), W - W / z), gy = Math.min(Math.max(cy - H / z / 2, 0), H - H / z);
@@ -199,6 +217,7 @@ async function main() {
         }
       }
     }));
+    if (process.env.TEMPS) console.log(`${utiles.length} calques en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     [...alertes, ...[...soucis.values()].sort((x, y) => parseFloat(x) - parseFloat(y))].forEach((s) => console.log(`À regarder : ${s}`));
 
     const audio = !codec || mode === "--extrait" ? null : codec === "aac" ? ["-c:a", "copy"] : ["-c:a", "aac", "-b:a", "320k"];

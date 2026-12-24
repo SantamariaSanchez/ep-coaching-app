@@ -9,6 +9,7 @@ Le déroulé et le goût sont dans `.claude/skills/monter-un-reel/SKILL.md`. Ici
 scripts/montage-reel/installer.sh                                    # 1 fois par machine, 2 minutes environ
 ~/.cache/ep-montage/venv/bin/python scripts/montage-reel/transcrire.py rush.mp4 mots.json script.txt  # script.txt : le texte du Studio, il corrige les mots mal entendus
 R="npx tsx --tsconfig ./tsconfig.json scripts/montage-reel/render.ts"
+$R montage.json --images 2.6 5.4                                     # seulement ces instants
 $R montage.json --images                                             # planche d'images fixes, à regarder d'abord
 $R montage.json --extrait 4 12                                       # quelques secondes, pour le rythme
 $R montage.json                                                      # le reel entier
@@ -19,7 +20,7 @@ $R montage.json                                                      # le reel e
 ## montage.json
 
 `rush`, `sortie`, `mots` (liste ou fichier), `titre` et `titreJusqua` (5 s par défaut), `accent` (couleur, rose par défaut), `cles` (mots en gros dans les sous-titres), `forts` (temps forts calés sur la voix), `sommaire`, `scenes`.
-Une vidéo couchée accepte les scènes `jeu`, `geant`, `fond`, `nom` et `plein`.
+Une vidéo couchée accepte les scènes `jeu`, `libre`, `geant`, `fond`, `nom` et `plein`.
 
 Texte, repris de ses références YouTube :
 - `accents` : `[{ "a": 3.7, "texte": "recules", "style": "serif" }]`. `style` : `serif` (italique coloré), `boite` (cartouche qui s'ouvre), `gras`, `nombre`. `blanc: true` pour rester blanc. 1 à 3 mots, exactement ceux qui sont dits, sinon refus. Les chiffres sont mis en valeur tout seuls.
@@ -31,7 +32,8 @@ Texte, repris de ses références YouTube :
 
 | scène | à quoi elle sert | champs |
 |---|---|---|
-| `jeu` | **à prendre d'abord** : montrer l'idée par un mouvement | 1 à 16 `elements`, voir plus bas ; `ySous` (hauteur des sous-titres), `sans` (pas de sous-titres) |
+| `libre` | **le moment fort** : une scène écrite pour cette phrase, en 3D ou en 2D | `page` (`jet.js`, à côté de montage.json ou dans `libres/`), `devant: true` (sinon elle passe derrière la personne), `muet: [[1.6, 2.9]]` (instants sans sous-titres) |
+| `jeu` | le reste du temps : montrer l'idée par un mouvement | 1 à 16 `elements`, voir plus bas ; `ySous` (hauteur des sous-titres), `sans` (pas de sous-titres) |
 | `affiche` | l'accroche, en grand au-dessus de la tête (ou sous le menton s'il n'y a pas la place) | 1 à 4 `elements` avec `style` : `gros`, `main`, `serif`, `titre`, `papier`, `chiffre` ; `accent` |
 | `accroche` | l'accroche sous le menton : gras, manuscrit (`main: true`), autocollant | 1 à 3 `elements` |
 | `decoupe` | un mot fort : la personne découpée sur du papier, un rond de couleur | `avant`, `texte`, `a`, `couleur` (noir et blanc sinon) |
@@ -59,6 +61,8 @@ Ses `cles` sont ses états successifs : `a` (instant), `x`, `y` (centre), `t` (t
   { "a": 1.3, "image": "chocolat", "cles": [{ "a": 1.3, "x": 270, "y": 760, "t": 360 }, { "a": 1.3, "y": 1280, "d": 0.6, "e": "chute" }, { "a": 3.7, "x": 775, "d": 0.8, "e": "doux" }] },
   { "a": 3.7, "forme": "regle", "cles": [{ "a": 3.7, "x": 540, "y": 1425, "t": 640, "v": 0 }, { "a": 3.7, "v": 1, "d": 0.8, "e": "doux" }] }] }
 ```
+
+Une scène `libre` exporte `default async ({ racine, W, H, debut, fin, accent, visage }) => (t) => { … }` : la fonction rendue dessine l'instant `t` (secondes de la vidéo), sans horloge ni hasard. `import { studio, eclatable, piste, lettres } from "outils"` donne la caméra, les lumières, le texte derrière les objets et l'objet qui éclate. Modèle complet : `libres/exemple-jet.js`. Compter 0,2 s de calcul par image en 3D.
 
 `cadre` déplace une explication : `torse` (sur le buste), `carte`, `voile` (vidéo floutée derrière).
 `sommaire` : `{ titre, debut, fin, elements: [{ a, texte }] }`, la liste numérotée au-dessus de la tête qui se remplit quand il y arrive.

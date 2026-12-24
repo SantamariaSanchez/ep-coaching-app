@@ -46,7 +46,7 @@ body { word-spacing: .05em; width: 1080px; height: 1920px; overflow: hidden; col
 </style>
 <svg width="0" height="0" style="position:absolute"><defs>
 <filter id="v1" x="-10%" width="120%"><feGaussianBlur stdDeviation="0 3"/></filter><filter id="v2" x="-10%" width="120%"><feGaussianBlur stdDeviation="0 8"/></filter><filter id="v3" x="-10%" width="120%"><feGaussianBlur stdDeviation="0 15"/></filter></defs></svg>
-<div id="arriere"></div><div id="avant"></div>
+<div id="libres"></div><div id="arriere"></div><div id="avant"></div>
 <script>
 // render déterministe : etat(t) décrit l'instant t, sans horloge. Une image
 // identique à la précédente n'est jamais redessinée. Entrées douces à
@@ -74,6 +74,14 @@ window.init = async (spec) => {
   document.body.style.setProperty("--accent", accent);
   document.body.style.setProperty("--surAccent", r * .3 + v * .59 + b * .11 > 150 ? "#0c0708" : "#fff");
   await Promise.all(["620 66px Sans", "760 80px Sans", "820 80px Sans", "900 80px Sans", "italic 900 80px Playfair", "900 80px Titre", "italic 800 80px Playfair", "700 80px Main", "560 80px Titre"].map((f) => document.fonts.load(f, "éàÉA1")));
+  // Scènes libres : chacune dans sa page, prête avant la première image.
+  await Promise.all(S.scenes.map(async (c, i) => {
+    if (c.type !== "libre") return;
+    const f = document.createElement("iframe"); f.dataset.i = i; f.width = W; f.height = H_; f.style.cssText = `position:absolute;left:0;top:0;border:0;width:${W}px;height:${H_}px`;
+    const la = new Promise((ok) => { f.onload = ok }); f.src = c.page; $("libres").append(f); await la;
+    const p = f.contentWindow; await Promise.all(["900 80px Sans", "600 80px Sans", "italic 900 80px Playfair", "900 80px Titre", "700 80px Main"].map((x) => p.document.fonts.load(x, "éA1")));
+    p.seek = await p.scene.default({ racine: p.document.getElementById("racine"), W, H: H_, debut: c.debut, fin: c.fin, accent, visage: S.visage });
+  }));
   // Grain de papier, toujours le même.
   const g = document.createElement("canvas"); g.width = g.height = 540;
   const c = g.getContext("2d"), d = c.createImageData(540, 540); let x = 7;
@@ -624,7 +632,11 @@ function etat(t) {
   const s = cadreDe(t), k = voile(t), cam = camera(t);
   let avant = "", arriere = "", trame = [k ? 1 : 0, k, cam.z, cam.cx, cam.cy, -1, 0, 0];
   if (k && s.cadre === "carte") { const g = place(2); trame = [2, k, n2(g.z), n2(g.cx), n2(g.cy), -1, 0, 0]; arriere = `<div class="abs papier" style="background-color:#FFFBFA;background-image:radial-gradient(#E9D5D6 2.6px,transparent 3px);background-size:36px 36px"></div>` }
-  if (s && s.type === "geant") {
+  if (s && s.type === "libre") {
+    // Le dessin vit dans sa propre page : la marque dit laquelle montrer et à quel instant.
+    const m = `<!--libre ${S.scenes.indexOf(s)} ${n2(t)}-->`;
+    if (s.devant) avant += m; else arriere = m;
+  } else if (s && s.type === "geant") {
     arriere = geant(s, t);
   } else if (s && s.type === "fond") {
     const v = S.visage || { x: W * .42, w: W * .16 }, c = s.cote || (W > H_ ? "gauche" : "bas"), tx = c === "bas" ? 0 : W * (c === "gauche" ? .24 : .76) - v.x - v.w / 2;
@@ -672,8 +684,10 @@ window.plan = (n, fps) => {
   for (let i = 0; i < n; i++) { const t = i / fps, e = etat(t); trames.push([num(e.avant, "avant", t), num(e.arriere, "arriere", t), ...e.trame]) }
   return { images, trames };
 };
-window.dessiner = ({ couche, t }) => {
-  const e = etat(t);
+window.dessiner = async ({ couche, t }) => {
+  const e = etat(t), libre = /<!--libre (\d+) /.exec(e[couche])?.[1];
+  for (const f of document.querySelectorAll("#libres iframe")) f.style.visibility = f.dataset.i === libre ? "visible" : "hidden";
+  if (libre) { const c = S.scenes[libre]; await document.querySelector(`#libres iframe[data-i="${libre}"]`).contentWindow.seek(t, { debut: c.debut, fin: c.fin }) }
   $("avant").innerHTML = couche === "avant" ? e.avant : ""; $("arriere").innerHTML = couche === "arriere" ? e.arriere : "";
   return [...document.querySelectorAll(".bloc")].filter((b) => +getComputedStyle(b).opacity > .5).map((b) => {
     // Le contenu qui déborde de sa carte se voit aussi.

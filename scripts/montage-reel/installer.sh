@@ -19,7 +19,12 @@ images() {
   [ -s "$C/modeles/yunet.onnx" ] || curl -fsSL --retry 4 -o "$C/modeles/yunet.onnx" https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx
   [ -s "$C/modeles/selfie.tflite" ] || curl -fsSL --retry 4 -o "$C/modeles/selfie.tflite" https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite
 }
-venv & a=$!; voix & b=$!; images & c=$!
-wait $a; wait $b; wait $c
+web() {
+  [ -d "$C/web/node_modules/topojson-client" ] && return
+  mkdir -p "$C/web" && cd "$C/web" && { [ -f package.json ] || npm init -y >/dev/null; }
+  npm i --ignore-scripts --no-audit --no-fund three@0.188.0 gsap@3.15.1 world-atlas@2.0.2 topojson-client@3.1.0 >/dev/null
+}
+venv & a=$!; voix & b=$!; images & c=$!; web & d=$!
+wait $a; wait $b; wait $c; wait $d
 [ -d "$ICI/../../node_modules/playwright" ] || (cd "$ICI/../.." && npm ci --ignore-scripts --no-audit --no-fund >/dev/null)
 echo "PRET"

@@ -35,17 +35,24 @@ Pour YouTube, le format couché est reconnu tout seul ; s'occuper surtout de l'o
 
 ## Montrer l'idée, pas l'écrire
 
-Question à se poser : « si le son était coupé et qu'aucun mot n'était écrit, est-ce qu'on comprendrait ? » Le dessin joue le verbe de la phrase. Exemples tirés de ses scripts :
+Question à se poser : « si le son était coupé et qu'aucun mot n'était écrit, est-ce qu'on comprendrait ? » Le dessin joue le verbe de la phrase. Exemple sur un vrai passage de Marvin Ndiaye (Notion, 43f7c035d8f081da8b38e603ce94f012), monté dans `scripts/montage-reel/libres/exemple-jet.js` :
 
 | il dit | on voit |
 |---|---|
-| « Pousse la boîte, tu la recules de 50 centimètres » | le chocolat tombe sur la table, puis s'éloigne pendant qu'une règle se trace |
-| « Ton régime tient jusqu'au vendredi » | la semaine se pose lettre par lettre, vendredi bascule et fait tomber le week-end |
-| « 1 heure de salle, 10 minutes de muscu » | un anneau fait le tour de sa tête, puis se vide jusqu'au sixième |
-| « Le paquet de gâteaux de mardi, tu l'oublies » | le M de mardi quitte la semaine et va se cacher derrière sa tête |
+| « un jet qui coûte 3 millions d'euros » | la caméra tourne autour du jet, le prix se pose en géant derrière lui |
+| « maintenant il est à ton nom » | gros plan, le nom se peint sur la carlingue |
+| « je l'emmène au bout du monde » | il décolle, on le retrouve qui trace sa route sur le globe |
+| « tu as 48 heures » | le nombre se lève derrière la Terre |
+| « je le fais exploser » | le compte à rebours tombe à 0, il éclate en morceaux |
+| « bien sûr que tu viendrais le récupérer » | les morceaux reviennent et le reforment |
 
-C'est la scène `jeu`, à prendre d'abord. Une carte, une liste ou un tableau ne sert que s'il explique vraiment plusieurs points : 1 scène sur 3 au plus.
-Aucun texte inventé à l'écran : seulement ses mots, ou rien. Jamais un cliché de muscu (« 5 erreurs fessiers », œuf et riz) : ses idées sont la culpabilité, le tout ou rien, la vraie vie.
+Ce qui en fait un film et pas des diapos : 1 seul objet du début à la fin, une caméra qui ne s'arrête jamais, chaque coupe en plein mouvement, une fin qui répond au milieu.
+
+**Le moment fort du reel est une scène `libre`**, écrite pour cette phrase et pour elle seule : 3D, objets, caméra (`libres/outils.js`). 1 ou 2 par reel, 2 à 5 secondes. Les modèles tout faits servent pour le reste.
+
+Pour les autres passages, c'est la scène `jeu`. Une carte, une liste ou un tableau ne sert que s'il explique vraiment plusieurs points : 1 scène sur 3 au plus.
+**Aucun texte inventé, nulle part** : à l'écran, seulement ses mots, ou rien. Une démo ou un essai reprend un passage réel d'un créateur, relu mot pour mot dans Notion, avec son nom et l'identifiant de la page. Les scripts du Studio dont la source est « Claude » ne comptent pas comme une source.
+Quand le dessin montre déjà le nombre ou le mot, le sous-titre se tait (`muet`). Jamais un cliché de muscu (« 5 erreurs fessiers », œuf et riz) : ses idées sont la culpabilité, le tout ou rien, la vraie vie.
 
 ## Le goût d'Emmanuel
 
@@ -64,6 +71,12 @@ Refusé par lui, jamais : fond noir et rouge en halo, grille, cartes avec des co
 
 Jamais non plus : faux commentaire, faux chiffre, fausse notification, photo d'une cliente sans accord, visage retouché, extrait de la vidéo d'un autre créateur dans la sienne.
 Rien sur le visage, à droite ni tout en bas (boutons d'Instagram).
+
+## Outils
+
+- three.js, GSAP et la carte du monde sont installés par `installer.sh`. HyperFrames (Apache 2.0, skill `hyperframes-registry`) : environ 450 animations à chercher avant d'en écrire une.
+- Le pack `claude-video-effects` (56 effets) est sous licence **non commerciale** : jamais dans une vidéo d'EP Coaching.
+- Avant d'installer autre chose : lire la licence, puis demander à Emmanuel.
 
 ## S'il manque des images
 
