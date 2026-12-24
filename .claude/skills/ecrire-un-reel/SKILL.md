@@ -5,6 +5,8 @@ description: Écrire ou reprendre un reel du compte d'Emmanuel, du passage d'ori
 
 Résultat attendu : un seul reel, qu'on ne distingue pas d'une vraie transcription, et qui donne envie de l'envoyer à quelqu'un. Un script à la fois, jamais une série écrite d'un trait.
 
+Avant d'écrire, lance les agents `mangeur-*` utiles au reel, en même temps (tableau « Qui appeler » de `EQUIPE.md`, à côté de ce fichier). Le texte se construit avec ce qu'ils rapportent, jamais avec des phrases ou des exemples inventés.
+
 Avant d'écrire, quatre choses doivent être claires en une ligne chacune : le passage réel d'où il vient (agent `chasseur-de-sujets`), le format du compte (`lib/reel-series.ts`), la question que la personne se pose jusqu'à la fin, et à qui elle l'enverrait (ça lui rappelle quelqu'un, ça sert tout de suite, ou ça divise). Pas de destinataire, pas de reel.
 
 Le défaut du 24/12 : des titres qui cachent le sujet (« Il a mis un poulet au four ») et des anecdotes que n'importe quel compte pourrait poster. Écris le titre AVANT le texte, à partir d'un vrai titre de créatrice (page Notion « Vrais titres et débuts des créatrices »). Lis-le seul : une femme qui veut commencer la muscu sait-elle en une seconde que c'est pour elle ? Sinon, change de sujet, pas de mots (`REEL_TITLE_RULE`).
