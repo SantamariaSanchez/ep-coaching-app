@@ -1,33 +1,40 @@
 "use client";
 
+import { useState } from "react";
+import { ChevronRight, SlidersHorizontal } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
+import Sheet from "@/components/ui/Sheet";
 import TrackingLevelPicker from "@/components/tracking/TrackingLevelPicker";
 import { setClientTrackingLevelAction } from "@/app/actions/tracking";
-import type { TrackingLevel } from "@/lib/tracking-profile";
+import { TRACKING_LEVEL_HINT, TRACKING_LEVEL_LABEL, type TrackingLevel } from "@/lib/tracking-profile";
 
-// Fiche client : « tracking configuré automatiquement » + pourquoi, avec
-// possibilité de fixer un autre niveau. Le coach règle seulement ce qui est
-// demandé au client au quotidien, jamais son plan.
-export default function ClientTrackingCard({
-  clientId, level, autoLevel, source, reasons, summary, safeguards, suggestion,
-}: {
-  clientId: string;
+export interface ClientTracking {
   level: TrackingLevel;
-  autoLevel: TrackingLevel;
   source: "auto" | "client" | "coach";
-  reasons: string[];
-  summary: string[];
-  safeguards: string[];
   suggestion: { level: TrackingLevel; reason: string } | null;
-}) {
+}
+
+/** Ce qu'on lui demande de noter chaque jour. L'appli choisit, le
+ *  coach peut fixer un autre niveau. Ça ne touche jamais à son plan. */
+export default function ClientTrackingCard({ clientId, tracking }: { clientId: string; tracking: ClientTracking }) {
   const t = useT();
+  const [open, setOpen] = useState(false);
+  const { level, source, suggestion } = tracking;
   return (
-    <section className="mb-6">
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Tracking configuré automatiquement")}</p>
-      <TrackingLevelPicker
-        level={level} source={source} suggestion={suggestion}
-        onPick={(v) => setClientTrackingLevelAction(clientId, v)}
-      />
-    </section>
+    <>
+      <button type="button" className="ep-group-row" onClick={() => setOpen(true)}>
+        <SlidersHorizontal size={21} strokeWidth={1.8} aria-hidden />
+        <span className="ep-group-text"><strong>{t("Suivi quotidien")}</strong></span>
+        <span className="ep-group-side">{t(TRACKING_LEVEL_LABEL[level])}</span>
+        <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
+      </button>
+      {open && (
+        <Sheet label={t("Suivi quotidien")} onClose={() => setOpen(false)}>
+          <h2 className="ep-sheet-title" style={{ paddingRight: 52, marginBottom: 16 }}>{t("Suivi quotidien")}</h2>
+          <TrackingLevelPicker level={level} source={source} suggestion={suggestion} onPick={(v) => setClientTrackingLevelAction(clientId, v)} />
+          <p className="ep-form-hint" style={{ marginTop: 14 }}>{t(TRACKING_LEVEL_HINT[level])}</p>
+        </Sheet>
+      )}
+    </>
   );
 }

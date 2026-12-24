@@ -23,7 +23,8 @@ interface HistoryEntry {
 const planLabel = (id: string | null) => (id ? SUBSCRIPTION_PLANS.find((p) => p.id === id)?.label ?? id : null);
 const day = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 
-/** Coachée ou gratuite : une ligne, tout le reste dans la fiche. */
+/** Coachée ou gratuite : une ligne (à poser dans un .ep-settings), tout le
+ *  reste dans la fiche. */
 export default function SubscriptionToggle({ clientId, currentStatus, currentPlan, currentNextBillingDate }: {
   clientId: string;
   currentStatus: "free" | "active" | "canceled";
@@ -41,7 +42,9 @@ export default function SubscriptionToggle({ clientId, currentStatus, currentPla
   // La fiche client lit une vingtaine de sources : on garde l'état ici plutôt
   // que de tout relire pour une bascule, et on suit la page si elle se relit.
   const [now, setNow] = useState({ status: currentStatus, plan: currentPlan ?? null, date: currentNextBillingDate ?? null });
-  useEffect(() => { setNow({ status: currentStatus, plan: currentPlan ?? null, date: currentNextBillingDate ?? null }); }, [currentStatus, currentPlan, currentNextBillingDate]);
+  const from = `${currentStatus}|${currentPlan}|${currentNextBillingDate}`;
+  const [synced, setSynced] = useState(from);
+  if (synced !== from) { setSynced(from); setNow({ status: currentStatus, plan: currentPlan ?? null, date: currentNextBillingDate ?? null }); }
   useEffect(() => { if (open && !history) void getSubscriptionHistory(clientId).then(setHistory); }, [open, history, clientId]);
 
   const active = now.status === "active";
@@ -69,7 +72,7 @@ export default function SubscriptionToggle({ clientId, currentStatus, currentPla
   }
 
   return (
-    <div className="ep-group ep-settings">
+    <>
       <button type="button" className="ep-group-row" onClick={() => setOpen(true)}>
         <Crown size={21} strokeWidth={1.8} className="ep-group-icon" style={active ? { color: "var(--ep-accent)" } : undefined} aria-hidden />
         <span className="ep-group-text">
@@ -120,6 +123,6 @@ export default function SubscriptionToggle({ clientId, currentStatus, currentPla
           )}
         </Sheet>
       )}
-    </div>
+    </>
   );
 }

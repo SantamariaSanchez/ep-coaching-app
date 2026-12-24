@@ -515,7 +515,7 @@ function RowSheet({ row, food, foods, allowed, onGrams, onNotes, onSwap, onVaria
   );
 }
 
-const FAMILIES = [["proteine", "Protéines"], ["feculent", "Féculents"], ["legume", "Légumes"], ["fruit", "Fruits"], ["laitier", "Laitages"], ["gras", "Gras"]] as const;
+const FAMILIES = [["proteine", "Protéines"], ["feculent", "Glucides"], ["legume", "Légumes"], ["fruit", "Fruits"], ["laitier", "Laitages"], ["gras", "Gras"]] as const;
 
 const CATEGORY: Record<string, string> = { proteine: "Viandes", feculent: "Feculents", legume: "Legumes", fruit: "Fruits", laitier: "Laitiers", gras: "Matieres grasses" };
 const amount = (v: string) => Math.max(0, Number(v.replace(",", ".")) || 0);

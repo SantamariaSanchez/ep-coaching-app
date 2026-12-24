@@ -78,7 +78,7 @@ export default async function EditProgramPage({ params }: { params: Promise<{ id
     <div className="px-2.5 sm:px-5 py-4 sm:py-5 w-full max-w-[1500px] mx-auto page-transition">
       <div className="flex items-center gap-3 mb-4">
         <BackButton
-          fallbackHref={`/dashboard/coach/clients/${id}/program`}
+          fallbackHref={`/dashboard/coach/clients/${id}?tab=programme`}
           label=""
           iconSize={18}
           className="p-1.5 -ml-1.5 rounded-lg text-(--ep-muted) hover:text-(--ep-strong) hover:bg-(--ep-line)/25"
@@ -102,7 +102,7 @@ export default async function EditProgramPage({ params }: { params: Promise<{ id
         saveProgram={saveProgram}
         removeProgram={removeClientProgram.bind(null, id)}
         saveAsTemplate={saveCurrentProgramAsTemplate}
-        programHref={`/dashboard/coach/clients/${id}/program`}
+        programHref={`/dashboard/coach/clients/${id}?tab=programme`}
         clientHref={`/dashboard/coach/clients/${id}`}
       />
     </div>

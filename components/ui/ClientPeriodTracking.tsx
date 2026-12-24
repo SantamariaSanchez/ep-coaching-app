@@ -1,248 +1,121 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
-import { Plus, Trash2, Droplet } from "lucide-react";
-import type { PeriodLog, CycleStats } from "@/utils/period-tracking";
+import { Droplet, Plus, Trash2 } from "lucide-react";
+import { useT } from "@/components/i18n/I18nProvider";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import DateField from "@/components/ui/DateField";
+import Figures from "@/components/ui/Figures";
+import Sheet from "@/components/ui/Sheet";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import { PERIOD_SYMPTOMS } from "@/lib/period-input";
+import { safeAction } from "@/lib/safe-action";
+import type { CycleStats, PeriodLog } from "@/utils/period-tracking";
 
-const inputClass =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 focus:border-(--ep-accent)/60 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder-(--ep-ink)/20 outline-none transition-colors";
-const labelClass = "block text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5";
+type Input = { start_date: string; end_date: string | null; flow: string | null; symptoms: string[]; notes: string | null };
 
-const FLOW_LABELS: Record<string, string> = { leger: "Léger", moyen: "Moyen", abondant: "Abondant" };
-const SYMPTOM_OPTIONS = PERIOD_SYMPTOMS;
+const FLOW: [string, string][] = [["leger", "Léger"], ["moyen", "Moyen"], ["abondant", "Abondant"]];
+const short = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+const long = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+const EMPTY: Input = { start_date: "", end_date: null, flow: null, symptoms: [], notes: null };
 
-function StatCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-xl px-3 py-2.5 text-center">
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{label}</p>
-      <p className="text-sm font-semibold text-(--ep-strong) mt-0.5">{value}</p>
-    </div>
-  );
-}
-
-export default function ClientPeriodTracking({
-  clientId,
-  logs: initialLogs,
-  stats,
-  addPeriodLog,
-  deletePeriodLog,
-}: {
+/** Le cycle : ce qui se répète, le prochain, et un geste pour noter. Utilisé
+ *  par la cliente (page Mon cycle) et par le coach (sa fiche). */
+export default function ClientPeriodTracking({ clientId, logs: initial, stats, addPeriodLog, deletePeriodLog }: {
   clientId: string;
   logs: PeriodLog[];
   stats: CycleStats;
-  addPeriodLog: (
-    clientId: string,
-    data: { start_date: string; end_date: string | null; flow: string | null; symptoms: string[]; notes: string | null }
-  ) => Promise<{ error?: string; id?: string }>;
+  addPeriodLog: (clientId: string, data: Input) => Promise<{ error?: string; id?: string }>;
   deletePeriodLog: (clientId: string, logId: string) => Promise<{ error?: string }>;
 }) {
   const t = useT();
-  const [logs, setLogs] = useState(initialLogs);
+  const toast = useToast();
+  const [logs, setLogs] = useState(initial);
+  const [synced, setSynced] = useState(initial);
+  if (synced !== initial) { setSynced(initial); setLogs(initial); }
+  const [form, setForm] = useState<Input | null>(null);
 
-  // MASTERCLASS.md Axe E : resynchronise depuis le serveur quand
-  // initialLogs change (même piège que todayLogs dans ClientNutritionView —
-  // useState ne reprend jamais un nouveau prop après le premier rendu).
-  // Ajustement pendant le rendu (recommandé par React) plutôt qu'un effet.
-  const [syncedLogs, setSyncedLogs] = useState(initialLogs);
-  if (syncedLogs !== initialLogs) {
-    setSyncedLogs(initialLogs);
-    setLogs(initialLogs);
-  }
-  const [showForm, setShowForm] = useState(false);
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [flow, setFlow] = useState<string>("");
-  const [symptoms, setSymptoms] = useState<Set<string>>(new Set());
-  const [notes, setNotes] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const sorted = (list: PeriodLog[]) => [...list].sort((a, b) => b.start_date.localeCompare(a.start_date));
 
-  function toggleSymptom(s: string) {
-    setSymptoms((prev) => {
-      const next = new Set(prev);
-      if (next.has(s)) next.delete(s);
-      else next.add(s);
-      return next;
-    });
-  }
-
-  async function handleAdd() {
-    if (!startDate) {
-      setError("Indique au moins la date de début.");
-      return;
-    }
-    // Enregistrement instantané (16/12/2026) : le cycle apparaît tout de suite,
-    // le serveur confirme en arrière-plan ; en cas d'échec, la ligne disparaît
-    // et le formulaire revient rempli avec l'erreur.
-    setError(null);
-    const draft = { startDate, endDate, flow, symptoms: new Set(symptoms), notes };
-    const tmpId = `tmp-${Date.now()}`;
-    const entry: PeriodLog = { id: tmpId, client_id: clientId, start_date: startDate, end_date: endDate || null, flow: (flow || null) as PeriodLog["flow"], symptoms: [...symptoms], notes: notes.trim() || null, created_at: new Date().toISOString() };
-    setLogs((prev) => [entry, ...prev].sort((a, b) => b.start_date.localeCompare(a.start_date)));
-    setStartDate("");
-    setEndDate("");
-    setFlow("");
-    setSymptoms(new Set());
-    setNotes("");
-    setShowForm(false);
-    setSaving(true);
-    const res = await addPeriodLog(clientId, {
-      start_date: entry.start_date,
-      end_date: entry.end_date,
-      flow: entry.flow,
-      symptoms: entry.symptoms,
-      notes: entry.notes,
-    });
-    setSaving(false);
+  // La ligne apparaît tout de suite, le serveur confirme derrière ; en cas
+  // d'échec elle repart et la fiche revient remplie.
+  async function add(data: Input) {
+    const tmp = `tmp-${Date.now()}`;
+    setForm(null);
+    setLogs((prev) => sorted([{ id: tmp, client_id: clientId, ...data, flow: data.flow as PeriodLog["flow"], created_at: new Date().toISOString() }, ...prev]));
+    const res = await safeAction<{ error?: string; id?: string }>(() => addPeriodLog(clientId, data));
     if (res.error) {
-      setLogs((prev) => prev.filter((l) => l.id !== tmpId));
-      setStartDate(draft.startDate);
-      setEndDate(draft.endDate);
-      setFlow(draft.flow);
-      setSymptoms(draft.symptoms);
-      setNotes(draft.notes);
-      setShowForm(true);
-      setError(res.error);
+      setLogs((prev) => prev.filter((l) => l.id !== tmp));
+      setForm(data);
+      toast(t(res.error), { error: true });
       return;
     }
-    if (res.id) setLogs((prev) => prev.map((l) => (l.id === tmpId ? { ...l, id: res.id as string } : l)));
+    if (res.id) setLogs((prev) => prev.map((l) => (l.id === tmp ? { ...l, id: res.id as string } : l)));
   }
+  async function drop(log: PeriodLog) {
+    if (log.id.startsWith("tmp-")) return;
+    setLogs((prev) => prev.filter((l) => l.id !== log.id));
+    const res = await safeAction(() => deletePeriodLog(clientId, log.id));
+    if (res.error) { setLogs((prev) => sorted([...prev, log])); toast(t(res.error), { error: true }); return; }
+    toast(t("Cycle supprimé"), { actionLabel: t("Annuler"), onAction: () => void add({ start_date: log.start_date, end_date: log.end_date, flow: log.flow, symptoms: log.symptoms, notes: log.notes }) });
+  }
+  const [hold, menu] = useHoldMenu<PeriodLog>((l) => ({ title: long(l.start_date), actions: [{ label: t("Supprimer"), icon: Trash2, danger: true, run: () => void drop(l) }] }));
 
-  async function handleDelete(logId: string) {
-    if (logId.startsWith("tmp-")) return; // encore en cours d'enregistrement
-    const removed = logs.find((l) => l.id === logId);
-    setLogs((prev) => prev.filter((l) => l.id !== logId));
-    const res = await deletePeriodLog(clientId, logId);
-    // MASTERCLASS.md Axe B (repasse 2026-09-10) : la suppression optimiste
-    // n'était jamais annulée en cas d'échec serveur — le cycle réapparaissait
-    // en base mais restait invisible côté client jusqu'au prochain rechargement.
-    if (res.error && removed) {
-      setError(res.error);
-      setLogs((prev) => [...prev, removed].sort((a, b) => b.start_date.localeCompare(a.start_date)));
-    }
-  }
+  const figures = [
+    ...(stats.nextEstimated ? [{ value: short(stats.nextEstimated), label: t("prochaines règles") }] : []),
+    ...(stats.avgCycleLength ? [{ value: `${stats.avgCycleLength} j`, label: t("cycle") }] : []),
+    ...(stats.avgPeriodLength ? [{ value: `${stats.avgPeriodLength} j`, label: t("règles") }] : []),
+  ];
+  const set = (patch: Partial<Input>) => setForm((f) => (f ? { ...f, ...patch } : f));
 
   return (
-    <div className="space-y-4">
-      <p className="text-xs text-(--ep-muted) leading-relaxed">
-        {t("Note le début de chaque cycle : la durée moyenne se calcule seule.")}
-      </p>
-
-      <div className="grid grid-cols-3 gap-2">
-        <StatCard label={t("Cycle moyen")} value={stats.avgCycleLength ? `${stats.avgCycleLength}j` : "···"} />
-        <StatCard label={t("Règles (moy.)")} value={stats.avgPeriodLength ? `${stats.avgPeriodLength}j` : "···"} />
-        <StatCard
-          label={t("Prochain cycle")}
-          value={
-            stats.nextEstimated
-              ? new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(stats.nextEstimated))
-              : "···"
-          }
-        />
-      </div>
-
-      {!showForm ? (
-        <button
-          onClick={() => setShowForm(true)}
-          className="w-full flex items-center justify-center gap-1.5 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/55 rounded-xl px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
-        >
-          <Plus size={13} />{" "}{t("Logger un cycle")}
-        </button>
-      ) : (
-        <div className="bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl p-4 space-y-3">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className={labelClass}>{t("Date de début")}</label>
-              <input aria-label={t("Date de début")} type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={inputClass} />
-            </div>
-            <div>
-              <label className={labelClass}>{t("Date de fin (optionnel)")}</label>
-              <input aria-label={t("Date de fin (optionnel)")} type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={inputClass} />
-            </div>
-          </div>
-          <div>
-            <label className={labelClass}>{t("Flux")}</label>
-            <div className="flex gap-1.5">
-              {Object.entries(FLOW_LABELS).map(([key, l]) => (
-                <button
-                  key={key}
-                  onClick={() => setFlow(flow === key ? "" : key)}
-                  className={`flex-1 text-xs font-semibold uppercase tracking-widest px-2 py-2 rounded-lg border transition-colors ${
-                    flow === key ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
-                  }`}
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <label className={labelClass}>{t("Symptômes")}</label>
-            <div className="flex flex-wrap gap-1.5">
-              {SYMPTOM_OPTIONS.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => toggleSymptom(s)}
-                  className={`px-2.5 py-1.5 rounded-full text-[11px] font-semibold border transition-colors ${
-                    symptoms.has(s) ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)" : "border-(--ep-line)/25 text-(--ep-muted)"
-                  }`}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <label className={labelClass}>{t("Notes")}</label>
-            <textarea aria-label={t("Notes")} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className={`${inputClass} resize-none`} />
-          </div>
-          {error && <p className="text-xs text-red-400">{t(error)}</p>}
-          <div className="flex gap-2">
-            <button onClick={() => setShowForm(false)} className="flex-1 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) border border-(--ep-line)/25 rounded-lg py-2.5">
-              {t("Annuler")}
-            </button>
-            <button
-              onClick={handleAdd}
-              disabled={saving}
-              className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest rounded-lg py-2.5 transition-colors"
-            >
-              {t("Enregistrer")}
-            </button>
-          </div>
+    <div className="ep-stack">
+      {figures.length > 0 && <Figures items={figures} />}
+      {logs.length === 0 ? (
+        <div className="ep-empty">
+          <Droplet size={26} strokeWidth={1.6} aria-hidden />
+          <strong>{t("Aucun cycle noté")}</strong>
+          <button type="button" className="ep-btn-primary" onClick={() => setForm(EMPTY)}>{t("Noter les règles")}</button>
         </div>
+      ) : (
+        <>
+          <button type="button" className="ep-btn-secondary" onClick={() => setForm(EMPTY)}><Plus size={18} aria-hidden /> {t("Noter les règles")}</button>
+          <ul className="ep-group">
+            {logs.map((l) => (
+              <li key={l.id} className="ep-group-row" {...hold(l)}>
+                <Droplet size={20} strokeWidth={1.8} className="ep-group-icon" aria-hidden />
+                <span className="ep-group-text">
+                  <strong>{long(l.start_date)}{l.end_date ? ` - ${long(l.end_date)}` : ""}</strong>
+                  {(l.flow || l.symptoms.length > 0 || l.notes) && <small>{[FLOW.find(([k]) => k === l.flow)?.[1], ...l.symptoms, l.notes].filter((x): x is string => !!x).map((x) => t(x)).join(", ")}</small>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
-
-      <div className="space-y-2">
-        {logs.map((log) => (
-          <div key={log.id} className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-3 flex items-start justify-between gap-3">
-            <div className="flex items-start gap-2.5">
-              <Droplet size={13} className="text-(--ep-accent) mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="text-xs font-semibold text-(--ep-strong)">
-                  {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(log.start_date))}
-                  {log.end_date && ` → ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(log.end_date))}`}
-                </p>
-                {(log.flow || log.symptoms.length > 0) && (
-                  <p className="text-[11px] text-(--ep-muted) mt-0.5">
-                    {log.flow ? FLOW_LABELS[log.flow] : ""}
-                    {log.flow && log.symptoms.length > 0 ? " · " : ""}
-                    {log.symptoms.join(", ")}
-                  </p>
-                )}
-                {log.notes && <p className="text-[11px] text-(--ep-muted) mt-0.5">{log.notes}</p>}
-              </div>
+      {menu}
+      {form && (
+        <Sheet
+          label={t("Noter les règles")}
+          onClose={() => setForm(null)}
+          footer={<button type="button" className="ep-btn-primary" style={{ width: "100%" }} disabled={!form.start_date} onClick={() => void add({ ...form, notes: form.notes?.trim() || null })}>{t("Enregistrer")}</button>}
+        >
+          <h2 className="ep-sheet-title" style={{ paddingRight: 52 }}>{t("Noter les règles")}</h2>
+          <div className="ep-form" style={{ marginTop: 16 }}>
+            <div className="ep-field-pair">
+              <div className="ep-field"><span>{t("Début")}</span><DateField label={t("Début")} value={form.start_date} onChange={(v) => set({ start_date: v })} placeholder={t("Choisir")} /></div>
+              <div className="ep-field"><span>{t("Fin")}</span><DateField label={t("Fin")} value={form.end_date ?? ""} min={form.start_date || undefined} onChange={(v) => set({ end_date: v || null })} placeholder={t("Plus tard")} /></div>
             </div>
-            <button onClick={() => handleDelete(log.id)} aria-label={t("Supprimer ce cycle")} className="text-(--ep-muted) hover:text-red-400 flex-shrink-0">
-              <Trash2 size={13} />
-            </button>
+            <div className="ep-seg" role="radiogroup" aria-label={t("Flux")}>
+              {FLOW.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={form.flow === k} onClick={() => set({ flow: form.flow === k ? null : k })}>{t(l)}</button>)}
+            </div>
+            <div className="ep-chips" data-wrap>
+              {PERIOD_SYMPTOMS.map((s) => <button key={s} type="button" className="ep-chip" aria-pressed={form.symptoms.includes(s)} onClick={() => set({ symptoms: form.symptoms.includes(s) ? form.symptoms.filter((x) => x !== s) : [...form.symptoms, s] })}>{t(s)}</button>)}
+            </div>
+            <textarea className="ep-input ep-autogrow" rows={2} value={form.notes ?? ""} onChange={(e) => set({ notes: e.target.value })} placeholder={t("Note")} aria-label={t("Note")} />
           </div>
-        ))}
-        {logs.length === 0 && (
-          <p className="text-xs text-(--ep-muted) text-center py-6">{t("Aucun cycle loggé pour l'instant.")}</p>
-        )}
-      </div>
+        </Sheet>
+      )}
     </div>
   );
 }

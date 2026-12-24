@@ -55,14 +55,14 @@ export function generateClientSuggestions(
     s.push({
       id: "eating-stop",
       severity: "warning",
-      text: "Ce client signale un trouble du comportement alimentaire (ou un doute). Aucun déficit chiffré : oriente-le vers un professionnel de santé, parle du factuel et de la santé, jamais de l'apparence.",
+      text: "Elle signale un trouble alimentaire, ou un doute. Aucun déficit chiffré : oriente-la vers un professionnel de santé, et ne parle jamais de son apparence.",
       tab: "nutrition",
     });
   } else if (eatingLevel === "watch") {
     s.push({
       id: "eating-watch",
       severity: "warning",
-      text: "Ce client a déjà eu un trouble du comportement alimentaire. Avance sans pression sur les chiffres, privilégie la maintenance et les habitudes, ne culpabilise jamais un écart.",
+      text: "Elle a déjà eu un trouble alimentaire. Pas de pression sur les chiffres : la maintenance et les habitudes d'abord.",
       tab: "nutrition",
     });
   }
@@ -72,7 +72,7 @@ export function generateClientSuggestions(
     s.push({
       id: "help-request",
       severity: "info",
-      text: `Demande directe du client sur comment l'aider : "${intake.how_coach_can_help}"`,
+      text: `Ce qu'elle attend de toi : « ${intake.how_coach_can_help} »`,
     });
   }
 
@@ -80,7 +80,7 @@ export function generateClientSuggestions(
     s.push({
       id: "stress",
       severity: "warning",
-      text: `Stress élevé déclaré (${intake.stress_level}/10), envisage d'alléger le volume ou l'intensité cette semaine plutôt que de pousser plus fort.`,
+      text: `Stress à ${intake.stress_level}/10 : allège sa semaine au lieu de pousser plus fort.`,
       tab: "programme",
     });
   }
@@ -92,7 +92,7 @@ export function generateClientSuggestions(
     s.push({
       id: "sleep",
       severity: "warning",
-      text: "Sommeil faible ou de mauvaise qualité déclaré, la récupération est probablement le facteur limitant avant toute progression de charge.",
+      text: "Elle dort peu ou mal : règle ça avant de monter ses charges.",
       tab: "bilans",
     });
   }
@@ -105,7 +105,7 @@ export function generateClientSuggestions(
     s.push({
       id: "no-refeed",
       severity: "info",
-      text: "0 écart déclaré alors que l'objectif est une perte de gras, envisage un repas ou une journée de refeed planifiée pour limiter le risque de craquage incontrôlé.",
+      text: "Elle ne s'autorise aucun écart en perte de gras : prévois-lui un repas libre.",
       tab: "nutrition",
     });
   }
@@ -118,7 +118,7 @@ export function generateClientSuggestions(
     s.push({
       id: "calorie-mismatch",
       severity: "warning",
-      text: `Écart important entre ce que le client dit manger actuellement (${intake.known_calories} kcal) et l'objectif fixé (${nutritionProfile.calories_target} kcal), vaut le coup d'en discuter avant d'ajuster le plan.`,
+      text: `Elle dit manger ${intake.known_calories} kcal, son objectif est à ${nutritionProfile.calories_target} kcal : parles-en avec elle avant de toucher au plan.`,
       tab: "nutrition",
     });
   }
@@ -135,7 +135,7 @@ export function generateClientSuggestions(
         s.push({
           id: `macro-mismatch-${label}`,
           severity: "info",
-          text: `${label === "glucides" ? "Glucides" : "Lipides"} déclarés (${known}g) très éloignés de la cible du plan (${target}g), vérifie que le plan correspond vraiment à ce que le client mange déjà.`,
+          text: `${label === "glucides" ? "Glucides" : "Lipides"} : ${known} g aujourd'hui, ${target} g dans son plan. Vérifie que ça ressemble à ce qu'elle mange déjà.`,
           tab: "nutrition",
         });
       }
@@ -150,7 +150,7 @@ export function generateClientSuggestions(
     s.push({
       id: "meal-frequency",
       severity: "info",
-      text: `Le client fait ${intake.meals_current} repas/jour mais en voudrait idéalement ${intake.meals_ideal}, vaut le coup de l'aider à structurer ça plutôt que de rester sur l'existant par défaut.`,
+      text: `Elle fait ${intake.meals_current} repas par jour et en voudrait ${intake.meals_ideal}.`,
       tab: "nutrition",
     });
   }
@@ -164,7 +164,7 @@ export function generateClientSuggestions(
     s.push({
       id: "low-steps",
       severity: "info",
-      text: `Objectif de perte de poids mais seulement ~${intake.avg_daily_steps} pas/jour déclarés, augmenter le NEAT (pas quotidiens) est souvent le levier le plus simple avant de couper encore les calories.`,
+      text: `Environ ${intake.avg_daily_steps} pas par jour : ajoute des pas avant de baisser ses calories.`,
       tab: "bilans",
     });
   }
@@ -175,7 +175,7 @@ export function generateClientSuggestions(
     s.push({
       id: "wearable-unused",
       severity: "info",
-      text: `Appareil connecté déclaré ("${intake.wearable_device}") mais aucune moyenne de pas renseignée, vaut le coup de vérifier que les données remontent bien plutôt que de compter sur du déclaratif.`,
+      text: `Elle a un appareil connecté (${intake.wearable_device}) mais ses pas n'arrivent pas ici.`,
       tab: "bilans",
     });
   }
@@ -184,7 +184,7 @@ export function generateClientSuggestions(
     s.push({
       id: "injuries",
       severity: "warning",
-      text: `Blessures/douleurs déclarées : "${intake.injuries}", vérifie que le programme actuel les contourne.`,
+      text: `Blessure ou douleur : « ${intake.injuries} ». Vérifie que son programme passe à côté.`,
       tab: "programme",
     });
   }
@@ -195,7 +195,7 @@ export function generateClientSuggestions(
     s.push({
       id: "health-issues",
       severity: "warning",
-      text: `Problèmes de santé déclarés : "${intake.health_issues}", à garder en tête pour le programme et le plan nutritionnel, pas juste pour l'entraînement.`,
+      text: `Santé : « ${intake.health_issues} ». Ça compte pour le programme et pour la diète.`,
       tab: "programme",
     });
   }
@@ -208,7 +208,7 @@ export function generateClientSuggestions(
     s.push({
       id: "exercises-that-work",
       severity: "info",
-      text: `Exercices qui fonctionnent bien pour ce client : "${intake.exercises_that_work}", à garder ou réintégrer si une refonte de programme est en cours.`,
+      text: `Exercices qui marchent pour elle : « ${intake.exercises_that_work} ». Garde-les.`,
       tab: "programme",
     });
   }
@@ -221,7 +221,7 @@ export function generateClientSuggestions(
     s.push({
       id: "session-gap",
       severity: "info",
-      text: `Le client fait ${intake.sessions_current} séances/semaine mais en voudrait ${intake.sessions_desired}, monter progressivement plutôt que de programmer directement la cible évite l'échec par surcharge.`,
+      text: `Elle fait ${intake.sessions_current} séances par semaine et en voudrait ${intake.sessions_desired} : ajoutes-en une à la fois.`,
       tab: "programme",
     });
   }
@@ -230,7 +230,7 @@ export function generateClientSuggestions(
     s.push({
       id: "cycle-tracking",
       severity: "info",
-      text: "Cliente sans aucun cycle encore loggé, pense à activer le suivi (onglet Cycle), utile pour interpréter les fluctuations de poids et d'énergie.",
+      text: "Son cycle n'est pas suivi : ça aide à lire son poids et son énergie.",
       tab: "cycle",
     });
   }
@@ -253,14 +253,14 @@ export function generateClientSuggestions(
       s.push({
         id: "weight-trend-mismatch-gain",
         severity: "warning",
-        text: `Objectif de prise de muscle mais le poids a baissé de ${Math.abs(deltaKg).toFixed(1)}kg sur les pesées récentes, les calories sont probablement trop basses par rapport à l'objectif affiché.`,
+        text: `Elle veut prendre du muscle et son poids a baissé de ${Math.abs(deltaKg).toFixed(1).replace(".", ",")} kg : ses calories sont sûrement trop basses.`,
         tab: "nutrition",
       });
     } else if (wantsLoss && deltaKg > 0.5) {
       s.push({
         id: "weight-trend-mismatch-loss",
         severity: "warning",
-        text: `Objectif de perte mais le poids a augmenté de ${deltaKg.toFixed(1)}kg sur les pesées récentes, vaut le coup de vérifier l'adhésion au plan ou la fenêtre calorique.`,
+        text: `Elle veut perdre du gras et son poids a monté de ${deltaKg.toFixed(1).replace(".", ",")} kg : regarde d'abord si le plan lui convient.`,
         tab: "nutrition",
       });
     }
@@ -271,7 +271,7 @@ export function generateClientSuggestions(
     s.push({
       id: "additional-notes",
       severity: "info",
-      text: `Note libre du client : "${intake.additional_notes}"`,
+      text: `Sa note : « ${intake.additional_notes} »`,
     });
   }
 
@@ -280,21 +280,21 @@ export function generateClientSuggestions(
     s.push({
       id: "why-joined",
       severity: "info",
-      text: `Ce qui lui a donné envie de te rejoindre : "${intake.why_joined}". À noter pour tes prochains contenus.`,
+      text: `Pourquoi elle est venue : « ${intake.why_joined} »`,
     });
   }
   if (intake.why_hesitated) {
     s.push({
       id: "why-hesitated",
       severity: "info",
-      text: `Ce qui l'a fait hésiter avant de se lancer : "${intake.why_hesitated}". Une objection à traiter dans tes contenus.`,
+      text: `Ce qui l'a fait hésiter : « ${intake.why_hesitated} »`,
     });
   }
   if (intake.why_me) {
     s.push({
       id: "why-me",
       severity: "info",
-      text: `Pourquoi toi plutôt qu'un autre coach : "${intake.why_me}". C'est ce qui te différencie, à mettre en avant.`,
+      text: `Pourquoi toi : « ${intake.why_me} »`,
     });
   }
 
@@ -303,7 +303,7 @@ export function generateClientSuggestions(
     s.push({
       id: "no-goals",
       severity: "warning",
-      text: "Aucun objectif (3 mois / 12 mois) renseigné dans la fiche, difficile de justifier les choix de programme/nutrition sans ça.",
+      text: "Pas d'objectif dans sa fiche : demande-lui ce qu'elle veut dans 3 mois.",
     });
   }
 
@@ -312,7 +312,7 @@ export function generateClientSuggestions(
     s.push({
       id: "plan-calorie-conflict",
       severity: "info",
-      text: "Le client veut un plan fixe mais un apport calorique qui varie selon les jours, vaut le coup de clarifier ce qu'il attend concrètement avant de construire le plan.",
+      text: "Elle veut un plan fixe et des calories qui changent selon les jours : demande-lui ce qu'elle attend avant de le construire.",
       tab: "nutrition",
     });
   }
@@ -327,7 +327,7 @@ export function generateClientSuggestions(
     s.push({
       id: "plant-protein-gap",
       severity: "warning",
-      text: `Régime ${intake.diet_type === "vegan" ? "vegan" : "végétarien"} avec ${intake.known_protein}g de protéines déclarées contre ${nutritionProfile.proteins_target}g visés, sources protéiques végétales à identifier avec le client (les options sont plus limitées qu'en omnivore).`,
+      text: `Régime ${intake.diet_type === "vegan" ? "vegan" : "végétarien"} : ${intake.known_protein} g de protéines pour ${nutritionProfile.proteins_target} g visés. Trouve avec elle des sources végétales qu'elle aime.`,
       tab: "nutrition",
     });
   }
@@ -342,7 +342,7 @@ export function generateClientSuggestions(
     s.push({
       id: "sedentary-job",
       severity: "info",
-      text: "Métier plutôt sédentaire et peu de pas déclarés, des rappels de marche répartis dans la journée (plutôt qu'un bloc unique) seront probablement plus faciles à tenir pour ce profil.",
+      text: "Elle est assise toute la journée : plusieurs petites marches tiendront mieux qu'une seule longue.",
       tab: "bilans",
     });
   }
@@ -352,7 +352,7 @@ export function generateClientSuggestions(
     s.push({
       id: "no-supplement-budget",
       severity: "info",
-      text: `Aucun budget compléments déclaré, les leviers pour ce client passent uniquement par l'alimentation et le mode de vie (ex. impact des écarts déclaré : "${intake.cheat_meal_impact}").`,
+      text: `Pas de budget pour des compléments. Ce que ses écarts lui font : « ${intake.cheat_meal_impact} ».`,
       tab: "nutrition",
     });
   }
@@ -362,7 +362,7 @@ export function generateClientSuggestions(
     s.push({
       id: "restrictions-no-diet-type",
       severity: "warning",
-      text: `Restrictions alimentaires déclarées ("${intake.dietary_restrictions}") mais aucun type de régime sélectionné, vérifie que le créateur de recette/plan en tient bien compte.`,
+      text: `Elle ne mange pas de tout : « ${intake.dietary_restrictions} ». Vérifie son plan.`,
       tab: "nutrition",
     });
   }
@@ -382,7 +382,7 @@ export function generateClientSuggestions(
         s.push({
           id: `program-conflict-${term}`,
           severity: "warning",
-          text: `Le programme assigné contient "${match}" alors que le client a signalé "${term}" comme problématique ou détesté, vaut le coup de vérifier/remplacer.`,
+          text: `« ${match} » est dans son programme, elle a dit que « ${term} » ne lui va pas : remplace-le.`,
           tab: "programme",
         });
       }
@@ -394,7 +394,7 @@ export function generateClientSuggestions(
     s.push({
       id: "program-days-gap",
       severity: "info",
-      text: `Le client veut ${intake.sessions_desired} séances/semaine mais le programme assigné n'a que ${program.days.length} jour${program.days.length > 1 ? "s" : ""}, écart à combler ou à clarifier avec lui.`,
+      text: `Elle veut ${intake.sessions_desired} séances par semaine, son programme en a ${program.days.length}.`,
       tab: "programme",
     });
   }
@@ -406,7 +406,7 @@ export function generateClientSuggestions(
     s.push({
       id: "preferred-split-reminder",
       severity: "info",
-      text: `Split préféré déclaré : "${intake.preferred_split}", vérifie que le programme assigné s'en approche.`,
+      text: `Découpage qu'elle préfère : « ${intake.preferred_split} ».`,
       tab: "programme",
     });
   }
@@ -416,7 +416,7 @@ export function generateClientSuggestions(
     s.push({
       id: "gym-no-link",
       severity: "info",
-      text: `Salle "${intake.gym_name}" renseignée sans lien, si elle existe dans l'annuaire des salles, ça vaut le coup de la relier pour que le client la retrouve facilement.`,
+      text: `Sa salle : « ${intake.gym_name} ». Relie-la à l'annuaire pour voir ses machines.`,
     });
   }
 
@@ -452,13 +452,13 @@ export function generateFatigueTrendSuggestion(
   const avg = (arr: number[]) => arr.reduce((a, b) => a + b, 0) / arr.length;
   const rirNote =
     recentRir.length > 0 && previousRir.length > 0 && avg(recentRir) < avg(previousRir) - 0.5
-      ? " Le RIR réel baisse aussi (séries poussées plus près de l'échec), signe supplémentaire de fatigue accumulée."
+      ? " Elle pousse aussi ses séries plus près de l'échec."
       : "";
 
   return {
     id: "fatigue-trend",
     severity: "warning",
-    text: `Feeling et énergie en baisse sur les 3 dernières séances par rapport aux 3 précédentes.${rirNote} À regarder avec le client : sommeil, stress, volume et proximité de l'échec. Une décharge (volume ou charges réduits d'environ la moitié, sans règle fixe) est une option parmi d'autres, à décider par le coach.`,
+    text: `Elle est plus fatiguée sur ses 3 dernières séances que sur les 3 d'avant.${rirNote} Demande-lui son sommeil et son stress, et allège si besoin.`,
     tab: "programme",
   };
 }
@@ -479,7 +479,7 @@ export function cycleGapSuggestion(lastPeriodStart: string | null, today: Date):
   return {
     id: "cycle-gap",
     severity: "warning",
-    text: `Aucun début de règles noté depuis ${days} jours. Vérifie simplement avec la cliente si c'est un oubli de saisie. Si les règles sont vraiment absentes depuis plus de 3 mois, ne conclus rien et oriente-la vers son médecin, sans toucher seule au déficit ni à l'entraînement.`,
+    text: `Aucun début de règles noté depuis ${days} jours. Demande-lui si c'est un oubli. Si elles sont vraiment absentes depuis plus de 3 mois, oriente-la vers son médecin, sans toucher au déficit ni aux séances.`,
     tab: "cycle",
   };
 }

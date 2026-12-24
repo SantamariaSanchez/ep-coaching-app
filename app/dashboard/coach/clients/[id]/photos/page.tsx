@@ -1,57 +1,8 @@
-import { getT } from "@/lib/i18n-server";
-import BackButton from "@/components/ui/BackButton";
-﻿import { redirect, notFound } from "next/navigation";
-import { getUser, getProfile, getClientById } from "@/utils/auth";
-import { getAllClientPhotoUpdates } from "@/utils/photos";
-import { saveCompetitionSettings, sendPhotoFeedback } from "./actions";
-import CoachClientPhotosView from "@/components/ui/CoachClientPhotosView";
-import { getClientCheckinPhotos } from "@/utils/checkins";
-import { mergePhotoSets, photoUpdateSets, setsFromCheckins } from "@/lib/photo-sets";
+import { redirect } from "next/navigation";
 
-export default async function CoachClientPhotosPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const t = await getT();
+// Un seul écran par sujet : l'onglet de la fiche. L'adresse reste pour les
+// anciennes notifications et les favoris.
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-
-  const user = await getUser();
-  if (!user) redirect("/");
-
-  const [profile, client] = await Promise.all([
-    getProfile(user.id),
-    getClientById(id, user.id),
-  ]);
-
-  if (profile?.role === "client") redirect("/dashboard/client");
-  if (!client) notFound();
-
-  const [photos, checkinPhotos] = await Promise.all([getAllClientPhotoUpdates(id), getClientCheckinPhotos(id)]);
-  const compareSets = mergePhotoSets(setsFromCheckins(checkinPhotos), photoUpdateSets(photos));
-
-  return (
-    <div className="px-6 py-8 max-w-4xl mx-auto page-transition">
-      {/* Retour réel vers la fiche (même onglet), sinon la fiche sur l'onglet photos. */}
-      <BackButton
-        fallbackHref={`/dashboard/coach/clients/${id}?tab=photos`}
-        expect={`/dashboard/coach/clients/${id}`}
-        label={client.full_name ?? t("Client")}
-      />
-
-      <div className="mb-8">
-        <h1 className="ep-page-title">
-          {client.full_name}
-        </h1>
-      </div>
-
-      <CoachClientPhotosView
-        client={client}
-        photos={photos}
-        saveCompetitionSettings={saveCompetitionSettings}
-        sendPhotoFeedback={sendPhotoFeedback}
-        compareSets={compareSets}
-      />
-    </div>
-  );
+  redirect(`/dashboard/coach/clients/${id}?tab=photos`);
 }

@@ -4,6 +4,7 @@
 // règles que lib/mcp-tools.ts : chaque outil n'agit que sur les données du
 // propriétaire de la clé et, pour un coach, sur SES clients (coach_id), jamais
 // ceux d'un autre coach. Toutes les entrées sont bornées et validées ici.
+import { joinReply } from "@/lib/checkin-reply";
 import { readFollowedFood } from "@/lib/followed-food-server";
 import { duplicateTitleRefusal, reelTitleRefusal, reelTitleSubjectRefusal } from "@/lib/reel-title";
 import { digitsIn } from "@/lib/digits";
@@ -75,8 +76,8 @@ export const DAILY_TOOLS: ToolDef[] = [
       type: "object",
       properties: {
         client: { type: "string", description: "Nom ou email du client" },
-        retour: { type: "string", description: "Le retour écrit, en tutoyant le client" },
-        note: { type: "number", description: "Note de la semaine de 1 à 10 (optionnel)" },
+        retour: { type: "string", description: "Ce que le coach a vu cette semaine, précis, en tutoyant le client" },
+        geste: { type: "string", description: "Le seul geste de la semaine, en une phrase courte (mis en avant dans l'appli)" },
         semaine: { type: "string", description: "Lundi de la semaine, AAAA-MM-JJ (optionnel)" },
       },
       required: ["client", "retour"],
@@ -271,7 +272,7 @@ async function findOwnScript(admin: Admin, coachId: string, ref: string) {
 async function findCheckin(admin: Admin, clientId: string, week: unknown) {
   let q = admin
     .from("check_ins")
-    .select("id, week_start, weight_avg, nutrition_adherence, sleep_hours, general_feeling, biggest_win, upcoming_obstacles, coach_questions, client_notes, coach_notes, coach_rating, coach_replied_at")
+    .select("id, week_start, weight_avg, nutrition_adherence, sleep_hours, general_feeling, biggest_win, upcoming_obstacles, coach_questions, client_notes, coach_notes, coach_replied_at")
     .eq("client_id", clientId)
     .order("week_start", { ascending: false })
     .limit(1);
@@ -344,25 +345,23 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         c.upcoming_obstacles ? `Obstacles à venir : ${c.upcoming_obstacles}` : null,
         c.coach_questions ? `Ses questions : ${c.coach_questions}` : null,
         c.client_notes ? `Ses notes : ${c.client_notes}` : null,
-        c.coach_replied_at ? `Ton retour (envoyé) : ${c.coach_notes ?? ""}${c.coach_rating != null ? `, note ${c.coach_rating}/10` : ""}` : "Pas encore de retour de ta part.",
+        c.coach_replied_at ? `Ton retour (envoyé) : ${c.coach_notes ?? ""}` : "Pas encore de retour de ta part.",
       ].filter(Boolean);
       return text(lines.join("\n"));
     }
 
     case "repondre_checkin": {
-      const retour = str(args.retour, 5000);
+      const retour = joinReply(str(args.retour, 5000), str(args.geste, 140));
       if (!retour) return text("Le retour est vide, rien n'a été envoyé.");
       if (await limited(`mcp-checkin-reply:${ownerId}`, PRESETS.write.limit, PRESETS.write.windowSeconds)) return text("Trop d'envois d'un coup, réessaie dans un instant.");
       const client = await findOwnClient(admin, ownerId, str(args.client, 100));
       if (!client) return text("Aucun de tes clients ne correspond à ce nom.");
       const c = await findCheckin(admin, client.id, args.semaine);
       if (!c) return text(`Aucun bilan hebdo trouvé pour ${client.name}.`);
-      const note = args.note === undefined ? null : numArg(args.note, 1, 10);
-      if (args.note !== undefined && note === null) return text("La note doit être entre 1 et 10.");
       const isUpdate = c.coach_replied_at != null;
       const { error } = await admin
         .from("check_ins")
-        .update({ coach_notes: retour, ...(note !== null ? { coach_rating: Math.round(note) } : {}), coach_replied_at: new Date().toISOString() })
+        .update({ coach_notes: retour, coach_replied_at: new Date().toISOString() })
         .eq("id", String(c.id))
         .eq("client_id", client.id);
       if (error) return text("Envoi impossible, réessaie.");
@@ -374,7 +373,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         url: "/dashboard/client/checkin",
         senderId: ownerId,
       }).catch(() => undefined);
-      return text(`Retour ${isUpdate ? "mis à jour" : "envoyé"} à ${client.name} (semaine du ${c.week_start}). Il a reçu une notification.`);
+      return text(`Retour ${isUpdate ? "mis à jour" : "envoyé"} à ${client.name} (semaine du ${c.week_start}). Notification envoyée.`);
     }
 
     case "envoyer_message": {

@@ -16,6 +16,8 @@ Après **toute** modification de code dans ce repo (fix, feature, refactor), il 
 2. Créer un commit avec un message clair en français.
 3. `git push origin master`.
 
+Vercel accepte 100 mises en ligne par jour, tous envois confondus : regrouper plusieurs corrections dans un envoi, et vérifier que la mise en ligne est passée (`Deployment rate limited` = rien n'est en ligne, on attend le lendemain).
+
 Ne jamais laisser des changements uniquement en local — l'utilisateur teste sur le site déployé
 (`ep-coaching.vercel.app`), pas en local. Si une migration SQL est ajoutée dans `supabase/migrations/`,
 le dire explicitement à l'utilisateur car elle doit être exécutée manuellement dans le Supabase SQL Editor

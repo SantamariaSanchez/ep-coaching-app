@@ -235,7 +235,7 @@ export async function POST(
       type: "session_complete",
       title: "💪 Séance terminée",
       body: `${clientName} a terminé « ${dayLabel} » (${fmt(body.duration_minutes, " min")}).${prSummary}`,
-      url: `/dashboard/coach/clients/${guard.userId}/logbook`,
+      url: `/dashboard/coach/clients/${guard.userId}?tab=logbook`,
       senderId: guard.userId,
     }).catch(() => {}));
 
@@ -260,7 +260,7 @@ export async function POST(
               <li>Feeling : ${fmt(body.general_feeling)}/5</li>
             </ul>
             ${prLine}
-            <a href="${APP_URL}/dashboard/coach/clients/${guard.userId}/logbook"
+            <a href="${APP_URL}/dashboard/coach/clients/${guard.userId}?tab=logbook"
                style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;
                       text-decoration:none;display:inline-block;margin-top:8px;font-weight:bold;">
               Voir le logbook

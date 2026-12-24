@@ -6743,7 +6743,7 @@ export const RECIPES: Recipe[] = [
       "Faire dorer des oignons émincés à la poêle jusqu'à ce qu'ils soient croustillants",
       "Superposer riz, pâtes, lentilles et pois chiches, napper de sauce tomate et d'oignons croustillants",
     ],
-    tip: "Le koshari est le plat de rue star d'Égypte. Cette superposition de féculents et légumineuses en fait un repas végétal complet en un bol.",
+    tip: "Le koshari est le plat de rue star d'Égypte. Cette superposition de riz, pâtes et légumineuses en fait un repas végétal complet en un bol.",
   },
   {
     id: "din4-misir-wot-ethiopien",
@@ -8644,7 +8644,7 @@ export const RECIPES: Recipe[] = [
       "Mélanger le poulet aux lentilles",
       "Parsemer de coriandre",
     ],
-    tip: "Les lentilles corail cuisent en 15 minutes sans trempage, un bon féculent de récupération riche en fibres douces.",
+    tip: "Les lentilles corail cuisent en 15 minutes sans trempage, une bonne source de glucides et riche en fibres douces.",
   },
   {
     id: "post4-tartine-fromage-blanc-fruits-rouges",
@@ -10293,7 +10293,7 @@ export const RECIPES: Recipe[] = [
       "Couper l'agneau et les légumes en morceaux, assaisonner de romarin et d'ail",
       "Rôtir au four 20 à 25 minutes à 200°C en retournant à mi-cuisson",
       "Cuire le riz ou le quinoa en accompagnement",
-      "Assembler le bol avec l'agneau, les légumes rôtis et le féculent",
+      "Assembler le bol avec l'agneau, les légumes rôtis et le riz",
     ],
     tip: "L'agneau supporte bien une cuisson encore légèrement rosée au centre, ça évite qu'il devienne sec et filandreux.",
   },

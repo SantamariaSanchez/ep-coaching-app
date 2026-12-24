@@ -85,7 +85,10 @@ export async function getClientIntake(clientId: string): Promise<ClientIntake | 
       console.error("getClientIntake:", error.message);
       return null;
     }
-    return (data as ClientIntake) ?? null;
+    if (!data) return null;
+    // Une liste vide peut être NULL en base : une fiche jamais ouverte faisait planter la page de la cliente.
+    const intake = data as ClientIntake;
+    return { ...intake, allergens: intake.allergens ?? [], gym_photo_paths: intake.gym_photo_paths ?? [], physique_photo_paths: intake.physique_photo_paths ?? [] };
   } catch (e) {
     console.error("getClientIntake:", e);
     return null;

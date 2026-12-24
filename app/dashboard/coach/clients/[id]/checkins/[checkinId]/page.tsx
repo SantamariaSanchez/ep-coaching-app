@@ -1,3 +1,4 @@
+import { MEAL_SLOT_ORDER } from "@/lib/agenda-engine";
 import { redirect, notFound } from "next/navigation";
 import { getUser, getProfile, getClientById } from "@/utils/auth";
 import { getClientCheckins } from "@/utils/checkins";
@@ -73,7 +74,7 @@ export default async function CheckinReviewPage({
         return {
           name: diet.name,
           totals: main.length ? { kcal: Math.round(kcal), p: Math.round(p), c: Math.round(c), f: Math.round(f) } : null,
-          meals: Array.from(bySlot.entries()).map(([slot, foods]) => ({ slot, foods })),
+          meals: Array.from(bySlot.entries()).sort(([a], [b]) => MEAL_SLOT_ORDER.indexOf(a) - MEAL_SLOT_ORDER.indexOf(b)).map(([slot, foods]) => ({ slot, foods })),
         };
       })()
     : null;

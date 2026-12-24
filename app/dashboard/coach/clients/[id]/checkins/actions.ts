@@ -27,7 +27,6 @@ export async function replyToCheckin(
   const guard = await requireOwnClient(clientId);
   if (!guard.ok) return { error: guard.error };
   const coachNotes = ((formData.get("coach_notes") as string | null) ?? "").trim();
-  const coachRating = formData.get("coach_rating") as string | null;
 
   if (!checkinId) return { error: "Check-in introuvable." };
 
@@ -60,7 +59,6 @@ export async function replyToCheckin(
     .from("check_ins")
     .update({
       coach_notes: coachNotes || null,
-      coach_rating: coachRating ? parseInt(coachRating, 10) : null,
       coach_replied_at: new Date().toISOString(),
     })
     .eq("id", checkinId)
@@ -102,8 +100,8 @@ export async function replyToCheckin(
       body: coachNotes
         ? notificationExcerpt(coachNotes)
         : media.coach_audio_path
-          ? "Il t'a laissé un message vocal, écoute-le."
-          : "Il t'a laissé une vidéo, regarde-la.",
+          ? "Un message vocal t'attend."
+          : "Une vidéo t'attend.",
       url: "/dashboard/client/checkin",
       senderId: coachId,
     }).catch(() => {})

@@ -1,17 +1,10 @@
 "use client";
 
-import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { syncSearchParams } from "@/lib/nav-trail";
-import Link from "next/link";
-import Card from "./Card";
 import type { Profile } from "@/utils/auth";
-import type { Roadmap, RoadmapPhase, RoadmapObjective } from "@/utils/roadmap";
-import { PHASE_COLORS, OBJECTIVE_TERM_COLORS } from "@/lib/roadmap-colors";
-import { getRankForPoints } from "@/lib/gamification-types";
 import type { ProgramWithDays } from "@/utils/programs";
-import type { WorkoutLog } from "@/utils/workout-logs";
 import type { SessionWithSets, PersonalRecord } from "@/utils/sessions";
 import type { ClientTask } from "@/utils/tasks";
 import type { CheckIn } from "@/utils/checkins";
@@ -26,7 +19,6 @@ import type {
 } from "@/utils/nutrition";
 import type { ClientSupplement } from "@/utils/supplements";
 import type { ClientIntake, ClientIntakeInput } from "@/utils/client-intake";
-import { ALLERGEN_LABELS, DIET_LABELS } from "@/lib/recipes-data";
 import type { PeriodLog, CycleStats } from "@/utils/period-tracking";
 import type { ScheduleBlock } from "@/utils/agenda";
 import type { StepRoutineItem, StepLog } from "@/utils/steps";
@@ -52,8 +44,6 @@ import type { EatingRelation } from "@/lib/eating-safety";
 import CoachClientNutritionTabs from "./CoachClientNutritionTabs";
 import ClientIntakeForm from "./ClientIntakeForm";
 import ClientPeriodTracking from "./ClientPeriodTracking";
-import ClientSuggestionsPanel from "./ClientSuggestionsPanel";
-import CoachAdjustmentsPanel from "./CoachAdjustmentsPanel";
 import { computeAdjustments } from "@/lib/coaching-adjustments";
 import type { TrainingLevel } from "@/lib/coaching-knowledge";
 import { todayInParis } from "@/lib/dates";
@@ -66,152 +56,67 @@ import ClientCorrectionsReplySection from "./ClientCorrectionsReplySection";
 import type { ExerciseCorrectionResolved } from "@/utils/corrections";
 import { generateClientSuggestions, generateFatigueTrendSuggestion } from "@/lib/client-suggestions";
 import type { PlanSuggestions } from "@/app/dashboard/coach/clients/[id]/autogenerate/actions";
-import {
-  ExternalLink, User, Map, BookOpen, Dumbbell, Apple,
-  ClipboardCheck, Image as ImageIcon, ClipboardList, ListChecks,
-  FileText, Droplet, CalendarDays, Footprints, Bell, Hourglass, Moon, Brain, Trophy,
-} from "lucide-react";
+import { Mail, MessageCircle } from "lucide-react";
 import PerformanceHub from "@/components/performance/PerformanceHub";
 import type { DisciplineKey, PerformanceEntry } from "@/lib/disciplines";
 import type { LogbookRecords } from "@/lib/training-styles";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import { safeAction } from "@/lib/safe-action";
 import SubscriptionToggle from "./SubscriptionToggle";
+import ClientWatchList from "@/components/coach/ClientWatchList";
+import ClientRoadmapTab from "@/components/coach/ClientRoadmapTab";
+import ClientTrackingCard, { type ClientTracking } from "@/components/coach/ClientTrackingCard";
+import ClientEmailHistory from "@/components/coach/ClientEmailHistory";
 
 type ActionState = { error?: string; success?: boolean } | null;
 
+// Dans l'ordre du quotidien d'un coach : l'aperçu, ce qu'on règle, ce qu'on
+// relit, puis le reste.
 const TABS = [
-  { key: "profil",    label: "Profil",    icon: User },
-  { key: "intake",    label: "Fiche client", icon: FileText },
-  { key: "roadmap",   label: "Road Map",  icon: Map },
-  { key: "logbook",   label: "Logbook",   icon: BookOpen },
-  { key: "performances", label: "Performances", icon: Trophy },
-  { key: "programme", label: "Programme", icon: Dumbbell },
-  { key: "nutrition", label: "Nutrition", icon: Apple },
-  { key: "bilans",    label: "Bilans",    icon: ClipboardCheck },
-  { key: "photos",    label: "Photos",    icon: ImageIcon },
-  { key: "checkins",  label: "Check-ins", icon: ClipboardList },
-  { key: "rappels",   label: "Rappels",   icon: ListChecks },
-  { key: "cycle",     label: "Cycle",     icon: Droplet },
-  { key: "agenda",    label: "Agenda",    icon: CalendarDays },
-  { key: "pas",       label: "Pas",       icon: Footprints },
-  { key: "sommeil",   label: "Sommeil",   icon: Moon },
-  { key: "mindset",   label: "Mindset",   icon: Brain },
+  { key: "profil", label: "Aperçu" },
+  { key: "programme", label: "Programme" },
+  { key: "nutrition", label: "Nutrition" },
+  { key: "checkins", label: "Check-ins" },
+  { key: "bilans", label: "Bilans" },
+  { key: "logbook", label: "Logbook" },
+  { key: "intake", label: "Fiche" },
+  { key: "roadmap", label: "Road map" },
+  { key: "photos", label: "Photos" },
+  { key: "performances", label: "Performances" },
+  { key: "cycle", label: "Cycle" },
+  { key: "agenda", label: "Agenda" },
+  { key: "pas", label: "Pas" },
+  { key: "sommeil", label: "Sommeil" },
+  { key: "mindset", label: "Mindset" },
+  { key: "rappels", label: "Rappels" },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
 
-// Fiche client allégée (2026-10-13, retour direct : « les espaces de travail
-// doivent être optimisés et d'une efficacité irréprochable ») : 16 onglets,
-// soit 6 rangées de boutons avant le moindre contenu au téléphone. Les 8
-// onglets du quotidien d'un coach restent en vue, le reste se range sous
-// « Plus » (toujours à un tap, et ouvert d'office si un de ces onglets a une
-// alerte ou est ouvert par un lien).
-// « Photos » rejoint les onglets en vue (2026-10-14) : le comparateur photo
-// est un outil du quotidien du coach (revue de la semaine, post preuve
-// sociale). L'onglet reste masqué tant qu'il n'y a rien à y montrer.
-const PRIMARY_TABS: readonly TabKey[] = ["profil", "intake", "programme", "nutrition", "roadmap", "checkins", "bilans", "photos", "logbook"];
-
-function formatDate(dateStr: string | null) {
-  if (!dateStr) return "Non renseigné";
-  return new Intl.DateTimeFormat("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(dateStr));
-}
-
-function InfoRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: string | null | undefined;
-}) {
-  const t = useT();
-  return (
-    <div className="flex flex-col gap-0.5">
-      <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
-        {label}
-      </span>
-      <span className="text-sm text-(--ep-strong) font-medium">{value || t("Non renseigné")}</span>
-    </div>
-  );
-}
-
-// Remplace l'ancien formulaire vide que le coach devait remplir lui-même :
-// la fiche est désormais du ressort du client, via son propre questionnaire
-// d'onboarding (/onboarding/intake), déclenché automatiquement à
-// l'activation du coaching payant. Le coach ne voit/modifie la fiche
-// qu'une fois qu'elle existe réellement — voir sendIntakeReminder plus haut.
-function IntakeWaitingState({
-  clientId,
-  clientFirstName,
-  isClientSubscribed,
-  sendIntakeReminder,
-}: {
+// La fiche se remplit toute seule par le questionnaire de la cliente : le
+// coach ne la corrige qu'une fois qu'elle existe.
+function IntakeWaitingState({ clientId, firstName, subscribed, sendIntakeReminder }: {
   clientId: string;
-  clientFirstName: string;
-  isClientSubscribed: boolean;
+  firstName: string;
+  subscribed: boolean;
   sendIntakeReminder: (clientId: string) => Promise<{ error?: string }>;
 }) {
   const t = useT();
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
-
-  async function handleRemind() {
-    setStatus("sending");
-    const res = await sendIntakeReminder(clientId);
-    setStatus(res.error ? "error" : "sent");
-    if (!res.error) setTimeout(() => setStatus("idle"), 4000);
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  async function remind() {
+    setBusy(true);
+    const res = await safeAction(() => sendIntakeReminder(clientId));
+    setBusy(false);
+    toast(t(res.error ?? "Rappel envoyé"), res.error ? { error: true } : undefined);
   }
-
   return (
-    <Card>
-      <div className="flex flex-col items-center text-center py-6 px-2">
-        <div
-          className="flex items-center justify-center rounded-2xl mb-4"
-          style={{ width: 48, height: 48, background: "rgba(var(--ep-accent-rgb),0.1)" }}
-        >
-          <Hourglass size={20} className="text-(--ep-accent)" strokeWidth={1.8} />
-        </div>
-        {!isClientSubscribed ? (
-          <>
-            <p className="text-sm font-semibold text-(--ep-strong) mb-1.5">{t("Coaching pas encore activé")}</p>
-            <p className="text-xs text-(--ep-muted) leading-relaxed max-w-xs">
-              {t("Active le coaching payant de")}{" "}{clientFirstName}{" "}{t("depuis l'onglet Profil pour débloquer son questionnaire d'onboarding. Il remplira alors sa fiche lui-même, en autonomie.")}
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="text-sm font-semibold text-(--ep-strong) mb-1.5">{t("En attente de")}{" "}{clientFirstName}</p>
-            <p className="text-xs text-(--ep-muted) leading-relaxed max-w-xs mb-4">
-              {t("Questionnaire pas encore rempli : la fiche se complète toute seule ensuite.")}
-            </p>
-            <button
-              type="button"
-              onClick={handleRemind}
-              disabled={status === "sending"}
-              className="ep-btn-secondary inline-flex items-center gap-1.5"
-              style={{ fontSize: 11, padding: "9px 16px" }}
-            >
-              <Bell size={12} />
-              {status === "sending"
-                ? t("Envoi…")
-                : status === "sent"
-                ? t("Rappel envoyé")
-                : status === "error"
-                ? t("Erreur, réessaie")
-                : t("Renvoyer une notification")}
-            </button>
-          </>
-        )}
-      </div>
-    </Card>
+    <div className="ep-empty">
+      <strong>{subscribed ? `${t("En attente de")} ${firstName}` : t("Coaching pas encore activé")}</strong>
+      <p>{subscribed ? t("Sa fiche se remplit avec son questionnaire.") : t("Son questionnaire s'ouvre avec le coaching.")}</p>
+      {subscribed && <button type="button" className="ep-btn-secondary" disabled={busy} onClick={() => void remind()}>{t("Lui rappeler")}</button>}
+    </div>
   );
-}
-
-interface RoadmapData {
-  roadmap: Roadmap;
-  phases: RoadmapPhase[];
-  objectives: RoadmapObjective[];
 }
 
 export default function ClientProfileTabs({
@@ -220,9 +125,10 @@ export default function ClientProfileTabs({
   recentDailyLogs,
   measurements,
   performance,
-  points,
+  setup,
+  tracking,
   program,
-  workoutLogs,
+  gyms,
   sessionsThisWeek,
   accessoriesByName,
   logbookSessions,
@@ -287,9 +193,11 @@ export default function ClientProfileTabs({
   /** Item 13 : comparateur avant/après, voir components/ui/BeforeAfterComparator. */
   measurements: Measurement[];
   performance?: { disciplines: DisciplineKey[]; entries: PerformanceEntry[]; bodyweightKg: number | null; isWoman: boolean; logbook?: LogbookRecords } | null;
-  points: number;
+  /** Ce qu'il manque avant de la lancer (bloc serveur), en tête de l'aperçu. */
+  setup?: ReactNode;
+  tracking: ClientTracking;
   program: ProgramWithDays | null;
-  workoutLogs: WorkoutLog[];
+  gyms: { id: string; name: string; city: string | null }[];
   sessionsThisWeek: number;
   /** Bagage d'accessoires choisi par exercice (exercise_library.accessories). */
   accessoriesByName?: Record<string, string[]>;
@@ -375,7 +283,6 @@ export default function ClientProfileTabs({
   initialTab?: string;
 }) {
   const t = useT();
-  const { rank, next, progressPct } = getRankForPoints(points);
   const [activeTab, setActiveTabState] = useState<TabKey>(() => (TABS.some((x) => x.key === initialTab) ? (initialTab as TabKey) : "profil"));
   // L'onglet ouvert est inscrit dans l'adresse (?tab=) : en revenant d'une
   // sous-page (programme, check-ins, nutrition...) ou après un
@@ -386,32 +293,15 @@ export default function ClientProfileTabs({
     setActiveTabState(key);
     syncSearchParams({ tab: key === "profil" ? null : key });
   }, []);
-  const [showMoreTabs, setShowMoreTabs] = useState(() => !!initialTab && !PRIMARY_TABS.includes(initialTab as TabKey));
-  const [roadmapData, setRoadmapData] = useState<RoadmapData | null>(null);
-  const [roadmapLoading, setRoadmapLoading] = useState(true);
-  // Repasse "petit détail utile" (2026-09-10) : `roadmapData === null`
-  // servait aussi bien "pas encore de road map" que "échec réseau" — le
-  // bouton affichait "Configurer" et le résumé "Clique sur Configurer pour
-  // créer..." dans les deux cas. RoadmapEditor.tsx (ouvert derrière ce
-  // lien) protège déjà contre la vraie conséquence (créer une deuxième
-  // road map en double), mais ce résumé restait trompeur en soi.
-  const [roadmapError, setRoadmapError] = useState(false);
-
+  const strip = useRef<HTMLDivElement>(null);
+  // L'onglet ouvert reste visible dans la bande, sans faire défiler la page.
   useEffect(() => {
-    fetch(`/api/roadmap/${client.id}`)
-      .then((r) => {
-        if (!r.ok) throw new Error("bad status");
-        return r.json();
-      })
-      .then((data) => setRoadmapData(data.roadmap ? data : null))
-      .catch(() => {
-        setRoadmapData(null);
-        setRoadmapError(true);
-      })
-      .finally(() => setRoadmapLoading(false));
-  }, [client.id]);
+    const bar = strip.current;
+    const on = bar?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (bar && on) bar.scrollTo({ left: on.offsetLeft - (bar.clientWidth - on.clientWidth) / 2, behavior: "smooth" });
+  }, [activeTab]);
 
-  const pendingCheckins = checkinsWithAverages.filter(({ checkin }) => !checkin.coach_replied_at).length;
+  const firstPendingCheckin = checkinsWithAverages.findIndex(({ checkin }) => !checkin.coach_replied_at);
 
   // Comparateur photo : photos physique des bilans + envois de la page Photos.
   const photoSets = useMemo(
@@ -444,83 +334,27 @@ export default function ClientProfileTabs({
     [nutritionProfile, experienceLevel, eatingRelation, recentDailyLogs, logbookSessions]
   );
 
-  // Regroupe les suggestions par onglet concerné — affiché en pastille sur
-  // le bouton pour que la fiche client se répercute directement sur la
-  // navigation au lieu de rester enfermée dans le panneau "Profil" que rien
-  // n'oblige à consulter avant d'aller voir la nutrition ou le programme.
-  const suggestionsByTab = useMemo(() => {
-    // Objet plutôt que Map : "Map" est déjà pris par l'icône lucide-react
-    // importée plus haut dans ce fichier.
-    const byTab: Record<string, { count: number; hasWarning: boolean }> = {};
-    for (const sug of suggestions) {
-      if (!sug.tab) continue;
-      const entry = byTab[sug.tab] ?? { count: 0, hasWarning: false };
-      entry.count += 1;
-      if (sug.severity === "warning") entry.hasWarning = true;
-      byTab[sug.tab] = entry;
-    }
-    return byTab;
-  }, [suggestions]);
+  const woman = intake?.gender === "Femme";
+  const tabs = TABS.filter(({ key }) =>
+    key === "cycle" ? woman
+      : key === "performances" ? !!performance && (performance.disciplines.length > 0 || performance.entries.length > 0)
+        // Rien à comparer ni préparation compétition : pas d'onglet vide.
+        : key === "photos" ? !!client.competition_category || photos.length > 0 || photoSets.length >= 2
+          : true);
+  const pending = checkinsWithAverages.filter(({ checkin }) => !checkin.coach_replied_at).length;
+  const coached = client.subscription_status === "active";
+  const kg = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
+  const since = client.start_date ? new Date(client.start_date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : null;
 
   return (
     <div>
-      {/* Grille de boutons icône + texte plutôt qu'une rangée d'onglets sur
-          une seule ligne — avec 9 sections, la rangée dépassait largement la
-          largeur de l'écran sur mobile, forçant à zoomer/dézoomer et
-          défiler sur le côté pour juste choisir un onglet. */}
-      {(() => {
-        const visibleTabs = TABS.filter(({ key }) => (key !== "cycle" || intake?.gender === "Femme") && (key !== "performances" || (performance && (performance.disciplines.length > 0 || performance.entries.length > 0))))
-          // Onglet "Photos" : comparateur (photos des bilans et des envois)
-          // et suivi de pose compétition. Masqué s'il n'y a ni deux séances
-          // photo à comparer ni préparation compétition, pour ne pas
-          // paraître cassé/vide.
-          .filter(({ key }) => key !== "photos" || !!client.competition_category || photoSets.length >= 2);
-        const secondary = visibleTabs.filter(({ key }) => !PRIMARY_TABS.includes(key));
-        const secondaryAlert = secondary.some(({ key }) => suggestionsByTab[key]);
-        const moreOpen = showMoreTabs || secondaryAlert || !PRIMARY_TABS.includes(activeTab);
-        const shown = moreOpen ? visibleTabs : visibleTabs.filter(({ key }) => PRIMARY_TABS.includes(key));
-        return (
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 mb-6">
-        {shown.map(({ key, label, icon: Icon }) => {
-          const badge = suggestionsByTab[key];
-          return (
-          <button
-            key={key}
-            onClick={() => setActiveTab(key)}
-            className={`relative flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border text-center transition-colors ${
-              activeTab === key
-                ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                : "bg-(--ep-s1) border-(--ep-line)/20 text-(--ep-muted) hover:border-(--ep-line)/40 hover:text-(--ep-ink)/70"
-            }`}
-          >
-            <Icon size={17} strokeWidth={activeTab === key ? 2.2 : 1.7} />
-            <span className="text-[11px] font-semibold uppercase tracking-wider leading-tight">{label}</span>
-            {badge && (
-              <span
-                className={`absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[11px] font-semibold ${
-                  badge.hasWarning ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-amber-500/90 text-black"
-                }`}
-              >
-                {badge.count}
-              </span>
-            )}
+      <div ref={strip} className="ep-chips ep-client-tabs">
+        {tabs.map(({ key, label }) => (
+          <button key={key} type="button" className="ep-chip" aria-current={activeTab === key ? "page" : undefined} onClick={() => setActiveTab(key)}>
+            {t(label)}{key === "checkins" && pending > 0 && <small> {pending}</small>}
           </button>
-          );
-        })}
-        {secondary.length > 0 && !(secondaryAlert || !PRIMARY_TABS.includes(activeTab)) && (
-          <button
-            type="button"
-            onClick={() => setShowMoreTabs((v) => !v)}
-            aria-expanded={moreOpen}
-            className="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border border-dashed border-(--ep-line)/35 text-(--ep-muted) hover:text-(--ep-ink)/80 transition-colors"
-          >
-            <span className="text-[15px] font-semibold leading-none">{moreOpen ? "−" : `+${secondary.length}`}</span>
-            <span className="text-[11px] font-semibold uppercase tracking-wider leading-tight">{moreOpen ? t("Moins") : t("Plus")}</span>
-          </button>
-        )}
+        ))}
       </div>
-        );
-      })()}
 
       {/*
         `hidden` plutôt qu'un rendu conditionnel `{activeTab === "x" && ...}` :
@@ -533,36 +367,27 @@ export default function ClientProfileTabs({
         fait de fetch réseau au montage (vérifié), donc rien ne justifiait de
         garder le démontage.
       */}
-      <div hidden={activeTab !== "profil"}>
-        <div className="space-y-4">
-          {/* Coach exclusivement — jamais rendu sur /dashboard/client/**,
-              et jamais pour un membre gratuit (pas de coaching à calibrer). */}
-          {client.subscription_status === "active" && (
-            <CoachingPhasePanel
-              clientId={client.id}
-              phase={coachingPhase}
-              signals={calibrationSignals}
-              suggestions={phaseSuggestions}
-            />
-          )}
-          {client.subscription_status === "active" && (
-            <EngagementPanel
-              clientId={client.id}
-              engagement={engagement}
-              firstName={client.full_name?.split(" ")[0] ?? null}
-              today={engagementToday}
-              bookingUrl={engagementBookingUrl}
-            />
-          )}
+      <div hidden={activeTab !== "profil"} className="ep-stack">
+        {setup}
 
-          <CoachAdjustmentsPanel
+        <ClientWatchList clientId={client.id} adjustments={adjustments} suggestions={suggestions} onOpenTab={setActiveTab} />
+
+        <dl className="ep-figures">
+          <div><dd>{latestWeight != null ? kg(latestWeight) : "-"}</dd><dt>{latestWeight != null && client.weight_start ? `${t("kg, départ")} ${kg(client.weight_start)}` : "kg"}</dt></div>
+          <div><dd>{program?.frequency ? `${sessionsThisWeek}/${program.frequency}` : sessionsThisWeek}</dd><dt>{t("séances")}</dt></div>
+          {since && <div><dd>{since}</dd><dt>{t("début")}</dt></div>}
+        </dl>
+
+        <div className="ep-group ep-settings">
+          <SubscriptionToggle
             clientId={client.id}
-            suggestions={adjustments}
-            onOpenTab={(tab) => setActiveTab(tab)}
+            currentStatus={client.subscription_status}
+            currentPlan={client.subscription_plan}
+            currentNextBillingDate={client.next_billing_date}
           />
-
-          <ClientSuggestionsPanel suggestions={suggestions} />
-
+          {coached && <CoachingPhasePanel clientId={client.id} phase={coachingPhase} signals={calibrationSignals} suggestions={phaseSuggestions} />}
+          {coached && <EngagementPanel clientId={client.id} engagement={engagement} firstName={client.full_name?.split(" ")[0] ?? null} today={engagementToday} bookingUrl={engagementBookingUrl} />}
+          <ClientTrackingCard clientId={client.id} tracking={tracking} />
           <ClientMedicalConstraintsPanel
             clientId={client.id}
             activeConstraints={medicalConstraints}
@@ -572,128 +397,12 @@ export default function ClientProfileTabs({
             addRecoveryLog={addRecoveryLog}
             deleteRecoveryLog={deleteRecoveryLog}
           />
+        </div>
 
-          {intake ? (
-            <Card title={t("Fiche client : l'essentiel")}>
-              <div className="space-y-3">
-                {(intake.goal_3_months || intake.goal_12_months) && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <InfoRow label={t("Objectif 3 mois")} value={intake.goal_3_months} />
-                    <InfoRow label={t("Objectif 12 mois")} value={intake.goal_12_months} />
-                  </div>
-                )}
-                <div className="flex flex-wrap gap-1.5">
-                  {intake.diet_type && (
-                    <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-ink)/60">
-                      {DIET_LABELS[intake.diet_type]}
-                    </span>
-                  )}
-                  {intake.allergens.map((a) => (
-                    <span key={a} className="text-[11px] font-semibold px-2 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400">
-                      <Glyph value="⚠" /> {ALLERGEN_LABELS[a]}
-                    </span>
-                  ))}
-                  {intake.injuries && (
-                    <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-500/10 border border-red-500/25 text-red-400">
-                      <Glyph value="⚠" /> {t("Blessure/douleur déclarée")}
-                    </span>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("intake")}
-                  className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
-                >
-                  {t("Voir la fiche complète →")}
-                </button>
-              </div>
-            </Card>
-          ) : (
-            <Card title={t("Fiche client : l'essentiel")}>
-              <p className="text-xs text-(--ep-muted) mb-2">
-                {client.subscription_status === "active"
-                  ? t("En attente de son questionnaire.")
-                  : t("Active son coaching payant pour débloquer son questionnaire.")}
-              </p>
-              <button
-                type="button"
-                onClick={() => setActiveTab("intake")}
-                className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
-              >
-                {t("Voir le statut →")}
-              </button>
-            </Card>
-          )}
-
-          <SubscriptionToggle
-            clientId={client.id}
-            currentStatus={client.subscription_status}
-            currentPlan={client.subscription_plan}
-            currentNextBillingDate={client.next_billing_date}
-          />
-
-          <Card title={t("Informations personnelles")}>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <InfoRow label={t("Nom complet")} value={client.full_name} />
-              <InfoRow label={t("Email")} value={client.email} />
-              <InfoRow label={t("Téléphone")} value={client.phone} />
-              <InfoRow
-                label={t("Statut")}
-                value={
-                  client.status === "active"
-                    ? "Actif"
-                    : client.status === "paused"
-                    ? "En pause"
-                    : "Terminé"
-                }
-              />
-            </div>
-          </Card>
-
-          <Card title={t("Suivi")}>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <InfoRow
-                label={t("Date de début")}
-                value={formatDate(client.start_date)}
-              />
-              <InfoRow
-                label={t("Poids de départ")}
-                value={
-                  client.weight_start ? `${client.weight_start} kg` : null
-                }
-              />
-            </div>
-          </Card>
-
-          {client.goal && (
-            <Card title={t("Objectif")}>
-              <p className="text-sm text-(--ep-ink)/80 leading-relaxed">
-                {client.goal}
-              </p>
-            </Card>
-          )}
-
-          <Card title={t("Points & rang")}>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-semibold text-(--ep-strong)">
-                {rank.label}
-              </span>
-              <span className="text-xs text-(--ep-muted)">{points}{" "}{t("pts")}</span>
-            </div>
-            {next && (
-              <>
-                <div className="h-1.5 bg-(--ep-line)/15 rounded-full overflow-hidden mb-1.5">
-                  <div
-                    className="h-full rounded-full bg-(--ep-accent) transition-all"
-                    style={{ width: `${Math.min(progressPct, 100)}%` }}
-                  />
-                </div>
-                <p className="text-[11px] text-(--ep-muted)">
-                  {t("Encore")}{" "}{next.minPoints - points}{" "}{t("pts avant")}{" "}{next.label}
-                </p>
-              </>
-            )}
-          </Card>
+        <div className="ep-group ep-settings">
+          <ClientEmailHistory clientId={client.id} />
+          {client.email && <a className="ep-group-row" href={`mailto:${client.email}`}><Mail size={21} strokeWidth={1.8} aria-hidden /><span className="ep-group-text"><strong>{client.email}</strong></span></a>}
+          {client.phone && <a className="ep-group-row" href={`tel:${client.phone.replace(/[^+\d]/g, "")}`}><MessageCircle size={21} strokeWidth={1.8} aria-hidden /><span className="ep-group-text"><strong>{client.phone}</strong></span></a>}
         </div>
       </div>
 
@@ -708,7 +417,7 @@ export default function ClientProfileTabs({
       <div hidden={activeTab !== "intake"}>
         {intake ? (
           <div>
-            <AutoGeneratePlanButton clientId={client.id} hasIntake={!!intake} generatePlanSuggestions={generatePlanSuggestions} />
+            <AutoGeneratePlanButton clientId={client.id} generatePlanSuggestions={generatePlanSuggestions} />
             <ClientIntakeForm
               clientId={client.id}
               existingIntake={intake}
@@ -720,8 +429,8 @@ export default function ClientProfileTabs({
         ) : (
           <IntakeWaitingState
             clientId={client.id}
-            clientFirstName={client.full_name?.split(" ")[0] ?? "ce client"}
-            isClientSubscribed={client.subscription_status === "active"}
+            firstName={client.full_name?.split(" ")[0] ?? t("sa réponse")}
+            subscribed={coached}
             sendIntakeReminder={sendIntakeReminder}
           />
         )}
@@ -733,7 +442,7 @@ export default function ClientProfileTabs({
         reste un vrai rendu conditionnel (structurel, ne change pas en cours
         de session, cet onglet est de toute façon absent du menu sinon).
       */}
-      {intake?.gender === "Femme" && (
+      {woman && (
         <div hidden={activeTab !== "cycle"}>
           <ClientPeriodTracking
             clientId={client.id}
@@ -756,9 +465,6 @@ export default function ClientProfileTabs({
       */}
       {activeTab === "agenda" && (
         <div>
-          <p className="text-xs text-(--ep-muted) leading-relaxed mb-4">
-            {t("Emploi du temps du client. Lecture seule, c'est lui qui le gère depuis son espace.")}
-          </p>
           <WeeklyAgenda blocks={scheduleBlocks} editable={false} />
         </div>
       )}
@@ -771,9 +477,6 @@ export default function ClientProfileTabs({
       */}
       {activeTab === "pas" && (
         <div>
-          <p className="text-xs text-(--ep-muted) leading-relaxed mb-4">
-            {t("Lecture seule. L'objectif se règle dans Fiche client.")}
-          </p>
           <StepsClient
             settings={{ client_id: client.id, daily_goal: stepGoal }}
             routineItems={stepRoutineItems}
@@ -792,9 +495,6 @@ export default function ClientProfileTabs({
       */}
       {activeTab === "sommeil" && (
         <div>
-          <p className="text-xs text-(--ep-muted) leading-relaxed mb-4">
-            {t("Lecture seule.")}
-          </p>
           <TrackingClient logs={biometricLogs} insights={biometricInsights} ouraConnected={clientHasOura} readOnly />
         </div>
       )}
@@ -807,116 +507,11 @@ export default function ClientProfileTabs({
       */}
       {activeTab === "mindset" && (
         <div>
-          <p className="text-xs text-(--ep-muted) leading-relaxed mb-4">
-            {t("Lecture seule.")}
-          </p>
           <CoachClientMindsetView profile={mindsetProfile} habitLogs={mindsetHabitLogs} />
         </div>
       )}
 
-      {/*
-        Pas de `hidden` ici : cet onglet n'a aucun état local propre (tout
-        vient de roadmapData/roadmapLoading/roadmapError, gérés par le
-        useEffect en haut de ce composant parent, pas remonté par ce bloc).
-        Rien à perdre au démontage, et le fetch de la road map n'est de toute
-        façon pas refait puisqu'il vit au-dessus de ce bloc.
-      */}
-      {activeTab === "roadmap" && (
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <p className="text-xs text-(--ep-muted) uppercase tracking-widest font-semibold">{t("Road Map client")}</p>
-            <Link
-              href={`/dashboard/coach/clients/${client.id}/roadmap`}
-              className="inline-flex items-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
-            >
-              <ExternalLink size={12} />
-              {roadmapData ? t("Modifier") : t("Configurer")}
-            </Link>
-          </div>
-
-          {roadmapLoading ? (
-            <Card>
-              <div className="flex items-center justify-center py-8">
-                <p className="text-xs text-(--ep-muted)">{t("Chargement…")}</p>
-              </div>
-            </Card>
-          ) : roadmapError ? (
-            <Card>
-              <div className="flex flex-col items-center justify-center py-8 text-center gap-3">
-                <p className="text-xs text-(--ep-muted)">
-                  {t("Impossible de vérifier si ce client a déjà une road map. Recharge la page avant de cliquer sur « Configurer », pour ne pas risquer d'en créer une en double.")}
-                </p>
-              </div>
-            </Card>
-          ) : !roadmapData ? (
-            <Card>
-              <div className="flex flex-col items-center justify-center py-8 text-center gap-3">
-                <p className="text-xs text-(--ep-muted)">
-                  {t("Clique sur « Configurer » pour créer la road map de ce client.")}
-                </p>
-              </div>
-            </Card>
-          ) : (
-            <div className="space-y-4">
-              <Card title={t("Période")}>
-                <p className="text-sm text-(--ep-strong) font-medium">
-                  {formatDate(roadmapData.roadmap.start_date)} → {formatDate(roadmapData.roadmap.end_date)}
-                </p>
-              </Card>
-
-              {roadmapData.phases.length > 0 && (
-                <Card title={t("Phases")}>
-                  <div className="flex flex-col gap-2">
-                    {roadmapData.phases.map((phase) => {
-                      const colors = PHASE_COLORS[phase.type as keyof typeof PHASE_COLORS] ?? PHASE_COLORS.custom;
-                      return (
-                        <div
-                          key={phase.id}
-                          className="flex items-center justify-between rounded-lg px-3 py-2"
-                          style={{ background: colors.bg, border: `1px solid ${colors.border}` }}
-                        >
-                          <span className="text-sm font-semibold" style={{ color: colors.solid }}>
-                            {colors.icon} {phase.label}
-                          </span>
-                          <span className="text-xs text-(--ep-muted)">
-                            {formatDate(phase.start_date)} → {formatDate(phase.end_date)}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </Card>
-              )}
-
-              {roadmapData.objectives.length > 0 && (
-                <Card title={t("Objectifs")}>
-                  <div className="flex flex-col gap-2">
-                    {roadmapData.objectives.map((obj) => (
-                      <div
-                        key={obj.id}
-                        className="flex items-center justify-between rounded-lg px-3 py-2"
-                        style={{
-                          background: "rgba(var(--ep-shade-rgb),0.2)",
-                          border: `1px solid ${obj.is_achieved ? "rgba(var(--ep-ok-rgb),0.3)" : "rgba(var(--ep-accent-rgb),0.15)"}`,
-                        }}
-                      >
-                        <span
-                          className="text-sm font-semibold"
-                          style={{ color: obj.is_achieved ? "var(--ep-ok)" : OBJECTIVE_TERM_COLORS[obj.term] }}
-                        >
-                          {obj.is_achieved ? "✓ " : ""}{obj.label}
-                          {obj.target_value ? ` : ${obj.target_value}${obj.target_unit ?? ""}` : ""}
-                        </span>
-                        <span className="text-xs text-(--ep-muted)">{formatDate(obj.target_date)}</span>
-                      </div>
-                    ))}
-                  </div>
-                </Card>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+      {activeTab === "roadmap" && <ClientRoadmapTab clientId={client.id} />}
 
       {/*
         Pas de `hidden` ici : CoachLogbookClient n'a aucun formulaire, ses
@@ -947,9 +542,8 @@ export default function ClientProfileTabs({
         <ClientProgramView
           clientId={client.id}
           program={program}
-          workoutLogs={workoutLogs}
-          sessionsThisWeek={sessionsThisWeek}
           accessoriesByName={accessoriesByName}
+          gyms={gyms}
         />
       )}
 
@@ -1025,35 +619,16 @@ export default function ClientProfileTabs({
       */}
       <div hidden={activeTab !== "checkins"}>
         <div>
-          <div className="flex items-start justify-between mb-4">
-            <p className="text-xs text-(--ep-muted) uppercase tracking-widest font-semibold">
-              {checkinsWithAverages.length}{" "}{t("check-in")}{checkinsWithAverages.length !== 1 ? "s" : ""}
-              {pendingCheckins > 0 && (
-                <span className="ml-2 text-amber-400 font-semibold normal-case tracking-normal">
-                  · {pendingCheckins}{" "}{t("sans réponse")}
-                </span>
-              )}
-            </p>
+          <div className="ep-stack" style={{ marginBottom: 20 }}>
+            {checkinsWithAverages.length > 0 && (
+              <div className="ep-group">
+                {checkinsWithAverages.map(({ checkin, averages }, i) => (
+                  <CheckinCard key={checkin.id} checkin={checkin} dailyAverages={averages} open={i === firstPendingCheckin} />
+                ))}
+              </div>
+            )}
+            <CheckinDaySettings clientId={client.id} currentDay={client.checkin_day} />
           </div>
-
-          <CheckinDaySettings clientId={client.id} currentDay={client.checkin_day} />
-
-          {checkinsWithAverages.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-center">
-              <p className="text-sm font-semibold text-(--ep-muted) uppercase tracking-widest">
-                {t("Aucun check-in pour l'instant")}
-              </p>
-              <p className="text-xs text-(--ep-muted) mt-1">
-                {t("Le client n'a pas encore soumis de bilan hebdomadaire.")}
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {checkinsWithAverages.map(({ checkin, averages }) => (
-                <CheckinCard key={checkin.id} checkin={checkin} dailyAverages={averages} />
-              ))}
-            </div>
-          )}
 
           <ClientCorrectionsReplySection
             corrections={corrections}

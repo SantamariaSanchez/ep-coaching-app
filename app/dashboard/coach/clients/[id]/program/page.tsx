@@ -1,67 +1,8 @@
-import { getT } from "@/lib/i18n-server";
-import { getTrainingGyms } from "@/utils/training-gyms";
-import BackButton from "@/components/ui/BackButton";
-import { redirect, notFound } from "next/navigation";
-import { getUser, getProfile, getClientById } from "@/utils/auth";
-import { getActiveProgram } from "@/utils/programs";
-import { getRecentWorkoutLogs } from "@/utils/workout-logs";
-import { getSessionsThisWeekCount } from "@/utils/sessions";
-import ClientProgramView from "@/components/ui/ClientProgramView";
-import { getAccessoriesByExerciseName } from "@/utils/exercise-library";
+import { redirect } from "next/navigation";
 
-export default async function CoachClientProgramPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const t = await getT();
+// Un seul écran par sujet : l'onglet de la fiche. L'adresse reste pour les
+// anciennes notifications et les favoris.
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-
-  const user = await getUser();
-  if (!user) redirect("/");
-
-  const [profile, client, program, workoutLogs, sessionsThisWeek, accessoriesByName] = await Promise.all([
-    getProfile(user.id),
-    getClientById(id, user.id),
-    getActiveProgram(id),
-    getRecentWorkoutLogs(id),
-    getSessionsThisWeekCount(id),
-    getAccessoriesByExerciseName(),
-  ]);
-
-  if (profile?.role === "client") redirect("/dashboard/client");
-  if (!client) notFound();
-
-  return (
-    <div className="px-6 py-8 max-w-6xl mx-auto page-transition">
-      {/* Retour réel vers la fiche (même onglet), sinon la fiche sur l'onglet programme. */}
-      <BackButton
-        fallbackHref={`/dashboard/coach/clients/${id}?tab=programme`}
-        expect={`/dashboard/coach/clients/${id}`}
-        label={client.full_name ?? t("Client")}
-      />
-
-      <div className="mb-8">
-        <h1 className="ep-page-title">
-          {client.full_name}
-        </h1>
-        {program && (
-          <p className="mt-1 text-xs text-(--ep-muted)">
-            {program.name}
-            {program.frequency ? ` · ${program.frequency}×/semaine` : ""}
-            {program.type ? ` · ${program.type}` : ""}
-          </p>
-        )}
-      </div>
-
-      <ClientProgramView
-        clientId={id}
-        program={program}
-        workoutLogs={workoutLogs}
-        sessionsThisWeek={sessionsThisWeek}
-        accessoriesByName={accessoriesByName}
-        gyms={(await getTrainingGyms(id)).map((g) => ({ id: g.id, name: g.name, city: g.city }))}
-      />
-    </div>
-  );
+  redirect(`/dashboard/coach/clients/${id}?tab=programme`);
 }

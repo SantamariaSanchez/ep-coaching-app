@@ -1,5 +1,6 @@
-import { Brain, Flame } from "lucide-react";
-import Card from "@/components/ui/Card";
+"use client";
+
+import { useT } from "@/components/i18n/I18nProvider";
 import { PROFILE_TYPES, ENVIRONMENTS, OBSTACLES, HABITS } from "@/lib/mindset-content";
 import type { MindsetProfile, MindsetHabitLog } from "@/utils/mindset";
 import { todayInParis } from "@/lib/dates";
@@ -11,20 +12,6 @@ import { todayInParis } from "@/lib/dates";
 // stressé...). Volontairement partiel : le journal reste privé, jamais
 // affiché ici — c'est un espace d'écriture libre (image du corps, doutes,
 // stress), pas une donnée de suivi comme les habitudes ou le quiz.
-
-function ScoreBar({ label, value, color }: { label: string; value: number; color: string }) {
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-1">
-        <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{label}</span>
-        <span className="text-xs font-semibold text-(--ep-strong)">{value}%</span>
-      </div>
-      <div className="h-2 bg-(--ep-s2) rounded-full overflow-hidden">
-        <div className="h-full rounded-full" style={{ width: `${value}%`, background: color }} />
-      </div>
-    </div>
-  );
-}
 
 function todayStr(): string {
   return todayInParis();
@@ -51,21 +38,10 @@ export default function CoachClientMindsetView({
   profile: MindsetProfile | null;
   habitLogs: MindsetHabitLog[];
 }) {
+  const t = useT();
   const today = todayStr();
 
-  if (!profile) {
-    return (
-      <Card>
-        <div className="flex flex-col items-center text-center py-8 px-2">
-          <Brain size={28} className="text-(--ep-accent)/40 mb-3" strokeWidth={1.5} />
-          <p className="text-sm font-semibold text-(--ep-strong) mb-1">Quiz mindset pas encore fait</p>
-          <p className="text-xs text-(--ep-muted) max-w-xs">
-            Ce client n&apos;a pas encore complété son quiz mindset (Profil, dans son espace).
-          </p>
-        </div>
-      </Card>
-    );
-  }
+  if (!profile) return <div className="ep-empty"><strong>{t("Quiz pas encore fait")}</strong></div>;
 
   const profileDef = PROFILE_TYPES.find((p) => p.key === profile.profile_type);
   const envDef = ENVIRONMENTS.find((e) => e.key === profile.environment);
@@ -75,46 +51,29 @@ export default function CoachClientMindsetView({
     .filter(({ streak }) => streak > 0)
     .sort((a, b) => b.streak - a.streak);
 
+  const facts: [string, string | undefined][] = [
+    ["Son profil", profileDef?.label],
+    ["Son entourage", envDef?.label],
+    ["Ce qui la freine", obstacleDef?.label],
+  ];
+
   return (
-    <div className="space-y-4">
-      <Card title="Profil mindset">
-        <p className="text-lg font-semibold text-(--ep-strong) mb-1">{profileDef?.label}</p>
-        <div className="flex flex-wrap gap-2 mb-4">
-          <span className="text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted)">
-            {envDef?.label}
-          </span>
-          <span className="text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted)">
-            Obstacle principal · {obstacleDef?.label}
-          </span>
-        </div>
-        <div className="space-y-3">
-          <ScoreBar label="Motivation" value={profile.motivation_score ?? 0} color="var(--ep-accent)" />
-          <ScoreBar label="Gestion du stress" value={profile.stress_score ?? 0} color="var(--ep-info)" />
-          <ScoreBar label="Sérénité image corporelle" value={profile.body_image_score ?? 0} color="var(--ep-warn)" />
-          <ScoreBar label="Discipline" value={profile.discipline_score ?? 0} color="var(--ep-ok)" />
-        </div>
-      </Card>
-
-      <Card title="Habitudes en cours">
-        {activeHabits.length === 0 ? (
-          <p className="text-xs text-(--ep-muted)">Aucune série en cours sur les 30 derniers jours.</p>
-        ) : (
-          <div className="space-y-2">
+    <div className="ep-stack">
+      <ul className="ep-group" data-plain>
+        {facts.filter(([, v]) => v).map(([k, v]) => (
+          <li key={k} className="ep-group-row"><span className="ep-group-text"><small>{t(k)}</small><strong>{t(v as string)}</strong></span></li>
+        ))}
+      </ul>
+      {activeHabits.length > 0 && (
+        <section className="ep-sec">
+          <div className="ep-sec-head"><h2>{t("Ses habitudes en cours")}</h2></div>
+          <ul className="ep-group" data-plain>
             {activeHabits.map(({ h, streak }) => (
-              <div key={h.key} className="flex items-center justify-between">
-                <span className="text-sm text-(--ep-strong)/85">{h.label}</span>
-                <span className="flex items-center gap-1 text-xs font-semibold text-amber-400">
-                  <Flame size={12} /> {streak}j
-                </span>
-              </div>
+              <li key={h.key} className="ep-group-row"><span className="ep-group-text"><strong>{t(h.label)}</strong></span><span className="ep-group-side">{streak} {t(streak > 1 ? "jours" : "jour")}</span></li>
             ))}
-          </div>
-        )}
-      </Card>
-
-      <p className="text-[11px] text-(--ep-muted) leading-relaxed">
-        Le journal reste privé, seul le client peut le consulter.
-      </p>
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

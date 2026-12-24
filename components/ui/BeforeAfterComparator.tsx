@@ -1,107 +1,48 @@
+"use client";
+
+import { useT } from "@/components/i18n/I18nProvider";
 import type { Measurement } from "@/utils/measurements";
 import type { CheckIn } from "@/utils/checkins";
-import { ArrowRight, ArrowDown, ArrowUp } from "lucide-react";
 import PhotoCompareSlider from "./PhotoCompareSlider";
 
-const FIELDS: { key: keyof Measurement; label: string }[] = [
-  { key: "weight", label: "Poids" },
-  { key: "body_fat", label: "Masse grasse %" },
-  { key: "waist", label: "Taille" },
-  { key: "hips", label: "Hanches" },
-  { key: "abdomen", label: "Abdomen" },
-  { key: "chest", label: "Poitrine" },
-  { key: "shoulders", label: "Épaules" },
-  { key: "arm_relaxed", label: "Bras relâché" },
-  { key: "arm_flexed", label: "Bras contracté" },
-  { key: "forearm", label: "Avant-bras" },
-  { key: "thigh", label: "Cuisse" },
-  { key: "calf", label: "Mollet" },
-  { key: "neck", label: "Cou" },
+const FIELDS: [keyof Measurement, string, string][] = [
+  ["weight", "Poids", "kg"], ["body_fat", "Masse grasse", "%"], ["waist", "Taille", "cm"], ["hips", "Hanches", "cm"],
+  ["abdomen", "Ventre", "cm"], ["chest", "Poitrine", "cm"], ["shoulders", "Épaules", "cm"], ["arm_relaxed", "Bras relâché", "cm"],
+  ["arm_flexed", "Bras contracté", "cm"], ["forearm", "Avant-bras", "cm"], ["thigh", "Cuisse", "cm"], ["calf", "Mollet", "cm"], ["neck", "Cou", "cm"],
 ];
+const day = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+const num = (n: number) => (Math.round(n * 10) / 10).toLocaleString("fr-FR");
 
-function fmtDate(d: string) {
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" }).format(new Date(d + "T12:00:00"));
-}
-
-function DeltaRow({ label, oldVal, newVal }: { label: string; oldVal: number | null; newVal: number | null }) {
-  if (oldVal == null && newVal == null) return null;
-  const delta = oldVal != null && newVal != null ? Math.round((newVal - oldVal) * 10) / 10 : null;
-  return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto auto", alignItems: "center", gap: 10, padding: "7px 0", borderBottom: "1px solid rgba(var(--ep-line-rgb),0.08)" }}>
-      <span style={{ fontSize: 11.5, color: "var(--ep-muted)", fontWeight: 600 }}>{label}</span>
-      <span style={{ fontSize: 12.5, color: "var(--ep-muted)", fontWeight: 600, minWidth: 44, textAlign: "right" }}>
-        {oldVal != null ? `${oldVal}` : "···"}
-      </span>
-      <span style={{ fontSize: 12.5, color: "var(--ep-ink)", fontWeight: 600, minWidth: 44, textAlign: "right" }}>
-        {newVal != null ? `${newVal}` : "···"}
-      </span>
-      <span
-        style={{
-          display: "flex", alignItems: "center", gap: 2, fontSize: 11, fontWeight: 600, minWidth: 48, justifyContent: "flex-end",
-          color: delta == null ? "var(--ep-muted)" : delta < 0 ? "var(--ep-ok)" : delta > 0 ? "var(--ep-orange)" : "var(--ep-muted)",
-        }}
-      >
-        {delta != null && delta !== 0 && (delta < 0 ? <ArrowDown size={11} /> : <ArrowUp size={11} />)}
-        {delta != null ? `${delta > 0 ? "+" : ""}${delta}` : "···"}
-      </span>
-    </div>
-  );
-}
-
-// Comparateur avant/après (item 13) : plutôt que de reconstituer la
-// tendance à l'œil en scrollant les bilans un par un, la première et la
-// dernière mensuration (et les premières/dernières photos de check-in
-// disponibles) sont mises côte à côte automatiquement.
-export default function BeforeAfterComparator({
-  measurements,
-  checkins,
-}: {
+/** Première et dernière mesure côte à côte. Sans couleur : -1 cm est bien ou
+ *  non selon ce qu'elle cherche, l'appli ne juge pas. */
+export default function BeforeAfterComparator({ measurements, checkins }: {
   /** Triées du plus récent au plus ancien (voir getClientMeasurementsAsCoach). */
   measurements: Measurement[];
   checkins: CheckIn[];
 }) {
-  // Rien à comparer avec une seule mensuration ou moins — pas d'état vide
-  // ici, ce module n'apporte rien tant qu'il n'y a pas au moins deux points.
+  const t = useT();
   if (measurements.length < 2) return null;
-
-  const newest = measurements[0];
-  const oldest = measurements[measurements.length - 1];
-
-  const withPhotos = [...checkins]
-    .filter((c) => c.photo_urls.length > 0)
-    .sort((a, b) => a.week_start.localeCompare(b.week_start));
-  const oldestPhoto = withPhotos[0]?.photo_urls[0] ?? null;
-  const newestPhoto = withPhotos[withPhotos.length - 1]?.photo_urls[0] ?? null;
-  const showPhotos = oldestPhoto && newestPhoto && oldestPhoto !== newestPhoto;
+  const now = measurements[0];
+  const then = measurements[measurements.length - 1];
+  const photos = checkins.filter((c) => c.photo_urls.length > 0).sort((a, b) => a.week_start.localeCompare(b.week_start)).map((c) => c.photo_urls[0]);
+  const rows = FIELDS.flatMap(([key, label, unit]) => {
+    const a = then[key] as number | null, b = now[key] as number | null;
+    return a == null || b == null || a === b ? [] : [{ label, unit, a, b, d: b - a }];
+  });
+  if (rows.length === 0 && photos.length < 2) return null;
 
   return (
-    <div className="ep-card" style={{ padding: "18px 20px", marginBottom: 20 }}>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 14, flexWrap: "wrap", gap: 6 }}>
-        <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.5)", margin: 0 }}>
-          Avant / Après
-        </p>
-        <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: "var(--ep-muted)", fontWeight: 600 }}>
-          {fmtDate(oldest.measured_at)} <ArrowRight size={11} /> {fmtDate(newest.measured_at)}
-        </span>
-      </div>
-
-      {showPhotos && (
-        <div style={{ marginBottom: 16 }}>
-          {/* Item 35 : curseur glissant plutôt que côte-à-côte statique —
-              lecture bien plus parlante de la différence réelle. */}
-          <PhotoCompareSlider beforeUrl={oldestPhoto} afterUrl={newestPhoto} />
-        </div>
-      )}
-
-      <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto auto", gap: "0 10px", marginBottom: 4 }}>
-        <span />
-        <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)", textAlign: "right" }}>Avant</span>
-        <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)", textAlign: "right" }}>Après</span>
-        <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)", textAlign: "right" }}>Écart</span>
-      </div>
-      {FIELDS.map(({ key, label }) => (
-        <DeltaRow key={key} label={label} oldVal={oldest[key] as number | null} newVal={newest[key] as number | null} />
-      ))}
-    </div>
+    <section className="ep-sec" style={{ marginBottom: 28 }}>
+      <div className="ep-sec-head"><h2>{t("Ce qui a changé")}</h2><span>{day(then.measured_at)} - {day(now.measured_at)}</span></div>
+      {photos.length > 1 && <div style={{ marginBottom: 14 }}><PhotoCompareSlider beforeUrl={photos[0]} afterUrl={photos[photos.length - 1]} /></div>}
+      <ul className="ep-group" data-plain>
+        {rows.map((r) => (
+          <li key={r.label} className="ep-group-row">
+            <span className="ep-group-text"><strong>{t(r.label)}</strong><small>{num(r.a)} → {num(r.b)} {r.unit}</small></span>
+            <span className="ep-group-side">{r.d > 0 ? "+" : "-"}{num(Math.abs(r.d))}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

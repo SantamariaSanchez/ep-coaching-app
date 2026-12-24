@@ -263,7 +263,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
       kind: "data",
       severity: "info",
       audience: "both",
-      coachText: `Moins de ${ADJUSTMENT_RULES.minWeighInsIn14Days} pesées sur 14 jours : pas assez pour décider d'un ajustement, encourage la pesée du matin.`,
+      coachText: `Moins de ${ADJUSTMENT_RULES.minWeighInsIn14Days} pesées sur 14 jours : pas assez pour ajuster. Demande-lui de se peser le matin.`,
       confidence: "enseignement",
       action: { type: "link", tab: "bilans", label: "Voir les bilans" },
     });
@@ -412,7 +412,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
             kind: "calories",
             severity: "info",
             audience: "both",
-            coachText: "Le poids bouge peu mais les charges montent : ne monte pas les calories, il progresse déjà.",
+            coachText: "Le poids bouge peu mais les charges montent : ne monte pas les calories, elle progresse déjà.",
             confidence: "enseignement",
             action: null,
           });
@@ -451,7 +451,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
           kind: "phase",
           severity: "info",
           audience: "coach",
-          coachText: "Appétit en baisse et fréquence cardiaque au repos en hausse : signes possibles de fin de prise de muscle, parle de la suite avec le client.",
+          coachText: "Appétit en baisse et fréquence cardiaque au repos en hausse : signes possibles de fin de prise de muscle, parle de la suite avec elle.",
           confidence: "hypothese",
           action: { type: "link", tab: "profil", label: "Voir la phase" },
         });
@@ -497,7 +497,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
         kind: "volume",
         severity: "info",
         audience: "coach",
-        coachText: `Récupération correcte et charges qui tiennent : tu peux ajouter ${ADJUSTMENT_RULES.volumeAddSets.min} à ${ADJUSTMENT_RULES.volumeAddSets.max} séries sur ${room.join(", ")}.`,
+        coachText: `Récupération correcte et charges qui tiennent : tu peux ajouter ${ADJUSTMENT_RULES.volumeAddSets.min} à ${ADJUSTMENT_RULES.volumeAddSets.max} séries sur ${room.map((g) => g.toLowerCase()).join(", ")}.`,
         confidence: "enseignement",
         action: { type: "link", tab: "programme", label: "Voir le programme" },
       });
@@ -515,8 +515,8 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
       severity: "info",
       audience: "both",
       coachText: fragile
-        ? `Pas de progrès apparent sur ${names}, mais la comparaison est fragile : l'exécution (réglages, amplitude) est peu notée ou a changé. Vérifie ça avant de conclure à une stagnation, et ne change pas l'exercice pour l'instant.`
-        : `Pas de progrès sur ${names} depuis ${PROGRESSION_RULES.stagnationSessions} séances. Avant de changer d'exercice, vérifie l'exécution, l'effort réel (RIR), les paliers de charge, le volume et la récupération. Un exercice apprécié et bien toléré se garde : essaie d'abord la plage de répétitions, la variante ou le repos.`,
+        ? `Pas de progrès sur ${names}, mais la comparaison est fragile : l'exécution est peu notée ou a changé. Vérifie ça d'abord, et ne change pas l'exercice.`
+        : `Pas de progrès sur ${names} depuis ${PROGRESSION_RULES.stagnationSessions} séances. Avant d'en changer, vérifie l'exécution, l'effort réel (RIR) et la récupération. Un exercice qu'elle aime se garde : joue d'abord sur les répétitions ou le repos.`,
       confidence: "decision",
       action: { type: "link", tab: "programme", label: "Voir le programme" },
     });

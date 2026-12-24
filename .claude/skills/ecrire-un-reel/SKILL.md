@@ -33,7 +33,9 @@ Ce qui a été refusé par Emmanuel : le riz le soir, tenir la salle après janv
 
 1. `npx tsx scripts/check-reel.mts <fichier.json> <stock.json>` ne trouve rien (`[{ "id", "title", "content", "cta", "source": { "lien", "createur", "passages", "fichier" } }]`, où `fichier` est la transcription entière copiée hors du dépôt : chaque passage doit s'y trouver mot pour mot).
 2. Posé à côté de 5 autres du stock, il n'a ni la même ouverture, ni le même plan, ni la même fin. Le plan usé : constat, scène, conseil, « Oui mais », avis, consigne.
-   Son avis (« moi je ») arrive dans les 3 premières phrases. Une seule petite chute de fin de paragraphe par reel. Un seul détail daté ou cité par reel (la copine, mardi, 5 heures).
+   Son avis arrive dans les 3 premières phrases, sans « moi je » 1 fois sur 2. Une seule petite chute de fin de paragraphe par reel. Un seul détail daté ou cité par reel (la copine, mardi, 5 heures).
+   Mesuré sur 485 vraies vidéos, ce qui nous trahit : phrases trop courtes (vise 16 mots en moyenne, colles-en 3 ou 4 avec « parce que », « du coup »), « Si tu » en début de phrase (« Quand tu » passe mieux), « Toi tu », « ce soir », et les phrases de coach qui comprend tout (« on est d'accord », « je vais pas te mentir »). La réponse se garde après 1 ou 2 exemples, sinon elle part dès qu'elle l'a. Le conseil ne commence pas par « Donc ».
+   Un passage qui touche à une maladie se prend sans la maladie, et on ne la remplace pas par un mot plus doux.
 3. L'agent `relecteur-oral` ne dit ni « à reprendre » ni « à jeter ». Au 2e essai raté, ne retouche plus : repars du passage source, ou change de passage.
 4. Un chiffre ou une histoire vraie : `verificateur-de-faits` n'a laissé ni FAUX ni TROP FORT.
 

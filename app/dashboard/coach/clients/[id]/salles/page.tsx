@@ -21,7 +21,7 @@ export default async function ClientGymsPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
-      <BackButton fallbackHref={`/dashboard/coach/clients/${id}/program`} label={t("Programme")} className="ep-back" />
+      <BackButton fallbackHref={`/dashboard/coach/clients/${id}?tab=programme`} label={t("Programme")} className="ep-back" />
       <div className="ep-page-head"><h1 className="ep-page-title">{client.full_name ?? t("Client")}</h1></div>
       <TrainingGymsManager ownerId={id} gyms={gyms} />
     </div>

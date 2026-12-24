@@ -74,7 +74,7 @@ export async function notifyCoachNewPhotoUpdate(
   // Pointait vers la liste générale des clients (fallait retrouver le bon
   // client puis cliquer sur l'onglet Photos soi-même) — direct vers sa page
   // photos maintenant, un tap suffit.
-  const photosUrl = `/dashboard/coach/clients/${clientId}/photos`;
+  const photosUrl = `/dashboard/coach/clients/${clientId}?tab=photos`;
   await notifyCoach(clientId, {
     type: "coach_photo",
     title: "Nouvelle photo update",

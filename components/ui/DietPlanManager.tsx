@@ -1117,11 +1117,11 @@ export function PlanBuilder({
           </p>
           <ul className="space-y-1.5">
             {[
-              "Cuire les féculents et les protéines en grande quantité 1 à 2 fois par semaine plutôt qu'à chaque repas, la plupart se conservent 3 à 4 jours au frigo dans une boîte hermétique.",
+              "Cuire les glucides et les protéines en grande quantité 1 à 2 fois par semaine plutôt qu'à chaque repas, la plupart se conservent 3 à 4 jours au frigo dans une boîte hermétique.",
               "Portionner tout de suite après cuisson (dans les contenants du repas) : ce qui est déjà pesé et rangé se mange, ce qui reste dans une grande casserole se perd.",
               "Congeler ce qui ne sera pas mangé sous 3-4 jours (viande cuite, poisson, plats en sauce) plutôt que de le jeter. Décongeler au frigo la veille, jamais à température ambiante.",
               "Légumes et crudités se préparent la veille pour le lendemain, pas plusieurs jours à l'avance (perte de vitamines et de texture).",
-              "Un jour de préparation type : féculent + protéine de la semaine cuits ensemble, légumes lavés/coupés pour 2-3 jours, sauces/assaisonnements préparés à part pour varier le goût sans recuisiner.",
+              "Un jour de préparation type : glucides + protéine de la semaine cuits ensemble, légumes lavés/coupés pour 2-3 jours, sauces/assaisonnements préparés à part pour varier le goût sans recuisiner.",
             ].map((tip) => (
               <li key={tip} className="text-[11px] text-(--ep-muted) leading-relaxed flex gap-2">
                 <span className="text-(--ep-accent) flex-shrink-0">•</span>

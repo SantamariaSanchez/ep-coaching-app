@@ -1,4 +1,3 @@
-import CoachReplyMedia from "@/components/ui/CoachReplyMedia";
 import { getT } from "@/lib/i18n-server";
 export const dynamic = "force-dynamic";
 
@@ -12,7 +11,7 @@ import {
   type CheckIn,
 } from "@/utils/checkins";
 import { getClientDailyLogs, computeWeeklyAverages } from "@/utils/daily-logs";
-import { safeExternalUrl } from "@/lib/sanitize";
+import { CheckinAnswers, CheckinReply } from "@/components/checkin/CheckinAnswers";
 import CheckinForm from "@/components/ui/CheckinForm";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
 import { WeekFigures } from "@/components/ui/WeeklyReview";
@@ -24,93 +23,6 @@ import { CalendarDays, Check, ChevronDown } from "lucide-react";
 import Link from "next/link";
 
 const DAY_NAMES = ["", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
-
-const ANSWERS: { key: keyof CheckIn; label: string }[] = [
-  { key: "attitude_explanation", label: "Pourquoi cette attitude" },
-  { key: "biggest_win", label: "Victoire n°1" },
-  { key: "biggest_win_2", label: "Victoire n°2" },
-  { key: "biggest_win_3", label: "Victoire n°3" },
-  { key: "training_review", label: "Entraînement" },
-  { key: "work_impact", label: "Événements personnels" },
-  { key: "improvement_reflection", label: "À améliorer" },
-  { key: "entourage_support", label: "Entourage" },
-  { key: "upcoming_obstacles", label: "Prévu la semaine prochaine" },
-  { key: "plan_adherence_feedback", label: "Ressenti sur le plan" },
-  // Anciennes questions retirées du formulaire, gardées à l'affichage pour
-  // les check-ins envoyés avant la refonte.
-  { key: "physique_feeling", label: "Physique" },
-  { key: "energy_mood", label: "Énergie, humeur, stress" },
-  { key: "nutrition_review", label: "Nutrition" },
-  { key: "digestion_review", label: "Digestion" },
-  { key: "sleep_review", label: "Sommeil" },
-  { key: "coach_questions", label: "Questions" },
-  { key: "additional_notes", label: "Notes" },
-];
-
-type T = Awaited<ReturnType<typeof getT>>;
-
-const kg = (n: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
-
-/** Ce que la cliente a envoyé : chiffres, réponses, médias. */
-function Answers({ checkin, t }: { checkin: CheckIn; t: T }) {
-  const figures = [
-    checkin.weight != null && { v: `${kg(checkin.weight)} kg`, l: t("Poids") },
-    checkin.weight_avg != null && { v: `${kg(checkin.weight_avg)} kg`, l: t("Moyenne") },
-    checkin.attitude_rating != null && { v: `${checkin.attitude_rating}/10`, l: t("Attitude") },
-  ].filter((f): f is { v: string; l: string } => !!f);
-  const links = [
-    ...(checkin.video_url ? [{ href: checkin.video_url, label: t("Vidéo") }] : []),
-    ...(checkin.photo_drive_link ? [{ href: checkin.photo_drive_link, label: t("Photos") }] : []),
-    ...(checkin.video_drive_link ? [{ href: checkin.video_drive_link, label: t("Vidéo") }] : []),
-  ];
-  return (
-    <>
-      {figures.length > 0 && (
-        <div className="ep-figures">
-          {figures.map((f) => <div key={f.l}><strong>{f.v}</strong><span>{f.l}</span></div>)}
-        </div>
-      )}
-      <dl className="ep-answers">
-        {ANSWERS.map(({ key, label }) => {
-          const a = checkin[key];
-          return typeof a === "string" && a ? <div key={key}><dt>{t(label)}</dt><dd>{a}</dd></div> : null;
-        })}
-      </dl>
-      {checkin.photo_urls.length > 0 && (
-        <div className="ep-photo-grid">
-          {checkin.photo_urls.map((url, i) => (
-            <a key={i} href={safeExternalUrl(url) ?? "#"} target="_blank" rel="noopener noreferrer" className="ep-photo">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt={`${t("Photo du bilan")} ${i + 1}`} />
-            </a>
-          ))}
-        </div>
-      )}
-      {links.length > 0 && (
-        <div style={{ display: "flex", gap: 8 }}>
-          {links.map((l, i) => <a key={i} href={safeExternalUrl(l.href) ?? "#"} target="_blank" rel="noopener noreferrer" className="ep-pill-btn">{l.label}</a>)}
-        </div>
-      )}
-    </>
-  );
-}
-
-/** Retour du coach. coach_notes / coach_rating est le chemin actuel ; bilan_*
- *  ne reste que pour les retours envoyés avant ce changement. */
-function CoachReply({ checkin, t }: { checkin: CheckIn; t: T }) {
-  const text = checkin.coach_notes ?? checkin.bilan_text;
-  const rating = checkin.coach_rating ?? checkin.bilan_rating;
-  return (
-    <div className="ep-reply">
-      <div className="ep-sec-head" style={{ padding: 0 }}>
-        <h2>{t("Le retour de ton coach")}</h2>
-        {rating != null && <span style={{ color: "var(--ep-strong)", fontWeight: 650 }}>{rating}/10</span>}
-      </div>
-      {text && <p>{text}</p>}
-      <CoachReplyMedia audioUrl={checkin.coach_audio_url} videoUrl={checkin.coach_video_url} videoLink={checkin.coach_video_link} />
-    </div>
-  );
-}
 
 const replied = (c: CheckIn) => c.coach_replied_at != null || c.bilan_sent_at != null;
 
@@ -145,6 +57,8 @@ export default async function CheckinPage() {
   // serveur, donc la veille entre minuit et 2h (heure de Paris).
   const isCheckinDay = nowInParis().isoDow === checkinDay;
 
+  const replyTitle = <div className="ep-sec-head" style={{ padding: 0, margin: 0 }}><h2>{t("Le retour de ton coach")}</h2></div>;
+
   // Revue de la semaine affichée au-dessus du formulaire, le jour du
   // check-in seulement : le membre a ses chiffres sous les yeux au moment
   // de répondre, au lieu de devoir les retrouver de mémoire. Le lundi,
@@ -166,7 +80,7 @@ export default async function CheckinPage() {
       {existing ? (
         <>
           {replied(existing) ? (
-            <div className="ep-tile"><CoachReply checkin={existing} t={t} /></div>
+            <div className="ep-tile"><CheckinReply checkin={existing} title={replyTitle} /></div>
           ) : (
             <div className="ep-tile ep-tile-row">
               <span className="ep-tile-icon" data-ok="true"><Check size={20} strokeWidth={3} aria-hidden /></span>
@@ -181,7 +95,7 @@ export default async function CheckinPage() {
               <h2>{t("Tes réponses")}</h2>
               <span>{new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(existing.created_at))}</span>
             </div>
-            <div className="ep-tile" style={{ gap: 20 }}><Answers checkin={existing} t={t} /></div>
+            <div className="ep-tile" style={{ gap: 20 }}><CheckinAnswers checkin={existing} /></div>
           </section>
         </>
       ) : (
@@ -208,8 +122,8 @@ export default async function CheckinPage() {
                   <ChevronDown size={18} className="ep-tile-chev" aria-hidden />
                 </summary>
                 <div style={{ display: "flex", flexDirection: "column", gap: 20, padding: "4px 18px 20px" }}>
-                  {replied(c) && <CoachReply checkin={c} t={t} />}
-                  <Answers checkin={c} t={t} />
+                  {replied(c) && <CheckinReply checkin={c} title={replyTitle} />}
+                  <CheckinAnswers checkin={c} />
                 </div>
               </details>
             ))}

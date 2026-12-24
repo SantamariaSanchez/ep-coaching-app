@@ -214,7 +214,7 @@ export async function upsertDailyLog(
         type: "new_daily_log",
         title: `✅ ${clientName} a fait son bilan`,
         body: `Bilan du jour rempli (${log_date.split("-").reverse().join("/")}).`,
-        url: `/dashboard/coach/clients/${clientId}/bilan`,
+        url: `/dashboard/coach/clients/${clientId}?tab=bilans`,
         senderId: clientId,
       }).catch(() => {});
     });

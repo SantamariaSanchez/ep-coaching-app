@@ -305,10 +305,10 @@ export async function computeCalibrationSignals(
   if (windowDays < MIN_SIGNAL_DAYS) {
     const detail = `Calibrage commencé il y a ${windowDays} jour${windowDays !== 1 ? "s" : ""}, pas encore assez de recul.`;
     return [
-      { id: "sessions", label: "Séances loguées", ok: null, detail },
-      { id: "nutrition", label: "Nutrition loguée", ok: null, detail },
-      { id: "bilan", label: "Bilan quotidien rempli", ok: null, detail },
-      { id: "checkin", label: "Check-in hebdo soumis", ok: null, detail },
+      { id: "sessions", label: "Séances", ok: null, detail },
+      { id: "nutrition", label: "Repas notés", ok: null, detail },
+      { id: "bilan", label: "Bilan du jour", ok: null, detail },
+      { id: "checkin", label: "Check-in", ok: null, detail },
     ];
   }
 
@@ -332,16 +332,16 @@ export async function computeCalibrationSignals(
     const completed = sessions?.length ?? 0;
     signals.push({
       id: "sessions",
-      label: "Séances loguées",
+      label: "Séances",
       ok: completed >= Math.ceil(expected * SESSIONS_OK_RATIO),
-      detail: `${completed} séance${completed !== 1 ? "s" : ""} loguée${completed !== 1 ? "s" : ""} sur ${expected} attendue${expected !== 1 ? "s" : ""} (${windowDays} derniers jours)`,
+      detail: `${completed} sur ${expected}`,
     });
   } else {
     signals.push({
       id: "sessions",
-      label: "Séances loguées",
+      label: "Séances",
       ok: null,
-      detail: "Aucun programme actif avec fréquence renseignée, impossible de comparer.",
+      detail: "Pas encore de programme",
     });
   }
 
@@ -351,18 +351,18 @@ export async function computeCalibrationSignals(
   const nutritionDays = new Set((foodLogs ?? []).map((l: { logged_at: string }) => l.logged_at.split("T")[0])).size;
   signals.push({
     id: "nutrition",
-    label: "Nutrition loguée",
+    label: "Repas notés",
     ok: nutritionDays / windowDays >= LOGGING_OK_RATIO,
-    detail: `${nutritionDays} jour${nutritionDays !== 1 ? "s" : ""} avec nutrition loguée sur ${windowDays}`,
+    detail: `${nutritionDays} jours sur ${windowDays}`,
   });
 
   // ── Bilan quotidien ──
   const bilanDays = new Set((dailyLogs ?? []).map((l: { log_date: string }) => l.log_date)).size;
   signals.push({
     id: "bilan",
-    label: "Bilan quotidien rempli",
+    label: "Bilan du jour",
     ok: bilanDays / windowDays >= LOGGING_OK_RATIO,
-    detail: `${bilanDays} jour${bilanDays !== 1 ? "s" : ""} de bilan rempli sur ${windowDays}`,
+    detail: `${bilanDays} jours sur ${windowDays}`,
   });
 
   // ── Check-in hebdo ──
@@ -370,9 +370,9 @@ export async function computeCalibrationSignals(
   const submittedCheckins = checkins?.length ?? 0;
   signals.push({
     id: "checkin",
-    label: "Check-in hebdo soumis",
+    label: "Check-in",
     ok: submittedCheckins >= expectedCheckins,
-    detail: `${submittedCheckins} check-in${submittedCheckins !== 1 ? "s" : ""} soumis sur ${expectedCheckins} attendu${expectedCheckins !== 1 ? "s" : ""}`,
+    detail: `${submittedCheckins} sur ${expectedCheckins}`,
   });
 
   return signals;

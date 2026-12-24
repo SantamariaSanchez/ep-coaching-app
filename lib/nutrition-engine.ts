@@ -186,7 +186,7 @@ export const FAMILY_LABELS: Record<Family, string> = {
   proteine: "Viandes, poissons, œufs",
   poudre: "Protéines en poudre",
   laitier: "Laitiers",
-  feculent: "Féculents",
+  feculent: "Glucides",
   legumineuse: "Légumineuses",
   legume: "Légumes",
   fruit: "Fruits",

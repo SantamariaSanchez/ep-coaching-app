@@ -10,7 +10,7 @@ export type FoodGroupKey = "proteine" | "glucide" | "legume" | "matiere_grasse";
 
 export const FOOD_GROUP_LABELS: Record<FoodGroupKey, string> = {
   proteine: "Protéine",
-  glucide: "Glucide / féculent",
+  glucide: "Glucides",
   legume: "Légume",
   matiere_grasse: "Matière grasse",
 };
@@ -255,7 +255,7 @@ const PHASE_TIPS: Record<Phase, string[]> = {
     "Astuce : bois un grand verre d'eau avant de manger, la faim et la soif se confondent souvent.",
     "Astuce : privilégie les aliments riches en fibres dans ce repas pour prolonger la satiété.",
     "Astuce : mange lentement, la sensation de satiété met 15-20 min à arriver au cerveau.",
-    "Astuce : si le repas semble léger, double la portion de légumes plutôt que le féculent.",
+    "Astuce : si le repas semble léger, double la portion de légumes plutôt que les glucides.",
   ],
   maintenance: [
     "Astuce : ajuste les portions à ±20g selon ton appétit du jour, l'équilibre global reste le même.",

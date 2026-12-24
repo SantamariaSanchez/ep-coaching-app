@@ -4,10 +4,9 @@ import { getAccessoriesByExerciseName } from "@/utils/exercise-library";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { getUser, getProfile, getClientById } from "@/utils/auth";
-import { getTotalPoints } from "@/lib/gamification";
 import { getActiveProgram } from "@/utils/programs";
 import { getClientCorrections } from "@/utils/corrections";
-import { getRecentWorkoutLogs } from "@/utils/workout-logs";
+import { getTrainingGyms } from "@/utils/training-gyms";
 import { getAllClientSessions, getClientPersonalRecords, getSessionsThisWeekCount } from "@/utils/sessions";
 import { getClientTasks } from "@/utils/tasks";
 import { getClientCheckins } from "@/utils/checkins";
@@ -47,30 +46,12 @@ import { todayInParis as engagementTodayInParis } from "@/lib/dates";
 import { getClientCoachingPhase, computeCalibrationSignals, generateCoachingPhaseSuggestions } from "@/lib/coaching-phase";
 import ClientProfileTabs from "@/components/ui/ClientProfileTabs";
 import ClientSetupCard from "@/components/coach/ClientSetupCard";
-import ClientTrackingCard from "@/components/coach/ClientTrackingCard";
-import ClientEmailHistory from "@/components/coach/ClientEmailHistory";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
-import { describeTracking } from "@/lib/tracking-profile";
 import { loadPerformance } from "@/lib/performance-server";
 import { getMemberPreferences } from "@/utils/member-preferences";
 import { levelFromExperience } from "@/lib/plan-generator";
-import { Eye, FileText, LayoutTemplate } from "lucide-react";
+import { Eye, MessageCircle, NotebookPen } from "lucide-react";
 import BackButton from "@/components/ui/BackButton";
-
-const STATUS_BADGE = {
-  active: {
-    label: "Actif",
-    className: "bg-green-500/15 text-green-400 border border-green-500/25",
-  },
-  paused: {
-    label: "Pause",
-    className: "bg-amber-500/15 text-amber-400 border border-amber-500/25",
-  },
-  ended: {
-    label: "Terminé",
-    className: "bg-(--ep-ink)/10 text-(--ep-muted) border border-(--ep-ink)/10",
-  },
-};
 
 export default async function ClientDetailPage({
   params,
@@ -94,9 +75,8 @@ export default async function ClientDetailPage({
   const thirtyDaysAgoStr = thirtyDaysAgo.toISOString().split("T")[0];
 
   const [
-    points,
     program,
-    workoutLogs,
+    gyms,
     sessionsThisWeek,
     logbookSessions,
     personalRecords,
@@ -134,9 +114,8 @@ export default async function ClientDetailPage({
     memberPreferences,
     trackingProfile,
   ] = await Promise.all([
-    getTotalPoints(id),
     getActiveProgram(id),
-    getRecentWorkoutLogs(id),
+    getTrainingGyms(id),
     getSessionsThisWeekCount(id),
     getAllClientSessions(id, 10),
     getClientPersonalRecords(id),
@@ -202,93 +181,43 @@ export default async function ClientDetailPage({
 
   const bilanWeeks = groupLogsByWeek(dailyLogs);
 
-  const badge = STATUS_BADGE[client.status ?? "active"];
-
   return (
-    <div className="px-6 py-8 ep-page-wide page-transition">
+    <div className="page-transition ep-page-medium ep-client-page" style={{ padding: "16px 16px 96px" }}>
       {/* Venant de la liste : vrai retour (filtre, tri, recherche et position
           gardés). Sinon (accueil, notification...) : la liste complète. */}
-      <BackButton
-        fallbackHref="/dashboard/coach/clients"
-        expect="/dashboard/coach/clients"
-        label={t("Tous les clients")}
-      />
+      <BackButton fallbackHref="/dashboard/coach/clients" expect="/dashboard/coach/clients" label={t("Clientes")} />
 
-      <div className="flex items-center gap-3 mb-8 flex-wrap">
-        <div>
-          <h1 className="ep-page-title">
-            {client.full_name ?? t("Client")}
-          </h1>
-        </div>
-        <span
-          className={`text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full ${badge.className}`}
-        >
-          {badge.label}
-        </span>
-        {/* La bibliothèque de modèles reste à un clic pendant qu'on travaille
-            sur un client : les modèles sont aussi proposés en point de départ
-            directement dans l'éditeur de programme et de diète de sa fiche. */}
-        {/* « Voir comme mon client » (demande d'une coach, 2026-10-20) : aperçu
-            en lecture seule de l'appli telle que le client la voit (ses
-            onglets, son accueil, son programme, sa diète, son agenda). */}
-        <Link
-          href={`/dashboard/coach/clients/${id}/apercu`}
-          className="ml-auto inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:bg-(--ep-accent)/10 transition-colors border border-(--ep-accent)/40 rounded-lg px-3 py-2"
-        >
-          <Eye size={12} />
-          {t("Voir comme mon client")}
-        </Link>
-        <Link
-          href="/dashboard/coach/programmation"
-          className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2"
-        >
-          <LayoutTemplate size={12} />
-          {t("Modèles")}
-        </Link>
-        <Link
-          href={`/dashboard/coach/clients/${id}/notes`}
-          className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2"
-        >
-          <FileText size={12} />
-          {t("Mes notes")}
-        </Link>
-      </div>
-
-      {(client.subscription_status === "active" || !profile?.is_platform_owner) && (
-        <ClientSetupCard
-          clientId={id}
-          firstName={(client.full_name ?? t("Client")).split(" ")[0]}
-          hasIntake={!!intake}
-          hasProgram={!!program}
-          hasDiet={!!activePlan}
-          hasRoadmap={!!roadmapRow.data}
-          checkinDay={(client.checkin_day as number | null) ?? null}
-        />
-      )}
-
-      <ClientTrackingCard
-        clientId={id}
-        level={trackingProfile.level}
-        autoLevel={trackingProfile.autoLevel}
-        source={trackingProfile.source}
-        reasons={trackingProfile.reasons}
-        safeguards={trackingProfile.safeguards}
-        summary={describeTracking(trackingProfile)}
-        suggestion={trackingProfile.suggestion}
-      />
-
-      <ClientEmailHistory clientId={id} />
+      <header className="ep-client-head">
+        <h1 className="ep-page-title">
+          {client.full_name ?? t("Cliente")}
+          {(client.status === "paused" || client.status === "ended" || client.goal) && <small className="ep-clamp-2">{client.status === "paused" ? t("En pause") : client.status === "ended" ? t("Terminé") : client.goal}</small>}
+        </h1>
+        <Link href={`/dashboard/coach/messages/${id}`} className="ep-round-btn" aria-label={t("Lui écrire")} title={t("Lui écrire")}><MessageCircle size={20} strokeWidth={1.8} aria-hidden /></Link>
+        <Link href={`/dashboard/coach/clients/${id}/notes`} className="ep-round-btn" aria-label={t("Mes notes")} title={t("Mes notes")}><NotebookPen size={20} strokeWidth={1.8} aria-hidden /></Link>
+        {/* L'appli telle qu'elle la voit, en lecture seule. */}
+        <Link href={`/dashboard/coach/clients/${id}/apercu`} className="ep-round-btn" aria-label={t("Voir comme elle")} title={t("Voir comme elle")}><Eye size={20} strokeWidth={1.8} aria-hidden /></Link>
+      </header>
 
       <ClientProfileTabs
         performance={performance}
+        setup={(client.subscription_status === "active" || !profile?.is_platform_owner) && (
+          <ClientSetupCard
+            clientId={id}
+            hasIntake={!!intake}
+            hasProgram={!!program}
+            hasDiet={!!activePlan}
+            hasRoadmap={!!roadmapRow.data}
+            checkinDay={(client.checkin_day as number | null) ?? null}
+          />
+        )}
+        tracking={{ level: trackingProfile.level, source: trackingProfile.source, suggestion: trackingProfile.suggestion }}
         initialTab={initialTab}
         client={client}
         latestWeight={latestWeight}
         measurements={measurements}
         recentDailyLogs={dailyLogs}
-        points={points}
         program={program}
-        workoutLogs={workoutLogs}
+        gyms={gyms}
         sessionsThisWeek={sessionsThisWeek}
         accessoriesByName={accessoriesByName}
         logbookSessions={logbookSessions}
