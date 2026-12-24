@@ -36,7 +36,7 @@ export const SETTING_STEPS: SettingStep[] = [
     messages: [
       "Tu veux un coup de main ?",
       "Si je résume : tu veux [objectif], tu t'entraînes déjà un peu, et ce qui coince c'est surtout [blocage]. C'est ça ?",
-      "Ça se règle, mais pas en deux messages. Le plus simple, c'est qu'on en parle au téléphone. On regarde où t'en es et par quoi commencer. Ça te dit ?",
+      "Ça se règle, mais pas en 2 messages. Le plus simple, c'est qu'on en parle au téléphone. On regarde où t'en es et par quoi commencer. Ça te dit ?",
     ],
   },
   {

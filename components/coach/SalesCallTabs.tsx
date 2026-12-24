@@ -1,44 +1,46 @@
 "use client";
 
 import { useState } from "react";
-import { MessageCircle, Phone, Quote } from "lucide-react";
+import { Compass, HeartHandshake, MessageCircle, Phone, Signature } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import type { SalesCall } from "@/lib/sales-calls";
-import { SALES_CALL_LIBRARY } from "@/lib/sales-call-library";
-import CopyLine from "@/components/ui/CopyLine";
+import { CALL_SCRIPTS, callScript, type CallScriptId } from "@/lib/call-scripts";
+import CallScript from "@/components/coach/CallScript";
 import SalesCallsTable from "@/components/coach/SalesCallsTable";
 import SettingBoard, { type SettingLead } from "@/components/coach/SettingBoard";
 
-// Vendre en trois temps : écrire (Setting), appeler (Appels), conclure
-// (Closing). Une icône chacun, dans l'ordre où ça se passe.
-const TABS = [["setting", "Setting", MessageCircle], ["appels", "Appels", Phone], ["closing", "Closing", Quote]] as const;
-type Tab = (typeof TABS)[number][0];
-const CLOSING = SALES_CALL_LIBRARY.filter((c) => !c.id.startsWith("dm"));
-const short = (label: string) => label.replace(/\s*\(.*\)$/, "");
+// Du premier message à l'appel d'onboarding, dans l'ordre où ça se passe. Une
+// couleur par appel, la même pour ses questions et pour ceux déjà passés.
+type Tab = "setting" | CallScriptId;
+const ICONS = { setting: MessageCircle, decouverte: Phone, audit: Compass, vente: Signature, kickoff: HeartHandshake } as const;
+const HUES = { setting: "prot", decouverte: "sommeil", audit: "seance", vente: "pas", kickoff: "lip" } as const;
+const TABS: { id: Tab; label: string }[] = [{ id: "setting", label: "Setting" }, ...CALL_SCRIPTS.map((s) => ({ id: s.id, label: s.label }))];
 
-export default function SalesCallTabs({ calls, leads }: { calls: SalesCall[]; leads: SettingLead[] }) {
+export default function SalesCallTabs({ calls, leads, scriptsOnly = false }: {
+  calls: SalesCall[];
+  leads: SettingLead[];
+  /** Équipe : les scripts, sans la liste des appels. */
+  scriptsOnly?: boolean;
+}) {
   const t = useT();
-  const [tab, setTab] = useState<Tab>(leads.length > 0 ? "setting" : "appels");
-  const [cat, setCat] = useState(CLOSING[0]?.id);
-  const current = CLOSING.find((c) => c.id === cat) ?? CLOSING[0];
+  const [tab, setTab] = useState<Tab>(leads.length > 0 ? "setting" : "decouverte");
+  const script = tab === "setting" ? undefined : callScript(tab);
 
   return (
-    <>
-      <div className="ep-seg" role="tablist">
-        {TABS.map(([id, label, Icon]) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} aria-label={t(label)} title={t(label)} onClick={() => setTab(id)}><Icon size={20} aria-hidden /></button>
-        ))}
+    <div className="ep-calls" data-hue={HUES[tab]}>
+      <div className="ep-calls-tabs" role="tablist">
+        {TABS.map(({ id, label }) => {
+          const Icon = ICONS[id];
+          return <button key={id} type="button" role="tab" aria-selected={tab === id} data-hue={HUES[id]} onClick={() => setTab(id)}><i><Icon size={23} strokeWidth={1.7} aria-hidden /></i>{t(label)}</button>;
+        })}
       </div>
       <div hidden={tab !== "setting"}><SettingBoard leads={leads} /></div>
-      <div hidden={tab !== "appels"}><SalesCallsTable calls={calls} /></div>
-      {tab === "closing" && (
-        <div className="ep-stack">
-          <div className="ep-chips">
-            {CLOSING.map((c) => <button key={c.id} type="button" className="ep-chip" aria-pressed={c.id === current.id} onClick={() => setCat(c.id)}>{t(short(c.label))}</button>)}
-          </div>
-          <div className="ep-copylines">{current.questions.map((q) => <CopyLine key={q.text} text={q.text} note={q.note} />)}</div>
-        </div>
+      {script && (
+        <>
+          <CallScript key={script.id} script={script} />
+          {!scriptsOnly && <SalesCallsTable key={`appels-${script.id}`} kind={script.id} calls={calls.filter((c) => c.call_kind === script.id || (script.id === "kickoff" && c.call_kind === "suivi"))} />}
+        </>
       )}
-    </>
+    </div>
   );
 }

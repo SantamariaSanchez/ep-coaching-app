@@ -3,7 +3,7 @@
 //   2. PRIORITY_QUESTIONS : au choix, pour aller plus loin (muscles, douleurs, jours).
 //   3. COACHING_QUESTIONS : les personnes coachées. Long, mais tout sert au programme,
 //      à la diète ou au suivi. Se termine par l'appel d'onboarding, qui garde les
-//      questions ouvertes (lib/sales-call-library.ts) : jamais deux fois la même chose.
+//      questions ouvertes (lib/call-scripts.ts) : jamais deux fois la même chose.
 // Fichier pur, testé dans lib/__tests__/onboarding-questions.test.ts.
 import type { PicName } from "@/lib/pics";
 import { EATING_RELATION_OPTIONS, EATING_RELATION_QUESTION } from "@/lib/eating-safety";

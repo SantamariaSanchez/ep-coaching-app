@@ -7,7 +7,6 @@ import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import Select from "@/components/ui/Select";
 import DateField from "@/components/ui/DateField";
 import Figures from "@/components/ui/Figures";
-import Pic from "@/components/ui/Pic";
 import Sheet from "@/components/ui/Sheet";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useConfirm, useToast } from "@/components/ui/ConfirmDialogProvider";
@@ -91,7 +90,7 @@ function CallSheet({ call, onPatch, onDelete, onClose }: { call: SalesCall; onPa
   );
 }
 
-export default function SalesCallsTable({ calls }: { calls: SalesCall[] }) {
+export default function SalesCallsTable({ calls, kind }: { calls: SalesCall[]; kind: SalesCallKind }) {
   const t = useT();
   const toast = useToast();
   const confirm = useConfirm();
@@ -120,7 +119,7 @@ export default function SalesCallsTable({ calls }: { calls: SalesCall[] }) {
     e.preventDefault();
     if (!name.trim()) return;
     setBusy(true);
-    const res = await safeAction(() => addSalesCall({ leadName: name, callDate: date }));
+    const res = await safeAction(() => addSalesCall({ leadName: name, callDate: date, kind }));
     setBusy(false);
     if (res.error) { toast(t(res.error), { error: true }); return; }
     setName(""); setDate(today()); setAdding(false);
@@ -153,13 +152,7 @@ export default function SalesCallsTable({ calls }: { calls: SalesCall[] }) {
           { value: eur(list.reduce((s, c) => s + (c.revenue_amount ?? 0), 0)), label: t("encaissé") },
         ]} />
       )}
-      {list.length === 0 ? (
-        <div className="ep-empty">
-          <Pic name="telephone" size={120} />
-          <button type="button" className="ep-btn-primary" onClick={() => setAdding(true)}>{t("Noter un appel")}</button>
-        </div>
-      ) : (
-        <div className="ep-group">
+      <div className="ep-group">
           {list.map((c) => {
             const r = result(c);
             return (
@@ -175,7 +168,6 @@ export default function SalesCallsTable({ calls }: { calls: SalesCall[] }) {
             <span className="ep-group-text"><strong>{t("Noter un appel")}</strong></span>
           </button>
         </div>
-      )}
       {holdMenu}
       {open && <CallSheet key={open.id} call={open} onClose={() => setOpenId(null)} onPatch={(p) => void patch(open.id, p)} onDelete={() => void remove(open)} />}
       {adding && (
