@@ -72,11 +72,11 @@ export default function SleepScheduleCard({
     <div className="ep-card" style={{ padding: "18px 16px", marginBottom: 20 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
         <BedDouble size={14} style={{ color: "var(--ep-accent)" }} strokeWidth={2} />
-        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0, flex: 1 }}>
+        <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0, flex: 1 }}>
           {tr("Routine de sommeil")}
         </p>
         {streak > 0 && (
-          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 700, color: "var(--ep-warn)" }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--ep-warn)" }}>
             <Flame size={13} /> {streak}j
           </span>
         )}
@@ -109,7 +109,7 @@ export default function SleepScheduleCard({
 
       {last7.length > 0 && (targetBedtime || targetWakeTime) && (
         <div>
-          <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ep-muted)", margin: "0 0 8px" }}>
+          <p style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ep-muted)", margin: "0 0 8px" }}>
             {tr("7 derniers jours")}
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>

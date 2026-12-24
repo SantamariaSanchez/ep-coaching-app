@@ -161,7 +161,7 @@ function VoicePlayer({
             {playing ? `${elapsed}s` : duration > 0 ? `${duration}s` : tr("vocal")}
           </span>
           {hoursLeft !== null && hoursLeft < 24 && (
-            <span className="text-[11px] font-bold text-amber-400 flex items-center gap-0.5">
+            <span className="text-[11px] font-semibold text-amber-400 flex items-center gap-0.5">
               <Clock size={8} />
               {hoursLeft}h
             </span>
@@ -253,7 +253,7 @@ function VoiceRecorderButton({
       {recording ? (
         <div className="flex items-center gap-1">
           <MicOff size={14} className="text-(--ep-strong)" />
-          <span className="text-[11px] font-black text-(--ep-strong)">{elapsed}s</span>
+          <span className="text-[11px] font-semibold text-(--ep-strong)">{elapsed}s</span>
         </div>
       ) : (
         <Mic size={16} />
@@ -289,7 +289,7 @@ function MessageBubble({
       <div className={`max-w-[75%] ${isOwn ? "" : "flex flex-col items-start"}`}>
         {fromFounder && (
           <span
-            className="inline-flex items-center rounded-full font-bold uppercase tracking-wide mb-1 text-[11px] px-1.5 py-0.5"
+            className="inline-flex items-center rounded-full font-semibold uppercase tracking-wide mb-1 text-[11px] px-1.5 py-0.5"
             style={{ background: "rgba(var(--ep-accent-rgb),0.12)", border: "1px solid rgba(var(--ep-accent-rgb),0.35)", color: "var(--ep-accent)" }}
           >
             {tr("Santamaria · Fondateur")}
@@ -835,7 +835,7 @@ export default function ConversationView({
             </p>
             <button
               onClick={() => { setLoaded(false); setLoadError(false); setReloadKey((k) => k + 1); }}
-              className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg border border-(--ep-line)/40 text-(--ep-ink)/70 hover:text-(--ep-strong) hover:border-(--ep-accent)/60 transition-colors"
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-lg border border-(--ep-line)/40 text-(--ep-ink)/70 hover:text-(--ep-strong) hover:border-(--ep-accent)/60 transition-colors"
             >
               <RotateCw size={12} />{" "}{tr("Réessayer")}
             </button>
@@ -852,7 +852,7 @@ export default function ConversationView({
             </p>
             <button
               onClick={() => { setLoadError(false); setReloadKey((k) => k + 1); }}
-              className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-(--ep-ink)/60 hover:text-(--ep-strong) transition-colors"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-(--ep-ink)/60 hover:text-(--ep-strong) transition-colors"
             >
               <RotateCw size={10} />{" "}{tr("Réessayer")}
             </button>

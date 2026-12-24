@@ -98,7 +98,7 @@ export default function IntentLauncher({ intents, focus, hints, count = 6, varia
                 <span style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(var(--ep-ink-rgb),0.06)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                   <Icon size={16} style={{ color: "var(--ep-accent)" }} />
                 </span>
-                <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 700 }}>{t(i.label)}</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600 }}>{t(i.label)}</span>
                 <ChevronRight size={15} style={{ color: "var(--ep-muted)" }} />
               </Link>
             );
@@ -125,7 +125,7 @@ export default function IntentLauncher({ intents, focus, hints, count = 6, varia
     <section aria-label={t("Je veux")} style={{ marginBottom: 18 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
         <p className="ep-label" style={{ margin: 0 }}>{t("Je veux")}</p>
-        <button type="button" onClick={() => setOpen(true)} style={{ display: "inline-flex", alignItems: "center", gap: 5, background: "none", border: "none", color: "var(--ep-muted)", fontSize: 12, fontWeight: 700, cursor: "pointer", padding: "6px 2px", minHeight: 32 }}>
+        <button type="button" onClick={() => setOpen(true)} style={{ display: "inline-flex", alignItems: "center", gap: 5, background: "none", border: "none", color: "var(--ep-muted)", fontSize: 12, fontWeight: 600, cursor: "pointer", padding: "6px 2px", minHeight: 32 }}>
           <LayoutGrid size={13} /> {t("Tout")}
         </button>
       </div>
@@ -156,7 +156,7 @@ export default function IntentLauncher({ intents, focus, hints, count = 6, varia
                       <Icon size={16} style={{ color: "var(--ep-accent)" }} />
                     </span>
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: "block", fontSize: 14, fontWeight: 700 }}>{t(i.label)}</span>
+                      <span style={{ display: "block", fontSize: 14, fontWeight: 600 }}>{t(i.label)}</span>
                       {hints[i.id] && <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{hints[i.id]}</span>}
                     </span>
                     <ChevronRight size={15} style={{ color: "var(--ep-muted)" }} />
@@ -184,7 +184,7 @@ function Tile({ intent, hint, label, onUse }: { intent: LauncherIntent; hint?: s
       <span style={{ width: 30, height: 30, borderRadius: 9, background: "rgba(var(--ep-ink-rgb),0.06)", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <Icon size={15} style={{ color: "var(--ep-accent)" }} />
       </span>
-      <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.25 }}>{label}</span>
+      <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.25 }}>{label}</span>
       {hint && <span style={{ fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.35, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{hint}</span>}
     </Link>
   );

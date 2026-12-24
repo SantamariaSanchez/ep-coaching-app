@@ -36,7 +36,7 @@ export default function MemberPrivacyCard({ initialVisible }: { initialVisible: 
       <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         {t("Confidentialité")}
       </p>
-      <h2 className="text-xl font-black uppercase tracking-tight mb-4">{t("Visibilité")}</h2>
+      <h2 className="text-xl font-semibold uppercase tracking-tight mb-4">{t("Visibilité")}</h2>
       <div className="ep-card" style={{ padding: "16px 20px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           {visible ? (
@@ -45,7 +45,7 @@ export default function MemberPrivacyCard({ initialVisible }: { initialVisible: 
             <EyeOff size={18} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
           )}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-ink)" }}>
               {visible ? t("Visible dans le classement communautaire") : t("Masqué du classement communautaire")}
             </p>
             <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
@@ -77,7 +77,7 @@ export default function MemberPrivacyCard({ initialVisible }: { initialVisible: 
         )}
         <p style={{ margin: "12px 0 0", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.5 }}>
           {t("Uniquement le classement. Tes posts restent signés, ton coach voit ton suivi.")}{" "}
-          <Link href="/dashboard/client/communaute/classement" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>
+          <Link href="/dashboard/client/communaute/classement" style={{ color: "var(--ep-accent)", fontWeight: 600 }}>
             {t("Voir le classement")}
           </Link>
         </p>

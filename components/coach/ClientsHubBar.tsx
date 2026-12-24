@@ -48,7 +48,7 @@ export default function ClientsHubBar({ inviteCode, coachFirstName, unread }: { 
       <Link href="/dashboard/coach/messages" aria-label="Messages" className="ep-round-btn" style={{ position: "relative" }}>
         <MessageCircle size={18} />
         {unread > 0 && (
-          <span style={{ position: "absolute", top: -4, right: -4, minWidth: 18, height: 18, padding: "0 5px", borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span style={{ position: "absolute", top: -4, right: -4, minWidth: 18, height: 18, padding: "0 5px", borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center" }}>
             {unread > 99 ? "99+" : unread}
           </span>
         )}

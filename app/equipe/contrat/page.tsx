@@ -36,7 +36,7 @@ export default async function StaffContractPage({ searchParams }: { searchParams
         <FileSignature size={18} style={{ color: "var(--ep-accent)" }} />
         <p className="ep-label" style={{ margin: 0 }}>{isResign ? t("Contrat mis à jour") : t("Étape 2 sur 2")}</p>
       </div>
-      <h1 style={{ fontSize: 26, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 8px", textTransform: "uppercase", letterSpacing: "-0.02em" }}>
+      <h1 style={{ fontSize: 26, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 8px", textTransform: "uppercase", letterSpacing: "-0.02em" }}>
         {t("Ton contrat de collaboration")}
       </h1>
       <p style={{ fontSize: 13.5, color: "var(--ep-muted)", lineHeight: 1.65, margin: "0 0 20px" }}>

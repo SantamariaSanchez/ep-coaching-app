@@ -42,9 +42,9 @@ export default async function ClientCoachPostsPage() {
           {posts.map((post) => (
             <div key={post.id} className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-5">
               <div className="flex items-start gap-2 mb-1">
-                <p className="text-base font-black text-(--ep-strong) flex-1">{post.title}</p>
+                <p className="text-base font-semibold text-(--ep-strong) flex-1">{post.title}</p>
                 {!viewedIds.has(post.id) && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-accent)/15 border border-(--ep-accent)/40 text-(--ep-accent) flex-shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-accent)/15 border border-(--ep-accent)/40 text-(--ep-accent) flex-shrink-0">
                     <Sparkles size={9} />{" "}{t("Nouveau")}
                   </span>
                 )}

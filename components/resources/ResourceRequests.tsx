@@ -101,7 +101,7 @@ export default function ResourceRequests({
     <div>
       <div className="flex items-center gap-2 mb-3">
         <Lightbulb size={15} className="text-(--ep-accent)" />
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
           {t("Demandes de guides")}
         </p>
       </div>
@@ -125,7 +125,7 @@ export default function ResourceRequests({
             <button
               onClick={handleSubmit}
               disabled={!title.trim() || !content.trim() || posting}
-              className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
             >
               {posting ? (
                 <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -150,17 +150,17 @@ export default function ResourceRequests({
             <div key={r.id} className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-(--ep-strong)">{r.title}</p>
+                  <p className="text-sm font-semibold text-(--ep-strong)">{r.title}</p>
                   <p className="text-[11px] text-(--ep-muted)">
                     {r.author_name} · {timeAgo(r.created_at)}
                   </p>
                 </div>
                 {r.status === "answered" ? (
-                  <span className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/25">
+                  <span className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/25">
                     <CheckCircle2 size={10} />{" "}{t("Répondu")}
                   </span>
                 ) : (
-                  <span className="flex-shrink-0 text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/25">
+                  <span className="flex-shrink-0 text-[11px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/25">
                     {t("En attente")}
                   </span>
                 )}
@@ -169,7 +169,7 @@ export default function ResourceRequests({
 
               {r.coach_response && (
                 <div className="mt-3 pt-3 border-t border-(--ep-line)/15">
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) mb-1">
                     {t("Réponse du coach")}
                   </p>
                   <p className="text-xs text-(--ep-ink)/70 whitespace-pre-wrap">{r.coach_response}</p>
@@ -191,13 +191,13 @@ export default function ResourceRequests({
                         <button
                           onClick={() => handleRespond(r.id)}
                           disabled={!responseText.trim() || savingResponse}
-                          className="text-[11px] font-bold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) px-3 py-1.5 rounded-lg"
+                          className="text-[11px] font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) px-3 py-1.5 rounded-lg"
                         >
                           {t("Répondre")}
                         </button>
                         <button
                           onClick={() => setRespondingId(null)}
-                          className="text-[11px] font-bold text-(--ep-muted)"
+                          className="text-[11px] font-semibold text-(--ep-muted)"
                         >
                           {t("Annuler")}
                         </button>
@@ -206,7 +206,7 @@ export default function ResourceRequests({
                   ) : (
                     <button
                       onClick={() => setRespondingId(r.id)}
-                      className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent)"
+                      className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)"
                     >
                       {t("Répondre à cette demande")}
                     </button>

@@ -57,7 +57,7 @@ export default async function CoachMoiSemainePage({
         </div>
       ) : (
         <div className="ep-card" style={{ padding: "20px 18px" }} role="alert">
-          <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--ep-warn)", display: "flex", alignItems: "center", gap: 8 }}>
+          <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "var(--ep-warn)", display: "flex", alignItems: "center", gap: 8 }}>
             <AlertTriangle size={15} />{" "}{t("Impossible de charger ta semaine")}
           </p>
           <p style={{ margin: "6px 0 0", fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.5 }}>

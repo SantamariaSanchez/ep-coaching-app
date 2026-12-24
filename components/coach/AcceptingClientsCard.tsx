@@ -63,7 +63,7 @@ export default function AcceptingClientsCard({
       <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         {t("Capacité")}
       </p>
-      <h2 className="text-xl font-black uppercase tracking-tight mb-4">{t("Nouveaux clients")}</h2>
+      <h2 className="text-xl font-semibold uppercase tracking-tight mb-4">{t("Nouveaux clients")}</h2>
       <div className="ep-card" style={{ padding: "16px 20px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           {accepting ? (
@@ -72,7 +72,7 @@ export default function AcceptingClientsCard({
             <UserX size={18} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
           )}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-ink)" }}>
               {accepting ? t("Tu acceptes de nouveaux clients") : t("Complet, liste d'attente active")}
             </p>
             <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
@@ -101,7 +101,7 @@ export default function AcceptingClientsCard({
 
         {waitlist.length > 0 && (
           <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid rgba(var(--ep-accent-rgb),0.12)" }}>
-            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 10 }}>
+            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 10 }}>
               {waitlist.length}{" "}{t("en attente")}
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -116,7 +116,7 @@ export default function AcceptingClientsCard({
                     }}
                   >
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)" }}>
+                      <p style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)" }}>
                         {entry.member_name ?? t("Sans nom")}
                       </p>
                       {entry.note && (
@@ -124,7 +124,7 @@ export default function AcceptingClientsCard({
                       )}
                     </div>
                     {contacted ? (
-                      <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 700, color: "var(--ep-ok)", flexShrink: 0 }}>
+                      <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--ep-ok)", flexShrink: 0 }}>
                         <Check size={12} />{" "}{t("Contacté")}
                       </span>
                     ) : (
@@ -133,7 +133,7 @@ export default function AcceptingClientsCard({
                         onClick={() => markContacted(entry.id)}
                         style={{
                           flexShrink: 0, display: "flex", alignItems: "center", gap: 4,
-                          fontSize: 11, fontWeight: 700, color: "var(--ep-muted)",
+                          fontSize: 11, fontWeight: 600, color: "var(--ep-muted)",
                           background: "none", border: "1px solid rgba(var(--ep-ink-rgb),0.2)", borderRadius: 8,
                           padding: "5px 9px", cursor: "pointer",
                         }}

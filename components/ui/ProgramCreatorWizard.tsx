@@ -38,7 +38,7 @@ function OptionGrid<T extends string>({
           <button
             key={opt}
             onClick={() => onSelect(opt)}
-            className={`text-left px-4 py-3.5 rounded-xl border text-sm font-bold transition-all ${
+            className={`text-left px-4 py-3.5 rounded-xl border text-sm font-semibold transition-all ${
               active
                 ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)"
                 : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
@@ -164,7 +164,7 @@ export default function ProgramCreatorWizard({
         >
           {step === "goal" && (
             <div>
-              <h2 className="text-xl font-black text-(--ep-strong) mb-1">{t("Ton objectif principal ?")}</h2>
+              <h2 className="text-xl font-semibold text-(--ep-strong) mb-1">{t("Ton objectif principal ?")}</h2>
               <p className="text-xs text-(--ep-muted) mb-5">{t("On calibre séries, reps et repos en fonction.")}</p>
               <OptionGrid options={Object.keys(GOAL_LABELS) as Goal[]} labels={GOAL_LABELS} value={goal} onSelect={setGoal} />
             </div>
@@ -172,7 +172,7 @@ export default function ProgramCreatorWizard({
 
           {step === "level" && (
             <div>
-              <h2 className="text-xl font-black text-(--ep-strong) mb-1">{t("Ton niveau ?")}</h2>
+              <h2 className="text-xl font-semibold text-(--ep-strong) mb-1">{t("Ton niveau ?")}</h2>
               <p className="text-xs text-(--ep-muted) mb-5">{t("Pour choisir des exercices adaptés à ta maîtrise technique.")}</p>
               <OptionGrid options={Object.keys(LEVEL_LABELS) as Level[]} labels={LEVEL_LABELS} value={level} onSelect={setLevel} cols={1} />
             </div>
@@ -180,14 +180,14 @@ export default function ProgramCreatorWizard({
 
           {step === "days" && (
             <div>
-              <h2 className="text-xl font-black text-(--ep-strong) mb-1">{t("Combien de jours par semaine ?")}</h2>
+              <h2 className="text-xl font-semibold text-(--ep-strong) mb-1">{t("Combien de jours par semaine ?")}</h2>
               <p className="text-xs text-(--ep-muted) mb-5">{t("On choisit le split (full body, haut/bas, push/pull/legs...) en fonction.")}</p>
               <div className="grid grid-cols-5 gap-2">
                 {DAYS_OPTIONS.map((d) => (
                   <button
                     key={d}
                     onClick={() => setDaysPerWeek(d)}
-                    className={`py-3.5 rounded-xl border text-sm font-black transition-all ${
+                    className={`py-3.5 rounded-xl border text-sm font-semibold transition-all ${
                       daysPerWeek === d
                         ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)"
                         : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
@@ -202,7 +202,7 @@ export default function ProgramCreatorWizard({
 
           {step === "equipment" && (
             <div>
-              <h2 className="text-xl font-black text-(--ep-strong) mb-1">{t("Quel matériel as-tu ?")}</h2>
+              <h2 className="text-xl font-semibold text-(--ep-strong) mb-1">{t("Quel matériel as-tu ?")}</h2>
               <p className="text-xs text-(--ep-muted) mb-5">{t("On ne te proposera que des exercices réalisables.")}</p>
               <OptionGrid options={Object.keys(EQUIPMENT_PREF_LABELS) as EquipmentPref[]} labels={EQUIPMENT_PREF_LABELS} value={equipment} onSelect={setEquipment} cols={1} />
             </div>
@@ -210,7 +210,7 @@ export default function ProgramCreatorWizard({
 
           {step === "length" && (
             <div>
-              <h2 className="text-xl font-black text-(--ep-strong) mb-1">{t("Durée de séance visée ?")}</h2>
+              <h2 className="text-xl font-semibold text-(--ep-strong) mb-1">{t("Durée de séance visée ?")}</h2>
               <p className="text-xs text-(--ep-muted) mb-5">{t("Détermine le nombre d'exercices par séance.")}</p>
               <OptionGrid options={Object.keys(SESSION_LENGTH_LABELS) as SessionLength[]} labels={SESSION_LENGTH_LABELS} value={sessionLength} onSelect={setSessionLength} cols={1} />
             </div>
@@ -218,7 +218,7 @@ export default function ProgramCreatorWizard({
 
           {step === "priority" && (
             <div>
-              <h2 className="text-xl font-black text-(--ep-strong) mb-1">
+              <h2 className="text-xl font-semibold text-(--ep-strong) mb-1">
                 {t("Des zones à prioriser ?")}{" "}<span className="text-(--ep-muted) font-normal text-sm">{t("(optionnel, max 3)")}</span>
               </h2>
               <p className="text-xs text-(--ep-muted) mb-5">{t("Elles recevront un exercice de plus à chaque séance où elles apparaissent.")}</p>
@@ -229,7 +229,7 @@ export default function ProgramCreatorWizard({
                     <button
                       key={g}
                       onClick={() => togglePriority(g)}
-                      className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-colors ${
+                      className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors ${
                         active
                           ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
                           : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
@@ -251,11 +251,11 @@ export default function ProgramCreatorWizard({
                 <div>
                   <div className="flex items-center gap-2 mb-4">
                     <Sparkles size={16} className="text-(--ep-accent)" />
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent)">
+                    <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)">
                       {t("Ton programme sur mesure")}
                     </p>
                   </div>
-                  <h2 className="text-2xl font-black text-(--ep-strong) mb-1">{result.name}</h2>
+                  <h2 className="text-2xl font-semibold text-(--ep-strong) mb-1">{result.name}</h2>
                   <p className="text-xs text-(--ep-muted) mb-5">
                     {result.days.length}{" "}{t("séance")}{result.days.length !== 1 ? "s" : ""} · {totalExercises}{" "}{t("exercice")}{totalExercises !== 1 ? "s" : ""}{" "}{t("au total")}
                   </p>
@@ -263,7 +263,7 @@ export default function ProgramCreatorWizard({
                   <div className="space-y-3 mb-5 max-h-80 overflow-y-auto pr-1">
                     {result.days.map((day, di) => (
                       <div key={di} className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-3.5">
-                        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-2">
+                        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) mb-2">
                           {day.day_label}
                         </p>
                         <div className="space-y-1.5">
@@ -283,14 +283,14 @@ export default function ProgramCreatorWizard({
                   <div className="flex gap-2 flex-wrap">
                     <button
                       onClick={handleRestart}
-                      className="flex-1 text-xs font-bold uppercase tracking-widest text-(--ep-muted) border border-(--ep-line)/25 hover:border-(--ep-line)/50 rounded-lg px-4 py-2.5"
+                      className="flex-1 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) border border-(--ep-line)/25 hover:border-(--ep-line)/50 rounded-lg px-4 py-2.5"
                     >
                       {t("Recommencer")}
                     </button>
                     <button
                       onClick={handleSave}
                       disabled={saveStatus === "saving" || saveStatus === "saved"}
-                      className="flex-1 flex items-center justify-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+                      className="flex-1 flex items-center justify-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
                     >
                       {saveStatus === "saving" ? (
                         <Loader2 size={13} className="animate-spin" />
@@ -332,7 +332,7 @@ export default function ProgramCreatorWizard({
           <button
             onClick={handleNext}
             disabled={!canAdvance()}
-            className="flex-1 flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-sm font-bold uppercase tracking-widest h-12 rounded-xl transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-sm font-semibold uppercase tracking-widest h-12 rounded-xl transition-colors"
           >
             {step === "priority" ? t("Créer mon programme") : t("Suivant")} <ArrowRight size={15} />
           </button>

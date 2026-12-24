@@ -31,7 +31,7 @@ export default function FlashRequestButton() {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 text-[11px] font-bold text-(--ep-accent) mt-2"
+        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-accent) mt-2"
       >
         <Zap size={13} />
         {t("Demander un point flash (décision clé)")}
@@ -42,10 +42,10 @@ export default function FlashRequestButton() {
   return (
     <div className="ep-card" style={{ padding: "16px 18px", marginTop: 10 }}>
       {sent ? (
-        <p style={{ fontSize: 13, color: "var(--ep-ok)", fontWeight: 700 }}>{t("Demande envoyée à ton coach !")}</p>
+        <p style={{ fontSize: 13, color: "var(--ep-ok)", fontWeight: 600 }}>{t("Demande envoyée à ton coach !")}</p>
       ) : (
         <>
-          <p style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", marginBottom: 8 }}>
+          <p style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", marginBottom: 8 }}>
             {t("En 2 lignes, quelle décision dois-tu prendre ?")}
           </p>
           <textarea

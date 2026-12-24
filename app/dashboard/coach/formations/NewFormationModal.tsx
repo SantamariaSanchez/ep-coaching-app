@@ -53,7 +53,7 @@ export default function NewFormationModal({
       <div className="ep-modal-overlay absolute inset-0 bg-(--ep-shade)/75 backdrop-blur-sm" onClick={onClose} />
       <div className="ep-modal-panel relative w-full sm:max-w-sm bg-(--ep-s2) border border-(--ep-line)/40 rounded-t-2xl sm:rounded-2xl z-10">
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-(--ep-line)/20">
-          <p className="text-sm font-bold text-(--ep-strong)">{t("Nouvelle formation")}</p>
+          <p className="text-sm font-semibold text-(--ep-strong)">{t("Nouvelle formation")}</p>
           <button onClick={onClose} aria-label={t("Fermer")} className="text-(--ep-muted) hover:text-(--ep-strong)">
             <X size={16} />
           </button>
@@ -98,14 +98,14 @@ export default function NewFormationModal({
         <div className="px-5 py-4 flex gap-2">
           <button
             onClick={onClose}
-            className="flex-1 py-3 text-xs font-black uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) transition-colors"
+            className="flex-1 py-3 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) transition-colors"
           >
             {t("Annuler")}
           </button>
           <button
             onClick={handleCreate}
             disabled={creating || !title.trim()}
-            className="flex-1 py-3 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-xl disabled:opacity-50 transition-colors"
+            className="flex-1 py-3 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-xl disabled:opacity-50 transition-colors"
           >
             {creating ? t("Création…") : t("Créer")}
           </button>

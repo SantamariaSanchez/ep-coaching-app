@@ -58,7 +58,7 @@ export default async function FounderTeamDocumentsPage() {
   ];
 
   const row: React.CSSProperties = { display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.06)", flexWrap: "wrap" };
-  const link: React.CSSProperties = { fontSize: 11.5, fontWeight: 700, color: "var(--ep-accent-hi2)", textDecoration: "none" };
+  const link: React.CSSProperties = { fontSize: 11.5, fontWeight: 600, color: "var(--ep-accent-hi2)", textDecoration: "none" };
 
   return (
     <div className="px-6 py-8 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
@@ -78,7 +78,7 @@ export default async function FounderTeamDocumentsPage() {
           return (
             <div key={m.user_id} style={row}>
               <div style={{ flex: 1, minWidth: 180 }}>
-                <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{m.full_name}</p>
+                <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{m.full_name}</p>
                 <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: 0 }}>
                   {getRoleCard(m.role_key)?.role.title ?? m.role_key} ·{" "}
                   {m.contract_signed_at ? (
@@ -113,7 +113,7 @@ export default async function FounderTeamDocumentsPage() {
         {cvs.slice(0, 60).map((a) => (
           <div key={a.id} style={row}>
             <div style={{ flex: 1, minWidth: 180 }}>
-              <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{a.full_name}</p>
+              <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{a.full_name}</p>
               <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: 0 }}>
                 {getRoleCard(a.role_key)?.role.title ?? a.role_key} · {new Date(a.created_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} · {a.email}
               </p>

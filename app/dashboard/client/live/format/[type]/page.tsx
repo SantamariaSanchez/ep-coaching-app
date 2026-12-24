@@ -62,7 +62,7 @@ export default async function LiveTypeDetailPage({
           <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
             {t("Live")}
           </p>
-          <h1 className="text-2xl font-black uppercase tracking-tight">{LIVE_TYPE_LABELS[type]}</h1>
+          <h1 className="text-2xl font-semibold uppercase tracking-tight">{LIVE_TYPE_LABELS[type]}</h1>
         </div>
       </div>
 
@@ -73,21 +73,21 @@ export default async function LiveTypeDetailPage({
         <div style={{ display: "flex", gap: 20, flexWrap: "wrap", paddingTop: 14, borderTop: "1px solid rgba(var(--ep-accent-rgb),0.1)" }}>
           <div>
             <p className="ep-label" style={{ marginBottom: 3 }}>{t("Format")}</p>
-            <p style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{info.format}</p>
+            <p style={{ fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{info.format}</p>
           </div>
           <div>
             <p className="ep-label" style={{ marginBottom: 3 }}>{t("Cadence")}</p>
-            <p style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{info.cadence}</p>
+            <p style={{ fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{info.cadence}</p>
           </div>
           <div>
             <p className="ep-label" style={{ marginBottom: 3 }}>{t("Durée")}</p>
-            <p style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{info.defaultDuration}{" "}{t("min")}</p>
+            <p style={{ fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{info.defaultDuration}{" "}{t("min")}</p>
           </div>
         </div>
       </div>
 
       <div className="ep-card" style={{ padding: "18px 20px", marginBottom: 24 }}>
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           {t("Ce qui est inclus")}
         </p>
         <div style={{ display: "grid", gap: 8 }}>
@@ -102,7 +102,7 @@ export default async function LiveTypeDetailPage({
 
       {needsSlots && (
         <div className="mb-6">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
             {info.bookingMode === "recurring-self-service" ? t("Réserver ton suivi hebdomadaire") : t("Réserver un créneau")}
           </p>
           {coachId ? (
@@ -121,7 +121,7 @@ export default async function LiveTypeDetailPage({
 
       {info.bookingMode === "flash-request" && (
         <div className="mb-6">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
             {t("Demander un point flash")}
           </p>
           <p style={{ fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.6, marginBottom: 10 }}>
@@ -139,7 +139,7 @@ export default async function LiveTypeDetailPage({
           </p>
           <Link
             href="/dashboard/client/messages"
-            style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-accent)", whiteSpace: "nowrap", textDecoration: "none" }}
+            style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-accent)", whiteSpace: "nowrap", textDecoration: "none" }}
           >
             {t("Lui écrire")}
           </Link>
@@ -147,7 +147,7 @@ export default async function LiveTypeDetailPage({
       )}
 
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           {typeEvents.length > 0 ? t("Tes sessions") : t("Aucune session pour l'instant")}
         </p>
         {typeEvents.length > 0 && (

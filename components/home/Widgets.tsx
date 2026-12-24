@@ -21,7 +21,7 @@ function Card({ href, icon: Icon, title, aside, children, tone = "#F06060" }: { 
     <Link href={href} className="ep-card ep-press" style={{ display: "block", padding: "12px 14px 13px", textDecoration: "none", color: "var(--ep-ink)", minWidth: 0 }}>
       <span style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 8 }}>
         <Icon size={14} style={{ color: tone, flexShrink: 0 }} strokeWidth={2.2} />
-        <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", whiteSpace: "nowrap" }}>{title}</span>
+        <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", whiteSpace: "nowrap" }}>{title}</span>
         <span style={{ flex: 1, minWidth: 0, textAlign: "right", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{aside}</span>
         <ChevronRight size={14} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
       </span>
@@ -30,7 +30,7 @@ function Card({ href, icon: Icon, title, aside, children, tone = "#F06060" }: { 
   );
 }
 
-const big: React.CSSProperties = { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", fontSize: 17, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.2, overflow: "hidden", wordBreak: "break-word" };
+const big: React.CSSProperties = { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", fontSize: 17, fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.2, overflow: "hidden", wordBreak: "break-word" };
 const sub: React.CSSProperties = { display: "block", fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.45, marginTop: 3 };
 const line: React.CSSProperties = { display: "flex", alignItems: "baseline", gap: 8, fontSize: 13, lineHeight: 1.5, minWidth: 0 };
 
@@ -58,7 +58,7 @@ export async function AgendaW({ userId, href, hideEmpty = false }: { userId: str
           <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span style={{ width: 7, height: 7, borderRadius: 99, background: "var(--ep-accent)", flexShrink: 0 }} />
             <span style={{ ...big, WebkitLineClamp: 1, flex: 1, minWidth: 0 }}>{a.current.label}</span>
-            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-muted)", flexShrink: 0 }}>{t("jusqu'à")} {a.current.end}</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-muted)", flexShrink: 0 }}>{t("jusqu'à")} {a.current.end}</span>
           </span>
           <span style={{ display: "block", height: 3, borderRadius: 99, background: "rgba(var(--ep-ink-rgb),0.08)", marginTop: 7, overflow: "hidden" }}>
             <span style={{ display: "block", height: "100%", width: `${Math.round(a.current.progress * 100)}%`, background: "linear-gradient(90deg, var(--ep-line), var(--ep-accent))", borderRadius: 99 }} />
@@ -67,7 +67,7 @@ export async function AgendaW({ userId, href, hideEmpty = false }: { userId: str
       )}
       {a.upcoming.map((b) => (
         <span key={`${b.start}${b.label}`} style={line}>
-          <span style={{ width: 40, flexShrink: 0, fontSize: 12, fontWeight: 700, color: "var(--ep-muted)", fontVariantNumeric: "tabular-nums" }}>{b.start}</span>
+          <span style={{ width: 40, flexShrink: 0, fontSize: 12, fontWeight: 600, color: "var(--ep-muted)", fontVariantNumeric: "tabular-nums" }}>{b.start}</span>
           <span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontWeight: 600 }}>{b.label}</span>
         </span>
       ))}
@@ -95,11 +95,11 @@ export async function MealW({ userId, href }: { userId: string; href: string }) 
     );
   }
   return (
-    <Card href={href} icon={Utensils} title={t(m.label)} tone="var(--ep-ok)" aside={<span style={{ fontSize: 11.5, fontWeight: 700, color: "var(--ep-muted)" }}>{fr(m.kcal)} kcal</span>}>
+    <Card href={href} icon={Utensils} title={t(m.label)} tone="var(--ep-ok)" aside={<span style={{ fontSize: 11.5, fontWeight: 600, color: "var(--ep-muted)" }}>{fr(m.kcal)} kcal</span>}>
       {m.foods.slice(0, 4).map((f) => (
         <span key={f.name} style={line}>
           <span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{f.name}</span>
-          <span style={{ fontWeight: 700, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{fr(f.grams)} g</span>
+          <span style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{fr(f.grams)} g</span>
         </span>
       ))}
       {m.foods.length > 4 && <span style={sub}>{t("+ {n} autre(s)", { n: m.foods.length - 4 })}</span>}
@@ -120,14 +120,14 @@ export async function WorkoutW({ userId, href }: { userId: string; href: string 
   }
   const when = w.when.replace("aujourd'hui", t("aujourd'hui")).replace("demain", t("demain"));
   return (
-    <Card href={href} icon={Dumbbell} title={t("Séance")} aside={when ? <span style={{ fontSize: 11.5, fontWeight: 700, color: w.isToday ? "#F06060" : "var(--ep-muted)" }}>{when}</span> : undefined}>
+    <Card href={href} icon={Dumbbell} title={t("Séance")} aside={when ? <span style={{ fontSize: 11.5, fontWeight: 600, color: w.isToday ? "#F06060" : "var(--ep-muted)" }}>{when}</span> : undefined}>
       <span style={big}>{w.label}</span>
       {w.exercises.length > 0 ? (
         <span style={{ display: "block", marginTop: 5 }}>
           {w.exercises.slice(0, 4).map((e) => (
             <span key={e.name} style={line}>
               <span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: "rgba(var(--ep-ink-rgb),0.8)" }}>{e.name}</span>
-              {e.sets != null && <span style={{ fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.6)", flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{e.sets} × {e.reps ?? "?"}</span>}
+              {e.sets != null && <span style={{ fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.6)", flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{e.sets} × {e.reps ?? "?"}</span>}
             </span>
           ))}
         </span>
@@ -153,7 +153,7 @@ export async function LiveW({ userId, role, coachId, href }: { userId: string; r
   const d = new Date(l.startsAt);
   const when = l.isNow ? t("En cours") : d.toLocaleString("fr-FR", { weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
   return (
-    <Card href={href} icon={Radio} title={t("Live")} tone="#c084fc" aside={<span style={{ fontSize: 11.5, fontWeight: 700, color: l.isNow ? "var(--ep-bad)" : "var(--ep-muted)" }}>{when}</span>}>
+    <Card href={href} icon={Radio} title={t("Live")} tone="#c084fc" aside={<span style={{ fontSize: 11.5, fontWeight: 600, color: l.isNow ? "var(--ep-bad)" : "var(--ep-muted)" }}>{when}</span>}>
       <span style={big}>{l.title}</span>
     </Card>
   );
@@ -165,17 +165,17 @@ export async function DeskW({ userId, isOwner, includeDemo, href }: { userId: st
   if (!d) return null;
   const todo = d.unread + d.pendingBilans + d.leadActionsDue;
   return (
-    <Card href={href} icon={Users} title={t("Clients")} aside={todo ? <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-on-accent)", background: "var(--ep-accent)", borderRadius: 99, padding: "1px 7px" }}>{todo}</span> : undefined}>
-      <span style={{ display: "block", fontSize: 24, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{fr(d.members)}</span>
+    <Card href={href} icon={Users} title={t("Clients")} aside={todo ? <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-on-accent)", background: "var(--ep-accent)", borderRadius: 99, padding: "1px 7px" }}>{todo}</span> : undefined}>
+      <span style={{ display: "block", fontSize: 24, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{fr(d.members)}</span>
       <span style={sub}>{isOwner ? t("membres") : t("clients")}{d.newMembers7 ? ` · +${d.newMembers7} ${t("en 7 j")}` : ""}</span>
       {isOwner && <span style={sub}>{t("{n} lead(s) en 7 j", { n: d.leads7 })} · {t("{n} au total", { n: d.leadsTotal })}</span>}
       {d.unread > 0 && (
-        <span style={{ ...sub, display: "flex", alignItems: "center", gap: 5, color: "#F06060", fontWeight: 700 }}>
+        <span style={{ ...sub, display: "flex", alignItems: "center", gap: 5, color: "#F06060", fontWeight: 600 }}>
           <MessageCircle size={12} /> {t("{n} message(s) non lu(s)", { n: d.unread })}
         </span>
       )}
-      {d.pendingBilans > 0 && <span style={{ ...sub, color: "var(--ep-warn)", fontWeight: 700 }}>{t("{n} bilan(s) à corriger", { n: d.pendingBilans })}</span>}
-      {d.leadActionsDue > 0 && <span style={{ ...sub, color: "var(--ep-warn)", fontWeight: 700 }}>{t("{n} action(s) lead aujourd'hui", { n: d.leadActionsDue })}</span>}
+      {d.pendingBilans > 0 && <span style={{ ...sub, color: "var(--ep-warn)", fontWeight: 600 }}>{t("{n} bilan(s) à corriger", { n: d.pendingBilans })}</span>}
+      {d.leadActionsDue > 0 && <span style={{ ...sub, color: "var(--ep-warn)", fontWeight: 600 }}>{t("{n} action(s) lead aujourd'hui", { n: d.leadActionsDue })}</span>}
     </Card>
   );
 }
@@ -186,7 +186,7 @@ export async function ContentW({ userId, href }: { userId: string; href: string 
   if (!c) return null;
   return (
     <Card href={href} icon={Clapperboard} title={t("Contenu")} tone="var(--ep-orange)">
-      <span style={{ display: "block", fontSize: 24, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{fr(c.toFilm)}</span>
+      <span style={{ display: "block", fontSize: 24, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{fr(c.toFilm)}</span>
       <span style={sub}>{t("scripts prêts à tourner")}</span>
       {(c.newToday > 0 || c.filmed > 0) && (
         <span style={sub}>{[c.newToday ? t("+{n} aujourd'hui", { n: c.newToday }) : "", c.filmed ? t("{n} à monter", { n: c.filmed }) : ""].filter(Boolean).join(" · ")}</span>
@@ -201,10 +201,10 @@ export async function BodyW({ userId, href }: { userId: string; href: string }) 
   if (!b) return null;
   const Trend = b.trend7 == null ? Minus : b.trend7 > 0 ? TrendingUp : b.trend7 < 0 ? TrendingDown : Minus;
   return (
-    <Card href={href} icon={ClipboardCheck} title={t("Bilan du jour")} tone="var(--ep-info)" aside={<span style={{ fontSize: 11.5, fontWeight: 700, color: b.doneToday ? "var(--ep-ok)" : "var(--ep-warn)" }}>{b.doneToday ? t("Fait ✓") : t("À faire")}</span>}>
+    <Card href={href} icon={ClipboardCheck} title={t("Bilan du jour")} tone="var(--ep-info)" aside={<span style={{ fontSize: 11.5, fontWeight: 600, color: b.doneToday ? "var(--ep-ok)" : "var(--ep-warn)" }}>{b.doneToday ? t("Fait ✓") : t("À faire")}</span>}>
       {b.weight != null ? (
         <>
-          <span style={{ display: "block", fontSize: 24, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{b.weight.toLocaleString("fr-FR")} kg</span>
+          <span style={{ display: "block", fontSize: 24, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{b.weight.toLocaleString("fr-FR")} kg</span>
           {b.trend7 != null && (
             <span style={{ ...sub, display: "flex", alignItems: "center", gap: 5 }}>
               <Trend size={13} /> {b.trend7 > 0 ? "+" : ""}{b.trend7.toLocaleString("fr-FR")} kg {t("sur 7 jours (moyenne)")}

@@ -46,13 +46,13 @@ export default function ContractSignForm({ expectedName }: { expectedName: strin
         <input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} style={box} />
         <span style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.7)", lineHeight: 1.55 }}>
           {t("J'accepte les")}{" "}
-          <Link href="/legal/equipe" target="_blank" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>{t("Conditions de collaboration")}</Link>{" "}
+          <Link href="/legal/equipe" target="_blank" style={{ color: "var(--ep-accent)", fontWeight: 600 }}>{t("Conditions de collaboration")}</Link>{" "}
           {t("de l'équipe et la")}{" "}
-          <Link href="/legal/confidentialite" target="_blank" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>{t("politique de confidentialité")}</Link>.
+          <Link href="/legal/confidentialite" target="_blank" style={{ color: "var(--ep-accent)", fontWeight: 600 }}>{t("politique de confidentialité")}</Link>.
         </span>
       </label>
 
-      <label htmlFor="contract-signature" style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.8)", marginBottom: 8 }}>
+      <label htmlFor="contract-signature" style={{ display: "block", fontSize: 11, fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.8)", marginBottom: 8 }}>
         {t("Signature : tape ton nom complet (")}{expectedName})
       </label>
       <input

@@ -70,10 +70,10 @@ function StatTile({ label, value, target }: { label: string; value: string | num
   const t = useT();
   return (
     <div className="rounded-xl px-3 py-2.5" style={{ background: "rgba(var(--ep-line-rgb),0.06)", border: `1px solid ${BORDER}` }}>
-      <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: DIM }}>
+      <p style={{ margin: 0, fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: DIM }}>
         {label}
       </p>
-      <p style={{ margin: "2px 0 0", fontSize: 17, fontWeight: 700, color: "var(--ep-strong)" }}>
+      <p style={{ margin: "2px 0 0", fontSize: 17, fontWeight: 600, color: "var(--ep-strong)" }}>
         {value}
         {target !== undefined && <span style={{ fontSize: 11, fontWeight: 600, color: DIM }}> / {target}{" "}{t("visé")}</span>}
       </p>
@@ -133,7 +133,7 @@ export default function NonNegotiablesTracker({
     const value = form[key] as number | null;
     return (
       <div>
-        <label style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: DIM, display: "block", marginBottom: 4 }}>
+        <label style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: DIM, display: "block", marginBottom: 4 }}>
           {label}
         </label>
         <div className="flex items-center gap-2">
@@ -162,7 +162,7 @@ export default function NonNegotiablesTracker({
       <button
         type="button"
         onClick={() => save({ [key]: !active } as Partial<NonNegotiablesDay>)}
-        className="px-3 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wide border flex items-center gap-1.5"
+        className="px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wide border flex items-center gap-1.5"
         style={{
           background: active ? "rgba(var(--ep-accent-rgb),0.18)" : "transparent",
           borderColor: active ? RED : BORDER,
@@ -189,9 +189,9 @@ export default function NonNegotiablesTracker({
       {/* Non-négociables du jour */}
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-black uppercase tracking-widest text-(--ep-strong)">{t("Non-négociables du jour")}</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-widest text-(--ep-strong)">{t("Non-négociables du jour")}</h2>
           {streak > 0 && (
-            <span className="flex items-center gap-1 text-xs font-bold" style={{ color: RED }}>
+            <span className="flex items-center gap-1 text-xs font-semibold" style={{ color: RED }}>
               <Flame size={14} /> {streak}{" "}{t("j de suite")}
             </span>
           )}
@@ -216,7 +216,7 @@ export default function NonNegotiablesTracker({
         </div>
 
         <div>
-          <label style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: DIM, display: "block", marginBottom: 6 }}>
+          <label style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: DIM, display: "block", marginBottom: 6 }}>
             {t("Objectifs revus (Reflect / Review / Reaffirm)")}
           </label>
           <div className="flex gap-2 flex-wrap">
@@ -236,7 +236,7 @@ export default function NonNegotiablesTracker({
 
       {/* Objectifs du mois */}
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest text-(--ep-strong) mb-3">
+        <h2 className="text-sm font-semibold uppercase tracking-widest text-(--ep-strong) mb-3">
           {t("Mes 5 objectifs du mois")}
         </h2>
         <div className="flex flex-col gap-2">
@@ -288,7 +288,7 @@ export default function NonNegotiablesTracker({
 
       {/* Pilotage hebdo — les 5 catégories du Mastermind, agrégées depuis l'appli */}
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest text-(--ep-strong) mb-1">
+        <h2 className="text-sm font-semibold uppercase tracking-widest text-(--ep-strong) mb-1">
           {t("Cette semaine")}
         </h2>
         <p className="text-xs mb-3" style={{ color: DIM }}>

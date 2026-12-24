@@ -48,7 +48,7 @@ export default function NewsletterPreferenceCard({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-      <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
         <Mail size={12} />{" "}{t("Newsletter")}
       </p>
       <div className="flex items-center justify-between gap-3">
@@ -59,7 +59,7 @@ export default function NewsletterPreferenceCard({
           </p>
         </div>
         {subscribed ? (
-          <span className="flex items-center gap-1.5 flex-shrink-0 text-[11px] font-bold text-green-400">
+          <span className="flex items-center gap-1.5 flex-shrink-0 text-[11px] font-semibold text-green-400">
             <Check size={13} />{" "}{t("Inscrit")}
           </span>
         ) : (
@@ -67,7 +67,7 @@ export default function NewsletterPreferenceCard({
             type="button"
             onClick={subscribe}
             disabled={isPending}
-            className="flex-shrink-0 text-[11px] font-bold uppercase tracking-wider text-(--ep-accent) border border-(--ep-accent)/40 rounded-lg px-3 py-2 disabled:opacity-50"
+            className="flex-shrink-0 text-[11px] font-semibold uppercase tracking-wider text-(--ep-accent) border border-(--ep-accent)/40 rounded-lg px-3 py-2 disabled:opacity-50"
           >
             {isPending ? "..." : t("S'inscrire")}
           </button>

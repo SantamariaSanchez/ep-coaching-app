@@ -205,7 +205,7 @@ function Stepper({ label, value, min, max, onChange }: { label: string; value: n
       <h3 className="ep-food-h" style={{ margin: 0 }}>{label}</h3>
       <div className="flex items-center gap-4">
         <button type="button" aria-label={`${t("Moins de")} ${label.toLowerCase()}`} disabled={value <= min} onClick={() => onChange(value - 1)} className="ep-round-btn disabled:opacity-40" style={{ background: "var(--ep-field)" }}><Minus size={20} /></button>
-        <strong className="w-8 text-center text-[28px] font-bold tabular-nums text-(--ep-strong)" aria-live="polite">{value || "?"}</strong>
+        <strong className="w-8 text-center text-[28px] font-semibold tabular-nums text-(--ep-strong)" aria-live="polite">{value || "?"}</strong>
         <button type="button" aria-label={`${t("Plus de")} ${label.toLowerCase()}`} disabled={value >= max} onClick={() => onChange(value + 1)} className="ep-round-btn disabled:opacity-40" style={{ background: "var(--ep-field)" }}><Plus size={20} /></button>
       </div>
     </section>

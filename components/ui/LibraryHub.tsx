@@ -37,7 +37,7 @@ export default function LibraryHub({
       <div className="flex gap-1 mb-6 border-b border-(--ep-line)/20 overflow-x-auto">
         <button
           onClick={() => setTab("exercises")}
-          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
+          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
             tab === "exercises" ? "text-(--ep-accent) border-b-2 border-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-ink)/70"
           }`}
         >
@@ -45,7 +45,7 @@ export default function LibraryHub({
         </button>
         <button
           onClick={() => setTab("gyms")}
-          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
+          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
             tab === "gyms" ? "text-(--ep-accent) border-b-2 border-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-ink)/70"
           }`}
         >
@@ -54,7 +54,7 @@ export default function LibraryHub({
         {myGymsView && (
           <button
             onClick={() => setTab("mine")}
-            className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
+            className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
               tab === "mine" ? "text-(--ep-accent) border-b-2 border-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-ink)/70"
             }`}
           >

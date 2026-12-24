@@ -61,7 +61,7 @@ export default async function CoachExercisesPage({
         <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {tr("Training")}
         </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight flex items-center gap-3">
+        <h1 className="text-3xl font-semibold uppercase tracking-tight flex items-center gap-3">
           <Dumbbell size={26} className="text-(--ep-accent)" strokeWidth={1.8} />
           {tr("Bibliothèque")}
         </h1>

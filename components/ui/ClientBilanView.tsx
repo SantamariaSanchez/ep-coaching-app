@@ -19,12 +19,12 @@ function fmtLong(dateStr: string) {
 }
 
 const lbl = {
-  fontSize: 11, fontWeight: 700 as const, letterSpacing: "0.1em",
+  fontSize: 11, fontWeight: 600 as const, letterSpacing: "0.1em",
   textTransform: "uppercase" as const, color: "var(--ep-muted)", margin: "0 0 3px",
 };
 
 const val = {
-  fontSize: 13, fontWeight: 700 as const, color: "var(--ep-ink)", margin: 0,
+  fontSize: 13, fontWeight: 600 as const, color: "var(--ep-ink)", margin: 0,
 };
 
 function StressChip({ v }: { v: "low" | "medium" | "high" | null }) {
@@ -33,7 +33,7 @@ function StressChip({ v }: { v: "low" | "medium" | "high" | null }) {
   const labels: Record<string, string> = { low: "Bas", medium: "Moyen", high: "Haut" };
   return (
     <span style={{
-      display: "inline-block", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em",
+      display: "inline-block", fontSize: 11, fontWeight: 600, letterSpacing: "0.06em",
       padding: "2px 8px", borderRadius: 99,
       background: withAlpha(colors[v], "20"), color: colors[v], border: `1px solid ${withAlpha(colors[v], "40")}`,
     }}>
@@ -46,7 +46,7 @@ function Avg({ label, value, unit = "" }: { label: string; value: number | null;
   return (
     <div style={{ display: "flex", justifyContent: "space-between", padding: "5px 0", borderBottom: "1px solid rgba(var(--ep-line-rgb),0.07)" }}>
       <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase" }}>{label}</span>
-      <span style={{ fontSize: 12, fontWeight: 700, color: value !== null ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.12)" }}>
+      <span style={{ fontSize: 12, fontWeight: 600, color: value !== null ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.12)" }}>
         {value !== null ? `${value}${unit}` : "···"}
       </span>
     </div>
@@ -63,11 +63,11 @@ function DayRow({ log }: { log: DailyLog }) {
       padding: "12px 14px",
     }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.5)" }}>
+        <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.5)" }}>
           {fmt(log.log_date)}
         </span>
         {log.training_name && (
-          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-ink)" }}>{log.training_name}</span>
+          <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-ink)" }}>{log.training_name}</span>
         )}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px 14px" }}>
@@ -202,7 +202,7 @@ export default function ClientBilanView({ weeks, clientId }: { weeks: WeekGroup[
             href={`/api/export/daily-logs/${clientId}`}
             style={{
               display: "inline-flex", alignItems: "center", gap: 6,
-              fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase",
+              fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase",
               color: "var(--ep-ink)", textDecoration: "none",
               background: "rgba(var(--ep-line-rgb),0.2)", border: "1px solid rgba(var(--ep-line-rgb),0.35)",
               borderRadius: 8, padding: "7px 14px",
@@ -227,7 +227,7 @@ export default function ClientBilanView({ weeks, clientId }: { weeks: WeekGroup[
                 display: "flex", alignItems: "baseline", gap: 10,
                 borderBottom: "1px solid rgba(var(--ep-line-rgb),0.15)", paddingBottom: 10, marginBottom: 14,
               }}>
-                <span style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)" }}>
+                <span style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-ink)" }}>
                   Semaine du {fmtLong(weekStart)}
                 </span>
                 <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 600 }}>
@@ -243,7 +243,7 @@ export default function ClientBilanView({ weeks, clientId }: { weeks: WeekGroup[
                 padding: "14px 16px",
                 marginBottom: 12,
               }}>
-                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.4)", margin: "0 0 10px" }}>
+                <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.4)", margin: "0 0 10px" }}>
                   Moyennes de la semaine
                 </p>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 20px" }}>

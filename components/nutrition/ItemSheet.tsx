@@ -68,7 +68,7 @@ export default function ItemSheet({
             type="button"
             onClick={onRemove}
             disabled={busy}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl border border-(--ep-line)/40 text-(--ep-ink)/70 text-xs font-bold uppercase tracking-widest disabled:opacity-40"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl border border-(--ep-line)/40 text-(--ep-ink)/70 text-xs font-semibold uppercase tracking-widest disabled:opacity-40"
           >
             <Trash2 size={14} />{" "}{t("Retirer")}
           </button>
@@ -76,7 +76,7 @@ export default function ItemSheet({
             type="button"
             onClick={() => onSave({ food: current, grams: roundGrams(g) || g })}
             disabled={busy || !changed || g <= 0}
-            className="flex-1 px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-black uppercase tracking-widest disabled:opacity-40"
+            className="flex-1 px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest disabled:opacity-40"
           >
             {t("Enregistrer")}
           </button>
@@ -99,7 +99,7 @@ export default function ItemSheet({
               enterKeyHint="done"
               inputMode="decimal"
               aria-label={t("Quantité en grammes")}
-              className="w-full h-11 text-center text-xl font-black bg-transparent border border-(--ep-line)/35 rounded-xl text-(--ep-strong) focus:outline-none focus:border-(--ep-accent)/60"
+              className="w-full h-11 text-center text-xl font-semibold bg-transparent border border-(--ep-line)/35 rounded-xl text-(--ep-strong) focus:outline-none focus:border-(--ep-accent)/60"
             />
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-(--ep-muted)">g</span>
           </div>
@@ -114,7 +114,7 @@ export default function ItemSheet({
             { label: "×1,5", v: roundGrams(g * 1.5) },
             { label: "×2", v: roundGrams(g * 2) },
           ].map((c) => (
-            <button key={c.label} type="button" onClick={() => setQty(String(c.v))} className="px-2.5 py-1 rounded-full border border-(--ep-line)/30 text-[11px] font-bold text-(--ep-ink)/65">
+            <button key={c.label} type="button" onClick={() => setQty(String(c.v))} className="px-2.5 py-1 rounded-full border border-(--ep-line)/30 text-[11px] font-semibold text-(--ep-ink)/65">
               {c.label}
             </button>
           ))}
@@ -123,7 +123,7 @@ export default function ItemSheet({
 
       {allowSwap && (
         <>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2 flex items-center gap-1.5">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2 flex items-center gap-1.5">
             <Repeat size={11} />{" "}{t("Remplacer par")}
           </p>
           <div className="relative mb-2">
@@ -155,7 +155,7 @@ export default function ItemSheet({
             {searched.length === 0 && similar.length === 0 && <p className="text-xs text-(--ep-muted) py-2">{t("Aucun aliment proche trouvé, cherche-le au-dessus.")}</p>}
           </div>
           {current.id !== food.id && (
-            <button type="button" onClick={() => pick(food, grams)} className="mt-2 text-[11px] font-bold text-(--ep-muted) underline">
+            <button type="button" onClick={() => pick(food, grams)} className="mt-2 text-[11px] font-semibold text-(--ep-muted) underline">
               {t("Revenir à")}{" "}{food.name}
             </button>
           )}

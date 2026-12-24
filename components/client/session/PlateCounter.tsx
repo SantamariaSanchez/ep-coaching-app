@@ -77,11 +77,11 @@ export default function PlateCounter({
   return (
     <div className="rounded-xl border border-(--ep-line)/25 bg-(--ep-s2) px-2.5 pt-2 pb-2.5 space-y-2">
       <div className="flex items-center gap-2">
-        <span className="text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{t("Par côté")}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Par côté")}</span>
         <button
           type="button"
           onClick={cycleBar}
-          className="min-h-9 px-2.5 rounded-full border border-(--ep-line)/30 bg-(--ep-s1) text-[11px] font-bold text-(--ep-strong)"
+          className="min-h-9 px-2.5 rounded-full border border-(--ep-line)/30 bg-(--ep-s1) text-[11px] font-semibold text-(--ep-strong)"
           aria-label={t("Changer de barre")}
         >
           {bar === 0 ? t("Sans barre") : `${t("Barre")} ${bar} kg`}
@@ -124,9 +124,9 @@ export default function PlateCounter({
           </div>
         )}
         {load.perSide.length > 0 && (
-          <span className="ml-auto pl-2 text-right text-[15px] font-black tabular-nums text-(--ep-strong) leading-tight">
+          <span className="ml-auto pl-2 text-right text-[15px] font-semibold tabular-nums text-(--ep-strong) leading-tight">
             {formatPerSide(load.perSide)}
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-(--ep-muted)">{t("kg par côté")}</span>
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted)">{t("kg par côté")}</span>
           </span>
         )}
       </div>
@@ -152,7 +152,7 @@ export default function PlateCounter({
               style={{ height: `${Math.round(plateSize(p) * 16)}px`, background: PLATE_COLORS[String(p)] }}
               aria-hidden
             />
-            <span className="text-[11px] font-black tabular-nums text-(--ep-strong) leading-none">{fmt(p)}</span>
+            <span className="text-[11px] font-semibold tabular-nums text-(--ep-strong) leading-none">{fmt(p)}</span>
           </button>
         ))}
       </div>

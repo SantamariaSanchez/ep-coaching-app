@@ -60,7 +60,7 @@ export default async function MemberContractPage({ params }: { params: Promise<{
         )}
       </div>
       {template && (
-        <a href={template.viewUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700, color: "var(--ep-accent-hi2)", textDecoration: "none", marginBottom: 14 }}>
+        <a href={template.viewUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, color: "var(--ep-accent-hi2)", textDecoration: "none", marginBottom: 14 }}>
           <ExternalLink size={13} />{" "}{t("Voir le modèle du poste (")}{roleTitle}{t(", version")}{" "}{m.contract_version ?? t("actuelle")})
         </a>
       )}

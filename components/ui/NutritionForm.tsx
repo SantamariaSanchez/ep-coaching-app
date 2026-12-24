@@ -392,7 +392,7 @@ export default function NutritionForm({
                 type="button"
                 disabled={relationSaving}
                 onClick={() => answerRelation(o.value)}
-                className="py-2.5 px-3 text-xs font-bold rounded-lg border border-(--ep-line)/30 text-(--ep-ink)/70 hover:border-(--ep-accent)/50 hover:text-(--ep-accent) transition-colors disabled:opacity-50"
+                className="py-2.5 px-3 text-xs font-semibold rounded-lg border border-(--ep-line)/30 text-(--ep-ink)/70 hover:border-(--ep-accent)/50 hover:text-(--ep-accent) transition-colors disabled:opacity-50"
               >
                 {tr(o.label)}
               </button>
@@ -402,7 +402,7 @@ export default function NutritionForm({
       )}
       {safetyLevel === "stop" && (
         <div role="note" className="bg-(--ep-warn)/8 border border-(--ep-warn)/30 rounded-xl p-5">
-          <p className="text-sm font-bold text-(--ep-strong) mb-1">
+          <p className="text-sm font-semibold text-(--ep-strong) mb-1">
             {viewerIsCoach ? tr("Aucun déficit chiffré pour ce client") : tr(EATING_STOP_TITLE)}
           </p>
           <p className="text-[12px] text-(--ep-ink)/65 leading-relaxed">
@@ -435,7 +435,7 @@ export default function NutritionForm({
                 <p className="text-[11px] text-(--ep-muted) uppercase tracking-widest font-semibold">
                   {label}
                 </p>
-                <p className="text-2xl font-black text-(--ep-strong)">
+                <p className="text-2xl font-semibold text-(--ep-strong)">
                   {value ?? "-"}
                   <span className="text-xs font-normal text-(--ep-muted) ml-1">{unit}</span>
                 </p>
@@ -464,7 +464,7 @@ export default function NutritionForm({
           <div className="flex items-start gap-2.5">
             <TrendingUp size={16} className="text-amber-400 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="text-xs font-bold text-amber-400 mb-1">
+              <p className="text-xs font-semibold text-amber-400 mb-1">
                 {tr("Écart entre TDEE formule et TDEE réel observé")}
               </p>
               <p className="text-[11px] text-(--ep-muted) leading-relaxed">
@@ -476,7 +476,7 @@ export default function NutritionForm({
               </p>
               <button
                 onClick={applySuggestion}
-                className="mt-2.5 text-[11px] font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors underline"
+                className="mt-2.5 text-[11px] font-semibold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors underline"
               >
                 {tr("Ajuster l'objectif en conséquence")}
               </button>
@@ -500,7 +500,7 @@ export default function NutritionForm({
               <button
                 key={g}
                 onClick={() => set("gender", g)}
-                className={`flex-1 py-2 text-xs font-bold uppercase tracking-widest rounded-lg border transition-colors ${
+                className={`flex-1 py-2 text-xs font-semibold uppercase tracking-widest rounded-lg border transition-colors ${
                   form.gender === g
                     ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                     : "border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-ink)/70"
@@ -651,7 +651,7 @@ export default function NutritionForm({
               key={p}
               onClick={() => set("phase", p)}
               disabled={p === "deficit" && deficitBlocked}
-              className={`py-2.5 text-xs font-bold uppercase tracking-widest rounded-lg border transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${
+              className={`py-2.5 text-xs font-semibold uppercase tracking-widest rounded-lg border transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${
                 form.phase === p
                   ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                   : "border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-ink)/70"
@@ -733,7 +733,7 @@ export default function NutritionForm({
                 <p className="text-[11px] text-(--ep-muted) uppercase tracking-widest font-semibold">
                   {label}
                 </p>
-                <p className="text-xl font-black text-(--ep-strong)">
+                <p className="text-xl font-semibold text-(--ep-strong)">
                   {value}
                   <span className="text-[11px] text-(--ep-muted) ml-1">{tr("kcal")}</span>
                 </p>
@@ -746,7 +746,7 @@ export default function NutritionForm({
             <p className="text-[11px] text-(--ep-muted) uppercase tracking-widest font-semibold">
               {tr("TDEE total (repère de maintenance)")}
             </p>
-            <p className="text-3xl font-black text-(--ep-accent)">
+            <p className="text-3xl font-semibold text-(--ep-accent)">
               {calc.tdee}
               <span className="text-sm text-(--ep-muted) ml-1 font-normal">{tr("kcal/j")}</span>
             </p>
@@ -770,7 +770,7 @@ export default function NutritionForm({
             <button
               type="button"
               onClick={resetTargetsToCalc}
-              className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
+              className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
             >
               {tr("Recalculer depuis le TDEE")}
             </button>
@@ -798,7 +798,7 @@ export default function NutritionForm({
                   value={effectiveTargets[key]}
                   onChange={(e) => setTarget(key, e.target.value)}
                   aria-label={label}
-                  className={`w-full bg-transparent text-2xl font-black ${color} focus:outline-none`}
+                  className={`w-full bg-transparent text-2xl font-semibold ${color} focus:outline-none`}
                 />
                 <span className="text-[11px] text-(--ep-muted) font-normal">{unit}</span>
               </div>
@@ -818,7 +818,7 @@ export default function NutritionForm({
         <button
           onClick={handleSave}
           disabled={!calc || saving || saved}
-          className={`inline-flex items-center gap-2 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-6 py-2.5 rounded-lg transition-colors ${
+          className={`inline-flex items-center gap-2 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-6 py-2.5 rounded-lg transition-colors ${
             saved
               ? "bg-green-800/60 border border-green-600/30"
               : "bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50"

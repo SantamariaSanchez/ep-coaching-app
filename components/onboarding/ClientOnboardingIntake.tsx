@@ -135,7 +135,7 @@ function FieldControl({
                   height: 44, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center",
                   border: `1px solid ${checked ? "var(--ep-accent)" : "rgba(var(--ep-hi-rgb),0.15)"}`,
                   background: checked ? "var(--ep-accent)" : "rgba(var(--ep-hi-rgb),0.02)",
-                  color: checked ? "var(--ep-on-accent)" : "var(--ep-ink)", fontSize: 14, fontWeight: 700, cursor: "pointer",
+                  color: checked ? "var(--ep-on-accent)" : "var(--ep-ink)", fontSize: 14, fontWeight: 600, cursor: "pointer",
                 }}
               >
                 {v}
@@ -218,7 +218,7 @@ function PhotoSlot({
           </button>
           <div style={{ position: "absolute", bottom: 6, left: 6, display: "flex", alignItems: "center", gap: 4, background: "rgba(var(--ep-ok-rgb),0.15)", border: "1px solid rgba(var(--ep-ok-rgb),0.4)", borderRadius: 999, padding: "2px 8px" }}>
             <Check size={10} style={{ color: "var(--ep-ok)" }} />
-            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-ok)" }}>{label}</span>
+            <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-ok)" }}>{label}</span>
           </div>
         </div>
       ) : (
@@ -232,7 +232,7 @@ function PhotoSlot({
           }}
         >
           <Upload size={22} style={{ color: "var(--ep-accent)" }} strokeWidth={1.6} />
-          <span style={{ fontSize: 11.5, fontWeight: 700 }}>{label}</span>
+          <span style={{ fontSize: 11.5, fontWeight: 600 }}>{label}</span>
         </button>
       )}
     </div>
@@ -357,7 +357,7 @@ export default function ClientOnboardingIntake() {
     <div className="page-transition" style={{ maxWidth: 560, margin: "0 auto", padding: "28px 18px 60px" }}>
       <div style={{ textAlign: "center", marginBottom: 18 }}>
         <p style={{
-          fontFamily: "var(--font-playfair,'Playfair Display'),serif", fontStyle: "italic", fontWeight: 700,
+          fontFamily: "var(--font-playfair,'Playfair Display'),serif", fontStyle: "italic", fontWeight: 600,
           fontSize: 24, color: "var(--ep-accent)", margin: 0,
         }}>
           {t("EP Coaching")}
@@ -382,7 +382,7 @@ export default function ClientOnboardingIntake() {
           <div style={{ flex: 1, height: 3, background: "rgba(var(--ep-hi-rgb),0.08)", borderRadius: 2, overflow: "hidden" }}>
             <div style={{ height: "100%", width: `${pct}%`, background: "var(--ep-accent)", transition: "width 0.3s ease" }} />
           </div>
-          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", whiteSpace: "nowrap" }}>
+          <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", whiteSpace: "nowrap" }}>
             {String(displayStep).padStart(2, "0")} / {String(totalCountable).padStart(2, "0")}
           </span>
         </div>
@@ -391,7 +391,7 @@ export default function ClientOnboardingIntake() {
       <div className="ep-card" style={{ padding: "26px 22px", minHeight: 240, position: "relative", overflow: "hidden" }}>
         {current.kind === "intro" && (
           <div>
-            <h1 style={{ fontSize: 20, fontWeight: 700, color: "var(--ep-strong)", margin: "0 0 12px", letterSpacing: "-0.02em" }}>
+            <h1 style={{ fontSize: 20, fontWeight: 600, color: "var(--ep-strong)", margin: "0 0 12px", letterSpacing: "-0.02em" }}>
               {t("Bienvenue dans")}{" "}<span style={{ fontFamily: "var(--font-playfair,'Playfair Display'),serif", fontStyle: "italic", color: "var(--ep-accent)" }}>{t("EP Coaching")}</span>
             </h1>
             <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--ep-ink)", margin: "0 0 20px" }}>
@@ -413,7 +413,7 @@ export default function ClientOnboardingIntake() {
                 const field = current.section.fields[key];
                 return (
                   <div key={key}>
-                    <label style={{ display: "block", fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", lineHeight: 1.4, marginBottom: 10 }}>
+                    <label style={{ display: "block", fontSize: 15, fontWeight: 600, color: "var(--ep-ink)", lineHeight: 1.4, marginBottom: 10 }}>
                       {field.label}
                     </label>
                     <FieldControl field={field} value={answers[key] ?? ""} onChange={(v) => setAnswer(key, v)} />
@@ -421,7 +421,7 @@ export default function ClientOnboardingIntake() {
                 );
               })}
             </div>
-            {fieldError && <p style={{ color: "var(--ep-accent)", fontSize: 11.5, fontWeight: 700, marginTop: 10 }}>{fieldError}</p>}
+            {fieldError && <p style={{ color: "var(--ep-accent)", fontSize: 11.5, fontWeight: 600, marginTop: 10 }}>{fieldError}</p>}
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 20 }}>
               <button onClick={goPrev} className="ep-btn-secondary">{t("Retour")}</button>
               {safeStepIndex === steps.length - 2 ? (
@@ -440,7 +440,7 @@ export default function ClientOnboardingIntake() {
             <span style={{ fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: "var(--ep-accent)", marginBottom: 16, display: "block" }}>
               {t("Section 7 · Ta salle de sport")}
             </span>
-            <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", marginBottom: 12 }}>
+            <p style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-ink)", marginBottom: 12 }}>
               {t("Une ou plusieurs photos de ta salle et du matériel disponible")}
             </p>
             <input
@@ -477,10 +477,10 @@ export default function ClientOnboardingIntake() {
                 }}
               >
                 <Upload size={22} style={{ color: "var(--ep-accent)" }} strokeWidth={1.6} />
-                <span style={{ fontSize: 11.5, fontWeight: 700 }}>{t("Ajouter")}</span>
+                <span style={{ fontSize: 11.5, fontWeight: 600 }}>{t("Ajouter")}</span>
               </button>
             </div>
-            {fieldError && <p style={{ color: "var(--ep-accent)", fontSize: 11.5, fontWeight: 700, marginTop: 10 }}>{fieldError}</p>}
+            {fieldError && <p style={{ color: "var(--ep-accent)", fontSize: 11.5, fontWeight: 600, marginTop: 10 }}>{fieldError}</p>}
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 20 }}>
               <button onClick={goPrev} className="ep-btn-secondary">{t("Retour")}</button>
               <button onClick={goNext} className="ep-btn-primary" style={{ flex: 1 }}>{t("Suivant")}</button>
@@ -493,7 +493,7 @@ export default function ClientOnboardingIntake() {
             <span style={{ fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: "var(--ep-accent)", marginBottom: 16, display: "block" }}>
               {t("Section 8 · Photos physique")}
             </span>
-            <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", marginBottom: 12 }}>
+            <p style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-ink)", marginBottom: 12 }}>
               {t("3 photos actuelles : face, profil, dos")}
             </p>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
@@ -501,7 +501,7 @@ export default function ClientOnboardingIntake() {
               <PhotoSlot label={t("Profil")} file={physiqueFiles.profil} onPick={(f) => setPhysiqueFiles((p) => ({ ...p, profil: f }))} onClear={() => setPhysiqueFiles((p) => ({ ...p, profil: null }))} />
               <PhotoSlot label={t("Dos")} file={physiqueFiles.dos} onPick={(f) => setPhysiqueFiles((p) => ({ ...p, dos: f }))} onClear={() => setPhysiqueFiles((p) => ({ ...p, dos: null }))} />
             </div>
-            {fieldError && <p style={{ color: "var(--ep-accent)", fontSize: 11.5, fontWeight: 700, marginTop: 10 }}>{fieldError}</p>}
+            {fieldError && <p style={{ color: "var(--ep-accent)", fontSize: 11.5, fontWeight: 600, marginTop: 10 }}>{fieldError}</p>}
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 20 }}>
               <button onClick={goPrev} className="ep-btn-secondary">{t("Retour")}</button>
               <button onClick={goNext} className="ep-btn-primary" style={{ flex: 1 }}>{t("Suivant")}</button>
@@ -511,7 +511,7 @@ export default function ClientOnboardingIntake() {
 
         {current.kind === "final" && (
           <div style={{ textAlign: "center" }}>
-            <h2 style={{ fontSize: 23, fontWeight: 700, color: "var(--ep-strong)", letterSpacing: "-0.02em", marginBottom: 12 }}>
+            <h2 style={{ fontSize: 23, fontWeight: 600, color: "var(--ep-strong)", letterSpacing: "-0.02em", marginBottom: 12 }}>
               {t("C'est parti.")}
             </h2>
             <p style={{ fontSize: 14, lineHeight: 1.7, color: "var(--ep-ink)", marginBottom: 20 }}>
@@ -526,14 +526,14 @@ export default function ClientOnboardingIntake() {
                 }}
               >
                 {safety === "stop" && (
-                  <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-strong)", margin: "0 0 6px" }}>{t(EATING_STOP_TITLE)}</p>
+                  <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-strong)", margin: "0 0 6px" }}>{t(EATING_STOP_TITLE)}</p>
                 )}
                 <p style={{ fontSize: 12.5, lineHeight: 1.65, color: "var(--ep-ink)", margin: 0 }}>
                   {t(safety === "stop" ? EATING_STOP_MESSAGE : EATING_WATCH_MESSAGE)}
                 </p>
               </div>
             )}
-            {submitError && <p style={{ color: "var(--ep-accent)", fontSize: 12, fontWeight: 700, marginBottom: 14 }}>{submitError}</p>}
+            {submitError && <p style={{ color: "var(--ep-accent)", fontSize: 12, fontWeight: 600, marginBottom: 14 }}>{submitError}</p>}
             {submitError ? (
               <button onClick={handleFinish} disabled={submitting} className="ep-btn-primary" style={{ width: "100%" }}>
                 {submitting ? <Loader2 size={16} className="animate-spin" /> : t("Réessayer")}

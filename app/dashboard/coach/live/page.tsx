@@ -120,10 +120,10 @@ export default async function CoachLivePage({
         <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {tr("Live")}
         </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{tr("Coaching live")}</h1>
+        <h1 className="text-3xl font-semibold uppercase tracking-tight">{tr("Coaching live")}</h1>
         <Link
           href="/dashboard/coach/live/disponibilites"
-          className="inline-flex items-center gap-1.5 text-[11px] font-bold text-(--ep-accent) mt-2"
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-accent) mt-2"
         >
           <CalendarClock size={13} />
           {tr("Gérer mes disponibilités 1:1 (réservation libre-service)")}
@@ -137,14 +137,14 @@ export default async function CoachLivePage({
           </p>
           {next ? (
             <>
-              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: 0, overflowWrap: "anywhere" }}>{next.title}</p>
+              <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-ink)", margin: 0, overflowWrap: "anywhere" }}>{next.title}</p>
               <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "2px 0 0" }}>
                 {nextLabel} · {LIVE_TYPE_LABELS[next.type]}
               </p>
               {nextJoinable && (
                 <Link
                   href={`/dashboard/coach/live/${next.id}`}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-on-accent) bg-(--ep-accent) hover:bg-(--ep-accent-2) rounded-lg px-3 py-1.5 mt-2 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-on-accent) bg-(--ep-accent) hover:bg-(--ep-accent-2) rounded-lg px-3 py-1.5 mt-2 transition-colors"
                 >
                   {tr("Ouvrir la salle")}
                 </Link>
@@ -158,15 +158,15 @@ export default async function CoachLivePage({
           <p className="ep-label" style={{ marginBottom: 4, display: "flex", alignItems: "center", gap: 5 }}>
             <Users2 size={11} />{" "}{tr("Cette semaine")}
           </p>
-          <p style={{ fontSize: 20, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{thisWeekCount}</p>
+          <p style={{ fontSize: 20, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{thisWeekCount}</p>
         </div>
         <div>
           <p className="ep-label" style={{ marginBottom: 4, display: "flex", alignItems: "center", gap: 5 }}>
             <Calendar size={11} />{" "}{tr("Tenus cette semaine")}
           </p>
-          <p style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 20, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
+          <p style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 20, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>
             {heldThisCalWeek}
-            <span style={{ display: "flex", alignItems: "center", gap: 2, fontSize: 11, fontWeight: 700, color: liveTrendColor }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 2, fontSize: 11, fontWeight: 600, color: liveTrendColor }}>
               <LiveTrendIcon size={11} strokeWidth={2.5} />
               {liveDelta !== 0 && `${liveDelta > 0 ? "+" : ""}${liveDelta}`}
             </span>
@@ -177,7 +177,7 @@ export default async function CoachLivePage({
             <p className="ep-label" style={{ marginBottom: 4, display: "flex", alignItems: "center", gap: 5 }}>
               {tr("Points flash")}
             </p>
-            <p style={{ fontSize: 20, fontWeight: 700, color: "var(--ep-accent)", margin: 0 }}>{flashRequests.length}</p>
+            <p style={{ fontSize: 20, fontWeight: 600, color: "var(--ep-accent)", margin: 0 }}>{flashRequests.length}</p>
           </div>
         )}
         {/* Nouveau : resolved_at existait déjà sur chaque demande de point
@@ -189,7 +189,7 @@ export default async function CoachLivePage({
             <p className="ep-label" style={{ marginBottom: 4, display: "flex", alignItems: "center", gap: 5 }}>
               <Zap size={11} />{" "}{tr("Réponse moyenne (30j)")}
             </p>
-            <p style={{ fontSize: 20, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
+            <p style={{ fontSize: 20, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>
               {formatMinutes(flashResponseStats.avgMinutes)}
             </p>
           </div>

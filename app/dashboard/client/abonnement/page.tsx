@@ -93,7 +93,7 @@ export default async function AbonnementPage() {
         <p
           style={{
             fontSize: 11,
-            fontWeight: 700,
+            fontWeight: 600,
             letterSpacing: "0.18em",
             textTransform: "uppercase",
             color: "rgba(var(--ep-accent-rgb),0.55)",
@@ -105,7 +105,7 @@ export default async function AbonnementPage() {
         <h1
           style={{
             fontSize: 40,
-            fontWeight: 700,
+            fontWeight: 600,
             letterSpacing: "-0.01em",
             color: "var(--ep-ink)",
             margin: "0 0 12px",
@@ -142,7 +142,7 @@ export default async function AbonnementPage() {
         {!alreadySubscribed && (
           <div style={{
             display: "inline-flex", alignItems: "center", gap: 6,
-            fontSize: 11, fontWeight: 700, color: "var(--ep-ok)",
+            fontSize: 11, fontWeight: 600, color: "var(--ep-ok)",
             border: "1px solid rgba(var(--ep-ok-rgb),0.3)", background: "rgba(var(--ep-ok-rgb),0.06)",
             borderRadius: 999, padding: "5px 12px",
           }}>
@@ -170,7 +170,7 @@ export default async function AbonnementPage() {
             <p
               style={{
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 color: "var(--ep-ok)",
                 margin: "0 0 2px",
               }}
@@ -210,7 +210,7 @@ export default async function AbonnementPage() {
           <p
             style={{
               fontSize: 11,
-              fontWeight: 700,
+              fontWeight: 600,
               color: "var(--ep-muted)",
               marginBottom: 10,
               letterSpacing: "0.06em",
@@ -266,7 +266,7 @@ export default async function AbonnementPage() {
                   color: "var(--ep-on-accent)",
                   padding: "14px 28px",
                   borderRadius: "var(--radius-lg)",
-                  fontWeight: 700,
+                  fontWeight: 600,
                   fontSize: 14,
                   letterSpacing: "0.02em",
                   textDecoration: "none",
@@ -307,7 +307,7 @@ export default async function AbonnementPage() {
         <div>
           <h2
             style={{
-              fontSize: 15, fontWeight: 700, letterSpacing: "-0.02em",
+              fontSize: 15, fontWeight: 600, letterSpacing: "-0.02em",
               color: "var(--ep-ink)", margin: "0 0 6px",
             }}
           >
@@ -324,7 +324,7 @@ export default async function AbonnementPage() {
         <p
           style={{
             fontSize: 11,
-            fontWeight: 700,
+            fontWeight: 600,
             letterSpacing: "0.18em",
             textTransform: "uppercase",
             color: "var(--ep-muted)",
@@ -366,7 +366,7 @@ export default async function AbonnementPage() {
                 <h3
                   style={{
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     letterSpacing: "-0.02em",
                     color: "var(--ep-ink)",
                     margin: 0,
@@ -406,7 +406,7 @@ export default async function AbonnementPage() {
             <p
               style={{
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 color: "var(--ep-muted)",
                 margin: "0 0 16px",
                 lineHeight: 1.5,
@@ -425,7 +425,7 @@ export default async function AbonnementPage() {
                 color: "var(--ep-accent)",
                 padding: "12px 24px",
                 borderRadius: "var(--radius-lg)",
-                fontWeight: 700,
+                fontWeight: 600,
                 fontSize: 13,
                 letterSpacing: "0.02em",
                 textDecoration: "none",
@@ -457,7 +457,7 @@ export default async function AbonnementPage() {
         <p
           style={{
             fontSize: 11,
-            fontWeight: 700,
+            fontWeight: 600,
             letterSpacing: "0.18em",
             textTransform: "uppercase",
             color: "var(--ep-muted)",

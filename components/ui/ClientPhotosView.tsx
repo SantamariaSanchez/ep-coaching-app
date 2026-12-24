@@ -111,7 +111,7 @@ function SelfCategoryPicker({
       <button
         type="submit"
         disabled={isPending}
-        className="bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-50 border border-amber-500/40 text-amber-400 text-[11px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg transition-colors flex-shrink-0"
+        className="bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-50 border border-amber-500/40 text-amber-400 text-[11px] font-semibold uppercase tracking-widest px-3 py-2 rounded-lg transition-colors flex-shrink-0"
       >
         {isPending ? "…" : state?.success ? tr("✓ Validé") : tr("Valider")}
       </button>
@@ -226,7 +226,7 @@ function SubmissionForm({
     return (
       <div className="flex flex-col items-center gap-3 py-10 text-center">
         <CheckCircle2 size={40} className="text-green-400" strokeWidth={1.5} />
-        <p className="text-sm font-black text-(--ep-strong) uppercase tracking-wider">
+        <p className="text-sm font-semibold text-(--ep-strong) uppercase tracking-wider">
           {isSelfTracking ? tr("Ajoutée à ton historique !") : tr("Mise à jour envoyée !")}
         </p>
         <p className="text-xs text-(--ep-muted)">
@@ -262,7 +262,7 @@ function SubmissionForm({
             }`}
           >
             <Icon size={18} strokeWidth={type === key ? 2.5 : 1.8} />
-            <span className="text-[11px] font-black uppercase tracking-widest leading-tight">{label}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-widest leading-tight">{label}</span>
             <span className="text-[11px] text-(--ep-muted) leading-tight hidden sm:block">{desc}</span>
           </button>
           );
@@ -272,7 +272,7 @@ function SubmissionForm({
       {/* Type-specific content */}
       {type === "mandatory_poses" && posingData && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
             {tr("Poses obligatoires :")}{" "}{category}
           </p>
           <div className="space-y-1.5">
@@ -295,7 +295,7 @@ function SubmissionForm({
 
       {!posingData && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">{tr("Les 3 photos de la semaine")}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">{tr("Les 3 photos de la semaine")}</p>
           <div className="space-y-1.5">
             {["Face, bras le long du corps, relâché", "Profil (côté droit), relâché", "Dos, bras le long du corps, relâché"].map((pose, i) => (
               <div key={i} className="flex items-center gap-2">
@@ -323,7 +323,7 @@ function SubmissionForm({
           à déposer des photos. */}
       {posingData && posingData.tips.length > 0 && (
         <div className="bg-(--ep-accent)/6 border border-(--ep-accent)/15 rounded-xl p-4">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent)/70 mb-2.5 flex items-center gap-1.5">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)/70 mb-2.5 flex items-center gap-1.5">
             <Sparkles size={11} />
             {tr("Astuces posing ·")}{" "}{category}
           </p>
@@ -340,13 +340,13 @@ function SubmissionForm({
 
       {type === "posing_routine" && posingData && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4 space-y-2">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {tr("Instructions :")}{" "}{category}
           </p>
           <p className="text-xs text-(--ep-ink)/60 leading-relaxed">
             {posingData.posing_routine.instructions}
           </p>
-          <p className="text-[11px] text-(--ep-accent)/70 font-bold">
+          <p className="text-[11px] text-(--ep-accent)/70 font-semibold">
             {tr("⏱ Durée :")}{" "}{posingData.posing_routine.duration}
           </p>
         </div>
@@ -384,7 +384,7 @@ function SubmissionForm({
                 )}
                 {p.error && (
                   <div className="absolute inset-0 bg-(--ep-accent)/55 flex items-center justify-center">
-                    <span className="text-[11px] text-(--ep-strong) font-black">{tr("Échec")}</span>
+                    <span className="text-[11px] text-(--ep-strong) font-semibold">{tr("Échec")}</span>
                   </div>
                 )}
                 <button
@@ -404,7 +404,7 @@ function SubmissionForm({
                 className="w-16 h-16 rounded-lg border border-dashed border-(--ep-line)/40 bg-(--ep-shade)/20 flex flex-col items-center justify-center gap-1 text-(--ep-muted)"
               >
                 <Camera size={16} />
-                <span className="text-[11px] font-bold uppercase">{tr("Photo")}</span>
+                <span className="text-[11px] font-semibold uppercase">{tr("Photo")}</span>
               </button>
             )}
           </div>
@@ -463,12 +463,12 @@ function SubmissionForm({
                 className="flex-1 flex items-center justify-center gap-2 border border-dashed border-(--ep-line)/40 bg-(--ep-shade)/20 rounded-lg py-2.5 text-(--ep-muted)"
               >
                 <Video size={14} />
-                <span className="text-[11px] font-bold uppercase tracking-widest">{tr("Filmer ma vidéo")}</span>
+                <span className="text-[11px] font-semibold uppercase tracking-widest">{tr("Filmer ma vidéo")}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setShowVideoLinkInput(true)}
-                className="text-[11px] font-bold text-(--ep-muted) underline flex-shrink-0"
+                className="text-[11px] font-semibold text-(--ep-muted) underline flex-shrink-0"
               >
                 {tr("ou lien")}
               </button>
@@ -528,7 +528,7 @@ function SubmissionForm({
       <button
         type="submit"
         disabled={submitting || mediaUploading}
-        className="w-full py-3 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-xl disabled:opacity-50 transition-colors"
+        className="w-full py-3 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-xl disabled:opacity-50 transition-colors"
       >
         {submitting ? tr("Envoi…") : mediaUploading ? tr("Envoi des médias…") : tr("Envoyer")}
       </button>
@@ -548,13 +548,13 @@ function PhotoHistoryCard({ photo, isSelfTracking }: { photo: PhotoUpdate; isSel
     <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4 space-y-2">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold text-(--ep-strong)">{typeLabel}</p>
+          <p className="text-xs font-semibold text-(--ep-strong)">{typeLabel}</p>
           <p className="text-[11px] text-(--ep-muted)">
             {date}
             {photo.week_number != null && ` · Semaine ${photo.week_number}`}
           </p>
           {photo.category && (
-            <span className="inline-block text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-(--ep-line)/20 text-(--ep-muted) border border-(--ep-line)/15 mt-1">
+            <span className="inline-block text-[11px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-(--ep-line)/20 text-(--ep-muted) border border-(--ep-line)/15 mt-1">
               {photo.category}
             </span>
           )}
@@ -562,12 +562,12 @@ function PhotoHistoryCard({ photo, isSelfTracking }: { photo: PhotoUpdate; isSel
         {/* Pas de statut "retour" en suivi perso — personne ne relit ces
             photos, ce badge n'aurait aucun sens. */}
         {!isSelfTracking && (hasFeedback ? (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-green-500/15 text-green-400 border border-green-500/25 flex-shrink-0">
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full bg-green-500/15 text-green-400 border border-green-500/25 flex-shrink-0">
             <CheckCircle2 size={10} />
             {tr("Retour reçu")}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 flex-shrink-0">
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 flex-shrink-0">
             <Clock size={10} />
             {tr("En attente")}
           </span>
@@ -587,7 +587,7 @@ function PhotoHistoryCard({ photo, isSelfTracking }: { photo: PhotoUpdate; isSel
               href={safeExternalUrl(photo.video_url) ?? "#"}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[11px] font-bold text-(--ep-accent)/80 hover:text-(--ep-accent) transition-colors"
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-accent)/80 hover:text-(--ep-accent) transition-colors"
             >
               <ExternalLink size={11} />
               {tr("Voir la vidéo")}
@@ -602,7 +602,7 @@ function PhotoHistoryCard({ photo, isSelfTracking }: { photo: PhotoUpdate; isSel
           href={safeExternalUrl(photo.drive_link) ?? "#"}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-[11px] font-bold text-(--ep-accent)/80 hover:text-(--ep-accent) transition-colors"
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-accent)/80 hover:text-(--ep-accent) transition-colors"
         >
           <ExternalLink size={11} />
           {tr("Ouvrir dans Drive")}
@@ -617,7 +617,7 @@ function PhotoHistoryCard({ photo, isSelfTracking }: { photo: PhotoUpdate; isSel
 
       {!isSelfTracking && hasFeedback && photo.coach_feedback && (
         <div className="bg-green-500/8 border border-green-500/20 rounded-lg p-3 mt-1">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-green-400 mb-1">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-green-400 mb-1">
             {tr("Retour de ton coach")}
           </p>
           <p className="text-xs text-(--ep-ink)/75 leading-relaxed">
@@ -690,7 +690,7 @@ export default function ClientPhotosView({
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-(--ep-accent)" />
             </span>
             <div>
-              <p className="text-xs font-black text-(--ep-accent) uppercase tracking-widest">
+              <p className="text-xs font-semibold text-(--ep-accent) uppercase tracking-widest">
                 {tr("Suivi Quotidien : Compétition")}
               </p>
               {daysLeft != null && daysLeft > 0 && (
@@ -708,7 +708,7 @@ export default function ClientPhotosView({
         ) : (
           <div className="inline-flex items-center gap-2 bg-green-500/10 border border-green-500/20 rounded-xl px-4 py-2.5">
             <div className="w-2 h-2 rounded-full bg-green-400" />
-            <p className="text-xs font-bold text-green-400 uppercase tracking-widest">
+            <p className="text-xs font-semibold text-green-400 uppercase tracking-widest">
               {tr("Suivi Hebdomadaire")}
             </p>
           </div>
@@ -726,7 +726,7 @@ export default function ClientPhotosView({
           <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
             {isDaily ? tr("Mise à jour du jour") : tr("Mise à jour de la semaine")}
           </p>
-          <h2 className="text-lg font-black uppercase tracking-tight">
+          <h2 className="text-lg font-semibold uppercase tracking-tight">
             {tr("Envoyer une mise à jour")}
           </h2>
         </div>
@@ -734,7 +734,7 @@ export default function ClientPhotosView({
         {alreadySubmitted ? (
           <div className="flex items-center gap-3 py-4 text-center justify-center">
             <CheckCircle2 size={20} className="text-green-400" />
-            <p className="text-sm font-bold text-green-400">
+            <p className="text-sm font-semibold text-green-400">
               {tr("Mise à jour envoyée")}{" "}{isDaily ? tr("aujourd'hui") : tr("cette semaine")} ✓
             </p>
           </div>
@@ -755,7 +755,7 @@ export default function ClientPhotosView({
             <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
               {tr("Historique")}
             </p>
-            <h2 className="text-xl font-black uppercase tracking-tight">
+            <h2 className="text-xl font-semibold uppercase tracking-tight">
               {tr("Mes photos")}
             </h2>
           </div>

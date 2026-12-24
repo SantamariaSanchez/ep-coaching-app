@@ -72,7 +72,7 @@ export default function AgendaPushBanner() {
     return (
       <div className="ep-card" style={{ ...box, borderColor: "rgba(var(--ep-ok-rgb),0.4)" }} role="status">
         <BellRing size={17} style={{ color: "var(--ep-ok)", flexShrink: 0 }} />
-        <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)" }}>{t("Rappels activés sur cet appareil.")}</p>
+        <p style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)" }}>{t("Rappels activés sur cet appareil.")}</p>
       </div>
     );
   }
@@ -81,7 +81,7 @@ export default function AgendaPushBanner() {
     <div className="ep-card" style={box}>
       <BellRing size={17} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)" }}>
+        <p style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)" }}>
           {t("Tes rappels ne sonneront pas sur cet appareil")}
         </p>
         <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.45 }}>

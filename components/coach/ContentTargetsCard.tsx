@@ -15,7 +15,7 @@ import { CONTENT_TARGET_DEFS, MAX_TARGET, cleanTargets, reelsFromTime, type Cont
 const EMPTY_TIME: ProductionTime = { filmingMinutes: 0, editingMinutes: 0, reelMinutes: 0, youtubeMinutes: 0, youtubePerDay: 0 };
 
 const input: React.CSSProperties = {
-  width: 76, padding: "7px 9px", borderRadius: 9, fontSize: 13, fontWeight: 700,
+  width: 76, padding: "7px 9px", borderRadius: 9, fontSize: 13, fontWeight: 600,
   border: "1px solid rgba(var(--ep-ink-rgb),0.15)", background: "rgba(var(--ep-shade-rgb),0.3)", color: "var(--ep-ink)",
 };
 
@@ -90,7 +90,7 @@ export default function ContentTargetsCard({
         <div className="flex items-center gap-1.5 overflow-x-auto">
           <Target size={13} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
           {set.length === 0 ? (
-            <button type="button" onClick={open} className="flex-shrink-0 h-8 px-3 rounded-full text-[11.5px] font-bold" style={{ border: "1px dashed rgba(var(--ep-accent-rgb),0.5)", color: "var(--ep-ink)", background: "transparent", cursor: "pointer" }}>
+            <button type="button" onClick={open} className="flex-shrink-0 h-8 px-3 rounded-full text-[11.5px] font-semibold" style={{ border: "1px dashed rgba(var(--ep-accent-rgb),0.5)", color: "var(--ep-ink)", background: "transparent", cursor: "pointer" }}>
               {t("Fixer mes objectifs du jour")}
             </button>
           ) : (
@@ -104,10 +104,10 @@ export default function ContentTargetsCard({
                   <span
                     key={d.key}
                     title={`${s} ${t("prêts")}${missing ? ` · ${t("il en manque")} ${missing}` : ""}`}
-                    className="flex-shrink-0 inline-flex items-baseline gap-1 h-8 px-2.5 rounded-full text-[11.5px] font-bold"
+                    className="flex-shrink-0 inline-flex items-baseline gap-1 h-8 px-2.5 rounded-full text-[11.5px] font-semibold"
                     style={{ border: `1px solid ${done >= target ? "rgba(var(--ep-ok-rgb),0.5)" : missing ? "rgba(var(--ep-warn-rgb),0.45)" : "rgba(var(--ep-ink-rgb),0.12)"}`, color: "rgba(var(--ep-ink-rgb),0.65)", lineHeight: "30px" }}
                   >
-                    {t(d.label)} <b style={{ color: done >= target ? "var(--ep-ok)" : "var(--ep-ink)", fontWeight: 700 }}>{done}/{target}</b>
+                    {t(d.label)} <b style={{ color: done >= target ? "var(--ep-ok)" : "var(--ep-ink)", fontWeight: 600 }}>{done}/{target}</b>
                   </span>
                 );
               })}
@@ -124,7 +124,7 @@ export default function ContentTargetsCard({
           <div style={{ display: "grid", gap: 8 }} className="sm:grid-cols-2">
             {defs.map((d) => (
               <label key={d.key} style={{ display: "flex", alignItems: "center", gap: 8 }} title={t(d.hint)}>
-                <span style={{ flex: 1, fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)" }}>{t(d.label)}</span>
+                <span style={{ flex: 1, fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)" }}>{t(d.label)}</span>
                 <input
                   type="number" inputMode="numeric" min={0} max={MAX_TARGET} placeholder="0"
                   value={draft[d.key] ?? ""}
@@ -137,7 +137,7 @@ export default function ContentTargetsCard({
           </div>
           <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)" }}>{t("Vide ou 0 : pas d'objectif pour ce type.")}</p>
 
-          <button type="button" onClick={() => setShowCalc((v) => !v)} aria-expanded={showCalc} style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 5, background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11.5, fontWeight: 700, color: "var(--ep-accent-hi2)" }}>
+          <button type="button" onClick={() => setShowCalc((v) => !v)} aria-expanded={showCalc} style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 5, background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11.5, fontWeight: 600, color: "var(--ep-accent-hi2)" }}>
             <Calculator size={12} /> {t("Calculer mes reels depuis mon temps")}
           </button>
           {showCalc && (
@@ -148,14 +148,14 @@ export default function ContentTargetsCard({
               {timeField("youtubePerDay", "Vidéos YouTube par jour", "")}
               {timeField("youtubeMinutes", "Temps pour une vidéo YouTube, tournage compris", "min")}
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
-                <p style={{ margin: 0, flex: 1, fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)" }}>
+                <p style={{ margin: 0, flex: 1, fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)" }}>
                   {time.reelMinutes ? `${t("Ça fait")} ${suggested} ${t("reels par jour")}` : t("Indique le temps d'un reel pour voir le calcul.")}
                 </p>
                 {time.reelMinutes > 0 && (
                   <button
                     type="button"
                     onClick={() => setDraft((p) => ({ ...p, reel: String(suggested), ...(time.youtubePerDay ? { youtube: String(time.youtubePerDay) } : {}) }))}
-                    style={{ padding: "6px 10px", borderRadius: 9, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11.5, fontWeight: 700, cursor: "pointer" }}
+                    style={{ padding: "6px 10px", borderRadius: 9, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11.5, fontWeight: 600, cursor: "pointer" }}
                   >
                     {t("Utiliser")}
                   </button>
@@ -166,10 +166,10 @@ export default function ContentTargetsCard({
 
           {error && <p style={{ margin: 0, fontSize: 12, color: "#fca5a5" }}>{t(error)}</p>}
           <div style={{ display: "flex", gap: 8 }}>
-            <button type="button" onClick={save} disabled={pending} style={{ padding: "9px 16px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}>
+            <button type="button" onClick={save} disabled={pending} style={{ padding: "9px 16px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>
               {t("Enregistrer")}
             </button>
-            <button type="button" onClick={() => setEditing(false)} style={{ padding: "9px 14px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "transparent", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}>
+            <button type="button" onClick={() => setEditing(false)} style={{ padding: "9px 14px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "transparent", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>
               {t("Annuler")}
             </button>
           </div>

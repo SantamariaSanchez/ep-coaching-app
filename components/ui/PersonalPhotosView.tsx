@@ -139,14 +139,14 @@ export default function PersonalPhotosView({
             <div className="flex items-center gap-2.5">
               <Trophy size={16} className="text-(--ep-accent) flex-shrink-0" />
               <div>
-                <p className="text-sm font-black text-(--ep-strong)">{competitionCategory}</p>
+                <p className="text-sm font-semibold text-(--ep-strong)">{competitionCategory}</p>
                 <p className="text-[11px] text-(--ep-muted) mt-0.5">
                   {competitionDate ? formatDate(competitionDate) : t("Date à définir")}
                 </p>
               </div>
             </div>
             {daysLeft != null && (
-              <span className="text-xs font-black uppercase tracking-widest text-(--ep-accent) bg-(--ep-accent)/10 border border-(--ep-accent)/30 rounded-full px-3 py-1.5 flex-shrink-0">
+              <span className="text-xs font-semibold uppercase tracking-widest text-(--ep-accent) bg-(--ep-accent)/10 border border-(--ep-accent)/30 rounded-full px-3 py-1.5 flex-shrink-0">
                 {formatCountdown(daysLeft)}
               </span>
             )}
@@ -157,7 +157,7 @@ export default function PersonalPhotosView({
               <button
                 type="button"
                 onClick={() => setShowPosing((v) => !v)}
-                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) transition-colors mt-3.5 pt-3.5 border-t border-(--ep-line)/15 w-full"
+                className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) transition-colors mt-3.5 pt-3.5 border-t border-(--ep-line)/15 w-full"
               >
                 {showPosing ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                 {t("Guide de posing")}{" "}{competitionCategory}
@@ -165,7 +165,7 @@ export default function PersonalPhotosView({
               {showPosing && (
                 <div className="mt-3 space-y-3">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
+                    <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                       {t("Poses obligatoires")}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
@@ -177,14 +177,14 @@ export default function PersonalPhotosView({
                     </div>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
+                    <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                       {t("Routine posing ·")}{" "}{posingData.posing_routine.duration}
                     </p>
                     <p className="text-xs text-(--ep-muted) leading-relaxed">{posingData.posing_routine.instructions}</p>
                   </div>
                   {posingData.tips.length > 0 && (
                     <div>
-                      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
+                      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                         {t("Astuces")}
                       </p>
                       <ul className="space-y-1">
@@ -215,7 +215,7 @@ export default function PersonalPhotosView({
 
       {/* Upload */}
       <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5 mb-8 space-y-3">
-        <p className="text-sm font-black uppercase tracking-tight">
+        <p className="text-sm font-semibold uppercase tracking-tight">
           {t("Ajouter une photo")}
         </p>
         <textarea
@@ -229,7 +229,7 @@ export default function PersonalPhotosView({
         <button
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="w-full flex items-center justify-center gap-2 py-3 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-xl transition-colors"
+          className="w-full flex items-center justify-center gap-2 py-3 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-xl transition-colors"
         >
           {uploading ? (
             <>
@@ -287,7 +287,7 @@ export default function PersonalPhotosView({
                   />
                 )}
                 <div className="p-2">
-                  <p className="text-[11px] font-bold text-(--ep-muted)">
+                  <p className="text-[11px] font-semibold text-(--ep-muted)">
                     {formatDate(photo.taken_at)}
                   </p>
                   {photo.notes && (

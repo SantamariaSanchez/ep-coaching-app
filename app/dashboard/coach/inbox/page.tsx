@@ -61,7 +61,7 @@ export default async function CoachInboxPage() {
           }}>
             <InboxIcon size={24} style={{ color: "var(--ep-ok)" }} strokeWidth={1.5} />
           </div>
-          <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 6px" }}>
+          <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 6px" }}>
             {t("Tu es à jour")}
           </p>
           <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
@@ -92,7 +92,7 @@ export default async function CoachInboxPage() {
                   <Icon size={15} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 2px" }}>
+                  <p style={{ fontSize: 13.5, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 2px" }}>
                     {item.clientName}
                   </p>
                   <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: 0 }}>

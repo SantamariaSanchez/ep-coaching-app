@@ -36,7 +36,7 @@ export default function WaitlistJoinButton({ alreadyOnWaitlist }: { alreadyOnWai
     return (
       <div style={{
         display: "flex", alignItems: "center", gap: 10, justifyContent: "center",
-        color: "var(--ep-ok)", fontSize: 13, fontWeight: 700,
+        color: "var(--ep-ok)", fontSize: 13, fontWeight: 600,
       }}>
         <CheckCircle2 size={16} />{" "}{t("Tu es sur la liste d'attente, le coach te contactera.")}
       </div>
@@ -62,7 +62,7 @@ export default function WaitlistJoinButton({ alreadyOnWaitlist }: { alreadyOnWai
         style={{
           display: "inline-flex", alignItems: "center", gap: 8,
           background: "var(--ep-accent)", color: "var(--ep-on-accent)", padding: "14px 28px", borderRadius: "var(--radius-lg)",
-          fontWeight: 700, fontSize: 14, letterSpacing: "0.02em", border: "none", cursor: "pointer",
+          fontWeight: 600, fontSize: 14, letterSpacing: "0.02em", border: "none", cursor: "pointer",
           opacity: isPending ? 0.6 : 1,
         }}
       >

@@ -25,7 +25,7 @@ export default async function CoachContraintesPage() {
         <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Bibliothèque")}
         </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight flex items-center gap-3">
+        <h1 className="text-3xl font-semibold uppercase tracking-tight flex items-center gap-3">
           <HeartPulse size={26} className="text-(--ep-accent)" strokeWidth={1.8} />
           {t("Contraintes & populations spécifiques")}
         </h1>
@@ -47,7 +47,7 @@ export default async function CoachContraintesPage() {
             style={{ padding: "18px 20px", textDecoration: "none" }}
           >
             <div className="flex items-start justify-between gap-2">
-              <p className="text-sm font-black text-(--ep-strong) leading-tight">{c.title}</p>
+              <p className="text-sm font-semibold text-(--ep-strong) leading-tight">{c.title}</p>
               <ChevronRight size={15} className="text-(--ep-muted) group-hover:text-(--ep-accent) transition-colors flex-shrink-0 mt-0.5" />
             </div>
             <p className="text-[11.5px] text-(--ep-muted) mt-2 leading-relaxed">{c.summary}</p>

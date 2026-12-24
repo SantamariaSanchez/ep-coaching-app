@@ -153,7 +153,7 @@ function ProgressBubble({ done, total, complete }: { done: number; total: number
       {complete ? (
         <Check size={16} strokeWidth={3} className="text-(--ep-ok)" />
       ) : (
-        <span className="text-[11px] font-black tabular-nums text-(--ep-strong)">
+        <span className="text-[11px] font-semibold tabular-nums text-(--ep-strong)">
           {done}/{total}
         </span>
       )}
@@ -180,7 +180,7 @@ function VideoControl({
   const t = useT();
   if (video?.status === "uploading" || video?.status === "sending") {
     return (
-      <span className="h-11 min-w-11 px-2 inline-flex items-center justify-center gap-1 text-[11px] font-black text-(--ep-ink)/60 tabular-nums">
+      <span className="h-11 min-w-11 px-2 inline-flex items-center justify-center gap-1 text-[11px] font-semibold text-(--ep-ink)/60 tabular-nums">
         <Loader2 size={14} className="animate-spin" />
         {video.status === "uploading" && video.progress != null ? `${Math.round(video.progress * 100)} %` : null}
       </span>
@@ -191,7 +191,7 @@ function VideoControl({
       <button
         type="button"
         onClick={onRetry}
-        className="h-11 px-2 inline-flex items-center gap-1 text-[11px] font-black uppercase text-(--ep-bad)"
+        className="h-11 px-2 inline-flex items-center gap-1 text-[11px] font-semibold uppercase text-(--ep-bad)"
         title={video.error}
       >
         <RotateCw size={13} />
@@ -201,7 +201,7 @@ function VideoControl({
   }
   if (set.hasVideo && set.videoSentAt) {
     return (
-      <span className="h-11 px-1.5 inline-flex items-center gap-1 text-[11px] font-black text-(--ep-ok)" title={t("Vidéo envoyée à ton coach")}>
+      <span className="h-11 px-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-(--ep-ok)" title={t("Vidéo envoyée à ton coach")}>
         <Video size={13} />
         <Check size={12} strokeWidth={3} />
       </span>
@@ -212,7 +212,7 @@ function VideoControl({
       <button
         type="button"
         onClick={onSend}
-        className="h-11 px-2 inline-flex items-center gap-1 text-[11px] font-black uppercase text-(--ep-accent)"
+        className="h-11 px-2 inline-flex items-center gap-1 text-[11px] font-semibold uppercase text-(--ep-accent)"
       >
         <Send size={13} />
         {t("Coach")}
@@ -270,7 +270,7 @@ function HoldTimer({ onDone }: { onDone: (seconds: number) => void }) {
           setStartedAt(null);
         }
       }}
-      className={`w-full min-h-11 rounded-xl flex items-center justify-center gap-2 text-xs font-black uppercase tracking-wider border ${
+      className={`w-full min-h-11 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wider border ${
         startedAt != null
           ? "border-(--ep-yellow)/50 bg-(--ep-yellow)/10 text-(--ep-yellow)"
           : "border-(--ep-line)/30 bg-(--ep-s2) text-(--ep-ink)/70"
@@ -424,7 +424,7 @@ function SetEditor({
   return (
     <div className="rounded-xl border border-(--ep-accent)/45 bg-(--ep-s1) p-2.5 space-y-2.5">
       <div className="flex items-center gap-2 min-h-6">
-        <span className="text-[11px] font-black uppercase tracking-wider text-(--ep-accent)">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-(--ep-accent)">
           {form.mainLabel ? t(form.mainLabel) : `${t("Série")} ${setIdx + 1}/${totalSets}`}
         </span>
         <span className="text-[11px] text-(--ep-muted) truncate">
@@ -433,7 +433,7 @@ function SetEditor({
           {ex.exercise.intensity ? ` · ${ex.exercise.intensity}` : ex.exercise.rir != null ? ` · RIR ${ex.exercise.rir}` : ""}
         </span>
         {showPR && (
-          <span className="ml-auto shrink-0 text-[11px] font-black px-1.5 py-0.5 rounded-full bg-(--ep-gold)/20 text-(--ep-gold) border border-(--ep-gold)/35">
+          <span className="ml-auto shrink-0 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-(--ep-gold)/20 text-(--ep-gold) border border-(--ep-gold)/35">
             <Glyph value="🏆" /> {t("PR")}
           </span>
         )}
@@ -451,7 +451,7 @@ function SetEditor({
 
       {lastLine && (
         <p className="text-[11px] text-(--ep-muted) -mt-1.5 truncate">
-          {t("Dernière fois :")} <span className="font-bold text-(--ep-ink)/70">{lastLine}</span>
+          {t("Dernière fois :")} <span className="font-semibold text-(--ep-ink)/70">{lastLine}</span>
         </p>
       )}
 
@@ -463,7 +463,7 @@ function SetEditor({
               type="button"
               aria-pressed={loadMode === m.key}
               onClick={() => onChange({ mode: m.key })}
-              className={`flex-1 min-h-11 rounded-xl border text-[11px] font-black uppercase tracking-wide ${
+              className={`flex-1 min-h-11 rounded-xl border text-[11px] font-semibold uppercase tracking-wide ${
                 loadMode === m.key
                   ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                   : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/60"
@@ -477,7 +477,7 @@ function SetEditor({
 
       {skill && (
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {t("Étape")} · {t(skill.label)}
           </span>
           <div className="flex gap-1.5 mt-1 overflow-x-auto pb-0.5" role="group" aria-label={t("Étape de la progression")}>
@@ -487,7 +487,7 @@ function SetEditor({
                 type="button"
                 aria-pressed={step === st}
                 onClick={() => onChange({ step: st })}
-                className={`shrink-0 min-h-11 px-3 rounded-xl border text-xs font-black whitespace-nowrap ${
+                className={`shrink-0 min-h-11 px-3 rounded-xl border text-xs font-semibold whitespace-nowrap ${
                   step === st
                     ? "bg-(--ep-gold)/20 border-(--ep-gold)/60 text-(--ep-gold)"
                     : stepIndex(skill, step) > skill.steps.indexOf(st)
@@ -571,7 +571,7 @@ function SetEditor({
         <button
           type="button"
           onClick={() => togglePlates(true)}
-          className="min-h-11 -my-2 px-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-(--ep-muted)"
+          className="min-h-11 -my-2 px-1 inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-muted)"
         >
           <span className="inline-flex gap-[2px]" aria-hidden>
             <span className="block h-3.5 w-1.5 rounded-[1px]" style={{ background: "#1D4ED8" }} />
@@ -590,7 +590,7 @@ function SetEditor({
         <p className="text-[11px] text-(--ep-muted) -mt-1">
           {e1rm != null && (
             <>
-              {t("1RM estimé")} <span className="font-black text-(--ep-strong)">≈ {formatKg(e1rm)}{"\u00a0"}kg</span>
+              {t("1RM estimé")} <span className="font-semibold text-(--ep-strong)">≈ {formatKg(e1rm)}{"\u00a0"}kg</span>
             </>
           )}
           {intensity?.kind === "pct" && ex.exercise.intensity ? ` · ${formatIntensity(ex.exercise.intensity)}` : ""}
@@ -608,7 +608,7 @@ function SetEditor({
               type="button"
               aria-pressed={set.made === o.v}
               onClick={() => onChange({ made: set.made === o.v ? undefined : o.v })}
-              className={`flex-1 min-h-11 rounded-xl border text-xs font-black uppercase tracking-wide ${
+              className={`flex-1 min-h-11 rounded-xl border text-xs font-semibold uppercase tracking-wide ${
                 set.made === o.v
                   ? o.v
                     ? "bg-(--ep-okbg) border-(--ep-ok)/60 text-(--ep-ok)"
@@ -630,7 +630,7 @@ function SetEditor({
               className={form.segments === "drop" ? "grid grid-cols-2 gap-x-2 gap-y-1" : "flex items-center gap-1.5"}
             >
               <span
-                className={`text-[11px] font-black uppercase leading-tight text-(--ep-muted) ${
+                className={`text-[11px] font-semibold uppercase leading-tight text-(--ep-muted) ${
                   form.segments === "drop" ? "col-span-2" : "w-[54px] shrink-0"
                 }`}
               >
@@ -666,7 +666,7 @@ function SetEditor({
                   aria-label={`${t("Pause de")} ${form.pauseSeconds} ${t("secondes")}`}
                 >
                   <Timer size={12} />
-                  <span className="text-[11px] font-black leading-3">{form.pauseSeconds}s</span>
+                  <span className="text-[11px] font-semibold leading-3">{form.pauseSeconds}s</span>
                 </button>
               )}
             </div>
@@ -675,7 +675,7 @@ function SetEditor({
             <button
               type="button"
               onClick={() => onChange({ segs: [...segs, { r: "" }] })}
-              className="min-h-11 flex-1 rounded-xl border border-dashed border-(--ep-line)/30 text-[11px] font-black uppercase tracking-wider text-(--ep-muted) flex items-center justify-center gap-1"
+              className="min-h-11 flex-1 rounded-xl border border-dashed border-(--ep-line)/30 text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted) flex items-center justify-center gap-1"
             >
               <Plus size={12} />
               {form.segments === "drop" ? t("Palier") : form.segments === "cluster" ? t("Bloc") : form.segments === "myo" ? t("Mini-série") : t("Pause")}
@@ -684,7 +684,7 @@ function SetEditor({
               <button
                 type="button"
                 onClick={() => onChange({ segs: segs.slice(0, -1) })}
-                className="min-h-11 px-3 rounded-xl border border-dashed border-(--ep-line)/30 text-[11px] font-black uppercase tracking-wider text-(--ep-muted)"
+                className="min-h-11 px-3 rounded-xl border border-dashed border-(--ep-line)/30 text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted)"
                 aria-label={t("Retirer la dernière")}
               >
                 <X size={12} />
@@ -696,7 +696,7 @@ function SetEditor({
 
       {form.partials && (
         <div className="flex items-center gap-1.5">
-          <span className="w-[54px] shrink-0 text-[11px] font-black uppercase leading-tight text-(--ep-muted)">
+          <span className="w-[54px] shrink-0 text-[11px] font-semibold uppercase leading-tight text-(--ep-muted)">
             {t("Partielles")}
           </span>
           <Stepper
@@ -715,7 +715,7 @@ function SetEditor({
         <button
           type="button"
           onClick={() => setEffortOpened(true)}
-          className="min-h-11 -my-2 px-1 inline-flex items-center text-[11px] font-bold text-(--ep-muted)"
+          className="min-h-11 -my-2 px-1 inline-flex items-center text-[11px] font-semibold text-(--ep-muted)"
         >
           {t("+ Ajouter le RIR")}
         </button>
@@ -723,11 +723,11 @@ function SetEditor({
       {showEffort && (
       <div>
         <div className="flex items-baseline justify-between mb-1">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{showRpe ? t("RPE réel") : t("RIR réel")}</span>
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{showRpe ? t("RPE réel") : t("RIR réel")}</span>
           <button
             type="button"
             onClick={() => setShowScore((v) => !v)}
-            className="min-h-11 -my-3.5 px-1 inline-flex items-center text-[11px] font-bold text-(--ep-muted)"
+            className="min-h-11 -my-3.5 px-1 inline-flex items-center text-[11px] font-semibold text-(--ep-muted)"
           >
             {showScore ? t("Masquer l'exécution") : t("+ Exécution")}
           </button>
@@ -743,7 +743,7 @@ function SetEditor({
                   aria-pressed={selected}
                   aria-label={`RPE ${v}`}
                   onClick={() => onChange(selected ? { rpe: "", rirActual: "" } : { rpe: String(v), rirActual: String(rpeToRir(v)) })}
-                  className={`h-11 rounded-lg border text-[12px] font-black tabular-nums ${
+                  className={`h-11 rounded-lg border text-[12px] font-semibold tabular-nums ${
                     selected
                       ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
                       : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/60"
@@ -765,7 +765,7 @@ function SetEditor({
                 aria-pressed={selected}
                 aria-label={`RIR ${v}`}
                 onClick={() => onChange({ rirActual: selected ? "" : String(v) })}
-                className={`h-11 rounded-lg border text-sm font-black tabular-nums ${
+                className={`h-11 rounded-lg border text-sm font-semibold tabular-nums ${
                   selected
                     ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
                     : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/60"
@@ -788,7 +788,7 @@ function SetEditor({
                   aria-pressed={selected}
                   aria-label={`${t("Exécution")} ${v} / 5`}
                   onClick={() => onChange({ standardizationScore: selected ? "" : String(v) })}
-                  className={`h-11 rounded-lg border text-sm font-black ${
+                  className={`h-11 rounded-lg border text-sm font-semibold ${
                     selected
                       ? "bg-(--ep-gold)/20 border-(--ep-gold)/60 text-(--ep-gold)"
                       : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/60"
@@ -830,12 +830,12 @@ function SetEditor({
               ...(form.partials && !set.partials && form.partialsTarget != null ? { partials: String(form.partialsTarget) } : {}),
             })
           }
-          className="flex-1 min-h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-black uppercase tracking-wider text-(--ep-on-accent) bg-(--ep-accent) disabled:opacity-60"
+          className="flex-1 min-h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold uppercase tracking-wider text-(--ep-on-accent) bg-(--ep-accent) disabled:opacity-60"
         >
           {set.saving ? <Loader2 size={16} className="animate-spin" /> : <Check size={18} strokeWidth={3} />}
           {editing ? t("Mettre à jour") : t("Valider")}
           {!editing && (w || r || bodyweight) ? (
-            <span className="font-bold normal-case tracking-normal opacity-85 truncate">
+            <span className="font-semibold normal-case tracking-normal opacity-85 truncate">
               {formatSetLine({
                 weight: showCharge ? num(w) : null,
                 reps: r ? parseInt(r, 10) : null,
@@ -974,7 +974,7 @@ export default function ExerciseBlock({
       className="min-h-11 flex items-center shrink-0"
     >
       <span
-        className={`px-2.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider border whitespace-nowrap ${
+        className={`px-2.5 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider border whitespace-nowrap ${
           panel === p
             ? "bg-(--ep-accent)/15 text-(--ep-accent) border-(--ep-accent)/40"
             : active
@@ -1005,11 +1005,11 @@ export default function ExerciseBlock({
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5 min-w-0">
             {supersetTag && (
-              <span className="shrink-0 text-[11px] font-black px-1.5 py-0.5 rounded bg-(--ep-accent)/15 text-(--ep-accent)">
+              <span className="shrink-0 text-[11px] font-semibold px-1.5 py-0.5 rounded bg-(--ep-accent)/15 text-(--ep-accent)">
                 {supersetTag}
               </span>
             )}
-            <span className={`min-w-0 line-clamp-2 break-words text-sm leading-[18px] font-black ${complete && !focused ? "text-(--ep-muted)" : "text-(--ep-strong)"}`}>
+            <span className={`min-w-0 line-clamp-2 break-words text-sm leading-[18px] font-semibold ${complete && !focused ? "text-(--ep-muted)" : "text-(--ep-strong)"}`}>
               {exercise.name}
             </span>
             {hasPR && <Glyph value="🏆" size={14} label={t("Record")} className="text-(--ep-accent)" />}
@@ -1023,18 +1023,18 @@ export default function ExerciseBlock({
           {(deferred || (technique && !focused) || exercise.replaces) && (
             <span className="flex flex-wrap gap-1 mt-1">
               {deferred && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-(--ep-yellow)/12 text-(--ep-yellow)">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-(--ep-yellow)/12 text-(--ep-yellow)">
                   <Clock3 size={9} />
                   {t("À reprendre")}
                 </span>
               )}
               {technique && !focused && (
-                <span className="text-[11px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-(--ep-gold)/12 text-(--ep-gold)">
+                <span className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-(--ep-gold)/12 text-(--ep-gold)">
                   {t(technique)}
                 </span>
               )}
               {exercise.replaces && (
-                <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-(--ep-s2) text-(--ep-muted) truncate max-w-[180px]">
+                <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-(--ep-s2) text-(--ep-muted) truncate max-w-[180px]">
                   {t("remplace")} {exercise.replaces}
                 </span>
               )}
@@ -1075,7 +1075,7 @@ export default function ExerciseBlock({
           )}
 
           {chainNextName && (
-            <p className="text-[11px] font-bold text-(--ep-accent) leading-snug">
+            <p className="text-[11px] font-semibold text-(--ep-accent) leading-snug">
               {t("Superset : enchaîne avec")} {chainNextName}
             </p>
           )}
@@ -1097,10 +1097,10 @@ export default function ExerciseBlock({
                 <ul className="space-y-1">
                   {prevSets.map((s, i) => (
                     <li key={i} className="flex gap-2">
-                      <span className="w-12 shrink-0 text-(--ep-muted) font-bold">
+                      <span className="w-12 shrink-0 text-(--ep-muted) font-semibold">
                         {t("Série")} {i + 1}
                       </span>
-                      <span className="font-bold text-(--ep-strong)">
+                      <span className="font-semibold text-(--ep-strong)">
                         {formatSetLine({
                           weight: s.weight,
                           reps: s.reps != null ? parseInt(s.reps, 10) : null,
@@ -1140,7 +1140,7 @@ export default function ExerciseBlock({
                       href={safeExternalUrl(libraryTip.video_url) as string}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 min-h-11 font-bold text-(--ep-accent)"
+                      className="inline-flex items-center gap-1 min-h-11 font-semibold text-(--ep-accent)"
                     >
                       <ExternalLink size={12} />
                       {t("Voir la vidéo d'exemple")}
@@ -1209,10 +1209,10 @@ export default function ExerciseBlock({
                       className="flex-1 min-w-0 min-h-11 flex items-center gap-2 text-left"
                       aria-label={`${t("Modifier la série")} ${idx + 1}`}
                     >
-                      <span className="w-7 h-7 shrink-0 rounded-full bg-(--ep-ok)/20 text-(--ep-ok) flex items-center justify-center text-[11px] font-black">
+                      <span className="w-7 h-7 shrink-0 rounded-full bg-(--ep-ok)/20 text-(--ep-ok) flex items-center justify-center text-[11px] font-semibold">
                         {idx + 1}
                       </span>
-                      <span className="min-w-0 truncate text-sm font-black text-(--ep-strong) tabular-nums">
+                      <span className="min-w-0 truncate text-sm font-semibold text-(--ep-strong) tabular-nums">
                         {formatSetLine({
                           weight: num(s.weightKg),
                           reps: s.repsActual ? parseInt(s.repsActual, 10) : null,
@@ -1221,7 +1221,7 @@ export default function ExerciseBlock({
                         })}
                       </span>
                       {s.rirActual !== "" && !s.rpe && (
-                        <span className="shrink-0 text-[11px] font-bold text-(--ep-muted)">RIR {s.rirActual}</span>
+                        <span className="shrink-0 text-[11px] font-semibold text-(--ep-muted)">RIR {s.rirActual}</span>
                       )}
                       {isRecord && <Glyph value="🏆" size={14} className="text-(--ep-accent)" />}
                       <Pencil size={11} className="shrink-0 text-(--ep-muted) ml-auto" />
@@ -1231,7 +1231,7 @@ export default function ExerciseBlock({
                         type="button"
                         onClick={() => onRetrySave(idx)}
                         disabled={s.saving}
-                        className="h-11 px-2 inline-flex items-center gap-1 text-[11px] font-black uppercase text-(--ep-warn)"
+                        className="h-11 px-2 inline-flex items-center gap-1 text-[11px] font-semibold uppercase text-(--ep-warn)"
                         title={t("Pas encore enregistrée, vérifie ta connexion.")}
                       >
                         {s.saving ? <Loader2 size={13} className="animate-spin" /> : <AlertCircle size={13} />}
@@ -1258,7 +1258,7 @@ export default function ExerciseBlock({
                     className="flex-1 min-w-0 min-h-11 flex items-center gap-2 text-left"
                     aria-label={`${t("Passer à la série")} ${idx + 1}`}
                   >
-                    <span className="w-7 h-7 shrink-0 rounded-full border border-(--ep-line)/35 text-(--ep-muted) flex items-center justify-center text-[11px] font-black">
+                    <span className="w-7 h-7 shrink-0 rounded-full border border-(--ep-line)/35 text-(--ep-muted) flex items-center justify-center text-[11px] font-semibold">
                       {idx + 1}
                     </span>
                     <span className="truncate text-xs text-(--ep-muted)">
@@ -1294,7 +1294,7 @@ export default function ExerciseBlock({
                 type="button"
                 onClick={a.onClick}
                 aria-expanded={a.key === "more" ? panel === "more" : undefined}
-                className={`min-h-12 rounded-xl border flex flex-col items-center justify-center gap-0.5 text-[11px] font-black uppercase tracking-wide ${
+                className={`min-h-12 rounded-xl border flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold uppercase tracking-wide ${
                   a.key === "more" && panel === "more"
                     ? "border-(--ep-accent)/40 text-(--ep-accent) bg-(--ep-accent)/10"
                     : "border-(--ep-line)/25 text-(--ep-ink)/65 bg-(--ep-s2)"
@@ -1311,7 +1311,7 @@ export default function ExerciseBlock({
                 type="button"
                 disabled={!canMoveUp}
                 onClick={() => onMove(-1)}
-                className="min-h-11 rounded-xl border border-(--ep-line)/25 bg-(--ep-s2) text-[11px] font-black uppercase text-(--ep-ink)/65 flex items-center justify-center gap-1 disabled:opacity-30"
+                className="min-h-11 rounded-xl border border-(--ep-line)/25 bg-(--ep-s2) text-[11px] font-semibold uppercase text-(--ep-ink)/65 flex items-center justify-center gap-1 disabled:opacity-30"
               >
                 <ChevronUp size={14} />
                 {t("Monter")}
@@ -1320,7 +1320,7 @@ export default function ExerciseBlock({
                 type="button"
                 disabled={!canMoveDown}
                 onClick={() => onMove(1)}
-                className="min-h-11 rounded-xl border border-(--ep-line)/25 bg-(--ep-s2) text-[11px] font-black uppercase text-(--ep-ink)/65 flex items-center justify-center gap-1 disabled:opacity-30"
+                className="min-h-11 rounded-xl border border-(--ep-line)/25 bg-(--ep-s2) text-[11px] font-semibold uppercase text-(--ep-ink)/65 flex items-center justify-center gap-1 disabled:opacity-30"
               >
                 <ChevronDown size={14} />
                 {t("Descendre")}
@@ -1328,7 +1328,7 @@ export default function ExerciseBlock({
               <button
                 type="button"
                 onClick={onRemove}
-                className="min-h-11 rounded-xl border border-(--ep-bad)/35 bg-(--ep-bad)/10 text-[11px] font-black uppercase text-(--ep-bad) flex items-center justify-center gap-1"
+                className="min-h-11 rounded-xl border border-(--ep-bad)/35 bg-(--ep-bad)/10 text-[11px] font-semibold uppercase text-(--ep-bad) flex items-center justify-center gap-1"
               >
                 <Trash2 size={13} />
                 {t("Retirer")}
@@ -1337,7 +1337,7 @@ export default function ExerciseBlock({
                 type="button"
                 onClick={() => setPainOpen((v) => !v)}
                 aria-expanded={painOpen}
-                className="col-span-3 min-h-11 rounded-xl border border-(--ep-warn)/40 bg-(--ep-warn)/10 text-[11px] font-black uppercase text-(--ep-warn) flex items-center justify-center gap-1.5"
+                className="col-span-3 min-h-11 rounded-xl border border-(--ep-warn)/40 bg-(--ep-warn)/10 text-[11px] font-semibold uppercase text-(--ep-warn) flex items-center justify-center gap-1.5"
               >
                 <HeartPulse size={14} />
                 {t("J'ai mal")}
@@ -1350,7 +1350,7 @@ export default function ExerciseBlock({
               arrête l'exercice ou note la gêne pour son coach. */}
           {panel === "more" && painOpen && (
             <div className="rounded-xl border border-(--ep-warn)/40 bg-(--ep-s2) p-3 space-y-2.5" role="region" aria-label={t("Douleur pendant l'exercice")}>
-              <p className="text-[12px] font-bold leading-snug" style={{ color: "var(--ep-bad)" }}>{t(PAIN_RED_FLAGS)}</p>
+              <p className="text-[12px] font-semibold leading-snug" style={{ color: "var(--ep-bad)" }}>{t(PAIN_RED_FLAGS)}</p>
               <p className="text-[12px] text-(--ep-ink)/70 leading-snug">{t(PAIN_GUIDANCE)}</p>
               <div className="grid grid-cols-1 gap-1.5">
                 <button
@@ -1363,7 +1363,7 @@ export default function ExerciseBlock({
                     if (!ex.clientNotes.includes(PAIN_NOTE)) onNotesChange(ex.clientNotes ? `${ex.clientNotes}\n${PAIN_NOTE}` : PAIN_NOTE);
                     setPainNoted(true);
                   }}
-                  className="min-h-11 rounded-xl text-[12px] font-black disabled:opacity-50"
+                  className="min-h-11 rounded-xl text-[12px] font-semibold disabled:opacity-50"
                   style={{ background: "var(--ep-warn)", color: "var(--ep-bg)" }}
                 >
                   {painNoted ? t("Exercice arrêté, gêne notée pour ton coach") : t("Arrêter cet exercice et le noter pour mon coach")}
@@ -1375,7 +1375,7 @@ export default function ExerciseBlock({
                       if (!ex.clientNotes.includes(PAIN_NOTE)) onNotesChange(ex.clientNotes ? `${ex.clientNotes}\n${PAIN_NOTE}` : PAIN_NOTE);
                       setPainNoted(true);
                     }}
-                    className="min-h-11 rounded-xl border border-(--ep-line)/35 text-[12px] font-bold text-(--ep-strong)"
+                    className="min-h-11 rounded-xl border border-(--ep-line)/35 text-[12px] font-semibold text-(--ep-strong)"
                   >
                     {t("Juste le noter pour mon coach")}
                   </button>

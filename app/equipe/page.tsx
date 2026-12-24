@@ -62,7 +62,7 @@ export default async function StaffDashboardPage({ searchParams }: { searchParam
       )}
 
       <p className="ep-label" style={{ marginBottom: 4 }}>{role.title}</p>
-      <h1 style={{ fontSize: 28, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 10px", letterSpacing: "-0.03em", textTransform: "uppercase" }}>
+      <h1 style={{ fontSize: 28, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 10px", letterSpacing: "-0.03em", textTransform: "uppercase" }}>
         {t("Salut")}{" "}{firstName}
       </h1>
       <div style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: 18 }}>
@@ -84,14 +84,14 @@ export default async function StaffDashboardPage({ searchParams }: { searchParam
               <p className="ep-label" style={{ margin: 0, display: "flex", alignItems: "center", gap: 6 }}>
                 <CalendarDays size={12} />{" "}{t("Rendez-vous du jour")}
               </p>
-              <Link href="/equipe/agenda" style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-accent)", textDecoration: "none" }}>{t("Agenda")}</Link>
+              <Link href="/equipe/agenda" style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-accent)", textDecoration: "none" }}>{t("Agenda")}</Link>
             </div>
             {agenda.length === 0 ? (
               <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>{t("Aucun rendez-vous aujourd'hui.")}</p>
             ) : (
               agenda.map((a) => (
                 <div key={a.id} style={{ display: "flex", gap: 10, padding: "7px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-accent)", minWidth: 42 }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-accent)", minWidth: 42 }}>
                     {a.due_at ? new Date(a.due_at).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }) : ""}
                   </span>
                   <span style={{ fontSize: 12.5, color: "var(--ep-ink)", fontWeight: 600 }}>{a.title}</span>
@@ -137,7 +137,7 @@ export default async function StaffDashboardPage({ searchParams }: { searchParam
               style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "9px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)", textDecoration: "none" }}
             >
               <span>
-                <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>{MODULES[k].label}</span>
+                <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ep-ink)" }}>{MODULES[k].label}</span>
                 <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)" }}>{MODULES[k].description}</span>
               </span>
               <ChevronRight size={14} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />

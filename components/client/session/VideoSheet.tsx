@@ -46,7 +46,7 @@ export default function VideoSheet({
             <button
               type="button"
               onClick={() => onConfirm(true, question)}
-              className="w-full min-h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-black uppercase tracking-wider text-(--ep-on-accent) bg-(--ep-accent)"
+              className="w-full min-h-12 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold uppercase tracking-wider text-(--ep-on-accent) bg-(--ep-accent)"
             >
               <Send size={16} />
               {t("Envoyer au coach")}
@@ -55,7 +55,7 @@ export default function VideoSheet({
           <button
             type="button"
             onClick={() => onConfirm(false)}
-            className={`w-full min-h-11 rounded-xl flex items-center justify-center gap-2 text-xs font-black uppercase tracking-wider ${
+            className={`w-full min-h-11 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wider ${
               hasCoach
                 ? "text-(--ep-ink)/70 border border-(--ep-line)/30 bg-(--ep-s2)"
                 : "text-(--ep-on-accent) bg-(--ep-accent)"
@@ -76,7 +76,7 @@ export default function VideoSheet({
       />
       {hasCoach && (
         <label className="block mt-3">
-          <span className="text-[11px] font-bold text-(--ep-ink)/60">{t("Une question pour ton coach ? (facultatif)")}</span>
+          <span className="text-[11px] font-semibold text-(--ep-ink)/60">{t("Une question pour ton coach ? (facultatif)")}</span>
           <textarea
             value={question}
             onChange={(e) => setQuestion(e.target.value)}

@@ -28,7 +28,7 @@ export function SettingRow({ icon: Icon, title, hint, children, active }: { icon
     <div style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 44 }}>
       <Icon size={18} style={{ color: active === false ? "var(--ep-muted)" : "var(--ep-accent)", flexShrink: 0 }} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)" }}>{title}</p>
+        <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600, color: "var(--ep-ink)" }}>{title}</p>
         {hint && <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.45 }}>{hint}</p>}
       </div>
       {children}
@@ -54,7 +54,7 @@ export function ChoiceChips<T extends string | number>({ options, value, onChang
             onClick={() => onChange(o.value)}
             className="ep-press"
             style={{
-              padding: "8px 12px", borderRadius: 999, cursor: "pointer", fontSize: 12.5, fontWeight: 700,
+              padding: "8px 12px", borderRadius: 999, cursor: "pointer", fontSize: 12.5, fontWeight: 600,
               background: active ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-ink-rgb),0.04)",
               border: active ? "1px solid rgba(var(--ep-accent-rgb),0.6)" : "1px solid rgba(var(--ep-ink-rgb),0.08)",
               color: active ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.65)",

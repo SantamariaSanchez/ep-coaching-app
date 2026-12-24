@@ -64,10 +64,10 @@ const SORT_LABELS: Record<SortKey, string> = {
 function MetricTile({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <div style={{ minWidth: 74 }}>
-      <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
+      <p style={{ margin: 0, fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
         {label}
       </p>
-      <p style={{ margin: "1px 0 0", fontSize: 14, fontWeight: 700, color }}>{value}</p>
+      <p style={{ margin: "1px 0 0", fontSize: 14, fontWeight: 600, color }}>{value}</p>
     </div>
   );
 }
@@ -82,7 +82,7 @@ function ToggleButtons<T extends string>({
           key={o}
           type="button"
           onClick={() => onChange(o)}
-          className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest border"
+          className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold uppercase tracking-widest border"
           style={{
             background: value === o ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent",
             borderColor: value === o ? "rgba(var(--ep-accent-rgb),0.5)" : "rgba(var(--ep-line-rgb),0.25)",
@@ -168,11 +168,11 @@ function NewCampaignForm({
         autoFocus
       />
       <div>
-        <p style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.06em" }}>{t("Plateforme")}</p>
+        <p style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.06em" }}>{t("Plateforme")}</p>
         <ToggleButtons options={AD_PLATFORMS} labels={PLATFORM_LABELS} value={platform as typeof AD_PLATFORMS[number]} onChange={setPlatform} />
       </div>
       <div>
-        <p style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.06em" }}>{t("Objectif")}</p>
+        <p style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.06em" }}>{t("Objectif")}</p>
         <ToggleButtons options={AD_OBJECTIVES} labels={OBJECTIVE_LABELS} value={objective as typeof AD_OBJECTIVES[number]} onChange={setObjective} />
       </div>
       <div className="flex gap-2 flex-wrap">
@@ -213,7 +213,7 @@ function NewCampaignForm({
         <button
           type="button"
           onClick={onClose}
-          className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) px-2"
+          className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) px-2"
         >
           {t("Annuler")}
         </button>
@@ -221,7 +221,7 @@ function NewCampaignForm({
           type="button"
           onClick={submit}
           disabled={isPending}
-          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest rounded-lg py-2.5"
+          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest rounded-lg py-2.5"
         >
           {isPending ? t("Création…") : t("Créer la campagne")}
         </button>
@@ -279,36 +279,36 @@ function MetricsEditForm({
     <div style={{ marginTop: 10, background: "rgba(var(--ep-ink-rgb),0.05)", border: "1px solid rgba(var(--ep-accent-rgb),0.18)", borderRadius: 10, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1">{t("Dépense totale (€)")}</label>
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">{t("Dépense totale (€)")}</label>
           <input value={spend} onChange={(e) => setSpend(e.target.value)} inputMode="decimal" className={fieldStyle} autoFocus />
         </div>
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1">{t("Impressions")}</label>
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">{t("Impressions")}</label>
           <input value={impressions} onChange={(e) => setImpressions(e.target.value)} inputMode="numeric" className={fieldStyle} />
         </div>
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1">{t("Clics")}</label>
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">{t("Clics")}</label>
           <input value={clicks} onChange={(e) => setClicks(e.target.value)} inputMode="numeric" className={fieldStyle} />
         </div>
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1">{t("Leads / conversions")}</label>
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">{t("Leads / conversions")}</label>
           <input value={leads} onChange={(e) => setLeads(e.target.value)} inputMode="numeric" className={fieldStyle} />
         </div>
         <div className="col-span-2">
-          <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1">{t("Revenu généré (€, optionnel, pour le ROAS)")}</label>
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">{t("Revenu généré (€, optionnel, pour le ROAS)")}</label>
           <input value={revenue} onChange={(e) => setRevenue(e.target.value)} inputMode="decimal" className={fieldStyle} placeholder={t("Laisser vide si inconnu")} />
         </div>
       </div>
       {error && <p style={{ color: "#fb7185", fontSize: 11.5 }}>{t(error)}</p>}
       <div className="flex gap-2">
-        <button type="button" onClick={onCancel} className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) px-2">
+        <button type="button" onClick={onCancel} className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) px-2">
           {t("Annuler")}
         </button>
         <button
           type="button"
           onClick={submit}
           disabled={isPending}
-          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest rounded-lg py-2"
+          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest rounded-lg py-2"
         >
           {isPending ? t("Enregistrement…") : t("Enregistrer")}
         </button>
@@ -367,16 +367,16 @@ function CampaignCard({
       <div className="flex items-start gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
-            <p className="text-sm font-bold text-(--ep-on-accent) truncate" style={{ margin: 0 }}>{campaign.name}</p>
+            <p className="text-sm font-semibold text-(--ep-on-accent) truncate" style={{ margin: 0 }}>{campaign.name}</p>
             {decision && (
-              <span title={decision.reason} className="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full flex-shrink-0" style={{ color: DECISION_COLOR[decision.kind], background: `color-mix(in srgb, ${DECISION_COLOR[decision.kind]} 16%, transparent)` }}>
+              <span title={decision.reason} className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full flex-shrink-0" style={{ color: DECISION_COLOR[decision.kind], background: `color-mix(in srgb, ${DECISION_COLOR[decision.kind]} 16%, transparent)` }}>
                 {DECISION_LABEL[decision.kind]}
               </span>
             )}
-            <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted) flex-shrink-0">
+            <span className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted) flex-shrink-0">
               {PLATFORM_LABELS[campaign.platform] ?? campaign.platform}
             </span>
-            <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted) flex-shrink-0">
+            <span className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted) flex-shrink-0">
               {OBJECTIVE_LABELS[campaign.objective] ?? campaign.objective}
             </span>
           </div>
@@ -393,7 +393,7 @@ function CampaignCard({
           className="flex-shrink-0"
           style={{
             background: "var(--ep-s2)", border: "1px solid rgba(var(--ep-line-rgb),0.3)", borderRadius: 8,
-            fontSize: 11, fontWeight: 700, padding: "6px 8px", outline: "none",
+            fontSize: 11, fontWeight: 600, padding: "6px 8px", outline: "none",
             color: campaign.status === "active" ? "var(--ep-ok)" : campaign.status === "pausee" ? "var(--ep-yellow)" : "var(--ep-muted)",
           }}
         >
@@ -469,14 +469,14 @@ function CampaignCard({
               className="w-full bg-(--ep-bg) border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-on-accent) placeholder-(--ep-ink)/20 outline-none focus:border-(--ep-accent)/60 resize-none"
             />
             <div className="flex gap-2">
-              <button type="button" onClick={() => setReasonOpen(false)} className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) px-2">
+              <button type="button" onClick={() => setReasonOpen(false)} className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) px-2">
                 {t("Annuler")}
               </button>
               <button
                 type="button"
                 onClick={saveReason}
                 disabled={savingReason}
-                className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest rounded-lg px-3 py-1.5"
+                className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest rounded-lg px-3 py-1.5"
               >
                 {savingReason ? t("Enregistrement…") : t("Enregistrer")}
               </button>
@@ -585,27 +585,27 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
       {/* Totaux agrégés — vue d'ensemble immédiate, toutes campagnes confondues */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 10, marginBottom: 16 }}>
         <div className="ep-card" style={{ padding: "12px 14px" }}>
-          <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{t("Dépense totale")}</p>
-          <p style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", margin: "3px 0 0" }}>{eur(totals.spend)}</p>
+          <p style={{ margin: 0, fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{t("Dépense totale")}</p>
+          <p style={{ fontSize: 18, fontWeight: 600, color: "var(--ep-ink)", margin: "3px 0 0" }}>{eur(totals.spend)}</p>
         </div>
         <div className="ep-card" style={{ padding: "12px 14px" }}>
-          <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{t("Leads totaux")}</p>
-          <p style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ok)", margin: "3px 0 0" }}>{int(totals.leads)}</p>
+          <p style={{ margin: 0, fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{t("Leads totaux")}</p>
+          <p style={{ fontSize: 18, fontWeight: 600, color: "var(--ep-ok)", margin: "3px 0 0" }}>{int(totals.leads)}</p>
         </div>
         <div className="ep-card" style={{ padding: "12px 14px" }}>
-          <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{t("Coût moyen / lead")}</p>
-          <p style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", margin: "3px 0 0" }}>{totals.avgCostPerLead !== null ? eur(totals.avgCostPerLead) : "···"}</p>
+          <p style={{ margin: 0, fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{t("Coût moyen / lead")}</p>
+          <p style={{ fontSize: 18, fontWeight: 600, color: "var(--ep-ink)", margin: "3px 0 0" }}>{totals.avgCostPerLead !== null ? eur(totals.avgCostPerLead) : "···"}</p>
         </div>
         <div className="ep-card" style={{ padding: "12px 14px" }}>
-          <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{t("CTR moyen")}</p>
-          <p style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", margin: "3px 0 0" }}>{totals.avgCtr !== null ? pct(totals.avgCtr) : "···"}</p>
+          <p style={{ margin: 0, fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{t("CTR moyen")}</p>
+          <p style={{ fontSize: 18, fontWeight: 600, color: "var(--ep-ink)", margin: "3px 0 0" }}>{totals.avgCtr !== null ? pct(totals.avgCtr) : "···"}</p>
         </div>
       </div>
 
       {stagnantCount > 0 && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(var(--ep-bad-rgb),0.08)", border: "1px solid rgba(var(--ep-bad-rgb),0.25)", borderRadius: 10, padding: "10px 14px", marginBottom: 16 }}>
           <AlertTriangle size={15} style={{ color: "var(--ep-bad)", flexShrink: 0 }} />
-          <p style={{ margin: 0, fontSize: 12.5, color: "var(--ep-bad)", fontWeight: 700 }}>
+          <p style={{ margin: 0, fontSize: 12.5, color: "var(--ep-bad)", fontWeight: 600 }}>
             {stagnantCount}{" "}{t("campagne")}{stagnantCount > 1 ? "s" : ""}{" "}{t("dépense")}{stagnantCount > 1 ? t("nt") : ""}{" "}{t("depuis plusieurs jours sans générer aucun lead.")}
           </p>
         </div>
@@ -615,7 +615,7 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
         <div className="flex gap-1.5 flex-wrap">
           <button
             onClick={() => setStatusFilter("all")}
-            className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest border"
+            className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold uppercase tracking-widest border"
             style={{
               background: statusFilter === "all" ? "rgba(var(--ep-accent-rgb),0.14)" : "transparent",
               borderColor: statusFilter === "all" ? "rgba(var(--ep-accent-rgb),0.35)" : "rgba(var(--ep-line-rgb),0.25)",
@@ -628,7 +628,7 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
-              className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest border"
+              className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold uppercase tracking-widest border"
               style={{
                 background: statusFilter === s ? "rgba(var(--ep-accent-rgb),0.14)" : "transparent",
                 borderColor: statusFilter === s ? "rgba(var(--ep-accent-rgb),0.35)" : "rgba(var(--ep-line-rgb),0.25)",
@@ -648,7 +648,7 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
               aria-label={t("Trier par")}
               style={{
                 background: "var(--ep-s2)", border: "1px solid rgba(var(--ep-line-rgb),0.3)", borderRadius: 8,
-                fontSize: 11, fontWeight: 700, padding: "7px 26px 7px 10px", color: "rgba(var(--ep-ink-rgb),0.6)",
+                fontSize: 11, fontWeight: 600, padding: "7px 26px 7px 10px", color: "rgba(var(--ep-ink-rgb),0.6)",
                 outline: "none", appearance: "none",
               }}
             >
@@ -662,7 +662,7 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
             type="button"
             onClick={exportCsv}
             disabled={campaigns.length === 0}
-            className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-30 transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2"
+            className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-30 transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2"
           >
             <Download size={12} />{" "}{t("Export CSV")}
           </button>
@@ -675,7 +675,7 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
           onClick={() => setShowForm(true)}
           style={{
             display: "inline-flex", alignItems: "center", gap: 6, background: "var(--ep-accent)", color: "var(--ep-on-accent)",
-            padding: "9px 16px", borderRadius: 999, fontWeight: 700, fontSize: 12.5, border: "none", cursor: "pointer",
+            padding: "9px 16px", borderRadius: 999, fontWeight: 600, fontSize: 12.5, border: "none", cursor: "pointer",
             marginBottom: 16,
           }}
         >

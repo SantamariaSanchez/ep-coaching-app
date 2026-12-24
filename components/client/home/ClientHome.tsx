@@ -302,7 +302,7 @@ async function WeightDelta({ delta, good }: { delta: number; good: boolean | nul
     : good === false ? "var(--ep-accent)"
     : "rgba(var(--ep-ink-rgb),0.5)";
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 700, color, whiteSpace: "nowrap" }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 600, color, whiteSpace: "nowrap" }}>
       <Icon size={13} strokeWidth={2} />
       {delta > 0 ? "+" : ""}{delta.toLocaleString("fr-FR")}{" "}{t("kg")}
     </span>

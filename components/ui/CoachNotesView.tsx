@@ -63,7 +63,7 @@ function PhaseBadge({ phase }: { phase: string | null }) {
   if (!phase) return null;
   return (
     <span
-      className={`text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border ${PHASE_COLORS[phase] ?? "bg-(--ep-ink)/10 text-(--ep-muted) border-(--ep-ink)/15"}`}
+      className={`text-[11px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border ${PHASE_COLORS[phase] ?? "bg-(--ep-ink)/10 text-(--ep-muted) border-(--ep-ink)/15"}`}
     >
       {phase}
     </span>
@@ -74,7 +74,7 @@ function RatingBadge({ rating }: { rating: number | null }) {
   if (!rating) return null;
   return (
     <span
-      className={`text-[11px] font-black px-2 py-0.5 rounded-full text-(--ep-strong) ${RATING_COLORS[rating] ?? "bg-(--ep-ink)/20"}`}
+      className={`text-[11px] font-semibold px-2 py-0.5 rounded-full text-(--ep-strong) ${RATING_COLORS[rating] ?? "bg-(--ep-ink)/20"}`}
     >
       {rating}/10
     </span>
@@ -196,7 +196,7 @@ function WeeklyNoteForm({
           {tr("Semaine")}{" "}{weekNumber} : {formatDate(weekStart)}
         </p>
         {isEditing && (
-          <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) bg-(--ep-accent)/10 border border-(--ep-accent)/25 px-2 py-0.5 rounded-full">
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) bg-(--ep-accent)/10 border border-(--ep-accent)/25 px-2 py-0.5 rounded-full">
             {tr("Édition")}
           </span>
         )}
@@ -247,7 +247,7 @@ function WeeklyNoteForm({
               <button
                 key={n}
                 onClick={() => set("rating", form.rating === n ? null : n)}
-                className={`w-7 h-7 rounded text-[11px] font-black transition-colors ${
+                className={`w-7 h-7 rounded text-[11px] font-semibold transition-colors ${
                   form.rating === n
                     ? `${RATING_COLORS[n]} text-(--ep-strong)`
                     : "bg-(--ep-s2) border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-strong)"
@@ -292,7 +292,7 @@ function WeeklyNoteForm({
         <button
           onClick={handleSave}
           disabled={saving || saved}
-          className={`inline-flex items-center gap-2 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-6 py-2.5 rounded-lg transition-colors ${
+          className={`inline-flex items-center gap-2 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-6 py-2.5 rounded-lg transition-colors ${
             saved
               ? "bg-green-800/60 border border-green-600/30"
               : "bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60"
@@ -325,7 +325,7 @@ function NoteCard({ note }: { note: CoachNote }) {
         className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-(--ep-line)/5 transition-colors"
       >
         <div className="flex items-center gap-3">
-          <span className="text-sm font-bold text-(--ep-strong)">
+          <span className="text-sm font-semibold text-(--ep-strong)">
             S{note.week_number ?? "?"}
           </span>
           <span className="text-xs text-(--ep-muted)">
@@ -437,7 +437,7 @@ function KeyDecisionForm({
       {!open ? (
         <button
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
         >
           <Plus size={13} />
           {tr("Ajouter une décision")}
@@ -508,14 +508,14 @@ function KeyDecisionForm({
           <div className="flex gap-2 justify-end">
             <button
               onClick={() => setOpen(false)}
-              className="text-xs font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 px-4 py-2 transition-colors"
+              className="text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 px-4 py-2 transition-colors"
             >
               {tr("Annuler")}
             </button>
             <button
               onClick={handleSave}
               disabled={saving}
-              className="inline-flex items-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-5 py-2.5 rounded-lg disabled:opacity-60 transition-colors"
+              className="inline-flex items-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-5 py-2.5 rounded-lg disabled:opacity-60 transition-colors"
             >
               {saved ? <><Check size={13} />{" "}{tr("Ajouté")}</> : tr("Enregistrer")}
             </button>
@@ -570,7 +570,7 @@ function DecisionCard({
             </span>
             {decision.type && (
               <span
-                className={`text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border ${DECISION_TYPE_COLORS[decision.type] ?? ""}`}
+                className={`text-[11px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border ${DECISION_TYPE_COLORS[decision.type] ?? ""}`}
               >
                 {decision.type}
               </span>
@@ -668,7 +668,7 @@ export default function CoachNotesView({
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px ${
+            className={`px-4 py-2.5 text-xs font-semibold uppercase tracking-widest transition-colors rounded-t-lg -mb-px ${
               activeTab === tab
                 ? "text-(--ep-accent) border-b-2 border-(--ep-accent)"
                 : "text-(--ep-muted) hover:text-(--ep-ink)/70"
@@ -717,7 +717,7 @@ export default function CoachNotesView({
               {pastNotes.length > INITIAL_NOTES_SHOWN && (
                 <button
                   onClick={() => setShowAllNotes((s) => !s)}
-                  className="mt-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
+                  className="mt-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
                 >
                   {showAllNotes ? (
                     <><ChevronUp size={13} />{" "}{tr("Réduire")}</>

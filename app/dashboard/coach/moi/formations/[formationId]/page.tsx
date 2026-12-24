@@ -68,12 +68,12 @@ export default async function CoachMoiFormationDetailPage({
           className="ep-card animate-fade-up"
           style={{ padding: "12px 16px", marginBottom: 16, border: "1px solid rgba(var(--ep-accent-rgb),0.25)" }}
         >
-          <p style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 3px" }}>
+          <p style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 3px" }}>
             {t("Brouillon, aperçu")}
           </p>
           <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: 0, lineHeight: 1.5 }}>
             {t("Les membres ne voient que le titre de cette formation, en Bientôt disponible.")}{" "}
-            <Link href={`/dashboard/coach/formations/${formation.id}`} style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "none" }}>
+            <Link href={`/dashboard/coach/formations/${formation.id}`} style={{ color: "var(--ep-accent)", fontWeight: 600, textDecoration: "none" }}>
               {t("Publier depuis l'éditeur")}
             </Link>
           </p>
@@ -97,7 +97,7 @@ export default async function CoachMoiFormationDetailPage({
           <div>
             <p className="ep-section-title" style={{ marginBottom: 2 }}>{t("Formation")}</p>
             <h1 style={{
-              fontSize: 20, fontWeight: 700, letterSpacing: "-0.03em",
+              fontSize: 20, fontWeight: 600, letterSpacing: "-0.03em",
               color: "var(--ep-ink)", margin: 0, lineHeight: 1.1,
             }}>
               {formation.title}
@@ -129,7 +129,7 @@ export default async function CoachMoiFormationDetailPage({
         <div>
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
             <span className="ep-label">{t("Progression")}</span>
-            <span style={{ fontSize: 11, fontWeight: 700, color: pct >= 100 ? "var(--ep-ok)" : "var(--ep-muted)" }}>
+            <span style={{ fontSize: 11, fontWeight: 600, color: pct >= 100 ? "var(--ep-ok)" : "var(--ep-muted)" }}>
               {pct}%
             </span>
           </div>
@@ -172,19 +172,19 @@ export default async function CoachMoiFormationDetailPage({
                 }}>
                   <div>
                     <p style={{
-                      fontSize: 11, fontWeight: 700, letterSpacing: "0.18em",
+                      fontSize: 11, fontWeight: 600, letterSpacing: "0.18em",
                       textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.55)",
                       margin: "0 0 2px",
                     }}>
                       {t("Section")}{" "}{mi + 1}
                     </p>
-                    <h3 style={{ fontSize: 14, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--ep-ink)", margin: 0 }}>
+                    <h3 style={{ fontSize: 14, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--ep-ink)", margin: 0 }}>
                       {mod.title}
                     </h3>
                   </div>
                   {modPublished > 0 && (
                     <span style={{
-                      fontSize: 11, fontWeight: 700, color: "var(--ep-muted)",
+                      fontSize: 11, fontWeight: 600, color: "var(--ep-muted)",
                       background: "rgba(var(--ep-hi-rgb),0.04)",
                       padding: "3px 8px", borderRadius: 6,
                     }}>
@@ -206,7 +206,7 @@ export default async function CoachMoiFormationDetailPage({
                     if (secPublished.length === 0 && sec.lessons.length > 0) {
                       return (
                         <div key={sec.id} style={{ padding: "10px 18px", borderTop: si > 0 ? "1px solid rgba(var(--ep-ink-rgb),0.05)" : "none" }}>
-                          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.35)", margin: "0 0 6px" }}>
+                          <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.35)", margin: "0 0 6px" }}>
                             {sec.title}
                           </p>
                           <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: 0, fontStyle: "italic" }}>
@@ -221,7 +221,7 @@ export default async function CoachMoiFormationDetailPage({
                       <div key={sec.id} style={{ borderTop: si > 0 ? "1px solid rgba(var(--ep-ink-rgb),0.06)" : "none" }}>
                         <div style={{ padding: "10px 18px 4px" }}>
                           <p style={{
-                            fontSize: 11, fontWeight: 700, letterSpacing: "0.14em",
+                            fontSize: 11, fontWeight: 600, letterSpacing: "0.14em",
                             textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.4)",
                             margin: 0,
                           }}>

@@ -42,7 +42,7 @@ export default function ClientReferenceCard({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4 mb-6">
-      <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-3">
+      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) mb-3">
         <ClipboardList size={11} /> Fiche client : à garder en tête
       </p>
       <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2">

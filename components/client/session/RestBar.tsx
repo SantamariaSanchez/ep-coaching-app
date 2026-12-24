@@ -133,13 +133,13 @@ export default function RestBar({
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-2">
                 <span
-                  className="text-[26px] leading-7 font-black tabular-nums"
+                  className="text-[26px] leading-7 font-semibold tabular-nums"
                   style={{ color: finished ? "var(--ep-ok)" : "var(--ep-strong)" }}
                 >
                   {finished ? `+${formatClockSeconds(-remainingMs / 1000)}` : formatClockSeconds(Math.ceil(remainingMs / 1000))}
                 </span>
                 <span
-                  className="text-[11px] font-black uppercase tracking-wider"
+                  className="text-[11px] font-semibold uppercase tracking-wider"
                   style={{ color: finished ? "var(--ep-ok)" : "var(--ep-yellow)" }}
                 >
                   {finished ? t("C'est reparti") : rest.kind === "pause" ? t("Pause") : t("Repos")}
@@ -154,7 +154,7 @@ export default function RestBar({
                 <button
                   type="button"
                   onClick={() => onAdjust(-15)}
-                  className="h-11 min-w-11 px-2 rounded-xl text-xs font-black tabular-nums text-(--ep-ink)/70 bg-(--ep-s2) border border-(--ep-line)/25"
+                  className="h-11 min-w-11 px-2 rounded-xl text-xs font-semibold tabular-nums text-(--ep-ink)/70 bg-(--ep-s2) border border-(--ep-line)/25"
                   aria-label={t("Enlever 15 secondes")}
                 >
                   -15
@@ -162,7 +162,7 @@ export default function RestBar({
                 <button
                   type="button"
                   onClick={() => onAdjust(15)}
-                  className="h-11 min-w-11 px-2 rounded-xl text-xs font-black tabular-nums text-(--ep-ink)/70 bg-(--ep-s2) border border-(--ep-line)/25"
+                  className="h-11 min-w-11 px-2 rounded-xl text-xs font-semibold tabular-nums text-(--ep-ink)/70 bg-(--ep-s2) border border-(--ep-line)/25"
                   aria-label={t("Ajouter 15 secondes")}
                 >
                   +15
@@ -172,7 +172,7 @@ export default function RestBar({
             <button
               type="button"
               onClick={onSkip}
-              className="h-11 min-w-11 px-2.5 rounded-xl flex items-center justify-center gap-1 text-xs font-black text-(--ep-on-accent) bg-(--ep-accent)"
+              className="h-11 min-w-11 px-2.5 rounded-xl flex items-center justify-center gap-1 text-xs font-semibold text-(--ep-on-accent) bg-(--ep-accent)"
               aria-label={finished ? t("Fermer le repos") : t("Passer le repos")}
             >
               {finished ? t("OK") : <SkipForward size={16} />}
@@ -182,7 +182,7 @@ export default function RestBar({
           <div className="flex items-center gap-2 pl-3 pr-1.5 py-1.5">
             <CheckCircle2 size={18} className="text-(--ep-ok) shrink-0" />
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-black text-(--ep-strong) leading-5 truncate">{t("Tout est fait")}</p>
+              <p className="text-[13px] font-semibold text-(--ep-strong) leading-5 truncate">{t("Tout est fait")}</p>
               <p className="text-[11px] text-(--ep-muted) leading-4 tabular-nums">
                 {doneSets}/{totalSets} {t("séries")}
               </p>
@@ -190,7 +190,7 @@ export default function RestBar({
             <button
               type="button"
               onClick={onFinish}
-              className="h-11 px-3.5 rounded-xl flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-(--ep-on-accent) bg-(--ep-accent) shrink-0"
+              className="h-11 px-3.5 rounded-xl flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-(--ep-on-accent) bg-(--ep-accent) shrink-0"
             >
               <Flag size={13} />
               {t("Terminer la séance")}

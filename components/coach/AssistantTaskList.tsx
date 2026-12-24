@@ -44,7 +44,7 @@ export default function AssistantTaskList({ initialTasks }: { initialTasks: Agen
             <Check size={12} className="text-transparent group-hover:text-(--ep-okbg)" strokeWidth={3} />
           </button>
           <div className="min-w-0">
-            <p className="text-[12.5px] font-bold text-(--ep-strong) leading-snug">{task.title}</p>
+            <p className="text-[12.5px] font-semibold text-(--ep-strong) leading-snug">{task.title}</p>
             {task.description && (
               <p className="text-[11px] text-(--ep-muted) mt-1 leading-relaxed">{task.description}</p>
             )}

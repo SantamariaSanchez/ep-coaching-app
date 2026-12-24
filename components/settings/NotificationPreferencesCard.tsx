@@ -44,7 +44,7 @@ export default function NotificationPreferencesCard({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-      <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">
+      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">
         <BellRing size={12} />{" "}{t("Ce que tu reçois en notification")}
       </p>
 

@@ -109,7 +109,7 @@ export default function PushDeliveryAlert() {
       <button type="button" onClick={() => setOpen((v) => !v)} className="w-full flex items-start gap-2.5 text-left">
         <AlertTriangle size={16} className="text-(--ep-warn) flex-shrink-0 mt-0.5" />
         <span className="flex-1">
-          <span className="block text-[13px] font-bold text-(--ep-strong)">{title}</span>
+          <span className="block text-[13px] font-semibold text-(--ep-strong)">{title}</span>
           <span className="block text-[11.5px] text-(--ep-ink)/60 mt-0.5">
             {problem.kind === "late" || problem.kind === "pending"
               ? t("L'appli l'envoie pile à l'heure, c'est le téléphone qui la bloque pour économiser la batterie. Un réglage d'une minute :")
@@ -132,7 +132,7 @@ export default function PushDeliveryAlert() {
                 const res = await scheduleLockedTestPush();
                 setTest(res.ok ? res.at ?? "" : "error");
               }}
-              className="mt-1 inline-flex items-center gap-1.5 text-[12px] font-bold text-(--ep-accent)"
+              className="mt-1 inline-flex items-center gap-1.5 text-[12px] font-semibold text-(--ep-accent)"
             >
               <Moon size={12} />
               {test === null && t("Tester appli fermée (notif dans 2 min)")}

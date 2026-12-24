@@ -137,7 +137,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
       {step === "info" && (
         <form method="post" onSubmit={handleCreateAccount} className="animate-fade-up" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ marginBottom: 2 }}>
-            <h2 style={{ fontWeight: 700, fontSize: 19, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: "0 0 4px" }}>
+            <h2 style={{ fontWeight: 600, fontSize: 19, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: "0 0 4px" }}>
               {t("Crée ton compte")}
             </h2>
             <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0, lineHeight: 1.5 }}>
@@ -194,15 +194,15 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
             />
             <span style={{ fontSize: 11.5, lineHeight: 1.5, color: "var(--ep-muted)" }}>
               {t("J'accepte les")}{" "}
-              <a href="/legal/cgu" target="_blank" rel="noopener noreferrer" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>
+              <a href="/legal/cgu" target="_blank" rel="noopener noreferrer" style={{ color: "var(--ep-accent)", fontWeight: 600 }}>
                 {t("conditions d'utilisation")}
               </a>
               ,{" "}
-              <a href="/legal/cgv" target="_blank" rel="noopener noreferrer" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>
+              <a href="/legal/cgv" target="_blank" rel="noopener noreferrer" style={{ color: "var(--ep-accent)", fontWeight: 600 }}>
                 {t("les CGV")}
               </a>{" "}
               {t("et la")}{" "}
-              <a href="/legal/confidentialite" target="_blank" rel="noopener noreferrer" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>
+              <a href="/legal/confidentialite" target="_blank" rel="noopener noreferrer" style={{ color: "var(--ep-accent)", fontWeight: 600 }}>
                 {t("politique de confidentialité")}
               </a>
               {t(". Je comprends que le compte gratuit dure 60 jours, qu'il est suspendu ensuite si je ne prends pas d'accompagnement, et qu'un compte laissé sans connexion pendant 60 jours est supprimé.")}{" "}
@@ -229,7 +229,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
       {step === "choix" && (
         <div className="animate-fade-up" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div>
-            <h2 style={{ fontWeight: 700, fontSize: 19, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: "0 0 4px" }}>
+            <h2 style={{ fontWeight: 600, fontSize: 19, color: "var(--ep-ink)", letterSpacing: "-0.02em", margin: "0 0 4px" }}>
               {t("Compte créé")}
             </h2>
             <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: 0 }}>
@@ -251,7 +251,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
           >
             <Dumbbell size={20} style={{ color: "var(--ep-ink)", flexShrink: 0 }} strokeWidth={1.8} />
             <span style={{ flex: 1 }}>
-              <span style={{ display: "block", fontWeight: 700, fontSize: 14 }}>{t("Commencer gratuitement")}</span>
+              <span style={{ display: "block", fontWeight: 600, fontSize: 14 }}>{t("Commencer gratuitement")}</span>
               <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)", marginTop: 2 }}>
                 {t("Tes séances, ta nutrition, ton suivi, pendant 60 jours")}
               </span>
@@ -265,7 +265,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
 
           <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "2px 0" }}>
             <div style={{ flex: 1, height: 1, background: "rgba(var(--ep-ink-rgb),0.08)" }} />
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", color: "var(--ep-muted)", textTransform: "uppercase" }}>{t("ou")}</span>
+            <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.15em", color: "var(--ep-muted)", textTransform: "uppercase" }}>{t("ou")}</span>
             <div style={{ flex: 1, height: 1, background: "rgba(var(--ep-ink-rgb),0.08)" }} />
           </div>
 
@@ -283,7 +283,7 @@ export default function SignupFlow({ onLoginClick }: { onLoginClick: () => void 
           >
             <PhoneCall size={18} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={1.8} />
             <span style={{ flex: 1 }}>
-              <span style={{ display: "block", fontWeight: 700, fontSize: 14 }}>{t("Avoir un coach avec moi")}</span>
+              <span style={{ display: "block", fontWeight: 600, fontSize: 14 }}>{t("Avoir un coach avec moi")}</span>
               <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)", marginTop: 2 }}>
                 {t("Ton Audit Stratégique, 30 min sans frais")}
               </span>

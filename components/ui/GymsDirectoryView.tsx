@@ -118,7 +118,7 @@ function GymForm({
               key={t}
               type="button"
               onClick={() => setType(t)}
-              className={`flex-1 py-2 rounded-lg border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+              className={`flex-1 py-2 rounded-lg border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
                 type === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
               }`}
             >
@@ -135,7 +135,7 @@ function GymForm({
               key={t}
               type="button"
               onClick={() => toggleType(t)}
-              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
                 equipmentTypes.includes(t)
                   ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                   : "border-(--ep-line)/25 text-(--ep-muted)"
@@ -168,11 +168,11 @@ function GymForm({
         <button
           onClick={handleSubmit}
           disabled={saving}
-          className="flex-1 py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
+          className="flex-1 py-2.5 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
         >
           {saving ? tr("Enregistrement…") : initial ? tr("Mettre à jour") : tr("Ajouter à l'annuaire")}
         </button>
-        <button onClick={onCancel} aria-label={tr("Annuler")} className="px-4 py-2.5 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors">
+        <button onClick={onCancel} aria-label={tr("Annuler")} className="px-4 py-2.5 text-xs font-semibold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors">
           <X size={14} />
         </button>
       </div>
@@ -208,11 +208,11 @@ function ReviewForm({
         <button
           onClick={async () => { setSaving(true); await onSave(rating, comment); setSaving(false); }}
           disabled={saving}
-          className="flex-1 py-2 text-[11px] font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
+          className="flex-1 py-2 text-[11px] font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
         >
           {saving ? "…" : tr("Publier l'avis")}
         </button>
-        <button onClick={onCancel} className="px-3 py-2 text-[11px] font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) rounded-lg">
+        <button onClick={onCancel} className="px-3 py-2 text-[11px] font-semibold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) rounded-lg">
           {tr("Annuler")}
         </button>
       </div>
@@ -291,7 +291,7 @@ function GymCard({
           <Dumbbell size={18} style={{ color: typeAccent.text }} />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-black text-(--ep-strong) leading-snug">{gym.name}</p>
+          <p className="text-sm font-semibold text-(--ep-strong) leading-snug">{gym.name}</p>
           {gym.city && (
             <p className="inline-flex items-center gap-1 text-[11px] text-(--ep-muted) mt-0.5">
               <MapPin size={10} /> {gym.city}
@@ -299,13 +299,13 @@ function GymCard({
           )}
           <div className="flex items-center gap-1.5 mt-2 flex-wrap">
             {isMyGym && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border bg-(--ep-accent)/15 border-(--ep-accent)/40 text-(--ep-accent)">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full border bg-(--ep-accent)/15 border-(--ep-accent)/40 text-(--ep-accent)">
                 <Pin size={9} />{" "}{tr("Ta salle")}
               </span>
             )}
             {gym.type && (
               <span
-                className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border"
+                className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full border"
                 style={{ background: typeAccent.bg, borderColor: typeAccent.border, color: typeAccent.text }}
               >
                 {GYM_TYPE_LABELS[gym.type]}
@@ -326,7 +326,7 @@ function GymCard({
           {gym.equipment_types.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {gym.equipment_types.map((t) => (
-                <span key={t} className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-(--ep-line)/25 text-(--ep-muted)">
+                <span key={t} className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-(--ep-line)/25 text-(--ep-muted)">
                   {EQUIPMENT_TYPE_LABELS[t]}
                 </span>
               ))}
@@ -341,7 +341,7 @@ function GymCard({
             <button
               onClick={async () => { setSettingMyGym(true); await onSetAsMyGym(); setSettingMyGym(false); }}
               disabled={settingMyGym}
-              className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 transition-colors"
             >
               <Pin size={11} /> {settingMyGym ? "…" : tr("Marquer comme ma salle")}
             </button>
@@ -350,13 +350,13 @@ function GymCard({
             <p className="text-xs text-(--ep-muted) leading-relaxed italic">&ldquo;{gym.equipment_notes}&rdquo;</p>
           )}
           {gym.website && (
-            <a href={safeExternalUrl(gym.website) ?? "#"} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[11px] font-bold text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors">
+            <a href={safeExternalUrl(gym.website) ?? "#"} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors">
               <Globe size={11} />{" "}{tr("Site web")}
             </a>
           )}
 
           <div className="border-t border-(--ep-line)/10 pt-3 space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
               {tr("Avis (")}{gym.reviews.length})
             </p>
             {gym.reviews.map((r) => (
@@ -387,7 +387,7 @@ function GymCard({
             ) : (
               <button
                 onClick={() => setReviewing(true)}
-                className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+                className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
               >
                 {myReview ? tr("Modifier mon avis") : tr("Laisser un avis")}
               </button>
@@ -396,13 +396,13 @@ function GymCard({
 
           {isCoach && (
             <div className="flex gap-2 pt-2 border-t border-(--ep-line)/10">
-              <button onClick={() => setEditing(true)} className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors">
+              <button onClick={() => setEditing(true)} className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors">
                 <Pencil size={11} />{" "}{tr("Modifier")}
               </button>
               {confirmDelete ? (
-                <button onClick={onDelete} className="text-[11px] font-bold uppercase tracking-widest text-red-400">{tr("Confirmer")}</button>
+                <button onClick={onDelete} className="text-[11px] font-semibold uppercase tracking-widest text-red-400">{tr("Confirmer")}</button>
               ) : (
-                <button onClick={() => setConfirmDelete(true)} className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-red-400 transition-colors ml-auto">
+                <button onClick={() => setConfirmDelete(true)} className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-red-400 transition-colors ml-auto">
                   <Trash2 size={11} />{" "}{tr("Supprimer")}
                 </button>
               )}
@@ -492,7 +492,7 @@ export default function GymsDirectoryView({
         </div>
         <button
           onClick={() => setShowCreate((v) => !v)}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg transition-colors flex-shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg transition-colors flex-shrink-0"
         >
           <Plus size={13} /> {showCreate ? tr("Fermer") : tr("Ajouter une salle")}
         </button>
@@ -505,7 +505,7 @@ export default function GymsDirectoryView({
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         <button
           onClick={() => setActiveType(null)}
-          className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+          className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
             activeType === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
           }`}
         >
@@ -515,7 +515,7 @@ export default function GymsDirectoryView({
           <button
             key={t}
             onClick={() => setActiveType(t)}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
               activeType === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
             }`}
           >
@@ -528,7 +528,7 @@ export default function GymsDirectoryView({
         <div className="flex gap-1.5 overflow-x-auto pb-1">
           <button
             onClick={() => setActiveEquipment(null)}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
               activeEquipment === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
             }`}
           >
@@ -538,7 +538,7 @@ export default function GymsDirectoryView({
             <button
               key={t}
               onClick={() => setActiveEquipment(t)}
-              className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+              className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
                 activeEquipment === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
               }`}
             >

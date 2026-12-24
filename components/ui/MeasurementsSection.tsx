@@ -150,11 +150,11 @@ export default function MeasurementsSection({
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-6">
       <div className="flex items-center justify-between mb-1">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1.5">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1.5">
           <Ruler size={12} className="text-(--ep-accent)" /> {showCircumferences ? t("Mensurations") : t("Mesures")}
         </p>
         {saved && (
-          <span className="flex items-center gap-1 text-[11px] font-bold text-green-400">
+          <span className="flex items-center gap-1 text-[11px] font-semibold text-green-400">
             <Check size={11} />{" "}{t("Enregistré")}
           </span>
         )}
@@ -178,7 +178,7 @@ export default function MeasurementsSection({
       {showForm ? (
         <div className="space-y-3">
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1.5">{t("Date")}</label>
+            <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1.5">{t("Date")}</label>
             <input
               type="date"
               value={date}
@@ -191,7 +191,7 @@ export default function MeasurementsSection({
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {FIELDS.map(({ key, label, unit }) => (
               <div key={key}>
-                <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1">
+                <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">
                   {label} <span className="normal-case font-normal text-(--ep-muted)">({unit})</span>
                 </label>
                 <input
@@ -209,14 +209,14 @@ export default function MeasurementsSection({
           </div>
           {showBodyFat && (
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1.5">{t("Masse grasse mesurée avec")}</label>
+              <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1.5">{t("Masse grasse mesurée avec")}</label>
               <div className="flex flex-wrap gap-1.5">
                 {BODY_FAT_METHODS.map((m) => (
                   <button
                     key={m.value}
                     type="button"
                     onClick={() => setBodyFatMethod(m.value)}
-                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${bodyFatMethod === m.value ? "bg-(--ep-accent)/15 border-(--ep-accent)/60 text-(--ep-strong)" : "border-(--ep-line)/30 text-(--ep-muted)"}`}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${bodyFatMethod === m.value ? "bg-(--ep-accent)/15 border-(--ep-accent)/60 text-(--ep-strong)" : "border-(--ep-line)/30 text-(--ep-muted)"}`}
                   >
                     {m.label}
                   </button>
@@ -225,7 +225,7 @@ export default function MeasurementsSection({
             </div>
           )}
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1.5">{t("Notes")}</label>
+            <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1.5">{t("Notes")}</label>
             <input
               type="text"
               value={notes}
@@ -244,14 +244,14 @@ export default function MeasurementsSection({
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex-1 py-2.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest rounded-lg transition-colors"
+              className="flex-1 py-2.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest rounded-lg transition-colors"
             >
               {saving ? "…" : t("Enregistrer")}
             </button>
             {measurements.length > 0 && (
               <button
                 onClick={() => setShowForm(false)}
-                className="px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
+                className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
               >
                 {t("Annuler")}
               </button>
@@ -261,7 +261,7 @@ export default function MeasurementsSection({
       ) : (
         <button
           onClick={() => setShowForm(true)}
-          className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+          className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
         >
           {t("+ Nouvelle prise")}{" "}{showCircumferences ? t("de mensurations") : t("de mesures")}
         </button>
@@ -271,7 +271,7 @@ export default function MeasurementsSection({
         <div className="mt-4 pt-4 border-t border-(--ep-line)/15">
           <button
             onClick={() => setShowHistory((v) => !v)}
-            className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/55 transition-colors"
+            className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/55 transition-colors"
           >
             {showHistory ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
             {t("Historique (")}{measurements.length})

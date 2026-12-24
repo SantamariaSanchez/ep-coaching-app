@@ -171,7 +171,7 @@ export default function CookMode({
       <header className="flex items-center gap-3 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3 border-b border-(--ep-line)/20">
         <ChefHat size={22} className="text-(--ep-accent-hi2) flex-shrink-0" />
         <div className="flex-1 min-w-0">
-          <p className="text-xl font-black text-(--ep-strong) truncate">{title}</p>
+          <p className="text-xl font-semibold text-(--ep-strong) truncate">{title}</p>
           <p className="text-xs text-(--ep-muted)">
             {time}
             {wake === "on" && (
@@ -195,7 +195,7 @@ export default function CookMode({
 
         {/* Portions : cuisiner plusieurs repas d'un coup */}
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Je prépare")}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Je prépare")}</p>
           <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label={t("Nombre de repas")}>
             {[1, 2, 3, 4].map((n) => (
               <button
@@ -203,7 +203,7 @@ export default function CookMode({
                 role="radio"
                 aria-checked={portions === n}
                 onClick={() => setPortions(n)}
-                className={`min-h-[48px] rounded-xl text-base font-black border ${portions === n ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)" : "border-(--ep-line)/30 text-(--ep-ink)/70"}`}
+                className={`min-h-[48px] rounded-xl text-base font-semibold border ${portions === n ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)" : "border-(--ep-line)/30 text-(--ep-ink)/70"}`}
               >
                 {n === 1 ? t("1 repas") : `× ${n}`}
               </button>
@@ -231,7 +231,7 @@ export default function CookMode({
                     {done && <Check size={20} strokeWidth={3} className="text-(--ep-bg)" />}
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className={`block text-[22px] leading-tight font-black tabular-nums ${done ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>{fmtGrams(g)}</span>
+                    <span className={`block text-[22px] leading-tight font-semibold tabular-nums ${done ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>{fmtGrams(g)}</span>
                     <span className={`block text-lg leading-snug ${done ? "text-(--ep-muted)" : "text-(--ep-ink)/85"}`}>{i.food.name}</span>
                     {eq && <span className="block text-sm text-(--ep-muted) mt-0.5">{eq}</span>}
                   </span>
@@ -243,7 +243,7 @@ export default function CookMode({
 
         {prepNotes.length > 0 && (
           <div className="rounded-2xl border border-(--ep-line)/25 bg-(--ep-s1) p-4">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Préparation")}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Préparation")}</p>
             <ul className="space-y-2 text-base text-(--ep-ink)/85 leading-relaxed">
               {prepNotes.map((n, idx) => (
                 <li key={idx}>
@@ -258,12 +258,12 @@ export default function CookMode({
           <details className="group rounded-2xl border border-(--ep-line)/25 bg-(--ep-s1)">
             <summary className="list-none cursor-pointer flex items-center gap-2 px-4 min-h-[52px]">
               <span className="flex-1 min-w-0">
-                <span className="block text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Idée de recette avec ces aliments")}</span>
-                <span className="block text-base font-bold text-(--ep-strong) truncate">{recipe.name}</span>
+                <span className="block text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Idée de recette avec ces aliments")}</span>
+                <span className="block text-base font-semibold text-(--ep-strong) truncate">{recipe.name}</span>
               </span>
               <ChevronDown size={18} className="text-(--ep-muted) transition-transform group-open:rotate-180" />
             </summary>
-            <ol className="px-4 pb-4 space-y-3 list-decimal list-inside text-base text-(--ep-ink)/85 leading-relaxed marker:font-black marker:text-(--ep-accent-hi2)">
+            <ol className="px-4 pb-4 space-y-3 list-decimal list-inside text-base text-(--ep-ink)/85 leading-relaxed marker:font-semibold marker:text-(--ep-accent-hi2)">
               {recipe.steps.map((s, idx) => (
                 <li key={idx}>{s}</li>
               ))}
@@ -280,12 +280,12 @@ export default function CookMode({
               writeCookSession(null);
               onDone();
             }}
-            className={`flex-1 min-h-[52px] rounded-2xl text-base font-black flex items-center justify-center gap-2 ${allChecked ? "bg-(--ep-accent) text-(--ep-on-accent)" : "border border-(--ep-accent)/50 text-(--ep-on-accent)"}`}
+            className={`flex-1 min-h-[52px] rounded-2xl text-base font-semibold flex items-center justify-center gap-2 ${allChecked ? "bg-(--ep-accent) text-(--ep-on-accent)" : "border border-(--ep-accent)/50 text-(--ep-on-accent)"}`}
           >
             <Check size={18} /> {t("C'est prêt, j'ai mangé")}
           </button>
         ) : (
-          <button onClick={close} className="flex-1 min-h-[52px] rounded-2xl border border-(--ep-line)/30 text-base font-bold text-(--ep-ink)/75">
+          <button onClick={close} className="flex-1 min-h-[52px] rounded-2xl border border-(--ep-line)/30 text-base font-semibold text-(--ep-ink)/75">
             {t("Terminé")}
           </button>
         )}

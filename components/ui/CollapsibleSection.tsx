@@ -48,7 +48,7 @@ export default function CollapsibleSection({
         aria-expanded={open}
       >
         <div>
-          <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>{title}</p>
+          <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-ink)" }}>{title}</p>
           {subtitle && <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>{subtitle}</p>}
         </div>
         <ChevronDown

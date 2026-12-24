@@ -96,12 +96,12 @@ export default function ResetPasswordPage() {
         {done ? (
           <div style={{ textAlign: "center" }}>
             <CheckCircle2 size={40} style={{ color: "var(--ep-ok)", margin: "0 auto 14px" }} />
-            <p style={{ color: "var(--ep-ink)", fontSize: 15, fontWeight: 700 }}>{t("Mot de passe mis à jour.")}</p>
+            <p style={{ color: "var(--ep-ink)", fontSize: 15, fontWeight: 600 }}>{t("Mot de passe mis à jour.")}</p>
             <p style={{ color: "var(--ep-muted)", fontSize: 13, marginTop: 6 }}>{t("Redirection...")}</p>
           </div>
         ) : (
           <>
-            <h2 style={{ fontWeight: 700, fontSize: 20, color: "var(--ep-ink)", letterSpacing: "-0.03em", margin: "0 0 20px", textAlign: "center" }}>
+            <h2 style={{ fontWeight: 600, fontSize: 20, color: "var(--ep-ink)", letterSpacing: "-0.03em", margin: "0 0 20px", textAlign: "center" }}>
               {t("Choisis un nouveau mot de passe")}
             </h2>
             <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>

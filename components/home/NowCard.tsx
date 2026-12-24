@@ -34,7 +34,7 @@ export default function NowCard({
           <>
             <span style={line}>
               <span style={tag}>{labels.now}</span>
-              <strong style={{ fontWeight: 700 }}>{current.label}</strong>
+              <strong style={{ fontWeight: 600 }}>{current.label}</strong>
               <span style={muted}> · {labels.until} {current.until}</span>
             </span>
             {next && (
@@ -47,7 +47,7 @@ export default function NowCard({
           next && (
             <span style={line}>
               <span style={tag}>{labels.next}</span>
-              <strong style={{ fontWeight: 700 }}>{next.label}</strong>
+              <strong style={{ fontWeight: 600 }}>{next.label}</strong>
               <span style={muted}> · {labels.at} {next.at}</span>
             </span>
           )
@@ -65,5 +65,5 @@ const row: React.CSSProperties = {
 };
 const dot: React.CSSProperties = { width: 8, height: 8, borderRadius: 999, flexShrink: 0 };
 const line: React.CSSProperties = { display: "block", fontSize: 13.5, lineHeight: 1.35, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
-const tag: React.CSSProperties = { fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", marginRight: 8 };
+const tag: React.CSSProperties = { fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", marginRight: 8 };
 const muted: React.CSSProperties = { color: "var(--ep-muted)", fontWeight: 600 };

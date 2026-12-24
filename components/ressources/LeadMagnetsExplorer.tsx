@@ -71,7 +71,7 @@ function CopyLinkButton({ url }: { url: string }) {
       }}
       title={t("Copier le lien de cette ressource")}
       style={{
-        display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 700,
+        display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600,
         color: copied ? "var(--ep-ok)" : "var(--ep-muted)",
         background: "none", border: "none", padding: 0, cursor: "pointer",
         fontFamily: "inherit",
@@ -137,7 +137,7 @@ function MagnetCard({
           {showKeyword && (
             <span
               style={{
-                display: "flex", alignItems: "center", gap: 3, fontSize: 11, fontWeight: 700,
+                display: "flex", alignItems: "center", gap: 3, fontSize: 11, fontWeight: 600,
                 letterSpacing: "0.04em", color: "var(--ep-muted)", fontVariantNumeric: "tabular-nums",
               }}
               title={t("Code à utiliser dans un reel pour renvoyer directement ici")}
@@ -147,7 +147,7 @@ function MagnetCard({
           )}
           <span
             style={{
-              display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 700,
+              display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600,
               letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)",
             }}
           >
@@ -156,7 +156,7 @@ function MagnetCard({
         </div>
       </div>
       <div style={{ flex: 1 }}>
-        <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", lineHeight: 1.35, margin: "0 0 4px" }}>
+        <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-ink)", lineHeight: 1.35, margin: "0 0 4px" }}>
           {magnet.title}
         </p>
         <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.5, margin: 0 }}>{magnet.hook}</p>
@@ -319,7 +319,7 @@ export default function LeadMagnetsExplorer({
           <span className="text-[11px] font-semibold text-(--ep-muted)">{magnets.length}{" "}{t("ressources")}</span>
         )}
       </div>
-      <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 14px" }}>
+      <h2 style={{ fontSize: 18, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 14px" }}>
         {t("Guides, checklists et quiz")}
       </h2>
 
@@ -364,7 +364,7 @@ export default function LeadMagnetsExplorer({
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 mb-2" style={{ WebkitOverflowScrolling: "touch" }}>
         <button
           onClick={() => selectCategory(null)}
-          className="flex-shrink-0 min-h-[44px] text-[13px] font-bold px-4 rounded-full transition-colors"
+          className="flex-shrink-0 min-h-[44px] text-[13px] font-semibold px-4 rounded-full transition-colors"
           style={{
             background: category === null ? "var(--ep-accent)" : "var(--ep-s1)",
             border: `1px solid ${category === null ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.25)"}`,
@@ -377,7 +377,7 @@ export default function LeadMagnetsExplorer({
           <button
             key={c}
             onClick={() => selectCategory(c)}
-            className="flex-shrink-0 min-h-[44px] text-[13px] font-bold px-4 rounded-full transition-colors"
+            className="flex-shrink-0 min-h-[44px] text-[13px] font-semibold px-4 rounded-full transition-colors"
             style={{
               background: category === c ? "var(--ep-accent)" : "var(--ep-s1)",
               border: `1px solid ${category === c ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.25)"}`,
@@ -389,7 +389,7 @@ export default function LeadMagnetsExplorer({
         ))}
         <button
           onClick={() => setFiltersOpen((v) => !v)}
-          className="flex-shrink-0 flex items-center gap-1 min-h-[44px] text-[13px] font-bold px-4 rounded-full transition-colors"
+          className="flex-shrink-0 flex items-center gap-1 min-h-[44px] text-[13px] font-semibold px-4 rounded-full transition-colors"
           style={{
             background: filtersOpen || format ? "rgba(var(--ep-accent-rgb),0.12)" : "var(--ep-s1)",
             border: `1px solid ${filtersOpen || format ? "rgba(var(--ep-accent-rgb),0.4)" : "rgba(var(--ep-line-rgb),0.25)"}`,
@@ -481,7 +481,7 @@ export default function LeadMagnetsExplorer({
         <>
           {keywordMatch && (
             <p className="text-[11px] text-(--ep-muted) mb-2">
-              {t("Guide numéro")}{" "}<span className="text-(--ep-accent) font-bold">{keywordMatch.keyword}</span>
+              {t("Guide numéro")}{" "}<span className="text-(--ep-accent) font-semibold">{keywordMatch.keyword}</span>
             </p>
           )}
           <div style={gridStyle}>{visible.map(renderCard)}</div>
@@ -489,7 +489,7 @@ export default function LeadMagnetsExplorer({
           {visibleCount < filtered.length && (
             <button
               onClick={() => setVisibleCount((v) => v + PAGE_SIZE)}
-              className="w-full mt-4 text-center text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl py-3 transition-colors"
+              className="w-full mt-4 text-center text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl py-3 transition-colors"
             >
               {t("Voir plus (")}{filtered.length - visibleCount}{" "}{t("de plus)")}
             </button>

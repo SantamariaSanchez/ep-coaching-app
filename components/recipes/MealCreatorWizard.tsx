@@ -44,7 +44,7 @@ function OptionGrid<T extends string>({
           <button
             key={opt}
             onClick={() => onSelect(opt)}
-            className={`text-left px-4 py-3.5 rounded-xl border text-sm font-bold transition-all ${
+            className={`text-left px-4 py-3.5 rounded-xl border text-sm font-semibold transition-all ${
               active
                 ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)"
                 : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
@@ -77,7 +77,7 @@ function MultiChips<T extends string>({
           <button
             key={opt}
             onClick={() => toggle(opt)}
-            className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-colors ${
+            className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors ${
               active
                 ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
                 : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
@@ -145,9 +145,9 @@ function FoodGroupPicker({
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <h3 className="text-sm font-black text-(--ep-strong)">{label}</h3>
+        <h3 className="text-sm font-semibold text-(--ep-strong)">{label}</h3>
         {selected.size > 0 && (
-          <span className="text-[11px] font-bold text-(--ep-accent)">{selected.size}{" "}{tr("sélectionné")}{selected.size > 1 ? "s" : ""}</span>
+          <span className="text-[11px] font-semibold text-(--ep-accent)">{selected.size}{" "}{tr("sélectionné")}{selected.size > 1 ? "s" : ""}</span>
         )}
       </div>
       <p className="text-[11px] text-(--ep-muted) mb-2">{hint}</p>
@@ -177,7 +177,7 @@ function FoodGroupPicker({
             <button
               key={name}
               onClick={() => toggle(name)}
-              className={`text-left px-3 py-2.5 rounded-lg border text-xs font-bold transition-all flex items-center gap-1.5 ${
+              className={`text-left px-3 py-2.5 rounded-lg border text-xs font-semibold transition-all flex items-center gap-1.5 ${
                 active
                   ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)"
                   : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
@@ -197,7 +197,7 @@ function FoodGroupPicker({
       {query && filtered.length === 0 && onCreateFood && !showCreate && (
         <button
           onClick={() => setShowCreate(true)}
-          className="mt-2 w-full flex items-center justify-center gap-1.5 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/55 rounded-lg px-3 py-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+          className="mt-2 w-full flex items-center justify-center gap-1.5 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/55 rounded-lg px-3 py-2 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
         >
           {tr("+ Créer \"")}{search.trim()}{tr("\" comme nouvel aliment")}
         </button>
@@ -229,14 +229,14 @@ function FoodGroupPicker({
           <div className="flex gap-1.5">
             <button
               onClick={() => setShowCreate(false)}
-              className="flex-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) border border-(--ep-line)/25 rounded-lg py-2"
+              className="flex-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) border border-(--ep-line)/25 rounded-lg py-2"
             >
               {tr("Annuler")}
             </button>
             <button
               onClick={handleCreate}
               disabled={creating}
-              className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest rounded-lg py-2 transition-colors"
+              className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest rounded-lg py-2 transition-colors"
             >
               {creating ? tr("Création…") : tr("Créer et ajouter")}
             </button>
@@ -509,7 +509,7 @@ export default function MealCreatorWizard({
         >
           {step === "meal" && (
             <div>
-              <h2 className="text-xl font-black text-(--ep-strong) mb-1">{tr("Quel repas tu veux créer ?")}</h2>
+              <h2 className="text-xl font-semibold text-(--ep-strong) mb-1">{tr("Quel repas tu veux créer ?")}</h2>
               <p className="text-xs text-(--ep-muted) mb-5">{tr("On part de là pour calibrer les calories.")}</p>
               <OptionGrid options={Object.keys(MEAL_LABELS) as MealType[]} labels={MEAL_LABELS} value={meal} onSelect={setMeal} />
             </div>
@@ -517,7 +517,7 @@ export default function MealCreatorWizard({
 
           {step === "diet" && (
             <div>
-              <h2 className="text-xl font-black text-(--ep-strong) mb-1">{tr("Ton régime alimentaire ?")}</h2>
+              <h2 className="text-xl font-semibold text-(--ep-strong) mb-1">{tr("Ton régime alimentaire ?")}</h2>
               <p className="text-xs text-(--ep-muted) mb-5">{tr("Pour ne te proposer que des aliments compatibles.")}</p>
               <OptionGrid options={Object.keys(DIET_LABELS) as Diet[]} labels={DIET_LABELS} value={diet} onSelect={setDiet} />
             </div>
@@ -525,7 +525,7 @@ export default function MealCreatorWizard({
 
           {step === "phase" && (
             <div>
-              <h2 className="text-xl font-black text-(--ep-strong) mb-1">{tr("Ta phase actuelle ?")}</h2>
+              <h2 className="text-xl font-semibold text-(--ep-strong) mb-1">{tr("Ta phase actuelle ?")}</h2>
               <p className="text-xs text-(--ep-muted) mb-5">{tr("On ajuste les calories et les portions en fonction.")}</p>
               <OptionGrid options={Object.keys(PHASE_LABELS) as Phase[]} labels={PHASE_LABELS} value={phase} onSelect={setPhase} />
             </div>
@@ -533,7 +533,7 @@ export default function MealCreatorWizard({
 
           {step === "macroProfile" && (
             <div>
-              <h2 className="text-xl font-black text-(--ep-strong) mb-1">{tr("Quel profil de macros ?")}</h2>
+              <h2 className="text-xl font-semibold text-(--ep-strong) mb-1">{tr("Quel profil de macros ?")}</h2>
               <p className="text-xs text-(--ep-muted) mb-5">{tr("Pour varier : plus riche en glucides, en protéines, ou équilibré.")}</p>
               <div className="flex flex-col gap-2.5">
                 {(Object.keys(MACRO_PROFILE_LABELS) as MacroProfile[]).map((p) => (
@@ -546,7 +546,7 @@ export default function MealCreatorWizard({
                         : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
                     }`}
                   >
-                    <span className="block text-sm font-bold">{MACRO_PROFILE_LABELS[p]}</span>
+                    <span className="block text-sm font-semibold">{MACRO_PROFILE_LABELS[p]}</span>
                     <span className="block text-[11px] text-(--ep-muted) mt-0.5">{MACRO_PROFILE_DESC[p]}</span>
                   </button>
                 ))}
@@ -556,7 +556,7 @@ export default function MealCreatorWizard({
 
           {step === "allergens" && (
             <div>
-              <h2 className="text-xl font-black text-(--ep-strong) mb-1">{tr("Des allergies à éviter ?")}</h2>
+              <h2 className="text-xl font-semibold text-(--ep-strong) mb-1">{tr("Des allergies à éviter ?")}</h2>
               <p className="text-xs text-(--ep-muted) mb-5">{tr("Optionnel, laisse vide si aucune.")}</p>
               <MultiChips options={Object.keys(ALLERGEN_LABELS) as Allergen[]} labels={ALLERGEN_LABELS} selected={allergens} toggle={toggleAllergen} />
             </div>
@@ -564,7 +564,7 @@ export default function MealCreatorWizard({
 
           {step === "aliments" && (
             <div>
-              <h2 className="text-xl font-black text-(--ep-strong) mb-1">{tr("Choisis tes aliments")}</h2>
+              <h2 className="text-xl font-semibold text-(--ep-strong) mb-1">{tr("Choisis tes aliments")}</h2>
               <p className="text-xs text-(--ep-muted) mb-5">
                 {tr("Sélectionne autant d'aliments que tu veux par catégorie (protéine obligatoire, le reste est optionnel).")}
               </p>
@@ -592,7 +592,7 @@ export default function MealCreatorWizard({
 
           {step === "temp" && (
             <div>
-              <h2 className="text-xl font-black text-(--ep-strong) mb-1">{tr("Chaud ou froid ?")}</h2>
+              <h2 className="text-xl font-semibold text-(--ep-strong) mb-1">{tr("Chaud ou froid ?")}</h2>
               <p className="text-xs text-(--ep-muted) mb-5">{tr("Pour orienter la préparation.")}</p>
               <OptionGrid options={Object.keys(TEMP_LABELS) as Temp[]} labels={TEMP_LABELS} value={temp} onSelect={setTemp} />
             </div>
@@ -600,14 +600,14 @@ export default function MealCreatorWizard({
 
           {step === "time" && (
             <div>
-              <h2 className="text-xl font-black text-(--ep-strong) mb-1">{tr("Combien de temps tu as ?")}</h2>
+              <h2 className="text-xl font-semibold text-(--ep-strong) mb-1">{tr("Combien de temps tu as ?")}</h2>
               <p className="text-xs text-(--ep-muted) mb-5">{tr("Dernière question avant ta recette.")}</p>
               <div className="flex flex-col gap-2.5">
                 {(Object.keys(TIME_LABELS) as PrepTime[]).map((t) => (
                   <button
                     key={t}
                     onClick={() => setPrepTime(t)}
-                    className={`text-left px-4 py-3.5 rounded-xl border text-sm font-bold transition-all ${
+                    className={`text-left px-4 py-3.5 rounded-xl border text-sm font-semibold transition-all ${
                       prepTime === t
                         ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)"
                         : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
@@ -620,7 +620,7 @@ export default function MealCreatorWizard({
 
               {/* Meal prep : cuisiner une fois pour plusieurs jours. */}
               <div className="mt-5 pt-5 border-t border-(--ep-line)/15">
-                <p className="text-xs font-bold text-(--ep-strong) mb-1">{tr("Tu prépares pour combien de portions ?")}</p>
+                <p className="text-xs font-semibold text-(--ep-strong) mb-1">{tr("Tu prépares pour combien de portions ?")}</p>
                 <p className="text-[11px] text-(--ep-muted) mb-3">
                   {tr("Les quantités s'ajustent, la valeur nutritionnelle affichée reste toujours pour UNE portion.")}
                 </p>
@@ -634,7 +634,7 @@ export default function MealCreatorWizard({
                   >
                     <Minus size={14} />
                   </button>
-                  <span className="text-lg font-black text-(--ep-strong) w-10 text-center tabular-nums">{portions}</span>
+                  <span className="text-lg font-semibold text-(--ep-strong) w-10 text-center tabular-nums">{portions}</span>
                   <button
                     type="button"
                     onClick={() => setPortions((p) => Math.min(6, p + 1))}
@@ -659,7 +659,7 @@ export default function MealCreatorWizard({
                   <p className="text-sm text-(--ep-muted)">
                     {tr("Aucune combinaison trouvée, essaie avec d'autres choix.")}
                   </p>
-                  <button onClick={handleRestart} className="mt-4 text-xs font-bold text-(--ep-accent)">
+                  <button onClick={handleRestart} className="mt-4 text-xs font-semibold text-(--ep-accent)">
                     {tr("Recommencer")}
                   </button>
                 </div>
@@ -667,13 +667,13 @@ export default function MealCreatorWizard({
                 <div>
                   <div className="flex items-center gap-2 mb-4">
                     <Sparkles size={16} className="text-(--ep-accent)" />
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent)">
+                    <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)">
                       {tr("Ta recette sur mesure")}
                     </p>
                   </div>
-                  <h2 className="text-2xl font-black text-(--ep-strong) mb-3">{result.name}</h2>
+                  <h2 className="text-2xl font-semibold text-(--ep-strong) mb-3">{result.name}</h2>
                   <div className="flex items-center gap-3 flex-wrap mb-1">
-                    <span className="text-xs font-bold text-(--ep-accent)">{result.kcal}{" "}{tr("kcal")}</span>
+                    <span className="text-xs font-semibold text-(--ep-accent)">{result.kcal}{" "}{tr("kcal")}</span>
                     <span className="text-xs text-(--ep-muted)">P {result.protein}g</span>
                     <span className="text-xs text-(--ep-muted)">G {result.carbs}g</span>
                     <span className="text-xs text-(--ep-muted)">L {result.fat}g</span>
@@ -687,7 +687,7 @@ export default function MealCreatorWizard({
 
                   <div className="grid md:grid-cols-2 gap-4 mb-4">
                     <div>
-                      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
+                      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                         {tr("Ingrédients")}
                       </p>
                       <ul className="space-y-1">
@@ -699,13 +699,13 @@ export default function MealCreatorWizard({
                       </ul>
                     </div>
                     <div>
-                      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
+                      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                         {tr("Préparation")}
                       </p>
                       <ol className="space-y-1">
                         {result.steps.map((s, i) => (
                           <li key={i} className="text-xs text-(--ep-ink)/65 flex gap-2">
-                            <span className="text-(--ep-accent) font-bold">{i + 1}.</span> {s}
+                            <span className="text-(--ep-accent) font-semibold">{i + 1}.</span> {s}
                           </li>
                         ))}
                       </ol>
@@ -714,7 +714,7 @@ export default function MealCreatorWizard({
 
                   {result.allergens.length > 0 && (
                     <p className="text-[11px] text-(--ep-muted) mb-3">
-                      <span className="font-bold text-(--ep-muted)">{tr("Allergènes :")}{" "}</span>
+                      <span className="font-semibold text-(--ep-muted)">{tr("Allergènes :")}{" "}</span>
                       {result.allergens.map((a) => ALLERGEN_LABELS[a]).join(", ")}
                     </p>
                   )}
@@ -726,7 +726,7 @@ export default function MealCreatorWizard({
                   <div className="flex gap-2 flex-wrap">
                     <button
                       onClick={handleRestart}
-                      className="flex-1 text-xs font-bold uppercase tracking-widest text-(--ep-muted) border border-(--ep-line)/25 hover:border-(--ep-line)/50 rounded-lg px-4 py-2.5"
+                      className="flex-1 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) border border-(--ep-line)/25 hover:border-(--ep-line)/50 rounded-lg px-4 py-2.5"
                     >
                       {tr("Recommencer")}
                     </button>
@@ -734,7 +734,7 @@ export default function MealCreatorWizard({
                       <button
                         onClick={handleSave}
                         disabled={saveStatus === "saving" || saveStatus === "saved"}
-                        className="flex-1 flex items-center justify-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+                        className="flex-1 flex items-center justify-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
                       >
                         {saveStatus === "saving" ? (
                           <Loader2 size={13} className="animate-spin" />
@@ -779,7 +779,7 @@ export default function MealCreatorWizard({
             <button
               onClick={handleNext}
               disabled={!canAdvance() || checkingQuota}
-              className="flex-1 flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-sm font-bold uppercase tracking-widest h-12 rounded-xl transition-colors"
+              className="flex-1 flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-sm font-semibold uppercase tracking-widest h-12 rounded-xl transition-colors"
             >
               {checkingQuota ? (
                 <Loader2 size={15} className="animate-spin" />

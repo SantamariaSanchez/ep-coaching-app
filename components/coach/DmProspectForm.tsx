@@ -40,7 +40,7 @@ export default function DmProspectForm({ scriptId, guideSlug }: { scriptId: stri
         <button
           type="button"
           onClick={() => setOpen(true)}
-          style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "1px dashed rgba(var(--ep-yellow-rgb),0.45)", borderRadius: 999, padding: "6px 12px", fontSize: 11.5, fontWeight: 700, color: "var(--ep-ink)", cursor: "pointer", minHeight: 32 }}
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "1px dashed rgba(var(--ep-yellow-rgb),0.45)", borderRadius: 999, padding: "6px 12px", fontSize: 11.5, fontWeight: 600, color: "var(--ep-ink)", cursor: "pointer", minHeight: 32 }}
         >
           {saved > 0 ? <Check size={13} style={{ color: "var(--ep-ok)" }} /> : <UserPlus size={13} style={{ color: "var(--ep-yellow)" }} />}
           {saved > 0 ? `${saved} ${saved > 1 ? t("prospects notés") : t("prospect noté")} · ${t("en noter un autre")}` : t("Noter ce prospect")}
@@ -52,7 +52,7 @@ export default function DmProspectForm({ scriptId, guideSlug }: { scriptId: stri
           <input value={difficulty} onChange={(e) => setDifficulty(e.target.value)} placeholder={t("Ce qui coince pour elle (si elle l'a dit)")} aria-label={t("Difficulté")} style={input} />
           {error && <p style={{ margin: 0, fontSize: 11, color: "var(--ep-bad)" }}>{t(error)}</p>}
           <div style={{ display: "flex", gap: 6 }}>
-            <button type="button" onClick={submit} disabled={isPending} style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)", border: "none", borderRadius: 999, padding: "7px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer", minHeight: 32 }}>
+            <button type="button" onClick={submit} disabled={isPending} style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)", border: "none", borderRadius: 999, padding: "7px 14px", fontSize: 12, fontWeight: 600, cursor: "pointer", minHeight: 32 }}>
               {isPending ? "..." : t("Ajouter aux leads")}
             </button>
             <button type="button" onClick={() => setOpen(false)} style={{ background: "none", border: "none", color: "var(--ep-muted)", fontSize: 12, cursor: "pointer" }}>

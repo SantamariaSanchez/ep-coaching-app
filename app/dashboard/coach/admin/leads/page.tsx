@@ -121,14 +121,14 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
       {/* KPI fondateur unique (Notion « Pilotage central ») : nouveaux leads entrants, période au choix. */}
       <section className="ep-card mb-4" style={{ padding: "16px 18px" }} aria-labelledby="kpi-leads">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <h2 id="kpi-leads" className="text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{t("Nouveaux leads")}</h2>
+          <h2 id="kpi-leads" className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Nouveaux leads")}</h2>
           <nav aria-label={t("Période")} className="flex gap-1">
             {LEAD_PERIODS.map((p) => (
               <Link
                 key={p.id}
                 href={p.id === "30" ? "?" : `?p=${p.id}`}
                 aria-current={p.id === period ? "page" : undefined}
-                className="ep-press rounded-full px-3 py-1 text-[11px] font-bold"
+                className="ep-press rounded-full px-3 py-1 text-[11px] font-semibold"
                 style={p.id === period ? { background: "var(--ep-accent)", color: "var(--ep-on-accent)" } : { background: "rgba(var(--ep-ink-rgb),0.06)", color: "rgba(var(--ep-ink-rgb),0.6)" }}
               >
                 {t(p.label)}
@@ -137,7 +137,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
           </nav>
         </div>
         <p className="mt-2 flex items-baseline gap-2">
-          <span style={{ fontSize: 44, lineHeight: 1, fontWeight: 700, color: "var(--ep-ink)", fontVariantNumeric: "tabular-nums" }}>{kpi.total}</span>
+          <span style={{ fontSize: 44, lineHeight: 1, fontWeight: 600, color: "var(--ep-ink)", fontVariantNumeric: "tabular-nums" }}>{kpi.total}</span>
           {kpi.previous !== null && (
             <span className="text-[12px] text-(--ep-muted)">{t("période d'avant")} : {kpi.previous}</span>
           )}
@@ -156,10 +156,10 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-8">
         <div className="ep-card col-span-2 sm:col-span-1" style={{ padding: "10px 14px" }}>
-          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: actionsDue > 0 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
+          <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: actionsDue > 0 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
             {t("Actions du jour")}
           </span>
-          <p style={{ fontSize: 17, fontWeight: 700, color: "var(--ep-ink)" }}>
+          <p style={{ fontSize: 17, fontWeight: 600, color: "var(--ep-ink)" }}>
             {actionsDue}
             {toPlan > 0 && (
               <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)" }}>
@@ -169,10 +169,10 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
           </p>
         </div>
         <div className="ep-card" style={{ padding: "10px 14px" }}>
-          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: waitingLeads.length > 0 && oldestWaitingHours >= 1 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
+          <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: waitingLeads.length > 0 && oldestWaitingHours >= 1 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
             {t("À contacter")}
           </span>
-          <p style={{ fontSize: 17, fontWeight: 700, color: "var(--ep-ink)" }}>
+          <p style={{ fontSize: 17, fontWeight: 600, color: "var(--ep-ink)" }}>
             {waitingLeads.length}
             {waitingLeads.length > 0 && (
               <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)" }}>
@@ -182,10 +182,10 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
           </p>
         </div>
         <div className="ep-card" style={{ padding: "10px 14px" }}>
-          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: toFollowUp.length > 0 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
+          <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: toFollowUp.length > 0 ? "var(--ep-orange)" : "var(--ep-ok)" }}>
             {t("À relancer")}
           </span>
-          <p style={{ fontSize: 17, fontWeight: 700, color: "var(--ep-ink)" }}>
+          <p style={{ fontSize: 17, fontWeight: 600, color: "var(--ep-ink)" }}>
             {toFollowUp.length}
             {toFollowUp.length > 0 && (
               <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)" }}>
@@ -200,19 +200,19 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
 
       {audits.length > 0 && (
         <section className="ep-card mb-6" style={{ padding: "14px 16px", border: "1px solid rgba(var(--ep-accent-rgb),0.35)" }} aria-labelledby="audits-titre">
-          <h2 id="audits-titre" className="text-sm font-black uppercase tracking-wide mb-2">{t("Tes audits à venir")}</h2>
+          <h2 id="audits-titre" className="text-sm font-semibold uppercase tracking-wide mb-2">{t("Tes audits à venir")}</h2>
           <ul className="flex flex-col gap-3">
             {audits.map((a) => {
               const lines = a.prequal ? prequalAnswerLines(a.prequal.answers) : [];
               return (
                 <li key={a.event_uri} className="rounded-xl p-3" style={{ background: "rgba(var(--ep-shade-rgb),0.3)" }}>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="flex-1 min-w-0 text-[13.5px] font-black text-(--ep-ink)">{a.name || a.email || t("Prospect")}</p>
-                    <span className="text-[12px] font-bold text-(--ep-accent)">{auditWhen(a.starts_at)}</span>
+                    <p className="flex-1 min-w-0 text-[13.5px] font-semibold text-(--ep-ink)">{a.name || a.email || t("Prospect")}</p>
+                    <span className="text-[12px] font-semibold text-(--ep-accent)">{auditWhen(a.starts_at)}</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {a.join_url && (
-                      <a href={a.join_url} target="_blank" rel="noopener noreferrer" className="h-9 px-3 rounded-full inline-flex items-center text-[12px] font-extrabold" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
+                      <a href={a.join_url} target="_blank" rel="noopener noreferrer" className="h-9 px-3 rounded-full inline-flex items-center text-[12px] font-semibold" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
                         {t("Rejoindre la visio")}
                       </a>
                     )}
@@ -224,19 +224,19 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
                         ? `https://wa.me/${wa}?text=${encodeURIComponent(f.message)}`
                         : a.email ? `mailto:${a.email}?subject=${encodeURIComponent("Ton audit EP Coaching")}&body=${encodeURIComponent(f.message)}` : null;
                       return href ? (
-                        <a href={href} target="_blank" rel="noopener noreferrer" className="h-9 px-3 rounded-full inline-flex items-center text-[12px] font-extrabold border" style={{ borderColor: "rgba(var(--ep-accent-rgb),0.4)", color: "var(--ep-accent)" }}>
+                        <a href={href} target="_blank" rel="noopener noreferrer" className="h-9 px-3 rounded-full inline-flex items-center text-[12px] font-semibold border" style={{ borderColor: "rgba(var(--ep-accent-rgb),0.4)", color: "var(--ep-accent)" }}>
                           {t(f.label)}
                         </a>
                       ) : null;
                     })()}
-                    {a.email && <a href={`mailto:${a.email}`} className="h-9 px-3 rounded-full inline-flex items-center text-[12px] font-extrabold border" style={{ borderColor: "rgba(var(--ep-ink-rgb),0.14)", color: "var(--ep-ink)" }}>{a.email}</a>}
+                    {a.email && <a href={`mailto:${a.email}`} className="h-9 px-3 rounded-full inline-flex items-center text-[12px] font-semibold border" style={{ borderColor: "rgba(var(--ep-ink-rgb),0.14)", color: "var(--ep-ink)" }}>{a.email}</a>}
                   </div>
                   {prepLines(a.prep_answers).length > 0 && (
                     <dl className="mt-2 grid gap-1 rounded-lg p-2" style={{ background: "rgba(var(--ep-accent-rgb),0.08)" }}>
-                      <p className="text-[11px] font-black uppercase tracking-wide text-(--ep-accent)">{t("Préparé par elle")}</p>
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-(--ep-accent)">{t("Préparé par elle")}</p>
                       {prepLines(a.prep_answers).map((l) => (
                         <div key={l.label} className="text-[12px]">
-                          <dt className="inline font-bold text-(--ep-ink)/60">{t(l.label)} : </dt>
+                          <dt className="inline font-semibold text-(--ep-ink)/60">{t(l.label)} : </dt>
                           <dd className="inline text-(--ep-ink)">{l.value}</dd>
                         </div>
                       ))}
@@ -246,7 +246,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
                     <dl className="mt-2 grid gap-1">
                       {lines.map((l) => (
                         <div key={l.label} className="text-[12px]">
-                          <dt className="inline font-bold text-(--ep-ink)/60">{t(l.label)} : </dt>
+                          <dt className="inline font-semibold text-(--ep-ink)/60">{t(l.label)} : </dt>
                           <dd className="inline text-(--ep-ink)">{l.value}</dd>
                         </div>
                       ))}
@@ -262,7 +262,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
       )}
 
       <section className="ep-card mb-6" style={{ padding: "14px 16px" }} aria-labelledby="liens-suivis">
-        <h2 id="liens-suivis" className="text-sm font-black uppercase tracking-wide mb-1">{t("Tes liens suivis")}</h2>
+        <h2 id="liens-suivis" className="text-sm font-semibold uppercase tracking-wide mb-1">{t("Tes liens suivis")}</h2>
         <p className="text-[11.5px] text-(--ep-muted) mb-2">
           {t("Mets ces liens en bio et dans tes mails : chaque visite est rangée sous le bon réseau. Ajoute une page après, ex. /s/instagram/ressources.")}
         </p>
@@ -274,7 +274,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
             </li>
           ))}
         </ul>
-        <h3 className="mt-4 mb-1 text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{t("Clics sur ces liens")}</h3>
+        <h3 className="mt-4 mb-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Clics sur ces liens")}</h3>
         {trackedClicks.length === 0 ? (
           <p className="text-[11.5px] text-(--ep-muted)">{t("Aucun clic compté sur la période (comptage ouvert le 22 décembre 2026).")}</p>
         ) : (
@@ -283,7 +283,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
               <li key={`${c.source}-${c.path}`} className="flex items-baseline gap-2">
                 <span className="w-20 flex-shrink-0 text-(--ep-ink)/60">{c.source}</span>
                 <span className="flex-1 min-w-0 truncate text-(--ep-ink)">{magnetsBySlug.get(c.path.replace(/^ressources\//, ""))?.title ?? c.path}</span>
-                <span className="font-black text-(--ep-strong)" style={{ fontVariantNumeric: "tabular-nums" }}>{c.clicks}</span>
+                <span className="font-semibold text-(--ep-strong)" style={{ fontVariantNumeric: "tabular-nums" }}>{c.clicks}</span>
               </li>
             ))}
           </ul>
@@ -293,7 +293,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
       <PrequalInbox rows={prequals} coachName={(profile.full_name ?? "").split(" ")[0] || null} />
 
       <section className="ep-card mb-8" style={{ padding: "18px 18px 16px" }} aria-labelledby="leads-origine">
-        <h2 id="leads-origine" className="text-sm font-black uppercase tracking-wide mb-1">{t("D'où viennent tes leads")}</h2>
+        <h2 id="leads-origine" className="text-sm font-semibold uppercase tracking-wide mb-1">{t("D'où viennent tes leads")}</h2>
         <p className="text-[11.5px] text-(--ep-muted) mb-4">
           {t("Plateforme d'arrivée, et contenu exact si le visiteur vient d'un lien suivi du Studio.")}
         </p>
@@ -316,13 +316,13 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
                       }}
                     />
                   </div>
-                  <span className="text-[11px] font-black text-(--ep-strong) w-8 text-right">{p.total}</span>
+                  <span className="text-[11px] font-semibold text-(--ep-strong) w-8 text-right">{p.total}</span>
                   <span className="text-[11px] text-(--ep-muted) w-16 text-right hidden sm:inline">{p.last30Days} / 30 j</span>
                 </div>
               ))}
             </div>
 
-            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-yellow) mb-2">{t("Contenus qui amènent des leads (lien suivi)")}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-yellow) mb-2">{t("Contenus qui amènent des leads (lien suivi)")}</p>
             {origin.byContent.length === 0 ? (
               <p className="text-xs text-(--ep-muted) mb-4">
                 {t("Aucun lead encore arrivé par un lien suivi. Copie le lien d'un script dans")}{" "}
@@ -334,16 +334,16 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
                   const pl = c.platform ? (LEAD_ORIGIN_PLATFORMS as Record<string, string>)[c.platform] ?? null : null;
                   return (
                     <li key={c.scriptId} className="flex items-center gap-3 rounded-lg bg-(--ep-s1) border border-(--ep-line)/20 px-3 py-2">
-                      <span className="text-[11px] font-black text-(--ep-muted) w-4">{i + 1}</span>
+                      <span className="text-[11px] font-semibold text-(--ep-muted) w-4">{i + 1}</span>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold text-(--ep-strong) truncate">{c.title}</p>
+                        <p className="text-xs font-semibold text-(--ep-strong) truncate">{c.title}</p>
                         <p className="text-[11px] text-(--ep-muted)">
                           {pl}
                           {pl && " · "}
                           {c.last30Days}{" "}{t("sur 30 jours")}{c.converted > 0 && ` · ${c.converted} converti${c.converted > 1 ? "s" : ""}`}
                         </p>
                       </div>
-                      <span className="text-sm font-black text-(--ep-strong)">{c.total}</span>
+                      <span className="text-sm font-semibold text-(--ep-strong)">{c.total}</span>
                     </li>
                   );
                 })}
@@ -361,7 +361,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
                 <ul className="space-y-2">
                   {origin.untracked.map((u) => (
                     <li key={u.slug} className="text-[11px]">
-                      <span className="font-bold text-(--ep-strong)">{magnetsBySlug.get(u.slug)?.title ?? u.slug}</span>
+                      <span className="font-semibold text-(--ep-strong)">{magnetsBySlug.get(u.slug)?.title ?? u.slug}</span>
                       <span className="text-(--ep-muted)"> · {u.total}{" "}{t("lead")}{u.total > 1 ? "s" : ""}</span>
                       <p className="text-[11px] text-(--ep-muted) mt-0.5">
                         {u.candidateScripts.length > 0

@@ -55,11 +55,11 @@ export default async function CoachAdminPage() {
       <div className="ep-card" style={{ padding: "16px 20px", display: "flex", gap: 24, marginBottom: 24 }}>
         <div>
           <p className="ep-label" style={{ marginBottom: 4 }}>{t("Coachs inscrits")}</p>
-          <p style={{ fontSize: 20, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{coaches.length}</p>
+          <p style={{ fontSize: 20, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{coaches.length}</p>
         </div>
         <div>
           <p className="ep-label" style={{ marginBottom: 4 }}>{t("Revenu mensuel estimé")}</p>
-          <p style={{ fontSize: 20, fontWeight: 700, color: "var(--ep-ok)", margin: 0 }}>
+          <p style={{ fontSize: 20, fontWeight: 600, color: "var(--ep-ok)", margin: 0 }}>
             {mrr.toLocaleString("fr-FR", { maximumFractionDigits: 0 })}€
           </p>
         </div>
@@ -76,7 +76,7 @@ export default async function CoachAdminPage() {
               <div key={coach.id} className="ep-card" style={{ padding: "14px 16px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>
+                    <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-ink)" }}>
                       {coach.full_name ?? t("Sans nom")}
                     </p>
                     <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)" }}>{coach.email}</p>
@@ -87,7 +87,7 @@ export default async function CoachAdminPage() {
                 <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid rgba(var(--ep-ink-rgb),0.06)", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                   {statusInfo ? (
                     <span style={{
-                      fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em",
+                      fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em",
                       color: statusInfo.color, border: `1px solid ${withAlpha(statusInfo.color, "55")}`, borderRadius: 999, padding: "2px 8px",
                     }}>
                       {statusInfo.label}
@@ -115,7 +115,7 @@ export default async function CoachAdminPage() {
                       href={b.stripeCustomerUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, color: "var(--ep-accent)", textDecoration: "none", fontWeight: 700, marginLeft: "auto" }}
+                      style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, color: "var(--ep-accent)", textDecoration: "none", fontWeight: 600, marginLeft: "auto" }}
                     >
                       {t("Voir sur Stripe")}{" "}<ExternalLink size={11} />
                     </a>

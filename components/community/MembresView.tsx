@@ -54,34 +54,34 @@ function MemberRow({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={member.avatar_url} alt="" className="w-9 h-9 rounded-full object-cover flex-shrink-0" />
         ) : (
-          <div className="w-9 h-9 rounded-full bg-(--ep-accent) flex items-center justify-center text-[11px] font-black text-(--ep-on-accent) flex-shrink-0">
+          <div className="w-9 h-9 rounded-full bg-(--ep-accent) flex items-center justify-center text-[11px] font-semibold text-(--ep-on-accent) flex-shrink-0">
             {initials(member.full_name)}
           </div>
         )}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <p className="text-sm font-bold text-(--ep-strong) truncate">{member.full_name}</p>
+            <p className="text-sm font-semibold text-(--ep-strong) truncate">{member.full_name}</p>
             {member.memberKind && (
-              <span className={`text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${member.memberKind === "coach" ? "bg-(--ep-violet)/10 border-(--ep-violet)/30 text-(--ep-violet)" : member.memberKind === "client" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted)"}`}>
+              <span className={`text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${member.memberKind === "coach" ? "bg-(--ep-violet)/10 border-(--ep-violet)/30 text-(--ep-violet)" : member.memberKind === "client" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted)"}`}>
                 {member.memberKind === "coach" ? t("Coach") : member.memberKind === "client" ? t("Client suivi") : t("Membre gratuit")}
               </span>
             )}
             {member.internalKind && (
-              <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-(--ep-line)/25 text-(--ep-muted)">
+              <span className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-(--ep-line)/25 text-(--ep-muted)">
                 {member.internalKind === "demo" ? t("Compte démo") : t("Compte test")}
               </span>
             )}
             <RankBadge points={activity.points} />
             {activity.isNew ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-gold)/10 border border-(--ep-gold)/30 text-(--ep-gold)">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-gold)/10 border border-(--ep-gold)/30 text-(--ep-gold)">
                 <Sparkles size={9} />{" "}{t("Nouveau, à accueillir")}
               </span>
             ) : activity.neverReturned ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted)">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted)">
                 <MoonStar size={9} />{" "}{t("Jamais revenu")}
               </span>
             ) : isActive ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-green-500/10 border border-green-500/25 text-green-300">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-green-500/10 border border-green-500/25 text-green-300">
                 <Flame size={9} />{" "}{t("Actif")}
               </span>
             ) : null}
@@ -99,12 +99,12 @@ function MemberRow({
           </p>
           <div className="flex flex-wrap gap-1 mt-1.5">
             {member.goal && (
-              <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-line)/15 text-(--ep-muted) border border-(--ep-line)/20">
+              <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-line)/15 text-(--ep-muted) border border-(--ep-line)/20">
                 {member.goal}
               </span>
             )}
             {member.level && (
-              <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-line)/15 text-(--ep-muted) border border-(--ep-line)/20">
+              <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-line)/15 text-(--ep-muted) border border-(--ep-line)/20">
                 {member.level}
               </span>
             )}
@@ -114,7 +114,7 @@ function MemberRow({
       <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
         <Link
           href={`/dashboard/coach/messages/${member.id}`}
-          className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
+          className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
         >
           <MessageCircle size={12} />{" "}{t("Message")}
         </Link>
@@ -130,7 +130,7 @@ function MemberRow({
               if (!result.error) setRelaunched(true);
             }}
             disabled={relaunching || relaunched}
-            className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 disabled:opacity-50 transition-colors"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-amber-400 hover:text-amber-300 disabled:opacity-50 transition-colors"
           >
             {relaunched ? (
               <>
@@ -271,7 +271,7 @@ export default function MembresView({
           <button
             key={key}
             onClick={() => setFilter(key)}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
               filter === key ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
             }`}
           >

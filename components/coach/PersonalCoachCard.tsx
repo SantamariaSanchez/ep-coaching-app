@@ -42,7 +42,7 @@ export default function PersonalCoachCard({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
         {t("Mon coaching personnel")}
       </p>
 

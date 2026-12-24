@@ -223,13 +223,13 @@ function MacroRing({
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-          <span className="text-sm font-black text-(--ep-strong)">{fmt(current)}</span>
+          <span className="text-sm font-semibold text-(--ep-strong)">{fmt(current)}</span>
           <span className="text-[11px] text-(--ep-muted)">
             /{target}{isCalorie ? "" : "g"}
           </span>
         </div>
       </div>
-      <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+      <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
         {label}
       </span>
     </div>
@@ -255,7 +255,7 @@ function FoodResultButton({
       <p className="text-sm text-(--ep-strong) font-medium leading-tight flex items-center gap-1.5">
         {food.name}
         {food.is_custom && (
-          <span className="ml-1.5 text-[11px] text-(--ep-accent) uppercase font-bold">
+          <span className="ml-1.5 text-[11px] text-(--ep-accent) uppercase font-semibold">
             {tr("custom")}
           </span>
         )}
@@ -1722,7 +1722,7 @@ export default function ClientNutritionView({
               <button
                 key={key}
                 onClick={() => setHistoryView(key)}
-                className={`flex-1 text-[11px] font-bold uppercase tracking-widest py-2 rounded-lg transition-colors ${
+                className={`flex-1 text-[11px] font-semibold uppercase tracking-widest py-2 rounded-lg transition-colors ${
                   historyView === key ? "bg-(--ep-accent)/15 text-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-ink)/60"
                 }`}
               >
@@ -1764,7 +1764,7 @@ export default function ClientNutritionView({
                         setHistoryView("jour");
                       }}
                       title={`${date} : ${Math.round(cals)} kcal`} aria-label={`${date} : ${Math.round(cals)} kcal`}
-                      className={`aspect-square rounded-md border text-[11px] font-bold transition-all ${getDayColor(
+                      className={`aspect-square rounded-md border text-[11px] font-semibold transition-all ${getDayColor(
                         cals,
                         targets.calories
                       )} ${
@@ -1805,10 +1805,10 @@ export default function ClientNutritionView({
                         outOfRange ? "opacity-20 cursor-default border-(--ep-line)/15" : getDayColor(cals, targets.calories)
                       } ${isSelected ? "ring-2 ring-(--ep-hi)/50 ring-offset-1 ring-offset-(--ep-s1)" : ""}`}
                     >
-                      <span className="text-[11px] uppercase font-bold text-(--ep-strong)/50">
+                      <span className="text-[11px] uppercase font-semibold text-(--ep-strong)/50">
                         {["dim", "lun", "mar", "mer", "jeu", "ven", "sam"][d.getDay()]}
                       </span>
-                      <span className="text-sm font-black text-(--ep-strong)">{d.getDate()}</span>
+                      <span className="text-sm font-semibold text-(--ep-strong)">{d.getDate()}</span>
                       {!outOfRange && <span className="text-[11px] text-(--ep-strong)/60">{Math.round(cals)}{" "}{tr("kcal")}</span>}
                     </button>
                   );
@@ -1832,7 +1832,7 @@ export default function ClientNutritionView({
                   <ChevronLeft size={18} />
                 </button>
                 <div className="text-center">
-                  <p className="text-xs font-bold uppercase tracking-widest text-(--ep-strong) flex items-center gap-1.5 justify-center">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-(--ep-strong) flex items-center gap-1.5 justify-center">
                     <CalendarDays size={12} className="text-(--ep-accent)" />
                     {viewedDate === today
                       ? tr("Aujourd'hui")
@@ -1845,7 +1845,7 @@ export default function ClientNutritionView({
                   {viewedDate !== today && (
                     <button
                       onClick={() => setHistorySelectedDate(today)}
-                      className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mt-0.5"
+                      className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) mt-0.5"
                     >
                       {tr("Revenir à aujourd'hui")}
                     </button>
@@ -1879,7 +1879,7 @@ export default function ClientNutritionView({
               })}
 
               {historyDayLogs.length > 0 && (
-                <div className="px-1 text-xs font-bold text-(--ep-ink)/60 text-right">
+                <div className="px-1 text-xs font-semibold text-(--ep-ink)/60 text-right">
                   {tr("Total :")}{" "}{fmt(calsByDate[viewedDate] ?? 0)}{" "}{tr("kcal")}
                 </div>
               )}
@@ -1899,14 +1899,14 @@ export default function ClientNutritionView({
           {/* Idées de sources — pour varier en plan flexible, sans dépendre
               uniquement de ce qui a déjà été loggué. */}
           <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3 flex items-center gap-1.5">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3 flex items-center gap-1.5">
               <Lightbulb size={12} className="text-amber-400" />
               {tr("Idées pour varier")}
             </p>
             <div className="space-y-3">
               {FOOD_IDEAS.map((group) => (
                 <div key={group.key}>
-                  <p className="text-xs font-bold text-(--ep-strong) mb-1.5">{group.label}</p>
+                  <p className="text-xs font-semibold text-(--ep-strong) mb-1.5">{group.label}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {group.items.map((item) => (
                       <span
@@ -1933,7 +1933,7 @@ export default function ClientNutritionView({
           />
           <div className="ep-modal-panel relative w-full sm:max-w-md bg-(--ep-s2) border border-(--ep-line)/40 rounded-t-2xl sm:rounded-2xl max-h-[85vh] flex flex-col z-10">
             <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-(--ep-line)/20 flex-shrink-0">
-              <p className="text-xs font-bold uppercase tracking-widest text-(--ep-strong)">
+              <p className="text-xs font-semibold uppercase tracking-widest text-(--ep-strong)">
                 {selectedFood
                   ? selectedFood.name
                   : selectedRecipe
@@ -1956,7 +1956,7 @@ export default function ClientNutritionView({
                   <button
                     key={t}
                     onClick={() => { setSearchTab(t); setSearchQuery(""); }}
-                    className={`px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest rounded-lg transition-colors ${
+                    className={`px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest rounded-lg transition-colors ${
                       searchTab === t
                         ? "bg-(--ep-accent)/15 text-(--ep-accent) border border-(--ep-accent)/30"
                         : "text-(--ep-muted) hover:text-(--ep-ink)/70"
@@ -2014,7 +2014,7 @@ export default function ClientNutritionView({
                     )}
                     {!searchQuery && recentFoods.length > 0 && (
                       <div className="mb-1">
-                        <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1.5">
+                        <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1.5">
                           <Clock size={10} />{" "}{tr("Récents")}
                         </p>
                         {recentFoods.map((food) => (
@@ -2024,7 +2024,7 @@ export default function ClientNutritionView({
                     )}
                     {!searchQuery && mostUsedFoods.length > 0 && (
                       <div className="mb-1">
-                        <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1.5">
+                        <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1.5">
                           <FlameIcon size={10} />{" "}{tr("Les plus utilisés")}
                         </p>
                         {mostUsedFoods.map((food) => (
@@ -2033,7 +2033,7 @@ export default function ClientNutritionView({
                       </div>
                     )}
                     {!searchQuery && (recentFoods.length > 0 || mostUsedFoods.length > 0) && (
-                      <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{tr("Tous les aliments")}</p>
+                      <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{tr("Tous les aliments")}</p>
                     )}
                     {filteredFoods.length === 0 ? (
                       searchQuery.trim() ? (
@@ -2045,13 +2045,13 @@ export default function ClientNutritionView({
                           <Search size={20} className="text-(--ep-ink)/15" strokeWidth={1.5} />
                           <p className="text-xs text-(--ep-muted) leading-relaxed">
                             {tr("Aucun aliment ne correspond à")}
-                            <span className="text-(--ep-strong) font-bold"> « {searchQuery.trim()} »</span>.
+                            <span className="text-(--ep-strong) font-semibold"> « {searchQuery.trim()} »</span>.
                             <br />
                             {tr("Crée le maintenant, il restera dans ta liste.")}
                           </p>
                           <button
                             onClick={() => openCreateFood(searchQuery, addingToSlot)}
-                            className="w-full inline-flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-black uppercase tracking-widest px-4 py-3 rounded-xl transition-colors"
+                            className="w-full inline-flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest px-4 py-3 rounded-xl transition-colors"
                           >
                             <Plus size={13} />
                             {tr("Créer «")}{" "}{searchQuery.trim()} »
@@ -2063,7 +2063,7 @@ export default function ClientNutritionView({
                               closeModal();
                               openQuickAdd(slot, q);
                             }}
-                            className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors"
+                            className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors"
                           >
                             <Zap size={11} />
                             {tr("Ou juste les calories")}
@@ -2087,7 +2087,7 @@ export default function ClientNutritionView({
                         <button
                           onClick={handleImportPlanMeals}
                           disabled={importingPlan}
-                          className="w-full flex items-center justify-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 disabled:opacity-50 text-(--ep-accent) text-[11px] font-black uppercase tracking-widest px-4 py-3 rounded-xl transition-colors"
+                          className="w-full flex items-center justify-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 disabled:opacity-50 text-(--ep-accent) text-[11px] font-semibold uppercase tracking-widest px-4 py-3 rounded-xl transition-colors"
                         >
                           <Bookmark size={13} />
                           {importingPlan ? tr("Import…") : tr("Importer les repas de mon plan")}
@@ -2126,7 +2126,7 @@ export default function ClientNutritionView({
                                   <UtensilsCrossed size={14} className="text-(--ep-accent)" strokeWidth={1.8} />
                                 </div>
                                 <div className="min-w-0">
-                                  <p className="text-sm text-(--ep-strong) font-bold truncate">{meal.name}</p>
+                                  <p className="text-sm text-(--ep-strong) font-semibold truncate">{meal.name}</p>
                                   <p className="text-[11px] text-(--ep-muted)">
                                     {meal.saved_meal_items.length}{" "}{tr("aliment")}{meal.saved_meal_items.length > 1 ? "s" : ""} · {fmt(totalKcal)}{" "}{tr("kcal")}
                                   </p>
@@ -2179,14 +2179,14 @@ export default function ClientNutritionView({
                         closeModal();
                         openQuickAdd(slot, q);
                       }}
-                      className="w-full flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors py-2"
+                      className="w-full flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors py-2"
                     >
                       <Zap size={11} />
                       {tr("Ajout rapide (juste les calories)")}
                     </button>
                     <button
                       onClick={() => openCreateFood(searchQuery, addingToSlot)}
-                      className="w-full flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors py-2"
+                      className="w-full flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors py-2"
                     >
                       <Plus size={11} />
                       {tr("Créer un aliment personnalisé")}
@@ -2224,10 +2224,10 @@ export default function ClientNutritionView({
                         const s = parseFloat(recipeServings) || 1;
                         return (
                           <>
-                            <div><p className="text-(--ep-accent) font-black text-base">{Math.round(selectedRecipe.kcal * s)}</p><p className="text-(--ep-muted) text-[11px]">{tr("kcal")}</p></div>
-                            <div><p className="text-blue-300 font-bold">{Math.round(selectedRecipe.protein * s)}g</p><p className="text-(--ep-muted) text-[11px]">{tr("Prot")}</p></div>
-                            <div><p className="text-amber-300 font-bold">{Math.round(selectedRecipe.carbs * s)}g</p><p className="text-(--ep-muted) text-[11px]">{tr("Gluc")}</p></div>
-                            <div><p className="text-rose-300 font-bold">{Math.round(selectedRecipe.fat * s)}g</p><p className="text-(--ep-muted) text-[11px]">{tr("Lip")}</p></div>
+                            <div><p className="text-(--ep-accent) font-semibold text-base">{Math.round(selectedRecipe.kcal * s)}</p><p className="text-(--ep-muted) text-[11px]">{tr("kcal")}</p></div>
+                            <div><p className="text-blue-300 font-semibold">{Math.round(selectedRecipe.protein * s)}g</p><p className="text-(--ep-muted) text-[11px]">{tr("Prot")}</p></div>
+                            <div><p className="text-amber-300 font-semibold">{Math.round(selectedRecipe.carbs * s)}g</p><p className="text-(--ep-muted) text-[11px]">{tr("Gluc")}</p></div>
+                            <div><p className="text-rose-300 font-semibold">{Math.round(selectedRecipe.fat * s)}g</p><p className="text-(--ep-muted) text-[11px]">{tr("Lip")}</p></div>
                           </>
                         );
                       })()}
@@ -2235,8 +2235,8 @@ export default function ClientNutritionView({
                   </div>
                 )}
                 <div className="flex gap-2">
-                  <button onClick={() => setSelectedRecipe(null)} className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-ink)/60">{tr("Retour")}</button>
-                  <button onClick={handleAddRecipe} disabled={!recipeServings || parseFloat(recipeServings) <= 0} className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest bg-(--ep-accent) text-(--ep-on-accent) rounded-lg disabled:opacity-40">{tr("Ajouter")}</button>
+                  <button onClick={() => setSelectedRecipe(null)} className="flex-1 py-2.5 text-xs font-semibold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-ink)/60">{tr("Retour")}</button>
+                  <button onClick={handleAddRecipe} disabled={!recipeServings || parseFloat(recipeServings) <= 0} className="flex-1 py-2.5 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) text-(--ep-on-accent) rounded-lg disabled:opacity-40">{tr("Ajouter")}</button>
                 </div>
               </div>
             ) : selectedFood ? (
@@ -2267,7 +2267,7 @@ export default function ClientNutritionView({
                         setQuantityInput(String(Math.max(0, current - 10)));
                       }}
                       aria-label={tr("Moins 10 grammes")}
-                      className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-(--ep-s2) border border-(--ep-line)/30 text-(--ep-ink)/60 hover:text-(--ep-strong) hover:border-(--ep-accent)/40 active:scale-95 transition-all text-lg font-bold"
+                      className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-(--ep-s2) border border-(--ep-line)/30 text-(--ep-ink)/60 hover:text-(--ep-strong) hover:border-(--ep-accent)/40 active:scale-95 transition-all text-lg font-semibold"
                     >
                       −
                     </button>
@@ -2288,7 +2288,7 @@ export default function ClientNutritionView({
                         setQuantityInput(String(current + 10));
                       }}
                       aria-label={tr("Plus 10 grammes")}
-                      className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-(--ep-s2) border border-(--ep-line)/30 text-(--ep-ink)/60 hover:text-(--ep-strong) hover:border-(--ep-accent)/40 active:scale-95 transition-all text-lg font-bold"
+                      className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-(--ep-s2) border border-(--ep-line)/30 text-(--ep-ink)/60 hover:text-(--ep-strong) hover:border-(--ep-accent)/40 active:scale-95 transition-all text-lg font-semibold"
                     >
                       +
                     </button>
@@ -2299,7 +2299,7 @@ export default function ClientNutritionView({
                         key={preset}
                         type="button"
                         onClick={() => setQuantityInput(String(preset))}
-                        className={`text-[11px] font-bold px-3 py-1.5 rounded-full border transition-colors ${
+                        className={`text-[11px] font-semibold px-3 py-1.5 rounded-full border transition-colors ${
                           parseFloat(quantityInput) === preset
                             ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
                             : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted) hover:text-(--ep-ink)/75 hover:border-(--ep-line)/50"
@@ -2320,21 +2320,21 @@ export default function ClientNutritionView({
                       return (
                         <div className="flex gap-4 text-xs">
                           <div>
-                            <p className="text-(--ep-accent) font-black text-base">
+                            <p className="text-(--ep-accent) font-semibold text-base">
                               {fmt(m.calories)}
                             </p>
                             <p className="text-(--ep-muted) text-[11px]">{tr("kcal")}</p>
                           </div>
                           <div>
-                            <p className="text-blue-300 font-bold">{fmt(m.proteins)}g</p>
+                            <p className="text-blue-300 font-semibold">{fmt(m.proteins)}g</p>
                             <p className="text-(--ep-muted) text-[11px]">{tr("Prot")}</p>
                           </div>
                           <div>
-                            <p className="text-amber-300 font-bold">{fmt(m.carbs)}g</p>
+                            <p className="text-amber-300 font-semibold">{fmt(m.carbs)}g</p>
                             <p className="text-(--ep-muted) text-[11px]">{tr("Gluc")}</p>
                           </div>
                           <div>
-                            <p className="text-rose-300 font-bold">{fmt(m.fats)}g</p>
+                            <p className="text-rose-300 font-semibold">{fmt(m.fats)}g</p>
                             <p className="text-(--ep-muted) text-[11px]">{tr("Lip")}</p>
                           </div>
                         </div>
@@ -2348,14 +2348,14 @@ export default function ClientNutritionView({
                 <div className="flex gap-2">
                   <button
                     onClick={() => setSelectedFood(null)}
-                    className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-ink)/60 hover:text-(--ep-ink)/80 transition-colors"
+                    className="flex-1 py-2.5 text-xs font-semibold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-ink)/60 hover:text-(--ep-ink)/80 transition-colors"
                   >
                     {tr("Retour")}
                   </button>
                   <button
                     onClick={handleAddFood}
                     disabled={!quantityInput || parseFloat(quantityInput) <= 0}
-                    className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg disabled:opacity-40 transition-colors"
+                    className="flex-1 py-2.5 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg disabled:opacity-40 transition-colors"
                   >
                     {tr("Confirmer")}
                   </button>
@@ -2375,7 +2375,7 @@ export default function ClientNutritionView({
           />
           <div className="ep-modal-panel relative w-full sm:max-w-sm bg-(--ep-s2) border border-(--ep-line)/40 rounded-t-2xl sm:rounded-2xl p-5 z-10">
             <div className="flex items-center justify-between mb-4">
-              <p className="text-xs font-bold uppercase tracking-widest text-(--ep-strong) flex items-center gap-2">
+              <p className="text-xs font-semibold uppercase tracking-widest text-(--ep-strong) flex items-center gap-2">
                 <Bookmark size={13} className="text-(--ep-accent)" />{" "}{tr("Enregistrer ce repas")}
               </p>
               <button onClick={() => setSavingMealSlot(null)} aria-label={tr("Fermer")} className="text-(--ep-muted) hover:text-(--ep-ink)/70">
@@ -2395,7 +2395,7 @@ export default function ClientNutritionView({
             <button
               onClick={handleSaveSlotAsMeal}
               disabled={savingMealBusy || !savingMealName.trim()}
-              className="w-full mt-4 py-2.5 text-xs font-bold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) rounded-lg transition-colors"
+              className="w-full mt-4 py-2.5 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) rounded-lg transition-colors"
             >
               {savingMealBusy ? "…" : tr("Enregistrer")}
             </button>
@@ -2420,7 +2420,7 @@ export default function ClientNutritionView({
           />
           <div className="ep-modal-panel relative w-full sm:max-w-md bg-(--ep-s2) border border-(--ep-line)/40 rounded-t-2xl sm:rounded-2xl p-5 z-10">
             <div className="flex items-center justify-between mb-5">
-              <p className="text-xs font-bold uppercase tracking-widest text-(--ep-strong)">
+              <p className="text-xs font-semibold uppercase tracking-widest text-(--ep-strong)">
                 {tr("Créer un aliment")}
               </p>
               <button
@@ -2501,14 +2501,14 @@ export default function ClientNutritionView({
             <div className="flex gap-2 mt-5">
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-ink)/60 hover:text-(--ep-ink)/80 transition-colors"
+                className="flex-1 py-2.5 text-xs font-semibold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-ink)/60 hover:text-(--ep-ink)/80 transition-colors"
               >
                 {tr("Annuler")}
               </button>
               <button
                 onClick={handleCreateFood}
                 disabled={creating}
-                className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg disabled:opacity-50 transition-colors"
+                className="flex-1 py-2.5 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg disabled:opacity-50 transition-colors"
               >
                 {creating ? tr("Création…") : tr("Créer")}
               </button>
@@ -2526,7 +2526,7 @@ export default function ClientNutritionView({
           />
           <div className="ep-modal-panel relative w-full sm:max-w-md bg-(--ep-s2) border border-amber-500/30 rounded-t-2xl sm:rounded-2xl p-5 z-10">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-bold uppercase tracking-widest text-(--ep-strong) flex items-center gap-1.5">
+              <p className="text-xs font-semibold uppercase tracking-widest text-(--ep-strong) flex items-center gap-1.5">
                 <Zap size={12} className="text-amber-400" />
                 {tr("Ajout rapide")}
               </p>
@@ -2589,14 +2589,14 @@ export default function ClientNutritionView({
             <div className="flex gap-2 mt-5">
               <button
                 onClick={() => setShowQuickAddModal(false)}
-                className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-ink)/60 hover:text-(--ep-ink)/80 transition-colors"
+                className="flex-1 py-2.5 text-xs font-semibold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-ink)/60 hover:text-(--ep-ink)/80 transition-colors"
               >
                 {tr("Annuler")}
               </button>
               <button
                 onClick={handleQuickAdd}
                 disabled={quickAdding}
-                className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest bg-amber-500 hover:bg-amber-400 text-black rounded-lg disabled:opacity-50 transition-colors"
+                className="flex-1 py-2.5 text-xs font-semibold uppercase tracking-widest bg-amber-500 hover:bg-amber-400 text-black rounded-lg disabled:opacity-50 transition-colors"
               >
                 {quickAdding ? tr("Ajout…") : tr("Ajouter")}
               </button>
@@ -2948,7 +2948,7 @@ function DietPlanCard({
               </span>
             )}
           </p>
-          <p className="text-sm font-black text-(--ep-strong)">{plan.name}</p>
+          <p className="text-sm font-semibold text-(--ep-strong)">{plan.name}</p>
         </div>
         {expanded ? (
           <ChevronUp size={14} className="text-(--ep-muted)" />
@@ -2965,7 +2965,7 @@ function DietPlanCard({
               <button
                 key={d}
                 onClick={(e) => { e.stopPropagation(); setViewDow(d); }}
-                className={`flex-shrink-0 text-[11px] font-bold uppercase tracking-widest px-2.5 py-1.5 rounded-lg border transition-colors ${
+                className={`flex-shrink-0 text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1.5 rounded-lg border transition-colors ${
                   active
                     ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)"
                     : "border-(--ep-line)/25 text-(--ep-muted)"
@@ -2989,7 +2989,7 @@ function DietPlanCard({
         <div className="px-4 pt-3 flex items-center gap-2">
           <button
             onClick={(e) => { e.stopPropagation(); setUseHighDay((v) => !v); }}
-            className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border transition-colors ${
+            className={`inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full border transition-colors ${
               useHighDay
                 ? "bg-amber-500/15 border-amber-500/40 text-amber-400"
                 : "border-(--ep-line)/25 text-(--ep-muted)"
@@ -3038,7 +3038,7 @@ function DietPlanCard({
               }
             >
               <div className="flex items-center justify-between gap-2 mb-1.5">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
                   {slot.label}
                 </p>
                 {/* Bouton unique pour valider tout le repas (ou l'option
@@ -3070,7 +3070,7 @@ function DietPlanCard({
                       setValidatingSlot(null);
                     }}
                     disabled={isValidating}
-                    className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-(--ep-ok) hover:text-(--ep-ok) disabled:opacity-50 transition-colors"
+                    className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-(--ep-ok) hover:text-(--ep-ok) disabled:opacity-50 transition-colors"
                   >
                     <Check size={11} strokeWidth={3} />
                     {isValidating ? tr("Validation…") : tr("Valider")}
@@ -3087,7 +3087,7 @@ function DietPlanCard({
                         e.stopPropagation();
                         chooseVariant(variantStateKey, v);
                       }}
-                      className={`text-[11px] font-bold uppercase tracking-wider px-2 py-1 rounded-full border transition-colors ${
+                      className={`text-[11px] font-semibold uppercase tracking-wider px-2 py-1 rounded-full border transition-colors ${
                         i === activeVariantIndex
                           ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)"
                           : "border-(--ep-line)/25 text-(--ep-muted)"
@@ -3225,7 +3225,7 @@ function MealSlotCard({
       >
         <div className="flex items-center gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-(--ep-strong) flex items-center gap-2">
+            <p className="text-xs font-semibold uppercase tracking-widest text-(--ep-strong) flex items-center gap-2">
               {label}
               {hasPhoto && <Glyph value="📸" size={14} className="text-(--ep-muted)" label="Photo" />}
             </p>
@@ -3271,7 +3271,7 @@ function MealSlotCard({
               e.stopPropagation();
               onAdd();
             }}
-            className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors px-2 py-1"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors px-2 py-1"
           >
             <Plus size={11} />
             {tr("Ajouter")}

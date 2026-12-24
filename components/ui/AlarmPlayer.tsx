@@ -174,7 +174,7 @@ export default function AlarmPlayer() {
       }}
     >
       <div style={{ fontSize: "3.5rem", animation: "ep-alarm-pulse 1s ease-in-out infinite" }}>⏰</div>
-      <h1 style={{ fontSize: "1.75rem", fontWeight: 700, margin: 0 }}>{ringing.title}</h1>
+      <h1 style={{ fontSize: "1.75rem", fontWeight: 600, margin: 0 }}>{ringing.title}</h1>
       <p style={{ fontSize: "1.05rem", opacity: 0.85, margin: 0, maxWidth: 360 }}>{ringing.body}</p>
       {needsTap && (
         <p style={{ fontSize: "0.9rem", opacity: 0.7, margin: 0 }}>{t("Touche l'écran pour activer le son")}</p>
@@ -188,7 +188,7 @@ export default function AlarmPlayer() {
           marginTop: "1rem",
           padding: "1rem 3rem",
           fontSize: "1.1rem",
-          fontWeight: 700,
+          fontWeight: 600,
           borderRadius: "999px",
           border: "none",
           background: "#fff",

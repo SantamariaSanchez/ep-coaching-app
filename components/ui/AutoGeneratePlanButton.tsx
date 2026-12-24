@@ -16,7 +16,7 @@ const PHASE_LABEL: Record<string, string> = {
 function ExerciseChip({ ex }: { ex: ExerciseSuggestion }) {
   return (
     <div className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg px-3 py-2">
-      <p className="text-xs font-bold text-(--ep-strong)">{ex.name}</p>
+      <p className="text-xs font-semibold text-(--ep-strong)">{ex.name}</p>
       <p className="text-[11px] text-(--ep-muted) mt-0.5">{ex.reason}</p>
     </div>
   );
@@ -50,7 +50,7 @@ export default function AutoGeneratePlanButton({
           <Wand2 size={16} className="text-(--ep-accent)" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-bold text-(--ep-strong)">{t("Suggestions à partir de la fiche client")}</p>
+          <p className="text-xs font-semibold text-(--ep-strong)">{t("Suggestions à partir de la fiche client")}</p>
           <p className="text-[11px] text-(--ep-muted) mt-0.5 leading-relaxed">
             {t("Calcule des objectifs nutrition indicatifs et propose plusieurs exercices possibles par groupe musculaire (jamais un seul choix imposé).")}{" "}<strong className="text-(--ep-ink)/60">{t("Rien n'est enregistré automatiquement.")}</strong>{" "}{t("C'est à toi de reporter ce qui te semble pertinent dans le calculateur TDEE ou l'éditeur de programme.")}
           </p>
@@ -60,7 +60,7 @@ export default function AutoGeneratePlanButton({
           <button
             onClick={handleRun}
             disabled={running || !hasIntake}
-            className="mt-3 flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+            className="mt-3 flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
           >
             {running ? <Loader2 size={13} className="animate-spin" /> : <Wand2 size={13} />}
             {running ? t("Calcul…") : t("Voir des suggestions")}
@@ -83,7 +83,7 @@ export default function AutoGeneratePlanButton({
 
               {result.nutrition && (
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
                     {t("Nutrition suggérée :")}{" "}{PHASE_LABEL[result.nutrition.phase]}
                   </p>
                   <div className="grid grid-cols-4 gap-2">
@@ -94,7 +94,7 @@ export default function AutoGeneratePlanButton({
                       { label: t("Lip."), value: `${result.nutrition.fats}g` },
                     ].map((m) => (
                       <div key={m.label} className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg px-2 py-2 text-center">
-                        <p className="text-sm font-black text-(--ep-strong)">{m.value}</p>
+                        <p className="text-sm font-semibold text-(--ep-strong)">{m.value}</p>
                         <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider">{m.label}</p>
                       </div>
                     ))}
@@ -104,7 +104,7 @@ export default function AutoGeneratePlanButton({
 
               {result.nutrition?.dietFramework && (
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
                     {t("Répartition conseillée sur la journée")}
                   </p>
                   <div className="border border-(--ep-line)/15 rounded-lg overflow-hidden">
@@ -132,7 +132,7 @@ export default function AutoGeneratePlanButton({
                   </ul>
                   {result.nutrition.dietFramework.watch.length > 0 && (
                     <div className="mt-2">
-                      <p className="text-[11px] font-bold text-(--ep-muted) mb-1">{t("Points de vigilance")}</p>
+                      <p className="text-[11px] font-semibold text-(--ep-muted) mb-1">{t("Points de vigilance")}</p>
                       <ul className="space-y-0.5 text-[11px] text-(--ep-muted) leading-relaxed list-disc pl-4">
                         {result.nutrition.dietFramework.watch.map((w) => (
                           <li key={w.label}><strong>{w.label}</strong> : {w.advice}</li>
@@ -145,7 +145,7 @@ export default function AutoGeneratePlanButton({
 
               {result.program && result.program.length > 0 && (
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
                     {t("Pistes d'exercices par jour")}
                   </p>
                   <div className="space-y-2">
@@ -156,7 +156,7 @@ export default function AutoGeneratePlanButton({
                           aria-expanded={expandedDay === i}
                           className="w-full flex items-center justify-between px-3 py-2 bg-(--ep-s2) text-left"
                         >
-                          <span className="text-xs font-bold text-(--ep-strong)">{day.dayLabel}</span>
+                          <span className="text-xs font-semibold text-(--ep-strong)">{day.dayLabel}</span>
                           {expandedDay === i ? (
                             <ChevronUp size={13} className="text-(--ep-muted)" />
                           ) : (
@@ -167,7 +167,7 @@ export default function AutoGeneratePlanButton({
                           <div className="p-3 space-y-3">
                             {day.groups.map((g) => (
                               <div key={g.group}>
-                                <p className="text-[11px] font-bold text-(--ep-muted) mb-1.5">{g.group}</p>
+                                <p className="text-[11px] font-semibold text-(--ep-muted) mb-1.5">{g.group}</p>
                                 <div className="grid sm:grid-cols-2 gap-1.5">
                                   {[...g.compound, ...g.isolation].map((ex) => (
                                     <ExerciseChip key={ex.name} ex={ex} />
@@ -188,7 +188,7 @@ export default function AutoGeneratePlanButton({
 
               {result.roadmap && (
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
                     {t("Road map suggérée")}
                   </p>
                   <div className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg px-3 py-2.5 space-y-1.5">

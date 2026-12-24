@@ -112,11 +112,11 @@ function StudyForm({ initial, onSave, onCancel }: {
         <button
           onClick={handleSubmit}
           disabled={saving}
-          className="flex-1 py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
+          className="flex-1 py-2.5 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
         >
           {saving ? t("Enregistrement…") : initial ? t("Mettre à jour") : t("Créer l'étude")}
         </button>
-        <button onClick={onCancel} aria-label={t("Annuler")} className="px-4 py-2.5 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors">
+        <button onClick={onCancel} aria-label={t("Annuler")} className="px-4 py-2.5 text-xs font-semibold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors">
           <X size={14} />
         </button>
       </div>
@@ -157,16 +157,16 @@ function StudyCard({ study, isCoach, participationUnlocked, onUpdate, onDelete, 
     <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl overflow-hidden">
       <button onClick={() => setExpanded((v) => !v)} className="w-full text-left px-4 py-3.5">
         <div className="flex items-center gap-1.5 flex-wrap mb-1.5">
-          <span className={`inline-block text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${STATUS_COLORS[study.status]}`}>
+          <span className={`inline-block text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${STATUS_COLORS[study.status]}`}>
             {STUDY_STATUS_LABELS[study.status]}
           </span>
           {study.is_joined && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-green-500/10 border border-green-500/25 text-green-300">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-green-500/10 border border-green-500/25 text-green-300">
               <Users size={9} />{" "}{t("Tu participes")}
             </span>
           )}
         </div>
-        <p className="text-sm font-bold text-(--ep-strong) leading-snug">{study.title}</p>
+        <p className="text-sm font-semibold text-(--ep-strong) leading-snug">{study.title}</p>
         <p className="text-[11px] text-(--ep-muted) mt-1">
           {study.joined_count}{" "}{t("inscrit")}{study.joined_count > 1 ? "s" : ""}
           {study.participant_count != null ? ` · objectif ${study.participant_count}` : ""}
@@ -182,7 +182,7 @@ function StudyCard({ study, isCoach, participationUnlocked, onUpdate, onDelete, 
             <button
               onClick={async () => { setJoining(true); await onLeave(); setJoining(false); }}
               disabled={joining}
-              className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-red-400 transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-red-400 transition-colors disabled:opacity-50"
             >
               <LogOut size={11} />{" "}{t("Quitter l'étude")}
             </button>
@@ -190,7 +190,7 @@ function StudyCard({ study, isCoach, participationUnlocked, onUpdate, onDelete, 
             <button
               onClick={async () => { setJoining(true); await onJoin(); setJoining(false); }}
               disabled={joining}
-              className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) px-3 py-1.5 rounded-lg transition-colors"
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) px-3 py-1.5 rounded-lg transition-colors"
             >
               <Users size={11} /> {joining ? "…" : t("Rejoindre l'étude")}
             </button>
@@ -201,31 +201,31 @@ function StudyCard({ study, isCoach, participationUnlocked, onUpdate, onDelete, 
         <div className="px-4 pb-4 border-t border-(--ep-line)/15 pt-3 space-y-2">
           {study.hypothesis && (
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-0.5">{t("Hypothèse")}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-0.5">{t("Hypothèse")}</p>
               <p className="text-sm text-(--ep-ink)/60 leading-relaxed">{study.hypothesis}</p>
             </div>
           )}
           {study.protocol && (
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-0.5">{t("Protocole")}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-0.5">{t("Protocole")}</p>
               <p className="text-sm text-(--ep-ink)/60 leading-relaxed">{study.protocol}</p>
             </div>
           )}
           {study.results && (
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-0.5">{t("Résultats")}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-0.5">{t("Résultats")}</p>
               <p className="text-sm text-(--ep-ink)/60 leading-relaxed">{study.results}</p>
             </div>
           )}
           {isCoach && (
             <div className="flex gap-2 pt-2 border-t border-(--ep-line)/10">
-              <button onClick={() => setEditing(true)} className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors">
+              <button onClick={() => setEditing(true)} className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors">
                 <Pencil size={11} />{" "}{t("Modifier")}
               </button>
               {confirmDelete ? (
-                <button onClick={onDelete} className="text-[11px] font-bold uppercase tracking-widest text-red-400">{t("Confirmer la suppression")}</button>
+                <button onClick={onDelete} className="text-[11px] font-semibold uppercase tracking-widest text-red-400">{t("Confirmer la suppression")}</button>
               ) : (
-                <button onClick={() => setConfirmDelete(true)} className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-red-400 transition-colors ml-auto">
+                <button onClick={() => setConfirmDelete(true)} className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-red-400 transition-colors ml-auto">
                   <Trash2 size={11} />{" "}{t("Supprimer")}
                 </button>
               )}
@@ -278,7 +278,7 @@ export default function StudiesView({
       {isCoach && (
         <button
           onClick={() => setShowCreate((v) => !v)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg transition-colors"
         >
           <Plus size={13} /> {showCreate ? t("Fermer") : t("Nouvelle étude")}
         </button>
@@ -356,7 +356,7 @@ export default function StudiesView({
             </p>
             {isCoach && (
               <div className="mt-5 max-w-lg mx-auto text-left space-y-2">
-                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+                <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
                   <Lightbulb size={11} />{" "}{t("Pour t'inspirer")}
                 </p>
                 {EXAMPLE_PROMPTS.map((p) => (

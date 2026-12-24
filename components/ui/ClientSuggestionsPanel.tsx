@@ -8,7 +8,7 @@ export default function ClientSuggestionsPanel({ suggestions }: { suggestions: C
 
   return (
     <div className="bg-(--ep-s1) border border-amber-500/20 rounded-xl p-4">
-      <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-amber-400 mb-3">
+      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-amber-400 mb-3">
         <Lightbulb size={11} /> À prendre en compte ({suggestions.length})
       </p>
       <div className="space-y-2.5">

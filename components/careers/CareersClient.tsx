@@ -130,7 +130,7 @@ function ApplyForm({ roleKey, roleTitle }: { roleKey: string; roleTitle: string 
           alignée d'un formulaire rempli au hasard, avant même le premier
           échange. */}
       <div className="pt-1 pb-0.5">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
           Quelques questions, pour de vrai
         </p>
       </div>
@@ -201,9 +201,9 @@ function RoleCardPublic({
   return (
     <div className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-xl p-4">
       <div className="flex items-start justify-between gap-3 mb-2">
-        <h3 className="text-sm font-bold text-(--ep-strong)">{role.title}</h3>
+        <h3 className="text-sm font-semibold text-(--ep-strong)">{role.title}</h3>
         <span
-          className="flex-shrink-0 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-2 py-1 rounded-full"
+          className="flex-shrink-0 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest px-2 py-1 rounded-full"
           style={{ color: meta.color, border: `1px solid ${withAlpha(meta.color, "44")}` }}
         >
           <Circle size={6} fill={meta.color} stroke="none" />
@@ -215,7 +215,7 @@ function RoleCardPublic({
         {role.levels.map((l) => (
           <span
             key={l}
-            className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) border border-(--ep-line)/25 rounded-full px-2 py-0.5"
+            className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) border border-(--ep-line)/25 rounded-full px-2 py-0.5"
           >
             {l}
           </span>
@@ -232,7 +232,7 @@ function RoleCardPublic({
       >
         <div className="flex items-center gap-1.5 mb-1.5">
           <Wallet size={11} style={{ color: "var(--ep-gold)" }} />
-          <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: "var(--ep-gold)" }}>
+          <span className="text-[11px] font-semibold uppercase tracking-widest" style={{ color: "var(--ep-gold)" }}>
             Rémunération
           </span>
         </div>
@@ -240,18 +240,18 @@ function RoleCardPublic({
             savoir ce qu'il gagne, pas faire le calcul lui-meme (retour direct
             2026-09-08, "les salaires il n'y a pas de chiffre ou de fourchette clair"). */}
         {role.compensation.earnings && (
-          <p className="text-[13px] font-bold leading-relaxed mb-2" style={{ color: "var(--ep-gold)" }}>
+          <p className="text-[13px] font-semibold leading-relaxed mb-2" style={{ color: "var(--ep-gold)" }}>
             {role.compensation.earnings}
           </p>
         )}
         {role.compensation.variable && (
           <p className="text-[11px] text-(--ep-ink)/70 leading-relaxed">
-            <span className="font-bold text-(--ep-ink)/90">Variable </span>{role.compensation.variable}
+            <span className="font-semibold text-(--ep-ink)/90">Variable </span>{role.compensation.variable}
           </p>
         )}
         {role.compensation.fixed && (
           <p className="text-[11px] text-(--ep-ink)/70 leading-relaxed mt-1">
-            <span className="font-bold text-(--ep-ink)/90">Fixe </span>{role.compensation.fixed}
+            <span className="font-semibold text-(--ep-ink)/90">Fixe </span>{role.compensation.fixed}
           </p>
         )}
       </div>
@@ -260,7 +260,7 @@ function RoleCardPublic({
         <div className="mb-3">
           <div className="flex items-center gap-1.5 mb-1.5">
             <ShieldCheck size={11} className="text-(--ep-muted)" />
-            <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
               Non négociable
             </span>
           </div>
@@ -280,7 +280,7 @@ function RoleCardPublic({
           <button
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) flex items-center gap-1"
+            className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) flex items-center gap-1"
           >
             Postuler
             <ChevronDown size={13} className={open ? "rotate-180 transition-transform" : "transition-transform"} />
@@ -320,7 +320,7 @@ function PoleSection({
       >
         <div className="flex items-center gap-2.5">
           <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: pole.color }} />
-          <span className="text-sm font-bold text-(--ep-strong)">{pole.name}</span>
+          <span className="text-sm font-semibold text-(--ep-strong)">{pole.name}</span>
           <span className="text-[11px] text-(--ep-muted) font-semibold">
             {openCount} poste{openCount > 1 ? "s" : ""} ouvert{openCount > 1 ? "s" : ""}
           </span>

@@ -41,8 +41,8 @@ export default function PrequalInbox({ rows, coachName }: { rows: PrequalRow[]; 
   return (
     <section id="candidatures" className="ep-card mb-8" style={{ padding: "16px 16px 12px", scrollMarginTop: 80 }} aria-labelledby="candidatures-titre">
       <div className="flex items-baseline gap-2 mb-3">
-        <h2 id="candidatures-titre" className="text-sm font-black uppercase tracking-wide">{t("Candidatures à rappeler")}</h2>
-        <span className="text-[12px] font-black" style={{ color: open.length ? "var(--ep-accent)" : "var(--ep-muted)" }}>{open.length}</span>
+        <h2 id="candidatures-titre" className="text-sm font-semibold uppercase tracking-wide">{t("Candidatures à rappeler")}</h2>
+        <span className="text-[12px] font-semibold" style={{ color: open.length ? "var(--ep-accent)" : "var(--ep-muted)" }}>{open.length}</span>
       </div>
       {open.length === 0 && <p className="text-xs text-(--ep-muted) mb-2">{t("Personne à rappeler. Tout est traité.")}</p>}
       <ul className="flex flex-col gap-2">
@@ -50,7 +50,7 @@ export default function PrequalInbox({ rows, coachName }: { rows: PrequalRow[]; 
       </ul>
       {done.length > 0 && (
         <>
-          <button type="button" onClick={() => setShowDone((v) => !v)} aria-expanded={showDone} className="mt-3 text-[11.5px] font-bold text-(--ep-muted) inline-flex items-center gap-1">
+          <button type="button" onClick={() => setShowDone((v) => !v)} aria-expanded={showDone} className="mt-3 text-[11.5px] font-semibold text-(--ep-muted) inline-flex items-center gap-1">
             <ChevronDown size={12} style={{ transform: showDone ? "rotate(180deg)" : "none" }} /> {t("Déjà traitées")} ({done.length})
           </button>
           {showDone && <ul className="flex flex-col gap-2 mt-2">{done.map((r) => <Row key={r.id} r={r} coachName={coachName} onStatus={setStatus} />)}</ul>}
@@ -70,19 +70,19 @@ function Row({ r, coachName, onStatus }: { r: PrequalRow; coachName: string | nu
   const wa = whatsappNumber(r.phone);
   const msg = firstContactMessage(r.first_name, coachName);
   const lines = prequalAnswerLines(r.answers);
-  const btn = "h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-[12px] font-extrabold border";
+  const btn = "h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-[12px] font-semibold border";
   const btnStyle = { borderColor: "rgba(var(--ep-ink-rgb),0.14)", color: "var(--ep-ink)" } as const;
 
   return (
     <li className="rounded-xl p-3" style={{ background: "rgba(var(--ep-shade-rgb),0.3)" }}>
       <div className="flex items-center gap-2">
-        <p className="flex-1 min-w-0 truncate text-[13.5px] font-black text-(--ep-ink)">{name}</p>
+        <p className="flex-1 min-w-0 truncate text-[13.5px] font-semibold text-(--ep-ink)">{name}</p>
         {isPartialPrequal(r.answers) && (
-          <span title={t("Elle a donné son numéro puis s'est arrêtée avant la fin : à rappeler.")} className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold" style={{ background: "rgba(var(--ep-accent-rgb),0.16)", color: "var(--ep-accent)" }}>
+          <span title={t("Elle a donné son numéro puis s'est arrêtée avant la fin : à rappeler.")} className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: "rgba(var(--ep-accent-rgb),0.16)", color: "var(--ep-accent)" }}>
             {t("Non terminée")}
           </span>
         )}
-        <span className="text-[11px] font-bold shrink-0" style={{ color: r.status === "nouveau" && days >= 2 ? "var(--ep-warn)" : "var(--ep-muted)" }}>
+        <span className="text-[11px] font-semibold shrink-0" style={{ color: r.status === "nouveau" && days >= 2 ? "var(--ep-warn)" : "var(--ep-muted)" }}>
           {r.form_type === "business" ? t("Business") : t("Physique")} · {days === 0 ? t("aujourd'hui") : t("il y a {n} j", { n: days })}
         </span>
       </div>
@@ -99,7 +99,7 @@ function Row({ r, coachName, onStatus }: { r: PrequalRow; coachName: string | nu
           <button
             key={s} type="button" role="radio" aria-checked={r.status === s}
             onClick={() => start(() => onStatus(r.id, s))}
-            className="shrink-0 h-7 px-2.5 rounded-full text-[11px] font-bold border"
+            className="shrink-0 h-7 px-2.5 rounded-full text-[11px] font-semibold border"
             style={{
               borderColor: r.status === s ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.12)",
               background: r.status === s ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent",
@@ -112,14 +112,14 @@ function Row({ r, coachName, onStatus }: { r: PrequalRow; coachName: string | nu
       </div>
       {lines.length > 0 && (
         <>
-          <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="mt-2 text-[11.5px] font-bold text-(--ep-muted) inline-flex items-center gap-1">
+          <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="mt-2 text-[11.5px] font-semibold text-(--ep-muted) inline-flex items-center gap-1">
             <ChevronDown size={12} style={{ transform: expanded ? "rotate(180deg)" : "none" }} /> {t("Ses réponses")}
           </button>
           {expanded && (
             <dl className="mt-1.5 grid gap-1">
               {lines.map((l) => (
                 <div key={l.label} className="text-[12px] leading-snug">
-                  <dt className="inline font-bold text-(--ep-muted)">{t(l.label)} : </dt>
+                  <dt className="inline font-semibold text-(--ep-muted)">{t(l.label)} : </dt>
                   <dd className="inline text-(--ep-ink)">{l.value}</dd>
                 </div>
               ))}

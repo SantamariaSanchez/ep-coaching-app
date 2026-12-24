@@ -80,7 +80,7 @@ export default function VideoPlayer({
           <div style={{ flex: 1, minWidth: 0 }}>
             <h2 style={{
               fontSize: 18,
-              fontWeight: 700,
+              fontWeight: 600,
               letterSpacing: "-0.03em",
               color: "var(--ep-ink)",
               margin: "0 0 6px",
@@ -113,7 +113,7 @@ export default function VideoPlayer({
               background: completed ? "rgba(var(--ep-ok-rgb),0.08)" : "rgba(var(--ep-ink-rgb),0.06)",
               color: completed ? "var(--ep-ok)" : "var(--ep-muted)",
               fontSize: 11,
-              fontWeight: 700,
+              fontWeight: 600,
               letterSpacing: "0.06em",
               textTransform: "uppercase",
               cursor: loading ? "wait" : "pointer",
@@ -188,7 +188,7 @@ export function VideoComingSoon({ title, durationMin = 10 }: { title: string; du
       </div>
 
       <div className="ep-card" style={{ padding: "20px" }}>
-        <h2 style={{ fontSize: 18, fontWeight: 700, letterSpacing: "-0.03em", color: "var(--ep-ink)", margin: "0 0 6px" }}>
+        <h2 style={{ fontSize: 18, fontWeight: 600, letterSpacing: "-0.03em", color: "var(--ep-ink)", margin: "0 0 6px" }}>
           {title}
         </h2>
         <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", letterSpacing: "0.1em", textTransform: "uppercase" }}>

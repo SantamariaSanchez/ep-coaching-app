@@ -46,7 +46,7 @@ export default function Sheet({
       >
         <div className="flex items-start gap-3 px-4 pt-5 pb-3">
           <div className="flex-1 min-w-0">
-            <p className="text-[22px] leading-tight font-bold tracking-[-0.03em] text-(--ep-strong) first-letter:uppercase">{title}</p>
+            <p className="text-[22px] leading-tight font-semibold tracking-[-0.03em] text-(--ep-strong) first-letter:uppercase">{title}</p>
             {subtitle && <p className="text-[15px] text-(--ep-muted) mt-0.5">{subtitle}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label={t("Fermer")} className="ep-round-btn">

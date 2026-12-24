@@ -42,7 +42,7 @@ export default function SeasonModeToggle({
           key={opt.value}
           onClick={() => handleChange(opt.value)}
           disabled={saving}
-          className={`flex-1 py-2 text-xs font-bold uppercase tracking-widest rounded-lg border transition-colors disabled:opacity-60 ${
+          className={`flex-1 py-2 text-xs font-semibold uppercase tracking-widest rounded-lg border transition-colors disabled:opacity-60 ${
             mode === opt.value
               ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
               : "border-(--ep-line)/25 text-(--ep-muted) hover:text-(--ep-ink)/70"

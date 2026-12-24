@@ -214,7 +214,7 @@ function AddItemButton({
               borderRadius: dashed ? 6 : 8,
               color: `rgba(224,30,30,${dashed ? 0.4 : 0.5})`,
               fontSize: dashed ? 10 : 11,
-              fontWeight: 700,
+              fontWeight: 600,
               padding: dashed ? "5px 10px" : "7px 14px",
               cursor: "pointer",
               letterSpacing: "0.06em",
@@ -419,7 +419,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
           <button
             type="button"
             onClick={() => setActionError(null)}
-            style={{ background: "none", border: "none", color: "var(--ep-bad)", cursor: "pointer", fontSize: 12, fontWeight: 700, padding: 4 }}
+            style={{ background: "none", border: "none", color: "var(--ep-bad)", cursor: "pointer", fontSize: 12, fontWeight: 600, padding: 4 }}
           >
             {t("OK")}
           </button>
@@ -432,7 +432,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
           <EditableTitle
             value={formation.title}
             onSave={renameFormation}
-            textStyle={{ fontSize: 16, fontWeight: 700, color: "var(--ep-ink)", letterSpacing: "-0.02em" }}
+            textStyle={{ fontSize: 16, fontWeight: 600, color: "var(--ep-ink)", letterSpacing: "-0.02em" }}
           />
         </div>
 
@@ -468,7 +468,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
           <div style={{ flex: "1 1 180px", minWidth: 0 }}>
             <p className="ep-label" style={{ marginBottom: 4 }}>{t("Statut publication")}</p>
-            <p style={{ fontSize: 13, fontWeight: 700, color: formation.is_published ? "var(--ep-ok)" : "var(--ep-muted)", margin: 0 }}>
+            <p style={{ fontSize: 13, fontWeight: 600, color: formation.is_published ? "var(--ep-ok)" : "var(--ep-muted)", margin: 0 }}>
               {formation.is_published ? t("✓ Publiée : visible par les membres") : t("Brouillon : les membres ne voient que le titre, en Bientôt disponible")}
             </p>
           </div>
@@ -527,13 +527,13 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.55)", flexShrink: 0 }}>
+                <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.55)", flexShrink: 0 }}>
                   S{mi + 1}
                 </span>
                 <EditableTitle
                   value={mod.title}
                   onSave={(title) => renameModule(mod.id, title)}
-                  textStyle={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", letterSpacing: "-0.02em" }}
+                  textStyle={{ fontSize: 14, fontWeight: 600, color: "var(--ep-ink)", letterSpacing: "-0.02em" }}
                 />
                 <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 600, flexShrink: 0 }}>
                   ({mod.sections.length}{" "}{t("module")}{mod.sections.length !== 1 ? "s" : ""} · {totalLessons}{" "}{t("vidéo")}{totalLessons !== 1 ? "s" : ""})
@@ -604,13 +604,13 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                     >
                       <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
                         <Layers size={11} style={{ color: "rgba(var(--ep-accent-rgb),0.4)", flexShrink: 0 }} />
-                        <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", flexShrink: 0 }}>
+                        <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", flexShrink: 0 }}>
                           M{si + 1}
                         </span>
                         <EditableTitle
                           value={sec.title}
                           onSave={(title) => renameSection(sec.id, title)}
-                          textStyle={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "rgba(var(--ep-ink-rgb),0.65)" }}
+                          textStyle={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.04em", color: "rgba(var(--ep-ink-rgb),0.65)" }}
                         />
                         <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 600, flexShrink: 0 }}>
                           ({sec.lessons.length})
@@ -802,7 +802,7 @@ function LessonEditor({
       borderBottom: "1px solid rgba(var(--ep-ink-rgb),0.04)",
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.18)", fontWeight: 700, width: 18, flexShrink: 0 }}>
+        <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.18)", fontWeight: 600, width: 18, flexShrink: 0 }}>
           {index}
         </span>
 
@@ -822,7 +822,7 @@ function LessonEditor({
             <EditableTitle
               value={lesson.title}
               onSave={(title) => onRenameTitle(lesson.id, title)}
-              textStyle={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", lineHeight: 1.2 }}
+              textStyle={{ fontSize: 12, fontWeight: 600, color: "var(--ep-ink)", lineHeight: 1.2 }}
             />
             <button
               onClick={() => setShowDetails((v) => !v)}
@@ -968,7 +968,7 @@ function LessonEditor({
                     style={{
                       background: "rgba(var(--ep-accent-rgb),0.12)", border: "1px solid rgba(var(--ep-accent-rgb),0.25)", borderRadius: 8,
                       padding: "6px 9px", cursor: isSavingDetails ? "wait" : "pointer", display: "flex", alignItems: "center", gap: 4,
-                      fontSize: 11, fontWeight: 700, color: "var(--ep-accent)",
+                      fontSize: 11, fontWeight: 600, color: "var(--ep-accent)",
                     }}
                   >
                     <Save size={12} /> {isSavingDetails ? "…" : t("Enregistrer")}

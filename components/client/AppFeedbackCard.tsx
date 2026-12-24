@@ -58,7 +58,7 @@ export default function AppFeedbackCard() {
   }
 
   const chip = (on: boolean): React.CSSProperties => ({
-    minHeight: 38, padding: "0 12px", borderRadius: 999, fontSize: 12.5, fontWeight: 700, cursor: "pointer",
+    minHeight: 38, padding: "0 12px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, cursor: "pointer",
     border: `1px solid ${on ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.15)"}`,
     background: on ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent",
     color: on ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.65)",
@@ -68,7 +68,7 @@ export default function AppFeedbackCard() {
     <section className="ep-card" style={{ padding: "14px 16px", marginTop: 12 }} aria-label={t("Ton avis sur l'appli")}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <MessageSquareHeart size={15} style={{ color: "var(--ep-accent)" }} />
-        <p style={{ margin: 0, flex: 1, fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)" }}>{done ? t("Merci, c'est bien reçu") : t("Ton avis en 20 secondes ?")}</p>
+        <p style={{ margin: 0, flex: 1, fontSize: 13.5, fontWeight: 600, color: "var(--ep-ink)" }}>{done ? t("Merci, c'est bien reçu") : t("Ton avis en 20 secondes ?")}</p>
         {!done && (
           <button type="button" onClick={later} aria-label={t("Plus tard")} style={{ width: 32, height: 32, borderRadius: 8, border: "none", background: "none", color: "var(--ep-muted)", cursor: "pointer" }}>
             <X size={15} />
@@ -82,7 +82,7 @@ export default function AppFeedbackCard() {
         </p>
       ) : (
         <>
-          <p style={{ margin: "10px 0 6px", fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)" }}>{t("L'appli t'aide vraiment, de 1 à 5 ?")}</p>
+          <p style={{ margin: "10px 0 6px", fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)" }}>{t("L'appli t'aide vraiment, de 1 à 5 ?")}</p>
           <div style={{ display: "flex", gap: 6 }} role="radiogroup" aria-label={t("Note de 1 à 5")}>
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} type="button" role="radio" aria-checked={usefulness === n} onClick={() => setUsefulness(n)} style={{ ...chip(usefulness === n), width: 44, padding: 0 }}>
@@ -91,7 +91,7 @@ export default function AppFeedbackCard() {
             ))}
           </div>
 
-          <p style={{ margin: "12px 0 6px", fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)" }}>{t("Ce qui te sert le plus")}</p>
+          <p style={{ margin: "12px 0 6px", fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)" }}>{t("Ce qui te sert le plus")}</p>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {MOST_USEFUL_CHOICES.map((c) => (
               <button key={c.id} type="button" aria-pressed={mostUseful === c.id} onClick={() => setMostUseful((v) => (v === c.id ? null : c.id))} style={chip(mostUseful === c.id)}>
@@ -101,7 +101,7 @@ export default function AppFeedbackCard() {
           </div>
 
           <label style={{ display: "block", marginTop: 12 }}>
-            <span style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)" }}>{t("Ce qui te manque ou t'a bloqué (facultatif)")}</span>
+            <span style={{ fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)" }}>{t("Ce qui te manque ou t'a bloqué (facultatif)")}</span>
             <textarea
               value={missing}
               onChange={(e) => setMissing(e.target.value)}
@@ -114,10 +114,10 @@ export default function AppFeedbackCard() {
 
           {error && <p style={{ margin: "8px 0 0", fontSize: 12, color: "#fca5a5" }}>{t(error)}</p>}
           <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-            <button type="button" onClick={send} disabled={!usefulness || pending} style={{ minHeight: 42, padding: "0 16px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 13, fontWeight: 700, cursor: usefulness ? "pointer" : "default", opacity: usefulness ? 1 : 0.5 }}>
+            <button type="button" onClick={send} disabled={!usefulness || pending} style={{ minHeight: 42, padding: "0 16px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 13, fontWeight: 600, cursor: usefulness ? "pointer" : "default", opacity: usefulness ? 1 : 0.5 }}>
               {t("Envoyer")}
             </button>
-            <button type="button" onClick={later} style={{ minHeight: 42, padding: "0 14px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "transparent", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}>
+            <button type="button" onClick={later} style={{ minHeight: 42, padding: "0 14px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.14)", background: "transparent", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>
               {t("Plus tard")}
             </button>
           </div>

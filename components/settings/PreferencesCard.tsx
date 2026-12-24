@@ -54,7 +54,7 @@ export default function PreferencesCard({
       <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1 flex items-center gap-1.5">
         <SlidersHorizontal size={12} />{" "}{t("Ton profil")}
       </p>
-      <h2 className="text-xl font-black uppercase tracking-tight mb-4">{t("Personnalisation")}</h2>
+      <h2 className="text-xl font-semibold uppercase tracking-tight mb-4">{t("Personnalisation")}</h2>
       <div className="ep-card" style={{ padding: "16px 20px" }}>
         <p style={{ margin: "0 0 16px", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.5 }}>
           {t("Tes réponses de bienvenue, modifiables à tout moment. Elles règlent ton tableau de bord et tes messages.")}
@@ -63,12 +63,12 @@ export default function PreferencesCard({
           {PREFERENCE_QUESTIONS.map((question) => (
             <div key={question.key}>
               <p style={{
-                margin: "0 0 8px", fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)",
+                margin: "0 0 8px", fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)",
                 display: "flex", alignItems: "center", gap: 6,
               }}>
                 {t(question.title)}
                 {savedKey === question.key && (
-                  <span style={{ color: "var(--ep-ok)", fontWeight: 700, fontSize: 11, display: "inline-flex", alignItems: "center", gap: 3 }}>
+                  <span style={{ color: "var(--ep-ok)", fontWeight: 600, fontSize: 11, display: "inline-flex", alignItems: "center", gap: 3 }}>
                     <Check size={11} />{" "}{t("Enregistré")}
                   </span>
                 )}
@@ -84,7 +84,7 @@ export default function PreferencesCard({
                       onClick={() => select(question.key, opt.value)}
                       style={{
                         fontSize: 11.5,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         padding: "7px 12px",
                         borderRadius: 999,
                         cursor: "pointer",

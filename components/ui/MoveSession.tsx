@@ -72,7 +72,7 @@ export default function MoveSession({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl border border-(--ep-line)/30 bg-(--ep-ink)/[0.05] text-[11px] font-black uppercase tracking-wider text-(--ep-ink)/75"
+        className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl border border-(--ep-line)/30 bg-(--ep-ink)/[0.05] text-[11px] font-semibold uppercase tracking-wider text-(--ep-ink)/75"
       >
         <CalendarClock size={13} aria-hidden />
         {t("Décaler")}
@@ -81,7 +81,7 @@ export default function MoveSession({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1 min-h-11 -my-2 text-[12px] font-bold text-(--ep-ink)/60"
+        className="inline-flex items-center gap-1 min-h-11 -my-2 text-[12px] font-semibold text-(--ep-ink)/60"
       >
         <CalendarClock size={13} aria-hidden />
         {t("Décaler")}
@@ -97,8 +97,8 @@ export default function MoveSession({
           <div className="relative w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-(--ep-line)/30 bg-(--ep-s1) p-4 pb-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-accent)">{t("Décaler la séance")}</p>
-                <h3 className="text-lg font-black uppercase tracking-tight text-(--ep-strong) truncate">{me.label}</h3>
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)">{t("Décaler la séance")}</p>
+                <h3 className="text-lg font-semibold uppercase tracking-tight text-(--ep-strong) truncate">{me.label}</h3>
                 <p className="text-[12px] text-(--ep-muted)">
                   {me.weekday ? `${t("Prévue")} ${t(WEEKDAY_LONG[me.weekday]).toLowerCase()}` : t("Pas de jour fixe")}
                 </p>
@@ -124,7 +124,7 @@ export default function MoveSession({
                     setError(null);
                   }}
                   aria-pressed={scope === key}
-                  className={`min-h-11 rounded-xl border text-[12px] font-black ${
+                  className={`min-h-11 rounded-xl border text-[12px] font-semibold ${
                     scope === key ? "border-(--ep-accent)/60 bg-(--ep-accent)/15 text-(--ep-accent)" : "border-(--ep-line)/25 text-(--ep-muted)"
                   }`}
                 >
@@ -161,8 +161,8 @@ export default function MoveSession({
                           : "border-(--ep-line)/25 text-(--ep-ink)/80"
                     } ${past ? "opacity-30" : ""}`}
                   >
-                    <span className="text-[11px] font-black uppercase">{t(WEEKDAY_SHORT[wd])}</span>
-                    <span className="w-full truncate text-center text-[11px] font-bold leading-tight text-(--ep-muted)">
+                    <span className="text-[11px] font-semibold uppercase">{t(WEEKDAY_SHORT[wd])}</span>
+                    <span className="w-full truncate text-center text-[11px] font-semibold leading-tight text-(--ep-muted)">
                       {current ? t("Ici") : occ ? occ.label : " "}
                     </span>
                   </button>
@@ -180,13 +180,13 @@ export default function MoveSession({
                 {t("Ton agenda suit.")}
               </p>
             )}
-            {error && <p className="mt-2 text-[12px] font-bold text-(--ep-bad)">{t(error)}</p>}
+            {error && <p className="mt-2 text-[12px] font-semibold text-(--ep-bad)">{t(error)}</p>}
 
             <button
               type="button"
               onClick={confirm}
               disabled={!target || pending}
-              className="mt-3 w-full min-h-12 flex items-center justify-center gap-2 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[12px] font-black uppercase tracking-wider disabled:opacity-40"
+              className="mt-3 w-full min-h-12 flex items-center justify-center gap-2 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[12px] font-semibold uppercase tracking-wider disabled:opacity-40"
             >
               <Check size={15} aria-hidden />
               {pending ? t("Un instant") : occupant ? t("Échanger") : t("Décaler")}

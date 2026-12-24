@@ -30,7 +30,7 @@ export default function InboxList({ title, items, total, moreHref, moreLabel, em
           {title} <span style={{ color: "var(--ep-muted)" }}>({total})</span>
         </p>
         {total > items.length && (
-          <Link href={moreHref} style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-muted)", textDecoration: "none", padding: "6px 2px" }}>
+          <Link href={moreHref} style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-muted)", textDecoration: "none", padding: "6px 2px" }}>
             {moreLabel}
           </Link>
         )}
@@ -47,7 +47,7 @@ export default function InboxList({ title, items, total, moreHref, moreLabel, em
             >
               <Icon size={15} style={{ color: COLOR[it.kind], flexShrink: 0 }} strokeWidth={2} />
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: "block", fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.title}</span>
+                <span style={{ display: "block", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.title}</span>
                 <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.sub}</span>
               </span>
               <ChevronRight size={14} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />

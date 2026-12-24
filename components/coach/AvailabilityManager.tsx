@@ -109,7 +109,7 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
   return (
     <div>
       <div className="ep-card" style={{ padding: "16px 18px", marginBottom: 20 }}>
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           {tr("Ajouter un créneau récurrent")}
         </p>
 
@@ -127,7 +127,7 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
                   padding: "7px 12px",
                   borderRadius: 999,
                   fontSize: 11,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   letterSpacing: "0.04em",
                   textTransform: "uppercase",
                   cursor: "pointer",
@@ -148,7 +148,7 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
             <button
               key={p.label}
               onClick={() => applyPreset(p.days)}
-              className="text-[11px] font-bold uppercase tracking-wider text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
+              className="text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
               style={{
                 padding: "4px 10px",
                 borderRadius: 8,
@@ -199,7 +199,7 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
             tr("Choisis au moins un jour et une plage horaire valide.")
           ) : (
             <>
-              <span className="text-(--ep-ink)/70 font-bold">
+              <span className="text-(--ep-ink)/70 font-semibold">
                 {previewSlots * selectedDays.length}{" "}{tr("créneau")}{previewSlots * selectedDays.length !== 1 ? "x" : ""}
               </span>{" "}
               {tr("réservables par semaine (")}{previewSlots}{" "}{tr("par jour sur")}{" "}{selectedDays.length}{" "}{tr("jour")}
@@ -221,11 +221,11 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
 
       {/* Semaine type, groupée par jour */}
       <div className="flex items-center justify-between mb-3">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
           {tr("Ma semaine type")}
         </p>
         {totalWeeklySlots > 0 && (
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-(--ep-accent)">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-(--ep-accent)">
             <CalendarClock size={11} />
             {totalWeeklySlots}{" "}{tr("créneau")}{totalWeeklySlots !== 1 ? "x" : ""}{" "}{tr("par semaine")}
           </span>
@@ -245,7 +245,7 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
         <div className="space-y-3">
           {byDay.map((day) => (
             <div key={day.value}>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                 {day.label}
               </p>
               <div className="space-y-1.5">
@@ -257,7 +257,7 @@ export default function AvailabilityManager({ initialRules }: { initialRules: Av
                       className="flex items-center justify-between bg-(--ep-s1) border border-(--ep-line)/20 rounded-lg px-3.5 py-2.5 gap-3"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-(--ep-strong) m-0">
+                        <p className="text-xs font-semibold text-(--ep-strong) m-0">
                           {rule.start_time.slice(0, 5)} à {rule.end_time.slice(0, 5)}
                         </p>
                         <p className="text-[11px] text-(--ep-muted) m-0 mt-0.5">

@@ -246,7 +246,7 @@ export default function SocialGenerator({ active }: { active: boolean }) {
           />
         </div>
         {kw && (
-          <p className="text-[11.5px] font-bold" style={{ color: selected ? "var(--ep-ok)" : "var(--ep-muted)" }}>
+          <p className="text-[11.5px] font-semibold" style={{ color: selected ? "var(--ep-ok)" : "var(--ep-muted)" }}>
             {selected ? selected.title : t("Aucun guide avec ce mot-clé")}
           </p>
         )}
@@ -260,7 +260,7 @@ export default function SocialGenerator({ active }: { active: boolean }) {
                   type="button"
                   onClick={() => togglePlatform(p.id)}
                   aria-pressed={active}
-                  className="text-[11px] font-bold px-2.5 py-1.5 rounded-full transition-colors"
+                  className="text-[11px] font-semibold px-2.5 py-1.5 rounded-full transition-colors"
                   style={{
                     border: active ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
                     background: active ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-shade-rgb),0.25)",
@@ -273,14 +273,14 @@ export default function SocialGenerator({ active }: { active: boolean }) {
             })}
           </div>
           <div className="flex flex-wrap items-center gap-2 mt-2.5">
-            <label className="text-[11px] font-bold text-(--ep-muted)" htmlFor="generator-script-format">
+            <label className="text-[11px] font-semibold text-(--ep-muted)" htmlFor="generator-script-format">
               {t("Script vidéo")}
             </label>
             <Select
               id="generator-script-format"
               value={scriptFormatId ?? ""}
               onChange={(e) => setScriptFormatId(e.target.value || null)}
-              className="bg-(--ep-s2) border border-(--ep-line)/30 rounded-full px-3 py-1.5 text-[11px] font-bold text-(--ep-strong) focus:outline-none focus:border-(--ep-accent)/60"
+              className="bg-(--ep-s2) border border-(--ep-line)/30 rounded-full px-3 py-1.5 text-[11px] font-semibold text-(--ep-strong) focus:outline-none focus:border-(--ep-accent)/60"
             >
               <option value="">{t("Pas de script")}</option>
               {CONTENT_FORMATS.map((f) => (
@@ -295,7 +295,7 @@ export default function SocialGenerator({ active }: { active: boolean }) {
         type="button"
         onClick={copy}
         disabled={!selected}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-xl font-extrabold text-sm"
+        className="w-full inline-flex items-center justify-center gap-2 rounded-xl font-semibold text-sm"
         style={{ minHeight: 48, border: "none", cursor: selected ? "pointer" : "default", background: selected ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.07)", color: selected ? "var(--ep-on-accent)" : "var(--ep-muted)" }}
       >
         {copied ? <Check size={16} /> : <Copy size={16} />}

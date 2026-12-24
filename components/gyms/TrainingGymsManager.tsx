@@ -28,7 +28,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`min-h-9 inline-flex items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-bold transition-colors ${
+      className={`min-h-9 inline-flex items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-semibold transition-colors ${
         on ? "border-(--ep-accent)/55 bg-(--ep-accent)/15 text-(--ep-strong)" : "border-(--ep-line)/30 text-(--ep-ink)/60"
       }`}
     >
@@ -91,7 +91,7 @@ function PhotoAdder({ gymId, onDone }: { gymId: string; onDone: () => void }) {
   return (
     <div className="mt-2 rounded-xl border border-dashed border-(--ep-line)/35 p-3">
       {!file ? (
-        <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 text-[12.5px] font-bold text-(--ep-accent)">
+        <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 text-[12.5px] font-semibold text-(--ep-accent)">
           <Camera size={15} aria-hidden /> {t("Ajouter une photo de machine")}
           <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
         </label>
@@ -108,7 +108,7 @@ function PhotoAdder({ gymId, onDone }: { gymId: string; onDone: () => void }) {
             ))}
           </div>
           <div className="flex gap-2">
-            <button type="button" disabled={busy} onClick={save} className="min-h-11 flex-1 rounded-xl bg-(--ep-accent) text-[12.5px] font-black uppercase tracking-wider text-(--ep-on-accent) disabled:opacity-50">
+            <button type="button" disabled={busy} onClick={save} className="min-h-11 flex-1 rounded-xl bg-(--ep-accent) text-[12.5px] font-semibold uppercase tracking-wider text-(--ep-on-accent) disabled:opacity-50">
               {busy ? t("Envoi…") : t("Enregistrer la photo")}
             </button>
             <button type="button" onClick={() => pick(null)} className="min-h-11 rounded-xl border border-(--ep-line)/35 px-3 text-(--ep-ink)/60" aria-label={t("Annuler")}>
@@ -151,7 +151,7 @@ function GymCard({ gym, onChanged }: { gym: TrainingGym; onChanged: () => void }
     <section className="rounded-2xl border border-(--ep-line)/30 bg-(--ep-s1)">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-h-14 w-full items-center gap-2 px-3.5 py-2 text-left">
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-black text-(--ep-strong)">{gym.name}</span>
+          <span className="block truncate text-[15px] font-semibold text-(--ep-strong)">{gym.name}</span>
           <span className="block truncate text-[11.5px] text-(--ep-muted)">
             {[gym.city, t(GYM_KIND_LABELS[gym.kind]), `${equipment.length} ${t("équipements")}`, `${gym.photos.length} ${t("photos")}`].filter(Boolean).join(" · ")}
           </span>
@@ -166,7 +166,7 @@ function GymCard({ gym, onChanged }: { gym: TrainingGym; onChanged: () => void }
           </div>
 
           <div>
-            <p className="mb-1 text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{t("Partir d'un type de salle")}</p>
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Partir d'un type de salle")}</p>
             <div className="flex flex-wrap gap-1.5">
               {GYM_TEMPLATES.map((tpl) => (
                 <Chip
@@ -188,14 +188,14 @@ function GymCard({ gym, onChanged }: { gym: TrainingGym; onChanged: () => void }
           </div>
 
           <div>
-            <p className="mb-1 text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{t("Matériel disponible")}</p>
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Matériel disponible")}</p>
             <div className="space-y-1">
               {EQUIPMENT_GROUPS.map((g) => {
                 const count = g.items.filter((i) => equipment.includes(i.key)).length;
                 const isOpen = openGroup === g.key;
                 return (
                   <div key={g.key} className="rounded-xl border border-(--ep-line)/20">
-                    <button type="button" onClick={() => setOpenGroup(isOpen ? null : g.key)} aria-expanded={isOpen} className="flex min-h-11 w-full items-center justify-between px-3 text-[12.5px] font-bold text-(--ep-ink)/85">
+                    <button type="button" onClick={() => setOpenGroup(isOpen ? null : g.key)} aria-expanded={isOpen} className="flex min-h-11 w-full items-center justify-between px-3 text-[12.5px] font-semibold text-(--ep-ink)/85">
                       <span>{t(g.label)}</span>
                       <span className="text-[11px] tabular-nums text-(--ep-muted)">{count}/{g.items.length}</span>
                     </button>
@@ -218,7 +218,7 @@ function GymCard({ gym, onChanged }: { gym: TrainingGym; onChanged: () => void }
           </div>
 
           <div>
-            <p className="mb-1 text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{t("Photos des machines")}</p>
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Photos des machines")}</p>
             {gym.photos.length > 0 && (
               <div className="grid grid-cols-3 gap-1.5">
                 {gym.photos.map((p) => (
@@ -247,7 +247,7 @@ function GymCard({ gym, onChanged }: { gym: TrainingGym; onChanged: () => void }
             onClick={async () => {
               if (await ask(t("Supprimer cette salle ?"), { confirmLabel: t("Supprimer") })) start(async () => { await deleteTrainingGym(gym.id); onChanged(); });
             }}
-            className="inline-flex min-h-11 items-center gap-1.5 text-[12px] font-bold text-(--ep-bad)"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[12px] font-semibold text-(--ep-bad)"
           >
             <Trash2 size={13} /> {t("Supprimer la salle")}
           </button>
@@ -275,7 +275,7 @@ export default function TrainingGymsManager({ ownerId, gyms }: { ownerId: string
         <GymCard key={g.id + g.equipment.join(",") + g.photos.length} gym={g} onChanged={refresh} />
       ))}
       <section className="rounded-2xl border border-dashed border-(--ep-line)/35 p-3.5">
-        <p className="mb-2 text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{t("Nouvelle salle")}</p>
+        <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Nouvelle salle")}</p>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Nom (ex. On Air Annecy)")} aria-label={t("Nom de la salle")} className="mb-2 min-h-11 w-full rounded-lg border border-(--ep-line)/30 bg-(--ep-s2) px-3 text-[13px] text-(--ep-strong)" />
         <div className="mb-2 flex flex-wrap gap-1.5">
           {GYM_TEMPLATES.map((tpl) => (
@@ -299,7 +299,7 @@ export default function TrainingGymsManager({ ownerId, gyms }: { ownerId: string
               }
             })
           }
-          className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-(--ep-accent) text-[12.5px] font-black uppercase tracking-wider text-(--ep-on-accent) disabled:opacity-50"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-(--ep-accent) text-[12.5px] font-semibold uppercase tracking-wider text-(--ep-on-accent) disabled:opacity-50"
         >
           <Plus size={14} /> {t("Créer la salle")}
         </button>

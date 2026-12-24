@@ -195,7 +195,7 @@ export default function ClientProgressCharts({
     <div className="space-y-8">
       {/* Weight chart */}
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           {t("Évolution du poids")}
         </p>
         <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4">
@@ -205,7 +205,7 @@ export default function ClientProgressCharts({
 
       {/* Adherence chart */}
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           {t("Adhésion nutrition par semaine")}
         </p>
         <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4">

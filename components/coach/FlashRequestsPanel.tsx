@@ -67,7 +67,7 @@ export default function FlashRequestsPanel({ requests }: { requests: FlashReques
 
   return (
     <div className="ep-card" style={{ padding: "16px 18px", marginBottom: 16 }}>
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3 flex items-center gap-1.5">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3 flex items-center gap-1.5">
         <Zap size={12} style={{ color: "var(--ep-accent)" }} />
         {t("Demandes de point flash (")}{requests.length})
       </p>
@@ -77,10 +77,10 @@ export default function FlashRequestsPanel({ requests }: { requests: FlashReques
           return (
           <div key={r.id} className="bg-(--ep-shade)/20 border border-(--ep-line)/15 rounded-lg p-3">
             <div className="flex items-start justify-between gap-2">
-              <p className="text-xs text-(--ep-strong) font-bold">{r.client_name ?? t("Client")}</p>
+              <p className="text-xs text-(--ep-strong) font-semibold">{r.client_name ?? t("Client")}</p>
               <span
                 title={t("Depuis combien de temps cette demande attend une réponse")}
-                style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 11, fontWeight: 700, color: URGENCY_COLOR[wait.urgency], flexShrink: 0 }}
+                style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 11, fontWeight: 600, color: URGENCY_COLOR[wait.urgency], flexShrink: 0 }}
               >
                 <Clock size={10} />
                 {wait.label}
@@ -95,10 +95,10 @@ export default function FlashRequestsPanel({ requests }: { requests: FlashReques
                   <input type="time" value={time} onChange={(e) => setTime(e.target.value)} aria-label={t("Heure")} className="ep-input" style={{ fontSize: 12 }} />
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => handleSchedule(r.id)} disabled={isPending} className="text-[11px] font-bold text-(--ep-accent)">
+                  <button onClick={() => handleSchedule(r.id)} disabled={isPending} className="text-[11px] font-semibold text-(--ep-accent)">
                     {t("Confirmer")}
                   </button>
-                  <button onClick={() => setSchedulingId(null)} className="text-[11px] font-bold text-(--ep-muted)">
+                  <button onClick={() => setSchedulingId(null)} className="text-[11px] font-semibold text-(--ep-muted)">
                     {t("Annuler")}
                   </button>
                 </div>
@@ -108,14 +108,14 @@ export default function FlashRequestsPanel({ requests }: { requests: FlashReques
               <div className="flex gap-3 mt-2">
                 <button
                   onClick={() => { setSchedulingId(r.id); setError(""); }}
-                  className="flex items-center gap-1 text-[11px] font-bold text-green-400"
+                  className="flex items-center gap-1 text-[11px] font-semibold text-green-400"
                 >
                   <Check size={12} />{" "}{t("Programmer")}
                 </button>
                 <button
                   onClick={() => handleDecline(r.id)}
                   disabled={isPending}
-                  className="flex items-center gap-1 text-[11px] font-bold text-(--ep-muted) hover:text-red-400"
+                  className="flex items-center gap-1 text-[11px] font-semibold text-(--ep-muted) hover:text-red-400"
                 >
                   <X size={12} />{" "}{t("Refuser")}
                 </button>

@@ -128,7 +128,7 @@ export default function SupplementsSection({
             <button
               onClick={handleAdd}
               disabled={!name.trim() || saving}
-              className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
+              className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
             >
               {saving ? tr("Ajout…") : isCoachView ? tr("Suggérer") : tr("Ajouter")}
             </button>
@@ -150,7 +150,7 @@ export default function SupplementsSection({
               }`}
             >
               <div className="min-w-0">
-                <p className="text-sm font-bold text-(--ep-strong) truncate">
+                <p className="text-sm font-semibold text-(--ep-strong) truncate">
                   {s.name}
                   {s.dosage && <span className="text-(--ep-muted) font-normal"> · {s.dosage}</span>}
                 </p>
@@ -169,7 +169,7 @@ export default function SupplementsSection({
                   onClick={() => handleToggle(s)}
                   disabled={busyId === s.id}
                   title={s.status === "active" ? tr("Arrêter") : tr("Reprendre")} aria-label={s.status === "active" ? tr("Arrêter") : tr("Reprendre")}
-                  className={`text-[11px] font-bold uppercase tracking-widest transition-colors disabled:opacity-30 ${
+                  className={`text-[11px] font-semibold uppercase tracking-widest transition-colors disabled:opacity-30 ${
                     s.status === "active"
                       ? "text-(--ep-muted) hover:text-amber-400"
                       : "text-(--ep-muted) hover:text-green-400"

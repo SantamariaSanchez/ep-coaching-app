@@ -29,7 +29,7 @@ export default function JotformSign({ url, waiting, expectedName }: { url: strin
     return (
       <div className="ep-card-hero" style={{ padding: "22px 18px", textAlign: "center" }}>
         <Loader2 size={22} className="animate-spin" style={{ color: "var(--ep-accent)", margin: "0 auto 10px" }} />
-        <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 6px" }}>{tr("Signature reçue, on la vérifie")}</p>
+        <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 6px" }}>{tr("Signature reçue, on la vérifie")}</p>
         <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0, lineHeight: 1.6 }}>
           {tries >= 40
             ? tr("La confirmation prend plus de temps que prévu. Recharge la page dans une minute, ou préviens Santamaria dans l'onglet Équipe.")
@@ -46,7 +46,7 @@ export default function JotformSign({ url, waiting, expectedName }: { url: strin
       </p>
       <a
         href={url}
-        style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", padding: "13px 16px", borderRadius: 12, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 13, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", textDecoration: "none" }}
+        style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", padding: "13px 16px", borderRadius: 12, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 13, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", textDecoration: "none" }}
       >
         <PenLine size={15} />{" "}{tr("Signer mon contrat")}{" "}<ExternalLink size={13} />
       </a>

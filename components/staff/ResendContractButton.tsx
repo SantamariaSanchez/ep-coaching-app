@@ -22,7 +22,7 @@ export default function ResendContractButton() {
             setMessage("error" in r ? { text: r.error, ok: false } : { text: "Copie envoyée par email.", ok: true });
           })
         }
-        style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "1px solid rgba(var(--ep-accent-rgb),0.35)", borderRadius: 8, color: "var(--ep-ink)", fontSize: 11.5, fontWeight: 700, padding: "7px 12px", cursor: "pointer" }}
+        style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "1px solid rgba(var(--ep-accent-rgb),0.35)", borderRadius: 8, color: "var(--ep-ink)", fontSize: 11.5, fontWeight: 600, padding: "7px 12px", cursor: "pointer" }}
       >
         <Mail size={13} />
         {pending ? t("Envoi...") : t("Recevoir une copie par email")}

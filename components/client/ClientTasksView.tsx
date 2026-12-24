@@ -97,7 +97,7 @@ export default function ClientTasksView() {
               }}
             >
               <span style={{ fontSize: 20 }}><Glyph value={task.icon} /></span>
-              <span style={{ flex: 1, fontSize: 15, fontWeight: 700, color: "var(--ep-ink)" }}>
+              <span style={{ flex: 1, fontSize: 15, fontWeight: 600, color: "var(--ep-ink)" }}>
                 {task.label}
               </span>
               {completing === task.id ? (
@@ -115,7 +115,7 @@ export default function ClientTasksView() {
 
       {done.length > 0 && (
         <div>
-          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 12px" }}>
+          <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 12px" }}>
             {tr("Terminées")}
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

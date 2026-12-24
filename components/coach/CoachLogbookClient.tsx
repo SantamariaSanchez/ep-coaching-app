@@ -48,7 +48,7 @@ const TICK_STYLE = { fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 11 };
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+    <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
       {children}
     </p>
   );
@@ -95,7 +95,7 @@ function WeeklyOverview({ sessions }: { sessions: SessionWithSets[] }) {
         {daysSinceLastSession != null && daysSinceLastSession > 2 && (
           <div className="flex items-center gap-1.5">
             <AlertCircle size={12} className="text-red-400" />
-            <span className="text-[11px] font-bold text-red-400 uppercase tracking-wider">
+            <span className="text-[11px] font-semibold text-red-400 uppercase tracking-wider">
               {t("Absent depuis")}{" "}{daysSinceLastSession}j
             </span>
           </div>
@@ -132,7 +132,7 @@ function WeeklyOverview({ sessions }: { sessions: SessionWithSets[] }) {
 
       <div className="grid grid-cols-3 gap-3">
         <div className="text-center">
-          <p className="text-2xl font-black text-(--ep-strong)">
+          <p className="text-2xl font-semibold text-(--ep-strong)">
             {recentSessions.length}
           </p>
           <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider">
@@ -140,13 +140,13 @@ function WeeklyOverview({ sessions }: { sessions: SessionWithSets[] }) {
           </p>
         </div>
         <div className="text-center">
-          <p className="text-2xl font-black text-(--ep-strong)">{sessions.length}</p>
+          <p className="text-2xl font-semibold text-(--ep-strong)">{sessions.length}</p>
           <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider">
             {t("Total sessions")}
           </p>
         </div>
         <div className="text-center">
-          <p className="text-2xl font-black text-(--ep-strong)">
+          <p className="text-2xl font-semibold text-(--ep-strong)">
             {lastSession
               ? new Intl.DateTimeFormat("fr-FR", {
                   day: "numeric",
@@ -205,7 +205,7 @@ function QualityAnalysis({ sessions }: { sessions: SessionWithSets[] }) {
         <div className="bg-amber-500/10 border border-amber-500/25 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-2">
             <AlertCircle size={13} className="text-amber-400" />
-            <p className="text-xs font-black uppercase tracking-widest text-amber-400">
+            <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">
               {t("Technique à revoir")}
             </p>
           </div>
@@ -213,7 +213,7 @@ function QualityAnalysis({ sessions }: { sessions: SessionWithSets[] }) {
             {toReview.map((e, i) => (
               <span
                 key={i}
-                className="text-xs font-bold text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20"
+                className="text-xs font-semibold text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20"
               >
                 {e.fullName} ({e.score}/5)
               </span>
@@ -223,7 +223,7 @@ function QualityAnalysis({ sessions }: { sessions: SessionWithSets[] }) {
       )}
 
       <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">
           {t("Score d'exécution moyen")}
         </p>
         <div className="h-48">
@@ -297,13 +297,13 @@ export default function CoachLogbookClient({ sessions, records, declaredInjuries
           <div className="text-xs text-red-200 leading-relaxed">
             {declaredInjuries && (
               <p>
-                <span className="font-bold uppercase tracking-wider text-[11px] text-red-300">{t("Blessures déclarées :")}{" "}</span>
+                <span className="font-semibold uppercase tracking-wider text-[11px] text-red-300">{t("Blessures déclarées :")}{" "}</span>
                 {declaredInjuries}
               </p>
             )}
             {declaredHealthIssues && (
               <p className={declaredInjuries ? "mt-1" : undefined}>
-                <span className="font-bold uppercase tracking-wider text-[11px] text-red-300">{t("Santé déclarée :")}{" "}</span>
+                <span className="font-semibold uppercase tracking-wider text-[11px] text-red-300">{t("Santé déclarée :")}{" "}</span>
                 {declaredHealthIssues}
               </p>
             )}
@@ -320,7 +320,7 @@ export default function CoachLogbookClient({ sessions, records, declaredInjuries
           <button
             key={key}
             onClick={() => setActiveTab(key)}
-            className={`flex-shrink-0 whitespace-nowrap px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px ${
+            className={`flex-shrink-0 whitespace-nowrap px-4 py-2.5 text-xs font-semibold uppercase tracking-widest transition-colors rounded-t-lg -mb-px ${
               activeTab === key
                 ? "text-(--ep-accent) border-b-2 border-(--ep-accent)"
                 : "text-(--ep-muted) hover:text-(--ep-ink)/70"

@@ -130,7 +130,7 @@ export default function PersonalizationQuiz({
             style={{ width: "100%", maxWidth: 460 }}
           >
             <h1 style={{
-              fontSize: 28, fontWeight: 700,
+              fontSize: 28, fontWeight: 600,
               letterSpacing: "-0.03em", color: "var(--ep-strong)", margin: "0 0 24px",
               lineHeight: 1.15,
             }}>

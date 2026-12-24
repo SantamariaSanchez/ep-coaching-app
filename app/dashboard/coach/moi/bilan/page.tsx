@@ -101,7 +101,7 @@ export default async function CoachMonBilanPage({ searchParams }: { searchParams
         tone={tracking.tone} allowQuick={tracking.level !== "simple"}
       />
       <p style={{ margin: "10px 2px 0", fontSize: 12 }}>
-        <Link href={date === today ? "?complet=1" : `?jour=${date}&complet=1`} style={{ color: "var(--ep-muted)", fontWeight: 700 }}>{t("Formulaire complet")}</Link>
+        <Link href={date === today ? "?complet=1" : `?jour=${date}&complet=1`} style={{ color: "var(--ep-muted)", fontWeight: 600 }}>{t("Formulaire complet")}</Link>
       </p>
     </div>
   ) : (
@@ -126,7 +126,7 @@ export default async function CoachMonBilanPage({ searchParams }: { searchParams
         <div className="order-1 lg:order-none lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-4 flex flex-col gap-4">
           <BilanCollapse key={date} doneAtLoad={doneToday}>{formBlock}</BilanCollapse>
           <details className="rounded-xl border border-(--ep-line)/20 px-3">
-            <summary className="cursor-pointer min-h-11 flex items-center text-[11px] font-black uppercase tracking-wider text-(--ep-muted)">{t("Réglages")}</summary>
+            <summary className="cursor-pointer min-h-11 flex items-center text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted)">{t("Réglages")}</summary>
             <div className="flex flex-col gap-3 pb-3">
           <TrackingLevelPicker level={tracking.level} autoLevel={tracking.autoLevel} source={tracking.source} reasons={tracking.reasons} summary={describeTracking(tracking)} suggestion={tracking.suggestion} onPick={setTrackingLevelAction} compact />
           <WearableToggle value={tracking.wearable} onSet={setWearableAction} />

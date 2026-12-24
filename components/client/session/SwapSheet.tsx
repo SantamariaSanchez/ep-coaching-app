@@ -147,7 +147,7 @@ export default function SwapSheet({
           >
             <Clock3 size={18} className="text-(--ep-yellow) shrink-0" />
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-black text-(--ep-strong)">{t("Passer, j'y reviens plus tard")}</span>
+              <span className="block text-sm font-semibold text-(--ep-strong)">{t("Passer, j'y reviens plus tard")}</span>
               <span className="block text-[11px] text-(--ep-muted) leading-snug">
                 {t("L'exercice passe après le suivant, rien n'est perdu.")}
               </span>
@@ -157,7 +157,7 @@ export default function SwapSheet({
         )}
 
         <div>
-          <p className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
+          <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5">
             <MapPin size={11} className="shrink-0" />
             {t("Où tu t'entraînes aujourd'hui")}
           </p>
@@ -171,7 +171,7 @@ export default function SwapSheet({
                   role="radio"
                   aria-checked={active}
                   onClick={() => choosePlace(p.key)}
-                  className={`min-h-9 rounded-full border px-3 text-xs font-bold ${
+                  className={`min-h-9 rounded-full border px-3 text-xs font-semibold ${
                     active
                       ? "border-(--ep-accent) bg-(--ep-accent)/15 text-(--ep-strong)"
                       : "border-(--ep-line)/30 bg-(--ep-s2) text-(--ep-ink)/70"
@@ -191,7 +191,7 @@ export default function SwapSheet({
         </div>
 
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
             {mode === "busy" ? t("Ou remplace-le par") : t("Remplace-le par")}
             {muscleGroup ? ` · ${muscleGroup}` : ""}
           </p>
@@ -218,7 +218,7 @@ export default function SwapSheet({
               className="w-full min-h-12 flex items-center gap-2 rounded-xl border border-dashed border-(--ep-accent)/40 px-3 py-2 mb-2 text-left"
             >
               <Repeat size={15} className="text-(--ep-accent) shrink-0" />
-              <span className="text-sm font-bold text-(--ep-strong) truncate">
+              <span className="text-sm font-semibold text-(--ep-strong) truncate">
                 {t("Utiliser")} « {typed} »
               </span>
             </button>
@@ -244,7 +244,7 @@ export default function SwapSheet({
                     className="w-full min-h-13 flex items-center gap-3 px-3 py-2 text-left bg-(--ep-s1) active:bg-(--ep-s2)"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-bold text-(--ep-strong) truncate">{a.name}</span>
+                      <span className="block text-sm font-semibold text-(--ep-strong) truncate">{a.name}</span>
                       <span className="block text-[11px] text-(--ep-muted) truncate">
                         {[a.equipment, a.muscle_subgroup].filter(Boolean).join(" · ") || a.muscle_group}
                       </span>

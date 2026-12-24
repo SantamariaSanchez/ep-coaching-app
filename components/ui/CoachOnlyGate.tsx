@@ -66,7 +66,7 @@ export default async function CoachOnlyGate({
           >
             <Icon size={24} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
           </div>
-          <h2 style={{ fontSize: 18, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--ep-ink)", margin: "0 0 8px" }}>
+          <h2 style={{ fontSize: 18, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--ep-ink)", margin: "0 0 8px" }}>
             {title}
           </h2>
           <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.6, margin: "0 0 22px" }}>
@@ -90,7 +90,7 @@ export default async function CoachOnlyGate({
               moins engageant qu'un appel tout de suite. */}
           <Link
             href="/dashboard/client/abonnement"
-            style={{ display: "block", marginTop: 12, fontSize: 12, color: "var(--ep-muted)", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 2 }}
+            style={{ display: "block", marginTop: 12, fontSize: 12, color: "var(--ep-muted)", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 2 }}
           >
             Voir ce que ça change concrètement
           </Link>

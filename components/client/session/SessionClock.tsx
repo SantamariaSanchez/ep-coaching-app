@@ -54,7 +54,7 @@ export default function SessionClock({
     <span className="flex items-center gap-1.5 shrink-0">
       {showRest && restLeft != null && (
         <span
-          className="h-7 px-2 rounded-full flex items-center text-[11px] font-black tabular-nums border"
+          className="h-7 px-2 rounded-full flex items-center text-[11px] font-semibold tabular-nums border"
           style={{
             color: restLeft > 0 ? "var(--ep-yellow)" : "var(--ep-ok)",
             borderColor: restLeft > 0 ? "rgba(var(--ep-yellow-rgb),0.4)" : "rgba(var(--ep-ok-rgb),0.4)",
@@ -65,7 +65,7 @@ export default function SessionClock({
         </span>
       )}
       <span
-        className="h-7 px-2 rounded-full flex items-center gap-1 text-[13px] font-black tabular-nums text-(--ep-strong) bg-(--ep-s1) border border-(--ep-line)/30"
+        className="h-7 px-2 rounded-full flex items-center gap-1 text-[13px] font-semibold tabular-nums text-(--ep-strong) bg-(--ep-s1) border border-(--ep-line)/30"
         role="timer"
         aria-label={`${t("Temps de séance")} ${formatSessionClock(elapsed)}`}
       >

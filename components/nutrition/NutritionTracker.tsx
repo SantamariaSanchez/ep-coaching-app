@@ -1004,7 +1004,7 @@ export default function NutritionTracker({
         </section>
       )}
       {showFollowedPlan && (
-        <button type="button" disabled={busy} onClick={() => fillSlots()} className="w-full min-h-[48px] rounded-xl border border-(--ep-ok)/35 bg-(--ep-ok)/[0.08] px-4 text-sm font-bold text-(--ep-ok) disabled:opacity-50">
+        <button type="button" disabled={busy} onClick={() => fillSlots()} className="w-full min-h-[48px] rounded-xl border border-(--ep-ok)/35 bg-(--ep-ok)/[0.08] px-4 text-sm font-semibold text-(--ep-ok) disabled:opacity-50">
           <Check size={14} className="inline -mt-0.5 mr-1.5" />
           {tr("J'ai suivi mon plan ce jour-là")}
         </button>
@@ -1085,7 +1085,7 @@ export default function NutritionTracker({
                 setOverrides((p) => ({ ...p, [date]: {} }));
                 writeLS(`ep-flex:${planKey}:${date}`, {});
               }}
-              className="mt-2 w-full min-h-[44px] text-[11px] font-bold text-(--ep-muted) underline"
+              className="mt-2 w-full min-h-[44px] text-[11px] font-semibold text-(--ep-muted) underline"
             >
               {tr("Revenir aux repas du plan pour")} {date === today ? tr("aujourd'hui") : tr("ce jour")}
             </button>

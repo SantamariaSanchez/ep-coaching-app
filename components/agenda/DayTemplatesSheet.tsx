@@ -84,7 +84,7 @@ export default function DayTemplatesSheet({
                 aria-label={t("Nom de la journée type")}
                 className="flex-1 min-w-0 bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) outline-none"
               />
-              <button type="button" onClick={save} disabled={busy || !ready} className="px-4 rounded-lg text-xs font-black uppercase tracking-widest disabled:opacity-40" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
+              <button type="button" onClick={save} disabled={busy || !ready} className="px-4 rounded-lg text-xs font-semibold uppercase tracking-widest disabled:opacity-40" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
                 {t("Enregistrer")}
               </button>
             </div>
@@ -108,7 +108,7 @@ export default function DayTemplatesSheet({
                 <div key={tpl.id} className="rounded-xl border border-(--ep-line)/30 bg-(--ep-s1)">
                   <div className="flex items-center gap-2 p-3">
                     <button type="button" onClick={() => { setOpenId(open ? null : tpl.id); setConfirm(false); }} className="flex-1 min-w-0 text-left">
-                      <p className="flex items-center gap-1.5 text-sm font-black text-(--ep-strong) truncate"><Layers size={13} className="text-(--ep-accent) flex-shrink-0" /> {tpl.name}</p>
+                      <p className="flex items-center gap-1.5 text-sm font-semibold text-(--ep-strong) truncate"><Layers size={13} className="text-(--ep-accent) flex-shrink-0" /> {tpl.name}</p>
                       <p className="text-[11px] text-(--ep-muted) mt-0.5">
                         {tpl.blocks.length} {t("blocs")}{first && last ? ` · ${clockLabel(first.s)} → ${clockLabel(last.e)}` : ""}
                       </p>
@@ -124,7 +124,7 @@ export default function DayTemplatesSheet({
                         setConfirmDel(null);
                         if (res) setErr(res);
                       }}
-                      className="flex items-center gap-1 px-2 py-2 rounded-lg text-[11px] font-bold"
+                      className="flex items-center gap-1 px-2 py-2 rounded-lg text-[11px] font-semibold"
                       style={{ color: "var(--ep-bad)", background: confirmDel === tpl.id ? "rgba(var(--ep-bad-rgb),0.1)" : "transparent" }}
                     >
                       <Trash2 size={14} /> {confirmDel === tpl.id ? t("Supprimer") : ""}
@@ -141,7 +141,7 @@ export default function DayTemplatesSheet({
                         {tpl.blocks.length > 14 && <span className="text-[11px] text-(--ep-muted)">+{tpl.blocks.length - 14}</span>}
                       </div>
                       <div>
-                        <p className="text-[11px] font-bold text-(--ep-muted) mb-1.5">{t("Appliquer sur")}</p>
+                        <p className="text-[11px] font-semibold text-(--ep-muted) mb-1.5">{t("Appliquer sur")}</p>
                         <DayPicker value={days} onChange={(d) => { setDays(d); setConfirm(false); }} />
                       </div>
                       <div className="flex flex-wrap gap-1.5">

@@ -30,7 +30,7 @@ function TriState({ value, onChange, labelYes, labelNo }: { value: boolean | nul
       onClick={() => onChange(next)}
       style={{
         fontSize: 11,
-        fontWeight: 700,
+        fontWeight: 600,
         color,
         background: "rgba(var(--ep-ink-rgb),0.04)",
         border: "1px solid rgba(var(--ep-ink-rgb),0.1)",
@@ -58,7 +58,7 @@ function CallDetails({ call, patch }: { call: SalesCall; patch: (p: CallPatch) =
   const [notes, setNotes] = useState(call.notes ?? "");
   const [transcript, setTranscript] = useState(call.transcript ?? "");
   const [info, setInfo] = useState<string | null>(null);
-  const labelCls = "text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1 block";
+  const labelCls = "text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1 block";
 
   function keepAsNote() {
     startTransition(async () => {
@@ -141,7 +141,7 @@ function CallDetails({ call, patch }: { call: SalesCall; patch: (p: CallPatch) =
           type="button"
           onClick={keepAsNote}
           disabled={isPending || !questions.trim()}
-          className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) disabled:opacity-40"
+          className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) disabled:opacity-40"
         >
           <Lightbulb size={12} />{" "}{t("Garder ces questions dans mes notes")}
         </button>
@@ -177,7 +177,7 @@ function CallRow({ call }: { call: SalesCall }) {
   return (
     <div className="flex items-center gap-3 bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl px-4 py-3.5 flex-wrap" style={{ opacity: isPending ? 0.6 : 1 }}>
       <div className="flex-1 min-w-[140px]">
-        <p className="text-sm font-bold text-(--ep-strong) truncate">{call.lead_name}</p>
+        <p className="text-sm font-semibold text-(--ep-strong) truncate">{call.lead_name}</p>
         <span className="text-[11px] text-(--ep-muted)">{formatDate(call.call_date)}</span>
       </div>
       <TriState value={call.show_up} onChange={(v) => patch({ show_up: v })} labelYes="Venu" labelNo="Absent" />

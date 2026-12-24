@@ -99,13 +99,13 @@ export default function CoachLeadMagnetManager({ ownMagnets }: { ownMagnets: Coa
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Sparkles size={15} className="text-(--ep-accent)" />
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {t("Mes lead magnets")}
           </p>
         </div>
         <button
           onClick={() => setOpen((v) => !v)}
-          className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-bad) transition-colors"
+          className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-bad) transition-colors"
         >
           <Plus size={13} strokeWidth={2.5} /> {open ? t("Annuler") : t("Ajouter le mien")}
         </button>
@@ -191,7 +191,7 @@ export default function CoachLeadMagnetManager({ ownMagnets }: { ownMagnets: Coa
             <button
               onClick={handleCreate}
               disabled={!title.trim() || !hook.trim() || !body.trim() || saving}
-              className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
             >
               {saving ? (
                 <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -221,7 +221,7 @@ export default function CoachLeadMagnetManager({ ownMagnets }: { ownMagnets: Coa
                 <Sparkles size={15} className="text-(--ep-muted)" strokeWidth={1.8} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-(--ep-strong) truncate">{m.title}</p>
+                <p className="text-sm font-semibold text-(--ep-strong) truncate">{m.title}</p>
                 <p className="text-[11px] text-(--ep-muted) flex items-center gap-2">
                   <span className="flex items-center gap-1"><Hash size={9} />{m.keyword}</span>
                   <span>{m.category}</span>

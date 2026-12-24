@@ -18,7 +18,7 @@ export function EngagementChip({ progress }: { progress: EngagementProgressData 
   return (
     <span
       style={{
-        fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", padding: "2px 7px", borderRadius: 999,
+        fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", padding: "2px 7px", borderRadius: 999,
         color: "var(--ep-muted)", background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-ink-rgb),0.1)",
       }}
     >
@@ -32,7 +32,7 @@ export default function EngagementProgressCard({ progress }: { progress: Engagem
   return (
     <div className="ep-card" style={{ padding: "14px 16px", margin: "0 0 16px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 8 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-strong)" }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-strong)" }}>
           {t("Mois")} {progress.monthIndex} {t("sur")} {progress.months}
         </span>
         <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>

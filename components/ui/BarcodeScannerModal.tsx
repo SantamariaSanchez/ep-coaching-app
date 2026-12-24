@@ -92,7 +92,7 @@ export default function BarcodeScannerModal({
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-(--ep-shade)/85 p-4">
       <div className="relative w-full max-w-sm bg-(--ep-s2) border border-(--ep-line)/40 rounded-2xl overflow-hidden">
         <div className="flex items-center justify-between px-4 py-3 border-b border-(--ep-line)/20">
-          <p className="text-xs font-black uppercase tracking-widest text-(--ep-strong) flex items-center gap-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-(--ep-strong) flex items-center gap-2">
             <ScanBarcode size={14} className="text-(--ep-accent)" />{" "}{tr("Scanner un code-barres")}
           </p>
           <button onClick={onClose} aria-label={tr("Fermer")} className="text-(--ep-muted) hover:text-(--ep-strong)">

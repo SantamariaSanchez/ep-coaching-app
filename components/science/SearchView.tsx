@@ -103,11 +103,11 @@ function ImportForm({ result, onImport, onCancel }: {
           }}
           disabled={saving || !canImport}
           title={canImport ? undefined : tr("Le titre FR et le résumé sont obligatoires")} aria-label={canImport ? undefined : tr("Le titre FR et le résumé sont obligatoires")}
-          className="flex-1 py-2 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
+          className="flex-1 py-2 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
         >
           {saving ? tr("Ajout…") : tr("Confirmer l'ajout")}
         </button>
-        <button onClick={onCancel} aria-label={tr("Annuler")} className="px-3 py-2 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors">
+        <button onClick={onCancel} aria-label={tr("Annuler")} className="px-3 py-2 text-xs font-semibold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors">
           <X size={14} />
         </button>
       </div>
@@ -126,7 +126,7 @@ function ResultCard({ result, isCoach, importArticle }: {
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl px-4 py-3.5">
-      <p className="text-sm font-bold text-(--ep-strong) leading-snug">{result.title}</p>
+      <p className="text-sm font-semibold text-(--ep-strong) leading-snug">{result.title}</p>
       <p className="text-[11px] text-(--ep-muted) mt-1">{result.authors}</p>
       <p className="text-[11px] text-(--ep-muted)">
         {result.journal}{result.pubDate ? ` · ${formatDate(result.pubDate)}` : ""}
@@ -136,19 +136,19 @@ function ResultCard({ result, isCoach, importArticle }: {
           href={result.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+          className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
         >
           <ExternalLink size={11} />{" "}{tr("Voir sur PubMed")}
         </a>
         {isCoach && importArticle && !imported && (
           <button
             onClick={() => setShowImport((v) => !v)}
-            className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors ml-auto"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors ml-auto"
           >
             <Plus size={11} />{" "}{tr("Ajouter à la biblio")}
           </button>
         )}
-        {imported && <span className="ml-auto text-[11px] font-bold text-green-400">{tr("Ajouté ✓")}</span>}
+        {imported && <span className="ml-auto text-[11px] font-semibold text-green-400">{tr("Ajouté ✓")}</span>}
       </div>
       {showImport && importArticle && (
         <ImportForm
@@ -216,7 +216,7 @@ export default function SearchView({ isCoach, importArticle }: {
         <button
           onClick={() => handleSearch()}
           disabled={!query.trim() || loading}
-          className="px-4 py-2 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) rounded-lg transition-colors flex-shrink-0"
+          className="px-4 py-2 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) rounded-lg transition-colors flex-shrink-0"
         >
           {loading ? "…" : tr("Rechercher")}
         </button>
@@ -227,7 +227,7 @@ export default function SearchView({ isCoach, importArticle }: {
 
       {!searched && (
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
             {tr("Pas d'idée de recherche ? Sujets courants (déjà traduits pour PubMed) :")}
           </p>
           <div className="flex flex-wrap gap-1.5">

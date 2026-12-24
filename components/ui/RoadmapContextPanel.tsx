@@ -60,14 +60,14 @@ export default function RoadmapContextPanel({
           {t("Road map de")}{" "}{subjectLabel}
         </p>
         {roadmapHref && (
-          <a href={roadmapHref} className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60">
+          <a href={roadmapHref} className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60">
             {t("Voir la road map complète")}
           </a>
         )}
       </div>
       {currentPhase ? (
         <p className="text-xs text-(--ep-strong) mb-1">
-          <span className="font-black">{t("Phase en cours :")}{" "}{currentPhase.label}</span>
+          <span className="font-semibold">{t("Phase en cours :")}{" "}{currentPhase.label}</span>
           <span className="text-(--ep-muted)"> ({currentPhase.start_date} → {currentPhase.end_date})</span>
         </p>
       ) : (
@@ -76,7 +76,7 @@ export default function RoadmapContextPanel({
       {currentPhase?.notes && <p className="text-[11px] text-(--ep-muted) leading-relaxed mb-2">{currentPhase.notes}</p>}
       {upcomingObjectives.length > 0 && (
         <div className="mt-2 pt-2 border-t border-(--ep-line)/15 space-y-1">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Objectifs à venir")}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Objectifs à venir")}</p>
           {upcomingObjectives.map((o) => (
             <p key={o.id} className="text-[11px] text-(--ep-muted)">
               {o.label} <span className="text-(--ep-muted)">({o.target_date})</span>

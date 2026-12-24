@@ -33,11 +33,11 @@ export default function ClientEmailHistory({ clientId }: { clientId: string }) {
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4 mb-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
           <Mail size={12} /> {t("Emails envoyés")}
         </p>
         {emails === null && (
-          <button type="button" onClick={load} disabled={pending} className="text-[11px] font-bold text-(--ep-accent) disabled:opacity-50">
+          <button type="button" onClick={load} disabled={pending} className="text-[11px] font-semibold text-(--ep-accent) disabled:opacity-50">
             {pending ? t("Chargement…") : t("Afficher")}
           </button>
         )}

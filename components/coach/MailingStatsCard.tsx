@@ -75,7 +75,7 @@ export default function MailingStatsCard({
           type="button"
           onClick={refresh}
           disabled={isPending}
-          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-40 transition-colors"
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-40 transition-colors"
         >
           <RefreshCw size={11} className={isPending ? "animate-spin" : ""} />
           {isPending ? t("Récupération…") : t("Voir les statistiques")}
@@ -83,10 +83,10 @@ export default function MailingStatsCard({
       ) : (
         <div>
           <div className="flex items-center flex-wrap gap-x-4 gap-y-1">
-            <span className="text-[11px] font-bold" style={{ color: rateColor(stats.openRate, OPEN_RATE_THRESHOLDS) }}>
+            <span className="text-[11px] font-semibold" style={{ color: rateColor(stats.openRate, OPEN_RATE_THRESHOLDS) }}>
               {pct(stats.openRate)}{" "}{t("ouverture")}
             </span>
-            <span className="text-[11px] font-bold" style={{ color: rateColor(stats.clickRate, CLICK_RATE_THRESHOLDS) }}>
+            <span className="text-[11px] font-semibold" style={{ color: rateColor(stats.clickRate, CLICK_RATE_THRESHOLDS) }}>
               {pct(stats.clickRate)}{" "}{t("clic")}
             </span>
             {stats.unsubscriptions > 0 && (
@@ -95,7 +95,7 @@ export default function MailingStatsCard({
               </span>
             )}
             {stats.hardBounces > 0 && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-400">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-400">
                 <AlertTriangle size={11} />
                 {stats.hardBounces}{" "}{t("email")}{stats.hardBounces > 1 ? "s" : ""}{" "}{t("invalide")}{stats.hardBounces > 1 ? "s" : ""}{" "}{t("à nettoyer")}
               </span>
@@ -112,7 +112,7 @@ export default function MailingStatsCard({
             </button>
           </div>
           {lowOpenRateWarning && (
-            <p className="mt-1 flex items-center gap-1 text-[11px] font-bold text-amber-400">
+            <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-amber-400">
               <TrendingDown size={11} />
               {t("Taux d'ouverture nettement plus bas que tes autres envois : l'objet mérite peut-être d'être retravaillé.")}
             </p>

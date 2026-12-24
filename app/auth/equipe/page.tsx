@@ -24,22 +24,22 @@ export default function StaffAuthIndexPage() {
         <div style={{ textAlign: "center", marginBottom: 24 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
             <Briefcase size={12} style={{ color: "rgba(var(--ep-accent-rgb),0.7)" }} />
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)" }}>Espace équipe</span>
+            <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.22em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)" }}>Espace équipe</span>
           </div>
-          <h1 style={{ fontSize: 24, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 8px", letterSpacing: "-0.03em" }}>Choisis ton poste</h1>
+          <h1 style={{ fontSize: 24, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 8px", letterSpacing: "-0.03em" }}>Choisis ton poste</h1>
           <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0, lineHeight: 1.6 }}>
             Réservé aux personnes recrutées. Tu es membre ou client ?{" "}
-            <Link href="/auth/client" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>Connecte-toi ici</Link>.
+            <Link href="/auth/client" style={{ color: "var(--ep-accent)", fontWeight: 600 }}>Connecte-toi ici</Link>.
           </p>
         </div>
         {poles.map((pole) => (
           <div key={pole.key} className="ep-card" style={{ padding: "12px 14px", marginBottom: 10 }}>
-            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: pole.color, margin: "2px 4px 6px" }}>{pole.name}</p>
+            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase", color: pole.color, margin: "2px 4px 6px" }}>{pole.name}</p>
             {pole.roles.map((r) => (
               <Link
                 key={r.key}
                 href={staffLoginPath(r.key)}
-                style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "9px 6px", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)", textDecoration: "none", color: "var(--ep-ink)", fontSize: 13, fontWeight: 700 }}
+                style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "9px 6px", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)", textDecoration: "none", color: "var(--ep-ink)", fontSize: 13, fontWeight: 600 }}
               >
                 {r.title}
                 <ChevronRight size={14} style={{ color: "var(--ep-muted)" }} />

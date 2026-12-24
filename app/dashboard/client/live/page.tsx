@@ -36,7 +36,7 @@ function TypeCard({ type }: { type: LiveType }) {
         <Icon size={15} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
       </div>
       <div>
-        <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "var(--ep-ink)" }}>
+        <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: "var(--ep-ink)" }}>
           {LIVE_TYPE_LABELS[type]}
         </p>
         <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.4 }}>
@@ -79,11 +79,11 @@ export default async function ClientLivePage() {
         <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {tr("Live")}
         </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{tr("Coaching live")}</h1>
+        <h1 className="text-3xl font-semibold uppercase tracking-tight">{tr("Coaching live")}</h1>
       </div>
 
       <div className="mb-6">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           {tr("Tes rendez-vous individuels")}
         </p>
         <div className="grid grid-cols-2 gap-2.5">
@@ -94,7 +94,7 @@ export default async function ClientLivePage() {
       </div>
 
       <div className="mb-2">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           {tr("Lives collectifs")}
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -105,7 +105,7 @@ export default async function ClientLivePage() {
       </div>
 
       <div style={{ marginTop: 24 }}>
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           {tr("Mes lives")}
         </p>
         <LiveEventsList

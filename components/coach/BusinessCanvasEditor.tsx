@@ -42,9 +42,9 @@ function CanvasBlockField({
   return (
     <div className="ep-card" style={{ padding: "14px 16px", display: "flex", flexDirection: "column" }}>
       <div className="flex items-center justify-between mb-1">
-        <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-ink)">{label}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-ink)">{label}</p>
         {saved && (
-          <span className="flex items-center gap-1 text-[11px] font-bold text-green-400">
+          <span className="flex items-center gap-1 text-[11px] font-semibold text-green-400">
             <Save size={9} />{" "}{t("Enregistré")}
           </span>
         )}
@@ -70,7 +70,7 @@ export default function BusinessCanvasEditor({ canvas }: { canvas: BusinessCanva
 
   return (
     <div>
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-ink)/35 mb-3">
         {filledCount}/{CANVAS_BLOCKS.length}{" "}{t("blocs remplis")}
       </p>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">

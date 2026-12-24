@@ -15,7 +15,7 @@ import EmbeddedVideo from "@/components/ui/EmbeddedVideo";
 const inputCls =
   "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
 const labelCls =
-  "block text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5";
+  "block text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5";
 
 type ActionState = { error?: string; success?: boolean } | null;
 
@@ -87,7 +87,7 @@ function CompetitionSettings({
           ].map((opt) => (
             <label
               key={opt.value}
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg border border-(--ep-line)/25 cursor-pointer text-xs font-bold uppercase tracking-widest text-(--ep-muted) has-[:checked]:bg-(--ep-accent)/15 has-[:checked]:border-(--ep-accent)/50 has-[:checked]:text-(--ep-accent) transition-colors"
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg border border-(--ep-line)/25 cursor-pointer text-xs font-semibold uppercase tracking-widest text-(--ep-muted) has-[:checked]:bg-(--ep-accent)/15 has-[:checked]:border-(--ep-accent)/50 has-[:checked]:text-(--ep-accent) transition-colors"
             >
               <input
                 type="radio"
@@ -109,8 +109,8 @@ function CompetitionSettings({
             <span
               className={
                 client.photo_frequency === "daily"
-                  ? "text-(--ep-accent) font-bold"
-                  : "text-green-400 font-bold"
+                  ? "text-(--ep-accent) font-semibold"
+                  : "text-green-400 font-semibold"
               }
             >
               {client.photo_frequency === "daily"
@@ -125,7 +125,7 @@ function CompetitionSettings({
         <button
           type="submit"
           disabled={isPending}
-          className="px-5 py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg disabled:opacity-50 transition-colors"
+          className="px-5 py-2.5 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg disabled:opacity-50 transition-colors"
         >
           {isPending ? t("Sauvegarde…") : t("Sauvegarder")}
         </button>
@@ -164,7 +164,7 @@ function PhotoFeedbackForm({
 
   return (
     <form action={formAction} className="pt-3 border-t border-(--ep-line)/15 space-y-3">
-      <p className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-amber-400">
         {t("Envoyer un retour")}
       </p>
       <textarea
@@ -178,7 +178,7 @@ function PhotoFeedbackForm({
       <button
         type="submit"
         disabled={isPending}
-        className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-5 py-2.5 rounded-lg transition-colors"
+        className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-5 py-2.5 rounded-lg transition-colors"
       >
         {isPending ? t("Envoi…") : t("Envoyer le retour")}
       </button>
@@ -207,19 +207,19 @@ function PhotoCard({
     <div className={`rounded-xl p-4 space-y-3 border ${pending ? "bg-(--ep-s1) border-amber-500/20" : "bg-(--ep-s3) border-(--ep-line)/20"}`}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-(--ep-strong)">{typeLabel}</p>
+          <p className="text-sm font-semibold text-(--ep-strong)">{typeLabel}</p>
           <p className="text-[11px] text-(--ep-muted)">
             {formatDate(photo.submitted_at)}
             {photo.week_number != null && ` · Semaine ${photo.week_number}`}
           </p>
           {photo.category && (
-            <span className="inline-block text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-(--ep-line)/20 text-(--ep-muted) border border-(--ep-line)/15 mt-1">
+            <span className="inline-block text-[11px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-(--ep-line)/20 text-(--ep-muted) border border-(--ep-line)/15 mt-1">
               {photo.category}
             </span>
           )}
         </div>
         {hasFeedback && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-green-500/15 text-green-400 border border-green-500/25 flex-shrink-0">
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full bg-green-500/15 text-green-400 border border-green-500/25 flex-shrink-0">
             <CheckCircle2 size={10} />
             {t("Traité")}
           </span>
@@ -239,7 +239,7 @@ function PhotoCard({
               href={safeExternalUrl(photo.video_url) ?? "#"}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[11px] font-bold text-(--ep-accent)/80 hover:text-(--ep-accent) transition-colors"
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-accent)/80 hover:text-(--ep-accent) transition-colors"
             >
               <ExternalLink size={11} />
               {t("Voir la vidéo")}
@@ -254,7 +254,7 @@ function PhotoCard({
           href={safeExternalUrl(photo.drive_link) ?? "#"}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-[11px] font-bold text-(--ep-accent)/80 hover:text-(--ep-accent) transition-colors"
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-accent)/80 hover:text-(--ep-accent) transition-colors"
         >
           <ExternalLink size={11} />
           {t("Ouvrir dans Drive")}
@@ -263,14 +263,14 @@ function PhotoCard({
 
       {photo.notes && (
         <p className="text-xs text-(--ep-muted) leading-relaxed border-t border-(--ep-line)/10 pt-2">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Notes :")}{" "}</span>
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Notes :")}{" "}</span>
           {photo.notes}
         </p>
       )}
 
       {hasFeedback && photo.coach_feedback && (
         <div className="pt-2 border-t border-(--ep-line)/10 space-y-1.5">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-green-400">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-green-400">
             {t("Ton retour envoyé")}
           </p>
           <p className="text-xs text-(--ep-muted) leading-relaxed">{photo.coach_feedback}</p>
@@ -327,11 +327,11 @@ export default function CoachClientPhotosView({
       {/* Toutes les photos — en attente */}
       <div>
         <div className="flex items-center gap-3 mb-4">
-          <h2 className="text-sm font-black uppercase tracking-widest text-(--ep-strong)">
+          <h2 className="text-sm font-semibold uppercase tracking-widest text-(--ep-strong)">
             {t("En attente de retour")}
           </h2>
           {pendingPhotos.length > 0 && (
-            <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">
               {pendingPhotos.length}
             </span>
           )}
@@ -362,7 +362,7 @@ export default function CoachClientPhotosView({
         <div>
           <button
             onClick={() => setShowDone((v) => !v)}
-            className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/50 transition-colors mb-3"
+            className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/50 transition-colors mb-3"
           >
             <Camera size={12} />
             {t("Retours envoyés (")}{donePhotos.length})

@@ -8,10 +8,10 @@ import SalesCallTabs from "@/components/coach/SalesCallTabs";
 function StatCard({ label, value, sub, color = "var(--ep-ink)" }: { label: string; value: string; sub?: string; color?: string }) {
   return (
     <div className="ep-card" style={{ padding: "10px 16px", display: "flex", flexDirection: "column", flexShrink: 0, minWidth: 120 }}>
-      <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
+      <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
         {label}
       </span>
-      <span style={{ fontSize: 17, fontWeight: 700, color, margin: 0 }}>{value}</span>
+      <span style={{ fontSize: 17, fontWeight: 600, color, margin: 0 }}>{value}</span>
       {sub && <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>{sub}</span>}
     </div>
   );

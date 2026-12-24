@@ -40,7 +40,7 @@ export default async function ProgrammationPage() {
         </p>
         <Link
           href="/dashboard/coach/clients"
-          className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+          className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
         >
           <Users size={12} />
           {t("Aller travailler sur un client")}

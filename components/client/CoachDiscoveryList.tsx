@@ -53,14 +53,14 @@ export default function CoachDiscoveryList({ coaches }: { coaches: CoachDiscover
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-              <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>
+              <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-ink)" }}>
                 {coach.full_name ?? t("Coach")}
               </p>
               {coach.is_ai_coach && (
                 <span
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 3,
-                    fontSize: 11, fontWeight: 700, padding: "2px 7px", borderRadius: 999,
+                    fontSize: 11, fontWeight: 600, padding: "2px 7px", borderRadius: 999,
                     background: "rgba(var(--ep-info-rgb),0.15)", color: "var(--ep-info)",
                     border: "1px solid rgba(var(--ep-info-rgb),0.35)", textTransform: "uppercase", letterSpacing: "0.03em",
                   }}

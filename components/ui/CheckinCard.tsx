@@ -43,7 +43,7 @@ function DailyAveragesRecap({ averages }: { averages: WeeklyAverages }) {
       background: "rgba(var(--ep-shade-rgb),0.25)", border: "1px solid rgba(var(--ep-line-rgb),0.15)",
       borderRadius: 8, padding: "8px 10px", marginBottom: 14,
     }}>
-      <p style={{ width: "100%", fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>
+      <p style={{ width: "100%", fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>
         {t("Moy. bilan quotidien (")}{averages.daysLogged}/7 j)
       </p>
       {items.map(({ label, value }) => (
@@ -62,7 +62,7 @@ const DIGESTION = ["", "Difficile", "Inconfort", "Correcte", "Bien", "Parfaite"]
 
 const sectionLbl = {
   fontSize: 9 as const,
-  fontWeight: 700 as const,
+  fontWeight: 600 as const,
   letterSpacing: "0.18em",
   textTransform: "uppercase" as const,
   color: "rgba(var(--ep-accent-rgb),0.45)",
@@ -73,7 +73,7 @@ function QA({ q, a }: { q: string; a: string | null | undefined }) {
   if (!a) return null;
   return (
     <div style={{ paddingBottom: 12, marginBottom: 12, borderBottom: "1px solid rgba(var(--ep-line-rgb),0.07)" }}>
-      <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 4px" }}>
+      <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 4px" }}>
         {q}
       </p>
       <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.78)", lineHeight: 1.6, margin: 0 }}>{a}</p>
@@ -86,7 +86,7 @@ function NumRow({ label, value }: { label: string; value: string | null | undefi
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "5px 0", borderBottom: "1px solid rgba(var(--ep-line-rgb),0.07)" }}>
       <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{label}</span>
-      <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)" }}>{value}</span>
+      <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-ink)" }}>{value}</span>
     </div>
   );
 }
@@ -190,14 +190,14 @@ function CoachReplyForm({ checkin, onDone, onCancel }: { checkin: CheckIn; onDon
       <input type="hidden" name="client_id" value={checkin.client_id} />
 
       <div style={{ marginBottom: 12 }}>
-        <label style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 6 }}>
+        <label style={{ display: "block", fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 6 }}>
           {t("Ton retour au client")}
         </label>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
           <button
             type="button"
             onClick={dictation.toggle}
-            style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "6px 10px", borderRadius: 999, border: "1px solid rgba(var(--ep-line-rgb),0.4)", background: dictation.listening ? "var(--ep-accent)" : "transparent", color: dictation.listening ? "var(--ep-on-accent)" : "rgba(var(--ep-ink-rgb),0.7)", fontSize: 11.5, fontWeight: 700, cursor: "pointer" }}
+            style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "6px 10px", borderRadius: 999, border: "1px solid rgba(var(--ep-line-rgb),0.4)", background: dictation.listening ? "var(--ep-accent)" : "transparent", color: dictation.listening ? "var(--ep-on-accent)" : "rgba(var(--ep-ink-rgb),0.7)", fontSize: 11.5, fontWeight: 600, cursor: "pointer" }}
           >
             <Mic size={12} /> {dictation.listening ? t("J'écoute… touche pour arrêter") : t("Dicter")}
           </button>
@@ -210,7 +210,7 @@ function CoachReplyForm({ checkin, onDone, onCancel }: { checkin: CheckIn; onDon
               el.value = el.value.trim() ? `${el.value.trimEnd()}\n\n${scaffold}` : scaffold;
               el.focus();
             }}
-            style={{ padding: "6px 10px", borderRadius: 999, border: "1px dashed rgba(var(--ep-line-rgb),0.45)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.7)", fontSize: 11.5, fontWeight: 700, cursor: "pointer" }}
+            style={{ padding: "6px 10px", borderRadius: 999, border: "1px dashed rgba(var(--ep-line-rgb),0.45)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.7)", fontSize: 11.5, fontWeight: 600, cursor: "pointer" }}
           >
             {t("Trame : top / ajuster / focus")}
           </button>
@@ -235,11 +235,11 @@ function CoachReplyForm({ checkin, onDone, onCancel }: { checkin: CheckIn; onDon
       <div style={{ marginBottom: 12 }}>
         {audioPath ? (
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ok)" }}>{t("✓ Message vocal joint")}</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-ok)" }}>{t("✓ Message vocal joint")}</span>
             <button
               type="button"
               onClick={removeAudio}
-              style={{ background: "none", border: "none", color: "var(--ep-muted)", fontSize: 11, fontWeight: 700, cursor: "pointer", textDecoration: "underline", minHeight: 32 }}
+              style={{ background: "none", border: "none", color: "var(--ep-muted)", fontSize: 11, fontWeight: 600, cursor: "pointer", textDecoration: "underline", minHeight: 32 }}
             >
               {t("Retirer")}
             </button>
@@ -255,7 +255,7 @@ function CoachReplyForm({ checkin, onDone, onCancel }: { checkin: CheckIn; onDon
             <button
               type="button"
               onClick={() => setShowLinkInput(true)}
-              style={{ background: "none", border: "none", color: "var(--ep-muted)", fontSize: 11, fontWeight: 700, cursor: "pointer", textDecoration: "underline" }}
+              style={{ background: "none", border: "none", color: "var(--ep-muted)", fontSize: 11, fontWeight: 600, cursor: "pointer", textDecoration: "underline" }}
             >
               {t("ou coller un lien Loom")}
             </button>
@@ -286,7 +286,7 @@ function CoachReplyForm({ checkin, onDone, onCancel }: { checkin: CheckIn; onDon
               disabled={linkPending}
               style={{
                 background: linkPending ? "rgba(var(--ep-accent-rgb),0.5)" : "var(--ep-accent)", color: "var(--ep-strong)", border: "none",
-                borderRadius: 8, padding: "0 14px", fontSize: 11, fontWeight: 700, cursor: "pointer",
+                borderRadius: 8, padding: "0 14px", fontSize: 11, fontWeight: 600, cursor: "pointer",
               }}
             >
               {linkPending ? "..." : t("Attacher")}
@@ -297,7 +297,7 @@ function CoachReplyForm({ checkin, onDone, onCancel }: { checkin: CheckIn; onDon
 
       <div style={{ display: "flex", gap: 10, alignItems: "flex-end" }}>
         <div style={{ width: 110 }}>
-          <label style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 6 }}>
+          <label style={{ display: "block", fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 6 }}>
             {t("Note (/10)")}
           </label>
           <Select aria-label={t("Note (/10)")}
@@ -320,7 +320,7 @@ function CoachReplyForm({ checkin, onDone, onCancel }: { checkin: CheckIn; onDon
           style={{
             flex: 1, background: isPending ? "rgba(var(--ep-accent-rgb),0.5)" : "var(--ep-accent)",
             color: "var(--ep-strong)", border: "none", borderRadius: 10, padding: "10px 0",
-            fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase",
+            fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase",
             cursor: isPending ? "wait" : "pointer",
           }}
         >
@@ -333,7 +333,7 @@ function CoachReplyForm({ checkin, onDone, onCancel }: { checkin: CheckIn; onDon
             disabled={isPending}
             style={{
               background: "none", border: "1px solid rgba(var(--ep-ink-rgb),0.15)", color: "var(--ep-muted)",
-              borderRadius: 10, padding: "10px 16px", fontSize: 11, fontWeight: 700,
+              borderRadius: 10, padding: "10px 16px", fontSize: 11, fontWeight: 600,
               letterSpacing: "0.08em", textTransform: "uppercase", cursor: "pointer",
             }}
           >
@@ -392,7 +392,7 @@ export default function CheckinCard({ checkin, dailyAverages }: { checkin: Check
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div>
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-ink)" }}>
               {t("Semaine")}{" "}{checkin.week_number}
             </p>
             <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
@@ -403,7 +403,7 @@ export default function CheckinCard({ checkin, dailyAverages }: { checkin: Check
           {/* Weight pill */}
           {(checkin.weight_avg ?? checkin.weight) && (
             <span style={{
-              fontSize: 11, fontWeight: 700, color: "var(--ep-ink)",
+              fontSize: 11, fontWeight: 600, color: "var(--ep-ink)",
               background: "rgba(var(--ep-line-rgb),0.2)", border: "1px solid rgba(var(--ep-line-rgb),0.3)",
               borderRadius: 8, padding: "2px 10px",
             }}>
@@ -414,7 +414,7 @@ export default function CheckinCard({ checkin, dailyAverages }: { checkin: Check
           {/* Status badge */}
           {!checkin.coach_replied_at ? (
             <span style={{
-              fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase",
+              fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase",
               padding: "2px 8px", borderRadius: 99,
               background: "rgba(var(--ep-warn-rgb),0.12)", color: "var(--ep-warn)", border: "1px solid rgba(var(--ep-warn-rgb),0.25)",
             }}>
@@ -422,7 +422,7 @@ export default function CheckinCard({ checkin, dailyAverages }: { checkin: Check
             </span>
           ) : (
             <span style={{
-              fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase",
+              fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase",
               padding: "2px 8px", borderRadius: 99,
               background: "rgba(var(--ep-ok-rgb),0.1)", color: "var(--ep-ok)", border: "1px solid rgba(var(--ep-ok-rgb),0.22)",
             }}>
@@ -449,10 +449,10 @@ export default function CheckinCard({ checkin, dailyAverages }: { checkin: Check
               <p style={sectionLbl}>{t("Bilan de la semaine")}</p>
               {checkin.attitude_rating != null && (
                 <div style={{ paddingBottom: 12, marginBottom: 12, borderBottom: "1px solid rgba(var(--ep-line-rgb),0.07)" }}>
-                  <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 4px" }}>
+                  <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 4px" }}>
                     {t("Attitude sur la semaine")}
                   </p>
-                  <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
+                  <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>
                     {checkin.attitude_rating}
                     <span style={{ fontSize: 11, fontWeight: 400, color: "var(--ep-muted)" }}>/10</span>
                   </p>
@@ -470,7 +470,7 @@ export default function CheckinCard({ checkin, dailyAverages }: { checkin: Check
               <QA q="Ressenti sur l'accompagnement" a={checkin.plan_adherence_feedback} />
               {checkin.preferred_feedback_format && (
                 <div style={{ paddingBottom: 12, marginBottom: 12, borderBottom: "1px solid rgba(var(--ep-line-rgb),0.07)" }}>
-                  <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 4px" }}>
+                  <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 4px" }}>
                     {t("Format de retour préféré")}
                   </p>
                   <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.78)", margin: 0, textTransform: "capitalize" }}>
@@ -547,7 +547,7 @@ export default function CheckinCard({ checkin, dailyAverages }: { checkin: Check
                   rel="noopener noreferrer"
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 5,
-                    fontSize: 11, fontWeight: 700, color: "var(--ep-accent)",
+                    fontSize: 11, fontWeight: 600, color: "var(--ep-accent)",
                     background: "rgba(var(--ep-accent-rgb),0.08)", border: "1px solid rgba(var(--ep-accent-rgb),0.2)",
                     borderRadius: 8, padding: "6px 12px", textDecoration: "none", height: 64, boxSizing: "border-box",
                   }}
@@ -568,7 +568,7 @@ export default function CheckinCard({ checkin, dailyAverages }: { checkin: Check
                   rel="noopener noreferrer"
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 5,
-                    fontSize: 11, fontWeight: 700, color: "var(--ep-accent)",
+                    fontSize: 11, fontWeight: 600, color: "var(--ep-accent)",
                     background: "rgba(var(--ep-accent-rgb),0.08)", border: "1px solid rgba(var(--ep-accent-rgb),0.2)",
                     borderRadius: 8, padding: "6px 12px", textDecoration: "none",
                   }}
@@ -583,7 +583,7 @@ export default function CheckinCard({ checkin, dailyAverages }: { checkin: Check
                   rel="noopener noreferrer"
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 5,
-                    fontSize: 11, fontWeight: 700, color: "var(--ep-accent)",
+                    fontSize: 11, fontWeight: 600, color: "var(--ep-accent)",
                     background: "rgba(var(--ep-accent-rgb),0.08)", border: "1px solid rgba(var(--ep-accent-rgb),0.2)",
                     borderRadius: 8, padding: "6px 12px", textDecoration: "none",
                   }}
@@ -600,7 +600,7 @@ export default function CheckinCard({ checkin, dailyAverages }: { checkin: Check
               href={`/dashboard/coach/clients/${checkin.client_id}/checkins/${checkin.id}`}
               style={{
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 48, marginTop: 16,
-                borderRadius: 12, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 700, fontSize: 14, textDecoration: "none",
+                borderRadius: 12, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 600, fontSize: 14, textDecoration: "none",
               }}
             >
               <PlayCircle size={18} /> {t("Faire le check-in")}
@@ -611,7 +611,7 @@ export default function CheckinCard({ checkin, dailyAverages }: { checkin: Check
           {checkin.coach_replied_at && !isEditingReply ? (
             <div style={{ paddingTop: 14, borderTop: "1px solid rgba(var(--ep-line-rgb),0.12)" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(var(--ep-ok-rgb),0.5)", margin: 0 }}>
+                <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(var(--ep-ok-rgb),0.5)", margin: 0 }}>
                   {t("Ton retour")}{checkin.coach_rating ? ` : ${checkin.coach_rating}/10` : ""}
                 </p>
                 <button
@@ -619,7 +619,7 @@ export default function CheckinCard({ checkin, dailyAverages }: { checkin: Check
                   onClick={() => setIsEditingReply(true)}
                   style={{
                     background: "none", border: "1px solid rgba(var(--ep-ink-rgb),0.15)", color: "var(--ep-muted)",
-                    borderRadius: 8, padding: "3px 10px", fontSize: 11, fontWeight: 700,
+                    borderRadius: 8, padding: "3px 10px", fontSize: 11, fontWeight: 600,
                     letterSpacing: "0.08em", textTransform: "uppercase", cursor: "pointer",
                   }}
                 >

@@ -23,25 +23,25 @@ function LeaderboardRow({ entry, isMe }: { entry: LeaderboardEntry; isMe: boolea
         isMe ? "bg-(--ep-accent)/10 border-(--ep-accent)/40" : "bg-(--ep-s1) border-(--ep-line)/20"
       }`}
     >
-      <span className={`w-7 text-center text-sm font-black tabular-nums flex-shrink-0 ${entry.position <= 3 ? "text-(--ep-accent)" : "text-(--ep-muted)"}`}>
+      <span className={`w-7 text-center text-sm font-semibold tabular-nums flex-shrink-0 ${entry.position <= 3 ? "text-(--ep-accent)" : "text-(--ep-muted)"}`}>
         {entry.position}
       </span>
       {entry.avatar_url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={entry.avatar_url} alt="" className="w-9 h-9 rounded-full object-cover flex-shrink-0" />
       ) : (
-        <div className="w-9 h-9 rounded-full bg-(--ep-accent) flex items-center justify-center text-[11px] font-black text-(--ep-on-accent) flex-shrink-0">
+        <div className="w-9 h-9 rounded-full bg-(--ep-accent) flex items-center justify-center text-[11px] font-semibold text-(--ep-on-accent) flex-shrink-0">
           {initials(entry.full_name)}
         </div>
       )}
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-bold text-(--ep-strong) truncate">
+        <p className="text-sm font-semibold text-(--ep-strong) truncate">
           {entry.full_name ?? "Membre"}
           {isMe && <span className="text-(--ep-muted) font-medium"> (toi)</span>}
         </p>
         <RankBadge points={entry.points} />
       </div>
-      <span className="text-xs font-black text-(--ep-ink)/70 flex-shrink-0">{entry.points} pts</span>
+      <span className="text-xs font-semibold text-(--ep-ink)/70 flex-shrink-0">{entry.points} pts</span>
     </div>
   );
 }
@@ -66,7 +66,7 @@ export default async function ClassementPage() {
         <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Communauté")}
         </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight flex items-center gap-3">
+        <h1 className="text-3xl font-semibold uppercase tracking-tight flex items-center gap-3">
           <Trophy size={26} className="text-(--ep-accent)" strokeWidth={1.8} />
           {t("Classement")}
         </h1>
@@ -79,7 +79,7 @@ export default async function ClassementPage() {
             {t("Tu es masqué du classement : les autres membres ne te voient pas, ta position ici n'est visible que par toi.")}{" "}
             <Link
               href="/dashboard/client/parametres"
-              className="font-bold text-(--ep-accent) hover:text-(--ep-ink) transition-colors"
+              className="font-semibold text-(--ep-accent) hover:text-(--ep-ink) transition-colors"
             >
               {t("Modifier")}
             </Link>
@@ -97,13 +97,13 @@ export default async function ClassementPage() {
         <div className="mb-6 bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 flex items-start gap-3">
           <Rocket size={18} className="text-(--ep-accent) flex-shrink-0 mt-0.5" strokeWidth={1.8} />
           <div>
-            <p className="text-sm font-bold text-(--ep-strong)">{t("Tu n'es pas encore classé")}</p>
+            <p className="text-sm font-semibold text-(--ep-strong)">{t("Tu n'es pas encore classé")}</p>
             <p className="text-xs text-(--ep-muted) mt-1 leading-relaxed">
               {t("Logue une séance, note un repas ou fais ton bilan du jour : le premier point t'inscrit au classement.")}
             </p>
             <Link
               href="/dashboard/client"
-              className="inline-block mt-3 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-ink) transition-colors"
+              className="inline-block mt-3 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-ink) transition-colors"
             >
               {t("Voir mes actions à faire →")}
             </Link>

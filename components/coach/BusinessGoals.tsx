@@ -98,7 +98,7 @@ function GoalCard({
     <div className="ep-card" style={{ padding: "16px 18px", opacity: busy ? 0.5 : 1 }}>
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="min-w-0">
-          <p className="text-sm font-black text-(--ep-strong) truncate">{goal.title}</p>
+          <p className="text-sm font-semibold text-(--ep-strong) truncate">{goal.title}</p>
           <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mt-0.5">
             {METRIC_LABELS[goal.metric_type]}
             {goal.target_date && (
@@ -142,7 +142,7 @@ function GoalCard({
       <div className="flex items-center justify-between">
         <p className="text-[11px] text-(--ep-muted)">
           {formatValue(goal, value)} <span className="text-(--ep-muted)">/ {formatValue(goal, goal.target_value)}</span>
-          <span className="ml-1.5 font-bold text-(--ep-ink)/60">{pct}%</span>
+          <span className="ml-1.5 font-semibold text-(--ep-ink)/60">{pct}%</span>
         </p>
         {editable && (
           <div className="flex items-center gap-1">
@@ -202,7 +202,7 @@ function NewGoalForm({ onClose }: { onClose: () => void }) {
             key={m}
             type="button"
             onClick={() => setMetricType(m)}
-            className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest border"
+            className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold uppercase tracking-widest border"
             style={{
               background: metricType === m ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent",
               borderColor: metricType === m ? "rgba(var(--ep-accent-rgb),0.5)" : "rgba(var(--ep-line-rgb),0.25)",
@@ -242,13 +242,13 @@ function NewGoalForm({ onClose }: { onClose: () => void }) {
       )}
       {error && <p className="text-[11px] text-red-400">{t(error)}</p>}
       <div className="flex gap-2">
-        <button onClick={onClose} className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) px-2">
+        <button onClick={onClose} className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) px-2">
           {t("Annuler")}
         </button>
         <button
           onClick={handleSubmit}
           disabled={saving || !title.trim() || !targetValue}
-          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest rounded-lg py-2.5"
+          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest rounded-lg py-2.5"
         >
           {saving ? t("Création…") : t("Créer l'objectif")}
         </button>
@@ -272,13 +272,13 @@ export default function BusinessGoals({
   return (
     <div>
       <div className="flex items-center justify-between mb-3">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
           {active.length}{" "}{t("objectif")}{active.length !== 1 ? "s" : ""}{" "}{t("en cours")}
         </p>
         {!formOpen && (
           <button
             onClick={() => setFormOpen(true)}
-            className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi)"
+            className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi)"
           >
             <Plus size={12} />{" "}{t("Nouvel objectif")}
           </button>
@@ -304,7 +304,7 @@ export default function BusinessGoals({
         <div className="mt-4">
           <button
             onClick={() => setShowArchived((s) => !s)}
-            className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60"
+            className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60"
           >
             <ChevronDown size={12} style={{ transform: showArchived ? "rotate(180deg)" : "none" }} />
             {archived.length}{" "}{t("terminé")}{archived.length !== 1 ? "s" : ""}{t("/abandonné")}{archived.length !== 1 ? "s" : ""}

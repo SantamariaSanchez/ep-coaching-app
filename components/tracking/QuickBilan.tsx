@@ -129,12 +129,12 @@ function NumberInput({
             onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
             aria-invalid={invalid}
             style={{
-              width: "100%", minHeight: 48, borderRadius: 14, textAlign: "center", fontSize: 20, fontWeight: 700,
+              width: "100%", minHeight: 48, borderRadius: 14, textAlign: "center", fontSize: 20, fontWeight: 600,
               fontVariantNumeric: "tabular-nums", color: "var(--ep-ink)", background: "var(--ep-field)",
               border: `1px solid ${invalid ? "var(--ep-bad)" : "transparent"}`, padding: unit ? "0 34px 0 8px" : "0 8px",
             }}
           />
-          {unit && <span aria-hidden style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 13, fontWeight: 700, color: "var(--ep-muted)", pointerEvents: "none" }}>{unit}</span>}
+          {unit && <span aria-hidden style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 13, fontWeight: 600, color: "var(--ep-muted)", pointerEvents: "none" }}>{unit}</span>}
         </label>
         <button type="button" onClick={() => bump(step)} aria-label={`${label} +`} style={{ ...chipBase, flex: "0 0 48px", minHeight: 48 }}><Plus size={18} /></button>
       </div>
@@ -144,7 +144,7 @@ function NumberInput({
         </button>
       )}
       {reading && text !== null && value != null && !invalid && (
-        <p aria-live="polite" style={{ margin: "5px 0 0", fontSize: 12, fontWeight: 700, color: "var(--ep-accent)", textAlign: "center" }}>= {reading(value)}</p>
+        <p aria-live="polite" style={{ margin: "5px 0 0", fontSize: 12, fontWeight: 600, color: "var(--ep-accent)", textAlign: "center" }}>= {reading(value)}</p>
       )}
       {invalid && <p role="alert" style={{ margin: "5px 0 0", fontSize: 11, color: "var(--ep-bad)" }}>{t("Valeur non reconnue")}</p>}
     </div>
@@ -269,7 +269,7 @@ export default function QuickBilan(props: QuickBilanProps) {
         if (!needsWeigh) {
           return (
             <Row key={f} label={t("Poids")}>
-              <button type="button" onClick={() => setWeighAnyway(true)} style={{ ...chipBase, flex: "none", width: "100%", minHeight: 44, fontWeight: 700 }}>
+              <button type="button" onClick={() => setWeighAnyway(true)} style={{ ...chipBase, flex: "none", width: "100%", minHeight: 44, fontWeight: 600 }}>
                 {props.nextWeighLabel ? `${t("Prochaine pesée")} ${props.nextWeighLabel}` : t("Pas de pesée aujourd'hui")}
               </button>
             </Row>
@@ -424,13 +424,13 @@ export default function QuickBilan(props: QuickBilanProps) {
       {(details.length > 0 || props.allowQuick) && (
         <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
           {props.allowQuick && (
-            <button type="button" onClick={toggleQuick} style={{ background: "none", border: "none", textAlign: "left", fontSize: 12, fontWeight: 700, color: "var(--ep-accent)", cursor: "pointer", minHeight: 36, padding: 0 }}>
+            <button type="button" onClick={toggleQuick} style={{ background: "none", border: "none", textAlign: "left", fontSize: 12, fontWeight: 600, color: "var(--ep-accent)", cursor: "pointer", minHeight: 36, padding: 0 }}>
               {quick ? t("Afficher tout le bilan") : t("Version rapide : 3 infos")}
             </button>
           )}
           {details.length > 0 && (
             <details>
-              <summary style={{ listStyle: "none", cursor: "pointer", minHeight: 36, display: "flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 700, color: "var(--ep-muted)" }}>
+              <summary style={{ listStyle: "none", cursor: "pointer", minHeight: 36, display: "flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 600, color: "var(--ep-muted)" }}>
                 {t("Plus de détails")} <ChevronDown size={14} />
               </summary>
               <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: 10 }}>{details.map(row)}</div>
@@ -445,7 +445,7 @@ export default function QuickBilan(props: QuickBilanProps) {
           {saveLabel}
         </button>
       )}
-      <p aria-live="polite" style={{ margin: errorText ? "6px 0 0" : 0, fontSize: 12, fontWeight: 700, color: "var(--ep-bad)", textAlign: "center" }}>
+      <p aria-live="polite" style={{ margin: errorText ? "6px 0 0" : 0, fontSize: 12, fontWeight: 600, color: "var(--ep-bad)", textAlign: "center" }}>
         {status === "error" ? errorText ?? t("Erreur, réessaie") : ""}
       </p>
       {props.footer}

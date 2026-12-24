@@ -87,8 +87,8 @@ export default function TargetsCard({
             return (
               <div key={d.key}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 5 }}>
-                  <span style={{ fontSize: 12.5, color: "var(--ep-ink)", fontWeight: 700 }}>{d.label}</span>
-                  <span style={{ fontSize: 12, color: pct >= 100 ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.6)", fontWeight: 700 }}>
+                  <span style={{ fontSize: 12.5, color: "var(--ep-ink)", fontWeight: 600 }}>{d.label}</span>
+                  <span style={{ fontSize: 12, color: pct >= 100 ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.6)", fontWeight: 600 }}>
                     {fmt(d, actual)}{goal ? ` / ${fmt(d, goal)}` : ""}
                   </span>
                 </div>

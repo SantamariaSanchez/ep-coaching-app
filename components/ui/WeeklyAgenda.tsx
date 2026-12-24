@@ -850,7 +850,7 @@ export default function WeeklyAgenda({
               style={{ top: top + 1, height: Math.max(3, h - 2), border: editing ? "1.5px dashed rgba(var(--ep-accent-rgb),0.35)" : "1px dashed rgba(var(--ep-line-rgb),0.22)", background: editing ? "rgba(var(--ep-ink-rgb),0.04)" : "transparent" }}
             >
               {h >= 18 && (
-                <span className="flex items-center gap-1 text-[11px] font-bold" style={{ color: editing ? "rgba(var(--ep-accent-rgb),0.85)" : "var(--ep-muted)" }}>
+                <span className="flex items-center gap-1 text-[11px] font-semibold" style={{ color: editing ? "rgba(var(--ep-accent-rgb),0.85)" : "var(--ep-muted)" }}>
                   <Plus size={11} />
                   {!compact && <>{t("Libre")} · {clockLabel(g.s)} · {durationLabel(g.e - g.s)}</>}
                   {compact && h >= 26 && durationLabel(g.e - g.s)}
@@ -899,7 +899,7 @@ export default function WeeklyAgenda({
               >
                 <div className="absolute top-0 bottom-0" style={{ left: 10, borderLeft: "2px dashed rgba(var(--ep-ok-rgb),0.7)" }} />
                 <span
-                  className="absolute flex items-center gap-1 rounded-full whitespace-nowrap font-bold"
+                  className="absolute flex items-center gap-1 rounded-full whitespace-nowrap font-semibold"
                   style={{
                     ...(spot ? { top: spot.top - top } : { top: "50%", transform: "translateY(-50%)" }),
                     right: 2,
@@ -961,7 +961,7 @@ export default function WeeklyAgenda({
                 <div
                   aria-hidden
                   {...common}
-                  className="absolute flex items-center gap-1 rounded-full whitespace-nowrap font-bold select-none"
+                  className="absolute flex items-center gap-1 rounded-full whitespace-nowrap font-semibold select-none"
                   style={{
                     top: spot.top,
                     height: labelH,
@@ -1021,14 +1021,14 @@ export default function WeeklyAgenda({
               }}
             >
               <p
-                className="flex items-center gap-1 font-bold text-(--ep-strong) leading-tight"
+                className="flex items-center gap-1 font-semibold text-(--ep-strong) leading-tight"
                 style={{ fontSize: compact ? 9.5 : oneLine && h < 14 ? 10 : oneLine && h < 17 ? 11 : 12, lineHeight: oneLine ? `${Math.max(3, h - 1)}px` : undefined, paddingRight: padFor(top, h) ?? (canDrag && h >= 22 ? (compact ? 14 : 24) : undefined) }}
               >
                 {Icon && !compact && h >= 11 && <Icon size={oneLine && h < 14 ? 10 : oneLine && h < 17 ? 11 : 12} style={{ color: b.color, flexShrink: 0 }} strokeWidth={2.2} />}
                 <span className="truncate">{b.label}</span>
                 {!compact && h < 40 && <span className="text-(--ep-muted) font-semibold flex-shrink-0 tabular-nums">{clockLabel(s)}</span>}
                 {isCurrent && !compact && h >= 14 && (
-                  <span className="flex-shrink-0 rounded-full px-1.5 text-[11px] font-black uppercase tracking-wider" style={{ background: b.color, color: "var(--ep-bg)", lineHeight: "15px" }}>{t("En cours")}</span>
+                  <span className="flex-shrink-0 rounded-full px-1.5 text-[11px] font-semibold uppercase tracking-wider" style={{ background: b.color, color: "var(--ep-bg)", lineHeight: "15px" }}>{t("En cours")}</span>
                 )}
                 {linked && !compact && !canDrag && <ChevronRight size={12} className="text-(--ep-muted) flex-shrink-0 ml-auto" />}
               </p>
@@ -1036,14 +1036,14 @@ export default function WeeklyAgenda({
                 <p className="flex items-center gap-1.5 tabular-nums text-(--ep-muted)" style={{ fontSize: compact ? 8.5 : 10.5 }}>
                   {dragging ? <b className="text-(--ep-strong)">{clockLabel(s)} – {clockLabel(e)}</b> : <>{clockLabel(s)} – {clockLabel(e)}</>}
                   {tasks.length > 0 && !compact && (
-                    <span className="flex items-center gap-0.5 font-bold" style={{ color: done === tasks.length && done > 0 ? "var(--ep-ok)" : "var(--ep-muted)" }}>
+                    <span className="flex items-center gap-0.5 font-semibold" style={{ color: done === tasks.length && done > 0 ? "var(--ep-ok)" : "var(--ep-muted)" }}>
                       <CircleCheck size={10} /> {isTodayBlock ? `${done}/${tasks.length}` : tasks.length}
                     </span>
                   )}
                 </p>
               )}
               {dragging && h < 40 && (
-                <span className="absolute right-1 top-0 text-[11px] font-black tabular-nums text-(--ep-strong)" style={{ lineHeight: oneLine ? `${Math.max(3, h - 1)}px` : undefined, background: withAlpha(b.color, "40") }}>{clockLabel(s)} – {clockLabel(e)}</span>
+                <span className="absolute right-1 top-0 text-[11px] font-semibold tabular-nums text-(--ep-strong)" style={{ lineHeight: oneLine ? `${Math.max(3, h - 1)}px` : undefined, background: withAlpha(b.color, "40") }}>{clockLabel(s)} – {clockLabel(e)}</span>
               )}
               {/* Poignées, en mode « Modifier » seulement : déplacer (en haut à droite) et allonger (en bas). */}
               {canDrag && h >= 22 && (
@@ -1108,13 +1108,13 @@ export default function WeeklyAgenda({
                     if (performance.now() < pinchUntilRef.current) return;
                     setForm({ initial: formOf(reveil.block as ScheduleBlock), editingId: reveil.block.id });
                   }}
-                  className="absolute flex items-center gap-1 rounded-full whitespace-nowrap font-bold"
+                  className="absolute flex items-center gap-1 rounded-full whitespace-nowrap font-semibold"
                   style={style}
                 >
                   {inner}
                 </button>
               ) : (
-                <span className="absolute flex items-center gap-1 rounded-full whitespace-nowrap font-bold pointer-events-none" style={style}>{inner}</span>
+                <span className="absolute flex items-center gap-1 rounded-full whitespace-nowrap font-semibold pointer-events-none" style={style}>{inner}</span>
               )}
             </>
           );
@@ -1360,7 +1360,7 @@ export default function WeeklyAgenda({
         <b>{t("Modification de ta semaine type")}</b>
         <span className="block text-(--ep-ink)/60">{t("Poignée pour déplacer, bas du bloc pour allonger. Se ferme seul après 1 min sans action.")}</span>
       </p>
-      <button type="button" onClick={toggleEditing} className="flex-shrink-0 h-8 px-3 rounded-lg text-[11px] font-black uppercase tracking-wider" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
+      <button type="button" onClick={toggleEditing} className="flex-shrink-0 h-8 px-3 rounded-lg text-[11px] font-semibold uppercase tracking-wider" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
         {t("Terminé")}
       </button>
     </div>
@@ -1373,9 +1373,9 @@ export default function WeeklyAgenda({
 
   const nextLine = nextPlaced && nowAbs !== null ? (
     <button type="button" onClick={() => setSheetId(nextPlaced.block.id)} className="flex items-center gap-1.5 w-full min-w-0 text-left text-[12px]">
-      <span className="flex-shrink-0 text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{currentPlaced ? t("Ensuite") : t("À suivre")}</span>
+      <span className="flex-shrink-0 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{currentPlaced ? t("Ensuite") : t("À suivre")}</span>
       <span className="rounded-full flex-shrink-0" style={{ width: 6, height: 6, background: nextPlaced.block.color }} />
-      <span className="font-bold text-(--ep-strong) truncate">{nextPlaced.block.label}</span>
+      <span className="font-semibold text-(--ep-strong) truncate">{nextPlaced.block.label}</span>
       <span className="flex-shrink-0 tabular-nums text-(--ep-muted)">
         {clockLabel(nextPlaced.s)}
         {!currentPlaced && ` · ${t("dans")} ${durationLabel(nextPlaced.s - nowAbs)}`}
@@ -1396,7 +1396,7 @@ export default function WeeklyAgenda({
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <div className="flex items-center gap-2 min-w-0">
                 {Icon && <Icon size={13} style={{ color: b.color, flexShrink: 0 }} strokeWidth={2.2} />}
-                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0 }}>
+                <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0 }}>
                   {t("En ce moment jusqu'à")} {clockLabel(currentPlaced.e)}
                 </p>
               </div>
@@ -1409,7 +1409,7 @@ export default function WeeklyAgenda({
                       setTimerRunning(true);
                     } else setTimerRunning((r) => !r);
                   }}
-                  className="flex items-center gap-1.5 flex-shrink-0 px-2 py-1 rounded-lg text-[11px] font-bold tabular-nums"
+                  className="flex items-center gap-1.5 flex-shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold tabular-nums"
                   style={timerBlockId === b.id && timerRunning ? { background: "rgba(var(--ep-accent-rgb),0.15)", color: "var(--ep-accent)" } : { background: "rgba(var(--ep-ink-rgb),0.06)", color: "var(--ep-muted)" }}
                   title={t("Minuteur")}
                 >
@@ -1419,7 +1419,7 @@ export default function WeeklyAgenda({
               )}
             </div>
             <button type="button" onClick={() => setSheetId(b.id)} className="text-left w-full">
-              <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-strong)", margin: "0 0 6px" }}>{b.label}</p>
+              <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-strong)", margin: "0 0 6px" }}>{b.label}</p>
             </button>
             {(b.tasks ?? []).length > 0 && (
               <ul className="flex flex-col gap-1">
@@ -1469,7 +1469,7 @@ export default function WeeklyAgenda({
             </>
           )}
           {editable && editing && (
-            <button type="button" onClick={() => setSettingsOpen(true)} className="flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-(--ep-line)/30 text-[11px] font-bold text-(--ep-ink)/70 whitespace-nowrap" aria-label={t("Mes heures")}>
+            <button type="button" onClick={() => setSettingsOpen(true)} className="flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-(--ep-line)/30 text-[11px] font-semibold text-(--ep-ink)/70 whitespace-nowrap" aria-label={t("Mes heures")}>
               <Clock size={13} /> {clockLabel(ws)} – {clockLabel(we)}
             </button>
           )}
@@ -1486,10 +1486,10 @@ export default function WeeklyAgenda({
       {/* Construire : en mode « Modifier », ou d'office tant que l'agenda est vide. */}
       {editable && actions.placeColumnBlocks && (editing || placed.length === 0) && (
         <div className="grid grid-cols-[1fr_auto] gap-2">
-          <button type="button" onClick={() => setBuilder({ scopeCol: null })} className="flex items-center justify-center gap-2 h-11 px-2 rounded-xl text-[11px] font-black uppercase tracking-wider whitespace-nowrap" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
+          <button type="button" onClick={() => setBuilder({ scopeCol: null })} className="flex items-center justify-center gap-2 h-11 px-2 rounded-xl text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}>
             <Wand2 size={15} /> {t("Construire ma semaine")}
           </button>
-          <button type="button" onClick={() => setTemplatesFor(sel)} className="flex items-center justify-center gap-1.5 h-11 px-3 rounded-xl border border-(--ep-line)/35 text-[11px] font-bold text-(--ep-ink)/80">
+          <button type="button" onClick={() => setTemplatesFor(sel)} className="flex items-center justify-center gap-1.5 h-11 px-3 rounded-xl border border-(--ep-line)/35 text-[11px] font-semibold text-(--ep-ink)/80">
             <Layers size={14} /> {t("Modèles")}
           </button>
         </div>
@@ -1509,10 +1509,10 @@ export default function WeeklyAgenda({
               return (
                 <div key={col} style={{ flex: 1, minWidth: 100 }}>
                   <div className="flex items-center justify-center gap-1" style={{ height: 28 }}>
-                    <button type="button" onClick={() => { setSelectedCol(col); setViewMode("day"); }} className="text-[11px] font-black uppercase tracking-widest" style={{ color: nowCol === col ? "var(--ep-accent)" : "var(--ep-muted)" }}>
+                    <button type="button" onClick={() => { setSelectedCol(col); setViewMode("day"); }} className="text-[11px] font-semibold uppercase tracking-widest" style={{ color: nowCol === col ? "var(--ep-accent)" : "var(--ep-muted)" }}>
                       {DAY_SHORT[col]}
                     </button>
-                    {r && <span className="flex items-center gap-0.5 text-[11px] font-bold text-(--ep-violet)"><AlarmClock size={9} />{clockLabel(r.s)}</span>}
+                    {r && <span className="flex items-center gap-0.5 text-[11px] font-semibold text-(--ep-violet)"><AlarmClock size={9} />{clockLabel(r.s)}</span>}
                     {editable && editing && (
                       <button onClick={() => setDayOptionsFor(col)} className="text-(--ep-muted) hover:text-(--ep-accent)" aria-label={`${t("Options du")} ${DAY_LABELS[col]}`}>
                         <MoreHorizontal size={12} />
@@ -1543,7 +1543,7 @@ export default function WeeklyAgenda({
                   className="flex flex-col items-center gap-1 py-2 rounded-lg border"
                   style={{ background: active ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent", borderColor: active ? "rgba(var(--ep-accent-rgb),0.5)" : nowCol === d ? "rgba(var(--ep-accent-rgb),0.3)" : "transparent" }}
                 >
-                  <span className="text-[11px] font-black" style={{ color: active ? "var(--ep-strong)" : nowCol === d ? "var(--ep-accent)" : "var(--ep-muted)" }}>{DAY_SHORT[d]}</span>
+                  <span className="text-[11px] font-semibold" style={{ color: active ? "var(--ep-strong)" : nowCol === d ? "var(--ep-accent)" : "var(--ep-muted)" }}>{DAY_SHORT[d]}</span>
                   <span className="rounded-full" style={{ width: 5, height: 5, background: count === 0 ? "transparent" : holes === 0 ? "var(--ep-ok)" : "rgba(var(--ep-accent-rgb),0.55)", border: count === 0 ? "1px solid rgba(var(--ep-ink-rgb),0.2)" : "none" }} />
                 </button>
               );
@@ -1556,16 +1556,16 @@ export default function WeeklyAgenda({
             </button>
             <div className="min-w-0 flex-1 text-center">
               <div className="flex items-center justify-center gap-1.5 flex-wrap">
-                <p className="text-sm font-black uppercase tracking-widest text-(--ep-strong)">{DAY_LABELS[sel]}</p>
+                <p className="text-sm font-semibold uppercase tracking-widest text-(--ep-strong)">{DAY_LABELS[sel]}</p>
                 {sel === nowCol && (
-                  <span className="text-[11px] font-black uppercase tracking-wider rounded-full px-1.5 py-0.5" style={{ color: "var(--ep-accent)", background: "rgba(var(--ep-accent-rgb),0.12)" }}>{t("Aujourd'hui")}</span>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider rounded-full px-1.5 py-0.5" style={{ color: "var(--ep-accent)", background: "rgba(var(--ep-accent-rgb),0.12)" }}>{t("Aujourd'hui")}</span>
                 )}
                 {reveilSel && (
                   <button
                     type="button"
                     onClick={() => editable && setForm({ initial: formOf(reveilSel.block as ScheduleBlock), editingId: reveilSel.block.id })}
                     title={t("Heure de réveil (alarme réelle)")}
-                    className="flex items-center gap-1 text-[11px] font-bold text-(--ep-violet) bg-(--ep-violet)/10 border border-(--ep-violet)/25 rounded-full px-1.5 py-0.5"
+                    className="flex items-center gap-1 text-[11px] font-semibold text-(--ep-violet) bg-(--ep-violet)/10 border border-(--ep-violet)/25 rounded-full px-1.5 py-0.5"
                   >
                     <AlarmClock size={10} /> {clockLabel(reveilSel.s)}
                   </button>
@@ -1575,9 +1575,9 @@ export default function WeeklyAgenda({
                 {selList.length === 0 ? (
                   <span className="text-(--ep-muted)">{t("Journée vide")}</span>
                 ) : selGaps.length === 0 ? (
-                  <span className="inline-flex items-center gap-1 font-bold" style={{ color: "var(--ep-ok)" }}><CircleCheck size={12} /> {t("Aucun trou")}</span>
+                  <span className="inline-flex items-center gap-1 font-semibold" style={{ color: "var(--ep-ok)" }}><CircleCheck size={12} /> {t("Aucun trou")}</span>
                 ) : (
-                  <span className="font-bold" style={{ color: "var(--ep-accent)" }}>{selGaps.length} {selGaps.length > 1 ? t("trous") : t("trou")} · {durationLabel(selGapMin)} {t("libres")}</span>
+                  <span className="font-semibold" style={{ color: "var(--ep-accent)" }}>{selGaps.length} {selGaps.length > 1 ? t("trous") : t("trou")} · {durationLabel(selGapMin)} {t("libres")}</span>
                 )}
                 {selSteps > 0 && <span className="text-(--ep-muted)"> · ~{formatSteps(selSteps)} {t("pas")}</span>}
               </p>
@@ -1605,14 +1605,14 @@ export default function WeeklyAgenda({
                     if (!tb) return notify(t("Pas de place libre pour ça ce jour-là."), undefined, "bad");
                     await createInColumn(sel, tb);
                   }}
-                  className="flex-shrink-0 inline-flex items-center gap-1 h-8 px-2.5 rounded-full text-[11px] font-bold whitespace-nowrap"
+                  className="flex-shrink-0 inline-flex items-center gap-1 h-8 px-2.5 rounded-full text-[11px] font-semibold whitespace-nowrap"
                   style={{ border: "1px dashed rgba(var(--ep-warn-rgb),0.6)", color: "var(--ep-strong)", background: "rgba(var(--ep-warn-rgb),0.08)" }}
                 >
                   <Plus size={12} /> {m.label}
                 </button>
               ))}
               {selGaps.length > 0 && actions.placeColumnBlocks && (
-                <button type="button" onClick={() => setBuilder({ scopeCol: sel })} className="flex-shrink-0 inline-flex items-center gap-1 h-8 px-2.5 rounded-full text-[11px] font-bold whitespace-nowrap" style={{ border: "1px solid rgba(var(--ep-accent-rgb),0.5)", color: "var(--ep-strong)", background: "rgba(var(--ep-accent-rgb),0.1)" }}>
+                <button type="button" onClick={() => setBuilder({ scopeCol: sel })} className="flex-shrink-0 inline-flex items-center gap-1 h-8 px-2.5 rounded-full text-[11px] font-semibold whitespace-nowrap" style={{ border: "1px solid rgba(var(--ep-accent-rgb),0.5)", color: "var(--ep-strong)", background: "rgba(var(--ep-accent-rgb),0.1)" }}>
                   <Wand2 size={12} /> {t("Combler les trous")}
                 </button>
               )}
@@ -1639,15 +1639,15 @@ export default function WeeklyAgenda({
       {placed.length > 0 && (
         <div className="flex items-center gap-2 overflow-x-auto pb-1" style={{ WebkitOverflowScrolling: "touch" }}>
           <div className="ep-card flex-shrink-0" style={{ padding: "8px 14px" }}>
-            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0 }}>{t("Planifié / sem.")}</p>
-            <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-strong)", margin: 0 }}>{durationLabel(stats.total)}</p>
+            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0 }}>{t("Planifié / sem.")}</p>
+            <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-strong)", margin: 0 }}>{durationLabel(stats.total)}</p>
           </div>
           {stats.steps > 0 && (
             <div className="ep-card flex-shrink-0 flex items-center gap-1.5" style={{ padding: "8px 14px" }}>
               <Footprints size={12} style={{ color: "var(--ep-ok)" }} />
               <div>
-                <p style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", margin: 0 }}>{t("Pas en trajets")}</p>
-                <p style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-strong)", margin: 0 }}>~{formatSteps(stats.steps)}</p>
+                <p style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", margin: 0 }}>{t("Pas en trajets")}</p>
+                <p style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-strong)", margin: 0 }}>~{formatSteps(stats.steps)}</p>
               </div>
             </div>
           )}
@@ -1658,8 +1658,8 @@ export default function WeeklyAgenda({
               <div key={key} className="ep-card flex-shrink-0 flex items-center gap-1.5" style={{ padding: "8px 14px" }}>
                 {Icon && <Icon size={12} style={{ color: preset!.color }} />}
                 <div>
-                  <p style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", margin: 0 }}>{t(preset?.label ?? "Autre")}</p>
-                  <p style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-strong)", margin: 0 }}>{durationLabel(mins)}</p>
+                  <p style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", margin: 0 }}>{t(preset?.label ?? "Autre")}</p>
+                  <p style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-strong)", margin: 0 }}>{durationLabel(mins)}</p>
                 </div>
               </div>
             );
@@ -1958,11 +1958,11 @@ export default function WeeklyAgenda({
       )}
 
       {toast && (
-        <div className="fixed left-0 right-0 z-[2147483002] flex justify-center px-4 pointer-events-none" style={{ bottom: "calc(84px + env(safe-area-inset-bottom, 0px))" }}>
+        <div className="fixed left-0 right-0 z-[2147483002] flex justify-center px-4 pointer-events-none" style={{ bottom: "calc(88px + env(safe-area-inset-bottom, 0px))" }}>
           <div role="status" className="pointer-events-auto flex items-center gap-3 rounded-xl px-4 py-2.5 shadow-xl max-w-sm w-full" style={{ background: "var(--ep-s3)", border: `1px solid ${toast.tone === "bad" ? "rgba(var(--ep-bad-rgb),0.5)" : "rgba(var(--ep-line-rgb),0.4)"}` }}>
-            <span className="text-xs font-bold flex-1 min-w-0 truncate" style={{ color: toast.tone === "bad" ? "var(--ep-bad)" : "var(--ep-strong)" }}>{t(toast.text)}</span>
+            <span className="text-xs font-semibold flex-1 min-w-0 truncate" style={{ color: toast.tone === "bad" ? "var(--ep-bad)" : "var(--ep-strong)" }}>{t(toast.text)}</span>
             {toast.undo && (
-              <button type="button" onClick={() => { toast.undo!(); setToast(null); }} className="text-[11px] font-black uppercase tracking-widest flex-shrink-0" style={{ color: "var(--ep-accent)" }}>
+              <button type="button" onClick={() => { toast.undo!(); setToast(null); }} className="text-[11px] font-semibold uppercase tracking-widest flex-shrink-0" style={{ color: "var(--ep-accent)" }}>
                 {t("Annuler")}
               </button>
             )}
@@ -2002,10 +2002,10 @@ function DayOptionsSheet({
       <div className="space-y-5 pb-2">
         {canBuild && (
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={onFill} className="flex items-center justify-center gap-1.5 h-11 rounded-xl text-[11px] font-black uppercase tracking-widest" style={{ background: "rgba(var(--ep-accent-rgb),0.15)", border: "1px solid rgba(var(--ep-accent-rgb),0.5)", color: "var(--ep-strong)" }}>
+            <button type="button" onClick={onFill} className="flex items-center justify-center gap-1.5 h-11 rounded-xl text-[11px] font-semibold uppercase tracking-widest" style={{ background: "rgba(var(--ep-accent-rgb),0.15)", border: "1px solid rgba(var(--ep-accent-rgb),0.5)", color: "var(--ep-strong)" }}>
               <Wand2 size={14} /> {t("Combler les trous")}
             </button>
-            <button type="button" onClick={onTemplates} className="flex items-center justify-center gap-1.5 h-11 rounded-xl border border-(--ep-line)/35 text-[11px] font-bold text-(--ep-ink)/80">
+            <button type="button" onClick={onTemplates} className="flex items-center justify-center gap-1.5 h-11 rounded-xl border border-(--ep-line)/35 text-[11px] font-semibold text-(--ep-ink)/80">
               <Layers size={14} /> {t("Journées types")}
             </button>
           </div>
@@ -2024,7 +2024,7 @@ function DayOptionsSheet({
                 setBusy(false);
                 if (e) setErr(e);
               }}
-              className="mt-2 w-full flex items-center justify-center gap-1.5 h-11 rounded-xl text-xs font-black uppercase tracking-widest disabled:opacity-40"
+              className="mt-2 w-full flex items-center justify-center gap-1.5 h-11 rounded-xl text-xs font-semibold uppercase tracking-widest disabled:opacity-40"
               style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }}
             >
               <Copy size={13} /> {busy ? "…" : `${t("Copier")} (${targets.length})`}
@@ -2043,7 +2043,7 @@ function DayOptionsSheet({
                 setBusy(false);
                 if (e) setErr(e);
               }}
-              className="mt-3 w-full flex items-center justify-center gap-1.5 h-11 rounded-xl text-xs font-bold uppercase tracking-widest"
+              className="mt-3 w-full flex items-center justify-center gap-1.5 h-11 rounded-xl text-xs font-semibold uppercase tracking-widest"
               style={{ border: "1px solid rgba(var(--ep-bad-rgb),0.4)", color: "var(--ep-bad)", background: confirm ? "rgba(var(--ep-bad-rgb),0.1)" : "transparent" }}
             >
               <Trash2 size={13} /> {confirm ? `${t("Confirmer : supprimer")} ${list.length} ${t("blocs")}` : t("Vider ce jour")}

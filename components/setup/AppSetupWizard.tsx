@@ -65,7 +65,7 @@ export default function AppSetupWizard({ role, initialAnswers, doneHref }: { rol
         <div style={{ width: `${((Math.min(index, questions.length - 1) + 1) / questions.length) * 100}%`, height: "100%", borderRadius: 99, background: "linear-gradient(90deg, var(--ep-line), var(--ep-accent))", transition: "width .3s ease" }} />
       </div>
 
-      <h2 style={{ fontSize: 20, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.25 }}>{t(q.title)}</h2>
+      <h2 style={{ fontSize: 20, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.25 }}>{t(q.title)}</h2>
       {q.subtitle && <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: "0 0 14px" }}>{t(q.subtitle)}</p>}
       <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "0 0 10px" }}>{q.multi ? t("Plusieurs choix possibles") : t("Un seul choix")}</p>
 
@@ -87,7 +87,7 @@ export default function AppSetupWizard({ role, initialAnswers, doneHref }: { rol
                 {on && <Check size={13} color="#fff" strokeWidth={3} />}
               </span>
               <span style={{ minWidth: 0 }}>
-                <span style={{ display: "block", fontSize: 14, fontWeight: 700, color: "var(--ep-ink)" }}>{t(o.label)}</span>
+                <span style={{ display: "block", fontSize: 14, fontWeight: 600, color: "var(--ep-ink)" }}>{t(o.label)}</span>
                 {o.hint && <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)", marginTop: 2 }}>{t(o.hint)}</span>}
               </span>
             </button>
@@ -99,7 +99,7 @@ export default function AppSetupWizard({ role, initialAnswers, doneHref }: { rol
 
       <div style={{ display: "flex", gap: 8, marginTop: 18 }}>
         {index > 0 && (
-          <button type="button" onClick={() => setIndex((i) => i - 1)} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "12px 14px", borderRadius: 12, border: "1px solid rgba(var(--ep-line-rgb),0.45)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.7)", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
+          <button type="button" onClick={() => setIndex((i) => i - 1)} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "12px 14px", borderRadius: 12, border: "1px solid rgba(var(--ep-line-rgb),0.45)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.7)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
             <ChevronLeft size={14} />{" "}{t("Retour")}
           </button>
         )}
@@ -107,7 +107,7 @@ export default function AppSetupWizard({ role, initialAnswers, doneHref }: { rol
           type="button"
           disabled={!canNext || pending}
           onClick={next}
-          style={{ flex: 1, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "12px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", cursor: "pointer", opacity: !canNext || pending ? 0.5 : 1 }}
+          style={{ flex: 1, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "12px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 600, letterSpacing: "0.04em", textTransform: "uppercase", cursor: "pointer", opacity: !canNext || pending ? 0.5 : 1 }}
         >
           {pending ? "..." : isLast ? t("Terminer") : t("Suivant")} {!pending && !isLast && <ChevronRight size={14} />}
         </button>

@@ -141,7 +141,7 @@ export default function WeeklyReviewReflection({
         <div className="flex items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2 min-w-0">
             <CheckCircle2 size={16} style={{ color: "var(--ep-ok)", flexShrink: 0 }} />
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ok)" }}>{t("Revue faite")}</p>
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-ok)" }}>{t("Revue faite")}</p>
             {moodInfo && (
               <span title={`Semaine ${moodInfo.label.toLowerCase()}`} style={{ fontSize: 16 }}>
                 <Glyph value={moodInfo.emoji} />

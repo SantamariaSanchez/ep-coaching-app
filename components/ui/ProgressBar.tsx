@@ -69,7 +69,7 @@ export default function ProgressBar({
             </span>
           )}
           {showPercent && (
-            <span className="text-xs font-black" style={{ color: COLOR_MAP[color] }}>
+            <span className="text-xs font-semibold" style={{ color: COLOR_MAP[color] }}>
               {Math.round(displayed)}%
             </span>
           )}

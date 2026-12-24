@@ -183,54 +183,20 @@ export default function DailyGateOverlay({
         // Au-dessus de la barre d'onglets mobile (72 px + zone de sécurité),
         // jamais par-dessus : elle bloquait les taps sur les onglets.
         zIndex: 35,
-        maxWidth: 420,
-        margin: "0 auto",
+        display: "flex",
+        justifyContent: "center",
       }}
-      className="bottom-[calc(92px+env(safe-area-inset-bottom))] md:bottom-4"
+      className="ep-nudge-wrap bottom-[calc(86px+env(safe-area-inset-bottom))] md:bottom-4"
       data-no-swipe
     >
       {/* Rappel compact sur une ligne, façon notification iOS : icône, texte,
           action, fermer. Assez discret pour ne pas masquer l'écran. */}
-      <div
-        ref={cardRef}
-        onTouchStart={onTouchStart}
-        onTouchMove={onTouchMove}
-        onTouchEnd={onTouchEnd}
-        style={{
-        touchAction: "none",
-        display: "flex", alignItems: "center", gap: 12, padding: "10px 8px 10px 12px",
-        background: "var(--ep-s3)", borderRadius: 22,
-        border: "1px solid rgba(var(--ep-ink-rgb),0.08)",
-        boxShadow: "0 12px 32px rgba(var(--ep-shade-rgb),0.45)",
-      }}>
-        <Pic name={meta.pic} size={42} />
-        <a href={href} onClick={dismiss} style={{ flex: 1, minWidth: 0, textDecoration: "none" }}>
-          <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-strong)", margin: 0, letterSpacing: "-0.01em" }}>{t(meta.title)}</p>
-          <p style={{ fontSize: 13.5, color: "var(--ep-muted)", margin: "1px 0 0", lineHeight: 1.35, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {t(subtitle)}
-          </p>
+      <div ref={cardRef} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} className="ep-glass ep-nudge">
+        <a href={href} onClick={dismiss}>
+          <Pic name={meta.pic} size={36} round />
+          <span>{initialActive === "meal" ? t(subtitle) : t(meta.title)}</span>
         </a>
-        <a
-          href={href}
-          onClick={dismiss}
-          style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", height: 40, padding: "0 16px", borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 14.5, fontWeight: 700, textDecoration: "none" }}
-        >
-          {t("Y aller")}
-        </a>
-        <button
-          type="button"
-          onClick={dismiss}
-          aria-label={t("Fermer")}
-          title={t("Fermer")}
-          style={{
-            flexShrink: 0, width: 36, height: 44,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            background: "none", border: "none",
-            color: "var(--ep-muted)", cursor: "pointer",
-          }}
-        >
-          <X size={16} />
-        </button>
+        <button type="button" onClick={dismiss} aria-label={t("Fermer")}><X size={17} aria-hidden /></button>
       </div>
     </div>
   );

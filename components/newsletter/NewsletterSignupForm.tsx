@@ -76,7 +76,7 @@ export default function NewsletterSignupForm({
         style={{
           margin: 0,
           fontSize: 13,
-          fontWeight: 700,
+          fontWeight: 600,
           color: "rgba(var(--ep-ink-rgb),0.7)",
           display: compact ? "none" : "flex",
           alignItems: "center",

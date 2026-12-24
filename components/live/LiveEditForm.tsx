@@ -64,7 +64,7 @@ export default function LiveEditForm({
   return (
     <div className="bg-(--ep-s2) border border-(--ep-line)/25 rounded-xl p-4 space-y-3 mt-3">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Modifier ce live")}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Modifier ce live")}</p>
         <button onClick={onClose} aria-label={t("Fermer")} className="text-(--ep-muted) hover:text-(--ep-strong) transition-colors">
           <X size={14} />
         </button>
@@ -106,7 +106,7 @@ export default function LiveEditForm({
         <button
           onClick={handleSubmit}
           disabled={submitting}
-          className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+          className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
         >
           {submitting ? <Loader2 size={13} className="animate-spin" /> : t("Enregistrer")}
         </button>

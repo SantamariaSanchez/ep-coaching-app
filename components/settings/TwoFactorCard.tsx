@@ -37,7 +37,7 @@ export default function TwoFactorCard({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mt-4">
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">
         {t("Double authentification")}
       </p>
 
@@ -56,7 +56,7 @@ export default function TwoFactorCard({
         </div>
 
         {enabled ? (
-          <span className="text-[11px] font-bold uppercase tracking-widest text-green-400 bg-green-500/10 border border-green-500/25 px-2.5 py-1 rounded-full flex-shrink-0">
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-green-400 bg-green-500/10 border border-green-500/25 px-2.5 py-1 rounded-full flex-shrink-0">
             {t("Active")}
           </span>
         ) : (
@@ -73,7 +73,7 @@ export default function TwoFactorCard({
           ) : (
             <button
               onClick={() => setOpen(true)}
-              className="flex items-center justify-center gap-2 w-full bg-(--ep-accent)/10 border border-(--ep-accent)/25 hover:bg-(--ep-accent)/20 rounded-lg py-3 text-(--ep-accent) font-bold text-xs uppercase tracking-widest transition-colors"
+              className="flex items-center justify-center gap-2 w-full bg-(--ep-accent)/10 border border-(--ep-accent)/25 hover:bg-(--ep-accent)/20 rounded-lg py-3 text-(--ep-accent) font-semibold text-xs uppercase tracking-widest transition-colors"
             >
               <ShieldCheck size={13} />{" "}{t("Activer")}
             </button>
@@ -85,7 +85,7 @@ export default function TwoFactorCard({
         <button
           onClick={disable}
           disabled={busy}
-          className="flex items-center justify-center gap-2 w-full mt-4 py-2.5 text-(--ep-muted) hover:text-red-400 font-bold text-[11px] uppercase tracking-widest transition-colors"
+          className="flex items-center justify-center gap-2 w-full mt-4 py-2.5 text-(--ep-muted) hover:text-red-400 font-semibold text-[11px] uppercase tracking-widest transition-colors"
         >
           <ShieldOff size={12} /> {busy ? t("Désactivation…") : t("Désactiver")}
         </button>

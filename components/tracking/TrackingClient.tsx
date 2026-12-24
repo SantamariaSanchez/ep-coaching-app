@@ -92,13 +92,13 @@ function NumberField({ label, value, onChange, step = 1, placeholder }: {
   }
   return (
     <div>
-      <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1.5">{label}</label>
+      <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1.5">{label}</label>
       <div className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => bump(-step)}
           aria-label={`Diminuer ${label.toLowerCase()}`}
-          className="w-8 h-8 flex-shrink-0 rounded-lg border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-strong) hover:border-(--ep-accent)/50 transition-colors text-sm font-bold"
+          className="w-8 h-8 flex-shrink-0 rounded-lg border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-strong) hover:border-(--ep-accent)/50 transition-colors text-sm font-semibold"
         >
           −
         </button>
@@ -115,7 +115,7 @@ function NumberField({ label, value, onChange, step = 1, placeholder }: {
           type="button"
           onClick={() => bump(step)}
           aria-label={`Augmenter ${label.toLowerCase()}`}
-          className="w-8 h-8 flex-shrink-0 rounded-lg border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-strong) hover:border-(--ep-accent)/50 transition-colors text-sm font-bold"
+          className="w-8 h-8 flex-shrink-0 rounded-lg border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-strong) hover:border-(--ep-accent)/50 transition-colors text-sm font-semibold"
         >
           +
         </button>
@@ -128,13 +128,13 @@ function StatTile({ label, value, delta, deltaUnit = "" }: { label: string; valu
   const showDelta = delta != null && Math.abs(delta) >= 0.1;
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-3.5">
-      <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 4px" }}>
+      <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 4px" }}>
         {label}
       </p>
       <div style={{ display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" }}>
-        <span style={{ fontSize: 17, fontWeight: 700, color: "var(--ep-ink)" }}>{value}</span>
+        <span style={{ fontSize: 17, fontWeight: 600, color: "var(--ep-ink)" }}>{value}</span>
         {showDelta && (
-          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)" }}>
+          <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)" }}>
             {delta! > 0 ? "↑" : "↓"} {Math.abs(delta!).toFixed(1)}{deltaUnit}
           </span>
         )}
@@ -162,7 +162,7 @@ function MetricChart({ title, icon: Icon, data, unit, color, referenceBand, base
     <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4">
       <div className="flex items-center gap-2 mb-3">
         <Icon size={14} style={{ color }} />
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{title}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{title}</p>
       </div>
       {hasData ? (
         <div style={{ height: 140 }}>
@@ -364,7 +364,7 @@ export default function TrackingClient({
             <button
               onClick={handleDisconnect}
               disabled={disconnecting}
-              className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-red-400 transition-colors flex-shrink-0"
+              className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-red-400 transition-colors flex-shrink-0"
             >
               <Unlink size={11} />
               {disconnecting ? "…" : t("Déconnecter")}
@@ -389,7 +389,7 @@ export default function TrackingClient({
           <span className="text-[11px] text-(--ep-muted) leading-relaxed flex-1">
             {t("Connecte ta bague")}{" "}<strong className="text-(--ep-ink)">{t("Oura Ring")}</strong>{" "}{t(": ouvre l'app Oura, connecte-toi, et valide l'accès. C'est tout, aucune donnée à recopier.")}
           </span>
-          <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) flex-shrink-0">
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) flex-shrink-0">
             {t("Connecter →")}
           </span>
         </a>
@@ -405,7 +405,7 @@ export default function TrackingClient({
       {!compact && <>
       {!readOnly && logBiometrics && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
             {t("Données du jour")}
           </p>
           <div className="grid grid-cols-2 gap-3 mb-4">
@@ -417,7 +417,7 @@ export default function TrackingClient({
           <button
             onClick={handleSave}
             disabled={saving}
-            className="w-full flex items-center justify-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+            className="w-full flex items-center justify-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
           >
             {saving ? t("Analyse…") : saved ? <><CheckCircle2 size={13} />{" "}{t("Enregistré")}</> : t("Enregistrer & analyser")}
           </button>
@@ -447,11 +447,11 @@ export default function TrackingClient({
             value={sleepDebt7 != null ? `${sleepDebt7 > 0 ? "+" : ""}${sleepDebt7}h` : "N/A"}
           />
           <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-3.5">
-            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 4px" }}>
+            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 4px" }}>
               {t("Nuits ≥ 7h")}
             </p>
             <div style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
-              <span style={{ fontSize: 17, fontWeight: 700, color: "var(--ep-ink)" }}>{sleepStreak}</span>
+              <span style={{ fontSize: 17, fontWeight: 600, color: "var(--ep-ink)" }}>{sleepStreak}</span>
               {sleepStreak > 0 && <Flame size={13} className="text-(--ep-accent)" />}
             </div>
           </div>
@@ -460,7 +460,7 @@ export default function TrackingClient({
 
       {visibleInsights.length > 0 && (
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
             {t("Suggestions d'ajustement")}
           </p>
           <div className="space-y-2">
@@ -472,7 +472,7 @@ export default function TrackingClient({
                   <div className="flex items-start gap-2.5">
                     <Icon size={15} className={`${s.color} flex-shrink-0 mt-0.5`} />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-(--ep-strong)">{insight.message}</p>
+                      <p className="text-xs font-semibold text-(--ep-strong)">{insight.message}</p>
                       <p className="text-xs text-(--ep-ink)/60 mt-1">{insight.suggestion}</p>
                       <p className="text-[11px] text-(--ep-muted) mt-1.5">{formatDay(insight.log_date)}</p>
                     </div>

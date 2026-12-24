@@ -42,7 +42,7 @@ export default function ClientProgramView({
         </div>
         <Link
           href={`/dashboard/coach/clients/${clientId}/program/edit`}
-          className="inline-flex items-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors flex-shrink-0 ml-auto"
+          className="inline-flex items-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors flex-shrink-0 ml-auto"
         >
           {program ? (
             <>
@@ -80,20 +80,20 @@ export default function ClientProgramView({
             const minutes = estimateMinutes(day.exercises);
             return (
               <section key={day.id} className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-3.5" aria-label={day.day_label}>
-                <h3 className="text-sm font-black uppercase tracking-wide text-(--ep-accent)">{day.day_label}</h3>
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-(--ep-accent)">{day.day_label}</h3>
                 <p className="mt-0.5 text-[11.5px] text-(--ep-ink)/60 tabular-nums">
                   {minutes != null ? `~${minutes} min · ` : ""}
                   {day.exercises.length} {day.exercises.length > 1 ? t("exos") : t("exo")}
                 </p>
                 {gym && (
-                  <p className="mt-1 flex items-center gap-1.5 text-[12px] font-bold text-(--ep-ink)/85">
+                  <p className="mt-1 flex items-center gap-1.5 text-[12px] font-semibold text-(--ep-ink)/85">
                     <MapPin size={12} className="text-(--ep-accent)" aria-hidden /> {gym.name}
                   </p>
                 )}
                 {accessories.length > 0 && (
                   <p className="mt-1 flex items-start gap-1.5 text-[12px] text-(--ep-ink)/80">
                     <Backpack size={12} className="mt-0.5 shrink-0 text-(--ep-muted)" aria-hidden />
-                    <span className="font-bold">{accessories.map((a) => t(a.accessory)).join(" · ")}</span>
+                    <span className="font-semibold">{accessories.map((a) => t(a.accessory)).join(" · ")}</span>
                   </p>
                 )}
                 {day.exercises.length === 0 ? (
@@ -102,9 +102,9 @@ export default function ClientProgramView({
                   <ul className="mt-2 divide-y divide-(--ep-line)/10">
                     {day.exercises.map((ex) => (
                       <li key={ex.id} className="flex items-baseline gap-2 py-1.5">
-                        <span className="min-w-0 flex-1 text-[12.5px] font-bold text-(--ep-strong) break-words">{ex.name}</span>
+                        <span className="min-w-0 flex-1 text-[12.5px] font-semibold text-(--ep-strong) break-words">{ex.name}</span>
                         <span className="shrink-0 text-[11.5px] tabular-nums text-(--ep-ink)/80">
-                          <span className="font-black">{ex.sets && ex.reps ? `${ex.sets} × ${ex.reps} ${unitShort(ex.reps_unit)}` : ex.sets ? `${ex.sets} ${t("séries")}` : ex.reps ?? ""}</span>
+                          <span className="font-semibold">{ex.sets && ex.reps ? `${ex.sets} × ${ex.reps} ${unitShort(ex.reps_unit)}` : ex.sets ? `${ex.sets} ${t("séries")}` : ex.reps ?? ""}</span>
                           {formatRest(ex.rest_seconds) && <span className="ml-1.5 text-(--ep-muted)">{formatRest(ex.rest_seconds)}</span>}
                         </span>
                       </li>

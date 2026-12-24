@@ -103,7 +103,7 @@ export default function GroceryHub({ needs, source, foods, plan = null, today }:
               role="tab"
               aria-selected={view === v}
               onClick={() => setView(v)}
-              className={`min-h-[40px] rounded-md text-[11px] font-bold transition-colors ${view === v ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-muted)"}`}
+              className={`min-h-[40px] rounded-md text-[11px] font-semibold transition-colors ${view === v ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-muted)"}`}
             >
               {label}
             </button>
@@ -119,7 +119,7 @@ export default function GroceryHub({ needs, source, foods, plan = null, today }:
 
       {view === "stock" && (
         <div className="space-y-3">
-          <button onClick={() => setAdding(true)} className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold">
+          <button onClick={() => setAdding(true)} className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-semibold">
             <Plus size={16} />{" "}{t("Ajouter des courses")}
           </button>
           {items && items.length === 0 && (
@@ -130,7 +130,7 @@ export default function GroceryHub({ needs, source, foods, plan = null, today }:
           )}
           {groupByCategory(items ?? []).map(([category, list]) => (
             <div key={category} className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-3">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{category}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">{category}</p>
               <ul className="space-y-1">
                 {list.map((item) => {
                   const st = statusOf(item, item.food_id ? dailyByFood.get(item.food_id) : undefined);
@@ -140,8 +140,8 @@ export default function GroceryHub({ needs, source, foods, plan = null, today }:
                         <span className="block text-sm text-(--ep-strong) truncate">{item.name}</span>
                         <span className="flex items-center gap-1.5 text-[11px] text-(--ep-muted)">
                           {formatQuantity(item.quantity, item.unit)}
-                          {st.status === "vide" && <span className="text-red-400 font-bold">{t("· Vide")}</span>}
-                          {st.status === "bas" && <span className="text-amber-400 font-bold">{t("· Bientôt vide")}</span>}
+                          {st.status === "vide" && <span className="text-red-400 font-semibold">{t("· Vide")}</span>}
+                          {st.status === "bas" && <span className="text-amber-400 font-semibold">{t("· Bientôt vide")}</span>}
                           {st.status === "ok" && st.daysLeft != null && <span>· ≈ {Math.max(1, Math.round(st.daysLeft))} j</span>}
                         </span>
                       </button>
@@ -250,7 +250,7 @@ function BuyListView({ suggestions, source, onBought, onAll, pending }: { sugges
           );
         })}
       </ul>
-      <button disabled={pending} onClick={onAll} className="w-full min-h-[44px] rounded-xl border border-(--ep-accent)/60 text-sm font-bold text-(--ep-strong)">
+      <button disabled={pending} onClick={onAll} className="w-full min-h-[44px] rounded-xl border border-(--ep-accent)/60 text-sm font-semibold text-(--ep-strong)">
         {t("J'ai tout acheté")}
       </button>
     </div>
@@ -263,7 +263,7 @@ function SheetFrame({ title, onClose, children }: { title: string; onClose: () =
     <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-(--ep-shade)/60" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={title} className="w-full sm:max-w-md max-h-[88vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-(--ep-s3) border border-(--ep-line)/40 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
-          <p className="text-base font-bold text-(--ep-strong)">{title}</p>
+          <p className="text-base font-semibold text-(--ep-strong)">{title}</p>
           <button aria-label={t("Fermer")} onClick={onClose} className="w-10 h-10 flex items-center justify-center text-(--ep-ink)/60"><X size={18} /></button>
         </div>
         {children}
@@ -321,7 +321,7 @@ function AddSheet({ foods, onClose, onAdd }: { foods: Food[]; onClose: () => voi
         <div className="space-y-3">
           <div className="grid grid-cols-3 gap-1 bg-(--ep-s2) rounded-lg p-1" role="radiogroup" aria-label={t("Unité")}>
             {(Object.keys(UNIT_LABELS) as PantryUnit[]).map((u) => (
-              <button key={u} role="radio" aria-checked={unit === u} onClick={() => setUnit(u)} className={`min-h-[40px] rounded-md text-xs font-bold ${unit === u ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-muted)"}`}>{UNIT_LABELS[u]}</button>
+              <button key={u} role="radio" aria-checked={unit === u} onClick={() => setUnit(u)} className={`min-h-[40px] rounded-md text-xs font-semibold ${unit === u ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-muted)"}`}>{UNIT_LABELS[u]}</button>
             ))}
           </div>
           <NumberField label={unit === "piece" ? t("Combien de pièces ?") : unit === "ml" ? t("Combien de ml ?") : t("Combien de grammes ?")} value={quantity} onChange={setQuantity} />
@@ -329,7 +329,7 @@ function AddSheet({ foods, onClose, onAdd }: { foods: Food[]; onClose: () => voi
           <NumberField label={t("Me prévenir sous (facultatif)")} value={threshold} onChange={setThreshold} hint={`En ${unit === "piece" ? "pièces" : unit}. Sinon, l'alerte se base sur ta consommation.`} />
           <button
             onClick={() => onAdd({ ...picked, unit, quantity: Number(quantity) || 0, gramsPerUnit: unit === "piece" ? Number(gpu) || 100 : null, lowThreshold: threshold === "" ? null : Number(threshold) })}
-            className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold"
+            className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-semibold"
           >
             {t("Mettre en stock")}
           </button>
@@ -351,10 +351,10 @@ function EditSheet({ item, onClose, onSave, onDelete }: { item: PantryItem; onCl
         <NumberField label={`Quantité en stock (${unit === "piece" ? "pièces" : unit})`} value={quantity} onChange={setQuantity} />
         {unit === "piece" && <NumberField label={t("Poids d'une pièce (g)")} value={gpu} onChange={setGpu} />}
         <NumberField label={t("Me prévenir sous (facultatif)")} value={threshold} onChange={setThreshold} />
-        <button onClick={() => onSave(Number(quantity) || 0, { unit, gramsPerUnit: unit === "piece" ? Number(gpu) || 100 : null, lowThreshold: threshold === "" ? null : Number(threshold) })} className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold">
+        <button onClick={() => onSave(Number(quantity) || 0, { unit, gramsPerUnit: unit === "piece" ? Number(gpu) || 100 : null, lowThreshold: threshold === "" ? null : Number(threshold) })} className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-semibold">
           {t("Enregistrer")}
         </button>
-        <button onClick={onDelete} className="w-full min-h-[44px] rounded-xl border border-red-500/40 text-red-300 text-sm font-bold flex items-center justify-center gap-2">
+        <button onClick={onDelete} className="w-full min-h-[44px] rounded-xl border border-red-500/40 text-red-300 text-sm font-semibold flex items-center justify-center gap-2">
           <Trash2 size={15} />{" "}{t("Retirer du stock")}
         </button>
       </div>
@@ -365,7 +365,7 @@ function EditSheet({ item, onClose, onSave, onDelete }: { item: PantryItem; onCl
 function NumberField({ label, value, onChange, hint }: { label: string; value: string; onChange: (v: string) => void; hint?: string }) {
   return (
     <label className="block">
-      <span className="text-xs font-bold text-(--ep-ink)/70">{label}</span>
+      <span className="text-xs font-semibold text-(--ep-ink)/70">{label}</span>
       <input type="number" inputMode="decimal" min={0} value={value} onChange={(e) => onChange(e.target.value)} className="mt-1 w-full h-11 rounded-xl bg-(--ep-s2) border border-(--ep-line)/40 px-3 text-sm text-(--ep-strong)" />
       {hint && <span className="block mt-1 text-[11px] text-(--ep-muted)">{hint}</span>}
     </label>

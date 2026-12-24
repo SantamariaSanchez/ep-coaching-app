@@ -179,14 +179,14 @@ function IntakeWaitingState({
         </div>
         {!isClientSubscribed ? (
           <>
-            <p className="text-sm font-black text-(--ep-strong) mb-1.5">{t("Coaching pas encore activé")}</p>
+            <p className="text-sm font-semibold text-(--ep-strong) mb-1.5">{t("Coaching pas encore activé")}</p>
             <p className="text-xs text-(--ep-muted) leading-relaxed max-w-xs">
               {t("Active le coaching payant de")}{" "}{clientFirstName}{" "}{t("depuis l'onglet Profil pour débloquer son questionnaire d'onboarding. Il remplira alors sa fiche lui-même, en autonomie.")}
             </p>
           </>
         ) : (
           <>
-            <p className="text-sm font-black text-(--ep-strong) mb-1.5">{t("En attente de")}{" "}{clientFirstName}</p>
+            <p className="text-sm font-semibold text-(--ep-strong) mb-1.5">{t("En attente de")}{" "}{clientFirstName}</p>
             <p className="text-xs text-(--ep-muted) leading-relaxed max-w-xs mb-4">
               {t("Questionnaire pas encore rempli : la fiche se complète toute seule ensuite.")}
             </p>
@@ -522,10 +522,10 @@ export default function ClientProfileTabs({
             }`}
           >
             <Icon size={17} strokeWidth={activeTab === key ? 2.2 : 1.7} />
-            <span className="text-[11px] font-bold uppercase tracking-wider leading-tight">{label}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider leading-tight">{label}</span>
             {badge && (
               <span
-                className={`absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[11px] font-black ${
+                className={`absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[11px] font-semibold ${
                   badge.hasWarning ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-amber-500/90 text-black"
                 }`}
               >
@@ -542,8 +542,8 @@ export default function ClientProfileTabs({
             aria-expanded={moreOpen}
             className="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border border-dashed border-(--ep-line)/35 text-(--ep-muted) hover:text-(--ep-ink)/80 transition-colors"
           >
-            <span className="text-[15px] font-black leading-none">{moreOpen ? "−" : `+${secondary.length}`}</span>
-            <span className="text-[11px] font-bold uppercase tracking-wider leading-tight">{moreOpen ? t("Moins") : t("Plus")}</span>
+            <span className="text-[15px] font-semibold leading-none">{moreOpen ? "−" : `+${secondary.length}`}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider leading-tight">{moreOpen ? t("Moins") : t("Plus")}</span>
           </button>
         )}
       </div>
@@ -612,17 +612,17 @@ export default function ClientProfileTabs({
                 )}
                 <div className="flex flex-wrap gap-1.5">
                   {intake.diet_type && (
-                    <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-ink)/60">
+                    <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-ink)/60">
                       {DIET_LABELS[intake.diet_type]}
                     </span>
                   )}
                   {intake.allergens.map((a) => (
-                    <span key={a} className="text-[11px] font-bold px-2 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400">
+                    <span key={a} className="text-[11px] font-semibold px-2 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400">
                       <Glyph value="⚠" /> {ALLERGEN_LABELS[a]}
                     </span>
                   ))}
                   {intake.injuries && (
-                    <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-red-500/10 border border-red-500/25 text-red-400">
+                    <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-500/10 border border-red-500/25 text-red-400">
                       <Glyph value="⚠" /> {t("Blessure/douleur déclarée")}
                     </span>
                   )}
@@ -630,7 +630,7 @@ export default function ClientProfileTabs({
                 <button
                   type="button"
                   onClick={() => setActiveTab("intake")}
-                  className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+                  className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
                 >
                   {t("Voir la fiche complète →")}
                 </button>
@@ -646,7 +646,7 @@ export default function ClientProfileTabs({
               <button
                 type="button"
                 onClick={() => setActiveTab("intake")}
-                className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+                className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
               >
                 {t("Voir le statut →")}
               </button>
@@ -703,7 +703,7 @@ export default function ClientProfileTabs({
 
           <Card title={t("Points & rang")}>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-bold text-(--ep-strong)">
+              <span className="text-sm font-semibold text-(--ep-strong)">
                 {rank.label}
               </span>
               <span className="text-xs text-(--ep-muted)">{points}{" "}{t("pts")}</span>
@@ -855,7 +855,7 @@ export default function ClientProfileTabs({
             <p className="text-xs text-(--ep-muted) uppercase tracking-widest font-semibold">{t("Road Map client")}</p>
             <Link
               href={`/dashboard/coach/clients/${client.id}/roadmap`}
-              className="inline-flex items-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
             >
               <ExternalLink size={12} />
               {roadmapData ? t("Modifier") : t("Configurer")}

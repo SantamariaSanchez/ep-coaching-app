@@ -36,7 +36,7 @@ export default async function CoachPendingPage() {
           <Gift size={18} />
         </span>
         <div style={{ minWidth: 0 }}>
-          <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-strong)", margin: 0 }}>
+          <p style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-strong)", margin: 0 }}>
             {t("Pas prêt à payer ?")}
           </p>
           <p style={{ fontSize: 12.5, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.6)", margin: "3px 0 0" }}>

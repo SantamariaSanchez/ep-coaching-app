@@ -165,7 +165,7 @@ export default function PermissionsCard({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">{tr("Autorisations")}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">{tr("Autorisations")}</p>
       <PushDeliveryAlert />
 
       <div className="pb-4 mb-4 border-b border-(--ep-line)/10">
@@ -180,14 +180,14 @@ export default function PermissionsCard({
             </div>
           </div>
           {push ? (
-            <span className="text-[11px] font-bold uppercase tracking-widest text-green-400 bg-green-500/10 border border-green-500/25 px-2.5 py-1 rounded-full flex-shrink-0">
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-green-400 bg-green-500/10 border border-green-500/25 px-2.5 py-1 rounded-full flex-shrink-0">
               {tr("Activées")}
             </span>
           ) : (
             <button
               onClick={enablePush}
               disabled={pushLoading}
-              className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg transition-colors flex-shrink-0"
+              className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest px-3 py-2 rounded-lg transition-colors flex-shrink-0"
             >
               <Bell size={12} /> {pushLoading ? tr("Activation…") : tr("Activer")}
             </button>
@@ -239,7 +239,7 @@ export default function PermissionsCard({
           <button
             onClick={handleTestPush}
             disabled={testPushState === "sending"}
-            className="flex items-center gap-1.5 mt-3 text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1.5 mt-3 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 transition-colors"
           >
             <Send size={11} />
             {testPushState === "sending" && tr("Envoi…")}
@@ -256,7 +256,7 @@ export default function PermissionsCard({
           <button
             onClick={handleLockedTest}
             disabled={lockedTest === "…"}
-            className="flex items-center gap-1.5 mt-2 text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 transition-colors text-left"
+            className="flex items-center gap-1.5 mt-2 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 transition-colors text-left"
           >
             <Moon size={11} />
             {lockedTest === null && tr("Tester appli fermée (notif dans 2 min)")}
@@ -269,7 +269,7 @@ export default function PermissionsCard({
           <div className="mt-2">
             <button
               onClick={() => setShowAndroidHelp((v) => !v)}
-              className="flex items-center gap-1.5 text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
+              className="flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
             >
               <AlertTriangle size={11} />
               {tr("Les notifs arrivent seulement quand j'ouvre l'appli")}
@@ -303,7 +303,7 @@ export default function PermissionsCard({
           <button
             onClick={enablePush}
             disabled={pushLoading}
-            className="flex items-center gap-1.5 mt-2 text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1.5 mt-2 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 transition-colors"
           >
             <Bell size={11} />
             {pushLoading ? tr("Réactivation…") : tr("Le test n'arrive pas ? Réactiver les notifications")}

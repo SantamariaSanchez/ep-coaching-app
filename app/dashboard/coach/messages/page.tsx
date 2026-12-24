@@ -135,7 +135,7 @@ export default async function CoachMessagesPage() {
               borderRadius: 20,
               padding: "3px 10px",
               fontSize: 12,
-              fontWeight: 700,
+              fontWeight: 600,
             }}>
               {totalUnread}
             </span>
@@ -158,7 +158,7 @@ export default async function CoachMessagesPage() {
           className="ep-card"
           style={{ padding: "12px 16px", marginBottom: 14, borderColor: "rgba(var(--ep-accent-rgb),0.4)" }}
         >
-          <p style={{ fontSize: 12, color: "var(--ep-ink)", margin: 0, fontWeight: 700 }}>
+          <p style={{ fontSize: 12, color: "var(--ep-ink)", margin: 0, fontWeight: 600 }}>
             {t("Impossible de charger les derniers messages.")}
           </p>
           <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "2px 0 0" }}>
@@ -169,7 +169,7 @@ export default async function CoachMessagesPage() {
 
       {clients.length === 0 ? (
         <div className="ep-card" style={{ padding: "40px 20px", textAlign: "center" }}>
-          <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-muted)", margin: "0 0 4px" }}>
+          <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-muted)", margin: "0 0 4px" }}>
             {t("Aucun membre pour l'instant")}
           </p>
           <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>

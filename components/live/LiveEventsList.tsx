@@ -180,7 +180,7 @@ export default function LiveEventsList({
 
       {others.length > 0 && (
         <>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
             {t("Passés / annulés")}
           </p>
           <div className="space-y-2 opacity-60">

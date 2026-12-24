@@ -103,7 +103,7 @@ export default async function LessonPage({
       {currentUiSection && (
         <div className="animate-fade-in" style={{ marginBottom: 10 }}>
           <p style={{
-            fontSize: 11, fontWeight: 700, letterSpacing: "0.14em",
+            fontSize: 11, fontWeight: 600, letterSpacing: "0.14em",
             textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.55)",
             margin: 0,
           }}>
@@ -156,11 +156,11 @@ export default async function LessonPage({
           >
             <ChevronLeft size={15} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
             <div style={{ minWidth: 0 }}>
-              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>
+              <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>
                 {t("Précédent")}
               </p>
               <p style={{
-                fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.65)", margin: 0,
+                fontSize: 11, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.65)", margin: 0,
                 overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
               }}>
                 {prevLesson.title}
@@ -188,11 +188,11 @@ export default async function LessonPage({
             }}
           >
             <div style={{ minWidth: 0 }}>
-              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>
+              <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>
                 {t("Suivant")}
               </p>
               <p style={{
-                fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.65)", margin: 0,
+                fontSize: 11, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.65)", margin: 0,
                 overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
               }}>
                 {nextLesson.title}
@@ -217,10 +217,10 @@ export default async function LessonPage({
             }}
           >
             <div>
-              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ok-rgb),0.5)", margin: "0 0 2px" }}>
+              <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-ok-rgb),0.5)", margin: "0 0 2px" }}>
                 {t("Formation terminée")}
               </p>
-              <p style={{ fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ok-rgb),0.8)", margin: 0 }}>
+              <p style={{ fontSize: 11, fontWeight: 600, color: "rgba(var(--ep-ok-rgb),0.8)", margin: 0 }}>
                 {t("Voir le résumé")}
               </p>
             </div>
@@ -245,10 +245,10 @@ export default async function LessonPage({
             }}
           >
             <div style={{ minWidth: 0 }}>
-              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>
+              <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>
                 {currentIndex >= 0 ? t("Dernière vidéo") : t("Programme")}
               </p>
-              <p style={{ fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.65)", margin: 0 }}>
+              <p style={{ fontSize: 11, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.65)", margin: 0 }}>
                 {t("Retour au programme")}{toFinish > 0 ? ` (${toFinish} à terminer)` : ""}
               </p>
             </div>
@@ -261,10 +261,10 @@ export default async function LessonPage({
       {currentUiModule && currentUiModule.lessons.length > 1 && (
         <div className="ep-card animate-fade-up" style={{ overflow: "hidden" }}>
           <div style={{ padding: "12px 16px", borderBottom: "1px solid rgba(var(--ep-accent-rgb),0.08)" }}>
-            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.4)", margin: "0 0 1px" }}>
+            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.4)", margin: "0 0 1px" }}>
               {currentUiSection?.title}
             </p>
-            <p style={{ fontSize: 11, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.6)", margin: 0 }}>
+            <p style={{ fontSize: 11, fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.6)", margin: 0 }}>
               {currentUiModule.title}
             </p>
           </div>

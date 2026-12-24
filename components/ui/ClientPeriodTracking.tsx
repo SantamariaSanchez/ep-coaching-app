@@ -8,7 +8,7 @@ import { PERIOD_SYMPTOMS } from "@/lib/period-input";
 
 const inputClass =
   "w-full bg-(--ep-s2) border border-(--ep-line)/30 focus:border-(--ep-accent)/60 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder-(--ep-ink)/20 outline-none transition-colors";
-const labelClass = "block text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5";
+const labelClass = "block text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5";
 
 const FLOW_LABELS: Record<string, string> = { leger: "Léger", moyen: "Moyen", abondant: "Abondant" };
 const SYMPTOM_OPTIONS = PERIOD_SYMPTOMS;
@@ -16,8 +16,8 @@ const SYMPTOM_OPTIONS = PERIOD_SYMPTOMS;
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-xl px-3 py-2.5 text-center">
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{label}</p>
-      <p className="text-sm font-black text-(--ep-strong) mt-0.5">{value}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{label}</p>
+      <p className="text-sm font-semibold text-(--ep-strong) mt-0.5">{value}</p>
     </div>
   );
 }
@@ -146,7 +146,7 @@ export default function ClientPeriodTracking({
       {!showForm ? (
         <button
           onClick={() => setShowForm(true)}
-          className="w-full flex items-center justify-center gap-1.5 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/55 rounded-xl px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
+          className="w-full flex items-center justify-center gap-1.5 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/55 rounded-xl px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
         >
           <Plus size={13} />{" "}{t("Logger un cycle")}
         </button>
@@ -169,7 +169,7 @@ export default function ClientPeriodTracking({
                 <button
                   key={key}
                   onClick={() => setFlow(flow === key ? "" : key)}
-                  className={`flex-1 text-xs font-bold uppercase tracking-widest px-2 py-2 rounded-lg border transition-colors ${
+                  className={`flex-1 text-xs font-semibold uppercase tracking-widest px-2 py-2 rounded-lg border transition-colors ${
                     flow === key ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
                   }`}
                 >
@@ -185,7 +185,7 @@ export default function ClientPeriodTracking({
                 <button
                   key={s}
                   onClick={() => toggleSymptom(s)}
-                  className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition-colors ${
+                  className={`px-2.5 py-1.5 rounded-full text-[11px] font-semibold border transition-colors ${
                     symptoms.has(s) ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)" : "border-(--ep-line)/25 text-(--ep-muted)"
                   }`}
                 >
@@ -200,13 +200,13 @@ export default function ClientPeriodTracking({
           </div>
           {error && <p className="text-xs text-red-400">{t(error)}</p>}
           <div className="flex gap-2">
-            <button onClick={() => setShowForm(false)} className="flex-1 text-xs font-bold uppercase tracking-widest text-(--ep-muted) border border-(--ep-line)/25 rounded-lg py-2.5">
+            <button onClick={() => setShowForm(false)} className="flex-1 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) border border-(--ep-line)/25 rounded-lg py-2.5">
               {t("Annuler")}
             </button>
             <button
               onClick={handleAdd}
               disabled={saving}
-              className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest rounded-lg py-2.5 transition-colors"
+              className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest rounded-lg py-2.5 transition-colors"
             >
               {t("Enregistrer")}
             </button>
@@ -220,7 +220,7 @@ export default function ClientPeriodTracking({
             <div className="flex items-start gap-2.5">
               <Droplet size={13} className="text-(--ep-accent) mt-0.5 flex-shrink-0" />
               <div>
-                <p className="text-xs font-bold text-(--ep-strong)">
+                <p className="text-xs font-semibold text-(--ep-strong)">
                   {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(log.start_date))}
                   {log.end_date && ` → ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(log.end_date))}`}
                 </p>

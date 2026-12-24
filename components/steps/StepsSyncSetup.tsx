@@ -42,7 +42,7 @@ function CopyField({ label, value, secret = false }: { label: string; value: str
   }
   return (
     <div>
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">{label}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">{label}</p>
       <div className="flex items-stretch gap-2">
         <code className={`flex-1 min-w-0 rounded-lg bg-(--ep-s2) border border-(--ep-line)/30 px-3 py-2.5 text-[12px] text-(--ep-strong) break-all select-all ${secret ? "font-mono" : ""}`}>{value}</code>
         <button onClick={copy} aria-label={`${t("Copier")} ${label}`} className="w-11 min-h-[44px] flex-shrink-0 rounded-lg border border-(--ep-line)/30 flex items-center justify-center text-(--ep-ink)/70">
@@ -58,12 +58,12 @@ function Step({ n, title, children, done = false }: { n: number; title: string; 
     <li className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-2xl p-4">
       <div className="flex items-center gap-3 mb-3">
         <span
-          className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0"
+          className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0"
           style={{ background: done ? "rgba(var(--ep-ok-rgb),0.15)" : "rgba(var(--ep-accent-rgb),0.15)", color: done ? "var(--ep-ok)" : "var(--ep-accent-hi2)" }}
         >
           {done ? <Check size={16} /> : n}
         </span>
-        <p className="text-base font-black text-(--ep-strong)">{title}</p>
+        <p className="text-base font-semibold text-(--ep-strong)">{title}</p>
       </div>
       <div className="space-y-3 text-sm text-(--ep-ink)/75 leading-relaxed">{children}</div>
     </li>
@@ -155,7 +155,7 @@ export default function StepsSyncSetup({
         <button
           onClick={create}
           disabled={pending || !status.available}
-          className={`w-full min-h-[44px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 ${hasKey ? "border border-(--ep-line)/40 text-(--ep-ink)/75" : "bg-(--ep-accent) text-(--ep-on-accent)"}`}
+          className={`w-full min-h-[44px] rounded-xl text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-50 ${hasKey ? "border border-(--ep-line)/40 text-(--ep-ink)/75" : "bg-(--ep-accent) text-(--ep-on-accent)"}`}
         >
           <KeyRound size={15} /> {hasKey ? t("Créer une nouvelle clé") : t("Créer ma clé")}
         </button>
@@ -174,7 +174,7 @@ export default function StepsSyncSetup({
           {received ? <Check size={18} /> : <RefreshCw size={18} />}
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold text-(--ep-strong)">{received ? t("Synchro active") : hasOura ? t("Oura connectée") : t("Pas encore de synchro")}</p>
+          <p className="text-sm font-semibold text-(--ep-strong)">{received ? t("Synchro active") : hasOura ? t("Oura connectée") : t("Pas encore de synchro")}</p>
           <p className="text-xs text-(--ep-muted)">
             {received ? `${t("Dernière réception")} ${ago(status.lastUsedAt)}` : hasKey ? t("Clé créée, en attente d'un premier envoi.") : t("Suis les 3 étapes ci-dessous.")}
           </p>
@@ -198,7 +198,7 @@ export default function StepsSyncSetup({
             role="tab"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={`min-h-[44px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${tab === k ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-muted)"}`}
+            className={`min-h-[44px] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${tab === k ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-muted)"}`}
           >
             <Icon size={14} /> {label}
           </button>
@@ -215,7 +215,7 @@ export default function StepsSyncSetup({
             {shortcutUrl ? (
               <>
                 <p>{t("Ouvre le lien sur ton iPhone, touche « Ajouter le raccourci », puis colle ta clé quand il te la demande.")}</p>
-                <a href={shortcutUrl} target="_blank" rel="noopener noreferrer" className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold flex items-center justify-center gap-2">
+                <a href={shortcutUrl} target="_blank" rel="noopener noreferrer" className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-semibold flex items-center justify-center gap-2">
                   <ExternalLink size={15} /> {t("Ajouter le raccourci « Mes pas EP »")}
                 </a>
                 <p className="text-xs text-(--ep-muted)">{t("La première fois, autorise l'accès à Santé (nombre de pas) quand l'iPhone le demande.")}</p>
@@ -224,11 +224,11 @@ export default function StepsSyncSetup({
               <p>{t("Le raccourci prêt à installer arrive très vite. En attendant, tu peux le créer toi-même en 2 minutes :")}</p>
             )}
             <details className="group rounded-xl border border-(--ep-line)/25">
-              <summary className="list-none cursor-pointer flex items-center gap-2 px-3 min-h-[44px] text-xs font-bold text-(--ep-ink)/70">
+              <summary className="list-none cursor-pointer flex items-center gap-2 px-3 min-h-[44px] text-xs font-semibold text-(--ep-ink)/70">
                 <span className="flex-1">{shortcutUrl ? t("Ou le créer à la main") : t("Créer le raccourci à la main")}</span>
                 <ChevronDown size={15} className="transition-transform group-open:rotate-180" />
               </summary>
-              <ol className="px-3 pb-3 space-y-2.5 text-[13px] list-decimal list-inside marker:font-bold marker:text-(--ep-accent-hi2)">
+              <ol className="px-3 pb-3 space-y-2.5 text-[13px] list-decimal list-inside marker:font-semibold marker:text-(--ep-accent-hi2)">
                 <li>{t("App Raccourcis, touche +, nomme-le « Mes pas EP ».")}</li>
                 <li>
                   {t("Ajoute l'action « Rechercher des échantillons de santé » :")} <b>{t("Type")}</b> {t("est")} <b>{t("Nombre de pas")}</b>, <b>{t("Date de début")}</b> {t("est")} <b>{t("aujourd'hui")}</b>, <b>{t("Grouper par")}</b> <b>{t("Jour")}</b>. {t("Le groupement évite de compter deux fois l'iPhone et la montre.")}
@@ -251,13 +251,13 @@ export default function StepsSyncSetup({
             <p>{t("Dans Raccourcis, onglet Automatisation, touche + puis :")}</p>
             <ul className="space-y-2 text-[13px]">
               <li className="flex gap-2">
-                <span className="text-(--ep-accent-hi2) font-black">•</span>
+                <span className="text-(--ep-accent-hi2) font-semibold">•</span>
                 <span>
                   <b>{t("Heure de la journée")}</b> : {t("par exemple 13 h, 19 h et 22 h 30, « Exécuter immédiatement », raccourci « Mes pas EP ». Crée une automatisation par heure.")}
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-(--ep-accent-hi2) font-black">•</span>
+                <span className="text-(--ep-accent-hi2) font-semibold">•</span>
                 <span>
                   <b>{t("App")}</b> : {t("EP Coaching « Est ouverte », « Exécuter immédiatement ». Ton chiffre se met à jour à chaque fois que tu ouvres l'appli.")}
                 </span>
@@ -292,7 +292,7 @@ export default function StepsSyncSetup({
 
       {tab === "oura" && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-2xl p-4 space-y-3 text-sm text-(--ep-ink)/75 leading-relaxed">
-          <p className="flex items-center gap-2 text-base font-black text-(--ep-strong)">
+          <p className="flex items-center gap-2 text-base font-semibold text-(--ep-strong)">
             <Watch size={16} className="text-(--ep-accent-hi2)" /> {hasOura ? t("Ta Oura est connectée") : t("Connecte ta Oura Ring")}
           </p>
           <p>
@@ -301,7 +301,7 @@ export default function StepsSyncSetup({
               : t("Connecté : pas, sommeil et récupération arrivent chaque matin.")}
           </p>
           {!hasOura && (
-            <Link href={ouraHref} className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold flex items-center justify-center">
+            <Link href={ouraHref} className="w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-semibold flex items-center justify-center">
               {t("Connecter Oura")}
             </Link>
           )}
@@ -312,22 +312,22 @@ export default function StepsSyncSetup({
         <div className="pt-2">
           {confirmRevoke ? (
             <div className="flex gap-2">
-              <button onClick={revoke} disabled={pending} className="flex-1 min-h-[44px] rounded-xl border border-(--ep-bad)/40 text-(--ep-bad) text-sm font-bold disabled:opacity-50">
+              <button onClick={revoke} disabled={pending} className="flex-1 min-h-[44px] rounded-xl border border-(--ep-bad)/40 text-(--ep-bad) text-sm font-semibold disabled:opacity-50">
                 {t("Oui, supprimer ma clé")}
               </button>
-              <button onClick={() => setConfirmRevoke(false)} className="flex-1 min-h-[44px] rounded-xl border border-(--ep-line)/30 text-sm font-bold text-(--ep-ink)/70">
+              <button onClick={() => setConfirmRevoke(false)} className="flex-1 min-h-[44px] rounded-xl border border-(--ep-line)/30 text-sm font-semibold text-(--ep-ink)/70">
                 {t("Annuler")}
               </button>
             </div>
           ) : (
-            <button onClick={() => setConfirmRevoke(true)} className="w-full min-h-[44px] rounded-xl text-xs font-bold text-(--ep-muted) flex items-center justify-center gap-2">
+            <button onClick={() => setConfirmRevoke(true)} className="w-full min-h-[44px] rounded-xl text-xs font-semibold text-(--ep-muted) flex items-center justify-center gap-2">
               <Trash2 size={13} /> {t("Supprimer ma clé (arrête la synchro)")}
             </button>
           )}
         </div>
       )}
 
-      <Link href={backHref} className="block text-center min-h-[44px] leading-[44px] text-sm font-bold text-(--ep-accent-hi2)">
+      <Link href={backHref} className="block text-center min-h-[44px] leading-[44px] text-sm font-semibold text-(--ep-accent-hi2)">
         {t("Retour à mes pas")}
       </Link>
     </div>

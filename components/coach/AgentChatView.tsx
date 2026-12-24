@@ -36,7 +36,7 @@ function TaskRow({
   return (
     <div className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg p-3">
       <div className="flex items-start justify-between gap-2 mb-1.5">
-        <p className={`text-[12.5px] font-bold ${task.status === "fait" ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>
+        <p className={`text-[12.5px] font-semibold ${task.status === "fait" ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>
           {task.title}
         </p>
         <button onClick={onDelete} aria-label={tr("Supprimer la tâche")} className="flex-shrink-0 text-(--ep-muted) hover:text-red-400 transition-colors">
@@ -54,7 +54,7 @@ function TaskRow({
             <button
               key={s}
               onClick={() => onChangeStatus(s)}
-              className="flex-1 text-[11px] font-bold uppercase tracking-wider px-1.5 py-1 rounded-md border transition-colors"
+              className="flex-1 text-[11px] font-semibold uppercase tracking-wider px-1.5 py-1 rounded-md border transition-colors"
               style={
                 active
                   ? { background: `${withAlpha(m.color, "1f")}`, borderColor: `${withAlpha(m.color, "70")}`, color: m.color }
@@ -170,7 +170,7 @@ export default function AgentChatView({
     <div>
       {/* ── Fiche agent ── */}
       <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4 mb-5">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent)/70 mb-1">{agent.roleTitle}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)/70 mb-1">{agent.roleTitle}</p>
         <p className="text-[13px] text-(--ep-ink)/60 leading-relaxed mb-3">{agent.mission}</p>
         <div className="flex flex-wrap gap-1.5">
           {agent.skills.slice(0, 3).map((s) => (
@@ -184,13 +184,13 @@ export default function AgentChatView({
       {/* ── Tâches ── */}
       <div className="mb-5">
         <div className="flex items-center justify-between mb-2.5">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {tr("Tâches assignées")}{" "}{tasks.length > 0 && `(${tasks.length})`}
           </p>
           <button
             onClick={() => setShowTaskForm((v) => !v)}
             aria-expanded={showTaskForm}
-            className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-(--ep-accent)"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-(--ep-accent)"
           >
             <Plus size={12} />{" "}{tr("Assigner")}
           </button>
@@ -239,11 +239,11 @@ export default function AgentChatView({
       {/* ── Discussion ── */}
       <div>
         <div className="flex items-center justify-between mb-2.5">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{tr("Discussion")}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{tr("Discussion")}</p>
           {messages.length > 0 && (
             <button
               onClick={handleClear}
-              className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-(--ep-muted) hover:text-red-400 transition-colors"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted) hover:text-red-400 transition-colors"
             >
               <Trash2 size={11} />{" "}{tr("Effacer")}
             </button>

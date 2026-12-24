@@ -25,7 +25,7 @@ const inputStyle: React.CSSProperties = {
 const labelStyle: React.CSSProperties = {
   display: "block",
   fontSize: 11,
-  fontWeight: 700,
+  fontWeight: 600,
   letterSpacing: "0.18em",
   textTransform: "uppercase",
   color: "rgba(var(--ep-accent-rgb),0.8)",
@@ -90,7 +90,7 @@ export default function CoachSignupFlow() {
         padding: "14px 16px", borderRadius: 10,
         background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.2)",
       }}>
-        <p style={{ fontSize: 13, color: "var(--ep-ink)", margin: 0, fontWeight: 700 }}>
+        <p style={{ fontSize: 13, color: "var(--ep-ink)", margin: 0, fontWeight: 600 }}>
           {t("Utilise EP Coaching pour suivre tes propres clients")}
         </p>
         <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "6px 0 0", lineHeight: 1.5 }}>
@@ -112,8 +112,8 @@ export default function CoachSignupFlow() {
             }}
           >
             <span style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline" }}>
-              <span style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)" }}>{t(COACH_TESTER_PLAN.label)}</span>
-              <span style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ok)" }}>{t(COACH_TESTER_PLAN.priceLabel)}</span>
+              <span style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-ink)" }}>{t(COACH_TESTER_PLAN.label)}</span>
+              <span style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-ok)" }}>{t(COACH_TESTER_PLAN.priceLabel)}</span>
             </span>
             <span style={{ display: "block", marginTop: 3, fontSize: 12, lineHeight: 1.45, color: "var(--ep-muted)" }}>{t(COACH_TESTER_PLAN.sublabel)}</span>
           </button>
@@ -166,11 +166,11 @@ export default function CoachSignupFlow() {
         />
         <span style={{ fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5 }}>
           {t("J'accepte les")}{" "}
-          <Link href="/legal/cgu" target="_blank" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>
+          <Link href="/legal/cgu" target="_blank" style={{ color: "var(--ep-accent)", fontWeight: 600 }}>
             {t("CGU")}
           </Link>{" "}
           {t("et les")}{" "}
-          <Link href="/legal/cgv" target="_blank" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>
+          <Link href="/legal/cgv" target="_blank" style={{ color: "var(--ep-accent)", fontWeight: 600 }}>
             {t("CGV")}
           </Link>{" "}
           {t("d'EP Coaching, y compris la facturation dès la souscription selon la formule choisie. Je recevrai aussi la newsletter EP Coaching (désinscription en un clic à tout moment).")}

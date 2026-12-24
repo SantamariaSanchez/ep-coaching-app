@@ -340,7 +340,7 @@ export default function RoadmapTemplateEditor({
         {state.phases.length === 0 && (
           <button
             onClick={applyScaffold}
-            className="mt-4 inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+            className="mt-4 inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
           >
             <Wand2 size={13} />
             {tr("Générer une phase de départ sur toute la durée")}
@@ -357,7 +357,7 @@ export default function RoadmapTemplateEditor({
           </p>
           <button
             onClick={addPhase}
-            className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
           >
             <Plus size={12} />{" "}{tr("Ajouter une phase")}
           </button>
@@ -384,7 +384,7 @@ export default function RoadmapTemplateEditor({
                       className="flex items-center gap-2 flex-1 min-w-0 text-left"
                     >
                       <span className="text-sm flex-shrink-0">{colors.icon}</span>
-                      <span className="text-[11px] font-bold uppercase tracking-widest flex-shrink-0" style={{ color: colors.solid }}>
+                      <span className="text-[11px] font-semibold uppercase tracking-widest flex-shrink-0" style={{ color: colors.solid }}>
                         {tr("Phase")}{" "}{i + 1}
                       </span>
                       {!open && (
@@ -407,7 +407,7 @@ export default function RoadmapTemplateEditor({
                     <>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
                         <div className="col-span-2 sm:col-span-1">
-                          <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1">
+                          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">
                             {tr("Type")}
                           </label>
                           <Select aria-label={tr("Type")}
@@ -428,7 +428,7 @@ export default function RoadmapTemplateEditor({
                           </Select>
                         </div>
                         <div className="col-span-2 sm:col-span-1">
-                          <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1">
+                          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">
                             {tr("Label")}
                           </label>
                           <input aria-label={tr("Label")}
@@ -439,7 +439,7 @@ export default function RoadmapTemplateEditor({
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1">
+                          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">
                             {tr("Semaine de début")}
                           </label>
                           <input aria-label={tr("Semaine de début")}
@@ -451,7 +451,7 @@ export default function RoadmapTemplateEditor({
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1">
+                          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">
                             {tr("Semaine de fin")}
                           </label>
                           <input aria-label={tr("Semaine de fin")}
@@ -489,7 +489,7 @@ export default function RoadmapTemplateEditor({
           </p>
           <button
             onClick={addMilestone}
-            className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
           >
             <Plus size={12} />{" "}{tr("Ajouter un jalon")}
           </button>
@@ -514,7 +514,7 @@ export default function RoadmapTemplateEditor({
                       className="flex items-center gap-2 flex-1 min-w-0 text-left"
                     >
                       <Target size={12} className="flex-shrink-0" style={{ color: OBJECTIVE_TERM_COLORS[m.term] ?? "var(--ep-muted)" }} />
-                      <span className="text-[12px] font-bold text-(--ep-strong) truncate">
+                      <span className="text-[12px] font-semibold text-(--ep-strong) truncate">
                         {m.label || typeConfig?.label || tr("Jalon")}
                       </span>
                       {!open && (
@@ -538,7 +538,7 @@ export default function RoadmapTemplateEditor({
                       <button
                         key={t.value}
                         onClick={() => updateMilestone(m.localId, { term: t.value })}
-                        className="flex-1 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest border transition-colors"
+                        className="flex-1 py-1.5 rounded-lg text-[11px] font-semibold uppercase tracking-widest border transition-colors"
                         style={{
                           borderColor: m.term === t.value ? OBJECTIVE_TERM_COLORS[t.value] : "rgba(var(--ep-line-rgb),0.2)",
                           background: m.term === t.value ? `${withAlpha(OBJECTIVE_TERM_COLORS[t.value], "18")}` : "transparent",
@@ -552,7 +552,7 @@ export default function RoadmapTemplateEditor({
 
                   <div className="grid grid-cols-2 gap-3 mb-3">
                     <div>
-                      <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1">
+                      <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">
                         {tr("Type")}
                       </label>
                       <Select aria-label={tr("Type")}
@@ -569,7 +569,7 @@ export default function RoadmapTemplateEditor({
                       </Select>
                     </div>
                     <div>
-                      <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1">
+                      <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">
                         {tr("Semaine cible")}
                       </label>
                       <input aria-label={tr("Semaine cible")}
@@ -581,7 +581,7 @@ export default function RoadmapTemplateEditor({
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1">
+                      <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">
                         {tr("Label")}
                       </label>
                       <input aria-label={tr("Label")}
@@ -593,7 +593,7 @@ export default function RoadmapTemplateEditor({
                     </div>
                     {typeConfig?.unit && (
                       <div>
-                        <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-1">
+                        <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1">
                           {tr("Valeur cible (")}{typeConfig.unit})
                         </label>
                         <div className="flex gap-1.5">
@@ -641,14 +641,14 @@ export default function RoadmapTemplateEditor({
       <div className="flex items-center justify-end gap-3 pt-2 border-t border-(--ep-line)/15">
         <button
           onClick={() => router.back()}
-          className="text-xs font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 px-4 py-2.5 transition-colors"
+          className="text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 px-4 py-2.5 transition-colors"
         >
           {tr("Annuler")}
         </button>
         <button
           onClick={handleSave}
           disabled={saving || saved}
-          className={`inline-flex items-center gap-2 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-6 py-2.5 rounded-lg transition-colors ${
+          className={`inline-flex items-center gap-2 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-6 py-2.5 rounded-lg transition-colors ${
             saved ? "bg-green-800/60 border border-green-600/30" : "bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60"
           }`}
         >

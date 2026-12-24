@@ -16,7 +16,7 @@ function LightChip({ light, label }: { light: TrafficLight; label: string }) {
   const m = LIGHT_META[light];
   return (
     <span
-      className="text-[11px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full flex-shrink-0"
+      className="text-[11px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full flex-shrink-0"
       style={{ color: m.color, background: m.bg, border: `1px solid ${m.border}` }}
     >
       {label}
@@ -61,10 +61,10 @@ export default async function CoachPrioritairesPage() {
             <section className="mb-10">
               <div className="flex items-center gap-2 mb-4">
                 <AlertTriangle size={13} className="text-red-400" />
-                <h2 className="text-xs font-black uppercase tracking-widest text-red-400">
+                <h2 className="text-xs font-semibold uppercase tracking-widest text-red-400">
                   {t("Signal explicite")}
                 </h2>
-                <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/25">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/25">
                   {flagged.length}
                 </span>
               </div>
@@ -76,7 +76,7 @@ export default async function CoachPrioritairesPage() {
                     className="block bg-(--ep-s1) border border-(--ep-line)/20 hover:border-red-500/30 rounded-xl px-4 py-3.5 transition-colors"
                   >
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <p className="text-sm font-black text-(--ep-strong) flex-1 min-w-0 truncate">{c.clientName ?? t("Client")}</p>
+                      <p className="text-sm font-semibold text-(--ep-strong) flex-1 min-w-0 truncate">{c.clientName ?? t("Client")}</p>
                       <LightChip light={c.light} label={t(TRAFFIC_LIGHT_LABEL[c.light])} />
                       <ChevronRight size={14} className="text-(--ep-muted) flex-shrink-0" />
                     </div>
@@ -103,10 +103,10 @@ export default async function CoachPrioritairesPage() {
             <section>
               <div className="flex items-center gap-2 mb-4">
                 <Clock3 size={13} className="text-(--ep-muted)" />
-                <h2 className="text-xs font-black uppercase tracking-widest text-(--ep-muted)">
+                <h2 className="text-xs font-semibold uppercase tracking-widest text-(--ep-muted)">
                   {t("Silencieux, sans signal")}
                 </h2>
-                <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-(--ep-ink)/10 text-(--ep-muted) border border-(--ep-ink)/15">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-(--ep-ink)/10 text-(--ep-muted) border border-(--ep-ink)/15">
                   {quiet.length}
                 </span>
               </div>
@@ -120,7 +120,7 @@ export default async function CoachPrioritairesPage() {
                     href={`/dashboard/coach/clients/${c.clientId}`}
                     className="flex items-center justify-between gap-2 bg-(--ep-s1) border border-(--ep-line)/15 hover:border-(--ep-line)/30 rounded-xl px-4 py-3 transition-colors"
                   >
-                    <p className="text-xs font-bold text-(--ep-strong)">{c.clientName ?? t("Client")}</p>
+                    <p className="text-xs font-semibold text-(--ep-strong)">{c.clientName ?? t("Client")}</p>
                     <span className="text-[11px] text-(--ep-muted) flex-shrink-0">
                       {c.lastContactDays == null ? t("Jamais eu d'appel") : `Depuis ${c.lastContactDays} jours`}
                     </span>
@@ -134,7 +134,7 @@ export default async function CoachPrioritairesPage() {
             <section className="mt-10">
               <div className="flex items-center gap-2 mb-4">
                 <CheckCircle2 size={13} style={{ color: "var(--ep-ok)" }} />
-                <h2 className="text-xs font-black uppercase tracking-widest text-(--ep-ink)/60">
+                <h2 className="text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/60">
                   {t("Sur la bonne voie")}
                 </h2>
                 <LightChip light="vert" label={String(onTrack.length)} />
@@ -147,7 +147,7 @@ export default async function CoachPrioritairesPage() {
                   <Link
                     key={c.clientId}
                     href={`/dashboard/coach/clients/${c.clientId}`}
-                    className="bg-(--ep-s1) border border-(--ep-line)/15 hover:border-(--ep-line)/30 rounded-xl px-3 py-2 text-xs font-bold text-(--ep-strong) transition-colors"
+                    className="bg-(--ep-s1) border border-(--ep-line)/15 hover:border-(--ep-line)/30 rounded-xl px-3 py-2 text-xs font-semibold text-(--ep-strong) transition-colors"
                   >
                     {c.clientName ?? t("Client")}
                   </Link>

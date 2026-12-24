@@ -58,7 +58,7 @@ export default async function CoachClientNotesPage({
         />
         <Link
           href={`/dashboard/coach/clients/${id}/notes/templates`}
-          className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 border border-(--ep-line)/30 hover:border-(--ep-line)/60 px-3 py-2 rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 border border-(--ep-line)/30 hover:border-(--ep-line)/60 px-3 py-2 rounded-lg transition-colors"
         >
           <FileText size={12} />
           {t("Templates messages")}
@@ -69,7 +69,7 @@ export default async function CoachClientNotesPage({
         <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Notes coach")}
         </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight">
+        <h1 className="text-3xl font-semibold uppercase tracking-tight">
           {client.full_name}
         </h1>
         <p className="mt-1 text-xs text-(--ep-muted)">

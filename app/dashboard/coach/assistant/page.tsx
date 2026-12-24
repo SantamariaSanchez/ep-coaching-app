@@ -32,7 +32,7 @@ export default async function CoachAssistantPage() {
         <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Mon espace")}
         </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight flex items-center gap-3">
+        <h1 className="text-3xl font-semibold uppercase tracking-tight flex items-center gap-3">
           <Bot size={26} className="text-(--ep-accent)" strokeWidth={1.8} />
           {t("Mon assistant")}
         </h1>
@@ -53,7 +53,7 @@ export default async function CoachAssistantPage() {
         </div>
       </div>
 
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
         {t("À vérifier")}
       </p>
       <AssistantTaskList initialTasks={tasks} />

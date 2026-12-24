@@ -39,7 +39,7 @@ export default async function AgentChatPage({
         <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Agent IA")}
         </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{agent.name}</h1>
+        <h1 className="text-3xl font-semibold uppercase tracking-tight">{agent.name}</h1>
       </div>
 
       {/* Axe 10 (VISION.md) : action réellement autonome, pas juste du

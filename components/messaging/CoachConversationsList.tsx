@@ -28,7 +28,7 @@ const chipStyle = (active: boolean): React.CSSProperties => ({
   padding: "6px 13px",
   borderRadius: 999,
   fontSize: 11,
-  fontWeight: 700,
+  fontWeight: 600,
   letterSpacing: "0.04em",
   textTransform: "uppercase",
   cursor: "pointer",
@@ -123,7 +123,7 @@ export default function CoachConversationsList({ rows }: { rows: ConversationRow
 
       {visible.length === 0 ? (
         <div className="ep-card" style={{ padding: "36px 20px", textAlign: "center" }}>
-          <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-muted)", margin: "0 0 4px" }}>
+          <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-muted)", margin: "0 0 4px" }}>
             {t("Aucune conversation ne correspond")}
           </p>
           <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
@@ -160,7 +160,7 @@ export default function CoachConversationsList({ rows }: { rows: ConversationRow
                   alignItems: "center",
                   justifyContent: "center",
                   fontSize: 13,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   color: "var(--ep-on-accent)",
                   flexShrink: 0,
                   position: "relative",
@@ -175,7 +175,7 @@ export default function CoachConversationsList({ rows }: { rows: ConversationRow
                       borderRadius: "50%",
                       width: 16, height: 16,
                       display: "flex", alignItems: "center", justifyContent: "center",
-                      fontSize: 11, fontWeight: 700, color: "var(--ep-on-accent)",
+                      fontSize: 11, fontWeight: 600, color: "var(--ep-on-accent)",
                     }}>
                       {row.unread > 9 ? "9+" : row.unread}
                     </span>
@@ -184,7 +184,7 @@ export default function CoachConversationsList({ rows }: { rows: ConversationRow
 
                 {/* Info */}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+                  <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "var(--ep-ink)", display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
                     {/* Nom tronqué plutôt que de pousser le badge hors de la
                         carte sur un écran de 390px. */}
                     <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>

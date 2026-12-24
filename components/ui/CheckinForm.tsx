@@ -141,7 +141,7 @@ export default function CheckinForm({
     return (
       <div className="ep-tile" style={{ alignItems: "center", textAlign: "center", padding: "48px 24px" }} role="status">
         <span className="ep-tile-icon animate-badge-pop" data-ok="true" style={{ width: 64, height: 64 }}><Check size={30} strokeWidth={3} aria-hidden /></span>
-        <p style={{ margin: "18px 0 0", fontSize: 24, fontWeight: 700, letterSpacing: "-0.03em", color: "var(--ep-strong)" }}>{t("Check-in envoyé")}</p>
+        <p style={{ margin: "18px 0 0", fontSize: 24, fontWeight: 600, letterSpacing: "-0.03em", color: "var(--ep-strong)" }}>{t("Check-in envoyé")}</p>
         <p style={{ margin: "6px 0 0", fontSize: 15, color: "var(--ep-muted)" }}>{t("Ton coach te répond ici.")}</p>
       </div>
     );

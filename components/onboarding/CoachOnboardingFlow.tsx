@@ -164,7 +164,7 @@ export default function CoachOnboardingFlow({
             onClick={back}
             style={{
               display: "flex", alignItems: "center", gap: 4,
-              fontSize: 11.5, fontWeight: 700, color: "var(--ep-muted)",
+              fontSize: 11.5, fontWeight: 600, color: "var(--ep-muted)",
               background: "none", border: "none", cursor: "pointer",
             }}
           >
@@ -177,7 +177,7 @@ export default function CoachOnboardingFlow({
           <button
             type="button"
             onClick={() => setStepIndex(STEPS.length - 1)}
-            style={{ fontSize: 11.5, fontWeight: 700, color: "var(--ep-muted)", background: "none", border: "none", cursor: "pointer", padding: "10px 6px", marginLeft: "auto", marginRight: 10 }}
+            style={{ fontSize: 11.5, fontWeight: 600, color: "var(--ep-muted)", background: "none", border: "none", cursor: "pointer", padding: "10px 6px", marginLeft: "auto", marginRight: 10 }}
           >
             {t("Passer, inviter mon premier client")}
           </button>

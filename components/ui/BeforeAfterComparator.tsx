@@ -29,15 +29,15 @@ function DeltaRow({ label, oldVal, newVal }: { label: string; oldVal: number | n
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto auto", alignItems: "center", gap: 10, padding: "7px 0", borderBottom: "1px solid rgba(var(--ep-line-rgb),0.08)" }}>
       <span style={{ fontSize: 11.5, color: "var(--ep-muted)", fontWeight: 600 }}>{label}</span>
-      <span style={{ fontSize: 12.5, color: "var(--ep-muted)", fontWeight: 700, minWidth: 44, textAlign: "right" }}>
+      <span style={{ fontSize: 12.5, color: "var(--ep-muted)", fontWeight: 600, minWidth: 44, textAlign: "right" }}>
         {oldVal != null ? `${oldVal}` : "···"}
       </span>
-      <span style={{ fontSize: 12.5, color: "var(--ep-ink)", fontWeight: 700, minWidth: 44, textAlign: "right" }}>
+      <span style={{ fontSize: 12.5, color: "var(--ep-ink)", fontWeight: 600, minWidth: 44, textAlign: "right" }}>
         {newVal != null ? `${newVal}` : "···"}
       </span>
       <span
         style={{
-          display: "flex", alignItems: "center", gap: 2, fontSize: 11, fontWeight: 700, minWidth: 48, justifyContent: "flex-end",
+          display: "flex", alignItems: "center", gap: 2, fontSize: 11, fontWeight: 600, minWidth: 48, justifyContent: "flex-end",
           color: delta == null ? "var(--ep-muted)" : delta < 0 ? "var(--ep-ok)" : delta > 0 ? "var(--ep-orange)" : "var(--ep-muted)",
         }}
       >
@@ -77,7 +77,7 @@ export default function BeforeAfterComparator({
   return (
     <div className="ep-card" style={{ padding: "18px 20px", marginBottom: 20 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 14, flexWrap: "wrap", gap: 6 }}>
-        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.5)", margin: 0 }}>
+        <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.5)", margin: 0 }}>
           Avant / Après
         </p>
         <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: "var(--ep-muted)", fontWeight: 600 }}>
@@ -95,9 +95,9 @@ export default function BeforeAfterComparator({
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto auto", gap: "0 10px", marginBottom: 4 }}>
         <span />
-        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)", textAlign: "right" }}>Avant</span>
-        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)", textAlign: "right" }}>Après</span>
-        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)", textAlign: "right" }}>Écart</span>
+        <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)", textAlign: "right" }}>Avant</span>
+        <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)", textAlign: "right" }}>Après</span>
+        <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)", textAlign: "right" }}>Écart</span>
       </div>
       {FIELDS.map(({ key, label }) => (
         <DeltaRow key={key} label={label} oldVal={oldest[key] as number | null} newVal={newest[key] as number | null} />

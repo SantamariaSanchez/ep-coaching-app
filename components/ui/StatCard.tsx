@@ -81,7 +81,7 @@ export function StatCard({
       {/* Value */}
       <p style={{
         fontSize: 38,
-        fontWeight: 700,
+        fontWeight: 600,
         letterSpacing: "-0.05em",
         color: isAlert ? "var(--ep-accent)" : "var(--ep-ink)",
         margin: 0,

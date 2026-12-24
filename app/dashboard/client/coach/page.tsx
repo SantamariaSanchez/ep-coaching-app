@@ -49,14 +49,14 @@ export default async function ClientMonCoachPage() {
             <img src={avatarSrc} alt={coach.full_name ?? t("Coach")} className="w-16 h-16 rounded-2xl object-cover flex-shrink-0" />
           ) : (
             <div
-              className="w-16 h-16 rounded-2xl flex-shrink-0 flex items-center justify-center text-xl font-black text-(--ep-on-accent)"
+              className="w-16 h-16 rounded-2xl flex-shrink-0 flex items-center justify-center text-xl font-semibold text-(--ep-on-accent)"
               style={{ background: "var(--ep-accent)" }}
             >
               {initials}
             </div>
           )}
           <div className="min-w-0">
-            <p className="text-lg font-black text-(--ep-strong) truncate">{coach.full_name ?? t("Ton coach")}</p>
+            <p className="text-lg font-semibold text-(--ep-strong) truncate">{coach.full_name ?? t("Ton coach")}</p>
             {coach.instagram_handle && (
               <p className="text-xs text-(--ep-muted) flex items-center gap-1 mt-0.5">
                 <AtSign size={11} /> {coach.instagram_handle}
@@ -71,7 +71,7 @@ export default async function ClientMonCoachPage() {
 
         <Link
           href="/dashboard/client/messages"
-          className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-xs font-black uppercase tracking-widest text-(--ep-strong) no-underline"
+          className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-xs font-semibold uppercase tracking-widest text-(--ep-strong) no-underline"
           style={{ background: "rgba(var(--ep-accent-rgb),0.15)", border: "1px solid rgba(var(--ep-accent-rgb),0.35)" }}
         >
           <MessageCircle size={14} />{" "}{t("Envoyer un message")}
@@ -97,7 +97,7 @@ export default async function ClientMonCoachPage() {
         className="flex items-center gap-3 bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl px-4 py-3.5 no-underline"
       >
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold text-(--ep-strong)">{t("Mot du coach")}</p>
+          <p className="text-sm font-semibold text-(--ep-strong)">{t("Mot du coach")}</p>
           <p className="text-[11px] text-(--ep-muted)">{t("Les dernières publications de ton coach")}</p>
         </div>
         <ChevronRight size={15} className="text-(--ep-muted) flex-shrink-0" strokeWidth={1.8} />

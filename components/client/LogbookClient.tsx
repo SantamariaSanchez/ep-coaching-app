@@ -119,7 +119,7 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
   if (asking) {
     return (
       <div className="border border-dashed border-(--ep-line)/30 rounded-xl px-4 py-3.5">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
           {t("Quelle séance veux-tu faire ?")}
         </p>
         <div className="flex gap-2">
@@ -134,7 +134,7 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
           <button
             onClick={handleStart}
             disabled={loading}
-            className="px-4 rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-sm font-bold transition-colors"
+            className="px-4 rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-sm font-semibold transition-colors"
           >
             {loading ? "…" : t("Démarrer")}
           </button>
@@ -268,7 +268,7 @@ function ImportLogbookButton() {
             {result.programCreated && (
               <>
                 {" "}{t("Ton programme a été reconstruit à partir de ton historique.")}{" "}
-                <Link href="/dashboard/client/program" className="underline font-bold">
+                <Link href="/dashboard/client/program" className="underline font-semibold">
                   {t("va le voir")}
                 </Link>.
               </>
@@ -325,7 +325,7 @@ export default function LogbookClient({
 
   return (
     <div className="px-4 pt-5 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <h1 className="ep-title-xl" style={{ marginBottom: 20 }}>{t("Logbook")}</h1>
+      <h1 className="sr-only">{t("Logbook")}</h1>
 
       {/* ── Séance en cours ── */}
       {activeSession && (
@@ -418,7 +418,7 @@ export default function LogbookClient({
                 </p>
                 <Link
                   href={`${sessionBasePath}?historique=tout`}
-                  className="inline-block mt-1.5 text-[11px] font-bold uppercase tracking-widest text-red-300 hover:text-red-200 transition-colors"
+                  className="inline-block mt-1.5 text-[11px] font-semibold uppercase tracking-widest text-red-300 hover:text-red-200 transition-colors"
                 >
                   {t("Réessayer")}
                 </Link>
@@ -442,7 +442,7 @@ export default function LogbookClient({
               )}
               <Link
                 href={sessionBasePath}
-                className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/65 transition-colors py-2"
+                className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/65 transition-colors py-2"
               >
                 {t("Revenir aux dernières séances")}
               </Link>

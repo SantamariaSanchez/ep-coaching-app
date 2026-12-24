@@ -94,7 +94,7 @@ export default function EngagementPanel({
           <CalendarClock size={16} className="text-(--ep-accent)" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold text-(--ep-strong)">{t("Engagement")}</p>
+          <p className="text-sm font-semibold text-(--ep-strong)">{t("Engagement")}</p>
           {engagement && progress ? (
             <p className="text-[11px] text-(--ep-muted) mt-0.5">
               {progress.status === "ended"
@@ -153,7 +153,7 @@ export default function EngagementPanel({
         <button
           onClick={save}
           disabled={isPending}
-          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-3.5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
+          className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest px-3.5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
         >
           {isPending ? "..." : t("Enregistrer l'engagement")}
         </button>
@@ -162,7 +162,7 @@ export default function EngagementPanel({
       {error && <p className="text-[11px] text-(--ep-accent) mt-2">{t(error)}</p>}
 
       <details className="mt-3.5 pt-3.5 border-t border-(--ep-line)/15">
-        <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Plan de phases conseillé")}</summary>
+        <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Plan de phases conseillé")}</summary>
         <ul className="mt-2 space-y-1">
           {plan.map((b) => (
             <li key={`${b.kind}-${b.startWeek}`} className="text-[11px] text-(--ep-ink)/60">
@@ -174,7 +174,7 @@ export default function EngagementPanel({
 
       {engagement && (
         <div className="mt-3.5 pt-3.5 border-t border-(--ep-line)/15">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Message de renouvellement (modèle à relire)")}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Message de renouvellement (modèle à relire)")}</p>
           <textarea
             readOnly
             value={message}
@@ -182,11 +182,11 @@ export default function EngagementPanel({
             className="w-full bg-(--ep-shade)/30 border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-strong) leading-relaxed"
           />
           <div className="mt-2 flex items-center gap-2">
-            <button onClick={copy} className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-2)">
+            <button onClick={copy} className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-2)">
               <Copy size={12} />
               {copied ? t("Copié") : t("Copier le message")}
             </button>
-            <Link href={`/dashboard/coach/messages/${clientId}`} className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/80">
+            <Link href={`/dashboard/coach/messages/${clientId}`} className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/80">
               <MessageSquare size={12} />
               {t("Ouvrir la conversation")}
             </Link>

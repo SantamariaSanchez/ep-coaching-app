@@ -49,7 +49,7 @@ export default async function CoachProfilePage() {
         <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Ma fiche")}
         </p>
-        <h2 className="text-xl font-black uppercase tracking-tight mb-4">{t("Mes infos personnelles")}</h2>
+        <h2 className="text-xl font-semibold uppercase tracking-tight mb-4">{t("Mes infos personnelles")}</h2>
         <ClientIntakeForm clientId={user.id} existingIntake={intake} saveClientIntake={saveClientIntake} isSelf />
       </div>
 
@@ -59,7 +59,7 @@ export default async function CoachProfilePage() {
           display: "flex", alignItems: "center", gap: 10, marginTop: 24,
           padding: "14px 16px", borderRadius: 12,
           background: "rgba(var(--ep-ink-rgb),0.03)", border: "1px solid rgba(var(--ep-ink-rgb),0.08)",
-          textDecoration: "none", color: "var(--ep-ink)", fontSize: 13, fontWeight: 700,
+          textDecoration: "none", color: "var(--ep-ink)", fontSize: 13, fontWeight: 600,
         }}
       >
         <Settings size={16} style={{ color: "var(--ep-accent)" }} />

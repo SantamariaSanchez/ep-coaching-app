@@ -53,7 +53,7 @@ export default function CoachAdjustmentsPanel({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4">
-      <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-3">
+      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) mb-3">
         <Compass size={11} /> {t("Ajustements suggérés")}
       </p>
       {done.length > 0 && (
@@ -72,7 +72,7 @@ export default function CoachAdjustmentsPanel({
                     type="button"
                     disabled={pending}
                     onClick={() => apply(s)}
-                    className="px-2.5 py-1 rounded-lg bg-(--ep-accent) text-(--ep-on-accent) text-[11px] font-bold disabled:opacity-50"
+                    className="px-2.5 py-1 rounded-lg bg-(--ep-accent) text-(--ep-on-accent) text-[11px] font-semibold disabled:opacity-50"
                   >
                     {t(s.action.label)}
                   </button>

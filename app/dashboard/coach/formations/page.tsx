@@ -65,7 +65,7 @@ export default async function CoachFormationsPage() {
             border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
           }}
         >
-          <p style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 3px" }}>
+          <p style={{ fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 3px" }}>
             {totalReadyNotPublished}{" "}{t("vidéo")}{totalReadyNotPublished !== 1 ? "s" : ""}{" "}{t("prête")}{totalReadyNotPublished !== 1 ? "s" : ""}{" "}{t("mais pas encore publiée")}{totalReadyNotPublished !== 1 ? "s" : ""}
           </p>
           <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: 0, lineHeight: 1.5 }}>
@@ -104,12 +104,12 @@ export default async function CoachFormationsPage() {
 
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 2 }}>
-                <h3 style={{ fontSize: 15, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--ep-ink)", margin: 0, overflowWrap: "anywhere" }}>
+                <h3 style={{ fontSize: 15, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--ep-ink)", margin: 0, overflowWrap: "anywhere" }}>
                   {formation.title}
                 </h3>
                 {formation.is_published
                   ? <Eye size={12} style={{ color: "var(--ep-ok)" }} aria-label={t("Publiée")} />
-                  : <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
+                  : <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
                       <EyeOff size={12} style={{ color: "var(--ep-muted)" }} />{" "}{t("Brouillon")}
                     </span>
                 }

@@ -212,7 +212,7 @@ export default function NotesApp({ initialNotes, connect, canScript = false, emb
 
   return (
     <div className={embedded ? "pt-2 pb-16" : "page-transition mx-auto max-w-[720px] px-4 pt-6 pb-32"}>
-      {!embedded && <h1 className="m-0 mb-4 text-[28px] font-extrabold tracking-tight text-(--ep-ink)">{t("Notes")}</h1>}
+      {!embedded && <h1 className="m-0 mb-4 text-[28px] font-semibold tracking-tight text-(--ep-ink)">{t("Notes")}</h1>}
 
       <div className="rounded-[18px] p-2 bg-(--ep-s2)" style={{ border: "1px solid rgba(var(--ep-ink-rgb),0.1)" }}>
         <textarea
@@ -236,7 +236,7 @@ export default function NotesApp({ initialNotes, connect, canScript = false, emb
             {listening ? <Square size={16} fill="currentColor" aria-hidden /> : <Mic size={18} aria-hidden />} {listening ? t("Arrêter") : t("Dicter")}
           </button>
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void addPhoto(f); e.target.value = ""; }} />
-          <button type="button" disabled={!draft.trim()} onClick={() => void save()} data-haptic className="ml-auto min-h-11 px-4 rounded-xl text-[14px] font-extrabold bg-(--ep-accent) text-(--ep-on-accent) disabled:bg-(--ep-ink)/8 disabled:text-(--ep-ink)/35">
+          <button type="button" disabled={!draft.trim()} onClick={() => void save()} data-haptic className="ml-auto min-h-11 px-4 rounded-xl text-[14px] font-semibold bg-(--ep-accent) text-(--ep-on-accent) disabled:bg-(--ep-ink)/8 disabled:text-(--ep-ink)/35">
             {t("Enregistrer")}
           </button>
         </div>
@@ -282,7 +282,7 @@ export default function NotesApp({ initialNotes, connect, canScript = false, emb
 
       {groups.map((g) => (
         <section key={g.label} className="mt-5">
-          <h2 className="m-0 mb-1.5 px-1 text-[14px] font-bold text-(--ep-muted)">{t(g.label)}</h2>
+          <h2 className="m-0 mb-1.5 px-1 text-[14px] font-semibold text-(--ep-muted)">{t(g.label)}</h2>
           <ul className="m-0 p-0 list-none rounded-[18px] overflow-hidden bg-(--ep-s1)" style={{ border: "1px solid rgba(var(--ep-ink-rgb),0.07)" }}>
             {g.notes.map((n, i) => (
               <li key={n.id} className="flex items-stretch" style={{ borderTop: i ? "1px solid rgba(var(--ep-ink-rgb),0.07)" : undefined }}>
@@ -294,7 +294,7 @@ export default function NotesApp({ initialNotes, connect, canScript = false, emb
                 <button type="button" onClick={() => !isTemp(n.id) && setOpenId(n.id)} className={`flex-1 min-w-0 min-h-[64px] py-3 pr-3 flex items-center gap-3 text-left active:bg-(--ep-ink)/5 ${n.kind === "tache" ? "" : "pl-4"}`}>
                   <span className="flex-1 min-w-0">
                     <span className="flex items-center gap-1.5">
-                      <span className="truncate text-[15.5px] font-bold text-(--ep-ink)" style={n.done ? { textDecoration: "line-through", opacity: 0.5 } : undefined}>{noteTitle(n)}</span>
+                      <span className="truncate text-[15.5px] font-semibold text-(--ep-ink)" style={n.done ? { textDecoration: "line-through", opacity: 0.5 } : undefined}>{noteTitle(n)}</span>
                       {n.kind === "lien" && <Link2 size={14} aria-hidden className="flex-shrink-0 text-(--ep-muted)" />}
                     </span>
                     <span className="block truncate mt-0.5 text-[13.5px] text-(--ep-muted)">
@@ -426,7 +426,7 @@ function NoteEditor({ note, canScript, onClose, onSaved, onUpdate, onDelete }: {
       <div className="absolute inset-0 bg-(--ep-shade)/70 ep-fade-in" onClick={() => void close()} />
       <div className="relative w-full h-full sm:h-auto sm:max-h-[88dvh] sm:min-h-[60dvh] sm:max-w-[680px] flex flex-col bg-(--ep-bg) sm:rounded-[22px] ep-sheet-in" style={{ paddingTop: "env(safe-area-inset-top,0px)" }}>
         <div className="flex items-center gap-1 px-2 py-1.5 flex-shrink-0">
-          <button type="button" onClick={() => void close()} className="min-h-11 px-2.5 rounded-xl inline-flex items-center gap-1.5 text-[15px] font-bold text-(--ep-ink)">
+          <button type="button" onClick={() => void close()} className="min-h-11 px-2.5 rounded-xl inline-flex items-center gap-1.5 text-[15px] font-semibold text-(--ep-ink)">
             <ArrowLeft size={20} aria-hidden /> {t("Notes")}
           </button>
           <span role="status" className="ml-auto pr-3 inline-flex items-center gap-1 text-[13px] font-semibold" style={{ color: state === "error" ? "var(--ep-bad)" : "var(--ep-muted)" }}>
@@ -442,7 +442,7 @@ function NoteEditor({ note, canScript, onClose, onSaved, onUpdate, onDelete }: {
             </a>
           )}
           {note.source_url && (
-            <a href={note.source_url} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center gap-2 text-[14px] font-bold text-(--ep-info)">
+            <a href={note.source_url} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center gap-2 text-[14px] font-semibold text-(--ep-info)">
               <Link2 size={16} aria-hidden /> {t("Ouvrir le lien")}
             </a>
           )}

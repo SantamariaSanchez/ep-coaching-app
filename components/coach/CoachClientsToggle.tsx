@@ -33,7 +33,7 @@ export default function CoachClientsToggle({ clients }: { clients: ClientRow[] }
         style={{
           display: "flex", alignItems: "center", gap: 6, width: "100%",
           background: "none", border: "none", padding: 0, cursor: "pointer",
-          fontSize: 11.5, fontWeight: 700, color: "var(--ep-muted)",
+          fontSize: 11.5, fontWeight: 600, color: "var(--ep-muted)",
         }}
       >
         <Users size={12} />
@@ -57,12 +57,12 @@ export default function CoachClientsToggle({ clients }: { clients: ClientRow[] }
               }}
             >
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "var(--ep-ink)" }}>
+                <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: "var(--ep-ink)" }}>
                   {c.full_name ?? t("Sans nom")}
                 </p>
                 <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)" }}>{c.email}</p>
               </div>
-              <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--ep-muted)" }}>
+              <span style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--ep-muted)" }}>
                 {STATUS_LABELS[c.subscription_status] ?? c.subscription_status}
               </span>
             </div>

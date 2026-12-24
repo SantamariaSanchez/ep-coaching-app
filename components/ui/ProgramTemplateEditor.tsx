@@ -348,7 +348,7 @@ export default function ProgramTemplateEditor({
         {state.days.length === 0 && (
           <button
             onClick={applyScaffold}
-            className="mt-4 inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+            className="mt-4 inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
           >
             <Wand2 size={13} />
             {tr("Générer les séances de cette structure")}
@@ -372,7 +372,7 @@ export default function ProgramTemplateEditor({
             </p>
             <button
               onClick={addDay}
-              className="inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
             >
               <Plus size={13} />
               {tr("Ajouter une séance")}
@@ -389,7 +389,7 @@ export default function ProgramTemplateEditor({
                         value={day.day_label}
                         onChange={(e) => updateDayLabel(day.localId, e.target.value)}
                         aria-label={tr("Nom du jour")}
-                        className="flex-1 bg-transparent text-xs font-bold uppercase tracking-widest text-(--ep-accent) focus:outline-none border-b border-transparent focus:border-(--ep-accent)/40 pb-0.5 min-w-0"
+                        className="flex-1 bg-transparent text-xs font-semibold uppercase tracking-widest text-(--ep-accent) focus:outline-none border-b border-transparent focus:border-(--ep-accent)/40 pb-0.5 min-w-0"
                       />
                       <button
                         onClick={() => moveDay(day.localId, -1)}
@@ -473,7 +473,7 @@ export default function ProgramTemplateEditor({
                               ] as const
                             ).map(({ field, label, type, placeholder }) => (
                               <div key={field}>
-                                <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
+                                <label className="text-[7px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                                   {label}
                                 </label>
                                 <input aria-label={label}
@@ -497,7 +497,7 @@ export default function ProgramTemplateEditor({
 
                           <div className="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-(--ep-line)/10">
                             <div>
-                              <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
+                              <label className="text-[7px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                                 {tr("Groupe musculaire")}
                               </label>
                               <Select aria-label={tr("Groupe musculaire")}
@@ -512,7 +512,7 @@ export default function ProgramTemplateEditor({
                               </Select>
                             </div>
                             <div>
-                              <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
+                              <label className="text-[7px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                                 {tr("Type")}
                               </label>
                               <div className="flex gap-1.5 pt-1">
@@ -526,7 +526,7 @@ export default function ProgramTemplateEditor({
                                       onChange={() => updateExercise(day.localId, ex.localId, "is_direct", val)}
                                       className="sr-only peer"
                                     />
-                                    <span className="text-[11px] font-bold px-2 py-0.5 rounded border border-(--ep-line)/20 text-(--ep-muted) peer-checked:border-(--ep-accent)/50 peer-checked:text-(--ep-accent) transition-colors cursor-pointer">
+                                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded border border-(--ep-line)/20 text-(--ep-muted) peer-checked:border-(--ep-accent)/50 peer-checked:text-(--ep-accent) transition-colors cursor-pointer">
                                       {val === "true" ? tr("Direct") : tr("Indirect")}
                                     </span>
                                   </label>
@@ -537,7 +537,7 @@ export default function ProgramTemplateEditor({
 
                           {ex.muscle_group && MUSCLE_SUBGROUPS[ex.muscle_group as MuscleGroup]?.length > 0 && (
                             <div>
-                              <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
+                              <label className="text-[7px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                                 {tr("Sous-groupe")}
                               </label>
                               <Select aria-label={tr("Sous-groupe")}
@@ -558,7 +558,7 @@ export default function ProgramTemplateEditor({
 
                     <button
                       onClick={() => addExercise(day.localId)}
-                      className="w-full flex items-center justify-center gap-1.5 py-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 border border-dashed border-(--ep-line)/20 hover:border-(--ep-line)/40 rounded-lg transition-colors"
+                      className="w-full flex items-center justify-center gap-1.5 py-2 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 border border-dashed border-(--ep-line)/20 hover:border-(--ep-line)/40 rounded-lg transition-colors"
                     >
                       <Plus size={11} />
                       {tr("Exercice")}
@@ -570,7 +570,7 @@ export default function ProgramTemplateEditor({
 
             <button
               onClick={addDay}
-              className="inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
             >
               <Plus size={13} />
               {tr("Ajouter une séance")}
@@ -589,14 +589,14 @@ export default function ProgramTemplateEditor({
       <div className="flex items-center justify-end gap-3 pt-2 border-t border-(--ep-line)/15">
         <button
           onClick={() => router.back()}
-          className="text-xs font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 px-4 py-2.5 transition-colors"
+          className="text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 px-4 py-2.5 transition-colors"
         >
           {tr("Annuler")}
         </button>
         <button
           onClick={handleSave}
           disabled={saving || saved}
-          className={`inline-flex items-center gap-2 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-6 py-2.5 rounded-lg transition-colors ${
+          className={`inline-flex items-center gap-2 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-6 py-2.5 rounded-lg transition-colors ${
             saved ? "bg-green-800/60 border border-green-600/30" : "bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60"
           }`}
         >

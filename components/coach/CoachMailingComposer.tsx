@@ -364,7 +364,7 @@ export default function CoachMailingComposer({
       {/* ── Composer ── */}
       <div className="bg-(--ep-s1) border border-(--ep-line)/30 rounded-2xl p-5 mb-6">
         {/* Audience */}
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{tr("Destinataires")}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">{tr("Destinataires")}</p>
         <div className="flex flex-wrap gap-1.5 mb-3">
           {AUDIENCE_OPTIONS.filter((o) => !o.ownerOnly || isPlatformOwner).map(({ type, label, icon: Icon }) => {
             const active = audienceType === type;
@@ -373,7 +373,7 @@ export default function CoachMailingComposer({
                 key={type}
                 type="button"
                 onClick={() => setAudienceType(type)}
-                className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-2 rounded-lg border transition-colors"
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-2 rounded-lg border transition-colors"
                 style={
                   active
                     ? { background: "rgba(var(--ep-accent-rgb),0.15)", borderColor: "rgba(var(--ep-accent-rgb),0.5)", color: "var(--ep-accent)" }
@@ -415,7 +415,7 @@ export default function CoachMailingComposer({
             {selectedContact ? (
               <div className="flex items-center justify-between gap-2 bg-(--ep-s2) border border-(--ep-accent)/40 rounded-lg px-3.5 py-2.5">
                 <div className="min-w-0">
-                  <p className="text-[12.5px] font-bold text-(--ep-strong) truncate">{selectedContact.name}</p>
+                  <p className="text-[12.5px] font-semibold text-(--ep-strong) truncate">{selectedContact.name}</p>
                   <p className="text-[11px] text-(--ep-muted) truncate">{selectedContact.email}</p>
                 </div>
                 <button
@@ -451,7 +451,7 @@ export default function CoachMailingComposer({
                           onClick={() => { setSelectedContact(c); setContactQuery(""); setContactResults([]); }}
                           className="w-full text-left px-3.5 py-2.5 hover:bg-(--ep-line)/10 transition-colors border-b border-(--ep-line)/10 last:border-b-0"
                         >
-                          <p className="text-[12px] font-bold text-(--ep-strong) truncate">{c.name}</p>
+                          <p className="text-[12px] font-semibold text-(--ep-strong) truncate">{c.name}</p>
                           <p className="text-[11px] text-(--ep-muted) truncate">{c.email}</p>
                         </button>
                       ))
@@ -474,7 +474,7 @@ export default function CoachMailingComposer({
         <button
           type="button"
           onClick={() => setShowTemplates(true)}
-          className="w-full mb-2 inline-flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) border border-dashed border-(--ep-line)/35 hover:border-(--ep-accent)/50 rounded-lg py-2.5 transition-colors"
+          className="w-full mb-2 inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) border border-dashed border-(--ep-line)/35 hover:border-(--ep-accent)/50 rounded-lg py-2.5 transition-colors"
         >
           <LayoutTemplate size={13} />{" "}{tr("Choisir un modèle (")}{MAIL_TEMPLATES.length}{" "}{tr("prêts)")}
         </button>
@@ -497,7 +497,7 @@ export default function CoachMailingComposer({
         <button
           type="button"
           onClick={() => setShowPreview((v) => !v)}
-          className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/65 transition-colors"
+          className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/65 transition-colors"
         >
           {showPreview ? <EyeOff size={12} /> : <Eye size={12} />}
           {showPreview ? tr("Masquer l'aperçu") : tr("Aperçu avec la bannière de marque")}
@@ -522,7 +522,7 @@ export default function CoachMailingComposer({
           <button
             type="button"
             onClick={() => setScheduleLater((v) => !v)}
-            className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest transition-colors"
+            className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest transition-colors"
             style={{ color: scheduleLater ? "var(--ep-warn)" : "var(--ep-muted)" }}
           >
             <CalendarClock size={13} />
@@ -554,7 +554,7 @@ export default function CoachMailingComposer({
             type="button"
             onClick={sendTest}
             disabled={isPending || !subject.trim() || !body.trim()}
-            className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/80 disabled:opacity-30 transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2.5"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/80 disabled:opacity-30 transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2.5"
           >
             <FlaskConical size={13} /> {testSent ? tr("Test envoyé ✓") : tr("Envoyer un test (à moi)")}
           </button>
@@ -571,7 +571,7 @@ export default function CoachMailingComposer({
             </button>
           ) : (
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11.5px] font-bold text-amber-400">
+              <span className="text-[11.5px] font-semibold text-amber-400">
                 {tr("Confirmer")}{" "}{scheduleLater ? tr("la programmation") : tr("l'envoi")} à {recipientCount}{" "}{tr("destinataire")}{(recipientCount ?? 0) > 1 ? "s" : ""} ?
               </span>
               <button
@@ -587,7 +587,7 @@ export default function CoachMailingComposer({
                 type="button"
                 onClick={() => setConfirming(false)}
                 disabled={isPending}
-                className="text-[11.5px] font-bold text-(--ep-muted) hover:text-(--ep-ink)/70 border border-(--ep-ink)/15 rounded-full px-3 py-1.5 transition-colors"
+                className="text-[11.5px] font-semibold text-(--ep-muted) hover:text-(--ep-ink)/70 border border-(--ep-ink)/15 rounded-full px-3 py-1.5 transition-colors"
               >
                 {tr("Annuler")}
               </button>
@@ -600,12 +600,12 @@ export default function CoachMailingComposer({
       {history.length > 0 && (
         <div>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{tr("Historique")}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{tr("Historique")}</p>
             <button
               type="button"
               onClick={refreshAllStats}
               disabled={isRefreshingAll}
-              className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-40 transition-colors"
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-40 transition-colors"
             >
               <RefreshCw size={11} className={isRefreshingAll ? "animate-spin" : ""} />
               {isRefreshingAll ? tr("Actualisation…") : tr("Rafraîchir les stats")}
@@ -617,15 +617,15 @@ export default function CoachMailingComposer({
               a au moins 2 envois avec des stats à comparer. */}
           {recentStatsEntries.length >= 2 && avgOpenRate != null && avgClickRate != null && (
             <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl px-4 py-3 mb-3">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5">
                 {tr("Moyenne sur les")}{" "}{recentStatsEntries.length}{" "}{tr("derniers envois consultés")}
               </p>
               <div className="flex items-center gap-4">
-                <span className="text-[14px] font-black" style={{ color: rateColor(avgOpenRate, [0.1, 0.2]) }}>
-                  {pct(avgOpenRate)} <span className="text-[11px] font-bold text-(--ep-muted)">{tr("ouverture")}</span>
+                <span className="text-[14px] font-semibold" style={{ color: rateColor(avgOpenRate, [0.1, 0.2]) }}>
+                  {pct(avgOpenRate)} <span className="text-[11px] font-semibold text-(--ep-muted)">{tr("ouverture")}</span>
                 </span>
-                <span className="text-[14px] font-black" style={{ color: rateColor(avgClickRate, [0.01, 0.02]) }}>
-                  {pct(avgClickRate)} <span className="text-[11px] font-bold text-(--ep-muted)">{tr("clic")}</span>
+                <span className="text-[14px] font-semibold" style={{ color: rateColor(avgClickRate, [0.01, 0.02]) }}>
+                  {pct(avgClickRate)} <span className="text-[11px] font-semibold text-(--ep-muted)">{tr("clic")}</span>
                 </span>
               </div>
               <p className="mt-1.5 text-[11px] text-(--ep-muted)">
@@ -642,7 +642,7 @@ export default function CoachMailingComposer({
                 <div key={m.id} className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl px-4 py-3">
                   <div className="flex items-center gap-2.5">
                     <StatusIcon size={13} style={{ color: meta.color, flexShrink: 0 }} />
-                    <p className="flex-1 min-w-0 text-[12.5px] font-bold text-(--ep-strong) truncate">{m.subject}</p>
+                    <p className="flex-1 min-w-0 text-[12.5px] font-semibold text-(--ep-strong) truncate">{m.subject}</p>
                     {m.html_content && (
                       <button
                         type="button"
@@ -656,7 +656,7 @@ export default function CoachMailingComposer({
                     )}
                   </div>
                   <div className="flex items-center flex-wrap gap-x-3 gap-y-1 mt-1.5 pl-[21px]">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-(--ep-muted)">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted)">
                       {describeAudience(m.audience)}
                     </span>
                     <span className="text-[11px]" style={{ color: meta.color }}>
@@ -699,7 +699,7 @@ export default function CoachMailingComposer({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3 border-b border-(--ep-line)/15 flex-shrink-0">
-              <p className="text-sm font-black uppercase tracking-tight text-(--ep-strong)">
+              <p className="text-sm font-semibold uppercase tracking-tight text-(--ep-strong)">
                 {tr("Modèles (")}{MAIL_TEMPLATES.length})
               </p>
               <button
@@ -733,7 +733,7 @@ export default function CoachMailingComposer({
                 <div className="flex flex-col gap-5">
                   {filteredTemplateGroups.map((g) => (
                     <div key={g.category}>
-                      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent)/70 mb-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)/70 mb-2">
                         {g.label} · {g.templates.length}
                       </p>
                       <div className="flex flex-col gap-1.5">
@@ -744,7 +744,7 @@ export default function CoachMailingComposer({
                             onClick={() => applyTemplate(t)}
                             className="text-left bg-(--ep-s1) hover:bg-(--ep-s4) border border-(--ep-line)/20 hover:border-(--ep-accent)/40 rounded-lg px-3.5 py-2.5 transition-colors"
                           >
-                            <p className="text-[12px] font-bold text-(--ep-strong) truncate">{t.name}</p>
+                            <p className="text-[12px] font-semibold text-(--ep-strong) truncate">{t.name}</p>
                             <p className="text-[11px] text-(--ep-muted) truncate mt-0.5">{t.subject}</p>
                           </button>
                         ))}

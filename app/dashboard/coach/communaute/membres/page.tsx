@@ -24,7 +24,7 @@ export default async function CoachMembresPage() {
         <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Communauté")}
         </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight flex items-center gap-3">
+        <h1 className="text-3xl font-semibold uppercase tracking-tight flex items-center gap-3">
           <Heart size={26} className="text-(--ep-accent)" strokeWidth={1.8} />
           {t("Membres")}
         </h1>

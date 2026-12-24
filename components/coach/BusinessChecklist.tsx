@@ -38,13 +38,13 @@ export default function BusinessChecklist({ initialDone }: { initialDone: string
 
   return (
     <div>
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">
         {t("Checklist de construction ·")}{" "}{doneCount}/{BUSINESS_CHECKLIST.length}
       </p>
       <div className="space-y-5">
         {categories.map((cat) => (
           <div key={cat}>
-            <p className="text-[11px] font-bold text-(--ep-accent) uppercase tracking-widest mb-2">{cat}</p>
+            <p className="text-[11px] font-semibold text-(--ep-accent) uppercase tracking-widest mb-2">{cat}</p>
             <div className="space-y-1.5">
               {BUSINESS_CHECKLIST.filter((i) => i.category === cat).map((item) => {
                 const isDone = done.has(item.key);
@@ -64,7 +64,7 @@ export default function BusinessChecklist({ initialDone }: { initialDone: string
                       {isDone && <Check size={12} className="text-(--ep-okbg)" strokeWidth={3} />}
                     </span>
                     <span className="min-w-0">
-                      <span className={`block text-[12.5px] font-bold ${isDone ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>
+                      <span className={`block text-[12.5px] font-semibold ${isDone ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>
                         {item.label}
                       </span>
                       <span className="block text-[11px] text-(--ep-muted) mt-0.5 leading-relaxed">{item.detail}</span>

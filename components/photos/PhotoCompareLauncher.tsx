@@ -52,7 +52,7 @@ export default function PhotoCompareLauncher({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={`w-full min-h-12 px-4 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[12px] font-black uppercase tracking-widest inline-flex items-center justify-center gap-2 ${className ?? ""}`}
+          className={`w-full min-h-12 px-4 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[12px] font-semibold uppercase tracking-widest inline-flex items-center justify-center gap-2 ${className ?? ""}`}
         >
           <Columns2 size={16} />
           {t("Comparateur plein écran")}
@@ -76,7 +76,7 @@ export default function PhotoCompareLauncher({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={s.urls[0]} alt="" loading="lazy" className="w-full h-full object-cover" />
               <span
-                className={`absolute bottom-0 inset-x-0 text-center text-[11px] font-black uppercase tracking-wider py-0.5 ${
+                className={`absolute bottom-0 inset-x-0 text-center text-[11px] font-semibold uppercase tracking-wider py-0.5 ${
                   i === 1 ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-page)/75 text-(--ep-ink)"
                 }`}
               >
@@ -86,8 +86,8 @@ export default function PhotoCompareLauncher({
           ))}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Comparateur photo")}</p>
-          <p className="text-[15px] font-black uppercase tracking-tight text-(--ep-strong) leading-tight">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Comparateur photo")}</p>
+          <p className="text-[15px] font-semibold uppercase tracking-tight text-(--ep-strong) leading-tight">
             {gap > 0 ? `${durationLabel(gap)} ${t("de progression")}` : t("Avant / Après")}
           </p>
           <p className="text-[11px] text-(--ep-muted) mt-0.5">
@@ -98,7 +98,7 @@ export default function PhotoCompareLauncher({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-3 w-full h-12 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[12px] font-black uppercase tracking-widest inline-flex items-center justify-center gap-2"
+        className="mt-3 w-full h-12 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[12px] font-semibold uppercase tracking-widest inline-flex items-center justify-center gap-2"
       >
         <Columns2 size={16} />
         {audience === "coach" ? t("Comparer ses photos") : t("Comparer mes photos")}

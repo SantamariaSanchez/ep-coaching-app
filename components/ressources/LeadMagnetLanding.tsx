@@ -76,7 +76,7 @@ function AppCta({ isLoggedIn, isCoach, category }: { isLoggedIn: boolean; isCoac
     >
       {isLoggedIn ? (
         <>
-          <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 6px" }}>
+          <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 6px" }}>
             {t("Retrouve tout ça directement dans l'appli")}
           </p>
           <p style={{ fontSize: 12.5, color: "var(--ep-muted)", lineHeight: 1.6, margin: "0 0 18px" }}>
@@ -92,7 +92,7 @@ function AppCta({ isLoggedIn, isCoach, category }: { isLoggedIn: boolean; isCoac
         </>
       ) : (
         <>
-          <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 6px" }}>
+          <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 6px" }}>
             {t(bridge.title)}
           </p>
           <p style={{ fontSize: 12.5, color: "var(--ep-muted)", lineHeight: 1.6, margin: "0 0 18px" }}>
@@ -213,7 +213,7 @@ function Header({ magnet, Icon, keyword }: { magnet: GuideTeaser; Icon: LucideIc
           <Icon size={22} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
         </div>
         <div>
-          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.65)" }}>
+          <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.65)" }}>
             {magnet.category}
           </span>
           <p style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11, color: "var(--ep-muted)", margin: "2px 0 0" }}>
@@ -225,7 +225,7 @@ function Header({ magnet, Icon, keyword }: { magnet: GuideTeaser; Icon: LucideIc
           </p>
         </div>
       </div>
-      <h1 style={{ fontSize: 26, fontWeight: 700, color: "var(--ep-ink)", lineHeight: 1.2, letterSpacing: "-0.01em", margin: "0 0 10px" }}>
+      <h1 style={{ fontSize: 26, fontWeight: 600, color: "var(--ep-ink)", lineHeight: 1.2, letterSpacing: "-0.01em", margin: "0 0 10px" }}>
         {magnet.title}
       </h1>
       <p style={{ fontSize: 14, color: "var(--ep-muted)", lineHeight: 1.6, margin: 0 }}>{magnet.hook}</p>
@@ -238,7 +238,7 @@ function Header({ magnet, Icon, keyword }: { magnet: GuideTeaser; Icon: LucideIc
 function GuideSection({ s }: { s: GuideMagnet["sections"][number] }) {
   return (
         <div style={{ marginBottom: 22 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", marginBottom: 8 }}>{s.heading}</h2>
+          <h2 style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-ink)", marginBottom: 8 }}>{s.heading}</h2>
           {s.paragraphs.map((p, j) => (
             <p key={j} style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.75, marginBottom: 10 }}>
               {p}
@@ -253,7 +253,7 @@ function GuideSection({ s }: { s: GuideMagnet["sections"][number] }) {
               }}
             >
               <Zap size={15} style={{ color: "var(--ep-accent)", flexShrink: 0, marginTop: 1 }} />
-              <p style={{ fontSize: 13.5, color: "var(--ep-ink)", fontWeight: 700, lineHeight: 1.6, margin: 0 }}>{s.callout}</p>
+              <p style={{ fontSize: 13.5, color: "var(--ep-ink)", fontWeight: 600, lineHeight: 1.6, margin: 0 }}>{s.callout}</p>
             </div>
           )}
           {s.actionSteps && s.actionSteps.length > 0 && (
@@ -263,7 +263,7 @@ function GuideSection({ s }: { s: GuideMagnet["sections"][number] }) {
                   <span
                     style={{
                       flexShrink: 0, width: 22, height: 22, borderRadius: "50%",
-                      background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11, fontWeight: 700,
+                      background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11, fontWeight: 600,
                       display: "flex", alignItems: "center", justifyContent: "center",
                     }}
                   >
@@ -286,7 +286,7 @@ function GuideContent({ magnet }: { magnet: GuideMagnet }) {
       <p style={{ fontSize: 14, color: "rgba(var(--ep-ink-rgb),0.7)", lineHeight: 1.7, marginBottom: 24 }}>{magnet.intro}</p>
       {magnet.sections.map((s, i) => <GuideSection key={i} s={s} />)}
       <div style={{ borderTop: "1px solid rgba(var(--ep-accent-rgb),0.15)", paddingTop: 18, marginTop: 8 }}>
-        <p style={{ fontSize: 13.5, color: "var(--ep-ink)", fontWeight: 700, lineHeight: 1.7, fontStyle: "italic" }}>
+        <p style={{ fontSize: 13.5, color: "var(--ep-ink)", fontWeight: 600, lineHeight: 1.7, fontStyle: "italic" }}>
           {magnet.conclusion}
         </p>
       </div>
@@ -316,7 +316,7 @@ function ChecklistContent({ magnet }: { magnet: ChecklistMagnet }) {
       <p style={{ fontSize: 14, color: "rgba(var(--ep-ink-rgb),0.7)", lineHeight: 1.7, marginBottom: 18 }}>{magnet.intro}</p>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
+        <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
           {checked.size} / {total}{" "}{t("cochés")}
         </span>
         <div style={{ width: 100, height: 5, borderRadius: 3, background: "rgba(var(--ep-accent-rgb),0.12)", overflow: "hidden" }}>
@@ -327,7 +327,7 @@ function ChecklistContent({ magnet }: { magnet: ChecklistMagnet }) {
       {magnet.groups.map((group, gi) => (
         <div key={gi} style={{ marginBottom: 18 }}>
           {group.heading && (
-            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", marginBottom: 8 }}>
+            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", marginBottom: 8 }}>
               {group.heading}
             </p>
           )}
@@ -368,7 +368,7 @@ function ChecklistContent({ magnet }: { magnet: ChecklistMagnet }) {
       ))}
 
       <div style={{ borderTop: "1px solid rgba(var(--ep-accent-rgb),0.15)", paddingTop: 18, marginTop: 8 }}>
-        <p style={{ fontSize: 13.5, color: "var(--ep-ink)", fontWeight: 700, lineHeight: 1.7, fontStyle: "italic" }}>
+        <p style={{ fontSize: 13.5, color: "var(--ep-ink)", fontWeight: 600, lineHeight: 1.7, fontStyle: "italic" }}>
           {magnet.conclusion}
         </p>
       </div>
@@ -439,14 +439,14 @@ function QuizFlow({
     return (
       <div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
+          <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
             {t("Question")}{" "}{step + 1} / {teaser.questions.length}
           </span>
         </div>
         <div style={{ height: 5, borderRadius: 3, background: "rgba(var(--ep-accent-rgb),0.12)", overflow: "hidden", marginBottom: 20 }}>
           <div style={{ height: "100%", width: `${progress}%`, background: "var(--ep-accent)", transition: "width 0.3s" }} />
         </div>
-        <p style={{ fontSize: 16, fontWeight: 700, color: "var(--ep-ink)", marginBottom: 16, lineHeight: 1.4 }}>{q.question}</p>
+        <p style={{ fontSize: 16, fontWeight: 600, color: "var(--ep-ink)", marginBottom: 16, lineHeight: 1.4 }}>{q.question}</p>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {q.options.map((opt, i) => (
             <button
@@ -477,7 +477,7 @@ function QuizFlow({
           }}
         >
           <Sparkles size={22} style={{ color: "var(--ep-accent)", marginBottom: 10 }} />
-          <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 6px" }}>{t("Ton résultat est prêt.")}</p>
+          <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 6px" }}>{t("Ton résultat est prêt.")}</p>
           <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>
             {t("Mets ton email pour le voir.")}
           </p>
@@ -498,10 +498,10 @@ function QuizFlow({
           border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
         }}
       >
-        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.65)" }}>
+        <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.65)" }}>
           {t("Ton résultat")}
         </span>
-        <p style={{ fontSize: 19, fontWeight: 700, color: "var(--ep-ink)", margin: "6px 0 10px" }}>{result.title}</p>
+        <p style={{ fontSize: 19, fontWeight: 600, color: "var(--ep-ink)", margin: "6px 0 10px" }}>{result.title}</p>
         <p style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.65)", lineHeight: 1.7, margin: 0 }}>{result.description}</p>
       </div>
       <AppCta isLoggedIn={isLoggedIn} isCoach={isCoach} category={teaser.category} />
@@ -595,7 +595,7 @@ export default function LeadMagnetLanding({
               background: "var(--ep-s3)", border: "1px solid rgba(var(--ep-line-rgb),0.25)",
             }}
           >
-            <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 10px" }}>
+            <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 10px" }}>
               {t("La suite du guide")}
             </p>
             {teaser.format === "guide" && teaser.nextHeadings.length > 0 ? (

@@ -14,7 +14,7 @@ export default function RoleBadge({
 
   return (
     <span
-      className={`inline-flex items-center rounded-full font-bold uppercase tracking-wide flex-shrink-0 ${
+      className={`inline-flex items-center rounded-full font-semibold uppercase tracking-wide flex-shrink-0 ${
         isSm ? "text-[11px] px-1.5 py-0.5" : "text-[11px] px-2 py-1"
       }`}
       style={{

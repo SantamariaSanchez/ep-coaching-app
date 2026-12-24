@@ -51,14 +51,14 @@ export default function CoachSpecializationsCard({
       <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         {t("Annuaire public")}
       </p>
-      <h2 className="text-xl font-black uppercase tracking-tight mb-4">{t("Spécialisations")}</h2>
+      <h2 className="text-xl font-semibold uppercase tracking-tight mb-4">{t("Spécialisations")}</h2>
       <div className="ep-card" style={{ padding: "16px 20px" }}>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 14 }}>
           <Tags size={18} style={{ color: "var(--ep-accent)", flexShrink: 0, marginTop: 1 }} />
           <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.5 }}>
             {t("Sert à te trouver dans l'annuaire. Rien coché = généraliste.")}
             {saved && (
-              <span style={{ color: "var(--ep-ok)", fontWeight: 700, marginLeft: 8, display: "inline-flex", alignItems: "center", gap: 3 }}>
+              <span style={{ color: "var(--ep-ok)", fontWeight: 600, marginLeft: 8, display: "inline-flex", alignItems: "center", gap: 3 }}>
                 <Check size={11} />{" "}{t("Enregistré")}
               </span>
             )}
@@ -75,7 +75,7 @@ export default function CoachSpecializationsCard({
                 onClick={() => toggle(tag)}
                 style={{
                   fontSize: 11.5,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   padding: "7px 12px",
                   borderRadius: 999,
                   cursor: "pointer",

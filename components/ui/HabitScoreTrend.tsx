@@ -33,13 +33,13 @@ export default function HabitScoreTrend({
   return (
     <div className="ep-card" style={{ padding: "14px 18px" }}>
       <div className="flex items-center justify-between mb-3">
-        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0 }}>
+        <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0 }}>
           7 derniers jours
         </p>
         {streak > 0 && (
           <span
             style={{
-              fontSize: 11, fontWeight: 700, color: "var(--ep-warn)",
+              fontSize: 11, fontWeight: 600, color: "var(--ep-warn)",
               background: "rgba(var(--ep-warn-rgb),0.1)", border: "1px solid rgba(var(--ep-warn-rgb),0.25)",
               borderRadius: 999, padding: "2px 8px",
             }}

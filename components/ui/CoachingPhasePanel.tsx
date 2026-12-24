@@ -166,7 +166,7 @@ export default function CoachingPhasePanel({
         <div className="flex items-center gap-3">
           <Target size={18} className="text-(--ep-muted) flex-shrink-0" />
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold text-(--ep-strong)">{t("Phase de coaching non suivie")}</p>
+            <p className="text-sm font-semibold text-(--ep-strong)">{t("Phase de coaching non suivie")}</p>
             <p className="text-[11px] text-(--ep-muted)">
               {t("Ce client est coaché mais aucune phase n'a encore été démarrée (probablement actif avant l'ajout de cette fonctionnalité).")}
             </p>
@@ -174,7 +174,7 @@ export default function CoachingPhasePanel({
           <button
             onClick={handleInit}
             disabled={isPending}
-            className="flex-shrink-0 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-3.5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
+            className="flex-shrink-0 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest px-3.5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
           >
             {isPending ? "..." : t("Démarrer le calibrage")}
           </button>
@@ -194,9 +194,9 @@ export default function CoachingPhasePanel({
           <Icon size={16} className="text-(--ep-accent)" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="flex items-center gap-2 text-sm font-bold text-(--ep-strong)">
+          <p className="flex items-center gap-2 text-sm font-semibold text-(--ep-strong)">
             {t("Phase")}{" "}{PHASE_LABELS[phase.phase]}
-            <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-line)/15 text-(--ep-muted) border border-(--ep-line)/20">
+            <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-line)/15 text-(--ep-muted) border border-(--ep-line)/20">
               {t("depuis")}{" "}{age}{" "}{t("jour")}{age !== 1 ? "s" : ""}
             </span>
           </p>
@@ -258,7 +258,7 @@ export default function CoachingPhasePanel({
           <button
             onClick={handleUndo}
             disabled={isPending}
-            className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-2) disabled:opacity-50"
+            className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-2) disabled:opacity-50"
           >
             <Undo2 size={12} />
             {t("Annuler")}
@@ -268,7 +268,7 @@ export default function CoachingPhasePanel({
 
       {/* Choix de la phase : rien ne s'applique au clic, une confirmation précède toujours. */}
       <div className="mt-3.5 pt-3.5 border-t border-(--ep-line)/15">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Changer de phase")}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Changer de phase")}</p>
         <div className="grid grid-cols-3 gap-2">
           {PHASE_ORDER.map((p) => {
             const isCurrent = p === phase.phase;
@@ -280,7 +280,7 @@ export default function CoachingPhasePanel({
                 disabled={isPending}
                 aria-pressed={target === p}
                 onClick={() => openTarget(p)}
-                className={`flex flex-col items-center gap-1 rounded-lg border px-2 py-2.5 text-[11px] font-bold transition-colors disabled:opacity-50 ${
+                className={`flex flex-col items-center gap-1 rounded-lg border px-2 py-2.5 text-[11px] font-semibold transition-colors disabled:opacity-50 ${
                   target === p
                     ? "border-(--ep-accent) bg-(--ep-accent)/12 text-(--ep-strong)"
                     : isCurrent
@@ -342,7 +342,7 @@ export default function CoachingPhasePanel({
               <button
                 onClick={handleConfirm}
                 disabled={isPending}
-                className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-3.5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
+                className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest px-3.5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
               >
                 {isPending ? "..." : t("Confirmer")}
               </button>
@@ -398,7 +398,7 @@ export default function CoachingPhasePanel({
               <button
                 onClick={handleSaveEdit}
                 disabled={isPending}
-                className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-3.5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
+                className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest px-3.5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
               >
                 {isPending ? "..." : t("Enregistrer")}
               </button>

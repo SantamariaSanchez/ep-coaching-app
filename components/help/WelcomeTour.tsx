@@ -76,11 +76,11 @@ export default function WelcomeTour() {
             <span key={k} style={{ height: 4, flex: 1, borderRadius: 99, background: k <= i ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.12)", transition: "background .3s" }} />
           ))}
         </div>
-        <h2 style={{ fontSize: 21, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 8px", lineHeight: 1.2 }}>{step.title}</h2>
+        <h2 style={{ fontSize: 21, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 8px", lineHeight: 1.2 }}>{step.title}</h2>
         <p style={{ fontSize: 14.5, color: "rgba(var(--ep-ink-rgb),0.72)", margin: "0 0 18px", lineHeight: 1.55 }}>{step.body}</p>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           {step.href && (
-            <Link href={step.href} onClick={close} style={{ padding: "11px 14px", borderRadius: 12, border: "1px solid rgba(var(--ep-line-rgb),0.5)", color: "rgba(var(--ep-ink-rgb),0.85)", fontSize: 12.5, fontWeight: 700, textDecoration: "none" }}>
+            <Link href={step.href} onClick={close} style={{ padding: "11px 14px", borderRadius: 12, border: "1px solid rgba(var(--ep-line-rgb),0.5)", color: "rgba(var(--ep-ink-rgb),0.85)", fontSize: 12.5, fontWeight: 600, textDecoration: "none" }}>
               {step.cta ?? tr("Voir")}
             </Link>
           )}
@@ -88,7 +88,7 @@ export default function WelcomeTour() {
             type="button"
             data-haptic
             onClick={() => (last ? close() : setI((v) => v + 1))}
-            style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, padding: "12px 18px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 13, fontWeight: 700, cursor: "pointer" }}
+            style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, padding: "12px 18px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
           >
             {last ? tr("C'est parti") : tr("Suivant")} {!last && <ChevronRight size={15} />}
           </button>

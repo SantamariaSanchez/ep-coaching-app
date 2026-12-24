@@ -30,12 +30,12 @@ export function ApplicationsPanel({ applications }: { applications: ApplicationF
               <details key={a.id} className="ep-card" style={{ padding: "12px 14px" }}>
                 <summary style={{ cursor: "pointer", listStyle: "none", display: "flex", alignItems: "center", gap: 10 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 3px" }}>{a.full_name}</p>
+                    <p style={{ fontSize: 13.5, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 3px" }}>{a.full_name}</p>
                     <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: 0 }}>
                       {getRoleCard(a.role_key)?.role.title ?? a.role_key} · {new Date(a.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
                     </p>
                   </div>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: st.color, border: `1px solid ${withAlpha(st.color, "55")}`, borderRadius: 999, padding: "3px 8px" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11, fontWeight: 600, textTransform: "uppercase", color: st.color, border: `1px solid ${withAlpha(st.color, "55")}`, borderRadius: 999, padding: "3px 8px" }}>
                     <Circle size={6} fill={st.color} stroke="none" />
                     {st.label}
                   </span>
@@ -50,7 +50,7 @@ export function ApplicationsPanel({ applications }: { applications: ApplicationF
                     </p>
                   ))}
                   {a.cvUrl ? (
-                    <a href={a.cvUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--ep-accent)", fontWeight: 700 }}>
+                    <a href={a.cvUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--ep-accent)", fontWeight: 600 }}>
                       <FileText size={14} /> Ouvrir le CV (PDF)
                     </a>
                   ) : (
@@ -81,7 +81,7 @@ export function NewClientsPanel({ clients }: { clients: NewClientRow[] }) {
         ) : (
           clients.map((c) => (
             <div key={c.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "9px 0", borderBottom: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>{c.full_name ?? "Sans nom"}</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-ink)" }}>{c.full_name ?? "Sans nom"}</span>
               <span style={{ fontSize: 11.5, color: "var(--ep-muted)" }}>
                 Démarré le {c.start_date ? new Date(`${c.start_date}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : "?"}
                 {" · "}
@@ -105,7 +105,7 @@ export function ScriptsLibrary() {
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       {SALES_CALL_LIBRARY.map((cat) => (
         <details key={cat.id} className="ep-card" style={{ padding: "13px 15px" }}>
-          <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 700, color: "var(--ep-ink)" }}>
+          <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 600, color: "var(--ep-ink)" }}>
             {cat.label} <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 600 }}>({cat.questions.length} questions)</span>
           </summary>
           <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "10px 0 12px", lineHeight: 1.6 }}>{cat.intro}</p>
@@ -142,12 +142,12 @@ export function TeamView({ team }: { team: TeamMemberData[] }) {
         const reportedToday = lastReport?.occurred_on === today;
         return (
           <div key={m.userId} className="ep-card" style={{ padding: "14px 15px" }}>
-            <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 2px" }}>{m.fullName}</p>
+            <p style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 2px" }}>{m.fullName}</p>
             <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "0 0 10px" }}>{getRoleCard(m.roleKey)?.role.title ?? m.roleKey}</p>
             {memberSummary(m).map((k) => (
               <div key={k.label} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, padding: "4px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
                 <span style={{ color: "var(--ep-muted)" }}>{k.label}</span>
-                <span style={{ color: "var(--ep-ink)", fontWeight: 700, textAlign: "right" }}>{k.value}</span>
+                <span style={{ color: "var(--ep-ink)", fontWeight: 600, textAlign: "right" }}>{k.value}</span>
               </div>
             ))}
             <p style={{ fontSize: 11, margin: "8px 0 0", color: reportedToday ? "var(--ep-ok)" : "var(--ep-yellow)" }}>

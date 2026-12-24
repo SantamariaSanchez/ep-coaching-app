@@ -125,7 +125,7 @@ export default function ConfirmDialogProvider({ children }: { children: React.Re
                   toast.options.onAction?.();
                   setToast(null);
                 }}
-                className="flex-shrink-0 min-h-11 px-3.5 rounded-xl text-[13.5px] font-extrabold text-(--ep-accent-hi2)"
+                className="flex-shrink-0 min-h-11 px-3.5 rounded-xl text-[13.5px] font-semibold text-(--ep-accent-hi2)"
               >
                 {toast.options.actionLabel ?? t("Annuler")}
               </button>
@@ -156,7 +156,7 @@ export default function ConfirmDialogProvider({ children }: { children: React.Re
               <button
                 type="button"
                 onClick={() => settle(true)}
-                className="w-full min-h-12 px-4 rounded-full text-[15px] font-bold"
+                className="w-full min-h-12 px-4 rounded-full text-[15px] font-semibold"
                 style={
                   !(pending.options.danger ?? wording.danger)
                     ? { background: "var(--ep-accent)", color: "var(--ep-on-accent)" }

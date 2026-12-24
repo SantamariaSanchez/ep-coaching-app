@@ -64,7 +64,7 @@ export default function AmbiancePicker({ compact = false }: { compact?: boolean 
                 </div>
               </div>
               <div className="px-1 pt-1.5 pb-0.5 flex items-center justify-between gap-1">
-                <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-(--ep-strong)">
+                <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-(--ep-strong)">
                   {dark ? <Moon size={12} /> : <Sun size={12} />} {t(m.label)}
                 </span>
                 {on && (
@@ -79,7 +79,7 @@ export default function AmbiancePicker({ compact = false }: { compact?: boolean 
       </div>
 
       <div>
-        <p className="text-[11px] font-bold text-(--ep-muted) mb-2">{t("Couleur")}</p>
+        <p className="text-[11px] font-semibold text-(--ep-muted) mb-2">{t("Couleur")}</p>
         <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label={t("Couleur de l'appli")}>
           {ACCENTS.map((a) => {
             const on = current.accent === a.key;
@@ -101,7 +101,7 @@ export default function AmbiancePicker({ compact = false }: { compact?: boolean 
                 >
                   {on && <Check size={16} color="#fff" strokeWidth={3} />}
                 </span>
-                <span className={`text-[11px] ${on ? "font-bold text-(--ep-strong)" : "text-(--ep-muted)"}`}>{t(a.label)}</span>
+                <span className={`text-[11px] ${on ? "font-semibold text-(--ep-strong)" : "text-(--ep-muted)"}`}>{t(a.label)}</span>
               </button>
             );
           })}

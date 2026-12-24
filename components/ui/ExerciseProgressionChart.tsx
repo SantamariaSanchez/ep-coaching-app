@@ -151,7 +151,7 @@ export default function ExerciseProgressionChart({
                 style={{
                   display: "block",
                   fontSize: 11,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   letterSpacing: "0.02em",
                   textTransform: "uppercase",
                   lineHeight: 1.35,
@@ -171,7 +171,7 @@ export default function ExerciseProgressionChart({
           <Trophy size={14} className="text-amber-400" />
           <div>
             <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider">{t("PR")}</p>
-            <p className="text-lg font-black text-(--ep-strong)">
+            <p className="text-lg font-semibold text-(--ep-strong)">
               {bestRecord.weight_kg}{" "}{t("kg")}
               {bestRecord.reps && (
                 <span className="text-sm font-normal text-(--ep-muted) ml-1.5">
@@ -193,7 +193,7 @@ export default function ExerciseProgressionChart({
         <div className="flex items-start gap-3 mb-4 p-3 bg-amber-500/5 border border-amber-500/15 rounded-xl">
           <AlertTriangle size={14} className="text-amber-400 flex-shrink-0 mt-0.5" />
           <p className="text-xs text-(--ep-ink)/60 leading-relaxed">
-            <span className="font-bold text-amber-400">{t("Charge stable depuis 4 séances")}</span>{" "}{t("sur cet exercice (")}{recentWindow[0].maxWeight}{" "}{t("kg). Pistes avant d'ajouter des séries : changer la plage de répétitions, la variante ou le repos.")}
+            <span className="font-semibold text-amber-400">{t("Charge stable depuis 4 séances")}</span>{" "}{t("sur cet exercice (")}{recentWindow[0].maxWeight}{" "}{t("kg). Pistes avant d'ajouter des séries : changer la plage de répétitions, la variante ou le repos.")}
           </p>
         </div>
       )}
@@ -241,7 +241,7 @@ export default function ExerciseProgressionChart({
                 {["Date", "Charge", "Reps", "RIR réel", "Score tech."].map((h) => (
                   <th
                     key={h}
-                    className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) pb-2 text-left pr-3"
+                    className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) pb-2 text-left pr-3"
                   >
                     {h}
                   </th>
@@ -252,14 +252,14 @@ export default function ExerciseProgressionChart({
               {recentTableData.map((row, i) => (
                 <tr key={i} className="border-t border-(--ep-line)/10">
                   <td className="py-2 pr-3 text-(--ep-ink)/60">{row.date}</td>
-                  <td className="py-2 pr-3 font-black text-(--ep-strong)">
+                  <td className="py-2 pr-3 font-semibold text-(--ep-strong)">
                     {row.weight != null ? `${row.weight} kg` : "-"}
                   </td>
                   <td className="py-2 pr-3 text-(--ep-ink)/60">{row.reps ?? "-"}</td>
                   <td className="py-2 pr-3">
                     {row.rir != null ? (
                       <span
-                        className={`font-bold ${
+                        className={`font-semibold ${
                           row.rir <= 1 ? "text-red-400" : row.rir <= 3 ? "text-green-400" : "text-blue-400"
                         }`}
                       >
@@ -270,7 +270,7 @@ export default function ExerciseProgressionChart({
                   <td className="py-2">
                     {row.score != null ? (
                       <span
-                        className={`font-bold ${
+                        className={`font-semibold ${
                           row.score < 3 ? "text-red-400" : row.score < 4 ? "text-amber-400" : "text-green-400"
                         }`}
                       >

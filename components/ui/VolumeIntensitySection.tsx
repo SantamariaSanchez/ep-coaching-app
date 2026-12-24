@@ -75,7 +75,7 @@ function VolumeGaugeRow({
       {/* Header row */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-xs font-bold text-(--ep-strong) flex-shrink-0">{group}</span>
+          <span className="text-xs font-semibold text-(--ep-strong) flex-shrink-0">{group}</span>
           <span className="text-[11px] text-(--ep-muted) truncate">
             {direct} directs
             {indirect > 0 && ` + ${indirect} indirects`}
@@ -83,7 +83,7 @@ function VolumeGaugeRow({
           </span>
         </div>
         <span
-          className={`flex-shrink-0 text-[11px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border ${badgeCls}`}
+          className={`flex-shrink-0 text-[11px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border ${badgeCls}`}
         >
           {zone}
         </span>
@@ -116,19 +116,19 @@ function VolumeGaugeRow({
       {/* Scale labels */}
       <div className="relative h-3">
         <span
-          className="absolute text-[11px] text-(--ep-muted) font-bold -translate-x-1/2"
+          className="absolute text-[11px] text-(--ep-muted) font-semibold -translate-x-1/2"
           style={{ left: `${mevPct}%` }}
         >
           Départ {landmark.mev}
         </span>
         <span
-          className="absolute text-[11px] text-(--ep-muted) font-bold -translate-x-1/2"
+          className="absolute text-[11px] text-(--ep-muted) font-semibold -translate-x-1/2"
           style={{ left: `${mavPct}%` }}
         >
           Jusqu&apos;à {landmark.mav}
         </span>
         <span
-          className="absolute text-[11px] text-(--ep-bad)/50 font-bold -translate-x-1/2"
+          className="absolute text-[11px] text-(--ep-bad)/50 font-semibold -translate-x-1/2"
           style={{ left: `${mrvPct}%` }}
         >
           Utile {landmark.mrv}
@@ -172,19 +172,19 @@ function IntensityRow({
   if (currentWeight === undefined) {
     // No log found for this exercise
     badge = (
-      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-(--ep-ink)/5 border border-(--ep-ink)/10 text-(--ep-muted)">
+      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-(--ep-ink)/5 border border-(--ep-ink)/10 text-(--ep-muted)">
         Première session
       </span>
     );
   } else if (currentWeight === null) {
     badge = (
-      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-(--ep-ink)/5 border border-(--ep-ink)/10 text-(--ep-muted)">
+      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-(--ep-ink)/5 border border-(--ep-ink)/10 text-(--ep-muted)">
         = Stable
       </span>
     );
   } else {
     badge = (
-      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-(--ep-ok)/15 border border-(--ep-ok)/25 text-(--ep-ok)">
+      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-(--ep-ok)/15 border border-(--ep-ok)/25 text-(--ep-ok)">
         ▲ Données disponibles
       </span>
     );
@@ -198,7 +198,7 @@ function IntensityRow({
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
         {rir !== null && (
-          <span className="text-[11px] font-bold text-(--ep-muted) border border-(--ep-line)/20 px-1.5 py-0.5 rounded">
+          <span className="text-[11px] font-semibold text-(--ep-muted) border border-(--ep-line)/20 px-1.5 py-0.5 rounded">
             RIR {rir}
           </span>
         )}
@@ -313,7 +313,7 @@ export default function VolumeIntensitySection({
       {/* ── Adherence this week ── */}
       {sessionsThisWeek != null && frequency != null && (
         <div className="flex items-center justify-between bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl px-5 py-3.5">
-          <p className="text-xs font-bold text-(--ep-strong)">
+          <p className="text-xs font-semibold text-(--ep-strong)">
             {sessionsThisWeek}/{frequency} séances cette semaine
           </p>
           <div className="flex gap-1">

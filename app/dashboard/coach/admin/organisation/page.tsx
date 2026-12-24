@@ -187,7 +187,7 @@ export default async function OrganisationAdminPage() {
         <Link
           href="/carrieres"
           target="_blank"
-          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) border border-(--ep-accent)/30 rounded-lg px-3 py-2 hover:bg-(--ep-accent)/10 transition-colors mt-4"
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) border border-(--ep-accent)/30 rounded-lg px-3 py-2 hover:bg-(--ep-accent)/10 transition-colors mt-4"
         >
           {t("Voir la page publique de candidature")}{" "}<ExternalLink size={11} />
         </Link>
@@ -198,7 +198,7 @@ export default async function OrganisationAdminPage() {
       <div className="ep-card" style={{ padding: "16px 18px", marginBottom: 24 }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
           <p className="ep-label" style={{ margin: 0 }}>{t("Postes pourvus")}</p>
-          <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
+          <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>
             {filledRoles} / {totalRoles}
             {inRecruitmentRoles > 0 && (
               <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-yellow)", marginLeft: 8 }}>

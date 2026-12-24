@@ -49,7 +49,7 @@ function PostEditor({
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder={t("Titre, ex. Pourquoi la constance bat l'intensité")} aria-label={t("Titre, ex. Pourquoi la constance bat l'intensité")}
-        className={`${inputCls} font-bold`}
+        className={`${inputCls} font-semibold`}
       />
       <textarea
         value={content}
@@ -63,14 +63,14 @@ function PostEditor({
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex-1 py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
+          className="flex-1 py-2.5 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
         >
           {saving ? t("Publication…") : initial ? t("Mettre à jour") : t("Publier")}
         </button>
         <button
           onClick={onCancel}
           aria-label={t("Annuler")}
-          className="px-4 py-2.5 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors"
+          className="px-4 py-2.5 text-xs font-semibold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors"
         >
           <X size={14} />
         </button>
@@ -109,7 +109,7 @@ export default function CoachPostsManager({
         {!showNew && (
           <button
             onClick={() => { setShowNew(true); setEditingId(null); setJustPublished(null); }}
-            className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors"
           >
             <Plus size={12} />{" "}{t("Nouveau post")}
           </button>
@@ -117,7 +117,7 @@ export default function CoachPostsManager({
       </div>
 
       {justPublished != null && (
-        <p className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-400">
+        <p className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400">
           <CheckCircle2 size={13} strokeWidth={2} />
           {t("Publié !")}{" "}{justPublished}{" "}{t("membre")}{justPublished !== 1 ? "s" : ""}{" "}{t("notifié")}{justPublished !== 1 ? "s" : ""}.
         </p>
@@ -159,7 +159,7 @@ export default function CoachPostsManager({
           ) : (
             <div key={post.id} className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4">
               <div className="flex items-start justify-between gap-3 mb-1.5">
-                <p className="text-sm font-bold text-(--ep-strong)">{post.title}</p>
+                <p className="text-sm font-semibold text-(--ep-strong)">{post.title}</p>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <button
                     onClick={() => { setEditingId(post.id); setShowNew(false); }}
@@ -171,7 +171,7 @@ export default function CoachPostsManager({
                   {confirmDeleteId === post.id ? (
                     <button
                       onClick={() => deleteCoachPost(post.id)}
-                      className="text-[11px] font-bold uppercase tracking-widest text-red-400"
+                      className="text-[11px] font-semibold uppercase tracking-widest text-red-400"
                     >
                       {t("Confirmer")}
                     </button>

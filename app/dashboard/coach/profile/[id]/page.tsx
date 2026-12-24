@@ -50,7 +50,7 @@ export default async function CoachPublicProfilePage({
         <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Communauté")}
         </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{t("Profil")}</h1>
+        <h1 className="text-3xl font-semibold uppercase tracking-tight">{t("Profil")}</h1>
       </div>
 
       <ProfileHeader profile={profile} postCount={postCount} avatarSrc={avatarSrc} />

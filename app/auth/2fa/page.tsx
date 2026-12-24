@@ -73,14 +73,14 @@ export default async function TwoFactorPage() {
         <div className="bg-(--ep-s1) border border-(--ep-line)/30 rounded-2xl p-7">
           <div className="flex items-center gap-2 mb-2">
             <ShieldCheck size={13} className="text-(--ep-accent)/70" strokeWidth={2} />
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-(--ep-accent)/70">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-(--ep-accent)/70">
               {t("Double authentification")}
             </span>
           </div>
 
           {mode === "challenge" ? (
             <>
-              <h1 className="text-xl font-extrabold text-(--ep-ink) tracking-tight mb-2">
+              <h1 className="text-xl font-semibold text-(--ep-ink) tracking-tight mb-2">
                 {t("Saisis ton code")}
               </h1>
               <p className="text-[12.5px] text-(--ep-muted) leading-relaxed mb-5">
@@ -90,7 +90,7 @@ export default async function TwoFactorPage() {
             </>
           ) : (
             <>
-              <h1 className="text-xl font-extrabold text-(--ep-ink) tracking-tight mb-2">
+              <h1 className="text-xl font-semibold text-(--ep-ink) tracking-tight mb-2">
                 {t("Activation requise")}
               </h1>
               <p className="text-[12.5px] text-(--ep-muted) leading-relaxed mb-5">

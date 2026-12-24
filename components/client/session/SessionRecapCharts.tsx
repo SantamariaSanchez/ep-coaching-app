@@ -32,7 +32,7 @@ export default function SessionRecapCharts({ volumeData, rirData, scoreData }: S
     <>
       {volumeData.length > 0 && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">
             {tr("Volume par muscle (sets)")}
           </p>
           <div className="h-40">
@@ -56,7 +56,7 @@ export default function SessionRecapCharts({ volumeData, rirData, scoreData }: S
 
       {rirData.length > 0 && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">
             {tr("RIR moyen par exercice")}
           </p>
           <div className="h-32">
@@ -78,7 +78,7 @@ export default function SessionRecapCharts({ volumeData, rirData, scoreData }: S
 
       {scoreData.length > 0 && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-6">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">
             {tr("Score standardisation par exercice")}
           </p>
           <div className="h-32">

@@ -78,7 +78,7 @@ export default function ProfileEditor({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">
         {t("Modifier mon profil")}
       </p>
 
@@ -86,7 +86,7 @@ export default function ProfileEditor({
       <button
         onClick={() => fileRef.current?.click()}
         disabled={uploading}
-        className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/75 mb-4 disabled:opacity-40"
+        className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/75 mb-4 disabled:opacity-40"
       >
         <Camera size={13} strokeWidth={1.8} />
         {uploading ? t("Envoi...") : t("Changer ma photo")}
@@ -159,7 +159,7 @@ export default function ProfileEditor({
       <button
         onClick={handleSave}
         disabled={isPending}
-        className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors mt-4"
+        className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors mt-4"
       >
         {t("Enregistrer")}
       </button>

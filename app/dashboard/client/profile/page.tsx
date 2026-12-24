@@ -63,7 +63,7 @@ export default async function ClientProfilePage() {
 
       {profile.subscription_status === "active" && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
             {t("Mon coaching")}
           </p>
           {weeks !== null && <InfoRow label={t("Semaines de coaching")} value={`${weeks} semaine${weeks !== 1 ? "s" : ""}`} />}
@@ -91,7 +91,7 @@ export default async function ClientProfilePage() {
           display: "flex", alignItems: "center", gap: 10, marginTop: 8,
           padding: "14px 16px", borderRadius: 12,
           background: "rgba(var(--ep-ink-rgb),0.03)", border: "1px solid rgba(var(--ep-ink-rgb),0.08)",
-          textDecoration: "none", color: "var(--ep-ink)", fontSize: 13, fontWeight: 700,
+          textDecoration: "none", color: "var(--ep-ink)", fontSize: 13, fontWeight: 600,
         }}
       >
         <Settings size={16} style={{ color: "var(--ep-accent)" }} />

@@ -71,7 +71,7 @@ export function RoadmapStatusLine({
             borderRadius: 20,
             padding: "2px 10px",
             fontSize: 11,
-            fontWeight: 700,
+            fontWeight: 600,
             letterSpacing: "0.05em",
             textTransform: "uppercase",
             maxWidth: "100%",
@@ -147,11 +147,11 @@ export function ObjectiveCard({
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
         <div style={{ minWidth: 0 }}>
-          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color }}>
+          <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.15em", textTransform: "uppercase", color }}>
             {termLabel}
           </span>
           <p style={{
-            fontSize: 15, fontWeight: 700, color: obj.is_achieved ? "var(--ep-ok)" : "var(--ep-ink)",
+            fontSize: 15, fontWeight: 600, color: obj.is_achieved ? "var(--ep-ok)" : "var(--ep-ink)",
             margin: "4px 0 0", letterSpacing: "-0.01em", overflowWrap: "anywhere",
           }}>
             {obj.is_achieved ? "✓ " : ""}{obj.label || "Objectif"}
@@ -159,7 +159,7 @@ export function ObjectiveCard({
         </div>
         {target != null && (
           <div style={{ textAlign: "right", flexShrink: 0 }}>
-            <p style={{ fontSize: 18, fontWeight: 700, color, margin: 0, letterSpacing: "-0.03em" }}>
+            <p style={{ fontSize: 18, fontWeight: 600, color, margin: 0, letterSpacing: "-0.03em" }}>
               {nf(target)}
               <span style={{ fontSize: 11, fontWeight: 500, color: "var(--ep-muted)" }}>
                 {" "}{obj.target_unit ?? ""}
@@ -240,7 +240,7 @@ export function RoadmapObjectivesSummary({
 
   return (
     <section style={{ marginBottom: 28 }}>
-      <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", marginBottom: 10 }}>
+      <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", marginBottom: 10 }}>
         <Target size={11} style={{ display: "inline", marginRight: 5, verticalAlign: "middle" }} />
         {title}
       </p>

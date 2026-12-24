@@ -97,7 +97,7 @@ export default function RoadmapPlanner({
               key={h}
               type="button"
               onClick={() => setHorizon(h)}
-              className={`flex-shrink-0 px-4 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition-colors ${
+              className={`flex-shrink-0 px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-widest transition-colors ${
                 active
                   ? "bg-(--ep-accent) text-(--ep-on-accent)"
                   : "bg-(--ep-s2) text-(--ep-muted) border border-(--ep-line)/25 hover:text-(--ep-ink)/70"
@@ -111,7 +111,7 @@ export default function RoadmapPlanner({
       </div>
 
       <div className="ep-card" style={{ padding: "20px 20px 18px" }}>
-        <p className="text-sm font-black text-(--ep-strong) mb-1">{info.prompt}</p>
+        <p className="text-sm font-semibold text-(--ep-strong) mb-1">{info.prompt}</p>
 
         <textarea
           value={visions[horizon] ?? ""}
@@ -125,7 +125,7 @@ export default function RoadmapPlanner({
         />
         <div className="flex items-center justify-end gap-1.5 mt-1.5 h-4">
           {visionSaved && (
-            <span className="flex items-center gap-1 text-[11px] font-bold text-green-400">
+            <span className="flex items-center gap-1 text-[11px] font-semibold text-green-400">
               <Save size={10} />{" "}{t("Enregistré")}
             </span>
           )}
@@ -149,7 +149,7 @@ export default function RoadmapPlanner({
 
       {/* Jalons de cet horizon */}
       <div className="mt-4">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2.5">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2.5">
           {t("Jalons ·")}{" "}{doneCount}/{horizonMilestones.length || 0}
         </p>
         <div className="space-y-1.5 mb-2.5">
@@ -194,7 +194,7 @@ export default function RoadmapPlanner({
             type="button"
             onClick={addMilestone}
             disabled={!newMilestone.trim() || isPending}
-            className="flex-shrink-0 flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-4 rounded-lg transition-colors"
+            className="flex-shrink-0 flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest px-4 rounded-lg transition-colors"
           >
             <Plus size={13} />{" "}{t("Ajouter")}
           </button>

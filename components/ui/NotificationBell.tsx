@@ -149,7 +149,7 @@ export default function NotificationBell({
               alignItems: "center",
               justifyContent: "center",
               fontSize: 11,
-              fontWeight: 700,
+              fontWeight: 600,
               border: "1.5px solid var(--ep-bg)",
             }}
           >
@@ -194,7 +194,7 @@ export default function NotificationBell({
               borderBottom: "1px solid rgba(var(--ep-accent-rgb),0.1)",
             }}
           >
-            <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ep-ink)" }}>
+            <span style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ep-ink)" }}>
               {t("Notifications")}
             </span>
             <CheckCheck size={13} style={{ color: "var(--ep-muted)" }} />
@@ -217,7 +217,7 @@ export default function NotificationBell({
                   textDecoration: "none",
                 }}
               >
-                <p style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{n.title}</p>
+                <p style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{n.title}</p>
                 {n.sender?.full_name && (
                   <p style={{ display: "flex", alignItems: "center", gap: 5, margin: "3px 0 0" }}>
                     <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 600 }}>

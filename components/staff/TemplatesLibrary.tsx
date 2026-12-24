@@ -22,7 +22,7 @@ function CopyButton({ text }: { text: string }) {
           toast(tr("Copie impossible ici. Garde le doigt sur le texte pour le sélectionner."), { error: true });
         }
       }}
-      style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "1px solid rgba(var(--ep-accent-rgb),0.35)", borderRadius: 8, color: copied ? "var(--ep-ok)" : "var(--ep-ink)", fontSize: 11, fontWeight: 700, padding: "6px 10px", cursor: "pointer", flexShrink: 0 }}
+      style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "1px solid rgba(var(--ep-accent-rgb),0.35)", borderRadius: 8, color: copied ? "var(--ep-ok)" : "var(--ep-ink)", fontSize: 11, fontWeight: 600, padding: "6px 10px", cursor: "pointer", flexShrink: 0 }}
     >
       {copied ? <Check size={12} /> : <Copy size={12} />}
       {copied ? tr("Copié") : tr("Copier")}
@@ -44,7 +44,7 @@ export default function TemplatesLibrary({ templates }: { templates: StaffTempla
           <div key={t.title} className="ep-card" style={{ padding: "13px 15px", display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 6 }}>
               <div style={{ flex: 1 }}>
-                <p style={{ fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 2px" }}>{t.title}</p>
+                <p style={{ fontSize: 13.5, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 2px" }}>{t.title}</p>
                 <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: 0 }}>
                   {CHANNEL_LABELS[t.channel]} · {t.when}
                 </p>

@@ -27,11 +27,11 @@ export function NextActions({ actions }: { actions: NextAction[] }) {
             href={a.href}
             style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "9px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)", textDecoration: "none" }}
           >
-            <span style={{ flexShrink: 0, marginTop: 2, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: PRIORITY_COLOR[a.priority], border: `1px solid ${withAlpha(PRIORITY_COLOR[a.priority], "55")}`, borderRadius: 999, padding: "2px 7px", minWidth: 78, textAlign: "center" }}>
+            <span style={{ flexShrink: 0, marginTop: 2, fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: PRIORITY_COLOR[a.priority], border: `1px solid ${withAlpha(PRIORITY_COLOR[a.priority], "55")}`, borderRadius: 999, padding: "2px 7px", minWidth: 78, textAlign: "center" }}>
               {PRIORITY_LABEL[a.priority]}
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", lineHeight: 1.4 }}>{a.title}</span>
+              <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--ep-ink)", lineHeight: 1.4 }}>{a.title}</span>
               {a.detail && <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5, whiteSpace: "pre-line" }}>{a.detail}</span>}
             </span>
             <ChevronRight size={14} style={{ color: "var(--ep-muted)", flexShrink: 0, marginTop: 3 }} />
@@ -60,8 +60,8 @@ export function MyDay({ playbook, hhmm, isoDow }: { playbook: Playbook; hhmm: st
         </p>
       ) : focus ? (
         <>
-          <p style={{ fontSize: 17, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 4px" }}>
-            {focus.title} <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-muted)" }}>{focus.start} à {focus.end}</span>
+          <p style={{ fontSize: 17, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 4px" }}>
+            {focus.title} <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-muted)" }}>{focus.start} à {focus.end}</span>
           </p>
           <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.65)", margin: "0 0 10px", lineHeight: 1.6 }}>{focus.detail}</p>
           {focus.href && (
@@ -81,7 +81,7 @@ export function MyDay({ playbook, hhmm, isoDow }: { playbook: Playbook; hhmm: st
             const active = current === b;
             return (
               <div key={`${b.start}-${b.title}`} style={{ display: "flex", gap: 10, alignItems: "baseline", padding: "4px 0", opacity: done && !active ? 0.4 : 1 }}>
-                <span style={{ fontSize: 11, fontWeight: 700, color: active ? "var(--ep-accent)" : "var(--ep-muted)", minWidth: 42 }}>{b.start}</span>
+                <span style={{ fontSize: 11, fontWeight: 600, color: active ? "var(--ep-accent)" : "var(--ep-muted)", minWidth: 42 }}>{b.start}</span>
                 <span style={{ fontSize: 12.5, color: active ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.7)", fontWeight: active ? 800 : 600, textDecoration: done && !active ? "line-through" : undefined }}>{b.title}</span>
               </div>
             );
@@ -113,7 +113,7 @@ export function LoggingGuide({ playbook }: { playbook: Playbook }) {
       <div style={{ marginTop: 10 }}>
         {playbook.logRules.map((r) => (
           <Link key={r.when} href={`/equipe/${r.where}`} style={{ display: "block", padding: "8px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)", textDecoration: "none" }}>
-            <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "var(--ep-ink)" }}>
+            <span style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ep-ink)" }}>
               {r.when} <span style={{ fontWeight: 600, color: "var(--ep-muted)" }}>· {MODULES[r.where].label}</span>
             </span>
             <span style={{ display: "block", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.55 }}>{r.what}</span>

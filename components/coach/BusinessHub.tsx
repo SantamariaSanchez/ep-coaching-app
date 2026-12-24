@@ -87,7 +87,7 @@ export default function BusinessHub({
             }`}
           >
             <Icon size={14} strokeWidth={activeTab === key ? 2.2 : 1.7} />
-            <span className="text-[12px] font-bold">{label}</span>
+            <span className="text-[12px] font-semibold">{label}</span>
           </button>
         ))}
       </div>
@@ -134,7 +134,7 @@ export default function BusinessHub({
           <span />
           <Link
             href="/dashboard/coach/studio"
-            className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) flex-shrink-0"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) flex-shrink-0"
           >
             <Sparkles size={12} />{" "}{t("Ouvrir le Studio")}{" "}<ArrowRight size={11} />
           </Link>
@@ -142,11 +142,11 @@ export default function BusinessHub({
         <div className="space-y-3">
           {FUNNEL_STAGES.map((stage) => (
             <div key={stage.key} className="ep-card" style={{ padding: "18px 20px" }}>
-              <p className="text-sm font-black text-(--ep-strong) mb-3">{stage.label}</p>
+              <p className="text-sm font-semibold text-(--ep-strong) mb-3">{stage.label}</p>
               <div className="grid sm:grid-cols-3 gap-2">
                 {stage.formats.map((f, i) => (
                   <div key={i} className="bg-(--ep-s2) border border-(--ep-line)/15 rounded-lg px-3 py-2.5">
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-1">{f.platform} · {f.format}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) mb-1">{f.platform} · {f.format}</p>
                     <p className="text-[11px] text-(--ep-muted) leading-relaxed">{f.idea}</p>
                   </div>
                 ))}
@@ -166,7 +166,7 @@ export default function BusinessHub({
             <span />
             <Link
               href="/dashboard/coach/moi/formations"
-              className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) flex-shrink-0"
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) flex-shrink-0"
             >
               <GraduationCap size={12} />{" "}{t("ENTREPRENARIAL SECRET")}{" "}<ArrowRight size={11} />
             </Link>

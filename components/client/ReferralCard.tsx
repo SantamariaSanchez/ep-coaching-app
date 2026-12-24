@@ -47,7 +47,7 @@ export default function ReferralCard({
       <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         {t("Parrainage")}
       </p>
-      <h2 className="text-xl font-black uppercase tracking-tight mb-4">{t("Invite un ami")}</h2>
+      <h2 className="text-xl font-semibold uppercase tracking-tight mb-4">{t("Invite un ami")}</h2>
       <div className="ep-card" style={{ padding: "16px 20px" }}>
         <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "0 0 12px", lineHeight: 1.6 }}>
           {t("Partage ton lien personnel. Dès qu'un ami s'inscrit avec, tu gagnes")}{" "}
@@ -73,7 +73,7 @@ export default function ReferralCard({
                   display: "flex", alignItems: "center", gap: 6, flexShrink: 0,
                   height: 38, padding: "0 14px", borderRadius: 8, border: "none",
                   background: copied ? "var(--ep-ok)" : "var(--ep-accent)", color: copied ? "var(--ep-okbg)" : "var(--ep-on-accent)",
-                  fontWeight: 700, fontSize: 12, cursor: "pointer",
+                  fontWeight: 600, fontSize: 12, cursor: "pointer",
                 }}
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
@@ -91,7 +91,7 @@ export default function ReferralCard({
                 {rewardedCount > 0 && (
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <Gift size={13} style={{ color: "var(--ep-ok)", flexShrink: 0 }} />
-                    <span style={{ fontSize: 11.5, color: "var(--ep-ok)", fontWeight: 700 }}>
+                    <span style={{ fontSize: 11.5, color: "var(--ep-ok)", fontWeight: 600 }}>
                       {rewardedCount}{" "}{t("mois offert")}{rewardedCount > 1 ? "s" : ""}{" "}{t("déjà gagné")}{rewardedCount > 1 ? "s" : ""}
                     </span>
                   </div>
@@ -106,7 +106,7 @@ export default function ReferralCard({
             disabled={loading}
             style={{
               height: 40, padding: "0 18px", borderRadius: 8, border: "none",
-              background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 700, fontSize: 12,
+              background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 600, fontSize: 12,
               textTransform: "uppercase", letterSpacing: "0.05em", cursor: "pointer",
             }}
           >

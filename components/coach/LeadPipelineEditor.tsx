@@ -141,7 +141,7 @@ export default function LeadPipelineEditor({
         </div>
       )}
       <div className="mt-3 flex items-center gap-2">
-        <button type="button" onClick={save} disabled={saving} className="px-3 h-9 rounded-lg text-xs font-bold bg-(--ep-accent) text-(--ep-on-accent) disabled:opacity-50">
+        <button type="button" onClick={save} disabled={saving} className="px-3 h-9 rounded-lg text-xs font-semibold bg-(--ep-accent) text-(--ep-on-accent) disabled:opacity-50">
           {saving ? t("Enregistrement…") : t("Enregistrer")}
         </button>
         <button type="button" onClick={() => setOpen(false)} className="px-3 h-9 rounded-lg text-xs text-(--ep-muted)">

@@ -9,7 +9,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { ALL_DAYS, DAY_SHORT, WEEK_DAYS } from "@/lib/agenda-engine";
 
 export function SectionLabel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <p className={`text-[11px] font-black uppercase tracking-widest text-(--ep-muted) mb-2 ${className}`}>{children}</p>;
+  return <p className={`text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2 ${className}`}>{children}</p>;
 }
 
 export function Chip({
@@ -34,7 +34,7 @@ export function Chip({
       disabled={disabled}
       title={title}
       aria-pressed={active}
-      className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-lg text-xs font-bold border transition-colors disabled:opacity-35"
+      className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-35"
       style={{
         background: active ? `rgba(var(--ep-${tone}-rgb),0.16)` : "transparent",
         borderColor: active ? `rgba(var(--ep-${tone}-rgb),0.6)` : "rgba(var(--ep-line-rgb),0.3)",
@@ -76,7 +76,7 @@ export function DayPicker({
               type="button"
               aria-pressed={on}
               onClick={() => onChange(on ? value.filter((x) => x !== d) : [...value, d].sort())}
-              className="h-9 rounded-lg text-[11px] font-black border transition-colors"
+              className="h-9 rounded-lg text-[11px] font-semibold border transition-colors"
               style={{
                 background: on ? "rgba(var(--ep-accent-rgb),0.18)" : "transparent",
                 borderColor: on ? "rgba(var(--ep-accent-rgb),0.6)" : "rgba(var(--ep-line-rgb),0.3)",
@@ -110,7 +110,7 @@ export function ToggleRow({ on, onChange, label, hint }: { on: boolean; onChange
       style={{ borderColor: on ? "rgba(var(--ep-ok-rgb),0.45)" : "rgba(var(--ep-line-rgb),0.3)", background: on ? "rgba(var(--ep-ok-rgb),0.07)" : "transparent" }}
     >
       <span className="min-w-0">
-        <span className="block text-xs font-bold text-(--ep-strong)">{label}</span>
+        <span className="block text-xs font-semibold text-(--ep-strong)">{label}</span>
         {hint && <span className="block text-[11px] text-(--ep-muted) leading-snug mt-0.5">{hint}</span>}
       </span>
       <span className="relative flex-shrink-0 rounded-full transition-colors" style={{ width: 36, height: 20, background: on ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.18)" }}>
@@ -126,7 +126,7 @@ export function PrimaryButton({ children, onClick, disabled, danger, type = "but
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className="w-full flex items-center justify-center gap-2 rounded-xl text-xs font-black uppercase tracking-widest py-3 transition-opacity disabled:opacity-45"
+      className="w-full flex items-center justify-center gap-2 rounded-xl text-xs font-semibold uppercase tracking-widest py-3 transition-opacity disabled:opacity-45"
       style={{ background: danger ? "var(--ep-bad)" : "var(--ep-accent)", color: danger ? "var(--ep-bg)" : "var(--ep-on-accent)" }}
     >
       {children}
@@ -140,7 +140,7 @@ export function GhostButton({ children, onClick, disabled }: { children: React.R
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="w-full flex items-center justify-center gap-2 rounded-xl border border-(--ep-line)/40 text-(--ep-ink)/80 text-xs font-bold uppercase tracking-widest py-3 disabled:opacity-45"
+      className="w-full flex items-center justify-center gap-2 rounded-xl border border-(--ep-line)/40 text-(--ep-ink)/80 text-xs font-semibold uppercase tracking-widest py-3 disabled:opacity-45"
     >
       {children}
     </button>
@@ -164,7 +164,7 @@ export function TimeSelect({ value, onChange, step = 30, label, allowMidnightEnd
       aria-label={label}
       value={value}
       onChange={(e) => onChange(Number(e.target.value))}
-      className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm font-bold text-(--ep-strong) outline-none"
+      className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm font-semibold text-(--ep-strong) outline-none"
     >
       {options.map((m) => (
         <option key={m} value={m}>

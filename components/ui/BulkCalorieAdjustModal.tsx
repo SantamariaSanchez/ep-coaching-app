@@ -75,7 +75,7 @@ export default function BulkCalorieAdjustModal({
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-(--ep-line)/20 flex-shrink-0">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Ajuster les calories")}</p>
-            <p className="text-sm font-bold text-(--ep-strong) truncate">{t("Plusieurs clients à la fois")}</p>
+            <p className="text-sm font-semibold text-(--ep-strong) truncate">{t("Plusieurs clients à la fois")}</p>
           </div>
           <button onClick={onClose} aria-label={t("Fermer")} className="text-(--ep-muted) hover:text-(--ep-strong) flex-shrink-0">
             <X size={16} />
@@ -85,12 +85,12 @@ export default function BulkCalorieAdjustModal({
         {result !== null ? (
           <div className="flex flex-col items-center gap-3 py-12 px-5">
             <Check size={36} className="text-green-400" />
-            <p className="text-sm font-bold text-(--ep-strong) text-center">
+            <p className="text-sm font-semibold text-(--ep-strong) text-center">
               {t("Objectif ajusté pour")}{" "}{result}{" "}{t("client")}{result !== 1 ? "s" : ""}{t(", grammages du plan actif recalculés.")}
             </p>
             <button
               onClick={onClose}
-              className="mt-2 text-xs font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi)"
+              className="mt-2 text-xs font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi)"
             >
               {t("Fermer")}
             </button>
@@ -160,7 +160,7 @@ export default function BulkCalorieAdjustModal({
               <button
                 onClick={handleApply}
                 disabled={busy || selected.size === 0}
-                className="w-full py-3 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-xl disabled:opacity-50 transition-colors"
+                className="w-full py-3 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-xl disabled:opacity-50 transition-colors"
               >
                 {busy ? t("Application…") : `Ajuster pour ${selected.size || ""} client${selected.size !== 1 ? "s" : ""}`.replace("  ", " ")}
               </button>

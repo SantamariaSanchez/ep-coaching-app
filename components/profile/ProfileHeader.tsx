@@ -69,11 +69,11 @@ export default function ProfileHeader({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={avatarSrc} alt="" className="w-[88px] h-[88px] rounded-full object-cover" style={{ boxShadow: "0 0 0 3px var(--ep-page), 0 0 0 4.5px rgba(var(--ep-ink-rgb),0.14)" }} />
         ) : (
-          <div className="w-[88px] h-[88px] rounded-full flex items-center justify-center text-[30px] font-bold text-(--ep-strong)" style={{ background: "var(--ep-s3)", boxShadow: "0 0 0 3px var(--ep-page), 0 0 0 4.5px rgba(var(--ep-ink-rgb),0.14)", letterSpacing: "-0.02em" }}>
+          <div className="w-[88px] h-[88px] rounded-full flex items-center justify-center text-[30px] font-semibold text-(--ep-strong)" style={{ background: "var(--ep-s3)", boxShadow: "0 0 0 3px var(--ep-page), 0 0 0 4.5px rgba(var(--ep-ink-rgb),0.14)", letterSpacing: "-0.02em" }}>
             {initials}
           </div>
         )}
-        <h1 className="mt-3.5 text-[22px] font-bold tracking-[-0.02em] text-(--ep-strong) max-w-full truncate">{profile.full_name ?? "Membre"}</h1>
+        <h1 className="mt-3.5 text-[22px] font-semibold tracking-[-0.02em] text-(--ep-strong) max-w-full truncate">{profile.full_name ?? "Membre"}</h1>
         <div className="mt-1.5"><BadgePill badge={badge} /></div>
         {profile.bio && (
           <p className="text-[14px] text-(--ep-ink)/70 mt-3 leading-relaxed whitespace-pre-wrap max-w-sm">{profile.bio}</p>
@@ -82,7 +82,7 @@ export default function ProfileHeader({
       <div className="mt-5 grid border-y border-(--ep-ink)/8" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
         {stats.map((st, k) => (
           <div key={st.label} className={`py-3 text-center ${k ? "border-l border-(--ep-ink)/8" : ""}`}>
-            <p className="text-[17px] font-bold text-(--ep-strong) tabular-nums tracking-[-0.01em] capitalize">{st.value}</p>
+            <p className="text-[17px] font-semibold text-(--ep-strong) tabular-nums tracking-[-0.01em] capitalize">{st.value}</p>
             <p className="text-[12px] text-(--ep-muted) mt-0.5">{st.label}</p>
           </div>
         ))}

@@ -46,23 +46,22 @@ export default function PlusMenu({ space, hidden, isFounder, isFreeTier }: { spa
 
   return (
     <div className="page-transition" style={{ padding: "20px 16px 110px", maxWidth: 720, margin: "0 auto" }}>
-      <header className="ep-home-head" style={{ gridTemplateColumns: "auto 1fr" }}>
+      <h1 className="sr-only">{t("Plus")}</h1>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <MyAvatar />
-        <h1 className="ep-title-xl">{t("Plus")}</h1>
-      </header>
-
-      <button type="button" onClick={() => window.dispatchEvent(new Event("ep:open-search"))} className="ep-searchbar">
-        <Search size={19} aria-hidden /> {t("Rechercher")}
-      </button>
+        <button type="button" onClick={() => window.dispatchEvent(new Event("ep:open-search"))} className="ep-searchbar">
+          <Search size={19} aria-hidden /> {t("Rechercher")}
+        </button>
+      </div>
 
       {groups.map((g) => (
-        <section key={g.group} className="ep-sec" style={{ marginTop: 32 }}>
+        <section key={g.group} className="ep-sec" style={{ marginTop: 26 }}>
           <div className="ep-sec-head"><h2>{t(g.group)}</h2></div>
           {g.items.every((i) => PICS[i.segment]) ? (
             <div className="ep-app-grid">
               {g.items.map((item) => (
                 <Link key={item.segment} href={item.href ?? `${base}/${item.segment}`} className="ep-app-cell">
-                  <Pic name={PICS[item.segment]} size={64} />
+                  <Pic name={PICS[item.segment]} size={62} />
                   <span>{t(item.label)}</span>
                   {(item.locked || (item.freeLocked && isFreeTier)) && <Lock size={15} aria-label={t("Réservé au coaching")} />}
                 </Link>

@@ -32,7 +32,7 @@ export default function HeadCoachAuditButton() {
         type="button"
         onClick={handleClick}
         disabled={isPending}
-        className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest px-3.5 py-2.5 rounded-lg border transition-colors disabled:opacity-50"
+        className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest px-3.5 py-2.5 rounded-lg border transition-colors disabled:opacity-50"
         style={{ background: "rgba(var(--ep-info-rgb),0.1)", borderColor: "rgba(var(--ep-info-rgb),0.3)", color: "var(--ep-info)" }}
       >
         <ShieldCheck size={13} />

@@ -43,13 +43,13 @@ export default async function CoachClientLogbookPage({
           <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
             {t("Logbook")}
           </p>
-          <h1 className="text-3xl font-black uppercase tracking-tight">
+          <h1 className="text-3xl font-semibold uppercase tracking-tight">
             {client.full_name ?? t("Client")}
           </h1>
         </div>
         <a
           href={`/api/export-logbook?clientId=${id}`}
-          className="inline-flex items-center gap-2 border border-(--ep-line)/30 hover:border-(--ep-line)/60 text-(--ep-muted) hover:text-(--ep-ink)/80 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 border border-(--ep-line)/30 hover:border-(--ep-line)/60 text-(--ep-muted) hover:text-(--ep-ink)/80 text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
         >
           {t("Exporter CSV")}
         </a>

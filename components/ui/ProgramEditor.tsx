@@ -235,7 +235,7 @@ function VolumeBudgetReviewPanel({
             return (
               <div key={group} className="flex items-center gap-2.5 bg-(--ep-s2) border border-(--ep-line)/15 rounded-lg px-3 py-2">
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-(--ep-strong) truncate">{group}</p>
+                  <p className="text-xs font-semibold text-(--ep-strong) truncate">{group}</p>
                   {landmark && (
                     <p className="text-[11px] text-(--ep-muted)">
                       {tr("départ")}{" "}{landmark.mev}-{landmark.mav}{" "}{tr("· jusqu'à")}{" "}{landmark.mrv}
@@ -255,12 +255,12 @@ function VolumeBudgetReviewPanel({
                   <span className="text-[11px] text-(--ep-muted)">{tr("visé")}</span>
                 </div>
                 <div className="text-right flex-shrink-0" style={{ width: 64 }}>
-                  <p className="text-sm font-black" style={{ color: status.color }}>
+                  <p className="text-sm font-semibold" style={{ color: status.color }}>
                     {sets}
                     {target != null && <span className="text-(--ep-muted) font-normal"> /{target}</span>}
                   </p>
                   {status.label && (
-                    <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: status.color }}>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: status.color }}>
                       {status.label}
                     </p>
                   )}
@@ -275,7 +275,7 @@ function VolumeBudgetReviewPanel({
         <button
           type="button"
           onClick={() => setShowAll((v) => !v)}
-          className="mt-3 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
+          className="mt-3 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
         >
           {showAll
             ? tr("Masquer les groupes non travaillés")
@@ -323,7 +323,7 @@ function EquipmentInventoryPanel({
               key={type}
               type="button"
               onClick={() => onToggle(type)}
-              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${
                 isExcluded
                   ? "bg-amber-500/10 border-amber-500/40 text-amber-300"
                   : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/60 hover:border-(--ep-line)/45"
@@ -380,7 +380,7 @@ function DeliveryReviewPanel({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl p-4">
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
         {tr("Bilan avant sauvegarde")}
       </p>
       <div className="space-y-1.5">
@@ -457,7 +457,7 @@ function PositionCoveragePanel({
             key={group}
             className="flex items-center gap-2.5 bg-(--ep-s2) border border-amber-500/25 rounded-lg px-3 py-2"
           >
-            <p className="text-xs font-bold text-(--ep-strong) flex-1">{group}</p>
+            <p className="text-xs font-semibold text-(--ep-strong) flex-1">{group}</p>
             <p className="text-[11px] text-amber-300 text-right">
               {v.total}{" "}{tr("exercice")}{v.total > 1 ? "s" : ""}{tr(", tous en position")}{" "}{[...v.positions][0]}
             </p>
@@ -628,7 +628,7 @@ export function ExerciseNameField({
 
       {open && pendingPick && (
         <div className="absolute z-30 top-full left-0 right-0 mt-1 bg-(--ep-s3) border border-amber-500/40 rounded-lg shadow-xl p-3">
-          <p className="text-xs font-bold text-(--ep-strong) mb-1.5">{pendingPick.lib.name}</p>
+          <p className="text-xs font-semibold text-(--ep-strong) mb-1.5">{pendingPick.lib.name}</p>
           <div className="space-y-1 mb-3">
             {pendingPick.conflicts.map((c, i) => (
               <p key={i} className="text-[11px] text-amber-300 flex items-start gap-1.5">
@@ -641,14 +641,14 @@ export function ExerciseNameField({
             <button
               type="button"
               onClick={() => { onPick(pendingPick.lib); setPendingPick(null); setOpen(false); setShowFilters(false); }}
-              className="flex-1 py-1.5 text-[11px] font-black uppercase tracking-widest bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 rounded-lg transition-colors"
+              className="flex-1 py-1.5 text-[11px] font-semibold uppercase tracking-widest bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 rounded-lg transition-colors"
             >
               {tr("Ajouter quand même")}
             </button>
             <button
               type="button"
               onClick={() => setPendingPick(null)}
-              className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors"
+              className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors"
             >
               {tr("Annuler")}
             </button>
@@ -707,17 +707,17 @@ export function ExerciseNameField({
                   </div>
                   <div className="flex items-center gap-1 mt-1 flex-wrap">
                     {conflicts.length > 0 && (
-                      <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 flex items-center gap-0.5">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 flex items-center gap-0.5">
                         <AlertCircle size={9} />{" "}{tr("à vérifier")}
                       </span>
                     )}
                     {lib.category && (
-                      <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/20 text-(--ep-muted)">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/20 text-(--ep-muted)">
                         {CATEGORY_LABELS[lib.category]}
                       </span>
                     )}
                     {lib.difficulty && (
-                      <span className={`text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${
+                      <span className={`text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${
                         lib.difficulty === "avance"
                           ? "bg-amber-500/10 border-amber-500/25 text-amber-400"
                           : "bg-(--ep-s2) border-(--ep-line)/20 text-(--ep-muted)"
@@ -726,7 +726,7 @@ export function ExerciseNameField({
                       </span>
                     )}
                     {lib.equipment && (
-                      <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/20 text-(--ep-muted)">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/20 text-(--ep-muted)">
                         {lib.equipment}
                       </span>
                     )}
@@ -791,7 +791,7 @@ function AssignmentOnlyPanel({
       <div className="ep-modal-panel relative w-full sm:max-w-lg bg-(--ep-s2) border border-(--ep-line)/40 rounded-t-2xl sm:rounded-2xl max-h-[88vh] overflow-y-auto">
         <div className="sticky top-0 flex items-start justify-between gap-3 px-5 pt-5 pb-3 bg-(--ep-s2) border-b border-(--ep-line)/20 z-10">
           <div className="min-w-0">
-            <p className="text-sm font-black text-(--ep-strong) truncate">{name || tr("Exercice")}</p>
+            <p className="text-sm font-semibold text-(--ep-strong) truncate">{name || tr("Exercice")}</p>
             <p className="text-[11px] text-amber-400 font-semibold mt-1">
               {tr("Hors bibliothèque, ajoute-le à la bibliothèque pour avoir sa fiche de classification.")}
             </p>
@@ -802,7 +802,7 @@ function AssignmentOnlyPanel({
         </div>
         <div className="p-5">
           <div className="bg-(--ep-s1) border border-(--ep-accent)/25 rounded-xl p-4">
-            <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-(--ep-accent) mb-1">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) mb-1">
               <ClipboardCheck size={12} />
               {tr("Décisions pour cette séance")}
             </p>
@@ -819,7 +819,7 @@ function AssignmentOnlyPanel({
                 ] as const
               ).map(({ field, label, placeholder }) => (
                 <div key={field}>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{label}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5">{label}</p>
                   <textarea
                     value={assignment[field]}
                     onChange={(e) => onChange(field, e.target.value)}
@@ -835,7 +835,7 @@ function AssignmentOnlyPanel({
           <button
             type="button"
             onClick={onClose}
-            className="mt-4 w-full py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg transition-colors"
+            className="mt-4 w-full py-2.5 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg transition-colors"
           >
             {tr("Terminé pour cet exercice")}
           </button>
@@ -1374,7 +1374,7 @@ export default function ProgramEditor({
           l'état réel de chaque phase du travail, pour ne jamais perdre de
           vue l'ensemble en travaillant une section précise. */}
       <div className="bg-(--ep-s2) border border-(--ep-line)/25 rounded-xl p-3 flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-black uppercase tracking-widest text-(--ep-muted) mr-1">{tr("Ce projet :")}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mr-1">{tr("Ce projet :")}</span>
         {[
           { n: 1, label: tr("Contexte"), detail: intake ? tr("fiche client chargée") : tr("fiche client absente") },
           {
@@ -1400,7 +1400,7 @@ export default function ProgramEditor({
                 : { background: "var(--ep-s1)", border: "1px solid rgba(var(--ep-line-rgb),0.25)" }
             }
           >
-            <span className="text-[11px] font-black uppercase tracking-widest text-(--ep-strong)">{phase.label}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-strong)">{phase.label}</span>
             <span className="text-[11px] text-(--ep-muted)">{phase.detail}</span>
           </button>
         ))}
@@ -1429,7 +1429,7 @@ export default function ProgramEditor({
             {templates.length > 0 && (
               <button
                 onClick={() => setShowStartingPoint((v) => !v)}
-                className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors flex-shrink-0"
+                className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors flex-shrink-0"
               >
                 {showStartingPoint ? tr("Masquer") : `Voir mes ${templates.length} modèle${templates.length !== 1 ? "s" : ""}`}
               </button>
@@ -1440,7 +1440,7 @@ export default function ProgramEditor({
           </p>
 
           {loadedTemplateName && (
-            <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) bg-(--ep-accent)/10 border border-(--ep-accent)/30 rounded-lg px-3 py-1.5">
+            <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) bg-(--ep-accent)/10 border border-(--ep-accent)/30 rounded-lg px-3 py-1.5">
               <Check size={11} />
               {tr("Chargé depuis «")}{" "}{loadedTemplateName}{" "}{tr("», personnalise librement")}
             </p>
@@ -1458,9 +1458,9 @@ export default function ProgramEditor({
                     className="text-left bg-(--ep-s2) border border-(--ep-line)/25 hover:border-(--ep-accent)/45 rounded-xl px-4 py-3 transition-colors group"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-sm font-bold text-(--ep-strong) leading-tight">{t.name}</p>
+                      <p className="text-sm font-semibold text-(--ep-strong) leading-tight">{t.name}</p>
                       {t.type && (
-                        <span className="flex-shrink-0 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s1) border border-(--ep-line)/25 text-(--ep-muted)">
+                        <span className="flex-shrink-0 text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s1) border border-(--ep-line)/25 text-(--ep-muted)">
                           {t.type}
                         </span>
                       )}
@@ -1471,7 +1471,7 @@ export default function ProgramEditor({
                       {exerciseCount !== 1 ? "s" : ""}
                       {t.frequency ? ` · ${t.frequency}×/semaine` : ""}
                     </p>
-                    <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) group-hover:text-(--ep-accent) transition-colors">
+                    <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) group-hover:text-(--ep-accent) transition-colors">
                       <LayoutTemplate size={11} />
                       {tr("Charger et personnaliser")}
                     </span>
@@ -1484,7 +1484,7 @@ export default function ProgramEditor({
           {templatesHref && (
             <Link
               href={templatesHref}
-              className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
+              className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
             >
               <ExternalLink size={11} />
               {tr("Gérer la bibliothèque de modèles")}
@@ -1583,7 +1583,7 @@ export default function ProgramEditor({
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <button
             onClick={applyScaffold}
-            className="inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+            className="inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
           >
             <Wand2 size={13} />
             {state.days.length === 0 ? tr("Séances vides de cette structure") : tr("Regénérer les séances vides")}
@@ -1675,7 +1675,7 @@ export default function ProgramEditor({
           </p>
           <button
             onClick={() => addDay()}
-            className="inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+            className="inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
           >
             <Plus size={13} />
             {tr("Ajouter une séance")}
@@ -1698,11 +1698,11 @@ export default function ProgramEditor({
                   {/* Day header */}
                   <div className="mb-4 pb-3 border-b border-(--ep-line)/20">
                     {day.weekday ? (
-                      <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-accent)/70 mb-1">
+                      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)/70 mb-1">
                         {DAY_LABELS[day.weekday]}
                       </p>
                     ) : (
-                      <p className="text-[11px] font-bold uppercase tracking-widest text-amber-400 mb-1">
+                      <p className="text-[11px] font-semibold uppercase tracking-widest text-amber-400 mb-1">
                         {tr("Pas encore placée, voir Planification hebdomadaire")}
                       </p>
                     )}
@@ -1713,7 +1713,7 @@ export default function ProgramEditor({
                         updateDayLabel(day.localId, e.target.value)
                       }
                       aria-label={tr("Nom du jour")}
-                      className="flex-1 bg-transparent text-xs font-bold uppercase tracking-widest text-(--ep-accent) focus:outline-none border-b border-transparent focus:border-(--ep-accent)/40 pb-0.5 min-w-0"
+                      className="flex-1 bg-transparent text-xs font-semibold uppercase tracking-widest text-(--ep-accent) focus:outline-none border-b border-transparent focus:border-(--ep-accent)/40 pb-0.5 min-w-0"
                     />
                     <button
                       onClick={() => moveDay(day.localId, -1)}
@@ -1831,7 +1831,7 @@ export default function ProgramEditor({
                           <button
                             type="button"
                             onClick={() => setConfigTarget({ dayId: day.localId, exId: ex.localId })}
-                            className={`w-full flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[11px] font-black uppercase tracking-widest border transition-colors ${
+                            className={`w-full flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-widest border transition-colors ${
                               isAssignmentConfigured(rowAssignment(ex))
                                 ? "bg-green-500/10 border-green-500/30 text-green-400 hover:bg-green-500/15"
                                 : "bg-amber-500/10 border-amber-500/40 text-amber-300 hover:bg-amber-500/20 animate-pulse"
@@ -1853,7 +1853,7 @@ export default function ProgramEditor({
                             ] as const
                           ).map(({ field, label, type, placeholder }) => (
                             <div key={field}>
-                              <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
+                              <label className="text-[7px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                                 {label}
                               </label>
                               <input aria-label={label}
@@ -1893,7 +1893,7 @@ export default function ProgramEditor({
                         {/* Muscle group + Direct/Indirect */}
                         <div className="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-(--ep-line)/10">
                           <div>
-                            <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
+                            <label className="text-[7px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                               {tr("Groupe musculaire")}
                             </label>
                             <Select aria-label={tr("Groupe musculaire")}
@@ -1910,7 +1910,7 @@ export default function ProgramEditor({
                             </Select>
                           </div>
                           <div>
-                            <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
+                            <label className="text-[7px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                               {tr("Type")}
                             </label>
                             <div className="flex gap-1.5 pt-1">
@@ -1926,7 +1926,7 @@ export default function ProgramEditor({
                                     }
                                     className="sr-only peer"
                                   />
-                                  <span className="text-[11px] font-bold px-2 py-0.5 rounded border border-(--ep-line)/20 text-(--ep-muted) peer-checked:border-(--ep-accent)/50 peer-checked:text-(--ep-accent) transition-colors cursor-pointer">
+                                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded border border-(--ep-line)/20 text-(--ep-muted) peer-checked:border-(--ep-accent)/50 peer-checked:text-(--ep-accent) transition-colors cursor-pointer">
                                     {val === "true" ? tr("Direct") : tr("Indirect")}
                                   </span>
                                 </label>
@@ -1939,7 +1939,7 @@ export default function ProgramEditor({
                         {ex.muscle_group &&
                           MUSCLE_SUBGROUPS[ex.muscle_group as MuscleGroup]?.length > 0 && (
                             <div>
-                              <label className="text-[7px] font-bold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
+                              <label className="text-[7px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-0.5">
                                 {tr("Sous-groupe")}
                               </label>
                               <Select aria-label={tr("Sous-groupe")}
@@ -1968,7 +1968,7 @@ export default function ProgramEditor({
                   {/* Add exercise */}
                   <button
                     onClick={() => addExercise(day.localId)}
-                    className="w-full flex items-center justify-center gap-1.5 py-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 border border-dashed border-(--ep-line)/20 hover:border-(--ep-line)/40 rounded-lg transition-colors"
+                    className="w-full flex items-center justify-center gap-1.5 py-2 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 border border-dashed border-(--ep-line)/20 hover:border-(--ep-line)/40 rounded-lg transition-colors"
                   >
                     <Plus size={11} />
                     {tr("Exercice")}
@@ -1981,7 +1981,7 @@ export default function ProgramEditor({
           {/* Add day */}
           <button
             onClick={() => addDay()}
-            className="inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
+            className="inline-flex items-center gap-2 bg-(--ep-accent)/10 border border-(--ep-accent)/30 hover:bg-(--ep-accent)/20 text-(--ep-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2.5 rounded-lg transition-colors"
           >
             <Plus size={13} />
             {tr("Ajouter une séance")}
@@ -2001,7 +2001,7 @@ export default function ProgramEditor({
       {saveAsTemplate && state.days.length > 0 && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl p-4">
           {templateSaved ? (
-            <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-green-400">
+            <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-green-400">
               <Check size={13} />
               {tr("Modèle enregistré dans ta bibliothèque")}
             </p>
@@ -2022,14 +2022,14 @@ export default function ProgramEditor({
               <div className="flex gap-2">
                 <button
                   onClick={() => { setTemplateFormOpen(false); setTemplateError(null); }}
-                  className="px-4 py-2 text-[11px] font-bold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-muted) hover:text-(--ep-ink)/80 transition-colors"
+                  className="px-4 py-2 text-[11px] font-semibold uppercase tracking-widest border border-(--ep-line)/40 rounded-lg text-(--ep-muted) hover:text-(--ep-ink)/80 transition-colors"
                 >
                   {tr("Annuler")}
                 </button>
                 <button
                   onClick={handleSaveAsTemplate}
                   disabled={templateBusy}
-                  className="px-4 py-2 text-[11px] font-bold uppercase tracking-widest bg-(--ep-accent)/15 border border-(--ep-accent)/40 rounded-lg text-(--ep-accent) hover:bg-(--ep-accent)/25 disabled:opacity-50 transition-colors"
+                  className="px-4 py-2 text-[11px] font-semibold uppercase tracking-widest bg-(--ep-accent)/15 border border-(--ep-accent)/40 rounded-lg text-(--ep-accent) hover:bg-(--ep-accent)/25 disabled:opacity-50 transition-colors"
                 >
                   {templateBusy ? tr("Enregistrement…") : tr("Enregistrer le modèle")}
                 </button>
@@ -2042,7 +2042,7 @@ export default function ProgramEditor({
               </p>
               <button
                 onClick={() => { setTemplateName(state.name); setTemplateFormOpen(true); }}
-                className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors flex-shrink-0"
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors flex-shrink-0"
               >
                 <BookmarkPlus size={12} />
                 {tr("Enregistrer comme modèle")}
@@ -2086,14 +2086,14 @@ export default function ProgramEditor({
       <div className="flex items-center justify-end gap-3 pt-2 border-t border-(--ep-line)/15">
         <button
           onClick={() => router.back()}
-          className="text-xs font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 px-4 py-2.5 transition-colors"
+          className="text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 px-4 py-2.5 transition-colors"
         >
           {tr("Annuler")}
         </button>
         <button
           onClick={handleSave}
           disabled={saving || saved}
-          className={`inline-flex items-center gap-2 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest px-6 py-2.5 rounded-lg transition-colors ${
+          className={`inline-flex items-center gap-2 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-6 py-2.5 rounded-lg transition-colors ${
             saved
               ? "bg-green-800/60 border border-green-600/30"
               : "bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60"

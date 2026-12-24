@@ -91,7 +91,7 @@ export default function AccountActions({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5">
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">{t("Compte")}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">{t("Compte")}</p>
 
       <button
         onClick={resetPwd}
@@ -130,7 +130,7 @@ export default function AccountActions({
                 <button
                   onClick={handleChangeEmail}
                   disabled={emailChangeSending || !newEmail.trim()}
-                  className="flex-1 bg-(--ep-accent)/15 hover:bg-(--ep-accent)/25 border border-(--ep-accent)/30 disabled:opacity-50 rounded-lg py-2 text-(--ep-accent) font-bold text-xs uppercase tracking-widest transition-colors"
+                  className="flex-1 bg-(--ep-accent)/15 hover:bg-(--ep-accent)/25 border border-(--ep-accent)/30 disabled:opacity-50 rounded-lg py-2 text-(--ep-accent) font-semibold text-xs uppercase tracking-widest transition-colors"
                 >
                   {emailChangeSending ? t("Envoi…") : t("Envoyer le lien de confirmation")}
                 </button>
@@ -176,7 +176,7 @@ export default function AccountActions({
 
       <button
         onClick={signOut}
-        className="flex items-center justify-center gap-2 w-full mt-4 bg-(--ep-accent)/10 border border-(--ep-accent)/25 hover:bg-(--ep-accent)/20 rounded-lg py-3 text-(--ep-accent) font-bold text-xs uppercase tracking-widest transition-colors"
+        className="flex items-center justify-center gap-2 w-full mt-4 bg-(--ep-accent)/10 border border-(--ep-accent)/25 hover:bg-(--ep-accent)/20 rounded-lg py-3 text-(--ep-accent) font-semibold text-xs uppercase tracking-widest transition-colors"
       >
         <LogOut size={13} />{" "}{t("Se déconnecter")}
       </button>
@@ -187,7 +187,7 @@ export default function AccountActions({
       <button
         onClick={signOutEverywhere}
         disabled={signingOutEverywhere}
-        className="flex items-center justify-center gap-2 w-full mt-2 py-2.5 text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 font-bold text-[11px] uppercase tracking-widest transition-colors"
+        className="flex items-center justify-center gap-2 w-full mt-2 py-2.5 text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 font-semibold text-[11px] uppercase tracking-widest transition-colors"
       >
         <ShieldOff size={12} />
         {signingOutEverywhere ? t("Déconnexion…") : t("Se déconnecter partout")}
@@ -206,7 +206,7 @@ export default function AccountActions({
             <button
               onClick={handleDeleteAccount}
               disabled={deleting}
-              className="flex-1 bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 disabled:opacity-50 rounded-lg py-2.5 text-red-300 font-bold text-xs uppercase tracking-widest transition-colors"
+              className="flex-1 bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 disabled:opacity-50 rounded-lg py-2.5 text-red-300 font-semibold text-xs uppercase tracking-widest transition-colors"
             >
               {deleting ? t("Suppression…") : t("Confirmer la suppression")}
             </button>
@@ -225,7 +225,7 @@ export default function AccountActions({
       ) : (
         <button
           onClick={() => setConfirmingDelete(true)}
-          className="flex items-center justify-center gap-2 w-full mt-2 py-2.5 text-(--ep-muted) hover:text-red-400 font-bold text-[11px] uppercase tracking-widest transition-colors"
+          className="flex items-center justify-center gap-2 w-full mt-2 py-2.5 text-(--ep-muted) hover:text-red-400 font-semibold text-[11px] uppercase tracking-widest transition-colors"
         >
           <Trash2 size={12} />{" "}{t("Supprimer mon compte")}
         </button>

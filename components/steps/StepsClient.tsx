@@ -424,17 +424,17 @@ export default function StepsClient({
       {/* 1. Combien de pas aujourd'hui */}
       <section aria-label={t("Pas d'aujourd'hui")} className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-2xl p-5">
         <div className="flex items-center justify-between gap-3">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             <Footprints size={14} className="text-(--ep-accent)" /> {t("Aujourd'hui")}
           </p>
           {streaks.current > 0 && (
-            <span className="flex items-center gap-1 text-[11px] font-bold text-(--ep-accent-hi2)">
+            <span className="flex items-center gap-1 text-[11px] font-semibold text-(--ep-accent-hi2)">
               <Flame size={12} /> {streaks.current} {t("j d'affilée")}
             </span>
           )}
         </div>
 
-        <p className="mt-2 text-[56px] leading-none font-black tracking-tight text-(--ep-strong) tabular-nums" aria-live="polite">
+        <p className="mt-2 text-[56px] leading-none font-semibold tracking-tight text-(--ep-strong) tabular-nums" aria-live="polite">
           {nf(todaySteps)}
         </p>
         <div className="mt-1.5 flex items-center gap-2 flex-wrap text-sm text-(--ep-muted)">
@@ -449,14 +449,14 @@ export default function StepsClient({
                 aria-label={t("Objectif de pas")}
                 className="w-24 h-11 bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-2 text-sm text-(--ep-strong) focus:outline-none"
               />
-              <button onClick={handleSaveGoal} className="h-11 px-3 text-xs font-bold text-(--ep-accent-hi2)">{t("OK")}</button>
+              <button onClick={handleSaveGoal} className="h-11 px-3 text-xs font-semibold text-(--ep-accent-hi2)">{t("OK")}</button>
             </span>
           ) : !readOnly && updateStepGoal ? (
-            <button onClick={() => setEditingGoal(true)} className="inline-flex items-center gap-1 min-h-[44px] font-bold text-(--ep-ink)/75">
+            <button onClick={() => setEditingGoal(true)} className="inline-flex items-center gap-1 min-h-[44px] font-semibold text-(--ep-ink)/75">
               {nf(goal)} {t("pas")} <Pencil size={12} className="text-(--ep-muted)" />
             </button>
           ) : (
-            <span className="font-bold text-(--ep-ink)/75">{nf(goal)} {t("pas")}</span>
+            <span className="font-semibold text-(--ep-ink)/75">{nf(goal)} {t("pas")}</span>
           )}
           <span className="text-(--ep-muted)">·</span>
           <span>≈ {(todaySteps * KM_PER_STEP).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} km</span>
@@ -492,7 +492,7 @@ export default function StepsClient({
       {/* 2. La semaine en mini graphique */}
       <section aria-label={t("Cette semaine")} className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-2xl p-4">
         <div className="flex items-baseline justify-between mb-3">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Cette semaine")}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Cette semaine")}</p>
           <p className="text-xs text-(--ep-muted)">
             {t("Moyenne 7 j")} <b className="text-(--ep-strong) tabular-nums">{nf(avg7)}</b>
           </p>
@@ -510,7 +510,7 @@ export default function StepsClient({
               const ok = goal > 0 && c.steps >= goal;
               return (
                 <div key={c.date} className="h-full flex flex-col justify-end items-center" title={c.future ? undefined : `${shortDate(c.date)} : ${nf(c.steps)} ${t("pas")}`}>
-                  {c.isToday && c.steps > 0 && <span className="text-[11px] font-bold text-(--ep-strong) tabular-nums mb-0.5">{compact(c.steps)}</span>}
+                  {c.isToday && c.steps > 0 && <span className="text-[11px] font-semibold text-(--ep-strong) tabular-nums mb-0.5">{compact(c.steps)}</span>}
                   <div
                     className="w-full rounded-md transition-all duration-500"
                     style={{
@@ -527,7 +527,7 @@ export default function StepsClient({
         </div>
         <div className="grid grid-cols-7 gap-2 mt-1.5">
           {thisWeek.map((c, i) => (
-            <p key={c.date} className={`text-center text-[11px] font-bold ${c.isToday ? "text-(--ep-accent-hi2)" : "text-(--ep-muted)"}`}>{DAY_LETTERS[i]}</p>
+            <p key={c.date} className={`text-center text-[11px] font-semibold ${c.isToday ? "text-(--ep-accent-hi2)" : "text-(--ep-muted)"}`}>{DAY_LETTERS[i]}</p>
           ))}
         </div>
         <div className="flex items-center justify-between gap-3 mt-3 pt-3 border-t border-(--ep-line)/15 text-xs text-(--ep-muted)">
@@ -546,7 +546,7 @@ export default function StepsClient({
       {/* 3. Plus rien à remplir : synchro automatique */}
       {!readOnly && !hasAutoSync && syncHref && (
         <Link href={syncHref} className="block bg-(--ep-accent)/[0.07] border border-(--ep-accent)/30 rounded-2xl p-4">
-          <p className="flex items-center gap-2 text-sm font-black text-(--ep-strong)">
+          <p className="flex items-center gap-2 text-sm font-semibold text-(--ep-strong)">
             <Smartphone size={16} className="text-(--ep-accent-hi2)" /> {t("Tes pas arrivent tout seuls")}
           </p>
           <p className="text-xs text-(--ep-ink)/60 mt-1 leading-relaxed">
@@ -554,7 +554,7 @@ export default function StepsClient({
               ? t("Ta clé est prête, il reste à installer le raccourci. Une minute, et tu n'auras plus rien à taper.")
               : t("Relie Santé (iPhone) ou Health Connect (Android) en une minute. Plus rien à taper, le chiffre se met à jour tout seul.")}
           </p>
-          <span className="mt-3 inline-flex items-center justify-center w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold">
+          <span className="mt-3 inline-flex items-center justify-center w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-semibold">
             {syncStatus?.hasToken ? t("Terminer l'installation") : t("Activer la synchro auto")}
           </span>
         </Link>
@@ -564,9 +564,9 @@ export default function StepsClient({
       {canQuick && (
         <section aria-label={t("Ajouter des pas à la main")} className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-2xl p-3">
           <div className="flex items-center justify-between mb-2 px-1">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{hasAutoSync ? t("Corriger à la main") : t("Ajouter à la main")}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{hasAutoSync ? t("Corriger à la main") : t("Ajouter à la main")}</p>
             {undo && (
-              <button onClick={() => { const p = undo.previous; setUndo(null); writeTotal(p, null); }} className="inline-flex items-center gap-1 min-h-[32px] text-xs font-bold text-(--ep-accent-hi2)">
+              <button onClick={() => { const p = undo.previous; setUndo(null); writeTotal(p, null); }} className="inline-flex items-center gap-1 min-h-[32px] text-xs font-semibold text-(--ep-accent-hi2)">
                 <Undo2 size={12} /> {t("Annuler")} {undo.label}
               </button>
             )}
@@ -593,7 +593,7 @@ export default function StepsClient({
                 aria-label={t("Total de pas aujourd'hui")}
                 className="flex-1 min-w-0 h-11 bg-(--ep-s2) border border-(--ep-line)/30 rounded-xl px-3 text-base text-(--ep-strong) tabular-nums focus:outline-none focus:border-(--ep-accent)/60"
               />
-              <button type="submit" disabled={quickBusy} className="h-11 px-4 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold disabled:opacity-50">{t("OK")}</button>
+              <button type="submit" disabled={quickBusy} className="h-11 px-4 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-semibold disabled:opacity-50">{t("OK")}</button>
               <button type="button" aria-label={t("Fermer")} onClick={() => setTyping(false)} className="h-11 w-11 rounded-xl border border-(--ep-line)/30 flex items-center justify-center text-(--ep-ink)/60">
                 <X size={16} />
               </button>
@@ -605,7 +605,7 @@ export default function StepsClient({
                   key={n}
                   disabled={quickBusy}
                   onClick={() => writeTotal(todaySteps + n, `+${nf(n)}`)}
-                  className="min-h-[44px] rounded-xl border border-(--ep-line)/30 bg-(--ep-s2) text-sm font-bold text-(--ep-strong) tabular-nums disabled:opacity-50 active:scale-[0.97] transition-transform"
+                  className="min-h-[44px] rounded-xl border border-(--ep-line)/30 bg-(--ep-s2) text-sm font-semibold text-(--ep-strong) tabular-nums disabled:opacity-50 active:scale-[0.97] transition-transform"
                 >
                   +{n >= 1000 ? `${n / 1000}k` : n}
                 </button>
@@ -613,7 +613,7 @@ export default function StepsClient({
               <button
                 disabled={quickBusy}
                 onClick={() => setTyping(true)}
-                className="min-h-[44px] rounded-xl border border-(--ep-line)/30 text-xs font-bold text-(--ep-ink)/70 disabled:opacity-50"
+                className="min-h-[44px] rounded-xl border border-(--ep-line)/30 text-xs font-semibold text-(--ep-ink)/70 disabled:opacity-50"
               >
                 {t("Total")}
               </button>
@@ -625,7 +625,7 @@ export default function StepsClient({
       {/* Synchro active : accès discret aux réglages et au podomètre */}
       {!readOnly && (
         <details className="group bg-(--ep-s1) border border-(--ep-line)/20 rounded-2xl">
-          <summary className="list-none cursor-pointer flex items-center gap-2 px-4 min-h-[48px] text-sm font-bold text-(--ep-ink)/70">
+          <summary className="list-none cursor-pointer flex items-center gap-2 px-4 min-h-[48px] text-sm font-semibold text-(--ep-ink)/70">
             <RefreshCw size={14} className="text-(--ep-muted)" />
             <span className="flex-1">{t("Sources de tes pas")}</span>
             <ChevronDown size={16} className="text-(--ep-muted) transition-transform group-open:rotate-180" />
@@ -664,7 +664,7 @@ export default function StepsClient({
                 </div>
                 <button
                   onClick={handlePedometerToggle}
-                  className={`min-h-[44px] px-3 rounded-lg text-xs font-bold flex-shrink-0 ${pedometerOn ? "text-(--ep-muted) border border-(--ep-line)/30" : "bg-(--ep-accent) text-(--ep-on-accent)"}`}
+                  className={`min-h-[44px] px-3 rounded-lg text-xs font-semibold flex-shrink-0 ${pedometerOn ? "text-(--ep-muted) border border-(--ep-line)/30" : "bg-(--ep-accent) text-(--ep-on-accent)"}`}
                 >
                   {pedometerOn ? t("Arrêter") : t("Activer")}
                 </button>
@@ -682,7 +682,7 @@ export default function StepsClient({
       {/* 4. Routine de marche, repliée */}
       {(items.length > 0 || (!readOnly && addRoutineItem)) && (
         <details className="group bg-(--ep-s1) border border-(--ep-line)/20 rounded-2xl">
-          <summary className="list-none cursor-pointer flex items-center gap-2 px-4 min-h-[48px] text-sm font-bold text-(--ep-ink)/70">
+          <summary className="list-none cursor-pointer flex items-center gap-2 px-4 min-h-[48px] text-sm font-semibold text-(--ep-ink)/70">
             <Target size={14} className="text-(--ep-muted)" />
             <span className="flex-1">{t("Ma routine de marche")}</span>
             {items.length > 0 && <span className="text-xs font-semibold text-(--ep-muted) tabular-nums">{doneCount}/{items.length}</span>}
@@ -745,7 +745,7 @@ export default function StepsClient({
                             aria-label={t("Heure du rappel")}
                             className="h-10 bg-(--ep-bg) border border-(--ep-line)/25 rounded-md px-2 text-sm text-(--ep-strong) focus:outline-none"
                           />
-                          <button onClick={() => handleCreateReminder(item)} disabled={rStatus === "saving"} className="flex-1 min-h-[40px] text-xs font-bold text-(--ep-accent-hi2) disabled:opacity-40">
+                          <button onClick={() => handleCreateReminder(item)} disabled={rStatus === "saving"} className="flex-1 min-h-[40px] text-xs font-semibold text-(--ep-accent-hi2) disabled:opacity-40">
                             {rStatus === "saving" ? "…" : t("Rappel chaque jour à cette heure")}
                           </button>
                           <button onClick={() => setReminderOpenFor(null)} aria-label={t("Fermer")} className="w-10 h-10 flex items-center justify-center text-(--ep-muted)">
@@ -773,10 +773,10 @@ export default function StepsClient({
                     placeholder={t("Ex. Marche après le déjeuner")} aria-label={t("Nom de l'activité")}
                     className="flex-1 min-w-0 h-11 bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg px-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none"
                   />
-                  <button onClick={handleAddItem} className="h-11 px-3 text-xs font-bold text-(--ep-accent-hi2)">{t("OK")}</button>
+                  <button onClick={handleAddItem} className="h-11 px-3 text-xs font-semibold text-(--ep-accent-hi2)">{t("OK")}</button>
                 </div>
               ) : (
-                <button onClick={() => setShowAddItem(true)} className="flex items-center gap-1.5 min-h-[44px] text-xs font-bold text-(--ep-accent-hi2)">
+                <button onClick={() => setShowAddItem(true)} className="flex items-center gap-1.5 min-h-[44px] text-xs font-semibold text-(--ep-accent-hi2)">
                   <Plus size={13} /> {t("Ajouter un créneau")}
                 </button>
               )
@@ -787,7 +787,7 @@ export default function StepsClient({
 
       {/* Historique 4 semaines, replié */}
       <details className="group bg-(--ep-s1) border border-(--ep-line)/20 rounded-2xl">
-        <summary className="list-none cursor-pointer flex items-center gap-2 px-4 min-h-[48px] text-sm font-bold text-(--ep-ink)/70">
+        <summary className="list-none cursor-pointer flex items-center gap-2 px-4 min-h-[48px] text-sm font-semibold text-(--ep-ink)/70">
           <Flame size={14} className="text-(--ep-muted)" />
           <span className="flex-1">{HEATMAP_WEEKS} {t("dernières semaines")}</span>
           <ChevronDown size={16} className="text-(--ep-muted) transition-transform group-open:rotate-180" />
@@ -795,7 +795,7 @@ export default function StepsClient({
         <div className="px-4 pb-4">
           <div className="grid grid-cols-7 gap-1 mb-1.5">
             {DAY_LETTERS.map((d, i) => (
-              <p key={i} className="text-center text-[11px] font-bold text-(--ep-muted)">{d}</p>
+              <p key={i} className="text-center text-[11px] font-semibold text-(--ep-muted)">{d}</p>
             ))}
           </div>
           <div className="flex flex-col gap-1">

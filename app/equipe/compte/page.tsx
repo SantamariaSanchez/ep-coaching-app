@@ -15,7 +15,7 @@ export default async function StaffAccountPage() {
   return (
     <div className="page-transition" style={{ maxWidth: 620 }}>
       <p className="ep-label" style={{ marginBottom: 4 }}>{ctx.role.title}</p>
-      <h1 style={{ fontSize: 26, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 6px", letterSpacing: "-0.03em", textTransform: "uppercase" }}>
+      <h1 style={{ fontSize: 26, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 6px", letterSpacing: "-0.03em", textTransform: "uppercase" }}>
         {t("Mon compte")}
       </h1>
       <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: "0 0 20px" }}>

@@ -107,7 +107,7 @@ export default function DocumentsPanel({
             <div key={d.id} className="ep-card" style={{ padding: "11px 14px", display: "flex", alignItems: "center", gap: 12 }}>
               {d.storage_path ? <FileText size={17} style={{ color: "var(--ep-accent)", flexShrink: 0 }} /> : <Link2 size={17} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />}
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{d.title}</p>
+                <p style={{ fontSize: 13.5, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{d.title}</p>
                 <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: 0 }}>
                   {d.scope} · {new Date(d.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}
                   {d.note ? ` · ${d.note}` : ""}

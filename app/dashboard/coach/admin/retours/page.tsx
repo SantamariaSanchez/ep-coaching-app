@@ -43,20 +43,20 @@ export default async function FeedbackPage() {
           { k: t("Notes 1 ou 2"), v: summary.count ? `${summary.lowShare} %` : "·" },
         ].map((x) => (
           <div key={x.k} className="ep-card" style={{ padding: "12px 10px", textAlign: "center" }}>
-            <p className="text-xl font-black">{x.v}</p>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{x.k}</p>
+            <p className="text-xl font-semibold">{x.v}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{x.k}</p>
           </div>
         ))}
       </div>
 
       {summary.mostUseful.length > 0 && (
         <section className="ep-card mb-5" style={{ padding: "14px 16px" }}>
-          <p className="text-[13px] font-black mb-2">{t("Ce qui sert le plus")}</p>
+          <p className="text-[13px] font-semibold mb-2">{t("Ce qui sert le plus")}</p>
           <ul className="flex flex-col gap-1.5">
             {summary.mostUseful.map((m) => (
               <li key={m.id} className="flex items-center gap-2 text-[12.5px]">
                 <span className="flex-1">{t(m.label)}</span>
-                <span className="font-black">{m.count}</span>
+                <span className="font-semibold">{m.count}</span>
               </li>
             ))}
           </ul>
@@ -64,7 +64,7 @@ export default async function FeedbackPage() {
       )}
 
       <section>
-        <p className="text-[13px] font-black mb-2">{t("Ce qui manque ou bloque")} ({comments.length})</p>
+        <p className="text-[13px] font-semibold mb-2">{t("Ce qui manque ou bloque")} ({comments.length})</p>
         {comments.length === 0 && <p className="text-[12.5px] text-(--ep-muted)">{t("Aucun commentaire pour l'instant.")}</p>}
         <ul className="flex flex-col gap-2">
           {comments.map((r, i) => (

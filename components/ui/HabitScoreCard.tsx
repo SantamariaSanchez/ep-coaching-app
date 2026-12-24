@@ -42,17 +42,17 @@ export default function HabitScoreCard({ habitScore }: { habitScore: HabitScore 
           <div
             style={{
               position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 17, fontWeight: 700, color: "var(--ep-ink)",
+              fontSize: 17, fontWeight: 600, color: "var(--ep-ink)",
             }}
           >
             {score}
           </div>
         </div>
         <div className="min-w-0 flex-1">
-          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>
+          <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 2px" }}>
             Score du jour
           </p>
-          <p style={{ fontSize: 15, fontWeight: 700, color, margin: "0 0 8px" }}>{level}</p>
+          <p style={{ fontSize: 15, fontWeight: 600, color, margin: "0 0 8px" }}>{level}</p>
           <div className="flex flex-wrap gap-x-3 gap-y-1">
             {components.map((c) => {
               const ok = c.ratio >= 1;

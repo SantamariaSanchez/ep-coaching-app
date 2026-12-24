@@ -59,7 +59,7 @@ export default function NutritionModeSelector({ activeMode, onChange, changing =
             } ${onChange && !isActive ? "hover:border-(--ep-accent)/30 hover:text-(--ep-ink)/60 cursor-pointer disabled:opacity-40" : ""}`}
           >
             <Icon size={16} strokeWidth={isActive ? 2.5 : 1.8} />
-            <span className="text-[11px] font-black uppercase tracking-widest leading-none">
+            <span className="text-[11px] font-semibold uppercase tracking-widest leading-none">
               {label}
             </span>
             {isActive && (

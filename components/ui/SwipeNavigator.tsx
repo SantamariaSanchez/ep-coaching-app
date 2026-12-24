@@ -46,7 +46,7 @@ const HINT_STYLE: CSSProperties = {
   border: "1px solid rgba(var(--ep-accent-rgb), 0.35)",
   boxShadow: "0 10px 30px rgba(0, 0, 0, 0.35)",
   WebkitBackdropFilter: "blur(12px)", backdropFilter: "blur(12px)",
-  color: "var(--ep-strong)", fontSize: 13, fontWeight: 700, letterSpacing: "-0.01em",
+  color: "var(--ep-strong)", fontSize: 13, fontWeight: 600, letterSpacing: "-0.01em",
   whiteSpace: "nowrap",
 };
 

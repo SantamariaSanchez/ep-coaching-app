@@ -108,10 +108,10 @@ export default async function CoachMoiFormationsPage() {
             <Play size={16} style={{ color: "var(--ep-accent)" }} strokeWidth={2} fill="var(--ep-accent)" />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", margin: "0 0 3px" }}>
+            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", margin: "0 0 3px" }}>
               {t("Reprendre")}{" "}{resumeLesson.formationEmoji} {resumeLesson.formationTitle}
             </p>
-            <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-ink)", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {resumeLesson.lessonTitle}
             </p>
           </div>
@@ -123,7 +123,7 @@ export default async function CoachMoiFormationsPage() {
         <div className="ep-card animate-fade-up stagger-2" style={{ padding: "16px 20px", marginBottom: 24 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
             <span className="ep-label">{t("Progression globale")}</span>
-            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)" }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-ink)" }}>
               {totalCompleted} / {totalLessons}
             </span>
           </div>
@@ -142,7 +142,7 @@ export default async function CoachMoiFormationsPage() {
       {formations.length === 0 ? (
         <div className="ep-card" style={{ padding: "48px 24px", textAlign: "center" }}>
           <BookOpen size={36} style={{ color: "rgba(var(--ep-accent-rgb),0.25)", margin: "0 auto 16px" }} strokeWidth={1.3} />
-          <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-muted)", margin: "0 0 6px" }}>
+          <p style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-muted)", margin: "0 0 6px" }}>
             {t("Formations à venir")}
           </p>
           <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
@@ -199,12 +199,12 @@ export default async function CoachMoiFormationsPage() {
 
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 2 }}>
-                        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: `${col.from}`, margin: 0 }}>
+                        <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: `${col.from}`, margin: 0 }}>
                           {t("Formation")}{" "}{i + 1}
                         </p>
                         {isDraft && !isTeaser && <span className="ep-badge-subtle">{t("Brouillon, aperçu")}</span>}
                       </div>
-                      <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.03em", color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.2 }}>
+                      <h3 style={{ fontSize: 16, fontWeight: 600, letterSpacing: "-0.03em", color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.2 }}>
                         {formation.title}
                       </h3>
                       {formation.subtitle && (
@@ -240,7 +240,7 @@ export default async function CoachMoiFormationsPage() {
                         <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", letterSpacing: "0.08em" }}>
                           {t("PROGRESSION")}
                         </span>
-                        <span style={{ fontSize: 11, fontWeight: 700, color: pct >= 100 ? "var(--ep-ok)" : "var(--ep-muted)" }}>
+                        <span style={{ fontSize: 11, fontWeight: 600, color: pct >= 100 ? "var(--ep-ok)" : "var(--ep-muted)" }}>
                           {completedCount}/{published}
                         </span>
                       </div>

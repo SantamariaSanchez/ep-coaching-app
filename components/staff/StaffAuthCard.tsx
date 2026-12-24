@@ -13,7 +13,7 @@ import { safeAction } from "@/lib/safe-action";
 const labelStyle: React.CSSProperties = {
   display: "block",
   fontSize: 11,
-  fontWeight: 700,
+  fontWeight: 600,
   letterSpacing: "0.2em",
   textTransform: "uppercase",
   color: "rgba(var(--ep-accent-rgb),0.75)",
@@ -143,9 +143,9 @@ function SignupForm({ roleKey }: { roleKey: string }) {
         <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} style={{ marginTop: 3, flexShrink: 0, width: 15, height: 15, accentColor: "var(--ep-accent)" }} />
         <span style={{ fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5 }}>
           {t("J'accepte les")}{" "}
-          <Link href="/legal/equipe" target="_blank" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>{t("Conditions de collaboration")}</Link>{" "}
+          <Link href="/legal/equipe" target="_blank" style={{ color: "var(--ep-accent)", fontWeight: 600 }}>{t("Conditions de collaboration")}</Link>{" "}
           {t("de l'équipe et la")}{" "}
-          <Link href="/legal/confidentialite" target="_blank" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>{t("politique de confidentialité")}</Link>.
+          <Link href="/legal/confidentialite" target="_blank" style={{ color: "var(--ep-accent)", fontWeight: 600 }}>{t("politique de confidentialité")}</Link>.
         </span>
       </label>
       {error && <ErrorBox message={error} />}
@@ -185,11 +185,11 @@ export default function StaffAuthCard({
           <div style={{ textAlign: "center", marginBottom: 22 }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
               <Briefcase size={12} style={{ color: poleColor }} strokeWidth={2} />
-              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", color: poleColor }}>
+              <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.22em", textTransform: "uppercase", color: poleColor }}>
                 {t("Équipe ·")}{" "}{poleName}
               </span>
             </div>
-            <h1 style={{ fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif", fontWeight: 700, fontSize: 24, letterSpacing: "-0.04em", color: "var(--ep-ink)", margin: "0 0 10px", lineHeight: 1.15 }}>
+            <h1 style={{ fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif", fontWeight: 600, fontSize: 24, letterSpacing: "-0.04em", color: "var(--ep-ink)", margin: "0 0 10px", lineHeight: 1.15 }}>
               {t("Espace")}{" "}{roleTitle}
             </h1>
             <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0, lineHeight: 1.6 }}>{mission}</p>
@@ -197,7 +197,7 @@ export default function StaffAuthCard({
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "center", marginBottom: 22 }}>
             {modules.map((m) => (
-              <span key={m} style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ep-muted)", border: "1px solid rgba(var(--ep-line-rgb),0.35)", borderRadius: 999, padding: "3px 9px" }}>
+              <span key={m} style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ep-muted)", border: "1px solid rgba(var(--ep-line-rgb),0.35)", borderRadius: 999, padding: "3px 9px" }}>
                 {m}
               </span>
             ))}
@@ -220,7 +220,7 @@ export default function StaffAuthCard({
                   border: `1px solid ${tab === key ? "rgba(var(--ep-accent-rgb),0.5)" : "rgba(var(--ep-ink-rgb),0.12)"}`,
                   background: tab === key ? "rgba(var(--ep-accent-rgb),0.14)" : "transparent",
                   color: tab === key ? "var(--ep-ink)" : "var(--ep-muted)",
-                  fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em",
+                  fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em",
                 }}
               >
                 <Icon size={12} />

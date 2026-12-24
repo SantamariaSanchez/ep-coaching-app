@@ -43,11 +43,11 @@ export default function PhaseHeader({
       aria-expanded={collapsible ? open : undefined}
       className={`w-full flex items-center gap-3 pt-4 scroll-mt-4 text-left ${collapsible ? "cursor-pointer" : ""}`}
     >
-      <span className="flex-shrink-0 w-9 h-9 rounded-full bg-(--ep-ink)/6 flex items-center justify-center text-sm font-black text-(--ep-accent)">
+      <span className="flex-shrink-0 w-9 h-9 rounded-full bg-(--ep-ink)/6 flex items-center justify-center text-sm font-semibold text-(--ep-accent)">
         {n}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-black uppercase tracking-wide text-(--ep-strong) leading-tight">{title}</p>
+        <p className="text-sm font-semibold uppercase tracking-wide text-(--ep-strong) leading-tight">{title}</p>
         <p className="text-[11px] text-(--ep-muted)">{subtitle}</p>
       </div>
       {collapsible && (

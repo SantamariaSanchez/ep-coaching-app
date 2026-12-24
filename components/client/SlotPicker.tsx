@@ -112,7 +112,7 @@ export default function SlotPicker({
         </p>
         <Link
           href="/dashboard/client/messages"
-          style={{ display: "inline-block", marginTop: 10, fontSize: 11, fontWeight: 700, color: "var(--ep-accent)", textDecoration: "none" }}
+          style={{ display: "inline-block", marginTop: 10, fontSize: 11, fontWeight: 600, color: "var(--ep-accent)", textDecoration: "none" }}
         >
           {t("Lui écrire")}
         </Link>
@@ -153,7 +153,7 @@ export default function SlotPicker({
             {success.partial && (
               <Link
                 href="/dashboard/client/live"
-                style={{ display: "inline-block", marginTop: 6, fontSize: 11, fontWeight: 700, color: "var(--ep-accent)", textDecoration: "none" }}
+                style={{ display: "inline-block", marginTop: 6, fontSize: 11, fontWeight: 600, color: "var(--ep-accent)", textDecoration: "none" }}
               >
                 {t("Voir mes lives")}
               </Link>
@@ -170,7 +170,7 @@ export default function SlotPicker({
 
       {[...byDay.entries()].map(([dayKey, daySlots]) => (
         <div key={dayKey}>
-          <p style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+          <p style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.04em" }}>
             {formatDayLabel(daySlots[0].startsAt)}
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>

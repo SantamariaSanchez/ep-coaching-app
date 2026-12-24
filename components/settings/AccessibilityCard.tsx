@@ -38,13 +38,13 @@ export default function AccessibilityCard({ className = "mt-8" }: { className?: 
       <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
         {t("Confort de lecture")}
       </p>
-      <h2 className="text-xl font-black uppercase tracking-tight mb-4">{t("Accessibilité")}</h2>
+      <h2 className="text-xl font-semibold uppercase tracking-tight mb-4">{t("Accessibilité")}</h2>
       <div className="ep-card" style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: 18 }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
             <Type size={18} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>{t("Taille du texte")}</p>
+              <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-ink)" }}>{t("Taille du texte")}</p>
               <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
                 {t("Agrandit tout l'affichage (textes, boutons, icônes) sur cet appareil.")}
               </p>
@@ -68,7 +68,7 @@ export default function AccessibilityCard({ className = "mt-8" }: { className?: 
                     color: "var(--ep-ink)",
                   }}
                 >
-                  <span style={{ display: "block", fontSize: 12.5, fontWeight: 700 }}>{t(opt.label)}</span>
+                  <span style={{ display: "block", fontSize: 12.5, fontWeight: 600 }}>{t(opt.label)}</span>
                   <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)", marginTop: 2 }}>{t(opt.hint)}</span>
                 </button>
               );
@@ -81,7 +81,7 @@ export default function AccessibilityCard({ className = "mt-8" }: { className?: 
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Sparkles size={18} style={{ color: settings.reduceMotion ? "var(--ep-ok)" : "var(--ep-muted)", flexShrink: 0 }} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>{t("Réduire les animations")}</p>
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-ink)" }}>{t("Réduire les animations")}</p>
             <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
               {t("Retire les glissements, zooms et le grain animé. Les fondus restent pour signaler les changements.")}
             </p>

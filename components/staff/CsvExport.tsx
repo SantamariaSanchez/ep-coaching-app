@@ -36,7 +36,7 @@ export default function CsvExport({ kind, memberId, label = "Exporter en CSV" }:
           background: "rgba(var(--ep-ink-rgb),0.04)",
           color: "rgba(var(--ep-ink-rgb),0.8)",
           fontSize: 12,
-          fontWeight: 700,
+          fontWeight: 600,
           cursor: "pointer",
         }}
       >

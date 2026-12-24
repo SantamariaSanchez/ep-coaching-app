@@ -65,7 +65,7 @@ export default async function ClientSemainePage({
         </div>
       ) : (
         <div className="ep-card" style={{ padding: "20px 18px" }} role="alert">
-          <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--ep-warn)", display: "flex", alignItems: "center", gap: 8 }}>
+          <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "var(--ep-warn)", display: "flex", alignItems: "center", gap: 8 }}>
             <AlertTriangle size={15} />{" "}{t("Impossible de charger ta semaine")}
           </p>
           <p style={{ margin: "6px 0 0", fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.5 }}>
@@ -83,7 +83,7 @@ export default async function ClientSemainePage({
           style={{ marginTop: 12, padding: "14px 18px", textDecoration: "none" }}
         >
           <div className="min-w-0">
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-ink)" }}>
               {t("Envoie ta revue à un coach chaque semaine")}
             </p>
             <p style={{ margin: "3px 0 0", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.45 }}>

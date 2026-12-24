@@ -28,7 +28,7 @@ export default async function NewProgramTemplatePage() {
         <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Nouveau modèle")}
         </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{t("Modèle de programme")}</h1>
+        <h1 className="text-3xl font-semibold uppercase tracking-tight">{t("Modèle de programme")}</h1>
       </div>
 
       <TemplateSheetEditor templateId={null} template={null} saveProgramTemplate={saveProgramTemplate} />

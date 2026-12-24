@@ -103,7 +103,7 @@ function TabsMap() {
             <I size={17} style={{ color: "var(--ep-accent)" }} />
           </span>
           <span style={{ minWidth: 0 }}>
-            <span style={{ display: "block", fontSize: 14, fontWeight: 700, color: "var(--ep-strong)" }}>{t(label)}</span>
+            <span style={{ display: "block", fontSize: 14, fontWeight: 600, color: "var(--ep-strong)" }}>{t(label)}</span>
             <span style={{ display: "block", fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.4 }}>{t(body)}</span>
           </span>
         </div>
@@ -125,12 +125,12 @@ function BilansSteps({ coached }: { coached: boolean }) {
     <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 8, textAlign: "left" }}>
       {steps.map((s) => (
         <div key={s.n} style={{ display: "flex", gap: 12, padding: "11px 12px", borderRadius: 14, background: "rgba(var(--ep-ink-rgb),0.04)", border: "1px solid rgba(var(--ep-line-rgb),0.25)" }}>
-          <span style={{ width: 26, height: 26, borderRadius: 99, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 700 }}>
+          <span style={{ width: 26, height: 26, borderRadius: 99, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 600 }}>
             {s.n}
           </span>
           <span>
-            <span style={{ display: "block", fontSize: 14, fontWeight: 700, color: "var(--ep-strong)" }}>
-              {t(s.title)} <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-accent)" }}>· {t(s.where)}</span>
+            <span style={{ display: "block", fontSize: 14, fontWeight: 600, color: "var(--ep-strong)" }}>
+              {t(s.title)} <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-accent)" }}>· {t(s.where)}</span>
             </span>
             <span style={{ display: "block", fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.45, marginTop: 2 }}>{t(s.body)}</span>
           </span>
@@ -192,7 +192,7 @@ function BenefitCards({ items }: { items: { title: string; body: string }[] }) {
             background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.22)",
           }}
         >
-          <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 3px" }}>{b.title}</p>
+          <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 3px" }}>{b.title}</p>
           <p style={{ fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.5, margin: 0 }}>{b.body}</p>
         </div>
       ))}
@@ -233,14 +233,14 @@ function StarterCard({ starter }: { starter: PresetRecommendation }) {
         }}
       >
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 8 }}>
-          <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{preset.name}</p>
-          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", whiteSpace: "nowrap" }}>
+          <p style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{preset.name}</p>
+          <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", whiteSpace: "nowrap" }}>
             {preset.frequency}{t("x / semaine")}
           </span>
         </div>
         {preset.input.days.map((day) => (
           <p key={day.day_label} style={{ fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.5, margin: "4px 0 0" }}>
-            <span style={{ fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.8)" }}>{day.day_label}</span>
+            <span style={{ fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.8)" }}>{day.day_label}</span>
             {" · "}
             {day.exercises.map((ex) => ex.name).join(", ")}
           </p>
@@ -268,7 +268,7 @@ function BulletRow({ items }: { items: string[] }) {
       {items.map((b) => (
         <span
           key={b}
-          className="text-[11px] font-bold uppercase tracking-wide px-3 py-1.5 rounded-full bg-(--ep-accent)/10 border border-(--ep-accent)/25 text-(--ep-ink)/70"
+          className="text-[11px] font-semibold uppercase tracking-wide px-3 py-1.5 rounded-full bg-(--ep-accent)/10 border border-(--ep-accent)/25 text-(--ep-ink)/70"
         >
           {b}
         </span>
@@ -343,7 +343,7 @@ export default function OnboardingTour({
             border: "1px solid rgba(var(--ep-ink-rgb),0.18)",
             borderRadius: 999,
             cursor: "pointer",
-            color: "rgba(var(--ep-ink-rgb),0.75)", fontSize: 12, fontWeight: 700,
+            color: "rgba(var(--ep-ink-rgb),0.75)", fontSize: 12, fontWeight: 600,
             textTransform: "uppercase", letterSpacing: "0.06em",
             flexShrink: 0, padding: "7px 12px", whiteSpace: "nowrap",
             opacity: finishing ? 0.6 : 1,
@@ -400,14 +400,14 @@ export default function OnboardingTour({
             </div>
 
             <p style={{
-              fontSize: 11, fontWeight: 700, letterSpacing: "0.18em",
+              fontSize: 11, fontWeight: 600, letterSpacing: "0.18em",
               textTransform: "uppercase", color: "var(--ep-accent)", margin: "0 0 10px",
             }}>
               {slide.eyebrow}
             </p>
 
             <h1 style={{
-              fontSize: "clamp(22px, 5vw, 30px)", fontWeight: 700,
+              fontSize: "clamp(22px, 5vw, 30px)", fontWeight: 600,
               letterSpacing: "-0.03em", color: "var(--ep-ink)", margin: "0 0 14px",
               lineHeight: 1.15,
             }}>

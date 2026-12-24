@@ -275,7 +275,7 @@ function ExerciseForm({
 
       {showVideoField && (
         <div className="border-t border-(--ep-line)/15 pt-3">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
             {tr("Précisions pour la construction de programme (pas montré au client)")}
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -377,7 +377,7 @@ function ExerciseForm({
               />
             </label>
             {imageUrl && (
-              <button type="button" onClick={() => setImageUrl("")} className="min-h-11 px-2 text-[11px] font-bold text-(--ep-muted)">
+              <button type="button" onClick={() => setImageUrl("")} className="min-h-11 px-2 text-[11px] font-semibold text-(--ep-muted)">
                 {tr("Retirer")}
               </button>
             )}
@@ -420,11 +420,11 @@ function ExerciseForm({
         <button
           onClick={handleSubmit}
           disabled={saving}
-          className="flex-1 py-2.5 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
+          className="flex-1 py-2.5 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) rounded-lg transition-colors"
         >
           {saving ? tr("Enregistrement…") : initial ? tr("Mettre à jour") : tr("Ajouter à la bibliothèque")}
         </button>
-        <button onClick={onCancel} aria-label={tr("Annuler")} className="px-4 py-2.5 text-xs font-bold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors">
+        <button onClick={onCancel} aria-label={tr("Annuler")} className="px-4 py-2.5 text-xs font-semibold uppercase tracking-widest border border-(--ep-line)/40 text-(--ep-muted) hover:text-(--ep-ink)/80 rounded-lg transition-colors">
           <X size={14} />
         </button>
       </div>
@@ -495,28 +495,28 @@ function ExerciseCard({
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold text-(--ep-strong) leading-snug">{exercise.name}</p>
+          <p className="text-sm font-semibold text-(--ep-strong) leading-snug">{exercise.name}</p>
           <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
             {exercise.muscle_subgroup && (
               <span className="text-[11px] font-semibold text-(--ep-muted)">{exercise.muscle_subgroup}</span>
             )}
             {exercise.equipment && (
-              <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/20 text-(--ep-muted)">
+              <span className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/20 text-(--ep-muted)">
                 {exercise.equipment}
               </span>
             )}
             {exercise.brand && (
-              <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300">
+              <span className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300">
                 {exercise.brand}
               </span>
             )}
             {!exercise.is_official && (
-              <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/25 text-blue-300">
+              <span className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/25 text-blue-300">
                 {isMine ? tr("Créé par toi") : tr("Communauté")}
               </span>
             )}
             {isCoach && !hasDemo && (
-              <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-warn)/10 border border-(--ep-warn)/30 text-(--ep-warn)">
+              <span className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-warn)/10 border border-(--ep-warn)/30 text-(--ep-warn)">
                 {tr("Sans démo")}
               </span>
             )}
@@ -528,12 +528,12 @@ function ExerciseCard({
         <div className="px-4 pb-4 border-t border-(--ep-line)/15 pt-3 space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
             {exercise.category && (
-              <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/20 text-(--ep-muted)">
+              <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/20 text-(--ep-muted)">
                 {CATEGORY_LABELS[exercise.category]}
               </span>
             )}
             {exercise.difficulty && (
-              <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/20 text-(--ep-muted)">
+              <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-(--ep-s2) border border-(--ep-line)/20 text-(--ep-muted)">
                 {DIFFICULTY_LABELS[exercise.difficulty]}
               </span>
             )}
@@ -586,7 +586,7 @@ function ExerciseCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1.5 text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
               >
                 <PlayCircle size={12} />{" "}{tr("Chercher une démo")}
               </a>
@@ -597,18 +597,18 @@ function ExerciseCard({
             <div className="flex gap-2 pt-2 border-t border-(--ep-line)/10">
               <button
                 onClick={() => setEditing(true)}
-                className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
               >
                 <Pencil size={11} />{" "}{tr("Modifier / ajouter la vidéo")}
               </button>
               {confirmDelete ? (
-                <button onClick={onDelete} className="text-[11px] font-bold uppercase tracking-widest text-red-400">
+                <button onClick={onDelete} className="text-[11px] font-semibold uppercase tracking-widest text-red-400">
                   {tr("Confirmer la suppression")}
                 </button>
               ) : (
                 <button
                   onClick={() => setConfirmDelete(true)}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-red-400 transition-colors ml-auto"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-red-400 transition-colors ml-auto"
                 >
                   <Trash2 size={11} />{" "}{tr("Supprimer")}
                 </button>
@@ -737,7 +737,7 @@ export default function ExerciseLibraryView({
             {missingVideoTop.length > 0 && (
               <button
                 onClick={() => setShowMissingVideo((v) => !v)}
-                className="flex-shrink-0 text-[11px] font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors"
+                className="flex-shrink-0 text-[11px] font-semibold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors"
               >
                 {showMissingVideo ? tr("Masquer") : `Voir les ${missingVideoTop.length} plus prescrits`}
               </button>
@@ -749,7 +749,7 @@ export default function ExerciseLibraryView({
                 <div key={ex.name} className="flex items-center justify-between gap-2">
                   <span className="text-xs text-(--ep-ink)/70 truncate">{ex.name}</span>
                   <div className="flex items-center gap-2 flex-shrink-0">
-                    <span className="text-[11px] font-bold text-amber-300">×{ex.timesPrescribed}</span>
+                    <span className="text-[11px] font-semibold text-amber-300">×{ex.timesPrescribed}</span>
                     <a
                       href={youtubeSearchUrl(ex.name)}
                       target="_blank"
@@ -782,7 +782,7 @@ export default function ExerciseLibraryView({
               role="tab"
               aria-selected={scope === key}
               onClick={() => setScope(key)}
-              className={`min-h-11 px-3.5 rounded-full border text-[11px] font-black uppercase tracking-widest transition-colors ${
+              className={`min-h-11 px-3.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
                 scope === key ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
               }`}
             >
@@ -794,7 +794,7 @@ export default function ExerciseLibraryView({
               type="button"
               aria-pressed={noDemoOnly}
               onClick={() => setNoDemoOnly((v) => !v)}
-              className={`min-h-11 px-3.5 rounded-full border text-[11px] font-black uppercase tracking-widest transition-colors ${
+              className={`min-h-11 px-3.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
                 noDemoOnly ? "bg-(--ep-warn)/20 border-(--ep-warn)/50 text-(--ep-warn)" : "border-(--ep-line)/25 text-(--ep-muted)"
               }`}
             >
@@ -816,7 +816,7 @@ export default function ExerciseLibraryView({
         </div>
         <button
           onClick={() => setShowCreate((v) => !v)}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-black uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg transition-colors flex-shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-lg transition-colors flex-shrink-0"
         >
           <Plus size={13} /> {showCreate ? tr("Fermer") : tr("Créer un exercice")}
         </button>
@@ -847,7 +847,7 @@ export default function ExerciseLibraryView({
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         <button
           onClick={() => setActiveGroup(null)}
-          className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+          className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
             activeGroup === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
           }`}
         >
@@ -857,7 +857,7 @@ export default function ExerciseLibraryView({
           <button
             key={g}
             onClick={() => setActiveGroup(g)}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
               activeGroup === g ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
             }`}
           >
@@ -868,14 +868,14 @@ export default function ExerciseLibraryView({
 
       {trainingGyms.length > 0 && (
         <div className="flex gap-1.5 overflow-x-auto pb-1">
-          <span className="flex-shrink-0 self-center text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mr-1">
+          <span className="flex-shrink-0 self-center text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mr-1">
             {tr("Ma salle :")}
           </span>
           {[{ id: null as string | null, name: tr("Toutes") }, ...trainingGyms.map((g) => ({ id: g.id as string | null, name: g.name }))].map((g) => (
             <button
               key={g.id ?? "all"}
               onClick={() => setGymId(g.id)}
-              className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+              className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
                 gymId === g.id ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
               }`}
             >
@@ -886,12 +886,12 @@ export default function ExerciseLibraryView({
       )}
 
       <div className="flex gap-1.5 overflow-x-auto pb-1">
-        <span className="flex-shrink-0 self-center text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mr-1">
+        <span className="flex-shrink-0 self-center text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mr-1">
           {tr("Matériel :")}
         </span>
         <button
           onClick={() => setActiveEquipmentType(null)}
-          className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+          className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
             activeEquipmentType === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
           }`}
         >
@@ -901,7 +901,7 @@ export default function ExerciseLibraryView({
           <button
             key={t}
             onClick={() => setActiveEquipmentType(t)}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
               activeEquipmentType === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
             }`}
           >
@@ -912,12 +912,12 @@ export default function ExerciseLibraryView({
 
       {Object.keys(brandCounts).length > 0 && (
         <div className="flex gap-1.5 overflow-x-auto pb-1">
-          <span className="flex-shrink-0 self-center text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mr-1">
+          <span className="flex-shrink-0 self-center text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mr-1">
             {tr("Marque :")}
           </span>
           <button
             onClick={() => setActiveBrand(null)}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
               activeBrand === null ? "bg-amber-500/20 border-amber-500/50 text-amber-300" : "border-(--ep-line)/25 text-(--ep-muted)"
             }`}
           >
@@ -927,7 +927,7 @@ export default function ExerciseLibraryView({
             <button
               key={b}
               onClick={() => setActiveBrand(b)}
-              className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+              className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
                 activeBrand === b ? "bg-amber-500/20 border-amber-500/50 text-amber-300" : "border-(--ep-line)/25 text-(--ep-muted)"
               }`}
             >
@@ -941,7 +941,7 @@ export default function ExerciseLibraryView({
         {Object.entries(byGroup).map(([group, list]) => (
           <div key={group}>
             {!activeGroup && (
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">{group}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">{group}</p>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" style={{ alignItems: "start" }}>
               {list.map((ex) => (

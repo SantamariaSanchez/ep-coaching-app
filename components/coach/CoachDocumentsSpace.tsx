@@ -45,7 +45,7 @@ export default function CoachDocumentsSpace({
             key={t.key}
             type="button"
             onClick={() => setTab(t.key)}
-            className={`px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest border-b-2 transition-colors ${
+            className={`px-4 py-2.5 text-[11px] font-semibold uppercase tracking-widest border-b-2 transition-colors ${
               tab === t.key
                 ? "border-(--ep-accent) text-(--ep-strong)"
                 : "border-transparent text-(--ep-muted) hover:text-(--ep-ink)/60"
@@ -70,7 +70,7 @@ export default function CoachDocumentsSpace({
         <FilesTab initialFiles={initialFiles} />
       </div>
       {/* Notes : un seul bloc-notes dans l'appli (audit 2026-11-13). */}
-      <Link href="/dashboard/coach/notes" className="mt-6 inline-flex items-center gap-1.5 text-[12px] font-bold text-(--ep-accent)" style={{ textDecoration: "none" }}>
+      <Link href="/dashboard/coach/notes" className="mt-6 inline-flex items-center gap-1.5 text-[12px] font-semibold text-(--ep-accent)" style={{ textDecoration: "none" }}>
         {tr("Mes notes")} →
       </Link>
     </div>
@@ -103,7 +103,7 @@ function TemplatesTab() {
               className="w-full flex items-start justify-between gap-3 px-4 py-3.5 text-left"
             >
               <div className="min-w-0">
-                <p className="text-sm font-black text-(--ep-strong) flex items-center gap-2">
+                <p className="text-sm font-semibold text-(--ep-strong) flex items-center gap-2">
                   <FileText size={14} className="text-(--ep-accent) flex-shrink-0" />
                   {t.title}
                 </p>
@@ -125,7 +125,7 @@ function TemplatesTab() {
                 <button
                   type="button"
                   onClick={() => copy(t.slug, t.content)}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2 mb-3"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) transition-colors border border-(--ep-line)/25 rounded-lg px-3 py-2 mb-3"
                 >
                   {copiedSlug === t.slug ? <Check size={12} className="text-green-400" /> : <Copy size={12} />}
                   {copiedSlug === t.slug ? tr("Copié") : tr("Copier le texte")}
@@ -200,7 +200,7 @@ function FilesTab({ initialFiles }: { initialFiles: CoachPersonalFile[] }) {
     <div>
       <label className="flex flex-col items-center justify-center gap-2 border border-dashed border-(--ep-line)/30 hover:border-(--ep-line)/50 rounded-xl py-8 cursor-pointer transition-colors mb-4">
         <Upload size={18} className="text-(--ep-muted)" />
-        <span className="text-xs font-bold text-(--ep-muted)">
+        <span className="text-xs font-semibold text-(--ep-muted)">
           {uploading ? tr("Envoi...") : tr("Choisis un fichier (PDF, image, Word, Excel, ZIP, 20MB max)")}
         </span>
         <input
@@ -229,7 +229,7 @@ function FilesTab({ initialFiles }: { initialFiles: CoachPersonalFile[] }) {
             <div key={f.id} className="flex items-center gap-3 bg-(--ep-s3) border border-(--ep-line)/20 rounded-xl px-4 py-3">
               <FileText size={14} className="text-(--ep-muted) flex-shrink-0" />
               <div className="flex-1 min-w-0">
-                <p className="text-[12.5px] font-bold text-(--ep-ink) truncate">{f.filename}</p>
+                <p className="text-[12.5px] font-semibold text-(--ep-ink) truncate">{f.filename}</p>
                 <p className="text-[11px] text-(--ep-muted) mt-0.5">{formatSize(f.size_bytes)}</p>
               </div>
               {f.url && (

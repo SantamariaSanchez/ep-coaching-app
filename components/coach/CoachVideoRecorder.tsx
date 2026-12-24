@@ -160,7 +160,7 @@ export default function CoachVideoRecorder({
     return (
       <button
         onClick={() => setOpen(true)}
-        className={triggerClassName ?? "inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-ink)/80 hover:border-(--ep-line)/50 transition-colors"}
+        className={triggerClassName ?? "inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest px-3 py-2 rounded-lg border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-ink)/80 hover:border-(--ep-line)/50 transition-colors"}
       >
         <Video size={13} />
         {triggerLabel}
@@ -173,7 +173,7 @@ export default function CoachVideoRecorder({
       <div className="ep-modal-overlay absolute inset-0 bg-(--ep-shade)/75 backdrop-blur-sm" onClick={sending ? undefined : close} />
       <div className="ep-modal-panel relative w-full max-w-lg bg-(--ep-s2) border border-(--ep-line)/40 rounded-2xl p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <p className="text-sm font-black uppercase tracking-widest text-(--ep-strong)">{tr("Retour vidéo")}</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-(--ep-strong)">{tr("Retour vidéo")}</p>
           <button onClick={close} disabled={sending} aria-label={tr("Fermer")} className="p-1 text-(--ep-muted) hover:text-(--ep-strong) transition-colors">
             <X size={18} />
           </button>
@@ -186,21 +186,21 @@ export default function CoachVideoRecorder({
               className="flex flex-col items-center gap-2 py-6 rounded-xl border border-(--ep-line)/30 hover:border-(--ep-accent)/50 hover:bg-(--ep-accent)/5 text-(--ep-ink)/60 transition-colors"
             >
               <Video size={22} />
-              <span className="text-xs font-bold uppercase tracking-wider">{tr("Webcam")}</span>
+              <span className="text-xs font-semibold uppercase tracking-wider">{tr("Webcam")}</span>
             </button>
             <button
               onClick={() => pickSource("screen")}
               className="flex flex-col items-center gap-2 py-6 rounded-xl border border-(--ep-line)/30 hover:border-(--ep-accent)/50 hover:bg-(--ep-accent)/5 text-(--ep-ink)/60 transition-colors"
             >
               <Monitor size={22} />
-              <span className="text-xs font-bold uppercase tracking-wider">{tr("Partage d'écran")}</span>
+              <span className="text-xs font-semibold uppercase tracking-wider">{tr("Partage d'écran")}</span>
             </button>
             <button
               onClick={() => fileInputRef.current?.click()}
               className="flex flex-col items-center gap-2 py-6 rounded-xl border border-(--ep-line)/30 hover:border-(--ep-accent)/50 hover:bg-(--ep-accent)/5 text-(--ep-ink)/60 transition-colors"
             >
               <Upload size={22} />
-              <span className="text-xs font-bold uppercase tracking-wider">{tr("Importer")}</span>
+              <span className="text-xs font-semibold uppercase tracking-wider">{tr("Importer")}</span>
             </button>
             <input
               ref={fileInputRef}
@@ -227,14 +227,14 @@ export default function CoachVideoRecorder({
               className="w-full aspect-video rounded-xl bg-black object-contain"
             />
             {phase === "recording" && (
-              <div className="flex items-center justify-center gap-2 text-red-400 text-sm font-black">
+              <div className="flex items-center justify-center gap-2 text-red-400 text-sm font-semibold">
                 <Circle size={10} className="fill-red-500 animate-pulse" />
                 {String(Math.floor(elapsed / 60)).padStart(2, "0")}:{String(elapsed % 60).padStart(2, "0")}
               </div>
             )}
             <button
               onClick={phase === "recording" ? stopRecording : startRecording}
-              className={`w-full py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-colors ${
+              className={`w-full py-3 rounded-xl text-sm font-semibold uppercase tracking-widest transition-colors ${
                 phase === "recording"
                   ? "bg-(--ep-s1) border border-red-500/40 text-red-400"
                   : "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent)"
@@ -256,14 +256,14 @@ export default function CoachVideoRecorder({
               <button
                 onClick={reset}
                 disabled={sending}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-3 rounded-xl border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-ink)/80 text-xs font-bold uppercase tracking-widest transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 py-3 rounded-xl border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-ink)/80 text-xs font-semibold uppercase tracking-widest transition-colors"
               >
                 <RotateCcw size={13} />{" "}{tr("Recommencer")}
               </button>
               <button
                 onClick={handleSend}
                 disabled={sending}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-3 rounded-xl bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 py-3 rounded-xl bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest transition-colors"
               >
                 {sending ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
                 {sending ? tr("Envoi…") : tr("Envoyer")}

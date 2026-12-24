@@ -30,11 +30,11 @@ export default async function CoachContraintePage({
     <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
       <BackButton fallbackHref="/dashboard/coach/contraintes" expect="/dashboard/coach/contraintes" label={t("Contraintes & populations")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
 
-      <h1 className="text-2xl font-black uppercase tracking-tight mb-3">{constraint.title}</h1>
+      <h1 className="text-2xl font-semibold uppercase tracking-tight mb-3">{constraint.title}</h1>
       <p className="text-sm text-(--ep-muted) leading-relaxed mb-8">{constraint.overview}</p>
 
       <div className="ep-card" style={{ padding: "18px 20px", marginBottom: 20 }}>
-        <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           <ListChecks size={13} className="text-(--ep-accent)" />
           {t("Principes d'adaptation")}
         </p>
@@ -49,7 +49,7 @@ export default async function CoachContraintePage({
       </div>
 
       <div className="bg-amber-500/5 border border-amber-500/25 rounded-xl px-4 py-3.5 mb-8">
-        <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-amber-300 mb-2.5">
+        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-amber-300 mb-2.5">
           <ShieldAlert size={13} />
           {t("Signaux d'alerte : orienter vers un professionnel")}
         </p>
@@ -64,7 +64,7 @@ export default async function CoachContraintePage({
       </div>
 
       <div>
-        <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
+        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
           <BookOpen size={12} />
           {t("Sources")}
         </p>

@@ -107,7 +107,7 @@ export default function ClientContextPanel({
   return (
     <div className="space-y-2 text-[12px]">
       <div className="flex items-center justify-between gap-2 px-1">
-        <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-accent)">{tr("Fiche de")} {clientName.split(" ")[0]}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)">{tr("Fiche de")} {clientName.split(" ")[0]}</p>
         {clientHref && (
           <Link href={clientHref} className="text-[11px] text-(--ep-muted) hover:text-(--ep-strong) inline-flex items-center gap-1">
             {tr("Fiche complète")} <ExternalLink size={10} />
@@ -153,7 +153,7 @@ export default function ClientContextPanel({
                     className={`rounded-md px-1 py-1.5 text-center ${sport.length ? "bg-green-500/10 border border-green-500/30" : "bg-(--ep-shade)/25 border border-transparent"}`}
                     title={sport.map((b) => `${b.start_time.slice(0, 5)} ${b.label}`).join("\n") || undefined}
                   >
-                    <p className="text-[11px] font-bold text-(--ep-muted)">{DAY_SHORT[d]}</p>
+                    <p className="text-[11px] font-semibold text-(--ep-muted)">{DAY_SHORT[d]}</p>
                     <p className={`text-[11px] font-semibold ${sport.length ? "text-green-300" : "text-(--ep-muted)"}`}>
                       {sport.length ? sport[0].start_time.slice(0, 5) : busyByDay.get(d) ? "·" : "—"}
                     </p>
@@ -176,7 +176,7 @@ export default function ClientContextPanel({
           </p>
           {volEntries.length > 0 && (
             <>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">{tr("Volume actuel (séries / semaine)")}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">{tr("Volume actuel (séries / semaine)")}</p>
               <div className="flex flex-wrap gap-1">
                 {volEntries.map(([g, s]) => (
                   <span key={g} className="px-1.5 py-0.5 rounded bg-(--ep-shade)/30 text-[11px]">
@@ -193,7 +193,7 @@ export default function ClientContextPanel({
         <Section icon={<ImageIcon size={12} />} title={tr("Photos")}>
           {photos.physique.length > 0 && (
             <>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">{tr("Physique")}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">{tr("Physique")}</p>
               <div className="grid grid-cols-3 gap-1.5 mb-2">
                 {photos.physique.map((p) => (
                   <button key={p.url} type="button" onClick={() => setLightbox(p.url)} className="relative aspect-[3/4] rounded-md overflow-hidden bg-(--ep-shade)/40">
@@ -207,7 +207,7 @@ export default function ClientContextPanel({
           )}
           {photos.gym.length > 0 && (
             <>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">{tr("Machines de sa salle")}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">{tr("Machines de sa salle")}</p>
               <div className="grid grid-cols-3 gap-1.5">
                 {photos.gym.map((url, i) => (
                   <button key={url} type="button" onClick={() => setLightbox(url)} className="aspect-square rounded-md overflow-hidden bg-(--ep-shade)/40">
@@ -265,7 +265,7 @@ export function Section({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`w-full flex items-center gap-1.5 px-3 py-2 text-[11px] font-black uppercase tracking-widest ${tone === "danger" ? "text-red-300" : "text-(--ep-muted)"}`}
+        className={`w-full flex items-center gap-1.5 px-3 py-2 text-[11px] font-semibold uppercase tracking-widest ${tone === "danger" ? "text-red-300" : "text-(--ep-muted)"}`}
       >
         {icon}
         <span className="flex-1 text-left">{title}</span>
@@ -281,7 +281,7 @@ export function KV({ items }: { items: { k: string; v: string }[] }) {
     <dl className="space-y-1.5">
       {items.map(({ k, v }) => (
         <div key={k}>
-          <dt className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{k}</dt>
+          <dt className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{k}</dt>
           <dd className="text-(--ep-ink)/80 leading-snug whitespace-pre-line line-clamp-4" title={v}>{v}</dd>
         </div>
       ))}

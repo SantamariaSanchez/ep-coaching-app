@@ -76,7 +76,7 @@ export default function ProfileSetupStep({
             {t("Ton profil")}
           </p>
           <h1 style={{
-            fontSize: "clamp(20px, 5vw, 26px)", fontWeight: 700,
+            fontSize: "clamp(20px, 5vw, 26px)", fontWeight: 600,
             letterSpacing: "-0.03em", color: "var(--ep-ink)", margin: "0 0 8px",
             lineHeight: 1.2, textAlign: "center",
           }}>

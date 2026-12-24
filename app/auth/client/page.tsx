@@ -29,7 +29,7 @@ const inputStyle: React.CSSProperties = {
 const labelStyle: React.CSSProperties = {
   display: "block",
   fontSize: 11,
-  fontWeight: 700,
+  fontWeight: 600,
   letterSpacing: "0.18em",
   textTransform: "uppercase",
   color: "rgba(var(--ep-accent-rgb),0.8)",
@@ -78,7 +78,7 @@ function ForgotPassword({ initialEmail, onDone }: { initialEmail: string; onDone
               disabled={sending}
               style={{
                 flex: 1, height: 40, borderRadius: 8, border: "none",
-                background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 700, fontSize: 12,
+                background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 600, fontSize: 12,
                 textTransform: "uppercase", letterSpacing: "0.05em", cursor: "pointer",
               }}
             >
@@ -106,7 +106,7 @@ function ConnexionForm({ onSignupClick }: { onSignupClick: () => void }) {
 
   return (
     <>
-      <h2 style={{ fontWeight: 700, fontSize: 20, color: "var(--ep-ink)", letterSpacing: "-0.03em", margin: "0 0 20px" }}>
+      <h2 style={{ fontWeight: 600, fontSize: 20, color: "var(--ep-ink)", letterSpacing: "-0.03em", margin: "0 0 20px" }}>
         {t("Me connecter")}
       </h2>
       <form

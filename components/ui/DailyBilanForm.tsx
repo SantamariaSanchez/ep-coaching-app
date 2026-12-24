@@ -34,7 +34,7 @@ function TriScale({ name, defaultValue }: { name: string; defaultValue?: string 
             display: "flex", alignItems: "center", justifyContent: "center",
             height: 38, borderRadius: 8,
             border: "1px solid rgba(var(--ep-line-rgb),0.3)",
-            fontSize: 11, fontWeight: 700, letterSpacing: "0.04em",
+            fontSize: 11, fontWeight: 600, letterSpacing: "0.04em",
             color: "var(--ep-muted)",
             cursor: "pointer",
             transition: "background 0.15s, border-color 0.15s, color 0.15s",
@@ -58,7 +58,7 @@ function FiveScale({ name, defaultValue, low, high }: { name: string; defaultVal
           <label key={v} style={{ flex: 1, cursor: "pointer" }}>
             <input type="radio" name={name} value={v} defaultChecked={defaultValue === v} className="sr-only peer" />
             <span
-              style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 38, borderRadius: 8, border: "1px solid rgba(var(--ep-line-rgb),0.3)", fontSize: 13, fontWeight: 700, color: "var(--ep-muted)", cursor: "pointer", transition: "background 0.15s, border-color 0.15s, color 0.15s" }}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 38, borderRadius: 8, border: "1px solid rgba(var(--ep-line-rgb),0.3)", fontSize: 13, fontWeight: 600, color: "var(--ep-muted)", cursor: "pointer", transition: "background 0.15s, border-color 0.15s, color 0.15s" }}
               className="peer-checked:bg-(--ep-accent) peer-checked:border-(--ep-accent) peer-checked:text-(--ep-on-accent)"
             >
               {v}
@@ -145,11 +145,11 @@ function CardShell({
     <div className="ep-card" style={{ padding: "18px 16px", position: "relative" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
         <Icon size={14} style={{ color: "var(--ep-accent)" }} strokeWidth={2} />
-        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0, flex: 1 }}>
+        <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0, flex: 1 }}>
           {title}
         </p>
         {saved && (
-          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 700, color: "var(--ep-ok)" }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--ep-ok)" }}>
             <Check size={12} />{" "}{t("Enregistré")}
           </span>
         )}
@@ -172,7 +172,7 @@ function SaveButton({ pending, label = "Enregistrer" }: { pending: boolean; labe
         borderRadius: 10,
         padding: "10px 18px",
         fontSize: 11.5,
-        fontWeight: 700,
+        fontWeight: 600,
         letterSpacing: "0.05em",
         textTransform: "uppercase",
         cursor: pending ? "wait" : "pointer",
@@ -247,7 +247,7 @@ export function TrainingCard({ today, existing, action, onSaved, logbookHref = "
             type="button"
             onClick={() => setIsRestDay(false)}
             style={{
-              flex: 1, height: 38, borderRadius: 8, fontSize: 11.5, fontWeight: 700,
+              flex: 1, height: 38, borderRadius: 8, fontSize: 11.5, fontWeight: 600,
               border: `1px solid ${!isRestDay ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.3)"}`,
               background: !isRestDay ? "var(--ep-accent)" : "transparent",
               color: !isRestDay ? "var(--ep-on-accent)" : "var(--ep-muted)", cursor: "pointer",
@@ -259,7 +259,7 @@ export function TrainingCard({ today, existing, action, onSaved, logbookHref = "
             type="button"
             onClick={() => setIsRestDay(true)}
             style={{
-              flex: 1, height: 38, borderRadius: 8, fontSize: 11.5, fontWeight: 700,
+              flex: 1, height: 38, borderRadius: 8, fontSize: 11.5, fontWeight: 600,
               border: `1px solid ${isRestDay ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.3)"}`,
               background: isRestDay ? "var(--ep-accent)" : "transparent",
               color: isRestDay ? "var(--ep-on-accent)" : "var(--ep-muted)", cursor: "pointer",
@@ -288,7 +288,7 @@ export function TrainingCard({ today, existing, action, onSaved, logbookHref = "
             </div>
             <p className={hint}>
               {t("La note de la séance se donne à la fin de l'entraînement, directement depuis le")}{" "}
-              <Link href={logbookHref} style={{ color: "var(--ep-accent)", fontWeight: 700 }}>{t("logbook")}</Link>{t(". Pas besoin de la redonner ici.")}
+              <Link href={logbookHref} style={{ color: "var(--ep-accent)", fontWeight: 600 }}>{t("logbook")}</Link>{t(". Pas besoin de la redonner ici.")}
             </p>
           </div>
         )}
@@ -346,7 +346,7 @@ export function SleepCard({ today, existing, action, onSaved, sleepHref = "/dash
           </div>
           <p className={hint} style={{ marginTop: -8 }}>
             {t("Facultatif, sert juste à suivre ta régularité dans l'onglet")}{" "}
-            <Link href={sleepHref} style={{ color: "var(--ep-accent)", fontWeight: 700 }}>{t("Sommeil")}</Link>.
+            <Link href={sleepHref} style={{ color: "var(--ep-accent)", fontWeight: 600 }}>{t("Sommeil")}</Link>.
           </p>
             </>
           )}
@@ -518,7 +518,7 @@ export function NutritionCard({
       type="button"
       onClick={() => setFollowed(value)}
       style={{
-        flex: 1, height: 40, borderRadius: 10, fontSize: 12, fontWeight: 700,
+        flex: 1, height: 40, borderRadius: 10, fontSize: 12, fontWeight: 600,
         border: `1px solid ${followed === value ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.3)"}`,
         background: followed === value ? "var(--ep-accent)" : "transparent",
         color: followed === value ? "var(--ep-on-accent)" : "rgba(var(--ep-ink-rgb),0.6)", cursor: "pointer",
@@ -551,7 +551,7 @@ export function NutritionCard({
               {followed === "non" && (
                 <p className={hint}>
                   {t("Mets ce que tu as vraiment mangé dans ton")}{" "}
-                  <Link href={href} style={{ color: "var(--ep-accent)", fontWeight: 700 }}>{t("tracker")}</Link>
+                  <Link href={href} style={{ color: "var(--ep-accent)", fontWeight: 600 }}>{t("tracker")}</Link>
                   {plan.mode === "flexible" ? t(", en changeant les aliments du plan : les repas suivants se recalculent tout seuls.") : t(" : remplace ou ajuste un aliment, le reste suit.")}
                 </p>
               )}
@@ -560,7 +560,7 @@ export function NutritionCard({
 
           {!showNutrition ? null : nutritionTotals ? (
             <div style={{ borderRadius: 10, border: "1px solid rgba(var(--ep-ok-rgb),0.25)", background: "rgba(var(--ep-ok-rgb),0.06)", padding: "10px 12px" }}>
-              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ok-rgb),0.8)", margin: "0 0 6px" }}>
+              <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(var(--ep-ok-rgb),0.8)", margin: "0 0 6px" }}>
                 {t("Depuis ton tracker")}
               </p>
               <p style={{ fontSize: 14, color: "var(--ep-ink)", margin: 0 }}>
@@ -570,13 +570,13 @@ export function NutritionCard({
                 </span>
               </p>
               <p className={hint} style={{ marginTop: 4 }}>
-                {t("Mis à jour tout seul. Une erreur ?")}{" "}<Link href={href} style={{ color: "var(--ep-accent)", fontWeight: 700 }}>{t("Corrige dans le tracker")}</Link>.
+                {t("Mis à jour tout seul. Une erreur ?")}{" "}<Link href={href} style={{ color: "var(--ep-accent)", fontWeight: 600 }}>{t("Corrige dans le tracker")}</Link>.
               </p>
             </div>
           ) : (
             !plan && (
               <p className={hint} style={{ margin: 0 }}>
-                {t("Logue tes repas dans ton")}{" "}<Link href={href} style={{ color: "var(--ep-accent)", fontWeight: 700 }}>{t("tracker")}</Link>{t(", les calories et macros arrivent ici toutes seules.")}
+                {t("Logue tes repas dans ton")}{" "}<Link href={href} style={{ color: "var(--ep-accent)", fontWeight: 600 }}>{t("tracker")}</Link>{t(", les calories et macros arrivent ici toutes seules.")}
               </p>
             )
           )}
@@ -627,7 +627,7 @@ export function NutritionCard({
 // (ou tant qu'il manque des champs obligatoires, voir lib/daily-gate.ts).
 
 const summaryStat = { fontSize: 11, color: "var(--ep-muted)" };
-const summaryValue = { fontSize: 15, fontWeight: 700, color: "var(--ep-ink)" };
+const summaryValue = { fontSize: 15, fontWeight: 600, color: "var(--ep-ink)" };
 
 function EditButton({ onClick }: { onClick: () => void }) {
   const t = useT();
@@ -638,7 +638,7 @@ function EditButton({ onClick }: { onClick: () => void }) {
       style={{
         display: "flex", alignItems: "center", gap: 5,
         background: "transparent", border: "1px solid rgba(var(--ep-ink-rgb),0.15)",
-        borderRadius: 999, padding: "5px 12px", fontSize: 11, fontWeight: 700,
+        borderRadius: 999, padding: "5px 12px", fontSize: 11, fontWeight: 600,
         color: "var(--ep-muted)", cursor: "pointer",
       }}
     >

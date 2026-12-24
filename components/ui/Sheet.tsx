@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { useDragToClose } from "@/components/ui/glass";
 import { useT } from "@/components/i18n/I18nProvider";
 
 // Fiche qui monte du bas (téléphone) ou s'ouvre au centre (ordinateur) : une
-// recette, un exercice. Échap, le fond ou la croix la ferment, et le focus
+// recette, un exercice. Un glissé vers le bas, Échap, le fond ou la croix la ferment, et le focus
 // revient là où il était.
 export default function Sheet({ label, onClose, children, footer }: {
   label: string;
@@ -19,6 +20,7 @@ export default function Sheet({ label, onClose, children, footer }: {
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; });
+  useDragToClose(panel, useCallback(() => close.current(), []));
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -46,6 +48,7 @@ export default function Sheet({ label, onClose, children, footer }: {
     <div className="ep-sheet ep-fade-in" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} data-no-swipe>
       <div ref={panel} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} className="ep-sheet-panel ep-sheet-in">
         <button type="button" onClick={onClose} aria-label={t("Fermer")} className="ep-sheet-close"><X size={20} aria-hidden /></button>
+        <span className="ep-sheet-grip" aria-hidden />
         <div className="ep-sheet-body">{children}</div>
         {footer && <div className="ep-sheet-foot">{footer}</div>}
       </div>

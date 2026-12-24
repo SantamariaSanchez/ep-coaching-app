@@ -309,7 +309,7 @@ export default function SessionSheet({
       {/* En-tête de séance */}
       <div className="px-3 sm:px-4 pt-3 pb-2.5 border-b border-(--ep-line)/25 bg-(--ep-s3)">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="w-7 h-7 rounded-lg bg-(--ep-accent) text-(--ep-on-accent) text-[11px] font-black flex items-center justify-center flex-shrink-0">
+          <span className="w-7 h-7 rounded-lg bg-(--ep-accent) text-(--ep-on-accent) text-[11px] font-semibold flex items-center justify-center flex-shrink-0">
             {index + 1}
           </span>
           <input
@@ -317,7 +317,7 @@ export default function SessionSheet({
             onChange={(e) => onChange({ ...day, label: e.target.value })}
             aria-label={tr("Nom de la séance")}
             placeholder={tr("Nom de la séance")}
-            className="min-w-0 flex-1 sm:flex-none sm:w-52 bg-transparent text-[15px] font-black uppercase tracking-wide text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none border-b border-transparent focus:border-(--ep-accent)/50"
+            className="min-w-0 flex-1 sm:flex-none sm:w-52 bg-transparent text-[15px] font-semibold uppercase tracking-wide text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none border-b border-transparent focus:border-(--ep-accent)/50"
           />
           <div className="flex items-center gap-1" role="group" aria-label={tr("Jour de la semaine")}>
             {[1, 2, 3, 4, 5, 6, 7].map((wd) => {
@@ -330,7 +330,7 @@ export default function SessionSheet({
                   title={`${WEEKDAY_LONG[wd]}${agendaDays.has(wd) ? tr(" · créneau sport dans son agenda") : ""}`}
                   aria-pressed={on}
                   aria-label={WEEKDAY_LONG[wd]}
-                  className={`relative w-7 h-7 rounded-md text-[11px] font-bold transition-colors ${
+                  className={`relative w-7 h-7 rounded-md text-[11px] font-semibold transition-colors ${
                     on ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-shade)/30 text-(--ep-muted) hover:text-(--ep-strong) hover:bg-(--ep-line)/30"
                   }`}
                 >
@@ -343,7 +343,7 @@ export default function SessionSheet({
             })}
           </div>
           {gyms.length === 0 && gymsHref && (
-            <a href={gymsHref} className="inline-flex min-h-8 items-center text-[11.5px] font-bold text-(--ep-accent)">
+            <a href={gymsHref} className="inline-flex min-h-8 items-center text-[11.5px] font-semibold text-(--ep-accent)">
               {tr("+ Ajouter une salle")}
             </a>
           )}
@@ -352,7 +352,7 @@ export default function SessionSheet({
               value={day.gym_id ?? ""}
               onChange={(e) => onChange({ ...day, gym_id: e.target.value || null })}
               aria-label={tr("Salle de la séance")}
-              className="min-h-8 max-w-40 rounded-md border border-(--ep-line)/35 bg-(--ep-shade)/30 px-1.5 text-[11.5px] font-bold text-(--ep-strong)"
+              className="min-h-8 max-w-40 rounded-md border border-(--ep-line)/35 bg-(--ep-shade)/30 px-1.5 text-[11.5px] font-semibold text-(--ep-strong)"
             >
               <option value="">{tr("Salle : aucune")}</option>
               {gyms.map((g) => (
@@ -397,7 +397,7 @@ export default function SessionSheet({
             <col style={{ width: 64 }} />
           </colgroup>
           <thead>
-            <tr className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) bg-(--ep-shade)/25">
+            <tr className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) bg-(--ep-shade)/25">
               <th className="py-1.5 sticky left-0 bg-(--ep-bg) z-[1]">#</th>
               <th className="py-1.5 text-left px-2 sticky left-10 bg-(--ep-bg) z-[1]">{tr("Exercice")}</th>
               <th className="py-1.5" title={tr("Nombre de séries")}>{tr("Séries")}</th>
@@ -428,7 +428,7 @@ export default function SessionSheet({
                     className={`${cellBase} text-center sticky left-0 bg-(--ep-s5) z-[1]`}
                     style={color ? { boxShadow: `inset 3px 0 0 ${color}` } : undefined}
                   >
-                    <span className="text-[11px] font-bold" style={{ color: color ?? "var(--ep-muted)" }}>
+                    <span className="text-[11px] font-semibold" style={{ color: color ?? "var(--ep-muted)" }}>
                       {ss ?? rowIdx + 1}
                     </span>
                   </td>
@@ -594,7 +594,7 @@ export default function SessionSheet({
             pendingFocus.current = { row: day.rows.length, col: 0 };
             insertRow(day.rows.length);
           }}
-          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong)"
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong)"
         >
           <Plus size={12} /> {tr("Ligne")}
         </button>
@@ -653,7 +653,7 @@ function UnitToggle({ unit, onChange }: { unit: RepsUnit; onChange: (u: RepsUnit
       onClick={() => onChange(next.key)}
       title={`${current.label} · ${tr("clic pour passer en")} ${next.label.toLowerCase()}`}
       aria-label={`${tr("Unité")} : ${current.label}`}
-      className={`flex-shrink-0 mr-1 px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wide ${
+      className={`flex-shrink-0 mr-1 px-1.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide ${
         unit === "reps" ? "text-(--ep-muted) hover:text-(--ep-strong)" : "bg-sky-500/15 text-sky-300"
       }`}
     >
@@ -741,7 +741,7 @@ function UniToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
       onClick={onToggle}
       aria-pressed={on}
       title={tr("Unilatéral : un côté puis l'autre")}
-      className={`flex-shrink-0 h-7 px-1.5 rounded-md text-[11px] font-black uppercase tracking-wider border transition-colors ${
+      className={`flex-shrink-0 h-7 px-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider border transition-colors ${
         on ? "bg-sky-400/15 text-sky-300 border-sky-400/40" : "text-(--ep-muted) border-transparent hover:border-(--ep-line)/30"
       }`}
     >

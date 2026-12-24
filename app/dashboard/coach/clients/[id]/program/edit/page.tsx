@@ -87,7 +87,7 @@ export default async function EditProgramPage({ params }: { params: Promise<{ id
           <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {program ? t("Modifier le programme") : t("Nouveau programme")}
           </p>
-          <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight truncate">{clientName}</h1>
+          <h1 className="text-xl sm:text-2xl font-semibold uppercase tracking-tight truncate">{clientName}</h1>
         </div>
       </div>
 

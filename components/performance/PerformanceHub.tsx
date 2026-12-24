@@ -117,7 +117,7 @@ export default function PerformanceHub({
             {logbook.total != null && (
               <li className="ep-exo">
                 <span className="ep-exo-name">{t("Total estimé (SBD)")}</span>
-                <span className="font-black text-(--ep-strong)">{logbook.total} kg</span>
+                <span className="font-semibold text-(--ep-strong)">{logbook.total} kg</span>
               </li>
             )}
           </ul>

@@ -76,11 +76,11 @@ export default function BilanBackfillView({
               >
                 <div className="flex items-center gap-2.5">
                   <CalendarClock size={14} className="text-(--ep-muted) flex-shrink-0" />
-                  <span className="text-[13px] font-bold text-(--ep-strong) capitalize">{fmtDate(date)}</span>
+                  <span className="text-[13px] font-semibold text-(--ep-strong) capitalize">{fmtDate(date)}</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <span
-                    className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                    className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full"
                     style={
                       complete
                         ? { background: "rgba(var(--ep-ok-rgb),0.1)", color: "var(--ep-ok)" }
@@ -112,7 +112,7 @@ export default function BilanBackfillView({
       {!showAll && visibleDays < BILAN_BACKFILL_DAYS && (
         <button
           onClick={() => setShowAll(true)}
-          className="mt-3 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
+          className="mt-3 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
         >
           {t("Voir les")}{" "}{BILAN_BACKFILL_DAYS}{" "}{t("derniers jours")}
         </button>

@@ -52,7 +52,7 @@ export default function ChannelRail({ space, unread = 0 }: { space: "client" | "
             {i === 0 ? <Icon size={13} /> : <Hash size={13} style={{ opacity: 0.6 }} />}
             {c.label}
             {i === 0 && unread > 0 && (
-              <span style={{ minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+              <span style={{ minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 11, fontWeight: 600, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
                 {unread > 99 ? "99+" : unread}
               </span>
             )}

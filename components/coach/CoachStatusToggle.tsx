@@ -50,7 +50,7 @@ export default function CoachStatusToggle({
           type="button"
           onClick={() => apply("canceled")}
           disabled={pending}
-          style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-accent-hi2)", background: "none", border: "none", cursor: "pointer" }}
+          style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-accent-hi2)", background: "none", border: "none", cursor: "pointer" }}
         >
           {pending ? "…" : t("Confirmer")}
         </button>
@@ -58,7 +58,7 @@ export default function CoachStatusToggle({
           type="button"
           onClick={() => setConfirming(false)}
           disabled={pending}
-          style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", background: "none", border: "none", cursor: "pointer" }}
+          style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", background: "none", border: "none", cursor: "pointer" }}
         >
           {t("Annuler")}
         </button>
@@ -75,7 +75,7 @@ export default function CoachStatusToggle({
         height: 32, padding: "0 14px", borderRadius: 8, border: "none",
         background: current === "active" ? "rgba(var(--ep-ok-rgb),0.15)" : "var(--ep-accent)",
         color: current === "active" ? "var(--ep-ok)" : "var(--ep-strong)",
-        fontWeight: 700, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.04em",
+        fontWeight: 600, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.04em",
         cursor: "pointer", whiteSpace: "nowrap",
       }}
     >

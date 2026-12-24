@@ -37,7 +37,7 @@ const field: React.CSSProperties = {
 const label: React.CSSProperties = {
   display: "block",
   fontSize: 11,
-  fontWeight: 700,
+  fontWeight: 600,
   letterSpacing: "0.06em",
   textTransform: "uppercase",
   color: "var(--ep-muted)",
@@ -52,7 +52,7 @@ function pill(active: boolean): React.CSSProperties {
     padding: "6px 12px",
     borderRadius: 999,
     fontSize: 11.5,
-    fontWeight: 700,
+    fontWeight: 600,
     cursor: "pointer",
     border: active ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
     background: active ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent",
@@ -65,7 +65,7 @@ const primaryBtn: React.CSSProperties = {
   color: "var(--ep-on-accent)",
   padding: "8px 16px",
   borderRadius: "var(--radius-lg)",
-  fontWeight: 700,
+  fontWeight: 600,
   fontSize: 12.5,
   border: "none",
   cursor: "pointer",
@@ -76,7 +76,7 @@ const ghostBtn: React.CSSProperties = {
   color: "var(--ep-muted)",
   padding: "8px 16px",
   borderRadius: "var(--radius-lg)",
-  fontWeight: 700,
+  fontWeight: 600,
   fontSize: 12.5,
   border: "1px solid rgba(var(--ep-ink-rgb),0.15)",
   cursor: "pointer",
@@ -229,25 +229,25 @@ export function BulletsPanel({
         <button
           type="button"
           onClick={() => void navigator.clipboard?.writeText(bulletsToText(bullets)).catch(() => {})}
-          style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-accent)", background: "none", border: "none", cursor: "pointer" }}
+          style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-accent)", background: "none", border: "none", cursor: "pointer" }}
         >
           {tr("Copier")}
         </button>
       </div>
       <div onClick={open} style={{ cursor: "text" }}>
         {bullets.opening && (
-          <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 700, color: "var(--ep-muted)" }}>
+          <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 600, color: "var(--ep-muted)" }}>
             {tr("Première seconde")} : {bullets.opening}
           </p>
         )}
-        {bullets.main && <p style={{ margin: "0 0 8px", fontSize: 14.5, fontWeight: 700, color: "var(--ep-ink)", lineHeight: 1.35 }}>{bullets.main}</p>}
+        {bullets.main && <p style={{ margin: "0 0 8px", fontSize: 14.5, fontWeight: 600, color: "var(--ep-ink)", lineHeight: 1.35 }}>{bullets.main}</p>}
         {bullets.points.length > 0 && (
           <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 5 }}>
             {bullets.points.map((p, i) => (
               <li key={i} style={{ fontSize: 13.5, lineHeight: 1.45, color: "var(--ep-ink)" }}>
                 {p}
                 {bullets.screens?.[i] && (
-                  <span style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: "var(--ep-muted)" }}>
+                  <span style={{ display: "block", fontSize: 11.5, fontWeight: 600, color: "var(--ep-muted)" }}>
                     {tr("À l'écran")} : {bullets.screens[i]}
                   </span>
                 )}
@@ -256,7 +256,7 @@ export function BulletsPanel({
           </ul>
         )}
         {bullets.cta && (
-          <p style={{ margin: "10px 0 0", fontSize: 12.5, fontWeight: 700, color: "var(--ep-accent)" }}>→ {bullets.cta}</p>
+          <p style={{ margin: "10px 0 0", fontSize: 12.5, fontWeight: 600, color: "var(--ep-accent)" }}>→ {bullets.cta}</p>
         )}
       </div>
     </div>
@@ -348,7 +348,7 @@ export function DraftPanel({
             <button type="button" onClick={save} disabled={isPending} style={{ ...primaryBtn, opacity: isPending ? 0.6 : 1 }}>
               {isPending ? tr("Enregistrement…") : tr("Enregistrer le brouillon")}
             </button>
-            {saved && <span style={{ fontSize: 11.5, color: "var(--ep-ok)", fontWeight: 700 }}>{tr("Enregistré")}</span>}
+            {saved && <span style={{ fontSize: 11.5, color: "var(--ep-ok)", fontWeight: 600 }}>{tr("Enregistré")}</span>}
           </div>
         </div>
         <aside aria-label={tr("Mes dernières notes")} style={{ minWidth: 0 }}>
@@ -384,7 +384,7 @@ export function DraftPanel({
                   >
                     <StickyNote size={13} style={{ flexShrink: 0, marginTop: 2, color: "var(--ep-accent)" }} />
                     <span style={{ minWidth: 0 }}>
-                      <span style={{ display: "block", fontSize: 12.5, fontWeight: 700, lineHeight: 1.3 }}>{it.title}</span>
+                      <span style={{ display: "block", fontSize: 12.5, fontWeight: 600, lineHeight: 1.3 }}>{it.title}</span>
                       {it.body && (
                         <span style={{ display: "block", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.35, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {it.body}

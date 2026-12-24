@@ -121,12 +121,12 @@ export default function LiveEventCard({
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <p className="text-sm font-bold text-(--ep-strong)">{event.title}</p>
-            <span className="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-(--ep-line)/15 text-(--ep-muted)">
+            <p className="text-sm font-semibold text-(--ep-strong)">{event.title}</p>
+            <span className="text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-(--ep-line)/15 text-(--ep-muted)">
               {LIVE_TYPE_LABELS[event.type]}
             </span>
             {cancelled && (
-              <span className="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/25">
+              <span className="text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/25">
                 {tr("Annulé")}
               </span>
             )}
@@ -151,14 +151,14 @@ export default function LiveEventCard({
           {!isOneToOneType(event.type) && !cancelled && !ended && (
             <div className="mt-2.5">
               {isCoach ? (
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-(--ep-muted)">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-muted)">
                   <Users size={11} /> {rsvpCount}{" "}{tr("inscrit")}{rsvpCount !== 1 ? "s" : ""}
                 </span>
               ) : onToggleRsvp ? (
                 <button
                   onClick={handleToggleRsvp}
                   disabled={rsvpPending}
-                  className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full transition-colors disabled:opacity-50 ${
+                  className={`inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full transition-colors disabled:opacity-50 ${
                     rsvped
                       ? "bg-green-500/10 text-green-400 border border-green-500/25"
                       : "bg-(--ep-line)/10 text-(--ep-muted) border border-(--ep-line)/25 hover:text-(--ep-strong)"
@@ -174,7 +174,7 @@ export default function LiveEventCard({
 
           {ended && !cancelled && (event.recap || isCoach) && (
             <div className="mt-2.5 bg-(--ep-shade)/20 border border-(--ep-line)/15 rounded-lg p-2.5">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1 mb-1.5">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1 mb-1.5">
                 <FileText size={10} />{" "}{tr("Notes du live")}
               </p>
               {editingRecap ? (
@@ -190,13 +190,13 @@ export default function LiveEventCard({
                     <button
                       onClick={handleSaveRecap}
                       disabled={savingRecap}
-                      className="text-[11px] font-bold text-(--ep-accent) hover:text-(--ep-accent-hi)"
+                      className="text-[11px] font-semibold text-(--ep-accent) hover:text-(--ep-accent-hi)"
                     >
                       {savingRecap ? "..." : tr("Enregistrer")}
                     </button>
                     <button
                       onClick={() => setEditingRecap(false)}
-                      className="text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-ink)/60"
+                      className="text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-ink)/60"
                     >
                       {tr("Annuler")}
                     </button>
@@ -210,7 +210,7 @@ export default function LiveEventCard({
               {isCoach && onSaveRecap && !editingRecap && (
                 <button
                   onClick={() => setEditingRecap(true)}
-                  className="flex items-center gap-1 text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-accent) mt-1.5"
+                  className="flex items-center gap-1 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-accent) mt-1.5"
                 >
                   <Pencil size={10} /> {event.recap ? tr("Modifier") : tr("Ajouter des notes")}
                 </button>
@@ -226,7 +226,7 @@ export default function LiveEventCard({
               <Link
                 href={canJoin ? `${basePath}/live/${event.id}` : "#"}
                 aria-disabled={!canJoin}
-                className={`text-[11px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg transition-colors ${
+                className={`text-[11px] font-semibold uppercase tracking-widest px-3 py-1.5 rounded-lg transition-colors ${
                   canJoin
                     ? "bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent)"
                     : "bg-(--ep-line)/10 text-(--ep-muted) cursor-not-allowed pointer-events-none"
@@ -240,7 +240,7 @@ export default function LiveEventCard({
                 {onUpdate && !isPast && (
                   <button
                     onClick={() => setEditing((v) => !v)}
-                    className="flex items-center gap-1 text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
+                    className="flex items-center gap-1 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
                   >
                     <Pencil size={11} />{" "}{tr("Modifier")}
                   </button>
@@ -248,7 +248,7 @@ export default function LiveEventCard({
                 {onCancel && (
                   <button
                     onClick={onCancel}
-                    className="flex items-center gap-1 text-[11px] font-bold text-(--ep-muted) hover:text-amber-400 transition-colors"
+                    className="flex items-center gap-1 text-[11px] font-semibold text-(--ep-muted) hover:text-amber-400 transition-colors"
                   >
                     <Ban size={11} />{" "}{tr("Annuler")}
                   </button>
@@ -258,7 +258,7 @@ export default function LiveEventCard({
             {isCoach && onDelete && (
               <button
                 onClick={onDelete}
-                className="flex items-center gap-1 text-[11px] font-bold text-(--ep-muted) hover:text-red-400 transition-colors"
+                className="flex items-center gap-1 text-[11px] font-semibold text-(--ep-muted) hover:text-red-400 transition-colors"
               >
                 <Trash2 size={11} />{" "}{tr("Supprimer")}
               </button>

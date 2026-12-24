@@ -54,7 +54,7 @@ function ForgotPassword({ initialEmail, onDone }: { initialEmail: string; onDone
               disabled={sending}
               style={{
                 flex: 1, height: 40, borderRadius: 8, border: "none",
-                background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 700, fontSize: 12,
+                background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontWeight: 600, fontSize: 12,
                 textTransform: "uppercase", letterSpacing: "0.05em", cursor: "pointer",
               }}
             >
@@ -129,14 +129,14 @@ export default function CoachLoginPage() {
           <div className="animate-fade-up stagger-2" style={{ textAlign: "center", marginBottom: 32 }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
               <Shield size={12} style={{ color: "rgba(var(--ep-accent-rgb),0.65)" }} strokeWidth={2} />
-              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.65)" }}>
+              <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.22em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.65)" }}>
                 {tr("Espace professionnel")}
               </span>
             </div>
             <h1
               style={{
                 fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
-                fontWeight: 700,
+                fontWeight: 600,
                 fontSize: 26,
                 letterSpacing: "-0.05em",
                 color: "var(--ep-ink)",
@@ -160,7 +160,7 @@ export default function CoachLoginPage() {
                   border: `1px solid ${tab === t ? "rgba(var(--ep-accent-rgb),0.5)" : "rgba(var(--ep-ink-rgb),0.12)"}`,
                   background: tab === t ? "rgba(var(--ep-accent-rgb),0.14)" : "transparent",
                   color: tab === t ? "var(--ep-ink)" : "var(--ep-muted)",
-                  fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em",
+                  fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em",
                 }}
               >
                 {t === "connexion" ? tr("Connexion") : tr("Devenir coach")}
@@ -192,7 +192,7 @@ export default function CoachLoginPage() {
               <label style={{
                 display: "block",
                 fontSize: 11,
-                fontWeight: 700,
+                fontWeight: 600,
                 letterSpacing: "0.2em",
                 textTransform: "uppercase",
                 color: "rgba(var(--ep-accent-rgb),0.75)",
@@ -216,7 +216,7 @@ export default function CoachLoginPage() {
               <label style={{
                 display: "block",
                 fontSize: 11,
-                fontWeight: 700,
+                fontWeight: 600,
                 letterSpacing: "0.2em",
                 textTransform: "uppercase",
                 color: "rgba(var(--ep-accent-rgb),0.75)",

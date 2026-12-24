@@ -170,7 +170,7 @@ const selectStyle: React.CSSProperties = {
   minHeight: 40,
   padding: "0 14px",
   fontSize: 13,
-  fontWeight: 700,
+  fontWeight: 600,
   outline: "none",
   cursor: "pointer",
 };
@@ -857,7 +857,7 @@ export function PromptLibrary({ canvas }: { canvas: BusinessCanvas | null }) {
           <Sparkles size={13} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
           <p style={{ margin: 0, fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5, flex: 1 }}>
             {tr("Remplis ton")}{" "}
-            <Link href="/dashboard/coach/business" style={{ color: "var(--ep-accent)", fontWeight: 700, textDecoration: "underline" }}>
+            <Link href="/dashboard/coach/business" style={{ color: "var(--ep-accent)", fontWeight: 600, textDecoration: "underline" }}>
               {tr("Business Model Canvas")}
             </Link>{" "}
             {tr("(au moins ta clientèle cible et ta proposition de valeur) pour que ces prompts se personnalisent automatiquement à ta situation au lieu de rester génériques.")}
@@ -873,10 +873,10 @@ export function PromptLibrary({ canvas }: { canvas: BusinessCanvas | null }) {
         {filtered.map((p, i) => (
           <div key={i} className="ep-card" style={{ padding: 16 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", padding: "3px 8px", borderRadius: 999, background: "rgba(var(--ep-accent-rgb),0.15)", color: "var(--ep-accent)" }}>
+              <span style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", padding: "3px 8px", borderRadius: 999, background: "rgba(var(--ep-accent-rgb),0.15)", color: "var(--ep-accent)" }}>
                 {p.category}
               </span>
-              <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", flex: 1 }}>{p.title}</p>
+              <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-ink)", flex: 1 }}>{p.title}</p>
               <CopyButton text={(context ?? "") + VOCABULARY_PROMPT_BLOCK + "\n\n---\n\n" + p.prompt} />
             </div>
             <p style={{ margin: 0, fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.6 }}>{p.prompt}</p>
@@ -920,7 +920,7 @@ function FormatScriptGenerator({ context }: { context: string | null }) {
     <div className="ep-card" style={{ padding: 16, marginBottom: 16 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
         <Wand2 size={14} style={{ color: "var(--ep-accent)" }} />
-        <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)", flex: 1 }}>{tr("Script par format")}</p>
+        <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600, color: "var(--ep-ink)", flex: 1 }}>{tr("Script par format")}</p>
         <CopyButton text={prompt} />
       </div>
       <p style={{ margin: "0 0 10px", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5 }}>
@@ -948,7 +948,7 @@ function FormatScriptGenerator({ context }: { context: string | null }) {
             onClick={() => setDuree(d)}
             aria-pressed={duree === d}
             style={{
-              fontSize: 11, fontWeight: 700, padding: "6px 10px", borderRadius: 999, cursor: "pointer",
+              fontSize: 11, fontWeight: 600, padding: "6px 10px", borderRadius: 999, cursor: "pointer",
               border: duree === d ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
               background: duree === d ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-shade-rgb),0.25)",
               color: duree === d ? "var(--ep-ink)" : "var(--ep-muted)",
@@ -962,7 +962,7 @@ function FormatScriptGenerator({ context }: { context: string | null }) {
         type="button"
         onClick={() => setShowPrompt((v) => !v)}
         aria-expanded={showPrompt}
-        style={{ marginTop: 10, display: "inline-flex", alignItems: "center", gap: 4, background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11, fontWeight: 700, color: "var(--ep-muted)" }}
+        style={{ marginTop: 10, display: "inline-flex", alignItems: "center", gap: 4, background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11, fontWeight: 600, color: "var(--ep-muted)" }}
       >
         {showPrompt ? tr("Masquer le prompt") : tr("Voir le prompt")}
         <ChevronDown size={12} style={{ transform: showPrompt ? "rotate(180deg)" : "none", transition: "transform 160ms ease" }} />
@@ -993,7 +993,7 @@ function ChipGroups({ groups }: { groups: { name: string; items: string[] }[] })
             type="button"
             onClick={() => setActive(g.name)}
             style={{
-              flexShrink: 0, fontSize: 12, fontWeight: 700, padding: "7px 12px", borderRadius: 999, cursor: "pointer", whiteSpace: "nowrap",
+              flexShrink: 0, fontSize: 12, fontWeight: 600, padding: "7px 12px", borderRadius: 999, cursor: "pointer", whiteSpace: "nowrap",
               border: g.name === current?.name ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.12)",
               background: g.name === current?.name ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent",
               color: g.name === current?.name ? "var(--ep-ink)" : "var(--ep-muted)",
@@ -1072,7 +1072,7 @@ export function TechnicalLibrary({ initial }: { initial: Record<string, string> 
             type="button"
             onClick={() => setFormatId(f.id)}
             style={{
-              flexShrink: 0, fontSize: 12, fontWeight: 700, padding: "7px 12px", borderRadius: 999, cursor: "pointer", whiteSpace: "nowrap",
+              flexShrink: 0, fontSize: 12, fontWeight: 600, padding: "7px 12px", borderRadius: 999, cursor: "pointer", whiteSpace: "nowrap",
               border: f.id === formatId ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.12)",
               background: f.id === formatId ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent",
               color: f.id === formatId ? "var(--ep-ink)" : "var(--ep-muted)",
@@ -1095,23 +1095,23 @@ export function TechnicalLibrary({ initial }: { initial: Record<string, string> 
           type="button"
           onClick={save}
           disabled={!dirty || pending}
-          style={{ padding: "9px 18px", borderRadius: "var(--radius-lg)", border: "none", fontWeight: 700, fontSize: 12.5, cursor: dirty ? "pointer" : "default", background: dirty ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.07)", color: dirty ? "var(--ep-on-accent)" : "var(--ep-muted)" }}
+          style={{ padding: "9px 18px", borderRadius: "var(--radius-lg)", border: "none", fontWeight: 600, fontSize: 12.5, cursor: dirty ? "pointer" : "default", background: dirty ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.07)", color: dirty ? "var(--ep-on-accent)" : "var(--ep-muted)" }}
         >
           {pending ? tr("Enregistrement...") : tr("Enregistrer")}
         </button>
         {err && <span style={{ fontSize: 12, color: "var(--ep-bad)" }}>{err}</span>}
       </div>
       <details style={{ marginTop: 18 }}>
-        <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 700, color: "var(--ep-muted)" }}>{tr("Exemples")}</summary>
+        <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 600, color: "var(--ep-muted)" }}>{tr("Exemples")}</summary>
         <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 10 }}>
           {TECHNICAL_SHEETS.map((sheet) => (
             <div key={sheet.title} className="ep-card" style={{ padding: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700 }}>{sheet.title}</p>
+                <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600 }}>{sheet.title}</p>
                 <button
                   type="button"
                   onClick={() => setTexts((p) => ({ ...p, [formatId]: [p[formatId]?.trimEnd(), sheet.steps.map((x, j) => `${j + 1}. ${x}`).join("\n")].filter(Boolean).join("\n\n") }))}
-                  style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-accent)", background: "none", border: "1px dashed rgba(var(--ep-accent-rgb),0.4)", borderRadius: 8, padding: "5px 9px", cursor: "pointer", flexShrink: 0 }}
+                  style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-accent)", background: "none", border: "1px dashed rgba(var(--ep-accent-rgb),0.4)", borderRadius: 8, padding: "5px 9px", cursor: "pointer", flexShrink: 0 }}
                 >
                   {tr("Ajouter")}
                 </button>

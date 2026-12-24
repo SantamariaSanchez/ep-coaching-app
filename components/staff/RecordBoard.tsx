@@ -108,7 +108,7 @@ function FieldInput({ def, value, onChange, idPrefix }: { def: FieldDef; value: 
   }
   return (
     <div style={{ gridColumn: def.type === "textarea" || def.column === "title" ? "1 / -1" : undefined }}>
-      <label htmlFor={id} style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 5 }}>
+      <label htmlFor={id} style={{ display: "block", fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 5 }}>
         {def.label}
         {def.required && <span style={{ color: "var(--ep-accent)" }}> *</span>}
       </label>
@@ -152,7 +152,7 @@ function RecordForm({
       style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: 12 }}
     >
       <div>
-        <label htmlFor={`${idPrefix}-status`} style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 5 }}>
+        <label htmlFor={`${idPrefix}-status`} style={{ display: "block", fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 5 }}>
           {t("Étape")}
         </label>
         <Select id={`${idPrefix}-status`} value={status} onChange={(e) => setStatus(e.target.value)} className="ep-input" style={inputStyle}>
@@ -182,7 +182,7 @@ function RecordForm({
             type="button"
             onClick={onDelete}
             disabled={pending}
-            style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "1px solid rgba(var(--ep-bad-rgb),0.3)", borderRadius: 8, color: "var(--ep-bad)", fontSize: 11.5, fontWeight: 700, padding: "8px 12px", cursor: "pointer" }}
+            style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "1px solid rgba(var(--ep-bad-rgb),0.3)", borderRadius: 8, color: "var(--ep-bad)", fontSize: 11.5, fontWeight: 600, padding: "8px 12px", cursor: "pointer" }}
           >
             <Trash2 size={13} />{" "}{t("Supprimer")}
           </button>
@@ -246,16 +246,16 @@ function RecordRow({ kind, record, today, nowIso }: { kind: EditableKind; record
           aria-expanded={open}
           style={{ flex: 1, minWidth: 0, textAlign: "left", background: "none", border: "none", padding: 0, cursor: "pointer" }}
         >
-          <p style={{ fontSize: 13.5, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.35, display: "flex", alignItems: "center", gap: 6 }}>
+          <p style={{ fontSize: 13.5, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.35, display: "flex", alignItems: "center", gap: 6 }}>
             {record.title}
             <ChevronDown size={13} style={{ color: "var(--ep-muted)", transform: open ? "rotate(180deg)" : undefined, transition: "transform 0.15s", flexShrink: 0 }} />
           </p>
           <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: 0, lineHeight: 1.5 }}>
             {typeof record.data?._assigned_by_name === "string" && (
-              <span style={{ color: "var(--ep-yellow)", fontWeight: 700 }}>{t("Assignée par")}{" "}{record.data._assigned_by_name as string} · </span>
+              <span style={{ color: "var(--ep-yellow)", fontWeight: 600 }}>{t("Assignée par")}{" "}{record.data._assigned_by_name as string} · </span>
             )}
             {[...summary, ...derivedMetrics(kind, record)].join(" · ") || t("Aucun détail")}
-            {late && <span style={{ color: "var(--ep-bad)", fontWeight: 700 }}>{" "}{t("· En retard")}</span>}
+            {late && <span style={{ color: "var(--ep-bad)", fontWeight: 600 }}>{" "}{t("· En retard")}</span>}
           </p>
         </button>
         {links[0] && (
@@ -269,7 +269,7 @@ function RecordRow({ kind, record, today, nowIso }: { kind: EditableKind; record
           disabled={pending}
           onChange={(e) => changeStatus(e.target.value)}
           style={{
-            flexShrink: 0, maxWidth: 150, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em",
+            flexShrink: 0, maxWidth: 150, fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em",
             color: stage.color, background: "rgba(var(--ep-bg-rgb),0.6)", border: `1px solid ${withAlpha(stage.color, "55")}`, borderRadius: 999, padding: "5px 8px", cursor: "pointer",
           }}
         >
@@ -438,7 +438,7 @@ export default function RecordBoard({ kind, records }: { kind: EditableKind; rec
             onClick={() => setFilter(chip.value)}
             aria-pressed={filter === chip.value}
             style={{
-              flexShrink: 0, fontSize: 11, fontWeight: 700, padding: "6px 11px", borderRadius: 999, cursor: "pointer", whiteSpace: "nowrap",
+              flexShrink: 0, fontSize: 11, fontWeight: 600, padding: "6px 11px", borderRadius: 999, cursor: "pointer", whiteSpace: "nowrap",
               color: filter === chip.value ? "var(--ep-ink)" : "var(--ep-muted)",
               background: filter === chip.value ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-ink-rgb),0.03)",
               border: `1px solid ${filter === chip.value ? "rgba(var(--ep-accent-rgb),0.4)" : "rgba(var(--ep-ink-rgb),0.08)"}`,

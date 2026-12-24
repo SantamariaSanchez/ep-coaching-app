@@ -32,7 +32,7 @@ export default function MyPlatformSubscriptionCard({ billing }: { billing: Coach
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl px-4 py-3.5 mb-4">
       <div className="flex items-center gap-2 mb-2">
         <CreditCard size={14} className="text-(--ep-accent)" />
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-strong)">{t("Mon abonnement plateforme")}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-strong)">{t("Mon abonnement plateforme")}</p>
       </div>
 
       {!billing || !statusInfo ? (
@@ -43,7 +43,7 @@ export default function MyPlatformSubscriptionCard({ billing }: { billing: Coach
         <div className="flex items-center gap-2 flex-wrap">
           <span
             style={{
-              fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em",
+              fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em",
               color: statusInfo.color, border: `1px solid ${withAlpha(statusInfo.color, "55")}`, borderRadius: 999, padding: "2px 8px",
             }}
           >

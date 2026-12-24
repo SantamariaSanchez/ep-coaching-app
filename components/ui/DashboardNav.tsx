@@ -1,5 +1,6 @@
 "use client";
 
+import GlassTabBar from "@/components/ui/GlassTabBar";
 import { MeProvider } from "@/components/ui/MyAvatar";
 import Link from "next/link";
 import { hiddenSegments, isOn, type AppSetup, type Modules } from "@/lib/app-setup";
@@ -892,7 +893,7 @@ export default function DashboardNav({
           <Search size={13} style={{ flexShrink: 0 }} />
           {!collapsed && <span style={{ flex: 1 }}>{t("Rechercher")}</span>}
           {!collapsed && <span style={{
-            fontSize: 11, fontWeight: 700, color: "var(--ep-muted)",
+            fontSize: 11, fontWeight: 600, color: "var(--ep-muted)",
             border: "1px solid rgba(var(--ep-ink-rgb),0.2)", borderRadius: 4, padding: "1px 5px",
           }}>
             ⌘K
@@ -924,7 +925,7 @@ export default function DashboardNav({
               {group.group && !collapsed && (
                 <p style={{
                   fontSize: 11,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   letterSpacing: "0.18em",
                   textTransform: "uppercase",
                   color: "var(--ep-muted)",
@@ -1022,7 +1023,7 @@ export default function DashboardNav({
                           alignItems: "center",
                           justifyContent: "center",
                           fontSize: 11,
-                          fontWeight: 700,
+                          fontWeight: 600,
                           flexShrink: 0,
                         }}
                       >
@@ -1048,7 +1049,7 @@ export default function DashboardNav({
               alignItems: "center",
               justifyContent: "center",
               fontSize: 12,
-              fontWeight: 700,
+              fontWeight: 600,
               color: "var(--ep-on-accent)",
               flexShrink: 0,
             }}>
@@ -1057,7 +1058,7 @@ export default function DashboardNav({
             {!collapsed && <div style={{ minWidth: 0 }}>
               <div style={{
                 fontSize: 12,
-                fontWeight: 700,
+                fontWeight: 600,
                 color: "var(--ep-ink)",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
@@ -1209,7 +1210,7 @@ export default function DashboardNav({
           marginLeft: isDesktop ? sidebarW : 0,
           transition: "margin-left 0.2s var(--ep-ease-out)",
           // La barre flottante du bas + safe area inset
-          paddingBottom: isDesktop ? 0 : "calc(60px + env(safe-area-inset-bottom, 0px))",
+          paddingBottom: isDesktop ? 0 : "calc(88px + env(safe-area-inset-bottom, 0px))",
           minHeight: "100vh",
           position: "relative",
           zIndex: 1,
@@ -1257,40 +1258,12 @@ export default function DashboardNav({
       </main>
 
       {/* ── Barre du bas, mobile ── flottante, le contenu passe derrière.
-          Styles dans globals.css (.ep-bottom-nav, .ep-nav-tab). */}
+          components/ui/GlassTabBar.tsx, styles .ep-bottom-nav. */}
       {!isDesktop && !onSessionPage && (
-        <nav className="ep-bottom-nav" aria-label={t("Navigation principale")}>
-          <div>
-            {tabs.map((tab) => {
-              const active = isTabActive(tab);
-              const Icon = tab.icon;
-              const count = getBadgeCount(tab.badge);
-              return (
-                <Link
-                  prefetch={false}
-                  key={tab.href}
-                  href={tab.href}
-                  aria-current={active ? "page" : undefined}
-                  aria-label={t(tab.label)}
-                  // Toucher l'onglet déjà ouvert remonte en haut de la page,
-                  // comme sur Instagram.
-                  onClick={(e) => {
-                    if (pathname === tab.href) {
-                      e.preventDefault();
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }
-                  }}
-                  className="ep-nav-tab"
-                >
-                  <span className="ep-nav-icon">
-                    <Icon size={27} strokeWidth={active ? 2.5 : 1.8} aria-hidden />
-                    {count > 0 && <span className="ep-nav-badge animate-badge-pop">{count > 9 ? "9+" : count}</span>}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
+        <GlassTabBar
+          label={t("Navigation principale")}
+          tabs={tabs.map((tab) => ({ href: tab.href, label: t(tab.label), icon: tab.icon, count: getBadgeCount(tab.badge), active: isTabActive(tab) }))}
+        />
       )}
 
       <ActiveSessionBanner />

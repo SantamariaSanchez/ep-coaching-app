@@ -83,7 +83,7 @@ export default function MicroBarList({
                   {s.unit}
                 </span>
                 <span
-                  className={`text-[11px] font-black px-1.5 py-0.5 rounded border w-12 text-center ${pctBg(s.pct)}`}
+                  className={`text-[11px] font-semibold px-1.5 py-0.5 rounded border w-12 text-center ${pctBg(s.pct)}`}
                 >
                   {s.pct}%
                 </span>

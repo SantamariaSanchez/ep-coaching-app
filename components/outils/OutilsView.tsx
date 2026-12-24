@@ -24,7 +24,7 @@ function ToolCta({ guideSlug, guideTitle }: { guideSlug: string; guideTitle: str
         style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", textDecoration: "none" }}
       >
         <BookOpen size={16} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={1.8} />
-        <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)", flex: 1 }}>{guideTitle}</p>
+        <p style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)", flex: 1 }}>{guideTitle}</p>
         <ArrowRight size={14} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
       </Link>
       <Link
@@ -79,7 +79,7 @@ export default function OutilsView() {
         >
           <ArrowLeft size={11} />{" "}{t("Accueil")}
         </Link>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{t("Outils gratuits")}</h1>
+        <h1 className="text-3xl font-semibold uppercase tracking-tight">{t("Outils gratuits")}</h1>
         <p className="mt-2 text-sm text-(--ep-muted)">
           {t("Deux calculateurs, sans compte.")}
         </p>
@@ -88,7 +88,7 @@ export default function OutilsView() {
       <div className="flex gap-1 mb-6 border-b border-(--ep-line)/20 overflow-x-auto">
         <button
           onClick={() => setTab("calories")}
-          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
+          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
             tab === "calories" ? "text-(--ep-accent) border-b-2 border-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-ink)/70"
           }`}
         >
@@ -96,7 +96,7 @@ export default function OutilsView() {
         </button>
         <button
           onClick={() => setTab("1rm")}
-          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
+          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
             tab === "1rm" ? "text-(--ep-accent) border-b-2 border-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-ink)/70"
           }`}
         >
@@ -149,7 +149,7 @@ function CaloriesCalculator() {
       <div className="grid grid-cols-2 gap-3">
         <button
           onClick={() => setGender("Femme")}
-          className={`py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border transition-colors ${
+          className={`py-2.5 rounded-lg text-xs font-semibold uppercase tracking-widest border transition-colors ${
             gender === "Femme" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
           }`}
         >
@@ -157,7 +157,7 @@ function CaloriesCalculator() {
         </button>
         <button
           onClick={() => setGender("Homme")}
-          className={`py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest border transition-colors ${
+          className={`py-2.5 rounded-lg text-xs font-semibold uppercase tracking-widest border transition-colors ${
             gender === "Homme" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
           }`}
         >
@@ -201,17 +201,17 @@ function CaloriesCalculator() {
 
       {eatingFlag && (
         <div role="note" className="ep-card" style={{ padding: 18 }}>
-          <p className="text-sm font-black text-(--ep-strong) mb-1.5">{t(EATING_STOP_TITLE)}</p>
+          <p className="text-sm font-semibold text-(--ep-strong) mb-1.5">{t(EATING_STOP_TITLE)}</p>
           <p className="text-[12px] text-(--ep-ink)/60 leading-relaxed">{t(EATING_STOP_MESSAGE)}</p>
         </div>
       )}
 
       {result && (
         <div className="ep-card" style={{ padding: 20, marginTop: 4 }}>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
             {t("Maintenance estimée")}
           </p>
-          <p className="text-3xl font-black text-(--ep-strong) mb-4">
+          <p className="text-3xl font-semibold text-(--ep-strong) mb-4">
             {result.tdee} <span className="text-sm font-normal text-(--ep-muted)">{t("kcal / jour")}</span>
           </p>
           <div className="grid grid-cols-3 gap-3 pt-3 border-t border-(--ep-line)/15">
@@ -221,7 +221,7 @@ function CaloriesCalculator() {
               { label: t("Lipides"), value: result.fatsG, color: "var(--ep-warn)" },
             ].map((m) => (
               <div key={m.label} className="text-center">
-                <p className="text-lg font-black" style={{ color: m.color }}>{m.value}g</p>
+                <p className="text-lg font-semibold" style={{ color: m.color }}>{m.value}g</p>
                 <p className="text-[11px] uppercase tracking-widest text-(--ep-muted) mt-0.5">{m.label}</p>
               </div>
             ))}
@@ -274,21 +274,21 @@ function OneRepMaxCalculator() {
 
       {result && (
         <div className="ep-card" style={{ padding: 20, marginTop: 4 }}>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
             {t("Charge maximale estimée (1RM)")}
           </p>
-          <p className="text-3xl font-black text-(--ep-strong) mb-4">
+          <p className="text-3xl font-semibold text-(--ep-strong) mb-4">
             {result.oneRm} <span className="text-sm font-normal text-(--ep-muted)">{t("kg")}</span>
           </p>
           {percentages.length > 0 && (
             <div className="pt-3 border-t border-(--ep-line)/15">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
                 {t("Zones de travail")}
               </p>
               <div className="grid grid-cols-3 gap-2">
                 {percentages.map((p) => (
                   <div key={p.pct} className="bg-(--ep-shade)/20 rounded-lg py-2 text-center">
-                    <p className="text-sm font-black text-(--ep-strong)">{p.kg}{t("kg")}</p>
+                    <p className="text-sm font-semibold text-(--ep-strong)">{p.kg}{t("kg")}</p>
                     <p className="text-[11px] text-(--ep-muted)">{p.pct}%</p>
                   </div>
                 ))}

@@ -53,7 +53,7 @@ function CopyLink({ url }: { url: string }) {
           toast(t("Copie impossible ici. Garde le doigt sur le texte pour le sélectionner."), { error: true });
         }
       }}
-      className="flex-shrink-0 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-2.5 py-1.5 rounded-lg border border-(--ep-accent)/35 text-(--ep-ink) hover:bg-(--ep-accent)/10"
+      className="flex-shrink-0 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1.5 rounded-lg border border-(--ep-accent)/35 text-(--ep-ink) hover:bg-(--ep-accent)/10"
     >
       {copied ? <Check size={12} className="text-(--ep-ok)" /> : <Copy size={12} />}
       {copied ? t("Copié") : t("Copier le lien")}
@@ -99,7 +99,7 @@ function RoleRow({
       <div className="flex items-center gap-2.5 flex-wrap">
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex-1 min-w-[180px] text-left flex items-center gap-2">
           <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: role.poleColor }} />
-          <span className="text-[13px] font-bold text-(--ep-strong)">{role.title}</span>
+          <span className="text-[13px] font-semibold text-(--ep-strong)">{role.title}</span>
           <span className="text-[11px] text-(--ep-muted)">
             {active}{" "}{t("actif")}{active > 1 ? "s" : ""}
             {pendingInvites.length > 0 && ` · ${pendingInvites.length} en attente`}
@@ -116,12 +116,12 @@ function RoleRow({
         <div className="mt-3 pt-3 border-t border-dashed border-(--ep-line)/20 space-y-3">
           {members.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Accès créés")}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Accès créés")}</p>
               {members.map((m) => {
                 const signed = !!m.contract_signed_at && m.contract_version === contractVersion;
                 return (
                   <div key={m.user_id} className="flex items-center gap-2 flex-wrap text-[11.5px]">
-                    <span className="font-bold text-(--ep-strong)">{m.full_name}</span>
+                    <span className="font-semibold text-(--ep-strong)">{m.full_name}</span>
                     <span className="text-(--ep-muted)">{m.email}</span>
                     <span className={signed ? "text-(--ep-ok)" : "text-(--ep-yellow)"}>
                       {signed
@@ -148,7 +148,7 @@ function RoleRow({
           )}
 
           <div className="space-y-1.5">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Emails autorisés, accès pas encore créé")}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Emails autorisés, accès pas encore créé")}</p>
             {pendingInvites.length === 0 ? (
               <p className="text-[11.5px] text-(--ep-muted)">
                 {t("Aucun. Une candidature passée en \"Acceptée\" ajoute son email ici automatiquement.")}
@@ -169,7 +169,7 @@ function RoleRow({
                       })
                     }
                     disabled={pending || sentIds.includes(i.id)}
-                    className="ml-auto inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) disabled:text-(--ep-ok)"
+                    className="ml-auto inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) disabled:text-(--ep-ok)"
                   >
                     {sentIds.includes(i.id) ? <Check size={11} /> : <Send size={11} />}
                     {sentIds.includes(i.id) ? t("Lien envoyé") : t("Envoyer le lien")}
@@ -203,7 +203,7 @@ function RoleRow({
               aria-label={`Autoriser un email pour ${role.title}`}
               className="flex-1 bg-(--ep-shade)/30 border border-(--ep-line)/30 rounded-lg px-3 py-2 text-xs text-(--ep-strong) placeholder-(--ep-ink)/25 focus:outline-none focus:border-(--ep-accent)/50"
             />
-            <button type="submit" disabled={pending || !email.trim()} className="inline-flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-3 rounded-lg disabled:opacity-50">
+            <button type="submit" disabled={pending || !email.trim()} className="inline-flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest px-3 rounded-lg disabled:opacity-50">
               <UserPlus size={12} />{" "}{t("Autoriser")}
             </button>
           </form>

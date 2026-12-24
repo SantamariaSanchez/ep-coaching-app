@@ -289,12 +289,12 @@ export function BulkVideoImport({
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                    <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-muted)", flexShrink: 0 }}>{i + 1}</span>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", flexShrink: 0 }}>{i + 1}</span>
+                    <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
                       {row.lesson.title}
                     </span>
                     {row.lesson.youtube_id && (
-                      <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-orange)", flexShrink: 0, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                      <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-orange)", flexShrink: 0, textTransform: "uppercase", letterSpacing: "0.06em" }}>
                         {t("Remplace")}
                       </span>
                     )}
@@ -302,7 +302,7 @@ export function BulkVideoImport({
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 5, minWidth: 0 }}>
                     <span
                       style={{
-                        fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase",
+                        fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase",
                         color: st.color, background: st.bg, borderRadius: 20, padding: "2px 8px", flexShrink: 0,
                       }}
                     >

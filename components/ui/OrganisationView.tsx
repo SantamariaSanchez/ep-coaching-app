@@ -145,7 +145,7 @@ function RoleStatusPicker({
           <button
             key={s}
             onClick={() => onChange(s)}
-            className="flex-1 text-[11px] font-bold uppercase tracking-wider px-1.5 py-1.5 rounded-md border transition-colors"
+            className="flex-1 text-[11px] font-semibold uppercase tracking-wider px-1.5 py-1.5 rounded-md border transition-colors"
             style={
               active
                 ? { background: `${withAlpha(meta.color, "1f")}`, borderColor: `${withAlpha(meta.color, "70")}`, color: meta.color }
@@ -179,9 +179,9 @@ function RoleCardView({
     <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4 relative overflow-hidden">
       <div className="absolute left-0 top-0 bottom-0" style={{ width: 3, background: color }} />
       <div className="flex items-start justify-between gap-2 mb-1">
-        <p className="text-sm font-black text-(--ep-strong)">{role.title}</p>
+        <p className="text-sm font-semibold text-(--ep-strong)">{role.title}</p>
         <span
-          className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0"
+          className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0"
           style={{ background: `${withAlpha(STATUS_META[status].color, "1a")}`, color: STATUS_META[status].color }}
         >
           {STATUS_META[status].label}
@@ -192,7 +192,7 @@ function RoleCardView({
         {role.levels.map((l) => (
           <span
             key={l}
-            className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border"
+            className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border"
             style={{ background: `${withAlpha(color, "18")}`, borderColor: `${withAlpha(color, "55")}`, color }}
           >
             {l}
@@ -214,7 +214,7 @@ function RoleCardView({
         {role.compensation.fixed && <p>{tr("Fixe :")}{" "}{role.compensation.fixed}</p>}
       </div>
       <p className="text-[11px] text-(--ep-muted) pt-2 mt-2 border-t border-dashed border-(--ep-line)/15">
-        {tr("Rattaché à :")}{" "}<strong className="text-(--ep-muted) font-bold">{role.reportsTo}</strong>
+        {tr("Rattaché à :")}{" "}<strong className="text-(--ep-muted) font-semibold">{role.reportsTo}</strong>
       </p>
       <RoleStatusPicker status={status} onChange={onChange} />
 
@@ -233,13 +233,13 @@ function RoleCardView({
             <Bot size={14} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold text-(--ep-ink)/75 truncate">
+            <p className="text-[11px] font-semibold text-(--ep-ink)/75 truncate">
               {tr("Agent IA :")}{" "}{agent.name}
             </p>
             <p className="text-[11px] text-(--ep-muted) truncate">{tr("Discuter · assigner une tâche")}</p>
           </div>
           {openTaskCount > 0 && (
-            <span className="text-[11px] font-black text-(--ep-on-accent) bg-(--ep-accent) rounded-full px-1.5 py-0.5 min-w-[16px] text-center flex-shrink-0">
+            <span className="text-[11px] font-semibold text-(--ep-on-accent) bg-(--ep-accent) rounded-full px-1.5 py-0.5 min-w-[16px] text-center flex-shrink-0">
               {openTaskCount}
             </span>
           )}
@@ -284,7 +284,7 @@ function PoleTabBar({
             <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: pole.color }} />
             <span className="flex flex-col items-start">
               <span
-                className="text-[12px] font-extrabold uppercase tracking-tight"
+                className="text-[12px] font-semibold uppercase tracking-tight"
                 style={{ color: active ? "var(--ep-ink)" : "var(--ep-muted)" }}
               >
                 {pole.name}
@@ -319,7 +319,7 @@ function OnboardingChecklist({
   const doneCount = ONBOARDING_STEPS.filter((s) => doneSet.has(s.key)).length;
   return (
     <div className="mt-2.5 pt-2.5 border-t border-dashed border-(--ep-line)/15">
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2 flex items-center gap-1.5">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2 flex items-center gap-1.5">
         <ListChecks size={11} className="text-(--ep-ok)" />
         {tr("Parcours d'intégration ·")}{" "}{doneCount}/{ONBOARDING_STEPS.length}
       </p>
@@ -375,11 +375,11 @@ function ApplicationRow({
     <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4">
       <div className="flex items-start justify-between gap-2 mb-1">
         <div className="min-w-0">
-          <p className="text-sm font-black text-(--ep-strong) truncate">{application.full_name}</p>
+          <p className="text-sm font-semibold text-(--ep-strong) truncate">{application.full_name}</p>
           <p className="text-[11px] text-(--ep-muted) mt-0.5">{roleTitle} · {fmtAppDate(application.created_at)}</p>
         </div>
         <span
-          className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0"
+          className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0"
           style={{ background: `${withAlpha(meta.color, "1a")}`, color: meta.color }}
         >
           {meta.label}
@@ -397,7 +397,7 @@ function ApplicationRow({
             href={application.cvUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[11.5px] font-bold text-(--ep-accent) hover:underline"
+            className="text-[11.5px] font-semibold text-(--ep-accent) hover:underline"
           >
             {tr("Voir le CV (PDF)")}
           </a>
@@ -411,7 +411,7 @@ function ApplicationRow({
         <div className="mt-2.5 pt-2.5 border-t border-dashed border-(--ep-line)/15 space-y-2">
           {QUALIFYING_QUESTIONS.filter((q) => application.answers?.[q.key]).map((q) => (
             <div key={q.key}>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{q.label}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{q.label}</p>
               {q.key === "link" ? (
                 <a
                   href={application.answers![q.key]}
@@ -439,7 +439,7 @@ function ApplicationRow({
             <button
               key={s}
               onClick={() => onChange(s)}
-              className="flex-1 text-[11px] font-bold uppercase tracking-wider px-1.5 py-1.5 rounded-md border transition-colors"
+              className="flex-1 text-[11px] font-semibold uppercase tracking-wider px-1.5 py-1.5 rounded-md border transition-colors"
               style={
                 active
                   ? { background: `${withAlpha(m.color, "1f")}`, borderColor: `${withAlpha(m.color, "70")}`, color: m.color }
@@ -466,7 +466,7 @@ function ApplicationRow({
       ) : (
         <button
           onClick={() => setShowNotes(true)}
-          className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
+          className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
         >
           <StickyNote size={11} />{" "}{tr("Ajouter une note")}
         </button>
@@ -653,22 +653,22 @@ rapides pour être sûr qu'on te fasse gagner du temps :
       <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-6">
         <div className="flex items-center gap-2 mb-4">
           <Building2 size={14} className="text-(--ep-accent)" />
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {tr("Organigramme :")}{" "}{totalRoles}{" "}{tr("postes sur")}{" "}{poles.length}{" "}{tr("pôles")}
           </p>
         </div>
         <div className="grid grid-cols-3 gap-2 mb-4">
           <div className="bg-(--ep-s2) border border-(--ep-line)/15 rounded-lg px-3 py-2.5 text-center">
-            <p className="text-lg font-black text-(--ep-strong)">{totalRoles - filledTotal - activeTotal}</p>
-            <p className="text-[11px] font-bold uppercase tracking-wider mt-0.5 text-(--ep-muted)">{tr("À pourvoir")}</p>
+            <p className="text-lg font-semibold text-(--ep-strong)">{totalRoles - filledTotal - activeTotal}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider mt-0.5 text-(--ep-muted)">{tr("À pourvoir")}</p>
           </div>
           <div className="bg-(--ep-s2) border border-amber-500/20 rounded-lg px-3 py-2.5 text-center">
-            <p className="text-lg font-black text-amber-400">{activeTotal}</p>
-            <p className="text-[11px] font-bold uppercase tracking-wider mt-0.5 text-amber-400">{tr("En recrutement")}</p>
+            <p className="text-lg font-semibold text-amber-400">{activeTotal}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider mt-0.5 text-amber-400">{tr("En recrutement")}</p>
           </div>
           <div className="bg-(--ep-s2) border border-green-500/20 rounded-lg px-3 py-2.5 text-center">
-            <p className="text-lg font-black text-green-400">{filledTotal}</p>
-            <p className="text-[11px] font-bold uppercase tracking-wider mt-0.5 text-green-400">{tr("Pourvus")}</p>
+            <p className="text-lg font-semibold text-green-400">{filledTotal}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider mt-0.5 text-green-400">{tr("Pourvus")}</p>
           </div>
         </div>
         <p className="text-[11px] text-(--ep-muted) leading-relaxed">
@@ -699,9 +699,9 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             }`}
           >
             <Icon size={17} strokeWidth={activeSection === key ? 2.2 : 1.7} />
-            <span className="text-[11px] font-bold uppercase tracking-wider leading-tight">{label}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider leading-tight">{label}</span>
             {!!badge && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[11px] font-black bg-(--ep-accent) text-(--ep-on-accent)">
+              <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[11px] font-semibold bg-(--ep-accent) text-(--ep-on-accent)">
                 {badge}
               </span>
             )}
@@ -723,8 +723,8 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             header={
               <div className="flex items-center gap-2">
                 <Bot size={14} className="text-blue-400" />
-                <h2 className="text-base font-black uppercase tracking-tight">{tr("Coachs IA")}</h2>
-                <span className="text-[11px] font-bold text-(--ep-muted)">
+                <h2 className="text-base font-semibold uppercase tracking-tight">{tr("Coachs IA")}</h2>
+                <span className="text-[11px] font-semibold text-(--ep-muted)">
                   {aiCoaches.length} · {acceptingAiCoaches}{" "}{tr("dispo ·")}{" "}{totalAiCoachClients}{" "}{tr("client")}{totalAiCoachClients !== 1 ? "s" : ""}
                 </span>
               </div>
@@ -740,9 +740,9 @@ rapides pour être sûr qu'on te fasse gagner du temps :
               {aiCoaches.map((coach) => (
                 <div key={coach.id} className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg p-3">
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <p className="text-xs font-black text-(--ep-strong) truncate">{coach.full_name ?? tr("Coach IA")}</p>
+                    <p className="text-xs font-semibold text-(--ep-strong) truncate">{coach.full_name ?? tr("Coach IA")}</p>
                     <span
-                      className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0"
+                      className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0"
                       style={{
                         background: coach.accepting_new_clients ? "rgba(var(--ep-ok-rgb),0.15)" : "rgba(var(--ep-ink-rgb),0.08)",
                         color: coach.accepting_new_clients ? "var(--ep-ok)" : "var(--ep-muted)",
@@ -756,7 +756,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
                   )}
                   <div className="flex flex-wrap items-center gap-1.5 mt-2">
                     {coach.specializations.slice(0, 2).map((s) => (
-                      <span key={s} className="text-[11px] font-bold text-(--ep-muted) bg-(--ep-hi)/5 rounded-full px-1.5 py-0.5">
+                      <span key={s} className="text-[11px] font-semibold text-(--ep-muted) bg-(--ep-hi)/5 rounded-full px-1.5 py-0.5">
                         {s}
                       </span>
                     ))}
@@ -781,9 +781,9 @@ rapides pour être sûr qu'on te fasse gagner du temps :
         >
           <div className="flex items-center gap-2">
             <Inbox size={14} className="text-(--ep-accent)" />
-            <h2 className="text-base font-black uppercase tracking-tight">{tr("Candidatures reçues")}</h2>
+            <h2 className="text-base font-semibold uppercase tracking-tight">{tr("Candidatures reçues")}</h2>
             {newApplications > 0 && (
-              <span className="text-[11px] font-black text-(--ep-on-accent) bg-(--ep-accent) rounded-full px-1.5 py-0.5 min-w-[16px] text-center">
+              <span className="text-[11px] font-semibold text-(--ep-on-accent) bg-(--ep-accent) rounded-full px-1.5 py-0.5 min-w-[16px] text-center">
                 {newApplications}
               </span>
             )}
@@ -820,7 +820,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
       <section className="mb-8">
         <div className="flex items-center gap-2 mb-1">
           <Building2 size={14} className="text-(--ep-accent)" />
-          <h2 className="text-base font-black uppercase tracking-tight">{tr("Pôles & postes")}</h2>
+          <h2 className="text-base font-semibold uppercase tracking-tight">{tr("Pôles & postes")}</h2>
         </div>
         <p className="text-[11px] text-(--ep-muted) mb-3">
           {tr("Un onglet par pôle. Chaque poste a son agent IA prêt à discuter en attendant un vrai titulaire.")}
@@ -848,7 +848,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
       <section className="mb-8">
         <div className="flex items-center gap-2 mb-3">
           <Users size={14} className="text-(--ep-accent)" />
-          <h2 className="text-base font-black uppercase tracking-tight">{tr("Parcours d'intégration")}</h2>
+          <h2 className="text-base font-semibold uppercase tracking-tight">{tr("Parcours d'intégration")}</h2>
         </div>
         {timeline.map((t, i) => (
           <SimpleAccordionItem
@@ -857,8 +857,8 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             onToggle={() => toggleIn(setOpenTimeline, i)}
             header={
               <div className="flex items-center gap-3 min-w-0">
-                <span className="text-[11px] font-black text-(--ep-accent) flex-shrink-0">{t.when}</span>
-                <span className="text-[13px] font-bold text-(--ep-strong) truncate">{t.title}</span>
+                <span className="text-[11px] font-semibold text-(--ep-accent) flex-shrink-0">{t.when}</span>
+                <span className="text-[13px] font-semibold text-(--ep-strong) truncate">{t.title}</span>
               </div>
             }
           >
@@ -873,7 +873,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
       <section className="mb-8">
         <div className="flex items-center gap-2 mb-3">
           <GraduationCap size={14} className="text-(--ep-accent)" />
-          <h2 className="text-base font-black uppercase tracking-tight">{tr("Formation avant embauche")}</h2>
+          <h2 className="text-base font-semibold uppercase tracking-tight">{tr("Formation avant embauche")}</h2>
         </div>
         {phases.map((phase, i) => (
           <SimpleAccordionItem
@@ -882,17 +882,17 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             onToggle={() => toggleIn(setOpenPhases, i)}
             header={
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-6 h-6 rounded-full bg-(--ep-accent)/15 text-(--ep-accent) font-black text-[11px] flex items-center justify-center flex-shrink-0">
+                <div className="w-6 h-6 rounded-full bg-(--ep-accent)/15 text-(--ep-accent) font-semibold text-[11px] flex items-center justify-center flex-shrink-0">
                   {i + 1}
                 </div>
-                <span className="text-[13px] font-bold text-(--ep-strong) truncate">{phase.title}</span>
+                <span className="text-[13px] font-semibold text-(--ep-strong) truncate">{phase.title}</span>
               </div>
             }
           >
             <p className="text-[11.5px] text-(--ep-muted) leading-relaxed mb-2">{phase.desc}</p>
             {phase.status && (
               <span
-                className="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full"
+                className="inline-block text-[11px] font-semibold px-2.5 py-1 rounded-full"
                 style={
                   phase.ok
                     ? { background: "rgba(var(--ep-ok-rgb),0.1)", color: "var(--ep-ok)", border: "1px solid rgba(var(--ep-ok-rgb),0.3)" }
@@ -918,7 +918,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
           <div className="flex items-center gap-2 min-w-0">
             <FileText size={14} className="text-(--ep-accent) flex-shrink-0" />
             <div className="min-w-0">
-              <h2 className="text-sm font-black uppercase tracking-tight">{tr("Exemple de fiche technique")}</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-tight">{tr("Exemple de fiche technique")}</h2>
               <p className="text-[11px] text-(--ep-muted) truncate">{tr("Setter : script, étapes, critères de passage en poste")}</p>
             </div>
           </div>
@@ -928,21 +928,21 @@ rapides pour être sûr qu'on te fasse gagner du temps :
         {ficheOpen && (
           <div className="bg-(--ep-s1) border border-t-0 border-(--ep-line)/25 rounded-b-xl -mt-2 pt-4 p-5">
             <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
-              <p className="text-[15px] font-black text-(--ep-strong)">{tr("Setter : qualification de leads")}</p>
-              <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300">
+              <p className="text-[15px] font-semibold text-(--ep-strong)">{tr("Setter : qualification de leads")}</p>
+              <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300">
                 {tr("Pôle Sales")}
               </span>
             </div>
 
             <div className="mb-4">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-1.5">{tr("Objectif du poste")}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) mb-1.5">{tr("Objectif du poste")}</p>
               <p className="text-[12px] text-(--ep-muted) leading-relaxed">
                 {tr("Transformer un message ou un commentaire de quelqu'un d'intéressé en un rendez-vous qualifié dans l'agenda du closer, sans jamais faire perdre de temps au closer avec un lead qui n'ira nulle part.")}
               </p>
             </div>
 
             <div className="mb-4">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-1.5">{tr("Étapes à maîtriser, dans l'ordre")}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) mb-1.5">{tr("Étapes à maîtriser, dans l'ordre")}</p>
               <ol className="space-y-1 pl-4 list-decimal">
                 <li className="text-[12px] text-(--ep-muted) leading-relaxed">{tr("Répondre en moins de 2h en journée, avec un message qui relance une vraie conversation (jamais un lien direct en premier message)")}</li>
                 <li className="text-[12px] text-(--ep-muted) leading-relaxed">{tr("Poser 3 questions de qualification : objectif, disponibilité budgétaire approximative, urgence")}</li>
@@ -955,10 +955,10 @@ rapides pour être sûr qu'on te fasse gagner du temps :
 
             <div className="mb-4">
               <div className="flex items-center justify-between mb-1.5">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent)">{tr("Exemple de script de qualification")}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)">{tr("Exemple de script de qualification")}</p>
                 <button
                   onClick={handleCopyScript}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2 py-1 rounded-md border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-strong) hover:border-(--ep-accent)/50 transition-colors"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider px-2 py-1 rounded-md border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-strong) hover:border-(--ep-accent)/50 transition-colors"
                 >
                   {copied ? <Check size={10} className="text-green-400" /> : <Copy size={10} />}
                   {copied ? tr("Copié") : tr("Copier")}
@@ -968,7 +968,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             </div>
 
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-1.5">{tr("Critères de passage en poste rémunéré")}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) mb-1.5">{tr("Critères de passage en poste rémunéré")}</p>
               <div className="grid sm:grid-cols-2 gap-2">
                 {[
                   { k: "Délai de réponse", v: "moins de 2h en journée sur 10 leads test" },
@@ -977,7 +977,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
                   { k: "CRM à jour", v: "100% des leads traités ont une fiche complète" },
                 ].map((c) => (
                   <div key={c.k} className="bg-(--ep-s2) border border-(--ep-line)/15 rounded-lg px-3 py-2">
-                    <p className="text-[11.5px] text-(--ep-ink)/60"><strong className="text-(--ep-strong) font-bold">{c.k}</strong> : {c.v}</p>
+                    <p className="text-[11.5px] text-(--ep-ink)/60"><strong className="text-(--ep-strong) font-semibold">{c.k}</strong> : {c.v}</p>
                   </div>
                 ))}
               </div>
@@ -990,13 +990,13 @@ rapides pour être sûr qu'on te fasse gagner du temps :
       {/* ── Contrats & légal (accordéon) ── */}
       {activeSection === "contrats" && (
       <section className="mb-6">
-        <h2 className="text-base font-black uppercase tracking-tight mb-3">{tr("Contrats & aspects légaux")}</h2>
+        <h2 className="text-base font-semibold uppercase tracking-tight mb-3">{tr("Contrats & aspects légaux")}</h2>
         {contracts.map((c, i) => (
           <SimpleAccordionItem
             key={c.title}
             open={openContracts.has(i)}
             onToggle={() => toggleIn(setOpenContracts, i)}
-            header={<span className="text-[13px] font-bold text-(--ep-strong)">{c.title}</span>}
+            header={<span className="text-[13px] font-semibold text-(--ep-strong)">{c.title}</span>}
           >
             <p className="text-[11.5px] text-(--ep-muted) leading-relaxed">{c.desc}</p>
           </SimpleAccordionItem>
@@ -1005,7 +1005,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
         <div className="flex items-start gap-3 bg-amber-500/5 border border-amber-500/25 rounded-xl px-4 py-3.5 mt-4">
           <ShieldAlert size={16} className="text-amber-400 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="text-[12.5px] font-bold text-amber-300 mb-1">{tr("Ce document ne remplace pas un avocat")}</p>
+            <p className="text-[12.5px] font-semibold text-amber-300 mb-1">{tr("Ce document ne remplace pas un avocat")}</p>
             <p className="text-[11.5px] text-amber-300 leading-relaxed">
               {tr("Les fiches de poste, la trame d'intégration et le déroulé de formation avant embauche ci-dessus sont des points de départ utilisables tels quels. Les contrats de travail, eux, doivent être rédigés ou validés par un avocat en droit du travail avant toute signature, à faire avant le premier recrutement, pas après.")}
             </p>

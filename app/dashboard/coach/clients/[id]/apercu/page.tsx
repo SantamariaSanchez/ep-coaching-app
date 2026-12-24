@@ -260,7 +260,7 @@ export default async function ClientPreviewPage({
         {isFree && (
           <div className="px-6 pt-8">
             <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">{t("Nutrition")}</p>
-            <h1 className="text-3xl font-black uppercase tracking-tight">{t("Calculateur calorique")}</h1>
+            <h1 className="text-3xl font-semibold uppercase tracking-tight">{t("Calculateur calorique")}</h1>
             <p className="text-sm text-(--ep-muted) mt-2 mb-4 leading-relaxed">
               {t("En accès gratuit, il calcule lui-même ses besoins et gère ses propres plans. Ci-dessous, sa journée telle qu'il la voit.")}
             </p>
@@ -316,7 +316,7 @@ export default async function ClientPreviewPage({
           <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1 flex items-center gap-1.5">
             <CalendarDays size={11} />{" "}{t("Organisation")}
           </p>
-          <h1 className="text-3xl font-black uppercase tracking-tight">{t("Mon agenda")}</h1>
+          <h1 className="text-3xl font-semibold uppercase tracking-tight">{t("Mon agenda")}</h1>
         </div>
         <div className="mb-5 grid sm:grid-cols-2 gap-3">
           <HabitScoreCard habitScore={habitScore} />

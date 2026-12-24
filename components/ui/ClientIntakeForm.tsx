@@ -10,11 +10,11 @@ import { ALLERGEN_LABELS, DIET_LABELS, type Allergen, type Diet } from "@/lib/re
 
 const inputClass =
   "w-full bg-(--ep-s2) border border-(--ep-line)/30 focus:border-(--ep-accent)/60 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder-(--ep-ink)/20 outline-none transition-colors";
-const labelClass = "block text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5";
+const labelClass = "block text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5";
 
 function Section({ title }: { title: string }) {
   return (
-    <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-accent) mt-8 mb-4 first:mt-0 border-b border-(--ep-line)/15 pb-2">
+    <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) mt-8 mb-4 first:mt-0 border-b border-(--ep-line)/15 pb-2">
       {title}
     </p>
   );
@@ -232,7 +232,7 @@ export default function ClientIntakeForm({
         <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4 mb-4">
           <div className="flex items-center gap-2 mb-2">
             <Target size={13} className="text-(--ep-accent)" />
-            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-strong)">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-strong)">
               {t("Objectif de pas imposé au client")}
             </p>
           </div>
@@ -253,7 +253,7 @@ export default function ClientIntakeForm({
               type="button"
               onClick={handleSaveGoal}
               disabled={goalSaving}
-              className="ml-auto bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-3 py-2 rounded-lg transition-colors"
+              className="ml-auto bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest px-3 py-2 rounded-lg transition-colors"
             >
               {goalSaving ? "…" : goalSaved ? t("✓ Enregistré") : t("Enregistrer")}
             </button>
@@ -349,7 +349,7 @@ export default function ClientIntakeForm({
               key={d}
               type="button"
               onClick={() => set("diet_type", form.diet_type === d ? null : d)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                 form.diet_type === d
                   ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
                   : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
@@ -368,7 +368,7 @@ export default function ClientIntakeForm({
               key={a}
               type="button"
               onClick={() => toggleAllergen(a)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                 form.allergens.includes(a)
                   ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
                   : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50"
@@ -470,7 +470,7 @@ export default function ClientIntakeForm({
         <button
           onClick={handleSave}
           disabled={saving}
-          className="w-full flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-bold uppercase tracking-widest py-3.5 rounded-xl transition-colors"
+          className="w-full flex items-center justify-center gap-2 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest py-3.5 rounded-xl transition-colors"
         >
           {saving ? t("Enregistrement…") : saved ? <><Check size={14} />{" "}{t("Enregistré")}</> : <><Save size={14} /> {isSelf ? t("Enregistrer ma fiche") : t("Enregistrer la fiche client")}</>}
         </button>

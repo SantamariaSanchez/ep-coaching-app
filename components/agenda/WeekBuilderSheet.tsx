@@ -193,7 +193,7 @@ export default function WeekBuilderSheet({
                   {!programHasDays && <p className="text-[11px]" style={{ color: "var(--ep-warn)" }}>{t("Ton programme ne fixe pas de jours : voici une répartition, à ajuster.")}</p>}
                   {ctx.sessions.map((s, i) => (
                     <div key={s.id}>
-                      <p className="text-xs font-bold text-(--ep-strong) mb-1">{s.label} <span className="text-(--ep-muted) font-semibold">· {s.exercises.length} {t("exos")}</span></p>
+                      <p className="text-xs font-semibold text-(--ep-strong) mb-1">{s.label} <span className="text-(--ep-muted) font-semibold">· {s.exercises.length} {t("exos")}</span></p>
                       <div className="grid grid-cols-8 gap-1">
                         {[null, ...ALL_DAYS].map((d) => {
                           const on = sessionDays[i] === d;
@@ -202,7 +202,7 @@ export default function WeekBuilderSheet({
                               key={d ?? 0}
                               type="button"
                               onClick={() => setSessionDays((arr) => arr.map((x, j) => (j === i ? d : x)))}
-                              className="h-8 rounded-md text-[11px] font-black border"
+                              className="h-8 rounded-md text-[11px] font-semibold border"
                               style={{ background: on ? "rgba(var(--ep-accent-rgb),0.18)" : "transparent", borderColor: on ? "rgba(var(--ep-accent-rgb),0.6)" : "rgba(var(--ep-line-rgb),0.25)", color: on ? "var(--ep-strong)" : "var(--ep-muted)" }}
                             >
                               {d ? DAY_SHORT[d] : "—"}
@@ -227,13 +227,13 @@ export default function WeekBuilderSheet({
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold text-(--ep-muted) mb-1.5">{t("Durée de la séance")}</p>
+                  <p className="text-[11px] font-semibold text-(--ep-muted) mb-1.5">{t("Durée de la séance")}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {[45, 60, 75, 90, 105, 120].map((m) => <Chip key={m} active={prefs.sessionMinutes === m} onClick={() => set("sessionMinutes", m)}>{durationLabel(m)}</Chip>)}
                   </div>
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold text-(--ep-muted) mb-1.5">{t("Trajet jusqu'à la salle (aller)")}</p>
+                  <p className="text-[11px] font-semibold text-(--ep-muted) mb-1.5">{t("Trajet jusqu'à la salle (aller)")}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {[0, 5, 10, 15, 20, 30].map((m) => <Chip key={m} tone="ok" active={prefs.gymTravelMinutes === m} onClick={() => set("gymTravelMinutes", m)}>{m === 0 ? t("À la maison") : `${m} min`}</Chip>)}
                   </div>
@@ -279,7 +279,7 @@ export default function WeekBuilderSheet({
                       value={it.label}
                       onChange={(e) => updateWork(i, { label: e.target.value })}
                       aria-label={t("Nom du bloc")}
-                      className="flex-1 min-w-0 bg-transparent text-sm font-black text-(--ep-strong) outline-none"
+                      className="flex-1 min-w-0 bg-transparent text-sm font-semibold text-(--ep-strong) outline-none"
                     />
                     <button type="button" aria-label={t("Retirer")} onClick={() => set("work", prefs.work.filter((_, j) => j !== i))} className="p-1.5 text-(--ep-muted)"><X size={15} /></button>
                   </div>
@@ -296,7 +296,7 @@ export default function WeekBuilderSheet({
                     </>
                   )}
                   <div>
-                    <p className="text-[11px] font-bold text-(--ep-muted) mb-1">{t("Sous-tâches")}</p>
+                    <p className="text-[11px] font-semibold text-(--ep-muted) mb-1">{t("Sous-tâches")}</p>
                     <div className="flex flex-wrap gap-1">
                       {it.tasks.map((task, k) => (
                         <span key={k} className="inline-flex items-center gap-1 text-[11px] rounded-md px-2 py-1 bg-(--ep-s2) text-(--ep-ink)/80">
@@ -342,12 +342,12 @@ export default function WeekBuilderSheet({
             </section>
             <section className="space-y-2">
               <SectionLabel>{t("Rythme")}</SectionLabel>
-              <p className="text-[11px] font-bold text-(--ep-muted)">{t("Sessions de remplissage de")}</p>
+              <p className="text-[11px] font-semibold text-(--ep-muted)">{t("Sessions de remplissage de")}</p>
               <div className="flex flex-wrap gap-1.5">
                 {[45, 60, 90, 120].map((m) => <Chip key={m} active={prefs.chunkMinutes === m} onClick={() => set("chunkMinutes", m)}>{durationLabel(m)} max</Chip>)}
               </div>
               <ToggleRow on={prefs.breaks} onChange={(v) => set("breaks", v)} label={t("10 min de pause entre deux sessions")} />
-              <p className="text-[11px] font-bold text-(--ep-muted) pt-1">{t("Trajet jusqu'au travail")}</p>
+              <p className="text-[11px] font-semibold text-(--ep-muted) pt-1">{t("Trajet jusqu'au travail")}</p>
               <div className="flex flex-wrap gap-1.5">
                 {[0, 10, 20, 30, 45].map((m) => <Chip key={m} tone="ok" active={prefs.workTravelMinutes === m} onClick={() => set("workTravelMinutes", m)}>{m === 0 ? t("Je travaille chez moi") : `${m} min`}</Chip>)}
               </div>
@@ -386,8 +386,8 @@ export default function WeekBuilderSheet({
                 { v: stats.gapMinutes === 0 ? "0" : durationLabel(stats.gapMinutes), l: t("de trou") },
               ].map((x) => (
                 <div key={x.l} className="rounded-xl border border-(--ep-line)/25 bg-(--ep-s1) py-2 px-1">
-                  <p className="text-sm font-black text-(--ep-strong) tabular-nums">{x.v}</p>
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-(--ep-muted)">{x.l}</p>
+                  <p className="text-sm font-semibold text-(--ep-strong) tabular-nums">{x.v}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-(--ep-muted)">{x.l}</p>
                 </div>
               ))}
             </section>
@@ -409,7 +409,7 @@ export default function WeekBuilderSheet({
                             />
                           ))}
                         </div>
-                        <span className="text-[11px] font-black" style={{ color: previewCol === d ? "var(--ep-strong)" : "var(--ep-muted)" }}>{DAY_SHORT[d]}</span>
+                        <span className="text-[11px] font-semibold" style={{ color: previewCol === d ? "var(--ep-strong)" : "var(--ep-muted)" }}>{DAY_SHORT[d]}</span>
                       </button>
                     );
                   })}

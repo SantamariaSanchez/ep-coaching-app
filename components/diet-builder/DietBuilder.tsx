@@ -408,15 +408,15 @@ export default function DietBuilder({
     return (
       <div className="rounded-xl border border-green-500/40 bg-(--ep-okbg) px-4 py-6 text-center">
         <Check size={28} className="mx-auto text-green-400 mb-2" />
-        <p className="text-sm font-bold text-(--ep-strong)">
+        <p className="text-sm font-semibold text-(--ep-strong)">
           {template ? tr("Modèle enregistré.") : self ? tr("Plan activé.") : tr("Plan activé. {name} a reçu une notification.", { name: firstName })}
         </p>
         <div className="mt-3 flex justify-center gap-4">
-          <button type="button" onClick={() => setDone(false)} className="text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/60 hover:text-(--ep-strong)">
+          <button type="button" onClick={() => setDone(false)} className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-ink)/60 hover:text-(--ep-strong)">
             {tr("Modifier encore")}
           </button>
           {onClose && (
-            <button type="button" onClick={onClose} className="text-[11px] font-bold uppercase tracking-widest text-(--ep-accent)">
+            <button type="button" onClick={onClose} className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)">
               {tr("Fermer")}
             </button>
           )}
@@ -445,7 +445,7 @@ export default function DietBuilder({
               <button
                 type="button"
                 onClick={() => setMobilePanel(true)}
-                className="lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-(--ep-accent)/40 bg-(--ep-accent)/10 px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent)"
+                className="lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-(--ep-accent)/40 bg-(--ep-accent)/10 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)"
               >
                 <ClipboardList size={13} /> {tr("Fiche")} {firstName}
               </button>
@@ -455,14 +455,14 @@ export default function DietBuilder({
               onChange={(e) => setName(e.target.value)}
               placeholder={template ? tr("Nom du modèle (ex. Perte de gras 1800 kcal, 4 repas)") : tr("Nom du plan (ex. Perte de gras, semaine 1)")}
               aria-label={tr("Nom du plan")}
-              className="flex-1 min-w-[180px] bg-transparent text-lg font-black text-(--ep-strong) placeholder:text-(--ep-muted) placeholder:font-semibold focus:outline-none border-b border-transparent focus:border-(--ep-accent)/50"
+              className="flex-1 min-w-[180px] bg-transparent text-lg font-semibold text-(--ep-strong) placeholder:text-(--ep-muted) placeholder:font-semibold focus:outline-none border-b border-transparent focus:border-(--ep-accent)/50"
             />
             {templates.length > 0 && (
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setTemplateMenu((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-(--ep-line)/40 px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/60 hover:text-(--ep-strong)"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-(--ep-line)/40 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-ink)/60 hover:text-(--ep-strong)"
                 >
                   <LayoutTemplate size={13} /> {tr("Partir d'un modèle")} <ChevronDown size={12} />
                 </button>
@@ -530,7 +530,7 @@ export default function DietBuilder({
 
           {mode !== "flexible" && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mr-1">{tr("Repas")}</span>
+              <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mr-1">{tr("Repas")}</span>
               {MEAL_SLOTS.map((s) => {
                 const on = shownSlots.some((x) => x.key === s.key);
                 const locked = dayRows.some((r) => r.slot === s.key);
@@ -563,7 +563,7 @@ export default function DietBuilder({
             <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px]">
               {targets ? (
                 <>
-                  <button type="button" onClick={autoAdjust} disabled={!dayRows.length} className="inline-flex items-center gap-1 font-bold text-(--ep-accent) disabled:opacity-40">
+                  <button type="button" onClick={autoAdjust} disabled={!dayRows.length} className="inline-flex items-center gap-1 font-semibold text-(--ep-accent) disabled:opacity-40">
                     <RefreshCw size={11} /> {tr("Ajuster les grammages sur la cible")}
                   </button>
                   <span className="text-(--ep-muted)">
@@ -599,7 +599,7 @@ export default function DietBuilder({
                       type="button"
                       onClick={() => setActiveDay(d.key)}
                       aria-pressed={activeDay === d.key}
-                      className={`px-3 py-1.5 rounded-full text-[12px] font-bold border ${activeDay === d.key ? "border-(--ep-accent) bg-(--ep-accent) text-(--ep-on-accent)" : "border-(--ep-line)/30 text-(--ep-muted)"}`}
+                      className={`px-3 py-1.5 rounded-full text-[12px] font-semibold border ${activeDay === d.key ? "border-(--ep-accent) bg-(--ep-accent) text-(--ep-on-accent)" : "border-(--ep-line)/30 text-(--ep-muted)"}`}
                     >
                       {d.label}
                       {n > 0 && <span className="ml-1 opacity-70">· {n}</span>}
@@ -607,7 +607,7 @@ export default function DietBuilder({
                   );
                 })}
                 {activeDay !== "high" && (
-                  <button type="button" onClick={copyDayToWeek} className="ml-auto inline-flex items-center gap-1 text-[11px] font-bold text-(--ep-muted) hover:text-(--ep-strong)">
+                  <button type="button" onClick={copyDayToWeek} className="ml-auto inline-flex items-center gap-1 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-strong)">
                     <Copy size={12} /> {tr("Copier ce jour sur la semaine")}
                   </button>
                 )}
@@ -628,7 +628,7 @@ export default function DietBuilder({
               return (
                 <section key={slot.key} className="rounded-xl border border-(--ep-line)/30 bg-(--ep-s5) overflow-hidden">
                   <div className="flex items-center justify-between gap-2 px-3 py-2 bg-(--ep-s3) border-b border-(--ep-line)/20">
-                    <p className="text-[13px] font-black uppercase tracking-wide text-(--ep-strong)">{tr(slot.label)}</p>
+                    <p className="text-[13px] font-semibold uppercase tracking-wide text-(--ep-strong)">{tr(slot.label)}</p>
                     <div className="flex items-center gap-2">
                       {list.length > 0 && (
                         <>
@@ -674,7 +674,7 @@ export default function DietBuilder({
                             <div className="flex items-center gap-2">
                               <div className="flex-1 min-w-0">
                                 <p className="flex items-center gap-1.5 text-[15px] font-semibold text-(--ep-strong)">
-                                  {alt && <span className="text-[11px] font-black uppercase px-1.5 py-0.5 rounded bg-(--ep-shade)/20">{tr("ou")}</span>}
+                                  {alt && <span className="text-[11px] font-semibold uppercase px-1.5 py-0.5 rounded bg-(--ep-shade)/20">{tr("ou")}</span>}
                                   <span className="truncate">{r.foodName}</span>
                                   {hits.length > 0 && <AlertTriangle size={14} className="text-amber-400 flex-shrink-0" />}
                                 </p>
@@ -695,7 +695,7 @@ export default function DietBuilder({
                                     }
                                   }}
                                   aria-label={tr("Grammes")}
-                                  className="w-20 h-11 rounded-lg bg-(--ep-shade)/15 border border-(--ep-line)/25 text-center text-[16px] font-bold text-(--ep-strong) outline-none focus:border-(--ep-accent)"
+                                  className="w-20 h-11 rounded-lg bg-(--ep-shade)/15 border border-(--ep-line)/25 text-center text-[16px] font-semibold text-(--ep-strong) outline-none focus:border-(--ep-accent)"
                                 />
                                 <span className="text-[12px] text-(--ep-muted)">g</span>
                               </label>
@@ -740,7 +740,7 @@ export default function DietBuilder({
                         <col style={{ width: 84 }} />
                       </colgroup>
                       <thead>
-                        <tr className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+                        <tr className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
                           <th className="text-left px-2 py-1">{tr("Aliment")}</th>
                           <th className="py-1">{tr("Grammes")}</th>
                           <th className="py-1">kcal</th>
@@ -761,7 +761,7 @@ export default function DietBuilder({
                             <tr key={r.id} className={`group border-t border-(--ep-line)/15 ${alt ? "opacity-70" : ""}`}>
                               <td className="px-2 py-1.5">
                                 <span className="flex items-center gap-1.5 text-[13px] font-semibold text-(--ep-strong)">
-                                  {alt && <span className="text-[11px] font-black uppercase px-1.5 py-0.5 rounded bg-(--ep-shade)/20 text-(--ep-ink)/70">{tr("ou")}</span>}
+                                  {alt && <span className="text-[11px] font-semibold uppercase px-1.5 py-0.5 rounded bg-(--ep-shade)/20 text-(--ep-ink)/70">{tr("ou")}</span>}
                                   <span className="truncate" title={r.foodName}>{r.foodName}</span>
                                   {hits.length > 0 && (
                                     <span title={hits.join(", ")} className="text-amber-400 flex-shrink-0">
@@ -783,7 +783,7 @@ export default function DietBuilder({
                                     }
                                   }}
                                   aria-label={tr("Grammes")}
-                                  className="w-full bg-transparent text-center text-[13px] font-bold text-(--ep-strong) py-2 focus:outline-none focus:bg-(--ep-accent)/[0.07]"
+                                  className="w-full bg-transparent text-center text-[13px] font-semibold text-(--ep-strong) py-2 focus:outline-none focus:bg-(--ep-accent)/[0.07]"
                                 />
                               </td>
                               <td className="text-center text-[12px] text-(--ep-ink)/70">{Math.round(n.calories)}</td>
@@ -848,14 +848,14 @@ export default function DietBuilder({
         {/* Courses + micronutriments */}
         {mode !== "flexible" && rows.length > 0 && (
           <div className="rounded-xl border border-(--ep-line)/25 bg-(--ep-s1)">
-            <button type="button" onClick={() => setShowExtras((v) => !v)} aria-expanded={showExtras} className="w-full flex items-center gap-2 px-3 py-2.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+            <button type="button" onClick={() => setShowExtras((v) => !v)} aria-expanded={showExtras} className="w-full flex items-center gap-2 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
               <ShoppingCart size={13} /> {tr("Liste de courses et micronutriments")}
               <ChevronDown size={13} className="ml-auto" style={{ transform: showExtras ? "rotate(180deg)" : undefined }} />
             </button>
             {showExtras && (
               <div className="px-3 pb-3 grid md:grid-cols-2 gap-4">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{tr("Courses pour 7 jours")}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5">{tr("Courses pour 7 jours")}</p>
                   {shopping.map((s) => (
                     <p key={s.name} className="flex justify-between text-[12px] py-0.5 border-b border-(--ep-line)/10">
                       <span className="text-(--ep-ink)/70">{s.name}</span>
@@ -864,7 +864,7 @@ export default function DietBuilder({
                   ))}
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{tr("Micronutriments du jour affiché")}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5">{tr("Micronutriments du jour affiché")}</p>
                   <MicroBarList logs={microLogs} foods={foods} />
                 </div>
               </div>
@@ -877,7 +877,7 @@ export default function DietBuilder({
             {templateForm ? (
               <div className="flex flex-wrap items-center gap-2 rounded-lg border border-(--ep-line)/30 bg-(--ep-s1) p-2.5">
                 {templateForm.ok ? (
-                  <p className="text-[12px] font-bold text-green-400 inline-flex items-center gap-1.5">
+                  <p className="text-[12px] font-semibold text-green-400 inline-flex items-center gap-1.5">
                     <Check size={13} /> {tr("Modèle enregistré")}
                   </p>
                 ) : (
@@ -890,7 +890,7 @@ export default function DietBuilder({
                       aria-label={tr("Nom du modèle")}
                       className="flex-1 min-w-[160px] bg-(--ep-shade)/15 border border-(--ep-line)/30 rounded-md px-2.5 py-1.5 text-[12.5px] text-(--ep-strong) outline-none"
                     />
-                    <button type="button" onClick={saveTemplate} disabled={templateForm.busy} className="rounded-md bg-(--ep-accent)/15 border border-(--ep-accent)/40 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-strong) disabled:opacity-50">
+                    <button type="button" onClick={saveTemplate} disabled={templateForm.busy} className="rounded-md bg-(--ep-accent)/15 border border-(--ep-accent)/40 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-strong) disabled:opacity-50">
                       {templateForm.busy ? "…" : tr("Enregistrer")}
                     </button>
                     <button type="button" onClick={() => setTemplateForm(null)} aria-label={tr("Annuler")} className="p-1.5 text-(--ep-muted)">
@@ -901,7 +901,7 @@ export default function DietBuilder({
                 )}
               </div>
             ) : (
-              <button type="button" onClick={() => setTemplateForm({ name, busy: false, ok: false, error: null })} className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong)">
+              <button type="button" onClick={() => setTemplateForm({ name, busy: false, ok: false, error: null })} className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong)">
                 <BookmarkPlus size={13} /> {tr("Enregistrer comme modèle réutilisable")}
               </button>
             )}
@@ -912,7 +912,7 @@ export default function DietBuilder({
         <div className="sticky z-30 bottom-[calc(80px+env(safe-area-inset-bottom))] md:bottom-3">
           <div className="rounded-xl border border-(--ep-line)/45 bg-(--ep-s5)/95 backdrop-blur px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 shadow-2xl">
             {onClose && (
-              <button type="button" onClick={onClose} className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong)">
+              <button type="button" onClick={onClose} className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong)">
                 {tr("Annuler")}
               </button>
             )}
@@ -920,7 +920,7 @@ export default function DietBuilder({
               {rows.length} {tr("aliments")}
               {!self && !template && ` · ${tr("{name} reçoit une notification", { name: firstName })}`}
             </span>
-            <button type="button" onClick={activate} disabled={saving} title="Ctrl+S" className="inline-flex items-center gap-2 rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60 px-4 py-2.5 text-[12px] font-black uppercase tracking-widest text-(--ep-on-accent)">
+            <button type="button" onClick={activate} disabled={saving} title="Ctrl+S" className="inline-flex items-center gap-2 rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-widest text-(--ep-on-accent)">
               {saving ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
               {template ? tr("Enregistrer le modèle") : self ? tr("Activer") : tr("Activer pour {name}", { name: firstName })}
             </button>
@@ -974,7 +974,7 @@ function NutritionContext({ clientName, intake, socialNotes, onSocialNotes }: { 
   ].filter(Boolean) as { k: string; v: string }[];
   return (
     <div className="space-y-2 text-[12px]">
-      <p className="px-1 text-[11px] font-black uppercase tracking-widest text-(--ep-accent)">
+      <p className="px-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)">
         {tr("Nutrition de")} {clientName.split(" ")[0]}
       </p>
       {!intake && <p className="px-3 py-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-200">{tr("Pas encore d'onboarding rempli.")}</p>}

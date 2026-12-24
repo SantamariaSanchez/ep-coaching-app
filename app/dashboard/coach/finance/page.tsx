@@ -32,7 +32,7 @@ function StatCard({ label, value, sub, color = "var(--ep-ink)" }: { label: strin
   return (
     <div className="ep-card" style={{ padding: "14px 16px" }}>
       <p className="ep-label" style={{ marginBottom: 4 }}>{label}</p>
-      <p style={{ fontSize: 20, fontWeight: 700, color, margin: 0 }}>{value}</p>
+      <p style={{ fontSize: 20, fontWeight: 600, color, margin: 0 }}>{value}</p>
       {sub && <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "3px 0 0" }}>{sub}</p>}
     </div>
   );
@@ -132,9 +132,9 @@ export default async function CoachFinancePage() {
       <div className="ep-card" style={{ padding: "14px 16px", marginBottom: 24, display: "flex", alignItems: "center", gap: 12 }}>
         <div style={{ flex: 1 }}>
           <p className="ep-label" style={{ marginBottom: 4 }}>{t("Activations ce mois-ci")}</p>
-          <p style={{ fontSize: 20, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{activationsThisMonth}</p>
+          <p style={{ fontSize: 20, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{activationsThisMonth}</p>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 4, color: trendColor, fontSize: 12, fontWeight: 700 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 4, color: trendColor, fontSize: 12, fontWeight: 600 }}>
           <TrendIcon size={13} strokeWidth={2.5} />
           {activationsDelta === 0 ? t("stable") : `${activationsDelta > 0 ? "+" : ""}${activationsDelta} vs mois dernier`}
         </div>
@@ -144,7 +144,7 @@ export default async function CoachFinancePage() {
           relancer un coach avant qu'il churn, pas après. */}
       {expiringTrials.length > 0 && (
         <section className="mb-6">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-amber-400 mb-3">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-amber-400 mb-3">
             <Crown size={12} />{" "}{t("Essais qui expirent bientôt")}
           </p>
           <div className="space-y-2">
@@ -156,11 +156,11 @@ export default async function CoachFinancePage() {
                 style={{ padding: "12px 16px" }}
               >
                 <div style={{ minWidth: 0 }}>
-                  <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ep-ink)" }}>{coach.full_name ?? t("Sans nom")}</p>
+                  <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-ink)" }}>{coach.full_name ?? t("Sans nom")}</p>
                   <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>{coach.email}</p>
                 </div>
                 <span style={{
-                  fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em",
+                  fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em",
                   color: daysLeft <= 2 ? "var(--ep-accent)" : "var(--ep-yellow)",
                   border: `1px solid ${withAlpha(daysLeft <= 2 ? "var(--ep-accent)" : "var(--ep-yellow)", "55")}`, borderRadius: 999, padding: "3px 9px",
                   flexShrink: 0,
@@ -176,10 +176,10 @@ export default async function CoachFinancePage() {
       {/* Coachs tiers */}
       <section className="mb-6">
         <div className="flex items-center justify-between mb-3">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             <Crown size={12} className="text-(--ep-accent)" />{" "}{t("Abonnements plateforme (coachs tiers)")}
           </p>
-          <Link href="/dashboard/coach/admin" className="text-[11px] font-bold text-(--ep-accent) hover:text-(--ep-accent-hi)">
+          <Link href="/dashboard/coach/admin" className="text-[11px] font-semibold text-(--ep-accent) hover:text-(--ep-accent-hi)">
             {t("Gérer →")}
           </Link>
         </div>
@@ -190,15 +190,15 @@ export default async function CoachFinancePage() {
             <div className="grid grid-cols-3 gap-3">
               <div>
                 <p className="ep-label" style={{ marginBottom: 2 }}>{t("Actifs")}</p>
-                <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ok)", margin: 0 }}>{coachesActive}</p>
+                <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-ok)", margin: 0 }}>{coachesActive}</p>
               </div>
               <div>
                 <p className="ep-label" style={{ marginBottom: 2 }}>{t("En essai")}</p>
-                <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-yellow)", margin: 0 }}>{coachesTrialing}</p>
+                <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-yellow)", margin: 0 }}>{coachesTrialing}</p>
               </div>
               <div>
                 <p className="ep-label" style={{ marginBottom: 2 }}>{t("Total inscrits")}</p>
-                <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{coaches.length}</p>
+                <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{coaches.length}</p>
               </div>
             </div>
           )}
@@ -210,7 +210,7 @@ export default async function CoachFinancePage() {
 
       {/* Clients directs */}
       <section className="mb-6">
-        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           <Users size={12} className="text-(--ep-accent)" />{" "}{t("Abonnements clients (paiement direct)")}
         </p>
         <div className="ep-card" style={{ padding: "14px 16px" }}>
@@ -220,11 +220,11 @@ export default async function CoachFinancePage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <p className="ep-label" style={{ marginBottom: 2 }}>{t("Via Stripe")}</p>
-                <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ok)", margin: 0 }}>{clientsWithStripe}</p>
+                <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-ok)", margin: 0 }}>{clientsWithStripe}</p>
               </div>
               <div>
                 <p className="ep-label" style={{ marginBottom: 2 }}>{t("Activés manuellement")}</p>
-                <p style={{ fontSize: 15, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{clientsManual}</p>
+                <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{clientsManual}</p>
               </div>
             </div>
           )}
@@ -236,7 +236,7 @@ export default async function CoachFinancePage() {
 
       {/* Historique */}
       <section>
-        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
           <History size={12} className="text-(--ep-accent)" />{" "}{t("Historique récent")}
         </p>
         {!recentEvents || recentEvents.length === 0 ? (

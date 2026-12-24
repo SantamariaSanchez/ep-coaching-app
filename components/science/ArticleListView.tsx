@@ -72,7 +72,7 @@ export default function ArticleListView({ articles: initial, isCoach, emptyLabel
             </p>
             <button
               onClick={() => setShowNeedsReview((v) => !v)}
-              className="flex-shrink-0 text-[11px] font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors"
+              className="flex-shrink-0 text-[11px] font-semibold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors"
             >
               {showNeedsReview ? tr("Masquer") : tr("Voir la liste")}
             </button>
@@ -119,7 +119,7 @@ export default function ArticleListView({ articles: initial, isCoach, emptyLabel
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         <button
           onClick={() => setActiveTopic(null)}
-          className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+          className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
             activeTopic === null ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
           }`}
         >
@@ -129,7 +129,7 @@ export default function ArticleListView({ articles: initial, isCoach, emptyLabel
           <button
             key={t}
             onClick={() => setActiveTopic(t)}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+            className={`flex-shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest transition-colors ${
               activeTopic === t ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
             }`}
           >

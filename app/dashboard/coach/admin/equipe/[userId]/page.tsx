@@ -99,13 +99,13 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ use
     <div className="px-6 py-8 max-w-5xl mx-auto pb-24 md:pb-8 page-transition">
       <BackButton fallbackHref="/dashboard/coach/admin/equipe" expect="/dashboard/coach/admin/equipe" label={tr("Pilotage de l'équipe")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
       <p className="text-[11px] font-semibold uppercase tracking-widest mb-1" style={{ color: card?.pole.color }}>{card?.pole.name}</p>
-      <h1 className="text-3xl font-black uppercase tracking-tight">{member.full_name}</h1>
+      <h1 className="text-3xl font-semibold uppercase tracking-tight">{member.full_name}</h1>
       <p className="text-sm text-(--ep-muted) mt-1 mb-2">
         {card?.role.title} · {member.email}
       </p>
       <p className="text-xs mb-6" style={{ color: member.status === "actif" ? "var(--ep-ok)" : "var(--ep-bad)" }}>
         {tr("Accès")}{" "}{member.status} · {isContractSigned(member) ? `contrat signé le ${new Date(member.contract_signed_at!).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}` : tr("contrat pas encore signé")}{" "}{tr("· formation")}{" "}{doneSet.size}/{lessons.length} ·{" "}
-        <Link href="/dashboard/coach/admin/organisation" className="text-(--ep-accent) font-bold">{tr("gérer l'accès")}</Link>
+        <Link href="/dashboard/coach/admin/organisation" className="text-(--ep-accent) font-semibold">{tr("gérer l'accès")}</Link>
       </p>
 
       <div style={{ marginBottom: 14 }}>
@@ -125,7 +125,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ use
               const late = t.status !== "fait" && t.occurred_on && t.occurred_on < new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
               return (
                 <div key={t.id} style={{ display: "flex", gap: 10, alignItems: "baseline", padding: "7px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: st?.color, minWidth: 64 }}>{st?.label}</span>
+                  <span style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", color: st?.color, minWidth: 64 }}>{st?.label}</span>
                   <span style={{ flex: 1, fontSize: 12.5, color: t.status === "fait" ? "var(--ep-muted)" : "var(--ep-ink)", textDecoration: t.status === "fait" ? "line-through" : undefined }}>
                     {t.title}
                     {typeof t.data?._assigned_by_name === "string" && <span style={{ fontSize: 11, color: "var(--ep-yellow)" }}>{" "}{tr("· de toi")}</span>}
@@ -164,7 +164,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ use
             return (
               <div key={p.key} style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, padding: "5px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
                 <span style={{ color: "var(--ep-ink)" }}>{p.label}</span>
-                <span style={{ color: n === list.length ? "var(--ep-ok)" : "var(--ep-muted)", fontWeight: 700 }}>{n}/{list.length}</span>
+                <span style={{ color: n === list.length ? "var(--ep-ok)" : "var(--ep-muted)", fontWeight: 600 }}>{n}/{list.length}</span>
               </div>
             );
           })}
@@ -178,7 +178,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ use
               const labels = Object.fromEntries((cfg?.reportMetrics ?? []).map((m) => [m.key, m.label]));
               return (
                 <div key={r.id} style={{ padding: "6px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>
-                  <p style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", margin: 0, textTransform: "capitalize" }}>
+                  <p style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-ink)", margin: 0, textTransform: "capitalize" }}>
                     {new Date(`${r.occurred_on}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "short" })}
                   </p>
                   <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: 0 }}>

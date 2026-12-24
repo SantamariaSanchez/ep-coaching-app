@@ -35,7 +35,7 @@ export default function ProgramBuilderTabs({
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
+            className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
               tab === key
                 ? "text-(--ep-accent) border-b-2 border-(--ep-accent)"
                 : "text-(--ep-muted) hover:text-(--ep-ink)/70"

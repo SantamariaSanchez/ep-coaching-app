@@ -50,7 +50,7 @@ export default function EmailVerificationBanner({ email }: { email: string | nul
         <button
           onClick={resend}
           disabled={sending}
-          className="flex-shrink-0 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-ink) disabled:opacity-50 transition-colors"
+          className="flex-shrink-0 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-ink) disabled:opacity-50 transition-colors"
         >
           {sending ? t("Envoi…") : t("Renvoyer")}
         </button>

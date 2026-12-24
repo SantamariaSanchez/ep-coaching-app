@@ -259,7 +259,7 @@ export default function AddFoodSheet({
           inputMode="decimal"
           autoFocus
           aria-label={tr("Quantité en grammes")}
-          className="w-full bg-transparent border-0 outline-none text-center text-[56px] leading-none font-bold tracking-[-0.05em] text-(--ep-strong) py-3"
+          className="w-full bg-transparent border-0 outline-none text-center text-[56px] leading-none font-semibold tracking-[-0.05em] text-(--ep-strong) py-3"
         />
         <p className="text-center text-[15px] text-(--ep-muted) mb-5">
           {[simpleEquivalent(picked, g), `${Math.round(m.calories)} ${tr("kcal")}`, `${Math.round(m.proteins)} g ${tr("de protéines")}`].filter(Boolean).join(", ")}

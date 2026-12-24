@@ -104,8 +104,8 @@ export default function SocialProofSheet({
       >
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{t("Format Instagram 4:5")}</p>
-            <p className="text-[15px] font-black uppercase tracking-tight text-(--ep-strong)">{t("Post preuve sociale")}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Format Instagram 4:5")}</p>
+            <p className="text-[15px] font-semibold uppercase tracking-tight text-(--ep-strong)">{t("Post preuve sociale")}</p>
           </div>
           <button type="button" onClick={onClose} aria-label={t("Fermer")} className="w-11 h-11 flex items-center justify-center text-(--ep-ink)/60">
             <X size={20} />
@@ -135,7 +135,7 @@ export default function SocialProofSheet({
               type="button"
               onClick={() => setMask(m.key)}
               aria-pressed={mask === m.key}
-              className={`flex-1 h-11 rounded-xl border text-[11px] font-bold uppercase tracking-wider transition-colors ${
+              className={`flex-1 h-11 rounded-xl border text-[11px] font-semibold uppercase tracking-wider transition-colors ${
                 mask === m.key ? "border-(--ep-accent)/60 bg-(--ep-accent)/15 text-(--ep-accent)" : "border-(--ep-line)/25 bg-(--ep-s1) text-(--ep-ink)/70"
               }`}
             >
@@ -159,7 +159,7 @@ export default function SocialProofSheet({
           type="button"
           onClick={share}
           disabled={!ready || sharing}
-          className="mt-3 w-full h-12 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[12px] font-black uppercase tracking-widest inline-flex items-center justify-center gap-2 disabled:opacity-50"
+          className="mt-3 w-full h-12 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[12px] font-semibold uppercase tracking-widest inline-flex items-center justify-center gap-2 disabled:opacity-50"
         >
           {sharing ? <Loader2 size={16} className="animate-spin" /> : <Share2 size={16} />}
           {t("Partager ou enregistrer")}

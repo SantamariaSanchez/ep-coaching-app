@@ -32,7 +32,7 @@ export default function CheckinDaySettings({
       background: "rgba(var(--ep-s1-rgb),0.6)", border: "1px solid rgba(var(--ep-line-rgb),0.25)",
       borderRadius: 10, padding: "10px 14px", marginBottom: 20,
     }}>
-      <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
+      <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
         {t("Jour de check-in fixe")}
       </span>
       <form action={action} style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -56,7 +56,7 @@ export default function CheckinDaySettings({
           disabled={isPending}
           style={{
             background: "var(--ep-accent)", color: "var(--ep-on-accent)", border: "none", borderRadius: 8,
-            padding: "6px 12px", fontSize: 11, fontWeight: 700, textTransform: "uppercase",
+            padding: "6px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase",
             cursor: isPending ? "wait" : "pointer", opacity: isPending ? 0.6 : 1,
           }}
         >

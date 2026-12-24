@@ -84,7 +84,7 @@ function RecoveryLogTool({
   return (
     <div style={{ borderTop: "1px solid rgba(var(--ep-ink-rgb),0.06)", marginTop: 12, paddingTop: 12 }}>
       <div className="flex items-center justify-between mb-2">
-        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
           <Activity size={12} className="text-(--ep-accent)" />
           {t("Journal de reprise")}
         </p>
@@ -92,7 +92,7 @@ function RecoveryLogTool({
           <button
             type="button"
             onClick={() => setFormOpen(true)}
-            className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi)"
+            className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi)"
           >
             <Plus size={11} />{" "}{t("Séance")}
           </button>
@@ -166,7 +166,7 @@ function RecoveryLogTool({
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) px-3"
+              className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) px-3"
             >
               {t("Annuler")}
             </button>
@@ -174,7 +174,7 @@ function RecoveryLogTool({
               type="button"
               onClick={handleSubmit}
               disabled={saving || !zone.trim()}
-              className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest rounded-lg py-2"
+              className="flex-1 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest rounded-lg py-2"
             >
               {saving ? t("Enregistrement…") : t("Enregistrer")}
             </button>
@@ -189,7 +189,7 @@ function RecoveryLogTool({
           {logs.slice(0, 6).map((log) => (
             <div key={log.id} className="flex items-center gap-2 text-[11px]">
               <span
-                className="flex-shrink-0 rounded-full font-black flex items-center justify-center"
+                className="flex-shrink-0 rounded-full font-semibold flex items-center justify-center"
                 style={{ width: 20, height: 20, fontSize: 11, color: "var(--ep-bg)", background: painColor(log.pain) }}
               >
                 {log.pain}
@@ -248,7 +248,7 @@ export default function ClientMedicalConstraintsPanel({
 
   return (
     <div className="ep-card" style={{ padding: "16px 18px" }}>
-      <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+      <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
         <HeartPulse size={13} className="text-(--ep-accent)" />
         {t("Contraintes médicales de ce client")}
       </p>
@@ -265,7 +265,7 @@ export default function ClientMedicalConstraintsPanel({
               type="button"
               disabled={busy}
               onClick={() => handleToggle(c.slug, !active)}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors disabled:opacity-50"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors disabled:opacity-50"
               style={{
                 background: active ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent",
                 borderColor: active ? "rgba(var(--ep-accent-rgb),0.5)" : "rgba(var(--ep-line-rgb),0.25)",
@@ -296,7 +296,7 @@ export default function ClientMedicalConstraintsPanel({
                   onClick={() => setExpandedSlug(expanded ? null : constraint.slug)}
                   className="flex items-center justify-between w-full text-left"
                 >
-                  <span className="text-[12.5px] font-black text-(--ep-strong)">{constraint.title}</span>
+                  <span className="text-[12.5px] font-semibold text-(--ep-strong)">{constraint.title}</span>
                   {expanded ? (
                     <ChevronDown size={14} className="text-(--ep-muted) flex-shrink-0" />
                   ) : (
@@ -336,7 +336,7 @@ export default function ClientMedicalConstraintsPanel({
                     </ul>
                     <Link
                       href={`/dashboard/coach/contraintes/${constraint.slug}`}
-                      className="inline-block text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi)"
+                      className="inline-block text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi)"
                     >
                       {t("Voir la fiche complète →")}
                     </Link>

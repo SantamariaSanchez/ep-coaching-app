@@ -38,7 +38,7 @@ export default function TrackingLevelPicker({
 
   return (
     <div className="ep-card" style={{ padding: compact ? "12px 12px 10px" : "14px 14px 12px", opacity: pending ? 0.7 : 1 }}>
-      <p style={{ margin: "0 0 8px", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
+      <p style={{ margin: "0 0 8px", fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
         {t("Niveau de suivi")}
       </p>
       <div role="radiogroup" aria-label={t("Niveau de suivi")} style={{ display: "flex", gap: 6 }}>
@@ -46,7 +46,7 @@ export default function TrackingLevelPicker({
           <button
             key={l} type="button" role="radio" aria-checked={level === l} disabled={pending} onClick={() => pick(l)}
             style={{
-              flex: 1, minHeight: 44, borderRadius: 12, cursor: "pointer", fontSize: 13, fontWeight: 700,
+              flex: 1, minHeight: 44, borderRadius: 12, cursor: "pointer", fontSize: 13, fontWeight: 600,
               border: `1px solid ${level === l ? "var(--ep-accent)" : "rgba(var(--ep-line-rgb),0.3)"}`,
               background: level === l ? "var(--ep-accent)" : "rgba(var(--ep-shade-rgb),0.3)",
               color: level === l ? "var(--ep-on-accent)" : "rgba(var(--ep-ink-rgb),0.7)",
@@ -62,7 +62,7 @@ export default function TrackingLevelPicker({
         {source !== "auto" && (
           <>
             {" "}
-            <button type="button" onClick={() => pick("auto")} disabled={pending} style={{ background: "none", border: "none", padding: 0, color: "var(--ep-accent)", fontWeight: 700, fontSize: 11.5, cursor: "pointer" }}>
+            <button type="button" onClick={() => pick("auto")} disabled={pending} style={{ background: "none", border: "none", padding: 0, color: "var(--ep-accent)", fontWeight: 600, fontSize: 11.5, cursor: "pointer" }}>
               {t("Revenir à l'automatique")} ({t(TRACKING_LEVEL_LABEL[autoLevel])})
             </button>
           </>
@@ -78,7 +78,7 @@ export default function TrackingLevelPicker({
       )}
       {(reasons.length > 0 || (summary && summary.length > 0)) && (
         <details style={{ marginTop: 8 }}>
-          <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 700, color: "var(--ep-muted)", minHeight: 32, display: "flex", alignItems: "center" }}>
+          <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 600, color: "var(--ep-muted)", minHeight: 32, display: "flex", alignItems: "center" }}>
             {t("Pourquoi ce niveau, et ce qui est suivi")}
           </summary>
           <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 12, lineHeight: 1.55, color: "rgba(var(--ep-ink-rgb),0.65)" }}>

@@ -17,7 +17,7 @@ function ScoreBar({ label, value, color }: { label: string; value: number; color
     <div>
       <div className="flex items-center justify-between mb-1">
         <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{label}</span>
-        <span className="text-xs font-bold text-(--ep-strong)">{value}%</span>
+        <span className="text-xs font-semibold text-(--ep-strong)">{value}%</span>
       </div>
       <div className="h-2 bg-(--ep-s2) rounded-full overflow-hidden">
         <div className="h-full rounded-full" style={{ width: `${value}%`, background: color }} />
@@ -58,7 +58,7 @@ export default function CoachClientMindsetView({
       <Card>
         <div className="flex flex-col items-center text-center py-8 px-2">
           <Brain size={28} className="text-(--ep-accent)/40 mb-3" strokeWidth={1.5} />
-          <p className="text-sm font-bold text-(--ep-strong) mb-1">Quiz mindset pas encore fait</p>
+          <p className="text-sm font-semibold text-(--ep-strong) mb-1">Quiz mindset pas encore fait</p>
           <p className="text-xs text-(--ep-muted) max-w-xs">
             Ce client n&apos;a pas encore complété son quiz mindset (Profil, dans son espace).
           </p>
@@ -78,12 +78,12 @@ export default function CoachClientMindsetView({
   return (
     <div className="space-y-4">
       <Card title="Profil mindset">
-        <p className="text-lg font-black text-(--ep-strong) mb-1">{profileDef?.label}</p>
+        <p className="text-lg font-semibold text-(--ep-strong) mb-1">{profileDef?.label}</p>
         <div className="flex flex-wrap gap-2 mb-4">
-          <span className="text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted)">
+          <span className="text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted)">
             {envDef?.label}
           </span>
-          <span className="text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted)">
+          <span className="text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted)">
             Obstacle principal · {obstacleDef?.label}
           </span>
         </div>
@@ -103,7 +103,7 @@ export default function CoachClientMindsetView({
             {activeHabits.map(({ h, streak }) => (
               <div key={h.key} className="flex items-center justify-between">
                 <span className="text-sm text-(--ep-strong)/85">{h.label}</span>
-                <span className="flex items-center gap-1 text-xs font-bold text-amber-400">
+                <span className="flex items-center gap-1 text-xs font-semibold text-amber-400">
                   <Flame size={12} /> {streak}j
                 </span>
               </div>

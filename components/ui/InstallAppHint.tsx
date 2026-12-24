@@ -113,38 +113,38 @@ export default function InstallAppHint() {
             >
               <X size={14} />
             </button>
-            <p className="text-sm font-black text-(--ep-ink) mb-3 pr-6">
+            <p className="text-sm font-semibold text-(--ep-ink) mb-3 pr-6">
               {t("Installer EP Coaching")}
             </p>
 
             {platform === "android" ? (
               <ol className="space-y-2.5 text-xs text-(--ep-ink)/65">
                 <li className="flex items-start gap-2">
-                  <span className="font-bold text-(--ep-accent)">1.</span>
+                  <span className="font-semibold text-(--ep-accent)">1.</span>
                   {t("Ouvre ce lien dans Chrome (colle l'adresse si besoin)")}
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="font-bold text-(--ep-accent)">2.</span>
+                  <span className="font-semibold text-(--ep-accent)">2.</span>
                   {t("Touche les")}{" "}<MoreVertical size={12} className="inline -mt-0.5" />{" "}{t("trois petits points en haut à droite")}
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="font-bold text-(--ep-accent)">3.</span>
-                  {t("Touche")}{" "}<span className="font-bold text-(--ep-ink)">{t("« Installer l'application »")}</span>{" "}{t("(ou « Ajouter à l'écran d'accueil »)")}
+                  <span className="font-semibold text-(--ep-accent)">3.</span>
+                  {t("Touche")}{" "}<span className="font-semibold text-(--ep-ink)">{t("« Installer l'application »")}</span>{" "}{t("(ou « Ajouter à l'écran d'accueil »)")}
                 </li>
               </ol>
             ) : (
               <ol className="space-y-2.5 text-xs text-(--ep-ink)/65">
                 <li className="flex items-start gap-2">
-                  <span className="font-bold text-(--ep-accent)">1.</span>
+                  <span className="font-semibold text-(--ep-accent)">1.</span>
                   {t("Ouvre ce lien dans Safari")}
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="font-bold text-(--ep-accent)">2.</span>
+                  <span className="font-semibold text-(--ep-accent)">2.</span>
                   {t("Touche")}{" "}<Share size={12} className="inline -mt-0.5" />{" "}{t("le bouton Partager en bas")}
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="font-bold text-(--ep-accent)">3.</span>
-                  {t("Touche")}{" "}<span className="font-bold text-(--ep-ink)">{t("« Sur l'écran d'accueil »")}</span>
+                  <span className="font-semibold text-(--ep-accent)">3.</span>
+                  {t("Touche")}{" "}<span className="font-semibold text-(--ep-ink)">{t("« Sur l'écran d'accueil »")}</span>
                 </li>
               </ol>
             )}

@@ -84,7 +84,7 @@ export default function DailyReport({
                 onClick={() => selectDate(d)}
                 aria-pressed={date === d}
                 style={{
-                  flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11, fontWeight: 700, padding: "6px 11px", borderRadius: 999, cursor: "pointer",
+                  flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11, fontWeight: 600, padding: "6px 11px", borderRadius: 999, cursor: "pointer",
                   color: date === d ? "var(--ep-ink)" : "var(--ep-muted)",
                   background: date === d ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-ink-rgb),0.03)",
                   border: `1px solid ${date === d ? "rgba(var(--ep-accent-rgb),0.4)" : "rgba(var(--ep-ink-rgb),0.08)"}`,
@@ -100,7 +100,7 @@ export default function DailyReport({
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))", gap: 12, marginBottom: 12 }}>
           {metrics.map((m) => (
             <div key={m.key}>
-              <label htmlFor={`rep-${m.key}`} style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 5 }}>
+              <label htmlFor={`rep-${m.key}`} style={{ display: "block", fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 5 }}>
                 {m.label}
               </label>
               <input
@@ -119,13 +119,13 @@ export default function DailyReport({
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 12 }}>
           <div>
-            <label htmlFor="rep-win" style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 5 }}>
+            <label htmlFor="rep-win" style={{ display: "block", fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 5 }}>
               {t("Victoire du jour")}
             </label>
             <textarea id="rep-win" rows={2} value={win} onChange={(e) => setWin(e.target.value)} className="ep-input" placeholder={t("Ce qui a bien marché")} style={{ resize: "vertical" }} />
           </div>
           <div>
-            <label htmlFor="rep-blocker" style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 5 }}>
+            <label htmlFor="rep-blocker" style={{ display: "block", fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)", marginBottom: 5 }}>
               {t("Blocage ou besoin")}
             </label>
             <textarea id="rep-blocker" rows={2} value={blocker} onChange={(e) => setBlocker(e.target.value)} className="ep-input" placeholder={t("Ce qui t'a freiné, ce dont tu as besoin")} style={{ resize: "vertical" }} />
@@ -144,8 +144,8 @@ export default function DailyReport({
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: 10, marginBottom: 18 }}>
         {totals.map(({ metric, total }) => (
           <div key={metric.key} className="ep-card" style={{ padding: "12px 14px" }}>
-            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 4px" }}>{metric.label}</p>
-            <p style={{ fontSize: 18, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>{fmt(metric, total)}</p>
+            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 4px" }}>{metric.label}</p>
+            <p style={{ fontSize: 18, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{fmt(metric, total)}</p>
           </div>
         ))}
       </div>
@@ -159,7 +159,7 @@ export default function DailyReport({
             const rm = (r.data?.metrics as Record<string, number> | undefined) ?? {};
             return (
               <div key={r.id} className="ep-card" style={{ padding: "11px 14px" }}>
-                <p style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)", margin: "0 0 4px", textTransform: "capitalize" }}>
+                <p style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 4px", textTransform: "capitalize" }}>
                   {new Date(`${r.occurred_on}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
                 </p>
                 <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: 0, lineHeight: 1.55 }}>

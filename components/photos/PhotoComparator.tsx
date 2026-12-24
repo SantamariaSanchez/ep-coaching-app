@@ -333,7 +333,7 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
           ...(pos === "left" ? { left: 8 } : pos === "right" ? { right: 8 } : { left: "50%", transform: "translateX(-50%)" }),
           zIndex: 3,
           fontSize: 11,
-          fontWeight: 700,
+          fontWeight: 600,
           letterSpacing: "0.1em",
           textTransform: "uppercase",
           padding: "4px 9px",
@@ -428,7 +428,7 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
   })();
 
   const btnBase =
-    "inline-flex items-center justify-center gap-1.5 rounded-xl border text-[11px] font-bold uppercase tracking-wider transition-colors";
+    "inline-flex items-center justify-center gap-1.5 rounded-xl border text-[11px] font-semibold uppercase tracking-wider transition-colors";
   const btnIdle = "border-(--ep-line)/25 bg-(--ep-s1) text-(--ep-ink)/75";
   const btnOn = "border-(--ep-accent)/60 bg-(--ep-accent)/15 text-(--ep-accent)";
 
@@ -452,10 +452,10 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
           className="flex-1 min-w-0 flex flex-col items-center justify-center py-1 text-center"
           aria-label={side === "before" ? t("Choisir la photo Avant") : t("Choisir la photo Après")}
         >
-          <span className={`text-[11px] font-black uppercase tracking-wide whitespace-nowrap truncate max-w-full ${side === "after" ? "text-(--ep-accent)" : "text-(--ep-muted)"}`}>
+          <span className={`text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap truncate max-w-full ${side === "after" ? "text-(--ep-accent)" : "text-(--ep-muted)"}`}>
             {side === "before" ? t("Avant") : t("Après")}
           </span>
-          <span className="text-[13px] font-bold text-(--ep-strong) whitespace-nowrap truncate max-w-full">{formatSetDate(set.date)}</span>
+          <span className="text-[13px] font-semibold text-(--ep-strong) whitespace-nowrap truncate max-w-full">{formatSetDate(set.date)}</span>
         </button>
         <button
           type="button"
@@ -493,10 +493,10 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
           <X size={20} />
         </button>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) truncate">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) truncate">
             {audience === "coach" && subjectName ? `${t("Photos de")} ${subjectName}` : t("Mes photos")}
           </p>
-          <p className="text-[15px] font-black uppercase tracking-tight text-(--ep-strong) truncate">
+          <p className="text-[15px] font-semibold uppercase tracking-tight text-(--ep-strong) truncate">
             {gapDays === 0 ? t("Même séance") : durationLabel(gapDays)}
           </p>
         </div>
@@ -539,7 +539,7 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
           <button
             type="button"
             onClick={resetZoom}
-            className="absolute right-2 bottom-2 z-10 h-11 px-3 rounded-xl flex items-center gap-1.5 text-[11px] font-bold bg-(--ep-page)/85 border border-(--ep-line)/25 text-(--ep-ink)"
+            className="absolute right-2 bottom-2 z-10 h-11 px-3 rounded-xl flex items-center gap-1.5 text-[11px] font-semibold bg-(--ep-page)/85 border border-(--ep-line)/25 text-(--ep-ink)"
           >
             <ZoomOut size={15} /> {t("Taille réelle")}
           </button>
@@ -548,7 +548,7 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
           <button
             type="button"
             onClick={() => setFlipSide((s) => (s === "after" ? "before" : "after"))}
-            className="absolute left-1/2 -translate-x-1/2 bottom-3 z-10 h-12 px-5 rounded-full flex items-center gap-2 text-[12px] font-black uppercase tracking-wider bg-(--ep-accent) text-(--ep-on-accent) shadow-lg"
+            className="absolute left-1/2 -translate-x-1/2 bottom-3 z-10 h-12 px-5 rounded-full flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider bg-(--ep-accent) text-(--ep-on-accent) shadow-lg"
           >
             <ArrowLeftRight size={16} /> {flipSide === "after" ? t("Voir avant") : t("Voir après")}
           </button>
@@ -644,7 +644,7 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
         <button
           type="button"
           onClick={() => { setTool(null); setShareOpen(true); }}
-          className="ml-auto inline-flex items-center justify-center gap-1.5 h-11 px-3.5 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[11px] font-black uppercase tracking-wider"
+          className="ml-auto inline-flex items-center justify-center gap-1.5 h-11 px-3.5 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-wider"
         >
           <Share2 size={16} /> {t("Post preuve sociale")}
         </button>
@@ -710,7 +710,7 @@ function SetPicker({
         style={{ paddingBottom: "max(14px, env(safe-area-inset-bottom))" }}
       >
         <div className="flex items-center justify-between mb-2">
-          <p className="text-[11px] font-black uppercase tracking-widest text-(--ep-strong)">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-strong)">
             {side === "before" ? t("Photo Avant") : t("Photo Après")}
           </p>
           <button type="button" onClick={onClose} aria-label={t("Fermer")} className="w-11 h-11 flex items-center justify-center text-(--ep-ink)/60">
@@ -728,10 +728,10 @@ function SetPicker({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={s.urls[angle] ?? s.urls[0]} alt="" loading="lazy" className="w-full aspect-[3/4] object-cover bg-(--ep-s2)" />
-              <span className="block px-1.5 pt-1 text-[11px] font-black uppercase tracking-wider text-(--ep-muted)">
+              <span className="block px-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted)">
                 {t("Sem.")} {weekIndex(firstDate, s.date)}
               </span>
-              <span className="block px-1.5 pb-1.5 text-[11px] font-bold text-(--ep-strong)">{formatSetDate(s.date)}</span>
+              <span className="block px-1.5 pb-1.5 text-[11px] font-semibold text-(--ep-strong)">{formatSetDate(s.date)}</span>
             </button>
           ))}
         </div>

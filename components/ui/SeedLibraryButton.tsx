@@ -28,7 +28,7 @@ export default function SeedLibraryButton({
       <button
         onClick={handleClick}
         disabled={loading}
-        className="inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-bold uppercase tracking-widest border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-ink)/80 hover:border-(--ep-line)/60 rounded-lg transition-colors disabled:opacity-50"
+        className="inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-semibold uppercase tracking-widest border border-(--ep-line)/30 text-(--ep-muted) hover:text-(--ep-ink)/80 hover:border-(--ep-line)/60 rounded-lg transition-colors disabled:opacity-50"
       >
         <DatabaseZap size={12} />
         {loading ? t("Import en cours…") : label}

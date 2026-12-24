@@ -98,14 +98,14 @@ export default async function ClientMessagesPage() {
       {/* Header */}
       <div className="px-5 py-4 border-b border-(--ep-line)/20 flex items-center gap-3">
         <div className="w-9 h-9 rounded-full bg-(--ep-ink)/6 flex items-center justify-center flex-shrink-0">
-          <span className="text-xs font-black text-(--ep-accent)">{coachInitials}</span>
+          <span className="text-xs font-semibold text-(--ep-accent)">{coachInitials}</span>
         </div>
         <div>
-          <p className="text-sm font-black text-(--ep-strong) flex items-center gap-1.5">
+          <p className="text-sm font-semibold text-(--ep-strong) flex items-center gap-1.5">
             {coachName}
             <RoleBadge label={coachBadge} />
             {coachIsAI && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wide px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/35">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/35">
                 <Bot size={9} />{" "}{t("Coach IA")}
               </span>
             )}

@@ -44,7 +44,7 @@ export default function OwnDietPlansSection({
         </div>
         <button
           onClick={() => setShowBuilder((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors flex-shrink-0 ml-3"
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-accent-hi) transition-colors flex-shrink-0 ml-3"
         >
           <Plus size={12} />
           {showBuilder ? t("Fermer") : t("Nouveau plan")}

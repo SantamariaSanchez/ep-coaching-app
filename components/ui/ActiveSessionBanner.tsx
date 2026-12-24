@@ -66,7 +66,7 @@ export default function ActiveSessionBanner() {
         position: "fixed",
         left: "50%",
         transform: "translateX(-50%)",
-        bottom: "calc(80px + env(safe-area-inset-bottom, 0px))",
+        bottom: "calc(84px + env(safe-area-inset-bottom, 0px))",
         zIndex: 90,
         display: "flex",
         alignItems: "center",
@@ -91,7 +91,7 @@ export default function ActiveSessionBanner() {
       >
         <Dumbbell size={12} />
       </div>
-      <span style={{ fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}>
+      <span style={{ fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>
         {t("Séance en cours ·")}{" "}{formatElapsed(elapsed)}
       </span>
       <ChevronRight size={14} style={{ opacity: 0.8, flexShrink: 0 }} />

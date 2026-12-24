@@ -180,7 +180,7 @@ export default function ShoppingList({
     <div className="space-y-3">
       {/* Période */}
       <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-2xl p-3">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-2 px-1">{t("Courses pour")}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2 px-1">{t("Courses pour")}</p>
         <div className="grid grid-cols-4 gap-1 bg-(--ep-s2) rounded-xl p-1" role="radiogroup" aria-label={t("Nombre de jours")}>
           {PERIODS.map((d) => (
             <button
@@ -188,7 +188,7 @@ export default function ShoppingList({
               role="radio"
               aria-checked={stored.days === d}
               onClick={() => update({ days: d })}
-              className={`min-h-[44px] rounded-lg text-xs font-bold ${stored.days === d ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/60"}`}
+              className={`min-h-[44px] rounded-lg text-xs font-semibold ${stored.days === d ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/60"}`}
             >
               {d === 1 ? t("1 jour") : `${d} ${t("jours")}`}
             </button>
@@ -199,7 +199,7 @@ export default function ShoppingList({
           {canDeduct && (
             <>
               {" "}
-              <button onClick={() => update({ deduct: !stored.deduct })} className="underline underline-offset-2 font-bold text-(--ep-ink)/70">
+              <button onClick={() => update({ deduct: !stored.deduct })} className="underline underline-offset-2 font-semibold text-(--ep-ink)/70">
                 {stored.deduct ? t("Stock déduit") : t("Stock non déduit")}
               </button>
             </>
@@ -217,7 +217,7 @@ export default function ShoppingList({
       ) : (
         <>
           <div className="flex gap-2">
-            <button onClick={share} className="flex-1 min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-bold inline-flex items-center justify-center gap-2">
+            <button onClick={share} className="flex-1 min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-semibold inline-flex items-center justify-center gap-2">
               {copied ? <Check size={16} /> : typeof navigator !== "undefined" && mounted && typeof navigator.share === "function" ? <Share2 size={16} /> : <Copy size={16} />}
               {copied ? t("Liste copiée") : t("Partager la liste")}
             </button>
@@ -230,7 +230,7 @@ export default function ShoppingList({
 
           {byRayon.map(([rayon, list]) => (
             <section key={rayon} className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-2xl overflow-hidden">
-              <p className="px-4 pt-3 pb-1 text-[11px] font-black uppercase tracking-widest text-(--ep-muted)">{rayon}</p>
+              <p className="px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{rayon}</p>
               <ul>
                 {list.map((r) => {
                   const done = checked.has(r.foodId);
@@ -249,7 +249,7 @@ export default function ShoppingList({
                           {r.have > 0 && <span className="block text-[11px] text-(--ep-muted)">{t("Tu en as")} {fmtGrams(r.have)}</span>}
                         </span>
                         <span className="text-right flex-shrink-0">
-                          <span className={`block text-sm font-black tabular-nums ${done ? "text-(--ep-muted)" : "text-(--ep-strong)"}`}>{fmtGrams(r.buy)}</span>
+                          <span className={`block text-sm font-semibold tabular-nums ${done ? "text-(--ep-muted)" : "text-(--ep-strong)"}`}>{fmtGrams(r.buy)}</span>
                           {eq && <span className="block text-[11px] text-(--ep-muted)">{eq}</span>}
                         </span>
                       </button>
@@ -261,7 +261,7 @@ export default function ShoppingList({
           ))}
 
           {checkedCount > 0 && (
-            <button onClick={stockChecked} disabled={pending} className="w-full min-h-[48px] rounded-xl border border-(--ep-accent)/60 text-sm font-bold text-(--ep-strong) inline-flex items-center justify-center gap-2 disabled:opacity-50">
+            <button onClick={stockChecked} disabled={pending} className="w-full min-h-[48px] rounded-xl border border-(--ep-accent)/60 text-sm font-semibold text-(--ep-strong) inline-flex items-center justify-center gap-2 disabled:opacity-50">
               <PackagePlus size={16} /> {t("Ranger les")} {checkedCount} {t("articles cochés dans mon stock")}
             </button>
           )}
@@ -270,7 +270,7 @@ export default function ShoppingList({
 
       {covered.length > 0 && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-2xl">
-          <button onClick={() => setShowHave((v) => !v)} aria-expanded={showHave} className="w-full flex items-center gap-2 px-4 min-h-[48px] text-sm font-bold text-(--ep-ink)/65">
+          <button onClick={() => setShowHave((v) => !v)} aria-expanded={showHave} className="w-full flex items-center gap-2 px-4 min-h-[48px] text-sm font-semibold text-(--ep-ink)/65">
             <span className="flex-1 text-left">{t("Déjà chez toi")} ({covered.length})</span>
             <ChevronDown size={16} className={`transition-transform ${showHave ? "rotate-180" : ""}`} />
           </button>

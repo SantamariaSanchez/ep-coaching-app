@@ -66,7 +66,7 @@ function AnnotatedClientVideo({
                 type="button"
                 onClick={() => seekTo(a.timestamp_seconds)}
                 disabled={!videoUrl}
-                className="flex-shrink-0 font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-(--ep-line)/20 text-(--ep-ink)/70 hover:bg-(--ep-line)/35 disabled:opacity-50 transition-colors"
+                className="flex-shrink-0 font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-(--ep-line)/20 text-(--ep-ink)/70 hover:bg-(--ep-line)/35 disabled:opacity-50 transition-colors"
               >
                 {formatTimestamp(a.timestamp_seconds)}
               </button>
@@ -99,7 +99,7 @@ function AnnotatedClientVideo({
             type="button"
             onClick={handleAdd}
             disabled={!noteInput.trim()}
-            className="flex-shrink-0 bg-(--ep-s2) border border-(--ep-line)/30 hover:border-(--ep-accent)/60 disabled:opacity-40 rounded-lg px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/60 transition-colors"
+            className="flex-shrink-0 bg-(--ep-s2) border border-(--ep-line)/30 hover:border-(--ep-accent)/60 disabled:opacity-40 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-ink)/60 transition-colors"
           >
             {tr("+ note")}
           </button>
@@ -255,7 +255,7 @@ function ReplyForm({
       <button
         type="submit"
         disabled={isPending || uploading}
-        className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
+        className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
       >
         {isPending ? tr("Envoi…") : tr("Envoyer le retour")}
       </button>
@@ -280,7 +280,7 @@ export default function ClientCorrectionsReplySection({
 
   return (
     <div className="mt-6 pt-6 border-t border-(--ep-line)/15">
-      <p className="text-xs font-bold uppercase tracking-widest text-(--ep-muted) mb-3">
+      <p className="text-xs font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
         {tr("Corrections & questions")}{" "}{pending.length > 0 && <span className="text-amber-400">({pending.length}{" "}{tr("en attente)")}</span>}
       </p>
       <div className="space-y-3">
@@ -292,24 +292,24 @@ export default function ClientCorrectionsReplySection({
             }`}
           >
             <div className="flex items-start justify-between gap-3">
-              <p className="text-sm font-bold text-(--ep-strong)">{c.exercise_name}</p>
+              <p className="text-sm font-semibold text-(--ep-strong)">{c.exercise_name}</p>
               {c.status === "answered" ? (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-green-500/15 text-green-400 border border-green-500/25 flex-shrink-0">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-green-500/15 text-green-400 border border-green-500/25 flex-shrink-0">
                   <CheckCircle2 size={10} />{" "}{tr("Traité")}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 flex-shrink-0">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 flex-shrink-0">
                   <Clock size={10} />{" "}{tr("En attente")}
                 </span>
               )}
             </div>
             <p className="text-xs text-(--ep-muted)">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{tr("Objectif :")}{" "}</span>
+              <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{tr("Objectif :")}{" "}</span>
               {c.objective}
             </p>
             {c.client_question && (
               <p className="text-xs text-(--ep-muted)">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{tr("Question :")}{" "}</span>
+                <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{tr("Question :")}{" "}</span>
                 {c.client_question}
               </p>
             )}

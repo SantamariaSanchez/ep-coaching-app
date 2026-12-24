@@ -33,7 +33,7 @@ export default function SalesCallTabs({ calls }: { calls: SalesCall[] }) {
             style={{
               display: "flex", alignItems: "center", gap: 5,
               padding: "6px 12px", borderRadius: 999,
-              fontSize: 11, fontWeight: 700,
+              fontSize: 11, fontWeight: 600,
               border: tab === id ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
               background: tab === id ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-shade-rgb),0.25)",
               color: tab === id ? "var(--ep-ink)" : "var(--ep-muted)",

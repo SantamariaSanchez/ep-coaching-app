@@ -26,7 +26,7 @@ export default function ConnectionsCard({
 
   return (
     <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-4">{t("Connexions")}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">{t("Connexions")}</p>
 
       <Link
         href={ouraHref}
@@ -38,11 +38,11 @@ export default function ConnectionsCard({
         </div>
         <div className="flex items-center gap-2">
           {ouraConnected ? (
-            <span className="flex items-center gap-1 text-[11px] font-bold text-green-400">
+            <span className="flex items-center gap-1 text-[11px] font-semibold text-green-400">
               <CheckCircle2 size={12} />{" "}{t("Connectée")}
             </span>
           ) : (
-            <span className="text-[11px] font-bold text-(--ep-muted)">{t("Non connectée")}</span>
+            <span className="text-[11px] font-semibold text-(--ep-muted)">{t("Non connectée")}</span>
           )}
           <ChevronRight size={13} className="text-(--ep-muted)" />
         </div>

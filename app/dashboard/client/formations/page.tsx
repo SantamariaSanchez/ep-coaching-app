@@ -115,10 +115,10 @@ export default async function FormationsPage() {
             <Play size={16} style={{ color: "var(--ep-accent)" }} strokeWidth={2} fill="var(--ep-accent)" />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", margin: "0 0 3px" }}>
+            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", margin: "0 0 3px" }}>
               {t("Reprendre")}{" "}{resumeLesson.formationEmoji} {resumeLesson.formationTitle}
             </p>
-            <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ep-ink)", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-ink)", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {resumeLesson.lessonTitle}
             </p>
           </div>
@@ -139,7 +139,7 @@ export default async function FormationsPage() {
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
             <Crown size={14} style={{ color: "var(--ep-accent)" }} />
-            <p style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)", margin: 0 }}>
+            <p style={{ fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>
               {totalLessons > 0
                 ? `${totalLessons} vidéo${totalLessons !== 1 ? "s" : ""} t'attend${totalLessons !== 1 ? "ent" : ""}`
                 : t("L'Académie EP arrive bientôt")}
@@ -159,7 +159,7 @@ export default async function FormationsPage() {
         <div className="ep-card animate-fade-up stagger-2" style={{ padding: "16px 20px", marginBottom: 24 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
             <span className="ep-label">{t("Progression globale")}</span>
-            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-ink)" }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-ink)" }}>
               {totalCompleted} / {totalLessons}
             </span>
           </div>
@@ -179,7 +179,7 @@ export default async function FormationsPage() {
       {formations.length === 0 ? (
         <div className="ep-card" style={{ padding: "48px 24px", textAlign: "center" }}>
           <BookOpen size={36} style={{ color: "rgba(var(--ep-accent-rgb),0.25)", margin: "0 auto 16px" }} strokeWidth={1.3} />
-          <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ep-muted)", margin: "0 0 6px" }}>
+          <p style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-muted)", margin: "0 0 6px" }}>
             {t("Formations à venir")}
           </p>
           <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
@@ -242,11 +242,11 @@ export default async function FormationsPage() {
                     {/* Info */}
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 2 }}>
-                        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: `${col.from}`, margin: 0 }}>
+                        <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: `${col.from}`, margin: 0 }}>
                           {formation.owner_id ? t("Par ton coach") : `Formation ${i + 1}`}
                         </p>
                         {formation.owner_id && !accessById.get(formation.id) && (
-                          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-ink)", background: "rgba(var(--ep-accent-rgb),0.18)", border: "1px solid rgba(var(--ep-accent-rgb),0.4)", borderRadius: 99, padding: "1px 7px" }}>
+                          <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-ink)", background: "rgba(var(--ep-accent-rgb),0.18)", border: "1px solid rgba(var(--ep-accent-rgb),0.4)", borderRadius: 99, padding: "1px 7px" }}>
                             {formation.price_eur ? `${formation.price_eur} €` : t("Accès sur demande")}
                           </span>
                         )}
@@ -257,7 +257,7 @@ export default async function FormationsPage() {
                           <Crown size={10} style={{ color: "var(--ep-accent)" }} />
                         )}
                       </div>
-                      <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.03em", color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.2 }}>
+                      <h3 style={{ fontSize: 16, fontWeight: 600, letterSpacing: "-0.03em", color: "var(--ep-ink)", margin: "0 0 4px", lineHeight: 1.2 }}>
                         {formation.title}
                       </h3>
                       {formation.subtitle && (
@@ -298,7 +298,7 @@ export default async function FormationsPage() {
                         <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", letterSpacing: "0.08em" }}>
                           {t("PROGRESSION")}
                         </span>
-                        <span style={{ fontSize: 11, fontWeight: 700, color: pct >= 100 ? "var(--ep-ok)" : "var(--ep-muted)" }}>
+                        <span style={{ fontSize: 11, fontWeight: 600, color: pct >= 100 ? "var(--ep-ok)" : "var(--ep-muted)" }}>
                           {completedCount}/{published}
                         </span>
                       </div>

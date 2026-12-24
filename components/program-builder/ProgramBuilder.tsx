@@ -677,7 +677,7 @@ export default function ProgramBuilder({
             {templateForm ? (
               <div className="flex flex-wrap items-center gap-2 rounded-lg border border-(--ep-line)/30 bg-(--ep-s5) p-2.5">
                 {templateForm.done ? (
-                  <p className="inline-flex items-center gap-1.5 text-[12px] font-bold text-green-400">
+                  <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-green-400">
                     <Check size={13} /> {tr("Modèle enregistré")}
                   </p>
                 ) : (
@@ -691,7 +691,7 @@ export default function ProgramBuilder({
                       aria-label={tr("Nom du modèle")}
                       className="flex-1 min-w-[180px] bg-(--ep-shade)/30 border border-(--ep-line)/30 rounded-md px-2.5 py-1.5 text-[12.5px] text-(--ep-strong) outline-none focus:border-(--ep-accent)/50"
                     />
-                    <button type="button" onClick={saveTemplate} disabled={templateForm.busy} className="rounded-md bg-(--ep-accent)/20 border border-(--ep-accent)/40 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-strong) disabled:opacity-50">
+                    <button type="button" onClick={saveTemplate} disabled={templateForm.busy} className="rounded-md bg-(--ep-accent)/20 border border-(--ep-accent)/40 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-strong) disabled:opacity-50">
                       {templateForm.busy ? "…" : tr("Enregistrer")}
                     </button>
                     <button type="button" onClick={() => setTemplateForm(null)} aria-label={tr("Annuler")} className="p-1.5 text-(--ep-muted) hover:text-(--ep-strong)">
@@ -795,13 +795,13 @@ function RowDetailsDialog({ row, onChange, onClose }: { row: SheetRow; onChange:
       <div className="ep-modal-overlay absolute inset-0 bg-(--ep-shade)/70" onClick={onClose} />
       <div className="ep-modal-panel relative w-full sm:max-w-md max-h-[88vh] overflow-y-auto bg-(--ep-s2) border border-(--ep-line)/40 rounded-t-2xl sm:rounded-2xl p-4">
         <div className="flex items-start justify-between gap-3 mb-3">
-          <p className="text-[14px] font-black text-(--ep-strong)">{row.name || tr("Exercice")}</p>
+          <p className="text-[14px] font-semibold text-(--ep-strong)">{row.name || tr("Exercice")}</p>
           <button type="button" onClick={onClose} aria-label={tr("Fermer")} className="text-(--ep-muted) hover:text-(--ep-strong)">
             <X size={18} />
           </button>
         </div>
         <div className="grid grid-cols-2 gap-2.5">
-          <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {tr("Muscle")}
             <Select value={row.muscle_group} onChange={(e) => onChange({ muscle_group: e.target.value, muscle_subgroup: "" })} className={`${field} mt-1`}>
               <option value="">—</option>
@@ -810,7 +810,7 @@ function RowDetailsDialog({ row, onChange, onClose }: { row: SheetRow; onChange:
               ))}
             </Select>
           </label>
-          <label className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+          <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {tr("Partie")}
             <Select value={row.muscle_subgroup} onChange={(e) => onChange({ muscle_subgroup: e.target.value })} disabled={subgroups.length === 0} className={`${field} mt-1 disabled:opacity-40`}>
               <option value="">—</option>
@@ -832,7 +832,7 @@ function RowDetailsDialog({ row, onChange, onClose }: { row: SheetRow; onChange:
             </button>
           ))}
         </div>
-        <p className="mt-4 mb-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{tr("Zone de tension visée")}</p>
+        <p className="mt-4 mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{tr("Zone de tension visée")}</p>
         <div className="flex flex-wrap gap-1.5">
           {TENSION_FOCUS_OPTIONS.map((t) => (
             <button
@@ -854,13 +854,13 @@ function RowDetailsDialog({ row, onChange, onClose }: { row: SheetRow; onChange:
               ["discomfort_notes", tr("Si gêne ou douleur")],
             ] as const
           ).map(([k, label]) => (
-            <label key={k} className="block text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
+            <label key={k} className="block text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
               {label}
               <input value={row[k]} onChange={(e) => onChange({ [k]: e.target.value } as Partial<SheetRow>)} className={`${field} mt-1 normal-case tracking-normal font-normal`} />
             </label>
           ))}
         </div>
-        <button type="button" onClick={onClose} className="mt-4 w-full rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) py-2.5 text-[12px] font-black uppercase tracking-widest text-(--ep-on-accent)">
+        <button type="button" onClick={onClose} className="mt-4 w-full rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) py-2.5 text-[12px] font-semibold uppercase tracking-widest text-(--ep-on-accent)">
           {tr("OK")}
         </button>
       </div>

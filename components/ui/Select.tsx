@@ -156,7 +156,7 @@ export default function Select({ value, defaultValue, onChange, children, name, 
               style={{ maxHeight: "min(72dvh, 560px)", border: "1px solid rgba(var(--ep-ink-rgb),0.1)", paddingBottom: "env(safe-area-inset-bottom,0px)" }}
             >
               <div className="flex items-center gap-2 pl-5 pr-2 pt-2 pb-1 flex-shrink-0">
-                <p className="flex-1 min-w-0 m-0 text-[15px] font-extrabold text-(--ep-ink) truncate">{heading}</p>
+                <p className="flex-1 min-w-0 m-0 text-[15px] font-semibold text-(--ep-ink) truncate">{heading}</p>
                 <button type="button" onClick={close} aria-label={t("Fermer")} className="w-11 h-11 inline-flex items-center justify-center text-(--ep-muted)">
                   <X size={18} />
                 </button>
@@ -179,7 +179,7 @@ export default function Select({ value, defaultValue, onChange, children, name, 
                   const on = o.value === current?.value;
                   return (
                     <Fragment key={`${o.value}-${i}`}>
-                      {o.group && o.group !== shown[i - 1]?.group && <p className="m-0 px-3 pt-3 pb-1 text-[12px] font-bold text-(--ep-muted)">{o.group}</p>}
+                      {o.group && o.group !== shown[i - 1]?.group && <p className="m-0 px-3 pt-3 pb-1 text-[12px] font-semibold text-(--ep-muted)">{o.group}</p>}
                       <button
                         type="button"
                         role="option"

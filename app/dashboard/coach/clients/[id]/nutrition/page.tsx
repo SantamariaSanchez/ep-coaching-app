@@ -91,7 +91,7 @@ export default async function CoachClientNutritionPage({
         <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
           {t("Nutrition")}
         </p>
-        <h1 className="text-3xl font-black uppercase tracking-tight flex items-center gap-3">
+        <h1 className="text-3xl font-semibold uppercase tracking-tight flex items-center gap-3">
           {client.full_name}
           {client.competition_category && <SeasonModeBadge mode={client.season_mode} />}
         </h1>

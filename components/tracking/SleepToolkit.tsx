@@ -218,7 +218,7 @@ function Sounds() {
                 <Icon size={17} style={{ color: on ? "#a5b4fc" : "rgba(var(--ep-ink-rgb),0.6)" }} />
                 {on ? <Pause size={14} className="text-(--ep-info)" /> : <Play size={14} className="text-(--ep-muted)" />}
               </span>
-              <span className="block mt-2 text-[13px] font-bold text-(--ep-strong)">{t(label)}</span>
+              <span className="block mt-2 text-[13px] font-semibold text-(--ep-strong)">{t(label)}</span>
               <span className="block text-[11px] text-(--ep-muted) leading-snug">{t(sub)}</span>
             </button>
           );
@@ -244,7 +244,7 @@ function Sounds() {
             key={String(m)}
             type="button"
             onClick={() => chooseTimer(m)}
-            className="px-2.5 py-1 rounded-full text-[11px] font-bold border"
+            className="px-2.5 py-1 rounded-full text-[11px] font-semibold border"
             style={{ borderColor: minutes === m ? "rgba(129,140,248,0.6)" : "rgba(var(--ep-ink-rgb),0.12)", color: minutes === m ? "#c7d2fe" : "var(--ep-muted)", background: minutes === m ? "rgba(129,140,248,0.12)" : "transparent" }}
           >
             {m ? `${m} min` : t("Toute la nuit")}
@@ -321,7 +321,7 @@ function Breathing() {
             key={p.key}
             type="button"
             onClick={() => { setPattern(p); setRunning(false); setStep(0); }}
-            className="px-3 py-1.5 rounded-full text-[11.5px] font-bold border"
+            className="px-3 py-1.5 rounded-full text-[11.5px] font-semibold border"
             style={{ borderColor: pattern.key === p.key ? "rgba(94,234,212,0.6)" : "rgba(var(--ep-ink-rgb),0.12)", color: pattern.key === p.key ? "#99f6e4" : "var(--ep-muted)", background: pattern.key === p.key ? "rgba(94,234,212,0.1)" : "transparent" }}
           >
             {t(p.label)}
@@ -341,15 +341,15 @@ function Breathing() {
             }}
           />
           <div style={{ position: "relative", textAlign: "center" }}>
-            <p className="text-[15px] font-bold text-(--ep-strong)">{running ? t(phase.label) : t("Prêt ?")}</p>
-            {running && <p className="text-3xl font-black text-(--ep-strong) tabular-nums">{count}</p>}
+            <p className="text-[15px] font-semibold text-(--ep-strong)">{running ? t(phase.label) : t("Prêt ?")}</p>
+            {running && <p className="text-3xl font-semibold text-(--ep-strong) tabular-nums">{count}</p>}
           </div>
         </div>
         {running && <p className="text-[11px] text-(--ep-muted) mt-2">{t("Cycle {c} sur {n}", { c: Math.min(cycle, pattern.cycles), n: pattern.cycles })}</p>}
         <button
           type="button"
           onClick={() => { setStep(0); setCount(pattern.phases[0].sec); setRunning((r) => !r); }}
-          className="mt-3 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[12px] font-black uppercase tracking-widest"
+          className="mt-3 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[12px] font-semibold uppercase tracking-widest"
           style={{ background: running ? "rgba(var(--ep-ink-rgb),0.08)" : "linear-gradient(135deg, #14b8a6, #0f766e)", color: "var(--ep-strong)" }}
         >
           {running ? <><Pause size={13} /> {t("Arrêter")}</> : <><Play size={13} /> {t("Commencer")}</>}
@@ -431,7 +431,7 @@ function Meditation() {
             key={m.key}
             type="button"
             onClick={() => { setMed(m); setRunning(false); setIdx(0); window.speechSynthesis?.cancel(); }}
-            className="px-3 py-1.5 rounded-full text-[11.5px] font-bold border"
+            className="px-3 py-1.5 rounded-full text-[11.5px] font-semibold border"
             style={{ borderColor: med.key === m.key ? "rgba(196,181,253,0.6)" : "rgba(var(--ep-ink-rgb),0.12)", color: med.key === m.key ? "#ddd6fe" : "var(--ep-muted)", background: med.key === m.key ? "rgba(var(--ep-violet-rgb),0.12)" : "transparent" }}
           >
             {t(m.label)}
@@ -452,7 +452,7 @@ function Meditation() {
         <button
           type="button"
           onClick={() => { setIdx(0); setRunning((r) => !r); if (running) window.speechSynthesis?.cancel(); }}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[12px] font-black uppercase tracking-widest text-(--ep-strong)"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[12px] font-semibold uppercase tracking-widest text-(--ep-strong)"
           style={{ background: running ? "rgba(var(--ep-ink-rgb),0.08)" : "linear-gradient(135deg, #8b5cf6, #5b21b6)" }}
         >
           {running ? <><Pause size={13} /> {t("Arrêter")}</> : <><Play size={13} /> {t("Commencer")}</>}
@@ -471,15 +471,15 @@ export default function SleepToolkit() {
   const [tab, setTab] = useState<"sons" | "respiration" | "meditation">("sons");
   return (
     <section className="rounded-2xl p-4" style={{ background: "linear-gradient(165deg, #0d0a1f 0%, var(--ep-s5) 70%)", border: "1px solid rgba(129,140,248,0.2)" }}>
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-info)/80 mb-1">{t("Ce soir")}</p>
-      <p style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontWeight: 700, fontSize: 18, color: "var(--ep-ink)", margin: "0 0 12px" }}>{t("Pour t'endormir plus vite.")}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-info)/80 mb-1">{t("Ce soir")}</p>
+      <p style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontWeight: 600, fontSize: 18, color: "var(--ep-ink)", margin: "0 0 12px" }}>{t("Pour t'endormir plus vite.")}</p>
       <div className="grid grid-cols-3 gap-1 p-1 rounded-xl mb-4" style={{ background: "rgba(var(--ep-ink-rgb),0.05)" }}>
         {([["sons", "Sons"], ["respiration", "Respiration"], ["meditation", "Méditation"]] as const).map(([k, label]) => (
           <button
             key={k}
             type="button"
             onClick={() => setTab(k)}
-            className="py-2 rounded-lg text-[12px] font-bold transition-colors"
+            className="py-2 rounded-lg text-[12px] font-semibold transition-colors"
             style={{ background: tab === k ? "rgba(var(--ep-ink-rgb),0.1)" : "transparent", color: tab === k ? "var(--ep-strong)" : "var(--ep-muted)" }}
           >
             {t(label)}
