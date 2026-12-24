@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import BackButton from "@/components/ui/BackButton";
+import SatinPage from "@/components/public/SatinPage";
 import { getCoachDirectory } from "@/lib/coach-directory";
 import CoachDirectoryExplorer from "@/components/coachs/CoachDirectoryExplorer";
 import { SANTAMARIA_SOCIALS } from "@/lib/brand-links";
@@ -65,33 +65,15 @@ export default async function CoachsDirectoryPage() {
     : null;
 
   return (
-    <div className="page-transition" style={{ padding: "32px 20px 100px", maxWidth: 680, margin: "0 auto" }}>
+    <SatinPage
+      back
+      title={isDirectory ? "Trouve ton coach" : "Ton coach"}
+      line={isDirectory ? "Chacun a ses points forts, choisis selon ce qui compte pour toi." : "Celui qui lit tes bilans et qui te répond."}
+    >
       {personStructuredData && (
-        <script
-          type="application/ld+json"
-           
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personStructuredData).replace(/</g, "\\u003c") }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personStructuredData).replace(/</g, "\\u003c") }} />
       )}
-      <div style={{ marginBottom: 24 }}>
-        <BackButton fallbackHref="/" label="Retour" siteLabel="Retour au site" icon="arrow" />
-        <h1 className="ep-page-title">
-          {isDirectory ? "Trouve ton coach" : "Ton coach"}
-        </h1>
-        <p className="mt-2 text-sm text-(--ep-muted)">
-          {isDirectory
-            ? "Chaque coach a ses propres points forts. Filtre par ce qui compte pour toi (objectif, contrainte particulière) pour trouver le bon interlocuteur."
-            : "Voilà qui t'accompagne, et sur quoi. Pas de plan recopié sur quelqu'un d'autre : ton suivi se construit sur ta situation, et tu comprends chaque choix qu'on fait."}
-        </p>
-      </div>
-
-      {coaches.length === 0 ? (
-        <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-16 text-center">
-          <p className="text-sm text-(--ep-muted)">Aucun coach disponible pour l&apos;instant.</p>
-        </div>
-      ) : (
-        <CoachDirectoryExplorer coaches={coaches} />
-      )}
-    </div>
+      {coaches.length === 0 ? <p className="gd-note">Aucun coach disponible pour l&apos;instant.</p> : <CoachDirectoryExplorer coaches={coaches} />}
+    </SatinPage>
   );
 }

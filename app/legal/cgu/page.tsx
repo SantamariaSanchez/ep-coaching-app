@@ -307,7 +307,6 @@ const sections: LegalSection[] = [
 export default function CGUPage() {
   return (
     <LegalPage
-      eyebrow="Conditions d'utilisation"
       title="Conditions Générales d'Utilisation"
       lastUpdated={LEGAL_LAST_UPDATED}
       intro={

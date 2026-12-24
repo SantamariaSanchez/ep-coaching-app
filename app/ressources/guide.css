@@ -6,6 +6,8 @@ html[data-theme] .gd-top::before { content: ""; position: absolute; inset: 0; z-
 html:not([data-theme]) .gd-top { background: linear-gradient(120deg, #3a0c20, #7e1f45 60%, #3a0c20); color: #ffeef2; }
 .gd-in { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 14px) 20px 58px; }
 .gd-logo { display: inline-flex; min-height: 44px; align-items: center; filter: drop-shadow(0 1px 1px rgba(110, 16, 52, 0.42)); }
+.gd-row { display: flex; align-items: center; }
+.gd-back { width: 44px; height: 44px; display: grid; place-items: center; margin-left: -13px; border: 0; background: none; color: inherit; cursor: pointer; }
 .gd h1 { margin: 20px 0 0; font-size: clamp(31px, 8.6vw, 46px); font-weight: 520; line-height: 1.05; letter-spacing: -0.042em; text-wrap: balance; }
 .gd h1[data-long] { font-size: clamp(27px, 7.4vw, 40px); }
 .gd h1 span { display: block; margin-top: 12px; font-size: 17px; font-weight: 440; line-height: 1.4; letter-spacing: -0.012em; opacity: 0.82; text-wrap: pretty; }
@@ -89,6 +91,40 @@ html:not([data-theme]) .gd-top { background: linear-gradient(120deg, #3a0c20, #7
 .gd-prep textarea::placeholder { color: rgba(var(--ep-ink-rgb), 0.36); }
 .gd-prep .gd-asks { margin: 0 -20px; }
 .gd-skip { min-height: 56px; border: 0; border-radius: 99px; background: rgba(var(--ep-ink-rgb), 0.06); font: inherit; font-size: 17px; font-weight: 500; color: var(--ep-ink); cursor: pointer; }
+
+/* Diagnostic, calculateurs, coachs, réussites, assistance, pages légales. */
+.gd-prev { justify-self: start; display: inline-flex; align-items: center; gap: 2px; min-height: 48px; margin: 4px 0 0 -4px; padding: 0 12px 0 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--ep-muted); cursor: pointer; }
+.gd .ep-btn-primary.gd-go { display: flex; align-items: center; justify-content: center; margin-top: 24px; text-decoration: none; }
+.gd-tool { display: grid; gap: 22px; margin-top: 24px; }
+.gd-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.gd-tool .ep-input { min-height: 54px; font-size: 17px; }
+.gd-three .ep-unit .ep-input { padding: 0 36px 0 14px; }
+.gd-three .ep-unit i { right: 12px; }
+.gd-sum { padding: 4px 4px 0; }
+.gd-sum > strong { display: block; font-size: 52px; font-weight: 480; line-height: 1; letter-spacing: -0.05em; color: var(--ep-strong); font-variant-numeric: tabular-nums; }
+.gd-sum > strong small { display: block; margin-top: 8px; font-size: 17px; font-weight: 440; line-height: 1.35; letter-spacing: -0.01em; color: var(--ep-muted); }
+.gd-sum > .gd-note { margin: 18px 0 0; padding: 0; }
+.gd-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; margin: 20px 0 0; }
+.gd-nums div { padding-left: 14px; border-left: 1px solid rgba(var(--ep-ink-rgb), 0.12); }
+.gd-nums dd { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.03em; color: var(--ep-strong); font-variant-numeric: tabular-nums; }
+.gd-nums dt { margin: 0; font-size: 15px; color: var(--ep-muted); }
+.gd-who { display: grid; gap: 14px; padding: 0 4px; }
+.gd-who + .gd-who { margin-top: 44px; }
+.gd-who img, .gd-who > i { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+.gd-who > i { display: grid; place-items: center; font-style: normal; font-size: 30px; font-weight: 500; background: rgba(var(--ep-accent-rgb), 0.14); color: var(--ep-strong); }
+.gd-who h2 { margin: 0; }
+.gd-who p { margin: 0; font-size: 17px; line-height: 1.55; color: rgba(var(--ep-ink-rgb), 0.82); text-wrap: pretty; }
+.gd-who .gd-note { padding: 0; }
+.gd-win { padding: 24px 4px; }
+.gd-win + .gd-win { border-top: 1px solid rgba(var(--ep-ink-rgb), 0.08); }
+.gd-win p { margin: 0; font-size: 18px; line-height: 1.5; color: var(--ep-strong); text-wrap: pretty; }
+.gd-win small { display: block; margin-top: 10px; font-size: 15px; color: var(--ep-muted); }
+.gd-win img { display: block; width: 100%; margin-top: 16px; border-radius: 22px; }
+.gd-text[data-legal] p, .gd-text[data-legal] li { font-size: 16px; }
+.gd-text[data-legal] h2 { font-size: 20px; scroll-margin-top: 24px; }
+.gd-text[data-legal] strong { font-weight: 560; color: var(--ep-strong); }
+.gd-text[data-legal] .gd-asks { margin-top: 18px; border-block: 1px solid rgba(var(--ep-ink-rgb), 0.08); }
+.gd-text[data-legal] .gd-asks a { display: flex; align-items: center; min-height: 44px; padding: 0 20px; font-size: 16px; color: var(--ep-ink); text-decoration: none; }
 
 @media (min-width: 760px) {
   .gd-in { padding: 34px 20px 78px; }

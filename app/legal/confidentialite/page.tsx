@@ -289,7 +289,6 @@ const sections: LegalSection[] = [
 export default function PrivacyPolicyPage() {
   return (
     <LegalPage
-      eyebrow="Données personnelles"
       title="Politique de confidentialité"
       lastUpdated="23 décembre 2026"
       intro={

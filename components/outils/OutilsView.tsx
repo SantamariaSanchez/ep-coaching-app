@@ -1,304 +1,159 @@
 "use client";
 
-import Select from "@/components/ui/Select";
-import { useT } from "@/components/i18n/I18nProvider";
-import { proteinGPerKgFor, fatGPerKgFor } from "@/lib/coaching-knowledge";
-import { EATING_STOP_MESSAGE, EATING_STOP_TITLE } from "@/lib/eating-safety";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Calculator, Dumbbell, ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
+import SatinPage from "@/components/public/SatinPage";
+import Select from "@/components/ui/Select";
+import { useT } from "@/components/i18n/I18nProvider";
+import { NUTRITION_RULES, proteinGPerKgFor, fatGPerKgFor } from "@/lib/coaching-knowledge";
+import { EATING_STOP_MESSAGE, EATING_STOP_TITLE } from "@/lib/eating-safety";
 
-// Ni le calculateur calories ni le 1RM n'invitaient à aller plus loin après
-// le résultat (2026-09-17, même constat que pour /ressources, voir
-// MASTERCLASS.md) — alors que c'est justement le moment où l'intention est
-// la plus claire (quelqu'un qui vient de calculer ses macros ou sa charge
-// max a une vraie question nutrition/entraînement en tête). Un seul guide
-// vraiment pertinent par calculateur plutôt qu'une liste générique.
-function ToolCta({ guideSlug, guideTitle }: { guideSlug: string; guideTitle: string }) {
-  const t = useT();
-  return (
-    <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 8 }}>
-      <Link
-        href={`/ressources/${guideSlug}`}
-        className="ep-card"
-        style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", textDecoration: "none" }}
-      >
-        <BookOpen size={16} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={1.8} />
-        <p style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)", flex: 1 }}>{guideTitle}</p>
-        <ArrowRight size={14} style={{ color: "var(--ep-muted)", flexShrink: 0 }} />
-      </Link>
-      <Link
-        href="/auth/client"
-        className="ep-btn-primary"
-        style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, height: 42, fontSize: 12.5 }}
-      >
-        {t("Suivre ça automatiquement dans l'appli")}{" "}<ArrowRight size={14} />
-      </Link>
-    </div>
-  );
-}
-
-const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
-const labelCls = "text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5 block";
-
-const ACTIVITY_MULTIPLIERS = [
-  { key: "sedentaire", label: "Sédentaire (peu ou pas de sport)", value: 1.2 },
-  { key: "leger", label: "Légèrement actif (1 à 3 séances/semaine)", value: 1.375 },
-  { key: "modere", label: "Modérément actif (3 à 5 séances/semaine)", value: 1.55 },
-  { key: "actif", label: "Très actif (6 à 7 séances/semaine)", value: 1.725 },
-  { key: "extreme", label: "Extrêmement actif (sport intense quotidien)", value: 1.9 },
+// Calculateurs publics, sans compte. Volontairement simples (un multiplicateur
+// d'activité au lieu du détail pas, séances et travail demandé dans l'appli) :
+// une estimation rapide, pas un plan. Un seul guide utile sous chaque résultat.
+const ACTIVITY = [
+  { key: "sedentaire", label: "Je bouge peu", value: 1.2 },
+  { key: "leger", label: "1 à 3 séances par semaine", value: 1.375 },
+  { key: "modere", label: "3 à 5 séances par semaine", value: 1.55 },
+  { key: "actif", label: "6 à 7 séances par semaine", value: 1.725 },
+  { key: "extreme", label: "Du sport intense tous les jours", value: 1.9 },
 ];
 
-type Tab = "calories" | "1rm";
+const pct = (n: number) => Math.round(n * 100);
 
-// Outils publics, sans compte (item 18) : les formules de calcul (TDEE,
-// macros) existent déjà côté coaching interne (NutritionForm.tsx), mais
-// jamais exposées à quelqu'un qui n'est pas encore membre. Ici volontairement
-// simplifié (multiplicateur d'activité standard plutôt que le détail
-// entraînement/pas/activité pro utilisé une fois vraiment coaché) : un
-// visiteur anonyme n'a pas ce niveau de détail à portée de main, et l'objectif
-// est une estimation rapide, pas un plan complet.
-//
-// Extrait de app/outils/page.tsx le 2026-08-16 (MASTERCLASS, audit
-// métadonnées SEO) : un composant client ne peut jamais exporter
-// `metadata`, ce qui privait cette page (pourtant un bon candidat SEO,
-// "calculateur TDEE gratuit" etc.) de tout titre/description dédié. La
-// partie interactive reste ici, app/outils/page.tsx redevient un composant
-// serveur fin qui porte les métadonnées.
 export default function OutilsView() {
   const t = useT();
-  const [tab, setTab] = useState<Tab>("calories");
-
+  const [tab, setTab] = useState<"calories" | "1rm">("calories");
   return (
-    <div className="page-transition" style={{ padding: "32px 20px 100px", maxWidth: 520, margin: "0 auto" }}>
-      <div style={{ marginBottom: 24 }}>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors mb-4"
-        >
-          <ArrowLeft size={11} />{" "}{t("Accueil")}
-        </Link>
-        <h1 className="ep-page-title">{t("Outils gratuits")}</h1>
-        <p className="mt-2 text-sm text-(--ep-muted)">
-          {t("2 calculateurs, sans compte.")}
-        </p>
+    <SatinPage back title={t("Tes calories et ta charge max")} line={t("Le calcul est tout de suite sous tes yeux, sans compte.")}>
+      <div className="ep-seg" role="tablist" aria-label={t("Calculateur")}>
+        <button type="button" role="tab" aria-selected={tab === "calories"} onClick={() => setTab("calories")}>{t("Mes calories")}</button>
+        <button type="button" role="tab" aria-selected={tab === "1rm"} onClick={() => setTab("1rm")}>{t("Ma charge max")}</button>
       </div>
-
-      <div className="flex gap-1 mb-6 border-b border-(--ep-line)/20 overflow-x-auto">
-        <button
-          onClick={() => setTab("calories")}
-          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
-            tab === "calories" ? "text-(--ep-accent) border-b-2 border-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-ink)/70"
-          }`}
-        >
-          <Calculator size={13} />{" "}{t("Calories & macros")}
-        </button>
-        <button
-          onClick={() => setTab("1rm")}
-          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
-            tab === "1rm" ? "text-(--ep-accent) border-b-2 border-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-ink)/70"
-          }`}
-        >
-          <Dumbbell size={13} />{" "}{t("Charge maximale (1RM)")}
-        </button>
-      </div>
-
-      {tab === "calories" ? <CaloriesCalculator /> : <OneRepMaxCalculator />}
-    </div>
+      {tab === "calories" ? <Calories /> : <OneRepMax />}
+    </SatinPage>
   );
 }
 
-function CaloriesCalculator() {
+function Num({ label, unit, value, onChange, placeholder }: { label: string; unit: string; value: string; onChange: (v: string) => void; placeholder: string }) {
+  return (
+    <label className="ep-field">
+      <span>{label}</span>
+      <span className="ep-unit">
+        <input className="ep-input" type="text" inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value.replace(/[^0-9.,]/g, ""))} placeholder={placeholder} />
+        <i>{unit}</i>
+      </span>
+    </label>
+  );
+}
+
+const read = (v: string) => parseFloat(v.replace(",", "."));
+
+function Next({ slug, title }: { slug: string; title: string }) {
+  const t = useT();
+  return (
+    <>
+      <Link href="/auth/client" className="ep-btn-primary gd-go">{t("Suivre ça dans l'appli")}</Link>
+      <div className="gd-more"><Link href={`/ressources/${slug}`}>{title}</Link></div>
+    </>
+  );
+}
+
+function Calories() {
   const t = useT();
   const [gender, setGender] = useState<"Homme" | "Femme">("Femme");
   const [weight, setWeight] = useState("");
   const [height, setHeight] = useState("");
   const [age, setAge] = useState("");
-  const [activity, setActivity] = useState(ACTIVITY_MULTIPLIERS[2].key);
-  // Case de sécurité (lib/eating-safety.ts) : aucun chiffre si la personne
-  // signale un trouble du comportement alimentaire, orientation à la place.
-  const [eatingFlag, setEatingFlag] = useState(false);
+  const [activity, setActivity] = useState(ACTIVITY[1].key);
+  // Aucun chiffre si la personne signale un trouble alimentaire (lib/eating-safety.ts).
+  const [flag, setFlag] = useState(false);
 
   const result = useMemo(() => {
-    const w = parseFloat(weight);
-    const h = parseFloat(height);
-    const a = parseFloat(age);
-    if (eatingFlag) return null;
-    if (!w || !h || !a || w <= 0 || h <= 0 || a <= 0) return null;
+    const w = read(weight), h = read(height), a = read(age);
+    if (flag || !(w > 0) || !(h > 0) || !(a > 0)) return null;
+    const bmr = 10 * w + 6.25 * h - 5 * a + (gender === "Homme" ? 5 : -161);
+    const tdee = bmr * (ACTIVITY.find((m) => m.key === activity)?.value ?? 1.375);
+    const p = proteinGPerKgFor("maintenance") * w;
+    const f = fatGPerKgFor("maintenance") * w;
+    return { tdee: Math.round(tdee), p: Math.round(p), f: Math.round(f), c: Math.round(Math.max(0, (tdee - p * 4 - f * 9) / 4)) };
+  }, [gender, weight, height, age, activity, flag]);
 
-    const bmr = gender === "Homme" ? 10 * w + 6.25 * h - 5 * a + 5 : 10 * w + 6.25 * h - 5 * a - 161;
-    const mult = ACTIVITY_MULTIPLIERS.find((m) => m.key === activity)?.value ?? 1.55;
-    const tdee = bmr * mult;
-
-    const proteinsG = proteinGPerKgFor("maintenance") * w;
-    const fatsG = fatGPerKgFor("maintenance") * w;
-    const carbsG = Math.max(0, (tdee - proteinsG * 4 - fatsG * 9) / 4);
-
-    return {
-      bmr: Math.round(bmr),
-      tdee: Math.round(tdee),
-      proteinsG: Math.round(proteinsG),
-      fatsG: Math.round(fatsG),
-      carbsG: Math.round(carbsG),
-    };
-  }, [gender, weight, height, age, activity, eatingFlag]);
+  const { surplusPct, deficitPct, deficitPctDefault } = NUTRITION_RULES;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          onClick={() => setGender("Femme")}
-          className={`py-2.5 rounded-lg text-xs font-semibold uppercase tracking-widest border transition-colors ${
-            gender === "Femme" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
-          }`}
-        >
-          {t("Femme")}
-        </button>
-        <button
-          onClick={() => setGender("Homme")}
-          className={`py-2.5 rounded-lg text-xs font-semibold uppercase tracking-widest border transition-colors ${
-            gender === "Homme" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
-          }`}
-        >
-          {t("Homme")}
-        </button>
+    <div className="gd-tool">
+      <div className="ep-seg" role="group" aria-label={t("Sexe")}>
+        {(["Femme", "Homme"] as const).map((g) => <button key={g} type="button" aria-pressed={gender === g} onClick={() => setGender(g)}>{t(g)}</button>)}
       </div>
-
-      <div className="grid grid-cols-3 gap-3">
-        <div>
-          <label className={labelCls}>{t("Poids (kg)")}</label>
-          <input type="number" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="60" aria-label={t("Poids (kg)")} className={inputCls} />
-        </div>
-        <div>
-          <label className={labelCls}>{t("Taille (cm)")}</label>
-          <input type="number" value={height} onChange={(e) => setHeight(e.target.value)} placeholder="165" aria-label={t("Taille (cm)")} className={inputCls} />
-        </div>
-        <div>
-          <label className={labelCls}>{t("Âge")}</label>
-          <input type="number" value={age} onChange={(e) => setAge(e.target.value)} placeholder="20" aria-label={t("Âge")} className={inputCls} />
-        </div>
+      <div className="gd-three">
+        <Num label={t("Poids")} unit="kg" value={weight} onChange={setWeight} placeholder="60" />
+        <Num label={t("Taille")} unit="cm" value={height} onChange={setHeight} placeholder="165" />
+        <Num label={t("Âge")} unit={t("ans")} value={age} onChange={setAge} placeholder="25" />
       </div>
-
-      <div>
-        <label className={labelCls}>{t("Niveau d'activité")}</label>
-        <Select aria-label={t("Niveau d'activité")} value={activity} onChange={(e) => setActivity(e.target.value)} className={inputCls}>
-          {ACTIVITY_MULTIPLIERS.map((m) => (
-            <option key={m.key} value={m.key}>{m.label}</option>
-          ))}
+      <div className="ep-field">
+        <span>{t("Tu bouges combien ?")}</span>
+        <Select className="ep-input" aria-label={t("Tu bouges combien ?")} value={activity} onChange={(e) => setActivity(e.target.value)}>
+          {ACTIVITY.map((m) => <option key={m.key} value={m.key}>{t(m.label)}</option>)}
         </Select>
       </div>
-
-      <label className="flex items-start gap-2.5 cursor-pointer text-[11.5px] text-(--ep-muted) leading-snug">
-        <input
-          type="checkbox"
-          checked={eatingFlag}
-          onChange={(e) => setEatingFlag(e.target.checked)}
-          className="mt-0.5"
-        />
+      <label className="ep-auth-ok">
+        <input type="checkbox" checked={flag} onChange={(e) => setFlag(e.target.checked)} />
         <span>{t("J'ai, ou j'ai déjà eu, un trouble du comportement alimentaire, ou une relation très compliquée à la nourriture.")}</span>
       </label>
 
-      {eatingFlag && (
-        <div role="note" className="ep-card" style={{ padding: 18 }}>
-          <p className="text-sm font-semibold text-(--ep-strong) mb-1.5">{t(EATING_STOP_TITLE)}</p>
-          <p className="text-[12px] text-(--ep-ink)/60 leading-relaxed">{t(EATING_STOP_MESSAGE)}</p>
+      {flag && (
+        <div className="gd-text" role="note">
+          <h2>{t(EATING_STOP_TITLE)}</h2>
+          <p>{t(EATING_STOP_MESSAGE)}</p>
         </div>
       )}
 
       {result && (
-        <div className="ep-card" style={{ padding: 20, marginTop: 4 }}>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
-            {t("Maintenance estimée")}
+        <div className="gd-sum" role="status">
+          <strong>{result.tdee}<small>{t("kcal par jour pour garder ton poids")}</small></strong>
+          <dl className="gd-nums">
+            <div><dt>{t("Protéines")}</dt><dd>{result.p} g</dd></div>
+            <div><dt>{t("Glucides")}</dt><dd>{result.c} g</dd></div>
+            <div><dt>{t("Lipides")}</dt><dd>{result.f} g</dd></div>
+          </dl>
+          <p className="gd-note">
+            {t("C'est une estimation. Pour perdre du gras, retire {a} à {b} %. Pour prendre du muscle, ajoute {c} à {d} %. Après 2 semaines, ton poids te dit si c'est juste.")
+              .replace("{a}", String(pct(deficitPct.min))).replace("{b}", String(pct(deficitPctDefault)))
+              .replace("{c}", String(pct(surplusPct.min))).replace("{d}", String(pct(surplusPct.max)))}
           </p>
-          <p className="text-3xl font-semibold text-(--ep-strong) mb-4">
-            {result.tdee} <span className="text-sm font-normal text-(--ep-muted)">{t("kcal / jour")}</span>
-          </p>
-          <div className="grid grid-cols-3 gap-3 pt-3 border-t border-(--ep-line)/15">
-            {[
-              { label: t("Protéines"), value: result.proteinsG, color: "var(--ep-accent)" },
-              { label: t("Glucides"), value: result.carbsG, color: "var(--ep-ok)" },
-              { label: t("Lipides"), value: result.fatsG, color: "var(--ep-warn)" },
-            ].map((m) => (
-              <div key={m.label} className="text-center">
-                <p className="text-lg font-semibold" style={{ color: m.color }}>{m.value}g</p>
-                <p className="text-[11px] uppercase tracking-widest text-(--ep-muted) mt-0.5">{m.label}</p>
-              </div>
-            ))}
-          </div>
-          <p className="text-[11px] text-(--ep-muted) mt-4 leading-relaxed">
-            {t("Estimation de ta maintenance. Pour prendre du muscle, ajoute environ 5 à 10 % ; pour perdre du gras, retire environ 10 à 20 %. Ensuite, on ajuste sur ton poids réel.")}
-          </p>
-          <ToolCta guideSlug="guide-macros" guideTitle="Le guide des macros sans prise de tête" />
+          <Next slug="guide-macros" title={t("Le guide des macros")} />
         </div>
       )}
     </div>
   );
 }
 
-function OneRepMaxCalculator() {
+function OneRepMax() {
   const t = useT();
   const [weight, setWeight] = useState("");
   const [reps, setReps] = useState("");
-
-  const result = useMemo(() => {
-    const w = parseFloat(weight);
-    const r = parseFloat(reps);
-    if (!w || !r || w <= 0 || r <= 0) return null;
-    if (r === 1) return { oneRm: Math.round(w) };
-    // Formule d'Epley — la plus courante, fiable jusqu'à environ 10-12 reps.
-    const oneRm = w * (1 + r / 30);
-    return { oneRm: Math.round(oneRm) };
+  const max = useMemo(() => {
+    const w = read(weight), r = read(reps);
+    if (!(w > 0) || !(r > 0)) return null;
+    // Formule d'Epley, fiable jusqu'à 10 à 12 répétitions.
+    return Math.round(r === 1 ? w : w * (1 + r / 30));
   }, [weight, reps]);
 
-  const percentages = useMemo(() => {
-    if (!result) return [];
-    return [95, 90, 85, 80, 75, 70].map((pct) => ({
-      pct,
-      kg: Math.round((result.oneRm * pct) / 100),
-    }));
-  }, [result]);
-
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className={labelCls}>{t("Charge soulevée (kg)")}</label>
-          <input type="number" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="40" aria-label={t("Charge soulevée (kg)")} className={inputCls} />
-        </div>
-        <div>
-          <label className={labelCls}>{t("Répétitions faites")}</label>
-          <input type="number" value={reps} onChange={(e) => setReps(e.target.value)} placeholder="8" aria-label={t("Répétitions faites")} className={inputCls} />
-        </div>
+    <div className="gd-tool">
+      <div className="ep-field-pair">
+        <Num label={t("Charge soulevée")} unit="kg" value={weight} onChange={setWeight} placeholder="40" />
+        <Num label={t("Répétitions faites")} unit="reps" value={reps} onChange={setReps} placeholder="8" />
       </div>
-
-      {result && (
-        <div className="ep-card" style={{ padding: 20, marginTop: 4 }}>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
-            {t("Charge maximale estimée (1RM)")}
-          </p>
-          <p className="text-3xl font-semibold text-(--ep-strong) mb-4">
-            {result.oneRm} <span className="text-sm font-normal text-(--ep-muted)">{t("kg")}</span>
-          </p>
-          {percentages.length > 0 && (
-            <div className="pt-3 border-t border-(--ep-line)/15">
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
-                {t("Zones de travail")}
-              </p>
-              <div className="grid grid-cols-3 gap-2">
-                {percentages.map((p) => (
-                  <div key={p.pct} className="bg-(--ep-shade)/20 rounded-lg py-2 text-center">
-                    <p className="text-sm font-semibold text-(--ep-strong)">{p.kg}{t("kg")}</p>
-                    <p className="text-[11px] text-(--ep-muted)">{p.pct}%</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-          <p className="text-[11px] text-(--ep-muted) mt-4 leading-relaxed">
-            {t("Formule d'Epley, fiable jusqu'à 10-12 répétitions. Au delà, l'estimation devient moins précise.")}
-          </p>
-          <ToolCta guideSlug="checklist-bases-avant-ajouter-poids" guideTitle="Les bases à maîtriser avant d'ajouter du poids sur la barre" />
+      {max !== null && (
+        <div className="gd-sum" role="status">
+          <strong>{max}<small>{t("kg sur une seule répétition, en théorie")}</small></strong>
+          <dl className="gd-nums">
+            {[95, 90, 85, 80, 75, 70].map((p) => <div key={p}><dt>{p} %</dt><dd>{Math.round((max * p) / 100)} kg</dd></div>)}
+          </dl>
+          <p className="gd-note">{t("Au-delà de 12 répétitions, le calcul se trompe de plus en plus. Pas besoin de tester ce maximum en vrai.")}</p>
+          <Next slug="checklist-bases-avant-ajouter-poids" title={t("Les bases avant d'ajouter du poids")} />
         </div>
       )}
     </div>
