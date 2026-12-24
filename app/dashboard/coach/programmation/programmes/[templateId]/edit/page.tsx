@@ -35,10 +35,7 @@ export default async function EditProgramTemplatePage({
       </Link>
 
       <div className="mb-8">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
-          {t("Modifier le modèle")}
-        </p>
-        <h1 className="text-3xl font-semibold uppercase tracking-tight">{template.name}</h1>
+        <h1 className="ep-page-title">{template.name}</h1>
       </div>
 
       <TemplateSheetEditor templateId={templateId} template={template} saveProgramTemplate={saveProgramTemplate} />

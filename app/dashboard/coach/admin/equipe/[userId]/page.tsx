@@ -97,9 +97,9 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ use
 
   return (
     <div className="px-6 py-8 max-w-5xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/admin/equipe" expect="/dashboard/coach/admin/equipe" label={tr("Pilotage de l'équipe")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
+      <BackButton fallbackHref="/dashboard/coach/admin/equipe" expect="/dashboard/coach/admin/equipe" label={tr("Pilotage de l'équipe")} />
       <p className="text-[11px] font-semibold uppercase tracking-widest mb-1" style={{ color: card?.pole.color }}>{card?.pole.name}</p>
-      <h1 className="text-3xl font-semibold uppercase tracking-tight">{member.full_name}</h1>
+      <h1 className="ep-page-title">{member.full_name}</h1>
       <p className="text-sm text-(--ep-muted) mt-1 mb-2">
         {card?.role.title} · {member.email}
       </p>

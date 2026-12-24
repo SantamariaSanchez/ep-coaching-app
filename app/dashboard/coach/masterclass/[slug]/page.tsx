@@ -29,7 +29,7 @@ export default async function MasterclassGuidePage({
 
   return (
     <div className="px-6 py-8 max-w-3xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/masterclass" expect="/dashboard/coach/masterclass" label={t("Masterclass")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
+      <BackButton fallbackHref="/dashboard/coach/masterclass" expect="/dashboard/coach/masterclass" label={t("Masterclass")} />
 
       <MasterclassGuideView guide={guide} initialCompletedSteps={completedSteps} />
     </div>

@@ -61,7 +61,6 @@ export default async function CarrieresPage() {
         fallbackHref="/"
         label="Retour"
         siteLabel="Retour au site"
-        className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors mb-6"
       />
 
       <div className="flex justify-center mb-5">
@@ -77,7 +76,7 @@ export default async function CarrieresPage() {
         <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent) mb-3">
           <Users size={12} /> Coachs : accès gratuit
         </div>
-        <h1 className="text-2xl font-black text-(--ep-strong) uppercase tracking-tight mb-3">
+        <h1 className="ep-page-title mb-3">
           Coachs : l&apos;appli complète, gratuite, pour tous tes clients
         </h1>
         <p className="ep-tagline mb-3">Tu gagnes un outil. On gagne tes retours.</p>

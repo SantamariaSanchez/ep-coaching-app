@@ -216,7 +216,7 @@ export default async function ClientDetailPage({
 
       <div className="flex items-center gap-3 mb-8 flex-wrap">
         <div>
-          <h1 className="text-3xl font-semibold uppercase tracking-tight">
+          <h1 className="ep-page-title">
             {client.full_name ?? t("Client")}
           </h1>
         </div>

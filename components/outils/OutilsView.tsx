@@ -79,7 +79,7 @@ export default function OutilsView() {
         >
           <ArrowLeft size={11} />{" "}{t("Accueil")}
         </Link>
-        <h1 className="text-3xl font-semibold uppercase tracking-tight">{t("Outils gratuits")}</h1>
+        <h1 className="ep-page-title">{t("Outils gratuits")}</h1>
         <p className="mt-2 text-sm text-(--ep-muted)">
           {t("2 calculateurs, sans compte.")}
         </p>

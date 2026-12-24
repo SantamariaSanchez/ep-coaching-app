@@ -51,7 +51,7 @@ export default function FreeTierGate() {
         >
           <Lock size={22} className="text-(--ep-accent)" />
         </div>
-        <h1 className="text-xl font-semibold text-(--ep-strong) uppercase tracking-tight mb-2">
+        <h1 className="ep-page-title mb-2">
           {t("Ton accès gratuit est terminé")}
         </h1>
         <p className="text-[13px] text-(--ep-muted) leading-relaxed mb-6">

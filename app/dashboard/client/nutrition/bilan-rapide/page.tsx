@@ -36,15 +36,11 @@ export default async function BilanRapidePage() {
         fallbackHref={backHref}
         expect={backHref}
         label={t("Retour nutrition")}
-        className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6"
       />
 
       {/* Header */}
       <div className="mb-6">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
-          {t("Nutrition")}
-        </p>
-        <h1 className="text-2xl font-semibold uppercase tracking-tight mb-2">
+        <h1 className="ep-page-title mb-2">
           <Glyph value="⚡" /> {t("Bilan rapide")}
         </h1>
         <p className="text-sm text-(--ep-muted) leading-relaxed">

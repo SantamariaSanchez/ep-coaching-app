@@ -11,7 +11,6 @@ export default function BackLink({ fallback, label }: { fallback: string; label?
     <BackButton
       fallbackHref={fallback}
       label={label}
-      variant="plain"
       style={{ minHeight: 36, padding: "4px 8px 4px 0", marginBottom: 6 }}
     />
   );

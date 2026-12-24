@@ -25,10 +25,7 @@ export default async function NewRoadmapTemplatePage() {
       </Link>
 
       <div className="mb-8">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
-          {t("Nouveau modèle")}
-        </p>
-        <h1 className="text-3xl font-semibold uppercase tracking-tight">{t("Modèle de road map")}</h1>
+        <h1 className="ep-page-title">{t("Modèle de road map")}</h1>
       </div>
 
       <RoadmapTemplateEditor templateId={null} template={null} saveRoadmapTemplate={saveRoadmapTemplate} />

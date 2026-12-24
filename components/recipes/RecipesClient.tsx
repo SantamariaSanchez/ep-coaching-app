@@ -343,7 +343,7 @@ function RecipeSheet({
       <section className="ep-sec">
         <div className="ep-sec-head"><h2>{tr("Préparation")}</h2></div>
         <ol className="ep-steps">
-          {recipe.steps.map((step, i) => <li key={i}><b>{i + 1}</b><span>{step}</span></li>)}
+          {recipe.steps.map((step, i) => <li key={i}><span>{step}</span></li>)}
         </ol>
         {recipe.tip && <p className="mt-4 rounded-[20px] bg-(--ep-s1) p-4 text-[15px] leading-relaxed text-(--ep-ink)">{recipe.tip}</p>}
       </section>

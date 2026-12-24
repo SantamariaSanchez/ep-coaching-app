@@ -46,15 +46,11 @@ export default async function ClientCheckinsPage({
         fallbackHref={`/dashboard/coach/clients/${id}?tab=checkins`}
         expect={`/dashboard/coach/clients/${id}`}
         label={client.full_name ?? t("Client")}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6"
       />
 
       <div className="flex items-start justify-between mb-8">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
-            {t("Check-ins")}
-          </p>
-          <h1 className="text-3xl font-semibold uppercase tracking-tight">
+          <h1 className="ep-page-title">
             {client.full_name}
           </h1>
           <p className="mt-1 text-xs text-(--ep-muted)">

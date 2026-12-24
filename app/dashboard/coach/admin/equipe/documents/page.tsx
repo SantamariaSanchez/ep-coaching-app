@@ -62,8 +62,7 @@ export default async function FounderTeamDocumentsPage() {
 
   return (
     <div className="px-6 py-8 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/admin/equipe" expect="/dashboard/coach/admin/equipe" label={t("Pilotage de l'équipe")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">{t("Administration")}</p>
+      <BackButton fallbackHref="/dashboard/coach/admin/equipe" expect="/dashboard/coach/admin/equipe" label={t("Pilotage de l'équipe")} />
       <h1 className="sr-only">{t("Documents de l'équipe")}</h1>
       <p className="text-sm text-(--ep-muted) mb-6">{t("Contrats, CV et documents partagés : tout le papier de l'équipe au même endroit.")}</p>
 

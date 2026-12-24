@@ -24,8 +24,7 @@ export default async function ClientGymsPage({ params }: { params: Promise<{ id:
       <div className="mb-4 flex items-center gap-3">
         <BackButton fallbackHref={`/dashboard/coach/clients/${id}/program`} label="" iconSize={18} className="p-1.5 -ml-1.5 rounded-lg text-(--ep-muted) hover:text-(--ep-strong) hover:bg-(--ep-line)/25" />
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Salles")}</p>
-          <h1 className="truncate text-xl font-semibold uppercase tracking-tight">{client.full_name ?? t("Client")}</h1>
+          <h1 className="ep-page-title truncate">{client.full_name ?? t("Client")}</h1>
         </div>
       </div>
       <TrainingGymsManager ownerId={id} gyms={gyms} />

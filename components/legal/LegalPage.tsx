@@ -54,7 +54,6 @@ export function LegalPage({
           fallbackHref="/"
           label="Retour"
           siteLabel="Retour au site"
-          variant="plain"
           icon="arrow"
           style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-muted)", marginBottom: 24 }}
         />

@@ -31,9 +31,6 @@ export default async function ProgrammationPage() {
   return (
     <div className="px-6 py-8 ep-page-wide page-transition">
       <div className="mb-8">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
-          {t("Programmation")}
-        </p>
         <h1 className="sr-only">{t("Bibliothèque de modèles")}</h1>
         <p className="mt-1 text-xs text-(--ep-muted) max-w-2xl">
           {t("Tes modèles de programme, diète et road map, à reprendre dans chaque fiche client.")}

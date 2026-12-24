@@ -1,107 +1,45 @@
-import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
+import { CalendarPlus, ClipboardCheck, MessageCircle, Megaphone } from "lucide-react";
 import Link from "next/link";
-import { getUser, getProfile } from "@/utils/auth";
+import { getT } from "@/lib/i18n-server";
+import { getUser, getProfile, isSubscribed } from "@/utils/auth";
 import { resolveAvatarUrl } from "@/utils/avatar";
-import { MessageCircle, AtSign, ChevronRight, Dumbbell, Apple, ClipboardCheck, MessageSquareText } from "lucide-react";
+import { getUpcomingLiveEventsForClient } from "@/utils/live-events";
+import { capitalize, formatRelativeLiveDate } from "@/lib/live-time";
+import ProfileHeader from "@/components/profile/ProfileHeader";
+import { Group, LinkRow } from "@/components/settings/SettingsRows";
 
-const INCLUDES = [
-  { icon: Dumbbell, text: "Programme d'entraînement sur mesure, ajusté séance après séance" },
-  { icon: Apple, text: "Plan nutritionnel personnalisé, recalculé automatiquement à chaque ajustement" },
-  { icon: ClipboardCheck, text: "Bilan hebdomadaire avec un vrai retour de ton coach, pas juste un chiffre" },
-  { icon: MessageSquareText, text: "Messagerie directe pour toutes tes questions entre 2 bilans" },
-];
-
-// Item 25 : qui est ton coach, comment le joindre, ce qui est inclus dans
-// l'accompagnement — distinct de /communaute/coach qui est le fil des
-// publications du coach, pas une page dédiée à la relation elle-même.
+// Qui est ton coach et comment lui parler. Le fil de ses publications a sa
+// propre page (/communaute/coach).
 export default async function ClientMonCoachPage() {
-  const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
-
   const profile = await getProfile(user.id);
   if (!profile) redirect("/");
   if (profile.role === "coach") redirect("/dashboard/coach");
-  // Membre gratuit sans coach personnel attitré : rien à afficher ici, la
-  // page de découverte des coachs est le bon endroit.
+  // Sans coach attitré, la page qui présente les coachs est la bonne.
   if (!profile.coach_id) redirect("/dashboard/client/coachs");
-
   const coach = await getProfile(profile.coach_id);
   if (!coach) redirect("/dashboard/client");
 
-  const avatarSrc = await resolveAvatarUrl(coach.avatar_url);
-  const initials = (coach.full_name ?? "?")
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
+  const coached = isSubscribed(profile);
+  const [t, avatar, calls] = await Promise.all([
+    getT(),
+    resolveAvatarUrl(coach.avatar_url),
+    coached ? getUpcomingLiveEventsForClient(user.id, coach.id).catch(() => []) : Promise.resolve([]),
+  ]);
+  const next = calls[0];
 
   return (
-    <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <h1 className="sr-only">{t("Mon coach")}</h1>
-
-      <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-2xl p-6 mb-6">
-        <div className="flex items-center gap-4 mb-4">
-          {avatarSrc ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatarSrc} alt={coach.full_name ?? t("Coach")} className="w-16 h-16 rounded-2xl object-cover flex-shrink-0" />
-          ) : (
-            <div
-              className="w-16 h-16 rounded-2xl flex-shrink-0 flex items-center justify-center text-xl font-semibold text-(--ep-on-accent)"
-              style={{ background: "var(--ep-accent)" }}
-            >
-              {initials}
-            </div>
-          )}
-          <div className="min-w-0">
-            <p className="text-lg font-semibold text-(--ep-strong) truncate">{coach.full_name ?? t("Ton coach")}</p>
-            {coach.instagram_handle && (
-              <p className="text-xs text-(--ep-muted) flex items-center gap-1 mt-0.5">
-                <AtSign size={11} /> {coach.instagram_handle}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {coach.bio && (
-          <p className="text-sm text-(--ep-ink)/65 leading-relaxed mb-4 whitespace-pre-wrap">{coach.bio}</p>
-        )}
-
-        <Link
-          href="/dashboard/client/messages"
-          className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-xs font-semibold uppercase tracking-widest text-(--ep-strong) no-underline"
-          style={{ background: "rgba(var(--ep-accent-rgb),0.15)", border: "1px solid rgba(var(--ep-accent-rgb),0.35)" }}
-        >
-          <MessageCircle size={14} />{" "}{t("Envoyer un message")}
-        </Link>
-      </div>
-
-      <section className="mb-6">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
-          {t("Ce qui est inclus dans ton accompagnement")}
-        </p>
-        <div className="flex flex-col gap-2">
-          {INCLUDES.map(({ icon: Icon, text }) => (
-            <div key={text} className="flex items-start gap-3 bg-(--ep-s1) border border-(--ep-line)/15 rounded-xl px-4 py-3">
-              <Icon size={15} className="text-(--ep-accent) flex-shrink-0 mt-0.5" strokeWidth={1.8} />
-              <p className="text-[13px] text-(--ep-ink)/70 leading-snug">{text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <Link
-        href="/dashboard/client/communaute/coach"
-        className="flex items-center gap-3 bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl px-4 py-3.5 no-underline"
-      >
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-(--ep-strong)">{t("Mot du coach")}</p>
-          <p className="text-[11px] text-(--ep-muted)">{t("Les dernières publications de ton coach")}</p>
-        </div>
-        <ChevronRight size={15} className="text-(--ep-muted) flex-shrink-0" strokeWidth={1.8} />
-      </Link>
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
+      <ProfileHeader profile={{ ...coach, start_date: null }} postCount={0} avatarSrc={avatar}>
+        <Link href="/dashboard/client/messages" className="ep-btn-primary ep-who-cta"><MessageCircle size={19} aria-hidden /> {t("Lui écrire")}</Link>
+      </ProfileHeader>
+      <Group>
+        {coached && <LinkRow icon={CalendarPlus} title={next ? t("Prochain appel") : t("Réserver un appel")} side={next ? capitalize(formatRelativeLiveDate(next.starts_at)) : undefined} href="/dashboard/client/live" />}
+        {coached && <LinkRow icon={ClipboardCheck} title={t("Bilan de la semaine")} href="/dashboard/client/checkin" />}
+        <LinkRow icon={Megaphone} title={t("Ses publications")} href="/dashboard/client/communaute/coach" />
+      </Group>
     </div>
   );
 }
