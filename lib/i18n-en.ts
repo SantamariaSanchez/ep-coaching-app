@@ -7740,4 +7740,11 @@ export const EN: Record<string, string> = {
   "Ajouter un article": "Add an item",
   "Ajouté par toi": "Added by you",
   "Je l'ai": "Got it",
+  "Quand elle dit": "When she says",
+  "C'est trop cher": "It's too expensive",
+  "À quoi elle sert": "What it's for",
+  "Textes d'origine": "Original texts",
+  "Renommer": "Rename",
+  "Modifier, déplacer, supprimer": "Edit, move, delete",
+  "Ajouter un message": "Add a message",
 };

@@ -7,6 +7,8 @@ import { isNextActionDue, isOpenLead } from "@/lib/lead-next-action";
 import { getLeadPipeline } from "@/lib/lead-pipeline-store";
 import { stageLabel } from "@/lib/lead-pipeline";
 import { todayInParis } from "@/lib/dates";
+import { getAppSetup } from "@/lib/app-setup-server";
+import { cleanBook } from "@/lib/script-book";
 import SalesCallTabs from "@/components/coach/SalesCallTabs";
 import type { SettingLead } from "@/components/coach/SettingBoard";
 
@@ -19,7 +21,7 @@ export default async function SalesCallsPage() {
   const profile = await getProfile(user.id);
   if (profile?.role !== "coach") redirect("/dashboard/client");
   const owner = !!profile.is_platform_owner;
-  const [calls, leads, pipeline] = await Promise.all([getMySalesCalls(), owner ? getAllLeads() : Promise.resolve([] as Lead[]), getLeadPipeline(user.id)]);
+  const [calls, leads, pipeline, setup] = await Promise.all([getMySalesCalls(), owner ? getAllLeads() : Promise.resolve([] as Lead[]), getLeadPipeline(user.id), getAppSetup(user.id)]);
 
   const today = todayInParis();
   const seen = new Set<string>();
@@ -41,7 +43,7 @@ export default async function SalesCallsPage() {
   return (
     <div className="ep-page-medium ep-stack px-4 py-4">
       <h1 className="sr-only">{t("Ventes")}</h1>
-      <SalesCallTabs calls={calls} leads={setting} />
+      <SalesCallTabs calls={calls} leads={setting} book={cleanBook(setup.answers.script_book)} />
     </div>
   );
 }

@@ -2302,6 +2302,14 @@ html[data-theme="claire"], html[data-theme="douce"] { --hue-kcal: #d9573f; --hue
 .ep-initial[data-due] { background: var(--ep-accent); color: var(--ep-on-accent); }
 .ep-copylines { display: flex; flex-direction: column; gap: 10px; }
 .ep-chips + .ep-copylines { margin-top: 14px; }
+.ep-mine { display: flex; align-items: center; gap: 3px; }
+.ep-mine > .ep-copyline { flex: 1; min-width: 0; }
+.ep-line-more { flex-shrink: 0; width: 40px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 99px; background: none; color: var(--ep-muted); cursor: pointer; }
+.ep-line-more:active { scale: 0.92; }
+@media (hover: hover) { .ep-line-more:hover { background: var(--ep-field); color: var(--ep-strong); } }
+.ep-call li > .ep-line-more { margin: 7px -10px 0 0; }
+.ep-call section > .ep-chips { margin-top: 10px; }
+.ep-chip > svg { vertical-align: -3px; }
 .ep-copyline { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border: 0; border-radius: 20px 20px 20px 6px; background: var(--ep-s2); color: var(--ep-ink); font: inherit; font-size: 16px; line-height: 1.42; text-align: left; cursor: pointer; transition: background-color 0.2s, scale 0.22s var(--ep-ease-out); }
 .ep-copyline span { flex: 1; min-width: 0; }
 .ep-copyline svg { flex-shrink: 0; color: var(--ep-muted); }
