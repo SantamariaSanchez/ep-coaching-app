@@ -208,19 +208,17 @@ export default function SessionHistoryCard({
   const t = useT();
   const [expanded, setExpanded] = useState(false);
 
-  const totalSets = dedupeSessionSets(session.sets).length;
   const prCount = countSessionPRs(session.sets);
 
   return (
-    <div className="ep-tile" style={{ padding: 0, overflow: "hidden" }}>
-      <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="ep-history">
+    <div>
+      <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="ep-history" data-flat>
         <span className="ep-tile-text">
           <strong>{session.day_label}</strong>
           <small>
             {[
               new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" }).format(new Date(session.session_date + "T12:00:00")),
               session.duration_minutes != null && `${session.duration_minutes} min`,
-              `${totalSets} ${totalSets > 1 ? t("séries") : t("série")}`,
             ].filter(Boolean).join(", ")}
           </small>
         </span>
@@ -229,7 +227,7 @@ export default function SessionHistoryCard({
       </button>
 
       {expanded && (
-        <div className="space-y-4" style={{ padding: "2px 18px 20px" }}>
+        <div className="space-y-4" style={{ padding: "2px 0 18px" }}>
           {/* Feeling row */}
           {/* != null plutôt qu'un test de vérité : une note à 0 aurait
               affiché un "0" isolé à la place de la ligne. */}

@@ -10,7 +10,7 @@ export const ZOOM_LEVELS: Record<ZoomView, number[]> = {
   week: [20, 28, 40, 56, 80, 120, 180, 270],
 };
 
-export const ZOOM_DEFAULT: Record<ZoomView, number> = { day: 56, week: 40 };
+export const ZOOM_DEFAULT: Record<ZoomView, number> = { day: 44, week: 36 };
 
 export function clampRow(view: ZoomView, row: number): number {
   const levels = ZOOM_LEVELS[view];

@@ -12,8 +12,8 @@ const KEY = "ep-ui-locale-synced";
 export function LocaleSync({ locale }: { locale: Locale }) {
   useEffect(() => {
     try {
-      if (sessionStorage.getItem(KEY) === locale) return;
-      sessionStorage.setItem(KEY, locale);
+      if (localStorage.getItem(KEY) === locale) return;
+      localStorage.setItem(KEY, locale);
     } catch {
       // Stockage indisponible (navigation privée) : on enregistre quand même.
     }

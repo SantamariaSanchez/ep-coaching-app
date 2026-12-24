@@ -42,8 +42,6 @@ export default async function CoachMoiAgendaPage() {
 
   return (
     <div className="px-4 py-4 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
-      <PageLinks links={[{ kind: "roadmap", label: "Road map", href: "/dashboard/coach/moi/roadmap" }, { kind: "rappels", label: "Rappels", href: "/dashboard/coach/moi/reminders" }, { kind: "semaine", label: "Ma semaine", href: "/dashboard/coach/moi/semaine" }]} />
-
       <PushDeliveryAlert />
 
       <WeeklyAgenda
@@ -71,6 +69,9 @@ export default async function CoachMoiAgendaPage() {
         context={agendaContext}
         space="coach"
       />
+      <div style={{ marginTop: 20 }}>
+        <PageLinks links={[{ kind: "roadmap", label: "Road map", href: "/dashboard/coach/moi/roadmap" }, { kind: "rappels", label: "Rappels", href: "/dashboard/coach/moi/reminders" }, { kind: "semaine", label: "Ma semaine", href: "/dashboard/coach/moi/semaine" }]} />
+      </div>
     </div>
   );
 }

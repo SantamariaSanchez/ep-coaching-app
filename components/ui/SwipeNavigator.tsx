@@ -96,10 +96,10 @@ export default function SwipeNavigator({
     if (reduce) return;
     el.animate(
       [
-        { transform: `translate3d(${dir * 48}px,0,0)`, opacity: 0.35 },
+        { transform: `translate3d(${dir * 22}px,0,0)`, opacity: 0.6 },
         { transform: "translate3d(0,0,0)", opacity: 1 },
       ],
-      { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      { duration: 150, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
     );
   }, [pathname]);
 
@@ -189,7 +189,7 @@ export default function SwipeNavigator({
         navigator.vibrate?.(8);
         enter.current = dir;
         if (!reduce) {
-          root.style.transition = "transform 160ms ease-in, opacity 160ms ease-in";
+          root.style.transition = "transform 110ms ease-in, opacity 110ms ease-in";
           root.style.transform = `translate3d(${-dir * 90}px,0,0)`;
           root.style.opacity = "0.2";
         }

@@ -24,15 +24,15 @@
 // Le calcul pur vit dans lib/agenda-engine.ts, les panneaux dans
 // components/agenda/.
 
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  AlarmClock, Check, ChevronLeft, ChevronRight, Clock, Copy, Footprints, GripVertical, Layers, Minus, MoreHorizontal, Pencil, Phone, Plus, Timer, Trash2, Wand2,
+  AlarmClock, Columns3, ChevronRight, Clock, Copy, Footprints, GripVertical, Layers, MoreHorizontal, Pencil, Plus, Trash2, Wand2,
   Car, Bike, TramFront, CircleCheck,
 } from "lucide-react";
 import type { ScheduleBlock } from "@/utils/agenda";
-import { AGENDA_PRESETS, AGENDA_ICON_MAP } from "@/lib/agenda-presets";
+import { AGENDA_ICON_MAP } from "@/lib/agenda-presets";
 import { withAlpha } from "@/lib/theme-color";
 import {
   ALL_DAYS,
@@ -71,14 +71,12 @@ import {
 } from "@/lib/agenda-engine";
 import {
   ZOOM_DEFAULT,
-  ZOOM_LEVELS,
   clampRow,
   labelStep,
   layoutLabels,
   lineStep,
   readStoredRow,
   scrollParentOf,
-  stepRow,
   storeRow,
   tickLabel,
   type LabelRequest,
@@ -152,6 +150,21 @@ function destinationFor(block: ScheduleBlock, space: "coach" | "client"): { labe
   if (block.icon === "bilan" || /bilan/i.test(block.label)) return { label: "Faire mon bilan", href: `${me}/bilan` };
   return null;
 }
+
+/** Une couleur par sujet, la même que partout dans l'appli. Un bloc libre garde
+ *  la sienne, sauf l'ancien rouge posé d'office. */
+function shownColor(b: ScheduleBlock): string {
+  const kind = blockKind(b);
+  if (kind === "seance") return "var(--hue-seance)";
+  if (kind === "repas") return "var(--hue-kcal)";
+  if (kind === "trajet") return "var(--hue-pas)";
+  if (b.icon === "sommeil" || b.icon === "bilan" || /bilan/i.test(b.label)) return "var(--hue-sommeil)";
+  if (kind === "travail") return "var(--ep-info)";
+  return /^(#e01e1e|#ef4444|#dc2626|#f87171|var\(--ep-(accent|bad))/i.test(b.color) ? "var(--hue-lip)" : b.color;
+}
+
+/** Séance et repas prévus par le programme et la diète, pas encore posés : affichés d'office. */
+const AUTO = "auto:";
 
 function formOf(b: ScheduleBlock): BlockFormData {
   return {
@@ -235,6 +248,7 @@ export default function WeeklyAgenda({
   context?: AgendaContext;
 }) {
   const t = useT();
+  const locale = useLocale() === "en" ? "en-GB" : "fr-FR";
   const router = useRouter();
   const ctx = context ?? EMPTY_CONTEXT;
   const [blocks, setBlocks] = useState(initialBlocks);
@@ -271,16 +285,6 @@ export default function WeeklyAgenda({
   const [templatesFor, setTemplatesFor] = useState<number | null>(null);
   const [dayOptionsFor, setDayOptionsFor] = useState<number | null>(null);
   const [toast, setToast] = useState<{ text: string; undo?: () => void; tone?: "ok" | "bad" } | null>(null);
-
-  // Minuteur facultatif du bloc en cours (purement local).
-  const [timerBlockId, setTimerBlockId] = useState<string | null>(null);
-  const [timerSeconds, setTimerSeconds] = useState(0);
-  const [timerRunning, setTimerRunning] = useState(false);
-  useEffect(() => {
-    if (!timerRunning) return;
-    const id = setInterval(() => setTimerSeconds((s) => s + 1), 1000);
-    return () => clearInterval(id);
-  }, [timerRunning]);
 
   useEffect(() => {
     if (!toast) return;
@@ -551,10 +555,10 @@ export default function WeeklyAgenda({
   }
 
   /** « À caler » : séance / repas prévus par le programme ou la diète mais absents de la journée. */
-  function missingFor(col: number): { key: string; label: string; make: () => TemplateBlock | null }[] {
+  function missingFor(col: number, taken?: { s: number; e: number }[]): { key: string; label: string; make: () => TemplateBlock | null }[] {
     const list = colPlaced(col);
     const out: { key: string; label: string; make: () => TemplateBlock | null }[] = [];
-    const busy = list.map((p) => ({ s: p.s, e: p.e }));
+    const busy = taken ?? list.map((p) => ({ s: p.s, e: p.e }));
     const session = sessionForDay(ctx, col);
     if (session && !list.some((p) => blockKind(p.block) === "seance")) {
       out.push({
@@ -579,6 +583,28 @@ export default function WeeklyAgenda({
       });
     }
     return out;
+  }
+
+  /** Ce que le programme et la diète prévoient ce jour-là et qui n'est pas encore posé. */
+  function autoFor(col: number): Placed<ScheduleBlock>[] {
+    const taken = colPlaced(col).map((p) => ({ s: p.s, e: p.e }));
+    const out: Placed<ScheduleBlock>[] = [];
+    for (const m of missingFor(col, taken)) {
+      const tb = m.make();
+      if (!tb) continue;
+      taken.push({ s: tb.s, e: tb.e });
+      const piece = toCalendar(col, tb.s, tb.e)[0];
+      const block = { id: `${AUTO}${m.key}:${col}`, owner_id: "", created_at: "", last_notified_at: null, ...piece, label: tb.label.replace(/^Séance : /, ""), color: tb.color, icon: tb.icon, notes: null, tasks: [], notify: false, link_ref: tb.link_ref, specific_date: null } as unknown as ScheduleBlock;
+      out.push({ ...placeBlock(block, win), col, s: tb.s, e: tb.e });
+    }
+    return out;
+  }
+
+  /** Un bloc posé ouvre sa fiche ; un bloc du programme ou de la diète ouvre la vraie page. */
+  function openBlock(b: ScheduleBlock) {
+    if (!b.id.startsWith(AUTO)) return setSheetId(b.id);
+    const me = space === "coach" ? "/dashboard/coach/moi" : "/dashboard/client";
+    router.push(blockKind(b) === "seance" ? `${me}/${space === "coach" ? "programme" : "program"}` : `${me}/nutrition`);
   }
 
   // ── Glisser / étirer ──────────────────────────────────────────────────
@@ -624,18 +650,6 @@ export default function WeeklyAgenda({
     setZoomSeq((n) => n + 1);
     storeRow(live.view, r);
   }, [absAt]);
-
-  /** Zoom par les boutons : garde le milieu de la partie visible de la grille. */
-  function zoomStep(dir: 1 | -1 | 0) {
-    const o = originRef.current;
-    let clientY = window.innerHeight / 2;
-    if (o) {
-      const rect = o.getBoundingClientRect();
-      clientY = (Math.max(rect.top, 0) + Math.min(rect.bottom, window.innerHeight)) / 2;
-    }
-    const live = liveRef.current;
-    zoomTo(dir === 0 ? ZOOM_DEFAULT[live.view] : stepRow(live.view, live.row, dir), clientY);
-  }
 
   /**
    * Glisser / étirer, uniquement en mode « Modifier ». `immediate` : prise
@@ -738,14 +752,14 @@ export default function WeeklyAgenda({
    * imprévu (ce jour seulement par défaut) ; en mode « Modifier », on
    * construit la semaine type. Le choix reste visible dans le panneau.
    */
-  /** Bouton Ajouter / Appel : jour affiché, prochaine heure ronde si c'est aujourd'hui. */
-  function openQuickNow(call: boolean) {
+  /** Bouton Ajouter : jour affiché, prochaine heure ronde si c'est aujourd'hui. */
+  function openQuickNow() {
     if (!editable || !actions.addScheduleBlock) return;
     const col = viewMode === "day" ? sel : nowCol ?? sel;
     const base = col === nowCol && nowAbs !== null ? Math.ceil((nowAbs + 1) / 15) * 15 : Math.max(ws, 9 * 60);
     const gaps = findGaps(colPlaced(col), win, 5);
     const gap = gaps.find((g) => base >= g.s && base < g.e) ?? null;
-    setQuickAdd({ col, start: base, gapEnd: gap?.e ?? null, once: !!weekBounds && (call || !editing), ...(call ? { preset: "appel" as const } : {}) });
+    setQuickAdd({ col, start: base, gapEnd: gap?.e ?? null, once: !!weekBounds && !editing });
   }
 
   function openAddAt(col: number, abs: number) {
@@ -772,10 +786,11 @@ export default function WeeklyAgenda({
   }
 
   function renderColumn(col: number, row: number, range: { from: number; to: number }, compact: boolean, reveil: Placed | null) {
-    const list = colPlaced(col);
+    const list = editing ? colPlaced(col) : [...colPlaced(col), ...autoFor(col)].sort((a, c) => a.s - c.s);
     const height = ((range.to - range.from) / 60) * row;
     const y = (abs: number) => ((abs - range.from) / 60) * row;
-    const gaps = editable ? findGaps(list, win, 5) : [];
+    // Lecture : une heure vide reste vide. Les créneaux libres ne se voient qu'en modification.
+    const gaps = editable && editing ? findGaps(list, win, 5) : [];
     const lanes = assignLanes(list);
     const isNowCol = nowCol === col;
     const step = lineStep(row);
@@ -862,6 +877,8 @@ export default function WeeklyAgenda({
 
         {geo.map(({ p, s, e, top, h, kind, dragging }) => {
           const b = p.block;
+          const color = shownColor(b);
+          const auto = b.id.startsWith(AUTO);
           const lane = lanes.get(p) ?? { lane: 0, lanes: 1 };
           const widthPct = 100 / Math.max(1, lane.lanes);
           const leftPct = lane.lane * widthPct;
@@ -876,7 +893,7 @@ export default function WeeklyAgenda({
                 return;
               }
               if (performance.now() < pinchUntilRef.current || !isTap(ev)) return;
-              setSheetId(b.id);
+              openBlock(b);
             },
             onContextMenu: (ev: React.MouseEvent) => ev.preventDefault(),
           };
@@ -893,7 +910,7 @@ export default function WeeklyAgenda({
                 tabIndex={0}
                 aria-label={`${b.label}, ${clockLabel(s)}, ${durationLabel(e - s)}`}
                 {...common}
-                onKeyDown={(ev) => ev.key === "Enter" && setSheetId(b.id)}
+                onKeyDown={(ev) => ev.key === "Enter" && openBlock(b)}
                 className="absolute select-none"
                 style={{ top, height: Math.max(2, h), left: `calc(${leftPct}% + 2px)`, width: `calc(${widthPct}% - 4px)`, zIndex: dragging ? 30 : spot ? 21 : 6, touchAction, WebkitUserSelect: "none" }}
               >
@@ -938,7 +955,7 @@ export default function WeeklyAgenda({
                   tabIndex={0}
                   aria-label={`${b.label}, ${clockLabel(s)} à ${clockLabel(e)}`}
                   {...common}
-                  onKeyDown={(ev) => ev.key === "Enter" && setSheetId(b.id)}
+                  onKeyDown={(ev) => ev.key === "Enter" && openBlock(b)}
                   className="absolute select-none"
                   style={{ top, height: Math.max(2, h), left: `calc(${leftPct}% + 2px)`, width: `calc(${widthPct}% - 4px)`, zIndex: dragging ? 30 : 7, touchAction, WebkitUserSelect: "none", cursor, opacity: isPast ? 0.5 : 1 }}
                 >
@@ -951,8 +968,8 @@ export default function WeeklyAgenda({
                       minHeight: 2,
                       borderRadius: 3,
                       // Très court (1 à 3 min) : un trait plein, repère net ; sinon un mini bloc teinté.
-                      background: h < 4 ? b.color : withAlpha(b.color, dragging ? "66" : "40"),
-                      borderLeft: h < 4 ? undefined : `3px solid ${b.color}`,
+                      background: h < 4 ? color : withAlpha(color, dragging ? "66" : "40"),
+                      borderLeft: h < 4 ? undefined : `3px solid ${color}`,
                       boxShadow: dragging ? "0 4px 16px rgba(var(--ep-shade-rgb),0.5)" : "none",
                     }}
                   />
@@ -973,7 +990,7 @@ export default function WeeklyAgenda({
                     padding: compact ? "0 4px" : "0 7px",
                     fontSize: compact ? 9 : 10.5,
                     background: "var(--ep-s2)",
-                    border: `1px solid ${withAlpha(b.color, "99")}`,
+                    border: `1px solid ${withAlpha(color, "99")}`,
                     color: "var(--ep-strong)",
                     boxShadow: dragging ? "0 4px 16px rgba(var(--ep-shade-rgb),0.5)" : "0 1px 4px rgba(var(--ep-shade-rgb),0.3)",
                     touchAction,
@@ -982,7 +999,7 @@ export default function WeeklyAgenda({
                   }}
                 >
                   <span className="absolute left-0 right-0" style={hitExpand(labelH)} />
-                  {Icon && <Icon size={compact ? 9 : 11} style={{ color: b.color, flexShrink: 0 }} strokeWidth={2.4} />}
+                  {Icon && <Icon size={compact ? 9 : 11} style={{ color: color, flexShrink: 0 }} strokeWidth={2.4} />}
                   <span className="truncate min-w-0">{b.label}</span>
                   {(!compact || dragging) && <span className="flex-shrink-0 tabular-nums font-semibold" style={{ color: "var(--ep-muted)" }}>{clockLabel(s)}{dragging && ` – ${clockLabel(e)}`}</span>}
                 </div>
@@ -1002,16 +1019,17 @@ export default function WeeklyAgenda({
               tabIndex={0}
               aria-label={`${b.label}, ${clockLabel(s)} à ${clockLabel(e)}`}
               {...common}
-              onKeyDown={(ev) => ev.key === "Enter" && setSheetId(b.id)}
+              onKeyDown={(ev) => ev.key === "Enter" && openBlock(b)}
               className="absolute overflow-hidden rounded-md text-left select-none"
               style={{
                 top: top + 0.5,
                 height: Math.max(3, h - 1),
                 left: `calc(${leftPct}% + 2px)`,
                 width: `calc(${widthPct}% - 4px)`,
-                background: withAlpha(b.color, dragging ? "40" : isCurrent ? "3d" : "24"),
-                borderLeft: `3px solid ${b.color}`,
-                boxShadow: dragging ? "0 8px 24px rgba(var(--ep-shade-rgb),0.55)" : isCurrent ? `inset 0 0 0 1.5px ${b.color}` : "none",
+                background: `color-mix(in srgb, ${color} ${dragging ? 34 : isCurrent ? 30 : auto ? 9 : 19}%, var(--ep-bg))`,
+                borderLeft: `3px solid ${color}`,
+                borderRadius: 8,
+                boxShadow: dragging ? "0 8px 24px rgba(var(--ep-shade-rgb),0.55)" : isCurrent ? `inset 0 0 0 1.5px ${color}` : "none",
                 opacity: isPast ? 0.5 : 1,
                 zIndex: dragging ? 30 : isCurrent ? 8 : 5,
                 padding: oneLine ? (compact ? "0 4px" : "0 6px") : compact ? "2px 4px" : "4px 8px",
@@ -1024,11 +1042,11 @@ export default function WeeklyAgenda({
                 className="flex items-center gap-1 font-semibold text-(--ep-strong) leading-tight"
                 style={{ fontSize: compact ? 9.5 : oneLine && h < 14 ? 10 : oneLine && h < 17 ? 11 : 12, lineHeight: oneLine ? `${Math.max(3, h - 1)}px` : undefined, paddingRight: padFor(top, h) ?? (canDrag && h >= 22 ? (compact ? 14 : 24) : undefined) }}
               >
-                {Icon && !compact && h >= 11 && <Icon size={oneLine && h < 14 ? 10 : oneLine && h < 17 ? 11 : 12} style={{ color: b.color, flexShrink: 0 }} strokeWidth={2.2} />}
+                {Icon && !compact && h >= 11 && <Icon size={oneLine && h < 14 ? 10 : oneLine && h < 17 ? 11 : 12} style={{ color: color, flexShrink: 0 }} strokeWidth={2.2} />}
                 <span className="truncate">{b.label}</span>
                 {!compact && h < 40 && <span className="text-(--ep-muted) font-semibold flex-shrink-0 tabular-nums">{clockLabel(s)}</span>}
                 {isCurrent && !compact && h >= 14 && (
-                  <span className="flex-shrink-0 rounded-full px-1.5 text-[11px] font-semibold uppercase tracking-wider" style={{ background: b.color, color: "var(--ep-bg)", lineHeight: "15px" }}>{t("En cours")}</span>
+                  <span className="flex-shrink-0 rounded-full px-1.5 text-[11px] font-semibold uppercase tracking-wider" style={{ background: color, color: "var(--ep-bg)", lineHeight: "15px" }}>{t("En cours")}</span>
                 )}
                 {linked && !compact && !canDrag && <ChevronRight size={12} className="text-(--ep-muted) flex-shrink-0 ml-auto" />}
               </p>
@@ -1043,7 +1061,7 @@ export default function WeeklyAgenda({
                 </p>
               )}
               {dragging && h < 40 && (
-                <span className="absolute right-1 top-0 text-[11px] font-semibold tabular-nums text-(--ep-strong)" style={{ lineHeight: oneLine ? `${Math.max(3, h - 1)}px` : undefined, background: withAlpha(b.color, "40") }}>{clockLabel(s)} – {clockLabel(e)}</span>
+                <span className="absolute right-1 top-0 text-[11px] font-semibold tabular-nums text-(--ep-strong)" style={{ lineHeight: oneLine ? `${Math.max(3, h - 1)}px` : undefined, background: withAlpha(color, "40") }}>{clockLabel(s)} – {clockLabel(e)}</span>
               )}
               {/* Poignées, en mode « Modifier » seulement : déplacer (en haut à droite) et allonger (en bas). */}
               {canDrag && h >= 22 && (
@@ -1052,7 +1070,7 @@ export default function WeeklyAgenda({
                   onPointerDown={(ev) => startDrag(ev, p, "move", row, true)}
                   onClick={(ev) => ev.stopPropagation()}
                   className="absolute right-0 top-0 flex items-center justify-center"
-                  style={{ width: compact ? 20 : 30, height: Math.min(30, h - 10), cursor: "grab", touchAction: "none", color: b.color }}
+                  style={{ width: compact ? 20 : 30, height: Math.min(30, h - 10), cursor: "grab", touchAction: "none", color: color }}
                 >
                   <GripVertical size={compact ? 12 : 15} strokeWidth={2.4} />
                 </div>
@@ -1065,7 +1083,7 @@ export default function WeeklyAgenda({
                   className="absolute left-0 right-0 bottom-0 flex justify-center items-end"
                   style={{ height: Math.min(14, Math.round(h / 3)), cursor: "ns-resize", touchAction: "none" }}
                 >
-                  <span className="mb-[3px] rounded-full" style={{ width: 28, height: 4, background: b.color }} />
+                  <span className="mb-[3px] rounded-full" style={{ width: 28, height: 4, background: color }} />
                 </div>
               )}
             </div>
@@ -1158,32 +1176,16 @@ export default function WeeklyAgenda({
     );
   }
 
-  // ── Statistiques ──────────────────────────────────────────────────────
-  const stats = useMemo(() => {
-    let total = 0;
-    let steps = 0;
-    const byIcon: Record<string, number> = {};
-    for (const p of placed) {
-      const d = p.e - p.s;
-      total += d;
-      if (blockKind(p.block) === "trajet") steps += travelSteps(travelModeOf(p.block), d);
-      const key = p.block.icon && AGENDA_ICON_MAP[p.block.icon] ? p.block.icon : "autre";
-      byIcon[key] = (byIcon[key] ?? 0) + d;
-    }
-    return { total, steps, top: Object.entries(byIcon).sort((a, b) => b[1] - a[1]).slice(0, 4) };
-  }, [placed]);
-
   const sel = selectedCol;
   const selList = colPlaced(sel);
   const selGaps = findGaps(selList, win, 5);
-  const selGapMin = selGaps.reduce((s, g) => s + g.e - g.s, 0);
-  const selSteps = selList.filter((p) => blockKind(p.block) === "trajet").reduce((s, p) => s + travelSteps(travelModeOf(p.block), p.e - p.s), 0);
   const missing = editable ? missingFor(sel) : [];
   const reveilSel = reveilFor(sel);
   const sheetPlaced = sheetId ? placedById.get(sheetId) ?? null : null;
   const weekReveils = ALL_DAYS.map((c) => reveilFor(c));
   const weekRange = rangeOf([...placed, ...weekReveils.filter((r): r is Placed<ScheduleBlock> => !!r)]);
-  const dayRange = rangeOf(reveilSel ? [...selList, reveilSel] : selList);
+  const selAll = editing ? selList : [...selList, ...autoFor(sel)];
+  const dayRange = rangeOf(reveilSel ? [...selAll, reveilSel] : selAll);
 
   const zoomView: ZoomView = viewMode;
   const row = rows[zoomView];
@@ -1263,37 +1265,6 @@ export default function WeeklyAgenda({
     };
   }, [viewMode, absAt, zoomTo]);
 
-  const levels = ZOOM_LEVELS[zoomView];
-  const zoomBar = (
-    <div className="flex items-center justify-end gap-1">
-      <button
-        type="button"
-        onClick={() => zoomStep(-1)}
-        disabled={row <= levels[0] + 0.5}
-        aria-label={t("Dézoomer")}
-        className="w-10 h-10 flex items-center justify-center rounded-full border border-(--ep-line)/25 text-(--ep-muted) disabled:opacity-30"
-      >
-        <Minus size={16} />
-      </button>
-      <button
-        type="button"
-        onClick={() => zoomStep(0)}
-        className="h-10 px-2 rounded-md text-[12.5px] font-semibold text-(--ep-muted) whitespace-nowrap"
-      >
-        {t("Zoom")}
-      </button>
-      <button
-        type="button"
-        onClick={() => zoomStep(1)}
-        disabled={row >= levels[levels.length - 1] - 0.5}
-        aria-label={t("Zoomer")}
-        className="w-10 h-10 flex items-center justify-center rounded-full border border-(--ep-line)/25 text-(--ep-muted) disabled:opacity-30"
-      >
-        <Plus size={16} />
-      </button>
-    </div>
-  );
-
   // ── Mode « Modifier » : se referme seul ─────────────────────────────────
   // Après 1 min sans toucher l'agenda, ou dès qu'on quitte l'appli / l'onglet
   // (quitter la page le démonte de toute façon) : jamais de blocs qui
@@ -1322,12 +1293,6 @@ export default function WeeklyAgenda({
     if (editing) cancelDragRef.current?.();
     setEditing((v) => !v);
   }
-
-  // ── Ce qui vient ensuite ────────────────────────────────────────────────
-  const nextPlaced =
-    nowCol !== null && nowAbs !== null
-      ? placed.filter((p) => p.col === nowCol && p.s > nowAbs && blockKind(p.block) !== "trajet").sort((a, b) => a.s - b.s)[0] ?? null
-      : null;
 
   // ── À l'ouverture : l'heure actuelle à l'écran ──────────────────────────
   const autoScrolledRef = useRef(false);
@@ -1367,120 +1332,19 @@ export default function WeeklyAgenda({
   ) : null;
   const zoneEditStyle: React.CSSProperties = editing ? { outline: "2px dashed rgba(var(--ep-accent-rgb),0.45)", outlineOffset: 3, borderRadius: 10 } : {};
 
-  function shiftCol(delta: number) {
-    setSelectedCol((prev) => (((prev - 1 + delta) % 7) + 7) % 7 + 1);
-  }
-
-  const nextLine = nextPlaced && nowAbs !== null ? (
-    <button type="button" onClick={() => setSheetId(nextPlaced.block.id)} className="flex items-center gap-1.5 w-full min-w-0 text-left text-[12px]">
-      <span className="flex-shrink-0 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{currentPlaced ? t("Ensuite") : t("À suivre")}</span>
-      <span className="rounded-full flex-shrink-0" style={{ width: 6, height: 6, background: nextPlaced.block.color }} />
-      <span className="font-semibold text-(--ep-strong) truncate">{nextPlaced.block.label}</span>
-      <span className="flex-shrink-0 tabular-nums text-(--ep-muted)">
-        {clockLabel(nextPlaced.s)}
-        {!currentPlaced && ` · ${t("dans")} ${durationLabel(nextPlaced.s - nowAbs)}`}
-      </span>
-      <ChevronRight size={13} className="ml-auto flex-shrink-0 text-(--ep-muted)" />
-    </button>
-  ) : null;
-
   return (
-    <div className="space-y-3" onPointerDownCapture={editing ? () => { editSeenRef.current = Date.now(); } : undefined}>
+    <div className="ep-agenda space-y-3" onPointerDownCapture={editing ? () => { editSeenRef.current = Date.now(); } : undefined}>
       {editable && <AgendaPushBanner />}
-      {/* Bloc en cours : ce que je suis censé faire là, avec ses cases. */}
-      {currentPlaced && (() => {
-        const b = currentPlaced.block;
-        const Icon = b.icon ? AGENDA_ICON_MAP[b.icon] : null;
-        return (
-          <div className="ep-card" style={{ padding: "14px 16px", borderLeft: `3px solid ${b.color}` }}>
-            <div className="flex items-center justify-between gap-2 mb-1.5">
-              <div className="flex items-center gap-2 min-w-0">
-                {Icon && <Icon size={13} style={{ color: b.color, flexShrink: 0 }} strokeWidth={2.2} />}
-                <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0 }}>
-                  {t("En ce moment jusqu'à")} {clockLabel(currentPlaced.e)}
-                </p>
-              </div>
-              {editable && (
-                <button
-                  onClick={() => {
-                    if (timerBlockId !== b.id) {
-                      setTimerBlockId(b.id);
-                      setTimerSeconds(0);
-                      setTimerRunning(true);
-                    } else setTimerRunning((r) => !r);
-                  }}
-                  className="flex items-center gap-1.5 flex-shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold tabular-nums"
-                  style={timerBlockId === b.id && timerRunning ? { background: "rgba(var(--ep-accent-rgb),0.15)", color: "var(--ep-accent)" } : { background: "rgba(var(--ep-ink-rgb),0.06)", color: "var(--ep-muted)" }}
-                  title={t("Minuteur")}
-                >
-                  <Timer size={12} />
-                  {timerBlockId === b.id ? `${String(Math.floor(timerSeconds / 60)).padStart(2, "0")}:${String(timerSeconds % 60).padStart(2, "0")}` : "00:00"}
-                </button>
-              )}
-            </div>
-            <button type="button" onClick={() => setSheetId(b.id)} className="text-left w-full">
-              <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-strong)", margin: "0 0 6px" }}>{b.label}</p>
-            </button>
-            {(b.tasks ?? []).length > 0 && (
-              <ul className="flex flex-col gap-1">
-                {(b.tasks ?? []).map((task, i) => {
-                  const key = `${b.id}:${i}`;
-                  const done = completedKeys.has(key);
-                  return (
-                    <li key={i}>
-                      <button onClick={() => toggleTaskKey(key)} disabled={!actions.saveTaskCompletion || !today} className="flex items-center gap-2 w-full text-left min-h-8 disabled:cursor-default" style={{ fontSize: 12.5, color: done ? "var(--ep-muted)" : "rgba(var(--ep-ink-rgb),0.85)" }}>
-                        <span className="flex-shrink-0 rounded flex items-center justify-center" style={{ width: 17, height: 17, border: `1.5px solid ${done ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.3)"}`, background: done ? "var(--ep-ok)" : "transparent" }}>
-                          {done && <Check size={11} strokeWidth={3} style={{ color: "var(--ep-bg)" }} />}
-                        </span>
-                        <span style={{ textDecoration: done ? "line-through" : "none" }}>{task}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            {nextLine && <div className="mt-2 pt-2 border-t border-(--ep-line)/15">{nextLine}</div>}
-          </div>
-        );
-      })()}
-      {!currentPlaced && nextLine && (
-        <div className="ep-card" style={{ padding: "10px 14px", borderLeft: `3px solid ${nextPlaced!.block.color}` }}>{nextLine}</div>
-      )}
-
-      {/* Barre d'outils */}
-      <div className="flex items-center gap-2">
-        <div className="ep-seg" style={{ flex: "0 1 200px" }}>
-          {(["day", "week"] as const).map((m) => (
-            <button key={m} type="button" onClick={() => setViewMode(m)} aria-pressed={viewMode === m}>
-              {m === "day" ? t("Jour") : t("Semaine")}
-            </button>
-          ))}
-        </div>
-        <div className="ml-auto flex items-center gap-1.5">
-          {/* Ajouter / Appel (2026-11-15, « se mettre un appel à une heure doit
-              être hyper simple ») : toujours visibles, un tap ouvre la
-              création sur le jour affiché, à la prochaine heure ronde si
-              c'est aujourd'hui. Un appel est ponctuel par défaut. */}
-          {editable && actions.addScheduleBlock && !editing && (
-            <>
-              <button type="button" onClick={() => openQuickNow(true)} className="ep-round-btn" aria-label={t("Ajouter un appel")} title={t("Ajouter un appel")}>
-                <Phone size={17} />
-              </button>
-            </>
-          )}
-          {editable && editing && (
-            <button type="button" onClick={() => setSettingsOpen(true)} className="flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-(--ep-line)/30 text-[11px] font-semibold text-(--ep-ink)/70 whitespace-nowrap" aria-label={t("Mes heures")}>
-              <Clock size={13} /> {clockLabel(ws)} – {clockLabel(we)}
-            </button>
-          )}
-          {/* En modification, « Terminé » est dans la bande juste dessous. */}
-          {!editing && editToggle}
-          {editable && actions.addScheduleBlock && !editing && (
-            <button type="button" onClick={() => openQuickNow(false)} className="ep-round-btn" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }} aria-label={t("Ajouter un bloc")} title={t("Ajouter un bloc")}>
-              <Plus size={20} />
-            </button>
-          )}
-        </div>
+      <div className="ep-ag-head">
+        <strong>{now ? new Intl.DateTimeFormat(locale, { month: "long" }).format(viewMode === "day" && weekBounds ? new Date(`${dateOfDow(weekBounds.start, sel)}T12:00:00`) : now) : ""}</strong>
+        {editable && editing && (
+          <button type="button" onClick={() => setSettingsOpen(true)} className="ep-chip" aria-label={t("Mes heures")}><Clock size={15} aria-hidden /> {clockLabel(ws)} – {clockLabel(we)}</button>
+        )}
+        <button type="button" className="ep-round-btn" aria-pressed={viewMode === "week"} data-on={viewMode === "week" || undefined} onClick={() => setViewMode(viewMode === "week" ? "day" : "week")} aria-label={viewMode === "week" ? t("Jour") : t("Semaine")} title={viewMode === "week" ? t("Jour") : t("Semaine")}><Columns3 size={18} aria-hidden /></button>
+        {!editing && editToggle}
+        {editable && actions.addScheduleBlock && !editing && (
+          <button type="button" onClick={() => openQuickNow()} className="ep-round-btn" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }} aria-label={t("Ajouter un bloc")} title={t("Ajouter un bloc")}><Plus size={20} aria-hidden /></button>
+        )}
       </div>
       {editBand}
       {/* Construire : en mode « Modifier », ou d'office tant que l'agenda est vide. */}
@@ -1497,7 +1361,6 @@ export default function WeeklyAgenda({
 
       {viewMode === "week" ? (
         <div className="space-y-1.5">
-        {zoomBar}
         <div ref={zoneRef} onPointerDownCapture={onZonePointerDown} className="overflow-x-auto -mx-1 px-1" style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-x pan-y", ...zoneEditStyle }}>
           <div className="flex" style={{ minWidth: 760 }}>
             <div style={{ width: 34, flexShrink: 0 }}>
@@ -1529,70 +1392,31 @@ export default function WeeklyAgenda({
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="grid grid-cols-7 gap-1">
-            {ALL_DAYS.map((d) => {
-              const active = d === sel;
-              const count = placed.filter((p) => p.col === d).length;
-              const holes = findGaps(colPlaced(d), win, 5).length;
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => setSelectedCol(d)}
-                  aria-pressed={active}
-                  className="flex flex-col items-center gap-1 py-2 rounded-lg border"
-                  style={{ background: active ? "rgba(var(--ep-accent-rgb),0.15)" : "transparent", borderColor: active ? "rgba(var(--ep-accent-rgb),0.5)" : nowCol === d ? "rgba(var(--ep-accent-rgb),0.3)" : "transparent" }}
-                >
-                  <span className="text-[11px] font-semibold" style={{ color: active ? "var(--ep-strong)" : nowCol === d ? "var(--ep-accent)" : "var(--ep-muted)" }}>{DAY_SHORT[d]}</span>
-                  <span className="rounded-full" style={{ width: 5, height: 5, background: count === 0 ? "transparent" : holes === 0 ? "var(--ep-ok)" : "rgba(var(--ep-accent-rgb),0.55)", border: count === 0 ? "1px solid rgba(var(--ep-ink-rgb),0.2)" : "none" }} />
-                </button>
-              );
-            })}
+          <div className="ep-day-pick" data-solo>
+            <ol className="ep-week" data-pick="true" aria-label={t("Jour")}>
+              {ALL_DAYS.map((d) => {
+                const date = weekBounds ? new Date(`${dateOfDow(weekBounds.start, d)}T12:00:00`) : null;
+                return (
+                  <li key={d} data-today={nowCol === d || undefined} data-picked={d === sel || undefined}>
+                    <button type="button" onClick={() => setSelectedCol(d)} aria-pressed={d === sel} aria-label={t(DAY_LABELS[d])}>
+                      <span>{t(DAY_LABELS[d]).slice(0, 1)}</span>
+                      <i>{date?.getDate() ?? ""}</i>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
-
-          <div className="flex items-center justify-between gap-1">
-            <button onClick={() => shiftCol(-1)} aria-label={t("Jour précédent")} className="w-9 h-9 flex items-center justify-center text-(--ep-muted)">
-              <ChevronLeft size={18} />
-            </button>
-            <div className="min-w-0 flex-1 text-center">
-              <div className="flex items-center justify-center gap-1.5 flex-wrap">
-                <p className="text-sm font-semibold uppercase tracking-widest text-(--ep-strong)">{DAY_LABELS[sel]}</p>
-                {sel === nowCol && (
-                  <span className="text-[11px] font-semibold uppercase tracking-wider rounded-full px-1.5 py-0.5" style={{ color: "var(--ep-accent)", background: "rgba(var(--ep-accent-rgb),0.12)" }}>{t("Aujourd'hui")}</span>
-                )}
-                {reveilSel && (
-                  <button
-                    type="button"
-                    onClick={() => editable && setForm({ initial: formOf(reveilSel.block as ScheduleBlock), editingId: reveilSel.block.id })}
-                    title={t("Heure de réveil (alarme réelle)")}
-                    className="flex items-center gap-1 text-[11px] font-semibold text-(--ep-violet) bg-(--ep-violet)/10 border border-(--ep-violet)/25 rounded-full px-1.5 py-0.5"
-                  >
-                    <AlarmClock size={10} /> {clockLabel(reveilSel.s)}
-                  </button>
-                )}
-              </div>
-              <p className="text-[11px] mt-0.5 truncate">
-                {selList.length === 0 ? (
-                  <span className="text-(--ep-muted)">{t("Journée vide")}</span>
-                ) : selGaps.length === 0 ? (
-                  <span className="inline-flex items-center gap-1 font-semibold" style={{ color: "var(--ep-ok)" }}><CircleCheck size={12} /> {t("Aucun trou")}</span>
-                ) : (
-                  <span className="font-semibold" style={{ color: "var(--ep-accent)" }}>{selGaps.length} {selGaps.length > 1 ? t("trous") : t("trou")} · {durationLabel(selGapMin)} {t("libres")}</span>
-                )}
-                {selSteps > 0 && <span className="text-(--ep-muted)"> · ~{formatSteps(selSteps)} {t("pas")}</span>}
-              </p>
-            </div>
-            <div className="flex items-center">
-              {editable && editing && (
-                <button onClick={() => setDayOptionsFor(sel)} className="w-9 h-9 flex items-center justify-center text-(--ep-muted)" aria-label={t("Options du jour")}>
-                  <MoreHorizontal size={18} />
-                </button>
+          {(reveilSel || (editable && editing)) && (
+            <div className="ep-chips">
+              {reveilSel && (
+                <button type="button" className="ep-chip" onClick={() => editable && setForm({ initial: formOf(reveilSel.block as ScheduleBlock), editingId: reveilSel.block.id })} aria-label={t("Heure de réveil (alarme réelle)")}><AlarmClock size={15} aria-hidden /> {clockLabel(reveilSel.s)}</button>
               )}
-              <button onClick={() => shiftCol(1)} aria-label={t("Jour suivant")} className="w-9 h-9 flex items-center justify-center text-(--ep-muted)">
-                <ChevronRight size={18} />
-              </button>
+              {editable && editing && (
+                <button type="button" className="ep-chip" onClick={() => setDayOptionsFor(sel)} aria-label={t("Options du jour")}><MoreHorizontal size={16} aria-hidden /></button>
+              )}
             </div>
-          </div>
+          )}
 
           {editable && editing && (missing.length > 0 || (selGaps.length > 0 && actions.placeColumnBlocks)) && (
             <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
@@ -1619,51 +1443,11 @@ export default function WeeklyAgenda({
             </div>
           )}
 
-          {zoomBar}
-          <div ref={zoneRef} data-no-swipe onPointerDownCapture={onZonePointerDown} className="flex" style={{ touchAction: "pan-y", ...zoneEditStyle }}>
+            <div ref={zoneRef} data-no-swipe onPointerDownCapture={onZonePointerDown} className="flex" style={{ touchAction: "pan-y", ...zoneEditStyle }}>
             <div style={{ width: 34, flexShrink: 0 }}>{renderHourLabels(row, dayRange)}</div>
             <div style={{ flex: 1, minWidth: 0 }}>{renderColumn(sel, row, dayRange, false, reveilSel)}</div>
           </div>
           {editing && editBand}
-          {editable && (
-            <p className="text-[11px] text-(--ep-muted) text-center leading-relaxed">
-              {editing
-                ? t("Poignée ou appui long pour déplacer · tire le bas d'un bloc pour l'allonger · tape un créneau libre pour l'ajouter à ta semaine type")
-                : t("Touche un bloc pour le changer, un créneau libre pour ajouter.")}
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* Semaine en chiffres */}
-      {placed.length > 0 && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-1" style={{ WebkitOverflowScrolling: "touch" }}>
-          <div className="ep-card flex-shrink-0" style={{ padding: "8px 14px" }}>
-            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)", margin: 0 }}>{t("Planifié / sem.")}</p>
-            <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-strong)", margin: 0 }}>{durationLabel(stats.total)}</p>
-          </div>
-          {stats.steps > 0 && (
-            <div className="ep-card flex-shrink-0 flex items-center gap-1.5" style={{ padding: "8px 14px" }}>
-              <Footprints size={12} style={{ color: "var(--ep-ok)" }} />
-              <div>
-                <p style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", margin: 0 }}>{t("Pas en trajets")}</p>
-                <p style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-strong)", margin: 0 }}>~{formatSteps(stats.steps)}</p>
-              </div>
-            </div>
-          )}
-          {stats.top.map(([key, mins]) => {
-            const preset = AGENDA_PRESETS.find((p) => p.key === key);
-            const Icon = preset?.icon;
-            return (
-              <div key={key} className="ep-card flex-shrink-0 flex items-center gap-1.5" style={{ padding: "8px 14px" }}>
-                {Icon && <Icon size={12} style={{ color: preset!.color }} />}
-                <div>
-                  <p style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-muted)", margin: 0 }}>{t(preset?.label ?? "Autre")}</p>
-                  <p style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-strong)", margin: 0 }}>{durationLabel(mins)}</p>
-                </div>
-              </div>
-            );
-          })}
         </div>
       )}
 

@@ -7,8 +7,8 @@ import { X, Check, ChevronDown, UtensilsCrossed } from "lucide-react";
 import DietToday, { slotAt, type DayMeal, type DayMealItem, type WeekDay } from "@/components/nutrition/DietToday";
 import CookMode, { readCookSession, type CookItem, type CookSession } from "@/components/nutrition/CookMode";
 import { dayAdherence, dayKindOf, slotTime, type MealStatus, type TrainingDay } from "@/lib/diet-day";
-import { getMealChecks, setMealCheck, type MealChecks } from "@/app/dashboard/client/nutrition/meal-check-actions";
-import { getAgendaMealTimes } from "@/app/dashboard/client/agenda/actions";
+import { readData } from "@/lib/read-client";
+import { setMealCheck, type MealChecks } from "@/app/dashboard/client/nutrition/meal-check-actions";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import AddFoodSheet, { type PastMeal, type PlanMealOption, type TrackerRecipe } from "@/components/nutrition/AddFoodSheet";
 import ItemSheet from "@/components/nutrition/ItemSheet";
@@ -37,7 +37,6 @@ import {
   addTrackerItems,
   deleteTrackerLogs,
   fillDayFromPlanAction,
-  getTrackerDay,
   logPortion,
   updateTrackerLogs,
 } from "@/app/dashboard/client/nutrition/tracker-actions";
@@ -285,7 +284,7 @@ export default function NutritionTracker({
       setDate((cur) => (cur === d ? from : cur));
       setError(message);
     };
-    getTrackerDay(d)
+    readData<{ logs: FoodLogWithFood[]; error?: string }>("day", { date: d })
       .then((res) => {
         if (res.error) return fail(res.error);
         setLoadingDay(false);
@@ -619,7 +618,7 @@ export default function NutritionTracker({
     if (readOnly) return;
     let alive = true;
     const from = [weekDates[0], shiftDate(today, -13)].sort()[0];
-    getMealChecks(from, today)
+    readData<{ checks: MealChecks; local?: boolean }>("checks", { from, to: today })
       .then((res) => {
         if (!alive || res.local) return;
         setChecks((prev) => {
@@ -643,7 +642,7 @@ export default function NutritionTracker({
   useEffect(() => {
     if (agendaTimes[date] || readOnly) return;
     let alive = true;
-    getAgendaMealTimes(date)
+    readData<Record<string, string>>("mealTimes", { date })
       .then((times) => {
         if (alive) setAgendaTimes((prev) => ({ ...prev, [date]: times }));
       })

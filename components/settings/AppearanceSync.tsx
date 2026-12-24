@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { getAppearanceAction, setAppearanceAction } from "@/app/actions/user-settings";
+import { readData } from "@/lib/read-client";
+import { setAppearanceAction } from "@/app/actions/user-settings";
 import {
   APPEARANCE_STORAGE_KEY,
   AMBIANCE_STORAGE_KEY,
@@ -24,7 +25,7 @@ export default function AppearanceSync() {
     } catch {
       return;
     }
-    getAppearanceAction()
+    readData<string | null>("appearance")
       .then((server) => {
         const fromServer = parseAppearance(server);
         const here = serializeAppearance(currentAppearance());

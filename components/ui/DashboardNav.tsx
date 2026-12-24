@@ -23,6 +23,7 @@ import {
 import { createClientSupabase } from "@/lib/supabase-client";
 import { EPLogo } from "@/components/ui/EPLogo";
 import ActiveSessionBanner from "@/components/ui/ActiveSessionBanner";
+import InstantNav from "@/components/ui/InstantNav";
 import SwipeNavigator from "@/components/ui/SwipeNavigator";
 import type { SwipeContext } from "@/lib/swipe-nav";
 import InstallAppHint from "@/components/ui/InstallAppHint";
@@ -651,72 +652,6 @@ export default function DashboardNav({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDesktop, isCoach, base, router, collapsed]);
 
-  // Retour direct 2026-09-16 (Supabase passé en dépassement de quota,
-  // "ça repart le 27 septembre") : ce prefetch chauffait TOUTE la nav (81
-  // segments coach+client confondus, ~30-50 pour un rôle donné) à chaque
-  // montage du dashboard, `router.prefetch` déclenchant le rendu SERVEUR
-  // complet de chaque page (donc ses requêtes Supabase) même pour des
-  // sections jamais visitées dans la session. Avec un tableau bord composé
-  // de dizaines de segments, la quasi-totalité de ces lectures étaient
-  // perdues. Seuls les onglets toujours visibles (tabs, 4-6 items) restent
-  // préchauffés d'office ; le reste de la sidebar est déjà des <Link>
-  // (préchauffés par Next.js lui-même quand ils entrent dans le viewport,
-  // ou au survol) donc rien à ajouter à la main pour rester réactif.
-  const tabHrefsKey = tabs.map((t) => t.href).join("|");
-
-  // Perf 2026-10-13 (mesuré : ~25 préchargements lancés dès l'ouverture,
-  // en concurrence avec la page affichée sur un téléphone en 4G) : les
-  // onglets se préchargent une fois la page affichée et le téléphone au
-  // repos, l'un après l'autre.
-  useEffect(() => {
-    const tabHrefs = tabHrefsKey ? tabHrefsKey.split("|") : [];
-    let cancelled = false;
-    const idle = (cb: () => void) =>
-      typeof (window as unknown as { requestIdleCallback?: unknown }).requestIdleCallback === "function" ? (window as unknown as { requestIdleCallback: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback(cb, { timeout: 4000 }) : setTimeout(cb, 1200);
-    const timer = window.setTimeout(() => {
-      const next = (i: number) => {
-        if (cancelled || i >= tabHrefs.length) return;
-        router.prefetch(tabHrefs[i]);
-        window.setTimeout(() => idle(() => next(i + 1)), 250);
-      };
-      idle(() => next(0));
-    }, 1500);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [tabHrefsKey, router]);
-
-  // Retour direct 2026-09-18 ("changer d'onglet ça charge à chaque fois, ça
-  // doit être instantané") : les tabs du bas sont préchauffés d'office
-  // depuis l'Axe ci-dessus, mais PAS les pages à l'intérieur d'une section
-  // (Nutrition/Programme/Logbook sous "Moi", Formations/Ressources/Recettes
-  // sous "Contenu"...) — elles restent de simples <Link> au comportement
-  // par défaut de Next.js, qui ne préchauffe la donnée complète d'une page
-  // dynamique (seulement son squelette `loading.tsx`), donc chaque clic
-  // dedans déclenche un vrai aller-retour serveur. mobileSubItems est déjà
-  // le bon périmètre borné (3 à 12 items : seulement les frères de l'onglet
-  // ACTUELLEMENT ouvert, jamais les ~81 segments de toute la nav) — même
-  // raisonnement que le prefetch des tabs ci-dessus, juste un niveau plus
-  // bas, désormais possible sans reproduire le dépassement de quota Supabase
-  // de l'Axe du 2026-09-16 (résolu depuis, passage en Pro).
-  const subItemHrefsKey = mobileSubItems
-    .map(({ href: hrefOverride, segment }) => hrefOverride ?? (segment ? `${base}/${segment}` : base))
-    .join("|");
-
-  // Sous-pages : seulement après les onglets, au repos, et pas au démarrage.
-  useEffect(() => {
-    const subHrefs = subItemHrefsKey ? subItemHrefsKey.split("|") : [];
-    let cancelled = false;
-    const timer = window.setTimeout(() => {
-      subHrefs.slice(0, 6).forEach((href, i) => window.setTimeout(() => !cancelled && router.prefetch(href), i * 400));
-    }, 6000);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [subItemHrefsKey, router]);
-
   useEffect(() => {
     if (isCoach) {
       fetch("/api/coach/pending-count")
@@ -1250,6 +1185,11 @@ export default function DashboardNav({
           </div>
         )}
 
+        <InstantNav
+          tabs={tabs.map((x) => x.href)}
+          daily={(isCoach ? ["moi/nutrition", "moi/programme", "moi/agenda", "moi/bilan"] : ["nutrition", "bilan", "logbook", "agenda"]).map((x) => `${base}/${x}`)}
+          siblings={mobileSubItems.map(({ href, segment }) => href ?? (segment ? `${base}/${segment}` : base))}
+        />
         <SwipeNavigator enabled={!isDesktop && !onSessionPage} ctx={swipeCtx}>
           {children}
         </SwipeNavigator>

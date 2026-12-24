@@ -6,7 +6,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { resolveAvatarUrl } from "@/utils/avatar";
 import DashboardNav from "@/components/ui/DashboardNav";
-import { NavigationProgress } from "@/components/ui/NavigationProgress";
 import NativeBridge from "@/components/native/NativeBridge";
 import WelcomeTour from "@/components/help/WelcomeTour";
 import ServiceWorkerRegister from "@/components/ui/ServiceWorkerRegister";
@@ -153,7 +152,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </Suspense>
       )}
       <AppearanceSync />
-      <NavigationProgress />
       {/* Verrou dur : rien d'autre ne doit rester utilisable en dessous tant
           que le compte gratuit est verrouillé (voir lib/free-tier.ts). */}
       {tierStatus.locked && <FreeTierGate />}

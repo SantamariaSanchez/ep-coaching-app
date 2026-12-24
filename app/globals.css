@@ -1096,7 +1096,7 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
     display: block; width: 58px; height: 42px; border-radius: 999px;
     background: radial-gradient(120% 130% at 80% 0%, color-mix(in srgb, var(--ep-accent) 60%, #fff), var(--ep-accent) 55%, color-mix(in srgb, var(--ep-accent) 80%, #c2566b));
     box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.7), 0 3px 12px rgba(var(--ep-accent-rgb), 0.28);
-    animation: epBubble 0.55s var(--ep-ease-out);
+    animation: epBubble 0.34s var(--ep-ease-out);
   }
   @keyframes epBubble { 0% { transform: none; } 32% { transform: scale(1.24, 0.82); } 68% { transform: scale(0.95, 1.06); } 100% { transform: none; } }
   /* Séance en cours, clavier ouvert (components/client/session/
@@ -1164,7 +1164,7 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
        animation qui joue aussi souvent se sent attendue plutôt
        qu'instantanée) ; 200ms garde le "contenu qui arrive" sans jamais
        donner l'impression d'attendre le nav lui-même. */
-    animation: fadeUp 0.2s cubic-bezier(0.16,1,0.3,1) both;
+    animation: fadeIn 0.12s ease-out both;
     position: relative;
     z-index: 1;
   }
@@ -1795,43 +1795,6 @@ button.ep-bilan-head { cursor: pointer; }
 }
 .ep-disclosure[open] .ep-disclosure-chev { transform: rotate(180deg); }
 .ep-disclosure[open] > summary { border-bottom: 1px solid rgba(var(--ep-line-rgb), 0.15); margin-bottom: 12px; }
-
-/* ── Transitions entre écrans (app/dashboard/{client,coach}/template.tsx) ─────────────────
-   Sortie rapide (120 ms), entrée plus douce (220 ms) qui attend la sortie :
-   l'ancien écran ne concurrence jamais le nouveau. Le reste de la page (barre
-   de navigation, en-tête fixe) reste immobile. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
-::view-transition-old(.ep-page-exit) {
-  animation: 120ms ease-in both ep-vt-fade reverse;
-}
-::view-transition-new(.ep-page-enter) {
-  animation:
-    220ms cubic-bezier(0.2, 0.8, 0.2, 1) 100ms both ep-vt-fade,
-    320ms cubic-bezier(0.2, 0.8, 0.2, 1) both ep-vt-rise;
-}
-@keyframes ep-vt-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes ep-vt-rise {
-  from { transform: translateY(8px); }
-  to { transform: translateY(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-}
-html[data-reduce-motion="true"]::view-transition-group(*),
-html[data-reduce-motion="true"]::view-transition-old(*),
-html[data-reduce-motion="true"]::view-transition-new(*) {
-  animation: none !important;
-}
 
 /* Feuilles du bas (menu de choix, corbeille, note) */
 .ep-fade-in { animation: fadeIn 160ms ease-out; }
@@ -2526,3 +2489,16 @@ html[data-theme="claire"], html[data-theme="douce"] { --hue-kcal: #d9573f; --hue
 }
 .ep-bilan:not(.ep-tile) .ep-bilan-body { padding: 0; }
 .ep-play-list .ep-pic { border-radius: 12px; }
+
+/* ── Agenda : le mois, la semaine, la grille. Rien d'autre. ───────────────── */
+.ep-ag-head { display: flex; align-items: center; gap: 8px; }
+.ep-ag-head > strong { flex: 1; min-width: 0; font-size: 21px; font-weight: 560; letter-spacing: -0.03em; color: var(--ep-strong); text-transform: capitalize; }
+.ep-ag-head .ep-round-btn { width: 40px; height: 40px; }
+.ep-round-btn[data-on] { color: var(--ep-accent); }
+.ep-day-pick[data-solo] { display: block; }
+.ep-agenda p { font-weight: 480; }
+.ep-alert-line { margin: 0 calc(50% - 50vw) 10px; padding: 11px 16px; background: color-mix(in srgb, var(--ep-warn) 9%, transparent); }
+@media (min-width: 768px) { .ep-alert-line { margin-inline: 0; border-radius: 14px; } }
+.ep-past > * + * { border-top: 1px solid rgba(var(--ep-ink-rgb), 0.08); }
+.ep-history[data-flat] { padding: 12px 0; min-height: 60px; background: none; }
+.ep-history[data-flat] strong { font-size: 16px; font-weight: 500; }

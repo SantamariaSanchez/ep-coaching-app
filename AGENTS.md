@@ -39,7 +39,7 @@ Femmes de 18 ans et plus qui débutent la muscu (page Cible de Notion, 23/12/202
 Un plan pas suivi se simplifie : moins de séances (`lib/lighter-program.ts`), suivi libre en une phrase (`lib/meal-text.ts`). L'appli propose, la personne valide, « Annuler » toujours possible. Jamais de reproche ni de score.
 Un repas pré-rempli par le plan ne compte pas comme suivi (`lib/food-adherence.ts`).
 Emmanuel n'est plus coaché par Florian depuis décembre 2026 : ni Google Sheets, ni feuille Fondation. Tout se suit dans l'appli.
-Créer un programme : quatre réponses, séances prêtes, puis on touche un exercice pour le régler (`components/program-builder/QuickStart.tsx`, `MobileSession.tsx`).
+Créer un programme : sur mesure, de zéro ou un modèle, puis on touche un exercice pour le régler (`components/program-builder/ProgramSpace.tsx`).
 
 # Reels et vidéos YouTube d'Emmanuel
 
@@ -66,6 +66,12 @@ Jamais de fenêtre du navigateur (`alert`, `confirm`, `prompt`) ni de `<select>`
 Une action réversible se fait tout de suite, avec « Annuler » dans le message du bas, sans question avant.
 Publier un script l'envoie à la corbeille du Studio (`lib/script-trash.ts`), effacée au bout de 5 jours.
 Pas de stats réseaux dans l'appli (Instagram a déjà son tableau de bord) et pas d'onglet Idées : tout se note dans Notes.
+Style (24/12/2026) : bord à bord comme Instagram, icônes sans nom, jamais deux fois la même information, textes fins et petits, tout compris sans défiler. Une couleur par sujet (`data-hue`), la même dans l'agenda, la nutrition et l'accueil. Le détail s'ouvre dans `components/ui/Sheet.tsx`, une image vient de `lib/pics.ts`. Un réglage n'est jamais un questionnaire.
+Créer un programme ou une diète : l'espace plein écran `.ep-space`. Pas de mode tournage ni de prompteur.
+Une flamme compte les jours suivis, sans reproche quand elle s'arrête.
+Vitesse : `components/ui/InstantNav.tsx` garde les pages en mémoire et la vide à chaque écriture. Une lecture au chargement passe par `lib/read-client.ts` (GET), jamais par une Server Action, qui viderait cette mémoire.
+Logo changé : relancer `scripts/build-logo.py` et changer le `?v=` des icônes (`manifest.json`, `app/layout.tsx`, `sw.js`), sinon le téléphone garde l'ancien.
+Appli Android : `native/twa`, fichier servi `public/ep-coaching.apk`.
 Avant de livrer un écran, le regarder sur mobile (390 px) avec Playwright.
 
 <!-- BEGIN:nextjs-agent-upgrade -->

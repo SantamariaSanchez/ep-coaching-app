@@ -385,8 +385,8 @@ export default function LogbookClient({
           tap ("Ouvrir le récap"). */}
       {sessions.length > 0 && (
         <section className="mb-8">
-          <SectionLabel>{showingAllHistory ? t("Tout mon historique") : t("Mes dernières séances")}</SectionLabel>
-          <div className="space-y-2">
+          <SectionLabel>{t("Historique")}</SectionLabel>
+          <div className="ep-past">
             {(showingAllHistory ? sessions : sessions.slice(0, 3)).map((s) => (
               <SessionHistoryCard
                 key={s.id}

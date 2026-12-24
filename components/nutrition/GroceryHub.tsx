@@ -11,7 +11,8 @@ import { useT } from "@/components/i18n/I18nProvider";
 // - Semaine : les besoins de la semaine face au stock.
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { Check, Minus, Package, Plus, Search, ShoppingCart, Trash2, X } from "lucide-react";
-import { addToPantryAction, adjustPantryAction, deletePantryItemAction, getPantryAction, updatePantryItemAction } from "@/app/actions/pantry";
+import { readData } from "@/lib/read-client";
+import { addToPantryAction, adjustPantryAction, deletePantryItemAction, updatePantryItemAction } from "@/app/actions/pantry";
 import { buildBuyList, formatQuantity, guessPieceWeight, statusOf, stepFor, suggestUnit, type BuySuggestion, type NeedItem, type PantryItem, type PantryUnit } from "@/lib/pantry";
 import { fuzzyFilter } from "@/lib/fuzzy-search";
 import type { DietPlanWithMeals, Food } from "@/utils/nutrition";
@@ -34,7 +35,7 @@ export default function GroceryHub({ needs, source, foods, plan = null, today }:
   const [pending, startTransition] = useTransition();
 
   const reload = useCallback(async () => {
-    const res = await getPantryAction();
+    const res = await readData<{ items: PantryItem[]; error?: string }>("pantry");
     if (res.error) setError(res.error);
     setItems(res.items);
   }, []);
@@ -43,7 +44,7 @@ export default function GroceryHub({ needs, source, foods, plan = null, today }:
     // Chargement initial du stock (les repas notés depuis le dernier passage
     // ont déjà été retirés en base).
     let alive = true;
-    getPantryAction().then((res) => {
+    readData<{ items: PantryItem[]; error?: string }>("pantry").then((res) => {
       if (!alive) return;
       if (res.error) setError(res.error);
       setItems(res.items);

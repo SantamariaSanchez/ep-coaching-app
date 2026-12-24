@@ -39,8 +39,6 @@ export default async function ClientAgendaPage() {
 
   return (
     <div className="px-4 py-4 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
-      <PageLinks links={[{ kind: "roadmap", label: "Road map", href: "/dashboard/client/roadmap" }, { kind: "rappels", label: "Rappels", href: "/dashboard/client/reminders" }, { kind: "semaine", label: "Ma semaine", href: "/dashboard/client/semaine" }]} />
-
       <PushDeliveryAlert />
 
       <WeeklyAgenda
@@ -67,6 +65,9 @@ export default async function ClientAgendaPage() {
         settings={agendaSettings}
         context={agendaContext}
       />
+      <div style={{ marginTop: 20 }}>
+        <PageLinks links={[{ kind: "roadmap", label: "Road map", href: "/dashboard/client/roadmap" }, { kind: "rappels", label: "Rappels", href: "/dashboard/client/reminders" }, { kind: "semaine", label: "Ma semaine", href: "/dashboard/client/semaine" }]} />
+      </div>
     </div>
   );
 }

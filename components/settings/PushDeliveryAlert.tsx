@@ -105,16 +105,11 @@ export default function PushDeliveryAlert() {
               ];
 
   return (
-    <div className="mb-4 rounded-2xl border border-(--ep-warn)/40 bg-(--ep-warn)/10 p-3.5">
-      <button type="button" onClick={() => setOpen((v) => !v)} className="w-full flex items-start gap-2.5 text-left">
-        <AlertTriangle size={16} className="text-(--ep-warn) flex-shrink-0 mt-0.5" />
-        <span className="flex-1">
-          <span className="block text-[13px] font-semibold text-(--ep-strong)">{title}</span>
-          <span className="block text-[11.5px] text-(--ep-ink)/60 mt-0.5">
-            {problem.kind === "late" || problem.kind === "pending"
-              ? t("L'appli l'envoie pile à l'heure, c'est le téléphone qui la bloque pour économiser la batterie. Un réglage d'une minute :")
-              : t("Un réglage d'une minute :")}
-          </span>
+    <div className="ep-alert-line">
+      <button type="button" onClick={() => setOpen((v) => !v)} className="w-full flex items-center gap-2.5 text-left">
+        <AlertTriangle size={16} className="text-(--ep-warn) flex-shrink-0" />
+        <span className="flex-1 min-w-0">
+          <span className="block truncate text-[14px] text-(--ep-strong)">{title}</span>
         </span>
         <ChevronDown size={16} className={`text-(--ep-muted) transition-transform ${open ? "rotate-180" : ""}`} />
       </button>

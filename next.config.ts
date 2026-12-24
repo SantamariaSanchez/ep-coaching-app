@@ -35,22 +35,12 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  // Retour direct 2026-09-10/11 ("je coche, valide, j'attends, ça se
-  // décoche" — répété de nombreuses fois, y compris après vérification en
-  // base que l'écriture avait bel et bien réussi) : ce `staleTimes.dynamic
-  // = 30` avait été posé plus tôt dans la session pour accélérer la
-  // navigation (~3s), en pariant que `revalidatePath` purge fiablement le
-  // cache client dans TOUTE la fenêtre de 30s, quel que soit le moment de
-  // la mutation. AGENTS.md prévient explicitement que ce projet tourne sur
-  // une version de Next.js "pas celle que tu connais, avec des
-  // changements cassants" — plutôt que de continuer à débugger sur une
-  // hypothèse de comportement standard qui ne tient peut-être pas ici,
-  // retour à la valeur par défaut de Next.js 15+ pour les pages dynamiques
-  // (0 seconde, jamais de cache client) : la fonctionnalité de suivi prime
-  // sur 3 secondes de navigation. Si le symptôme persiste après ce
-  // retrait, ça écarte définitivement cette piste au lieu de la laisser
-  // planer indéfiniment sur chaque futur bug de coche.
+  // Pages gardées en mémoire 3 min : un onglet déjà vu s'ouvre sans attendre.
+  // Le même réglage avait été retiré en septembre (« je coche, ça se
+  // décoche ») : components/ui/InstantNav.tsx vide maintenant cette mémoire à
+  // chaque écriture, ce que Next ne fait pas seul.
   experimental: {
+    staleTimes: { dynamic: 180, static: 300 },
     // Next.js limite le corps d'une Server Action à 1 Mo par défaut —
     // beaucoup trop bas dès qu'un formulaire envoie une photo (onboarding,
     // photos de progression, check-in...). Une photo de téléphone fait
