@@ -6768,4 +6768,6 @@ export const EN: Record<string, string> = {
   "Dossier": "Backrest",
   "Pieds": "Feet",
   "Prise": "Grip",
+  "Plus rien à saisir pour le sommeil et les pas.": "Nothing left to enter for sleep and steps.",
+  "Noter ce que j'ai mangé": "Log what I ate",
 };

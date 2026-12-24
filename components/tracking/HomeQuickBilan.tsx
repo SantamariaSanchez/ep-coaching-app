@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -13,7 +14,11 @@ export default function HomeQuickBilan({
   doneAtLoad, summary, bilanHref = "/dashboard/client/bilan", ...props
 }: QuickBilanProps & { doneAtLoad: boolean; summary: string; bilanHref?: string }) {
   const t = useT();
-  if (doneAtLoad) {
+  // Figé à l'ouverture (24/12) : l'enregistrement automatique relit la page, et
+  // le bilan se refermait dès les infos essentielles, en pleine saisie.
+  const [opened, setOpened] = useState({ day: props.today, done: doneAtLoad });
+  if (opened.day !== props.today) setOpened({ day: props.today, done: doneAtLoad });
+  if (opened.done) {
     return (
       <Link href={bilanHref} className="ep-tile ep-tile-row animate-fade-up stagger-2">
         <Pic name="bilan" size={56} />

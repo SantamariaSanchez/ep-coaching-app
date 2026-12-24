@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { useT } from "@/components/i18n/I18nProvider";
 
 // « J'ai une bague ou une montre » : une seule case. Cochée, le bilan ne
-// demande plus que la durée de sommeil et sa qualité (le détail est dans
-// l'appli de la bague, inutile de le ressaisir).
+// demande plus rien de ce qu'elle mesure (sommeil, pas, fréquence cardiaque).
 export default function WearableToggle({ value, onSet }: { value: boolean; onSet: (has: boolean) => Promise<{ error?: string }> }) {
   const t = useT();
   const router = useRouter();
@@ -29,7 +28,7 @@ export default function WearableToggle({ value, onSet }: { value: boolean; onSet
         <span style={{ fontSize: 13, fontWeight: 600 }}>
           {t("J'ai une bague ou une montre connectée")}
           <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: "var(--ep-muted)", marginTop: 2 }}>
-            {t("Le bilan ne demande alors que la durée de sommeil et sa qualité.")}
+            {t("Plus rien à saisir pour le sommeil et les pas.")}
           </span>
         </span>
       </label>

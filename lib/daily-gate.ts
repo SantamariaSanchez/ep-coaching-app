@@ -158,11 +158,13 @@ export async function getDailyGateStatus(userId: string): Promise<DailyGateStatu
     // matin du lendemain reprend la main dès l'ouverture suivante.
     const eveningDue = tracking.gate.evening && dueAt >= 0 && nowMinutes >= dueAt;
     if (eveningDue) {
-      const eveningNeeded = on("pas") || on("digestion") || on("stress") || on("faim");
+      // Une bague ou une montre compte les pas : on ne les redemande pas.
+      const askSteps = on("pas") && !tracking.wearable;
+      const eveningNeeded = askSteps || on("digestion") || on("stress") || on("faim");
       const eveningDone =
         !eveningNeeded ||
         (!!log &&
-          (!on("pas") || log.steps != null) &&
+          (!askSteps || log.steps != null) &&
           (!on("digestion") || log.digestion != null) &&
           (!on("stress") || log.stress != null) &&
           (!on("faim") || log.hunger != null));

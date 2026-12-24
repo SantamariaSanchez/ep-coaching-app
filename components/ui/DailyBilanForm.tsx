@@ -737,15 +737,16 @@ export default function DailyBilanForm({
   plan?: BilanPlan | null;
   trackerHref?: string;
   setup?: AppSetup | null;
-  /** Bague ou montre connectée : seulement la durée et la qualité du sommeil. */
+  /** Bague ou montre : ni sommeil, ni pas, ni fréquence cardiaque à saisir. */
   wearable?: boolean;
 }) {
   // Personnalisation "Mon appli" : seuls les champs choisis sont demandés,
   // et "bilan fait" ne dépend que d'eux.
   const on = {
     poids: isOn(setup, "poids"),
-    sommeil: isOn(setup, "sommeil"),
-    pas: isOn(setup, "pas"),
+    // Bague ou montre : ce qu'elle mesure ne se redemande pas.
+    sommeil: !wearable && isOn(setup, "sommeil"),
+    pas: !wearable && isOn(setup, "pas"),
     stress: isOn(setup, "stress"),
     digestion: isOn(setup, "digestion"),
     faim: isOn(setup, "faim"),
@@ -755,7 +756,7 @@ export default function DailyBilanForm({
     humeur: isOn(setup, "humeur"),
     hydratation: isOn(setup, "hydratation"),
     courbatures: isOn(setup, "courbatures"),
-    cardio_repos: isOn(setup, "cardio_repos"),
+    cardio_repos: !wearable && isOn(setup, "cardio_repos"),
   };
   // Même formulaire côté membre et côté coach (Moi) : les liens suivent l'espace.
   const isCoach = trackerHref?.startsWith("/dashboard/coach") ?? false;
@@ -773,16 +774,8 @@ export default function DailyBilanForm({
   const [editingMorning, setEditingMorning] = useState(!morningDone);
   const [editingEvening, setEditingEvening] = useState(!eveningDone);
 
-  // MASTERCLASS.md Axe E : si le bilan du jour change ailleurs (coach,
-  // autre onglet) après le premier rendu, revient automatiquement en vue
-  // résumé/formulaire selon le nouvel état plutôt que de rester figé sur
-  // le choix fait à l'ouverture de la page.
-  useEffect(() => {
-    setEditingMorning(!morningDone);
-  }, [morningDone]);
-  useEffect(() => {
-    setEditingEvening(!eveningDone);
-  }, [eveningDone]);
+  // Résumé ou formulaire : décidé à l'ouverture, jamais pendant la saisie
+  // (24/12 : le formulaire se refermait avant que tout soit rempli).
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>

@@ -169,7 +169,7 @@ export async function runAdherenceReminders(now = new Date()): Promise<{ morning
         await notifyUser(d.id, {
           type: "daily_bilan_reminder_morning",
           title: "☀️ Ton bilan du matin",
-          body: trackingOf.get(d.id)?.level === "simple" ? "Ta pesée du jour, 10 secondes. Ta tendance se construit pas à pas." : "Poids et sommeil, 20 secondes. C'est ce qui permet d'ajuster ta diète au bon moment.",
+          body: trackingOf.get(d.id)?.level === "simple" || trackingOf.get(d.id)?.wearable ? "Ta pesée du jour, 10 secondes. Ta tendance se construit pas à pas." : "Poids et sommeil, 20 secondes. C'est ce qui permet d'ajuster ta diète au bon moment.",
           url: urls(d.id).home,
         }).catch(() => {});
         sent.morning += 1;

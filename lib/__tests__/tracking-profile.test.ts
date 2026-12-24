@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bilanLayout, deriveTrackingProfile, describeTracking, isWeighDay, levelFromScore, scoreTracking, type TrackingInput } from "../tracking-profile";
+import { WEARABLE_FIELDS, bilanLayout, deriveTrackingProfile, describeTracking, isWeighDay, levelFromScore, scoreTracking, type TrackingInput } from "../tracking-profile";
 
 // Cas concret 1 : femme de 34 ans, perte de poids, jamais fait de sport (Inès).
 const ines: TrackingInput = {
@@ -43,7 +43,7 @@ test("Compétiteur naturel : Avancé, pesée quotidienne, macros, RIR/RPE, photo
   assert.equal(p.photos.pose, true);
   assert.equal(p.competition.planning, true);
   assert.equal(p.checkin.perWeek, 2);
-  assert.ok(p.bilan.fields.includes("cardio_repos"));
+  assert.ok(!p.bilan.fields.includes("cardio_repos"));
   // Montre connectée : pas de saisie manuelle des horaires de sommeil.
   assert.ok(!p.bilan.fields.includes("horaires_sommeil"));
   assert.equal(p.homeMetrics[0], "competition");
@@ -200,17 +200,21 @@ test("Résumé lisible et sans tiret cadratin", () => {
   for (const r of [...p.reasons, ...p.safeguards]) assert.ok(!r.includes("—"), r);
 });
 
-test("Bague ou montre : plus d'horaires de coucher ni de lever, même si le module est activé", () => {
+test("Bague ou montre : sommeil, pas et fréquence cardiaque ne sont plus jamais demandés", () => {
   const base = { goal: "prise_muscle" as const, experience: "intermediaire" as const, practices: ["musculation"] };
   const sans = deriveTrackingProfile({ ...base, override: { level: "avance", by: "client" } });
   const avec = deriveTrackingProfile({ ...base, hasWearable: true, override: { level: "avance", by: "client" } });
   assert.equal(sans.wearable, false);
   assert.equal(avec.wearable, true);
-  assert.ok(avec.bilan.fields.includes("sommeil"));
-  assert.ok(avec.bilan.fields.includes("sommeil_qualite"));
-  assert.ok(!avec.bilan.fields.includes("horaires_sommeil"));
-  const layout = bilanLayout(avec, { ...({} as Record<string, boolean>), sommeil: true } as never);
-  assert.ok(!layout.extraFields.includes("horaires_sommeil"));
+  for (const level of ["simple", "standard", "avance"] as const) {
+    const p = deriveTrackingProfile({ ...base, hasWearable: true, override: { level, by: "client" } });
+    const layout = bilanLayout(p, { ...({} as Record<string, boolean>), sommeil: true, pas: true, cardio_repos: true } as never);
+    for (const f of WEARABLE_FIELDS) {
+      assert.ok(!p.bilan.fields.includes(f) && !p.minimumViable.includes(f), `${level} ${f}`);
+      assert.ok(!layout.fields.includes(f) && !layout.extraFields.includes(f) && !layout.minimum.includes(f), `${level} ${f}`);
+    }
+    assert.ok(layout.minimum.length > 0);
+  }
 });
 
 test("repas peu notés : le détail nutritionnel descend d'un cran, puis remonte tout seul", () => {

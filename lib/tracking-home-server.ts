@@ -1,5 +1,5 @@
 import "server-only";
-import { isBilanDone } from "@/lib/bilan-quick";
+import { formatHours, isBilanDone } from "@/lib/bilan-quick";
 import { getClientDailyLogs } from "@/utils/daily-logs";
 import { getStepSettings, getTodayStepsActual } from "@/utils/steps";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
@@ -28,6 +28,8 @@ export interface HomeQuickData {
   summary: string;
   /** Alimentation en repas cochés, sans chiffres (niveau Simple, relation à l'alimentation). */
   nutritionHabits: boolean;
+  /** Bague ou montre : elle compte à sa place, rien à saisir. */
+  wearable: boolean;
 }
 
 export async function getHomeQuickData(userId: string, setup: AppSetup): Promise<HomeQuickData | null> {
@@ -42,9 +44,9 @@ export async function getHomeQuickData(userId: string, setup: AppSetup): Promise
     const existing = logs.find((l) => l.log_date === today) ?? null;
     const done = isBilanDone(existing, fields, weighToday);
     const bits: string[] = [];
-    if (existing?.weight_morning != null) bits.push(`${String(existing.weight_morning).replace(".", ",")} kg`);
+    if (existing?.weight_morning != null) bits.push(`${(Math.round(existing.weight_morning * 10) / 10).toLocaleString("fr-FR")} kg`);
     if (existing?.energy != null) bits.push(`énergie ${existing.energy}/5`);
-    if (existing?.sleep_hours != null) bits.push(`sommeil ${existing.sleep_hours} h`);
+    if (existing?.sleep_hours != null) bits.push(`sommeil ${formatHours(existing.sleep_hours)}`);
     if (existing?.training_name) bits.push(existing.training_name === "Repos" ? "repos" : "séance faite");
     return {
       today,
@@ -59,8 +61,9 @@ export async function getHomeQuickData(userId: string, setup: AppSetup): Promise
       stepGoal: stepSettings?.daily_goal ?? 8000,
       tone: tracking.tone,
       doneAtLoad: done,
-      summary: bits.join(" · "),
+      summary: bits.join(", "),
       nutritionHabits: tracking.nutrition.detail === "habits",
+      wearable: tracking.wearable,
     };
   } catch {
     return null;

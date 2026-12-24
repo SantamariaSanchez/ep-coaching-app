@@ -2,7 +2,7 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState, type ComponentProps } from "react";
-import { MoreHorizontal, Send, StickyNote, Type, Video } from "lucide-react";
+import { MoreHorizontal, Search, Send, StickyNote, Type, Video, X } from "lucide-react";
 import Pic from "@/components/ui/Pic";
 import Sheet from "@/components/ui/Sheet";
 import type { PicName } from "@/lib/pics";
@@ -99,6 +99,9 @@ export default function IdeationHub({
   };
   const [tab, setTab] = useState<Tab>(tabFromLink);
   const [tool, setTool] = useState<Tool | "menu" | null>(initialTab === "generateur" ? "generateur" : null);
+  const [searching, setSearching] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const scriptTab = tab === "tourner" || tab === "poster";
   const [counts, setCounts] = useState({ a_tourner: videoScripts.filter((s) => s.status === "a_tourner").length, tourne: videoScripts.filter((s) => s.status === "tourne").length });
   // Nouvelle recherche alors qu'on est déjà sur Studio : même page, donc
   // l'état reste ; on suit le nouveau lien (ajustement pendant le rendu).
@@ -138,12 +141,13 @@ export default function IdeationHub({
             </button>
           ))}
         </div>
+        {scriptTab && <button type="button" className="ep-round-btn" aria-pressed={searching} onClick={() => setSearching((v) => !v)} aria-label={tr("Rechercher un script")}>{searching ? <X size={20} aria-hidden /> : <Search size={20} aria-hidden />}</button>}
         <button type="button" className="ep-round-btn" onClick={() => setTool("menu")} aria-label={tr("Outils")}><MoreHorizontal size={22} aria-hidden /></button>
       </div>
 
       {/* Les espaces restent montés : un brouillon en cours ne se perd pas en changeant d'onglet. */}
       <div hidden={tab !== "tourner" && tab !== "poster"}>
-        <MyScripts stage={tab === "poster" ? "tourne" : "a_tourner"} onCounts={setCounts} initialScripts={videoScripts} focusScriptId={focusScriptId} realLeadsByScriptId={realLeadsByScriptId} leadTracking={leadTracking} platforms={platforms} />
+        <MyScripts stage={tab === "poster" ? "tourne" : "a_tourner"} searching={searching} creating={creating} onCreateClose={() => setCreating(false)} onCounts={setCounts} initialScripts={videoScripts} focusScriptId={focusScriptId} realLeadsByScriptId={realLeadsByScriptId} leadTracking={leadTracking} platforms={platforms} />
       </div>
       <div hidden={tab !== "posts"}>
         <WrittenPosts initialPosts={writtenPosts} publishedToday={publishedToday} targets={contentTargets} platforms={platforms} />
@@ -160,6 +164,7 @@ export default function IdeationHub({
           <h2 className="ep-sheet-title" style={{ margin: "6px 52px 20px 0" }}>{tr(current?.label ?? "Outils")}</h2>
           {tool === "menu" && (
             <div className="ep-app-grid">
+              <button type="button" onClick={() => { setTool(null); setTab("tourner"); setCreating(true); }} className="ep-app-cell"><Pic name="livre" size={64} /><span>{tr("Nouveau script")}</span></button>
               {TOOLS.map((x) => (
                 <button key={x.id} type="button" onClick={() => setTool(x.id)} className="ep-app-cell"><Pic name={x.pic} size={64} /><span>{tr(x.label)}</span></button>
               ))}

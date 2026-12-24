@@ -68,7 +68,7 @@ export async function saveTrackingParcoursAction(parcours: "aucun" | "phases" | 
 /**
  * « J'ai une bague ou une montre connectée » : le sommeil se lit déjà dans
  * son appli (Oura, Apple Santé, Garmin, Whoop), donc le bilan ne demande plus
- * que la durée et la qualité, jamais les horaires de coucher et de lever.
+ * ni sommeil, ni pas, ni fréquence cardiaque.
  * Stocké dans user_app_setup.answers.wearable (aucune migration).
  */
 export async function setWearableAction(has: boolean): Promise<{ error?: string }> {

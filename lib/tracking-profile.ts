@@ -230,6 +230,9 @@ export function levelFromScore(score: number): TrackingLevel {
   return "standard";
 }
 
+/** Ce qu'une bague ou une montre mesure toute seule. */
+export const WEARABLE_FIELDS: readonly BilanField[] = ["sommeil", "sommeil_qualite", "horaires_sommeil", "pas", "cardio_repos"];
+
 const FIELDS: Record<TrackingLevel, BilanField[]> = {
   simple: ["poids", "seance", "energie", "pas"],
   standard: ["poids", "seance", "energie", "sommeil", "pas", "digestion"],
@@ -325,10 +328,12 @@ export function deriveTrackingProfile(input: TrackingInput): TrackingProfile {
   // ── Bilan du jour ────────────────────────────────────────────────────
   let fields = [...FIELDS[level]];
   if (weighMode === "off") fields = fields.filter((f) => f !== "poids");
-  if (input.hasWearable) fields = fields.filter((f) => f !== "horaires_sommeil");
+  // Bague ou montre (24/12, Emmanuel : « mon sommeil je vais pas le reloguer, j'ai
+  // ma bague, et pareil mes pas ») : ce qu'elle mesure ne se redemande jamais.
+  if (input.hasWearable) fields = fields.filter((f) => !WEARABLE_FIELDS.includes(f));
   if (eating === "stop") fields = fields.filter((f) => f !== "faim");
   const sleep: SleepDetail = !fields.includes("sommeil") ? "off" : level === "avance" ? "full" : "hours";
-  const minimum: BilanField[] = level === "simple" ? ["poids", "energie", "seance"] : ["poids", "sommeil", "energie"];
+  const minimum: BilanField[] = level === "simple" || input.hasWearable ? ["poids", "energie", "seance"] : ["poids", "sommeil", "energie"];
   const minimumViable = minimum.filter((f) => fields.includes(f)).slice(0, 3);
   if (minimumViable.length < 3) for (const f of fields) if (minimumViable.length < 3 && !minimumViable.includes(f)) minimumViable.push(f);
 
@@ -517,7 +522,7 @@ export const CADENCE_LABEL: Record<Cadence, string> = { off: "aucune", monthly: 
  */
 export function bilanLayout(profile: TrackingProfile, modules: Modules | undefined): { fields: BilanField[]; extraFields: BilanField[]; minimum: BilanField[] } {
   const fields = profile.bilan.fields.filter((f) => fieldEnabled(modules, f));
-  const extra = FIELDS.avance.filter((f) => !fields.includes(f) && modules?.[FIELD_MODULE[f]] === true && !(profile.wearable && f === "horaires_sommeil"));
+  const extra = FIELDS.avance.filter((f) => !fields.includes(f) && modules?.[FIELD_MODULE[f]] === true && !(profile.wearable && WEARABLE_FIELDS.includes(f)));
   const minimum = profile.minimumViable.filter((f) => fields.includes(f));
   return { fields, extraFields: extra, minimum: minimum.length ? minimum : fields.slice(0, 3) };
 }

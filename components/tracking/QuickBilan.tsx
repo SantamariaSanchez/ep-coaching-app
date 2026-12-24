@@ -1,6 +1,7 @@
 "use client";
 
 import { markFirstWin } from "@/lib/push-moment";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { changedFields, fieldFilled, formatHours, hoursBetween, parseDecimal, parseHours } from "@/lib/bilan-quick";
 import { Check, ChevronDown, Minus, Plus } from "lucide-react";
@@ -135,7 +136,9 @@ export default function QuickBilan(props: QuickBilanProps) {
   // (sauvegardé tout seul 1,5 s après la dernière saisie, voir save()).
   const [saved, setSaved] = useState<Partial<DailyLog>>(existing ?? {});
   const [log, setLog] = useState<Partial<DailyLog>>(existing ?? {});
-  const [diet, setDiet] = useState<"oui" | null>(null);
+  const [diet, setDiet] = useState<"oui" | "non" | null>(null);
+  // Réponse déjà envoyée : elle reste cochée à l'écran, sans repartir deux fois.
+  const [dietSent, setDietSent] = useState(false);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [errorText, setErrorText] = useState<string | null>(null);
   const [weighAnyway, setWeighAnyway] = useState(false);
@@ -157,7 +160,7 @@ export default function QuickBilan(props: QuickBilanProps) {
   const complete = required.length > 0 && doneCount === required.length;
   const savedComplete = required.length > 0 && required.every((f) => fieldFilled(f, saved));
   const changes = changedFields(saved as Record<string, unknown>, log as Record<string, unknown>);
-  const dirty = Object.keys(changes).length > 0 || diet !== null;
+  const dirty = Object.keys(changes).length > 0 || (diet === "oui" && !dietSent);
 
   // Saisie non enregistrée : le navigateur prévient avant de quitter la page.
   useEffect(() => {
@@ -192,13 +195,13 @@ export default function QuickBilan(props: QuickBilanProps) {
     fd.set("log_date", today);
     for (const [k, v] of Object.entries(changes)) fd.set(k, v == null ? "" : String(v));
     if ("weight_morning" in changes && changes.weight_morning != null) fd.set("weight_time", new Date().toTimeString().slice(0, 5));
-    if (diet && !opts?.auto) fd.set("diet_followed", diet);
+    const sendDiet = diet === "oui" && !dietSent && !opts?.auto;
+    if (sendDiet) fd.set("diet_followed", "oui");
     const finishing = complete && !doneSent.current && !savedComplete;
     if (!finishing) fd.set("autosave", "1");
     const before = saved;
-    const before_diet = diet;
     setSaved(log);
-    if (!opts?.auto) setDiet(null);
+    if (sendDiet) setDietSent(true);
     setStatus("saved");
     setErrorText(null);
     if (finishing) doneSent.current = true;
@@ -210,7 +213,7 @@ export default function QuickBilan(props: QuickBilanProps) {
     } catch (e) {
       if (finishing) doneSent.current = false;
       setSaved(before);
-      if (!opts?.auto) setDiet(before_diet);
+      if (sendDiet) setDietSent(false);
       setStatus("error");
       setErrorText(e instanceof Error && e.message ? e.message : t("Connexion perdue, réessaie."));
       return false;
@@ -242,7 +245,7 @@ export default function QuickBilan(props: QuickBilanProps) {
           <Row key={f} label={t("Poids")}>
             <NumberInput
               label={t("Poids")} value={log.weight_morning ?? null} suggestion={props.lastWeight} step={0.1} min={30} max={300} unit="kg"
-              parse={parseDecimal} format={(n) => n.toFixed(1).replace(".", ",")} editFormat={(n) => String(n).replace(".", ",")}
+              parse={(raw) => { const n = parseDecimal(raw); return n == null ? null : Math.round(n * 10) / 10; }} format={(n) => n.toFixed(1).replace(".", ",")} editFormat={(n) => String(n).replace(".", ",")}
               onChange={(n) => put({ weight_morning: n })}
             />
           </Row>
@@ -360,14 +363,12 @@ export default function QuickBilan(props: QuickBilanProps) {
             <Chips
               label={t("Diète suivie")} value={diet}
               options={[{ v: "oui", label: t("Oui") }, { v: "non", label: t("Non") }]}
-              onPick={async (v) => {
-                if (v === "oui") { setDiet(diet === "oui" ? null : "oui"); return; }
-                // Ce qui est déjà rempli est enregistré avant d'aller au tracker.
-                if (await save()) window.location.href = props.trackerHref ?? "/dashboard/client/nutrition";
-              }}
+              onPick={(v) => setDiet(diet === v ? null : v)}
             />
           </Row>
         )}
+        {/* « Non » ne sort plus de la page : le bilan se finit d'abord. */}
+        {diet === "non" && <Link href={props.trackerHref ?? "/dashboard/client/nutrition"} className="ep-bl-link ep-fade-in" onClick={() => void save()}>{t("Noter ce que j'ai mangé")}</Link>}
         {details.length > 0 && (
           <details>
             <summary>{t("Plus")}<ChevronDown size={18} aria-hidden /></summary>
