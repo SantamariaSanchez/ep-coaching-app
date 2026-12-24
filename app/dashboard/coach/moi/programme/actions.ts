@@ -4,6 +4,7 @@ import { createServerSupabase } from "@/lib/supabase-server";
 import { revalidatePath } from "next/cache";
 import { requireCoach } from "@/lib/auth-guards";
 import { saveProgramForClient } from "@/utils/programs";
+import { syncSessionBlocks } from "@/utils/program-agenda";
 import type { ProgramInput } from "@/utils/programs";
 
 // The coach trains too — same self-serve program editor as free community
@@ -19,6 +20,7 @@ export async function saveOwnCoachProgram(
   const supabase = await createServerSupabase();
   const result = await saveProgramForClient(supabase, clientId, input);
   if (result.error) return result;
+  await syncSessionBlocks(supabase, clientId, input.days);
 
   revalidatePath("/dashboard/coach/moi/programme");
   return {};

@@ -7,9 +7,12 @@ import { getActiveProgram } from "@/utils/programs";
 import { getClientCorrections } from "@/utils/corrections";
 import ClientCorrectionsSection from "@/components/ui/ClientCorrectionsSection";
 import ProgramPresetSelector from "@/components/ui/ProgramPresetSelector";
-import ProgramFromScratchSection from "@/components/ui/ProgramFromScratchSection";
+import ProgramBuilder from "@/components/program-builder/ProgramBuilder";
+import { levelFromExperience } from "@/lib/plan-generator";
 import ProgramWeekView from "@/components/ui/ProgramWeekView";
 import { getProgramWeekContext } from "@/utils/program-week";
+import { getProgramFit } from "@/utils/program-fit";
+import ProgramFitCard from "@/components/ui/ProgramFitCard";
 import CollapsibleSection from "@/components/ui/CollapsibleSection";
 import { getMemberPreferences } from "@/utils/member-preferences";
 import { recommendPreset } from "@/lib/preset-programs";
@@ -41,6 +44,7 @@ export default async function ClientProgramPage() {
   const hasProgram = !!program && program.days.length > 0;
   // Salle, créneaux d'agenda, matériel, séances faites cette semaine.
   const weekCtx = hasProgram ? await getProgramWeekContext(user.id, program) : null;
+  const fit = hasProgram ? await getProgramFit(user.id, program) : null;
 
   // Espace gratuit — programmes prédéfinis au choix, ou création d'un
   // programme sur mesure de zéro via ProgramFromScratchSection.
@@ -51,7 +55,22 @@ export default async function ClientProgramPage() {
     // présélectionné dans la liste (voir recommendPreset).
     const setup = await getAppSetup(user.id);
     const practices = Array.isArray(setup.answers?.pratique) ? (setup.answers.pratique as string[]) : [];
-    const recommendation = recommendPreset(await getMemberPreferences(user.id), trainingStyleFromPractices(practices));
+    const prefs = await getMemberPreferences(user.id);
+    const recommendation = recommendPreset(prefs, trainingStyleFromPractices(practices));
+    const presets = <ProgramPresetSelector clientId={user.id} currentProgramName={program?.name ?? null} saveProgram={saveOwnProgram} recommendation={recommendation} />;
+    const builder = (
+      <ProgramBuilder
+        mode="self"
+        simple
+        clientId={user.id}
+        clientName="moi"
+        program={program}
+        experienceLevel={levelFromExperience(prefs?.experience_level)}
+        gyms={await getTrainingGyms(user.id)}
+        saveProgram={saveOwnProgram}
+        programHref="/dashboard/client/program"
+      />
+    );
     return (
       <div className="px-4 pt-5 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
         {/* Refonte 2026-10-20 (retour direct : jour, heure, salle, matériel,
@@ -67,10 +86,11 @@ export default async function ClientProgramPage() {
               agendaHref="/dashboard/client/agenda"
               canMove
               eyebrow={t("Training")}
+              topCard={<ProgramFitCard program={program} fit={fit} own />}
             />
           </>
         ) : (
-          <h1 className="sr-only">{t("Mon programme")}</h1>
+          <h1 className="ep-title-xl" style={{ marginBottom: 24 }}>{t("Ton programme")}</h1>
         )}
 
         {/* Retour direct 2026-09-01 : "dans programme c'est encore tout la
@@ -78,25 +98,17 @@ export default async function ClientProgramPage() {
             quoi" — la création/changement de programme reste disponible,
             mais repliée par défaut dès qu'un programme existe déjà. Ouverte
             d'office seulement s'il n'y a encore rien à montrer. */}
-        <div className="border-t border-(--ep-line)/15 pt-6">
-          <CollapsibleSection
-            title={hasProgram ? t("Changer de programme") : t("Créer mon programme")}
-            defaultOpen={!hasProgram}
-          >
-            <ProgramPresetSelector
-              clientId={user.id}
-              currentProgramName={program?.name ?? null}
-              saveProgram={saveOwnProgram}
-              recommendation={recommendation}
-            />
-            <ProgramFromScratchSection
-              clientId={user.id}
-              program={program}
-              gyms={await getTrainingGyms(user.id)}
-              saveProgram={saveOwnProgram}
-            />
-          </CollapsibleSection>
-        </div>
+        {hasProgram ? (
+          <div className="mt-6">
+            <CollapsibleSection plain title={t("Modifier mon programme")}>{builder}</CollapsibleSection>
+            <CollapsibleSection plain title={t("Choisir un programme tout prêt")}>{presets}</CollapsibleSection>
+          </div>
+        ) : (
+          <>
+            {builder}
+            <div className="mt-8"><CollapsibleSection plain title={t("Choisir un programme tout prêt")}>{presets}</CollapsibleSection></div>
+          </>
+        )}
       </div>
     );
   }
@@ -166,6 +178,7 @@ export default async function ClientProgramPage() {
             agendaHref="/dashboard/client/agenda"
             canMove
             eyebrow={t("Entraînement")}
+            topCard={<ProgramFitCard program={program} fit={fit} own={false} messagesHref="/dashboard/client/messages" />}
           />
         </>
       )}

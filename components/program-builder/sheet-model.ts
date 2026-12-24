@@ -371,7 +371,7 @@ export function countSets(day: SheetDay): number {
   return day.rows.filter(isRowFilled).reduce((acc, r) => acc + (parseInt(r.sets, 10) || 0), 0);
 }
 
-// ── Collage depuis Google Sheets / Excel ────────────────────────────────────
+// ── Collage depuis un tableur ────────────────────────────────────
 // Colonnes attendues dans l'ordre du tableau : exercice, séries, reps, RIR,
 // repos, notes. Les colonnes manquantes restent vides.
 export function rowsFromPaste(text: string): SheetRow[] | null {

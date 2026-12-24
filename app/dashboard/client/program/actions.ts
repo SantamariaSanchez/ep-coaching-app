@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { notifyCoachNewCorrection } from "@/lib/coach-client-notify";
 import { requireClient } from "@/lib/auth-guards";
 import { saveProgramForClient } from "@/utils/programs";
+import { syncSessionBlocks } from "@/utils/program-agenda";
 import { getAccessType } from "@/utils/auth-client";
 import { ownStoragePath } from "@/lib/storage-path";
 import type { ProgramInput } from "@/utils/programs";
@@ -33,6 +34,7 @@ export async function saveOwnProgram(
 
   const result = await saveProgramForClient(supabase, clientId, input);
   if (result.error) return result;
+  await syncSessionBlocks(supabase, clientId, input.days);
 
   revalidatePath(`/dashboard/client/program`);
   return {};

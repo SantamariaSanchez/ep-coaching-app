@@ -85,6 +85,20 @@ function hasWord(text: string, key: string): boolean {
   return (` ${text}`).includes(` ${key}`);
 }
 
+const pieceKey = (food: Pick<Food, "name">) => normalize(food.name).replace(/['’-]/g, " ").replace(/\s+/g, " ");
+
+/** Poids d'une pièce (œuf, banane, pot de skyr), null si l'aliment ne se compte pas. */
+export function pieceGrams(food: Pick<Food, "name">): number | null {
+  const n = pieceKey(food);
+  return PIECES.find(([key]) => hasWord(n, key))?.[1] ?? null;
+}
+
+/** Poids d'une cuillère à soupe, null si inconnu. */
+export function spoonGrams(food: Pick<Food, "name">): number | null {
+  const n = pieceKey(food);
+  return SPOONS.find(([key]) => hasWord(n, key))?.[1] ?? null;
+}
+
 function fmtHalf(n: number): string {
   const r = Math.round(n * 2) / 2;
   const whole = Math.floor(r);

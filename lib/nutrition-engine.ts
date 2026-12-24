@@ -202,8 +202,8 @@ export function normalize(s: string): string {
   return s
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
-    .replace(/œ/g, "oe")
     .toLowerCase()
+    .replace(/œ/g, "oe")
     .trim();
 }
 

@@ -1,26 +1,20 @@
 "use client";
 
 import Select from "@/components/ui/Select";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   Plus,
   Check,
   ClipboardList,
-  LayoutTemplate,
   BookmarkPlus,
-  Send,
   X,
-  AlertCircle,
   Loader2,
   ChevronDown,
-  Eye,
-  PencilLine,
-  ArrowLeft,
 } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
-import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
+import { useConfirm, useToast } from "@/components/ui/ConfirmDialogProvider";
 import type { ProgramWithDays, ProgramInput } from "@/utils/programs";
 import type { ClientIntake } from "@/utils/client-intake";
 import type { ScheduleBlock } from "@/utils/agenda";
@@ -32,6 +26,9 @@ import { MUSCLE_GROUPS, MUSCLE_SUBGROUPS, type MuscleGroup } from "@/lib/volume-
 import { TENSION_FOCUS_LABELS, TENSION_FOCUS_OPTIONS } from "@/lib/exercise-library-content";
 import { findSwapCandidate, generateProgramPlan, recoveryFromIntake } from "@/lib/plan-generator";
 import type { RecoveryStatus, TrainingLevel } from "@/lib/coaching-knowledge";
+import { spreadWeekdays } from "@/lib/lighter-program";
+import Sheet from "@/components/nutrition/Sheet";
+import QuickStart, { type QuickAnswers } from "./QuickStart";
 import SessionSheet from "./SessionSheet";
 import ClientContextPanel, { plannedVolume, volumeColor, SPORT_BLOCK, type ContextPhotos } from "./ClientContextPanel";
 import {
@@ -98,7 +95,7 @@ export default function ProgramBuilder({
   saveProgram,
   saveAsTemplate,
   mode = "client",
-  backHref,
+  simple = false,
   programHref,
   clientHref,
 }: {
@@ -119,13 +116,15 @@ export default function ProgramBuilder({
   saveAsTemplate?: (input: ProgramTemplateInput) => Promise<{ id?: string; error?: string }>;
   /** "self" : le coach programme pour lui-même (pas de fiche client ni de notif). */
   mode?: "client" | "self";
-  backHref: string;
+  /** Liste d'exercices à toucher plutôt que le tableau, même sur ordinateur (pages étroites). */
+  simple?: boolean;
   programHref: string;
   clientHref?: string;
 }) {
   const tr = useT();
   const router = useRouter();
   const confirm = useConfirm();
+  const toast = useToast();
   const firstName = clientName.split(" ")[0] || clientName;
   const draftKey = `ep-prog-draft:${clientId}`;
 
@@ -196,31 +195,30 @@ export default function ProgramBuilder({
     setDelivered(false);
   }, []);
 
+  /** Remplace tout ou partie du programme, avec « Annuler » plutôt qu'une question avant. */
+  function replaceWithUndo(message: string, fn: (s: BuilderState) => BuilderState) {
+    const before = state;
+    update(fn);
+    if (before.days.some((d) => d.rows.some(isRowFilled))) toast(message, { onAction: () => update(() => before) });
+  }
+
+  const agendaDays = useMemo(() => {
+    const set = new Set<number>();
+    for (const b of scheduleBlocks) if (!b.specific_date && SPORT_BLOCK.test(b.label)) set.add(b.day_of_week);
+    return set;
+  }, [scheduleBlocks]);
+
   // ── Séances ──────────────────────────────────────────────────────────────
   const sessionCount = state.days.length;
   const suggestedCount = intake?.sessions_desired && intake.sessions_desired >= 1 && intake.sessions_desired <= 7 ? intake.sessions_desired : null;
 
-  async function setSessionCount(n: number) {
-    if (n === sessionCount) return;
+  function setSessionCount(n: number) {
     if (n > sessionCount) {
       const labels = splitLabels(state.type, n);
-      update((s) => ({
-        ...s,
-        days: [
-          ...s.days,
-          ...Array.from({ length: n - s.days.length }, (_, i) => emptyDay(labels[s.days.length + i])),
-        ],
-      }));
-      return;
+      update((s) => ({ ...s, days: [...s.days, ...Array.from({ length: n - s.days.length }, (_, i) => emptyDay(labels[s.days.length + i]))] }));
+    } else if (n < sessionCount) {
+      replaceWithUndo(tr("Programme passé à {n} séances.", { n }), (s) => ({ ...s, days: s.days.slice(0, n) }));
     }
-    const removed = state.days.slice(n);
-    if (removed.some((d) => d.rows.some(isRowFilled))) {
-      const ok = await confirm(
-        tr("Passer à {n} séances supprime les dernières séances et leurs exercices. Continuer ?", { n })
-      );
-      if (!ok) return;
-    }
-    update((s) => ({ ...s, days: s.days.slice(0, n) }));
   }
 
   function setSplit(key: string) {
@@ -273,10 +271,8 @@ export default function ProgramBuilder({
     });
   }
 
-  async function removeDay(idx: number) {
-    const day = state.days[idx];
-    if (day.rows.some(isRowFilled) && !(await confirm(tr("Supprimer la séance « {label} » et ses exercices ?", { label: day.label })))) return;
-    update((s) => ({ ...s, days: s.days.filter((_, i) => i !== idx) }));
+  function removeDay(idx: number) {
+    replaceWithUndo(tr("Séance « {label} » supprimée.", { label: state.days[idx].label }), (s) => ({ ...s, days: s.days.filter((_, i) => i !== idx) }));
   }
 
   function addDay() {
@@ -284,10 +280,10 @@ export default function ProgramBuilder({
     setTimeout(() => document.getElementById("builder-end")?.scrollIntoView({ behavior: "smooth", block: "end" }), 50);
   }
 
-  async function loadTemplate(t: ProgramTemplateWithDays) {
+  function loadTemplate(t: ProgramTemplateWithDays) {
     setTemplateMenu(false);
-    if (state.days.some((d) => d.rows.some(isRowFilled)) && !(await confirm(tr("Charger « {name} » remplace les séances en cours. Continuer ?", { name: t.name })))) return;
-    update((s) => ({
+    showSessions();
+    replaceWithUndo(tr("Modèle « {name} » chargé.", { name: t.name }), (s) => ({
       ...s,
       name: s.name || t.name,
       type: t.type ?? s.type,
@@ -308,31 +304,38 @@ export default function ProgramBuilder({
   if (intake?.preferred_split && filledDays > 0) {
     reviewNotes.push(tr("Split préféré par {name} : « {split} ». Compare avec le découpage actuel.", { name: firstName, split: intake.preferred_split }));
   }
-  const baseCount = sessionCount || suggestedCount || 4;
+  const quickInitial: QuickAnswers = {
+    sessions: sessionCount || suggestedCount || 3,
+    level: experienceLevel,
+    access: intake?.training_access ?? "salle",
+    minutes: [45, 60, 75, 90].reduce((a, b) => (Math.abs(b - (parseMinutes(intake?.session_duration) ?? 60)) < Math.abs(a - (parseMinutes(intake?.session_duration) ?? 60)) ? b : a)),
+  };
   // Salle par défaut pour la base automatique : celle de la première séance qui en a une, sinon la première salle.
   const defaultGym = gyms.find((g) => g.id === state.days.find((d) => d.gym_id)?.gym_id) ?? gyms[0] ?? null;
-  async function generateBase(n: number) {
+  function generateBase({ sessions: n, level, access, minutes }: QuickAnswers) {
     setTemplateMenu(false);
     if (library.length === 0) {
       setError(tr("La bibliothèque d'exercices charge encore, réessaie dans une seconde."));
       return;
     }
-    if (state.days.some((d) => d.rows.some(isRowFilled)) && !(await confirm(tr("La base automatique remplace les séances en cours. Continuer ?")))) return;
     const plan = generateProgramPlan(
       n,
       library,
       intake?.disliked_equipment ?? null,
       intake?.exercises_problematic ?? null,
-      intake?.training_access ?? null,
+      access,
       intake?.injuries ?? null,
-      { level: experienceLevel, recovery: recoveryProp ?? recoveryFromIntake(intake), sessionMinutes: parseMinutes(intake?.session_duration), gymEquipment: equipmentFilterFor(defaultGym), keepText: intake?.exercises_that_work ?? null }
+      { level, recovery: recoveryProp ?? recoveryFromIntake(intake), sessionMinutes: minutes, gymEquipment: access === "salle" ? equipmentFilterFor(defaultGym) : null, keepText: intake?.exercises_that_work ?? null }
     );
     const draft = plan.days;
     setPlanNotes(plan.notes);
-    update((s) => ({
+    // Les créneaux de sport déjà dans l'agenda, sinon des jours bien espacés.
+    const weekdays = spreadWeekdays(agendaDays.size >= n ? [...agendaDays] : [1, 2, 3, 4, 5, 6], n);
+    showSessions();
+    replaceWithUndo(tr("Nouvelles séances créées."), (s) => ({
       ...s,
       type: "Custom",
-      days: draft.map((d) => {
+      days: draft.map((d, i) => {
         const rows = d.exercises.map((e) => ({
           ...emptyRow({ sets: e.sets, reps: e.reps, rir: e.rir, rest: `${Math.floor(Number(e.rest_seconds) / 60)}:${String(Number(e.rest_seconds) % 60).padStart(2, "0")}` }),
           name: e.name,
@@ -341,16 +344,19 @@ export default function ProgramBuilder({
           is_direct: e.is_direct,
         }));
         while (rows.length < DEFAULT_ROWS) rows.push(emptyRow());
-        return { ...emptyDay(d.dayLabel, 0), rows, gym_id: defaultGym?.id ?? null };
+        return { ...emptyDay(d.dayLabel, 0), rows, weekday: weekdays[i] ?? null, gym_id: access === "salle" ? defaultGym?.id ?? null : null };
       }),
     }));
   }
 
-  async function loadCurrentProgram() {
+  /** Amène l'écran sur les séances qui viennent d'être créées. */
+  function showSessions() {
+    setTimeout(() => document.getElementById("builder-top")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  }
+
+  function loadCurrentProgram() {
     setTemplateMenu(false);
-    if (!program) return;
-    if (state.days.some((d) => d.rows.some(isRowFilled)) && !(await confirm(tr("Repartir du programme actuel remplace les séances en cours. Continuer ?")))) return;
-    update(() => initState(program));
+    if (program) replaceWithUndo(tr("Programme actuel rechargé."), () => initState(program));
   }
 
   // ── Détails et remplacement d'un exercice ───────────────────────────────
@@ -379,7 +385,9 @@ export default function ProgramBuilder({
       equipmentFilterFor(gyms.find((g) => g.id === day.gym_id)),
       intake?.exercises_that_work ?? null
     );
-    if (next) patchRow(dayId, rowId, { name: next.name, muscle_group: next.muscle_group, muscle_subgroup: next.muscle_subgroup ?? "" });
+    if (!next) return toast(tr("Pas d'autre exercice proche avec ce matériel."));
+    patchRow(dayId, rowId, { name: next.name, muscle_group: next.muscle_group, muscle_subgroup: next.muscle_subgroup ?? "" });
+    toast(tr("{a} remplacé par {b}.", { a: row.name, b: next.name }), { onAction: () => patchRow(dayId, rowId, { name: row.name, muscle_group: row.muscle_group, muscle_subgroup: row.muscle_subgroup }) });
   }
 
   // ── Volume en direct ─────────────────────────────────────────────────────
@@ -397,11 +405,6 @@ export default function ProgramBuilder({
   const volumeGroups = Object.keys({ ...previousVolume, ...liveVolume }).sort((a, b) => (liveVolume[b] ?? 0) - (liveVolume[a] ?? 0));
   const [showVolume, setShowVolume] = useState(false);
 
-  const agendaDays = useMemo(() => {
-    const set = new Set<number>();
-    for (const b of scheduleBlocks) if (!b.specific_date && SPORT_BLOCK.test(b.label)) set.add(b.day_of_week);
-    return set;
-  }, [scheduleBlocks]);
   const sessionMinutesTarget = parseMinutes(intake?.session_duration);
 
   const totalExercises = state.days.reduce((a, d) => a + d.rows.filter(isRowFilled).length, 0);
@@ -505,221 +508,107 @@ export default function ProgramBuilder({
       <div className="min-w-0">
         {/* Brouillon retrouvé */}
         {draftOffer && !dirty && (
-          <div className="mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-[12px] text-sky-100">
-            <span className="flex-1 min-w-0">
-              {tr("Brouillon non livré du")}{" "}
-              {new Date(draftOffer.savedAt).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setState(draftOffer.state);
-                setDirty(true);
-                setDraftOffer(null);
-              }}
-              className="font-bold uppercase tracking-widest text-[11px] text-(--ep-strong) bg-sky-600/60 hover:bg-sky-600 rounded-md px-2.5 py-1"
-            >
-              {tr("Reprendre")}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                try {
-                  localStorage.removeItem(draftKey);
-                } catch {}
-                setDraftOffer(null);
-              }}
-              className="text-[11px] font-bold uppercase tracking-widest text-sky-200 hover:text-(--ep-strong)"
-            >
-              {tr("Ignorer")}
-            </button>
+          <div className="mb-4 rounded-3xl bg-(--ep-s1) p-5">
+            <p className="text-[17px] font-semibold text-(--ep-strong)">{tr("Tu avais commencé un programme")}</p>
+            <p className="mt-1 text-[15px] text-(--ep-muted)">{new Date(draftOffer.savedAt).toLocaleString("fr-FR", { weekday: "long", hour: "2-digit", minute: "2-digit" })}, {tr("pas encore enregistré")}</p>
+            <div className="mt-4 flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setState(draftOffer.state);
+                  setDirty(true);
+                  setDraftOffer(null);
+                }}
+                className="ep-btn-primary"
+              >
+                {tr("Reprendre")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    localStorage.removeItem(draftKey);
+                  } catch {}
+                  setDraftOffer(null);
+                }}
+                className="ep-btn-secondary"
+              >
+                {tr("Ignorer")}
+              </button>
+            </div>
           </div>
         )}
 
-        {/* Barre de structure : nom, séances/semaine, split, modèle */}
-        <div className="rounded-xl border border-(--ep-line)/35 bg-(--ep-s3) p-3 sm:p-4 mb-3 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            {panel && (
-              <button
-                type="button"
-                onClick={() => setMobilePanel(true)}
-                className="lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-(--ep-accent)/40 bg-(--ep-accent)/10 px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-accent-hi2)"
-              >
-                <ClipboardList size={13} /> {tr("Fiche")} {firstName}
-              </button>
-            )}
+        {panel && (
+          <button type="button" onClick={() => setMobilePanel(true)} className="ep-btn-secondary lg:hidden w-full mb-4">
+            <ClipboardList size={18} aria-hidden /> {tr("Fiche")} {firstName}
+          </button>
+        )}
+
+        <div id="builder-top" className="scroll-mt-20" />
+        {/* Nom, objectif, et repartir d'une nouvelle base */}
+        {state.days.length > 0 && (
+          <div className="mb-5 space-y-3">
             <input
               value={state.name}
               onChange={(e) => update((s) => ({ ...s, name: e.target.value }))}
-              placeholder={tr("Nom du programme (ex. Prise de muscle, bloc 1)")}
+              placeholder={tr("Nom du programme")}
               aria-label={tr("Nom du programme")}
-              className="flex-1 min-w-[200px] bg-transparent text-lg font-black text-(--ep-strong) placeholder:text-(--ep-muted) placeholder:font-semibold focus:outline-none border-b border-transparent focus:border-(--ep-accent)/50"
+              className="ep-build-input"
+              style={{ fontSize: 19, fontWeight: 650 }}
             />
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setTemplateMenu((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-(--ep-line)/40 px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/60 hover:text-(--ep-strong)"
-              >
-                <LayoutTemplate size={13} /> {tr("Partir de…")} <ChevronDown size={12} />
-              </button>
-              {templateMenu && (
-                <div className="absolute right-0 top-full mt-1 z-30 w-72 max-h-80 overflow-y-auto rounded-lg border border-(--ep-line)/50 bg-(--ep-s3) shadow-2xl py-1">
-                  <button type="button" onClick={() => generateBase(baseCount)} className="w-full text-left px-3 py-2 text-[12.5px] hover:bg-(--ep-line)/30 border-b border-(--ep-line)/25">
-                    <span className="font-semibold text-(--ep-accent)">{tr("Base automatique ({n} séances)", { n: baseCount })}</span>
-                    <span className="block text-[11px] text-(--ep-muted)">{tr("Pré-remplie selon sa fiche : blessures, matériel, salle ou maison")}</span>
-                  </button>
-                  {program && program.days.length > 0 && (
-                    <button type="button" onClick={loadCurrentProgram} className="w-full text-left px-3 py-2 text-[12.5px] hover:bg-(--ep-line)/30">
-                      <span className="font-semibold text-(--ep-strong)">{tr("Son programme actuel")}</span>
-                      <span className="block text-[11px] text-(--ep-muted)">{program.name}</span>
-                    </button>
-                  )}
-                  {templates.length === 0 && (
-                    <p className="px-3 py-2 text-[11.5px] text-(--ep-muted)">{tr("Aucun modèle. Enregistre ce programme comme modèle en bas pour le réutiliser.")}</p>
-                  )}
-                  {templates.map((t) => (
-                    <button key={t.id} type="button" onClick={() => loadTemplate(t)} className="w-full text-left px-3 py-2 text-[12.5px] hover:bg-(--ep-line)/30">
-                      <span className="font-semibold text-(--ep-strong)">{t.name}</span>
-                      <span className="block text-[11px] text-(--ep-muted)">
-                        {t.days.length} {tr("séances")} · {t.days.reduce((a, d) => a + d.exercises.length, 0)} {tr("exercices")}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{tr("Séances / sem.")}</span>
-              <div className="flex rounded-lg overflow-hidden border border-(--ep-line)/40" role="group" aria-label={tr("Nombre de séances par semaine")}>
-                {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    onClick={() => setSessionCount(n)}
-                    aria-pressed={sessionCount === n}
-                    title={suggestedCount === n ? tr("Ce que le client souhaite") : undefined}
-                    className={`relative w-8 h-8 text-[13px] font-bold transition-colors ${
-                      sessionCount === n ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-shade)/25 text-(--ep-muted) hover:text-(--ep-strong) hover:bg-(--ep-line)/30"
-                    }`}
-                  >
-                    {n}
-                    {suggestedCount === n && sessionCount !== n && <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-green-400" />}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label={tr("Split")}>
+            <input
+              value={state.objective}
+              onChange={(e) => update((s) => ({ ...s, objective: e.target.value }))}
+              placeholder={tr("L'objectif, en une phrase")}
+              aria-label={tr("Objectif du bloc")}
+              className="ep-build-input"
+            />
+            <div className={`${simple ? "hidden" : "hidden md:flex"} flex-wrap items-center gap-2`} role="group" aria-label={tr("Split")}>
               {SPLITS.map((sp) => (
-                <button
-                  key={sp.key}
-                  type="button"
-                  onClick={() => setSplit(sp.key)}
-                  aria-pressed={state.type === sp.key}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold border transition-colors ${
-                    state.type === sp.key ? "border-(--ep-accent) bg-(--ep-accent)/15 text-(--ep-strong)" : "border-(--ep-line)/35 text-(--ep-muted) hover:text-(--ep-strong)"
-                  }`}
-                >
-                  {tr(sp.label)}
-                </button>
+                <button key={sp.key} type="button" onClick={() => setSplit(sp.key)} aria-pressed={state.type === sp.key} className="ep-chip">{tr(sp.label)}</button>
               ))}
             </div>
-          </div>
-
-          <input
-            value={state.objective}
-            onChange={(e) => update((s) => ({ ...s, objective: e.target.value }))}
-            placeholder={tr("Objectif de ce bloc, en une phrase (le client le voit en haut de son programme)")}
-            aria-label={tr("Objectif du bloc")}
-            className="w-full bg-(--ep-shade)/20 border border-(--ep-line)/25 focus:border-(--ep-accent)/50 rounded-lg px-3 py-2 text-[12.5px] text-(--ep-strong) placeholder:text-(--ep-muted) outline-none"
-          />
-        </div>
-
-        {/* Repères de séances + volume */}
-        {state.days.length > 0 && (
-          <div className="mb-3 flex flex-wrap items-center gap-1.5">
-            {state.days.map((d, i) => (
-              <a
-                key={d.id}
-                href={`#seance-${d.id}`}
-                className="px-2 py-1 rounded-md bg-(--ep-shade)/25 border border-(--ep-line)/25 text-[11px] text-(--ep-ink)/60 hover:text-(--ep-strong)"
-              >
-                <b className="text-(--ep-accent)">{i + 1}</b> {d.label || tr("Séance")}
-              </a>
-            ))}
-            <button
-              type="button"
-              onClick={() => setShowVolume((v) => !v)}
-              aria-expanded={showVolume}
-              className="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-strong)"
-            >
-              {tr("Volume / semaine")} <ChevronDown size={12} style={{ transform: showVolume ? "rotate(180deg)" : undefined }} />
-            </button>
+            <button type="button" onClick={() => setTemplateMenu(true)} className="ep-btn-secondary w-full md:w-auto">{tr("Refaire les séances")}</button>
           </div>
         )}
-        {showVolume && state.days.length > 0 && (
-          <div className="mb-3 rounded-lg border border-(--ep-line)/25 bg-(--ep-s5) p-3">
-            {volumeGroups.length === 0 ? (
-              <p className="text-[11.5px] text-(--ep-muted)">{tr("Choisis des exercices de la bibliothèque (ou renseigne le muscle dans les détails) pour voir le volume.")}</p>
-            ) : (
-              <div className="flex flex-wrap gap-1.5">
-                {volumeGroups.map((g) => {
-                  const now = liveVolume[g] ?? 0;
-                  const before = previousVolume[g];
-                  return (
-                    <span key={g} className="px-2 py-1 rounded-md bg-(--ep-shade)/30 text-[11.5px]" title={tr("Repères : rouge = trop peu ou trop, vert = zone efficace, orange = élevé")}>
-                      <span className="text-(--ep-ink)/60">{g}</span> <b style={{ color: volumeColor(g, now) }}>{now}</b>
-                      {before != null && before !== now && program && (
-                        <span className="text-[11px] text-(--ep-muted)"> ({tr("avant")} {before})</span>
-                      )}
-                    </span>
-                  );
-                })}
-              </div>
+        {templateMenu && (
+          <Sheet title={tr("Refaire les séances")} subtitle={tr("Tes séances actuelles seront remplacées")} onClose={() => setTemplateMenu(false)}>
+            {program && program.days.length > 0 && dirty && (
+              <button type="button" onClick={loadCurrentProgram} className="ep-btn-secondary w-full mb-6">{tr("Revenir au programme enregistré")}</button>
             )}
-          </div>
+            <QuickStart
+              initial={quickInitial}
+              self={mode === "self"}
+              busy={library.length === 0}
+              onCreate={generateBase}
+              onBlank={(n) => {
+                setTemplateMenu(false);
+                replaceWithUndo(tr("Séances vides créées."), (s) => ({ ...s, days: splitLabels(s.type, n).map((l) => emptyDay(l)) }));
+              }}
+              templates={templates.map((t) => ({ id: t.id, name: t.name, sessions: t.days.length }))}
+              onTemplate={(id) => {
+                const t = templates.find((x) => x.id === id);
+                if (t) loadTemplate(t);
+              }}
+            />
+          </Sheet>
         )}
 
         {/* Séances */}
         {state.days.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-(--ep-line)/40 bg-(--ep-s5) px-4 py-10 text-center">
-            <p className="text-sm font-bold text-(--ep-strong) mb-1">{tr("Combien de séances par semaine ?")}</p>
-            <p className="text-[12px] text-(--ep-muted) mb-4">
-              {suggestedCount
-                ? tr("{name} a demandé {n} séances. Touche un chiffre : les séances se créent avec 8 lignes chacune.", { name: firstName, n: suggestedCount })
-                : tr("Touche un chiffre : les séances se créent avec 8 lignes chacune.")}
-            </p>
-            <div className="inline-flex rounded-lg overflow-hidden border border-(--ep-line)/40">
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setSessionCount(n)}
-                  className={`w-11 h-11 text-base font-black ${suggestedCount === n ? "bg-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-shade)/30 text-(--ep-ink)/60 hover:bg-(--ep-line)/30 hover:text-(--ep-strong)"}`}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-            <p className="mt-4 text-[12px] text-(--ep-muted)">
-              {tr("ou")}{" "}
-              <button type="button" onClick={() => generateBase(baseCount)} className="font-bold text-(--ep-accent) underline underline-offset-2">
-                {tr("génère une base complète de {n} séances", { n: baseCount })}
-              </button>{" "}
-              {tr("adaptée à sa fiche, puis ajuste")}
-            </p>
-            {templates.length > 0 && (
-              <p className="mt-4 text-[11.5px] text-(--ep-muted)">
-                {tr("ou")}{" "}
-                <button type="button" onClick={() => setTemplateMenu(true)} className="underline hover:text-(--ep-strong)">
-                  {tr("pars d'un de tes modèles")}
-                </button>
-              </p>
-            )}
-          </div>
+          <QuickStart
+            initial={quickInitial}
+            self={mode === "self"}
+            busy={library.length === 0}
+            onCreate={generateBase}
+            onBlank={setSessionCount}
+            templates={templates.map((t) => ({ id: t.id, name: t.name, sessions: t.days.length }))}
+            onTemplate={(id) => {
+              const t = templates.find((x) => x.id === id);
+              if (t) loadTemplate(t);
+            }}
+          />
         ) : (
           <div className="space-y-4">
             {state.days.map((d, i) => (
@@ -729,6 +618,7 @@ export default function ProgramBuilder({
                 index={i}
                 total={state.days.length}
                 library={library}
+                simple={simple}
                 gyms={gyms}
                 gymsHref={mode === "client" ? `/dashboard/coach/clients/${clientId}/salles` : programHref.includes("/coach/") ? "/dashboard/coach/exercises?tab=mine" : "/dashboard/client/exercises?tab=mine"}
                 intake={intake}
@@ -746,14 +636,40 @@ export default function ProgramBuilder({
               <button
                 type="button"
                 onClick={addDay}
-                className="w-full rounded-xl border border-dashed border-(--ep-line)/35 py-3 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) hover:border-(--ep-accent)/50 inline-flex items-center justify-center gap-1.5"
+                className="ep-btn-secondary w-full"
               >
-                <Plus size={13} /> {tr("Ajouter une séance")}
+                <Plus size={18} aria-hidden /> {tr("Ajouter une séance")}
               </button>
             )}
           </div>
         )}
         <div id="builder-end" />
+
+        {volumeGroups.length > 0 && (
+          <div className="ep-group mt-4">
+            <button type="button" onClick={() => setShowVolume((v) => !v)} aria-expanded={showVolume} className="ep-food-pick">
+              <span className="ep-group-text"><strong>{tr("Séries par muscle et par semaine")}</strong></span>
+              <ChevronDown size={20} aria-hidden className={`text-(--ep-muted) transition-transform ${showVolume ? "rotate-180" : ""}`} />
+            </button>
+            {showVolume && (
+              <ul className="px-[18px] pb-4">
+                {volumeGroups.map((g) => {
+                  const now = liveVolume[g] ?? 0;
+                  const before = previousVolume[g];
+                  return (
+                    <li key={g} className="flex items-baseline justify-between py-2 text-[16px]">
+                      <span className="text-(--ep-strong)">{tr(g)}</span>
+                      <span className="tabular-nums">
+                        {before != null && before !== now && program && <span className="mr-2 text-[14px] text-(--ep-muted)">{tr("avant")} {before}</span>}
+                        <b style={{ color: volumeColor(g, now) }}>{now}</b>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        )}
 
         {/* Enregistrer comme modèle */}
         {saveAsTemplate && totalExercises > 0 && (
@@ -789,78 +705,54 @@ export default function ProgramBuilder({
               <button
                 type="button"
                 onClick={() => setTemplateForm({ name: state.name, busy: false, done: false, error: null })}
-                className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong)"
+                className="min-h-11 inline-flex items-center gap-2 text-[15px] font-medium text-(--ep-muted)"
               >
-                <BookmarkPlus size={13} /> {tr("Enregistrer comme modèle réutilisable")}
+                <BookmarkPlus size={18} aria-hidden /> {tr("Enregistrer comme modèle réutilisable")}
               </button>
             )}
           </div>
         )}
 
-        {/* Barre d'actions collante */}
-        <div className="sticky z-30 mt-5 bottom-[calc(80px+env(safe-area-inset-bottom))] md:bottom-3">
-          {delivered ? (
-            <div className="rounded-xl border border-green-500/40 bg-(--ep-okbg)/95 backdrop-blur px-4 py-3 flex flex-wrap items-center gap-3 shadow-2xl">
-              <span className="inline-flex items-center gap-2 text-[13px] font-bold text-green-300 flex-1 min-w-[200px]">
-                <Check size={16} />
-                {mode === "client"
-                  ? notify
-                    ? tr("Programme livré. {name} a reçu une notification.", { name: firstName })
-                    : tr("Programme enregistré, sans notification.")
-                  : tr("Programme enregistré.")}
-              </span>
-              <button type="button" onClick={() => setDelivered(false)} className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-ink)/60 hover:text-(--ep-strong)">
-                <PencilLine size={13} /> {tr("Modifier encore")}
-              </button>
-              <Link href={programHref} className="inline-flex items-center gap-1.5 rounded-lg bg-green-600/70 hover:bg-green-600 px-3 py-2 text-[11px] font-bold uppercase tracking-widest text-(--ep-strong)">
-                <Eye size={13} /> {tr("Voir le programme")}
-              </Link>
-            </div>
-          ) : (
-            <div className="rounded-xl border border-(--ep-line)/45 bg-(--ep-s5)/95 backdrop-blur px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 shadow-2xl">
-              <Link href={backHref} className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong)">
-                <ArrowLeft size={13} /> {tr("Retour")}
-              </Link>
-              <span className="text-[11px] text-(--ep-muted) flex-1 min-w-[120px]">
-                {totalExercises} {tr("exercices")}
-                {draftSavedAt && dirty && (
-                  <> · {tr("brouillon gardé")} {draftSavedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</>
+        {(planNotes.length > 0 || reviewNotes.length > 0) && state.days.length > 0 && (
+          <ul className="mt-4 space-y-2 text-[15px] leading-snug text-(--ep-muted)">
+            {planNotes.map((n) => <li key={n}>{tr(n)}</li>)}
+            {reviewNotes.map((n) => <li key={n}>{n}</li>)}
+          </ul>
+        )}
+
+        {/* Enregistrer : visible dès qu'il y a quelque chose à garder */}
+        {state.days.length > 0 && (delivered || dirty || mode === "client") && (
+          <div className="sticky z-30 mt-5 bottom-[calc(80px+env(safe-area-inset-bottom))] md:bottom-3 rounded-[28px] bg-(--ep-s1) p-3" style={{ boxShadow: "0 8px 30px rgba(0,0,0,0.35)" }}>
+            {delivered ? (
+              <div className="flex flex-wrap items-center gap-3 pl-3">
+                <span className="flex-1 min-w-[150px] text-[16px] font-semibold text-(--ep-strong)" role="status">
+                  {mode === "client"
+                    ? notify
+                      ? tr("Programme livré. {name} a reçu une notification.", { name: firstName })
+                      : tr("Programme enregistré, sans notification.")
+                    : tr("Programme enregistré.")}
+                </span>
+                <Link href={programHref} onClick={() => window.scrollTo({ top: 0 })} className="ep-btn-primary">{tr("Voir le programme")}</Link>
+              </div>
+            ) : (
+              <>
+                {error && <p role="alert" className="px-3 pb-3 text-[15px] text-(--ep-bad)">{error}</p>}
+                {mode === "client" && (
+                  <label className="flex min-h-11 items-center gap-3 px-3 text-[15px] text-(--ep-strong) cursor-pointer">
+                    <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="accent-(--ep-accent) w-5 h-5" />
+                    {tr("Prévenir")} {firstName}
+                  </label>
                 )}
-              </span>
-              {mode === "client" && (
-                <label className="inline-flex items-center gap-1.5 text-[11.5px] text-(--ep-ink)/65 cursor-pointer select-none">
-                  <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="accent-(--ep-accent) w-4 h-4" />
-                  {tr("Prévenir")} {firstName}
-                </label>
-              )}
-              <button
-                type="button"
-                onClick={deliver}
-                disabled={saving}
-                title="Ctrl+S"
-                className="inline-flex items-center gap-2 rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-60 px-4 py-2.5 text-[12px] font-black uppercase tracking-widest text-(--ep-on-accent)"
-              >
-                {saving ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-                {mode === "self" ? tr("Enregistrer") : program ? tr("Mettre à jour") : tr("Livrer à {name}", { name: firstName })}
-              </button>
-              {error && (
-                <p className="w-full inline-flex items-center gap-1.5 text-[12px] text-red-400">
-                  <AlertCircle size={13} /> {error}
-                </p>
-              )}
-              {(planNotes.length > 0 || reviewNotes.length > 0) && (
-                <ul className="w-full space-y-1 text-[11.5px] text-(--ep-ink)/60">
-                  {planNotes.map((n) => (
-                    <li key={n}>{tr(n)}</li>
-                  ))}
-                  {reviewNotes.map((n) => (
-                    <li key={n} style={{ color: "var(--ep-accent)" }}>{n}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-        </div>
+                <button type="button" onClick={deliver} disabled={saving} title="Ctrl+S" className="ep-btn-primary w-full">
+                  {saving && <Loader2 size={18} className="animate-spin" aria-hidden />}
+                  {mode === "self" ? tr("Enregistrer") : program ? tr("Mettre à jour") : tr("Livrer à {name}", { name: firstName })}
+                </button>
+                {draftSavedAt && dirty && <p className="pt-2 text-center text-[13px] text-(--ep-muted)">{tr("Brouillon gardé sur ce téléphone")}</p>}
+              </>
+            )}
+          </div>
+        )}
+        {state.days.length === 0 && error && <p role="alert" className="mt-3 text-[15px] text-(--ep-bad)">{error}</p>}
       </div>
 
       {/* Fiche client en plein écran sur téléphone */}

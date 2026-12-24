@@ -9,7 +9,8 @@ import CookMode, { readCookSession, type CookItem, type CookSession } from "@/co
 import { dayAdherence, dayKindOf, slotTime, type MealStatus, type TrainingDay } from "@/lib/diet-day";
 import { getMealChecks, setMealCheck, type MealChecks } from "@/app/dashboard/client/nutrition/meal-check-actions";
 import { getAgendaMealTimes } from "@/app/dashboard/client/agenda/actions";
-import AddFoodSheet, { type PlanMealOption, type TrackerRecipe } from "@/components/nutrition/AddFoodSheet";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import AddFoodSheet, { type PastMeal, type PlanMealOption, type TrackerRecipe } from "@/components/nutrition/AddFoodSheet";
 import ItemSheet from "@/components/nutrition/ItemSheet";
 import { notifyGateRefresh } from "@/lib/gate-events";
 import { draftLog, isTempLogId, swapDrafts, withQuantity } from "@/lib/optimistic-logs";
@@ -62,7 +63,7 @@ const MODES: { key: DietMode; label: string; help: string }[] = [
 
 type Override = { foodId: string; grams: number } | { removed: true };
 type SheetState =
-  | { kind: "add"; slot: string }
+  | { kind: "add"; slot: string; free?: boolean }
   | { kind: "log"; logId: string }
   | { kind: "suggest"; planMealId: string }
   | null;
@@ -203,6 +204,7 @@ export default function NutritionTracker({
   // Enregistrement optimiste : plus aucun bouton n'est bloqué pendant une sauvegarde.
   const busy = false;
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [notice, setNotice] = useState<string | null>(null);
   const [loadingDay, setLoadingDay] = useState(false);
 
@@ -570,7 +572,32 @@ export default function NutritionTracker({
     if (res.error) {
       setMode(prev);
       setError(res.error);
+      return;
     }
+    // En passant au suivi libre, les repas pré-remplis et pas cochés
+    // d'aujourd'hui s'en vont : seul ce qui est vraiment mangé doit compter.
+    if (next === "flexible" && date === today) {
+      await Promise.all(planSlots.filter((slot) => !checks[today]?.[slot]).map((slot) => clearSlotLogs(slot, true)));
+    }
+  }
+
+  /** Change de façon de suivre, avec retour possible, et ne repropose rien pendant 14 jours. */
+  async function simplify(next: DietMode) {
+    const prev = mode;
+    writeLS(LIGHT_DISMISS_KEY, today);
+    setLightDismissedAt(today);
+    await changeMode(next);
+    const removed = next === "flexible" ? planSlots.filter((slot) => !checks[today]?.[slot]) : [];
+    // Repris ici plutôt que par changeMode : celui de ce rendu croit encore être dans l'ancien mode.
+    const undo = async () => {
+      setMode(prev);
+      writeLS(LIGHT_DISMISS_KEY, null);
+      setLightDismissedAt(null);
+      const res = await onChangeMode?.(prev);
+      if (res?.error) return setError(res.error);
+      if (removed.length) await fillSlots(removed);
+    };
+    toast(tr(next === "flexible" ? "C'est réglé. Note ce que tu manges, ton plan reste là en idée." : "C'est réglé. Coche juste tes repas."), { onAction: () => void undo() });
   }
 
   // ── Ma diète du jour : cases « mangé », écarts, semaine (2026-10-14) ───
@@ -914,6 +941,24 @@ export default function NutritionTracker({
     [planItems, ctxBase]
   );
 
+  /** Ses 3 derniers repas différents à ce moment de la journée (jamais la journée pré-remplie non cochée). */
+  function pastMealsFor(slot: string): PastMeal[] {
+    const out: PastMeal[] = [];
+    const seen = new Set<string>();
+    for (const d of Object.keys(logsByDate).filter((x) => x < date).sort().reverse()) {
+      const items = logsByDate[d]
+        .filter((l) => (l.meal_slot ?? "breakfast") === slot && l.food_id && foodById.has(l.food_id) && (!l.diet_plan_meal_id || checks[d]?.[slot]))
+        .map((l) => ({ food: foodById.get(l.food_id!)!, grams: Number(l.quantity_g) }));
+      const sig = items.map((i) => i.food.id).sort().join("|");
+      if (!items.length || seen.has(sig)) continue;
+      seen.add(sig);
+      const label = d === shiftDate(date, -1) ? tr("Hier") : new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${d}T12:00:00`));
+      out.push({ key: d, label, items });
+      if (out.length === 3) break;
+    }
+    return out;
+  }
+
   const sheetLog = sheet?.kind === "log" ? logs.find((l) => l.id === sheet.logId) : undefined;
   const sheetSuggest = sheet?.kind === "suggest" ? suggestions.find((s) => s.planMealId === sheet.planMealId) : undefined;
 
@@ -959,27 +1004,28 @@ export default function NutritionTracker({
     </>
   );
 
-  // Suivi allégé proposé (08/12, « si je track pas mes calories c'est le
-  // signe qu'il faut itérer ») : masqué 14 jours après « Garder ».
-  const showLight =
-    !readOnly &&
-    !!lowAdherence &&
-    mode === "flexible" &&
-    date === today &&
-    !(lightDismissedAt && lightDismissedAt > shiftDate(today, -14));
+  // L'appli s'adapte (08/12 puis 24/12, « je tiens pas ma diète ») : quand les
+  // repas ne sont plus suivis, on propose l'autre façon de faire. Plan fixe
+  // pas coché : noter librement, en une phrase. Suivi libre pas tenu : cocher
+  // des repas déjà prêts. Masqué 14 jours après « Garder comme ça ».
+  const showLight = !readOnly && !!lowAdherence && date === today && !(lightDismissedAt && lightDismissedAt > shiftDate(today, -14));
+  const canSwitch = !!plan && !!onChangeMode;
+  const toFree = canSwitch && isFixedLike;
   const lightBanner = showLight ? (
     <section role="note" className="ep-tile">
-      <p style={{ margin: 0, fontSize: 17, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--ep-strong)" }}>{tr("On simplifie ?")}</p>
-      <p style={{ margin: "4px 0 0", fontSize: 15, lineHeight: 1.45, color: "var(--ep-muted)" }}>
-        {plan && onChangeMode
-          ? tr("En suivi fixe, ta journée se remplit toute seule. Tu coches ce que tu as mangé.")
-          : plan
-            ? tr("Coche juste tes repas du plan, ça suffit pour suivre ta semaine.")
-            : tr("Enregistre tes repas habituels une fois, puis ajoute-les en un tap.")}
+      <p className="ep-fit-title">{toFree ? tr("Le plan te suit plus ?") : tr("On simplifie ?")}</p>
+      <p className="ep-tile-sub">
+        {toFree
+          ? tr("Mange ce que tu veux et écris-le en une phrase, « 2 œufs, du pain, un skyr ». Vise juste tes calories et tes protéines.")
+          : canSwitch
+            ? tr("En suivi fixe, ta journée se remplit toute seule. Tu coches ce que tu as mangé.")
+            : plan
+              ? tr("Coche juste tes repas du plan, ça suffit pour suivre ta semaine.")
+              : tr("Écris ton repas en une phrase, « 2 œufs, du pain, un skyr », et c'est noté.")}
       </p>
       <div className="flex flex-wrap gap-2 mt-4">
-        {plan && onChangeMode && (
-          <button type="button" disabled={busy} onClick={() => changeMode("fixed")} className="ep-btn-primary">{tr("Passer en suivi fixe")}</button>
+        {canSwitch && (
+          <button type="button" disabled={busy} onClick={() => simplify(toFree ? "flexible" : "fixed")} className="ep-btn-primary">{toFree ? tr("Noter librement") : tr("Passer en suivi fixe")}</button>
         )}
         <button
           type="button"
@@ -989,7 +1035,7 @@ export default function NutritionTracker({
           }}
           className="ep-btn-secondary"
         >
-          {tr(plan && onChangeMode ? "Garder le détail" : "Compris")}
+          {tr(canSwitch ? "Garder comme ça" : "Compris")}
         </button>
       </div>
     </section>
@@ -1091,14 +1137,15 @@ export default function NutritionTracker({
         onSelectDay={goTo}
         onEditItem={editItem}
         onAdd={(slot) => setSheet({ kind: "add", slot })}
+        onQuickAdd={(slot) => setSheet({ kind: "add", slot, free: true })}
         onChooseVariant={chooseVariant}
         onRestore={(slot) => fillSlots([slot])}
         openSlot={repas}
         onMarkPast={async (slots) => {
           for (const slot of slots) await markMeal(slot, "mange");
         }}
-        intro={intro}
-        footer={<div className="space-y-3">{lightBanner}{footer}</div>}
+        intro={<>{lightBanner}{intro}</>}
+        footer={<div className="space-y-3">{footer}</div>}
       />
 
       {/* Panneaux */}
@@ -1116,9 +1163,8 @@ export default function NutritionTracker({
           savedMeals={savedMeals}
           busy={busy}
           error={error}
-          yesterdayItems={(logsByDate[shiftDate(date, -1)] ?? [])
-            .filter((l) => l.meal_slot === sheet.slot && l.food_id && foodById.has(l.food_id))
-            .map((l) => ({ food: foodById.get(l.food_id!)!, grams: Number(l.quantity_g) }))}
+          pastMeals={pastMealsFor(sheet.slot)}
+          onSlot={sheet.free ? (slot) => setSheet({ kind: "add", slot, free: true }) : undefined}
           onAddFoods={(items, opts) => addFoods(sheet.slot, items, opts?.keepOpen)}
           onAddPortion={(input) => addPortion(sheet.slot, input)}
           onCreateFood={async (f) => {

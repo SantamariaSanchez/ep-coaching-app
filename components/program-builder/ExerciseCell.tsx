@@ -40,7 +40,7 @@ export default function ExerciseCell({
   onNavKey: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   /** Après un choix au clavier (Entrée) : passer à la cellule suivante. */
   onPickedMoveNext?: () => void;
-  /** Collage de plusieurs lignes (Google Sheets, Excel) : true si géré. */
+  /** Collage de plusieurs lignes (tableur) : true si géré. */
   onPasteGrid: (text: string) => boolean;
   cellId: string;
   placeholder?: string;

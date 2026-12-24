@@ -12,14 +12,29 @@ export default function CollapsibleSection({
   title,
   subtitle,
   defaultOpen = false,
+  plain = false,
   children,
 }: {
   title: string;
   subtitle?: string;
   defaultOpen?: boolean;
+  /** Contenu hors de la carte, pleine largeur : pour ce qui a déjà ses propres cartes. */
+  plain?: boolean;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
+
+  if (plain) {
+    return (
+      <div className="mb-4">
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="ep-btn-secondary w-full" style={{ justifyContent: "space-between", padding: "0 20px", minHeight: 56 }}>
+          {title}
+          <ChevronDown size={20} aria-hidden style={{ color: "var(--ep-muted)", transition: "transform 0.2s ease", transform: open ? "rotate(180deg)" : undefined }} />
+        </button>
+        {open && <div className="pt-5">{children}</div>}
+      </div>
+    );
+  }
 
   return (
     <div className="ep-card" style={{ padding: 0, overflow: "hidden", marginBottom: 16 }}>

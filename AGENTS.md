@@ -30,6 +30,13 @@ Avant toute modification de nutrition, entraînement, santé, personnalisation, 
 4. Ajouter ou mettre à jour les tests (`npm test`, dossier `lib/__tests__`) et rapporter les résultats réels.
 5. TCA, RED-S, pathologies, blessures : ne pas diagnostiquer, orienter vers un professionnel de santé (voir `lib/eating-safety.ts` : aucun déficit chiffré quand la relation à l'alimentation est signalée).
 
+# Adaptation à la vraie vie
+
+Un plan pas suivi se simplifie : moins de séances (`lib/lighter-program.ts`), suivi libre en une phrase (`lib/meal-text.ts`). L'appli propose, la personne valide, « Annuler » toujours possible. Jamais de reproche ni de score.
+Un repas pré-rempli par le plan ne compte pas comme suivi (`lib/food-adherence.ts`).
+Emmanuel n'est plus coaché par Florian depuis décembre 2026 : ni Google Sheets, ni feuille Fondation. Tout se suit dans l'appli.
+Créer un programme : quatre réponses, séances prêtes, puis on touche un exercice pour le régler (`components/program-builder/QuickStart.tsx`, `MobileSession.tsx`).
+
 # Reels et vidéos YouTube d'Emmanuel
 
 Tant qu'il n'est pas passé au plan Max (prévu un peu après Noël), il monte lui-même. Le montage par Claude commence quand il envoie ses vidéos.

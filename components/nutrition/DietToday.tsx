@@ -15,8 +15,7 @@ import {
   Shuffle,
   SkipForward,
   Trash2,
-  UtensilsCrossed,
-} from "lucide-react";
+  UtensilsCrossed, PencilLine } from "lucide-react";
 import Sheet from "@/components/nutrition/Sheet";
 import { DAY_KIND_LABEL, STATUS_LABEL, fmtGrams, pickFocusMeal, simpleEquivalent, type DayAdherence, type DayKind, type DayKindInfo, type MealStatus } from "@/lib/diet-day";
 import { SLOT_END, type Macros } from "@/lib/nutrition-engine";
@@ -89,6 +88,11 @@ function fmtInt(n: number): string {
   return Math.round(n).toLocaleString("fr-FR");
 }
 
+/** Repas probable selon l'heure, pour l'ajout libre (modifiable dans le panneau). */
+export function slotAt(hhmm: string): string {
+  return hhmm < "10:30" ? "breakfast" : hhmm < "15:00" ? "lunch" : hhmm < "18:30" ? "afternoon" : "dinner";
+}
+
 function StatusDot({ status, size = 26 }: { status: MealStatus | undefined; size?: number }) {
   const icon = size >= 26 ? 15 : 12;
   if (!status) return <span className="rounded-full border-2 border-(--ep-ink)/25 flex-shrink-0" style={{ width: size, height: size }} />;
@@ -153,6 +157,7 @@ export default function DietToday({
   onMarkPast,
   onEditItem,
   onAdd,
+  onQuickAdd,
   onChooseVariant,
   onRestore,
   openSlot,
@@ -198,6 +203,8 @@ export default function DietToday({
   onMarkPast?: (slots: string[]) => void;
   onEditItem?: (slot: string, item: DayMealItem) => void;
   onAdd?: (slot: string) => void;
+  /** « Qu'est-ce que t'as mangé ? » : ajout libre, repas choisi selon l'heure. */
+  onQuickAdd?: (slot: string) => void;
   onChooseVariant?: (slot: string, variant: number) => void;
   onRestore?: (slot: string) => void;
   /** Encart affiché avant la journée (ex. pas encore de diète). */
@@ -261,7 +268,7 @@ export default function DietToday({
   const sideCol = isToday && plannedMeals.length > 0;
   // Grand écran : semaine en haut, repas du moment à gauche, journée à droite.
   return (
-    <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_auto_auto] lg:gap-x-4 lg:gap-y-3 lg:items-start">
+    <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_auto_auto_auto] lg:gap-x-4 lg:gap-y-3 lg:items-start">
       {/* Ordre mobile (audit 2026-11-13) : kcal et macros, le repas du moment, la liste des repas, puis la semaine. */}
       {/* 1. La semaine en un coup d'œil, et le choix du jour */}
       <section aria-label={t("Ma semaine")} className="order-first lg:order-none lg:col-span-2 lg:row-start-1">
@@ -296,7 +303,7 @@ export default function DietToday({
         )}
       </section>
 
-      <div className="order-3 lg:order-none lg:col-span-2 lg:row-start-2 space-y-3 empty:hidden">{intro}</div>
+      <div className="order-3 lg:order-none lg:col-span-2 lg:row-start-5 space-y-3 empty:hidden">{intro}</div>
 
       {/* 2. Le repas du moment, en grand */}
       {isToday && focusMeal && focus && (
@@ -364,6 +371,13 @@ export default function DietToday({
           </p>
         )}
       </section>
+
+      {/* Noter en un geste : le champ ouvre l'ajout pour le repas de l'heure. */}
+      {onQuickAdd && !readOnly && (
+        <button type="button" onClick={() => onQuickAdd(isToday ? slotAt(hhmm) : "lunch")} className="ep-searchbar order-1 lg:order-none lg:col-span-2 lg:row-start-2">
+          <PencilLine size={20} aria-hidden /> <span>{isToday ? t("Qu'est-ce que t'as mangé ?") : t("Ajouter ce que t'as mangé")}</span>
+        </button>
+      )}
 
       {/* 4. La liste des repas du jour */}
       <section aria-label={t("Mes repas")} className={`order-4 lg:order-none ${sideCol ? "lg:col-start-2 lg:row-start-3 lg:row-span-2" : "lg:col-span-2 lg:row-start-4"} rounded-[24px] bg-(--ep-s1) overflow-hidden`}>
@@ -620,7 +634,7 @@ export default function DietToday({
         )}
       </section>
 
-      {footer && <div className="order-6 lg:order-none lg:col-span-2 lg:row-start-5">{footer}</div>}
+      {footer && <div className="order-6 lg:order-none lg:col-span-2 lg:row-start-6">{footer}</div>}
 
       {/* Panneau d'un repas : cuisine, remplacement, écart, sauté */}
       {sheetMeal && (

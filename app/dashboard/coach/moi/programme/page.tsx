@@ -13,6 +13,8 @@ import ProgramWeekView from "@/components/ui/ProgramWeekView";
 import CollapsibleSection from "@/components/ui/CollapsibleSection";
 import { getProgramWeekContext } from "@/utils/program-week";
 import { saveOwnCoachProgram } from "./actions";
+import { getProgramFit } from "@/utils/program-fit";
+import ProgramFitCard from "@/components/ui/ProgramFitCard";
 import PageLinks from "@/components/ui/PageLinks";
 
 export default async function CoachMonProgrammePage() {
@@ -33,6 +35,25 @@ export default async function CoachMonProgrammePage() {
   ]);
   const weekCtx = program && program.days.length > 0 ? await getProgramWeekContext(user.id, program) : null;
 
+  const fit = program && program.days.length > 0 ? await getProgramFit(user.id, program) : null;
+
+  const hasProgram = !!program && program.days.length > 0;
+  const builder = (
+    <ProgramBuilder
+      mode="self"
+      simple
+      clientId={user.id}
+      clientName="moi"
+      program={program}
+      gyms={await getTrainingGyms(user.id)}
+      saveProgram={saveOwnCoachProgram}
+      templates={templates}
+      saveAsTemplate={saveCurrentProgramAsTemplate}
+      scheduleBlocks={scheduleBlocks}
+      programHref="/dashboard/coach/moi/programme"
+    />
+  );
+
   return (
     <div className="px-4 pt-5 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
       <PageLinks links={[{ kind: "logbook", label: "Logbook", href: "/dashboard/coach/moi/logbook" }, { kind: "performances", label: "Performances", href: "/dashboard/coach/moi/performances" }]} />
@@ -49,31 +70,13 @@ export default async function CoachMonProgrammePage() {
           agendaHref="/dashboard/coach/moi/agenda"
           canMove
           eyebrow={t("Mon entraînement")}
+          topCard={<ProgramFitCard program={program} fit={fit} own />}
         />
       ) : (
-        <h1 className="sr-only">{t("Mon programme")}</h1>
+        <h1 className="ep-title-xl" style={{ marginBottom: 24 }}>{t("Ton programme")}</h1>
       )}
 
-      <div style={{ marginTop: program && program.days.length > 0 ? 24 : 0 }}>
-        <CollapsibleSection
-          title={program && program.days.length > 0 ? t("Modifier mon programme") : t("Créer mon programme")}
-          defaultOpen={!program || program.days.length === 0}
-        >
-          <ProgramBuilder
-            mode="self"
-            clientId={user.id}
-            clientName="moi"
-            program={program}
-            gyms={await getTrainingGyms(user.id)}
-            saveProgram={saveOwnCoachProgram}
-            templates={templates}
-            saveAsTemplate={saveCurrentProgramAsTemplate}
-            scheduleBlocks={scheduleBlocks}
-            backHref="/dashboard/coach/moi/programme"
-            programHref="/dashboard/coach/moi/programme"
-          />
-        </CollapsibleSection>
-      </div>
+      {hasProgram ? <div className="mt-6"><CollapsibleSection plain title={t("Modifier mon programme")}>{builder}</CollapsibleSection></div> : builder}
     </div>
   );
 }

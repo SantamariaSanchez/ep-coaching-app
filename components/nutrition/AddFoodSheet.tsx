@@ -2,13 +2,17 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
-import { BookOpen, ChefHat, ClipboardList, Search, ScanBarcode, Zap } from "lucide-react";
+import { Mic, Plus, Search, ScanBarcode, X } from "lucide-react";
 import Sheet from "@/components/nutrition/Sheet";
 import BarcodeScannerModal from "@/components/ui/BarcodeScannerModal";
-import { FAMILY_LABELS, macrosFor, normalize, planTotals, searchFoods, slotLabel, type Family, type PlanItem, type SearchContext, type SearchFilter } from "@/lib/nutrition-engine";
+import { macrosFor, normalize, planTotals, searchFoods, slotLabel, type PlanItem, type SearchContext } from "@/lib/nutrition-engine";
 import type { Food } from "@/utils/nutrition";
 import type { SavedMeal } from "@/utils/saved-meals";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
+import { parseMeal, type ParsedItem } from "@/lib/meal-text";
+import { simpleEquivalent } from "@/lib/diet-day";
+import { brandFood, type BrandFood } from "@/lib/open-food-facts";
+import { useDictation } from "@/components/nutrition/useDictation";
 
 export interface TrackerRecipe {
   id: string;
@@ -21,6 +25,13 @@ export interface TrackerRecipe {
   source: "appli" | "communaute";
 }
 
+/** Un repas déjà noté un autre jour, à remettre en un tap. */
+export interface PastMeal {
+  key: string;
+  label: string;
+  items: { food: Food; grams: number }[];
+}
+
 export interface PlanMealOption {
   key: string;
   label: string;
@@ -29,11 +40,11 @@ export interface PlanMealOption {
 
 type Tab = "aliments" | "plan" | "recettes" | "repas" | "rapide";
 
-const FILTERS: { key: SearchFilter; label: string }[] = [
-  { key: "tout", label: "Tout" },
-  { key: "plan", label: "Du plan" },
-  { key: "recents", label: "Récents" },
-  ...(["proteine", "laitier", "poudre", "feculent", "legume", "fruit", "gras", "legumineuse", "sucre"] as Family[]).map((f) => ({ key: f, label: FAMILY_LABELS[f] })),
+const FREE_SLOTS = [
+  { key: "breakfast", label: "Matin" },
+  { key: "lunch", label: "Midi" },
+  { key: "afternoon", label: "Goûter" },
+  { key: "dinner", label: "Soir" },
 ];
 
 const MEAL_FOR_SLOT: Record<string, string> = {
@@ -55,13 +66,11 @@ const RECIPE_MEALS = [
   { key: "collation", label: "Collation" },
 ];
 
-const chip = (active: boolean) =>
-  `shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-bold whitespace-nowrap transition-colors ${
-    active ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-accent-hi2)" : "border-(--ep-line)/30 text-(--ep-muted)"
-  }`;
+const input = "w-full min-h-[52px] rounded-2xl border-0 bg-(--ep-field) px-4 text-[16px] text-(--ep-strong) placeholder:text-(--ep-muted) outline-none focus-visible:ring-2 focus-visible:ring-(--ep-accent)/60";
 
-const input =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60";
+/** Une phrase (plusieurs aliments ou une quantité) plutôt qu'une recherche. */
+const isSentence = (q: string) => /\d|[,;\n+]|\s(et|avec|puis)\s|^\s*(une?|deux|trois|quatre|cinq|six|demie?)\s/i.test(q);
+type Fix = { food?: Food; grams?: string; off?: boolean };
 
 export default function AddFoodSheet({
   slot,
@@ -74,7 +83,8 @@ export default function AddFoodSheet({
   planMealsOther,
   recipes,
   savedMeals,
-  yesterdayItems = [],
+  pastMeals = [],
+  onSlot,
   busy,
   error,
   onAddFoods,
@@ -93,8 +103,10 @@ export default function AddFoodSheet({
   planMealsOther: PlanMealOption[];
   recipes: TrackerRecipe[];
   savedMeals: SavedMeal[];
-  /** Ce qui a été noté hier sur ce même repas (C82 : « Comme hier » en un tap). */
-  yesterdayItems?: { food: Food; grams: number }[];
+  /** Ses derniers repas notés à ce moment de la journée, du plus récent au plus ancien. */
+  pastMeals?: PastMeal[];
+  /** Ajout libre : permet de changer de repas dans le panneau. */
+  onSlot?: (slot: string) => void;
   busy: boolean;
   error: string | null;
   onAddFoods: (items: { food: Food; grams: number; planMealId?: string | null }[], opts?: { keepOpen?: boolean }) => Promise<boolean> | void;
@@ -106,7 +118,11 @@ export default function AddFoodSheet({
   const hasPlan = planMealsToday.length + planMealsOther.length > 0;
   const [tab, setTab] = useState<Tab>("aliments");
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<SearchFilter>("tout");
+  // Corrections de la liste comprise, par morceau de phrase.
+  const [fixes, setFixes] = useState<Record<string, Fix>>({});
+  const [choosing, setChoosing] = useState<string | null>(null);
+  const [brands, setBrands] = useState<{ q: string; foods: BrandFood[]; state: "loading" | "ok" | "error" } | null>(null);
+  const mic = useDictation((text) => setQuery((q) => (q.trim() ? `${q.trim().replace(/,$/, "")}, ${text}` : text)));
   const [picked, setPicked] = useState<Food | null>(null);
   const [qty, setQty] = useState("");
   const [recipeQuery, setRecipeQuery] = useState("");
@@ -131,7 +147,44 @@ export default function AddFoodSheet({
     });
   }
 
-  const results = useMemo(() => searchFoods(foods, query, ctx, filter, 40), [foods, query, ctx, filter]);
+  const results = useMemo(() => searchFoods(foods, query, ctx, "tout", query.trim() ? 30 : 15), [foods, query, ctx]);
+
+  const sentence = isSentence(query);
+  const parsed: (ParsedItem & { qty: string; off: boolean })[] = useMemo(
+    () =>
+      sentence
+        ? parseMeal(query, foods, ctx, defaultGrams).map((i) => {
+            const fix = fixes[i.text] ?? {};
+            return { ...i, food: fix.food ?? i.food, qty: fix.grams ?? String(fix.food && !i.sure ? defaultGrams(fix.food) : i.grams || ""), off: !!fix.off };
+          })
+        : [],
+    // defaultGrams change d'identité à chaque rendu du parent, pas de contenu.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sentence, query, foods, ctx, fixes]
+  );
+  const toNum = (v: string) => Math.max(0, Number(v.replace(",", ".")) || 0);
+  const ready = parsed.filter((i) => !i.off && i.food && toNum(i.qty) > 0).map((i) => ({ food: i.food!, grams: toNum(i.qty) }));
+  const readyKcal = Math.round(ready.reduce((t, i) => t + macrosFor(i.food, i.grams).calories, 0));
+  const fix = (text: string, patch: Fix) => setFixes((f) => ({ ...f, [text]: { ...f[text], ...patch } }));
+
+  async function searchBrands() {
+    const q = query.trim();
+    setBrands({ q, foods: [], state: "loading" });
+    try {
+      const res = await fetch(`/api/food-search?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      setBrands({ q, foods: data.foods ?? [], state: !res.ok || data.error ? "error" : "ok" });
+    } catch {
+      setBrands({ q, foods: [], state: "error" });
+    }
+  }
+  async function pickBrand(f: BrandFood) {
+    // Déjà enregistré par quelqu'un : on ne crée pas de doublon.
+    const known = foods.find((x) => normalize(x.name) === normalize(f.name) && x.calories_per_100 === f.calories_per_100);
+    const created = known ?? (await onCreateFood(f));
+    if (created) pick(created);
+    else setScanMsg("Impossible d'enregistrer ce produit.");
+  }
 
   const recipeResults = useMemo(() => {
     const q = normalize(recipeQuery);
@@ -152,22 +205,13 @@ export default function AddFoodSheet({
     try {
       const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json`);
       const data = await res.json();
-      const p = data?.product;
-      const kcal = p?.nutriments?.["energy-kcal_100g"];
-      if (!p || data.status !== 1 || kcal == null) {
-        setScanMsg("Produit introuvable. Ajoute-le en ajout rapide.");
+      const found = data?.status === 1 ? brandFood(data.product) : null;
+      if (!found) {
+        setScanMsg("Produit introuvable. Note juste ses calories.");
         setTab("rapide");
         return;
       }
-      const created = await onCreateFood({
-        name: String(p.product_name || p.generic_name || "Produit scanné").trim().slice(0, 200),
-        category: "Divers",
-        calories_per_100: Math.min(1000, Math.round(kcal)),
-        proteins_per_100: Math.min(100, Math.round((p.nutriments.proteins_100g ?? 0) * 10) / 10),
-        carbs_per_100: Math.min(100, Math.round((p.nutriments.carbohydrates_100g ?? 0) * 10) / 10),
-        fats_per_100: Math.min(100, Math.round((p.nutriments.fat_100g ?? 0) * 10) / 10),
-        fibers_per_100: Math.min(100, Math.round((p.nutriments.fiber_100g ?? 0) * 10) / 10),
-      });
+      const created = await onCreateFood(found);
       setScanMsg(null);
       if (created) pick(created);
       else setScanMsg("Impossible d'enregistrer ce produit.");
@@ -176,37 +220,29 @@ export default function AddFoodSheet({
     }
   }
 
-  const g = Math.max(0, Number(qty.replace(",", ".")) || 0);
-  const tabs: { key: Tab; label: string; icon: typeof Search }[] = [
-    { key: "aliments", label: tr("Aliments"), icon: Search },
-    ...(hasPlan ? [{ key: "plan" as Tab, label: tr("Plan"), icon: ClipboardList }] : []),
-    { key: "recettes", label: tr("Recettes"), icon: ChefHat },
-    ...(savedMeals.length ? [{ key: "repas" as Tab, label: tr("Mes repas"), icon: BookOpen }] : []),
-    { key: "rapide", label: tr("Rapide"), icon: Zap },
+  const g = toNum(qty);
+  const tabs: { key: Tab; label: string }[] = [
+    { key: "aliments", label: tr("Aliments") },
+    ...(hasPlan ? [{ key: "plan" as Tab, label: tr("Mon plan") }] : []),
+    ...(savedMeals.length ? [{ key: "repas" as Tab, label: tr("Mes repas") }] : []),
+    { key: "recettes", label: tr("Recettes") },
+    { key: "rapide", label: tr("Juste les calories") },
   ];
 
   const dayLabel = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${date}T12:00:00`));
 
   // Étape 2 d'un aliment : la quantité.
   if (picked) {
+    const m = macrosFor(picked, g);
     return (
       <Sheet
         title={picked.name}
-        subtitle={`${slotLabel(slot)} · ${dayLabel}`}
+        subtitle={tr(slotLabel(slot))}
         onClose={onClose}
         footer={
           <div className="flex gap-2">
-            <button type="button" onClick={() => setPicked(null)} className="px-4 py-3 rounded-xl border border-(--ep-line)/40 text-(--ep-ink)/70 text-xs font-bold uppercase tracking-widest">
-              {tr("Retour")}
-            </button>
-            <button
-              type="button"
-              disabled={busy || g <= 0}
-              onClick={() => addOne(picked, g)}
-              className="flex-1 px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-black uppercase tracking-widest disabled:opacity-40"
-            >
-              {`${tr("Ajouter")} ${g} g`}
-            </button>
+            <button type="button" onClick={() => setPicked(null)} className="ep-btn-secondary">{tr("Retour")}</button>
+            <button type="button" disabled={busy || g <= 0} onClick={() => addOne(picked, g)} className="ep-btn-primary flex-1">{`${tr("Ajouter")} ${g} g`}</button>
           </div>
         }
       >
@@ -221,126 +257,185 @@ export default function AddFoodSheet({
           inputMode="decimal"
           autoFocus
           aria-label={tr("Quantité en grammes")}
-          className={`${input} text-center text-2xl font-black`}
+          className="w-full bg-transparent border-0 outline-none text-center text-[56px] leading-none font-bold tracking-[-0.05em] text-(--ep-strong) py-3"
         />
-        <div className="flex flex-wrap gap-1.5 mt-2.5">
+        <p className="text-center text-[15px] text-(--ep-muted) mb-5">
+          {[simpleEquivalent(picked, g), `${Math.round(m.calories)} ${tr("kcal")}`, `${Math.round(m.proteins)} g ${tr("de protéines")}`].filter(Boolean).join(", ")}
+        </p>
+        <div className="ep-chips">
           {[...new Set([defaultGrams(picked), ...(usualGrams?.(picked) ?? []), 50, 100, 150, 200])].slice(0, 6).map((v) => (
-            <button key={v} type="button" onClick={() => setQty(String(v))} className={chip(g === v)}>
-              {v} g
-            </button>
+            <button key={v} type="button" onClick={() => setQty(String(v))} aria-pressed={g === v} className="ep-chip">{v} g</button>
           ))}
         </div>
-        {error && <p className="text-xs text-red-300 mt-2">{tr(error)}</p>}
+        {error && <p role="alert" className="text-[15px] text-(--ep-bad) mt-3">{tr(error)}</p>}
       </Sheet>
     );
   }
 
+  const choice = parsed.find((i) => i.text === choosing);
+  if (choosing && choice) {
+    return (
+      <Sheet title={`« ${choice.text} »`} subtitle={tr("C'est lequel ?")} onClose={() => setChoosing(null)}>
+        <ul className="ep-group">
+          {choice.options.map((f) => (
+            <li key={f.id}>
+              <button type="button" className="ep-food-pick" onClick={() => { fix(choice.text, { food: f }); setChoosing(null); }}>
+                <span className="ep-group-text"><strong>{f.name}</strong><small>{Math.round(f.calories_per_100)} {tr("kcal/100 g")}</small></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Sheet>
+    );
+  }
+
+  const showSentence = tab === "aliments" && sentence && parsed.length > 0;
   return (
     <Sheet
-      title={`Ajouter au ${slotLabel(slot).toLowerCase()}`}
+      title={tr(slotLabel(slot))}
       subtitle={dayLabel}
       onClose={onClose}
       footer={
-        added.length > 0 ? (
-          <button type="button" onClick={onClose} className="w-full px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-black uppercase tracking-widest">
-            {tr("Terminé")} ({added.length})
+        showSentence ? (
+          <button type="button" disabled={busy || ready.length === 0} onClick={() => onAddFoods(ready)} className="ep-btn-primary w-full">
+            {ready.length ? `${tr("Ajouter")}, ${readyKcal} ${tr("kcal")}` : tr("Ajouter")}
           </button>
+        ) : added.length > 0 ? (
+          <button type="button" onClick={onClose} className="ep-btn-primary w-full">{tr("Terminé")}</button>
         ) : undefined
       }
     >
       {scanning && <BarcodeScannerModal onScan={handleScan} onClose={() => setScanning(false)} />}
-      <div className="flex gap-1.5 overflow-x-auto -mx-4 px-4 pb-3 no-scrollbar">
-        {tabs.map(({ key, label, icon: Icon }) => (
-          <button key={key} type="button" onClick={() => setTab(key)} className={`${chip(tab === key)} inline-flex items-center gap-1.5`}>
-            <Icon size={12} /> {label}
-          </button>
-        ))}
+      <div className="flex gap-2 mb-4">
+        <label className="ep-food-field">
+          <Search size={20} aria-hidden />
+          <input
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setTab("aliments");
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && showSentence && ready.length) onAddFoods(ready);
+            }}
+            placeholder={mic.listening ? tr("Je t'écoute…") : tr("2 œufs, 100 g de riz…")}
+            aria-label={tr("Dis ce que tu as mangé, ou cherche un aliment")}
+            autoComplete="off"
+          />
+          {query ? (
+            <button type="button" aria-label={tr("Effacer")} onClick={() => { setQuery(""); setFixes({}); }}><X size={18} /></button>
+          ) : mic.supported ? (
+            <button type="button" aria-label={tr("Dicter mon repas")} aria-pressed={mic.listening} onClick={mic.toggle}><Mic size={20} /></button>
+          ) : null}
+        </label>
+        <button type="button" onClick={() => setScanning(true)} aria-label={tr("Scanner un code-barres")} className="ep-round-btn" style={{ width: 52, height: 52 }}><ScanBarcode size={22} /></button>
       </div>
-      {error && <p className="text-xs text-red-300 mb-2">{tr(error)}</p>}
+      {onSlot && (
+        <div className="ep-seg mb-4" role="group" aria-label={tr("Repas")}>
+          {FREE_SLOTS.map((x) => <button key={x.key} type="button" aria-pressed={slot === x.key} onClick={() => onSlot(x.key)}>{tr(x.label)}</button>)}
+        </div>
+      )}
+      {error && <p role="alert" className="text-[15px] text-(--ep-bad) mb-3">{tr(error)}</p>}
+      {scanMsg && <p role="status" className="text-[15px] text-(--ep-muted) mb-3">{tr(scanMsg)}</p>}
+      {added.length > 0 && <p role="status" className="text-[15px] text-(--ep-ok) mb-3">{tr("Ajouté")} : {added.join(", ")}</p>}
 
-      {added.length > 0 && (
-        <p className="text-[11px] text-(--ep-ok) mb-2">
-          ✓ {added.join(" · ")}
-        </p>
+      {!query && (
+        <div className="ep-chips mb-4">
+          {tabs.map(({ key, label }) => (
+            <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)} className="ep-chip">{label}</button>
+          ))}
+        </div>
       )}
 
-      {tab === "aliments" && (
+      {showSentence && (
+        <ul className="ep-group">
+          {parsed.filter((i) => !i.off).map((i) => (
+            <li key={i.text} className="ep-food-line">
+              {i.food ? (
+                <>
+                  <button type="button" onClick={() => setChoosing(i.text)} className="ep-group-text text-left">
+                    <strong>{i.food.name}</strong>
+                    <small>{Math.round(macrosFor(i.food, toNum(i.qty)).calories)} {tr("kcal")}{!i.sure && fixes[i.text]?.grams == null ? `, ${tr("quantité à vérifier")}` : ""}</small>
+                  </button>
+                  <label className="ep-food-qty">
+                    <input inputMode="decimal" value={i.qty} onFocus={(e) => e.currentTarget.select()} onChange={(e) => fix(i.text, { grams: e.target.value })} aria-label={`${tr("Grammes de")} ${i.food.name}`} />
+                    <span>g</span>
+                  </label>
+                </>
+              ) : (
+                <span className="ep-group-text"><strong>{i.text}</strong><small>{tr("Pas trouvé. Écris-le autrement, ou cherche-le seul.")}</small></span>
+              )}
+              <button type="button" aria-label={`${tr("Retirer")} ${i.text}`} onClick={() => fix(i.text, { off: true })} className="ep-food-x"><X size={18} /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {tab === "aliments" && !sentence && (
         <>
-          {yesterdayItems.length > 0 && added.length === 0 && !query && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => onAddFoods(yesterdayItems)}
-              className="w-full text-left mb-3 px-3 py-2.5 rounded-xl border border-(--ep-accent)/40 bg-(--ep-accent)/[0.08] disabled:opacity-50"
-            >
-              <span className="block text-[11px] font-black uppercase tracking-widest text-(--ep-accent-hi2)">
-                {tr("Comme hier")} · {Math.round(yesterdayItems.reduce((t, i) => t + macrosFor(i.food, i.grams).calories, 0))} {tr("kcal")}
-              </span>
-              <span className="block text-sm text-(--ep-strong) mt-0.5 leading-snug">
-                {yesterdayItems.map((i) => `${i.food.name} ${Math.round(i.grams)} g`).join(", ")}
-              </span>
-            </button>
+          {!query && added.length === 0 && pastMeals.length > 0 && (
+            <section className="mb-6">
+              <h3 className="ep-food-h">{tr("Comme la dernière fois")}</h3>
+              <ul className="ep-group">
+                {pastMeals.map((m) => (
+                  <li key={m.key}>
+                    <button type="button" disabled={busy} onClick={() => onAddFoods(m.items)} className="ep-food-pick">
+                      <span className="ep-group-text">
+                        <strong>{m.items.map((i) => i.food.name).join(", ")}</strong>
+                        <small className="first-letter:uppercase">{m.label}, {Math.round(m.items.reduce((t, i) => t + macrosFor(i.food, i.grams).calories, 0))} {tr("kcal")}</small>
+                      </span>
+                      <Plus size={20} aria-hidden className="text-(--ep-accent) flex-shrink-0" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
-          <div className="flex gap-2 mb-2.5">
-            <div className="relative flex-1">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-muted)" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Riz, poulet, skyr...")} aria-label={tr("Chercher un aliment")} className={`${input} pl-9`} />
-            </div>
-            <button type="button" onClick={() => setScanning(true)} aria-label={tr("Scanner un code-barres")} className="px-3 rounded-lg border border-(--ep-line)/35 text-(--ep-ink)/70">
-              <ScanBarcode size={18} />
-            </button>
-          </div>
-          {scanMsg && <p className="text-xs text-(--ep-ink)/60 mb-2">{scanMsg}</p>}
-          <div className="flex gap-1.5 overflow-x-auto -mx-4 px-4 pb-2.5 no-scrollbar">
-            {FILTERS.filter((f) => f.key !== "plan" || ctx.planIds.size > 0).map((f) => (
-              <button key={f.key} type="button" onClick={() => setFilter(f.key)} className={chip(filter === f.key)}>
-                {f.label}
-              </button>
-            ))}
-          </div>
-          <div className="space-y-0.5">
-            {results.map((f) => {
-              const tag = ctx.slotPlanIds?.has(f.id) ? "Plan de ce repas" : ctx.planIds.has(f.id) ? "Dans ton plan" : ctx.recentIds.includes(f.id) ? "Récent" : null;
-              return (
-                <div key={f.id} className="flex items-center gap-2 rounded-lg hover:bg-(--ep-s1) transition-colors">
-                  <button type="button" onClick={() => pick(f)} className="flex-1 min-w-0 text-left px-3 py-2.5">
-                    <p className="text-sm text-(--ep-strong) font-medium leading-tight">
-                      {f.name}
-                      {tag && <span className="ml-2 text-[11px] font-bold uppercase tracking-wider text-(--ep-accent-hi2)">{tag}</span>}
-                    </p>
-                    <p className="text-[11px] text-(--ep-muted) mt-0.5">
-                      {Math.round(f.calories_per_100)} {tr("kcal/100 g")}
-                    </p>
+          {!query && <h3 className="ep-food-h">{tr("Tes aliments")}</h3>}
+          {results.length > 0 && (
+            <ul className="ep-group">
+              {results.map((f) => (
+                <li key={f.id} className="ep-food-line">
+                  <button type="button" onClick={() => pick(f)} className="ep-group-text text-left">
+                    <strong>{f.name}</strong>
+                    <small>{Math.round(f.calories_per_100)} {tr("kcal/100 g")}</small>
                   </button>
                   {/* Ajout en un tap avec la quantité habituelle (plan, sinon dernière fois). */}
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => addOne(f, defaultGrams(f))}
-                    aria-label={`${tr("Ajouter")} ${f.name} ${defaultGrams(f)} g`}
-                    className="shrink-0 mr-1.5 min-h-[36px] px-2.5 rounded-lg border border-(--ep-accent)/40 text-[11px] font-black text-(--ep-accent-hi2) disabled:opacity-40"
-                  >
+                  <button type="button" disabled={busy} onClick={() => addOne(f, defaultGrams(f))} aria-label={`${tr("Ajouter")} ${f.name} ${defaultGrams(f)} g`} className="ep-pill-btn">
                     + {defaultGrams(f)} g
                   </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {query.trim().length >= 3 && (
+            <section className={results.length ? "mt-5" : ""}>
+              {results.length === 0 && <p className="text-[15px] text-(--ep-muted) mb-3">{tr("Rien de ce nom chez toi.")}</p>}
+              {brands?.q !== query.trim() ? (
+                <button type="button" onClick={searchBrands} className="ep-btn-secondary w-full">{tr("Chercher dans les marques")}</button>
+              ) : brands.state === "loading" ? (
+                <p role="status" className="text-[15px] text-(--ep-muted)">{tr("Recherche…")}</p>
+              ) : brands.foods.length > 0 ? (
+                <>
+                  <h3 className="ep-food-h">{tr("Dans les marques")}</h3>
+                  <ul className="ep-group">
+                    {brands.foods.map((f) => (
+                      <li key={f.name}>
+                        <button type="button" onClick={() => pickBrand(f)} className="ep-food-pick">
+                          <span className="ep-group-text"><strong>{f.name}</strong><small>{f.calories_per_100} {tr("kcal/100 g")}, {f.proteins_per_100} g {tr("de protéines")}</small></span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <div>
+                  <p className="text-[15px] text-(--ep-muted) mb-3">{brands.state === "error" ? tr("La recherche n'a pas répondu.") : tr("Rien trouvé dans les marques.")}</p>
+                  <button type="button" onClick={() => { setQuick((q) => ({ ...q, name: query })); setQuery(""); setTab("rapide"); }} className="ep-btn-secondary w-full">{tr("Noter juste les calories")}</button>
                 </div>
-              );
-            })}
-            {results.length === 0 && (
-              <div className="py-4 text-center">
-                <p className="text-sm text-(--ep-muted)">{tr("Aucun aliment trouvé.")}</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuick((q) => ({ ...q, name: query }));
-                    setTab("rapide");
-                  }}
-                  className="mt-2 text-xs font-bold text-(--ep-accent-hi2) underline"
-                >
-                  {tr("Ajouter «")}{" "}{query}{" "}{tr("» en ajout rapide")}
-                </button>
-              </div>
-            )}
-          </div>
+              )}
+            </section>
+          )}
         </>
       )}
 
@@ -353,7 +448,7 @@ export default function AddFoodSheet({
             .filter((s) => s.list.length > 0)
             .map((s) => (
               <div key={s.title}>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5 mt-1">{s.title}</p>
+                <h3 className="ep-food-h">{s.title}</h3>
                 {s.list.map((meal) => {
                   const t = planTotals(meal.items);
                   return (
@@ -362,11 +457,11 @@ export default function AddFoodSheet({
                       type="button"
                       disabled={busy}
                       onClick={() => onAddFoods(meal.items.map((i) => ({ food: i.food, grams: i.grams, planMealId: i.planMealId })))}
-                      className="w-full text-left rounded-xl border border-(--ep-line)/25 bg-(--ep-shade)/25 px-3 py-2.5 mb-1.5 hover:border-(--ep-accent)/40 disabled:opacity-50"
+                      className="ep-tile mb-2 disabled:opacity-50"
                     >
-                      <p className="text-sm font-bold text-(--ep-strong)">{meal.label}</p>
-                      <p className="text-[11px] text-(--ep-muted) mt-0.5 line-clamp-2">{meal.items.map((i) => `${i.food.name} ${i.grams} g`).join(", ")}</p>
-                      <p className="text-[11px] text-(--ep-ink)/60 mt-1">
+                      <p className="text-[17px] font-semibold tracking-tight text-(--ep-strong)">{meal.label}</p>
+                      <p className="text-[14px] leading-snug text-(--ep-muted) mt-0.5 line-clamp-2">{meal.items.map((i) => `${i.food.name} ${i.grams} g`).join(", ")}</p>
+                      <p className="text-[14px] text-(--ep-ink) mt-1">
                         {Math.round(t.calories)}{" "}{tr("kcal · P")}{" "}{Math.round(t.proteins)} · G {Math.round(t.carbs)} · L {Math.round(t.fats)}
                       </p>
                     </button>
@@ -380,27 +475,27 @@ export default function AddFoodSheet({
       {tab === "recettes" &&
         (recipe ? (
           <div>
-            <p className="text-base font-black text-(--ep-strong)">{recipe.name}</p>
-            <p className="text-xs text-(--ep-muted) mt-1">
+            <p className="text-[20px] font-semibold tracking-tight text-(--ep-strong)">{recipe.name}</p>
+            <p className="text-[15px] text-(--ep-muted) mt-1">
               {tr("Par portion :")}{" "}{recipe.kcal}{" "}{tr("kcal · P")}{" "}{recipe.protein} · G {recipe.carbs} · L {recipe.fat}
             </p>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mt-4 mb-1.5">{tr("Portions")}</p>
+            <p className="ep-food-h mt-5">{tr("Portions")}</p>
             <div className="flex gap-1.5">
               {[0.5, 1, 1.5, 2].map((v) => (
-                <button key={v} type="button" onClick={() => setServings(v)} className={chip(servings === v)}>
+                <button key={v} type="button" onClick={() => setServings(v)} aria-pressed={servings === v} className="ep-chip">
                   {String(v).replace(".", ",")}
                 </button>
               ))}
             </div>
             <div className="flex gap-2 mt-5">
-              <button type="button" onClick={() => setRecipe(null)} className="px-4 py-3 rounded-xl border border-(--ep-line)/40 text-(--ep-ink)/70 text-xs font-bold uppercase tracking-widest">
+              <button type="button" onClick={() => setRecipe(null)} className="ep-btn-secondary">
                 {tr("Retour")}
               </button>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => onAddPortion({ name: recipe.name, kind: "recette", kcal: recipe.kcal, protein: recipe.protein, carbs: recipe.carbs, fat: recipe.fat, servings })}
-                className="flex-1 px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-black uppercase tracking-widest disabled:opacity-40"
+                className="ep-btn-primary flex-1"
               >
                 {tr("Ajouter")}
               </button>
@@ -409,24 +504,24 @@ export default function AddFoodSheet({
         ) : (
           <>
             <div className="relative mb-2.5">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-muted)" />
-              <input value={recipeQuery} onChange={(e) => setRecipeQuery(e.target.value)} placeholder={tr("Chercher une recette")} aria-label={tr("Chercher une recette")} className={`${input} pl-9`} />
+              <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-(--ep-muted)" />
+              <input value={recipeQuery} onChange={(e) => setRecipeQuery(e.target.value)} placeholder={tr("Chercher une recette")} aria-label={tr("Chercher une recette")} className={`${input} pl-11`} />
             </div>
-            <div className="flex gap-1.5 overflow-x-auto -mx-4 px-4 pb-2.5 no-scrollbar">
+            <div className="ep-chips mb-3">
               {RECIPE_MEALS.map((m) => (
-                <button key={m.key} type="button" onClick={() => setRecipeMeal(m.key)} className={chip(recipeMeal === m.key)}>
+                <button key={m.key} type="button" onClick={() => setRecipeMeal(m.key)} aria-pressed={recipeMeal === m.key} className="ep-chip">
                   {m.label}
                 </button>
               ))}
             </div>
             <div className="space-y-0.5">
               {recipeResults.map((r) => (
-                <button key={`${r.source}-${r.id}`} type="button" onClick={() => { setRecipe(r); setServings(1); }} className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-(--ep-s1)">
-                  <p className="text-sm text-(--ep-strong) font-medium leading-tight">
+                <button key={`${r.source}-${r.id}`} type="button" onClick={() => { setRecipe(r); setServings(1); }} className="w-full text-left px-1 py-3">
+                  <p className="text-[16px] text-(--ep-strong) font-medium leading-tight">
                     {r.name}
-                    {r.source === "communaute" && <span className="ml-2 text-[11px] font-bold uppercase tracking-wider text-(--ep-muted)">{tr("Communauté")}</span>}
+                    {r.source === "communaute" && <span className="ml-2 text-[13px] text-(--ep-muted)">{tr("Communauté")}</span>}
                   </p>
-                  <p className="text-[11px] text-(--ep-muted) mt-0.5">
+                  <p className="text-[14px] leading-snug text-(--ep-muted) mt-0.5">
                     {r.kcal}{" "}{tr("kcal · P")}{" "}{r.protein} · G {r.carbs} · L {r.fat}
                   </p>
                 </button>
@@ -447,11 +542,11 @@ export default function AddFoodSheet({
                 type="button"
                 disabled={busy || items.length === 0}
                 onClick={() => onAddFoods(items.map((i) => ({ food: i.foods!, grams: i.quantity_g })))}
-                className="w-full text-left rounded-xl border border-(--ep-line)/25 bg-(--ep-shade)/25 px-3 py-2.5 hover:border-(--ep-accent)/40 disabled:opacity-50"
+                className="ep-tile disabled:opacity-50"
               >
-                <p className="text-sm font-bold text-(--ep-strong)">{meal.name}</p>
-                <p className="text-[11px] text-(--ep-muted) mt-0.5 line-clamp-2">{items.map((i) => `${i.foods!.name} ${i.quantity_g} g`).join(", ")}</p>
-                <p className="text-[11px] text-(--ep-ink)/60 mt-1">{Math.round(kcal)}{" "}{tr("kcal")}</p>
+                <p className="text-[17px] font-semibold tracking-tight text-(--ep-strong)">{meal.name}</p>
+                <p className="text-[14px] leading-snug text-(--ep-muted) mt-0.5 line-clamp-2">{items.map((i) => `${i.foods!.name} ${i.quantity_g} g`).join(", ")}</p>
+                <p className="text-[14px] text-(--ep-ink) mt-1">{Math.round(kcal)}{" "}{tr("kcal")}</p>
               </button>
             );
           })}
@@ -470,7 +565,7 @@ export default function AddFoodSheet({
                 ["f", "Lipides (g)"],
               ] as const
             ).map(([k, label]) => (
-              <input key={k} value={quick[k]} onChange={(e) => setQuick({ ...quick, [k]: e.target.value })} inputMode="decimal" placeholder={label} aria-label={label} className={input} />
+              <input key={k} value={quick[k]} onChange={(e) => setQuick({ ...quick, [k]: e.target.value })} inputMode="decimal" placeholder={tr(label)} aria-label={tr(label)} className={input} />
             ))}
           </div>
           <button
@@ -487,7 +582,7 @@ export default function AddFoodSheet({
                 servings: 1,
               })
             }
-            className="w-full px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-black uppercase tracking-widest disabled:opacity-40"
+            className="ep-btn-primary w-full"
           >
             {tr("Ajouter")}
           </button>

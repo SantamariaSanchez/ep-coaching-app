@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { todayInParis } from "@/lib/dates";
 import { addDaysIso, diffDaysIso } from "@/lib/roadmap-weeks";
+import { followedFoodDays } from "@/lib/food-adherence";
 import { parseEatingRelation } from "@/lib/eating-safety";
 import {
   deriveTrackingProfile,
@@ -44,7 +45,7 @@ export async function loadTrackingInputs(userIds: string[]): Promise<Map<string,
       admin.from("member_preferences").select("id, experience_level, primary_goal, training_frequency, tracks_nutrition, biggest_obstacle").in("id", userIds),
       admin.from("client_intake").select("client_id, gender, sessions_current, sessions_desired, injuries, wearable_device").in("client_id", userIds),
       admin.from("daily_logs").select("client_id, log_date").in("client_id", userIds).gte("log_date", since28).limit(userIds.length * 40),
-      admin.from("food_logs").select("client_id, logged_at").in("client_id", userIds).gte("logged_at", since14).limit(userIds.length * 120),
+      admin.from("food_logs").select("client_id, logged_at, diet_plan_meal_id").in("client_id", userIds).gte("logged_at", since14).limit(userIds.length * 120),
       // Repas du plan validés en un tap (suivi léger) : c'est aussi suivre son
       // alimentation. Sans eux, une personne passée au suivi léger restait
       // comptée « 0 jour sur 14 » pour toujours et le niveau ne remontait jamais.
@@ -57,17 +58,10 @@ export async function loadTrackingInputs(userIds: string[]): Promise<Map<string,
       const id = String(r.client_id);
       (days28.get(id) ?? days28.set(id, new Set()).get(id)!).add(String(r.log_date));
     }
-    const foodDays = new Map<string, Set<string>>();
-    for (const r of (foods.data as Row[] | null) ?? []) {
-      const id = String(r.client_id);
-      const d = String(r.logged_at ?? "").slice(0, 10);
-      if (d) (foodDays.get(id) ?? foodDays.set(id, new Set()).get(id)!).add(d);
-    }
-    for (const r of (checks.data as Row[] | null) ?? []) {
-      const id = String(r.client_id);
-      const d = String(r.log_date ?? "").slice(0, 10);
-      if (d) (foodDays.get(id) ?? foodDays.set(id, new Set()).get(id)!).add(d);
-    }
+    // Seuls les vrais gestes comptent (repas coché, aliment noté) : la journée
+    // pré-remplie du suivi fixe n'est pas une preuve (lib/food-adherence.ts).
+    const mine = (res: { data: unknown }, id: string) => ((res.data as Row[] | null) ?? []).filter((r) => String(r.client_id) === id);
+    const foodDays = new Map(userIds.map((id) => [id, followedFoodDays(mine(foods, id), mine(checks, id))]));
     for (const id of userIds) {
       const p = P.get(id), s = S.get(id), m = M.get(id), i = I.get(id);
       const answers = (s?.answers as Record<string, unknown> | undefined) ?? {};

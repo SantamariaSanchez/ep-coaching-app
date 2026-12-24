@@ -61,7 +61,6 @@ export default function TemplateSheetEditor({
       clientName="modèle"
       program={asProgram}
       saveProgram={save}
-      backHref="/dashboard/coach/programmation"
       programHref="/dashboard/coach/programmation"
     />
   );

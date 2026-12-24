@@ -289,6 +289,7 @@ export default function ProgramWeekView({
   sessionBasePath,
   gymsHref,
   canMove = false,
+  topCard,
 }: {
   program: ProgramWithDays;
   ctx: ProgramWeekContext;
@@ -299,6 +300,8 @@ export default function ProgramWeekView({
   eyebrow: string;
   /** Propose « Décaler » sur chaque séance (le client ou le coach pour son propre programme). */
   canMove?: boolean;
+  /** Carte d'adaptation (moins de séances), sous la séance du jour. */
+  topCard?: React.ReactNode;
 }) {
   const todayDow = isoWeekday(ctx.today);
 
@@ -379,6 +382,7 @@ export default function ProgramWeekView({
           />
         </div>
       )}
+      {topCard}
     </div>
   );
 }

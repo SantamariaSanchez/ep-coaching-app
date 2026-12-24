@@ -16,7 +16,7 @@ import ProgramBuilder from "@/components/program-builder/ProgramBuilder";
 import type { ContextPhotos } from "@/components/program-builder/ClientContextPanel";
 
 // Espace de conception de programme (refonte 2026-10-13) : la fiche client à
-// gauche, les séances en tableaux façon Google Sheets à droite, un seul
+// gauche, les séances en tableaux à droite, un seul
 // bouton pour livrer. Objectif : un programme complet en 10 minutes.
 
 const PHYSIQUE_LABELS: Record<string, string> = { face: "Face", profil: "Profil", dos: "Dos" };
@@ -104,7 +104,6 @@ export default async function EditProgramPage({ params }: { params: Promise<{ id
         gyms={gyms}
         saveProgram={saveProgram}
         saveAsTemplate={saveCurrentProgramAsTemplate}
-        backHref={`/dashboard/coach/clients/${id}/program`}
         programHref={`/dashboard/coach/clients/${id}/program`}
         clientHref={`/dashboard/coach/clients/${id}`}
       />
