@@ -2,7 +2,7 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useMemo, useState } from "react";
-import { Save, Eye, EyeOff, AlertCircle, AlertTriangle, RotateCw } from "lucide-react";
+import { Eye, EyeOff, AlertCircle, AlertTriangle, RotateCw } from "lucide-react";
 import RoadmapCalendar from "@/components/roadmap/RoadmapCalendar";
 import QuickRoadmapForm from "@/components/roadmap/QuickRoadmapForm";
 import CollapsibleSection from "@/components/ui/CollapsibleSection";
@@ -248,7 +248,7 @@ export default function RoadmapEditor({
       )}
 
       {/* Save footer */}
-      <div style={{ marginTop: 32, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 10 }}>
+      {(hasRoadmap || phases.length > 0 || objectives.length > 0) && <div style={{ marginTop: 28, display: "flex", flexDirection: "column", gap: 10 }}>
         {saveError && (
           <div
             style={{
@@ -261,11 +261,10 @@ export default function RoadmapEditor({
             <p style={{ margin: 0, fontSize: 12.5, color: "var(--ep-pink)" }}>{tr(saveError)}</p>
           </div>
         )}
-        <button onClick={handleSave} disabled={saving} className="ep-btn-primary" style={{ fontSize: 14, padding: "14px 32px" }}>
-          <Save size={16} />
-          {saved ? tr("Sauvegardé !") : saving ? tr("Sauvegarde en cours…") : tr("Sauvegarder la road map")}
+        <button onClick={handleSave} disabled={saving} className="ep-btn-primary" style={{ width: "100%" }}>
+          {saved ? tr("Enregistré") : saving ? tr("Enregistrement…") : tr("Enregistrer ma road map")}
         </button>
-      </div>
+      </div>}
     </>
   );
 

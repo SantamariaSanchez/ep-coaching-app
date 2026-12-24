@@ -1,9 +1,10 @@
 "use client";
 
-import Glyph from "@/components/ui/Glyph";
+import DateField from "@/components/ui/DateField";
 import Select from "@/components/ui/Select";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useMemo } from "react";
-import { Plus, Trash2, ChevronUp, ChevronDown, Target, Sparkles } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, ChevronUp, Minus, Plus, Target, Trash2 } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { PHASE_COLORS } from "@/lib/roadmap-colors";
 import type { RoadmapPhase, RoadmapObjective } from "@/utils/roadmap";
@@ -81,6 +82,13 @@ export default function QuickRoadmapForm({
   onChange: (next: { startDate: string; endDate: string; phases: PhaseRow[]; objectives: ObjectiveRow[] }) => void;
 }) {
   const t = useT();
+  const toast = useToast();
+  // Suppression immédiate, « Annuler » remet tout comme avant.
+  function remove(run: () => void, message: string) {
+    const before = { startDate: start, endDate, phases, objectives };
+    run();
+    toast(message, { actionLabel: t("Annuler"), onAction: () => onChange(before) });
+  }
   const start = isValidIsoDate(startDate) ? startDate : today;
   const rows = useMemo(() => phases.map((p) => ({ ...p, weeks: weeksOf(p) })), [phases]);
   const endDate = phases.length ? phases[phases.length - 1].end_date : addDaysIso(start, 7 * 12 - 1);
@@ -150,183 +158,165 @@ export default function QuickRoadmapForm({
     ]);
   }
 
-  const field = "bg-(--ep-shade)/15 border border-(--ep-line)/30 focus:border-(--ep-accent)/55 rounded-lg px-2.5 py-2 text-[13px] text-(--ep-strong) outline-none";
+  const day = (iso: string) => formatIsoFr(iso, { day: "numeric", month: "short" });
+  const setObjective = (id: string, patch: Partial<ObjectiveRow>) => setObjectives(objectives.map((x) => (x.localId === id ? { ...x, ...patch } : x)));
 
-  return (
-    <div className="space-y-5">
-      {/* Départ */}
-      <section className="ep-card" style={{ padding: 16 }}>
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-[12px] font-bold text-(--ep-ink)/70">
-            {t("Départ le")}
-            <input type="date" value={start} onChange={(e) => e.target.value && commit(rows, e.target.value)} className={field} aria-label={t("Date de départ")} />
-          </label>
-          <span className="text-[12px] text-(--ep-muted)">
-            {phases.length
-              ? `${totalWeeks} ${t("semaines")} · ${t("jusqu'au")} ${formatIsoFr(endDate, { day: "numeric", month: "long", year: "numeric" })}`
-              : t("Choisis une trajectoire ou ajoute une phase")}
-          </span>
-        </div>
-        <p className="mt-3 mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
-          <Sparkles size={12} /> {t("Road maps toutes faites")}
-        </p>
-        <div className="flex flex-wrap gap-1.5">
+  // Rien de construit : une seule question, cinq réponses. Le départ, les
+  // durées et les objectifs se règlent ensuite, sur un plan déjà posé.
+  if (rows.length === 0 && objectives.length === 0) {
+    return (
+      <section>
+        <div className="ep-sec-head"><h2>{t("Tu pars sur quoi ?")}</h2></div>
+        <div className="ep-group">
           {PRESETS.map((p) => (
-            <button
-              key={p.key}
-              type="button"
-              onClick={() => applyPreset(p)}
-              className="px-3 py-1.5 rounded-full border border-(--ep-line)/35 text-[12px] font-semibold text-(--ep-ink)/75 hover:border-(--ep-accent) hover:text-(--ep-strong)"
-            >
-              {t(p.label)}
+            <button key={p.key} type="button" onClick={() => applyPreset(p)} className="ep-group-row">
+              <span className="ep-dot" style={{ background: PHASE_COLORS[p.phases[0][0]].solid }} aria-hidden />
+              <span className="ep-group-text">
+                <strong>{t(p.label.split(" · ")[0])}</strong>
+                <small>{t(p.label.split(" · ")[1])}{p.phases.length > 1 && `, ${p.phases.length} ${t("phases")}`}</small>
+              </span>
+              <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
             </button>
           ))}
-        </div>
-      </section>
-
-      {/* Phases */}
-      <section>
-        <div className="flex items-center justify-between mb-2">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
-            {t("Phases")} <span className="text-(--ep-muted)">· {t("elles s'enchaînent automatiquement")}</span>
-          </p>
-          <button type="button" onClick={addPhase} className="inline-flex items-center gap-1 text-[11.5px] font-bold text-(--ep-accent)">
-            <Plus size={13} /> {t("Phase")}
+          <button type="button" onClick={addPhase} className="ep-group-row">
+            <Plus size={18} className="ep-group-icon" style={{ width: 14 }} aria-hidden />
+            <span className="ep-group-text"><strong>{t("Je la construis moi-même")}</strong></span>
+            <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
           </button>
         </div>
-        {rows.length > 0 && (
-          <div className="flex h-3 rounded-full overflow-hidden mb-2">
-            {rows.map((r) => {
-              const c = PHASE_COLORS[r.type as keyof typeof PHASE_COLORS] ?? PHASE_COLORS.custom;
-              return <div key={r.localId} title={r.label} style={{ flex: r.weeks, background: c.solid }} />;
-            })}
+      </section>
+    );
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
+      <section>
+        <div className="ep-sec-head">
+          <h2>{t("Mes phases")}</h2>
+          <span style={{ fontSize: 15, color: "var(--ep-muted)" }}>{totalWeeks} {t("semaines")}</span>
+        </div>
+        {rows.length > 1 && (
+          <div className="flex h-2 rounded-full overflow-hidden mb-3" style={{ gap: 2 }} aria-hidden>
+            {rows.map((r) => <span key={r.localId} style={{ flex: r.weeks, background: (PHASE_COLORS[r.type as keyof typeof PHASE_COLORS] ?? PHASE_COLORS.custom).solid }} />)}
           </div>
         )}
-        <div className="space-y-1.5">
+        <div className="ep-group">
+          <div className="ep-group-row">
+            <span className="ep-group-text"><strong>{t("Départ")}</strong></span>
+            <DateField value={start} onChange={(v) => commit(rows, v)} label={t("Date de départ")} />
+          </div>
+        </div>
+        <div className="ep-group" style={{ marginTop: 10 }}>
           {rows.map((r, i) => {
             const c = PHASE_COLORS[r.type as keyof typeof PHASE_COLORS] ?? PHASE_COLORS.custom;
             return (
-              <div key={r.localId} className="ep-card flex flex-wrap items-center gap-2" style={{ padding: "8px 10px", borderLeft: `3px solid ${c.solid}` }}>
-                <Select
-                  value={r.type}
-                  onChange={(e) => {
-                    const type = e.target.value as keyof typeof PHASE_COLORS;
-                    const wasDefault = r.label === c.label || !r.label;
-                    setRow(i, { type, label: wasDefault ? PHASE_COLORS[type].label : r.label });
-                  }}
-                  aria-label={t("Type de phase")}
-                  className={`${field} w-[150px]`}
-                >
-                  {PHASE_KEYS.map((k) => (
-                    <option key={k} value={k}>
-                      <Glyph value={PHASE_COLORS[k].icon} /> {PHASE_COLORS[k].label}
-                    </option>
-                  ))}
-                </Select>
-                <input value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} aria-label={t("Nom de la phase")} className={`${field} flex-1 min-w-[120px]`} />
-                <div className="flex items-center gap-1" role="group" aria-label={t("Durée en semaines")}>
-                  <button type="button" onClick={() => setRow(i, { weeks: Math.max(1, r.weeks - 1) })} aria-label={t("Une semaine de moins")} className="w-8 h-8 rounded-lg border border-(--ep-line)/30 text-(--ep-ink)/70 font-bold">
-                    −
-                  </button>
-                  <span className="w-12 text-center text-[13px] font-black text-(--ep-strong)">
-                    {r.weeks} {t("sem.")}
+              <details key={r.localId} className="ep-row-edit">
+                <summary className="ep-group-row">
+                  <span className="ep-dot" style={{ background: c.solid }} aria-hidden />
+                  <span className="ep-group-text">
+                    <strong>{r.label || c.label}</strong>
+                    <small>{day(r.start_date)} {t("au")} {day(r.end_date)}</small>
                   </span>
-                  <button type="button" onClick={() => setRow(i, { weeks: Math.min(52, r.weeks + 1) })} aria-label={t("Une semaine de plus")} className="w-8 h-8 rounded-lg border border-(--ep-line)/30 text-(--ep-ink)/70 font-bold">
-                    +
-                  </button>
+                  <span className="ep-group-side">{r.weeks} {t("sem.")}</span>
+                  <ChevronDown size={18} className="ep-tile-chev" aria-hidden />
+                </summary>
+                <div className="ep-row-body">
+                  <div className="ep-row-line">
+                    {t("Type")}
+                    <Select
+                      value={r.type}
+                      onChange={(e) => {
+                        const type = e.target.value as keyof typeof PHASE_COLORS;
+                        const wasDefault = r.label === c.label || !r.label;
+                        setRow(i, { type, label: wasDefault ? PHASE_COLORS[type].label : r.label });
+                      }}
+                      aria-label={t("Type de phase")}
+                      style={{ background: "none", border: 0, padding: "8px 0", fontSize: 15, color: "var(--ep-strong)" }}
+                    >
+                      {PHASE_KEYS.map((k) => <option key={k} value={k}>{t(PHASE_COLORS[k].label)}</option>)}
+                    </Select>
+                  </div>
+                  <div className="ep-row-line" role="group" aria-label={t("Durée en semaines")}>
+                    {t("Durée")}
+                    <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <button type="button" onClick={() => setRow(i, { weeks: Math.max(1, r.weeks - 1) })} aria-label={t("Une semaine de moins")} className="ep-round-btn" style={{ background: "var(--ep-field)" }}><Minus size={18} /></button>
+                      <strong style={{ minWidth: 64, textAlign: "center", color: "var(--ep-strong)" }}>{r.weeks} {t("sem.")}</strong>
+                      <button type="button" onClick={() => setRow(i, { weeks: Math.min(52, r.weeks + 1) })} aria-label={t("Une semaine de plus")} className="ep-round-btn" style={{ background: "var(--ep-field)" }}><Plus size={18} /></button>
+                    </span>
+                  </div>
+                  <input value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} aria-label={t("Nom de la phase")} className="ep-build-input" />
+                  <input value={r.notes ?? ""} onChange={(e) => setRow(i, { notes: e.target.value || null })} placeholder={t("Note pour cette phase (facultatif)")} aria-label={t("Note de phase")} className="ep-build-input" />
+                  <div style={{ display: "flex", gap: 8 }}>
+                    {i > 0 && <button type="button" onClick={() => move(i, -1)} aria-label={t("Monter")} className="ep-round-btn" style={{ background: "var(--ep-field)" }}><ChevronUp size={18} /></button>}
+                    {i < rows.length - 1 && <button type="button" onClick={() => move(i, 1)} aria-label={t("Descendre")} className="ep-round-btn" style={{ background: "var(--ep-field)" }}><ChevronDown size={18} /></button>}
+                    <button type="button" onClick={() => remove(() => commit(rows.filter((_, k) => k !== i)), t("Phase supprimée."))} aria-label={t("Supprimer la phase")} className="ep-round-btn" style={{ background: "var(--ep-field)", marginLeft: "auto" }}><Trash2 size={18} /></button>
+                  </div>
                 </div>
-                <span className="text-[11px] text-(--ep-muted) w-[120px]">
-                  {formatIsoFr(r.start_date, { day: "numeric", month: "short" })} → {formatIsoFr(r.end_date, { day: "numeric", month: "short" })}
-                </span>
-                <div className="flex items-center ml-auto">
-                  <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t("Monter")} className="p-1.5 text-(--ep-muted) disabled:opacity-20">
-                    <ChevronUp size={14} />
-                  </button>
-                  <button type="button" onClick={() => move(i, 1)} disabled={i === rows.length - 1} aria-label={t("Descendre")} className="p-1.5 text-(--ep-muted) disabled:opacity-20">
-                    <ChevronDown size={14} />
-                  </button>
-                  <button type="button" onClick={() => commit(rows.filter((_, k) => k !== i))} aria-label={t("Supprimer la phase")} className="p-1.5 text-(--ep-muted) hover:text-red-400">
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-                <input
-                  value={r.notes ?? ""}
-                  onChange={(e) => setRow(i, { notes: e.target.value || null })}
-                  placeholder={t("Note pour cette phase (facultatif)")}
-                  aria-label={t("Note de phase")}
-                  className="w-full bg-transparent border-b border-transparent focus:border-(--ep-line)/40 text-[12px] text-(--ep-ink)/70 placeholder:text-(--ep-muted) outline-none px-1"
-                />
-              </div>
+              </details>
             );
           })}
+          <button type="button" onClick={addPhase} className="ep-group-row">
+            <Plus size={18} className="ep-group-icon" aria-hidden />
+            <span className="ep-group-text"><strong>{t("Ajouter une phase")}</strong></span>
+          </button>
         </div>
       </section>
 
-      {/* Objectifs */}
       <section>
-        <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">
-          <Target size={12} /> {t("Objectifs")}
-        </p>
-        <div className="space-y-1.5">
-          {objectives.map((o) => {
-            const kind = OBJ_KINDS.find((k) => k.type === o.type) ?? OBJ_KINDS[4];
-            return (
-              <div key={o.localId} className="ep-card flex flex-wrap items-center gap-2" style={{ padding: "8px 10px" }}>
-                <span className="text-[11px] font-black uppercase tracking-widest px-2 py-1 rounded bg-(--ep-accent)/12 text-(--ep-accent)">{t(kind.label)}</span>
-                <input
-                  value={o.label}
-                  onChange={(e) => setObjectives(objectives.map((x) => (x.localId === o.localId ? { ...x, label: e.target.value } : x)))}
-                  placeholder={t(kind.placeholder)}
-                  aria-label={t("Objectif")}
-                  className={`${field} flex-1 min-w-[160px]`}
-                />
-                {kind.unit && (
-                  <span className="flex items-center gap-1">
-                    <input
-                      inputMode="decimal"
-                      value={o.target_value ?? ""}
-                      onChange={(e) => {
-                        const v = parseFloat(e.target.value.replace(",", "."));
-                        setObjectives(objectives.map((x) => (x.localId === o.localId ? { ...x, target_value: Number.isFinite(v) ? v : null } : x)));
-                      }}
-                      placeholder="0"
-                      aria-label={t("Valeur cible")}
-                      className={`${field} w-20 text-center`}
-                    />
-                    <span className="text-[12px] text-(--ep-muted)">{o.target_unit || kind.unit}</span>
-                  </span>
-                )}
-                <label className="flex items-center gap-1 text-[11.5px] text-(--ep-ink)/60">
-                  {t("pour le")}
-                  <input
-                    type="date"
-                    value={o.target_date}
-                    onChange={(e) => e.target.value && setObjectives(objectives.map((x) => (x.localId === o.localId ? { ...x, target_date: e.target.value } : x)))}
-                    className={field}
-                    aria-label={t("Date cible")}
-                  />
-                </label>
-                <label className="flex items-center gap-1.5 text-[11.5px] text-(--ep-ink)/65 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={o.is_achieved}
-                    onChange={(e) => setObjectives(objectives.map((x) => (x.localId === o.localId ? { ...x, is_achieved: e.target.checked, achieved_at: e.target.checked ? today : null } : x)))}
-                    className="w-4 h-4 accent-(--ep-ok)"
-                  />
-                  {t("Atteint")}
-                </label>
-                <button type="button" onClick={() => setObjectives(objectives.filter((x) => x.localId !== o.localId))} aria-label={t("Supprimer l'objectif")} className="p-1.5 text-(--ep-muted) hover:text-red-400 ml-auto">
-                  <Trash2 size={14} />
-                </button>
-              </div>
-            );
-          })}
-        </div>
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="ep-sec-head"><h2>{t("Mes objectifs")}</h2></div>
+        {objectives.length > 0 && (
+          <div className="ep-group" style={{ marginBottom: 12 }}>
+            {objectives.map((o) => {
+              const kind = OBJ_KINDS.find((k) => k.type === o.type) ?? OBJ_KINDS[4];
+              return (
+                <details key={o.localId} className="ep-row-edit" open={!o.label || undefined}>
+                  <summary className="ep-group-row">
+                    <Target size={18} className="ep-group-icon" aria-hidden />
+                    <span className="ep-group-text">
+                      <strong>{o.label || t(kind.label)}</strong>
+                      <small>{o.is_achieved ? t("Atteint") : `${t("Pour le")} ${formatIsoFr(o.target_date, { day: "numeric", month: "long" })}`}</small>
+                    </span>
+                    {o.target_value != null && <span className="ep-group-side">{o.target_value} {o.target_unit || kind.unit}</span>}
+                    <ChevronDown size={18} className="ep-tile-chev" aria-hidden />
+                  </summary>
+                  <div className="ep-row-body">
+                    <input defaultValue={o.label} onBlur={(e) => e.target.value !== o.label && setObjective(o.localId, { label: e.target.value })} placeholder={t(kind.placeholder)} aria-label={t("Objectif")} className="ep-build-input" />
+                    {kind.unit && (
+                      <label className="ep-row-line">
+                        {t("Valeur cible")}
+                        <span className="ep-food-qty">
+                          <input
+                            inputMode="decimal"
+                            defaultValue={o.target_value ?? ""}
+                            onChange={(e) => {
+                              const v = parseFloat(e.target.value.replace(",", "."));
+                              setObjective(o.localId, { target_value: Number.isFinite(v) ? v : null });
+                            }}
+                            placeholder="0"
+                          />
+                          {o.target_unit || kind.unit}
+                        </span>
+                      </label>
+                    )}
+                    <div className="ep-row-line">
+                      {t("Pour le")}
+                      <DateField value={o.target_date} onChange={(v) => setObjective(o.localId, { target_date: v })} label={t("Date cible")} />
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <button type="button" aria-pressed={o.is_achieved} onClick={() => setObjective(o.localId, { is_achieved: !o.is_achieved, achieved_at: o.is_achieved ? null : today })} className="ep-chip ep-chip-field">
+                        {o.is_achieved && <Check size={16} aria-hidden />} {t("Atteint")}
+                      </button>
+                      <button type="button" onClick={() => remove(() => setObjectives(objectives.filter((x) => x.localId !== o.localId)), t("Objectif supprimé."))} aria-label={t("Supprimer l'objectif")} className="ep-round-btn" style={{ background: "var(--ep-field)", marginLeft: "auto" }}><Trash2 size={18} /></button>
+                    </div>
+                  </div>
+                </details>
+              );
+            })}
+          </div>
+        )}
+        <div className="ep-chips">
           {OBJ_KINDS.map((k) => (
-            <button key={k.type} type="button" onClick={() => addObjective(k)} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-dashed border-(--ep-line)/40 text-[11.5px] font-semibold text-(--ep-ink)/65 hover:text-(--ep-strong) hover:border-(--ep-accent)">
-              <Plus size={12} /> {t(k.label)}
-            </button>
+            <button key={k.type} type="button" onClick={() => addObjective(k)} className="ep-chip"><Plus size={16} aria-hidden /> {t(k.label)}</button>
           ))}
         </div>
       </section>

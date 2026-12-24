@@ -3,7 +3,6 @@
 import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Map } from "lucide-react";
 import RoadmapEditor from "@/components/roadmap/RoadmapEditor";
 import PhasePilotCard from "@/components/roadmap/PhasePilotCard";
 import RoadmapLoadError from "@/components/roadmap/RoadmapLoadError";
@@ -40,17 +39,7 @@ export default function CoachMoiRoadmapView({
   return (
     <div className="page-transition" style={{ padding: "24px 20px 80px", maxWidth: 900, margin: "0 auto" }}>
       <div style={{ marginBottom: 20 }}>
-        <span style={{
-          fontSize: 11, fontWeight: 700, letterSpacing: "0.2em",
-          textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)",
-          display: "flex", alignItems: "center", gap: 6, marginBottom: 4,
-        }}>
-          <Map size={12} />{" "}{t("Mon Suivi")}
-        </span>
-        <h1 className="sr-only">{t("Ma Road Map")}</h1>
-        <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: "0 0 6px" }}>
-          {t("Construis et visualise tes propres objectifs et phases de progression.")}
-        </p>
+        <h1 className="ep-h2" style={{ fontSize: 28, margin: "0 0 6px" }}>{t("Ma Road Map")}</h1>
         {roadmap && <RoadmapStatusLine roadmap={roadmap} phases={phases} today={today} />}
       </div>
 
