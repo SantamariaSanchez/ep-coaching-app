@@ -1743,7 +1743,7 @@ button.ep-bilan-head { cursor: pointer; }
   background: var(--ep-s1); border: 0; transition: background 0.2s, scale 0.22s var(--ep-ease-out);
 }
 .ep-play-row:active, .ep-now-playing:active { scale: 0.985; }
-@media (hover: hover) { .ep-play-row:hover, .ep-now-playing:hover { background: var(--ep-s3); } }
+@media (hover: hover) { .ep-play-row:hover { background: var(--ep-s3); } }
 .ep-now-playing { background: var(--ep-accent); color: var(--ep-on-accent); }
 .ep-play-cover { width: 44px; height: 44px; border-radius: 99px; flex-shrink: 0; display: grid; place-items: center; background: var(--ep-field); color: var(--ep-ink); }
 .ep-play-btn {
@@ -2200,6 +2200,8 @@ html[data-theme="claire"] .ep-glass, html[data-theme="douce"] .ep-glass { box-sh
   .ep-stack > .ep-tile-row { padding-block: 10px; }
   .ep-stack > .ep-tile:has(> .ep-bilan-head), .ep-stack > .ep-tile:has(> * > .ep-bilan-head) { padding-inline: 0; }
   .ep-play-row, .ep-now-playing { width: auto; margin-inline: calc(50% - 50vw); padding-inline: 16px; border-radius: 0; background: none; }
+  /* La séance en cours garde sa couleur : son texte est écrit pour l'accent. */
+  .ep-now-playing { background: var(--ep-accent); }
   .ep-page-medium button.ep-play-row, button.ep-play-row { width: 100vw; }
   .ep-stack { gap: 8px; }
 }
