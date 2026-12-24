@@ -97,6 +97,11 @@ export const viewport: Viewport = {
   userScalable: false,
 };
 
+// Garder le doigt appuyé sur un lien ou une image n'ouvre jamais le menu du
+// navigateur (« Ouvrir dans un nouvel onglet »). La sélection de texte, elle,
+// est coupée dans app/globals.css (@media pointer: coarse).
+const NO_TOUCH_MENU_SCRIPT = `document.addEventListener("contextmenu",function(e){var t=e.target;if(e.pointerType==="touch"&&!(t&&t.closest&&t.closest("input,textarea,[contenteditable],.ep-selectable")))e.preventDefault()});`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -110,6 +115,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: ACCESSIBILITY_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: AMBIANCE_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: NO_TOUCH_MENU_SCRIPT }} />
       </head>
       <body className="min-h-full">
         {/* "Mouvement réduit" (app/globals.css) couvre déjà les animations
