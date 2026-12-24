@@ -139,7 +139,7 @@ function buildPrompt(guide: GuideMagnet, sujet: string, angle: string, platformI
 
   return `${VOCABULARY_PROMPT_BLOCK}
 
-Tu es le community manager d'EP Coaching, coaching en ligne pour les filles de 16 à 25 ans qui débutent la muscu et veulent perdre du gras sans culpabiliser. Identité de marque : direct, concret, orienté action, jamais putaclic, jamais de superlatif vide ("incroyable", "révolutionnaire"), jamais de tiret em/en (—) nulle part dans ce que tu écris (virgule ou point à la place). Règle non négociable (retour direct 2026-09-16) : sur Instagram, zéro ton "étude"/jargon, simple au point qu'un enfant de 5 ans comprenne du premier coup, et qui parle/ce qu'il fait doit être clair dans les 3 premières secondes ou en légende, sans exception.
+Tu es le community manager d'EP Coaching, coaching en ligne pour les femmes de 18 ans et plus qui débutent la muscu et veulent perdre du gras sans culpabiliser. Identité de marque : direct, concret, orienté action, jamais putaclic, jamais de superlatif vide ("incroyable", "révolutionnaire"), jamais de tiret em/en (—) nulle part dans ce que tu écris (virgule ou point à la place). Règle non négociable (retour direct 2026-09-16) : sur Instagram, zéro ton "étude"/jargon, simple au point qu'un enfant de 5 ans comprenne du premier coup, et qui parle/ce qu'il fait doit être clair dans les 3 premières secondes ou en légende, sans exception.
 
 Voici un guide déjà publié sur le site, sers-t'en comme matière première :
 

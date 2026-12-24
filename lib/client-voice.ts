@@ -20,7 +20,7 @@ export type VoiceTheme = {
 
 type ThemeDef = { id: string; label: string; angle: string; words: RegExp };
 
-// Thèmes de la cible (filles 16-25 ans qui débutent la muscu). Ordre = priorité
+// Thèmes de la cible (femmes 18 ans et plus qui débutent la muscu). Ordre = priorité
 // quand une phrase touche plusieurs thèmes : elle compte dans chacun.
 export const VOICE_THEMES: ThemeDef[] = [
   { id: "salle", label: "Peur de la salle et du regard des autres", angle: "« J'ose pas aller à la salle, j'ai peur qu'on me regarde »", words: /regard|jug[eé]|intimid|honte|g[eê]n[eé]e?\b|toute seule|peur d.aller|mecs? (?:à|a) la salle/i },

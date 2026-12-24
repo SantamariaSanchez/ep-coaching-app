@@ -96,7 +96,7 @@ export function officialToneRefusal(platform: string | null | undefined, spoken:
   const health = text.match(REFERRAL)?.[0];
   if (health) return `Refusé : « ${health} » ne se dit pas dans un reel. Si le sujet touche vraiment à la santé (douleur, règles absentes, alimentation qui fait souffrir), mets une phrase courte d'orientation dans la légende (champ description) et finis le reel sur ta chute. Sinon, enlève-la. Rien n'a été enregistré.`;
   const office = text.match(OFFICE)?.[0];
-  if (office) return `Refusé : « ${office} » ne parle pas à une fille de 16 à 25 ans. Prends une scène de sa vie (les cours, la famille, les copines, le téléphone, la salle). Rien n'a été enregistré.`;
+  if (office) return `Refusé : « ${office} » ne parle pas à une débutante de 18 ans et plus. Prends une scène de sa vie (les cours, la famille, les copines, le téléphone, la salle). Rien n'a été enregistré.`;
   return null;
 }
 

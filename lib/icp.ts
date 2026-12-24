@@ -16,7 +16,7 @@ export const ICP_SECTIONS: IcpSection[] = [
     id: "qui",
     label: "Qui elle est",
     items: [
-      "Fille de 16 à 25 ans, lycéenne, étudiante ou en premier job, emploi du temps qui bouge",
+      "Femme de 18 ans et plus, souvent étudiante ou en premier job, emploi du temps qui bouge",
       "Débutante : jamais suivi un vrai programme, ou déjà commencé plusieurs fois puis arrêté",
       "Souvent un passé sportif (danse, gym, sport d'équipe)",
     ],

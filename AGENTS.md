@@ -30,6 +30,10 @@ Avant toute modification de nutrition, entraînement, santé, personnalisation, 
 4. Ajouter ou mettre à jour les tests (`npm test`, dossier `lib/__tests__`) et rapporter les résultats réels.
 5. TCA, RED-S, pathologies, blessures : ne pas diagnostiquer, orienter vers un professionnel de santé (voir `lib/eating-safety.ts` : aucun déficit chiffré quand la relation à l'alimentation est signalée).
 
+# Cible
+
+Femmes de 18 ans et plus qui débutent la muscu (page Cible de Notion, 23/12/2026). Le repère d'âge est dans `lib/icp.ts`.
+
 # Adaptation à la vraie vie
 
 Un plan pas suivi se simplifie : moins de séances (`lib/lighter-program.ts`), suivi libre en une phrase (`lib/meal-text.ts`). L'appli propose, la personne valide, « Annuler » toujours possible. Jamais de reproche ni de score.
