@@ -33,7 +33,7 @@ export const TEMPLATES: Record<string, StaffTemplate[]> = {
     T("Rappel 1h avant", "sms", "Une heure avant l'appel", "Hello [prénom], on se parle dans 1h ([heure]). Voici le lien si c'est en visio : [lien]. À tout de suite."),
     SALES_PAYMENT,
     T("Relance sans décision", "sms", "48h après un appel tenu sans décision", "Salut [prénom], je repensais à ce que tu m'as dit sur [son objectif]. Tu en es où dans ta réflexion ? Si une question t'empêche de décider, pose-la moi ici, je te réponds franchement."),
-    T("Relance du lien non payé", "sms", "24h après l'envoi du lien, si rien n'est arrivé", "Hello [prénom], je vois que ton inscription n'est pas encore passée. Souci technique ou tu as une hésitation ? Dans les deux cas, dis-moi, on règle ça."),
+    T("Relance du lien non payé", "sms", "24h après l'envoi du lien, si rien n'est arrivé", "Hello [prénom], je vois que ton inscription n'est pas encore passée. Souci technique ou tu as une hésitation ? Dans les 2 cas, dis-moi, on règle ça."),
     T("Note de passation au coach", "interne", "Juste après une signature", "Nouveau client : [prénom nom]\nOffre : [offre]\nObjectif : [objectif précis]\nPoint sensible : [ce qui l'a fait hésiter]\nContraintes : [horaires, blessures, matériel]\nCe qui l'a convaincu : [raison]"),
   ],
   setter: [

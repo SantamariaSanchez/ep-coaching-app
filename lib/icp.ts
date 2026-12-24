@@ -27,7 +27,7 @@ export const ICP_SECTIONS: IcpSection[] = [
     items: [
       "Perdre du gras, surtout le ventre",
       "Développer fessiers et épaules sans devenir massive",
-      "Un objectif clair qu'elle atteint en six mois",
+      "Un objectif clair qu'elle atteint en 6 mois",
       "Aimer son corps et arrêter de se comparer",
     ],
   },
@@ -48,7 +48,7 @@ export const ICP_SECTIONS: IcpSection[] = [
       "Beaucoup de cardio pour perdre du ventre",
       "La muscu va la rendre trop musclée",
       "Il faut manger très peu pour maigrir",
-      "Si rien ne bouge en deux semaines, ça ne marche pas",
+      "Si rien ne bouge en 2 semaines, ça ne marche pas",
     ],
   },
   {

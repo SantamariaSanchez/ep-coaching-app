@@ -17,7 +17,7 @@ export default function StaffPasswordCard() {
     e.preventDefault();
     setMessage(null);
     if (password.length < 8) return setMessage({ text: "8 caractères minimum.", ok: false });
-    if (password !== confirm) return setMessage({ text: "Les deux mots de passe ne correspondent pas.", ok: false });
+    if (password !== confirm) return setMessage({ text: "Les 2 mots de passe ne correspondent pas.", ok: false });
     setBusy(true);
     if (await isPasswordPwned(password)) {
       setBusy(false);

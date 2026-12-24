@@ -81,7 +81,7 @@ export default function OutilsView() {
         </Link>
         <h1 className="text-3xl font-semibold uppercase tracking-tight">{t("Outils gratuits")}</h1>
         <p className="mt-2 text-sm text-(--ep-muted)">
-          {t("Deux calculateurs, sans compte.")}
+          {t("2 calculateurs, sans compte.")}
         </p>
       </div>
 

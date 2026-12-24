@@ -14,10 +14,10 @@ export interface FlameBadge { days: number; name: string; pic: "pousse" | "bronz
 export const FLAME_BADGES: FlameBadge[] = [
   { days: 3, name: "Lancée", pic: "pousse" },
   { days: 7, name: "Une semaine", pic: "bronze" },
-  { days: 14, name: "Deux semaines", pic: "argent" },
+  { days: 14, name: "2 semaines", pic: "argent" },
   { days: 30, name: "Un mois", pic: "or" },
-  { days: 60, name: "Deux mois", pic: "diamant" },
-  { days: 100, name: "Cent jours", pic: "couronne" },
+  { days: 60, name: "2 mois", pic: "diamant" },
+  { days: 100, name: "100 jours", pic: "couronne" },
 ];
 
 export type FlameDay = { date: string; state: "fait" | "joker" | "vide" | "avenir" };

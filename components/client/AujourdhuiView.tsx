@@ -601,7 +601,7 @@ export default function AujourdhuiView({
               {p.finished ? (
                 <>
                   <p style={{ margin: "0 0 4px", fontSize: 13.5, fontWeight: 600, color: "var(--ep-strong)" }}>
-                    {tr("Deux semaines tenues.")}{" "}{doneNow}/{FOCUS_HABIT_DAYS} {tr("jours cochés")}
+                    {tr("2 semaines tenues.")}{" "}{doneNow}/{FOCUS_HABIT_DAYS} {tr("jours cochés")}
                   </p>
                   <p style={{ margin: "0 0 12px", fontSize: 11.5, lineHeight: 1.5, color: "var(--ep-muted)" }}>
                     {tr("Première victoire. Garde-la, puis choisis la suivante.")}

@@ -54,7 +54,7 @@ export const MASTERCLASS_GUIDES: MasterclassGuide[] = [
   // ── Guide 1 : Notion ──────────────────────────────────────────────────
   {
     slug: "notion-systeme-coach",
-    title: "Notion pour un coach en ligne, de zéro à un système qui tourne seul",
+    title: "Notion pour un coach en ligne, de 0 à un système qui tourne seul",
     category: "outils",
     estimatedMinutes: 90,
     summary:
@@ -68,13 +68,13 @@ export const MASTERCLASS_GUIDES: MasterclassGuide[] = [
           {
             type: "paragraph",
             text:
-              "Un tableur t'oblige à choisir tes colonnes avant même de savoir ce dont tu as besoin. Des notes éparpillées entre ton téléphone, un carnet et des mémos, tu ne les relis jamais. Notion fait les deux à la fois au même endroit : une page qui se lit comme un document pour réfléchir, et un tableau quand tu as besoin de suivre des chiffres, accessible aussi bien depuis ton téléphone que depuis un ordinateur.",
+              "Un tableur t'oblige à choisir tes colonnes avant même de savoir ce dont tu as besoin. Des notes éparpillées entre ton téléphone, un carnet et des mémos, tu ne les relis jamais. Notion fait les 2 à la fois au même endroit : une page qui se lit comme un document pour réfléchir, et un tableau quand tu as besoin de suivre des chiffres, accessible aussi bien depuis ton téléphone que depuis un ordinateur.",
           },
           {
             type: "list",
             items: [
               "Gratuit pour un usage personnel ou une petite structure.",
-              "Une seule appli pour ton positionnement, ton contenu et tes chiffres, plutôt que trois outils différents.",
+              "Une seule appli pour ton positionnement, ton contenu et tes chiffres, plutôt que 3 outils différents.",
               "Elle se connecte directement à Claude (dernière étape de ce guide), ce qu'un carnet ne fera jamais.",
             ],
           },
@@ -93,7 +93,7 @@ export const MASTERCLASS_GUIDES: MasterclassGuide[] = [
             type: "list",
             ordered: true,
             items: [
-              "Dans cette page Business, tape /page puis Entrée, trois fois, pour créer trois sous-pages vides.",
+              "Dans cette page Business, tape /page puis Entrée, 3 fois, pour créer 3 sous-pages vides.",
               "Renomme la première sous-page : Positionnement & client idéal.",
               "Renomme la deuxième sous-page : Stratégie de contenu par piliers.",
               "Renomme la troisième sous-page : Suivi hebdomadaire.",
@@ -102,7 +102,7 @@ export const MASTERCLASS_GUIDES: MasterclassGuide[] = [
           {
             type: "paragraph",
             text:
-              "Tu as maintenant le squelette complet. Les étapes suivantes remplissent chaque sous-page une par une : à la fin de ce guide, aucune des trois ne sera restée vide.",
+              "Tu as maintenant le squelette complet. Les étapes suivantes remplissent chaque sous-page une par une : à la fin de ce guide, aucune des 3 ne sera restée vide.",
           },
         ],
         deliverables: ["Une page Business avec exactement 3 sous-pages créées et nommées."],
@@ -217,7 +217,7 @@ export const MASTERCLASS_GUIDES: MasterclassGuide[] = [
           {
             type: "paragraph",
             text:
-              "Chaque semaine, à ton jour fixe : remplis une nouvelle ligne avec les vrais chiffres (copiés depuis les statistiques Instagram/YouTube/TikTok), regarde ce qui a le mieux marché, et note UN seul ajustement concret à tester la semaine suivante. Un seul, pas dix, sinon rien ne se teste vraiment.",
+              "Chaque semaine, à ton jour fixe : remplis une nouvelle ligne avec les vrais chiffres (copiés depuis les statistiques Instagram/YouTube/TikTok), regarde ce qui a le mieux marché, et note UN seul ajustement concret à tester la semaine suivante. Un seul, pas 10, sinon rien ne se teste vraiment.",
           },
         ],
         deliverables: [
@@ -571,7 +571,7 @@ export const MASTERCLASS_GUIDES: MasterclassGuide[] = [
           {
             type: "paragraph",
             text:
-              "C'est exactement la logique déjà en place dans Studio > Générateur : tu peux d'ailleurs y copier un prompt déjà prêt et l'adapter, ou repartir de zéro avec ce template.",
+              "C'est exactement la logique déjà en place dans Studio > Générateur : tu peux d'ailleurs y copier un prompt déjà prêt et l'adapter, ou repartir de 0 avec ce template.",
           },
         ],
         deliverables: ["Le template de prompt copié dans un endroit facile à réutiliser."],
@@ -777,7 +777,7 @@ export const MASTERCLASS_GUIDES: MasterclassGuide[] = [
           {
             type: "paragraph",
             text:
-              "CapCut (ou un équivalent de montage mobile) permet de monter un reel ou un short directement depuis ton téléphone entre deux clients : couper les silences, ajouter les sous-titres automatiques, caler une musique, sans passer par un ordinateur ni un logiciel de montage professionnel.",
+              "CapCut (ou un équivalent de montage mobile) permet de monter un reel ou un short directement depuis ton téléphone entre 2 clients : couper les silences, ajouter les sous-titres automatiques, caler une musique, sans passer par un ordinateur ni un logiciel de montage professionnel.",
           },
           {
             type: "paragraph",
@@ -816,7 +816,7 @@ export const MASTERCLASS_GUIDES: MasterclassGuide[] = [
         deliverables: ["Un compte Later ou Metricool créé, avec au moins 2 plateformes connectées."],
       },
       {
-        title: "Deux outils supplémentaires à considérer",
+        title: "2 outils supplémentaires à considérer",
         blocks: [
           {
             type: "heading",
@@ -838,7 +838,7 @@ export const MASTERCLASS_GUIDES: MasterclassGuide[] = [
           {
             type: "paragraph",
             text:
-              "Entre l'appli, ManyChat, Calendly, Canva, Stripe et les réseaux sociaux, un coach solo accumule vite dix comptes ou plus. Réutiliser le même mot de passe partout est le risque de sécurité le plus courant et le plus évitable. Un gestionnaire comme Bitwarden (gratuit) génère et retient un mot de passe unique et solide pour chaque compte. Utile dès que tu as plus de 3 ou 4 comptes professionnels, donc dès le début.",
+              "Entre l'appli, ManyChat, Calendly, Canva, Stripe et les réseaux sociaux, un coach solo accumule vite 10 comptes ou plus. Réutiliser le même mot de passe partout est le risque de sécurité le plus courant et le plus évitable. Un gestionnaire comme Bitwarden (gratuit) génère et retient un mot de passe unique et solide pour chaque compte. Utile dès que tu as plus de 3 ou 4 comptes professionnels, donc dès le début.",
           },
           {
             type: "paragraph",
@@ -846,7 +846,7 @@ export const MASTERCLASS_GUIDES: MasterclassGuide[] = [
           },
         ],
         deliverables: [
-          "Un choix fait (utile ou pas pour toi maintenant) pour ces deux outils, plutôt qu'un oubli par défaut.",
+          "Un choix fait (utile ou pas pour toi maintenant) pour ces 2 outils, plutôt qu'un oubli par défaut.",
         ],
       },
       {

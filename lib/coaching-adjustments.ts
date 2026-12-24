@@ -281,7 +281,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
       severity: "warning",
       audience: "both",
       coachText:
-        "Peu de jours renseignés ces deux dernières semaines : demande ce qui bloque et simplifie le plan de la semaine suivante avant de toucher aux chiffres.",
+        "Peu de jours renseignés ces 2 dernières semaines : demande ce qui bloque et simplifie le plan de la semaine suivante avant de toucher aux chiffres.",
       confidence: "enseignement",
       action: { type: "link", tab: "nutrition", label: "Ouvrir la nutrition" },
     });

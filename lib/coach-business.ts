@@ -74,7 +74,7 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     key: "positioning-niche",
     category: "Positionnement",
     label: "Une spécialité déclarée",
-    detail: "Renseignée dans Paramètres > Spécialisations, visible dans l'annuaire public /coachs. Une niche se teste avant de se garder : reste dessus plusieurs semaines avec beaucoup de contenu, et juge-la sur les demandes reçues, pas sur trois vidéos.",
+    detail: "Renseignée dans Paramètres > Spécialisations, visible dans l'annuaire public /coachs. Une niche se teste avant de se garder : reste dessus plusieurs semaines avec beaucoup de contenu, et juge-la sur les demandes reçues, pas sur 3 vidéos.",
   },
   // ── Personal branding ───────────────────────────────────────────────
   {
@@ -93,7 +93,7 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     key: "brand-linkedin-profile",
     category: "Personal branding",
     label: "Profil LinkedIn qui vend",
-    detail: "La première ligne de ta bio dit ce que tu apportes, pas ton titre : on ne voit que le début. La section infos parle de ce que vit ta cliente, sans jargon. Un seul appel à l'action vers l'appli. Dans la sélection, deux liens : l'offre et les avis.",
+    detail: "La première ligne de ta bio dit ce que tu apportes, pas ton titre : on ne voit que le début. La section infos parle de ce que vit ta cliente, sans jargon. Un seul appel à l'action vers l'appli. Dans la sélection, 2 liens : l'offre et les avis.",
   },
   {
     key: "brand-linkedin-intro-post",
@@ -160,8 +160,8 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
   {
     key: "content-two-channels",
     category: "Contenu",
-    label: "Deux canaux prioritaires, le reste en recyclage",
-    detail: "Regarde d'où viennent tes réservations d'audit. Mets ton énergie de tournage sur les deux canaux qui en ramènent le plus, et republie le reste sans effort supplémentaire.",
+    label: "2 canaux prioritaires, le reste en recyclage",
+    detail: "Regarde d'où viennent tes réservations d'audit. Mets ton énergie de tournage sur les 2 canaux qui en ramènent le plus, et republie le reste sans effort supplémentaire.",
   },
   {
     key: "content-blocked-slots",
@@ -179,7 +179,7 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     key: "conversion-profile-content-conversation",
     category: "Conversion",
     label: "Profil, contenu et conversation avancent ensemble",
-    detail: "Un beau profil sans contenu n'a aucun trafic. Du contenu sans profil ni conversation fait des vues sans clientes. Chaque semaine, vérifie les trois : bio à jour avec le lien, posts LinkedIn publiés avec le lien suivi, conversations ouvertes en message.",
+    detail: "Un beau profil sans contenu n'a aucun trafic. Du contenu sans profil ni conversation fait des vues sans clientes. Chaque semaine, vérifie les 3 : bio à jour avec le lien, posts LinkedIn publiés avec le lien suivi, conversations ouvertes en message.",
   },
   {
     key: "ops-problem-before-tool",
@@ -208,8 +208,8 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
   {
     key: "ops-absence-test",
     category: "Organisation",
-    label: "Le test des trois jours d'absence",
-    detail: "Si tu t'absentes trois jours, liste les décisions qui attendent ton retour. Ce sont les premières à écrire en règle ou à confier.",
+    label: "Le test des 3 jours d'absence",
+    detail: "Si tu t'absentes 3 jours, liste les décisions qui attendent ton retour. Ce sont les premières à écrire en règle ou à confier.",
   },
   {
     key: "acquisition-daily-volume",
@@ -221,7 +221,7 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     key: "conversion-price-value",
     category: "Conversion",
     label: "Le prix dit la valeur",
-    detail: "Avant de fixer ou revoir ton prix, relève celui de cinq à dix coachs de ta niche. Un prix bas fait douter de la qualité : vise à valoir ton prix, pas à être le moins cher.",
+    detail: "Avant de fixer ou revoir ton prix, relève celui de 5 à 10 coachs de ta niche. Un prix bas fait douter de la qualité : vise à valoir ton prix, pas à être le moins cher.",
   },
   {
     key: "ops-stop-date",

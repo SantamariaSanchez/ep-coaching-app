@@ -91,7 +91,7 @@ const PLATFORM_SPECS: PlatformSpec[] = [
     label: "Post communauté YouTube",
     defaultOn: false,
     instruction:
-      "Un post pour l'onglet Communauté YouTube (texte + éventuellement une question ou un sondage), pensé pour relancer l'engagement entre deux vidéos, court et qui invite à commenter",
+      "Un post pour l'onglet Communauté YouTube (texte + éventuellement une question ou un sondage), pensé pour relancer l'engagement entre 2 vidéos, court et qui invite à commenter",
   },
   {
     id: "discord",

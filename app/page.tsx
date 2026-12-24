@@ -160,7 +160,7 @@ export default async function HomePage() {
             presque tout le monde arrive depuis Instagram, donc sur téléphone. */}
         <section className="lp-wrap lp-hero" aria-labelledby="lp-h1">
           <h1 id="lp-h1" className="lp-h1">
-            Perds du gras et atteins tes objectifs en 6&nbsp;mois. <span>Même si tu pars de zéro.</span>
+            Perds du gras et atteins tes objectifs en 6&nbsp;mois. <span>Même si tu pars de 0.</span>
           </h1>
           <p className="lp-sub">Ta séance, tes repas et ton coach, dans une seule appli.</p>
           <Link href="/auth/client" className="lp-btn lp-btn--lg">Commencer gratuitement</Link>
@@ -186,7 +186,7 @@ export default async function HomePage() {
           <div className="lp-coach">
             <div>
               <h2 id="lp-coaching" className="lp-h2">Et quelqu&apos;un qui te répond.</h2>
-              <p>Six mois avec un coach. On commence par en parler, 30 minutes en visio, sans frais.</p>
+              <p>6 mois avec un coach. On commence par en parler, 30 minutes en visio, sans frais.</p>
               <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--lg lp-btn--dark">Réserver mon Audit</a>
             </div>
             <ul>

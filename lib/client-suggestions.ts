@@ -105,7 +105,7 @@ export function generateClientSuggestions(
     s.push({
       id: "no-refeed",
       severity: "info",
-      text: "Zéro écart déclaré alors que l'objectif est une perte de gras, envisage un repas ou une journée de refeed planifiée pour limiter le risque de craquage incontrôlé.",
+      text: "0 écart déclaré alors que l'objectif est une perte de gras, envisage un repas ou une journée de refeed planifiée pour limiter le risque de craquage incontrôlé.",
       tab: "nutrition",
     });
   }

@@ -51,7 +51,7 @@ export default async function MerciAuditPage({ searchParams }: { searchParams: P
           <p className="text-[14px] opacity-85">Ton Audit Stratégique est calé. Tu reçois la confirmation par mail.</p>
         </header>
         <section className="ep-card flex flex-col gap-2" style={{ padding: 16 }}>
-          <h2 className="text-[13px] font-black uppercase tracking-wide">Maintenant, deux choses</h2>
+          <h2 className="text-[13px] font-black uppercase tracking-wide">Maintenant, 2 choses</h2>
           <ol className="flex flex-col gap-2 text-[14px] list-decimal pl-5">
             <li>Dans quelques minutes, tu reçois le lien de ta page « Ton audit ». Remplis-la en 2 minutes : on ira direct à ce qui compte pour toi.</li>
             <li>Si tu as moins de 18 ans, préviens un de tes parents : il est le bienvenu pendant l&apos;appel.</li>

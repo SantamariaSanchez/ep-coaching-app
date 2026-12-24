@@ -384,7 +384,7 @@ const MEDITATIONS: { key: string; label: string; minutes: number; steps: { sec: 
     label: "Calmer les pensées, 5 min",
     minutes: 5,
     steps: [
-      { sec: 35, text: "Installe-toi. Inspire profondément, puis expire longuement par la bouche, deux fois." },
+      { sec: 35, text: "Installe-toi. Inspire profondément, puis expire longuement par la bouche, 2 fois." },
       { sec: 45, text: "Repense à ta journée une seule fois, comme un film en accéléré. Puis dis-toi : c'est fini pour aujourd'hui." },
       { sec: 50, text: "Pense à une chose qui s'est bien passée aujourd'hui, même petite. Reste quelques respirations avec elle." },
       { sec: 50, text: "Ce qui reste à faire demain peut attendre demain. Imagine que tu le poses dans une boîte que tu fermes." },

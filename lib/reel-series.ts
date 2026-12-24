@@ -29,6 +29,6 @@ export function reelSeriesRefusal(platform: string | null | undefined, value: un
 }
 
 export const REEL_SERIES_RULE =
-  "Chaque reel appartient à un des cinq formats du compte (champ pilier) : " +
+  "Chaque reel appartient à un des 5 formats du compte (champ pilier) : " +
   REEL_SERIES.map((s) => `${s.label} (${s.role.toLowerCase()}) = ${s.shape}`).join(" ") +
   " On répète la forme, jamais une phrase. Avant d'écrire, choisis où en est celle qui regarde : elle ne sait pas qu'elle a ce problème (montre-le), elle le sait mais pas quoi faire (décris-le mieux qu'elle), elle connaît des solutions (montre pourquoi celle-ci), elle te connaît (montre comment tu travailles), elle est prête (propose l'audit, sans urgence inventée). Un seul niveau par reel. Parle d'elle dès la première phrase, avec « tu » et « quand » plutôt que « si ». L'accroche pose une question dont la réponse arrive après la moitié du reel. Elle se construit en trois temps : le contexte (la première phrase dite est courte et simple, elle nomme pour qui c'est ou de quoi on parle ; le titre à l'écran dit la même chose, jamais une étiquette lue puis un point), la curiosité (un détail précis ou inattendu), puis le contre-pied (elle croit deviner la suite, et ça part ailleurs, avec un fait vrai). Un guide gratuit (lister_guides) quand il répond au problème du reel. Pas de lien naturel, pas de guide : on finit sur une question.";

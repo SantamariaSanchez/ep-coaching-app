@@ -51,7 +51,7 @@ const FEATURES: FeatureSpot[] = [
     subject: "Tu ne grossis pas. Tu ne sèches pas. Voilà pourquoi.",
     eyebrow: "Ta nutrition",
     hook: "La plupart des gens pensent qu'ils mangent bien. Ils ne savent pas. Ils devinent.",
-    body: "Et deviner, ça coûte des mois. Ouvre ta nutrition, valide tes repas en un tap ou scanne le code-barres. Deux minutes par repas. Tu sais enfin où tu en es, et ton coach aussi.",
+    body: "Et deviner, ça coûte des mois. Ouvre ta nutrition, valide tes repas en un tap ou scanne le code-barres. 2 minutes par repas. Tu sais enfin où tu en es, et ton coach aussi.",
     cta: "Ouvrir ma nutrition",
   },
   {
@@ -82,7 +82,7 @@ const FEATURES: FeatureSpot[] = [
     path: "/dashboard/client/science",
     subject: "Arrête de croire tout ce que tu lis sur les réseaux",
     eyebrow: "La bibliothèque",
-    hook: "Un conseil par vidéo, dix vidéos par jour, et elles se contredisent toutes. Tu ne manques pas d'infos. Tu en as trop.",
+    hook: "Un conseil par vidéo, 10 vidéos par jour, et elles se contredisent toutes. Tu ne manques pas d'infos. Tu en as trop.",
     body: "La bibliothèque te donne ce que disent vraiment les études, en clair. Tu arrêtes de changer de méthode toutes les semaines.",
     cta: "Ouvrir la bibliothèque",
   },
@@ -115,7 +115,7 @@ function featureEmailBody(f: FeatureSpot): string {
 function coachingNudgeBody(): string {
   return `<p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#E01E1E;">Aller plus loin</p>
 <h1 style="margin:0 0 16px;font-size:20px;font-weight:800;color:#ffffff;line-height:1.3;">L'appli te donne les outils. Pas le plan.</h1>
-<p style="margin:0 0 12px;">Tu peux tout faire seul. Ça marche. Mais ça prend deux fois plus de temps, parce que personne ne te dit quand tu te trompes.</p>
+<p style="margin:0 0 12px;">Tu peux tout faire seul. Ça marche. Mais ça prend 2 fois plus de temps, parce que personne ne te dit quand tu te trompes.</p>
 <p style="margin:0 0 12px;">En accompagnement, je regarde tes chiffres chaque semaine et j'ajuste avant que tu stagnes. Tu exécutes, je pilote.</p>
 <p style="margin:0 0 4px;color:rgba(245,237,237,0.75);">Si tu veux savoir si c'est pour toi, réponds juste « plan » à ce mail. Pas de pression, pas de discours.</p>`;
 }

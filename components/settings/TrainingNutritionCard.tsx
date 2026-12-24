@@ -43,7 +43,7 @@ export default function TrainingNutritionCard({ initialPantryAuto }: { initialPa
         </div>
       </div>
       <Divider />
-      <SettingRow icon={Volume2} title={t("Son en fin de repos")} hint={t("Un bip quand le minuteur arrive à zéro.")} active={device.restSound}>
+      <SettingRow icon={Volume2} title={t("Son en fin de repos")} hint={t("Un bip quand le minuteur arrive à 0.")} active={device.restSound}>
         <Toggle on={device.restSound} onChange={(v) => setDeviceSetting("restSound", v)} label={t("Son en fin de repos")} />
       </SettingRow>
       <SettingRow icon={Vibrate} title={t("Vibration en fin de repos")} hint={t("Le téléphone vibre, pratique avec des écouteurs.")} active={device.restVibration}>

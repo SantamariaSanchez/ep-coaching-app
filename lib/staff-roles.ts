@@ -801,7 +801,7 @@ export const MODULES: Record<ModuleKey, ModuleDef> = {
   clients: { key: "clients", label: "Nouveaux clients", description: "Les 30 premiers jours de chaque nouveau client.", kind: "followup" },
   opportunites: { key: "opportunites", label: "Opportunités", description: "Interviews, podcasts, collaborations en cours.", kind: "opportunity" },
   process: { key: "process", label: "Process", description: "Les façons de faire de l'entreprise, écrites noir sur blanc.", kind: "process" },
-  rapports: { key: "rapports", label: "Rapport du jour", description: "Tes chiffres de la journée, en deux minutes." },
+  rapports: { key: "rapports", label: "Rapport du jour", description: "Tes chiffres de la journée, en 2 minutes." },
   scripts: { key: "scripts", label: "Scripts d'appel", description: "La banque de questions d'appel de vente, par situation." },
   equipe: { key: "equipe", label: "Mon équipe", description: "Les chiffres du mois de chaque personne que tu encadres." },
   espace: { key: "espace", label: "Espace de travail", description: "Tes notes, réunions, brouillons et procédures perso.", kind: "note" },

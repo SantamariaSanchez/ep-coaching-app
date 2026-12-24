@@ -15,7 +15,7 @@ export const PREP_QUESTIONS: PrepQuestion[] = [
   // Le déclencheur (Audit Live 100k→300k : « on peut demander dans le
   // formulaire c'est quoi votre déclencheur ») : sans raison d'agir
   // maintenant, l'appel close rarement. Sert aussi de hook de contenu.
-  { key: "declencheur", label: "Pourquoi maintenant ?", placeholder: "Ce qui t'a décidée à réserver cette semaine plutôt que dans six mois", max: 400 },
+  { key: "declencheur", label: "Pourquoi maintenant ?", placeholder: "Ce qui t'a décidée à réserver cette semaine plutôt que dans 6 mois", max: 400 },
   { key: "semaine", label: "Ta semaine type", placeholder: "Cours ou travail, horaires, sommeil, sport déjà fait…", max: 600 },
   { key: "salle", label: "Où tu t'entraînes (ou voudrais t'entraîner)", placeholder: "Nom de la salle, ou à la maison avec quel matériel", max: 300 },
   { key: "deja_essaye", label: "Ce que tu as déjà essayé", placeholder: "Programmes, régimes, applis… et ce qui a coincé", max: 600 },

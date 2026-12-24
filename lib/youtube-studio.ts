@@ -42,7 +42,7 @@ export const YT_STRUCTURES: YtStructure[] = [
   { id: "Y07", name: "Les erreurs à ne pas refaire", steps: ["On a fait des erreurs, on les reprend", "5 erreurs", "La leçon de chacune"], bestFor: "Débutants qui répètent les mêmes erreurs." },
   { id: "Y08", name: "Questions-réponses", steps: ["Retour sur la semaine", "3 à 5 vraies questions de la communauté", "Petite morale à chaque fois"], bestFor: "Quand tu as de vraies questions reçues." },
   { id: "Y09", name: "Histoire vraie et mécanisme", steps: ["Histoire publique datée et vérifiée", "Le mécanisme qu'elle montre", "Comment l'appliquer à ton physique"], bestFor: "Une leçon qui se raconte. Jamais d'histoire inventée." },
-  { id: "Y10", name: "Deux situations", steps: ["Les deux extrêmes", "À ton avis, lequel progresse le plus ?", "Le milieu qui marche"], bestFor: "Comparer deux façons de faire." },
+  { id: "Y10", name: "2 situations", steps: ["Les 2 extrêmes", "À ton avis, lequel progresse le plus ?", "Le milieu qui marche"], bestFor: "Comparer 2 façons de faire." },
   { id: "Y11", name: "Étape par étape de zéro", steps: ["Situation de départ", "Je construis devant toi", "Étapes numérotées", "Plan complet"], bestFor: "Un plan complet à faire de A à Z." },
   { id: "Y12", name: "La méthode nommée", steps: ["Le nom de la méthode (Road map)", "Une partie par phase", "Ce qu'on y fait", "Comment savoir qu'on en sort"], bestFor: "Expliquer le cycle prise de muscle, perte de gras, maintenance." },
   { id: "Y13", name: "La contrainte principale", steps: ["Il y a que 3 raisons pour lesquelles...", "Le test pour trouver la tienne", "La solution pour chaque cas"], bestFor: "Un blocage (stagnation, motivation, ventre qui ne part pas) avec peu de causes." },
@@ -355,8 +355,8 @@ export function thumbnailIdeas(input: { title: string; subject?: string }): Thum
     },
     {
       id: "avant_apres_idee",
-      label: "Deux côtés, l'idée reçue contre la réalité",
-      composition: "Cadre coupé en deux : à gauche ce que le spectateur croit, à droite ce qui est vrai, avec le même objet photographié des deux côtés.",
+      label: "2 côtés, l'idée reçue contre la réalité",
+      composition: "Cadre coupé en 2 : à gauche ce que le spectateur croit, à droite ce qui est vrai, avec le même objet photographié des 2 côtés.",
       emotion: "Calme et sûr à droite, scepticisme à gauche.",
       contrast: "Côté idée reçue désaturé, côté vérité plus clair avec l'accent de couleur.",
       textOptions,
@@ -386,7 +386,7 @@ export function thumbnailIdeas(input: { title: string; subject?: string }): Thum
       "Les 5 premières secondes de la vidéo tiennent la promesse du titre et de la miniature, dites et montrées à l'image.",
       // Méthode « chaîne à partir de zéro » (dépôt du 11/12) : trois concepts
       // vraiment différents, testés dans un faux fil d'accueil.
-      "Trois concepts vraiment différents (pas trois versions du même), chacun assez fort pour que tu hésites entre eux.",
+      "3 concepts vraiment différents (pas 3 versions du même), chacun assez fort pour que tu hésites entre eux.",
       "Si tu ne trouves pas de miniature claire pour l'idée, change d'idée avant de tourner : une idée qu'on ne sait pas montrer en une image ne sera pas cliquée.",
       ...FEED_CHECKS.map((c) => `Dans un faux fil d'accueil, à côté des vidéos concurrentes : ${c}`),
     ],
@@ -426,7 +426,7 @@ export function fmtTime(sec: number): string {
 
 const RELANCE_IDEAS = [
   "Regarde bien ce calcul.",
-  "Note ce chiffre, tu vas t'en resservir dans deux minutes.",
+  "Note ce chiffre, tu vas t'en resservir dans 2 minutes.",
   "Et là, tu dois te dire : pourquoi ? Je m'explique.",
   "Mets pause et fais-le maintenant, je t'attends.",
   "Jusqu'ici on a parlé de A. Et là, le nerf de la guerre : B.",
@@ -740,7 +740,7 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
   add("recap", "Récapitulatif (« donc si je devais récapituler »)", /r[ée]capitul|si tu ne retiens qu'une chose|si tu dois retenir|en r[ée]sum[ée]/i.test(textBetween(wordsAt(0.7), words)), "Une phrase par partie, puis la phrase règle.", 6);
   const end = textBetween(wordsAt(0.88), words);
   const asks = END_ASKS.filter((a) => a.re.test(end)).map((a) => a.label);
-  add("end_asks", "Une seule suite en fin de vidéo (deux demandes au plus)", asks.length >= 1 && asks.length <= 2, asks.length > 2 ? `${asks.length} demandes à la suite (${asks.join(", ")}) : garde la vidéo suivante ou le guide, et l'abonnement en une phrase. La question va en commentaire épinglé, l'audit reste dans la description.` : asks.length === 0 ? "Donne une suite : la vidéo qui règle le problème d'après, ou le guide gratuit." : "", 6);
+  add("end_asks", "Une seule suite en fin de vidéo (2 demandes au plus)", asks.length >= 1 && asks.length <= 2, asks.length > 2 ? `${asks.length} demandes à la suite (${asks.join(", ")}) : garde la vidéo suivante ou le guide, et l'abonnement en une phrase. La question va en commentaire épinglé, l'audit reste dans la description.` : asks.length === 0 ? "Donne une suite : la vidéo qui règle le problème d'après, ou le guide gratuit." : "", 6);
 
   // 9. Règles de marque
   const issues = checkVocabulary(content).filter((i) => !i.why.startsWith("Interdit (sauf pour la dénoncer)"));
@@ -880,14 +880,14 @@ export const CHECKLIST_GROUPS: { id: ChecklistItem["group"]; label: string }[] =
 
 export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "filtre_offre", group: "avant", label: "Filtre avant tout : ce sujet la rapproche d'un pas de ce que le coaching lui apporte (perdre du gras, se muscler, être à l'aise à la salle). Sinon on ne tourne pas, même si l'idée est tendance" },
-  { id: "rates_regardes", group: "avant", label: "Les vidéos ratées du même format regardées aussi, pas seulement celles qui ont percé : ce qui change entre les deux est noté" },
+  { id: "rates_regardes", group: "avant", label: "Les vidéos ratées du même format regardées aussi, pas seulement celles qui ont percé : ce qui change entre les 2 est noté" },
   { id: "titre_choisi", group: "avant", label: "Titre choisi parmi plusieurs candidats (moins de 60 caractères, une vraie phrase)" },
   { id: "hooks_testes", group: "avant", label: "3 hooks écrits de 3 types différents, le plus fort gardé" },
   { id: "structure_choisie", group: "avant", label: "Structure Y choisie, différente des dernières vidéos (Journal de rotation)" },
   { id: "packaging_avant", group: "avant", label: "Titre et miniature décidés AVANT le script : c'est la promesse, la vidéo la tient" },
   { id: "criteres_acceptation", group: "avant", label: "Critères d'acceptation écrits : tout ce qui doit être vrai à la fin pour que le titre soit vrai (ils décident aussi du style de montage)" },
   { id: "guide_existe", group: "avant", label: "Le guide gratuit existe et prolonge exactement la vidéo" },
-  { id: "miniature_ab", group: "avant", label: "Deux miniatures A et B pensées (une seule variable qui change)" },
+  { id: "miniature_ab", group: "avant", label: "2 miniatures A et B pensées (une seule variable qui change)" },
   { id: "brief_miniature", group: "avant", label: "Brief miniature écrit avant le tournage : les plans à prendre le jour J, plusieurs photos par concept (angles, expressions), jamais une capture choisie après coup" },
   { id: "relances_filmees", group: "tournage", label: "Les relances sont dites (une toutes les 2 à 3 minutes) et la boucle est refermée" },
   { id: "montage_rythme", group: "tournage", label: "Respirations coupées, un changement visuel à chaque relance" },

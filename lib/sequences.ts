@@ -117,7 +117,7 @@ export function leadMail(i: LeadMailInput): MailContent | null {
     case "j4":
       return {
         subject: "le plan qui tient, pas le plan parfait",
-        html: P("Salut,") + P("Ce qui fait perdre du gras, c'est le plan que tu tiens encore dans trois semaines, même avec un resto ou une soirée au milieu.") + P("Pour le tenir, il faut voir où tu en es. L'appli EP Coaching te sert à ça : tes repas, tes séances et ta semaine au même endroit. La version gratuite suffit pour commencer.") + LINK(`${i.appUrl}/auth/client?src=email`, "Créer mon compte gratuit") + SIGN + stop,
+        html: P("Salut,") + P("Ce qui fait perdre du gras, c'est le plan que tu tiens encore dans 3 semaines, même avec un resto ou une soirée au milieu.") + P("Pour le tenir, il faut voir où tu en es. L'appli EP Coaching te sert à ça : tes repas, tes séances et ta semaine au même endroit. La version gratuite suffit pour commencer.") + LINK(`${i.appUrl}/auth/client?src=email`, "Créer mon compte gratuit") + SIGN + stop,
       };
     case "j8":
       return {

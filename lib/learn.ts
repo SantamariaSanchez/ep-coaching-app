@@ -22,12 +22,12 @@ export const LEARN_GUIDES: LearnGuide[] = [
   {
     slug: "perte-de-gras",
     title: "Comment on perd du gras",
-    intro: "Tu n'as pas besoin de tout savoir. Il y a un principe, quatre leviers, et une façon de lire tes progrès. Le reste, c'est de la régularité.",
+    intro: "Tu n'as pas besoin de tout savoir. Il y a un principe, 4 leviers, et une façon de lire tes progrès. Le reste, c'est de la régularité.",
     minutes: 4,
     steps: [
       {
         title: "Le principe : manger un peu moins que ce que tu dépenses",
-        body: "Ton corps puise dans ses réserves de gras quand il reçoit un peu moins d'énergie qu'il n'en utilise. Pas besoin de manger très peu : un écart modéré, tenu plusieurs semaines, marche bien mieux qu'un régime strict qu'on lâche au bout de dix jours. Aucun aliment ne fait maigrir ou grossir à lui seul, c'est le total de la journée qui compte.",
+        body: "Ton corps puise dans ses réserves de gras quand il reçoit un peu moins d'énergie qu'il n'en utilise. Pas besoin de manger très peu : un écart modéré, tenu plusieurs semaines, marche bien mieux qu'un régime strict qu'on lâche au bout de 10 jours. Aucun aliment ne fait maigrir ou grossir à lui seul, c'est le total de la journée qui compte.",
         action: { intent: "manger", label: "Voir quoi manger aujourd'hui" },
       },
       {
@@ -41,7 +41,7 @@ export const LEARN_GUIDES: LearnGuide[] = [
       },
       {
         title: "Levier 3 : la musculation, même légère",
-        body: "Deux à trois séances par semaine suffisent. Le but n'est pas de devenir énorme : garder et construire du muscle, c'est ce qui donne une silhouette plus ferme quand le gras part, au lieu de juste « maigrir ».",
+        body: "2 à 3 séances par semaine suffisent. Le but n'est pas de devenir énorme : garder et construire du muscle, c'est ce qui donne une silhouette plus ferme quand le gras part, au lieu de juste « maigrir ».",
         action: { intent: "seance", label: "Voir ma séance" },
       },
       {
@@ -55,7 +55,7 @@ export const LEARN_GUIDES: LearnGuide[] = [
       },
       {
         title: "Ta première semaine, concrètement",
-        body: "Un bilan chaque matin (poids et sommeil, 30 secondes). Des protéines à chaque repas. Une marche de 20 minutes par jour. Deux séances simples. C'est tout. On ajuste ensuite avec tes vrais chiffres.",
+        body: "Un bilan chaque matin (poids et sommeil, 30 secondes). Des protéines à chaque repas. Une marche de 20 minutes par jour. 2 séances simples. C'est tout. On ajuste ensuite avec tes vrais chiffres.",
         action: { intent: "agenda", label: "Placer tout ça dans mon agenda" },
       },
     ],
@@ -63,7 +63,7 @@ export const LEARN_GUIDES: LearnGuide[] = [
   {
     slug: "prise-de-muscle",
     title: "Comment on prend du muscle",
-    intro: "Le muscle se construit avec trois choses : un entraînement qui progresse, assez à manger, et assez de récupération. Voici comment les régler simplement.",
+    intro: "Le muscle se construit avec 3 choses : un entraînement qui progresse, assez à manger, et assez de récupération. Voici comment les régler simplement.",
     minutes: 4,
     steps: [
       {
@@ -98,13 +98,13 @@ export const LEARN_GUIDES: LearnGuide[] = [
     minutes: 3,
     steps: [
       {
-        title: "Deux à trois séances par semaine",
-        body: "Mieux vaut deux séances tenues toutes les semaines que cinq séances une semaine sur trois. Choisis des jours fixes et mets-les dans ton agenda.",
+        title: "2 à 3 séances par semaine",
+        body: "Mieux vaut 2 séances tenues toutes les semaines que 5 séances une semaine sur 3. Choisis des jours fixes et mets-les dans ton agenda.",
         action: { intent: "agenda", label: "Placer mes séances" },
       },
       {
         title: "Peu d'exercices, bien faits",
-        body: "Quatre à six exercices par séance suffisent. Prends une charge que tu contrôles du début à la fin du mouvement. La technique d'abord, la charge ensuite.",
+        body: "4 à 6 exercices par séance suffisent. Prends une charge que tu contrôles du début à la fin du mouvement. La technique d'abord, la charge ensuite.",
         action: { intent: "seance", label: "Voir ma séance" },
       },
       {

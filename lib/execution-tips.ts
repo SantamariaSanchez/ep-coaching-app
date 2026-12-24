@@ -139,7 +139,7 @@ export const EXECUTION_TIPS: Record<string, string[]> = {
   ],
   "Élévations frontales": [
     "Lève jusqu'à hauteur d'épaule, pas plus haut",
-    "Un bras à la fois ou les deux, sans élan du buste",
+    "Un bras à la fois ou les 2, sans élan du buste",
     "Coudes légèrement fléchis et fixes",
     "Contrôle la descente, ne laisse pas retomber la charge",
     "Charge légère, c'est un mouvement d'isolation pure",

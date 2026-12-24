@@ -231,7 +231,7 @@ export default function StepsSyncSetup({
               <ol className="px-3 pb-3 space-y-2.5 text-[13px] list-decimal list-inside marker:font-semibold marker:text-(--ep-accent-hi2)">
                 <li>{t("App Raccourcis, touche +, nomme-le « Mes pas EP ».")}</li>
                 <li>
-                  {t("Ajoute l'action « Rechercher des échantillons de santé » :")} <b>{t("Type")}</b> {t("est")} <b>{t("Nombre de pas")}</b>, <b>{t("Date de début")}</b> {t("est")} <b>{t("aujourd'hui")}</b>, <b>{t("Grouper par")}</b> <b>{t("Jour")}</b>. {t("Le groupement évite de compter deux fois l'iPhone et la montre.")}
+                  {t("Ajoute l'action « Rechercher des échantillons de santé » :")} <b>{t("Type")}</b> {t("est")} <b>{t("Nombre de pas")}</b>, <b>{t("Date de début")}</b> {t("est")} <b>{t("aujourd'hui")}</b>, <b>{t("Grouper par")}</b> <b>{t("Jour")}</b>. {t("Le groupement évite de compter 2 fois l'iPhone et la montre.")}
                 </li>
                 <li>{t("Ajoute « Calculer les statistiques » : Somme des échantillons.")}</li>
                 <li>

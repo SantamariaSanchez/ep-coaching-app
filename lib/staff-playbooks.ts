@@ -50,7 +50,7 @@ const REPORT_BLOCK = (start: string): RoutineBlock => ({
   start,
   end: plusMinutes(start, 20),
   title: "Rapport du jour",
-  detail: "Tes chiffres de la journée, une victoire, un blocage. Deux minutes, pas plus.",
+  detail: "Tes chiffres de la journée, une victoire, un blocage. 2 minutes, pas plus.",
   href: "/equipe/rapports",
 });
 

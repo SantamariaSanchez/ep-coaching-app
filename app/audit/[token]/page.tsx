@@ -58,7 +58,7 @@ export default async function AuditPrepPage({ params, searchParams }: { params: 
 
             <section className="ep-card flex flex-col gap-2" style={{ padding: 16 }}>
               <h2 className="text-[13px] font-black uppercase tracking-wide">Si on travaille ensemble</h2>
-              <p className="text-[14px] opacity-85">Six mois avec un coach. Voilà ce que tu as :</p>
+              <p className="text-[14px] opacity-85">6 mois avec un coach. Voilà ce que tu as :</p>
               <ul className="flex flex-col gap-1.5 text-[14px] list-disc pl-5">
                 {COACHING_INCLUDES.map((x) => <li key={x}>{x}</li>)}
               </ul>

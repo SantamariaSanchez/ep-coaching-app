@@ -158,7 +158,7 @@ export const STEPS: Step[] = [
     body: (m, pr) => {
       const ev = phase(pr, "evaluation");
       return (
-        title(roleTitle(m), "Trois mois : ton évaluation") +
+        title(roleTitle(m), "3 mois : ton évaluation") +
         p(`C'est l'heure du bilan des 3 mois : ce qui marche, ce qui reste à travailler, et la suite de la collaboration.`) +
         (ev?.next.length ? list(lessonItems(ev.next)) : "") +
         p(`Ton rapport de la semaine sert de base à l'échange, soigne-le.`) +

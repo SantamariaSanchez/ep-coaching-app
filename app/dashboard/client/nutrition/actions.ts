@@ -280,7 +280,7 @@ export async function addFoodLog(params: {
       after(() => celebrateFirstAction(guard.userId, {
         type: "first_meal_logged",
         title: "🥗 Premier repas loggé !",
-        body: "Deux minutes par repas, et tu sais exactement où tu en es. Continue comme ça.",
+        body: "2 minutes par repas, et tu sais exactement où tu en es. Continue comme ça.",
         url: "/dashboard/client/nutrition",
       }).catch(() => {}));
     }
@@ -956,7 +956,7 @@ export async function logMealItems(
       after(() => celebrateFirstAction(guard.userId, {
         type: "first_meal_logged",
         title: "🥗 Premier repas loggé !",
-        body: "Deux minutes par repas, et tu sais exactement où tu en es. Continue comme ça.",
+        body: "2 minutes par repas, et tu sais exactement où tu en es. Continue comme ça.",
         url: "/dashboard/client/nutrition",
       }).catch(() => {}));
     }

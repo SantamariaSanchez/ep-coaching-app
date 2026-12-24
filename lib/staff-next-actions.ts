@@ -131,7 +131,7 @@ export function computeNextActions(roleKey: string, records: StaffRecord[], now:
 
   const reported = records.some((r) => r.kind === "report" && r.occurred_on === today);
   if (!reported && hour >= 17) {
-    actions.push({ id: "report", priority: hour >= 18 ? 1 : 2, title: "Envoie ton rapport du jour", detail: "Deux minutes : tes chiffres, une victoire, un blocage.", href: "/equipe/rapports" });
+    actions.push({ id: "report", priority: hour >= 18 ? 1 : 2, title: "Envoie ton rapport du jour", detail: "2 minutes : tes chiffres, une victoire, un blocage.", href: "/equipe/rapports" });
   }
 
   return actions.sort((a, b) => a.priority - b.priority).slice(0, 12);

@@ -54,7 +54,7 @@ export function buildStaffContract(roleKey: string, fullName: string, email: str
   const compensation: string[] = [];
   if (role.compensation.variable) compensation.push(`Part variable : ${role.compensation.variable}.`);
   if (role.compensation.fixed) compensation.push(`Part fixe : ${role.compensation.fixed}.`);
-  if (compensation.length === 0) compensation.push("Rémunération à la prestation, selon un devis accepté par les deux parties avant chaque mission.");
+  if (compensation.length === 0) compensation.push("Rémunération à la prestation, selon un devis accepté par les 2 parties avant chaque mission.");
 
   return {
     title: "Contrat de collaboration indépendante",
@@ -107,7 +107,7 @@ export function buildStaffContract(roleKey: string, fullName: string, email: str
         title: "5. Période d'évaluation, durée et fin du contrat",
         paragraphs: [
           "Le contrat est conclu pour une durée indéterminée à compter de sa signature.",
-          "Les trois premiers mois constituent une période d'évaluation, suivant le parcours d'intégration (découverte, pratique accompagnée, autonomie encadrée, bilan à 3 mois). Pendant cette période, chaque partie peut mettre fin au contrat par écrit avec un préavis de 7 jours.",
+          "Les 3 premiers mois constituent une période d'évaluation, suivant le parcours d'intégration (découverte, pratique accompagnée, autonomie encadrée, bilan à 3 mois). Pendant cette période, chaque partie peut mettre fin au contrat par écrit avec un préavis de 7 jours.",
           "Après cette période, chaque partie peut y mettre fin par écrit avec un préavis de 15 jours. En cas de manquement grave (notamment à la confidentialité ou à la protection des données), EP Coaching peut y mettre fin sans préavis.",
           "Les commissions dues sur les ventes encaissées avant la fin du contrat restent dues.",
         ],

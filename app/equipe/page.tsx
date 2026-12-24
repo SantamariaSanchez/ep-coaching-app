@@ -115,7 +115,7 @@ export default async function StaffDashboardPage({ searchParams }: { searchParam
             <FileBarChart size={12} />{" "}{t("Rapport de fin de journée")}
           </p>
           <p style={{ fontSize: 12.5, color: reportedToday ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.6)", margin: "0 0 12px", lineHeight: 1.55 }}>
-            {reportedToday ? t("Envoyé pour aujourd'hui. Tu peux encore le compléter.") : t("Pas encore envoyé aujourd'hui. Deux minutes, tes chiffres et ta journée.")}
+            {reportedToday ? t("Envoyé pour aujourd'hui. Tu peux encore le compléter.") : t("Pas encore envoyé aujourd'hui. 2 minutes, tes chiffres et ta journée.")}
           </p>
           <Link href="/equipe/rapports" className="ep-btn-primary" style={{ height: 38, padding: "0 16px", fontSize: 11.5, textDecoration: "none", display: "inline-flex" }}>
             {reportedToday ? t("Voir mon rapport") : t("Faire mon rapport")}

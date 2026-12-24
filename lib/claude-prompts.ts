@@ -140,7 +140,7 @@ const COACH: PromptGroup[] = [
       {
         title: "Un script dans un format précis",
         hint: "Tier list, clone, B-roll, question/réponse... Change le format à la fin.",
-        prompt: "Lis mon positionnement dans EP Coaching (outil mon_positionnement). Écris-moi un script de reel au format tier list (autres formats possibles : clone à deux personnes, B-roll avec voix off, yap, question/réponse, mythe vs réalité, cas client vrai, storytelling, carrousel...), dans la forme exacte que décrit l'outil ajouter_script pour ce format. Montre-le-moi, puis quand je valide ajoute-le dans mon Studio avec ajouter_script et le bon format_contenu. Sujet : ",
+        prompt: "Lis mon positionnement dans EP Coaching (outil mon_positionnement). Écris-moi un script de reel au format tier list (autres formats possibles : clone à 2 personnes, B-roll avec voix off, yap, question/réponse, mythe vs réalité, cas client vrai, storytelling, carrousel...), dans la forme exacte que décrit l'outil ajouter_script pour ce format. Montre-le-moi, puis quand je valide ajoute-le dans mon Studio avec ajouter_script et le bon format_contenu. Sujet : ",
       },
       {
         title: "Préparer une vidéo YouTube de A à Z",
@@ -175,7 +175,7 @@ const COACH: PromptGroup[] = [
       {
         title: "Construire ma niche et mon avatar avec Claude",
         hint: "Claude te pose les questions une par une et enregistre tout dans l'appli.",
-        prompt: "Aide-moi à construire mon positionnement de coach. Pose-moi les questions une par une : qui j'aide, le résultat que je promets et en combien de temps, ma méthode, mon client idéal (situation, ce qui la bloque aujourd'hui, ce qu'elle veut dans trois mois, ce qu'elle craint à long terme, qui elle veut devenir, objections, ses mots exacts), mon offre et ma différence. À la fin, résume tout et enregistre-le dans EP Coaching avec l'outil enregistrer_positionnement.",
+        prompt: "Aide-moi à construire mon positionnement de coach. Pose-moi les questions une par une : qui j'aide, le résultat que je promets et en combien de temps, ma méthode, mon client idéal (situation, ce qui la bloque aujourd'hui, ce qu'elle veut dans 3 mois, ce qu'elle craint à long terme, qui elle veut devenir, objections, ses mots exacts), mon offre et ma différence. À la fin, résume tout et enregistre-le dans EP Coaching avec l'outil enregistrer_positionnement.",
       },
       {
         title: "Ma page Notion de positionnement",

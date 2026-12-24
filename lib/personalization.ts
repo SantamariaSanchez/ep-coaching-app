@@ -133,7 +133,7 @@ export function derivePersonalization(prefs: MemberPreferences | null): Personal
       mythBusters.push({
         id: "tracking-utile",
         title: "\"Suivre mes calories, ça sert à rien\"",
-        body: "Ce n'est pas fait pour te transformer en calculatrice à vie, juste pour comprendre, une fois, ce que tu manges vraiment. La plupart des gens sous-estiment ou surestiment leur apport de 20 à 30%. Deux semaines de journal alimentaire suffisent souvent à voir clair.",
+        body: "Ce n'est pas fait pour te transformer en calculatrice à vie, juste pour comprendre, une fois, ce que tu manges vraiment. La plupart des gens sous-estiment ou surestiment leur apport de 20 à 30%. 2 semaines de journal alimentaire suffisent souvent à voir clair.",
       });
     }
     if (prefs?.biggest_obstacle === "sais_pas_par_ou_commencer") {

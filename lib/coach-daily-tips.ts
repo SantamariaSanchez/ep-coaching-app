@@ -11,7 +11,7 @@ export const COACH_DAILY_TIPS: string[] = [
   "Le repos programmé compte autant que la séance elle-même dans le résultat final. Vérifie qu'aucun de tes clients n'enchaîne sans off-day.",
   "Une victoire de client publiée dans la Communauté vaut plus qu'un témoignage écrit par toi. Encourage le partage direct.",
   "Un programme jamais modifié depuis 8 semaines n'est plus un programme, c'est une routine. Vérifie la progression de charge de tes clients actifs.",
-  "La régularité bat l'intensité sur la durée. Un client à 70% chaque semaine progresse plus qu'un client à 100% une semaine sur deux.",
+  "La régularité bat l'intensité sur la durée. Un client à 70% chaque semaine progresse plus qu'un client à 100% une semaine sur 2.",
   "Réponds à un message court par un message court. La vitesse de réponse compte souvent plus que sa longueur.",
   "Un client qui ne loggue plus sa nutrition avant de décrocher de l'entraînement : la nutrition est souvent le signal avant-coureur.",
   "Chaque semaine, une seule vraie question à te poser : qui, dans ma liste, n'a pas eu de nouvelles de moi depuis trop longtemps ?",
@@ -24,7 +24,7 @@ export const COACH_DAILY_TIPS: string[] = [
   "Ne laisse jamais un bilan sans réponse plus de 48h. Le silence du coach se lit comme du désintérêt, même quand ce n'est pas vrai.",
   "Diversifie tes formats de live : un client qui n'ose jamais parler en groupe se révèle parfois totalement différent en 1:1.",
   "Une astuce nutrition simple appliquée vaut mieux qu'un plan parfait jamais suivi.",
-  "Prends deux minutes pour relire tes propres notes sur un client avant chaque appel. La mémoire du détail crée la confiance.",
+  "Prends 2 minutes pour relire tes propres notes sur un client avant chaque appel. La mémoire du détail crée la confiance.",
 ];
 
 export function getTipOfTheDay(date: Date = new Date()): string {

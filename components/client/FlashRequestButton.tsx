@@ -52,7 +52,7 @@ export default function FlashRequestButton() {
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             rows={2}
-            placeholder={t("Ex: je dois choisir entre deux offres avant demain...")} aria-label={t("Ex: je dois choisir entre deux offres avant demain...")}
+            placeholder={t("Ex: je dois choisir entre 2 offres avant demain...")} aria-label={t("Ex: je dois choisir entre 2 offres avant demain...")}
             className="ep-input"
             style={{ resize: "none", marginBottom: 10 }}
           />

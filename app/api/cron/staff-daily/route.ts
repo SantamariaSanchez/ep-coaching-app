@@ -123,7 +123,7 @@ export async function GET(req: Request) {
     const missing = members.filter((m) => !reportedToday(m.user_id));
     await Promise.allSettled(
       missing.map((m) =>
-        notifyUser(m.user_id, { type: "staff", title: "Rapport du jour", body: "Deux minutes pour tes chiffres, ta victoire et ton blocage.", url: "/equipe/rapports" })
+        notifyUser(m.user_id, { type: "staff", title: "Rapport du jour", body: "2 minutes pour tes chiffres, ta victoire et ton blocage.", url: "/equipe/rapports" })
       )
     );
     return NextResponse.json({ ok: true, reminders: missing.length });

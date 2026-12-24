@@ -406,7 +406,7 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
     key: "avis-01",
     category: "avis",
     name: "Demande d'avis simple",
-    subject: "Deux minutes pour un retour honnête ?",
+    subject: "2 minutes pour un retour honnête ?",
     body: "<p>Salut {{contact.PRENOM}},</p><p>Ça fait un moment qu'on travaille ensemble. Un retour honnête de ta part m'aiderait vraiment, que ce soit positif ou critique : réponds simplement à cet email avec ce qui fonctionne et ce qui pourrait être amélioré.</p><p>Merci d'avance pour le temps que tu y consacres.</p>",
   },
   {

@@ -329,7 +329,7 @@ export async function signStaffContract(signature: string, acceptedContract: boo
   const admin = createAdminClient();
   const { data: profile } = await admin.from("profiles").select("email_verified_at").eq("id", guard.userId).maybeSingle();
   if (!profile?.email_verified_at) return { error: "Confirme d'abord ton email." };
-  if (!acceptedContract || !acceptedTerms) return { error: "Coche les deux cases pour signer." };
+  if (!acceptedContract || !acceptedTerms) return { error: "Coche les 2 cases pour signer." };
 
   const typed = cleanText(signature, 200);
   if (!typed || normalizeName(typed) !== normalizeName(member.full_name)) {

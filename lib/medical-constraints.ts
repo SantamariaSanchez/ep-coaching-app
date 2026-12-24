@@ -71,7 +71,7 @@ export const MEDICAL_CONSTRAINTS: MedicalConstraint[] = [
       "Douleur thoracique, essoufflement anormal, palpitations ou vertiges pendant l'effort : arrêt immédiat de la séance.",
       "Symptômes d'hypoglycémie chez un client diabétique (tremblements, sueurs froides, confusion).",
       "Le client n'a pas d'autorisation médicale récente pour l'activité physique alors que sa pathologie est encore mal contrôlée.",
-      "Toute aggravation rapportée entre deux séances qui n'a pas encore été vue par le médecin traitant.",
+      "Toute aggravation rapportée entre 2 séances qui n'a pas encore été vue par le médecin traitant.",
     ],
     sources: [
       "Colberg et al., \"Physical Activity/Exercise and Diabetes: A Position Statement of the ADA\", Diabetes Care, 2016",
@@ -86,7 +86,7 @@ export const MEDICAL_CONSTRAINTS: MedicalConstraint[] = [
     overview:
       "Le handicap recouvre des situations extrêmement variées (moteur, sensoriel, cognitif) : il n'existe pas de \"programme handicap\" unique, seulement des principes d'adaptation à appliquer à la situation précise du client. La première étape est toujours de comprendre concrètement ce que le client peut faire, veut faire, et dans quelles conditions, jamais de présumer des limites à sa place.",
     adaptationPrinciples: [
-      "Partir des capacités réelles du client (testées ensemble) plutôt que d'un diagnostic générique : deux personnes avec le même diagnostic peuvent avoir des capacités très différentes.",
+      "Partir des capacités réelles du client (testées ensemble) plutôt que d'un diagnostic générique : 2 personnes avec le même diagnostic peuvent avoir des capacités très différentes.",
       "Handicap moteur : privilégier les machines guidées et les positions stables (assis, appuyé) qui isolent le mouvement voulu sans exiger un équilibre ou une posture que le client ne maîtrise pas encore.",
       "Handicap sensoriel (visuel, auditif) : structurer la communication autrement (démonstration tactile, repères physiques dans la salle, supports écrits) plutôt que de réduire le contenu de l'entraînement.",
       "Handicap cognitif : simplifier la structure de la séance (moins d'exercices différents, répétés plus longtemps) plutôt que de réduire l'intensité ou le volume.",
@@ -114,7 +114,7 @@ export const MEDICAL_CONSTRAINTS: MedicalConstraint[] = [
       "1er trimestre : peu de changements nécessaires pour une grossesse sans complication, en restant attentif à la fatigue et aux nausées.",
       "2e-3e trimestre : éviter les exercices en décubitus dorsal prolongé après le 1er trimestre, réduire les mouvements à fort risque de chute ou d'impact, adapter l'intensité au ressenti (\"talk test\" plutôt qu'un pourcentage de FC max).",
       "Post-partum : reprise très progressive, dépistage du diastasis des grands droits et du plancher pelvien avant de réintroduire les exercices à forte pression abdominale (gainage classique, charges lourdes), généralement après le feu vert de la visite post-natale.",
-      "Zéro restriction calorique volontaire pendant la grossesse et l'allaitement : la nutrition sert la santé de la mère et de l'enfant, jamais un objectif esthétique sur cette période.",
+      "0 restriction calorique volontaire pendant la grossesse et l'allaitement : la nutrition sert la santé de la mère et de l'enfant, jamais un objectif esthétique sur cette période.",
     ],
     redFlags: [
       "Saignement, contractions douloureuses, perte de liquide, essoufflement anormal ou douleur thoracique pendant l'effort : arrêt immédiat et contact avec la sage-femme/le gynécologue.",
@@ -295,7 +295,7 @@ export const MEDICAL_CONSTRAINTS: MedicalConstraint[] = [
     shortLabel: "SOPK",
     summary: "Accompagner une cliente avec un SOPK par l'entraînement et l'alimentation, sans diagnostiquer ni toucher à son traitement.",
     overview:
-      "Le SOPK est un trouble hormonal fréquent chez les femmes en âge d'avoir des enfants (environ une sur huit selon le Mastermind), au tableau très variable : cycles irréguliers, excès d'androgènes (acné, pilosité, perte de cheveux), ovaires d'aspect polykystique à l'échographie. Le diagnostic (critères de Rotterdam : deux critères sur trois) est médical, jamais celui du coach. Beaucoup de femmes ont une résistance à l'insuline (50 à 70 % selon le Mastermind), y compris des femmes minces, ce qui peut rendre la perte de gras plus lente. Le coach agit dans son cadre : entraînement et alimentation, en lien avec le médecin de la cliente.",
+      "Le SOPK est un trouble hormonal fréquent chez les femmes en âge d'avoir des enfants (environ une sur 8 selon le Mastermind), au tableau très variable : cycles irréguliers, excès d'androgènes (acné, pilosité, perte de cheveux), ovaires d'aspect polykystique à l'échographie. Le diagnostic (critères de Rotterdam : 2 critères sur 3) est médical, jamais celui du coach. Beaucoup de femmes ont une résistance à l'insuline (50 à 70 % selon le Mastermind), y compris des femmes minces, ce qui peut rendre la perte de gras plus lente. Le coach agit dans son cadre : entraînement et alimentation, en lien avec le médecin de la cliente.",
     adaptationPrinciples: [
       "Approche individualisée : le SOPK ne se présente pas de la même façon d'une femme à l'autre. Demander le diagnostic et le traitement en cours (metformine, contraception, anti-androgènes, aide à l'ovulation) pour comprendre le contexte, ne jamais y toucher.",
       "Priorité à la sensibilité à l'insuline et à une glycémie stable : l'entraînement en résistance compte (plus de muscle améliore la sensibilité à l'insuline) et tout mouvement régulier aide. Repères de départ, sans protocole propre au SOPK : environ 150 minutes d'activité modérée par semaine et 2 à 3 séances de musculation.",
@@ -370,7 +370,7 @@ export const MEDICAL_CONSTRAINTS: MedicalConstraint[] = [
     shortLabel: "Compétition",
     summary: "Évaluer si une personne est prête à préparer une compétition, et lui faire comprendre la différence entre une préparation et un simple déficit calorique.",
     overview:
-      "Une préparation de physique n'est pas un déficit calorique plus long : l'échéance est fixe, la flexibilité est faible, les coûts (déplacements, hôtel, compléments de santé) et les sacrifices sociaux sont réels, et le résultat sur scène sera le fruit du travail du coach. Le Mastermind insiste sur trois compétences : connaître les critères de jugement de la fédération et de la catégorie, savoir analyser un physique de façon honnête, et savoir communiquer un plan. Cette fiche sert à décider avec la personne, pas à lancer une préparation automatiquement. Chez EP Coaching, aucune préparation n'est conseillée par l'appli ni par un assistant IA : c'est une décision humaine, prise avec la coach.",
+      "Une préparation de physique n'est pas un déficit calorique plus long : l'échéance est fixe, la flexibilité est faible, les coûts (déplacements, hôtel, compléments de santé) et les sacrifices sociaux sont réels, et le résultat sur scène sera le fruit du travail du coach. Le Mastermind insiste sur 3 compétences : connaître les critères de jugement de la fédération et de la catégorie, savoir analyser un physique de façon honnête, et savoir communiquer un plan. Cette fiche sert à décider avec la personne, pas à lancer une préparation automatiquement. Chez EP Coaching, aucune préparation n'est conseillée par l'appli ni par un assistant IA : c'est une décision humaine, prise avec la coach.",
     adaptationPrinciples: [
       "Avant de dire oui, vérifier : assez d'expérience (plusieurs phases de surplus et de déficit déjà vécues), assez de muscle pour être compétitive dans la catégorie visée, adhésion globale solide (qui n'adhère pas à son surplus n'adhérera pas à son déficit), état d'esprit stable.",
       "Demander d'où vient la motivation : le ferait-elle sans les réseaux sociaux ? Regarder le mode de vie (famille, restaurants, travail), la situation financière (compléments de santé, hôtel proche de la compétition) et la capacité à accepter un mauvais classement sans accuser personne.",

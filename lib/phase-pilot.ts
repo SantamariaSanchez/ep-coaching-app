@@ -591,7 +591,7 @@ export function computePhasePilot(input: PhasePilotInput): PhasePilot {
     ? "Road map pas encore démarrée"
     : status === "after"
     ? "Road map terminée"
-    : "Entre deux phases";
+    : "Entre 2 phases";
 
   // Poids de départ pour la vraie progression des objectifs de poids : même
   // règle que checkWeightObjectiveAchievements (utils/roadmap.ts), la

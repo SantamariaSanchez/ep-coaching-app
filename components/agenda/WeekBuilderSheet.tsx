@@ -346,7 +346,7 @@ export default function WeekBuilderSheet({
               <div className="flex flex-wrap gap-1.5">
                 {[45, 60, 90, 120].map((m) => <Chip key={m} active={prefs.chunkMinutes === m} onClick={() => set("chunkMinutes", m)}>{durationLabel(m)} max</Chip>)}
               </div>
-              <ToggleRow on={prefs.breaks} onChange={(v) => set("breaks", v)} label={t("10 min de pause entre deux sessions")} />
+              <ToggleRow on={prefs.breaks} onChange={(v) => set("breaks", v)} label={t("10 min de pause entre 2 sessions")} />
               <p className="text-[11px] font-semibold text-(--ep-muted) pt-1">{t("Trajet jusqu'au travail")}</p>
               <div className="flex flex-wrap gap-1.5">
                 {[0, 10, 20, 30, 45].map((m) => <Chip key={m} tone="ok" active={prefs.workTravelMinutes === m} onClick={() => set("workTravelMinutes", m)}>{m === 0 ? t("Je travaille chez moi") : `${m} min`}</Chip>)}

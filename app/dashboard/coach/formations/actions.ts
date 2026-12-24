@@ -573,7 +573,7 @@ export async function bulkAssignLessonVideos(
     if (!item || typeof item.lessonId !== "string" || !allowed.has(item.lessonId)) {
       return { error: "Une des leçons ne fait pas partie de ce module, recharge la page." };
     }
-    if (seen.has(item.lessonId)) return { error: "Une même leçon reçoit deux vidéos." };
+    if (seen.has(item.lessonId)) return { error: "Une même leçon reçoit 2 vidéos." };
     seen.add(item.lessonId);
     if (typeof item.youtubeId !== "string" || !isYoutubeId(item.youtubeId)) return { error: MSG_INVALID_URL };
   }

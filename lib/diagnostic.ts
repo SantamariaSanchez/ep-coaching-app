@@ -101,7 +101,7 @@ const BLOCKER_COPY: Record<Blocker, { title: string; explanation: string }> = {
   programme: {
     title: "Ton blocage : pas de programme",
     explanation:
-      "Tu bosses, mais chaque séance repart de zéro. Sans programme, tes muscles n'ont aucune raison de changer. Le même programme, plusieurs semaines, avec un peu plus à chaque fois : c'est ça qui fait bouger les choses.",
+      "Tu bosses, mais chaque séance repart de 0. Sans programme, tes muscles n'ont aucune raison de changer. Le même programme, plusieurs semaines, avec un peu plus à chaque fois : c'est ça qui fait bouger les choses.",
   },
   suivi: {
     title: "Ton blocage : tu ne suis pas ta progression",

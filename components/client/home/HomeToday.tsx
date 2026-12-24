@@ -107,7 +107,7 @@ export async function TrainingHero({ day, coached, self = false }: { day: HomeDa
         ? { pic: "trophee" as const, title: t("Semaine bouclée"), sub: t("Toutes tes séances sont faites."), href: P.program, cta: null }
         : coached
           ? { pic: "haltere" as const, title: t("Programme en préparation"), sub: t("Ton coach s'en occupe."), href: P.logbook, cta: t("Séance libre") }
-          : { pic: "haltere" as const, title: self ? t("Crée ton programme") : t("Choisis ton programme"), sub: self ? t("Quatre réponses et tes séances sont prêtes.") : t("Prêt à l'emploi, tu commences aujourd'hui."), href: P.program, cta: self ? t("Créer") : t("Choisir") };
+          : { pic: "haltere" as const, title: self ? t("Crée ton programme") : t("Choisis ton programme"), sub: self ? t("4 réponses et tes séances sont prêtes.") : t("Prêt à l'emploi, tu commences aujourd'hui."), href: P.program, cta: self ? t("Créer") : t("Choisir") };
   return (
     <Link href={calm.href} className="ep-tile ep-tile-row animate-fade-up stagger-1">
       <Pic name={calm.pic} size={56} />

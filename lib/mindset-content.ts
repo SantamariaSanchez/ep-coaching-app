@@ -260,7 +260,7 @@ export const TIPS: Tip[] = [
   { id: "soc-3", category: "social", title: "Le regard des autres sur ton physique ne t'appartient pas", body: "Remarques bienveillantes ou non, elles disent souvent plus sur celui qui les fait que sur toi. Ton objectif reste le tien." },
 
   // Alimentation / mindset
-  { id: "ali-1", category: "alimentation", title: "Sépare 'manger pour la performance' de 'manger pour gérer une émotion'", body: "Les deux sont légitimes, mais les confondre brouille le suivi. Si tu manges sous stress, nomme-le : c'est une info sur ton état." },
+  { id: "ali-1", category: "alimentation", title: "Sépare 'manger pour la performance' de 'manger pour gérer une émotion'", body: "Les 2 sont légitimes, mais les confondre brouille le suivi. Si tu manges sous stress, nomme-le : c'est une info sur ton état." },
   { id: "ali-2", category: "alimentation", title: "Aucun aliment n'est une erreur", body: "Un écart au plan est une donnée, pas une faute. Le mindset 'tout est permis avec modération' tient mieux sur la durée que le tout-ou-rien." },
 
   // Récupération
@@ -294,7 +294,7 @@ export const DAILY_QUOTES: string[] = [
   "Comparer ton chapitre 3 au chapitre 20 de quelqu'un d'autre ne t'apprend rien d'utile.",
   "Le repos n'est pas l'opposé du progrès, il en fait partie.",
   "Chaque répétition imparfaite mais réalisée vaut plus que la répétition parfaite imaginée.",
-  "Ton seul adversaire valable, c'est la version de toi d'il y a six mois.",
+  "Ton seul adversaire valable, c'est la version de toi d'il y a 6 mois.",
   "La progression n'est jamais linéaire, le plateau fait partie du chemin, pas une sortie de route.",
   "Ce que tu fais quand c'est difficile compte plus que ce que tu fais quand c'est facile.",
   "Un objectif sans système pour y arriver reste un souhait.",

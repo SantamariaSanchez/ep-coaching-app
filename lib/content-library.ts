@@ -60,7 +60,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Vidéo FAQ à partir des questions de la communauté",
     category: "YouTube",
     prompt:
-      "Voici 5 questions reçues en messages ou en commentaires : [QUESTIONS]. Écris-moi le script d'une vidéo YouTube où je réponds à chacune : une phrase qui présente la question, la réponse courte tout de suite, puis l'explication avec un exemple chiffré refaisable (« imaginons que tu pèses 80 kg »), la nuance (« ça dépend de ton objectif »), et la règle courte à retenir. Annonce les parties à l'oral (« première question, ... »), jamais de chapitres ni de timecodes. Termine par « Donc si je devais récapituler cette vidéo... » et deux demandes (s'abonner, le guide en description).",
+      "Voici 5 questions reçues en messages ou en commentaires : [QUESTIONS]. Écris-moi le script d'une vidéo YouTube où je réponds à chacune : une phrase qui présente la question, la réponse courte tout de suite, puis l'explication avec un exemple chiffré refaisable (« imaginons que tu pèses 80 kg »), la nuance (« ça dépend de ton objectif »), et la règle courte à retenir. Annonce les parties à l'oral (« première question, ... »), jamais de chapitres ni de timecodes. Termine par « Donc si je devais récapituler cette vidéo... » et 2 demandes (s'abonner, le guide en description).",
   },
   {
     title: "Description d'un reel ou d'une vidéo YouTube",
@@ -120,7 +120,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Titre + miniature YouTube (SEO et CTR)",
     category: "YouTube",
     prompt:
-      "Pour cette vidéo YouTube : [RÉSUMÉ DE LA VIDÉO, avec la douleur du spectateur et ce qu'il repart avec]. Propose-moi 8 titres, 2 par angle : curiosité (un manque à combler), résultat (ce qu'il repart avec), erreur (ce qu'il faut arrêter), contre-pied (on renverse une idée reçue). Chaque titre : moins de 60 caractères, une vraie phrase ou une vraie question (jamais un fragment coupé par deux-points), des mots simples du quotidien, un élément concret (chiffre ou objet), une promesse tenue dans la vidéo, aucun mot d'appât ni tiret cadratin. Garde les 3 meilleurs et dis en une phrase pourquoi chacun tient (pas de note chiffrée). Ensuite, pour le meilleur, deux miniatures A et B qui ne diffèrent que d'une variable : composition, émotion du visage, objet unique, contraste, et un texte facultatif de 2 à 4 mots qui crée une tension avec le titre au lieu de le répéter. Aucun logo, aucun chiffre qui ne soit pas dans la vidéo.",
+      "Pour cette vidéo YouTube : [RÉSUMÉ DE LA VIDÉO, avec la douleur du spectateur et ce qu'il repart avec]. Propose-moi 8 titres, 2 par angle : curiosité (un manque à combler), résultat (ce qu'il repart avec), erreur (ce qu'il faut arrêter), contre-pied (on renverse une idée reçue). Chaque titre : moins de 60 caractères, une vraie phrase ou une vraie question (jamais un fragment coupé par deux-points), des mots simples du quotidien, un élément concret (chiffre ou objet), une promesse tenue dans la vidéo, aucun mot d'appât ni tiret cadratin. Garde les 3 meilleurs et dis en une phrase pourquoi chacun tient (pas de note chiffrée). Ensuite, pour le meilleur, 2 miniatures A et B qui ne diffèrent que d'une variable : composition, émotion du visage, objet unique, contraste, et un texte facultatif de 2 à 4 mots qui crée une tension avec le titre au lieu de le répéter. Aucun logo, aucun chiffre qui ne soit pas dans la vidéo.",
   },
   {
     title: "Plan de vidéo YouTube longue (8-15 min)",
@@ -132,7 +132,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "3 hooks de types différents pour une vidéo YouTube",
     category: "YouTube",
     prompt:
-      "Pour cette vidéo YouTube : [SUJET ET DOULEUR DU SPECTATEUR]. Écris 3 hooks parlés de 30 secondes maximum, de 3 types différents parmi : faux problème (« tu penses que ton problème, c'est X, en réalité c'est Y »), paradoxe (« tu peux X et ne jamais Y »), vérité qui dérange, mythe, ciblage (« si tu X mais que Y, arrête Z »), question directe, mise en garde, chiffre fermé (« il y a que trois raisons, pas dix »), comparaison visuelle, prédiction et choix, boucle ouverte. Chaque hook nomme la douleur la plus précise en moins de 2 secondes avec les mots du spectateur, sans « aujourd'hui on va parler de », sans « salut c'est », sans chiffre de résultat inventé. Indique le type de chacun, garde le plus fort et dis pourquoi.",
+      "Pour cette vidéo YouTube : [SUJET ET DOULEUR DU SPECTATEUR]. Écris 3 hooks parlés de 30 secondes maximum, de 3 types différents parmi : faux problème (« tu penses que ton problème, c'est X, en réalité c'est Y »), paradoxe (« tu peux X et ne jamais Y »), vérité qui dérange, mythe, ciblage (« si tu X mais que Y, arrête Z »), question directe, mise en garde, chiffre fermé (« il y a que 3 raisons, pas 10 »), comparaison visuelle, prédiction et choix, boucle ouverte. Chaque hook nomme la douleur la plus précise en moins de 2 secondes avec les mots du spectateur, sans « aujourd'hui on va parler de », sans « salut c'est », sans chiffre de résultat inventé. Indique le type de chacun, garde le plus fort et dis pourquoi.",
   },
   {
     title: "Ouverture teaser d'une vidéo longue ou d'un podcast",
@@ -144,7 +144,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Audit de rétention d'un script YouTube",
     category: "YouTube",
     prompt:
-      "Voici le script d'une vidéo YouTube : [SCRIPT]. Audite sa rétention comme un éditeur exigeant : le hook tient-il en 30 secondes, la première phrase confirme-t-elle le titre, une première chose utile arrive-t-elle avant une minute, l'intro évite-t-elle le plan récité et le « reste jusqu'au bout », une relance au moins toutes les 3 minutes (repère le plus long passage sans relance), la ressource gratuite annoncée tôt puis redonnée au premier tiers, l'intro dit-elle pour qui est la vidéo, un récap, une seule suite à la fin (deux demandes au plus). Cite les passages exacts qui perdent le spectateur et propose pour chacun une réécriture avec les mots du script, sans inventer de chiffre ni d'étude. Pas de chapitres ni de timecodes.",
+      "Voici le script d'une vidéo YouTube : [SCRIPT]. Audite sa rétention comme un éditeur exigeant : le hook tient-il en 30 secondes, la première phrase confirme-t-elle le titre, une première chose utile arrive-t-elle avant une minute, l'intro évite-t-elle le plan récité et le « reste jusqu'au bout », une relance au moins toutes les 3 minutes (repère le plus long passage sans relance), la ressource gratuite annoncée tôt puis redonnée au premier tiers, l'intro dit-elle pour qui est la vidéo, un récap, une seule suite à la fin (2 demandes au plus). Cite les passages exacts qui perdent le spectateur et propose pour chacun une réécriture avec les mots du script, sans inventer de chiffre ni d'étude. Pas de chapitres ni de timecodes.",
   },
   {
     title: "Clips pour reels tirés d'une vidéo longue",
@@ -192,7 +192,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Semaine de contenu à partir d'une seule idée",
     category: "Planification",
     prompt:
-      "Voici une idée de fond : [IDÉE CENTRALE]. Décline-la en un calendrier de 5-7 contenus pour la semaine, chacun avec un angle et un format différents (ne jamais répéter deux fois le même angle) : par exemple un reel qui pose le problème, une story qui creuse un détail, un reel qui donne la solution, un carousel qui résume en étapes, un reel storytelling personnel lié au même thème. Une ligne par jour : jour, format, angle, hook.",
+      "Voici une idée de fond : [IDÉE CENTRALE]. Décline-la en un calendrier de 5-7 contenus pour la semaine, chacun avec un angle et un format différents (ne jamais répéter 2 fois le même angle) : par exemple un reel qui pose le problème, une story qui creuse un détail, un reel qui donne la solution, un carousel qui résume en étapes, un reel storytelling personnel lié au même thème. Une ligne par jour : jour, format, angle, hook.",
   },
   {
     title: "30 idées de contenu en 10 minutes (méthode colonnes)",
@@ -252,7 +252,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Adapter un reel en post LinkedIn",
     category: "Repurposing",
     prompt:
-      "Voici le script ou le sujet d'un reel : [CONTENU/SUJET]. Réécris-le en post LinkedIn texte (pas de vidéo). Les 2 premières lignes font tout : une phrase courte qui frappe une douleur ou une idée reçue, puis une ligne qui donne envie de lire la suite. Une idée par ligne, beaucoup d'air, rythme parlé, du vécu réel (jamais inventé). Fin : UNE phrase qui donne une raison de cliquer puis le lien seul sur sa ligne, OU une question qui fait réagir. Zéro hashtag en rafale, zéro emoji décoratif.",
+      "Voici le script ou le sujet d'un reel : [CONTENU/SUJET]. Réécris-le en post LinkedIn texte (pas de vidéo). Les 2 premières lignes font tout : une phrase courte qui frappe une douleur ou une idée reçue, puis une ligne qui donne envie de lire la suite. Une idée par ligne, beaucoup d'air, rythme parlé, du vécu réel (jamais inventé). Fin : UNE phrase qui donne une raison de cliquer puis le lien seul sur sa ligne, OU une question qui fait réagir. 0 hashtag en rafale, 0 emoji décoratif.",
   },
   {
     title: "Adapter un reel en post Threads",
@@ -350,7 +350,7 @@ export const HOOK_BANK: Hook[] = [
   // les abdos « ventre plat » et les transformations perso.
   // Calcul à l'écran
   { text: "Voici le calcul pour savoir [combien de temps il te faut pour atteindre ton objectif]. Regarde bien.", kind: "texte", category: "Calcul" },
-  { text: "Prends ta [maintenance], applique [ton déficit], et regarde ce que ça donne sur [quatre semaines].", kind: "texte", category: "Calcul" },
+  { text: "Prends ta [maintenance], applique [ton déficit], et regarde ce que ça donne sur [4 semaines].", kind: "texte", category: "Calcul" },
   // Vrai ou faux
   { text: "Vrai ou faux : [on ne peut pas perdre du gras et garder son muscle]. Faux. Et je m'explique.", kind: "texte", category: "Vrai ou faux" },
   { text: "Vrai ou faux : [il faut aller à l'échec à chaque série]. Faux.", kind: "texte", category: "Vrai ou faux" },
@@ -370,9 +370,9 @@ export const HOOK_BANK: Hook[] = [
   // Visuel — premières secondes, calcul, démonstration
   { text: "Le texte à l'écran reprend mot pour mot la première phrase dite, et la voix démarre dès la première image.", kind: "visuel", category: "Action" },
   { text: "Le calcul se pose étape par étape à l'écran sur fond noir, la réponse arrive à la fin, puis la vidéo reboucle sur la question.", kind: "visuel", category: "Texte à l'écran" },
-  { text: "Deux petits objets sur la table (deux verres, deux figurines) pour démontrer un mythe en direct.", kind: "visuel", category: "Objet" },
+  { text: "2 petits objets sur la table (2 verres, 2 figurines) pour démontrer un mythe en direct.", kind: "visuel", category: "Objet" },
   { text: "Un débutant corrigé en salle, avec son accord, filmé de l'extérieur : la correction se voit avant de s'expliquer.", kind: "visuel", category: "Réaction" },
-  { text: "Le même mouvement fait par deux morphologies différentes, côte à côte, pour montrer que la technique s'adapte.", kind: "visuel", category: "Opposition" },
+  { text: "Le même mouvement fait par 2 morphologies différentes, côte à côte, pour montrer que la technique s'adapte.", kind: "visuel", category: "Opposition" },
 ];
 
 export interface CTAExample {
@@ -434,11 +434,11 @@ export const TECHNICAL_SHEETS: TechnicalSheet[] = [
     title: "Technique du clone (split-screen, 2 personnages en opposition)",
     summary: "Se filmer 2 fois au même endroit pour jouer 2 points de vue opposés dans une même vidéo, très efficace pour les formats mythe/réalité ou débat.",
     steps: [
-      "Filmer sur trépied fixe, caméra immobile entre les deux prises, même cadrage, même distance, même lumière, sinon le raccord casse l'illusion.",
+      "Filmer sur trépied fixe, caméra immobile entre les 2 prises, même cadrage, même distance, même lumière, sinon le raccord casse l'illusion.",
       "Se placer clairement à gauche pour le premier personnage, puis rejouer la scène en se plaçant à droite pour le second. Ne jamais chevaucher la même zone.",
-      "Garder le même arrière-plan et la même tenue entre les deux prises (sauf si le contraste de tenue sert exprès le contraste des 2 avis).",
+      "Garder le même arrière-plan et la même tenue entre les 2 prises (sauf si le contraste de tenue sert exprès le contraste des 2 avis).",
       "En montage, poser un split simple (ligne verticale nette au milieu) plutôt qu'un fondu, la coupure nette vend mieux l'idée de 2 personnes distinctes.",
-      "Faire parler les deux personnages en s'interrompant/se répondant (couper vite entre les deux) plutôt que 2 monologues séparés, c'est ce qui crée la dynamique de dialogue.",
+      "Faire parler les 2 personnages en s'interrompant/se répondant (couper vite entre les 2) plutôt que 2 monologues séparés, c'est ce qui crée la dynamique de dialogue.",
     ],
   },
   {

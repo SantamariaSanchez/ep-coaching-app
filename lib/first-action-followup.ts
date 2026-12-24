@@ -52,7 +52,7 @@ const NEXT_STEPS: NextStep[] = [
     key: "bilan",
     href: "/dashboard/client/bilan",
     label: "Fais ton bilan du jour",
-    pitch: "Poids, sommeil, ressenti : deux minutes, et tu commences à voir une vraie tendance.",
+    pitch: "Poids, sommeil, ressenti : 2 minutes, et tu commences à voir une vraie tendance.",
   },
 ];
 
@@ -96,7 +96,7 @@ export function buildFollowupMessage(ctx: FollowupContext): FollowupMessage {
       pushUrl: "/dashboard/client",
       html: wrapBrandedEmail(`
         <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi} 👊</h2>
-        <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">En deux jours, tu as déjà loggé une séance, noté un repas et fait un bilan. La plupart des nouveaux membres ne font jamais ça, alors bravo, sincèrement.</p>
+        <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">En 2 jours, tu as déjà loggé une séance, noté un repas et fait un bilan. La plupart des nouveaux membres ne font jamais ça, alors bravo, sincèrement.</p>
         <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">La seule chose qui compte maintenant, c'est de refaire pareil aujourd'hui. Pas plus, pas mieux : pareil.</p>
         <a href="${appUrl}/dashboard/client" style="background:#E01E1E;color:#ffffff;padding:11px 22px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;font-size:14px;">
           Ouvrir mon espace

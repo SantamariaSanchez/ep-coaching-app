@@ -116,7 +116,7 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
         html: wrapBrandedEmail(`
           <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi}</h2>
           <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Tu as créé ton compte, et depuis, plus de nouvelles. Je le prends pas mal, mais j'aimerais comprendre, parce que si quelque chose ne va pas dans l'appli je préfère le corriger.</p>
-          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Réponds juste à cet email en un mot si tu veux : trop compliqué, pas le temps, pas ce que j'attendais, autre chose. Ça prend dix secondes et ça m'aide énormément.</p>
+          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Réponds juste à cet email en un mot si tu veux : trop compliqué, pas le temps, pas ce que j'attendais, autre chose. Ça prend 10 secondes et ça m'aide énormément.</p>
           ${ctaBlock(appUrl, "M'écrire dans l'appli", "/dashboard/client/messages")}
         `),
       };

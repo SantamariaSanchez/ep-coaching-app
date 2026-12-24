@@ -112,7 +112,7 @@ export const GUIDES: Guide[] = [
     steps: [
       "Dans Notes, écris ou dicte ton idée, colle un lien ou ajoute une capture d'écran.",
       "Ajoute des #tags (#reel, #client, #idée) : les notes se rangent seules, et une note qui parle d'un tag existant le reçoit automatiquement.",
-      "Relie deux notes avec [[Titre de la note]]. La recherche retrouve tout, même depuis la loupe.",
+      "Relie 2 notes avec [[Titre de la note]]. La recherche retrouve tout, même depuis la loupe.",
     ],
     href: "notes",
     cta: "Ouvrir mes notes",

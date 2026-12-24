@@ -37,7 +37,7 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
       },
       {
         text: "Salut [prénom], content que tu m'écrives. Qu'est-ce qui te bloque le plus en ce moment : la régularité, savoir quoi manger, ou la culpabilité quand tu fais un écart ?",
-        note: "Après un DM spontané (COACHING, APPLI) : une question fermée à trois choix est plus facile à répondre qu'une question ouverte. Adapter les trois choix à ce que la personne a dit sur son profil ou en commentaire.",
+        note: "Après un DM spontané (COACHING, APPLI) : une question fermée à 3 choix est plus facile à répondre qu'une question ouverte. Adapter les 3 choix à ce que la personne a dit sur son profil ou en commentaire.",
       },
       {
         text: "Et quand ça n'avance pas comme tu veux, tu le vis comment au quotidien ?",
@@ -49,7 +49,7 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
       },
       {
         text: "Je peux te montrer concrètement comment on ferait pour toi en 10 minutes d'appel, sans engagement. Tu préfères plutôt en journée ou en soirée ?",
-        note: "Proposer l'appel seulement après avoir compris la situation et aidé. Proposer deux créneaux plutôt qu'une question ouverte sur la disponibilité.",
+        note: "Proposer l'appel seulement après avoir compris la situation et aidé. Proposer 2 créneaux plutôt qu'une question ouverte sur la disponibilité.",
       },
       {
         text: "Limite à respecter : si la personne décrit une relation très difficile avec la nourriture ou son corps (restriction extrême, crises, purges), ne rien vendre.",
@@ -203,7 +203,7 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
       },
       {
         text: "Vu tout ce que tu m'as dit, voilà ce que je te propose, et pourquoi je pense que c'est ce dont tu as besoin.",
-        note: "Chaque point de l'offre doit être relié explicitement à une phrase dite par la personne plus tôt dans l'appel, jamais une présentation générique récitée pareil à chaque appel. Une seule offre présentée, celle qui correspond à son objectif : aligner trois formules lui laisse le travail de choisir et montre que tu hésites.",
+        note: "Chaque point de l'offre doit être relié explicitement à une phrase dite par la personne plus tôt dans l'appel, jamais une présentation générique récitée pareil à chaque appel. Une seule offre présentée, celle qui correspond à son objectif : aligner 3 formules lui laisse le travail de choisir et montre que tu hésites.",
       },
       {
         text: "Est-ce que ça correspond à ce que tu cherches, avant que je te parle des modalités ?",
@@ -289,7 +289,7 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
         note: "Propose une porte de sortie honnête (jamais insister sans fin) tout en gardant l'initiative sur la suite plutôt que de laisser un \"je te recontacte\" flou.",
       },
       {
-        text: "Après le oui : « Pour être honnête avec toi, ça demande du travail et les résultats viennent avec le temps, pas en deux semaines. Écris-moi le jour où tu sens la première vraie différence. »",
+        text: "Après le oui : « Pour être honnête avec toi, ça demande du travail et les résultats viennent avec le temps, pas en 2 semaines. Écris-moi le jour où tu sens la première vraie différence. »",
         note: "La vente est finie quand elle se sent bien d'avoir dit oui. Pas de silence pendant le paiement : prévenir que la banque peut demander une confirmation par SMS, rester en conversation jusqu'à la fin. Avec une mineure, ces infos vont au parent qui paie. Jamais « juste X » pour minimiser le prix, jamais de calcul qui fait peur.",
       },
     ],
@@ -317,7 +317,7 @@ export const SALES_CALL_LIBRARY: SalesCategory[] = [
         note: "Sert à caler le programme sur sa vraie vie et à écrire des contenus sur des journées réelles de la cible.",
       },
       {
-        text: "Si dans trois mois tu as réussi une seule chose, laquelle te ferait dire que c'était une bonne décision ?",
+        text: "Si dans 3 mois tu as réussi une seule chose, laquelle te ferait dire que c'était une bonne décision ?",
         note: "Fixe l'objectif prioritaire du suivi et le critère qu'on vérifiera au bilan. Rester sur un objectif de comportement ou de performance, pas un chiffre de poids imposé.",
       },
       {

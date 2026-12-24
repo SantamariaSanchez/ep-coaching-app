@@ -31,7 +31,7 @@ export const POST_TEMPLATES: PostTemplate[] = [
   {
     id: "liste",
     label: "3 choses",
-    hint: "Trois actions concrètes sur un seul sujet.",
+    hint: "3 actions concrètes sur un seul sujet.",
     platforms: ["linkedin"],
     skeleton: "[Le problème en une phrase]\n\n[Action 1, une ligne]\n\n[Action 2, une ligne]\n\n[Action 3, une ligne]\n\n[La plus importante des trois, et pourquoi]",
   },

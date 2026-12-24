@@ -266,7 +266,7 @@ const PHASE_TIPS: Record<Phase, string[]> = {
   surplus: [
     "Astuce : ajoute une portion de fruit ou un filet d'huile en plus si tu as encore faim après ce repas.",
     "Astuce : en surplus, ne néglige pas les légumes, ils facilitent la digestion des plus grosses portions.",
-    "Astuce : si tu peines à finir ce repas, fractionne-le en deux prises rapprochées.",
+    "Astuce : si tu peines à finir ce repas, fractionne-le en 2 prises rapprochées.",
     "Astuce : privilégie des glucides denses (riz, pâtes, pain) pour atteindre tes calories sans trop de volume.",
   ],
 };

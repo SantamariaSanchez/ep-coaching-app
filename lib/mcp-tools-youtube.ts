@@ -55,7 +55,7 @@ export const YOUTUBE_TOOLS: ToolDef[] = [
   {
     name: "miniatures_youtube",
     roles: ["coach"],
-    description: "Idées de miniature YouTube pour un titre : 3 concepts (visage et objet, deux côtés, objet seul) avec composition, émotion, contraste, texte optionnel de 2 à 4 mots, plus le protocole de test A/B et les règles.",
+    description: "Idées de miniature YouTube pour un titre : 3 concepts (visage et objet, 2 côtés, objet seul) avec composition, émotion, contraste, texte optionnel de 2 à 4 mots, plus le protocole de test A/B et les règles.",
     inputSchema: { type: "object", properties: { titre: { type: "string" }, sujet: { type: "string" } }, required: ["titre"] },
   },
   {

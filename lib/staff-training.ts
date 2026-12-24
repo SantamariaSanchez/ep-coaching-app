@@ -137,7 +137,7 @@ const ROLE_LESSONS: Record<string, Lesson[]> = {
       points: [
         "Script par cœur : lis-le à voix haute, masque un mot de plus à chaque lecture, jusqu'à le dire sans papier.",
         "Jeu de rôle : l'un joue la prospecte, l'autre répond avec le script. Cadrer, montrer, copier, pratiquer, récapituler.",
-        "Deux points par jour avec ton responsable : le matin le programme et un conseil précis, le soir un retour sur ton travail et ce qu'il faut pratiquer.",
+        "2 points par jour avec ton responsable : le matin le programme et un conseil précis, le soir un retour sur ton travail et ce qu'il faut pratiquer.",
         "Écoute d'appels enregistrés, script sous les yeux : une partie à la fois, puis l'appel entier. Uniquement des appels enregistrés avec l'accord de la personne.",
       ],
       actions: ["Fais un jeu de rôle de la Découverte avec un collègue et note ce que tu as oublié du script."],
@@ -222,7 +222,7 @@ const ROLE_LESSONS: Record<string, Lesson[]> = {
       minutes: 8,
       points: [
         "Chaque vidéo existe dans Livrables avant d'être tournée, avec sa deadline.",
-        "Avant de filmer, écris 10 accroches qui disent d'abord ce que la personne croit, puis pourquoi c'est faux. Garde celle qui te fait réfléchir deux fois.",
+        "Avant de filmer, écris 10 accroches qui disent d'abord ce que la personne croit, puis pourquoi c'est faux. Garde celle qui te fait réfléchir 2 fois.",
         "Envoyée pour validation : En relecture. Validée et exportée : Livré, avec le lien du fichier.",
         "Le calendrier éditorial montre toute ta semaine d'un coup d'oeil.",
       ],
@@ -328,7 +328,7 @@ const ROLE_LESSONS: Record<string, Lesson[]> = {
       title: "Acquisition et conversion",
       minutes: 12,
       points: [
-        "Contenu d'acquisition : faire découvrir la marque. Contenu de conversion : faire passer à l'action. Les deux ne se jugent pas sur les mêmes chiffres.",
+        "Contenu d'acquisition : faire découvrir la marque. Contenu de conversion : faire passer à l'action. Les 2 ne se jugent pas sur les mêmes chiffres.",
         "Chaque semaine, un seul canal à corriger en priorité.",
         "Le calendrier éditorial de toute l'équipe est validé le lundi.",
       ],
@@ -435,7 +435,7 @@ const ROLE_LESSONS: Record<string, Lesson[]> = {
         "Chaque candidature se lit en entier, CV compris, et reçoit une réponse sous 48h.",
         "Un entretien structuré : les mêmes questions pour tous, notées sur les mêmes critères.",
         "Recrute comme tu vends : l'annonce est ta page de vente, l'entretien ton appel, l'intégration ton suivi, et garder la personne compte autant que garder une cliente. Jamais d'annonce générique.",
-        "Recrute le caractère, forme à la technique : patience, douceur et zéro jugement avec une débutante ne s'apprennent pas sur un CV.",
+        "Recrute le caractère, forme à la technique : patience, douceur et 0 jugement avec une débutante ne s'apprennent pas sur un CV.",
         "Une place vide vaut mieux qu'une mauvaise recrue : si aucun candidat ne coche les critères non négociables, on ne recrute pas et on relance l'annonce.",
       ],
       actions: ["Lis les candidatures en attente et réponds à chacune."],

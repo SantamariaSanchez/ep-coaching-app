@@ -9,7 +9,7 @@ const INCLUDES = [
   { icon: Dumbbell, text: "Programme d'entraînement sur mesure, ajusté séance après séance" },
   { icon: Apple, text: "Plan nutritionnel personnalisé, recalculé automatiquement à chaque ajustement" },
   { icon: ClipboardCheck, text: "Bilan hebdomadaire avec un vrai retour de ton coach, pas juste un chiffre" },
-  { icon: MessageSquareText, text: "Messagerie directe pour toutes tes questions entre deux bilans" },
+  { icon: MessageSquareText, text: "Messagerie directe pour toutes tes questions entre 2 bilans" },
 ];
 
 // Item 25 : qui est ton coach, comment le joindre, ce qui est inclus dans
