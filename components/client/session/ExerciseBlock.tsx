@@ -23,6 +23,8 @@ import {
   Trash2,
   ExternalLink,
   HeartPulse,
+  Minus,
+  Gauge,
 } from "lucide-react";
 import { PAIN_NOTE, PAIN_RED_FLAGS, PAIN_GUIDANCE } from "@/lib/session-pain";
 import Stepper from "./Stepper";
@@ -294,13 +296,14 @@ function SetEditor({
   totalSets,
   prefill,
   range,
+  targetShown,
+  onHistory,
   prevSet,
   isPRCandidate,
   video,
   hasCoach,
   onChange,
   onValidate,
-  onRemove,
   onFilm,
   onRetryVideo,
   onSendVideo,
@@ -312,13 +315,16 @@ function SetEditor({
   totalSets: number;
   prefill: { w: string; r: string };
   range: RepRange | null;
+  /** Les séries n'ont pas toutes la même fourchette : celle-ci s'écrit. Sinon elle est déjà dans le titre. */
+  targetShown: boolean;
+  /** Ouvre toutes les séries de la dernière fois. */
+  onHistory: () => void;
   prevSet: PrevWeight | null;
   isPRCandidate: (weight: number | null) => boolean;
   video: VideoState | undefined;
   hasCoach: boolean;
   onChange: (patch: Partial<SetState>) => void;
   onValidate: (values: Partial<SetState>) => void;
-  onRemove: (() => void) | null;
   onFilm: (file: File) => void;
   onRetryVideo: () => void;
   onSendVideo: () => void;
@@ -405,56 +411,34 @@ function SetEditor({
 
   // Disques par côté : UNIQUEMENT sur un exercice chargé par disques (barre,
   // Smith, presse, hack, machine à disques). Retour d'Emmanuel 16/12 : « il
-  // y a pas tous les exos où il y a des disques par côté ». Ouvert d'office,
-  // repliable ; le choix est retenu par exercice sur le téléphone.
+  // y a pas tous les exos où il y a des disques par côté ». Fermé
+  // d'office (24/12 : l'écran de séance montre d'abord la charge et les reps) ;
+  // ouvert une fois, il l'est sur tous les exercices à disques.
   const plateLoaded = isPlateLoaded(ex.exercise.name);
   const plateKey = `ep-pps:${ex.exercise.name.toLowerCase()}`;
   const [showPlates, setShowPlates] = useState<boolean>(() => {
     try {
-      const v = localStorage.getItem(plateKey);
-      if (v === "1" || v === "0") return v === "1";
+      return (localStorage.getItem(plateKey) ?? localStorage.getItem("ep-pps")) === "1";
     } catch { /* stockage bloqué : on garde le défaut */ }
-    return true;
+    return false;
   });
   const togglePlates = (on: boolean) => {
     setShowPlates(on);
-    try { localStorage.setItem(plateKey, on ? "1" : "0"); } catch { /* idem */ }
+    try { localStorage.setItem(plateKey, on ? "1" : "0"); localStorage.setItem("ep-pps", on ? "1" : "0"); } catch { /* idem */ }
   };
   const platesAllowed = plateLoaded && showCharge && loadMode !== "lest";
 
   return (
-    <div className="rounded-xl border border-(--ep-accent)/45 bg-(--ep-s1) p-2.5 space-y-2.5">
-      <div className="flex items-center gap-2 min-h-6">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-(--ep-accent)">
-          {form.mainLabel ? t(form.mainLabel) : `${t("Série")} ${setIdx + 1}/${totalSets}`}
-        </span>
-        <span className="text-[11px] text-(--ep-muted) truncate">
-          {form.amrap ? t("AMRAP : max de reps propres") : range ? `${t("cible")} ${targetText(range, unit, false, null)}${schemeSuffix(parseSetScheme(ex.exercise.reps))}` : ex.exercise.reps ? `${t("cible")} ${ex.exercise.reps} ${unit}` : ""}
-          {unilateral && unitKey !== "m" ? ` ${t("/ côté")}` : ""}
-          {ex.exercise.intensity ? ` · ${ex.exercise.intensity}` : ex.exercise.rir != null ? ` · RIR ${ex.exercise.rir}` : ""}
-        </span>
-        {showPR && (
-          <span className="ml-auto shrink-0 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-(--ep-gold)/20 text-(--ep-gold) border border-(--ep-gold)/35">
-            <Glyph value="🏆" /> {t("PR")}
-          </span>
-        )}
-        {onRemove && !showPR && (
-          <button
-            type="button"
-            onClick={onRemove}
-            className="ml-auto -my-2 -mr-1.5 h-11 w-11 flex items-center justify-center text-(--ep-muted)"
-            aria-label={t("Retirer cette série")}
-          >
-            <X size={15} />
-          </button>
-        )}
+    <div className="ep-ex-now">
+      <div className="ep-ex-now-head">
+        <strong>{form.mainLabel ? t(form.mainLabel) : `${t("Série")} ${setIdx + 1}`}</strong>
+        <span>{[
+          form.amrap ? t("AMRAP : max de reps propres") : targetShown ? (range ? `${targetText(range, unit, false, null)}${schemeSuffix(parseSetScheme(ex.exercise.reps))}` : null) : null,
+          unilateral && unitKey !== "m" ? t("par côté") : null,
+          ex.exercise.intensity ?? (ex.exercise.rir != null ? `RIR ${ex.exercise.rir}` : null),
+        ].filter(Boolean).join(" · ")}</span>
+        {showPR ? <em><Glyph value="🏆" /> {t("PR")}</em> : lastLine && <button type="button" onClick={onHistory}>{t("Avant")} {lastLine}</button>}
       </div>
-
-      {lastLine && (
-        <p className="text-[11px] text-(--ep-muted) -mt-1.5 truncate">
-          {t("Dernière fois :")} <span className="font-semibold text-(--ep-ink)/70">{lastLine}</span>
-        </p>
-      )}
 
       {(skill || (bodyweight && !mainLift) || set.mode) && (
         <div className="flex gap-1.5" role="group" aria-label={t("Type de charge")}>
@@ -568,21 +552,6 @@ function SetEditor({
           onClose={() => togglePlates(false)}
         />
       )}
-      {platesAllowed && !showPlates && plateLoaded && (
-        <button
-          type="button"
-          onClick={() => togglePlates(true)}
-          className="min-h-11 -my-2 px-1 inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-muted)"
-        >
-          <span className="inline-flex gap-[2px]" aria-hidden>
-            <span className="block h-3.5 w-1.5 rounded-[1px]" style={{ background: "#1D4ED8" }} />
-            <span className="block h-2.5 w-1.5 rounded-[1px]" style={{ background: "#15803D" }} />
-          </span>
-          {t("Disques par côté")}
-        </button>
-      )}
-
-
       {(unitKey === "sec" || ex.exercise.technique === "isometric") && (
         <HoldTimer onDone={(s) => onChange({ repsActual: String(s) })} />
       )}
@@ -712,19 +681,21 @@ function SetEditor({
         </div>
       )}
 
-      {!showEffort && (
-        <button
-          type="button"
-          onClick={() => setEffortOpened(true)}
-          className="min-h-11 -my-2 px-1 inline-flex items-center text-[11px] font-semibold text-(--ep-muted)"
-        >
-          {t("+ Ajouter le RIR")}
-        </button>
+      {(!showEffort || (platesAllowed && !showPlates)) && (
+        <div className="ep-ex-extra">
+          {!showEffort && <button type="button" onClick={() => setEffortOpened(true)}><Gauge size={15} aria-hidden />{t("Combien il t'en restait ?")}</button>}
+          {platesAllowed && !showPlates && (
+            <button type="button" onClick={() => togglePlates(true)}>
+              <span aria-hidden><i style={{ height: 14, background: "#1D4ED8" }} /><i style={{ height: 10, background: "#15803D" }} /></span>
+              {t("Disques")}
+            </button>
+          )}
+        </div>
       )}
       {showEffort && (
       <div>
         <div className="flex items-baseline justify-between mb-1">
-          <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{showRpe ? t("RPE réel") : t("RIR réel")}</span>
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{showRpe ? t("RPE réel") : t("Combien il t'en restait ?")}</span>
           <button
             type="button"
             onClick={() => setShowScore((v) => !v)}
@@ -992,9 +963,8 @@ export default function ExerciseBlock({
   return (
     <div
       ref={rootRef}
-      className={`scroll-mt-20 rounded-2xl border transition-colors ${
-        focused ? "border-(--ep-accent)/50 bg-(--ep-s3)" : "border-(--ep-line)/20 bg-(--ep-s1)"
-      }`}
+      className="ep-ex"
+      data-open={focused || undefined}
     >
       {/* Ligne serrée : tout ce qu'il faut savoir sans déplier. */}
       <button
@@ -1019,7 +989,7 @@ export default function ExerciseBlock({
           <span className="flex items-center gap-1.5 text-[11px] text-(--ep-muted) leading-4 mt-0.5 min-w-0">
             <span className="line-clamp-2">
               {prescription}
-              {lastText ? ` · ${t("Dern.")}\u00a0${lastText}` : ""}
+              {lastText && !focused ? ` · ${lastText}` : ""}
             </span>
           </span>
           {(deferred || (technique && !focused) || exercise.replaces) && (
@@ -1057,7 +1027,6 @@ export default function ExerciseBlock({
             {technique && chip("technique", t(technique), true)}
             {exercise.tempo && chip("tempo", `${t("Tempo")} ${exercise.tempo}`, true)}
             {programNotes && chip("consigne", t("Consigne"))}
-            {prevSets.length > 0 && chip("history", t("Dernière fois"))}
             {chip("tips", t("Conseils"))}
             {chip("note", ex.clientNotes ? t("Ma note ✓") : t("Ma note"))}
           </div>
@@ -1175,7 +1144,7 @@ export default function ExerciseBlock({
           )}
 
           {/* Séries */}
-          <div className="space-y-1.5">
+          <div className="ep-ex-sets">
             {ex.sets.map((s, idx) => {
               const range = rangeForSet(ranges, idx);
               const form = techniqueForm(exercise.technique, idx, total, exercise.reps);
@@ -1189,6 +1158,8 @@ export default function ExerciseBlock({
                     totalSets={total}
                     prefill={prefillFor(ex, idx, prevSets, prevWeight)}
                     range={range}
+                    targetShown={rangesDiffer}
+                    onHistory={() => togglePanel("history")}
                     prevSet={prevSets[idx] ?? null}
                     isPRCandidate={(w) => {
                       const th = getPrThreshold(s.localId);
@@ -1201,7 +1172,6 @@ export default function ExerciseBlock({
                       setSelected(null);
                       onValidateSet(idx, values);
                     }}
-                    onRemove={total > 1 ? () => onRemoveSet(idx) : null}
                     onFilm={(file) => onFilm(idx, file)}
                     onRetryVideo={() => onRetryVideo(idx)}
                     onSendVideo={() => onSendVideo(idx)}
@@ -1214,7 +1184,7 @@ export default function ExerciseBlock({
                 return (
                   <div
                     key={s.localId}
-                    className="flex items-center gap-1 rounded-xl bg-(--ep-okbg) border border-(--ep-ok)/20 pl-1"
+                    className="ep-ex-line" data-done=""
                   >
                     <button
                       type="button"
@@ -1264,7 +1234,7 @@ export default function ExerciseBlock({
                 );
               }
               return (
-                <div key={s.localId} className="flex items-center gap-1 rounded-xl border border-(--ep-line)/15 pl-1">
+                <div key={s.localId} className="ep-ex-line">
                   <button
                     type="button"
                     onClick={() => setSelected(s.localId)}
@@ -1307,11 +1277,7 @@ export default function ExerciseBlock({
                 type="button"
                 onClick={a.onClick}
                 aria-expanded={a.key === "more" ? panel === "more" : undefined}
-                className={`min-h-12 rounded-xl border flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold uppercase tracking-wide ${
-                  a.key === "more" && panel === "more"
-                    ? "border-(--ep-accent)/40 text-(--ep-accent) bg-(--ep-accent)/10"
-                    : "border-(--ep-line)/25 text-(--ep-ink)/65 bg-(--ep-s2)"
-                }`}
+                className="ep-ex-act"
               >
                 {a.icon}
                 {a.label}
@@ -1319,42 +1285,12 @@ export default function ExerciseBlock({
             ))}
           </div>
           {panel === "more" && (
-            <div className="grid grid-cols-3 gap-1.5">
-              <button
-                type="button"
-                disabled={!canMoveUp}
-                onClick={() => onMove(-1)}
-                className="min-h-11 rounded-xl border border-(--ep-line)/25 bg-(--ep-s2) text-[11px] font-semibold uppercase text-(--ep-ink)/65 flex items-center justify-center gap-1 disabled:opacity-30"
-              >
-                <ChevronUp size={14} />
-                {t("Monter")}
-              </button>
-              <button
-                type="button"
-                disabled={!canMoveDown}
-                onClick={() => onMove(1)}
-                className="min-h-11 rounded-xl border border-(--ep-line)/25 bg-(--ep-s2) text-[11px] font-semibold uppercase text-(--ep-ink)/65 flex items-center justify-center gap-1 disabled:opacity-30"
-              >
-                <ChevronDown size={14} />
-                {t("Descendre")}
-              </button>
-              <button
-                type="button"
-                onClick={onRemove}
-                className="min-h-11 rounded-xl border border-(--ep-bad)/35 bg-(--ep-bad)/10 text-[11px] font-semibold uppercase text-(--ep-bad) flex items-center justify-center gap-1"
-              >
-                <Trash2 size={13} />
-                {t("Retirer")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setPainOpen((v) => !v)}
-                aria-expanded={painOpen}
-                className="col-span-3 min-h-11 rounded-xl border border-(--ep-warn)/40 bg-(--ep-warn)/10 text-[11px] font-semibold uppercase text-(--ep-warn) flex items-center justify-center gap-1.5"
-              >
-                <HeartPulse size={14} />
-                {t("J'ai mal")}
-              </button>
+            <div className="ep-ex-more">
+              {canMoveUp && <button type="button" onClick={() => onMove(-1)}><ChevronUp size={18} aria-hidden />{t("Le faire plus tôt")}</button>}
+              {canMoveDown && <button type="button" onClick={() => onMove(1)}><ChevronDown size={18} aria-hidden />{t("Le faire plus tard")}</button>}
+              {total > 1 && activeIdx !== -1 && <button type="button" onClick={() => onRemoveSet(activeIdx)}><Minus size={18} aria-hidden />{t("Enlever une série")}</button>}
+              <button type="button" onClick={() => setPainOpen((v) => !v)} aria-expanded={painOpen} data-warn=""><HeartPulse size={18} aria-hidden />{t("J'ai mal")}</button>
+              <button type="button" onClick={onRemove} data-danger=""><Trash2 size={18} aria-hidden />{t("Enlever l'exercice")}</button>
             </div>
           )}
           {/* Douleur pendant l'exercice (C63) : réponse sûre, jamais de

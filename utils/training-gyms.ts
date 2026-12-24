@@ -1,5 +1,7 @@
 import { createAdminClient } from "@/lib/supabase-admin";
-import { sanitizeEquipment, type GymKind } from "@/lib/gym-equipment";
+import { sanitizeEquipment, type GymKind, type GymLike } from "@/lib/gym-equipment";
+import { placeFrom } from "@/lib/exercise-view";
+import { getClientIntake } from "@/utils/client-intake";
 
 // Salles d'entraînement d'un client (migration 20261029_training_gyms). Tout
 // dégrade proprement tant que la migration n'est pas passée : liste vide.
@@ -59,4 +61,15 @@ export async function getTrainingGyms(ownerId: string): Promise<TrainingGym[]> {
   } catch {
     return [];
   }
+}
+
+/** Où elle s'entraîne : ses salles réunies, sinon ce qu'elle a répondu à l'inscription. null : une salle, sans précision. */
+export async function getTrainingPlace(userId: string): Promise<GymLike | null> {
+  const gyms = await getTrainingGyms(userId);
+  if (gyms.length > 0) {
+    // Une seule salle sans matériel coché : rien à filtrer.
+    if (gyms.some((g) => g.equipment.length === 0 && g.kind !== "poids_du_corps")) return null;
+    return { kind: gyms.length === 1 ? gyms[0].kind : "custom", equipment: [...new Set(gyms.flatMap((g) => g.equipment))] };
+  }
+  return placeFrom((await getClientIntake(userId))?.training_access);
 }

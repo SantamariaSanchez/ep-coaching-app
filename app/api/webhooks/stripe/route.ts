@@ -54,6 +54,9 @@ export async function POST(request: Request) {
   const admin = createAdminClient();
 
   switch (event.type) {
+    // Prélèvement : Stripe confirme la commande d'abord (« unpaid »), l'argent
+    // quelques jours après avec async_payment_succeeded. Même traitement.
+    case "checkout.session.async_payment_succeeded":
     case "checkout.session.completed": {
       const session = event.data.object as Stripe.Checkout.Session;
 
@@ -62,7 +65,8 @@ export async function POST(request: Request) {
       // jours. Vaut AUSSI pour un paiement fait via un lien envoyé à la main
       // par un closer, sans compte dans l'appli (pas de client_reference_id) :
       // avant, ce cas s'arrêtait juste en dessous sans rien enregistrer.
-      if (session.payment_status === "paid" || session.payment_status === "no_payment_required") {
+      const paid = session.payment_status === "paid" || session.payment_status === "no_payment_required";
+      if (paid) {
         await recordPayment({
           externalId: session.id,
           email: session.customer_details?.email ?? session.customer_email ?? null,
@@ -89,6 +93,19 @@ export async function POST(request: Request) {
         .select("role, full_name, email, coach_id")
         .eq("id", userId)
         .single();
+
+      // Pas encore payé : on relie le compte Stripe au profil, sans ouvrir
+      // l'accès. La confirmation du paiement repasse ici, ou par
+      // customer.subscription.updated.
+      if (!paid) {
+        await admin
+          .from("profiles")
+          .update(profile?.role === "coach"
+            ? { platform_stripe_customer_id: stripeCustomerId, platform_stripe_subscription_id: stripeSubscriptionId }
+            : { stripe_customer_id: stripeCustomerId, stripe_subscription_id: stripeSubscriptionId })
+          .eq("id", userId);
+        break;
+      }
 
       if (profile?.role === "coach") {
         // Formule payée (Standard 20 € ou Premium 200 €), lue sur le Price :

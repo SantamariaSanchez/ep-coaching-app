@@ -3,7 +3,8 @@ import { requireAuth } from "@/lib/auth-guards";
 import { getExerciseLibrary } from "@/utils/exercise-library";
 import { enforceRateLimit, PRESETS } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { exerciseFeasible } from "@/lib/gym-equipment";
+import { shownExercises } from "@/lib/exercise-view";
+import { getTrainingPlace } from "@/utils/training-gyms";
 import { equipmentForSwapPlace, parseSwapPlace, swapPlaceGymId } from "@/lib/swap-place";
 
 // « Machine prise » en séance : quelques remplaçants du même groupe
@@ -58,10 +59,11 @@ export async function GET(req: Request) {
   const placeGymId = swapPlaceGymId(place);
   const placeGym = placeGymId ? gyms.find((g) => g.id === placeGymId) ?? null : null;
   // Une salle qui n'appartient pas à la personne ne filtre rien (et n'apprend rien).
-  const placeEquipment = placeGymId && !placeGym ? null : equipmentForSwapPlace(place, placeGym);
-
-  const library = await getExerciseLibrary();
-  const current = library.find((e) => norm(e.name) === norm(name)) ?? null;
+  const chosen = placeGymId && !placeGym ? null : equipmentForSwapPlace(place, placeGym);
+  const [all, usual] = await Promise.all([getExerciseLibrary(), place === "habituelle" ? getTrainingPlace(guard.userId) : null]);
+  // En salle, jamais de « Pompes » quand la presse à pectoraux est prise.
+  const library = shownExercises(all, place === "habituelle" ? usual : chosen && { kind: chosen.length ? "custom" : "poids_du_corps", equipment: chosen });
+  const current = all.find((e) => norm(e.name) === norm(name)) ?? null;
   muscle = muscle || current?.muscle_group || null;
   subgroup = subgroup || current?.muscle_subgroup || null;
   const currentEquipment = norm(current?.equipment);
@@ -71,7 +73,6 @@ export async function GET(req: Request) {
 
   const scored = library
     .filter((e) => norm(e.muscle_group) === norm(muscle) && norm(e.name) !== norm(name) && !exclude.has(norm(e.name)))
-    .filter((e) => exerciseFeasible(e, placeEquipment))
     .map((e) => {
       let score = 0;
       if (subgroup && norm(e.muscle_subgroup) === norm(subgroup)) score += 4;

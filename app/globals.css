@@ -1896,10 +1896,10 @@ h2.ep-hero-title { margin-bottom: 0; color: inherit; }
 .ep-exo-label { display: flex; align-items: center; gap: 6px; padding: 14px 18px 0; font-size: 14px; font-weight: 540; color: var(--ep-accent); }
 
 .ep-scroller { display: flex; gap: 10px; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; scroll-snap-type: x proximity; }
-.ep-record { flex: 0 0 144px; scroll-snap-align: start; border-radius: 22px; background: var(--ep-s1); padding: 18px 16px 16px; display: flex; flex-direction: column; }
-.ep-record strong { font-size: 32px; font-weight: 560; letter-spacing: -0.045em; line-height: 1; color: var(--ep-strong); font-variant-numeric: tabular-nums; }
+.ep-record { flex: 0 0 132px; scroll-snap-align: start; border-radius: 20px; background: var(--ep-s1); padding: 14px 14px 12px; display: flex; flex-direction: column; }
+.ep-record strong { font-size: 25px; font-weight: 560; letter-spacing: -0.045em; line-height: 1; color: var(--ep-strong); font-variant-numeric: tabular-nums; }
 .ep-record strong small { font-size: 15px; letter-spacing: 0; font-weight: 500; color: var(--ep-muted); }
-.ep-record span { margin-top: 14px; font-size: 14.5px; font-weight: 500; line-height: 1.3; color: var(--ep-ink); }
+.ep-record span { margin-top: 8px; font-size: 14.5px; font-weight: 500; line-height: 1.3; color: var(--ep-ink); }
 .ep-record > small { margin-top: 2px; font-size: 13px; color: var(--ep-muted); }
 
 .ep-big { display: flex; flex-direction: column; gap: 6px; }
@@ -3060,6 +3060,30 @@ button.ep-who-face:active { scale: 0.96; }
 input.ep-title-input.ep-title-input { margin-top: 20px; font-size: 25px !important; font-weight: 560; line-height: 1.2; letter-spacing: -0.035em; }
 .ep-sub-input { margin-top: 4px; font-size: 16px; color: var(--ep-muted); }
 .ep-title-input:focus-visible, .ep-sub-input:focus-visible { box-shadow: 0 2px 0 var(--ep-accent); }
+
+/* Séance en cours (24/12/2026) : une seule boîte par exercice, le reste à plat. */
+.ep-ex { scroll-margin-top: 80px; border-radius: 24px; background: var(--ep-s1); }
+.ep-ex-now { padding: 4px 6px 8px; display: flex; flex-direction: column; gap: 10px; }
+.ep-ex-now-head { display: flex; align-items: center; gap: 8px; min-height: 34px; font-size: 14px; color: var(--ep-muted); }
+.ep-ex-now-head > strong { flex-shrink: 0; font-size: 17px; font-weight: 540; letter-spacing: -0.02em; color: var(--ep-strong); }
+.ep-ex-now-head > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ep-ex-now-head > button { flex-shrink: 0; min-height: 44px; margin: -6px 0; padding: 0; border: 0; background: none; color: var(--ep-ink); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ep-ex-now-head > em { flex-shrink: 0; font-style: normal; font-weight: 540; color: var(--ep-gold); }
+.ep-ex-extra { display: flex; justify-content: space-between; gap: 12px; margin: -4px 0; }
+.ep-ex-extra button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ep-muted); font: inherit; font-size: 14px; cursor: pointer; }
+.ep-ex-extra button > span { display: inline-flex; align-items: center; gap: 2px; }
+.ep-ex-extra i { display: block; width: 6px; border-radius: 1px; }
+.ep-ex-sets > * + * { border-top: 1px solid rgba(var(--ep-ink-rgb), 0.08); }
+.ep-ex-line { display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 0 0 0 6px; }
+.ep-ex-line + .ep-ex-now { padding-top: 10px; }
+.ep-ex-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 54px; border: 0; border-radius: 16px; background: none; color: var(--ep-muted); font: inherit; font-size: 13px; font-weight: 480; cursor: pointer; }
+.ep-ex-act[aria-expanded="true"] { background: var(--ep-field); color: var(--ep-strong); }
+.ep-ex-more { display: grid; border-top: 1px solid rgba(var(--ep-ink-rgb), 0.08); }
+.ep-ex-more button { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 6px; border: 0; background: none; color: var(--ep-strong); font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+.ep-ex-more button + button { border-top: 1px solid rgba(var(--ep-ink-rgb), 0.08); }
+.ep-ex-more button[data-warn] { color: var(--ep-warn); }
+.ep-ex-more button[data-danger] { color: var(--ep-bad); }
+@media (hover: hover) { .ep-ex-act:hover { background: var(--ep-field); } }
 
 /* Échauffement (24/12/2026) : un cercle, 3 lignes à cocher, un bouton. */
 .ep-warm { display: flex; flex-direction: column; min-height: 100svh; max-width: 560px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 0 0; }

@@ -2,8 +2,8 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useMemo, useState } from "react";
-import { Clock3, Loader2, MapPin, Repeat, Search, ChevronRight } from "lucide-react";
-import Sheet from "@/components/nutrition/Sheet";
+import { Clock3, Loader2, Repeat, Search } from "lucide-react";
+import Sheet from "@/components/ui/Sheet";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import { FIXED_SWAP_PLACES, SWAP_PLACE_STORAGE_KEY, parseSwapPlace, type SwapPlace } from "@/lib/swap-place";
 
@@ -118,11 +118,10 @@ export default function SwapSheet({
 
   const places: { key: SwapPlace; label: string }[] = [
     FIXED_SWAP_PLACES[0],
-    ...gyms.map((g) => ({ key: `gym:${g.id}` as SwapPlace, label: g.name })),
+    // Une seule salle : c'est « Ma salle », inutile de l'écrire 2 fois.
+    ...(gyms.length > 1 ? gyms : []).map((g) => ({ key: `gym:${g.id}` as SwapPlace, label: g.name })),
     ...FIXED_SWAP_PLACES.slice(1),
   ];
-  const placeHint = FIXED_SWAP_PLACES.find((p) => p.key === place)?.hint;
-
   const filtered = useMemo(() => {
     const q = query.trim();
     if (!q) return alternatives;
@@ -134,129 +133,33 @@ export default function SwapSheet({
 
   return (
     <Sheet
-      title={mode === "busy" ? t("Machine prise") : t("Changer d'exercice")}
-      subtitle={exerciseName}
+      label={t(mode === "busy" ? "Machine prise" : "Changer d'exercice")}
       onClose={onClose}
+      top={<>
+        <label className="ep-pick-search"><Search size={19} aria-hidden /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`${t("Remplacer")} ${t(exerciseName)}`} aria-label={t("Chercher un exercice")} autoComplete="off" /></label>
+        <div className="ep-chips" role="group" aria-label={t("Où tu t'entraînes aujourd'hui")}>
+          {places.map((p) => <button key={p.key} type="button" aria-pressed={p.key === place} className="ep-chip" onClick={() => choosePlace(p.key)}>{t(p.label)}</button>)}
+        </div>
+      </>}
     >
-      <div className="space-y-4">
-        {mode === "busy" && canDefer && (
-          <button
-            type="button"
-            onClick={onDefer}
-            className="w-full min-h-14 flex items-center gap-3 rounded-xl border border-(--ep-yellow)/40 bg-(--ep-yellow)/10 px-3.5 py-2.5 text-left"
-          >
-            <Clock3 size={18} className="text-(--ep-yellow) shrink-0" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-(--ep-strong)">{t("Passer, j'y reviens plus tard")}</span>
-              <span className="block text-[11px] text-(--ep-muted) leading-snug">
-                {t("L'exercice passe après le suivant, rien n'est perdu.")}
-              </span>
-            </span>
-            <ChevronRight size={16} className="text-(--ep-muted) shrink-0" />
-          </button>
-        )}
-
-        <div>
-          <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5">
-            <MapPin size={11} className="shrink-0" />
-            {t("Où tu t'entraînes aujourd'hui")}
-          </p>
-          <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("Où tu t'entraînes aujourd'hui")}>
-            {places.map((p) => {
-              const active = p.key === place;
-              return (
-                <button
-                  key={p.key}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => choosePlace(p.key)}
-                  className={`min-h-9 rounded-full border px-3 text-xs font-semibold ${
-                    active
-                      ? "border-(--ep-accent) bg-(--ep-accent)/15 text-(--ep-strong)"
-                      : "border-(--ep-line)/30 bg-(--ep-s2) text-(--ep-ink)/70"
-                  }`}
-                >
-                  {t(p.label)}
-                </button>
-              );
-            })}
-          </div>
-          {place !== "habituelle" && (
-            <p className="text-[11px] text-(--ep-muted) mt-1.5 leading-snug">
-              {placeHint ? `${t(placeHint)}. ` : ""}
-              {t("Seuls les exercices faisables ici sont proposés. Ton programme ne change pas.")}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
-            {mode === "busy" ? t("Ou remplace-le par") : t("Remplace-le par")}
-            {muscleGroup ? ` · ${muscleGroup}` : ""}
-          </p>
-          {doneSets > 0 && (
-            <p className="text-[11px] text-(--ep-muted) mb-2 leading-snug">
-              {t("Tes séries déjà faites restent, le remplaçant prend les séries restantes.")}
-            </p>
-          )}
-          <label className="flex items-center gap-2 rounded-xl border border-(--ep-line)/30 bg-(--ep-s2) px-3 min-h-11 mb-2">
-            <Search size={14} className="text-(--ep-muted) shrink-0" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("Chercher ou taper un exercice")}
-              aria-label={t("Chercher ou taper un exercice")}
-              className="flex-1 min-w-0 bg-transparent py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none"
-            />
-          </label>
-
-          {typedIsNew && (
-            <button
-              type="button"
-              onClick={() => onPick({ name: typed, muscleGroup, muscleSubgroup })}
-              className="w-full min-h-12 flex items-center gap-2 rounded-xl border border-dashed border-(--ep-accent)/40 px-3 py-2 mb-2 text-left"
-            >
-              <Repeat size={15} className="text-(--ep-accent) shrink-0" />
-              <span className="text-sm font-semibold text-(--ep-strong) truncate">
-                {t("Utiliser")} « {typed} »
-              </span>
-            </button>
-          )}
-
-          {loading ? (
-            <div className="flex items-center justify-center py-8 text-(--ep-muted)">
-              <Loader2 size={18} className="animate-spin" />
-            </div>
-          ) : failed ? (
-            <p className="text-xs text-(--ep-muted) py-4 text-center">
-              {t("Liste indisponible, tape le nom de l'exercice ci-dessus.")}
-            </p>
-          ) : filtered.length === 0 ? (
-            <p className="text-xs text-(--ep-muted) py-4 text-center">{t("Aucun exercice trouvé.")}</p>
-          ) : (
-            <ul className="divide-y divide-(--ep-line)/15 rounded-xl border border-(--ep-line)/20 overflow-hidden">
-              {filtered.map((a) => (
-                <li key={a.name}>
-                  <button
-                    type="button"
-                    onClick={() => onPick({ name: a.name, muscleGroup: a.muscle_group, muscleSubgroup: a.muscle_subgroup })}
-                    className="w-full min-h-13 flex items-center gap-3 px-3 py-2 text-left bg-(--ep-s1) active:bg-(--ep-s2)"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-(--ep-strong) truncate">{a.name}</span>
-                      <span className="block text-[11px] text-(--ep-muted) truncate">
-                        {[a.equipment, a.muscle_subgroup].filter(Boolean).join(" · ") || a.muscle_group}
-                      </span>
-                    </span>
-                    <ChevronRight size={15} className="text-(--ep-muted) shrink-0" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
+      {mode === "busy" && canDefer && !query && (
+        <button type="button" className="ep-said" style={{ display: "flex", alignItems: "center", gap: 14, width: "100%", margin: "6px 0 10px", border: 0, textAlign: "left", font: "inherit", fontSize: 16, cursor: "pointer" }} onClick={onDefer}>
+          <Clock3 size={21} aria-hidden /><span>{t("Je le fais plus tard")}</span>
+        </button>
+      )}
+      {loading ? (
+        <p style={{ display: "grid", placeItems: "center", minHeight: 140 }}><Loader2 size={24} className="animate-spin" aria-label={t("Chargement")} /></p>
+      ) : failed ? (
+        <p className="ep-group-empty">{t("La liste ne charge pas. Écris le nom de l'exercice.")}</p>
+      ) : (
+        <ul className="ep-pick-list">
+          {filtered.map((a) => (
+            <li key={a.name}><button type="button" onClick={() => onPick({ name: a.name, muscleGroup: a.muscle_group, muscleSubgroup: a.muscle_subgroup })}><span>{t(a.name)}</span><i><Repeat size={16} aria-hidden /></i></button></li>
+          ))}
+        </ul>
+      )}
+      {typedIsNew && <ul className="ep-pick-list"><li><button type="button" onClick={() => onPick({ name: typed, muscleGroup, muscleSubgroup })}><span>« {typed} »</span><i><Repeat size={16} aria-hidden /></i></button></li></ul>}
+      {doneSets > 0 && <p style={{ margin: "14px 0 0", fontSize: 14, color: "var(--ep-muted)" }}>{t("Tes séries déjà faites restent.")}</p>}
     </Sheet>
   );
 }

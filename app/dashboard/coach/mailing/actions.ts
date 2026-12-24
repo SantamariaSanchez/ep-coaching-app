@@ -201,7 +201,8 @@ export async function searchMailingContacts(query: string): Promise<MailingConta
   const { data: profile } = await admin.from("profiles").select("is_platform_owner").eq("id", guard.userId).maybeSingle();
   const isPlatformOwner = !!(profile as { is_platform_owner: boolean | null } | null)?.is_platform_owner;
 
-  const pattern = `%${escapeLikePattern(q)}%`;
+  // Virgules et parenthèses séparent les conditions d'un .or() : retirées.
+  const pattern = `%${escapeLikePattern(q.replace(/[,()*"]/g, " ").trim())}%`;
   let builder = admin
     .from("profiles")
     .select("id, full_name, email, role")

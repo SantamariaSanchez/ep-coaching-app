@@ -1,6 +1,7 @@
 import { runAfterResponse } from "@/lib/after-response";
 import { sendBrevoEmail } from "@/utils/brevo";
 import { escapeHtml } from "@/lib/sanitize";
+import { adminLine } from "@/lib/admin-line";
 import { notifyUsers } from "@/lib/notify";
 import { createAdminClient } from "@/lib/supabase-admin";
 
@@ -12,10 +13,8 @@ const ADMIN_EMAIL = "peccoux.manu@gmail.com";
 // paiements, suppressions de compte). Fire-and-forget, ne doit jamais
 // faire échouer l'action appelante.
 // Les lignes peuvent contenir un peu de mise en forme maîtrisée (<strong>),
-// mais jamais de valeur venant d'un utilisateur non échappée : les appelants
-// doivent passer les données brutes dans escapeHtml (voir lib/sanitize.ts).
-// Sans ça, un nom d'inscription contenant du HTML arrive tel quel dans la
-// boîte du fondateur et peut y glisser un faux lien.
+// et rien d'autre : adminLine (lib/admin-line.ts) neutralise toute autre balise,
+// donc un nom d'inscription contenant du HTML ne glisse jamais un faux lien.
 //
 // 2026-10-13 (retour direct : « que moi j'ai direct les infos quand il y a un
 // inscrit, quand il y a des coachs, quand il y a une candidature ») : en plus
@@ -39,15 +38,15 @@ async function sendAdminNotification(
       to: ADMIN_EMAIL,
       subject: `[EP Coaching] ${escapeHtml(subject)}`,
       htmlContent: `
-        <div style="font-family:sans-serif;background:#270101;color:#F5EDED;padding:32px;border-radius:12px;">
-          <h2 style="color:#E01E1E;margin-top:0;">${escapeHtml(subject)}</h2>
-          ${bodyLines.map((l) => `<p style="margin:4px 0;">${l}</p>`).join("")}
+        <div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#2A1620;padding:24px;line-height:1.5;">
+          <h2 style="font-size:20px;font-weight:600;margin:0 0 12px;">${escapeHtml(subject)}</h2>
+          ${bodyLines.map((l) => `<p style="margin:4px 0;">${adminLine(l)}</p>`).join("")}
         </div>
       `,
     }),
   ];
   if (opts?.push !== false) {
-    tasks.push(sendFounderPush({ title: subject, body: htmlToText(bodyLines.slice(0, 2).join(" · ")), url: opts?.url }));
+    tasks.push(sendFounderPush({ title: subject, body: htmlToText(bodyLines.slice(0, 2).map(adminLine).join(" · ")), url: opts?.url }));
   }
   await Promise.allSettled(tasks);
 }
