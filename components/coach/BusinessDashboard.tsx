@@ -116,7 +116,7 @@ export default function BusinessDashboard({
           icon={Wallet}
           label={t("Revenu du mois")}
           value={eur(revenueThisMonth)}
-          sub="Journal Revenus & dépenses"
+          sub="Journal Compta"
           onClick={() => onNavigate("dashboard")}
         />
         <KpiCard

@@ -119,15 +119,15 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "claude-notion",
-    title: "Relier Claude et Notion",
+    title: "Relier Claude",
     for: ["coach", "client", "staff"],
     steps: [
-      "Ouvre Plus, puis « Claude et Notion », et génère ton adresse de connecteur. Pas de clé d'API, pas de code.",
+      "Ouvre Plus, puis « Claude », et génère ton adresse de connecteur. Pas de clé d'API, pas de code.",
       "Sur claude.ai : Paramètres, Connecteurs, Ajouter un connecteur personnalisé, colle l'adresse. Ajoute aussi le connecteur Notion si tu l'utilises.",
       "Dans une conversation, active EP Coaching (et Notion), puis copie une des demandes toutes prêtes : noter ta journée, ajouter un repas en photo, analyser ta semaine, écrire tes scripts...",
     ],
     href: "claude",
-    cta: "Ouvrir Claude et Notion",
+    cta: "Ouvrir Claude",
   },
   {
     id: "bilan",

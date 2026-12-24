@@ -1,4 +1,4 @@
-// Vocabulaire du Studio créatif (2026-10-13, retour direct du fondateur :
+// Vocabulaire du Studio (2026-10-13, retour direct du fondateur :
 // « tout ce qui est dans TRANSCRIPTION, c'est ton vocabulaire ; il y a des
 // mots dans les scripts actuels qui ne sont pas dans le vocabulaire, mets-les
 // à jour »). Source unique : la page Notion « Dictionnaire EP Coaching : les

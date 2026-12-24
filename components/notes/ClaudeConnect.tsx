@@ -33,7 +33,7 @@ export default function ClaudeConnect({ tokens, defaultOpen = false }: { tokens:
       <button type="button" onClick={() => setOpen((v) => !v)} style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", background: "none", border: "none", cursor: "pointer", color: "var(--ep-ink)", textAlign: "left" }}>
         <Sparkles size={16} style={{ color: "var(--ep-accent)" }} />
         <span style={{ flex: 1 }}>
-          <span style={{ display: "block", fontSize: 13.5, fontWeight: 700 }}>{tr("Relier Claude et Notion")}</span>
+          <span style={{ display: "block", fontSize: 13.5, fontWeight: 700 }}>{tr("Relier Claude")}</span>
           <span style={{ display: "block", fontSize: 11.5, color: "var(--ep-muted)" }}>{tr("Range tes idées et tes pages Notion ici en parlant à Claude")}</span>
         </span>
         {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}

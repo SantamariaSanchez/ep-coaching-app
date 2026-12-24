@@ -1,4 +1,3 @@
-import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
 import { getUser, getProfile, isSubscribed } from "@/utils/auth";
 import { getCommunityRecipes } from "@/utils/community-recipes";
@@ -16,7 +15,6 @@ export default async function ClientRecettesPage({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
-  const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
 
@@ -34,9 +32,7 @@ export default async function ClientRecettesPage({
   ]);
 
   return (
-    <div className="px-4 sm:px-6 py-8 max-w-6xl mx-auto pb-24 md:pb-8 page-transition">
-      <h1 className="sr-only">{t("Recettes & idées repas")}</h1>
-
+    <div className="page-transition ep-page-medium" style={{ padding: "20px 16px 110px" }}>
       <RecipesClient
         communityRecipes={communityRecipes}
         foods={foods}

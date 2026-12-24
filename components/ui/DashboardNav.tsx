@@ -1,12 +1,12 @@
 "use client";
 
-import MyAvatar, { MeProvider } from "@/components/ui/MyAvatar";
+import { MeProvider } from "@/components/ui/MyAvatar";
 import Link from "next/link";
 import { hiddenSegments, isOn, type AppSetup, type Modules } from "@/lib/app-setup";
 import { cleanPositioning, isPositioningDone } from "@/lib/positioning";
 import AppSetupPrompt from "@/components/setup/AppSetupPrompt";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Home, Users, ClipboardCheck, LogOut, Dumbbell, Apple,
@@ -64,14 +64,14 @@ export type SidebarGroup = {
 // onglets max, chacun avec une logique claire, le reste dans « Plus ».
 const CLIENT_TABS: TabItem[] = [
   {
-    label: "Aujourd'hui",
+    label: "Accueil",
     icon: Home,
     href: "/dashboard/client",
     matchSegments: [],
     exactMatch: true,
   },
   {
-    label: "Training",
+    label: "Séances",
     icon: Dumbbell,
     href: "/dashboard/client/program",
     matchSegments: ["program", "logbook", "performances", "exercises", "gyms"],
@@ -99,7 +99,7 @@ const CLIENT_TABS: TabItem[] = [
 
 const COACH_TABS: TabItem[] = [
   {
-    label: "Aujourd'hui",
+    label: "Accueil",
     icon: Home,
     href: "/dashboard/coach",
     matchSegments: [],
@@ -136,32 +136,32 @@ const COACH_TABS: TabItem[] = [
 export const COACH_SIDEBAR: SidebarGroup[] = [
   {
     group: "",
-    items: [{ label: "Tableau de bord", icon: Home, segment: "" }],
+    items: [{ label: "Accueil", icon: Home, segment: "" }],
   },
   {
     group: "Clients",
     items: [
       { label: "Clients",  icon: Users,          segment: "clients",   badge: "pending" },
       { label: "Messages", icon: MessageCircle,  segment: "messages",  badge: "messages" },
-      { label: "Coaching live", icon: Video, segment: "live" },
+      { label: "Live", icon: Video, segment: "live" },
     ],
   },
   {
     group: "Mon business",
-    // Ordre par utilité (demande d'Emmanuel 2026-10-28) : le Studio créatif
+    // Ordre par utilité (demande d'Emmanuel 2026-10-28) : le Studio
     // d'abord, c'est ce qu'il ouvre tous les jours ; « Business » sur mobile
     // ouvre le PREMIER élément de ce groupe (computeNav → firstVisible), donc
     // l'ordre ci-dessous est aussi la page d'arrivée. La niche et l'avatar se
     // posent une fois puis se consultent peu : ils passent après les outils
     // du quotidien.
     items: [
-      { label: "Studio créatif", icon: Sparkles, segment: "studio" },
-      { label: "Appels de vente", icon: PhoneCall, segment: "admin/ventes" },
-      { label: "Mes formations", icon: GraduationCap, segment: "formations" },
-      { label: "Mon équipe", icon: UsersRound, segment: "mon-equipe" },
-      { label: "Publicité", icon: Megaphone, segment: "business/ads" },
-      { label: "Ma niche et mon avatar", icon: Crosshair, segment: "positionnement" },
-      { label: "Développer mon business", icon: Rocket, segment: "business" },
+      { label: "Studio", icon: Sparkles, segment: "studio" },
+      { label: "Appels", icon: PhoneCall, segment: "admin/ventes" },
+      { label: "Formations", icon: GraduationCap, segment: "formations" },
+      { label: "Équipe", icon: UsersRound, segment: "mon-equipe" },
+      { label: "Pub", icon: Megaphone, segment: "business/ads" },
+      { label: "Niche", icon: Crosshair, segment: "positionnement" },
+      { label: "Stratégie", icon: Rocket, segment: "business" },
       { label: "Documents", icon: FileText, segment: "documents" },
       { label: "Masterclass", icon: BookOpenCheck, segment: "masterclass" },
     ],
@@ -172,7 +172,7 @@ export const COACH_SIDEBAR: SidebarGroup[] = [
     // MRR plateforme (Administration, réservé au fondateur).
     group: "Comptabilité",
     items: [
-      { label: "Revenus & dépenses", icon: Wallet, segment: "compta" },
+      { label: "Compta", icon: Wallet, segment: "compta" },
     ],
   },
   {
@@ -184,17 +184,17 @@ export const COACH_SIDEBAR: SidebarGroup[] = [
     items: [
       { label: "Ressources", icon: BookOpen, segment: "ressources" },
       { label: "Recettes", icon: UtensilsCrossed, segment: "recettes" },
-      { label: "Exercices & salles", icon: LibraryBig, segment: "exercises" },
-      { label: "Contraintes & populations", icon: HeartPulse, segment: "contraintes" },
+      { label: "Exercices", icon: LibraryBig, segment: "exercises" },
+      { label: "Santé", icon: HeartPulse, segment: "contraintes" },
     ],
   },
   {
     group: "Science",
     items: [
       { label: "Recherche", icon: Search, segment: "science/recherche" },
-      { label: "Actualité", icon: Newspaper, segment: "science/actualite" },
-      { label: "Bibliothèque", icon: FlaskConical, segment: "science/bibliotheque" },
-      { label: "Nos études", icon: Microscope, segment: "science/etudes" },
+      { label: "Actus", icon: Newspaper, segment: "science/actualite" },
+      { label: "Fiches", icon: FlaskConical, segment: "science/bibliotheque" },
+      { label: "Études", icon: Microscope, segment: "science/etudes" },
     ],
   },
   {
@@ -231,12 +231,12 @@ export const COACH_SIDEBAR: SidebarGroup[] = [
   {
     group: "Compte",
     items: [
-      { label: "Mon profil", icon: User, segment: "profile" },
+      { label: "Profil", icon: User, segment: "profile" },
       // Questionnaire de personnalisation (2026-09-29) : ce que chacun suit.
       { label: "Mon appli", icon: SlidersHorizontal, segment: "mon-appli" },
-      { label: "Claude et Notion", icon: BrainCircuit, segment: "claude" },
-      { label: "Paramètres", icon: Settings, segment: "parametres" },
-      { label: "Aide et tutoriels", icon: LifeBuoy, segment: "aide" },
+      { label: "Claude", icon: BrainCircuit, segment: "claude" },
+      { label: "Réglages", icon: Settings, segment: "parametres" },
+      { label: "Aide", icon: LifeBuoy, segment: "aide" },
     ],
   },
 ];
@@ -244,7 +244,7 @@ export const COACH_SIDEBAR: SidebarGroup[] = [
 export const CLIENT_SIDEBAR: SidebarGroup[] = [
   {
     group: "",
-    items: [{ label: "Aujourd'hui", icon: Home, segment: "" }],
+    items: [{ label: "Accueil", icon: Home, segment: "" }],
   },
   {
     group: "Training",
@@ -278,8 +278,8 @@ export const CLIENT_SIDEBAR: SidebarGroup[] = [
       // locked: sans coach personnel, ces trois pages affichent le message
       // "reserve aux membres coaching" (CoachOnlyGate) plutot que du contenu
       // vide — voir app/dashboard/client/{tasks,checkin,live}/page.tsx.
-      { label: "Mes tâches", icon: ListChecks,  segment: "tasks", freeLocked: true },
-      { label: "Coaching live", icon: Video,   segment: "live", freeLocked: true },
+      { label: "Tâches", icon: ListChecks,  segment: "tasks", freeLocked: true },
+      { label: "Live", icon: Video,   segment: "live", freeLocked: true },
     ],
   },
   {
@@ -292,16 +292,16 @@ export const CLIENT_SIDEBAR: SidebarGroup[] = [
       { label: "Formations", icon: GraduationCap, segment: "formations" },
       { label: "Ressources", icon: BookOpen, segment: "ressources" },
       { label: "Recettes", icon: UtensilsCrossed, segment: "recettes" },
-      { label: "Exercices & salles", icon: LibraryBig, segment: "exercises" },
+      { label: "Exercices", icon: LibraryBig, segment: "exercises" },
     ],
   },
   {
     group: "Science",
     items: [
       { label: "Recherche", icon: Search, segment: "science/recherche" },
-      { label: "Actualité", icon: Newspaper, segment: "science/actualite" },
-      { label: "Bibliothèque", icon: FlaskConical, segment: "science/bibliotheque" },
-      { label: "Nos études", icon: Microscope, segment: "science/etudes" },
+      { label: "Actus", icon: Newspaper, segment: "science/actualite" },
+      { label: "Fiches", icon: FlaskConical, segment: "science/bibliotheque" },
+      { label: "Études", icon: Microscope, segment: "science/etudes" },
     ],
   },
   {
@@ -311,18 +311,18 @@ export const CLIENT_SIDEBAR: SidebarGroup[] = [
       { label: "Victoires", icon: Trophy, segment: "communaute/victoires" },
       { label: "Questions", icon: HelpCircle, segment: "communaute/questions" },
       { label: "Mot du coach", icon: MessageSquareText, segment: "communaute/coach" },
-      { label: "Mon coaching", icon: Crown, segment: "abonnement" },
+      { label: "Abonnement", icon: Crown, segment: "abonnement" },
     ],
   },
   {
     group: "Compte",
     items: [
-      { label: "Mon profil", icon: User, segment: "profile" },
+      { label: "Profil", icon: User, segment: "profile" },
       // Questionnaire de personnalisation (2026-09-29) : ce que chacun suit.
       { label: "Mon appli", icon: SlidersHorizontal, segment: "mon-appli" },
-      { label: "Claude et Notion", icon: BrainCircuit, segment: "claude" },
-      { label: "Paramètres", icon: Settings, segment: "parametres" },
-      { label: "Aide et tutoriels", icon: LifeBuoy, segment: "aide" },
+      { label: "Claude", icon: BrainCircuit, segment: "claude" },
+      { label: "Réglages", icon: Settings, segment: "parametres" },
+      { label: "Aide", icon: LifeBuoy, segment: "aide" },
     ],
   },
 ];
@@ -339,7 +339,7 @@ export const ADMIN_SIDEBAR_ITEMS: SidebarGroup["items"] = [
   // réservée au propriétaire comme le reste de ce groupe.
   { label: "Leads", icon: Mail, segment: "admin/leads" },
   // Avis volontaires des membres sur l'appli (C78, lib/app-feedback.ts).
-  { label: "Avis membres", icon: MessageSquareHeart, segment: "admin/retours" },
+  { label: "Avis", icon: MessageSquareHeart, segment: "admin/retours" },
   // Organigramme, formation avant embauche, fiches techniques — demande
   // explicite du 2026-08-15 : "faut y pousser dans l'appli, je vois aucun
   // nouvel onglet". Vivait avant uniquement dans un artifact externe.
@@ -497,9 +497,9 @@ export default function DashboardNav({
   const pathForSetup = usePathname();
   const hidden = useMemo(() => {
     const h = hiddenSegments(appSetup, pathForSetup.startsWith("/dashboard/coach") ? "coach" : "client");
-    // « Ma niche et mon avatar » est un questionnaire à poser une fois : dès
+    // « Ma niche » est un questionnaire à poser une fois : dès
     // qu'il est rempli il quitte le menu (il reste modifiable depuis la carte
-    // « Mon positionnement » du Studio créatif et depuis Plus).
+    // « Mon positionnement » du Studio et depuis Plus).
     if (positioningDone) h.add("positionnement");
     return h;
   }, [appSetup, pathForSetup, positioningDone]);
@@ -523,6 +523,13 @@ export default function DashboardNav({
     [tabs, sidebar, base, t]
   );
   const pathname = usePathname();
+  // L'onglet ouvert se place au centre de la bande : jamais coupé au bord.
+  const subnavRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = subnavRef.current;
+    const on = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && on) nav.scrollTo({ left: on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
+  }, [pathname]);
   const onSessionPage = pathname.includes("/logbook/session/");
 
   // Ordre du glissé entre onglets : sous-onglets de la rubrique, puis
@@ -1202,7 +1209,7 @@ export default function DashboardNav({
           marginLeft: isDesktop ? sidebarW : 0,
           transition: "margin-left 0.2s var(--ep-ease-out)",
           // La barre flottante du bas + safe area inset
-          paddingBottom: isDesktop ? 0 : "calc(84px + env(safe-area-inset-bottom, 0px))",
+          paddingBottom: isDesktop ? 0 : "calc(60px + env(safe-area-inset-bottom, 0px))",
           minHeight: "100vh",
           position: "relative",
           zIndex: 1,
@@ -1219,9 +1226,8 @@ export default function DashboardNav({
             (24/12/2026). Recherche et notes : accueil et onglet Plus. */}
         {!isDesktop && !onSessionPage && mobileSubItems.length > 1 && (
           <div className="ep-subnav">
-          <MyAvatar />
-          <nav aria-label={t("Pages de la rubrique")} data-no-swipe>
-            {mobileSubItems.map(({ label, segment, badge, href: hrefOverride, locked }) => {
+          <nav ref={subnavRef} aria-label={t("Pages de la rubrique")} data-no-swipe>
+            {mobileSubItems.map(({ label, icon: Icon, segment, badge, href: hrefOverride, locked }) => {
               const active = isSidebarActive(segment);
               const href = hrefOverride ?? (segment ? `${base}/${segment}` : base);
               const count = getBadgeCount(badge);
@@ -1229,31 +1235,14 @@ export default function DashboardNav({
                 <Link prefetch={false}
                   key={href}
                   href={href}
-                  className="ep-chip"
+                  className="ep-subtab"
+                  aria-label={t(label)}
+                  title={t(label)}
+                  data-locked={locked || undefined}
                   aria-current={active ? "page" : undefined}
                 >
-                  {t(label)}
-                  {locked && <Lock size={13} style={{ flexShrink: 0 }} aria-hidden />}
-                  {count > 0 && (
-                    <span
-                      className="animate-badge-pop"
-                      style={{
-                        background: "var(--ep-accent)",
-                        color: "var(--ep-on-accent)",
-                        borderRadius: "50%",
-                        width: 18,
-                        height: 18,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: 11,
-                        fontWeight: 700,
-                        flexShrink: 0,
-                      }}
-                    >
-                      {count > 9 ? "9+" : count}
-                    </span>
-                  )}
+                  <Icon size={24} strokeWidth={active ? 2.3 : 1.8} aria-hidden />
+                  {count > 0 && <span className="ep-subtab-dot" aria-hidden>{count > 9 ? "9+" : count}</span>}
                 </Link>
               );
             })}
@@ -1282,6 +1271,7 @@ export default function DashboardNav({
                   key={tab.href}
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
+                  aria-label={t(tab.label)}
                   // Toucher l'onglet déjà ouvert remonte en haut de la page,
                   // comme sur Instagram.
                   onClick={(e) => {
@@ -1292,19 +1282,10 @@ export default function DashboardNav({
                   }}
                   className="ep-nav-tab"
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="bottom-nav-active-pill"
-                      transition={{ type: "spring", bounce: 0.15, duration: 0.4 }}
-                      aria-hidden
-                      className="ep-nav-pill"
-                    />
-                  )}
                   <span className="ep-nav-icon">
-                    <Icon size={24} strokeWidth={active ? 2.2 : 1.8} aria-hidden />
+                    <Icon size={27} strokeWidth={active ? 2.5 : 1.8} aria-hidden />
                     {count > 0 && <span className="ep-nav-badge animate-badge-pop">{count > 9 ? "9+" : count}</span>}
                   </span>
-                  <span className="ep-nav-label">{t(tab.label)}</span>
                 </Link>
               );
             })}

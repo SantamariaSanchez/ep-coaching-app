@@ -1064,7 +1064,7 @@ export default function SessionView({
         new Notification("Séance en cours", {
           body: "Reviens dans l'app pour continuer. Seul \"Terminer\" y met fin.",
           tag: "ep-active-session",
-          icon: "/icon-192.png",
+          icon: "/brand/ep-192.png",
         });
       } catch {
         // indisponible (iOS Safari hors PWA)

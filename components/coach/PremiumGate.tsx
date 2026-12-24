@@ -9,7 +9,7 @@ import { COACH_PLATFORM_PLANS } from "@/lib/coach-platform-plan";
 // layout de chaque rubrique, il laisse passer Premium, le fondateur et les
 // coachs en accès gratuit, et montre à un coach Standard ce qu'il débloque.
 const FEATURES: Record<string, { title: string; detail: string }> = {
-  contenu: { title: "Création de contenu", detail: "Studio créatif, scripts et posts, notes, niche et avatar, pilotage business et mailing." },
+  contenu: { title: "Création de contenu", detail: "Studio, scripts et posts, notes, niche et avatar, pilotage business et mailing." },
   formations: { title: "Les 5 formations EP", detail: "Bodybuilding, nutrition, entraînement, business et psychologie, à suivre à ton rythme." },
   lives: { title: "Les lives", detail: "Coaching live, ateliers et questions-réponses en direct." },
   ia: { title: "L'IA", detail: "Ton assistant qui relance tes clients chaque jour, et Claude relié à ton appli et à Notion." },

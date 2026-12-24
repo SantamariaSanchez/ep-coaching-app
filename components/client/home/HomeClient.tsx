@@ -16,15 +16,16 @@ import type { HomeSession } from "@/lib/client-home";
  * pose plus sa petite ligne d'icônes au-dessus (DashboardNav,
  * PAGES_WITH_OWN_TOOLS), plus de 46 px perdus en haut de l'écran.
  */
-export function HomeHeaderTools({ base = "/dashboard/client" }: { base?: string }) {
+export function HomeHeaderTools({ base = "/dashboard/client", children }: { base?: string; children?: React.ReactNode }) {
   const t = useT();
   const style: React.CSSProperties = { width: 44, height: 44, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" };
   return (
-    <div className="flex md:hidden" style={{ gap: 2, flexShrink: 0 }}>
-      <Link prefetch={false} href={`${base}/notes?capture=1`} aria-label={t("Note rapide")} title={t("Note rapide")} className="ep-btn-icon" style={style}>
+    <div className="flex items-center" style={{ gap: 2, flexShrink: 0 }}>
+      {children}
+      <Link prefetch={false} href={`${base}/notes?capture=1`} aria-label={t("Note rapide")} title={t("Note rapide")} className="ep-btn-icon md:!hidden" style={style}>
         <NotebookPen size={23} strokeWidth={1.8} style={{ color: "var(--ep-ink)" }} />
       </Link>
-      <button type="button" onClick={() => window.dispatchEvent(new Event("ep:open-search"))} aria-label={t("Rechercher")} title={t("Rechercher")} className="ep-btn-icon" style={style}>
+      <button type="button" onClick={() => window.dispatchEvent(new Event("ep:open-search"))} aria-label={t("Rechercher")} title={t("Rechercher")} className="ep-btn-icon md:!hidden" style={style}>
         <Search size={23} strokeWidth={1.8} style={{ color: "var(--ep-ink)" }} />
       </button>
     </div>

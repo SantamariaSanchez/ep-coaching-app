@@ -30,9 +30,8 @@ const BRAND = {
   panel: "#111111",
 };
 
-// Zone utile du logo dans public/LOGO EP.jpg (960x960, fond gris texturé,
-// logo du 16/12) : le monogramme EP, sans la grande marge autour.
-const LOGO_CROP = { sx: 130, sy: 265, sw: 740, sh: 425 };
+// Le logo détouré (scripts/build-logo.py) : largeur sur hauteur.
+const LOGO_RATIO = 640 / 352;
 
 // Hauteur masquée en haut de chaque photo (tête sur une photo en pied).
 const FACE_ZONE = 0.22;
@@ -188,7 +187,7 @@ export async function renderSocialProof(input: SocialProofInput): Promise<Blob> 
   const [before, after, logo] = await Promise.all([
     loadDrawableImage(input.beforeUrl),
     loadDrawableImage(input.afterUrl),
-    loadDrawableImage(input.logoUrl ?? "/LOGO EP.jpg").catch(() => null),
+    loadDrawableImage(input.logoUrl ?? "/brand/ep-logo.webp").catch(() => null),
   ]);
 
   const canvas = document.createElement("canvas");
@@ -203,9 +202,9 @@ export async function renderSocialProof(input: SocialProofInput): Promise<Blob> 
 
   // Logo centré en haut.
   const logoH = 132;
-  const logoW = Math.round((LOGO_CROP.sw / LOGO_CROP.sh) * logoH);
+  const logoW = Math.round(LOGO_RATIO * logoH);
   if (logo) {
-    ctx.drawImage(logo, LOGO_CROP.sx, LOGO_CROP.sy, LOGO_CROP.sw, LOGO_CROP.sh, (EXPORT_W - logoW) / 2, 34, logoW, logoH);
+    ctx.drawImage(logo, (EXPORT_W - logoW) / 2, 34, logoW, logoH);
   } else {
     ctx.fillStyle = BRAND.ink;
     ctx.font = `900 64px ${font}`;

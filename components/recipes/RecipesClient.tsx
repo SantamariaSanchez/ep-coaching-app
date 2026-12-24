@@ -1,13 +1,13 @@
 "use client";
 
-import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  Search, Clock, MapPin, Flame, ChevronDown, X, UtensilsCrossed,
-  Plus, Heart, Trash2, Wand2, BookOpen, Lock, Sparkles, CalendarPlus, Check, Pencil, Copy,
-} from "lucide-react";
+import { ChevronRight, Copy, Heart, Lock, Minus, Pencil, Plus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
+import Pic from "@/components/ui/Pic";
+import Sheet from "@/components/ui/Sheet";
+import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
+import { foodPic, type PicName } from "@/lib/pics";
 import { hasUnlocked, FEATURE_UNLOCK_POINTS } from "@/lib/gamification-types";
 import {
   RECIPES,
@@ -80,6 +80,15 @@ const BUDGET_LABELS: Record<string, string> = {
   "3": PRICE_LABELS[3],
 };
 
+const MEAL_PIC: Record<MealType, PicName> = {
+  "petit-dej": "petitdej", dejeuner: "dejeuner", diner: "diner", collation: "collation", "pre-training": "haltere", "post-training": "gourde", dessert: "chocolat",
+};
+/** L'aliment qu'on lit dans le nom, sinon l'image du moment de la journée. */
+function recipePic(name: string, meal: MealType): PicName {
+  const food = foodPic(name);
+  return food === "bol" ? MEAL_PIC[meal] : food;
+}
+
 // Classe une recette par profil macro à partir de ses totaux kcal/P/G/L —
 // calculé à la volée plutôt que d'exiger un tag manuel supplémentaire à la
 // création, donc toujours cohérent avec les vrais chiffres de la recette.
@@ -140,30 +149,7 @@ function communityToDisplay(r: CommunityRecipe): DisplayRecipe {
   };
 }
 
-// ── Filter chip ─────────────────────────────────────────────────────────────
-
-function Chip({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border transition-colors ${
-        active
-          ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
-          : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-muted) hover:border-(--ep-line)/50 hover:text-(--ep-ink)/75"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
+// ── Filtres ───────────────────────────────────────────────────────────────
 
 function FilterGroup<T extends string>({
   label,
@@ -178,35 +164,53 @@ function FilterGroup<T extends string>({
   selected: Set<T>;
   toggle: (v: T) => void;
 }) {
+  const tr = useT();
   return (
-    <div className="mb-3">
-      <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">
-        {label}
-      </p>
-      <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
+    <fieldset className="ep-field">
+      <legend>{label}</legend>
+      <div className="flex flex-wrap gap-2">
         {options.map((opt) => (
-          <Chip key={opt} active={selected.has(opt)} onClick={() => toggle(opt)}>
-            {labels[opt]}
-          </Chip>
+          <button key={opt} type="button" className="ep-chip ep-chip-field" aria-pressed={selected.has(opt)} onClick={() => toggle(opt)}>
+            {tr(labels[opt])}
+          </button>
         ))}
       </div>
-    </div>
+    </fieldset>
   );
 }
 
-// ── Recipe card ───────────────────────────────────────────────────────────
+// ── Une recette dans la liste ─────────────────────────────────────────────
 
-function RecipeCard({
+function RecipeRow({ recipe, locked, recommended, onOpen }: { recipe: DisplayRecipe; locked: boolean; recommended: boolean; onOpen: () => void }) {
+  const tr = useT();
+  const sub = locked
+    ? `${tr("Débloquée à")} ${FEATURE_UNLOCK_POINTS.exclusive_recipes} ${tr("points")}`
+    : `${recipe.prepMinutes} min, ${recipe.kcal} kcal, ${recipe.protein} g ${tr("de protéines")}`;
+  return (
+    <li>
+      <button type="button" onClick={onOpen} disabled={locked} className="ep-group-row" style={{ width: "100%", textAlign: "left" }}>
+        <Pic name={recipePic(recipe.name, recipe.meal)} size={64} />
+        <span className="ep-group-text">
+          {recommended && <em>{tr("Pour toi")}</em>}
+          <strong>{recipe.name}</strong>
+          <small>{sub}</small>
+        </span>
+        {locked ? <Lock size={17} className="ep-tile-chev" aria-hidden /> : <ChevronRight size={18} className="ep-tile-chev" aria-hidden />}
+      </button>
+    </li>
+  );
+}
+
+// ── La fiche d'une recette ────────────────────────────────────────────────
+
+function RecipeSheet({
   recipe,
-  expanded,
-  onToggle,
+  onClose,
   basePath,
   canDelete,
   onDelete,
   onEdit,
   onCopy,
-  locked,
-  recommended,
   onLogToday,
   foods = [],
   inCollections,
@@ -214,8 +218,7 @@ function RecipeCard({
   onToggleCollection,
 }: {
   recipe: DisplayRecipe;
-  expanded: boolean;
-  onToggle: () => void;
+  onClose: () => void;
   basePath: string;
   canDelete: boolean;
   onDelete: () => void;
@@ -223,9 +226,7 @@ function RecipeCard({
   onEdit?: () => void;
   /** Crée sa propre version à partir de cette recette (formulaire pré-rempli, nouvelle recette). */
   onCopy?: () => void;
-  locked: boolean;
-  recommended: boolean;
-  /** Fourni + recipe.foodsUsed non vide = bouton "Loguer aujourd'hui" affiché. */
+  /** Fourni + recipe.foodsUsed non vide = bouton « Noter ce repas » affiché. */
   onLogToday?: (uses?: FoodUse[]) => Promise<{ error?: string }>;
   /** Base d'aliments : active les remplacements sur les recettes aux aliments réels. */
   foods?: Food[];
@@ -247,6 +248,9 @@ function RecipeCard({
   const [portions, setPortions] = useState(1);
   const [logged, setLogged] = useState(false);
   const [logError, setLogError] = useState<string | null>(null);
+  const canLog = !!onLogToday && baseUses.length > 0;
+  const favorite = !!inCollections?.includes(FAVORITES);
+  const total = swappedTotals ?? recipe;
 
   async function handleLogToday() {
     if (!onLogToday || logging) return;
@@ -261,367 +265,155 @@ function RecipeCard({
     setLogged(true);
     setTimeout(() => setLogged(false), 3000);
   }
-  if (locked) {
-    return (
-      <div className="bg-(--ep-s1) border border-amber-500/20 rounded-xl p-4 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/25 flex items-center justify-center flex-shrink-0">
-          <Lock size={15} className="text-amber-400" strokeWidth={1.8} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-(--ep-strong)/80 truncate">{recipe.name}</p>
-          <p className="text-[11px] text-amber-300">
-            {tr("Recette exclusive, débloquée à")}{" "}{FEATURE_UNLOCK_POINTS.exclusive_recipes}{" "}{tr("pts ou avec l'abonnement")}
-          </p>
-        </div>
-        <Sparkles size={14} className="text-amber-500/40 flex-shrink-0" />
-      </div>
-    );
-  }
-
-  const tempAccent =
-    recipe.temp === "chaud" ? "#f97316" : recipe.temp === "froid" ? "#38bdf8" : "var(--ep-violet)";
 
   return (
-    <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl overflow-hidden flex flex-col h-full">
-      <div style={{ height: 3, background: tempAccent, opacity: 0.6 }} />
-      <button onClick={onToggle} className="w-full text-left p-4 flex-1">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <p className="text-sm font-bold text-(--ep-strong)">{recipe.name}</p>
-              {recipe.isCommunity && (
-                <span className="text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-(--ep-accent)/15 text-(--ep-accent) border border-(--ep-accent)/25 flex-shrink-0">
-                  {tr("Communauté")}
-                </span>
-              )}
-              {recipe.exclusive && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25 flex-shrink-0">
-                  <Sparkles size={9} />{" "}{tr("Exclusive")}
-                </span>
-              )}
-              {recommended && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-green-500/15 text-green-300 border border-green-500/25 flex-shrink-0">
-                  <Sparkles size={9} />{" "}{tr("Recommandé pour toi")}
-                </span>
-              )}
-            </div>
-            {recipe.isCommunity && recipe.authorName && (
-              <Link
-                href={`${basePath}/profile/${recipe.authorId}`}
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1.5 text-[11px] text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
-              >
-                {recipe.authorAvatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={recipe.authorAvatarUrl}
-                    alt=""
-                    className="w-3.5 h-3.5 rounded-full object-cover flex-shrink-0"
-                  />
-                ) : (
-                  <span className="w-3.5 h-3.5 rounded-full bg-(--ep-accent) flex-shrink-0" />
-                )}
-                {tr("par")}{" "}{recipe.authorName}
-              </Link>
+    <Sheet
+      label={recipe.name}
+      onClose={onClose}
+      footer={(canLog || onToggleCollection) && (
+        <>
+          {logError && <p role="alert" className="text-[14px] text-(--ep-bad) mb-2">{logError}</p>}
+          <div className="flex gap-2">
+            {canLog && (
+              <button type="button" onClick={handleLogToday} disabled={logging || logged} className="ep-btn-primary flex-1">
+                {logged ? tr("Ajouté à ta journée") : logging ? tr("Ajout…") : tr("Noter ce repas")}
+              </button>
             )}
-            <div className="flex items-center gap-3 mt-1.5 flex-wrap">
-              <span className="text-[11px] text-(--ep-muted) flex items-center gap-1">
-                <Clock size={11} strokeWidth={1.8} /> {recipe.prepMinutes}{" "}{tr("min")}
-              </span>
-              <span className="text-[11px] text-(--ep-muted) flex items-center gap-1">
-                <MapPin size={11} strokeWidth={1.8} /> {recipe.region}
-              </span>
-              <span className="text-[11px] text-(--ep-muted)">{PRICE_LABELS[recipe.price]}</span>
-              <span className="text-[11px] text-(--ep-muted) capitalize">{TEMP_LABELS[recipe.temp]}</span>
-            </div>
-            <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-              <span className="text-[11px] font-bold text-(--ep-accent) flex items-center gap-1">
-                <Flame size={11} strokeWidth={2} /> {recipe.kcal}{" "}{tr("kcal")}
-              </span>
-              <span className="text-[11px] text-(--ep-muted)">P {recipe.protein}g</span>
-              <span className="text-[11px] text-(--ep-muted)">G {recipe.carbs}g</span>
-              <span className="text-[11px] text-(--ep-muted)">L {recipe.fat}g</span>
-              {classifyMacroProfiles(recipe)
-                .filter((p) => p !== "equilibre")
-                .map((p) => (
-                  <span key={p} className="text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-(--ep-line)/20 text-(--ep-muted) border border-(--ep-line)/20">
-                    {MACRO_PROFILE_LABELS[p]}
-                  </span>
-                ))}
-            </div>
+            {onToggleCollection && (
+              <button type="button" onClick={() => onToggleCollection(FAVORITES)} aria-pressed={favorite} className={canLog ? "ep-round-btn" : "ep-btn-secondary flex-1 inline-flex items-center justify-center gap-2"} style={canLog ? { width: 52, height: 52, background: "var(--ep-field)" } : undefined} aria-label={favorite ? tr("Retirer des favoris") : tr("Ajouter aux favoris")}>
+                <Heart size={20} fill={favorite ? "var(--ep-accent)" : "none"} style={{ color: favorite ? "var(--ep-accent)" : undefined }} aria-hidden />
+                {!canLog && (favorite ? tr("Dans tes favoris") : tr("Ajouter aux favoris"))}
+              </button>
+            )}
           </div>
-          <ChevronDown
-            size={16}
-            className={`text-(--ep-muted) flex-shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`}
-          />
+        </>
+      )}
+    >
+      <div className="ep-sheet-cover"><Pic name={recipePic(recipe.name, recipe.meal)} size={190} bare /></div>
+
+      <h2 className="ep-sheet-title">{recipe.name}</h2>
+      <p className="ep-sheet-sub">
+        {[tr(MEAL_LABELS[recipe.meal]), `${recipe.prepMinutes} min`, recipe.region !== "France entière" ? recipe.region : null, PRICE_LABELS[recipe.price]].filter(Boolean).join(", ")}
+      </p>
+      {recipe.isCommunity && recipe.authorName && (
+        <Link href={`${basePath}/profile/${recipe.authorId}`} className="inline-flex items-center gap-2 mt-2 min-h-[36px] text-[15px] text-(--ep-ink)">
+          <span className="ep-avatar" style={{ width: 26, height: 26, fontSize: 11, overflow: "hidden" }}>
+            {recipe.authorAvatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={recipe.authorAvatarUrl} alt="" className="w-full h-full object-cover" />
+            ) : recipe.authorName.charAt(0).toUpperCase()}
+          </span>
+          {tr("par")} {recipe.authorName}
+        </Link>
+      )}
+
+      <dl className="ep-facts">
+        <div><dd>{total.kcal * portions}</dd><dt>kcal</dt></div>
+        <div><dd>{total.protein * portions} g</dd><dt>{tr("Protéines")}</dt></div>
+        <div><dd>{total.carbs * portions} g</dd><dt>{tr("Glucides")}</dt></div>
+        <div><dd>{total.fat * portions} g</dd><dt>{tr("Lipides")}</dt></div>
+      </dl>
+      {recipe.isCommunity && nutritionSource(recipe) === "auteur" && (
+        <p className="text-[14px] text-(--ep-muted) mt-2">{tr(NUTRITION_SOURCE_LABEL[nutritionSource(recipe)])}, {tr("à vérifier")}.</p>
+      )}
+
+      <section className="ep-sec">
+        <div className="ep-sec-head">
+          <h2>{tr("Ingrédients")}</h2>
+          <div className="flex items-center gap-1" role="group" aria-label={tr("Portions")}>
+            <button type="button" className="ep-round-btn" style={{ width: 40, height: 40 }} onClick={() => setPortions((n) => clampPortions(n - 1))} disabled={portions <= 1} aria-label={tr("Une portion de moins")}><Minus size={17} aria-hidden /></button>
+            <span className="min-w-[76px] text-center text-[15px]" aria-live="polite">{portions} {portions > 1 ? tr("portions") : tr("portion")}</span>
+            <button type="button" className="ep-round-btn" style={{ width: 40, height: 40 }} onClick={() => setPortions((n) => clampPortions(n + 1))} disabled={portions >= PORTIONS_MAX} aria-label={tr("Une portion de plus")}><Plus size={17} aria-hidden /></button>
+          </div>
         </div>
-      </button>
+        <ul className="ep-group" data-pics>
+          {recipe.ingredients.map((ing, i) => (
+            <li key={i} className="ep-group-row" style={{ minHeight: 60 }}>
+              <Pic name={foodPic(ing)} size={42} />
+              <span className="text-[16px] text-(--ep-ink)">{scaleIngredient(ing, portions)}</span>
+            </li>
+          ))}
+        </ul>
+        {recipe.allergens.length > 0 && (
+          <p className="text-[14px] text-(--ep-muted) mt-3 px-1">{tr("Allergènes :")} {recipe.allergens.map((a) => tr(ALLERGEN_LABELS[a])).join(", ")}</p>
+        )}
+      </section>
 
-      {expanded && (
-        <div className="px-4 pb-4 border-t border-(--ep-line)/15 pt-3">
-          <div className="flex items-center gap-1.5 flex-wrap mb-3">
-            {recipe.diet.map((d) => (
-              <span key={d} className="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-(--ep-line)/15 text-(--ep-muted)">
-                {DIET_LABELS[d]}
-              </span>
-            ))}
-            {recipe.phases.map((p) => (
-              <span key={p} className="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/20">
-                {PHASE_LABELS[p]}
-              </span>
-            ))}
-            {recipe.season.map((s) => (
-              <span key={s} className="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                {SEASON_LABELS[s]}
-              </span>
-            ))}
-            {recipe.texture.map((t) => (
-              <span key={t} className="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-(--ep-ink)/5 text-(--ep-muted)">
-                {t}
-              </span>
-            ))}
-          </div>
+      <section className="ep-sec">
+        <div className="ep-sec-head"><h2>{tr("Préparation")}</h2></div>
+        <ol className="ep-steps">
+          {recipe.steps.map((step, i) => <li key={i}><b>{i + 1}</b><span>{step}</span></li>)}
+        </ol>
+        {recipe.tip && <p className="mt-4 rounded-[20px] bg-(--ep-s1) p-4 text-[15px] leading-relaxed text-(--ep-ink)">{recipe.tip}</p>}
+      </section>
 
-          {recipe.allergens.length > 0 && (
-            <p className="text-[11px] text-(--ep-muted) mb-3">
-              <span className="font-bold text-(--ep-muted)">{tr("Allergènes :")}{" "}</span>
-              {recipe.allergens.map((a) => ALLERGEN_LABELS[a]).join(", ")}
-            </p>
-          )}
-
-          {recipe.isCommunity && (
-            <p className="text-[11px] text-(--ep-muted) mb-3">
-              {tr(NUTRITION_SOURCE_LABEL[nutritionSource(recipe)])}
-              {nutritionSource(recipe) === "auteur" ? ` · ${tr("à vérifier")}` : ""}
-            </p>
-          )}
-
-          <div className="flex items-center gap-2 flex-wrap mb-3">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted)">{tr("Portions")}</span>
-            <div className="flex items-center rounded-lg border border-(--ep-line)/25">
-              <button
-                onClick={(e) => { e.stopPropagation(); setPortions((n) => clampPortions(n - 1)); }}
-                disabled={portions <= 1}
-                aria-label={tr("Une portion de moins")}
-                className="min-w-[36px] min-h-[36px] text-sm font-bold text-(--ep-ink)/60 disabled:opacity-30"
-              >−</button>
-              <span className="min-w-[24px] text-center text-xs font-bold text-(--ep-strong)" aria-live="polite">{portions}</span>
-              <button
-                onClick={(e) => { e.stopPropagation(); setPortions((n) => clampPortions(n + 1)); }}
-                disabled={portions >= PORTIONS_MAX}
-                aria-label={tr("Une portion de plus")}
-                className="min-w-[36px] min-h-[36px] text-sm font-bold text-(--ep-ink)/60 disabled:opacity-30"
-              >+</button>
-            </div>
-            {portions > 1 && (
-              <span className="text-[11px] text-(--ep-muted)">
-                {tr("Total :")}{" "}{recipe.kcal * portions}{" "}{tr("kcal")} · P {recipe.protein * portions}g · G {recipe.carbs * portions}g · L {recipe.fat * portions}g
-              </span>
-            )}
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-4">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{tr("Ingrédients")}</p>
-              <ul className="space-y-1">
-                {recipe.ingredients.map((ing, i) => (
-                  <li key={i} className="text-xs text-(--ep-ink)/65 flex gap-2">
-                    <span className="text-(--ep-accent)">•</span> {scaleIngredient(ing, portions)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{tr("Préparation")}</p>
-              <ol className="space-y-1">
-                {recipe.steps.map((step, i) => (
-                  <li key={i} className="text-xs text-(--ep-ink)/65 flex gap-2">
-                    <span className="text-(--ep-accent) font-bold">{i + 1}.</span> {step}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-
-          {onToggleCollection && inCollections && allCollections && (
-            <div className="mt-3 pt-3 border-t border-(--ep-line)/10" onClick={(e) => e.stopPropagation()}>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{tr("Ranger dans")}</p>
-              <div className="flex flex-wrap gap-1.5 items-center">
-                {allCollections.filter((n) => n !== FAVORITES).map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    onClick={() => onToggleCollection(n)}
-                    aria-pressed={inCollections.includes(n)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
-                      inCollections.includes(n)
-                        ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
-                        : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted)"
-                    }`}
-                  >
-                    {n}
-                  </button>
-                ))}
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const n = newCollection.trim();
-                    if (!n) return;
-                    if (!inCollections.includes(n)) onToggleCollection(n);
-                    setNewCollection("");
-                  }}
-                  className="flex items-center gap-1"
-                >
-                  <input
-                    value={newCollection}
-                    onChange={(e) => setNewCollection(e.target.value.slice(0, 40))}
-                    placeholder={tr("Nouvelle collection")}
-                    aria-label={tr("Nouvelle collection")}
-                    enterKeyHint="done"
-                    className="w-36 bg-(--ep-s2) border border-(--ep-line)/25 rounded-full px-2.5 py-1 text-[11px] text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60"
-                  />
-                  {newCollection.trim() && (
-                    <button type="submit" aria-label={tr("Créer")} className="text-(--ep-accent)"><Plus size={14} /></button>
-                  )}
-                </form>
-              </div>
-            </div>
-          )}
-
-          {baseUses.length > 0 && foods.length > 0 && (
-            <div className="mt-3 pt-3 border-t border-(--ep-line)/10" onClick={(e) => e.stopPropagation()}>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-1.5">{tr("Remplacer un aliment")}</p>
-              <ul className="space-y-1">
-                {uses.map((u, i) => {
-                  const f = foodById(u.food_id);
-                  if (!f) return null;
-                  const options = swapOpen === i ? similarFoods(foodById(baseUses[i].food_id) ?? f, baseUses[i].grams, foods, 5) : [];
-                  return (
-                    <li key={i} className="text-xs text-(--ep-ink)/65">
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setSwapOpen(swapOpen === i ? null : i)}
-                          className={`text-left flex-1 min-h-[32px] ${swaps[i] ? "text-(--ep-accent)" : ""}`}
-                        >
-                          {Math.round(u.grams * portions)} g · {f.name}
+      {baseUses.length > 0 && foods.length > 0 && (
+        <section className="ep-sec">
+          <div className="ep-sec-head"><h2>{tr("Remplacer un aliment")}</h2></div>
+          <ul className="ep-group">
+            {uses.map((u, i) => {
+              const f = foodById(u.food_id);
+              if (!f) return null;
+              const options = swapOpen === i ? similarFoods(foodById(baseUses[i].food_id) ?? f, baseUses[i].grams, foods, 5) : [];
+              return (
+                <li key={i}>
+                  <div className="ep-group-row">
+                    <button type="button" aria-expanded={swapOpen === i} onClick={() => setSwapOpen(swapOpen === i ? null : i)} className="flex-1 min-w-0 min-h-[44px] text-left text-[16px]" style={{ color: swaps[i] ? "var(--ep-accent)" : "var(--ep-strong)" }}>
+                      {f.name}
+                    </button>
+                    <span className="ep-group-side">{Math.round(u.grams * portions)} g</span>
+                    {swaps[i] && (
+                      <button type="button" onClick={() => setSwaps((prev) => { const n = { ...prev }; delete n[i]; return n; })} className="ep-pill-btn">{tr("Annuler")}</button>
+                    )}
+                  </div>
+                  {options.length > 0 && (
+                    <div className="flex flex-wrap gap-2 px-4 pb-4">
+                      {options.map((o) => (
+                        <button key={o.food.id} type="button" className="ep-chip ep-chip-field" onClick={() => { setSwaps((prev) => ({ ...prev, [i]: { food_id: o.food.id, grams: o.grams } })); setSwapOpen(null); }}>
+                          {o.food.name}, {o.grams} g
                         </button>
-                        {swaps[i] && (
-                          <button
-                            type="button"
-                            onClick={() => setSwaps((prev) => { const n = { ...prev }; delete n[i]; return n; })}
-                            className="text-[11px] text-(--ep-muted) hover:text-(--ep-accent)"
-                          >
-                            {tr("Annuler")}
-                          </button>
-                        )}
-                      </div>
-                      {options.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 mt-1 mb-1">
-                          {options.map((o) => (
-                            <button
-                              key={o.food.id}
-                              type="button"
-                              onClick={() => {
-                                setSwaps((prev) => ({ ...prev, [i]: { food_id: o.food.id, grams: o.grams } }));
-                                setSwapOpen(null);
-                              }}
-                              className="px-2.5 py-1 rounded-full text-[11px] border border-(--ep-line)/25 bg-(--ep-s2) hover:border-(--ep-accent)/60"
-                            >
-                              {o.grams} g {o.food.name}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-              {swappedTotals && (
-                <p className="text-[11px] font-bold text-(--ep-strong) mt-1.5">
-                  {tr("Avec tes remplacements :")}{" "}{swappedTotals.kcal * portions}{" "}{tr("kcal")} · P {swappedTotals.protein * portions}g · G {swappedTotals.carbs * portions}g · L {swappedTotals.fat * portions}g
-                </p>
-              )}
-            </div>
-          )}
+                      ))}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
-          {recipe.tip && (
-            <p className="text-xs text-(--ep-muted) italic mt-3 pt-3 border-t border-(--ep-line)/10">
-              <Glyph value="💡" /> {recipe.tip}
-            </p>
-          )}
-
-          <div className="flex items-center gap-4 mt-3 flex-wrap">
-            {onLogToday && recipe.foodsUsed && recipe.foodsUsed.length > 0 && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleLogToday();
-                }}
-                disabled={logging}
-                title={tr("Ajoute chaque ingrédient de cette recette à ton journal alimentaire d'aujourd'hui")} aria-label={tr("Ajoute chaque ingrédient de cette recette à ton journal alimentaire d'aujourd'hui")}
-                className={`flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest transition-colors ${
-                  logged ? "text-green-400" : "text-(--ep-accent) hover:text-(--ep-accent-hi)"
-                } disabled:opacity-50`}
-              >
-                {logged ? <Check size={11} /> : <CalendarPlus size={11} />}
-                {logged ? tr("Ajouté au journal") : logging ? tr("Ajout…") : tr("Loguer aujourd'hui")}
-              </button>
-            )}
-            {onToggleCollection && inCollections && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleCollection(FAVORITES);
-                }}
-                aria-pressed={inCollections.includes(FAVORITES)}
-                className={`flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest transition-colors ${
-                  inCollections.includes(FAVORITES) ? "text-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-accent)"
-                }`}
-              >
-                <Heart size={11} fill={inCollections.includes(FAVORITES) ? "currentColor" : "none"} />{" "}
-                {inCollections.includes(FAVORITES) ? tr("Dans mes favoris") : tr("Favori")}
-              </button>
-            )}
-            {logError && <p className="text-[11px] text-red-400">{logError}</p>}
-            {onEdit && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onEdit();
-                }}
-                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
-              >
-                <Pencil size={11} />{" "}{tr("Modifier")}
-              </button>
-            )}
-            {onCopy && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onCopy();
-                }}
-                title={tr("Copie cette recette dans un formulaire pour l'adapter et la publier à ton nom")}
-                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
-              >
-                <Copy size={11} />{" "}{tr("Faire ma version")}
-              </button>
-            )}
-            {canDelete && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete();
-                }}
-                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) hover:text-red-400 transition-colors"
-              >
-                <Trash2 size={11} />{" "}{tr("Supprimer ma recette")}
-              </button>
-            )}
+      {onToggleCollection && inCollections && allCollections && (
+        <section className="ep-sec">
+          <div className="ep-sec-head"><h2>{tr("Ranger dans")}</h2></div>
+          <div className="flex flex-wrap gap-2">
+            {allCollections.filter((n) => n !== FAVORITES).map((n) => (
+              <button key={n} type="button" className="ep-chip" onClick={() => onToggleCollection(n)} aria-pressed={inCollections.includes(n)}>{n}</button>
+            ))}
           </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const n = newCollection.trim();
+              if (!n) return;
+              if (!inCollections.includes(n)) onToggleCollection(n);
+              setNewCollection("");
+            }}
+            className="flex gap-2 mt-3"
+          >
+            <input value={newCollection} onChange={(e) => setNewCollection(e.target.value.slice(0, 40))} placeholder={tr("Nouvelle collection")} aria-label={tr("Nouvelle collection")} enterKeyHint="done" className="ep-input flex-1 min-w-0" />
+            {newCollection.trim() && <button type="submit" className="ep-btn-secondary">{tr("Créer")}</button>}
+          </form>
+        </section>
+      )}
+
+      {(onEdit || onCopy || canDelete) && (
+        <div className="ep-group mt-8">
+          {onEdit && <button type="button" onClick={onEdit} className="ep-group-row w-full text-left"><Pencil size={20} className="ep-group-icon" aria-hidden /><span className="ep-group-text"><strong>{tr("Modifier")}</strong></span></button>}
+          {onCopy && <button type="button" onClick={onCopy} className="ep-group-row w-full text-left"><Copy size={20} className="ep-group-icon" aria-hidden /><span className="ep-group-text"><strong>{tr("Faire ma version")}</strong></span></button>}
+          {canDelete && <button type="button" onClick={onDelete} className="ep-group-row w-full text-left"><Trash2 size={20} className="ep-group-icon" aria-hidden /><span className="ep-group-text"><strong>{tr("Supprimer")}</strong></span></button>}
         </div>
       )}
-    </div>
+    </Sheet>
   );
 }
 
@@ -797,6 +589,8 @@ export default function RecipesClient({
     return initialRecipes.find((r) => r.name.toLowerCase() === q)?.id ?? null;
   });
   const [showFilters, setShowFilters] = useState(false);
+  const [shown, setShown] = useState(40);
+  const confirm = useConfirm();
 
   function toggleSet<T>(setter: React.Dispatch<React.SetStateAction<Set<T>>>, value: T) {
     setter((prev) => {
@@ -833,6 +627,8 @@ export default function RecipesClient({
   }, [recipes, search, meals, diets, phases, seasons, temps, macroProfiles, excludedAllergens, prepBuckets, budgets, isRecommended, activeCollection, collections]);
 
   const editingRecipe = editingId ? recipes.find((r) => r.id === editingId) ?? null : null;
+
+  const openRecipe = expandedId ? recipes.find((r) => r.id === expandedId && (!r.exclusive || recipesUnlocked)) ?? null : null;
 
   const recommendedCount = isCoach ? 0 : filtered.filter(isRecommended).length;
 
@@ -898,24 +694,17 @@ export default function RecipesClient({
 
   return (
     <div>
-      {/* Tabs */}
-      <div className="flex gap-1 mb-5 border-b border-(--ep-line)/20 overflow-x-auto">
-        {[
-          { key: "bibliotheque" as const, label: tr("Bibliothèque"), icon: BookOpen },
-          { key: "creer" as const, label: tr("Créateur de repas"), icon: Wand2 },
-        ].map(({ key, label, icon: Icon }) => (
-          <button
-            key={key}
-            onClick={() => setTab(key)}
-            className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
-              tab === key
-                ? "text-(--ep-accent) border-b-2 border-(--ep-accent)"
-                : "text-(--ep-muted) hover:text-(--ep-ink)/70"
-            }`}
-          >
-            <Icon size={13} /> {label}
+      <header className="ep-page-head">
+        <h1 className="ep-title-xl">{tr("Recettes")}</h1>
+        {tab === "bibliotheque" && !showAddForm && (
+          <button type="button" className="ep-round-btn" aria-label={tr("Ajouter ma recette")} onClick={() => { setAddSeed(null); setEditingId(null); setShowAddForm(true); }}>
+            <Plus size={21} aria-hidden />
           </button>
-        ))}
+        )}
+      </header>
+      <div className="ep-seg" role="tablist" style={{ marginBottom: 14 }}>
+        <button type="button" role="tab" aria-selected={tab === "bibliotheque"} onClick={() => setTab("bibliotheque")}>{tr("Toutes")}</button>
+        <button type="button" role="tab" aria-selected={tab === "creer"} onClick={() => setTab("creer")}>{tr("Composer un repas")}</button>
       </div>
 
       {tab === "creer" ? (
@@ -1030,142 +819,123 @@ export default function RecipesClient({
             </div>
           )}
 
-          {/* Recherche, filtres et ajout sur une seule ligne : la bibliothèque s'ouvre sur les recettes, créer est une action secondaire */}
-          <div className="flex items-stretch gap-2 mb-3">
-            <div className="relative flex-1 min-w-0">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-muted)" strokeWidth={1.8} />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={tr("Rechercher une recette ou un ingrédient...")} aria-label={tr("Rechercher une recette ou un ingrédient...")}
-                className="w-full h-full min-h-[44px] bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl pl-10 pr-4 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/40"
-              />
-            </div>
-            <button
-              onClick={() => setShowFilters((s) => !s)}
-              aria-expanded={showFilters}
-              className="flex items-center gap-1.5 min-h-[44px] bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl px-3.5 text-xs font-bold text-(--ep-ink)/70"
-            >
-              {tr("Filtres")}{activeFilterCount > 0 && ` (${activeFilterCount})`}
-              <ChevronDown size={14} className={`text-(--ep-muted) transition-transform ${showFilters ? "rotate-180" : ""}`} />
+          <div className="ep-search-line">
+            <label className="ep-searchbar">
+              <Search size={20} aria-hidden />
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("Une recette, un ingrédient")} aria-label={tr("Une recette, un ingrédient")} enterKeyHint="search" />
+            </label>
+            <button type="button" onClick={() => setShowFilters(true)} aria-label={activeFilterCount > 0 ? `${tr("Filtres")} (${activeFilterCount})` : tr("Filtres")} className="ep-round-btn" data-on={activeFilterCount > 0 || undefined}>
+              <SlidersHorizontal size={20} aria-hidden />
             </button>
-            {activeFilterCount > 0 && (
-              <button onClick={resetFilters} aria-label={tr("Réinitialiser")} className="min-h-[44px] px-2.5 rounded-xl border border-(--ep-line)/20 text-(--ep-accent)">
-                <X size={14} />
+          </div>
+
+          <div className="ep-rounds" role="group" aria-label={tr("Type de repas")} data-no-swipe style={{ marginTop: 18 }}>
+            {(Object.keys(MEAL_LABELS) as MealType[]).map((m) => (
+              <button key={m} type="button" aria-pressed={meals.has(m)} onClick={() => toggleSet(setMeals, m)}>
+                <Pic name={MEAL_PIC[m]} size={72} round />
+                <span>{tr(MEAL_LABELS[m])}</span>
               </button>
-            )}
-            {!showAddForm && (
-              <button
-                onClick={() => {
-                  setAddSeed(null);
-                  setEditingId(null);
-                  setShowAddForm(true);
-                }}
-                className="flex items-center gap-1.5 min-h-[44px] rounded-xl border border-(--ep-accent)/40 px-3.5 text-xs font-bold text-(--ep-accent) whitespace-nowrap"
-              >
-                <Plus size={14} />
-                <span className="hidden sm:inline">{tr("Ajouter ma recette")}</span>
-              </button>
-            )}
+            ))}
           </div>
 
           {showFilters && (
-            <div className="bg-(--ep-s2) border border-(--ep-line)/15 rounded-xl p-4 mb-4">
-              <FilterGroup label={tr("Type de repas")} options={Object.keys(MEAL_LABELS) as MealType[]} labels={MEAL_LABELS} selected={meals} toggle={(v) => toggleSet(setMeals, v)} />
-              <FilterGroup label={tr("Régime alimentaire")} options={Object.keys(DIET_LABELS) as Diet[]} labels={DIET_LABELS} selected={diets} toggle={(v) => toggleSet(setDiets, v)} />
-              <FilterGroup label={tr("Phase nutritionnelle")} options={Object.keys(PHASE_LABELS) as Phase[]} labels={PHASE_LABELS} selected={phases} toggle={(v) => toggleSet(setPhases, v)} />
-              <FilterGroup label={tr("Saison")} options={Object.keys(SEASON_LABELS).filter((s) => s !== "toute-saison") as Season[]} labels={SEASON_LABELS} selected={seasons} toggle={(v) => toggleSet(setSeasons, v)} />
-              <FilterGroup label={tr("Température")} options={Object.keys(TEMP_LABELS) as Temp[]} labels={TEMP_LABELS} selected={temps} toggle={(v) => toggleSet(setTemps, v)} />
-              <FilterGroup label={tr("Profil macro")} options={Object.keys(MACRO_PROFILE_LABELS) as MacroProfile[]} labels={MACRO_PROFILE_LABELS} selected={macroProfiles} toggle={(v) => toggleSet(setMacroProfiles, v)} />
-              <FilterGroup label={tr("Exclure allergènes")} options={Object.keys(ALLERGEN_LABELS) as Allergen[]} labels={ALLERGEN_LABELS} selected={excludedAllergens} toggle={(v) => toggleSet(setExcludedAllergens, v)} />
-              <FilterGroup label={tr("Temps de préparation")} options={["rapide", "moyen", "long"] as PrepBucket[]} labels={PREP_BUCKET_LABELS} selected={prepBuckets} toggle={(v) => toggleSet(setPrepBuckets, v)} />
-              <FilterGroup label={tr("Budget")} options={["1", "2", "3"] as ("1" | "2" | "3")[]} labels={BUDGET_LABELS} selected={budgets} toggle={(v) => toggleSet(setBudgets, v)} />
-            </div>
+            <Sheet label={tr("Filtres")} onClose={() => setShowFilters(false)} footer={
+              <div className="flex gap-2">
+                {activeFilterCount > 0 && <button type="button" onClick={resetFilters} className="ep-btn-secondary flex-1">{tr("Tout effacer")}</button>}
+                <button type="button" onClick={() => setShowFilters(false)} className="ep-btn-primary flex-1">{tr("Voir")} {filtered.length} {filtered.length > 1 ? tr("recettes") : tr("recette")}</button>
+              </div>
+            }>
+              <h2 className="ep-sheet-title" style={{ marginTop: 8, marginBottom: 22 }}>{tr("Filtres")}</h2>
+              <div className="ep-form">
+                <FilterGroup label={tr("Temps de préparation")} options={["rapide", "moyen", "long"] as PrepBucket[]} labels={PREP_BUCKET_LABELS} selected={prepBuckets} toggle={(v) => toggleSet(setPrepBuckets, v)} />
+                <FilterGroup label={tr("Dans l'assiette")} options={(Object.keys(MACRO_PROFILE_LABELS) as MacroProfile[])} labels={MACRO_PROFILE_LABELS} selected={macroProfiles} toggle={(v) => toggleSet(setMacroProfiles, v)} />
+                <FilterGroup label={tr("Régime alimentaire")} options={Object.keys(DIET_LABELS) as Diet[]} labels={DIET_LABELS} selected={diets} toggle={(v) => toggleSet(setDiets, v)} />
+                <FilterGroup label={tr("Ton objectif")} options={Object.keys(PHASE_LABELS) as Phase[]} labels={PHASE_LABELS} selected={phases} toggle={(v) => toggleSet(setPhases, v)} />
+                <FilterGroup label={tr("Sans")} options={Object.keys(ALLERGEN_LABELS) as Allergen[]} labels={ALLERGEN_LABELS} selected={excludedAllergens} toggle={(v) => toggleSet(setExcludedAllergens, v)} />
+                <FilterGroup label={tr("Budget")} options={["1", "2", "3"] as ("1" | "2" | "3")[]} labels={BUDGET_LABELS} selected={budgets} toggle={(v) => toggleSet(setBudgets, v)} />
+                <FilterGroup label={tr("Température")} options={Object.keys(TEMP_LABELS) as Temp[]} labels={TEMP_LABELS} selected={temps} toggle={(v) => toggleSet(setTemps, v)} />
+                <FilterGroup label={tr("Saison")} options={Object.keys(SEASON_LABELS).filter((s) => s !== "toute-saison") as Season[]} labels={SEASON_LABELS} selected={seasons} toggle={(v) => toggleSet(setSeasons, v)} />
+              </div>
+            </Sheet>
           )}
 
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) mb-3 flex items-center gap-1.5 flex-wrap">
-            {filtered.length}{" "}{tr("recette")}{filtered.length > 1 ? "s" : ""}
-            {communityRecipes.length > 0 && (
-              <span className="flex items-center gap-1 text-(--ep-accent)/70">
-                <Heart size={10} />{" "}{tr("dont")}{" "}{communityRecipes.length}{" "}{tr("de la communauté")}
-              </span>
-            )}
-            {recommendedCount > 0 && (
-              <span className="flex items-center gap-1 text-green-400">
-                <Sparkles size={10} />{" "}{tr("dont")}{" "}{recommendedCount}{" "}{tr("recommandées pour toi")}
-              </span>
-            )}
-          </p>
-
           {canCollect && collections && Object.values(collections).some((ids) => ids.length > 0) && (
-            <div className="flex gap-1.5 overflow-x-auto mb-3 -mx-1 px-1">
+            <div className="ep-chips" style={{ marginTop: 18 }}>
               {[null, ...collectionNames(collections)].map((n) => {
                 const count = n ? (collections[n]?.length ?? 0) : null;
                 if (n && count === 0) return null;
                 const active = n === null ? !(activeCollection && (collections[activeCollection]?.length ?? 0) > 0) : activeCollection === n;
                 return (
-                  <button
-                    key={n ?? "tout"}
-                    type="button"
-                    onClick={() => setActiveCollection(n)}
-                    aria-pressed={active}
-                    className={`whitespace-nowrap px-3 min-h-[32px] rounded-full text-[11px] font-bold border transition-colors ${
-                      active ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)" : "bg-(--ep-s1) border-(--ep-line)/25 text-(--ep-muted)"
-                    }`}
-                  >
-                    {n === null ? tr("Toutes") : n === FAVORITES ? `♥ ${tr(FAVORITES)} · ${count}` : `${n} · ${count}`}
+                  <button key={n ?? "tout"} type="button" onClick={() => setActiveCollection(n)} aria-pressed={active} className="ep-chip">
+                    {n === null ? tr("Toutes") : n === FAVORITES ? <><Heart size={16} aria-hidden /> {tr(FAVORITES)}</> : n}
                   </button>
                 );
               })}
             </div>
           )}
-          {collectionError && <p className="text-[11px] text-red-400 mb-2">{collectionError}</p>}
+          {collectionError && <p role="alert" className="text-[14px] text-(--ep-bad) mt-2">{collectionError}</p>}
 
-          {filtered.length === 0 ? (
-            <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-16 text-center">
-              <UtensilsCrossed size={26} className="text-(--ep-ink)/15 mx-auto mb-3" strokeWidth={1.5} />
-              <p className="text-sm text-(--ep-muted)">{tr("Aucune recette ne correspond à ces filtres.")}</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3" style={{ alignItems: "start" }}>
-              {filtered.map((r) => (
-                <RecipeCard
-                  key={r.id}
-                  recipe={r}
-                  expanded={expandedId === r.id}
-                  onToggle={() => setExpandedId((id) => (id === r.id ? null : r.id))}
-                  basePath={basePath}
-                  canDelete={r.isCommunity && (r.authorId === currentUserId || isCoach)}
-                  onDelete={() => handleDelete(r.id)}
-                  onEdit={
-                    updateRecipe && r.isCommunity && r.authorId === currentUserId
-                      ? () => {
-                          setShowAddForm(false);
-                          setEditingId(r.id);
-                          window.scrollTo({ top: 0, behavior: "smooth" });
-                        }
-                      : undefined
-                  }
-                  onCopy={
-                    !(r.isCommunity && r.authorId === currentUserId) && !(r.exclusive && !recipesUnlocked)
-                      ? () => {
-                          setEditingId(null);
-                          setAddSeed({ ...recipeToInput(r), name: `${r.name} (ma version)`.slice(0, 120) });
-                          setShowAddForm(true);
-                          window.scrollTo({ top: 0, behavior: "smooth" });
-                        }
-                      : undefined
-                  }
-                  locked={!!r.exclusive && !recipesUnlocked}
-                  recommended={isRecommended(r)}
-                  onLogToday={!isCoach && addFoodLog ? (uses) => handleLogRecipeToday(r, uses) : undefined}
-                  foods={foods}
-                  inCollections={canCollect && collections ? collectionsOf(collections, r.id) : undefined}
-                  allCollections={canCollect && collections ? collectionNames(collections) : undefined}
-                  onToggleCollection={canCollect ? (name) => toggleCollection(name, r.id) : undefined}
-                />
-              ))}
-            </div>
+          <section className="ep-sec">
+            <div className="ep-sec-head"><h2>{recommendedCount > 0 && !search ? tr("Pour toi d'abord") : tr("Les recettes")}</h2><span>{filtered.length}</span></div>
+            {filtered.length === 0 ? (
+              <div className="ep-empty">
+                <Pic name="bol" size={104} />
+                <strong>{tr("Rien avec ces filtres")}</strong>
+                <button type="button" className="ep-btn-secondary" onClick={() => { resetFilters(); setSearch(""); }}>{tr("Tout effacer")}</button>
+              </div>
+            ) : (
+              <>
+                <ul className="ep-group ep-recipes" data-pics>
+                  {filtered.slice(0, shown).map((r) => (
+                    <RecipeRow key={r.id} recipe={r} locked={!!r.exclusive && !recipesUnlocked} recommended={isRecommended(r)} onOpen={() => setExpandedId(r.id)} />
+                  ))}
+                </ul>
+                {filtered.length > shown && (
+                  <button type="button" className="ep-btn-secondary w-full" style={{ marginTop: 14 }} onClick={() => setShown((n) => n + 40)}>{tr("Voir la suite")}</button>
+                )}
+              </>
+            )}
+          </section>
+
+          {openRecipe && (
+            <RecipeSheet
+              key={openRecipe.id}
+              recipe={openRecipe}
+              onClose={() => setExpandedId(null)}
+              basePath={basePath}
+              canDelete={openRecipe.isCommunity && (openRecipe.authorId === currentUserId || isCoach)}
+              onDelete={async () => {
+                if (!(await confirm(tr("Supprimer cette recette ?")))) return;
+                setExpandedId(null);
+                handleDelete(openRecipe.id);
+              }}
+              onEdit={
+                updateRecipe && openRecipe.isCommunity && openRecipe.authorId === currentUserId
+                  ? () => {
+                      setExpandedId(null);
+                      setShowAddForm(false);
+                      setEditingId(openRecipe.id);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }
+                  : undefined
+              }
+              onCopy={
+                !(openRecipe.isCommunity && openRecipe.authorId === currentUserId)
+                  ? () => {
+                      setExpandedId(null);
+                      setEditingId(null);
+                      setAddSeed({ ...recipeToInput(openRecipe), name: `${openRecipe.name} (ma version)`.slice(0, 120) });
+                      setShowAddForm(true);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }
+                  : undefined
+              }
+              onLogToday={!isCoach && addFoodLog ? (uses) => handleLogRecipeToday(openRecipe, uses) : undefined}
+              foods={foods}
+              inCollections={canCollect && collections ? collectionsOf(collections, openRecipe.id) : undefined}
+              allCollections={canCollect && collections ? collectionNames(collections) : undefined}
+              onToggleCollection={canCollect ? (name) => toggleCollection(name, openRecipe.id) : undefined}
+            />
           )}
         </>
       )}

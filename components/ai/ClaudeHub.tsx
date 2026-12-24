@@ -17,7 +17,7 @@ const FAQ: [string, string][] = [
   ["Et Notion ?", "Ajoute aussi le connecteur Notion officiel dans Claude. Dans une conversation, active EP Coaching et Notion : Claude fait le lien entre les deux, sans copier-coller."],
 ];
 
-// Page « Claude et Notion » : relier son compte Claude en 2 minutes, puis
+// Page « Claude » : relier son compte Claude en 2 minutes, puis
 // des demandes toutes prêtes adaptées au rôle (coach, client, métier).
 export default function ClaudeHub({ role, tokens }: { role: ClaudeRole; tokens: Token[] }) {
   const t = useT();

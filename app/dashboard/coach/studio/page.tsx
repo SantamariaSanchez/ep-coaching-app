@@ -7,11 +7,7 @@ import { getNotes } from "@/lib/notes";
 import { getBusinessCanvas } from "@/lib/coach-business-canvas";
 import { getRealLeadsByScriptId, getLeadMagnetSlugByScriptId, getTrackedLeadsByScriptId } from "@/lib/content-leads-tracking";
 import IdeationHub from "@/components/coach/IdeationHub";
-import ClientVoiceCard from "@/components/coach/ClientVoiceCard";
 import { getClientVoice } from "@/lib/client-voice-server";
-import WeeklyLivedCard from "@/components/coach/WeeklyLivedCard";
-import { getLivedNotes } from "@/lib/lived-content-server";
-import { mondayStart } from "@/lib/lived-content";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { startOfTodayInParis } from "@/lib/dates";
 import { countByPlatform } from "@/lib/written-content";
@@ -33,7 +29,7 @@ export default async function CoachStudioPage({
   const profile = await getProfile(user.id);
   if (!profile || profile.role === "client") redirect("/dashboard/client");
 
-  const [{ notes, tags: noteTags }, scripts, canvas, appSetup, livedNotes, voice] = await Promise.all([
+  const [{ notes, tags: noteTags }, scripts, canvas, appSetup, voice] = await Promise.all([
     getNotes(user.id),
     getCoachScripts(user.id),
     // Personnalisation de l'onglet Prompts (retour direct 2026-09-10) : le
@@ -42,7 +38,6 @@ export default async function CoachStudioPage({
     // chaque prompt copié, voir IdeationScripts.tsx/buildCoachContext.
     getBusinessCanvas(user.id),
     getAppSetup(user.id),
-    getLivedNotes(user.id, 90, 40),
     // « Ce que tes clientes te demandent » (lib/client-voice.ts). Best-effort :
     // en cas de panne, le bouton s'affiche sans thème.
     getClientVoice(user.id, !!profile.is_platform_owner, 30).catch(() => ({ themes: [], total: 0, days: 30, reasons: [] })),
@@ -56,14 +51,12 @@ export default async function CoachStudioPage({
     .eq("coach_id", user.id)
     .gte("published_at", startOfTodayInParis().toISOString())
     .then((r) => countByPlatform((r.data ?? []) as { platform: string | null }[]), () => ({}));
-  const weekStart = mondayStart(new Date()).getTime();
-  const livedDoneThisWeek = livedNotes.some((n) => new Date(n.created_at).getTime() >= weekStart);
   // Le texte intégral des guides (générateur de prompts SocialGenerator,
   // ≈1,6 Mo pour 482 guides publiés) n'est plus chargé ici — voir
   // fetchGuidesForGenerator dans actions.ts, appelé à la demande par
   // SocialGenerator.tsx seulement quand son onglet est réellement ouvert.
   // Retour direct 2026-09-18 : "j'ai mis 30s pour aller sur le prompteur",
-  // cette page transportait ce poids sur CHAQUE visite de Studio créatif.
+  // cette page transportait ce poids sur CHAQUE visite de Studio.
   // Dépend de `scripts` (résout leur source_reference), donc après le
   // Promise.all ci-dessus plutôt que dans le même lot.
   // Lien suivi par script + leads qu'il a réellement amenés (voir
@@ -75,12 +68,10 @@ export default async function CoachStudioPage({
   ]);
 
   return (
-    <div className="px-4 sm:px-6 py-4 max-w-6xl mx-auto pb-24 md:pb-8 page-transition">
-      <WeeklyLivedCard doneThisWeek={livedDoneThisWeek} />
-      <ClientVoiceCard themes={voice.themes} total={voice.total} days={voice.days} reasons={voice.reasons} />
-
+    <div className="page-transition ep-page-medium" style={{ padding: "14px 16px 110px" }}>
       <IdeationHub
         notes={notes}
+        voice={{ themes: voice.themes, total: voice.total, days: voice.days, reasons: voice.reasons }}
         noteTags={noteTags}
         initialScripts={scripts}
         canvas={canvas}

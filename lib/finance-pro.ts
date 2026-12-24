@@ -1,4 +1,4 @@
-// Revenus & dépenses, version complète (25/11) : import de relevés
+// Compta, version complète (25/11) : import de relevés
 // bancaires, classement automatique, objectif du mois et projection,
 // abonnements, cotisations à mettre de côté. Fichier pur, testé dans
 // lib/__tests__/finance-pro.test.ts. Aucun chiffre légal n'est codé en dur :

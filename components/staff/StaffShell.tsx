@@ -135,7 +135,7 @@ export default function StaffShell({
             ...(g.label === "Moi"
               ? [
                   { href: "/equipe/poste", label: t("Fiche technique"), icon: FileSignature },
-                  { href: "/equipe/claude", label: t("Claude et Notion"), icon: Sparkles },
+                  { href: "/equipe/claude", label: t("Claude"), icon: Sparkles },
                   { href: "/equipe/compte", label: t("Mon compte"), icon: UserCog },
                 ]
               : []),

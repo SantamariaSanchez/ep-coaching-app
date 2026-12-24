@@ -24,7 +24,7 @@ const START_PAGES: Record<"coach" | "client", { value: string; label: string }[]
     { value: "", label: "Tableau de bord" },
     { value: "clients", label: "Clients" },
     { value: "messages", label: "Messages" },
-    { value: "studio", label: "Studio créatif" },
+    { value: "studio", label: "Studio" },
     { value: "moi/programme", label: "Programme" },
     { value: "moi/nutrition", label: "Nutrition" },
   ],

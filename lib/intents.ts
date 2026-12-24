@@ -58,7 +58,7 @@ export const INTENTS: Intent[] = [
   { id: "carrousel", label: "Faire un carrousel", icon: "layers", keywords: "carrousel carousel slides post instagram linkedin légende", href: { client: null, coach: `${K}/studio?onglet=generateur` }, segment: { coach: "studio" } },
   { id: "ads", label: "Ce que rapportent mes ads", icon: "megaphone", keywords: "ads publicité pub roas rentabilité dépense coût par lead meta google", href: { client: null, coach: `${K}/business/ads` }, segment: { coach: "business/ads" } },
   { id: "partager", label: "Partager un contenu", icon: "share", keywords: "partager publier post communauté membres mot du coach", href: { client: null, coach: `${K}/communaute/coach` } },
-  { id: "positionnement", label: "Ma niche et mon avatar", icon: "target", keywords: "niche positionnement avatar client idéal offre bio", href: { client: null, coach: `${K}/positionnement` } },
+  { id: "positionnement", label: "Ma niche", icon: "target", keywords: "niche positionnement avatar client idéal offre bio", href: { client: null, coach: `${K}/positionnement` } },
   { id: "live", label: "Mes lives et appels", icon: "live", keywords: "live visio appel 1:1 call rendez-vous", href: { client: `${C}/live`, coach: `${K}/live` }, segment: { client: "live", coach: "live" } },
 ];
 

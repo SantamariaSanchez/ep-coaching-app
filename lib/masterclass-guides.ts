@@ -551,7 +551,7 @@ export const MASTERCLASS_GUIDES: MasterclassGuide[] = [
           {
             type: "paragraph",
             text:
-              "L'appli EP Coaching utilise déjà ce principe dans Studio créatif > Générateur (le composant SocialGenerator) : un bon prompt donne à Claude 4 informations précises, jamais une demande vague comme \"écris-moi un post\".",
+              "L'appli EP Coaching utilise déjà ce principe dans Studio > Générateur (le composant SocialGenerator) : un bon prompt donne à Claude 4 informations précises, jamais une demande vague comme \"écris-moi un post\".",
           },
           {
             type: "list",
@@ -571,7 +571,7 @@ export const MASTERCLASS_GUIDES: MasterclassGuide[] = [
           {
             type: "paragraph",
             text:
-              "C'est exactement la logique déjà en place dans Studio créatif > Générateur : tu peux d'ailleurs y copier un prompt déjà prêt et l'adapter, ou repartir de zéro avec ce template.",
+              "C'est exactement la logique déjà en place dans Studio > Générateur : tu peux d'ailleurs y copier un prompt déjà prêt et l'adapter, ou repartir de zéro avec ce template.",
           },
         ],
         deliverables: ["Le template de prompt copié dans un endroit facile à réutiliser."],
@@ -603,10 +603,10 @@ export const MASTERCLASS_GUIDES: MasterclassGuide[] = [
           {
             type: "list",
             items: [
-              "Un script de vidéo (Reel, Short, YouTube) : colle-le dans Studio créatif > Mes scripts.",
+              "Un script de vidéo (Reel, Short, YouTube) : colle-le dans Studio > Mes scripts.",
               "Un email pour tes clients ou ta liste : colle-le dans Mailing.",
               "Une description de lead magnet ou de guide à télécharger : colle-la dans l'espace où tu gères tes guides (Ressources).",
-              "Un post ou une légende pour les réseaux : garde-le dans Studio créatif > Générateur si tu veux le retravailler, ou publie-le directement sur la plateforme concernée.",
+              "Un post ou une légende pour les réseaux : garde-le dans Studio > Générateur si tu veux le retravailler, ou publie-le directement sur la plateforme concernée.",
             ],
           },
           {
@@ -692,7 +692,7 @@ export const MASTERCLASS_GUIDES: MasterclassGuide[] = [
           {
             type: "paragraph",
             text:
-              "Quand tu postes un reel avec un appel à l'action du type \"Abonne toi et commente [numéro] pour recevoir le guide\" (le champ cta de tes scripts dans Studio créatif), c'est ManyChat qui détecte ce commentaire et envoie automatiquement le lien du leadmagnet en message privé, sans que tu aies à répondre toi-même à chaque commentaire un par un.",
+              "Quand tu postes un reel avec un appel à l'action du type \"Abonne toi et commente [numéro] pour recevoir le guide\" (le champ cta de tes scripts dans Studio), c'est ManyChat qui détecte ce commentaire et envoie automatiquement le lien du leadmagnet en message privé, sans que tu aies à répondre toi-même à chaque commentaire un par un.",
           },
           {
             type: "paragraph",

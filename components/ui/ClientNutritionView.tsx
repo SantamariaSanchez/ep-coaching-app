@@ -2,10 +2,12 @@
 
 import Glyph from "@/components/ui/Glyph";
 import Select from "@/components/ui/Select";
+import FoodFlame from "@/components/nutrition/FoodFlame";
+import type { FoodFlame as Flame } from "@/lib/food-streak";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Plus, Trash2, X, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Check, Clock, Zap, Copy, BookOpen, Camera, Lightbulb, Bookmark, Flame, AlertTriangle, UtensilsCrossed, Search, ScanBarcode, CalendarDays } from "lucide-react";
+import { Plus, Trash2, X, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Check, Clock, Zap, BookOpen, Camera, Lightbulb, Bookmark, Flame as FlameIcon, AlertTriangle, UtensilsCrossed, Search, ScanBarcode, CalendarDays, ShoppingCart } from "lucide-react";
 import BarcodeScannerModal from "@/components/ui/BarcodeScannerModal";
 import { onKeyActivate } from "@/lib/a11y";
 import { buildShoppingList, FOOD_IDEAS } from "@/lib/shopping-list";
@@ -344,6 +346,8 @@ interface Props {
   planHref?: string;
   /** Repas peu notés sur 14 jours (TrackingProfile.nutrition.lowAdherence). */
   lowAdherence?: { foodDays14: number } | null;
+  /** La flamme de suivi (lib/food-streak.ts). */
+  flame?: Flame | null;
 }
 
 export default function ClientNutritionView({
@@ -373,6 +377,7 @@ export default function ClientNutritionView({
   trainingDays,
   planHref,
   lowAdherence = null,
+  flame = null,
 }: Props) {
   const tr = useT();
   // ── State ──────────────────────────────────────────────────────────────────
@@ -1663,16 +1668,14 @@ export default function ClientNutritionView({
 
   return (
     <div className="px-4 pt-5 pb-8 ep-page-medium">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="ep-title-xl">{tr("Nutrition")}</h1>
-        <button type="button" onClick={() => openCreateFood("", null)} aria-label={tr("Créer un aliment")} className="ep-round-btn"><Plus size={20} aria-hidden /></button>
-      </div>
-      <div role="tablist" aria-label={tr("Nutrition")} className="ep-seg mb-4">
-        {(["today", "history", "courses"] as const).map((tab) => (
-          <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)}>
-            {tab === "today" ? tr("Aujourd'hui") : tab === "history" ? tr("Historique") : tr("Courses")}
-          </button>
+      <h1 className="sr-only">{tr("Nutrition")}</h1>
+      <div className="flex items-center gap-2 mb-4">
+        {flame && <FoodFlame flame={flame} owner={!readOnly} />}
+        <span className="flex-1" />
+        {([["history", CalendarDays, "Historique"], ["courses", ShoppingCart, "Courses"]] as const).map(([id, Icon, label]) => (
+          <button key={id} type="button" aria-pressed={activeTab === id} aria-label={tr(label)} title={tr(label)} onClick={() => setActiveTab(activeTab === id ? "today" : id)} className="ep-round-btn" data-on={activeTab === id || undefined}><Icon size={21} aria-hidden /></button>
         ))}
+        <button type="button" onClick={() => openCreateFood("", null)} aria-label={tr("Créer un aliment")} title={tr("Créer un aliment")} className="ep-round-btn"><Plus size={22} aria-hidden /></button>
       </div>
       {seasonMode && (
         <div className="mb-3">
@@ -2022,7 +2025,7 @@ export default function ClientNutritionView({
                     {!searchQuery && mostUsedFoods.length > 0 && (
                       <div className="mb-1">
                         <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1.5">
-                          <Flame size={10} />{" "}{tr("Les plus utilisés")}
+                          <FlameIcon size={10} />{" "}{tr("Les plus utilisés")}
                         </p>
                         {mostUsedFoods.map((food) => (
                           <FoodResultButton key={`used-${food.id}`} food={food} onClick={() => selectFoodForLogging(food)} watchContext={watchContext} />

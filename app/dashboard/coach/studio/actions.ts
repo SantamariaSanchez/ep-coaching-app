@@ -356,7 +356,7 @@ export async function deleteScript(
 // (SocialGenerator), un seul onglet parmi cinq et pas forcément ouvert.
 // Déplacé ici : appelé par SocialGenerator.tsx à la demande, uniquement
 // la première fois que son onglet est ouvert, au lieu de faire transiter
-// ce poids sur TOUTE visite de Studio créatif (scripts, notes...).
+// ce poids sur TOUTE visite de Studio (scripts, notes...).
 export async function fetchGuidesForGenerator(): Promise<GuideMagnet[]> {
   const guard = await requireCoach();
   if (!guard.ok) return [];

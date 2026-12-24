@@ -3,18 +3,18 @@ import assert from "node:assert/strict";
 import { computeNav, COACH_SIDEBAR } from "../../components/ui/DashboardNav";
 
 // Demande d'Emmanuel (2026-10-28) : « Business » doit ouvrir le Studio
-// créatif en premier, pas « Ma niche et mon avatar ».
-test("Business (coach) ouvre le Studio créatif", () => {
+// créatif en premier, pas « Ma niche ».
+test("Business (coach) ouvre le Studio", () => {
   const nav = computeNav("/dashboard/coach", false, false, false);
   const business = nav.tabs.find((t) => t.label === "Business");
   assert.ok(business);
   assert.equal(business.href, "/dashboard/coach/studio");
 });
 
-test("le premier élément du groupe Mon business est le Studio créatif", () => {
+test("le premier élément du groupe Mon business est le Studio", () => {
   const group = COACH_SIDEBAR.find((g) => g.group === "Mon business");
   assert.equal(group?.items[0].segment, "studio");
-  assert.equal(group?.items[0].label, "Studio créatif");
+  assert.equal(group?.items[0].label, "Studio");
 });
 
 test("si le Studio est coupé dans Mon appli, Business ouvre l'outil suivant", () => {
@@ -29,7 +29,7 @@ test("la barre du bas ne dépasse jamais 5 entrées", () => {
   }
 });
 
-test("sur la page Business, les sous-onglets commencent par le Studio créatif", () => {
+test("sur la page Business, les sous-onglets commencent par le Studio", () => {
   const nav = computeNav("/dashboard/coach/studio", false, false, false);
   assert.equal(nav.mobileSubItems[0]?.segment, "studio");
 });

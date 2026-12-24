@@ -39,6 +39,11 @@ const SITE_TITLE = "EP Coaching";
 const SITE_DESCRIPTION =
   "La communauté et tous les outils pour enfin atteindre ton objectif. Gratuit dès aujourd'hui.";
 
+const LAUNCH_SCREENS = [
+  [375, 667, 2], [375, 812, 3], [390, 844, 3], [393, 852, 3], [402, 874, 3], [414, 896, 2], [414, 896, 3],
+  [428, 926, 3], [430, 932, 3], [440, 956, 3], [820, 1180, 2], [1024, 1366, 2],
+] as const;
+
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
   title: SITE_TITLE,
@@ -48,12 +53,17 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: "black-translucent",
     title: "EP",
+    // Logo plein écran au lancement sur iPhone (scripts/build-logo.py).
+    startupImage: LAUNCH_SCREENS.map(([w, h, d]) => ({
+      url: `/brand/launch-${w}x${h}@${d}.jpg`,
+      media: `(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)`,
+    })),
   },
   icons: {
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+    apple: [{ url: "/brand/ep-apple.png", sizes: "180x180" }],
     icon: [
-      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/brand/ep-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/brand/ep-512.png", sizes: "512x512", type: "image/png" },
     ],
   },
   openGraph: {

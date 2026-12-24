@@ -147,7 +147,7 @@ export default async function CoachMessagesPage() {
             style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 10, color: "var(--ep-muted)", fontSize: 11, textDecoration: "none" }}
           >
             <Mail size={11} />
-            {t("Besoin d'aide ? Aide et tutoriels")}
+            {t("Besoin d'aide ? Aide")}
           </a>
         )}
       </div>

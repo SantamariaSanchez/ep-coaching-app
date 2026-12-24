@@ -115,13 +115,13 @@ export const EXTRA_TOOLS: ToolDef[] = [
   {
     name: "mes_scripts",
     roles: ["coach"],
-    description: "Scripts du Studio créatif du coach (identifiant court, statut, titre, plateforme, format de contenu, accroche). L'identifiant sert à modifier_script et publier_script. Un script « à tourner » inchangé depuis 4 jours (14 pour YouTube) est marqué « À CORRIGER » : s'il n'a pas été tourné, c'est qu'il n'est pas assez bon, on le réécrit en priorité. a_corriger: true ne liste que ceux-là, du plus ancien au plus récent.",
+    description: "Scripts du Studio du coach (identifiant court, statut, titre, plateforme, format de contenu, accroche). L'identifiant sert à modifier_script et publier_script. Un script « à tourner » inchangé depuis 4 jours (14 pour YouTube) est marqué « À CORRIGER » : s'il n'a pas été tourné, c'est qu'il n'est pas assez bon, on le réécrit en priorité. a_corriger: true ne liste que ceux-là, du plus ancien au plus récent.",
     inputSchema: { type: "object", properties: { statut: { type: "string", enum: ["a_tourner", "tourne", "publie"] }, nombre: { type: "number" }, a_corriger: { type: "boolean", description: "Seulement les scripts à tourner inchangés depuis 4 jours (14 pour YouTube), les plus anciens d'abord" } } },
   },
   {
     name: "plan_de_tournage",
     roles: ["coach"],
-    description: "Ce que le coach a à tourner, dans l'ordre de la session de tournage du Studio : scripts vidéo prêts (statut à tourner, avec contenu), regroupés par format pour ne régler le téléphone qu'une fois par type de plan, du plus ancien au plus récent dans chaque groupe. Donne le format, le titre et l'accroche. Pour lancer la session : Studio créatif, Scripts, bouton « Tourner ».",
+    description: "Ce que le coach a à tourner, dans l'ordre de la session de tournage du Studio : scripts vidéo prêts (statut à tourner, avec contenu), regroupés par format pour ne régler le téléphone qu'une fois par type de plan, du plus ancien au plus récent dans chaque groupe. Donne le format, le titre et l'accroche. Pour lancer la session : Studio, Scripts, bouton « Tourner ».",
     inputSchema: { type: "object", properties: { nombre: { type: "number", description: "Nombre maximum de scripts (défaut 30)" } } },
   },
   {
@@ -133,7 +133,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
   {
     name: "ajouter_script",
     roles: ["coach"],
-    description: "Ajoute un script dans le Studio créatif du coach, statut « à tourner ». Claude n'écrit que du face caméra (face_cam) pour les reels et YouTube ; LinkedIn en post_texte ; plus aucun carrousel ni post ou story Instagram. " + REAL_SOURCE_RULE + " " + REEL_STAKES_RULE + " " + REEL_OPENING_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Un reel a aussi sa version Points clés (points_cles). Le contenu est le texte lu mot pour mot, en paragraphes courts. Un post écrit arrive dans l'onglet « Posts à publier », jamais dans la file du tournage. Règles des posts écrits : " + (writtenPromptRules("linkedin") ?? "") + " Cas client et storytelling : jamais de client ni d'histoire inventés, un vrai cas (avec accord) ou le parcours du coach ; pour une histoire du quotidien, lis d'abord notes_vecues et n'utilise que ce qu'il y a dedans. Écris comme les vraies références : ouverture sur une question qui revient ou un faux problème (jamais une scène inventée), parties annoncées à l'oral, exemple chiffré refaisable, nuance, règle courte ; jamais de chapitre ni de timecode, ni de tiret cadratin ; dis adhésion (pas adhérence) et Road map.",
+    description: "Ajoute un script dans le Studio du coach, statut « à tourner ». Claude n'écrit que du face caméra (face_cam) pour les reels et YouTube ; LinkedIn en post_texte ; plus aucun carrousel ni post ou story Instagram. " + REAL_SOURCE_RULE + " " + REEL_STAKES_RULE + " " + REEL_OPENING_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Un reel a aussi sa version Points clés (points_cles). Le contenu est le texte lu mot pour mot, en paragraphes courts. Un post écrit arrive dans l'onglet « Posts à publier », jamais dans la file du tournage. Règles des posts écrits : " + (writtenPromptRules("linkedin") ?? "") + " Cas client et storytelling : jamais de client ni d'histoire inventés, un vrai cas (avec accord) ou le parcours du coach ; pour une histoire du quotidien, lis d'abord notes_vecues et n'utilise que ce qu'il y a dedans. Écris comme les vraies références : ouverture sur une question qui revient ou un faux problème (jamais une scène inventée), parties annoncées à l'oral, exemple chiffré refaisable, nuance, règle courte ; jamais de chapitre ni de timecode, ni de tiret cadratin ; dis adhésion (pas adhérence) et Road map.",
     inputSchema: {
       type: "object",
       properties: {
@@ -488,8 +488,8 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const written: Record<string, number> = {};
       for (const d of CONTENT_TARGET_DEFS) written[d.key] = ((todayRes.data ?? []) as { platform: string | null }[]).filter((r) => !!r.platform && d.platforms.includes(r.platform)).length;
       const head = Object.keys(targets).length
-        ? "Objectifs du jour fixés par le coach (Studio créatif) :"
-        : "Aucun objectif fixé dans le Studio. Ne produis pas en volume : demande au coach ses objectifs (Studio créatif, Objectifs du jour) ou produis seulement ce qu'il demande.";
+        ? "Objectifs du jour fixés par le coach (Studio) :"
+        : "Aucun objectif fixé dans le Studio. Ne produis pas en volume : demande au coach ses objectifs (Studio, Objectifs du jour) ou produis seulement ce qu'il demande.";
       const ready = ((scriptsRes.data ?? []) as { status: string | null }[]).filter((r) => r.status === "a_tourner").length;
       const full = ready >= READY_SCRIPTS_CAP;
       const rule = full
@@ -628,7 +628,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
 
     case "mon_positionnement": {
       const { data } = await admin.from("coach_positioning").select("data").eq("owner_id", ownerId).maybeSingle();
-      if (!data) return text("Positionnement pas encore rempli. Le coach peut le faire dans EP Coaching, Business > Ma niche et mon avatar, ou te demander de l'aider puis l'enregistrer avec enregistrer_positionnement.");
+      if (!data) return text("Positionnement pas encore rempli. Le coach peut le faire dans EP Coaching, Business > Ma niche, ou te demander de l'aider puis l'enregistrer avec enregistrer_positionnement.");
       return text(positioningMarkdown(cleanPositioning(data.data)));
     }
 
@@ -646,7 +646,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (!changed) return text("Aucun champ à mettre à jour.");
       const { error } = await admin.from("coach_positioning").upsert({ owner_id: ownerId, data: next, updated_at: new Date().toISOString() }, { onConflict: "owner_id" });
       if (error) return text("Enregistrement impossible, réessaie.");
-      return text(`Positionnement mis à jour (${changed} champ(s)). Visible dans EP Coaching, Business > Ma niche et mon avatar.`);
+      return text(`Positionnement mis à jour (${changed} champ(s)). Visible dans EP Coaching, Business > Ma niche.`);
     }
   }
   return null;

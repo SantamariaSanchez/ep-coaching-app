@@ -28,7 +28,7 @@ function numOrNull(v: string): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-// Revenus & dépenses, version complète (25/11) : ce que Stripe, Boursorama
+// Compta, version complète (25/11) : ce que Stripe, Boursorama
 // ou GoCardless ne donnent pas à un coach : combien il manque pour l'objectif
 // du mois, en nombre de clients ; combien mettre de côté ; ce que coûtent les
 // abonnements ; et l'import du relevé de banque en deux clics.

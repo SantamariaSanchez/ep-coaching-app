@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { getUser, getProfile, getClients, getAllMessageableMembers } from "@/utils/auth";
 import { getPendingReplies } from "@/utils/checkins";
 import { getClientHomeDay } from "@/utils/client-home";
-import { getClientActivityStreak } from "@/lib/client-activity";
+import { Suspense } from "react";
 import { getAppSetup } from "@/lib/app-setup-server";
 import { isOn } from "@/lib/app-setup";
 import { getHomeQuickData } from "@/lib/tracking-home-server";
@@ -20,7 +20,7 @@ import UrgentAlertsSection from "@/components/coach/UrgentAlertsSection";
 import BusinessLoopCard from "@/components/coach/BusinessLoopCard";
 import { loadBusinessLoop } from "@/utils/business-loop";
 import { messagePreview } from "@/components/messaging/message-format";
-import { dateLabel, HomeQuick, StreakMeta } from "@/components/client/home/ClientHome";
+import { dateLabel, HomeQuick, HomeFlame } from "@/components/client/home/ClientHome";
 import { HomeAutoRefresh, HomeHeaderTools } from "@/components/client/home/HomeClient";
 import Pic from "@/components/ui/Pic";
 import type { PicName } from "@/lib/pics";
@@ -64,13 +64,12 @@ export default async function CoachDashboard() {
   const owner = !!profile?.is_platform_owner;
   const supabase = await createServerSupabase();
   const appSetupP = getAppSetup(user.id);
-  const [t, locale, appSetup, rawDay, quick, streak, unread, pendingReplies, prequalOpen, audits, leadsWaiting, businessLoop] = await Promise.all([
+  const [t, locale, appSetup, rawDay, quick, unread, pendingReplies, prequalOpen, audits, leadsWaiting, businessLoop] = await Promise.all([
     getT(),
     getLocale(),
     appSetupP,
     getClientHomeDay(user.id, { coached: false, checkinDone: true }),
     appSetupP.then((a) => getHomeQuickData(user.id, a)),
-    getClientActivityStreak(user.id).catch(() => 0),
     supabase
       .from("messages")
       .select("id, conversation_id, content, type, created_at")
@@ -146,10 +145,8 @@ export default async function CoachDashboard() {
     <div className="page-transition ep-page-wide" style={{ padding: "20px 16px 100px", position: "relative" }}>
       <HomeAutoRefresh />
       <HomeHeader
-        title={t("Aujourd'hui")}
         date={dateLabel(day.date, locale)}
-        meta={<StreakMeta streakDays={streak} />}
-        tools={<HomeHeaderTools base="/dashboard/coach" />}
+        tools={<HomeHeaderTools base="/dashboard/coach"><Suspense><HomeFlame userId={user.id} on={isOn(appSetup, "nutrition")} /></Suspense></HomeHeaderTools>}
       />
 
       <div className="ep-cols-main">

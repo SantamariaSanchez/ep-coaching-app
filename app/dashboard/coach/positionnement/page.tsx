@@ -8,7 +8,7 @@ import BackLink from "@/components/ui/BackLink";
 
 export const dynamic = "force-dynamic";
 
-// Ma niche et mon avatar (2026-10-07) : le positionnement du coach construit
+// Ma niche (2026-10-07) : le positionnement du coach construit
 // pas à pas, sur le modèle du Notion du fondateur, puis réutilisé partout
 // (bio, scripts, Claude, page Notion du coach).
 export default async function PositioningPage() {
@@ -27,7 +27,7 @@ export default async function PositioningPage() {
     <div className="px-4 sm:px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
       <BackLink fallback="/dashboard/coach" />
       <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">{t("Business")}</p>
-      <h1 className="sr-only">{t("Ma niche et mon avatar")}</h1>
+      <h1 className="sr-only">{t("Ma niche")}</h1>
       <p style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.6)", margin: "0 0 18px", lineHeight: 1.6 }}>
         {t("4 étapes : qui tu aides, ta promesse, ton client idéal, ton offre. Enregistré automatiquement.")}
       </p>

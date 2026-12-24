@@ -129,8 +129,8 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
   {
     key: "content-studio",
     category: "Contenu",
-    label: "Studio créatif utilisé pour planifier, pas improviser",
-    detail: "Idéation, scripts et inspirations centralisés dans ton propre Studio créatif plutôt que dans ta tête.",
+    label: "Studio utilisé pour planifier, pas improviser",
+    detail: "Idéation, scripts et inspirations centralisés dans ton propre Studio plutôt que dans ta tête.",
   },
   {
     key: "content-buyer-questions",

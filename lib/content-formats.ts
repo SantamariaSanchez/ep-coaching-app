@@ -1,4 +1,4 @@
-// Formats de contenu du Studio créatif (2026-10-21, demande du fondateur :
+// Formats de contenu du Studio (2026-10-21, demande du fondateur :
 // « on a du facecam ok, mais ajoute plus de formats : du B-roll texte donc
 // voix off, du yap, des tier lists, le clone donc 2 personnes, le
 // question-réponse, le cas client, plein de formats »).
@@ -856,7 +856,7 @@ export function buildFormatScriptPrompt(input: {
 
 ---
 
-Tu écris un script pour mon Studio créatif EP Coaching (coaching bodybuilding et nutrition), jamais de tiret cadratin ni demi-cadratin.
+Tu écris un script pour mon Studio EP Coaching (coaching bodybuilding et nutrition), jamais de tiret cadratin ni demi-cadratin.
 
 ${formatPromptBlock(f.id, plateforme)}
 

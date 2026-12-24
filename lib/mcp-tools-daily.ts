@@ -96,7 +96,7 @@ export const DAILY_TOOLS: ToolDef[] = [
   {
     name: "modifier_script",
     roles: ["coach"],
-    description: "Met à jour un script du Studio créatif : titre, accroche, contenu, appel à l'action, description (légende du post), version Points clés (points_cles), format de contenu (format_contenu) ou statut (a_tourner, tourne). Claude n'écrit que du face caméra pour les reels et YouTube ; aucun carrousel. " + REAL_SOURCE_RULE + " " + REEL_STAKES_RULE + " " + REEL_OPENING_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Seuls les champs donnés changent.",
+    description: "Met à jour un script du Studio : titre, accroche, contenu, appel à l'action, description (légende du post), version Points clés (points_cles), format de contenu (format_contenu) ou statut (a_tourner, tourne). Claude n'écrit que du face caméra pour les reels et YouTube ; aucun carrousel. " + REAL_SOURCE_RULE + " " + REEL_STAKES_RULE + " " + REEL_OPENING_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Seuls les champs donnés changent.",
     inputSchema: {
       type: "object",
       properties: {
@@ -581,7 +581,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         const rev = fin.filter((f) => f.kind === "revenu").reduce((s, f) => s + Number(f.amount || 0), 0);
         const dep = fin.filter((f) => f.kind === "depense").reduce((s, f) => s + Number(f.amount || 0), 0);
         lines.push(`Revenus notés : ${fr(rev, 2)} €, dépenses : ${fr(dep, 2)} €, solde : ${fr(rev - dep, 2)} €.`);
-      } else lines.push("Revenus et dépenses : rien de noté sur la période (Business > Revenus & dépenses).");
+      } else lines.push("Revenus et dépenses : rien de noté sur la période (Business > Compta).");
       const cl = (calls.data ?? []) as { show_up: boolean | null; closed: boolean | null; revenue_amount: number | null }[];
       if (cl.length) {
         const shown = cl.filter((c) => c.show_up === true).length;

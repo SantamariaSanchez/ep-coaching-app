@@ -1,3 +1,5 @@
+import FoodFlame from "@/components/nutrition/FoodFlame";
+import { getFoodFlame } from "@/lib/food-streak-server";
 import type { PicName } from "@/lib/pics";
 import { getT } from "@/lib/i18n-server";
 import AppFeedbackCard from "@/components/client/AppFeedbackCard";
@@ -24,8 +26,7 @@ import { HomeAutoRefresh, HomeHeaderTools } from "@/components/client/home/HomeC
 import { DayList, HomeHeader, NutritionTile, TodoList, TrainingHero, WeekRow } from "@/components/client/home/HomeToday";
 import { QuickActions, type QuickActionItem } from "@/components/client/home/HomeSignature";
 import {
-  TrendingDown, TrendingUp, Minus, ChevronRight, Flame,
-  CheckCircle2, Circle, ChevronDown,
+  TrendingDown, TrendingUp, Minus, ChevronRight, CheckCircle2, Circle, ChevronDown,
   } from "lucide-react";
 
 // Accueil « Aujourd'hui » de l'espace client (gratuit et coaché), rendu à
@@ -163,19 +164,14 @@ function upsellPitch(
 // ── Pièces communes ────────────────────────────────────────────────────────────
 
 export function dateLabel(date: string, locale: Locale): string {
-  const s = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${date}T12:00:00`));
+  const s = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric" }).format(new Date(`${date}T12:00:00`));
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-export async function StreakMeta({ streakDays }: { streakDays: number }) {
-  const t = await getT();
-  if (streakDays <= 1) return null;
-  return (
-    <span className="ep-streak">
-      <Flame size={14} strokeWidth={2.2} aria-hidden />
-      {streakDays} {t("jours d'affilée")}
-    </span>
-  );
+/** La flamme de l'accueil, absente si le suivi des repas est coupé. */
+export async function HomeFlame({ userId, on = true }: { userId: string; on?: boolean }) {
+  const flame = on ? await getFoodFlame(userId) : null;
+  return flame ? <FoodFlame flame={flame} /> : null;
 }
 
 async function PremiumCta({ pitch }: { pitch: { title: string; subtitle: string } }) {
@@ -198,6 +194,7 @@ export async function WelcomeGuide({
   personalization,
   checklist,
   activityStreak,
+  flame,
   show,
   day,
   locale,
@@ -220,6 +217,7 @@ export async function WelcomeGuide({
   personalization: ReturnType<typeof derivePersonalization>;
   checklist: OnboardingChecklistItem[];
   activityStreak: number;
+  flame?: React.ReactNode;
   show: { nutrition: boolean; entrainement: boolean };
   day: HomeDayData;
   locale: Locale;
@@ -244,10 +242,8 @@ export async function WelcomeGuide({
     <div className="page-transition ep-page-medium" style={{ padding: "20px 16px 100px" }}>
       {!preview && <HomeAutoRefresh />}
       <HomeHeader
-        title={t("Aujourd'hui")}
         date={dateLabel(day.date, locale)}
-        meta={hasStarted ? <StreakMeta streakDays={activityStreak} /> : null}
-        tools={<HomeHeaderTools />}
+        tools={<HomeHeaderTools>{flame}</HomeHeaderTools>}
       />
       {hasCoach && !preview && <StagnationBanner />}
 
@@ -382,7 +378,7 @@ export async function CoachedHome({
   profile,
   thisWeekCheckin,
   latestNote,
-  activityStreak,
+  flame,
   trialDaysLeft,
   appSetup,
   locale,
@@ -402,7 +398,7 @@ export async function CoachedHome({
   profile: Profile | null;
   thisWeekCheckin: CheckIn | null;
   latestNote: CoachNote | null;
-  activityStreak: number;
+  flame?: React.ReactNode;
   trialDaysLeft: number | null;
   appSetup: AppSetup;
   locale: Locale;
@@ -422,14 +418,13 @@ export async function CoachedHome({
     <div className="page-transition ep-page-wide" style={{ padding: "20px 16px 100px", position: "relative" }}>
       {!preview && <HomeAutoRefresh />}
       <HomeHeader
-        title={t("Aujourd'hui")}
         date={dateLabel(day.date, locale)}
         meta={
           trialDaysLeft != null
             ? <span className="ep-streak">{t("Essai")} : {trialDaysLeft}{" "}{trialDaysLeft > 1 ? t("jours restants") : t("jour restant")}</span>
-            : <StreakMeta streakDays={activityStreak} />
+            : null
         }
-        tools={<HomeHeaderTools />}
+        tools={<HomeHeaderTools>{flame}</HomeHeaderTools>}
       />
 
       <div className="ep-cols-main">

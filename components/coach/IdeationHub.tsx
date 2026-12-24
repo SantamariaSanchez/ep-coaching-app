@@ -1,8 +1,13 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
-import { useMemo, useState } from "react";
-import { StickyNote, Clapperboard, Sparkles, Send } from "lucide-react";
+import { useMemo, useState, type ComponentProps } from "react";
+import { MoreHorizontal, Send, StickyNote, Type, Video } from "lucide-react";
+import Pic from "@/components/ui/Pic";
+import Sheet from "@/components/ui/Sheet";
+import type { PicName } from "@/lib/pics";
+import ClientVoiceCard from "@/components/coach/ClientVoiceCard";
+import WeeklyLivedCard from "@/components/coach/WeeklyLivedCard";
 import WrittenPosts from "@/components/coach/WrittenPosts";
 import { isWrittenPlatform } from "@/lib/written-content";
 import ContentTargetsCard from "@/components/coach/ContentTargetsCard";
@@ -10,13 +15,14 @@ import { CONTENT_TARGET_DEFS, progressByTarget, type ContentTargets, type Produc
 import { Suspense } from "react";
 import NotesApp from "@/components/notes/NotesApp";
 import type { Note, NoteTag } from "@/lib/notes";
-import IdeationScripts from "@/components/coach/IdeationScripts";
+import MyScripts, { CTALibrary, HookLibrary, PromptLibrary, TechnicalLibrary } from "@/components/coach/IdeationScripts";
 import SocialGenerator from "@/components/coach/SocialGenerator";
 import type { CoachScript } from "@/lib/coach-ideation";
 import type { BusinessCanvas } from "@/lib/coach-business-canvas";
 import type { LeadTracking, SlugLeadCounts } from "@/lib/content-leads-tracking";
 
-type Tab = "scripts" | "posts" | "notes" | "generateur";
+type Tab = "tourner" | "poster" | "posts" | "notes";
+type Tool = "objectifs" | "semaine" | "questions" | "accroches" | "appels" | "montage" | "prompts" | "generateur";
 
 // Plateformes écrites : source unique dans lib/written-content.ts.
 const WRITTEN = { has: (p: string) => isWrittenPlatform(p) };
@@ -25,21 +31,25 @@ const WRITTEN = { has: (p: string) => isWrittenPlatform(p) };
 const toMake = (list: CoachScript[]) => list.filter((s) => s.status !== "publie").length;
 
 const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
-  { id: "scripts", label: "Scripts", icon: Clapperboard },
-  { id: "posts", label: "Posts", icon: Send },
+  { id: "tourner", label: "À tourner", icon: Video },
+  { id: "poster", label: "À poster", icon: Send },
+  { id: "posts", label: "Posts", icon: Type },
   { id: "notes", label: "Notes", icon: StickyNote },
-  { id: "generateur", label: "Générateur", icon: Sparkles },
 ];
 
-// Studio : scripts, posts écrits, notes et générateur. L'onglet « Idées » a
-// été retiré le 23/12/2026 (demande d'Emmanuel : « laisse uniquement le truc
-// de note ») ; tout ce qui créait une idée crée désormais une note.
-//
-// BUG CORRIGÉ (2026-08-17, signalé en direct : "je peux plus défiler pour
-// retrouver les autres sous-onglets") : la barre d'onglets n'avait aucun
-// overflow géré, sur mobile les derniers onglets sortaient du cadre sans
-// aucun moyen de les atteindre. `overflow-x-auto` + `flex-shrink-0` sur
-// chaque bouton (même motif que OutilsView.tsx).
+const TOOLS: { id: Tool; label: string; pic: PicName }[] = [
+  { id: "objectifs", label: "Objectifs du jour", pic: "cible" },
+  { id: "semaine", label: "Ma semaine", pic: "journal" },
+  { id: "questions", label: "Questions des clientes", pic: "question" },
+  { id: "accroches", label: "Débuts de reel", pic: "megaphone" },
+  { id: "appels", label: "Fins de reel", pic: "fusee" },
+  { id: "montage", label: "Montage", pic: "clap" },
+  { id: "prompts", label: "Prompts", pic: "microscope" },
+  { id: "generateur", label: "Générateur", pic: "machine" },
+];
+
+// Studio (refait le 24/12/2026, « beaucoup trop verbeux ») : une seule rangée
+// d'onglets, une recherche, la liste. Tout le reste est derrière « Outils ».
 export default function IdeationHub({
   notes,
   noteTags,
@@ -54,6 +64,7 @@ export default function IdeationHub({
   publishedToday,
   contentTargets = {},
   productionTime = null,
+  voice,
 }: {
   /** Le bloc-notes unique de l'appli (table notes), affiché aussi ici. */
   notes: Note[];
@@ -72,16 +83,23 @@ export default function IdeationHub({
   /** Objectifs du jour fixés par le coach. */
   contentTargets?: ContentTargets;
   productionTime?: ProductionTime | null;
+  /** Ce que les clientes demandent (lib/client-voice.ts). */
+  voice: ComponentProps<typeof ClientVoiceCard>;
 }) {
   const tr = useT();
   // Posts écrits (stories et posts Insta, LinkedIn, Threads) à part : ils se copient et se postent,
   // ils ne se tournent pas.
   const writtenPosts = useMemo(() => initialScripts.filter((s) => WRITTEN.has(s.platform)), [initialScripts]);
   const videoScripts = useMemo(() => initialScripts.filter((s) => !WRITTEN.has(s.platform)), [initialScripts]);
-  const tabFromLink = (): Tab =>
+  const tabFromLink = (): Tab => {
     // Anciens liens : « Idées » et « Inspirations » ont laissé la place aux notes.
-    initialTab === "inspirations" || initialTab === "idees" ? "notes" : TABS.some((t) => t.id === initialTab) ? (initialTab as Tab) : "scripts";
+    if (initialTab === "inspirations" || initialTab === "idees") return "notes";
+    if (TABS.some((t) => t.id === initialTab)) return initialTab as Tab;
+    return initialScripts.find((s) => s.id === focusScriptId)?.status === "tourne" ? "poster" : "tourner";
+  };
   const [tab, setTab] = useState<Tab>(tabFromLink);
+  const [tool, setTool] = useState<Tool | "menu" | null>(initialTab === "generateur" ? "generateur" : null);
+  const [counts, setCounts] = useState({ a_tourner: videoScripts.filter((s) => s.status === "a_tourner").length, tourne: videoScripts.filter((s) => s.status === "tourne").length });
   // Nouvelle recherche alors qu'on est déjà sur Studio : même page, donc
   // l'état reste ; on suit le nouveau lien (ajustement pendant le rendu).
   const linkKey = `${initialTab ?? ""}|${focusScriptId ?? ""}`;
@@ -90,16 +108,6 @@ export default function IdeationHub({
     setSeenLinkKey(linkKey);
     if (initialTab || focusScriptId) setTab(tabFromLink());
   }
-  // Perf (retour direct 2026-09-18, voir studio/page.tsx et
-  // SocialGenerator.tsx) : le texte intégral des guides ne se charge plus
-  // qu'à la demande, la première fois que cet onglet est réellement ouvert
-  // — jamais au chargement de la page. Reste vrai (`true`, jamais retiré)
-  // une fois passé à `true`, pour ne déclencher qu'un seul chargement même
-  // si on quitte puis revient sur l'onglet (même doctrine que le montage
-  // permanent des 5 sous-espaces ci-dessous : ne jamais perdre un état déjà
-  // acquis).
-  const [hasOpenedGenerator, setHasOpenedGenerator] = useState(initialTab === "generateur");
-
   // Objectifs du jour : ce qui est prêt (à tourner, tourné ou à publier)
   // et ce qui est déjà publié, par type d'objectif.
   const doneToday = useMemo(() => progressByTarget(publishedToday ?? {}), [publishedToday]);
@@ -117,86 +125,56 @@ export default function IdeationHub({
     return CONTENT_TARGET_DEFS.map((d) => d.key).filter((k) => !setting[k] || platforms.includes(setting[k]!));
   }, [platforms]);
 
+  const badge: Record<Tab, number> = { tourner: counts.a_tourner, poster: counts.tourne, posts: toMake(writtenPosts), notes: 0 };
+  const current = TOOLS.find((x) => x.id === tool);
   return (
     <div>
-      <div
-        role="tablist"
-        aria-label={tr("Sections Idéation")}
-        className="flex gap-1.5 overflow-x-auto mb-3 border-b border-(--ep-line)/20 pb-0.5"
-      >
-        {TABS.map(({ id, label, icon: Icon }) => {
-          const active = tab === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => {
-                setTab(id);
-                if (id === "generateur") setHasOpenedGenerator(true);
-              }}
-              className="flex items-center gap-1.5 px-4 py-2.5 rounded-t-lg text-[12.5px] font-extrabold whitespace-nowrap flex-shrink-0 transition-colors"
-              style={{
-                border: "none",
-                borderBottom: active ? "2px solid var(--ep-accent)" : "2px solid transparent",
-                background: active ? "rgba(var(--ep-accent-rgb),0.1)" : "transparent",
-                color: active ? "var(--ep-ink)" : "var(--ep-muted)",
-              }}
-            >
-              <Icon size={13} />
-              {label}
-              {id === "scripts" && toMake(videoScripts) > 0 && <Count n={toMake(videoScripts)} active={active} />}
-              {id === "posts" && toMake(writtenPosts) > 0 && <Count n={toMake(writtenPosts)} active={active} />}
-              {id === "notes" && notes.length > 0 && <Count n={notes.length} active={active} />}
+      <h1 className="sr-only">{tr("Studio")}</h1>
+      <div className="flex items-center gap-2" style={{ marginBottom: 12 }}>
+        <div className="ep-seg flex-1 min-w-0" role="tablist" aria-label={tr("Studio")}>
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} aria-label={tr(label)} title={tr(label)} onClick={() => setTab(id)}>
+              <Icon size={19} aria-hidden />{badge[id] > 0 && <small>{badge[id]}</small>}
             </button>
-          );
-        })}
+          ))}
+        </div>
+        <button type="button" className="ep-round-btn" onClick={() => setTool("menu")} aria-label={tr("Outils")}><MoreHorizontal size={22} aria-hidden /></button>
       </div>
 
-      {/*
-        Repasse 2026-09-15 : même piège que CoachMoiNutritionTabs.tsx
-        (MASTERCLASS.md Axe BW) et IdeationScripts.tsx (repasse du même
-        jour) — un rendu conditionnel ici démonte ENTIÈREMENT l'onglet
-        actif dès qu'on va voir un autre onglet, perdant tout brouillon en
-        cours (script/description ouverts en édition dans "Scripts", une
-        note à moitié tapée dans "Notes"...) même si
-        rien n'est encore enregistré. Les sous-espaces restent désormais
-        montés en permanence, seule la visibilité change.
-      */}
-      {(tab === "scripts" || tab === "posts") && (
-        <ContentTargetsCard initialTargets={contentTargets} initialTime={productionTime} doneToday={doneToday} stock={stock} keys={targetKeys} />
-      )}
-      <div hidden={tab !== "generateur"}>
-        <SocialGenerator active={hasOpenedGenerator} />
-      </div>
-      <div hidden={tab !== "scripts"}>
-        <IdeationScripts montageProcesses={montageProcesses} initialScripts={videoScripts} focusScriptId={focusScriptId} canvas={canvas} realLeadsByScriptId={realLeadsByScriptId} leadTracking={leadTracking} platforms={platforms} />
+      {/* Les espaces restent montés : un brouillon en cours ne se perd pas en changeant d'onglet. */}
+      <div hidden={tab !== "tourner" && tab !== "poster"}>
+        <MyScripts stage={tab === "poster" ? "tourne" : "a_tourner"} onCounts={setCounts} initialScripts={videoScripts} focusScriptId={focusScriptId} realLeadsByScriptId={realLeadsByScriptId} leadTracking={leadTracking} platforms={platforms} />
       </div>
       <div hidden={tab !== "posts"}>
         <WrittenPosts initialPosts={writtenPosts} publishedToday={publishedToday} targets={contentTargets} platforms={platforms} />
       </div>
       <div hidden={tab !== "notes"}>
-        {/* Un seul bloc-notes dans toute l'appli (audit 2026-11-13) : le même
-            que la page Notes. */}
+        {/* Un seul bloc-notes dans toute l'appli : le même que la page Notes. */}
         <Suspense>
           <NotesApp initialNotes={notes} tags={noteTags} canScript embedded />
         </Suspense>
       </div>
-    </div>
-  );
-}
 
-function Count({ n, active }: { n: number; active: boolean }) {
-  return (
-    <span
-      style={{
-        fontSize: 11, fontWeight: 700, padding: "1px 6px", borderRadius: 999,
-        background: active ? "rgba(var(--ep-accent-rgb),0.25)" : "rgba(var(--ep-ink-rgb),0.1)",
-        color: active ? "var(--ep-ink)" : "var(--ep-muted)",
-      }}
-    >
-      {n}
-    </span>
+      {tool && (
+        <Sheet key={tool} label={tr(current?.label ?? "Outils")} onClose={() => setTool(tool === "menu" ? null : "menu")}>
+          <h2 className="ep-sheet-title" style={{ margin: "6px 52px 20px 0" }}>{tr(current?.label ?? "Outils")}</h2>
+          {tool === "menu" && (
+            <div className="ep-app-grid">
+              {TOOLS.map((x) => (
+                <button key={x.id} type="button" onClick={() => setTool(x.id)} className="ep-app-cell"><Pic name={x.pic} size={64} /><span>{tr(x.label)}</span></button>
+              ))}
+            </div>
+          )}
+          {tool === "objectifs" && <ContentTargetsCard initialTargets={contentTargets} initialTime={productionTime} doneToday={doneToday} stock={stock} keys={targetKeys} />}
+          {tool === "semaine" && <WeeklyLivedCard onDone={() => setTool(null)} />}
+          {tool === "questions" && <ClientVoiceCard {...voice} />}
+          {tool === "accroches" && <HookLibrary />}
+          {tool === "appels" && <CTALibrary />}
+          {tool === "montage" && <TechnicalLibrary initial={montageProcesses ?? {}} />}
+          {tool === "prompts" && <PromptLibrary canvas={canvas} />}
+          {tool === "generateur" && <SocialGenerator active />}
+        </Sheet>
+      )}
+    </div>
   );
 }

@@ -14,7 +14,7 @@ import { LEAD_ORIGIN_PLATFORMS } from "@/lib/lead-origin";
 // par email+lead_magnet_slug), qu'on peut relier au numéro de leadmagnet
 // que chaque script cite dans son CTA (`source_reference`). Ça donne un
 // signal réel de conversion contenu -> lead, sans aucune saisie manuelle,
-// à ne jamais confondre avec les vues/likes/commentaires (Studio créatif,
+// à ne jamais confondre avec les vues/likes/commentaires (Studio,
 // saisis à la main) qui restent purement déclaratifs.
 //
 // Limite honnête à garder en tête partout où ce module est utilisé :

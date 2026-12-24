@@ -38,7 +38,7 @@ import { getTrainingDays } from "@/utils/training-days";
 import { getScheduleBlocks, getScheduleBlockTaskLog } from "@/utils/agenda";
 import { getDailyHabitScore, getWeeklyHabitScores, currentStreak } from "@/lib/habit-score";
 import ClientPreviewFrame, { type PreviewVue } from "@/components/coach/ClientPreviewFrame";
-import { CoachedHome, WelcomeGuide } from "@/components/client/home/ClientHome";
+import { HomeFlame, CoachedHome, WelcomeGuide } from "@/components/client/home/ClientHome";
 import ProgramWeekView from "@/components/ui/ProgramWeekView";
 import { getProgramWeekContext } from "@/utils/program-week";
 import ClientCorrectionsSection from "@/components/ui/ClientCorrectionsSection";
@@ -129,7 +129,7 @@ export default async function ClientPreviewPage({
         </div>
       );
     } else {
-      const [thisWeekCheckin, latestNote, victoryRes, activityStreak, periodLogs, trialDaysLeft] = await Promise.all([
+      const [thisWeekCheckin, latestNote, victoryRes, periodLogs, trialDaysLeft] = await Promise.all([
         getThisWeekCheckin(id, db),
         getLatestCoachNote(id, db),
         db
@@ -138,7 +138,6 @@ export default async function ClientPreviewPage({
           .eq("author_id", id)
           .eq("type", "victory")
           .gte("created_at", `${getWeekStart()}T00:00:00`),
-        getClientActivityStreak(id, db),
         getPeriodLogs(id, db),
         getTrialDaysLeft(id),
       ]);
@@ -162,7 +161,7 @@ export default async function ClientPreviewPage({
           profile={client}
           thisWeekCheckin={thisWeekCheckin}
           latestNote={latestNote}
-          activityStreak={activityStreak}
+          flame={<HomeFlame userId={id} />}
           trialDaysLeft={trialDaysLeft}
           appSetup={appSetup}
           locale={locale}

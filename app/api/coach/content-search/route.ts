@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { cleanText, LIMITS } from "@/lib/sanitize";
 import { fuzzyMatch, fuzzyMatchAny } from "@/lib/fuzzy-search";
 
-// Recherche globale (palette, loupe) dans le Studio créatif du coach : ses
+// Recherche globale (palette, loupe) dans le Studio du coach : ses
 // scripts (titre, hook, pilier, texte). Jusqu'ici la
 // loupe trouvait clients, notes et bibliothèques, mais un script déjà écrit
 // restait introuvable sans ouvrir Studio puis l'onglet Scripts à la main

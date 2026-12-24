@@ -268,7 +268,7 @@ export default function LeadMagnetsExplorer({
     // la sous-chaîne exacte maison ci-dessus : même comportement pour une
     // saisie correcte (le fuzzy-match essaie d'abord la sous-chaîne exacte),
     // mais tolère en plus une vraie faute de frappe ("musculaton",
-    // "proteinne") — déjà utilisé par la recherche du Studio créatif
+    // "proteinne") — déjà utilisé par la recherche du Studio
     // (IdeationScripts.tsx) mais jamais backporté sur cette page publique,
     // la plus visitée du site.
     return magnets.filter((m) => {

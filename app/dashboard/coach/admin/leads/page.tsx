@@ -326,7 +326,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
             {origin.byContent.length === 0 ? (
               <p className="text-xs text-(--ep-muted) mb-4">
                 {t("Aucun lead encore arrivé par un lien suivi. Copie le lien d'un script dans")}{" "}
-                <Link href="/dashboard/coach/studio" className="text-(--ep-accent) font-semibold">{t("Studio créatif")}</Link>{" "}{t("et colle-le sous ta prochaine vidéo : les leads s'afficheront ici, contenu par contenu.")}
+                <Link href="/dashboard/coach/studio" className="text-(--ep-accent) font-semibold">{t("Studio")}</Link>{" "}{t("et colle-le sous ta prochaine vidéo : les leads s'afficheront ici, contenu par contenu.")}
               </p>
             ) : (
               <ol className="space-y-1.5 mb-4">

@@ -1,15 +1,19 @@
 "use client";
 
 import Select from "@/components/ui/Select";
+import Sheet from "@/components/ui/Sheet";
+import Fab from "@/components/ui/Fab";
+import Pic from "@/components/ui/Pic";
+import { AnimatePresence, motion } from "framer-motion";
 import ScriptTrash from "@/components/coach/ScriptTrash";
 import { STUDIO_GROUPS, groupLabel, groupOf } from "@/lib/content-themes";
-import { SCRIPT_STALE_DAYS, staleDaysFor } from "@/lib/script-staleness";
+import { SCRIPT_STALE_DAYS } from "@/lib/script-staleness";
 import { bulletsToText } from "@/lib/script-bullets";
-import { BulletsPanel, DraftPanel, ScriptVersionToggle, type ScriptVersionMode } from "@/components/coach/ScriptVersions";
+import { BulletsPanel, DraftPanel, type ScriptVersionMode } from "@/components/coach/ScriptVersions";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Plus, Trash2, Copy, Check, FileText, Lightbulb, Sparkles, Megaphone, Clapperboard, Search, ChevronDown, Camera, Send, Wand2 } from "lucide-react";
+import { Camera, Check, ChevronDown, Copy, Pencil, Plus, Search, SlidersHorizontal, Sparkles, Wand2, X } from "lucide-react";
 import { createScript, updateScript, deleteScript, publishScript, reopenScript, type ScriptDeletionReason } from "@/app/dashboard/coach/studio/actions";
 import { saveMontageProcessAction } from "@/app/actions/app-setup";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
@@ -20,10 +24,8 @@ import type { BusinessCanvas } from "@/lib/coach-business-canvas";
 import type { LeadTracking, SlugLeadCounts } from "@/lib/content-leads-tracking";
 import Link from "next/link";
 import { safeAction } from "@/lib/safe-action";
-import { checkRotation } from "@/lib/studio-rotation";
-import { cleanVideoPlan } from "@/lib/youtube-studio";
 import YoutubeStudio from "@/components/coach/YoutubeStudio";
-import { CONTENT_FORMATS, DEFAULT_CONTENT_FORMAT, buildFormatScriptPrompt, getContentFormat, parseScript } from "@/lib/content-formats";
+import { CONTENT_FORMATS, DEFAULT_CONTENT_FORMAT, buildFormatScriptPrompt, getContentFormat } from "@/lib/content-formats";
 import { ContentFormatPicker, FormatGuide, ScriptBody, ShootingMode } from "@/components/coach/ScriptFormatView";
 import { isFilmableScript, shootingOrder } from "@/lib/shooting-session";
 import { daysLeftToFilm, seasonFirst, seasonLabel } from "@/lib/reel-season";
@@ -117,111 +119,14 @@ function isNotFilmed(script: Pick<CoachScript, "platform" | "content_format">): 
 }
 
 
-type Tab = "mes-scripts" | "prompts" | "hooks" | "cta" | "technique";
-
-const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
-  { id: "mes-scripts", label: "Mes scripts", icon: FileText },
-  { id: "prompts", label: "Prompts", icon: Sparkles },
-  { id: "hooks", label: "Hooks", icon: Lightbulb },
-  { id: "cta", label: "CTA", icon: Megaphone },
-  { id: "technique", label: "Montage", icon: Clapperboard },
-];
-
-// Espace Scripts (Idéation) — demande explicite du 2026-08-15 : un vrai
-// espace de production de contenu, pas juste une liste d'idées. Deux
-// natures de contenu bien distinctes ici : "Mes scripts" est un espace de
-// travail (CRUD, propre à chaque coach), le reste (Prompts/Hooks/CTA/
-// Montage) est une bibliothèque de référence statique (lib/content-library.ts)
-// partagée par tous, à copier-coller plutôt qu'à modifier.
-export default function IdeationScripts({
-  initialScripts,
-  focusScriptId,
-  canvas,
-  realLeadsByScriptId,
-  leadTracking,
-  platforms,
-  montageProcesses,
-}: {
-  /** Process de montage écrits par le coach, par format. */
-  montageProcesses?: Record<string, string>;
-  initialScripts: CoachScript[];
-  /** Script à mettre en avant (lien depuis la recherche globale). */
-  focusScriptId?: string;
-  canvas: BusinessCanvas | null;
-  realLeadsByScriptId: Record<string, SlugLeadCounts>;
-  leadTracking?: LeadTracking;
-  /** Plateformes choisies dans "Mon appli" (toutes si non renseigné). */
-  platforms?: string[];
-}) {
-  const [subTab, setSubTab] = useState<Tab>("mes-scripts");
-  const [seenFocus, setSeenFocus] = useState(focusScriptId);
-  if (focusScriptId !== seenFocus) {
-    setSeenFocus(focusScriptId);
-    if (focusScriptId) setSubTab("mes-scripts");
-  }
-
-  return (
-    <div>
-      <div className="no-scrollbar" style={{ display: "flex", gap: 6, marginBottom: 16, overflowX: "auto" }}>
-        {TABS.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setSubTab(id)}
-            style={{
-              display: "flex", alignItems: "center", gap: 5,
-              flexShrink: 0, minHeight: 40, padding: "0 14px", borderRadius: 999,
-              fontSize: 13, fontWeight: 700,
-              border: subTab === id ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
-              background: subTab === id ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-shade-rgb),0.25)",
-              color: subTab === id ? "var(--ep-ink)" : "var(--ep-muted)",
-              cursor: "pointer",
-            }}
-          >
-            <Icon size={12} /> {label}
-          </button>
-        ))}
-      </div>
-
-      {/*
-        Repasse 2026-09-15 (retour à froid sur le code livré en rafale les
-        jours précédents) : rendu conditionnel avant ce correctif — exactement
-        le même piège déjà trouvé et corrigé sur CoachMoiNutritionTabs.tsx
-        (MASTERCLASS.md Axe BW, "ça reste seulement si je reste sur la page").
-        Changer d'onglet ici (ex. aller voir un Hook) puis revenir sur "Mes
-        scripts" DÉMONTAIT MyScripts, perdant la recherche tapée, les filtres
-        choisis, et surtout un brouillon de script/description ouvert en
-        édition mais pas encore enregistré. Les bibliothèques (Prompts/Hooks/
-        CTA/Montage) sont de simples vues de lib/content-library.ts (aucun
-        fetch réseau, filtrage local) : les garder montées en permanence ne
-        coûte rien. Seule la visibilité change désormais.
-      */}
-      <div hidden={subTab !== "mes-scripts"}>
-        <MyScripts initialScripts={initialScripts} focusScriptId={focusScriptId} realLeadsByScriptId={realLeadsByScriptId} leadTracking={leadTracking} platforms={platforms} />
-      </div>
-      <div hidden={subTab !== "prompts"}>
-        <PromptLibrary canvas={canvas} />
-      </div>
-      <div hidden={subTab !== "hooks"}>
-        <HookLibrary />
-      </div>
-      <div hidden={subTab !== "cta"}>
-        <CTALibrary />
-      </div>
-      <div hidden={subTab !== "technique"}>
-        <TechnicalLibrary initial={montageProcesses ?? {}} />
-      </div>
-    </div>
-  );
-}
-
 // ── Copie presse-papier générique ──────────────────────────────────────
 
 const TRACKED_LINK_BASE = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
-function CopyButton({ text }: { text: string }) {
+function CopyButton({ text, bare }: { text: string; bare?: boolean }) {
   const tr = useT();
   const [copied, setCopied] = useState(false);
+  const Icon = copied ? Check : Copy;
   return (
     <button
       type="button"
@@ -231,22 +136,15 @@ function CopyButton({ text }: { text: string }) {
           setCopied(true);
           setTimeout(() => setCopied(false), 1500);
         } catch {
-          // Presse-papier indisponible (permission refusée, contexte non
-          // sécurisé) — pas grave, le texte reste sélectionnable/copiable
-          // à la main juste en dessous.
+          // Presse-papier refusé : le texte reste sélectionnable à la main.
         }
       }}
       aria-label={tr("Copier")}
-      style={{
-        display: "flex", alignItems: "center", gap: 5, flexShrink: 0,
-        background: copied ? "rgba(var(--ep-ok-rgb),0.15)" : "rgba(var(--ep-shade-rgb),0.3)",
-        border: `1px solid ${copied ? "rgba(var(--ep-ok-rgb),0.4)" : "rgba(var(--ep-ink-rgb),0.15)"}`,
-        borderRadius: 8, padding: "6px 10px", fontSize: 11, fontWeight: 700,
-        color: copied ? "var(--ep-ok)" : "var(--ep-muted)", cursor: "pointer",
-      }}
+      className={bare ? "ep-round-btn" : "ep-pill-btn inline-flex items-center gap-2"}
+      style={{ color: copied ? "var(--ep-ok)" : undefined, background: bare ? "none" : undefined }}
     >
-      {copied ? <Check size={12} /> : <Copy size={12} />}
-      {copied ? tr("Copié") : tr("Copier")}
+      <Icon size={bare ? 18 : 16} aria-hidden />
+      {!bare && (copied ? tr("Copié") : tr("Copier"))}
     </button>
   );
 }
@@ -277,13 +175,19 @@ const selectStyle: React.CSSProperties = {
   cursor: "pointer",
 };
 
-function MyScripts({
+// Une étape à la fois (24/12/2026) : « À tourner » ou « À poster ». Une ligne
+// par script, le script s'ouvre en grand dans une fiche.
+export default function MyScripts({
+  stage,
+  onCounts,
   initialScripts,
   focusScriptId,
   realLeadsByScriptId,
   leadTracking,
   platforms,
 }: {
+  stage: "a_tourner" | "tourne";
+  onCounts?: (n: { a_tourner: number; tourne: number }) => void;
   initialScripts: CoachScript[];
   focusScriptId?: string;
   realLeadsByScriptId: Record<string, SlugLeadCounts>;
@@ -323,20 +227,18 @@ function MyScripts({
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [openId, setOpenId] = useState<string | null>(null);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(focusScriptId ?? null);
+  const [showFilters, setShowFilters] = useState(false);
+  const [shown, setShown] = useState(30);
   // Version affichée par script (Script ou Points clés) et brouillon ouvert.
   const [versionMode, setVersionMode] = useState<Record<string, ScriptVersionMode>>({});
   const [draftOpenId, setDraftOpenId] = useState<string | null>(null);
-  function toggleExpanded(id: string) {
-    setExpandedId((cur) => {
-      const next = cur === id ? null : id;
-      if (next) {
-        // La carte ouverte remonte en haut de l'écran, au lieu de laisser le
-        // texte s'étaler loin sous le doigt.
-        requestAnimationFrame(() => document.getElementById(`script-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
-      }
-      return next;
-    });
+  function closeSheet() {
+    setExpandedId(null);
+    setOpenId(null);
+    setCaptionOpenId(null);
+    setDraftOpenId(null);
+    setDeleteTarget(null);
   }
   const [draft, setDraft] = useState("");
   // Retour direct 2026-09-11 ("on peut copier mais je veux pouvoir
@@ -344,23 +246,12 @@ function MyScripts({
   // la description (instagram_caption) — jusque-là copiable seulement.
   const [captionOpenId, setCaptionOpenId] = useState<string | null>(null);
   const [captionDraft, setCaptionDraft] = useState("");
-  // Variété du Studio (règle anti-stagnation, lib/studio-rotation.ts) : pas
-  // toujours le même format ni le même pilier.
-  const rotation = useMemo(
-    () => checkRotation(scripts.map((s) => {
-      const plan = s.platform === "youtube" ? cleanVideoPlan(s.video_plan) : null;
-      return { ...s, structure: plan?.structure ?? null, hook_type: plan?.hookType ?? null };
-    })),
-    [scripts],
-  );
   // Recherche multi-mots, tolérante aux accents et aux fautes de frappe.
   const [searchQuery, setSearchQuery] = useState("");
   function matchesSearch(script: CoachScript): boolean {
     return fuzzyMatchAny([script.title, script.content, script.hook, script.pillar], searchQuery);
   }
 
-  // Trois filtres combinables avec la recherche : étape, plateforme, thème.
-  const [statusFilter, setStatusFilter] = useState<ScriptStatus | "all">("all");
   const [platformFilter, setPlatformFilter] = useState<string | "all">("all");
   const [themeFilter, setThemeFilter] = useState<string | "all">("all");
   // Lien depuis la recherche globale (?script=) : le script visé doit être
@@ -371,24 +262,20 @@ function MyScripts({
     setSeenFocusId(focusScriptId);
     if (focusScriptId) {
       setSearchQuery("");
-      setStatusFilter("all");
       setPlatformFilter("all");
       setThemeFilter("all");
+      setExpandedId(focusScriptId);
     }
   }
-  useEffect(() => {
-    if (!focusScriptId) return;
-    const t = setTimeout(() => {
-      document.getElementById(`script-${focusScriptId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 120);
-    return () => clearTimeout(t);
-  }, [focusScriptId]);
   const toMake = useMemo(() => scripts.filter((s) => s.status !== "publie"), [scripts]);
+  const nShoot = toMake.filter((x) => x.status === "a_tourner").length;
+  const nPost = toMake.length - nShoot;
+  useEffect(() => { onCounts?.({ a_tourner: nShoot, tourne: nPost }); }, [nShoot, nPost, onCounts]);
   const trashed = useMemo(() => scripts.filter((s) => s.status === "publie"), [scripts]);
   const themes = useMemo(() => STUDIO_GROUPS.filter((th) => toMake.some((s) => groupOf(s.pillar) === th.id)), [toMake]);
   const usedPlatforms = useMemo(() => Object.entries(PLATFORM_LABELS).filter(([id]) => toMake.some((s) => s.platform === id)), [toMake]);
   function matchesFilters(script: CoachScript): boolean {
-    if (statusFilter !== "all" && script.status !== statusFilter) return false;
+    if (script.status !== stage) return false;
     if (platformFilter !== "all" && script.platform !== platformFilter) return false;
     if (themeFilter !== "all" && groupOf(script.pillar) !== themeFilter) return false;
     return true;
@@ -506,6 +393,7 @@ function MyScripts({
       setScripts((prev) => [newScript, ...prev]);
       setTitle("");
       setShowForm(false);
+      setExpandedId(newScript.id);
       setOpenId(newScript.id);
       // Le modèle du format est déjà posé dans l'éditeur : la bonne forme
       // (répliques A/B, plans B-roll, tiers S/A/B/C...) sans la deviner.
@@ -568,6 +456,7 @@ function MyScripts({
   }
 
   function cycleStatus(id: string, current: ScriptStatus) {
+    if (expandedId === id) closeSheet();
     const next = STATUS_CYCLE[current];
     const backup = allScripts;
     // Posté : le script quitte la liste et part à la corbeille, d'où il se
@@ -612,9 +501,7 @@ function MyScripts({
   function remove(id: string, reason: ScriptDeletionReason, detail?: string) {
     setHidden((h) => new Set(h).add(id));
     const show = () => setHidden((h) => new Set([...h].filter((x) => x !== id)));
-    if (openId === id) setOpenId(null);
-    setDeleteTarget(null);
-    setDeleteDetail("");
+    closeSheet();
     const run = () => {
       pendingDeletes.current.delete(id);
       void safeAction(() => deleteScript(id, reason, detail)).then((result) => {
@@ -640,37 +527,20 @@ function MyScripts({
   // deleteScript) pour repérer plus tard les piliers/angles les plus
   // souvent rejetés, un vrai signal pour la stratégie de contenu.
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
-  const [deleteDetail, setDeleteDetail] = useState("");
-  const [showDeleteDetailInput, setShowDeleteDetailInput] = useState(false);
+  const activeFilters = (platformFilter !== "all" ? 1 : 0) + (themeFilter !== "all" ? 1 : 0);
+  const openScript = expandedId ? scripts.find((s) => s.id === expandedId) ?? null : null;
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 14 }}>
-        <button
-          type="button"
-          onClick={startFilmingQueue}
-          disabled={filmableScripts.length === 0}
-          style={{
-            display: "inline-flex", alignItems: "center", gap: 6,
-            background: "rgba(var(--ep-accent-rgb),0.15)", color: "var(--ep-accent)", padding: "8px 14px",
-            borderRadius: 999, fontWeight: 700, fontSize: 12,
-            border: "1px solid rgba(var(--ep-accent-rgb),0.4)", cursor: filmableScripts.length === 0 ? "default" : "pointer",
-            opacity: filmableScripts.length === 0 ? 0.4 : 1,
-          }}
-        >
-          <Camera size={14} />{" "}{tr("Tourner")}{filmableScripts.length > 0 ? ` (${filmableScripts.length})` : ""}
-        </button>
-        <button
-          type="button"
-          onClick={() => setShowForm((v) => !v)}
-          style={{
-            display: "inline-flex", alignItems: "center", gap: 6,
-            background: "var(--ep-accent)", color: "var(--ep-on-accent)", padding: "8px 14px",
-            borderRadius: 999, fontWeight: 700, fontSize: 12, border: "none", cursor: "pointer",
-          }}
-        >
-          <Plus size={14} />{" "}{tr("Nouveau script")}
-        </button>
+      <div className="ep-search-line">
+        <label className="ep-searchbar">
+          <Search size={20} aria-hidden />
+          <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={tr("Rechercher")} aria-label={tr("Rechercher un script")} enterKeyHint="search" />
+        </label>
+        {(usedPlatforms.length > 1 || themes.length > 1) && (
+          <button type="button" className="ep-round-btn" data-on={activeFilters > 0 || undefined} onClick={() => setShowFilters(true)} aria-label={tr("Filtres")}><SlidersHorizontal size={20} aria-hidden /></button>
+        )}
+        <button type="button" className="ep-round-btn" onClick={() => setShowForm(true)} aria-label={tr("Nouveau script")}><Plus size={22} aria-hidden /></button>
       </div>
 
       {sessionDone && (() => {
@@ -678,239 +548,100 @@ function MyScripts({
         // remet le script « à tourner », le récap ne doit pas le compter.
         const shot = scripts.filter((x) => sessionDone.ids.includes(x.id) && x.status === "tourne").length;
         return (
-        <div role="status" className="ep-card" style={{ padding: "12px 14px", marginBottom: 12, display: "flex", alignItems: "center", gap: 10, border: "1px solid rgba(var(--ep-ok-rgb),0.4)" }}>
-          <Clapperboard size={16} style={{ color: "var(--ep-ok)", flexShrink: 0 }} />
-          <p style={{ margin: 0, flex: 1, fontSize: 13, fontWeight: 700 }}>
-            {tr("Session terminée")} : {shot} / {sessionDone.ids.length} {tr("script(s) tourné(s)")}.
-            {shot > 0 && <span style={{ fontWeight: 600, color: "rgba(var(--ep-ink-rgb),0.6)" }}> {tr("Ils t'attendent dans « Tourné » pour le montage.")}</span>}
-          </p>
-          <button type="button" onClick={() => setSessionDone(null)} aria-label={tr("Fermer")} style={{ background: "none", border: "none", color: "var(--ep-muted)", cursor: "pointer", fontSize: 18, lineHeight: 1 }}>×</button>
-        </div>
+          <div role="status" className="ep-group" style={{ marginTop: 16 }}>
+            <div className="ep-group-row">
+              <Pic name="clap" size={52} />
+              <span className="ep-group-text"><strong>{shot} {shot > 1 ? tr("tournés") : tr("tourné")}</strong><small>{tr("Ils sont dans « À poster »")}</small></span>
+              <button type="button" onClick={() => setSessionDone(null)} aria-label={tr("Fermer")} className="ep-round-btn"><X size={18} aria-hidden /></button>
+            </div>
+          </div>
         );
       })()}
 
-      {showForm && (
-        <div className="ep-card" style={{ padding: 16, marginBottom: 16 }}>
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder={tr("Titre du script")}
-            aria-label={tr("Titre du script")}
-            style={inputStyle}
-            autoFocus
-          />
-          <p style={{ margin: "14px 0 6px", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>
-            {tr("Format du contenu")}
-          </p>
-          <ContentFormatPicker value={newContentFormat} onChange={setNewContentFormat} formats={formatsForPlatform(newPlatform)} />
-          <div style={{ marginTop: 10 }}>
-            <FormatGuide formatId={newContentFormat} platform={newPlatform} reelTitle={title} />
-          </div>
-          <p style={{ margin: "14px 0 6px", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>
-            {tr("Durée et plateforme")}
-          </p>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {(["court", "long"] as ScriptFormat[]).map((f) => (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setFormat(f)}
-                style={{
-                  fontSize: 11.5, fontWeight: 700, padding: "7px 14px", borderRadius: 999, cursor: "pointer",
-                  border: format === f ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
-                  background: format === f ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-shade-rgb),0.25)",
-                  color: format === f ? "var(--ep-ink)" : "var(--ep-muted)",
-                }}
-              >
-                {f === "court" ? tr("Court") : tr("Long")}
-              </button>
-            ))}
-            <Select
-              value={newPlatform}
-              onChange={(e) => {
-                setNewPlatform(e.target.value);
-                setNewContentFormat((cur) => defaultFormatFor(e.target.value, cur));
-              }}
-              aria-label={tr("Plateforme du script")}
-              style={{ ...inputStyle, width: "auto", padding: "7px 10px" }}
-            >
-              {(platformOptions.length ? platformOptions : Object.entries(PLATFORM_LABELS)).map(([id, { label }]) => (
-                <option key={id} value={id}>{label}</option>
-              ))}
-            </Select>
-          </div>
-          {error && <p style={{ color: "#fb7185", fontSize: 12, marginTop: 8 }}>{tr(error)}</p>}
-          <button
-            type="button"
-            onClick={submitNew}
-            disabled={isPending}
-            style={{
-              marginTop: 10, background: "var(--ep-accent)", color: "var(--ep-on-accent)", padding: "9px 18px",
-              borderRadius: "var(--radius-lg)", fontWeight: 700, fontSize: 12.5, border: "none",
-              cursor: "pointer", opacity: isPending ? 0.6 : 1,
-            }}
-          >
-            {isPending ? "..." : tr("Créer")}
-          </button>
-        </div>
-      )}
-
-      {scripts.length === 0 ? (
-        <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-16 text-center">
-          <FileText size={22} className="text-(--ep-ink)/15 mx-auto mb-3" strokeWidth={1.5} />
-          <p className="text-sm text-(--ep-muted)">{tr("Aucun script pour l'instant. Pioche un prompt ou un hook dans les onglets à côté pour démarrer.")}</p>
+      {activeScripts.length === 0 ? (
+        <div className="ep-empty" style={{ marginTop: 16 }}>
+          <Pic name="clap" size={120} />
+          <strong>{searchQuery.trim() || activeFilters ? tr("Aucun résultat") : stage === "tourne" ? tr("Rien à poster") : tr("Rien à tourner")}</strong>
         </div>
       ) : (
-        <>
-          <div style={{ position: "relative", marginBottom: 10 }}>
-            <Search size={14} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--ep-muted)" }} />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={tr("Rechercher un script")}
-              aria-label={tr("Rechercher un script")}
-              style={{ ...inputStyle, paddingLeft: 34 }}
-            />
-          </div>
-
-          <div role="group" aria-label={tr("Étape")} style={{ display: "flex", gap: 2, padding: 3, borderRadius: 14, background: "rgba(var(--ep-ink-rgb),0.06)", marginBottom: 10 }}>
-            {([["all", "Tout"], ["a_tourner", "À tourner"], ["tourne", "Tourné"]] as const).map(([id, label]) => {
-              const on = statusFilter === id;
-              const n = id === "all" ? toMake.length : toMake.filter((s) => s.status === id).length;
+        <ul className="ep-group ep-script-list">
+          <AnimatePresence initial={false}>
+            {activeScripts.slice(0, shown).map((script) => {
+              const urgency = script.status === "a_tourner" && script.platform === "reel" ? seasonLabel(daysLeftToFilm(script.title, new Date(now), script.content)) : null;
+              const theme = groupLabel(groupOf(script.pillar));
+              const written = isNotFilmed(script) && script.status === "a_tourner";
               return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setStatusFilter(id)}
-                  style={{
-                    flex: 1, minHeight: 40, borderRadius: 11, border: "none", cursor: "pointer", fontSize: 13.5, fontWeight: on ? 800 : 600, whiteSpace: "nowrap",
-                    background: on ? "var(--ep-s2)" : "transparent", color: on ? "var(--ep-ink)" : "var(--ep-muted)",
-                    boxShadow: on ? "0 1px 4px rgba(0,0,0,0.25)" : "none",
-                  }}
-                >
-                  {tr(label)} <span style={{ fontWeight: 600, opacity: 0.6, fontVariantNumeric: "tabular-nums" }}>{n}</span>
-                </button>
+                <motion.li key={script.id} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }} className="ep-group-row">
+                  <button type="button" onClick={() => setExpandedId(script.id)} className="ep-group-text ep-row-open">
+                    <strong>{script.title}</strong>
+                    <small>{theme ? tr(theme) : PLATFORM_LABELS[script.platform]?.label ?? script.platform}{urgency && <em> {tr(urgency)}</em>}</small>
+                  </button>
+                  <button type="button" onClick={() => cycleStatus(script.id, written ? "tourne" : script.status)} className="ep-tick" aria-label={`${tr(written ? STATUS_ACTIONS.tourne : STATUS_ACTIONS[script.status])} : ${script.title}`}>
+                    <Check size={18} strokeWidth={2.6} aria-hidden />
+                  </button>
+                </motion.li>
               );
             })}
-          </div>
-          {(usedPlatforms.length > 1 || themes.length > 1) && (
-            <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-              {usedPlatforms.length > 1 && (
-                <Select value={platformFilter} onChange={(e) => setPlatformFilter(e.target.value)} title={tr("Plateforme")} aria-label={tr("Filtrer par plateforme")} style={selectStyle}>
-                  <option value="all">{tr("Toutes plateformes")}</option>
-                  {usedPlatforms.map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
-                </Select>
-              )}
-              {themes.length > 1 && (
-                <Select value={themeFilter} onChange={(e) => setThemeFilter(e.target.value)} title={tr("Format")} aria-label={tr("Filtrer par format")} style={selectStyle}>
-                  <option value="all">{tr("Tous les formats")}</option>
-                  {themes.map((th) => <option key={th.id} value={th.id}>{tr(th.label)}</option>)}
-                </Select>
-              )}
-            </div>
-          )}
+          </AnimatePresence>
+        </ul>
+      )}
+      {activeScripts.length > shown && <button type="button" className="ep-btn-secondary w-full" style={{ marginTop: 14 }} onClick={() => setShown((n) => n + 40)}>{tr("Voir la suite")}</button>}
+      {stage === "tourne" && <ScriptTrash items={trashed} onRestore={(s) => reopen(s.id)} />}
 
-          {activeScripts.length === 0 ? (
-            <p style={{ margin: 0, padding: "36px 12px", textAlign: "center", fontSize: 14, color: "var(--ep-muted)" }}>
-              {searchQuery.trim() || statusFilter !== "all" || platformFilter !== "all" || themeFilter !== "all" ? tr("Aucun script ne correspond.") : tr("Tout est posté, rien en attente.")}
-            </p>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>{activeScripts.map(renderScript)}</div>
-          )}
-          <ScriptTrash items={trashed} onRestore={(s) => reopen(s.id)} />
-          {/* Variété sous la liste (2026-11-15, « trop de scroll
-              pour l'essentiel ») : les scripts d'abord. */}
-          <div style={{ marginTop: 16 }}>
-          {rotation.length > 0 && (
-            <FoldCard
-              title={tr("Variété")}
-              summary={rotation.some((c) => !c.ok)
-                ? `${rotation.filter((c) => !c.ok).length} ${tr("point à corriger")}`
-                : tr("Tout est varié")}
-              warn={rotation.some((c) => !c.ok)}
-              defaultOpen={false}
-            >
-              <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
-                {rotation.map((c) => (
-                  <li key={c.id} style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 12, lineHeight: 1.45, color: c.ok ? "var(--ep-muted)" : "var(--ep-ink)" }}>
-                    <span aria-hidden style={{ color: c.ok ? "var(--ep-ok)" : "var(--ep-warn)", fontWeight: 700, flexShrink: 0 }}>{c.ok ? "✓" : "!"}</span>
-                    <span>{tr(c.text)}</span>
-                  </li>
-                ))}
-              </ul>
-            </FoldCard>
-          )}
-          </div>
-        </>
+      {stage === "a_tourner" && filmableScripts.length > 0 && !openScript && (
+        <Fab onClick={startFilmingQueue}><Camera size={20} aria-hidden /> {tr("Tourner")}</Fab>
       )}
-      {deleteTarget && (
-        <div className="fixed inset-0 z-[999] flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div
-            className="absolute inset-0 bg-(--ep-shade)/75 backdrop-blur-sm"
-            onClick={() => setDeleteTarget(null)}
-          />
-          <div className="relative w-full sm:max-w-sm bg-(--ep-s2) border border-(--ep-line)/40 rounded-t-2xl sm:rounded-2xl z-10 p-5">
-            <p style={{ fontSize: 13.5, color: "var(--ep-strong)", lineHeight: 1.5, marginBottom: 4 }}>
-              {tr("Supprimer «")}{" "}{deleteTarget.title} » ?
-            </p>
-            <p style={{ fontSize: 11.5, color: "var(--ep-muted)", marginBottom: 16 }}>
-              {tr("Pourquoi ce script ne sert plus ? Ça aide à repérer les piliers/angles qui marchent le moins.")}
-            </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <button
-                type="button"
-                onClick={() => remove(deleteTarget.id, "info_fausse")}
-                style={{ textAlign: "left", padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.15)", background: "rgba(var(--ep-shade-rgb),0.25)", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}
-              >
-                {tr("Information fausse ou dépassée")}
-              </button>
-              <button
-                type="button"
-                onClick={() => remove(deleteTarget.id, "sujet_nul")}
-                style={{ textAlign: "left", padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.15)", background: "rgba(var(--ep-shade-rgb),0.25)", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}
-              >
-                {tr("Sujet qui n'intéresse pas / angle raté")}
-              </button>
-              {!showDeleteDetailInput ? (
-                <button
-                  type="button"
-                  onClick={() => setShowDeleteDetailInput(true)}
-                  style={{ textAlign: "left", padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(var(--ep-ink-rgb),0.15)", background: "rgba(var(--ep-shade-rgb),0.25)", color: "var(--ep-ink)", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}
-                >
-                  {tr("Autre raison")}
-                </button>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  <textarea
-                    value={deleteDetail}
-                    onChange={(e) => setDeleteDetail(e.target.value)}
-                    placeholder={tr("Précise en une phrase (optionnel)")}
-                    aria-label={tr("Autre raison")}
-                    rows={2}
-                    style={{ ...inputStyle, resize: "none" }}
-                    autoFocus
-                  />
-                  <button
-                    type="button"
-                    onClick={() => remove(deleteTarget.id, "autre", deleteDetail)}
-                    style={{ padding: "10px 12px", borderRadius: 10, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}
-                  >
-                    {tr("Confirmer la suppression")}
-                  </button>
+
+      {showFilters && (
+        <Sheet label={tr("Filtres")} onClose={() => setShowFilters(false)} footer={<button type="button" className="ep-btn-primary w-full" onClick={() => setShowFilters(false)}>{tr("Voir")} {activeScripts.length}</button>}>
+          <h2 className="ep-sheet-title" style={{ margin: "8px 0 22px" }}>{tr("Filtres")}</h2>
+          <div className="ep-form">
+            {usedPlatforms.length > 1 && (
+              <fieldset className="ep-field">
+                <legend>{tr("Réseau")}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {usedPlatforms.map(([id, { label }]) => <button key={id} type="button" className="ep-chip ep-chip-field" aria-pressed={platformFilter === id} onClick={() => setPlatformFilter(platformFilter === id ? "all" : id)}>{label}</button>)}
                 </div>
-              )}
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                style={{ textAlign: "center", padding: "8px 12px", background: "none", border: "none", color: "var(--ep-muted)", fontSize: 11.5, fontWeight: 700, cursor: "pointer" }}
-              >
-                {tr("Annuler")}
-              </button>
-            </div>
+              </fieldset>
+            )}
+            {themes.length > 1 && (
+              <fieldset className="ep-field">
+                <legend>{tr("Format")}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {themes.map((th) => <button key={th.id} type="button" className="ep-chip ep-chip-field" aria-pressed={themeFilter === th.id} onClick={() => setThemeFilter(themeFilter === th.id ? "all" : th.id)}>{tr(th.label)}</button>)}
+                </div>
+              </fieldset>
+            )}
           </div>
-        </div>
+        </Sheet>
       )}
+
+      {showForm && (
+        <Sheet label={tr("Nouveau script")} onClose={() => setShowForm(false)} footer={<button type="button" onClick={submitNew} disabled={isPending || !title.trim()} className="ep-btn-primary w-full">{tr("Créer")}</button>}>
+          <h2 className="ep-sheet-title" style={{ margin: "8px 0 22px" }}>{tr("Nouveau script")}</h2>
+          <div className="ep-form">
+            <label className="ep-field"><span>{tr("Titre")}</span><input value={title} onChange={(e) => setTitle(e.target.value)} className="ep-input" autoFocus enterKeyHint="done" /></label>
+            <fieldset className="ep-field">
+              <legend>{tr("Réseau")}</legend>
+              <div className="flex flex-wrap gap-2">
+                {(platformOptions.length ? platformOptions : Object.entries(PLATFORM_LABELS)).map(([id, { label }]) => (
+                  <button key={id} type="button" className="ep-chip ep-chip-field" aria-pressed={newPlatform === id} onClick={() => { setNewPlatform(id); setFormat(id === "youtube" ? "long" : "court"); setNewContentFormat((cur) => defaultFormatFor(id, cur)); }}>{label}</button>
+                ))}
+              </div>
+            </fieldset>
+            <label className="ep-field">
+              <span>{tr("Format")}</span>
+              <Select value={newContentFormat} onChange={(e) => setNewContentFormat(e.target.value)} aria-label={tr("Format")} className="ep-input">
+                {formatsForPlatform(newPlatform).map((f) => <option key={f.id} value={f.id}>{tr(f.label)}</option>)}
+              </Select>
+            </label>
+            {error && <p role="alert" className="m-0 text-[14px] text-(--ep-bad)">{tr(error)}</p>}
+          </div>
+        </Sheet>
+      )}
+
+      {openScript && renderSheet(openScript)}
+
       {(() => {
         const shooting = shootingId ? scripts.find((s) => s.id === shootingId) : null;
         if (!shooting) return null;
@@ -933,427 +664,139 @@ function MyScripts({
     </div>
   );
 
-  function renderScript(script: CoachScript) {
-    const statusInfo = STATUS_LABELS[script.status] ?? STATUS_LABELS.a_tourner;
-    const duration = formatDuration(script.duration_seconds);
-    const platformInfo = PLATFORM_LABELS[script.platform] ?? null;
-    // Retour direct 2026-09-11 : combien de jours dans l'étape actuelle,
-    // affiché seulement passé le seuil de retard (STALE_DAYS) — sous ce
-    // seuil c'est un délai normal, pas la peine de le signaler.
-    const stageDays = daysInStage(script);
-    const threshold = script.status === "a_tourner" ? staleDaysFor(script.platform) : STALE_DAYS[script.status];
-    const isStale = stageDays >= threshold;
-    const isVeryStale = stageDays >= threshold * 2;
-    const urgency =
-      script.status === "a_tourner" && script.platform === "reel"
-        ? seasonLabel(daysLeftToFilm(script.title, new Date(now), script.content))
-        : null;
-    // Cartes compactes par défaut (retour direct 2026-10-07 : la liste était
-    // interminable, chaque carte affichant le script entier). Ouverte : la
-    // carte cliquée, celle en cours d'édition, ou celle ciblée par un lien.
-    const theme = groupLabel(groupOf(script.pillar));
+  function renderSheet(script: CoachScript) {
     const written = isNotFilmed(script) && script.status === "a_tourner";
-    // Le titre est la première phrase dite : l'extrait reprend juste après.
-    const spoken = (script.content ?? "").replace(/\s+/g, " ").trim();
-    const excerpt = (spoken.toLowerCase().startsWith(script.title.toLowerCase()) ? spoken.slice(script.title.length).replace(/^[\s.!?…:,]+/, "") : spoken).slice(0, 180) || tr("Script vide");
-    const isExpanded = expandedId === script.id || openId === script.id || script.id === focusScriptId;
+    const theme = groupLabel(groupOf(script.pillar));
+    const duration = formatDuration(script.duration_seconds);
+    const mode = versionMode[script.id] ?? "script";
+    const view = draftOpenId === script.id ? "brouillon" : mode;
+    const setView = (v: "script" | "points" | "brouillon") => {
+      setDraftOpenId(v === "brouillon" ? script.id : null);
+      if (v !== "brouillon") setVersionMode((cur) => ({ ...cur, [script.id]: v }));
+    };
+    const slug = leadTracking?.slugByScriptId[script.id];
+    const link = slug ? `${TRACKED_LINK_BASE}/ressources/${encodeURIComponent(slug)}` : null;
+    const leads = (slug ? leadTracking?.trackedByScriptId[script.id]?.total : 0) || realLeadsByScriptId[script.id]?.total || 0;
     return (
-            <div
-              key={script.id}
-              id={`script-${script.id}`}
-              className="ep-card"
-              style={{
-                padding: 16,
-                scrollMarginTop: 80,
-                ...(script.id === focusScriptId
-                  ? { borderColor: "rgba(var(--ep-accent-rgb),0.7)", boxShadow: "0 0 0 1px rgba(var(--ep-accent-rgb),0.45), 0 0 28px rgba(var(--ep-accent-rgb),0.22)" }
-                  : null),
-              }}
-            >
-              {/* Le titre d'abord, sur toute la largeur ; le reste en une ligne. */}
-              <button
-                type="button"
-                onClick={() => toggleExpanded(script.id)}
-                aria-expanded={isExpanded}
-                style={{ display: "block", width: "100%", margin: 0, padding: 0, background: "none", border: "none", cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}
-              >
-                <span style={{ display: "block", fontSize: 16.5, lineHeight: 1.3, fontWeight: 700, letterSpacing: "-0.01em", color: "var(--ep-ink)" }}>{script.title}</span>
-                <span style={{ display: "block", marginTop: 5, fontSize: 13, lineHeight: 1.45, color: "var(--ep-muted)" }}>
-                  <span style={{ color: statusInfo.color, fontWeight: 700 }}>{isNotFilmed(script) && script.status === "a_tourner" ? tr("À poster") : tr(statusInfo.label)}</span>
-                  {` · ${platformInfo?.label ?? script.platform}`}{duration ? ` · ${duration}` : ""}{theme ? ` · ${tr(theme)}` : ""}
-                  {urgency && <span style={{ color: "var(--ep-accent-hi2)", fontWeight: 700 }}> · {tr(urgency)}</span>}
-                  {isStale && <span style={{ color: isVeryStale ? "var(--ep-bad)" : "var(--ep-yellow)", fontWeight: 700 }}> · {script.status === "a_tourner" ? tr("À corriger") : tr("En attente")} {Math.floor(stageDays)} {tr("j")}</span>}
-                </span>
-                {!isExpanded && excerpt && (
-                  <span style={{ marginTop: 8, fontSize: 14, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.72)", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{excerpt}</span>
-                )}
-              </button>
-
-              {isExpanded ? (
-                <>
-              {/* Format de contenu modifiable, et mode tournage pour ce
-                  script (texte en grand, plans B-roll à cocher, rôle A/B). */}
-              <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <label style={{ display: "inline-flex", alignItems: "center" }}>
-                  <Select
-                    value={getContentFormat(script.content_format).id}
-                    onChange={(e) => changeContentFormat(script.id, e.target.value)}
-                    aria-label={tr("Format du contenu")}
-                    style={{ ...selectStyle, width: "auto", maxWidth: 200 }}
-                  >
-                    {(() => {
-                      // Formats permis pour la plateforme du script, plus
-                      // son format actuel s'il n'y est plus (anciens scripts).
-                      const list = formatsForPlatform(script.platform);
-                      const cur = getContentFormat(script.content_format);
-                      return (list.some((f) => f.id === cur.id) ? list : [cur, ...list]).map((f) => (
-                        <option key={f.id} value={f.id}>{tr(f.label)}</option>
-                      ));
-                    })()}
-                  </Select>
-                </label>
-                {!isNotFilmed(script) && script.status !== "publie" && !!script.content && (
-                  <button
-                    type="button"
-                    onClick={() => { setSession(null); setShootingId(script.id); }}
-                    style={{
-                      marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6,
-                      padding: "7px 12px", borderRadius: 999, fontSize: 11.5, fontWeight: 700, cursor: "pointer",
-                      border: "1px solid rgba(var(--ep-accent-rgb),0.45)", background: "rgba(var(--ep-accent-rgb),0.12)", color: "var(--ep-ink)",
-                    }}
-                  >
-                    <Camera size={13} /> {tr("Mode tournage")}
-                  </button>
-                )}
-              </div>
-              {/* Deux versions (25/11) : Script mot pour mot ou Points clés,
-                  plus un brouillon avec les dernières notes. */}
-              <ScriptVersionToggle
-                mode={versionMode[script.id] ?? "script"}
-                onMode={(m) => setVersionMode((cur) => ({ ...cur, [script.id]: m }))}
-                draftOpen={draftOpenId === script.id}
-                onDraft={() => setDraftOpenId((cur) => (cur === script.id ? null : script.id))}
-                hasBullets={!!script.bullets}
-                hasDraft={!!script.draft}
-              />
-              {draftOpenId === script.id && (
-                <DraftPanel
-                  scriptId={script.id}
-                  draft={script.draft ?? null}
-                  onSaved={(d) => setScripts((list) => list.map((x) => (x.id === script.id ? { ...x, draft: d } : x)))}
-                />
+      <Sheet
+        key={script.id}
+        label={script.title}
+        onClose={closeSheet}
+        footer={
+          deleteTarget ? undefined : openId === script.id ? (
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setOpenId(null)} className="ep-btn-secondary flex-1">{tr("Annuler")}</button>
+              <button type="button" onClick={() => saveContent(script.id)} className="ep-btn-primary flex-1">{tr("Enregistrer")}</button>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <button type="button" onClick={() => cycleStatus(script.id, written ? "tourne" : script.status)} className="ep-btn-primary flex-1">{tr(written ? STATUS_ACTIONS.tourne : STATUS_ACTIONS[script.status])}</button>
+              {!isNotFilmed(script) && script.status !== "publie" && !!script.content && (
+                <button type="button" onClick={() => { setSession(null); setShootingId(script.id); }} className="ep-round-btn" style={{ width: 52, height: 52, background: "var(--ep-field)" }} aria-label={tr("Mode tournage")}><Camera size={21} aria-hidden /></button>
               )}
-              {(versionMode[script.id] ?? "script") === "points" ? (
-                <BulletsPanel
-                  scriptId={script.id}
-                  bullets={script.bullets ?? null}
-                  onSaved={(b) => setScripts((list) => list.map((x) => (x.id === script.id ? { ...x, bullets: b } : x)))}
-                />
-              ) : (
+            </div>
+          )
+        }
+      >
+        {deleteTarget ? (
+          <>
+            <h2 className="ep-sheet-title" style={{ margin: "8px 0 20px" }}>{tr("Pourquoi tu le supprimes ?")}</h2>
+            <div className="ep-group">
+              {([["info_fausse", "L'info est fausse"], ["sujet_nul", "Le sujet n'intéresse pas"], ["autre", "Autre raison"]] as const).map(([id, label]) => (
+                <button key={id} type="button" onClick={() => remove(script.id, id)} className="ep-group-row w-full text-left"><span className="ep-group-text"><strong>{tr(label)}</strong></span></button>
+              ))}
+            </div>
+            <button type="button" className="ep-btn-secondary w-full" style={{ marginTop: 18 }} onClick={() => setDeleteTarget(null)}>{tr("Annuler")}</button>
+          </>
+        ) : (
+          <>
+            <h2 className="ep-sheet-title" style={{ marginTop: 6, paddingRight: 52 }}>{script.title}</h2>
+            <p className="ep-sheet-sub">{[PLATFORM_LABELS[script.platform]?.label ?? script.platform, theme ? tr(theme) : null, duration, leads ? `${leads} lead${leads > 1 ? "s" : ""}` : null].filter(Boolean).join(", ")}</p>
+
+            <div className="ep-seg" role="tablist" style={{ margin: "20px 0 18px" }}>
+              {([["script", "Script"], ["points", "Points"], ["brouillon", "Brouillon"]] as const).map(([id, label]) => (
+                <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)}>{tr(label)}</button>
+              ))}
+            </div>
+
+            {view === "brouillon" ? (
+              <DraftPanel scriptId={script.id} draft={script.draft ?? null} onSaved={(d) => setScripts((list) => list.map((x) => (x.id === script.id ? { ...x, draft: d } : x)))} />
+            ) : view === "points" ? (
+              <BulletsPanel scriptId={script.id} bullets={script.bullets ?? null} onSaved={(b) => setScripts((list) => list.map((x) => (x.id === script.id ? { ...x, bullets: b } : x)))} />
+            ) : openId === script.id ? (
               <>
-              {/* Script mot pour mot — retour direct 2026-09-02 : "le script
-                  que je dois lire mot pour mot y'a pas encore" — c'était déjà
-                  là en base, mais noyé sous la description Instagram et
-                  tronqué à 80px sans le moindre libellé. Maintenant en
-                  premier, en entier, clairement identifié. */}
-              <div style={{ marginTop: 10, background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-accent-rgb),0.2)", borderRadius: 10, padding: "10px 12px" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-                  <span />
-                  {script.content && (
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <CopyButton text={script.content} />
-                    </div>
-                  )}
-                </div>
-                {openId === script.id ? (
-                  <div>
-                    <textarea
-                      value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
-                      rows={8}
-                      aria-label={tr("Contenu du script")}
-                      style={{ ...inputStyle, resize: "vertical", fontFamily: "inherit" }}
-                      autoFocus
-                    />
-                    {(() => {
-                      const f = getContentFormat(script.content_format);
-                      if (f.shape === "texte") return null;
-                      const recognized = draft.trim() ? parseScript(f.id, draft).shape !== "texte" : false;
-                      return (
-                        <div style={{ marginTop: 6, display: "flex", alignItems: "flex-start", gap: 8, flexWrap: "wrap" }}>
-                          <p style={{ margin: 0, flex: 1, minWidth: 180, fontSize: 11, lineHeight: 1.45, color: recognized ? "var(--ep-ok)" : "var(--ep-muted)" }}>
-                            {recognized ? `${tr("Forme reconnue")} : ` : `${tr("Forme attendue")} : `}{tr(f.shapeHint)}
-                          </p>
-                          {!draft.includes(f.template.split("\n")[0]) && (
-                            <button
-                              type="button"
-                              onClick={() => setDraft((d) => (d.trim() ? `${d.trimEnd()}\n\n${f.template}` : f.template))}
-                              style={{ fontSize: 11, fontWeight: 700, color: "var(--ep-accent)", background: "none", border: "1px dashed rgba(var(--ep-accent-rgb),0.4)", borderRadius: 8, padding: "5px 9px", cursor: "pointer" }}
-                            >
-                              {tr("Insérer le modèle")}
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })()}
-                    <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-                      <button
-                        type="button"
-                        onClick={() => saveContent(script.id)}
-                        style={{
-                          background: "var(--ep-accent)", color: "var(--ep-on-accent)", padding: "9px 18px", borderRadius: "var(--radius-lg)",
-                          fontWeight: 700, fontSize: 12.5, border: "none", cursor: "pointer",
-                        }}
-                      >
-                        {tr("Enregistrer")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setOpenId(null)}
-                        style={{
-                          background: "transparent", color: "var(--ep-muted)", padding: "9px 18px",
-                          borderRadius: "var(--radius-lg)", fontWeight: 700, fontSize: 12.5,
-                          border: "1px solid rgba(var(--ep-ink-rgb),0.15)", cursor: "pointer",
-                        }}
-                      >
-                        {tr("Annuler")}
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  // Retour direct 2026-09-18 : "un espace réduit, genre 1/3
-                  // de l'écran pour ceux qui sont longs mais pas plus, et
-                  // que ça défile dans le rectangle, pas tout l'onglet" —
-                  // hauteur plafonnée avec défilement interne au lieu d'un
-                  // bloc qui grandissait sans limite et allongeait toute la
-                  // page pour un script long.
-                  // Affichage adapté au format (2026-10-21) : bulles A/B,
-                  // tableau B-roll, grille de tier list... texte brut si la
-                  // forme n'est pas suivie. Un clic ouvre toujours l'édition.
-                  <div
-                    onClick={() => {
-                      setOpenId(script.id);
-                      setDraft(script.content ?? "");
-                    }}
-                    style={{ cursor: "text", maxHeight: "33vh", overflowY: "auto" }}
-                  >
-                    {script.content
-                      ? <ScriptBody formatId={script.content_format} content={script.content} />
-                      : <p style={{ margin: 0, fontSize: 13, color: "var(--ep-muted)" }}>{tr("Vide, clique pour écrire.")}</p>}
-                  </div>
-                )}
-              </div>
-
+                <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={14} aria-label={tr("Contenu du script")} className="ep-input" style={{ width: "100%", resize: "vertical", fontSize: 16, lineHeight: 1.55 }} autoFocus />
+                {(() => {
+                  const f = getContentFormat(script.content_format);
+                  if (f.shape === "texte" || draft.includes(f.template.split("\n")[0])) return null;
+                  return <button type="button" onClick={() => setDraft((d) => (d.trim() ? `${d.trimEnd()}\n\n${f.template}` : f.template))} className="ep-pill-btn" style={{ marginTop: 10 }}>{tr("Insérer le modèle")}</button>;
+                })()}
               </>
-              )}
-
-              {script.hook_variants && script.hook_variants.length > 0 && (
-                <details style={{ marginTop: 10 }}>
-                  <summary style={{ cursor: "pointer", fontSize: 11.5, fontWeight: 700, color: "var(--ep-muted)" }}>
-                    {tr("Variantes d'accroche (reels d'essai)")} ({script.hook_variants.length})
-                  </summary>
-                  <div style={{ marginTop: 6, display: "flex", flexDirection: "column", gap: 6 }}>
-                    {script.hook_variants.map((h, i) => (
-                      <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-                        <p style={{ margin: 0, flex: 1, fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.75)" }}>{h}</p>
-                        <CopyButton text={h} />
-                      </div>
-                    ))}
-                  </div>
-                </details>
-              )}
-
-
-              {/* Signal réel (retour direct 2026-09-17, inspiré du SaaS
-                  "Insider" cité par le coach) : contrairement aux vues/likes
-                  au-dessus (saisis à la main, purement déclaratifs), ce
-                  chiffre vient de vraies captures dans la table `leads`,
-                  résolues depuis le numéro de leadmagnet cité en CTA. Jamais
-                  "généré par CE script" dans le libellé : plusieurs scripts
-                  différents peuvent citer le même numéro à des dates
-                  différentes (voir lib/content-leads-tracking.ts). */}
-              {realLeadsByScriptId[script.id] && (
-                <p style={{ margin: "6px 0 0", fontSize: 11, fontWeight: 700, color: "var(--ep-yellow)" }}>
-                  {realLeadsByScriptId[script.id].total}{" "}{tr("lead")}{realLeadsByScriptId[script.id].total > 1 ? "s" : ""}{" "}{tr("captés sur ce numéro")}
-                  {realLeadsByScriptId[script.id].last30Days > 0 && ` (${realLeadsByScriptId[script.id].last30Days} sur les 30 derniers jours)`}
-                </p>
-              )}
-
-              {/* Lien du guide, nu et lisible (retour direct 2026-09-30 :
-                  plus de paramètres « à rallonge »). La plateforme d'origine
-                  reste détectée par le referrer (lib/lead-origin.ts) ; les
-                  leads arrivés par d'anciens liens suivis restent comptés. */}
-              {leadTracking?.slugByScriptId[script.id] && (() => {
-                const link = `${TRACKED_LINK_BASE}/ressources/${encodeURIComponent(leadTracking.slugByScriptId[script.id])}`;
-                const tracked = leadTracking.trackedByScriptId[script.id];
-                return (
-                  <div style={{ marginTop: 8, background: "rgba(var(--ep-shade-rgb),0.3)", border: "1px solid rgba(var(--ep-yellow-rgb),0.18)", borderRadius: 10, padding: "8px 10px" }}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                      <div style={{ minWidth: 0 }}>
-                        <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--ep-yellow)" }}>
-                          {tr("Lien du guide")}
-                        </span>
-                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.6)" }}>
-                          {tracked
-                            ? `${tracked.total} lead${tracked.total > 1 ? "s" : ""} arrivé${tracked.total > 1 ? "s" : ""} par ce lien${tracked.last30Days > 0 ? ` (${tracked.last30Days} sur 30 jours)` : ""}`
-                            : tr("À coller en description ou en bio. La plateforme d'origine de chaque lead est détectée toute seule.")}
-                        </p>
-                      </div>
-                      <CopyButton text={link} />
-                    </div>
-                    <p style={{ margin: "4px 0 0", fontSize: 11, color: "var(--ep-muted)", overflowWrap: "anywhere" }}>{link}</p>
-                  </div>
-                );
-              })()}
-
-              {/* Description à poster avec la vidéo — distincte du script
-                  parlé ci-dessus. Même colonne "instagram_caption" réutilisée
-                  pour toute plateforme (YouTube inclus) : le libellé
-                  s'adapte, la donnée reste une seule colonne texte libre.
-                  Retour direct 2026-09-18 : sur LinkedIn/Threads (contenu
-                  écrit), il n'y a rien à décrire en plus du texte du post
-                  lui-même, ce bloc entier n'a pas de sens et n'apparaît
-                  plus pour ces deux plateformes. */}
-              {!WRITTEN_PLATFORMS.has(script.platform) && (script.instagram_caption || captionOpenId === script.id) && (
-                <div style={{ marginTop: 10, background: "rgba(var(--ep-shade-rgb),0.3)", border: "1px solid rgba(var(--ep-info-rgb),0.15)", borderRadius: 10, padding: "10px 12px" }}>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-                    <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--ep-info)" }}>
-                      {tr("Description")}{" "}{platformInfo?.label ?? ""}
-                    </span>
-                    {script.instagram_caption && <CopyButton text={script.instagram_caption} />}
-                  </div>
-                  {captionOpenId === script.id ? (
-                    <div>
-                      <textarea
-                        value={captionDraft}
-                        onChange={(e) => setCaptionDraft(e.target.value)}
-                        rows={8}
-                        aria-label={tr("Description du script")}
-                        style={{ ...inputStyle, resize: "vertical", fontFamily: "inherit" }}
-                        autoFocus
-                      />
-                      <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-                        <button
-                          type="button"
-                          onClick={() => saveCaption(script.id)}
-                          style={{
-                            background: "var(--ep-info)", color: "#000", padding: "9px 18px", borderRadius: "var(--radius-lg)",
-                            fontWeight: 700, fontSize: 12.5, border: "none", cursor: "pointer",
-                          }}
-                        >
-                          {tr("Enregistrer")}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setCaptionOpenId(null)}
-                          style={{
-                            background: "transparent", color: "var(--ep-muted)", padding: "9px 18px",
-                            borderRadius: "var(--radius-lg)", fontWeight: 700, fontSize: 12.5,
-                            border: "1px solid rgba(var(--ep-ink-rgb),0.15)", cursor: "pointer",
-                          }}
-                        >
-                          {tr("Annuler")}
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    // Retour direct 2026-09-18 : "les description ça sert
-                    // à rien que j'aie une vue dessus, fait apparaître
-                    // seulement 1 ligne c'est suffisant" — juste de quoi
-                    // confirmer qu'elle existe, pas la relire en entier ici
-                    // (clique pour l'ouvrir en entier si besoin, inchangé).
-                    <p
-                      onClick={() => {
-                        setCaptionOpenId(script.id);
-                        setCaptionDraft(script.instagram_caption ?? "");
-                      }}
-                      style={{
-                        margin: 0, fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.5, cursor: "text",
-                        whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-                      }}
-                    >
-                      {script.instagram_caption}
-                    </p>
-                  )}
+            ) : (
+              <>
+                <div className="ep-script-text" onClick={() => { setOpenId(script.id); setDraft(script.content ?? ""); }}>
+                  {script.content ? <ScriptBody formatId={script.content_format} content={script.content} /> : <p style={{ color: "var(--ep-muted)" }}>{tr("Touche pour écrire")}</p>}
                 </div>
-              )}
-              {!WRITTEN_PLATFORMS.has(script.platform) && !script.instagram_caption && captionOpenId !== script.id && (
-                <button
-                  type="button"
-                  onClick={() => { setCaptionOpenId(script.id); setCaptionDraft(""); }}
-                  style={{
-                    marginTop: 10, fontSize: 11, fontWeight: 700, color: "var(--ep-info)", background: "none",
-                    border: "1px dashed rgba(var(--ep-info-rgb),0.3)", borderRadius: 10, padding: "8px 12px", cursor: "pointer", width: "100%",
-                  }}
-                >
-                  {tr("+ Ajouter une description")}{" "}{platformInfo?.label ?? ""}
-                </button>
-              )}
-
-              {script.platform === "youtube" && (
-                <YoutubeStudio
-                  script={script}
-                  onPatch={(patch) => setScripts((prev) => prev.map((x) => (x.id === script.id ? { ...x, ...patch } : x)))}
-                />
-              )}
-
-                </>
-              ) : null}
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14 }}>
-                <button
-                  type="button"
-                  onClick={() => cycleStatus(script.id, written ? "tourne" : script.status)}
-                  className="ep-press"
-                  style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, padding: "0 16px", borderRadius: 14, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, background: "rgba(var(--ep-ink-rgb),0.1)", color: "var(--ep-ink)" }}
-                >
-                  {written || script.status === "tourne" ? <Send size={16} aria-hidden /> : <Check size={17} strokeWidth={2.6} aria-hidden />} {tr(written ? STATUS_ACTIONS.tourne : STATUS_ACTIONS[script.status])}
-                </button>
-                {isExpanded && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDeleteTarget({ id: script.id, title: script.title });
-                      setDeleteDetail("");
-                      setShowDeleteDetailInput(false);
-                    }}
-                    aria-label={tr("Supprimer")}
-                    style={{ width: 44, height: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: "var(--ep-muted)" }}
-                  >
-                    <Trash2 size={18} />
-                  </button>
+                {script.content && (
+                  <div className="flex gap-2" style={{ marginTop: 16 }}>
+                    <CopyButton text={script.content} />
+                    <button type="button" className="ep-pill-btn inline-flex items-center gap-2" onClick={() => { setOpenId(script.id); setDraft(script.content ?? ""); }}><Pencil size={16} aria-hidden /> {tr("Modifier")}</button>
+                  </div>
                 )}
-                {script.id !== focusScriptId && openId !== script.id && (
-                  <button type="button" onClick={() => toggleExpanded(script.id)} style={{ marginLeft: "auto", minHeight: 44, padding: "0 4px 0 12px", background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, color: "rgba(var(--ep-ink-rgb),0.7)" }}>
-                    {isExpanded ? tr("Réduire") : tr("Lire")}
-                  </button>
+              </>
+            )}
+
+            {!WRITTEN_PLATFORMS.has(script.platform) && (
+              <section className="ep-sec">
+                <div className="ep-sec-head"><h2>{tr("Description")}</h2>{script.instagram_caption && captionOpenId !== script.id && <CopyButton text={script.instagram_caption} />}</div>
+                {captionOpenId === script.id ? (
+                  <>
+                    <textarea value={captionDraft} onChange={(e) => setCaptionDraft(e.target.value)} rows={8} aria-label={tr("Description")} className="ep-input" style={{ width: "100%", resize: "vertical", fontSize: 16, lineHeight: 1.5 }} autoFocus />
+                    <div className="flex gap-2" style={{ marginTop: 10 }}>
+                      <button type="button" onClick={() => setCaptionOpenId(null)} className="ep-btn-secondary flex-1">{tr("Annuler")}</button>
+                      <button type="button" onClick={() => saveCaption(script.id)} className="ep-btn-primary flex-1">{tr("Enregistrer")}</button>
+                    </div>
+                  </>
+                ) : (
+                  <button type="button" onClick={() => { setCaptionOpenId(script.id); setCaptionDraft(script.instagram_caption ?? ""); }} className="ep-clamp">{script.instagram_caption || tr("Touche pour écrire")}</button>
                 )}
+              </section>
+            )}
+
+            {!!script.hook_variants?.length && (
+              <section className="ep-sec">
+                <div className="ep-sec-head"><h2>{tr("Autres débuts")}</h2></div>
+                <ul className="ep-group">
+                  {script.hook_variants.map((h, i) => <li key={i} className="ep-group-row"><span className="ep-group-text"><strong style={{ fontWeight: 450 }}>{h}</strong></span><CopyButton text={h} bare /></li>)}
+                </ul>
+              </section>
+            )}
+
+            {script.platform === "youtube" && <YoutubeStudio script={script} onPatch={(patch) => setScripts((prev) => prev.map((x) => (x.id === script.id ? { ...x, ...patch } : x)))} />}
+
+            <div className="ep-group" style={{ marginTop: 28 }}>
+              {link && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr("Lien du guide")}</strong></span><CopyButton text={link} /></div>}
+              <div className="ep-group-row">
+                <span className="ep-group-text"><strong>{tr("Format")}</strong></span>
+                <Select value={getContentFormat(script.content_format).id} onChange={(e) => changeContentFormat(script.id, e.target.value)} aria-label={tr("Format du contenu")} className="ep-pill-btn">
+                  {(() => {
+                    // Formats permis pour la plateforme du script, plus son format actuel s'il n'y est plus.
+                    const list = formatsForPlatform(script.platform);
+                    const cur = getContentFormat(script.content_format);
+                    return (list.some((f) => f.id === cur.id) ? list : [cur, ...list]).map((f) => <option key={f.id} value={f.id}>{tr(f.label)}</option>);
+                  })()}
+                </Select>
               </div>
-</div>
+              <button type="button" onClick={() => setDeleteTarget({ id: script.id, title: script.title })} className="ep-group-row w-full text-left"><span className="ep-group-text"><strong style={{ color: "var(--ep-bad)" }}>{tr("Supprimer")}</strong></span></button>
+            </div>
+          </>
+        )}
+      </Sheet>
     );
   }
 }
 
 // ── Recherche générique pour les bibliothèques ──────────────────────────
-
-function FoldCard({ title, summary, warn, defaultOpen, children }: { title: string; summary: string; warn?: boolean; defaultOpen: boolean; children: React.ReactNode }) {
-  const [open, setOpen] = useState(defaultOpen);
-  return (
-    <div className="ep-card" style={{ padding: open ? 14 : "10px 14px", marginBottom: 14 }}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left", marginBottom: open ? 10 : 0 }}
-      >
-        <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ep-muted)" }}>{title}</span>
-        <span style={{ fontSize: 11.5, fontWeight: 700, color: warn ? "var(--ep-warn)" : "var(--ep-muted)" }}>
-          {summary} {open ? "▾" : "▸"}
-        </span>
-      </button>
-      {open && children}
-    </div>
-  );
-}
 
 function LibrarySearch({ query, onChange, placeholder }: { query: string; onChange: (v: string) => void; placeholder: string }) {
   return (
@@ -1390,7 +833,7 @@ function buildCoachContext(canvas: BusinessCanvas | null): string | null {
   return `Contexte sur mon activité de coach (garde-le en tête pour toute la suite de cette conversation) :\n${parts.join("\n")}\n\n---\n\n`;
 }
 
-function PromptLibrary({ canvas }: { canvas: BusinessCanvas | null }) {
+export function PromptLibrary({ canvas }: { canvas: BusinessCanvas | null }) {
   const tr = useT();
   const [query, setQuery] = useState("");
   const context = useMemo(() => buildCoachContext(canvas), [canvas]);
@@ -1587,12 +1030,12 @@ function groupBy<T>(items: T[], key: (x: T) => string, text: (x: T) => string) {
   return [...m.entries()].map(([name, list]) => ({ name, items: list }));
 }
 
-function HookLibrary() {
+export function HookLibrary() {
   const groups = useMemo(() => groupBy(HOOK_BANK, (h) => h.category, (h) => h.text), []);
   return <ChipGroups groups={groups} />;
 }
 
-function CTALibrary() {
+export function CTALibrary() {
   const groups = useMemo(() => groupBy(CTA_EXAMPLES, (c) => c.goal.split(" · ")[0], (c) => c.text), []);
   return <ChipGroups groups={groups} />;
 }
@@ -1601,7 +1044,7 @@ function CTALibrary() {
 
 // Montage (audit 2026-11-13) : chaque coach écrit son propre process, un par
 // format de contenu. Les fiches de référence restent en exemples repliés.
-function TechnicalLibrary({ initial }: { initial: Record<string, string> }) {
+export function TechnicalLibrary({ initial }: { initial: Record<string, string> }) {
   const tr = useT();
   const [formatId, setFormatId] = useState(CONTENT_FORMATS[0].id);
   // Montage : seulement ce qui se filme (et le carrousel, déjà proposé avant).

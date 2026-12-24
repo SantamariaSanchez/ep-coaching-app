@@ -16,6 +16,7 @@ import { getCommunityRecipes } from "@/utils/community-recipes";
 import { getSavedMeals } from "@/utils/saved-meals";
 import { getClientIntake } from "@/utils/client-intake";
 import { getEatingRelation } from "@/lib/eating-safety-server";
+import { getFoodFlame } from "@/lib/food-streak-server";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
 import { getClientSupplements } from "@/utils/supplements";
 import { getScheduleBlocks } from "@/utils/agenda";
@@ -67,6 +68,7 @@ export default async function ClientNutritionPage() {
   // la journée dit si c'est un jour d'entraînement ou de repos.
   // Repas peu notés ces 14 jours : la page propose un suivi plus léger
   // (voir TrackingProfile.nutrition.lowAdherence).
+  const flameP = getFoodFlame(user.id);
   const lowAdherenceP = getTrackingProfile(user.id)
     .then((p) => p.nutrition.lowAdherence)
     .catch(() => null);
@@ -157,6 +159,7 @@ export default async function ClientNutritionPage() {
           trainingDays={trainingDays}
           planHref="#mes-plans"
           lowAdherence={lowAdherence}
+          flame={await flameP}
         />
 
         {nutritionProfile && (
@@ -249,6 +252,7 @@ export default async function ClientNutritionPage() {
         agendaMealTimes={agendaMealTimes}
         trainingDays={trainingDays}
         lowAdherence={lowAdherence}
+          flame={await flameP}
       />
       <div className="px-4 ep-page-medium mt-6">
         <SupplementsSection

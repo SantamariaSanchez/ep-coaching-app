@@ -9,7 +9,7 @@ import { tourFor, type HelpSpace } from "@/lib/help-content";
 
 // Visite d'accueil (2026-09-30) : 5 écrans au premier lancement pour
 // comprendre l'appli, puis plus jamais (sauf « Revoir la visite » dans
-// Aide et tutoriels). Mémorisé sur l'appareil.
+// Aide). Mémorisé sur l'appareil.
 
 const KEY_BASE = "ep-tour-done-v1";
 

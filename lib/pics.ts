@@ -1,4 +1,4 @@
-// Illustrations de l'appli : six planches découpées dans public/pics
+// Illustrations de l'appli : sept planches découpées dans public/pics
 // (scripts/pics-sprite.py). Un aliment, un repas ou un exercice se reconnaît à
 // son image avant d'être lu. Fichier pur, testé dans lib/__tests__/pics.test.ts.
 
@@ -8,6 +8,7 @@ const SHEETS = {
   moments: ["petitdej", "dejeuner", "collation", "diner", "chrono", "logbook", "video", "metre", "carte", "securite", "livre", "cadeau", "cloche", "formation", "personnes", "kettlebell"],
   muscles: ["fessiers", "quadriceps", "ischios", "dos", "epaules", "pectoraux", "biceps", "abdos", "mollets"],
   outils: ["loupe", "journal", "microscope", "fiole", "couronne", "clap", "telephone", "enveloppe", "dossier", "portefeuille", "cible", "fusee", "question", "megaphone", "machine", "reglages"],
+  recompenses: ["flamme", "pousse", "bronze", "argent", "or", "diamant", "glace", "etoile", "fete"],
   muscles2: ["triceps", "avantbras", "adducteurs", "trapezes"],
 } as const;
 
@@ -52,6 +53,9 @@ const FOOD_WORDS: [RegExp, PicName][] = [
   [/skyr|yaourt|yogourt|fromage blanc|petit[- ]suisse|\blait\b|creme/, "laitage"],
   [/fromage|mozzarella|parmesan|emmental|comte|feta|chevre|cheddar|camembert/, "fromage"],
   [/huile|beurre|margarine|mayonnaise/, "huile"],
+  [/banane|pasteque|melon|fraise|framboise|myrtille|mangue|ananas|\bpommes?\b|poire|\bpeche|orange|kiwi|fruit|smoothie|citron|compote/, "fruit"],
+  [/salade|courgette|tomate|carotte|brocoli|epinard|haricots? verts?|legume|soupe|veloute|gaspacho|crudites?|chou|champignon|poivron|oignon|\bail\b|concombre/, "legume"],
+  [/crepe|pancake|gaufre|cookie|gateau|cake|muffin/, "chocolat"],
   [/cafe|\bthe\b|cappuccino|croissant/, "petitdej"],
 ];
 const FOOD_CATEGORIES: [RegExp, PicName][] = [

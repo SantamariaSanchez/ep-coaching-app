@@ -172,7 +172,7 @@ export default function CommandPalette({
         .then((r) => r.json())
         .then((d) => setNoteResults(d.results ?? []))
         .catch(() => setNoteResults([]));
-      // Scripts du Studio créatif (coach uniquement).
+      // Scripts du Studio (coach uniquement).
       if (isCoach) {
         fetch(`/api/coach/content-search?q=${encodeURIComponent(q)}`)
           .then((r) => r.json())

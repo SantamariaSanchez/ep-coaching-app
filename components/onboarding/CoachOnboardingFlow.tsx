@@ -27,7 +27,7 @@ import { completeOnboarding } from "@/app/onboarding/actions";
 // coachs... je veux beaucoup de paramètres derrière pour réellement
 // personnaliser l'appli à leur situation") — les 4 étapes d'origine ne
 // couvraient que la fiche PUBLIQUE (annuaire /coachs), jamais le modèle
-// business qui personnalise en retour tout Studio créatif (les prompts
+// business qui personnalise en retour tout Studio (les prompts
 // copiés dans l'onglet Prompts s'auto-remplissent avec ces blocs, voir
 // IdeationScripts.tsx/buildCoachContext) — jusqu'ici seul un coach qui
 // pensait à aller fouiller "Développer mon business" en profitait.
@@ -131,7 +131,7 @@ export default function CoachOnboardingFlow({
           <StepHeader
             icon={Target}
             title={t("Ton activité")}
-            subtitle={t("Sert à personnaliser automatiquement les prompts de contenu dans Studio créatif à TA situation, pas rester générique.")}
+            subtitle={t("Sert à personnaliser automatiquement les prompts de contenu dans Studio à TA situation, pas rester générique.")}
           />
           <p style={{ fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.6, margin: "0 0 14px" }}>
             {t("Pressé ? Remplis juste « Proposition de valeur » et « Segments de clientèle ».")}

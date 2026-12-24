@@ -149,7 +149,7 @@ export default function CoachFinanceTracker({ initialEntries, settings }: { init
   }
 
   // MASTERCLASS.md Axe B (rattrapé le 2026-08-19, même trou trouvé et
-  // corrigé le même jour dans Studio créatif) : résultat jamais vérifié —
+  // corrigé le même jour dans Studio) : résultat jamais vérifié —
   // un échec serveur laissait l'écran afficher une entrée supprimée qui
   // existait toujours en base, sans retour en arrière.
   function remove(id: string) {

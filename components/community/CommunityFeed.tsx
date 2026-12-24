@@ -454,7 +454,7 @@ function PostCard({
   }
 
   // Axe 2 (VISION.md) : une question de membre est souvent une bonne idée
-  // de contenu toute faite — un tap l'envoie dans le Studio créatif du
+  // de contenu toute faite — un tap l'envoie dans le Studio du
   // coach sans ressaisie.
   async function saveAsNote() {
     setSavingNote(true);

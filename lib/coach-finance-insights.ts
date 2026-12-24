@@ -1,4 +1,4 @@
-// Calculs du tableau Revenus & dépenses (audit 2026-11-13 : « un vrai
+// Calculs du tableau Compta (audit 2026-11-13 : « un vrai
 // mini-SaaS »). Fonctions pures, testées dans lib/__tests__.
 
 export interface FinanceLine {

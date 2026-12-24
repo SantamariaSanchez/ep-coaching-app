@@ -1,4 +1,4 @@
-// Contenus ÉCRITS du Studio créatif (2026-11-15) : posts LinkedIn, posts
+// Contenus ÉCRITS du Studio (2026-11-15) : posts LinkedIn, posts
 // Threads, posts Instagram et séquences de stories Instagram. Rien à filmer :
 // ils vivent dans l'onglet « Posts à publier » (copier, poster, « Publié »),
 // jamais dans la file du tournage.

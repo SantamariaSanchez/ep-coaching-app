@@ -8,7 +8,7 @@ import { SALES_CALL_LIBRARY } from "@/lib/sales-call-library";
 // du contenu et plein de question à poser selon les situations, des
 // vrai contenu dédié au closing, question par question, pas mot pour
 // mot, organise bien"). Contenu statique (lib/sales-call-library.ts),
-// même logique que la bibliothèque Hooks/CTA de Studio créatif : une
+// même logique que la bibliothèque Hooks/CTA de Studio : une
 // question = une carte copiable, jamais un script à lire en continu.
 
 // Version courte (audit 2026-11-13) : une catégorie à la fois, la question

@@ -38,8 +38,7 @@ function fmt(n: number): string {
 
 // ── En-tête ──────────────────────────────────────────────────────────────
 
-export function HomeHeader({ title, date, meta, tools }: {
-  title: string;
+export function HomeHeader({ date, meta, tools }: {
   date: string;
   meta?: React.ReactNode;
   tools?: React.ReactNode;
@@ -47,9 +46,9 @@ export function HomeHeader({ title, date, meta, tools }: {
   return (
     <header className="ep-home-head animate-fade-up">
       <MyAvatar className="md:hidden" />
-      <h1 className="ep-title-xl">{title}</h1>
+      <h1 className="ep-home-day">{date}</h1>
       {tools}
-      <p className="ep-home-date"><span>{date}</span>{meta}</p>
+      {meta && <p className="ep-home-date">{meta}</p>}
     </header>
   );
 }

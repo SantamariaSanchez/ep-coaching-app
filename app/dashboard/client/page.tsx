@@ -21,7 +21,8 @@ import { weeksSince } from "@/lib/client-home";
 import { parisDateOf, todayInParis } from "@/lib/dates";
 import { getHomeQuickData } from "@/lib/tracking-home-server";
 import { upsertDailyLog } from "@/app/dashboard/client/bilan/actions";
-import { CoachedHome, WelcomeGuide } from "@/components/client/home/ClientHome";
+import { Suspense } from "react";
+import { CoachedHome, HomeFlame, WelcomeGuide } from "@/components/client/home/ClientHome";
 import { shouldAskFeedback } from "@/lib/app-feedback";
 
 // Le rendu de l'accueil vit dans components/client/home/ClientHome.tsx
@@ -90,6 +91,7 @@ export default async function ClientDashboard({
           personalization={derivePersonalization(preferences)}
           checklist={checklist}
           activityStreak={activityStreak}
+          flame={<Suspense><HomeFlame userId={user.id} on={isOn(appSetup, "nutrition")} /></Suspense>}
           show={{ nutrition: isOn(appSetup, "nutrition"), entrainement: isOn(appSetup, "entrainement") }}
           day={day}
           locale={locale}
@@ -106,7 +108,7 @@ export default async function ClientDashboard({
   // fois, avant de voir le dashboard coaché — remplace l'ancien passage par
   // formulaire externe + email, les réponses vont directement dans sa fiche.
   // Fiche lue en même temps que le reste (perf 2026-10-13), redirection juste après.
-  const [intake, thisWeekCheckin, latestNote, victoryPostedThisWeek, activityStreak, periodLogsCount, trialDaysLeft, appSetup, preferences] = await Promise.all([
+  const [intake, thisWeekCheckin, latestNote, victoryPostedThisWeek, periodLogsCount, trialDaysLeft, appSetup, preferences] = await Promise.all([
     getClientIntake(user.id),
     getThisWeekCheckin(user.id),
     getLatestCoachNote(user.id),
@@ -124,8 +126,6 @@ export default async function ClientDashboard({
         return true; // fail-safe : n'affiche pas la relance en cas d'erreur
       }
     })(),
-    // Item 20 : régularité mise en avant dès l'accueil.
-    getClientActivityStreak(user.id),
     // Item 32 : uniquement pour savoir si la relance du suivi de cycle doit
     // s'afficher, évite d'aller chercher les logs pour tout le monde.
     getPeriodLogs(user.id).then((l) => l.length).catch(() => 0),
@@ -163,7 +163,7 @@ export default async function ClientDashboard({
         profile={profile}
         thisWeekCheckin={thisWeekCheckin}
         latestNote={latestNote}
-        activityStreak={activityStreak}
+        flame={<Suspense><HomeFlame userId={user.id} on={isOn(appSetup, "nutrition")} /></Suspense>}
         trialDaysLeft={trialDaysLeft}
         appSetup={appSetup}
         locale={locale}
