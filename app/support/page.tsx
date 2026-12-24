@@ -19,12 +19,12 @@ export const metadata: Metadata = {
 const sections: LegalSection[] = [
   {
     id: "contact",
-    title: "Nous écrire",
+    title: "M'écrire",
     body: (
       <P>
-        Une question sur ton compte, ton abonnement, ou un souci technique ? Écris directement à{" "}
-        <Strong>Emmanuel Santamaria Sanchéz</Strong> à l&apos;adresse <Strong>peccoux.manu@gmail.com</Strong>.
-        On te répond sous 48 heures ouvrées.
+        Une question sur ton compte, ton abonnement, ou un souci technique ? Écris à{" "}
+        <Strong>Emmanuel Santamaria Sanchéz</Strong>, <Strong>peccoux.manu@gmail.com</Strong>.
+        C&apos;est moi qui te réponds, sous 48 heures ouvrées.
       </P>
     ),
   },
@@ -35,7 +35,7 @@ const sections: LegalSection[] = [
       <P>
         Les paiements passent par Stripe. Pour un prélèvement, une facture ou une résiliation
         d&apos;abonnement, écris à la même adresse en précisant l&apos;email associé à ton compte, ça
-        nous évite un aller-retour.
+        évite un aller-retour.
       </P>
     ),
   },
@@ -61,8 +61,7 @@ export default function SupportPage() {
       showLegalIdentity={false}
       intro={
         <P>
-          Une question, un problème avec l&apos;application ou ton abonnement ? Voici comment joindre
-          l&apos;équipe EP Coaching.
+          Une question, un problème avec l&apos;application ou ton abonnement ? Écris-moi, je suis seul à lire et à répondre.
         </P>
       }
       sections={sections}

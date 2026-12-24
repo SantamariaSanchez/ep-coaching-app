@@ -26,15 +26,15 @@ const FAQS = [
   },
   {
     q: "Le coaching se fait-il en présentiel ou en ligne ?",
-    a: "En ligne : ton programme, ta nutrition, tes bilans et tes messages passent par l'appli, où que tu t'entraînes (salle d'Annecy, à la maison ou en déplacement).",
+    a: "En ligne : ton programme, ta diète, ton point de la semaine et tes messages passent par l'appli, où que tu t'entraînes.",
   },
   {
     q: "Pour quels objectifs ?",
-    a: "Prise de muscle, perte de gras, recomposition, reprise du sport, préparation d'une compétition de bodybuilding naturel, ou simplement progresser avec un plan clair.",
+    a: "Débuter la muscu, perdre du gras, prendre du muscle ou reprendre après un arrêt. Surtout pour les femmes qui débutent.",
   },
   {
     q: "Combien de temps pour démarrer ?",
-    a: "Tu crées ton compte gratuit en moins d'une minute, tu remplis ton questionnaire de départ (objectif, disponibilités, matériel de ta salle), et ton coach construit ton programme.",
+    a: "Tu crées ton compte gratuit en moins d'une minute, tu réponds à quelques questions sur ta semaine et ta salle, et ton programme est prêt.",
   },
   {
     q: "Je ne suis pas à Annecy, c'est possible ?",
@@ -47,7 +47,7 @@ export default function CoachAnnecyPage() {
     <PublicPage
       eyebrow="Annecy, Haute-Savoie"
       title="Coach sportif à Annecy, en musculation et nutrition"
-      intro="Un vrai coach qui lit tes bilans et ajuste ton programme, basé à Annecy, et toute ta préparation dans une appli : entraînement, nutrition, progrès."
+      intro="J'aide les femmes qui débutent la muscu, à Annecy et partout en ligne. Ta séance, ta diète et tes progrès dans une seule appli."
       jsonLd={entityGraph([
         {
           "@type": "Service",
@@ -65,11 +65,11 @@ export default function CoachAnnecyPage() {
       ])}
     >
       <Section title="Ce que tu as concrètement">
-        <ul style={{ paddingLeft: 18, margin: 0, display: "flex", flexDirection: "column", gap: 6 }}>
+        <ul>
           <li>Un programme de musculation construit pour toi, selon ton objectif, ton niveau et les machines de ta salle.</li>
           <li>Un plan nutrition que tu peux tenir, avec les aliments que tu aimes.</li>
-          <li>Un bilan chaque semaine : ton coach regarde tes chiffres, tes photos et ton ressenti, puis ajuste.</li>
-          <li>Les messages avec ton coach et des appels quand tu en as besoin.</li>
+          <li>Un point chaque semaine : je lis ce que tu as fait et comment tu te sens, puis j&apos;ajuste.</li>
+          <li>Tes messages, auxquels je réponds moi-même, et des appels quand tu en as besoin.</li>
           <li>Ta séance guidée dans l&apos;appli : charges, reps, repos, records.</li>
         </ul>
       </Section>
@@ -82,7 +82,7 @@ export default function CoachAnnecyPage() {
       <Section title="Qui va t'accompagner">
         <p>
           Emmanuel Santamaria Sanchéz, coach en musculation et nutrition.{" "}
-          <Link href="/a-propos" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>
+          <Link href="/a-propos">
             Son parcours et sa méthode
           </Link>
           .

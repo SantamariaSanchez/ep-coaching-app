@@ -7712,4 +7712,6 @@ export const EN: Record<string, string> = {
   "Exercice arrêté, gêne notée pour ton coach": "Exercise stopped, noted for your coach",
   "Arrêter cet exercice et le noter pour mon coach": "Stop this exercise and note it for my coach",
   "Juste le noter pour mon coach": "Just note it for my coach",
+  "Il s'ouvre tout de suite, et tu le reçois aussi par email.": "It opens right away, and you also get it by email.",
+  "Pas venue": "No-show",
 };

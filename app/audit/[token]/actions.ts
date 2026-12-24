@@ -17,7 +17,7 @@ async function callerIp(): Promise<string> {
 /** Enregistre la préparation de l'audit (lien privé, sans compte). */
 export async function saveAuditPrep(token: string, raw: Record<string, unknown>): Promise<{ ok: true } | { error: string }> {
   if (!isPrepToken(token)) return { error: "Lien invalide." };
-  const limit = await checkRateLimit(`audit-prep:${await callerIp()}`, 10, 3600);
+  const limit = await checkRateLimit(`audit-prep:${await callerIp()}`, 60, 3600);
   if (!limit.allowed) return { error: "Trop d'envois, réessaie dans un moment." };
   const answers = cleanPrepAnswers(raw ?? {});
   if (!Object.keys(answers).length) return { error: "Réponds au moins à une question." };

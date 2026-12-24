@@ -120,6 +120,7 @@ function CaptureForm({ submit, ctaLabel }: { submit: Submit; ctaLabel: string })
       </label>
       {error && <p className="ep-auth-error" role="alert">{t(error)}</p>}
       <button type="submit" disabled={submitting} className="ep-btn-primary">{submitting ? t("Ouverture…") : ctaLabel}</button>
+      <p className="gd-under">{t("Il s'ouvre tout de suite, et tu le reçois aussi par email.")}</p>
       <label className="ep-auth-ok">
         <input type="checkbox" checked={newsletter} onChange={(e) => setNewsletter(e.target.checked)} />
         <span>{t("Je veux aussi la newsletter : 1 email court par jour, désinscription en 1 clic.")}</span>

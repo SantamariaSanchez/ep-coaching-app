@@ -47,8 +47,8 @@ export async function relanceQuietClients(coachId: string): Promise<QuietRelance
 
     await notifyUser(c.clientId, {
       type: "quiet_client_relance",
-      title: "Ça fait un moment !",
-      body: "Aucun signal qui cloche de ton côté, mais ça fait un moment qu'on n'a pas fait un vrai point ensemble. Réserve un call quand tu veux.",
+      title: "On prend un moment ?",
+      body: "Ça fait plus d'un mois qu'on ne s'est pas parlé de vive voix. Choisis ta prochaine date, tu me racontes où t'en es.",
       url: "/dashboard/client/live/reserver",
     });
 

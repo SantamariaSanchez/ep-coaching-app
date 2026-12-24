@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  Heart,
-  Users,
-  BookOpen,
-  Trophy,
-  MessageCircle,
-} from "lucide-react";
-import { EPLogo } from "@/components/ui/EPLogo";
+import { ChevronRight } from "lucide-react";
+import SatinPage from "@/components/public/SatinPage";
+import { DEFAULT_BOOKING_URL } from "@/lib/coach-booking";
 import { BRAND_SOCIALS } from "@/lib/brand-links";
 import { getPublicVictories } from "@/utils/community";
 
@@ -31,37 +26,11 @@ export const metadata: Metadata = {
 // arrive avec zéro contexte et doit comprendre où cliquer en 2 secondes.
 // Volontairement sans nav ni footer de l'appli : une seule colonne de
 // choix, rien d'autre à regarder.
-type BioLink = {
-  href: string;
-  icon: typeof Heart;
-  title: string;
-  desc: string;
-  primary?: boolean;
-};
+type BioLink = { href: string; title: string; desc: string };
 
 const LINKS: BioLink[] = [
-  {
-    href: "/auth/client",
-    icon: Heart,
-    title: "Rejoindre gratuitement",
-    desc: "Accès immédiat, sans engagement",
-    primary: true,
-  },
-  // Ne promet plus "plusieurs coachs" (audit de cohérence 2026-09-01) :
-  // l'annuaire public ne liste que les coachs humains, et il n'y en a qu'un
-  // à ce jour. Formulation qui reste juste quand un coach tiers arrive.
-  {
-    href: "/coachs",
-    icon: Users,
-    title: "Voir qui va t'accompagner",
-    desc: "Le coach, ses spécialités",
-  },
-  {
-    href: "/diagnostic",
-    icon: BookOpen,
-    title: "Trouver ce qui te bloque",
-    desc: "6 questions, et le guide qui va avec",
-  },
+  { href: "/diagnostic", title: "Trouver ce qui te bloque", desc: "6 questions, et le guide qui va avec" },
+  { href: "/a-propos", title: "Qui je suis", desc: "Et ce que je te dois si on travaille ensemble" },
 ];
 
 // Le lien "réussites" n'est ajouté que s'il y a réellement quelque chose à
@@ -71,9 +40,8 @@ const LINKS: BioLink[] = [
 // de preuve sociale est assumée dans la stratégie, pas maquillée.
 const VICTORIES_LINK: BioLink = {
   href: "/reussites",
-  icon: Trophy,
   title: "Voir les résultats",
-  desc: "Ce que les membres partagent eux-mêmes",
+  desc: "Ce que les membres partagent",
 };
 
 export default async function BioPage({ searchParams }: { searchParams: Promise<{ src?: string }> }) {
@@ -86,116 +54,16 @@ export default async function BioPage({ searchParams }: { searchParams: Promise<
   const links = base.map((l) => ({ ...l, href: `${l.href}${tag}` }));
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        padding: "56px 20px 64px",
-        position: "relative",
-        zIndex: 1,
-      }}
-    >
-      <div style={{ width: "100%", maxWidth: 420 }}>
-        <div
-          className="animate-fade-up"
-          style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}
-        >
-          <EPLogo size="lg" showCoaching />
-        </div>
-
-        <p
-          className="animate-fade-up stagger-1"
-          style={{
-            textAlign: "center",
-            fontSize: 13,
-            color: "var(--ep-muted)",
-            fontWeight: 600,
-            margin: "0 0 32px",
-          }}
-        >
-          Comprendre ce que tu fais, pour que ton physique suive enfin tes efforts
-        </p>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {links.map(({ href, icon: Icon, title, desc, primary }, i) => (
-            <Link
-              key={href}
-              href={href}
-              className={`animate-fade-up stagger-${Math.min(i + 2, 6)} ${primary ? "ep-btn-primary" : "ep-card"}`}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 14,
-                padding: "16px 18px",
-                borderRadius: "var(--radius-lg)",
-                textDecoration: "none",
-                width: "100%",
-                height: "auto",
-                justifyContent: "flex-start",
-              }}
-            >
-              <Icon size={20} strokeWidth={1.9} style={{ flexShrink: 0, color: primary ? "var(--ep-strong)" : "var(--ep-ink)" }} />
-              <div style={{ textAlign: "left" }}>
-                <p
-                  style={{
-                    fontSize: 15,
-                    fontWeight: 700,
-                    color: primary ? "var(--ep-strong)" : "var(--ep-ink)",
-                    margin: 0,
-                    letterSpacing: "-0.01em",
-                    textTransform: "none",
-                  }}
-                >
-                  {title}
-                </p>
-                <p
-                  style={{
-                    fontSize: 13,
-                    color: primary ? "rgba(var(--ep-hi-rgb),0.8)" : "rgba(var(--ep-ink-rgb),0.6)",
-                    margin: "2px 0 0",
-                    fontWeight: 500,
-                    letterSpacing: "normal",
-                    textTransform: "none",
-                  }}
-                >
-                  {desc}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        <div
-          className="animate-fade-up stagger-6"
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            gap: 16,
-            marginTop: 36,
-          }}
-        >
-          <a
-            href={BRAND_SOCIALS.whatsapp.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Contacter sur WhatsApp"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 40,
-              height: 40,
-              borderRadius: "50%",
-              border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
-              color: "var(--ep-muted)",
-            }}
-          >
-            <MessageCircle size={17} />
-          </a>
-        </div>
-      </div>
-    </div>
+    <SatinPage title="Construis un corps qui te ressemble" line="Je suis Emmanuel, j'aide les femmes qui débutent la muscu.">
+      <Link href={`/auth/client${tag}`} className="ep-btn-primary">Commencer dans l&apos;appli</Link>
+      <p className="gd-under">60 jours sans payer, sans carte bancaire</p>
+      <nav className="gd-links" aria-label="Mes liens">
+        {links.map(({ href, title, desc }) => (
+          <Link key={href} href={href}><span>{title}<small>{desc}</small></span><ChevronRight size={18} aria-hidden /></Link>
+        ))}
+        <a href={DEFAULT_BOOKING_URL}><span>Réserver mon audit<small>30 minutes avec moi, tu repars avec ton plan</small></span><ChevronRight size={18} aria-hidden /></a>
+        <a href={BRAND_SOCIALS.whatsapp.url} target="_blank" rel="noopener noreferrer"><span>M&apos;écrire sur WhatsApp<small>C&apos;est moi qui réponds</small></span><ChevronRight size={18} aria-hidden /></a>
+      </nav>
+    </SatinPage>
   );
 }

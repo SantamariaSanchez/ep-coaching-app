@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import PublicPage, { Section, FaqList } from "@/components/public/PublicPage";
 import { entityGraph, faqNode, breadcrumbNode, FOUNDER, SITE_URL } from "@/lib/seo-entity";
 import { SANTAMARIA_SOCIALS } from "@/lib/brand-links";
@@ -30,11 +30,11 @@ const FAQS = [
   },
   {
     q: "Qu'est-ce qu'EP Coaching ?",
-    a: "Un accompagnement humain et une appli : programme d'entraînement sur mesure, plan alimentaire, bilans, messages avec ton coach et suivi de tes progrès.",
+    a: "Un coaching en ligne et une appli : ta séance, ta diète, ton point de la semaine et tes messages au même endroit.",
   },
   {
     q: "Comment commencer ?",
-    a: "Réserve l'audit stratégique : 30 minutes en visio, sans frais, en tête-à-tête avec lui. Le coaching dure 6 mois et se fait en ligne, partout en France.",
+    a: "Réserve l'audit : 30 minutes en visio avec lui, sans frais, et tu repars avec ton plan. Le coaching dure 6 mois et se fait en ligne.",
   },
 ] as const;
 
@@ -42,8 +42,8 @@ export default function AProposPage() {
   return (
     <PublicPage
       eyebrow="À propos"
-      title="Emmanuel Santamaria Sanchéz, coach sportif et fondateur d'EP Coaching"
-      intro="Né à Girardota en Colombie, coach à Annecy et bientôt à Paris. J'aide les femmes qui débutent la muscu à construire un corps qui leur ressemble."
+      title="Emmanuel Santamaria Sanchéz"
+      intro="Je suis coach en musculation et en nutrition. J'aide les femmes qui débutent la muscu à construire un corps qui leur ressemble."
       jsonLd={entityGraph([
         { "@type": "AboutPage", name: TITLE, url: `${SITE_URL}/a-propos`, about: { "@id": `${SITE_URL}/a-propos#fondateur` } },
         breadcrumbNode([
@@ -53,42 +53,37 @@ export default function AProposPage() {
         faqNode(FAQS),
       ])}
     >
-      <Section title="Mon parcours">
+      <Section title="Pourquoi EP Coaching">
         <p>
-          Je suis né à Girardota, en Colombie. Je vis à Annecy et je pars bientôt à Paris.
+          Je suis né à Girardota, en Colombie, et j&apos;habite à Annecy. J&apos;ai créé EP Coaching, puis l&apos;appli qui va avec, pour que
+          chaque cliente ait son plan et ses réponses au même endroit.
+        </p>
+        <p>
+          De mon côté je m&apos;entraîne pour monter sur scène en 2028, en Classic Physique. C&apos;est long, et ça m&apos;apprend tous
+          les jours ce que je demande à mes clientes : avancer sans se punir.
         </p>
       </Section>
-      <Section title="Ma méthode">
+      <Section title="Où j'en suis">
         <p>
-          Un programme construit pour toi, une nutrition que tu peux tenir, et des bilans réguliers pour ajuster sur tes vrais
-          résultats. Tu comprends chaque choix.
+          Je démarre, tu serais une de mes premières. C&apos;est moi qui lis ton point chaque semaine et c&apos;est moi qui te réponds, personne
+          d&apos;autre.
         </p>
       </Section>
-      <Section title="EP Coaching, né à Annecy">
+      <Section title="Ce que je te dois">
         <p>
-          EP Coaching est né à Annecy, en Haute-Savoie. Aujourd&apos;hui c&apos;est un accompagnement en ligne et une appli qui
-          réunit tout : entraînement, nutrition, bilans, messages avec ton coach. Si tu es à Annecy ou autour, voir aussi{" "}
-          <Link href="/coach-sportif-annecy" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>
-            coach sportif à Annecy
-          </Link>
-          .
-        </p>
-      </Section>
-      <Section title="Ce qu'on ne fera jamais">
-        <p>
-          Inventer une preuve : aucun témoignage, aucun chiffre, aucune transformation inventée. Remplacer l&apos;humain : tes
-          bilans sont lus par un coach qui te répond. Garder tes données : tu peux les exporter ou supprimer ton compte à tout
-          moment.
+          Je ne peux pas te promettre un résultat, ça dépend aussi de ta vie et de ton corps. Je peux te promettre mon travail : si le plan ne
+          tient pas dans ta semaine, c&apos;est le plan qu&apos;on change. Et si tu changes d&apos;avis dans les 14 jours, je te rembourse.
         </p>
       </Section>
       <Section title="Me suivre">
-        <p style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
+        <div className="gd-links">
           {SANTAMARIA_SOCIALS.map((url) => (
-            <a key={url} href={url} target="_blank" rel="noopener noreferrer me" style={{ color: "var(--ep-accent)", fontWeight: 700 }}>
-              {url.includes("instagram") ? "Instagram" : url.includes("threads") ? "Threads" : url.includes("tiktok") ? "TikTok" : "YouTube"}
+            <a key={url} href={url} target="_blank" rel="noopener noreferrer me">
+              <span>{url.includes("instagram") ? "Instagram" : url.includes("threads") ? "Threads" : url.includes("tiktok") ? "TikTok" : "YouTube"}</span>
+              <ChevronRight size={18} aria-hidden />
             </a>
           ))}
-        </p>
+        </div>
       </Section>
       <Section title="Questions fréquentes">
         <FaqList faqs={FAQS} />

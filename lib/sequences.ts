@@ -169,7 +169,7 @@ export function auditMail(i: AuditMailInput): MailContent | null {
     case "j5":
       return { subject: `ton audit stratégique, ${when}`, html: P(hi) + P(`Ton audit stratégique est bien noté : ${esc(when)}.`) + prep + P("Un empêchement ? Déplace le rendez-vous depuis le mail de confirmation, ça libère la place pour quelqu'un d'autre.") + SIGN };
     case "j2":
-      return { subject: "ton audit, dans 2 jours", html: P(hi) + P(`On se parle ${esc(when)}.`) + prep + SIGN };
+      return { subject: "ton audit, dans 2 jours", html: P(hi) + P(`On se parle ${esc(when)}.`) + P("Tu te demandes peut-être : « et si je n'ai jamais fait de muscu ? » On part de ce que tu sais faire aujourd'hui, pas de ce que tu devrais savoir. Tu n'as rien à réviser.") + prep + SIGN };
     case "j1":
       return { subject: "on se parle demain", html: P(hi) + P(`C'est demain : ${esc(when)}.`) + P("Prévois un endroit calme et 30 minutes. Garde tes notes à côté de toi.") + (i.prepUrl ? LINK(i.prepUrl, "Préparer mon audit en 2 minutes") : "") + join + SIGN };
     case "h1":

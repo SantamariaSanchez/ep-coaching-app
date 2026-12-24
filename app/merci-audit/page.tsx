@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { matchBooking } from "@/lib/audit-prep";
+import { AUDIT_STEPS_TEXT, matchBooking } from "@/lib/audit-prep";
 import { syncCalendly } from "@/lib/staff-automation";
-import { INSTAGRAM_URL, YOUTUBE_URL } from "@/lib/brand-links";
+import SatinPage from "@/components/public/SatinPage";
+import WatchFirst from "@/components/public/WatchFirst";
 
 export const metadata: Metadata = { title: "C'est réservé", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -43,33 +44,14 @@ export default async function MerciAuditPage({ searchParams }: { searchParams: P
   }
 
   return (
-    <main className="min-h-screen px-4 py-10" style={{ background: "var(--ep-bg, #0D0000)", color: "var(--ep-ink)" }}>
-      <div className="max-w-xl mx-auto flex flex-col gap-6">
-        <header className="flex flex-col gap-2">
-          <p className="text-[11px] font-black uppercase tracking-widest opacity-50">EP Coaching</p>
-          <h1 className="text-2xl font-black">{first ? `C'est réservé, ${first}` : "C'est réservé"}</h1>
-          <p className="text-[14px] opacity-85">Ton Audit Stratégique est calé. Tu reçois la confirmation par mail.</p>
-        </header>
-        <section className="ep-card flex flex-col gap-2" style={{ padding: 16 }}>
-          <h2 className="text-[13px] font-black uppercase tracking-wide">Maintenant, 2 choses</h2>
-          <ol className="flex flex-col gap-2 text-[14px] list-decimal pl-5">
-            <li>Dans quelques minutes, tu reçois le lien de ta page « Ton audit ». Remplis-la en 2 minutes : on ira direct à ce qui compte pour toi.</li>
-            <li>Si tu as moins de 18 ans, préviens un de tes parents : il est le bienvenu pendant l&apos;appel.</li>
-          </ol>
-        </section>
-        <section className="ep-card flex flex-col gap-2" style={{ padding: 16 }}>
-          <h2 className="text-[13px] font-black uppercase tracking-wide">Pendant l&apos;appel</h2>
-          <p className="text-[14px] opacity-85">On regarde où tu en es, ce qui te bloque et ce qui marcherait pour toi. Si je peux t&apos;aider, je t&apos;explique comment. Sinon, je te le dis aussi, et tu repars avec des pistes.</p>
-        </section>
-        <section className="ep-card flex flex-col gap-2" style={{ padding: 16 }}>
-          <h2 className="text-[13px] font-black uppercase tracking-wide">En attendant l&apos;appel</h2>
-          <p className="text-[14px] opacity-85">Regarde comment j&apos;explique les choses : tu sauras à qui tu parles avant même qu&apos;on commence.</p>
-          <div className="flex flex-wrap gap-3 text-[14px] font-bold">
-            <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--ep-accent)" }}>Mes vidéos YouTube</a>
-            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--ep-accent)" }}>Mon Instagram</a>
-          </div>
-        </section>
-      </div>
-    </main>
+    <SatinPage title={first ? `C'est réservé, ${first}` : "C'est réservé"} line="Tu reçois la confirmation par mail.">
+      <section className="gd-text">
+        <h2>Maintenant</h2>
+        <p>Dans quelques minutes, tu reçois le lien de ta page « Ton audit ». Réponds aux questions que tu veux, on ira direct à ce qui compte pour toi.</p>
+        <h2>Pendant l&apos;appel</h2>
+        <ol>{AUDIT_STEPS_TEXT.map((s) => <li key={s}>{s}</li>)}</ol>
+      </section>
+      <WatchFirst />
+    </SatinPage>
   );
 }

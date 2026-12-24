@@ -71,7 +71,7 @@ export function followUpMessage(opts: { coachName?: string | null; guideTitle?: 
   const who = (opts.coachName ?? "").trim().split(" ")[0];
   const hi = `Salut, c'est ${who || "l'équipe"} d'EP Coaching.`;
   const guide = (opts.guideTitle ?? "").trim();
-  const ctx = guide ? `Tu avais pris le guide « ${guide} ». Tu as pu le lire ?` : "On avait échangé il y a quelques jours. Tu en es où ?";
+  const ctx = guide ? `Tu avais pris le guide « ${guide} ». Quelle question t'est venue en le lisant ?` : "On avait échangé il y a quelques jours. Tu en es où ?";
   return {
     subject: guide ? `Ton guide « ${guide} »` : "On en est où ?",
     body: `${hi}\n\n${ctx}\n\nSi tu veux qu'on regarde ta situation ensemble, l'Audit Stratégique dure 30 minutes et il est sans frais :\n${opts.bookingUrl}\n\nEt si ce n'est pas le moment, dis-le-moi simplement, aucun souci.`,
