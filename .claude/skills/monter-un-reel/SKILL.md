@@ -9,7 +9,7 @@ Commandes et champs : `scripts/montage-reel/README.md`. Une vidéo par dossier h
 
 ## Déroulé
 
-1. `installer.sh`, puis transcrire. Relire tous les mots contre le script du Studio (`mes_scripts`) : un mot faux à l'écran se voit plus que tout le reste. Nombres en chiffres.
+1. `installer.sh`, puis transcrire et lancer `piece/detourer.py` en même temps. Relire tous les mots contre le script du Studio (`mes_scripts`) : un mot faux à l'écran se voit plus que tout le reste. Nombres en chiffres.
 2. Écrire en une ligne ce que la personne doit retenir, avec ses mots à lui. Lire `mon_positionnement` si l'idée n'est pas claire. Puis relire le texte et marquer seulement les passages où une image aide : une chose nommée, une comparaison, un nombre, une liste, un avis tranché. Le reste demeure brut.
 3. Pour chaque passage marqué, trouver **ce qui bouge** avant de choisir une scène (voir plus bas). Choisir **un** univers pour ce reel : 1 couleur d'accent et 3 ou 4 types de scène, pas tout le catalogue. Changer d'univers d'un reel à l'autre.
 4. Les 3 premières secondes d'abord : `affiche` ou `accroche`, qui complète la phrase dite sans la recopier. Puis `sommaire` s'il annonce un nombre de points, puis 1 scène utile toutes les 6 à 10 secondes.
@@ -54,6 +54,23 @@ Pour les autres passages, c'est la scène `jeu`. Une carte, une liste ou un tabl
 **Aucun texte inventé, nulle part** : à l'écran, seulement ses mots, ou rien. Une démo ou un essai reprend un passage réel d'un créateur, relu mot pour mot dans Notion, avec son nom et l'identifiant de la page. Les scripts du Studio dont la source est « Claude » ne comptent pas comme une source.
 Quand le dessin montre déjà le nombre ou le mot, le sous-titre se tait (`muet`). Jamais un cliché de muscu (« 5 erreurs fessiers », œuf et riz) : ses idées sont la culpabilité, le tout ou rien, la vraie vie.
 
+## Le style à prendre par défaut : tout se passe dans sa pièce
+
+10 exemples envoyés le 24/12/2026 après le reel 1 (« vraiment c'est ce travail que tu dois avoir »). La différence avec le reel 1 : **la personne reste à l'image presque tout le temps et le motion design vit autour d'elle.** Le plein écran devient l'exception, 1 à 3 secondes, pour une phrase qui le mérite. Moteur : `scripts/montage-reel/piece/`.
+
+- **La caméra voyage de mot en mot** (augustindavid10). Un mot est posé à un endroit du mur, la caméra y file en 9 images avec un flou de vitesse, puis recule et montre les mots d'avant toujours en place. La personne passe de gauche à droite du cadre.
+- **Le mot fort en relief derrière la tête** (guilhermeleal_). Lettres épaisses jetées en culbute, en arc, avec leur ombre sur le mur. La pièce change de couleur 3 ou 4 images avant.
+- **La pièce réagit au sens** : le mur devient rose, la lumière s'éteint pour « crevée », un néon grésille pour « mardi soir », les lettres de « lâché » tombent, « qui tient » claque et la caméra tremble.
+- **2 écritures opposées** : serif italique et grosse grasse, petit et énorme. Titre jaune ou crème très gros, 3 mots minuscules en dessous (jason_swet).
+- **Chaque lettre a son moment** (futurist__, austinwhite711) : floues dans le sens du mouvement, l'une après l'autre.
+- **Le trait à la main** (johnbucog) : contour de la silhouette, ronds et gribouillis qui tremblent à 12 images par seconde.
+- **Même forme, objet différent** (benkaluza) : 4 à 6 objets de même taille au même endroit, 1 par mot. Modélisés par nous, jamais des photos de banque.
+- **Un objet passe d'un univers à l'autre** (thetwofaced_) : papier, corde, pâte à modeler, écran. À garder pour l'idée forte.
+- **Un petit personnage fil rouge et des écrans vivants** (ultra.skills) quand il parle de l'appli : curseur, avant et après, boutons qui s'allument.
+- **Papier déchiré, images qui s'empilent autour du visage** (cindiezhu), sous-titre d'1 à 3 mots en dessous.
+
+Rythme mesuré : 1 idée visuelle par 0,6 à 1,2 seconde, puis 1 passage plus calme. Jamais 2 fois la même arrivée de suite. Ne pas remonter une vidéo déjà validée quand il envoie des exemples : on installe le style pour la suivante.
+
 ## La méthode du reel 1 (24/12/2026)
 
 Le premier essai suivait une seule bille du début à la fin : refusé (« tu peux pas juste faire une bille »). Ses règles depuis :
@@ -62,7 +79,7 @@ Le premier essai suivait une seule bille du début à la fin : refusé (« tu pe
 - **Un même monde qui revient** : la maison à 3 étages sert 3 fois (sa vie, la nuit, la lampe torche), les touches et le plan 2 fois. Même palette partout.
 - **Le visage revient** entre 2 dessins, au moins 1 fois toutes les 6 secondes.
 
-Point de départ : `scripts/montage-reel/film/` (`film.js` pour le rythme et la mise en page des mots, `mondes.js` pour les objets). On reprend la mécanique, on invente de nouveaux mondes pour chaque reel.
+Pour les passages en plein écran : `scripts/montage-reel/film/` (`film.js` pour le rythme et la mise en page des mots, `mondes.js` pour les objets). On reprend la mécanique, on invente de nouveaux mondes pour chaque reel.
 
 Validé par Emmanuel (« c'est parfait, bravo ») : ce niveau de motion design est le minimum pour la suite. Il enverra des visuels pour changer de style. Ne pas multiplier les vérifications d'images : 2 ou 3 planches, puis le rendu.
 

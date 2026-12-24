@@ -72,6 +72,10 @@ Une scène illisible, bavarde ou mal placée est refusée avec la raison. « À 
 `objets/` : images de l'appli détourées par `objets.py` (demande en plus `onnxruntime`, `pillow` et le modèle IS-Net, hors installation). `fessiers` et `biceps` ont un détourage sale : ne pas les utiliser.
 Polices (licence OFL) dans `fonts/` : Inter Tight, Playfair Display, Caveat.
 
+## `piece/` : la personne à l'image, les mots dans sa pièce (à prendre d'abord)
+
+Le style des références du 24/12/2026. `detourer.py` découpe la personne sur toute la vidéo (0,6 s par image : le lancer dès réception). Une caméra virtuelle voyage dans la pièce ; mots en relief, objets 3D et textes sont posés sur le mur, derrière elle, avec leur ombre. `piece.js` ne change pas, `film.js` se réécrit à chaque reel (celui du dépôt est un modèle de 13 s). Le mur doit être assez uni ; il se prolonge tout seul au-dessus du cadre. Mode d'emploi en tête de `piece/rendu.cjs`.
+
 ## `film/` : le montage écrit à la main
 
 Pour un reel où tout le dessin est créé pour lui (reel 1, 24/12/2026). Une page dessine l'instant demandé : vidéo, objets 3D, mots. Mode d'emploi en tête de `film/rendu.cjs`. Les mots de `BLOCS` doivent suivre la transcription dans l'ordre : au moindre mot différent, le rendu s'arrête. `anneau` demande en plus `f/cut/` (la personne détourée, en webp).

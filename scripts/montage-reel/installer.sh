@@ -8,7 +8,7 @@ command -v ffmpeg >/dev/null || { echo "ffmpeg manque : apt-get install -y ffmpe
 ldconfig -p | grep -q libEGL.so.1 || { apt-get install -y -qq libegl1 libgles2 || { apt-get update -qq && apt-get install -y -qq libegl1 libgles2; }; } >/dev/null 2>&1
 venv() {
   [ -x "$C/venv/bin/python" ] || python3 -m venv "$C/venv"
-  "$C/venv/bin/python" -c "import cv2, mediapipe, numpy, sherpa_onnx" 2>/dev/null || "$C/venv/bin/pip" -q install numpy opencv-python-headless mediapipe sherpa-onnx
+  "$C/venv/bin/python" -c "import cv2, mediapipe, numpy, sherpa_onnx, onnxruntime, fontTools, brotli" 2>/dev/null || "$C/venv/bin/pip" -q install numpy opencv-python-headless mediapipe sherpa-onnx onnxruntime fonttools brotli
 }
 voix() {
   local d=sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8
@@ -16,6 +16,7 @@ voix() {
   curl -fsSL --retry 4 "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$d.tar.bz2" | tar xj -C "$C/modeles"
 }
 images() {
+  [ -s "$C/modeles/isnet.onnx" ] || { curl -fsSL --retry 4 -o "$C/modeles/isnet.tmp" https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx && mv "$C/modeles/isnet.tmp" "$C/modeles/isnet.onnx"; }
   [ -s "$C/modeles/yunet.onnx" ] || curl -fsSL --retry 4 -o "$C/modeles/yunet.onnx" https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx
   [ -s "$C/modeles/selfie.tflite" ] || curl -fsSL --retry 4 -o "$C/modeles/selfie.tflite" https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite
 }

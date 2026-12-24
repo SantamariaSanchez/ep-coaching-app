@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Sans;src:url(polices/inter-tight.woff2);font-weight:100 900}
+@font-face{font-family:Main;src:url(polices/caveat.woff2);font-weight:400 700}
+@font-face{font-family:Dm;src:url(polices/dm.woff2);font-style:italic}
+@font-face{font-family:Bloc;src:url(polices/bloc.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#cfc8ba;font-family:Sans;color:#fff}
+.p{position:absolute;inset:0}.cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}.cam img{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#haut{position:absolute;left:0;top:-700px;width:1080px;height:850px;overflow:hidden;-webkit-mask:linear-gradient(#000 82.8%,transparent 99%)}#haut img{transform:scaleY(-3.4);transform-origin:50% 0;top:891px;clip-path:inset(12px 0 0);filter:blur(3px)}
+.m{position:absolute;white-space:nowrap}
+#grain{mix-blend-mode:overlay;opacity:.14}
+</style><svg width="0" height="0" style="position:absolute"><filter id="file" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur id="gb" stdDeviation="0 0" edgeMode="duplicate"/></filter></svg>
+<div id="image" class="p"><div id="c1" class="cam"><img id="rush"><div id="haut"><img id="miroir"></div></div><div id="teinte" class="p" style="mix-blend-mode:multiply"></div><div id="mur" class="cam"></div><div id="trois" class="p"></div>
+<div id="c2" class="cam"><img id="cut"></div><div id="bas" class="p" style="background:linear-gradient(transparent 57%,rgba(25,5,14,.5) 80%)"></div><div id="dev" class="cam"></div></div>
+<div id="eclat" class="p" style="background:#fff"></div><div id="grain" class="p"></div>
+<script>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d"),d=x.createImageData(256,256);let s=7;for(let i=0;i<d.data.length;i+=4){s=s*16807%2147483647;const v=s%255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);document.getElementById("grain").style.backgroundImage=`url(${c.toDataURL()})`}</script>
+<script src="film.min.js"></script>

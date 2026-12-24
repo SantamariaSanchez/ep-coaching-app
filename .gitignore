@@ -81,3 +81,6 @@ contracts-templates/
 
 # Supabase CLI (lien local au projet)
 supabase/.temp/
+
+scripts/montage-reel/*/film.min.js
+scripts/montage-reel/*/polices/
