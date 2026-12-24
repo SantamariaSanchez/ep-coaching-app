@@ -134,7 +134,15 @@ export function scoreTitle(raw: string): TitleScore {
   const add = (id: string, label: string, ok: boolean, points: number, hint: string) => criteria.push({ id, label, ok, points: ok ? points : 0, hint });
 
   add("length", `${TITLE_MAX_CHARS} caractères maximum`, len > 0 && len <= TITLE_MAX_CHARS, 20, len > TITLE_MAX_CHARS ? `Trop long (${len} caractères) : il sera coupé sur mobile.` : len === 0 ? "Titre vide." : "");
-  add("mould", "Moule : « Tu » + situation, une question, puis une promesse courte", /^(tu|tes|ton|ta)\b/i.test(title) && /\?\s+\S/.test(title), 15, "Commence par « Tu » et une situation concrète, pose la question (« mais … ? »), puis promets : « Voici ce qui te bloque », « Tout part de là… ».");
+// Les vrais titres des créatrices (Notion, 24/12/2026) prennent plusieurs
+  // formes : un seul moule donnait 14 titres « Tu… ? Voici… » sur 20.
+  add(
+    "mould",
+    "Une forme de vrai titre : problème, question, « sans », erreur ou duel",
+    (/^(tu|tes|ton|ta)\b/i.test(title) && /\?\s+\S/.test(title)) || /^(pourquoi|combien|comment|que faire|est-ce que|en combien|perdre|prendre|reprendre|commencer)\b/i.test(title) || /(?:\?|à cause de ça)$/i.test(title) || /\b(?:sans|ou|vs|contre)\b/i.test(title),
+    15,
+    "Pars d'un vrai titre : « perdre du gras sans… », « tes fessiers ne poussent pas à cause de ça », « combien de séries pour… ? ».",
+  );
   add("not_short", "Assez précis (25 caractères ou plus)", len >= 25, 5, "Trop court pour porter une promesse.");
   add("sentence", "Vraie phrase ou vraie question, sans deux-points", !/:/.test(title) && /[a-zéèêàùç]{3,}\s+[a-zéèêàùç]{2,}/i.test(title), 15, "Pas de fragment coupé par deux-points : écris une phrase que tu dirais à voix haute.");
   add("you", "Parle à « tu » ou pose une question", /\b(tu|ton|ta|tes|t'|toi|te)\b/i.test(title) || /\?\s*$/.test(title), 15, "Le titre doit parler à une personne précise.");
