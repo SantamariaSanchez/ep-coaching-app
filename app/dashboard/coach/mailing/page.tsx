@@ -31,7 +31,7 @@ export default async function CoachMailingPage() {
   ]);
 
   return (
-    <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 120px" }}>
       <h1 className="sr-only">{t("Mailing")}</h1>
 
       <CoachMailingComposer initialHistory={history} brevoLists={brevoLists} isPlatformOwner={isPlatformOwner} />

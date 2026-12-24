@@ -3239,7 +3239,7 @@ input.ep-title-input.ep-title-input { margin-top: 20px; font-size: 25px !importa
 .ep-group[data-watch] > .ep-group-row + .ep-group-row::before { left: 38px; }
 .ep-group[data-watch] .ep-pill-btn { border: 0; cursor: pointer; min-height: 40px; }
 .ep-client-page .ep-stack > .ep-figures { margin-block: 14px 6px; }
-.ep-sec-head > a:has(> svg:only-child) { align-self: center; padding: 0; display: grid; place-items: center; width: 44px; height: 44px; margin: -12px -12px -12px 0; }
+.ep-sec-head > :is(a, button):has(> svg:only-child) { align-self: center; padding: 0; display: grid; place-items: center; width: 44px; height: 44px; margin: -12px -12px -12px 0; }
 .ep-days-grid { display: grid; gap: 28px 40px; }
 @media (min-width: 1000px) { .ep-days-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ep-log-week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 6px 0 18px; }
@@ -3405,3 +3405,46 @@ input.ep-title-input.ep-title-input { margin-top: 20px; font-size: 25px !importa
 .ep-niche { display: flex; align-items: flex-start; gap: 8px; }
 .ep-niche > p { flex: 1; margin: 0; font-size: 21px; font-weight: 500; line-height: 1.36; letter-spacing: -0.02em; color: var(--ep-strong); text-wrap: pretty; }
 .ep-niche-bio { margin: 0; font-size: 16px; line-height: 1.6; white-space: pre-line; color: var(--ep-ink); }
+
+/* Les pas : le chiffre du jour, la semaine, un tap pour ajouter. */
+.ep-big-sub { min-height: 44px; margin: -6px 0; padding: 0 12px; border: 0; background: none; font: inherit; font-size: 15px; color: var(--ep-muted); cursor: pointer; }
+.ep-steps-add { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 460px; width: 100%; margin: 6px auto 0; }
+.ep-steps-add .ep-chip { justify-content: center; padding-inline: 4px; }
+.ep-bars > div > button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.ep-bars > div > button:disabled { cursor: default; opacity: 0.55; }
+.ep-bars > div > button[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--ep-page), 0 0 0 4px var(--hue, var(--ep-accent)); }
+[data-hue] > .ep-sec .ep-bars b { background: var(--hue); }
+[data-hue] > .ep-sec .ep-bars b[data-part] { opacity: 0.55; }
+.ep-steps-month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 24px; text-align: center; font-size: 13px; color: var(--ep-muted); }
+.ep-steps-month i { aspect-ratio: 1; border-radius: 9px; }
+.ep-steps-month i[data-today] { box-shadow: 0 0 0 2px var(--ep-strong); }
+.ep-task-label { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.ep-check-row[aria-pressed="true"] strong { color: var(--ep-muted); font-weight: 450; }
+
+/* Un texte à lire dans une fiche de référence. */
+.ep-read { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ep-ink); }
+
+/* Écrire un mail : à, objet, message, rien d'autre. */
+.ep-mail { display: flex; flex-direction: column; padding-top: 14px; }
+.ep-mail > :is(button, label) { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 0 2px; border: 0; border-bottom: 1px solid rgba(var(--ep-ink-rgb), 0.08); background: none; font: inherit; font-size: 16px; text-align: left; color: var(--ep-strong); }
+.ep-mail > button { cursor: pointer; padding-right: 52px; }
+.ep-mail span { color: var(--ep-muted); }
+.ep-mail strong { font-weight: 500; }
+.ep-mail small { margin-left: auto; font-size: 15px; color: var(--ep-muted); font-variant-numeric: tabular-nums; }
+.ep-mail input { flex: 1; min-width: 0; height: 52px; border: 0; outline: 0; background: none; font: inherit; color: var(--ep-strong); }
+.ep-mail textarea { width: 100%; min-height: 240px; padding: 16px 2px; border: 0; outline: 0; resize: none; field-sizing: content; background: none; font: inherit; font-size: 16px; line-height: 1.55; color: var(--ep-strong); }
+.ep-mail :is(input, textarea)::placeholder { color: var(--ep-muted); }
+.ep-mail-foot { display: flex; gap: 10px; align-items: center; }
+.ep-mail-foot .ep-btn-primary { flex: 1; }
+.ep-mail-foot .ep-round-btn { width: 52px; height: 52px; }
+.ep-mail-when { display: flex; gap: 10px; margin-top: 14px; }
+.ep-mail-body { margin: 20px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.55; color: var(--ep-ink); }
+.ep-mail-preview { display: block; width: 100%; height: 66vh; margin-top: 44px; border: 0; border-radius: 18px; background: #fff; }
+.ep-give-date { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; margin-bottom: 6px; font-size: 16px; }
+.ep-kv { margin: 0; }
+.ep-kv > div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; min-height: 40px; padding: 8px 0; font-size: 16px; }
+.ep-kv > div + div { border-top: 1px solid rgba(var(--ep-ink-rgb), 0.08); }
+.ep-kv dt { color: var(--ep-ink); }
+.ep-kv dd { margin: 0; flex-shrink: 0; color: var(--ep-muted); font-variant-numeric: tabular-nums; }
+.ep-sheet-foot > .ep-btn-primary { width: 100%; }
+.ep-stack > .ep-qa :is(summary, p) { padding-inline: 0; }

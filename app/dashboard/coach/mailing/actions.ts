@@ -1,5 +1,6 @@
 "use server";
 
+import { fillFirstName } from "@/lib/mail-text";
 import { isRealAccount } from "@/lib/internal-accounts";
 import { requireCoach } from "@/lib/auth-guards";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -102,11 +103,11 @@ export async function sendTestMailing(subject: string, htmlContent: string): Pro
   if (err) return { error: err };
 
   const admin = createAdminClient();
-  const { data: profile } = await admin.from("profiles").select("email").eq("id", guard.userId).maybeSingle();
-  const email = (profile as { email: string | null } | null)?.email;
-  if (!email) return { error: "Email introuvable sur ton profil." };
+  const { data: profile } = await admin.from("profiles").select("email, full_name").eq("id", guard.userId).maybeSingle();
+  const me = profile as { email: string | null; full_name: string | null } | null;
+  if (!me?.email) return { error: "Email introuvable sur ton profil." };
 
-  const ok = await sendBrevoEmail({ to: email, subject: `[TEST] ${subject}`, htmlContent: wrapBrandedEmail(htmlContent) });
+  const ok = await sendBrevoEmail({ to: me.email, subject: `[TEST] ${fillFirstName(subject, me.full_name)}`, htmlContent: wrapBrandedEmail(fillFirstName(htmlContent, me.full_name)) });
   if (!ok) return { error: "Échec de l'envoi du test." };
   return { success: true };
 }
@@ -252,7 +253,7 @@ export async function sendSingleMailing(
   const target = contact as { id: string; full_name: string | null; email: string | null; coach_id: string | null; role: string } | null;
   if (!target?.email) return { error: "Contact introuvable ou hors de ton périmètre." };
 
-  const ok = await sendBrevoEmail({ to: target.email, subject, htmlContent: wrapBrandedEmail(htmlContent) });
+  const ok = await sendBrevoEmail({ to: target.email, subject: fillFirstName(subject, target.full_name), htmlContent: wrapBrandedEmail(fillFirstName(htmlContent, target.full_name)) });
   if (!ok) {
     await admin.from("coach_mailings").insert({
       coach_id: guard.userId,

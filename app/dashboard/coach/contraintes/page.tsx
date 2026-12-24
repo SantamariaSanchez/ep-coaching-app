@@ -1,53 +1,29 @@
-import { getT } from "@/lib/i18n-server";
-import { redirect } from "next/navigation";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ChevronRight } from "lucide-react";
+import { getT } from "@/lib/i18n-server";
 import { getUser, getProfile } from "@/utils/auth";
 import { MEDICAL_CONSTRAINTS } from "@/lib/medical-constraints";
-import { HeartPulse, ChevronRight, ShieldAlert } from "lucide-react";
+import { Note } from "@/components/settings/SettingsRows";
 
-// Axe 8 (VISION.md) — demande directe 2026-08-19 : "fait toute une partie
-// sur le côté médical, blessure, réhab etc, maladie, handicap, femme
-// enceinte, ménopause etc, donc vraiment toutes les contraintes comme ça".
-// Contenu de référence pour le coach HUMAIN qui construit un programme,
-// jamais un système de diagnostic ni un contenu confié à un coach IA (voir
-// lib/ai-coaches.ts, qui exclut explicitement ces sujets).
+// Repères pour le coach HUMAIN qui construit un programme, jamais un système
+// de diagnostic ni un contenu confié à un coach IA (lib/ai-coaches.ts).
 export default async function CoachContraintesPage() {
   const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
-
   const profile = await getProfile(user.id);
   if (profile?.role === "client") redirect("/dashboard/client");
 
   return (
-    <div className="px-6 py-8 max-w-3xl mx-auto pb-24 md:pb-8 page-transition">
-      <div className="mb-2">
-        <h1 className="ep-page-title flex items-center gap-3">
-          <HeartPulse size={26} className="text-(--ep-accent)" strokeWidth={1.8} />
-          {t("Contraintes & populations spécifiques")}
-        </h1>
-      </div>
-
-      <div className="flex items-start gap-3 bg-amber-500/5 border border-amber-500/25 rounded-xl px-4 py-3.5 mt-6 mb-8">
-        <ShieldAlert size={16} className="text-amber-400 flex-shrink-0 mt-0.5" />
-        <p className="text-[11.5px] text-amber-300 leading-relaxed">
-          {t("Un repère, pas un avis médical. Signal d'alerte : oriente vers un professionnel de santé avant d'ajuster.")}
-        </p>
-      </div>
-
-      <div className="grid sm:grid-cols-2 gap-3">
+    <div className="page-transition ep-page-medium ep-stack" style={{ padding: "16px 16px 96px" }}>
+      <h1 className="ep-page-title">{t("Blessure, maladie, grossesse")}</h1>
+      <Note>{t("Des repères pour adapter, pas un avis médical. Au moindre signal d'alerte, oriente vers un professionnel de santé.")}</Note>
+      <div className="ep-group ep-plain">
         {MEDICAL_CONSTRAINTS.map((c) => (
-          <Link
-            key={c.slug}
-            href={`/dashboard/coach/contraintes/${c.slug}`}
-            className="ep-card group"
-            style={{ padding: "18px 20px", textDecoration: "none" }}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-sm font-semibold text-(--ep-strong) leading-tight">{c.title}</p>
-              <ChevronRight size={15} className="text-(--ep-muted) group-hover:text-(--ep-accent) transition-colors flex-shrink-0 mt-0.5" />
-            </div>
-            <p className="text-[11.5px] text-(--ep-muted) mt-2 leading-relaxed">{c.summary}</p>
+          <Link key={c.slug} href={`/dashboard/coach/contraintes/${c.slug}`} className="ep-group-row">
+            <span className="ep-group-text"><strong>{c.title}</strong></span>
+            <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
           </Link>
         ))}
       </div>

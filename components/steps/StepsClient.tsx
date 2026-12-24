@@ -2,33 +2,35 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { Footprints, Plus, Trash2, Check, Target, Flame, Bell, Watch, X, Activity, AlertTriangle, ChevronDown, RefreshCw, Smartphone, Pencil, Undo2 } from "lucide-react";
+import { Activity, Bell, Check, Flame, Plus, Smartphone, Trash2, Watch } from "lucide-react";
 import type { StepSettings, StepRoutineItem, StepLog, StepsSyncStatus } from "@/utils/steps";
 import { usePedometer, PEDOMETER_ENABLED_KEY } from "@/lib/pedometer";
 import { todayInParis } from "@/lib/dates";
+import { safeAction } from "@/lib/safe-action";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
+import Figures from "@/components/ui/Figures";
+import Sheet from "@/components/ui/Sheet";
+import TimeField from "@/components/ui/TimeField";
+import { Group, LinkRow, Note, SwitchRow } from "@/components/settings/SettingsKit";
 
-// Onglet Steps, refonte du 2026-10-14. Retour direct du fondateur : « qu'est
-// ce que je veux quand je vais sur l'onglet steps ? Savoir combien j'ai fait
-// de pas. Actuellement ça met de la friction, c'est un truc à remplir. »
-// Donc, dans l'ordre :
-// 1. le chiffre du jour en très gros, l'objectif et la progression ;
-// 2. la semaine en mini graphique ;
-// 3. la synchro automatique (Raccourci iOS, Health Connect, Oura) pour ne
-//    plus rien saisir, et une saisie rapide en un tap en secours ;
-// 4. la routine de marche (créneaux) et l'historique, repliés.
+// Les pas (24/12/2026), même dessin que le sommeil : le chiffre du jour, la
+// semaine en 7 barres, un tap pour ajouter. Le reste (4 semaines, objectif,
+// créneau de marche) s'ouvre dans une fiche. Une synchro évite de rien taper.
 
 const HEATMAP_WEEKS = 4;
 const STEPS_PER_MINUTE = 100;
-const KM_PER_STEP = 0.00075;
 const DAY_LETTERS = ["L", "M", "M", "J", "V", "S", "D"];
+const GOALS = [5000, 6000, 7000, 8000, 10000];
+const isClock = (v: string | null) => !!v && /^\d{1,2}:\d{2}$/.test(v);
 
 function todayStr(): string {
   return todayInParis();
 }
 
-function shortDate(dateStr: string): string {
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(dateStr + "T12:00:00"));
+function dayName(dateStr: string): string {
+  const d = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric" }).format(new Date(dateStr + "T12:00:00"));
+  return d.charAt(0).toUpperCase() + d.slice(1);
 }
 
 function isoOf(d: Date): string {
@@ -37,10 +39,6 @@ function isoOf(d: Date): string {
 
 function nf(n: number): string {
   return Math.round(n).toLocaleString("fr-FR");
-}
-
-function compact(n: number): string {
-  return n >= 1000 ? `${(n / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })}k` : String(Math.round(n));
 }
 
 // Il y a combien de temps, en français court (« il y a 5 min »).
@@ -121,19 +119,9 @@ function cellColor(steps: number, goal: number, future: boolean): string {
   if (steps <= 0) return "rgba(var(--ep-ink-rgb),0.05)";
   if (goal <= 0) return "rgba(var(--ep-ink-rgb),0.15)";
   const ratio = steps / goal;
-  if (ratio >= 1) return "var(--ep-ok)";
-  if (ratio >= 0.5) return "rgba(var(--ep-accent-rgb),0.55)";
-  return "rgba(var(--ep-accent-rgb),0.25)";
+  if (ratio >= 1) return "var(--hue)";
+  return `color-mix(in srgb, var(--hue) ${ratio >= 0.5 ? 55 : 28}%, transparent)`;
 }
-
-const SOURCE_LABELS: Record<string, string> = {
-  raccourci: "iPhone",
-  android: "Android",
-  oura: "Oura",
-  manuel: "saisie",
-  podometre: "podomètre",
-  bilan: "bilan",
-};
 
 export default function StepsClient({
   settings,
@@ -175,17 +163,14 @@ export default function StepsClient({
   const today = todayStr();
   const todayLog = logs.find((l) => l.log_date === today) ?? null;
 
+  const toast = useToast();
   const [goal, setGoal] = useState(settings.daily_goal);
-  const [editingGoal, setEditingGoal] = useState(false);
   const [items, setItems] = useState(routineItems);
-  const [newLabel, setNewLabel] = useState("");
-  const [newTime, setNewTime] = useState("");
-  const [showAddItem, setShowAddItem] = useState(false);
   const [completed, setCompleted] = useState<Set<string>>(new Set(todayLog?.completed_items ?? []));
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [reminderOpenFor, setReminderOpenFor] = useState<string | null>(null);
-  const [reminderTime, setReminderTime] = useState("12:00");
-  const [reminderStatus, setReminderStatus] = useState<Record<string, "idle" | "saving" | "done">>({});
+  const [sheet, setSheet] = useState<"goal" | "total" | "month" | "slot" | null>(null);
+  const [draft, setDraft] = useState("");
+  const [slot, setSlot] = useState({ label: "", time: "12:30", remind: true });
+  const [picked, setPicked] = useState<string | null>(null);
 
   // Resynchronisation prop -> state (même piège que dans ClientNutritionView) :
   // ajustée pendant le rendu quand le serveur renvoie de nouvelles valeurs.
@@ -304,520 +289,210 @@ export default function StepsClient({
   const met7 = useMemo(() => (goal > 0 ? last7.filter((c) => c.steps >= goal).length : 0), [last7, goal]);
   const bestDay = useMemo(() => pastCells.reduce((m, c) => Math.max(m, c.steps), 0), [pastCells]);
   const streaks = useMemo(() => computeStreaks(logs, goal, today, todaySteps), [logs, goal, today, todaySteps]);
-  const weekMax = Math.max(goal, ...thisWeek.map((c) => c.steps), 1);
-
   // ── Statut de la synchro ──────────────────────────────────────────────
   const autoSyncAt = live?.syncedAt ?? todayLog?.synced_at ?? null;
   const autoSource = live?.source ?? todayLog?.source ?? null;
   const shortcutActive = !!syncStatus?.hasToken && !!syncStatus.lastUsedAt;
   const lastShortcutAgo = ago(syncStatus?.lastUsedAt, now);
   const shortcutStale = shortcutActive && now - new Date(syncStatus!.lastUsedAt!).getTime() > 36 * 3600 * 1000;
-  const hasAutoSync = shortcutActive || hasOura;
 
-  let syncLine: { tone: "ok" | "warn" | "muted"; text: string } | null = null;
-  if (!readOnly) {
-    if (shortcutActive && !shortcutStale) {
-      const when = autoSource === "raccourci" || autoSource === "android" ? ago(autoSyncAt, now) : lastShortcutAgo;
-      syncLine = { tone: "ok", text: `${t("Synchro auto")}${syncStatus?.lastSource ? ` (${SOURCE_LABELS[syncStatus.lastSource] ?? syncStatus.lastSource})` : ""} · ${when ?? ""}` };
-    } else if (shortcutStale) {
-      syncLine = { tone: "warn", text: `${t("Dernière synchro")} ${lastShortcutAgo}. ${t("Vérifie ton automatisation.")}` };
-    } else if (hasOura) {
-      syncLine = { tone: "ok", text: t("Oura : tes pas d'hier arrivent chaque matin") };
-    } else if (todayLog?.source === "manuel" || manual != null) {
-      syncLine = { tone: "muted", text: t("Saisi à la main") };
-    }
-  }
+  const sourceHint = shortcutStale
+    ? `${t("Dernière synchro")} ${lastShortcutAgo}`
+    : shortcutActive
+      ? `${t("À jour")} ${(autoSource === "raccourci" || autoSource === "android" ? ago(autoSyncAt, now) : lastShortcutAgo) ?? ""}`
+      : syncStatus?.hasToken ? t("Il reste à installer le raccourci") : t("Tes pas arrivent tout seuls");
 
-  // ── Saisie rapide ─────────────────────────────────────────────────────
-  const [quickBusy, setQuickBusy] = useState(false);
-  const [undo, setUndo] = useState<{ previous: number; label: string } | null>(null);
-  const [typing, setTyping] = useState(false);
-  const [typed, setTyped] = useState("");
+  // ── Écritures : on affiche tout de suite, on revient en arrière si ça rate ──
+  const [busy, setBusy] = useState(false);
   const canQuick = !readOnly && (!!setManualStepsTotal || !!logSteps);
+  const failed = (msg?: string) => toast(t(msg ?? "Ça n'a pas marché, réessaie."), { error: true });
 
-  useEffect(() => {
-    if (!undo) return;
-    const id = setTimeout(() => setUndo(null), 6000);
-    return () => clearTimeout(id);
-  }, [undo]);
-
-  async function writeTotal(total: number, label: string | null) {
+  async function writeTotal(total: number, withUndo = true) {
     const previous = todaySteps;
     const next = Math.max(0, Math.min(200000, Math.round(total)));
+    if (next === previous) return;
     setManual(next);
-    setQuickBusy(true);
-    setSaveError(null);
-    const res = setManualStepsTotal ? await setManualStepsTotal(today, next) : await logSteps!(today, next, [...completed]);
-    setQuickBusy(false);
-    if (res.error) {
-      setManual(null);
-      setSaveError(res.error);
-      return;
-    }
-    setUndo(label ? { previous, label } : null);
+    setBusy(true);
+    const res = await safeAction(() => (setManualStepsTotal ? setManualStepsTotal(today, next) : logSteps!(today, next, [...completed])));
+    setBusy(false);
+    if (res.error) { setManual(null); failed(res.error); return; }
+    if (withUndo) toast(`${nf(next)} ${t("pas aujourd'hui")}`, { actionLabel: t("Annuler"), onAction: () => { void writeTotal(previous, false); } });
   }
 
-  async function handlePedometerToggle() {
-    if (pedometer.status === "active") pedometer.stop();
-    else await pedometer.start();
+  async function saveGoal(next: number) {
+    if (!updateStepGoal || !Number.isFinite(next) || next <= 0) return;
+    const previous = goal;
+    setGoal(next);
+    setSheet(null);
+    const res = await safeAction(() => updateStepGoal(next));
+    if (res.error) { setGoal(previous); failed(res.error); }
   }
 
-  async function handleSaveGoal() {
-    if (!updateStepGoal) return;
-    const res = await updateStepGoal(goal);
-    if (res.error) {
-      setSaveError(res.error);
-      return;
-    }
-    setSaveError(null);
-    setEditingGoal(false);
-  }
-
-  async function handleAddItem() {
-    if (!addRoutineItem || !newLabel.trim()) return;
-    const res = await addRoutineItem(newLabel, newTime);
-    if (!res.error && res.id) {
-      setItems((prev) => [...prev, { id: res.id!, client_id: "", label: newLabel.trim(), time_label: newTime.trim() || null, position: prev.length }]);
-      setNewLabel("");
-      setNewTime("");
-      setShowAddItem(false);
+  async function addSlot(label: string, time: string, remind: boolean) {
+    if (!addRoutineItem || !label.trim()) return;
+    const res = await safeAction(() => addRoutineItem(label, time));
+    if (res.error || !res.id) { failed(res.error); return; }
+    setItems((prev) => [...prev, { id: res.id!, client_id: "", label: label.trim(), time_label: time || null, position: prev.length }]);
+    setSheet(null);
+    if (remind && createReminderFromRoutine) {
+      const r = await safeAction(() => createReminderFromRoutine(label.trim(), time));
+      if (r.error) failed(r.error);
+      else toast(`${t("Rappel chaque jour à")} ${time}`);
     }
   }
 
-  async function handleDeleteItem(id: string) {
+  async function removeSlot(item: StepRoutineItem) {
     if (!deleteRoutineItem) return;
-    const res = await deleteRoutineItem(id);
-    if (!res.error) setItems((prev) => prev.filter((i) => i.id !== id));
+    const before = items;
+    setItems((prev) => prev.filter((i) => i.id !== item.id));
+    const res = await safeAction(() => deleteRoutineItem(item.id));
+    if (res.error) { setItems(before); failed(res.error); return; }
+    toast(t("Supprimé."), { actionLabel: t("Annuler"), onAction: () => { void addSlot(item.label, item.time_label ?? "", false); } });
   }
 
   async function toggleCompleted(id: string) {
+    const before = completed;
     const next = new Set(completed);
     if (next.has(id)) next.delete(id);
     else next.add(id);
+    navigator.vibrate?.(6);
     setCompleted(next);
     if (!logSteps) return;
-    const res = await logSteps(today, todaySteps, [...next]);
-    if (res.error) {
-      setCompleted(completed);
-      setSaveError(res.error);
-    }
+    const res = await safeAction(() => logSteps(today, todaySteps, [...next]));
+    if (res.error) { setCompleted(before); failed(res.error); }
   }
 
-  async function handleCreateReminder(item: StepRoutineItem) {
-    if (!createReminderFromRoutine) return;
-    setReminderStatus((prev) => ({ ...prev, [item.id]: "saving" }));
-    const res = await createReminderFromRoutine(item.label, reminderTime);
-    setReminderStatus((prev) => ({ ...prev, [item.id]: res.error ? "idle" : "done" }));
-    if (!res.error) setReminderOpenFor(null);
-  }
+  const [hold, menu] = useHoldMenu<StepRoutineItem>((item) => ({
+    title: item.label,
+    actions: [
+      createReminderFromRoutine && isClock(item.time_label) && {
+        label: `${t("Me prévenir chaque jour à")} ${item.time_label}`, icon: Bell,
+        run: () => { void safeAction(() => createReminderFromRoutine(item.label, item.time_label!)).then((r) => (r.error ? failed(r.error) : toast(`${t("Rappel chaque jour à")} ${item.time_label}`))); },
+      },
+      deleteRoutineItem && { label: t("Supprimer"), icon: Trash2, danger: true, run: () => { void removeSlot(item); } },
+    ],
+  }));
 
-  const doneCount = items.filter((i) => completed.has(i.id)).length;
+  const shown = thisWeek.find((c) => c.date === picked && !c.future);
+  const canEditRoutine = !readOnly && !!addRoutineItem;
 
   return (
-    <div className="space-y-4">
-      {saveError && (
-        <p role="alert" className="flex items-center gap-1.5 text-xs text-(--ep-bad) bg-(--ep-bad)/5 border border-(--ep-bad)/20 rounded-lg px-3 py-2">
-          <AlertTriangle size={13} className="flex-shrink-0" /> {t(saveError)}
-        </p>
-      )}
-
-      {/* 1. Combien de pas aujourd'hui */}
-      <section aria-label={t("Pas d'aujourd'hui")} className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-2xl p-5">
-        <div className="flex items-center justify-between gap-3">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
-            <Footprints size={14} className="text-(--ep-accent)" /> {t("Aujourd'hui")}
-          </p>
-          {streaks.current > 0 && (
-            <span className="flex items-center gap-1 text-[11px] font-semibold text-(--ep-accent-hi2)">
-              <Flame size={12} /> {streaks.current} {t("j d'affilée")}
-            </span>
-          )}
+    <div data-hue="pas" className="ep-stack">
+      <section aria-label={t("Pas d'aujourd'hui")}>
+        <div className="ep-big" aria-live="polite">
+          <strong>{nf(todaySteps)}</strong>
+          {!readOnly && updateStepGoal
+            ? <button type="button" className="ep-big-sub" onClick={() => { setDraft(String(goal)); setSheet("goal"); }}>{t("sur")} {nf(goal)}</button>
+            : <span>{t("sur")} {nf(goal)}</span>}
         </div>
-
-        <p className="mt-2 text-[56px] leading-none font-semibold tracking-tight text-(--ep-strong) tabular-nums" aria-live="polite">
-          {nf(todaySteps)}
-        </p>
-        <div className="mt-1.5 flex items-center gap-2 flex-wrap text-sm text-(--ep-muted)">
-          <span>{t("sur")}</span>
-          {!readOnly && updateStepGoal && editingGoal ? (
-            <span className="flex items-center gap-2">
-              <input
-                type="number"
-                inputMode="numeric"
-                value={goal}
-                onChange={(e) => setGoal(parseInt(e.target.value) || 0)}
-                aria-label={t("Objectif de pas")}
-                className="w-24 h-11 bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-2 text-sm text-(--ep-strong) focus:outline-none"
-              />
-              <button onClick={handleSaveGoal} className="h-11 px-3 text-xs font-semibold text-(--ep-accent-hi2)">{t("OK")}</button>
-            </span>
-          ) : !readOnly && updateStepGoal ? (
-            <button onClick={() => setEditingGoal(true)} className="inline-flex items-center gap-1 min-h-[44px] font-semibold text-(--ep-ink)/75">
-              {nf(goal)} {t("pas")} <Pencil size={12} className="text-(--ep-muted)" />
-            </button>
-          ) : (
-            <span className="font-semibold text-(--ep-ink)/75">{nf(goal)} {t("pas")}</span>
-          )}
-          <span className="text-(--ep-muted)">·</span>
-          <span>≈ {(todaySteps * KM_PER_STEP).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} km</span>
-        </div>
-
-        <div className="mt-4 h-3 bg-(--ep-ink)/[0.07] rounded-full overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("Progression vers l'objectif")}>
-          <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: reached ? "var(--ep-ok)" : "var(--ep-accent)" }} />
-        </div>
-        <p className="mt-2 text-sm font-semibold text-(--ep-ink)/75">
+        <div className="ep-sleep-bar" style={{ margin: "14px auto 10px", maxWidth: 420, height: 8 }} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("Progression vers l'objectif")}><i style={{ width: `${pct}%` }} /></div>
+        <p className="ep-sleep-note">
           {reached
-            ? todaySteps > goal
-              ? `${t("Objectif atteint")} (+${nf(todaySteps - goal)})`
-              : t("Objectif atteint")
-            : `${t("Encore")} ${nf(remaining)} ${t("pas")}, ${t("environ")} ${Math.max(1, Math.round(remaining / STEPS_PER_MINUTE))} ${t("min de marche")}`}
+            ? streaks.current > 1 ? <span className="ep-sleep-streak"><Flame size={15} aria-hidden /> {streaks.current} {t("jours de suite")}</span> : t("C'est fait pour aujourd'hui")
+            : `${t("Encore")} ${Math.max(1, Math.round(remaining / STEPS_PER_MINUTE))} ${t("min de marche")}`}
         </p>
-
-        {syncLine && (
-          <p
-            className="mt-3 pt-3 border-t border-(--ep-line)/15 flex items-center gap-2 text-xs"
-            style={{ color: syncLine.tone === "ok" ? "var(--ep-ok)" : syncLine.tone === "warn" ? "var(--ep-warn)" : "var(--ep-muted)" }}
-          >
-            {syncLine.tone === "ok" ? <RefreshCw size={12} /> : syncLine.tone === "warn" ? <AlertTriangle size={12} /> : <Pencil size={12} />}
-            <span className="flex-1">{syncLine.text}</span>
-            {syncHref && (
-              <Link href={syncHref} className="min-h-[32px] inline-flex items-center text-(--ep-muted) underline underline-offset-2">
-                {t("Réglages")}
-              </Link>
-            )}
-          </p>
-        )}
       </section>
 
-      {/* 2. La semaine en mini graphique */}
-      <section aria-label={t("Cette semaine")} className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-2xl p-4">
-        <div className="flex items-baseline justify-between mb-3">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Cette semaine")}</p>
-          <p className="text-xs text-(--ep-muted)">
-            {t("Moyenne 7 j")} <b className="text-(--ep-strong) tabular-nums">{nf(avg7)}</b>
-          </p>
+      {canQuick && (
+        <div className="ep-steps-add" role="group" aria-label={t("Ajouter des pas à la main")}>
+          {[500, 1000, 2000].map((n) => <button key={n} type="button" className="ep-chip" disabled={busy} onClick={() => writeTotal(todaySteps + n)}>+{nf(n)}</button>)}
+          <button type="button" className="ep-chip" disabled={busy} onClick={() => { setDraft(""); setSheet("total"); }}>{t("Total")}</button>
         </div>
-        <div className="relative h-28">
-          {/* Ligne d'objectif */}
-          <div
-            className="absolute left-0 right-0 border-t border-dashed border-(--ep-ink)/25 pointer-events-none"
-            style={{ bottom: `${(goal / weekMax) * 100}%` }}
-            aria-hidden="true"
-          />
-          <div className="absolute inset-0 grid grid-cols-7 gap-2 items-end">
-            {thisWeek.map((c) => {
-              const h = c.future ? 0 : Math.max(c.steps > 0 ? 4 : 2, (c.steps / weekMax) * 100);
-              const ok = goal > 0 && c.steps >= goal;
-              return (
-                <div key={c.date} className="h-full flex flex-col justify-end items-center" title={c.future ? undefined : `${shortDate(c.date)} : ${nf(c.steps)} ${t("pas")}`}>
-                  {c.isToday && c.steps > 0 && <span className="text-[11px] font-semibold text-(--ep-strong) tabular-nums mb-0.5">{compact(c.steps)}</span>}
-                  <div
-                    className="w-full rounded-md transition-all duration-500"
-                    style={{
-                      height: `${h}%`,
-                      background: c.future ? "transparent" : ok ? "var(--ep-ok)" : c.isToday ? "var(--ep-accent)" : "rgba(var(--ep-accent-rgb),0.45)",
-                      border: c.future ? "1px dashed rgba(var(--ep-ink-rgb),0.15)" : "none",
-                      minHeight: c.future ? 8 : undefined,
-                    }}
-                  />
-                </div>
-              );
-            })}
-          </div>
+      )}
+
+      <section className="ep-sec" aria-label={t("Cette semaine")}>
+        <div className="ep-sec-head">
+          <h2>{t("Cette semaine")}</h2>
+          <button type="button" onClick={() => setSheet("month")}>{HEATMAP_WEEKS} {t("semaines")}</button>
         </div>
-        <div className="grid grid-cols-7 gap-2 mt-1.5">
+        <div className="ep-bars" style={{ marginTop: 6 }}>
           {thisWeek.map((c, i) => (
-            <p key={c.date} className={`text-center text-[11px] font-semibold ${c.isToday ? "text-(--ep-accent-hi2)" : "text-(--ep-muted)"}`}>{DAY_LETTERS[i]}</p>
+            <div key={c.date} data-today={c.isToday || undefined}>
+              <button type="button" disabled={c.future} aria-pressed={picked === c.date} aria-label={`${dayName(c.date)}, ${nf(c.steps)} ${t("pas")}`} onClick={() => setPicked(picked === c.date ? null : c.date)}>
+                <i><b style={{ height: `${c.future || c.steps <= 0 ? 0 : Math.max(6, Math.min(100, (c.steps / Math.max(1, goal)) * 100))}%` }} data-part={c.steps < goal || undefined} /></i>
+              </button>
+              <span>{DAY_LETTERS[i]}</span>
+            </div>
           ))}
         </div>
-        <div className="flex items-center justify-between gap-3 mt-3 pt-3 border-t border-(--ep-line)/15 text-xs text-(--ep-muted)">
-          <span>
-            {t("Objectif atteint")} <b className="text-(--ep-strong)">{met7}/7</b> {t("j")}
-          </span>
-          <span>
-            {t("Record")} <b className="text-(--ep-strong) tabular-nums">{nf(bestDay)}</b>
-          </span>
-          <span>
-            {t("Série max")} <b className="text-(--ep-strong)">{streaks.best} {t("j")}</b>
-          </span>
-        </div>
+        <p className="ep-sleep-note" style={{ marginTop: 14 }}>
+          {shown ? `${dayName(shown.date)}, ${nf(shown.steps)} ${t("pas")}` : `${nf(avg7)} ${t("pas par jour en moyenne")}`}
+        </p>
       </section>
 
-      {/* 3. Plus rien à remplir : synchro automatique */}
-      {!readOnly && !hasAutoSync && syncHref && (
-        <Link href={syncHref} className="block bg-(--ep-accent)/[0.07] border border-(--ep-accent)/30 rounded-2xl p-4">
-          <p className="flex items-center gap-2 text-sm font-semibold text-(--ep-strong)">
-            <Smartphone size={16} className="text-(--ep-accent-hi2)" /> {t("Tes pas arrivent tout seuls")}
-          </p>
-          <p className="text-xs text-(--ep-ink)/60 mt-1 leading-relaxed">
-            {syncStatus?.hasToken
-              ? t("Ta clé est prête, il reste à installer le raccourci. Une minute, et tu n'auras plus rien à taper.")
-              : t("Relie Santé (iPhone) ou Health Connect (Android) en une minute. Plus rien à taper, le chiffre se met à jour tout seul.")}
-          </p>
-          <span className="mt-3 inline-flex items-center justify-center w-full min-h-[44px] rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-semibold">
-            {syncStatus?.hasToken ? t("Terminer l'installation") : t("Activer la synchro auto")}
-          </span>
-        </Link>
-      )}
-
-      {/* Saisie rapide, en secours */}
-      {canQuick && (
-        <section aria-label={t("Ajouter des pas à la main")} className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-2xl p-3">
-          <div className="flex items-center justify-between mb-2 px-1">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{hasAutoSync ? t("Corriger à la main") : t("Ajouter à la main")}</p>
-            {undo && (
-              <button onClick={() => { const p = undo.previous; setUndo(null); writeTotal(p, null); }} className="inline-flex items-center gap-1 min-h-[32px] text-xs font-semibold text-(--ep-accent-hi2)">
-                <Undo2 size={12} /> {t("Annuler")} {undo.label}
-              </button>
-            )}
+      {(items.length > 0 || canEditRoutine) && (
+        <section className="ep-sec">
+          <div className="ep-sec-head">
+            <h2>{t("Mes moments pour marcher")}</h2>
+            {canEditRoutine && <button type="button" aria-label={t("Ajouter un moment")} onClick={() => { setSlot({ label: "", time: "12:30", remind: true }); setSheet("slot"); }}><Plus size={22} aria-hidden /></button>}
           </div>
-          {typing ? (
-            <form
-              className="flex gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const n = parseInt(typed.replace(/\D/g, ""), 10);
-                if (!Number.isFinite(n)) return;
-                setTyping(false);
-                setTyped("");
-                writeTotal(n, t("la saisie"));
-              }}
-            >
-              <input
-                autoFocus
-                inputMode="numeric"
-                pattern="[0-9 ]*"
-                value={typed}
-                onChange={(e) => setTyped(e.target.value)}
-                placeholder={nf(todaySteps)}
-                aria-label={t("Total de pas aujourd'hui")}
-                className="flex-1 min-w-0 h-11 bg-(--ep-s2) border border-(--ep-line)/30 rounded-xl px-3 text-base text-(--ep-strong) tabular-nums focus:outline-none focus:border-(--ep-accent)/60"
-              />
-              <button type="submit" disabled={quickBusy} className="h-11 px-4 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-sm font-semibold disabled:opacity-50">{t("OK")}</button>
-              <button type="button" aria-label={t("Fermer")} onClick={() => setTyping(false)} className="h-11 w-11 rounded-xl border border-(--ep-line)/30 flex items-center justify-center text-(--ep-ink)/60">
-                <X size={16} />
-              </button>
-            </form>
-          ) : (
-            <div className="grid grid-cols-4 gap-2">
-              {[500, 1000, 2000].map((n) => (
-                <button
-                  key={n}
-                  disabled={quickBusy}
-                  onClick={() => writeTotal(todaySteps + n, `+${nf(n)}`)}
-                  className="min-h-[44px] rounded-xl border border-(--ep-line)/30 bg-(--ep-s2) text-sm font-semibold text-(--ep-strong) tabular-nums disabled:opacity-50 active:scale-[0.97] transition-transform"
-                >
-                  +{n >= 1000 ? `${n / 1000}k` : n}
-                </button>
-              ))}
-              <button
-                disabled={quickBusy}
-                onClick={() => setTyping(true)}
-                className="min-h-[44px] rounded-xl border border-(--ep-line)/30 text-xs font-semibold text-(--ep-ink)/70 disabled:opacity-50"
-              >
-                {t("Total")}
-              </button>
-            </div>
-          )}
+          {items.length > 0
+            ? <div className="ep-group">
+                {items.map((item) => {
+                  const done = completed.has(item.id);
+                  const text = <span className="ep-group-text"><strong>{item.label}</strong>{item.time_label && <small>{item.time_label}</small>}</span>;
+                  return readOnly
+                    ? <div key={item.id} className="ep-group-row" data-done={done || undefined}>{text}{done && <Check size={20} aria-hidden />}</div>
+                    : <button key={item.id} type="button" className="ep-check-row" aria-pressed={done} {...hold(item)} onClick={() => toggleCompleted(item.id)}>{text}<i aria-hidden>{done && <Check size={16} strokeWidth={2.6} />}</i></button>;
+                })}
+              </div>
+            : <Note>{t("Après le déjeuner, en rentrant du boulot. 10 minutes, ça fait déjà 1 000 pas.")}</Note>}
         </section>
       )}
 
-      {/* Synchro active : accès discret aux réglages et au podomètre */}
       {!readOnly && (
-        <details className="group bg-(--ep-s1) border border-(--ep-line)/20 rounded-2xl">
-          <summary className="list-none cursor-pointer flex items-center gap-2 px-4 min-h-[48px] text-sm font-semibold text-(--ep-ink)/70">
-            <RefreshCw size={14} className="text-(--ep-muted)" />
-            <span className="flex-1">{t("Sources de tes pas")}</span>
-            <ChevronDown size={16} className="text-(--ep-muted) transition-transform group-open:rotate-180" />
-          </summary>
-          <div className="px-4 pb-4 space-y-3">
-            {syncHref && (
-              <Link href={syncHref} className="flex items-center gap-3 min-h-[44px]">
-                <Smartphone size={15} className="text-(--ep-accent-hi2) flex-shrink-0" />
-                <span className="flex-1 text-sm text-(--ep-strong)">
-                  {t("Santé iPhone ou Health Connect")}
-                  <span className="block text-[11px] text-(--ep-muted)">
-                    {shortcutActive ? `${t("Actif")}, ${t("dernière synchro")} ${lastShortcutAgo}` : syncStatus?.hasToken ? t("Clé créée, installation à terminer") : t("Pas encore activé")}
-                  </span>
-                </span>
-              </Link>
-            )}
-            <Link href={ouraTrackingHref} className="flex items-center gap-3 min-h-[44px]">
-              <Watch size={15} className="text-(--ep-accent-hi2) flex-shrink-0" />
-              <span className="flex-1 text-sm text-(--ep-strong)">
-                {t("Oura Ring")}
-                <span className="block text-[11px] text-(--ep-muted)">{hasOura ? t("Connectée, tes pas d'hier arrivent chaque matin") : t("Pas connectée")}</span>
-              </span>
-            </Link>
+        <section className="ep-sec">
+          <Group title={t("D'où viennent tes pas")}>
+            {syncHref && <LinkRow href={syncHref} icon={Smartphone} title={t("Mon téléphone")} hint={sourceHint} side={shortcutActive ? undefined : t("Relier")} />}
+            <LinkRow href={ouraTrackingHref} icon={Watch} title={t("Bague Oura")} hint={hasOura ? t("Tes pas d'hier arrivent chaque matin") : undefined} side={hasOura ? undefined : t("Relier")} />
             {logSteps && pedometer.status !== "unsupported" && (
-              <div className="flex items-center gap-3">
-                <Activity size={15} className={`flex-shrink-0 ${pedometerOn ? "text-(--ep-ok)" : "text-(--ep-accent-hi2)"}`} />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-(--ep-strong)">{t("Podomètre de l'appli")}</p>
-                  <p className="text-[11px] text-(--ep-muted) leading-snug">
-                    {pedometerOn
-                      ? t("Actif. Compte seulement tant que cette page reste ouverte à l'écran.")
-                      : pedometer.status === "denied"
-                      ? t("Mouvement refusé sur cet appareil.")
-                      : t("Compte seulement tant que cette page reste ouverte. Préfère la synchro auto.")}
-                  </p>
-                </div>
-                <button
-                  onClick={handlePedometerToggle}
-                  className={`min-h-[44px] px-3 rounded-lg text-xs font-semibold flex-shrink-0 ${pedometerOn ? "text-(--ep-muted) border border-(--ep-line)/30" : "bg-(--ep-accent) text-(--ep-on-accent)"}`}
-                >
-                  {pedometerOn ? t("Arrêter") : t("Activer")}
-                </button>
-              </div>
+              <SwitchRow icon={Activity} title={t("Compter ici")} hint={pedometer.error ?? (pedometer.status === "denied" ? t("Mouvement refusé sur cet appareil.") : t("Tant que cette page reste ouverte"))} on={pedometerOn} onChange={(on) => { if (on) void pedometer.start(); else pedometer.stop(); }} />
             )}
-            {pedometer.error && (
-              <p className="flex items-start gap-1.5 text-[11px] text-(--ep-bad) leading-relaxed">
-                <AlertTriangle size={11} className="flex-shrink-0 mt-0.5" /> {pedometer.error}
-              </p>
-            )}
-          </div>
-        </details>
+          </Group>
+        </section>
       )}
 
-      {/* 4. Routine de marche, repliée */}
-      {(items.length > 0 || (!readOnly && addRoutineItem)) && (
-        <details className="group bg-(--ep-s1) border border-(--ep-line)/20 rounded-2xl">
-          <summary className="list-none cursor-pointer flex items-center gap-2 px-4 min-h-[48px] text-sm font-semibold text-(--ep-ink)/70">
-            <Target size={14} className="text-(--ep-muted)" />
-            <span className="flex-1">{t("Ma routine de marche")}</span>
-            {items.length > 0 && <span className="text-xs font-semibold text-(--ep-muted) tabular-nums">{doneCount}/{items.length}</span>}
-            <ChevronDown size={16} className="text-(--ep-muted) transition-transform group-open:rotate-180" />
-          </summary>
-          <div className="px-4 pb-4">
-            {items.length === 0 ? (
-              <p className="text-xs text-(--ep-muted) mb-3">{t("Ajoute des créneaux de marche dans ta journée (ex. après le déjeuner), avec un rappel si tu veux.")}</p>
-            ) : (
-              <div className="space-y-1.5 mb-3">
-                {items.map((item) => {
-                  const done = completed.has(item.id);
-                  const rStatus = reminderStatus[item.id] ?? "idle";
-                  return (
-                    <div key={item.id} className="bg-(--ep-s2) border border-(--ep-line)/15 rounded-lg overflow-hidden">
-                      <div className="flex items-center gap-1 pr-1">
-                        {!readOnly ? (
-                          <button
-                            onClick={() => toggleCompleted(item.id)}
-                            aria-pressed={done}
-                            aria-label={done ? t("Décocher") : t("Cocher")}
-                            className="w-11 h-11 flex items-center justify-center flex-shrink-0"
-                          >
-                            <span className={`w-5 h-5 rounded-md border flex items-center justify-center ${done ? "bg-(--ep-accent) border-(--ep-accent)" : "border-(--ep-line)/40"}`}>
-                              {done && <Check size={12} className="text-(--ep-strong)" />}
-                            </span>
-                          </button>
-                        ) : (
-                          <span className="w-11 h-11 flex items-center justify-center flex-shrink-0">
-                            <span className={`w-5 h-5 rounded-md border flex items-center justify-center ${done ? "bg-(--ep-accent) border-(--ep-accent)" : "border-(--ep-line)/40"}`}>
-                              {done && <Check size={12} className="text-(--ep-strong)" />}
-                            </span>
-                          </span>
-                        )}
-                        <div className="flex-1 min-w-0 py-2">
-                          <p className={`text-sm font-semibold ${done ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>{item.label}</p>
-                          {item.time_label && <p className="text-[11px] text-(--ep-muted)">{item.time_label}</p>}
-                        </div>
-                        {!readOnly && createReminderFromRoutine && (
-                          <button
-                            onClick={() => { setReminderOpenFor(reminderOpenFor === item.id ? null : item.id); setReminderTime("12:00"); }}
-                            title={t("Créer un rappel push")} aria-label={t("Créer un rappel push")}
-                            className={`w-10 h-10 flex items-center justify-center ${rStatus === "done" ? "text-(--ep-ok)" : "text-(--ep-muted)"}`}
-                          >
-                            {rStatus === "done" ? <Check size={14} /> : <Bell size={14} />}
-                          </button>
-                        )}
-                        {!readOnly && deleteRoutineItem && (
-                          <button onClick={() => handleDeleteItem(item.id)} aria-label={t("Supprimer l'activité")} className="w-10 h-10 flex items-center justify-center text-(--ep-muted)">
-                            <Trash2 size={14} />
-                          </button>
-                        )}
-                      </div>
-                      {reminderOpenFor === item.id && (
-                        <div className="flex items-center gap-2 px-3 py-2 border-t border-(--ep-line)/15">
-                          <input
-                            type="time"
-                            value={reminderTime}
-                            onChange={(e) => setReminderTime(e.target.value)}
-                            aria-label={t("Heure du rappel")}
-                            className="h-10 bg-(--ep-bg) border border-(--ep-line)/25 rounded-md px-2 text-sm text-(--ep-strong) focus:outline-none"
-                          />
-                          <button onClick={() => handleCreateReminder(item)} disabled={rStatus === "saving"} className="flex-1 min-h-[40px] text-xs font-semibold text-(--ep-accent-hi2) disabled:opacity-40">
-                            {rStatus === "saving" ? "…" : t("Rappel chaque jour à cette heure")}
-                          </button>
-                          <button onClick={() => setReminderOpenFor(null)} aria-label={t("Fermer")} className="w-10 h-10 flex items-center justify-center text-(--ep-muted)">
-                            <X size={14} />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-            {!readOnly && addRoutineItem && (
-              showAddItem ? (
-                <div className="flex gap-1.5">
-                  <input
-                    value={newTime}
-                    onChange={(e) => setNewTime(e.target.value)}
-                    placeholder={t("Heure")} aria-label={t("Heure")}
-                    className="w-20 h-11 bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg px-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none"
-                  />
-                  <input
-                    value={newLabel}
-                    onChange={(e) => setNewLabel(e.target.value)}
-                    placeholder={t("Ex. Marche après le déjeuner")} aria-label={t("Nom de l'activité")}
-                    className="flex-1 min-w-0 h-11 bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg px-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none"
-                  />
-                  <button onClick={handleAddItem} className="h-11 px-3 text-xs font-semibold text-(--ep-accent-hi2)">{t("OK")}</button>
-                </div>
-              ) : (
-                <button onClick={() => setShowAddItem(true)} className="flex items-center gap-1.5 min-h-[44px] text-xs font-semibold text-(--ep-accent-hi2)">
-                  <Plus size={13} /> {t("Ajouter un créneau")}
-                </button>
-              )
-            )}
+      {menu}
+
+      {sheet === "month" && (
+        <Sheet label={t("4 semaines")} onClose={() => setSheet(null)}>
+          <h2 className="ep-sheet-title" style={{ marginBottom: 18, paddingRight: 52 }}>{HEATMAP_WEEKS} {t("semaines")}</h2>
+          <div data-hue="pas">
+            <div className="ep-steps-month">
+              {DAY_LETTERS.map((d, i) => <span key={i}>{d}</span>)}
+              {weeks.flat().map((c) => <i key={c.date} title={c.future ? undefined : `${dayName(c.date)}, ${nf(c.steps)} ${t("pas")}`} data-today={c.isToday || undefined} style={{ background: cellColor(c.steps, goal, c.future) }} />)}
+            </div>
+            <Figures items={[{ value: `${met7}/7`, label: t("jours tenus") }, { value: nf(bestDay), label: t("record") }, { value: String(streaks.best), label: t("jours de suite") }]} />
           </div>
-        </details>
+        </Sheet>
       )}
 
-      {/* Historique 4 semaines, replié */}
-      <details className="group bg-(--ep-s1) border border-(--ep-line)/20 rounded-2xl">
-        <summary className="list-none cursor-pointer flex items-center gap-2 px-4 min-h-[48px] text-sm font-semibold text-(--ep-ink)/70">
-          <Flame size={14} className="text-(--ep-muted)" />
-          <span className="flex-1">{HEATMAP_WEEKS} {t("dernières semaines")}</span>
-          <ChevronDown size={16} className="text-(--ep-muted) transition-transform group-open:rotate-180" />
-        </summary>
-        <div className="px-4 pb-4">
-          <div className="grid grid-cols-7 gap-1 mb-1.5">
-            {DAY_LETTERS.map((d, i) => (
-              <p key={i} className="text-center text-[11px] font-semibold text-(--ep-muted)">{d}</p>
-            ))}
+      {sheet === "goal" && (
+        <Sheet label={t("Objectif de pas")} onClose={() => setSheet(null)} footer={<button type="button" className="ep-btn-primary" onClick={() => saveGoal(parseInt(draft.replace(/\D/g, ""), 10))}>{t("Enregistrer")}</button>}>
+          <div className="ep-form" style={{ paddingTop: 16 }}>
+            <label className="ep-amount"><input data-big value={draft} onChange={(e) => setDraft(e.target.value)} inputMode="numeric" aria-label={t("Objectif de pas")} /><span>{t("pas")}</span></label>
+            <div className="ep-chips" data-wrap>{GOALS.map((g) => <button key={g} type="button" className="ep-chip ep-chip-field" aria-pressed={draft === String(g)} onClick={() => setDraft(String(g))}>{nf(g)}</button>)}</div>
           </div>
-          <div className="flex flex-col gap-1">
-            {weeks.map((row, wi) => (
-              <div key={wi} className="grid grid-cols-7 gap-1">
-                {row.map((cell) => (
-                  <div
-                    key={cell.date}
-                    title={cell.future ? undefined : `${shortDate(cell.date)} : ${nf(cell.steps)} ${t("pas")}`}
-                    style={{
-                      aspectRatio: "1",
-                      borderRadius: 5,
-                      background: cellColor(cell.steps, goal, cell.future),
-                      border: cell.isToday ? "1.5px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.04)",
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
+        </Sheet>
+      )}
+
+      {sheet === "total" && (
+        <Sheet label={t("Total de pas aujourd'hui")} onClose={() => setSheet(null)} footer={<button type="button" className="ep-btn-primary" disabled={!/\d/.test(draft)} onClick={() => { setSheet(null); void writeTotal(parseInt(draft.replace(/\D/g, ""), 10)); }}>{t("Enregistrer")}</button>}>
+          <label className="ep-amount" style={{ paddingTop: 26 }}><input data-big autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} inputMode="numeric" placeholder={nf(todaySteps)} aria-label={t("Total de pas aujourd'hui")} /><span>{t("pas")}</span></label>
+        </Sheet>
+      )}
+
+      {sheet === "slot" && (
+        <Sheet label={t("Un moment pour marcher")} onClose={() => setSheet(null)} footer={<button type="button" className="ep-btn-primary" disabled={!slot.label.trim()} onClick={() => addSlot(slot.label, slot.time, slot.remind)}>{t("Ajouter")}</button>}>
+          <div className="ep-form" style={{ paddingTop: 16 }}>
+            <input className="ep-input" autoFocus value={slot.label} maxLength={80} onChange={(e) => setSlot({ ...slot, label: e.target.value })} placeholder={t("Après le déjeuner")} aria-label={t("Un moment pour marcher")} />
+            <div className="ep-group ep-settings">
+              <div className="ep-group-row"><span className="ep-group-text"><strong>{t("À")}</strong></span><TimeField value={slot.time} onChange={(time) => setSlot({ ...slot, time })} label={t("Heure")} /></div>
+              {createReminderFromRoutine && <SwitchRow icon={Bell} title={t("Me prévenir chaque jour")} on={slot.remind} onChange={(remind) => setSlot({ ...slot, remind })} />}
+            </div>
           </div>
-        </div>
-      </details>
+        </Sheet>
+      )}
     </div>
   );
 }

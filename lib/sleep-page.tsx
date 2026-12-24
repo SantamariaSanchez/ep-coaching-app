@@ -65,8 +65,8 @@ export async function SleepPage({ userId, canConnectOura, ouraStatus, isCoachVie
       <h1 className="sr-only">{t("Sommeil")}</h1>
       <PageLinks
         links={[
-          { kind: "steps", label: "Steps", href: isCoachView ? "/dashboard/coach/moi/steps" : "/dashboard/client/steps" },
-          { kind: "mindset", label: "Mindset", href: isCoachView ? "/dashboard/coach/moi/mindset" : "/dashboard/client/mindset" },
+          { kind: "steps", label: "Pas", href: isCoachView ? "/dashboard/coach/moi/steps" : "/dashboard/client/steps" },
+          { kind: "mindset", label: "Mental", href: isCoachView ? "/dashboard/coach/moi/mindset" : "/dashboard/client/mindset" },
         ]}
       />
 
