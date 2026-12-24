@@ -280,9 +280,9 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
   {
     key: "contenu-03",
     category: "contenu",
-    name: "Nouvel article science",
-    subject: "Un nouvel article vient d'être publié",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Un nouvel article, basé sur une vraie étude scientifique récente, vient d'être ajouté dans l'onglet Science. Résumé en français, sans jargon inutile.</p><p>Si le sujet te concerne directement, ça vaut clairement les cinq minutes de lecture.</p>",
+    name: "Une question que tu te poses",
+    subject: "La question que tout le monde se pose en débutant",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>Combien de séances, combien de protéines, pourquoi ton poids monte d'un coup le matin : quand tu débutes, tu lis tout et son contraire.</p><p>Dans l'appli, ouvre Réponses. Tu tapes ta question et tu as quoi faire en 3 lignes. Et si la tienne n'y est pas, pose-la, on te répond.</p>",
   },
   {
     key: "contenu-05",

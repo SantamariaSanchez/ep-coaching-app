@@ -1,5 +1,21 @@
 import { redirect } from "next/navigation";
+import { getT } from "@/lib/i18n-server";
+import { getUser, getProfile } from "@/utils/auth";
+import AnswersView from "@/components/science/AnswersView";
 
-export default function ClientSciencePage() {
-  redirect("/dashboard/client/science/recherche");
+export const dynamic = "force-dynamic";
+
+// « Réponses » : les questions d'une débutante, sans étude ni source affichée.
+export default async function ClientAnswersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const user = await getUser();
+  if (!user) redirect("/");
+  const profile = await getProfile(user.id);
+  if (profile?.role === "coach") redirect("/dashboard/coach/science");
+  const [t, { q }] = await Promise.all([getT(), searchParams]);
+  return (
+    <div className="page-transition ep-page-medium ep-stack" style={{ padding: "16px 16px 96px" }}>
+      <h1 className="sr-only">{t("Réponses")}</h1>
+      <AnswersView query={typeof q === "string" ? q.slice(0, 120) : ""} />
+    </div>
+  );
 }

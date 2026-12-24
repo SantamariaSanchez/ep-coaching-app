@@ -1,0 +1,185 @@
+import { HABIT_RULES, NUTRITION_RULES, SUPPLEMENT_RULES, TRAINING_RULES } from "@/lib/coaching-knowledge";
+
+// « Réponses » (24/12/2026) : les questions que se pose une femme qui débute la
+// muscu, avec une réponse qu'on comprend en 10 secondes. Remplace, côté membre,
+// la bibliothèque d'études (554 titres en anglais, sans résumé lisible).
+//
+// - La réponse courte d'abord (« Non. », « Oui. »), puis quoi faire.
+// - Aucune source affichée : les vérifications sont dans Notion, page « Base de
+//   connaissances Mastermind », partie « Réponses de l'appli ».
+// - Aucun chiffre de déficit ni de vitesse de perte : la page est lue par tout le
+//   monde, y compris par quelqu'un qui a une relation difficile à la nourriture.
+// - Une douleur, un traitement, une grossesse : on envoie vers un médecin.
+
+export type QuestionTheme = "salle" | "manger" | "poids" | "complements" | "forme";
+
+export interface MemberQuestion {
+  id: string;
+  theme: QuestionTheme;
+  q: string;
+  /** Un ou deux mots qui répondent tout de suite. */
+  short: string;
+  a: string;
+  /** Écran de l'appli où elle peut le faire, sous /dashboard/client/. */
+  link?: { path: string; label: string };
+}
+
+export const QUESTION_THEMES: { id: QuestionTheme; label: string }[] = [
+  { id: "salle", label: "À la salle" },
+  { id: "manger", label: "Manger" },
+  { id: "poids", label: "Ton poids" },
+  { id: "complements", label: "Compléments" },
+  { id: "forme", label: "Pas et sommeil" },
+];
+
+/** Réponse à une question tapée dans la recherche : question, réponse et mots voisins. */
+export function questionText(x: MemberQuestion): string[] {
+  return [x.q, x.short, x.a];
+}
+
+const fr = (n: number) => n.toLocaleString("fr-FR");
+const minutes = (s: number) => Math.round(s / 60);
+const prot = NUTRITION_RULES.proteinGPerKg;
+const rir = TRAINING_RULES.rirBeginner;
+const rest = TRAINING_RULES.restSeconds;
+const EXAMPLE_KG = 60;
+
+export const MEMBER_QUESTIONS: MemberQuestion[] = [
+  // ── À la salle ──
+  {
+    id: "trop-musclee", theme: "salle", q: "Je vais devenir trop musclée ?", short: "Non.",
+    a: "Prendre du muscle est lent, même pour celles qui s'entraînent très dur et qui mangent pour ça. Tu le verras venir des mois à l'avance. Et le jour où une partie de toi te plaît comme elle est, tu fais moins de séries dessus.",
+  },
+  {
+    id: "combien-seances", theme: "salle", q: "Combien de séances par semaine ?", short: `${TRAINING_RULES.frequencyPerMuscle.start} pour commencer.`,
+    a: `Avec ${TRAINING_RULES.frequencyPerMuscle.start} séances qui font travailler tout le corps, tu progresses déjà. Une 3e si tu aimes ça et que tu récupères bien. Le bon nombre, c'est celui que tu fais encore dans 3 mois.`,
+    link: { path: "program", label: "Voir mon programme" },
+  },
+  {
+    id: "quand-ca-se-voit", theme: "salle", q: "En combien de temps ça se voit ?", short: "Compte 3 à 4 mois.",
+    a: "Tu mets plus lourd dès les premières semaines, et tu te sens mieux dans la salle. Sur ton physique, laisse-toi 3 à 4 mois de séances régulières. Ça change beaucoup d'une fille à l'autre, alors compare-toi à ta photo du mois dernier.",
+    link: { path: "photos", label: "Mes photos" },
+  },
+  {
+    id: "quel-poids", theme: "salle", q: "Quel poids je mets quand je débute ?", short: `Celui qui te laisse ${rir.min} ou ${rir.max} répétitions.`,
+    a: `À la fin de ta série, tu dois sentir que tu aurais pu en faire encore ${rir.min} ou ${rir.max}. S'il t'en restait 8, monte d'un cran. Si ton geste change ou que tu donnes des coups, descends d'un cran.`,
+  },
+  {
+    id: "quand-monter", theme: "salle", q: "Quand est-ce que je monte mes poids ?", short: "Quand t'arrives en haut de ta fourchette.",
+    a: "Si ton programme dit 8 à 12 et que tu fais 12 sur toutes tes séries avec un geste propre, tu prends le cran au-dessus. Tu vas redescendre à 8 ou 9, c'est normal, et tu recommences à monter.",
+  },
+  {
+    id: "repos", theme: "salle", q: "Je me repose combien de temps entre 2 séries ?", short: `${minutes(rest.isolation.min)} à ${minutes(rest.compound.max)} minutes.`,
+    a: `Le plus long, c'est pour les gros exercices comme la presse. ${minutes(rest.isolation.min)} minutes te suffisent sur une petite machine. Ça paraît long au début, mais c'est ce qui te permet de refaire une vraie série derrière.`,
+  },
+  {
+    id: "pas-de-courbatures", theme: "salle", q: "J'ai pas de courbatures, ma séance a servi à rien ?", short: "Si, elle a servi.",
+    a: "Une courbature te dit surtout que l'exercice était nouveau. Quand tu fais le même toutes les semaines, tu en as de moins en moins, et tu continues de progresser. Regarde plutôt si tu fais plus qu'il y a un mois.",
+  },
+  {
+    id: "mal", theme: "salle", q: "J'ai mal, j'y vais quand même ?", short: "Ça dépend de la douleur.",
+    a: "Un muscle raide qui se détend en bougeant : tu peux y aller, en commençant plus léger. Une douleur vive, dans une articulation, ou qui revient à chaque séance : tu arrêtes cet exercice et tu montres ça à un médecin ou à un kiné.",
+  },
+  {
+    id: "regles", theme: "salle", q: "Je peux m'entraîner pendant mes règles ?", short: "Oui, si t'en as envie.",
+    a: "En moyenne la force change très peu pendant le cycle, et ça varie beaucoup d'une femme à l'autre. Les jours où ça va pas, tu mets moins lourd ou tu décales. Si tu as très mal tous les mois, ou si tes règles ont disparu depuis 3 mois, parles-en à ton médecin.",
+  },
+  {
+    id: "muscu-ou-cardio", theme: "salle", q: "Muscu ou cardio pour perdre du gras ?", short: "La muscu, et le cardio que tu aimes.",
+    a: "C'est surtout ce que tu manges qui fait baisser le gras. Pendant ce temps, la muscu t'aide à garder ton muscle, et c'est lui qui donne la forme. Le cardio est très bien pour ton cœur : garde celui que tu fais avec plaisir.",
+  },
+  {
+    id: "ventre", theme: "salle", q: "Je peux perdre juste du ventre ?", short: "Non, ça se choisit pas.",
+    a: "Les abdos musclent ton ventre, mais ils n'enlèvent pas le gras qui est devant. Il part de partout, dans un ordre qui dépend de toi. Ton ventre finit par suivre, même si c'est pas lui le premier.",
+  },
+  {
+    id: "semaine-ratee", theme: "salle", q: "J'ai raté 2 semaines, j'ai tout perdu ?", short: "Non.",
+    a: "2 semaines sans salle, tu perds très peu. Même après une longue pause, ça revient beaucoup plus vite que la première fois. Reprends un peu plus léger, et laisse-toi 2 ou 3 séances pour retrouver tes marques.",
+    link: { path: "program", label: "Reprendre ma séance" },
+  },
+  // ── Manger ──
+  {
+    id: "glucides", theme: "manger", q: "Le pain et les pâtes font grossir ?", short: "Pas tout seuls.",
+    a: "C'est tout ce que tu manges dans la journée qui compte, pas un aliment. Et c'est eux qui te donnent de l'énergie pour pousser à la salle. Garde-les, avec une source de protéines et des légumes à côté.",
+  },
+  {
+    id: "proteines", theme: "manger", q: "Combien de protéines par jour ?", short: `${fr(prot.min)} à ${fr(prot.max)} g par kilo de ton poids.`,
+    a: `Si tu pèses ${EXAMPLE_KG} kilos, ça fait entre ${Math.round(prot.min * EXAMPLE_KG)} et ${Math.round(prot.max * EXAMPLE_KG)} g dans la journée. Le plus simple : une source de protéines à chaque repas, viande, poisson, œufs, skyr, tofu ou lentilles.`,
+    link: { path: "nutrition", label: "Voir ma journée" },
+  },
+  {
+    id: "compter", theme: "manger", q: "Je dois compter mes calories ?", short: "Non, c'est pas obligé.",
+    a: "Tu peux déjà beaucoup avancer avec une source de protéines, des légumes et une portion de riz, de pâtes ou de pain à chaque repas. Compter aide celles qui aiment être précises. Si ça te stresse, laisse tomber.",
+  },
+  {
+    id: "trop-mange", theme: "manger", q: "J'ai trop mangé hier, je fais quoi ?", short: "Rien de spécial.",
+    a: "Tu reprends tes repas comme d'habitude, dès le prochain. Ne saute pas de repas et ne va pas à la salle pour te punir. Une soirée ne change rien à ton mois.",
+  },
+  {
+    id: "sauter-repas", theme: "manger", q: "Sauter un repas, ça aide à maigrir ?", short: "Rarement.",
+    a: "Certaines s'en sortent très bien. Beaucoup d'autres arrivent au soir affamées et mangent tout ce qu'elles trouvent. Si c'est ton cas, remets un vrai repas à midi et regarde comment se passent tes soirées.",
+  },
+  {
+    id: "petit-dejeuner", theme: "manger", q: "Le petit-déjeuner, c'est obligatoire ?", short: "Non.",
+    a: "Si t'as pas faim le matin, tu manges plus tard et c'est très bien. Par contre, si tu t'entraînes tôt et que tu te sens vide, essaie une banane ou une tartine avant d'y aller.",
+  },
+  {
+    id: "jeune", theme: "manger", q: "Le jeûne marche mieux ?", short: "Non, pas mieux.",
+    a: "En moyenne, ça donne à peu près le même résultat que manger un peu moins sans jeûner. Si manger plus tard te va bien, garde-le. Si tu passes ta matinée à penser à midi, oublie.",
+  },
+  {
+    id: "faim", theme: "manger", q: "J'ai tout le temps faim, c'est normal ?", short: "Un peu oui, tout le temps non.",
+    a: "Si tu y penses du matin au soir, tu manges trop peu : remets-en. Commence par les protéines, les légumes et les patates, qui calent bien. Et regarde ton sommeil, parce que quand tu dors mal, tu as plus faim.",
+  },
+  {
+    id: "culpabilite", theme: "manger", q: "Je culpabilise dès que je mange, que faire ?", short: "En parler, vraiment.",
+    a: "Aucun aliment ne mérite que tu te sentes mal après. Si ça t'arrive souvent, si tu perds le contrôle ou si manger te fait peur, parles-en à ton médecin. Ça n'a rien à voir avec la volonté, et ça se soigne.",
+  },
+  // ── Ton poids ──
+  {
+    id: "kilo-pris", theme: "poids", q: "J'ai pris un kilo depuis hier, c'est du gras ?", short: "Presque sûrement pas.",
+    a: "C'est de l'eau, du sel, tes règles qui arrivent ou le repas d'hier encore dans ton ventre. Regarde la moyenne de ta semaine, jamais un seul matin.",
+    link: { path: "progress", label: "Ma courbe" },
+  },
+  {
+    id: "poids-bouge-pas", theme: "poids", q: "Mon poids bouge pas, mais mes jeans tombent mieux ?", short: "C'est bon signe.",
+    a: "Quand tu débutes, tu peux perdre du gras et prendre du muscle en même temps. Ton poids reste pareil et ton physique change. Mesure ton tour de taille et prends une photo par mois, tu le verras là.",
+    link: { path: "progress", label: "Mes mesures" },
+  },
+  {
+    id: "vitesse", theme: "poids", q: "Je perds trop lentement ?", short: "Lentement, c'est bien.",
+    a: "Si ça descend un peu chaque mois, que t'as de l'énergie à la salle et que tu dors bien, garde ce rythme. Quand ça descend très vite, tu perds aussi du muscle, et tu as beaucoup plus de mal à tenir.",
+  },
+  {
+    id: "se-peser", theme: "poids", q: "Il faut que je me pèse tous les jours ?", short: "Seulement si ça te fait rien.",
+    a: "Se peser souvent donne une moyenne plus juste. Mais si le chiffre décide de ta journée, arrête un moment : un mètre de couture, une photo et tes vêtements suffisent pour voir si tu avances.",
+  },
+  // ── Compléments ──
+  {
+    id: "creatine", theme: "complements", q: "La créatine, c'est aussi pour les filles ?", short: "Oui.",
+    a: `${SUPPLEMENT_RULES.creatineGPerDay.min} à ${SUPPLEMENT_RULES.creatineGPerDay.max} g par jour, à n'importe quelle heure, même les jours sans séance. Ça aide à faire 1 ou 2 répétitions de plus. Ton poids peut monter un peu au début, c'est de l'eau dans le muscle. Enceinte, malade des reins ou sous traitement : demande d'abord à ton médecin.`,
+  },
+  {
+    id: "whey", theme: "complements", q: "Il me faut de la whey ?", short: "Non.",
+    a: "C'est pratique quand t'as pas le temps, et c'est tout. 200 g de skyr ou une boîte de thon font le même travail.",
+  },
+  {
+    id: "bruleurs", theme: "complements", q: "Les brûleurs de graisse, ça marche ?", short: "Garde tes sous.",
+    a: "Ce qu'il y a dedans, c'est surtout de la caféine. Ça ne fait pas fondre le gras, et ça peut abîmer ton sommeil. Mets plutôt cet argent dans des courses que tu aimes manger.",
+  },
+  // ── Pas et sommeil ──
+  {
+    id: "pas", theme: "forme", q: "Il faut que je fasse 10 000 pas ?", short: "Non.",
+    a: `Autour de ${fr(HABIT_RULES.stepsTarget)} c'est déjà très bien. Regarde ta moyenne de la semaine et ajoute ${fr(HABIT_RULES.stepsRampPer2Weeks)} pas toutes les 2 semaines, en les glissant dans un trajet que tu fais déjà.`,
+    link: { path: "steps", label: "Mes pas" },
+  },
+  {
+    id: "sommeil", theme: "forme", q: "Mal dormir, ça change quelque chose ?", short: "Oui, beaucoup.",
+    a: `Quand tu dors peu, t'as plus faim, et si tu perds du gras tu gardes moins bien ton muscle. Vise au moins ${HABIT_RULES.sleepHoursMin} heures. Et après une mauvaise nuit, fais ta séance un peu plus léger au lieu de l'annuler.`,
+    link: { path: "tracking", label: "Mon sommeil" },
+  },
+  {
+    id: "matin-soir", theme: "forme", q: "M'entraîner le matin ou le soir ?", short: "Quand t'y vas vraiment.",
+    a: "Pour tes résultats, ça change presque rien. Choisis le moment où tu annules le moins. Si tu passes au matin, tu seras un peu moins forte les premières fois, et ça revient en quelques semaines.",
+  },
+];

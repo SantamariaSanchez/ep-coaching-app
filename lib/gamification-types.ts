@@ -75,7 +75,6 @@ export function getRankForPoints(points: number): {
 
 export const FEATURE_UNLOCK_POINTS = {
   exclusive_recipes: 250,
-  study_participation: 2000,
 } as const;
 
 export type UnlockableFeature = keyof typeof FEATURE_UNLOCK_POINTS;

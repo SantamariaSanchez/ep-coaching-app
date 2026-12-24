@@ -81,10 +81,10 @@ const FEATURES: FeatureSpot[] = [
   {
     path: "/dashboard/client/science",
     subject: "Quand 2 vidéos se contredisent",
-    eyebrow: "Les études",
+    eyebrow: "Tes questions",
     hook: "Une te dit de sauter le petit-déj, l'autre te dit que c'est le repas le plus important.",
-    body: "Dans l'appli, tu lis ce que les études ont vraiment mesuré, expliqué simplement. Prends la question que tu te poses en ce moment et cherche-la.",
-    cta: "Chercher ma question",
+    body: "Dans l'appli, les questions qu'on se pose toutes en débutant ont une réponse en 3 lignes, et ce que tu peux faire dès aujourd'hui. Et si la tienne n'y est pas, tu la poses.",
+    cta: "Voir les réponses",
   },
   {
     path: "/dashboard/client/communaute",

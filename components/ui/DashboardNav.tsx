@@ -13,7 +13,7 @@ import {
   MessageCircle, GraduationCap, Activity, Watch,
   ListChecks, Heart, Trophy, HelpCircle, Crown, Lock, UtensilsCrossed, Video, SlidersHorizontal, UsersRound, LayoutGrid, NotebookPen, LifeBuoy,
   MessageSquareText, LibraryBig,
-  Search, Newspaper, FlaskConical, Microscope, CalendarDays, Droplet,
+  Search, FlaskConical, CalendarDays, Droplet, MessageCircleQuestion,
   ArrowLeftRight, Settings, Shield, Mail, Sparkles,
   Wallet, Network, HeartPulse, Rocket, FileText, PhoneCall, Megaphone,
   BookOpenCheck, Award, Crosshair, BrainCircuit, PanelLeftClose, PanelLeftOpen,
@@ -185,15 +185,7 @@ export const COACH_SIDEBAR: SidebarGroup[] = [
       { label: "Recettes", icon: UtensilsCrossed, segment: "recettes" },
       { label: "Exercices", icon: LibraryBig, segment: "exercises" },
       { label: "Santé", icon: HeartPulse, segment: "contraintes" },
-    ],
-  },
-  {
-    group: "Science",
-    items: [
-      { label: "Recherche", icon: Search, segment: "science/recherche" },
-      { label: "Actus", icon: Newspaper, segment: "science/actualite" },
-      { label: "Fiches", icon: FlaskConical, segment: "science/bibliotheque" },
-      { label: "Études", icon: Microscope, segment: "science/etudes" },
+      { label: "Études", icon: FlaskConical, segment: "science" },
     ],
   },
   {
@@ -288,19 +280,11 @@ export const CLIENT_SIDEBAR: SidebarGroup[] = [
   {
     group: "Contenu",
     items: [
+      { label: "Réponses", icon: MessageCircleQuestion, segment: "science" },
       { label: "Formations", icon: GraduationCap, segment: "formations" },
       { label: "Ressources", icon: BookOpen, segment: "ressources" },
       { label: "Recettes", icon: UtensilsCrossed, segment: "recettes" },
       { label: "Exercices", icon: LibraryBig, segment: "exercises" },
-    ],
-  },
-  {
-    group: "Science",
-    items: [
-      { label: "Recherche", icon: Search, segment: "science/recherche" },
-      { label: "Actus", icon: Newspaper, segment: "science/actualite" },
-      { label: "Fiches", icon: FlaskConical, segment: "science/bibliotheque" },
-      { label: "Études", icon: Microscope, segment: "science/etudes" },
     ],
   },
   {
@@ -448,25 +432,12 @@ export function computeNav(pathname: string, isFreeTier: boolean, showCycle: boo
     // de rapport avec aucun onglet de contenu (Moi, Communauté...) où elles
     // vivaient auparavant.
     if (activeTab.exactMatch) return [];
-    // « Plus » : seulement les pages sœurs de la rubrique ouverte (ex. les 4
-    // pages Science), jamais tout le contenu de Plus d'un coup.
+    // « Plus » : seulement les pages sœurs de la rubrique ouverte, jamais tout
+    // le contenu de Plus d'un coup.
     if (activeTab.href.endsWith("/plus")) {
-      const group = sidebar.find((g) => g.items.some((item) => item.segment && isSidebarActive(item.segment)));
-      // Science a déjà sa propre bande (ScienceSubNav).
-      return group && group.group !== "Science" ? group.items : [];
+      return sidebar.find((g) => g.items.some((item) => item.segment && isSidebarActive(item.segment)))?.items ?? [];
     }
-    return [
-      ...flatSidebarItems.filter(
-        (item) =>
-          !item.segment.startsWith("science/") &&
-          activeTab.matchSegments.some(
-            (seg) => item.segment === seg || item.segment.startsWith(`${seg}/`)
-          )
-      ),
-      ...(activeTab.matchSegments.includes("science")
-        ? [{ label: "Science", icon: FlaskConical, segment: "science", href: `${base}/science/recherche` } as SidebarItem]
-        : []),
-    ];
+    return flatSidebarItems.filter((item) => activeTab.matchSegments.some((seg) => item.segment === seg || item.segment.startsWith(`${seg}/`)));
   })();
 
   return {

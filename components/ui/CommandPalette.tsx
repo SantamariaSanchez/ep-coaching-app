@@ -20,7 +20,7 @@ interface ClientResult {
 interface LibraryResult {
   key: string;
   label: string;
-  category: "Aliment" | "Exercice" | "Science" | "Recette";
+  category: "Aliment" | "Exercice" | "Question" | "Étude" | "Recette";
 }
 
 interface Result {
@@ -41,8 +41,9 @@ function libraryHref(result: LibraryResult, isCoach: boolean): string {
       return `${base}/exercises`;
     case "Aliment":
       return isCoach ? "/dashboard/coach/moi/nutrition" : "/dashboard/client/nutrition";
-    case "Science":
-      return `${base}/science/recherche`;
+    case "Question":
+    case "Étude":
+      return `${base}/science?q=${encodeURIComponent(result.label)}`;
     // Les recettes n'ont pas de page dédiée par id (voir components/recipes/
     // RecipesClient.tsx) : ?q= pré-remplit sa propre barre de recherche
     // interne, qui filtre par nom exact et ouvre directement la fiche.

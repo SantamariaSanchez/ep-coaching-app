@@ -14,14 +14,14 @@ import { COACH_SIDEBAR, CLIENT_SIDEBAR, ADMIN_SIDEBAR_ITEMS, type SidebarGroup }
 // Une image par page : on la reconnaît avant de lire son nom.
 const PICS: Record<string, PicName> = {
   notes: "logbook", formations: "formation", ressources: "livre", recettes: "bol", exercises: "haltere", contraintes: "coeur",
-  "science/recherche": "loupe", "science/actualite": "journal", "science/bibliotheque": "fiole", "science/etudes": "microscope",
+  science: "idee",
   "communaute/classement": "medaille", "communaute/victoires": "trophee", "communaute/questions": "question",
   "communaute/coach": "megaphone", "communaute/membres": "personnes", abonnement: "couronne",
   finance: "portefeuille", admin: "securite", "admin/leads": "enveloppe", "admin/retours": "messages", "admin/organisation": "dossier", "admin/tournage": "clap",
 };
 
-const COACH_GROUPS = ["Mes notes", "Bibliothèque", "Science", "Communauté", "Compte"];
-const CLIENT_GROUPS = ["Mes notes", "Contenu", "Science", "Communauté", "Compte"];
+const COACH_GROUPS = ["Mes notes", "Bibliothèque", "Communauté", "Compte"];
+const CLIENT_GROUPS = ["Mes notes", "Contenu", "Communauté", "Compte"];
 
 export default function PlusMenu({ space, hidden, isFounder, isFreeTier }: { space: "coach" | "client"; hidden: string[]; isFounder: boolean; isFreeTier: boolean }) {
   const t = useT();

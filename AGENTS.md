@@ -39,6 +39,7 @@ Femmes de 18 ans et plus qui débutent la muscu (page Cible de Notion, 23/12/202
 # Adaptation à la vraie vie
 
 Un plan pas suivi se simplifie : moins de séances (`lib/lighter-program.ts`), suivi libre en une phrase (`lib/meal-text.ts`). L'appli propose, la personne valide, « Annuler » toujours possible. Jamais de reproche ni de score.
+Une membre lit « Réponses » (`lib/member-questions.ts`) : la réponse courte, puis quoi faire. Les études (`components/science/LibraryView.tsx`) ne sont que pour les coachs.
 Un repas pré-rempli par le plan ne compte pas comme suivi (`lib/food-adherence.ts`).
 Emmanuel n'est plus coaché par Florian depuis décembre 2026 : ni Google Sheets, ni feuille Fondation. Tout se suit dans l'appli.
 Créer un programme : sur mesure, de 0 ou un modèle, puis on touche un exercice pour le régler (`components/program-builder/ProgramSpace.tsx`).

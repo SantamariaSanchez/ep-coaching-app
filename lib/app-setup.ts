@@ -253,9 +253,8 @@ export const MEMBER_QUESTIONS: SetupQuestion[] = [
       { value: "mindset", label: "Mon mental", hint: "Habitudes, journal" },
       { value: "competition", label: "Je prépare une compétition" },
       { value: "notes", label: "Prendre des notes", hint: "Idées, captures, dictées, relié à Claude" },
-      { value: "science", label: "Les études et l'actu scientifique", hint: "Recherche, bibliothèque, nouveautés" },
     ],
-    toModules: (a) => ({ cycle: has(a, "cycle"), mindset: has(a, "mindset"), competition: has(a, "competition"), notes: has(a, "notes"), science: has(a, "science") }),
+    toModules: (a) => ({ cycle: has(a, "cycle"), mindset: has(a, "mindset"), competition: has(a, "competition"), notes: has(a, "notes") }),
   },
 ];
 
@@ -312,7 +311,7 @@ export const COACH_QUESTIONS: SetupQuestion[] = [
       { value: "lives", label: "Animer des lives et des groupes" },
       { value: "business", label: "Structurer mon business", hint: "Offre, ventes, pub, compta" },
       { value: "equipe", label: "Recruter et manager une équipe" },
-      { value: "science", label: "Faire ma veille scientifique", hint: "Études, actu, bibliothèque" },
+      { value: "science", label: "Faire ma veille scientifique", hint: "Les études résumées et PubMed" },
     ],
     // Personnalisation (2026-10-13, retour direct : « une fille qui coache,
     // faut pas lui mettre en avant la science ») : la veille scientifique
@@ -378,10 +377,7 @@ export function modulesFromAnswers(questions: SetupQuestion[], answers: Record<s
 // /dashboard/client ou /dashboard/coach). Le contenu reste accessible par
 // son adresse : on allège le menu, on ne verrouille rien.
 
-const SCIENCE_SEGMENTS = ["science", "science/recherche", "science/actualite", "science/bibliotheque", "science/etudes"];
-
 const MEMBER_SEGMENTS: Partial<Record<ModuleKey, string[]>> = {
-  science: SCIENCE_SEGMENTS,
   photos: ["photos"],
   sommeil: ["tracking"],
   pas: ["steps"],
@@ -393,7 +389,7 @@ const MEMBER_SEGMENTS: Partial<Record<ModuleKey, string[]>> = {
 };
 
 const COACH_SEGMENTS: Partial<Record<ModuleKey, string[]>> = {
-  science: SCIENCE_SEGMENTS,
+  science: ["science"],
   contenu: ["studio", "masterclass"],
   lives: ["live"],
   business: ["business", "business/ads", "admin/ventes"],
