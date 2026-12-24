@@ -16,30 +16,30 @@ export interface GuideBridge {
 }
 
 export const DEFAULT_BRIDGE: GuideBridge = {
-  title: "Tu sais pas encore ce qui te bloque, toi ?",
-  text: "6 questions, et tu sais si ça vient de ton programme, de ton suivi ou de ton assiette. Et quoi changer en premier.",
+  title: "Tu sais ce qui te bloque, toi ?",
+  text: "6 questions, et tu sais si ça vient de ton programme, de ton suivi ou de ton assiette.",
 };
 
 const BRIDGES: Partial<Record<ResourceCategory, GuideBridge>> = {
   "Entraînement": {
     title: "Tu sais quoi faire en salle. Tu sais si ça avance ?",
-    text: "Un bon programme marche quand tu montes en charge au fil des semaines, et ça se voit seulement si tu notes tes séances. 6 questions pour savoir si ce qui te bloque vient de ton programme, de ton suivi ou de ton assiette.",
+    text: "6 questions pour savoir si ce qui te freine vient de ton programme, de ton suivi ou de ton assiette.",
   },
   "Nutrition": {
-    title: "Savoir quoi manger, c'est la moitié. L'autre, c'est tenir.",
-    text: "La plupart des filles lâchent au bout de quelques semaines, pas par manque d'infos. 6 questions pour savoir si ça coince dans ton assiette, ton programme ou ton suivi, et quoi changer en premier.",
+    title: "Tu sais quoi manger. Maintenant, faut tenir.",
+    text: "6 questions pour savoir où ça coince : ton assiette, ton programme ou ton suivi.",
   },
   "Récupération": {
-    title: "Mieux récupérer, d'accord. Pour progresser sur quoi ?",
-    text: "La récup aide quand l'entraînement et l'assiette suivent derrière. 6 questions pour savoir lequel des 2 te freine le plus en ce moment.",
+    title: "Tu récupères mieux. Pour progresser sur quoi ?",
+    text: "6 questions pour savoir ce qui te freine le plus : ton programme, ton suivi ou ton assiette.",
   },
   "Steps & activité quotidienne": {
     title: "Tu bouges plus. Et en salle, ça donne quoi ?",
-    text: "Les pas aident à perdre du gras, les muscles se construisent en salle. 6 questions pour savoir si ton programme, ton suivi ou ton assiette te freine.",
+    text: "6 questions pour savoir si c'est ton programme, ton suivi ou ton assiette qui te freine.",
   },
   "Psychologie": {
     title: "Le mental suit quand tu vois que ça avance.",
-    text: "Et pour voir que ça avance, il faut savoir où ça coince. 6 questions sur ton programme, ton suivi et ton assiette, sans jugement, et tu sais quoi changer en premier.",
+    text: "6 questions sur ton programme, ton suivi et ton assiette, et tu sais quoi changer en premier.",
   },
 };
 

@@ -1,11 +1,7 @@
-import PublicTopBar from "@/components/public/PublicTopBar";
+import "./guide.css";
 
-// Barre retour + logo commune aux pages publiques (voir PublicTopBar).
+// Pas de barre commune ici : la page d'un guide n'a qu'une action, laisser son
+// email. /ressources pose elle-même la barre retour + logo.
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <PublicTopBar />
-      {children}
-    </>
-  );
+  return children;
 }

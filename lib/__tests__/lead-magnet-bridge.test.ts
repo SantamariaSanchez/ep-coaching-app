@@ -6,7 +6,7 @@ import { EN } from "../i18n-en";
 
 test("chaque catégorie de guide nomme le problème suivant, sinon le texte générique", () => {
   assert.match(guideBridge("Nutrition").title, /tenir/);
-  assert.match(guideBridge("Entraînement").text, /notes tes séances/);
+  assert.match(guideBridge("Entraînement").title, /si ça avance/);
   assert.deepEqual(guideBridge("Entrepreneuriat"), DEFAULT_BRIDGE);
   assert.deepEqual(guideBridge(null), DEFAULT_BRIDGE);
   assert.deepEqual(guideBridge("inconnue"), DEFAULT_BRIDGE);

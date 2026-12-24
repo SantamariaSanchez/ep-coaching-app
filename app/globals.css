@@ -2845,3 +2845,19 @@ body:has(.ep-ag-bar) .ep-bottom-nav, body:has(.ep-ag-bar) .ep-fab { display: non
 .ep-warm li[data-on] i { background: var(--ep-ok); border-color: var(--ep-ok); color: #fff; scale: 1.06; }
 .ep-warm-foot { position: sticky; bottom: 0; margin-top: auto; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, rgba(var(--ep-bg-rgb), 0.94) 34%); }
 .ep-warm-foot button { width: 100%; min-height: 56px; border-radius: 99px; font-size: 17px; }
+
+/* Kit des pages publiques : champ, accord, mention, erreur, satin (components/landing/Satin.tsx). */
+.lp-satin { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s; }
+.lp-satin[data-ok] { opacity: 1; }
+.ep-af { display: block; position: relative; padding: 11px 18px 0; min-height: 64px; border-radius: 20px; background: var(--ep-s1); box-shadow: inset 0 0 0 1px rgba(var(--ep-ink-rgb), 0.07); transition: box-shadow 0.2s; }
+.ep-af:focus-within { box-shadow: inset 0 0 0 2px var(--ep-accent); }
+.ep-af > span em { font-style: normal; font-variant-numeric: tabular-nums; }
+.ep-af > span { display: flex; justify-content: space-between; font-size: 13px; color: var(--ep-muted); }
+.ep-af input { width: 100%; height: 32px; padding: 0; border: 0; outline: none; background: none; font: inherit; font-size: 17px; letter-spacing: -0.015em; color: var(--ep-strong); box-shadow: none; }
+.ep-af input::placeholder { color: rgba(var(--ep-ink-rgb), 0.28); }
+.ep-af input:-webkit-autofill { -webkit-text-fill-color: var(--ep-strong); transition: background-color 99999s; }
+.ep-auth-ok { display: flex; gap: 12px; padding: 10px 4px 8px; font-size: 14px; line-height: 1.45; color: var(--ep-muted); cursor: pointer; }
+.ep-auth-ok input { flex-shrink: 0; width: 24px; height: 24px; margin: 0; accent-color: var(--ep-accent); }
+.ep-auth-ok a { color: var(--ep-ink); text-underline-offset: 3px; }
+.ep-auth-fine { padding: 0 4px; font-size: 13px; line-height: 1.45; color: var(--ep-muted); text-wrap: pretty; }
+.ep-auth-error { margin: 0; padding: 12px 16px; border-radius: 16px; background: rgba(var(--ep-bad-rgb), 0.1); font-size: 15px; line-height: 1.4; color: var(--ep-bad); }

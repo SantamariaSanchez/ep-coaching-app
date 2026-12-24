@@ -1,0 +1,58 @@
+/* La page d'un guide (24/12/2026) : le titre, l'email, puis le début à lire.
+   Du texte de 17 px : elle lit ça sur son téléphone. */
+.gd { min-height: 100svh; background: var(--ep-bg); color: var(--ep-ink); }
+.gd-top { position: relative; overflow: clip; background: linear-gradient(100deg, #fdeef1, #f6c3cf 60%, #e895ab); color: #2c0e1a; }
+html[data-theme] .gd-top::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(255, 241, 244, 0.86) 30%, rgba(255, 241, 244, 0.15)); }
+html:not([data-theme]) .gd-top { background: linear-gradient(120deg, #3a0c20, #7e1f45 60%, #3a0c20); color: #ffeef2; }
+.gd-in { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 14px) 20px 58px; }
+.gd-logo { display: inline-flex; min-height: 44px; align-items: center; filter: drop-shadow(0 1px 1px rgba(110, 16, 52, 0.42)); }
+.gd h1 { margin: 20px 0 0; font-size: clamp(31px, 8.6vw, 46px); font-weight: 520; line-height: 1.05; letter-spacing: -0.042em; text-wrap: balance; }
+.gd h1[data-long] { font-size: clamp(27px, 7.4vw, 40px); }
+.gd h1 span { display: block; margin-top: 12px; font-size: 17px; font-weight: 440; line-height: 1.4; letter-spacing: -0.012em; opacity: 0.82; text-wrap: pretty; }
+.gd-in p { margin: 12px 0 0; font-size: 14px; opacity: 0.72; }
+.gd-sheet { position: relative; z-index: 3; max-width: 680px; margin: -30px auto 0; padding: 22px 16px calc(40px + env(safe-area-inset-bottom, 0px)); border-radius: 30px 30px 0 0; background: var(--ep-bg); }
+.gd-form { display: grid; gap: 10px; }
+.gd .ep-btn-primary { width: 100%; min-height: 56px; border-radius: 99px; font-size: 17px; font-weight: 560; }
+.gd-up { margin-top: 32px; }
+
+.gd-text { padding: 0 4px; }
+.gd-text p, .gd-text li { margin: 0 0 14px; font-size: 17px; line-height: 1.6; letter-spacing: -0.008em; color: rgba(var(--ep-ink-rgb), 0.82); text-wrap: pretty; }
+.gd-text .gd-lead { font-size: 19px; line-height: 1.5; color: var(--ep-strong); }
+.gd-text section { margin-top: 34px; }
+.gd h2 { margin: 0 0 12px; font-size: 24px; font-weight: 540; line-height: 1.2; letter-spacing: -0.032em; color: var(--ep-strong); text-wrap: balance; }
+.gd-text .gd-call { margin: 18px 0; padding: 16px 18px; border-radius: 22px; background: rgba(var(--ep-accent-rgb), 0.1); color: var(--ep-strong); }
+.gd-text ol, .gd-text ul { list-style: none; margin: 6px 0 0; padding: 0; counter-reset: n; }
+.gd-text ol li, .gd-text ul li { position: relative; padding-left: 40px; }
+.gd-text ol li { counter-increment: n; }
+.gd-text ol li::before { content: counter(n); position: absolute; left: 0; top: 0; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; background: var(--ep-accent); color: var(--ep-on-accent); font-size: 14px; font-weight: 560; }
+.gd-text ul li { padding-left: 24px; }
+.gd-text ul li::before { content: ""; position: absolute; left: 3px; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--ep-accent); }
+.gd-text .gd-end { margin-top: 32px; font-size: 19px; line-height: 1.5; color: var(--ep-strong); }
+.gd-peek { margin-top: 30px; }
+.gd-peek section { -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
+
+.gd-bar { position: relative; height: 8px; margin: 6px 46px 22px 0; border-radius: 99px; background: rgba(var(--ep-ink-rgb), 0.08); }
+.gd-bar i { display: block; height: 100%; min-width: 8px; border-radius: 99px; background: var(--ep-accent); transition: width 0.45s var(--ep-ease-out); }
+.gd-bar span { position: absolute; right: -46px; top: -7px; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ep-muted); }
+.gd-checks { margin: 0 -20px; }
+.gd-checks button { display: flex; gap: 14px; width: 100%; padding: 14px 20px; border: 0; border-top: 1px solid rgba(var(--ep-ink-rgb), 0.08); background: none; font: inherit; font-size: 17px; line-height: 1.45; text-align: left; color: var(--ep-strong); cursor: pointer; }
+.gd-checks i { flex-shrink: 0; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 1.6px solid rgba(var(--ep-ink-rgb), 0.22); color: transparent; transition: background-color 0.2s, border-color 0.2s; }
+.gd-checks [aria-pressed="true"] i { background: var(--ep-ok); border-color: var(--ep-ok); color: #fff; }
+.gd-checks [aria-pressed="true"] span { opacity: 0.45; }
+.gd-quiz { display: grid; gap: 10px; }
+.gd-quiz button:not(.ep-btn-primary) { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 14px 18px; border: 0; border-radius: 22px; background: var(--ep-s1); box-shadow: inset 0 0 0 1px rgba(var(--ep-ink-rgb), 0.07); font: inherit; font-size: 17px; line-height: 1.35; text-align: left; color: var(--ep-strong); cursor: pointer; }
+.gd-quiz button:active { background: rgba(var(--ep-accent-rgb), 0.14); }
+.gd-quiz button svg { flex-shrink: 0; color: var(--ep-muted); }
+
+.gd-next { position: relative; overflow: clip; margin: 44px -16px 0; padding: 48px 24px 34px; background: linear-gradient(120deg, #3a0c20, #7e1f45 60%, #3a0c20); color: #ffeef2; text-align: center; }
+.gd-next > :not(.lp-satin) { position: relative; }
+.gd-next h2 { color: inherit; font-size: 28px; }
+.gd-next p { margin: 0 auto 22px; max-width: 26em; font-size: 16px; line-height: 1.5; color: #f7c9d5; text-wrap: pretty; }
+.gd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 30px; border-radius: 99px; background: #fff2f4; color: #7c1b40; font-size: 17px; font-weight: 560; letter-spacing: -0.02em; text-decoration: none; }
+.gd-alt { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 6px; font-size: 15px; color: #f7c9d5; text-underline-offset: 4px; }
+
+@media (min-width: 760px) {
+  .gd-in { padding: 34px 20px 78px; }
+  .gd-sheet { padding: 34px 36px 72px; }
+  .gd-next { margin-inline: 0; border-radius: 32px; }
+}

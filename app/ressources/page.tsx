@@ -4,6 +4,7 @@ import { Calculator, ChevronRight, Trophy, Users, type LucideIcon } from "lucide
 import { getT } from "@/lib/i18n-server";
 import { INSTAGRAM_URL } from "@/lib/brand-links";
 import { getPublicVictories } from "@/utils/community";
+import PublicTopBar from "@/components/public/PublicTopBar";
 import NewsletterSignupForm from "@/components/newsletter/NewsletterSignupForm";
 
 // Aucune liste de guides ici (règle d'Emmanuel, 23/12/2026) : un guide s'ouvre
@@ -34,6 +35,8 @@ export default async function PublicRessourcesPage() {
   ];
 
   return (
+    <>
+      <PublicTopBar />
     <div className="page-transition" style={{ minHeight: "100vh", maxWidth: 480, margin: "0 auto", padding: "32px 20px 56px" }}>
       <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.15, color: "var(--ep-strong)", margin: "0 0 20px" }}>
         {t("Chaque guide a son numéro")}
@@ -71,5 +74,6 @@ export default async function PublicRessourcesPage() {
         <NewsletterSignupForm source="ressources" />
       </div>
     </div>
+    </>
   );
 }
