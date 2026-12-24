@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { startCalibrationPhase, endCoachingPhaseTracking } from "@/lib/coaching-phase";
 import { startEngagement } from "@/lib/engagement-server";
 import { notifyUser } from "@/lib/notify";
-import { getClientIntake } from "@/utils/client-intake";
+import { getClientIntake, intakeComplete } from "@/utils/client-intake";
 import { notifyAdmin } from "@/lib/admin-notify";
 import { escapeHtml } from "@/lib/sanitize";
 import { after } from "next/server";
@@ -69,7 +69,7 @@ export async function setClientSubscriptionStatus(
     // remplie (voir ClientProfileTabs). On ne le notifie que s'il n'a pas
     // déjà une fiche (ex. réactivation après une pause, déjà rempli avant).
     const existingIntake = await getClientIntake(clientId);
-    if (!existingIntake) {
+    if (!intakeComplete(existingIntake)) {
       await notifyUser(clientId, {
         type: "intake_required",
         title: "🎉 Ton coaching est activé !",

@@ -11,12 +11,8 @@ import { sendBrevoEmail } from "@/utils/brevo";
 import { escapeHtml } from "@/lib/sanitize";
 import { eatingSafetyLevel, parseEatingRelation, type EatingSafetyLevel } from "@/lib/eating-safety";
 import { recordEatingRelation } from "@/lib/eating-safety-server";
-import {
-  ONBOARDING_SECTIONS,
-  INTAKE_FIELD_MAP,
-  isNumericIntakeColumn,
-  mapRadioToEnum,
-} from "@/lib/onboarding-intake-config";
+import { cleanAnswers, COACHING_QUESTIONS, one } from "@/lib/onboarding-questions";
+import { coachingIntakeFrom, num } from "@/lib/onboarding-map";
 
 // Masterclass Axe P : aucun contrôle de type ni de taille avant ce fix — un
 // fichier arbitraire (n'importe quelle extension, n'importe quelle taille)
@@ -57,52 +53,19 @@ export async function submitOnboardingIntake(
   const supabase = await createServerSupabase();
 
   const admin = createAdminClient();
-  const text = (key: string) => (formData.get(key) as string | null)?.trim() || null;
+  let raw: unknown = null;
+  try { raw = JSON.parse(String(formData.get("answers") ?? "")); } catch { return { error: "Réponses illisibles, réessaie." }; }
+  const answers = cleanAnswers(raw, COACHING_QUESTIONS);
+  const prenom = one(answers, "prenom").trim().slice(0, 80);
+  const nom = one(answers, "nom").trim().slice(0, 80);
 
-  // ── Champs traités individuellement (pas dans client_intake) ──────────
-  const prenom = text("prenom");
-  const nom = text("nom");
-  const naissance = text("naissance");
-  const sexe = text("sexe") as "Homme" | "Femme" | null;
-  const poids = text("poids");
+  const own: Record<string, unknown> = {};
+  if (prenom || nom) own.full_name = [prenom, nom].filter(Boolean).join(" ");
+  if (num(answers, "poids")) own.weight_start = num(answers, "poids");
+  if (num(answers, "checkin")) own.checkin_day = num(answers, "checkin");
+  if (Object.keys(own).length) await admin.from("profiles").update(own).eq("id", guard.userId);
 
-  if (prenom || nom) {
-    await admin
-      .from("profiles")
-      .update({ full_name: [prenom, nom].filter(Boolean).join(" ") })
-      .eq("id", guard.userId);
-  }
-  if (poids) {
-    const w = parseFloat(poids);
-    if (!Number.isNaN(w)) {
-      await admin.from("profiles").update({ weight_start: w }).eq("id", guard.userId);
-    }
-  }
-
-  // ── Champs génériques → client_intake, via INTAKE_FIELD_MAP ───────────
-  const intakeUpdate: Record<string, unknown> = {
-    date_of_birth: naissance || null,
-    gender: sexe || null,
-  };
-
-  for (const section of ONBOARDING_SECTIONS) {
-    for (const key of Object.keys(section.fields)) {
-      const field = section.fields[key];
-      const column = INTAKE_FIELD_MAP[key];
-      if (!column) continue;
-      const raw = text(key);
-      if (raw === null) continue;
-
-      if (field.type === "radio") {
-        intakeUpdate[column] = mapRadioToEnum(key, raw);
-      } else if (isNumericIntakeColumn(column)) {
-        const n = parseFloat(raw);
-        intakeUpdate[column] = Number.isNaN(n) ? null : n;
-      } else {
-        intakeUpdate[column] = raw;
-      }
-    }
-  }
+  const intakeUpdate: Record<string, unknown> = coachingIntakeFrom(answers);
 
   // ── Photos : salle + physique (upload réel, plus besoin de les joindre à un mail) ──
   const gymFiles = formData.getAll("gym_photos").filter((f): f is File => f instanceof File && f.size > 0);
@@ -139,7 +102,7 @@ export async function submitOnboardingIntake(
   // Relation à l'alimentation : stockée sur le profil (pas dans client_intake,
   // dont la simple existence marque le questionnaire comme terminé). La coach
   // est prévenue tout de suite si la réponse l'exige (lib/eating-safety.ts).
-  const eating = parseEatingRelation(text("relation_alimentation"));
+  const eating = parseEatingRelation(one(answers, "relation"));
   const safety = eatingSafetyLevel(eating);
   if (eating) {
     await recordEatingRelation(clientId, eating, clientName).catch(() => undefined);

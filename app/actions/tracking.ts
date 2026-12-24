@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getUser } from "@/utils/auth";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { requireOwnClient } from "@/lib/auth-guards";
-import { isTrackingLevel, HISTORY_FLAGS, type TrackingLevel } from "@/lib/tracking-profile";
+import { isTrackingLevel, type TrackingLevel } from "@/lib/tracking-profile";
 
 // Niveau de suivi (Simple / Standard / Avancé) : choisi en 1 tap par la
 // personne, ou fixé par son coach. Stocké dans user_app_setup.answers
@@ -48,21 +48,6 @@ export async function setClientTrackingLevelAction(clientId: string, level: stri
   const res = await writeLevel(clientId, level as TrackingLevel | "auto", "coach");
   if (!res.error) revalidatePath(`/dashboard/coach/clients/${clientId}`);
   return res;
-}
-
-/** Réponse du quiz d'onboarding « parcours » : alimente le moteur sans question de plus à la main. */
-export async function saveTrackingParcoursAction(parcours: "aucun" | "phases" | "competition"): Promise<{ error?: string }> {
-  const user = await getUser();
-  if (!user) return { error: "Non authentifié." };
-  const history = parcours === "competition" ? [...HISTORY_FLAGS] : parcours === "phases" ? ["prise_muscle", "deficit"] : [];
-  const admin = createAdminClient();
-  const { data: row } = await admin.from("user_app_setup").select("answers, modules, completed_at").eq("user_id", user.id).maybeSingle();
-  const answers = { ...((row?.answers as Record<string, unknown>) ?? {}), historique: history };
-  const { error } = await admin
-    .from("user_app_setup")
-    .upsert({ user_id: user.id, answers, modules: row?.modules ?? {}, completed_at: row?.completed_at ?? null, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-  if (error) return { error: "Enregistrement impossible, réessaie." };
-  return {};
 }
 
 /**

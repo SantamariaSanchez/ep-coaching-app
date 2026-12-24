@@ -70,6 +70,8 @@ export async function bookAvailabilitySlot(input: {
   coachId: string;
   startsAt: string;
   durationMinutes: number;
+  /** Premier appel d'une nouvelle cliente, réservé à la fin de son questionnaire. */
+  onboarding?: boolean;
 }): Promise<{ error?: string; id?: string }> {
   const guard = await requireClient();
   if (!guard.ok) return { error: guard.error };
@@ -96,7 +98,7 @@ export async function bookAvailabilitySlot(input: {
     .from("live_events")
     .insert({
       host_id: input.coachId,
-      title: `1:1 avec ${myProfile?.full_name ?? "un client"}`,
+      title: `${input.onboarding ? "Appel d'onboarding" : "1:1"} avec ${myProfile?.full_name ?? "un client"}`,
       type: "1to1",
       invited_client_id: guard.userId,
       room_slug: generateRoomSlug(),
@@ -109,7 +111,7 @@ export async function bookAvailabilitySlot(input: {
 
   after(() => notifyUser(input.coachId, {
     type: "live_booked",
-    title: "📅 Nouveau 1:1 réservé",
+    title: input.onboarding ? "📅 Appel d'onboarding réservé" : "📅 Nouveau 1:1 réservé",
     body: `${myProfile?.full_name ?? "Un client"} a réservé un créneau : ${formatLiveDateTime(input.startsAt)}.`,
     url: "/dashboard/coach/live",
     senderId: guard.userId,
