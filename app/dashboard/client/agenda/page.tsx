@@ -14,7 +14,6 @@ import {
   applyAgendaOps,
   saveAgendaWindow,
   saveAgendaPrefs,
-  saveDayTemplates,
   setScheduleBlockTasks,
   placeColumnBlocks,
 } from "./actions";
@@ -49,7 +48,6 @@ export default async function ClientAgendaPage() {
         applyAgendaOps={applyAgendaOps}
         saveAgendaWindow={saveAgendaWindow}
         saveAgendaPrefs={saveAgendaPrefs}
-        saveDayTemplates={saveDayTemplates}
         setScheduleBlockTasks={setScheduleBlockTasks}
         placeColumnBlocks={placeColumnBlocks}
         settings={agendaSettings}

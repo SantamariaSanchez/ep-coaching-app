@@ -14,11 +14,9 @@ import {
   placeAll,
   sanitizePrefs,
   sanitizeTemplateBlock,
-  sanitizeTemplates,
   sanitizeWindow,
   toCalendar,
   type AgendaPrefs,
-  type DayTemplate,
   type TemplateBlock,
 } from "@/lib/agenda-engine";
 import { applyHidden, type AgendaOps } from "@/lib/agenda-bulk";
@@ -325,9 +323,9 @@ async function saveHidden(userId: string, hide: AgendaOps["hide"]): Promise<{ er
 // ne bouge jamais : seule la colonne skipped_dates du modèle change.
 
 // ── Agenda productivité (2026-10-20) ────────────────────────────────────────
-// Réglages (heures de la journée), journées types, « Construire ma semaine »,
-// glisser/étirer un bloc, sous-tâches. Réglages et journées types vivent dans
-// user_settings (migration 20261020_agenda_reglages_et_liens.sql).
+// Réglages (heures de la journée), « Construire ma semaine », glisser/étirer un
+// bloc, sous-tâches. Les réglages vivent dans user_settings (migration
+// 20261020_agenda_reglages_et_liens.sql).
 
 const MIGRATION_MSG = "Réglages d'agenda pas encore disponibles : la mise à jour de la base (migration du 20/10) doit être passée.";
 
@@ -360,15 +358,6 @@ export async function saveAgendaPrefs(prefs: AgendaPrefs): Promise<{ error?: str
   const { data } = await createAdminClient().from("user_settings").select("agenda_prefs").eq("user_id", guard.userId).maybeSingle();
   const { hidden } = sanitizePrefs((data as { agenda_prefs?: unknown } | null)?.agenda_prefs);
   return upsertSettings(guard.userId, { agenda_prefs: sanitizePrefs({ ...prefs, hidden }) });
-}
-
-/** Liste complète des journées types (le client gère l'ajout/la suppression). */
-export async function saveDayTemplates(templates: DayTemplate[]): Promise<{ error?: string }> {
-  const guard = await requireAuth();
-  if (!guard.ok) return { error: guard.error };
-  const res = await upsertSettings(guard.userId, { agenda_templates: sanitizeTemplates(templates) });
-  if (!res.error) revalidateAgendaPaths();
-  return res;
 }
 
 /** Sous-tâches d'un bloc (ajout / retrait depuis la fiche du bloc). */

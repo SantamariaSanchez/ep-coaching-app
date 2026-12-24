@@ -461,12 +461,6 @@ export interface TemplateBlock {
   link_ref: string | null;
 }
 
-export interface DayTemplate {
-  id: string;
-  name: string;
-  blocks: TemplateBlock[];
-}
-
 export function sanitizeTemplateBlock(raw: unknown): TemplateBlock | null {
   const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const s = clampInt(o.s, 0, 2880, -1);
@@ -483,38 +477,6 @@ export function sanitizeTemplateBlock(raw: unknown): TemplateBlock | null {
     notes: cleanText(o.notes, 2000) || null,
     notify: o.notify === true,
     link_ref: typeof o.link_ref === "string" ? o.link_ref.slice(0, 120) : null,
-  };
-}
-
-export function sanitizeTemplates(raw: unknown): DayTemplate[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .map((t) => {
-      const o = (t && typeof t === "object" ? t : {}) as Record<string, unknown>;
-      const blocks = Array.isArray(o.blocks) ? o.blocks.map(sanitizeTemplateBlock).filter((b): b is TemplateBlock => !!b).slice(0, 60) : [];
-      const name = cleanText(o.name, 60);
-      const id = typeof o.id === "string" && o.id ? o.id.slice(0, 40) : "";
-      return name && id && blocks.length ? { id, name, blocks } : null;
-    })
-    .filter((t): t is DayTemplate => !!t)
-    .slice(0, 20);
-}
-
-export function templateFromColumn(placed: Placed[], name: string, id: string): DayTemplate {
-  return {
-    id,
-    name,
-    blocks: placed.map((p) => ({
-      s: p.s,
-      e: p.e,
-      label: p.block.label,
-      icon: p.block.icon,
-      color: p.block.color,
-      tasks: p.block.tasks ?? [],
-      notes: p.block.notes ?? null,
-      notify: !!p.block.notify,
-      link_ref: p.block.link_ref ?? null,
-    })),
   };
 }
 

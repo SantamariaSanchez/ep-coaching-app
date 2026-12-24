@@ -2,10 +2,8 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import {
   DEFAULT_WINDOW,
   sanitizePrefs,
-  sanitizeTemplates,
   sanitizeWindow,
   type AgendaPrefs,
-  type DayTemplate,
   type DayWindow,
 } from "@/lib/agenda-engine";
 import { type ScheduleBlock } from "@/utils/agenda-shared";
@@ -58,7 +56,6 @@ export async function getScheduleBlockTaskLog(ownerId: string, date: string): Pr
 export interface AgendaSettings {
   window: DayWindow;
   prefs: AgendaPrefs;
-  templates: DayTemplate[];
   /** false tant que la migration 20261020 n'est pas passée : les réglages ne s'enregistrent pas encore. */
   ready: boolean;
   /** Moment de la lecture : une page lue avant la dernière modification ne l'écrase pas à l'écran. */
@@ -67,12 +64,12 @@ export interface AgendaSettings {
 
 /**
  * Réglages d'agenda (user_settings, migration 20261020) : heures de la
- * journée, préférences du générateur, journées types. Valeurs par défaut
+ * journée, préférences du générateur. Valeurs par défaut
  * (6h-22h) si rien n'est enregistré ou si la migration n'est pas passée.
  */
 export async function getAgendaSettings(ownerId: string): Promise<AgendaSettings> {
   const readAt = Date.now();
-  const fallback: AgendaSettings = { window: DEFAULT_WINDOW, prefs: sanitizePrefs({}), templates: [], ready: false, readAt };
+  const fallback: AgendaSettings = { window: DEFAULT_WINDOW, prefs: sanitizePrefs({}), ready: false, readAt };
   try {
     const { data, error } = await createAdminClient().from("user_settings").select("*").eq("user_id", ownerId).maybeSingle();
     if (error) return fallback;
@@ -82,7 +79,6 @@ export async function getAgendaSettings(ownerId: string): Promise<AgendaSettings
     return {
       window: "agenda_day_start" in row ? sanitizeWindow(row.agenda_day_start, row.agenda_day_end) : DEFAULT_WINDOW,
       prefs: sanitizePrefs(row.agenda_prefs),
-      templates: sanitizeTemplates(row.agenda_templates),
       ready,
       readAt,
     };

@@ -1,8 +1,8 @@
 "use client";
 
 // Poser un bloc (24/12, « beaucoup trop de boutons ») : l'heure, puis une
-// pastille par type. On touche, c'est posé avec sa durée habituelle ; on le
-// règle ensuite en l'ouvrant, on l'étire ou on le glisse dans l'agenda.
+// pastille par type. On touche, c'est posé avec sa durée habituelle, et le
+// reste de la journée lui fait de la place.
 
 import { useState } from "react";
 import { MoreHorizontal } from "lucide-react";
@@ -11,6 +11,9 @@ import Sheet from "@/components/ui/Sheet";
 import TimeField from "@/components/ui/TimeField";
 import { AGENDA_ICON_MAP } from "@/lib/agenda-presets";
 import { KIND_STYLE, MEAL_SLOT_NAMES, MEAL_SLOT_ORDER, clockLabel, defaultMealAbs, durationLabel, type AgendaPrefs, type DayWindow, type TemplateBlock } from "@/lib/agenda-engine";
+import ReachSeg from "@/components/agenda/ReachSeg";
+import type { Reach } from "@/lib/agenda-flow";
+import { shownColor } from "@/lib/agenda-look";
 import { dietSlotsForDay, sessionForDay, type AgendaContext } from "@/lib/agenda-links";
 
 export interface RecentBlock {
@@ -23,7 +26,7 @@ export interface RecentBlock {
   notify: boolean;
 }
 
-export default function QuickAddSheet({ col, start: initialStart, gapEnd, window: w, prefs, ctx, recents, onceLabel, defaultOnce = false, onCreate, onMore, onClose }: {
+export default function QuickAddSheet({ col, start: initialStart, gapEnd, window: w, prefs, ctx, recents, onCreate, onMore, onClose }: {
   col: number;
   start: number;
   gapEnd: number | null;
@@ -31,16 +34,14 @@ export default function QuickAddSheet({ col, start: initialStart, gapEnd, window
   prefs: AgendaPrefs;
   ctx: AgendaContext;
   recents: RecentBlock[];
-  /** « Aujourd'hui », « Mardi » : absent = pas de choix. */
-  onceLabel?: string;
-  defaultOnce?: boolean;
-  onCreate: (b: TemplateBlock, once: boolean) => void;
-  onMore: (prefill: Partial<TemplateBlock> & { s: number; e: number }, once: boolean) => void;
+  onCreate: (b: TemplateBlock, reach: Reach) => void;
+  onMore: (prefill: { s: number; e: number }) => void;
   onClose: () => void;
 }) {
   const t = useT();
   const [start, setStart] = useState(initialStart);
-  const [once, setOnce] = useState(defaultOnce);
+  // Un ajout est le plus souvent un imprévu : ce jour seulement.
+  const [reach, setReach] = useState<Reach>("jour");
   const session = sessionForDay(ctx, col);
   const daySlots = dietSlotsForDay(ctx, col);
   const slot = [...(daySlots.length ? daySlots : MEAL_SLOT_ORDER)].sort((a, b) => Math.abs(defaultMealAbs(a, w) - start) - Math.abs(defaultMealAbs(b, w) - start))[0] ?? "lunch";
@@ -67,22 +68,17 @@ export default function QuickAddSheet({ col, start: initialStart, gapEnd, window
         <div className="ep-ag-times">
           <TimeField value={clockLabel(start)} label={t("Début")} onChange={(v) => { const [h, m] = v.split(":").map(Number); setStart(Math.floor(initialStart / 1440) * 1440 + h * 60 + m); }} />
         </div>
-        {onceLabel && (
-          <div className="ep-seg" role="group" aria-label={t("Quand")}>
-            <button type="button" aria-pressed={once} onClick={() => setOnce(true)}>{onceLabel}</button>
-            <button type="button" aria-pressed={!once} onClick={() => setOnce(false)}>{t("Chaque semaine")}</button>
-          </div>
-        )}
+        <ReachSeg reach={reach} day={col} onReach={setReach} />
         <div className="ep-ag-kinds">
           {types.map(({ name, block }) => {
             const Icon = AGENDA_ICON_MAP[block.icon!];
-            return <button key={block.icon} type="button" style={{ "--hue": block.color } as React.CSSProperties} onClick={() => onCreate(block, once)}><i><Icon size={23} aria-hidden /></i><span>{t(name)}</span></button>;
+            return <button key={block.icon} type="button" style={{ "--hue": shownColor(block) } as React.CSSProperties} onClick={() => onCreate(block, reach)}><i><Icon size={23} aria-hidden /></i><span>{t(name)}</span></button>;
           })}
-          <button type="button" style={{ "--hue": "var(--ep-ink)" } as React.CSSProperties} onClick={() => onMore({ s: start, e: start + free }, once)}><i><MoreHorizontal size={23} aria-hidden /></i><span>{t("Autre")}</span></button>
+          <button type="button" style={{ "--hue": "var(--ep-ink)" } as React.CSSProperties} onClick={() => onMore({ s: start, e: start + free })}><i><MoreHorizontal size={23} aria-hidden /></i><span>{t("Autre")}</span></button>
         </div>
         {usual.length > 0 && (
           <div className="ep-chips" style={{ marginTop: 22 }}>
-            {usual.map((r) => <button key={r.label} type="button" className="ep-chip" onClick={() => onCreate({ s: start, e: start + r.minutes, label: r.label, icon: r.icon, color: r.color, tasks: r.tasks, notes: null, notify: r.notify, link_ref: r.link_ref }, once)}>{r.label} <small>{durationLabel(r.minutes)}</small></button>)}
+            {usual.map((r) => <button key={r.label} type="button" className="ep-chip" onClick={() => onCreate({ s: start, e: start + r.minutes, label: r.label, icon: r.icon, color: r.color, tasks: r.tasks, notes: null, notify: r.notify, link_ref: r.link_ref }, reach)}>{r.label} <small>{durationLabel(r.minutes)}</small></button>)}
           </div>
         )}
       </div>

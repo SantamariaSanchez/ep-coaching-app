@@ -8134,4 +8134,12 @@ export const EN: Record<string, string> = {
   "Retour envoyé": "Feedback sent",
   "Ce qui a changé, et la suite": "What changed, and what comes next",
   "À 30 jours, les photos passent à une par jour.": "At 30 days out, photos switch to one a day.",
+  "Voir le mois": "Month view",
+  "{nom} : supprimé": "{nom}: deleted",
+  "Copier {jour} sur d'autres jours": "Copy {jour} to other days",
+  "Du réveil au coucher": "From wake-up to bedtime",
+  "Le reste suit : {liste}": "The rest follows: {liste}",
+  "Copier cette journée": "Copy this day",
+  "Copier {jour} sur": "Copy {jour} to",
+  "Chaque jour garde sa séance. Sans séance prévue, le bloc n'y est pas.": "Each day keeps its own workout. On rest days, the workout block is left out.",
 };

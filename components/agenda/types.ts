@@ -1,6 +1,6 @@
 import type { ScheduleBlock } from "@/utils/agenda";
 import type { AgendaOps } from "@/lib/agenda-bulk";
-import type { AgendaPrefs, DayTemplate, DayWindow, TemplateBlock } from "@/lib/agenda-engine";
+import type { AgendaPrefs, DayWindow, TemplateBlock } from "@/lib/agenda-engine";
 
 export interface BlockFormData {
   day_of_week: number;
@@ -33,7 +33,6 @@ export interface AgendaActions {
   applyAgendaOps?: (ops: AgendaOps) => Promise<{ error?: string; blocks?: ScheduleBlock[]; at?: number }>;
   saveAgendaWindow?: (start: number, end: number) => Promise<{ error?: string }>;
   saveAgendaPrefs?: (prefs: AgendaPrefs) => Promise<{ error?: string }>;
-  saveDayTemplates?: (templates: DayTemplate[]) => Promise<{ error?: string }>;
   setScheduleBlockTasks?: (blockId: string, tasks: string[]) => Promise<{ error?: string }>;
   placeColumnBlocks?: (input: ColumnBlockInput[], mode: "completer" | "remplacer") => Promise<PlaceResult>;
 }
@@ -41,7 +40,6 @@ export interface AgendaActions {
 export interface AgendaSettingsProp {
   window: DayWindow;
   prefs: AgendaPrefs;
-  templates: DayTemplate[];
   ready: boolean;
   readAt?: number;
 }

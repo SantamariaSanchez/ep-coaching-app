@@ -14,7 +14,6 @@ import {
   applyAgendaOps,
   saveAgendaWindow,
   saveAgendaPrefs,
-  saveDayTemplates,
   setScheduleBlockTasks,
   placeColumnBlocks,
 } from "@/app/dashboard/client/agenda/actions";
@@ -52,7 +51,6 @@ export default async function CoachMoiAgendaPage() {
         applyAgendaOps={applyAgendaOps}
         saveAgendaWindow={saveAgendaWindow}
         saveAgendaPrefs={saveAgendaPrefs}
-        saveDayTemplates={saveDayTemplates}
         setScheduleBlockTasks={setScheduleBlockTasks}
         placeColumnBlocks={placeColumnBlocks}
         settings={agendaSettings}
