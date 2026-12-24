@@ -267,6 +267,10 @@ export function copyText(post: WrittenPostInput): string {
   return content;
 }
 
+/** Les formes des vrais posts LinkedIn déposés dans Notion (24/12/2026). */
+export const LINKEDIN_SHAPES =
+  "Formes au choix : 1. une phrase qu'on entend, une comparaison (« c'est un peu comme si »), puis « la réalité, c'est que » ; 2. un avis dit cash, puis pourquoi ; 3. la même question posée 5 fois avec presque toujours la même réponse, et l'exception à la fin ; 4. des habitudes que tout le monde trouve normales et qui n'ont aucun sens, puis « t'en as d'autres ? » ; 5. un bilan ou une décision réelle d'Emmanuel, chiffres vrais ; 6. 3 à 5 exemples vérifiés qui prouvent la même chose.";
+
 /** Règles d'une plateforme écrite, à ajouter au prompt du générateur. */
 export function writtenPromptRules(platform: string | null | undefined): string | null {
   const w = getWrittenPlatform(platform);
@@ -274,7 +278,7 @@ export function writtenPromptRules(platform: string | null | undefined): string 
   const lines: string[] = [];
   if (w.maxChars) lines.push(`${w.label} : ${w.maxChars} caractères au plus${w.foldChars ? `, et seuls les ${w.foldChars} premiers se voient avant « voir plus »` : ""}.`);
   if (w.id === "linkedin") {
-    lines.push(`Structure LinkedIn : un post = un seul problème vécu par une débutante (jamais un réglage d'exercice) ; 1re ligne paradoxe, faux problème, phrase de l'avatar ou scène (jamais une intro) ; 2 à 3 lignes de scène ; le vrai problème en une phrase isolée ; 3 à 5 lignes courtes sans puces, dont un geste précis qu'elle peut faire dans les dix minutes (sinon c'est une citation, pas un conseil) ; la nuance ; puis une phrase courte qui dit ce qu'elle trouve dans le guide gratuit qui résout CE problème, et le lien suivi seul en dernière ligne : ${LINKEDIN_GUIDE_URL}<guide>, avec l'adresse d'un guide qui existe (l'inscription ${LINKEDIN_APP_URL} seulement si aucun guide ne correspond). Jamais « lien en bio ».`);
+    lines.push(`Post LinkedIn : une seule idée, écrite avec les mots de sa source, sur ce que vit une débutante ou sur le métier d'Emmanuel (jamais un réglage d'exercice). Jamais 2 posts de suite avec la même forme. ${LINKEDIN_SHAPES} La 1re ligne est une phrase que quelqu'un dirait, comprise sans « voir plus ». Interdit : « Le vrai problème : », « Fais ça dans les 10 minutes », 3 lignes de scène puis une règle, la phrase de poster. Une précision entre parenthèses rend le texte humain. Fin : ce qu'elle trouve dans le guide gratuit qui parle de CE sujet, et le lien suivi seul en dernière ligne : ${LINKEDIN_GUIDE_URL}<guide>, avec l'adresse d'un guide qui existe (l'inscription ${LINKEDIN_APP_URL} seulement si aucun guide ne correspond). Jamais « lien en bio ».`);
   }
   if (w.id === "post_insta") {
     lines.push("Post Instagram : le visuel (ou les slides) d'abord, puis la légende à part, 1re ligne courte, un seul appel à l'action. Aucune preuve, aucun résultat client inventé.");
@@ -282,7 +286,7 @@ export function writtenPromptRules(platform: string | null | undefined): string 
   if (w.id === "story_insta") {
     lines.push("Stories Instagram : une seule idée sur toute la séquence ; story 1 = le moment fort, pas d'intro ; montrer une preuve réelle avant d'expliquer ; au moins un sondage, une question ou un curseur avec une consigne claire ; le lien vers la 4e story, puis la suite de l'histoire ; 40 mots au plus par story ; aucun DM sortant, aucune coulisse inventée.");
   }
-  if (w.id === "linkedin" || w.id === "threads") {
+  if (w.id === "threads") {
     lines.push("Accroche : la 1re ligne est une affirmation tranchée de 8 mots au plus ; la 2e ligne la relance (elle la conteste ou donne un avis surprenant) pour qu'on lise la suite. Les deux disent tout de suite à qui s'adresse le post.");
   }
   if (w.id === "threads") lines.push("Threads : court, une idée, ton parlé.");

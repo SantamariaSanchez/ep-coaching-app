@@ -56,6 +56,17 @@ const PATTERNS: Pattern[] = [
     why: "« X a pas changé. Y, si. » : contraste elliptique d'IA, dis seulement ce qui a changé",
   },
   {
+    // 24/12/2026 : dans 30 posts LinkedIn sur 40, à cause d'un plan imposé.
+    always: true,
+    re: /(?:^|\n)\s*Le (?:vrai |seul )?probl[eè]me\s*:/gi,
+    why: "« Le vrai problème : » : étiquette collée dans presque tous les anciens posts, dis la phrase directement",
+  },
+  {
+    always: true,
+    re: /\bfais ça dans les (?:10|dix) (?:prochaines )?minutes\b/gi,
+    why: "« Fais ça dans les 10 minutes » : consigne collée partout, dis juste quoi faire",
+  },
+  {
     // Corrections d'Emmanuel (24/12) : elles passent avant les mots du créateur.
     // Liste tenue dans Notion, page CERVEAU CLAUDE.
     always: true,

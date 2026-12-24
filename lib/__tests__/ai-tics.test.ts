@@ -81,3 +81,10 @@ test("tics d'IA : les mots des vrais créateurs passent une fois, pas deux", () 
     assert.ok(findAiTics(`${c} Voilà. ${c}`).length > 0, `deux fois : ${c}`);
   }
 });
+
+// 24/12/2026 : 30 posts LinkedIn sur 40 avaient la même étiquette.
+test("tics d'IA : « Le vrai problème : » et « Fais ça dans les 10 minutes » refusés", () => {
+  assert.ok(findAiTics("Tu arrives à la salle.\n\nLe vrai problème : tu arrives sans plan.").length > 0);
+  assert.ok(findAiTics("Fais ça dans les 10 minutes.\nOuvre ton logbook.").length > 0);
+  assert.equal(findAiTics("Le problème de ton programme, il est ailleurs.").length, 0);
+});

@@ -9,7 +9,7 @@ const PRODUCTION_DAY = {
   youtubeClipsPerDay: 30, shortVideoPlatforms: ["Instagram Reels", "TikTok", "YouTube Shorts", "Facebook Reels", "Threads"],
 };
 const WRITTEN_DAILY_TARGETS = { story_insta: 50, story_facebook: 50, post_insta: 25, relais: 50, linkedin: 50, mails: 10 };
-import { CONTENT_FORMATS, VIDEO_CONTENT_FORMATS, parseScript, parseSticker } from "../content-formats";
+import { CONTENT_FORMATS, getContentFormat, VIDEO_CONTENT_FORMATS, parseScript, parseSticker } from "../content-formats";
 import {
   checkWrittenPost, copyText, countByPlatform, defaultFormatFor, effectiveFormat, foldPreview,
   formatsForPlatform, isFormatAllowed, isWrittenPlatform, storyFrames, writtenPromptRules, WRITTEN_PLATFORMS,
@@ -232,6 +232,12 @@ test("accroche écrite : phrase tranchée courte puis relance (Lara Acosta)", ()
   assert.ok(long.some((c) => /plus de 12 mots/.test(c.message)));
   const court = checkWrittenPost({ platform: "threads", content_format: "post_texte", content: "Manger le soir ne fait pas grossir.\nEt pourtant tu continues de sauter le dîner." });
   assert.ok(!court.some((c) => /plus de 12 mots/.test(c.message)));
-  assert.match(writtenPromptRules("linkedin") ?? "", /8 mots au plus/);
-  assert.match(writtenPromptRules("linkedin") ?? "", /un geste précis qu'elle peut faire/);
+  assert.match(writtenPromptRules("threads") ?? "", /8 mots au plus/);
+});
+
+test("LinkedIn : plusieurs formes au choix, plus de plan unique", () => {
+  const rules = writtenPromptRules("linkedin") ?? "";
+  assert.match(rules, /Jamais 2 posts de suite avec la même forme/);
+  assert.match(rules, /Formes au choix : 1\./);
+  assert.doesNotMatch(getContentFormat("post_texte").template ?? "", /vrai problème/i);
 });
