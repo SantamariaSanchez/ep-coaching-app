@@ -74,7 +74,7 @@ Rien sur le visage, à droite ni tout en bas (boutons d'Instagram).
 
 ## Outils
 
-- three.js, GSAP et la carte du monde sont installés par `installer.sh`. HyperFrames (Apache 2.0, skill `hyperframes-registry`) : environ 450 animations à chercher avant d'en écrire une.
+- Installés par `installer.sh`, à importer dans une scène `libre` : three.js (3D), GSAP et animejs (mouvement), matter-js (chute, chocs), flubber (une forme devient une autre), opentype.js (texte en volume), lottie-web, simplex-noise, lucide-static (icônes), carte du monde, p5, motion, ogl, Babylon.js. Polices libres dans `@fontsource/` : Instrument Sans, Schibsted Grotesk, Funnel Display, Libre Caslon Condensed, Valley Sans, Scoutie Sans, Isometra. HyperFrames (Apache 2.0, skill `hyperframes-registry`) : environ 450 animations à chercher avant d'en écrire une.
 - Le pack `claude-video-effects` (56 effets) est sous licence **non commerciale** : jamais dans une vidéo d'EP Coaching.
 - Avant d'installer autre chose : lire la licence, puis demander à Emmanuel.
 

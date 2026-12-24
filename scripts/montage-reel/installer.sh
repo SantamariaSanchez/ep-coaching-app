@@ -20,9 +20,11 @@ images() {
   [ -s "$C/modeles/selfie.tflite" ] || curl -fsSL --retry 4 -o "$C/modeles/selfie.tflite" https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite
 }
 web() {
-  [ -d "$C/web/node_modules/topojson-client" ] && return
+  [ -d "$C/web/node_modules/@fontsource/isometra" ] && return
   mkdir -p "$C/web" && cd "$C/web" && { [ -f package.json ] || npm init -y >/dev/null; }
-  npm i --ignore-scripts --no-audit --no-fund three@0.188.0 gsap@3.15.1 world-atlas@2.0.2 topojson-client@3.1.0 >/dev/null
+  npm i --ignore-scripts --no-audit --no-fund three@0.188.0 gsap@3.15.1 world-atlas@2.0.2 topojson-client@3.1.0 \
+    animejs@5.1.0 lottie-web@5.13.0 flubber@0.4.2 opentype.js@2.0.2 matter-js@0.20.0 simplex-noise@4.0.3 lucide-static@1.96.0 \
+    p5@2.4.0 motion@15.0.3 ogl@1.0.11 @babylonjs/core@9.40.0 @fontsource/instrument-sans@5.3.1 @fontsource/schibsted-grotesk@5.3.1 @fontsource/funnel-display@5.3.1 @fontsource/libre-caslon-condensed@5.3.2 @fontsource/valley-sans@5.3.2 @fontsource/scoutie-sans@5.3.3 @fontsource/isometra@5.3.2 >/dev/null
 }
 venv & a=$!; voix & b=$!; images & c=$!; web & d=$!
 wait $a; wait $b; wait $c; wait $d
