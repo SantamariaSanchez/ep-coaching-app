@@ -31,8 +31,8 @@ test("recopier la vidéo d'un autre est refusé", () => {
   assert.ok(longestCopy(passages, real).split(" ").length < 20);
 });
 
-test("LinkedIn et une fiche sans texte ne demandent rien", () => {
-  assert.equal(sourceRefusal("linkedin", null, real), null);
+test("un post LinkedIn demande aussi sa source, une fiche sans texte non", () => {
+  assert.match(sourceRefusal("linkedin", null, real) ?? "", /d'où il vient/);
   assert.equal(sourceRefusal("reel", null, null), null);
 });
 
@@ -49,6 +49,12 @@ test("un mot que le créateur dit n'est plus refusé comme un tic, un lien en bi
   assert.equal(findAiTics(line).length, 1);
   assert.equal(findAiTics(line, "L'erreur, c'est pas que tu es pas bon en vente, c'est que tu arrêtes.").length, 0);
   assert.equal(findAiTics("Clique sur le lien en bio.", "Clique sur le lien en bio.").length, 1);
+});
+
+test("les mots corrigés par Emmanuel passent avant ceux du créateur", () => {
+  assert.match(findAiTics("Mange des féculents.", "Mange des féculents.")[0]?.why ?? "", /glucides/);
+  assert.equal(findAiTics("T'as craqué hier.", "T'as craqué hier.").length, 1);
+  assert.equal(findAiTics("Mange des glucides.").length, 0);
 });
 
 test("les petits mots partagés par tout le monde ne comptent pas", () => {

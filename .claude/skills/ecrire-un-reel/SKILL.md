@@ -11,7 +11,7 @@ Lis en entier, juste avant d'écrire, une ou deux transcriptions du même créat
 Un business man qui parle d'argent sert autant qu'une coach : « La majorité des gens qui font pas de vidéos, c'est pour 5 ou 6 personnes autour d'eux » devient « La majorité des filles qui osent pas s'inscrire à la salle, c'est pour 5 ou 6 personnes ».
 Si le passage est un avis, c'est aussi celui d'Emmanuel : il l'a déposé parce qu'il est d'accord. « Moi je pense » est permis, une scène vécue inventée jamais.
 
-Où le trouver : la « Banque de passages (mot pour mot) » dans Notion, sous le PROCESS MAÎTRE, lignes à l'état « Libre ». Lis la colonne « Attention », puis ouvre la fiche entière. Rien qui convient : `chasseur-de-sujets`, ou 4 à 6 agents `mangeur-*` par petits groupes (`EQUIPE.md`). Un bon passage trouvé en route va dans la banque.
+Où le trouver : la « Banque de passages (mot pour mot) » dans Notion, sous le PROCESS MAÎTRE, lignes à l'état « Libre » dont « Servi pour » ne contient pas « Reel ». Lis la colonne « Attention », puis ouvre la fiche entière. Rien qui convient : `chasseur-de-sujets`, ou 4 à 6 agents `mangeur-*` par petits groupes (`EQUIPE.md`). Un bon passage trouvé en route va dans la banque.
 Copie d'abord le passage tel quel, puis remplace seulement les mots de son monde à lui et passe au féminin. Relis les 2 côte à côte : tout autre mot changé se remet. Pour ça, 2 colonnes : à gauche les phrases exactes du passage, à droite ce que chacune devient pour elle. Le reel se construit avec la colonne de droite. Une phrase sans rien à gauche est de toi : garde-la seulement si le texte ne tient pas sans elle.
 
 ## 2. Quatre lignes avant le texte
@@ -36,6 +36,6 @@ Ce qui a été refusé par Emmanuel : le riz le soir, tenir la salle après janv
 3. L'agent `relecteur-oral` ne dit ni « à reprendre » ni « à jeter ». Au 2e essai raté, ne retouche plus : repars du passage source, ou change de passage.
 4. Un chiffre ou une histoire vraie : `verificateur-de-faits` n'a laissé ni FAUX ni TROP FORT.
 
-Enregistre avec `modifier_script`, avec `source` (`lib/script-source.ts` : sans elle, ou si le texte ne s'en sert pas, le Studio refuse) et `sujet` (la phrase qu'on taperait dans la recherche, jamais dite). Les points clés reprennent les mots du texte. La dernière phrase et la demande se lisent à la suite. Fini veut dire enregistré dans le Studio et relu là-bas. Passe ensuite la ligne de la banque à « Utilisé », avec le titre du script.
+Enregistre avec `modifier_script`, avec `source` (`lib/script-source.ts` : sans elle, ou si le texte ne s'en sert pas, le Studio refuse) et `sujet` (la phrase qu'on taperait dans la recherche, jamais dite). Les points clés reprennent les mots du texte. La dernière phrase et la demande se lisent à la suite. Fini veut dire enregistré dans le Studio et relu là-bas. Dans la Banque, ajoute « Reel » dans « Servi pour » et le titre dans Script.
 À reprendre en premier : `mes_scripts` avec `sans_source: true`.
 Une erreur qui revient 2 fois se corrige ici ou dans le contrôle, pas seulement dans le script. Pour ajouter une règle, enlèves-en une.

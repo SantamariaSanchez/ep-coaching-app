@@ -30,9 +30,9 @@ export const SOURCE_MIN_KEPT = 0.4;
 export const SOURCE_MAX_RUN = 40;
 
 export const SCRIPT_SOURCE_RULE =
-  `Champ source obligatoire (reel et YouTube) : lien de la fiche Notion lue en entier, créateur, et ${SOURCE_MIN_PASSAGES} à ${SOURCE_MAX_PASSAGES} passages recopiés mot pour mot (${SOURCE_MIN_WORDS} mots au moins en tout). Garde ses mots EXACTS et leur ordre, jamais un synonyme : « complications » reste « complications ». Change seulement ce qui parle de son monde à lui (son métier, son argent) et passe au féminin. Ne cite que ce que tu reprends vraiment, sans recopier plus de ${SOURCE_MAX_RUN} mots d'affilée. Le créateur n'est jamais nommé dans le script.`;
+  `Champ source obligatoire (reel, YouTube et LinkedIn) : lien de la fiche Notion lue en entier, créateur, et ${SOURCE_MIN_PASSAGES} à ${SOURCE_MAX_PASSAGES} passages recopiés mot pour mot (${SOURCE_MIN_WORDS} mots au moins en tout). Garde ses mots EXACTS et leur ordre, jamais un synonyme : « complications » reste « complications ». Change seulement ce qui parle de son monde à lui (son métier, son argent) et passe au féminin. Ne cite que ce que tu reprends vraiment, sans recopier plus de ${SOURCE_MAX_RUN} mots d'affilée. Le créateur n'est jamais nommé dans le script.`;
 
-const PLATFORMS = ["reel", "youtube"];
+const PLATFORMS = ["reel", "youtube", "linkedin"];
 const words = (t: string): string[] => t.toLowerCase().normalize("NFC").replace(/[’']/g, " ").match(/[\p{L}\p{N}]+/gu) ?? [];
 
 /** Texte ramené à ses mots : retrouve une citation malgré la ponctuation et les guillemets. */

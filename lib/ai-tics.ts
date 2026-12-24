@@ -56,6 +56,18 @@ const PATTERNS: Pattern[] = [
     why: "« X a pas changé. Y, si. » : contraste elliptique d'IA, dis seulement ce qui a changé",
   },
   {
+    // Corrections d'Emmanuel (24/12) : elles passent avant les mots du créateur.
+    // Liste tenue dans Notion, page CERVEAU CLAUDE.
+    always: true,
+    re: /(?<!\p{L})f[ée]culents?(?!\p{L})/giu,
+    why: "mot corrigé par Emmanuel : dis « glucides »",
+  },
+  {
+    always: true,
+    re: /(?<!\p{L})craqu(?:er|é|ée|és|ées|age|ages)(?!\p{L})/giu,
+    why: "mot corrigé par Emmanuel : dis ce qui s'est passé (« t'as mangé un burger »)",
+  },
+  {
     always: true,
     // Aucun lien dans un reel, ni à l'oral ni à l'écran (Guide Reels) : toutes les variantes.
     re: /\blien\b[^.!?\n]{0,20}\b(?:en|dans|sur)\s+(?:ma |la |mon |le )?(?:bio|profil)\b|\b(?:check|regarde)\s+(?:la|ma)\s+bio\b/gi,
