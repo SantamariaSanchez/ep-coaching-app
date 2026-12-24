@@ -337,7 +337,7 @@ export function BulkVideoImport({
           )}
           {unusableCount > 0 && (
             <p style={{ margin: 0, fontSize: 11, color: "var(--ep-bad)", lineHeight: 1.5 }}>
-              {unusableCount > 1 ? `${unusableCount} lignes ne seront pas enregistrées` : t("1 ligne ne sera pas enregistrée")}{" "}{t("(URL non reconnue ou vidéo introuvable) : la leçon correspondante reste vide.")}
+              {unusableCount > 1 ? `${unusableCount} lignes ne seront pas enregistrées` : t("Une ligne ne sera pas enregistrée")}{" "}{t("(URL non reconnue ou vidéo introuvable) : la leçon correspondante reste vide.")}
             </p>
           )}
           {detecting && (

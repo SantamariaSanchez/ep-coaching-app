@@ -21,7 +21,7 @@ export interface RoadmapHorizonInfo {
 export const ROADMAP_HORIZON_INFO: Record<RoadmapHorizon, RoadmapHorizonInfo> = {
   "1_an": {
     key: "1_an",
-    label: "1 an",
+    label: "Un an",
     prompt: "Concrètement, à quoi ressemble ton activité dans 12 mois ?",
     placeholder: "Ex : X clients actifs, un rythme de contenu tenu, un système de qualification en place...",
     examples: [

@@ -104,7 +104,7 @@ export const CALL_SCRIPTS: CallScript[] = [
         { text: "Tu te vois vraiment caler tes séances avec tes cours ou ton boulot, ces prochains mois ?", why: "Engagement sans argent avant le prix. Si c'est non, on allège le programme d'abord." },
       ] },
       { id: "offre", label: "L'offre", questions: [
-        { text: "T'as pas besoin de [ce qu'elle croit devoir faire]. Ce qu'il te faut, c'est [1 chose].", why: "5 séances, tout peser, du cardio tous les jours : enlève d'abord ce qui lui fait peur, avec ses mots." },
+        { text: "T'as pas besoin de [ce qu'elle croit devoir faire]. Ce qu'il te faut, c'est [une chose].", why: "5 séances, tout peser, du cardio tous les jours : enlève d'abord ce qui lui fait peur, avec ses mots." },
         { text: "Tu m'as dit que [blocage]. Moi, je [ce que tu fais pour ça]. Ça te parle ?", why: "3 fois, 3 blocages à elle, en 2 minutes. Une seule offre : lui en montrer 3, c'est lui laisser ton travail." },
         { text: "Je te dis d'abord ce qui est moins bien : c'est long, et je démarre. Ce qui est mieux : c'est moi qui te lis chaque semaine, et ton plan bouge avec ta vie.", why: "Le moins bien d'abord, le mieux à la fin : c'est la fin qu'elle retient. Seulement ce qui est vrai." },
         { text: "Avant que je te parle du prix, il te manque quelque chose ?" },

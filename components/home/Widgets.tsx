@@ -82,7 +82,7 @@ export async function MealW({ userId, href }: { userId: string; href: string }) 
     return (
       <Card href={href} icon={Utensils} title={t("Repas")} tone="var(--ep-ok)">
         <span style={big}>{t("Pas encore de plan")}</span>
-        <span style={sub}>{t("Calcule tes besoins en 1 minute")}</span>
+        <span style={sub}>{t("Calcule tes besoins en une minute")}</span>
       </Card>
     );
   }

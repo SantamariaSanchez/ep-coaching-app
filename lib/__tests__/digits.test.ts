@@ -32,3 +32,14 @@ test("les nombres à virgule", () => {
   assert.equal(toDigits("soixante-treize virgule neuf"), "73,9");
   assert.equal(toDigits("mets une virgule ici"), "mets une virgule ici");
 });
+
+test("« un » et « une » restent en lettres devant un nom", () => {
+  for (const [from, to] of [
+    ["au bout d'1 minute", "au bout d'une minute"],
+    ["1 heure de salle, 1 kilo et demi", "Une heure de salle, un kilo et demi"],
+    ["C'est fini. 1 séance par semaine", "C'est fini. Une séance par semaine"],
+    ["« 1 seul verre ? »", "« Un seul verre ? »"],
+    ["elle a pris une heure, puis deux", "elle a pris une heure, puis 2"],
+  ]) assert.equal(toDigits(from), to);
+  for (const same of ["de 1 à 10", "1 ou 2 kilos", "1 mètre 85", "1 kg", "1 sur 3", "la semaine 1 à faire", "21 minutes", "2,1 minutes", "Commente 1 012"]) assert.equal(toDigits(same), same);
+});

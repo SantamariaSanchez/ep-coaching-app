@@ -139,7 +139,7 @@ export default function ShoppingList({ plan, today, logs }: {
     <div className="ep-buy">
       <div className="ep-buy-top">
         <div className="ep-seg" role="group" aria-label={t("Courses pour")}>
-          {PERIODS.map((d) => <button key={d} type="button" aria-pressed={cart.days === d} onClick={() => update({ days: d })}>{d === 1 ? t("1 jour") : t("{n} jours", { n: d })}</button>)}
+          {PERIODS.map((d) => <button key={d} type="button" aria-pressed={cart.days === d} onClick={() => update({ days: d })}>{d === 1 ? t("Un jour") : t("{n} jours", { n: d })}</button>)}
         </div>
         {left > 0 && <button type="button" className="ep-round-btn" onClick={() => void share()} aria-label={t("Partager la liste")} title={t("Partager la liste")}><Share2 size={19} aria-hidden /></button>}
         {cart.checked.length > 0 && <button type="button" className="ep-round-btn" onClick={() => { const before = cart; update({ checked: [] }); toast(t("Tout est décoché"), { onAction: () => update(before) }); }} aria-label={t("Tout décocher")} title={t("Tout décocher")}><RotateCcw size={19} aria-hidden /></button>}

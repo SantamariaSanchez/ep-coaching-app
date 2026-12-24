@@ -30,7 +30,7 @@ export default function HelpCenter({ space }: { space: HelpSpace }) {
       <button type="button" onClick={restartTour} className="ep-card-hero" style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", marginBottom: 16, cursor: "pointer", textAlign: "left", color: "var(--ep-ink)" }}>
         <PlayCircle size={26} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
         <span>
-          <span style={{ display: "block", fontSize: 15, fontWeight: 600 }}>{t("Découvrir l'appli en 1 minute")}</span>
+          <span style={{ display: "block", fontSize: 15, fontWeight: 600 }}>{t("Découvrir l'appli en une minute")}</span>
           <span style={{ display: "block", fontSize: 12, color: "var(--ep-muted)" }}>{t("La visite guidée, écran par écran")}</span>
         </span>
       </button>

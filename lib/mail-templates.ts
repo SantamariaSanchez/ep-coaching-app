@@ -602,7 +602,7 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
   {
     key: "anniversaire-02",
     category: "anniversaire",
-    name: "Anniversaire 1 an de coaching",
+    name: "Anniversaire : un an de coaching",
     subject: "Un an ensemble, {{contact.PRENOM}}",
     body: "<p>Salut {{contact.PRENOM}},</p><p>Ça fait un an qu'on travaille ensemble. Le chemin parcouru depuis le premier jour est réel, même si on ne le voit pas toujours de l'intérieur.</p><p>Merci pour ta confiance et ta régularité sur cette première année.</p>",
   },

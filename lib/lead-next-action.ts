@@ -72,7 +72,7 @@ export function leadMorningReminder<L extends MorningLead>(
   );
   if (due.length === 0 && stale.length === 0) return null;
   const parts: string[] = [];
-  if (due.length) parts.push(due.length === 1 ? "1 action prévue aujourd'hui" : `${due.length} actions prévues aujourd'hui`);
+  if (due.length) parts.push(due.length === 1 ? "Une action prévue aujourd'hui" : `${due.length} actions prévues aujourd'hui`);
   if (stale.length) parts.push(stale.length === 1 ? "1 lead à relancer" : `${stale.length} leads à relancer`);
   const first = due[0]?.next_action?.trim();
   const body = first

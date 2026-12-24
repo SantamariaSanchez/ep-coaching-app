@@ -25,7 +25,7 @@ export function clientLine(c: ClientLineInput): ClientLine {
   if (c.status === "paused") return { text: "En pause", urgent: false };
   if (c.status === "ended") return { text: "Suivi terminé", urgent: false };
   const alerts = c.alerts ?? 0;
-  if (alerts > 0) return { text: alerts > 1 ? `${alerts} points à regarder` : "1 point à regarder", urgent: true };
+  if (alerts > 0) return { text: alerts > 1 ? `${alerts} points à regarder` : "Un point à regarder", urgent: true };
   // Première semaine : ne rien voir est normal, la fiche passe avant.
   const fresh = c.weekNum != null && c.weekNum <= 1;
   const silent = !fresh && (c.daysSinceActivity == null || c.daysSinceActivity >= SILENT_THRESHOLD_DAYS);

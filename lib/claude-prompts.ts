@@ -37,7 +37,7 @@ const EVERYONE: PromptGroup = {
     {
       title: "Analyser ma semaine",
       hint: "Poids, calories, sommeil, pas et séances en un coup d'œil.",
-      prompt: "Récupère mes chiffres de la semaine dans EP Coaching (outil chiffres_de_la_semaine) et fais-moi un bilan simple : 3 points positifs, 1 point à améliorer, et 1 action précise pour la semaine prochaine.",
+      prompt: "Récupère mes chiffres de la semaine dans EP Coaching (outil chiffres_de_la_semaine) et fais-moi un bilan simple : 3 points positifs, un point à améliorer, et une action précise pour la semaine prochaine.",
     },
     {
       title: "Mes records et mon prochain objectif",

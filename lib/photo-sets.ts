@@ -140,9 +140,9 @@ export function weekIndex(first: string, date: string): number {
 /** « 12 semaines », « 5 jours », « 14 mois » : écart lisible entre deux dates. */
 export function durationLabel(days: number): string {
   const d = Math.abs(days);
-  if (d < 7) return d <= 1 ? "1 jour" : `${d} jours`;
+  if (d < 7) return d <= 1 ? "Un jour" : `${d} jours`;
   const weeks = Math.round(d / 7);
-  if (weeks < 53) return weeks === 1 ? "1 semaine" : `${weeks} semaines`;
+  if (weeks < 53) return weeks === 1 ? "Une semaine" : `${weeks} semaines`;
   const months = Math.round(d / 30.44);
   return `${months} mois`;
 }
