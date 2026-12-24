@@ -22,7 +22,7 @@ export const FOUNDER = {
   jobTitle: "Coach sportif en musculation et nutrition, fondateur d'EP Coaching",
   birthPlace: { city: "Girardota", region: "Antioquia", country: "Colombie", countryCode: "CO" },
   nextCity: "Paris",
-  bio: "Coach sportif né à Girardota (Colombie), basé à Annecy et bientôt à Paris. Il aide les débutantes à perdre du gras et à atteindre leurs objectifs en 6 mois.",
+  bio: "Coach sportif né à Girardota (Colombie), basé à Annecy et bientôt à Paris. Il accompagne en ligne, pendant 6 mois, les femmes qui débutent la musculation.",
 };
 
 export const PLACE = {
@@ -85,12 +85,12 @@ export function entityGraph(extra: object[] = []) {
         "@id": `${SITE_URL}/#entreprise`,
         name: "EP Coaching",
         alternateName: ["EP Coaching Annecy", "EP Coaching Santamaria Sanchéz"],
-        slogan: "Perds du gras et atteins tes objectifs en 6 mois.",
+        slogan: "Construis un corps qui te ressemble.",
         url: SITE_URL,
         logo: `${SITE_URL}/icon-512.png`,
         image: `${SITE_URL}/og-image.jpg`,
         description:
-          "EP Coaching, l'entreprise de coaching sportif d'Emmanuel Santamaria Sanchéz, basée à Annecy : coaching en ligne de 6 mois pour les débutantes qui veulent perdre du gras, et l'appli EP Coaching.",
+          "EP Coaching, l'entreprise de coaching sportif d'Emmanuel Santamaria Sanchéz, basée à Annecy : coaching en ligne de 6 mois pour les femmes qui débutent la musculation, et l'appli EP Coaching.",
         address,
         areaServed: [
           { "@type": "City", name: "Annecy" },

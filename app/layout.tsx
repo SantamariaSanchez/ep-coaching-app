@@ -84,7 +84,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0D0000",
+  themeColor: "#FDF5F6",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -111,7 +111,7 @@ export default function RootLayout({
     // suppressHydrationWarning : le script de <head> peut poser
     // data-text-scale / data-reduce-motion sur <html> avant l'hydratation
     // (Paramètres > Accessibilité), le DOM doit alors l'emporter.
-    <html lang="fr" className={`${montserrat.variable} ${inter.variable} ${playfair.variable} h-full`} suppressHydrationWarning>
+    <html lang="fr" data-theme="douce" data-accent="rose" className={`${montserrat.variable} ${inter.variable} ${playfair.variable} h-full`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: ACCESSIBILITY_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: AMBIANCE_INIT_SCRIPT }} />

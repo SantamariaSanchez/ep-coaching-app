@@ -38,7 +38,8 @@ export const ACCENTS: { key: Accent; label: string; dark: string; light: string;
   { key: "orange", label: "Orange", dark: "#F97316", light: "#D9600C", bgDark: "#0D0500", bgLight: "#FAF5F1" },
 ];
 
-export const DEFAULT_APPEARANCE: Appearance = { mode: "sombre", accent: "rouge" };
+/** Sans choix enregistré : clair et rose, comme le site d'où elle arrive (24/12/2026). */
+export const DEFAULT_APPEARANCE: Appearance = { mode: "claire", accent: "rose" };
 export const APPEARANCE_STORAGE_KEY = "ep-appearance";
 /** Ancienne clé (sombre / claire / douce), relue pour ne perdre aucun choix. */
 export const AMBIANCE_STORAGE_KEY = "ep-ambiance";
@@ -69,10 +70,11 @@ export function appearanceThemeColor(a: Appearance): string {
 }
 
 // Posé dans <head> avant l'affichage : l'apparence choisie s'applique dès la
-// première image, sans flash noir puis clair.
+// première image, sans flash. <html> arrive déjà en clair et rose (app/layout.tsx) :
+// le script ne fait que rétablir un autre choix.
 export const AMBIANCE_INIT_SCRIPT = `(function(){try{var A=${JSON.stringify(
   Object.fromEntries(ACCENTS.map((a) => [a.key, [a.bgDark, a.bgLight]])),
-)};var r=localStorage.getItem("${APPEARANCE_STORAGE_KEY}")||"",o=localStorage.getItem("${AMBIANCE_STORAGE_KEY}");var m="sombre",c="rouge";if(r.indexOf(":")>0){m=r.split(":")[0];c=r.split(":")[1]}else if(o==="claire"){m="claire"}else if(o==="douce"){m="claire";c="rose"}if(!A[c])c="rouge";var h=document.documentElement;if(m==="claire")h.setAttribute("data-theme",c==="rose"?"douce":"claire");if(c!=="rouge")h.setAttribute("data-accent",c);var col=A[c][m==="claire"?1:0];var t=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<t.length;i++)t[i].setAttribute("content",col)}catch(e){}})()`;
+)};var r=localStorage.getItem("${APPEARANCE_STORAGE_KEY}")||"",o=localStorage.getItem("${AMBIANCE_STORAGE_KEY}");var m="claire",c="rose";if(r.indexOf(":")>0){m=r.split(":")[0];c=r.split(":")[1]}else if(o==="claire"||o==="sombre"){m=o;c="rouge"}if(!A[c])c="rouge";var h=document.documentElement;if(m==="claire")h.setAttribute("data-theme",c==="rose"?"douce":"claire");else h.removeAttribute("data-theme");if(c!=="rouge")h.setAttribute("data-accent",c);else h.removeAttribute("data-accent");var col=A[c][m==="claire"?1:0];var t=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<t.length;i++)t[i].setAttribute("content",col)}catch(e){}})()`;
 
 /** Applique une apparence tout de suite et la retient sur cet appareil. */
 export function applyAppearance(a: Appearance): void {

@@ -30,11 +30,11 @@ const FAQS = [
   },
   {
     q: "Qu'est-ce qu'EP Coaching ?",
-    a: "Un accompagnement humain et une appli : programme d'entraînement sur mesure, plan alimentaire, bilans, messages avec ton coach et suivi de tes progrès. L'appli sert aussi aux coachs pour suivre leurs clients.",
+    a: "Un accompagnement humain et une appli : programme d'entraînement sur mesure, plan alimentaire, bilans, messages avec ton coach et suivi de tes progrès.",
   },
   {
     q: "Comment commencer ?",
-    a: "Réserve l'audit stratégique : 30 minutes, gratuit, en tête-à-tête avec lui. Le coaching dure 6 mois et se fait en ligne, partout en France.",
+    a: "Réserve l'audit stratégique : 30 minutes en visio, sans frais, en tête-à-tête avec lui. Le coaching dure 6 mois et se fait en ligne, partout en France.",
   },
 ] as const;
 
@@ -43,7 +43,7 @@ export default function AProposPage() {
     <PublicPage
       eyebrow="À propos"
       title="Emmanuel Santamaria Sanchéz, coach sportif et fondateur d'EP Coaching"
-      intro="Né à Girardota en Colombie, coach à Annecy et bientôt à Paris. J'aide les débutantes à perdre du gras et à atteindre leurs objectifs en 6 mois."
+      intro="Né à Girardota en Colombie, coach à Annecy et bientôt à Paris. J'aide les femmes qui débutent la muscu à construire un corps qui leur ressemble."
       jsonLd={entityGraph([
         { "@type": "AboutPage", name: TITLE, url: `${SITE_URL}/a-propos`, about: { "@id": `${SITE_URL}/a-propos#fondateur` } },
         breadcrumbNode([
