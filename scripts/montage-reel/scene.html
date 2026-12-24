@@ -2,163 +2,698 @@
 <meta charset="utf-8">
 <style>
 @font-face { font-family: Sans; src: url(fonts/inter-tight.woff2); font-weight: 100 900 }
-@font-face { font-family: Serif; src: url(fonts/instrument-serif-italic.woff2); font-style: italic }
-@font-face { font-family: Main; src: url(fonts/caveat.woff2) }
+@font-face { font-family: Playfair; src: url(fonts/playfair-italic.woff2); font-weight: 400 900; font-style: italic }
+@font-face { font-family: Titre; src: url(fonts/playfair.woff2); font-weight: 400 900 }
+@font-face { font-family: Main; src: url(fonts/caveat.woff2); font-weight: 400 700 }
 * { box-sizing: border-box; margin: 0 }
-body { width: 1080px; height: 1920px; overflow: hidden; background: #0F0A0B; color: #fff; font-family: Sans; --rose: #FDC4C4; --vif: #D64F7F }
+html, body { background: transparent }
+body { word-spacing: .05em; width: 1080px; height: 1920px; overflow: hidden; color: #1B0D11; font-family: Sans; --vif: #D64F7F; --rose: #FDC4C4; --pale: #F5E1DF; --encre: #1B0D11; --fond: #FFF6F4; --contour: #FFF6F4; --vifclair: #F0668F; --nuit: #1B0D11 }
 .abs { position: absolute }
-#fond { inset: 0; background: radial-gradient(ellipse 80% 45% at 50% 22%, #3a1722 0%, #160c0f 62%, #0F0A0B 100%) }
-#fond::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(253,196,196,.13) 1.6px, transparent 1.8px); background-size: 36px 36px }
-#cam { overflow: hidden }
-#cam img { width: 100%; height: 100%; object-fit: cover; display: block }
-#voile { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,5,7,.55), rgba(10,5,7,.05) 32%, rgba(10,5,7,0) 55%, rgba(10,5,7,.5)) }
-serif { font-family: Serif; font-style: italic; font-weight: 400; letter-spacing: -.01em }
-.titre { left: 70px; right: 70px; text-align: center; font-weight: 850; letter-spacing: -.035em; line-height: 1.02 }
-.papier { display: inline-block; background: #F6EDE8; color: var(--vif); font-family: Main; padding: 4px 38px 12px; filter: drop-shadow(0 10px 16px rgba(0,0,0,.35));
-  clip-path: polygon(0 7%, 6% 2%, 17% 6%, 29% 1%, 43% 5%, 58% 1%, 71% 6%, 86% 2%, 100% 5%, 98% 48%, 100% 93%, 90% 98%, 74% 94%, 60% 100%, 44% 95%, 28% 99%, 13% 94%, 1% 98%, 2% 50%) }
-.cartouche span { background: #fff; color: #120a0c; border-radius: 22px; padding: 10px 32px 14px; box-decoration-break: clone; -webkit-box-decoration-break: clone; line-height: 1.38 }
-.mots { left: 60px; right: 160px; text-align: center; font-weight: 800; letter-spacing: -.025em; line-height: 1.05; text-shadow: 0 2px 3px rgba(0,0,0,.55), 0 6px 26px rgba(0,0,0,.6) }
-.mots span, .titre .m { display: inline-block; white-space: pre }
-.cle { color: var(--rose); font-family: Serif; font-style: italic; font-weight: 400; font-size: 1.36em; line-height: .8 }
-.photo { background: #fff; padding: 9px; border-radius: 26px; box-shadow: 0 26px 60px rgba(0,0,0,.5) }
-.photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 18px }
-.carte { background: linear-gradient(160deg, rgba(56,28,36,.96), rgba(24,13,17,.96)); border: 2px solid rgba(253,196,196,.22); border-radius: 34px; box-shadow: 0 30px 70px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08) }
-.puce { width: 50px; height: 50px; border-radius: 16px; background: var(--rose); color: #2a1118; font-weight: 850; font-size: 30px; display: grid; place-items: center; flex: none }
-.com { background: #17191d; border-radius: 24px; padding: 24px 30px; box-shadow: 0 24px 50px rgba(0,0,0,.5); font-size: 38px; line-height: 1.28; font-weight: 500 }
-.com b { display: block; font-size: 29px; color: #b9bdc6; font-weight: 650; margin-bottom: 5px }
+/* Sous-titres : blanc nu, serré, le mot important en gros avec un léger halo. */
+.st { left: 0; width: 1080px; text-align: center; color: #fff; font-weight: 620; letter-spacing: -.055em; word-spacing: .05em; line-height: .98; white-space: nowrap; text-shadow: 0 2px 5px rgba(0,0,0,.38), 0 4px 30px rgba(0,0,0,.5) }
+.st span { display: inline-block }
+.st .cle { font-weight: 820; letter-spacing: -.05em; text-shadow: 0 0 22px rgba(255,255,255,.5), 0 2px 5px rgba(0,0,0,.35), 0 6px 40px rgba(0,0,0,.55) }
+.titre { left: 0; width: 1080px; text-align: center }
+.titre b { display: inline; background: #fff; color: #0c0708; font-weight: 800; letter-spacing: -.025em; border-radius: 16px; padding: 9px 24px 14px; box-decoration-break: clone; -webkit-box-decoration-break: clone; line-height: 1.34 }
+/* Posé à même la vidéo : aucun cadre, un simple assombri dessous pour lire. */
+.nu { color: #fff; --encre: #fff; --pale: rgba(255,255,255,.3); --contour: rgba(20,8,12,.5); --vif: var(--vifclair); text-shadow: 0 2px 6px rgba(0,0,0,.35), 0 4px 30px rgba(0,0,0,.45) }
+.nu text { filter: drop-shadow(0 2px 5px rgba(0,0,0,.4)) }
+.dessin { width: 900px; transform-origin: 0 0; font-weight: 760; letter-spacing: -.035em; line-height: 1.02 }
+.dessin h1 { font-size: 50px; font-weight: 700; letter-spacing: -.035em; text-align: center; height: 62px; line-height: 1 }
+.col { display: flex; flex-direction: column; align-items: center }
+.pic { flex: none; display: block; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(20,5,10,.3)) }
+.photo { object-fit: cover; border-radius: 26px; display: block; flex: none }
+.geant { left: 0; width: 1080px; text-align: center; font-weight: 880; letter-spacing: -.06em; color: #fff; line-height: .8; white-space: nowrap }
+/* Étiquettes : blanc, noir, capitales serrées. Posées au-dessus de la tête, sans fond décoratif. */
+.tag { display: inline-block; background: #fff; color: #0c0708; font-weight: 820; letter-spacing: -.04em; text-transform: uppercase; border-radius: 13px; padding: 7px 17px 10px; line-height: 1; white-space: nowrap; box-shadow: 0 8px 26px rgba(0,0,0,.22) }
+.carte { display: inline-flex; align-items: baseline; background: rgba(24,20,21,.86); color: #fff; border-radius: 24px; padding: 14px 24px 18px; line-height: 1; white-space: nowrap; box-shadow: 0 10px 32px rgba(0,0,0,.25) }
+.roue { display: inline-block; position: relative; height: 1em; overflow: hidden; vertical-align: baseline; clip-path: inset(0) }
+.roue i { position: absolute; left: 0; width: 100%; text-align: center; font-style: normal; line-height: 1 }
+.serif { font-family: Playfair; font-style: italic; font-weight: 800; letter-spacing: -.035em }
+.main { font-family: Main; font-weight: 700; letter-spacing: 0 }
+.actif { background: #0c0708; color: #fff; border-radius: 14px; box-shadow: 0 0 0 9px #0c0708 }
+.papier { left: 0; top: 0; width: 1080px; height: 1920px; background-size: 540px 540px }
+.saisie { background: #0c0708; color: #fff; font-weight: 560; letter-spacing: -.045em; line-height: 1.3; padding: 2px 12px 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone }
+/* Sous-titres empilés : tailles mêlées, une ombre douce pour lire sur clair comme sur sombre. */
+.pile { color: #fff; white-space: nowrap; line-height: 1; letter-spacing: -.055em; word-spacing: 0; text-shadow: 0 2px 4px rgba(0,0,0,.35), 0 5px 26px rgba(0,0,0,.5) }
+.pile div { display: flex; align-items: baseline }
+.pile span, .abs > span { display: inline-block; flex: none }
+.pile .petit { font-weight: 600 } .pile .gras { font-weight: 840 }
+.pile .serif { font-weight: 900; letter-spacing: -.045em; color: var(--accent) }
+.pile .boite { font-weight: 840; background: var(--accent); color: var(--surAccent); padding: .02em .13em .1em .13em; text-shadow: none }
+.pile .nombre, .degrade { font-weight: 900; letter-spacing: -.05em; color: transparent; text-shadow: none; -webkit-background-clip: text; background-clip: text }
+.pile .blanc { color: #fff } .pile .boite.blanc { background: #fff; color: var(--accent) }
 </style>
-<div id="fond" class="abs"></div>
-<div id="cam" class="abs"><img id="img"><div id="voile"></div></div>
-<div id="ui"></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<filter id="v1" x="-10%" width="120%"><feGaussianBlur stdDeviation="0 3"/></filter><filter id="v2" x="-10%" width="120%"><feGaussianBlur stdDeviation="0 8"/></filter><filter id="v3" x="-10%" width="120%"><feGaussianBlur stdDeviation="0 15"/></filter></defs></svg>
+<div id="libres"></div><div id="arriere"></div><div id="avant"></div>
 <script>
-// Rendu déterministe : render(t) dessine l'instant t, sans horloge. Aucun effet
-// ne rebondit : départ rapide, arrivée douce, flou de mouvement court.
+// render déterministe : etat(t) décrit l'instant t, sans horloge. Une image
+// identique à la précédente n'est jamais redessinée. Entrées douces à
+// l'arrivée, sorties rapides, aucun rebond, rien ne flotte pour rien.
 const $ = (id) => document.getElementById(id);
 const clamp = (x) => Math.min(1, Math.max(0, x));
-const out = (x) => 1 - Math.pow(1 - clamp(x), 4);
-const inout = (x) => { x = clamp(x); return x < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2 };
+const out = (x) => 1 - (1 - clamp(x)) ** 4;
+const inn = (x) => clamp(x) ** 3;
+const inout = (x) => { x = clamp(x); return x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2 };
+/** Ressort léger : dépasse de 6 % environ, une seule fois. */
+const ressort = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6.2 * x) * Math.cos(7.2 * x);
 const mix = (a, b, k) => a + (b - a) * k;
+const n2 = (x) => +x.toFixed(3);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const norm = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, "");
-/** Texte où *mot* passe en italique serif rose. */
-const riche = (s) => esc(s).replace(/\*([^*]+)\*/g, '<serif style="color:var(--rose);font-size:1.16em">$1</serif>');
-let S, cles;
+const ctx = document.createElement("canvas").getContext("2d");
+const large = (texte, police) => { ctx.font = police; return ctx.measureText(texte).width };
+let S, Z, W = 1080, H_ = 1920, accent;
 window.init = async (spec) => {
-  S = spec; cles = new Set((S.motsCles || []).map(norm));
-  if (S.accent) document.body.style.setProperty("--vif", S.accent);
-  await Promise.all(["850 80px Sans", "italic 80px Serif", "80px Main"].map((f) => document.fonts.load(f, "éàA")));
-  // Images gardées décodées : jamais une image vide sur une image du film.
-  window.cache = await Promise.all((S.scenes || []).flatMap((s) => (s.elements || []).filter((e) => e.image).map(async (e) => { const i = new Image(); i.src = e.image; await i.decode(); return i })));
+  S = spec; Z = S.zones;
+  W = S.format.W; H_ = S.format.H;
+  document.body.style.width = W + "px"; document.body.style.height = H_ + "px";
+  if (S.accent) ["--vif", "--vifclair"].forEach((v) => document.body.style.setProperty(v, S.accent));
+  accent = S.accent || "#F0467F";
+  const [r, v, b] = [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16));
+  document.body.style.setProperty("--accent", accent);
+  document.body.style.setProperty("--surAccent", r * .3 + v * .59 + b * .11 > 150 ? "#0c0708" : "#fff");
+  await Promise.all(["620 66px Sans", "760 80px Sans", "820 80px Sans", "900 80px Sans", "italic 900 80px Playfair", "900 80px Titre", "italic 800 80px Playfair", "700 80px Main", "560 80px Titre"].map((f) => document.fonts.load(f, "éàÉA1")));
+  // Scènes libres : chacune dans sa page, prête avant la première image.
+  await Promise.all(S.scenes.map(async (c, i) => {
+    if (c.type !== "libre") return;
+    const f = document.createElement("iframe"); f.dataset.i = i; f.width = W; f.height = H_; f.style.cssText = `position:absolute;left:0;top:0;border:0;width:${W}px;height:${H_}px`;
+    const la = new Promise((ok) => { f.onload = ok }); f.src = c.page; $("libres").append(f); await la;
+    const p = f.contentWindow; await Promise.all(["900 80px Sans", "600 80px Sans", "italic 900 80px Playfair", "900 80px Titre", "700 80px Main"].map((x) => p.document.fonts.load(x, "éA1")));
+    p.seek = await p.scene.default({ racine: p.document.getElementById("racine"), W, H: H_, debut: c.debut, fin: c.fin, accent, visage: S.visage });
+  }));
+  // Grain de papier, toujours le même.
+  const g = document.createElement("canvas"); g.width = g.height = 540;
+  const c = g.getContext("2d"), d = c.createImageData(540, 540); let x = 7;
+  for (let i = 0; i < d.data.length; i += 4) { x = (x * 16807) % 2147483647; const v = (x % 100) / 100; d.data[i] = d.data[i + 1] = d.data[i + 2] = v > .5 ? 255 : 60; d.data[i + 3] = 13 * Math.abs(v - .5) * 2 }
+  c.putImageData(d, 0, 0); window.grain = g.toDataURL();
+  window.gardees = await Promise.all(S.fichiers.map(async (f) => { const i = new Image(); i.src = f; await i.decode(); return i }));
 };
-/** Entrée puis sortie d'un élément : opacité, flou et décalage. */
-function pose(t, a, b, { dy = 46, dx = 0, rot = 0, z = .94, d = .5 } = {}) {
-  const i = out((t - a) / d), o = inout((t - b + .24) / .24);
-  const f = (1 - i) * 16 + o * 10;
-  return `opacity:${clamp((t - a) / (d * .45)) * (1 - o)};filter:${f > .3 ? `blur(${f.toFixed(1)}px)` : "none"};transform:translate(${(1 - i) * dx}px,${(1 - i) * dy - o * 26}px) rotate(${rot * (.4 + .6 * i)}deg) scale(${mix(z, 1, i)});`;
-}
-const fenetre = (s) => s.type === "schema" || s.type === "classement";
-/** 0 = plein cadre, 1 = visage en fenêtre en bas. Glisse sur 0,55 s, sans aller-retour entre deux scènes jointes. */
-function modeFenetre(t) {
+/** Autocollant ({o}) ou photo ({f}). */
+const pic = (im, taille, css = "") => !im ? "" : `<img class="${im.o ? "pic" : "photo"}" src="${im.o || im.f}" style="width:${n2(taille)}px;height:${n2(taille)}px;${css}">`;
+/** Entrée d'un élément : il monte un peu et se pose. */
+const pose = (t, a, { dy = 34, dx = 0, z = .9, d = .38 } = {}) => {
+  const p = out((t - a) / d);
+  return `opacity:${n2(clamp((t - a) / (d * .4)))};transform:translate(${n2((1 - p) * dx)}px,${n2((1 - p) * dy)}px) scale(${n2(mix(z, 1, p))});`;
+};
+const cadreDe = (t) => S.scenes.find((s) => t >= s.debut && t < s.fin);
+const T_VOILE = .3;
+/** 0 = vidéo nette, 1 = vidéo floue et assombrie derrière l'explication. Deux scènes jointes ne font pas d'aller-retour. */
+function voile(t) {
   let k = 0;
   S.scenes.forEach((s, i) => {
-    if (!fenetre(s)) return;
-    const avant = S.scenes[i - 1], apres = S.scenes[i + 1];
-    const e = avant && fenetre(avant) && s.debut - avant.fin < .1 ? +(t >= s.debut) : inout((t - s.debut) / .55);
-    const l = apres && fenetre(apres) && apres.debut - s.fin < .1 ? +(t >= s.fin) : inout((t - s.fin + .1) / .55);
+    if (!s.cadre.match(/voile|carte/) || t < s.debut || t >= s.fin) return;
+    const av = S.scenes[i - 1], ap = S.scenes[i + 1];
+    const e = av && av.cadre === s.cadre && s.debut - av.fin < .1 ? 1 : inout((t - s.debut) / T_VOILE);
+    const l = ap && ap.cadre === s.cadre && ap.debut - s.fin < .1 ? 0 : inout((t - s.fin + T_VOILE) / T_VOILE);
     k = Math.max(k, e * (1 - l));
   });
-  return k;
+  return n2(k);
 }
-function titre(t) {
-  const T = S.titre, y = S.yTitre ?? 250;
-  const mots = T.split(" ");
-  const premiere = S.scenes.find((s) => s.type !== "visage");
-  const style = S.styleTitre || "mixte";
-  // Le titre est déjà là à la première image (couverture), puis il s'allège.
-  const petit = premiere ? inout((t - premiere.debut) / .5) : 0;
-  const ech = mix(1, .66, petit), haut = mix(y, 175, petit);
-  let h;
-  if (style === "cartouche") h = `<div class="cartouche" style="font-size:74px;font-weight:800;letter-spacing:-.03em"><span>${esc(T)}</span></div>`;
-  else {
-    // Mixte / papier : début léger, cœur énorme, dernier mot en accent.
-    const n = Math.max(1, Math.ceil(mots.length / 2));
-    const a = mots.slice(0, n).join(" "), b = mots.slice(n).join(" ");
-    const g = Math.min(158, 1500 / Math.max(6, a.length)), g2 = Math.min(142, 1600 / Math.max(7, b.length));
-    const trait = out((t - .15) / .7);
-    h = `<div style="font-size:${g}px;text-shadow:0 8px 40px rgba(0,0,0,.45)">${esc(a)}</div>` + (b ? style === "papier"
-      ? `<div style="transform:rotate(-3deg);margin-top:4px"><span class="papier" style="font-size:${g2 * .92}px">${esc(b)}</span></div>`
-      : `<div style="position:relative;display:inline-block;margin-top:-4px"><serif style="font-size:${g2 * 1.2}px;color:var(--rose);line-height:.95;text-shadow:0 8px 40px rgba(0,0,0,.45)">${esc(b)}</serif><svg viewBox="0 0 400 24" preserveAspectRatio="none" style="position:absolute;left:-2%;bottom:-20px;width:104%;height:24px;overflow:visible"><path d="M4 16 C 90 4, 210 22, 396 7" fill="none" stroke="var(--vif)" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - trait}"/></svg></div>` : "");
+/** La vidéo dans une carte, la tête qui dépasse ; ou la personne découpée posée sur du papier. Échelle et décalage. */
+function place(mode) {
+  const v = S.visage || { x: 340, y: 520, w: 400, h: 480 }, cheveux = Math.max(0, v.y - v.h * .33), mx = v.x + v.w / 2;
+  if (mode === 2) { const z = Math.max(930 / 1080, Math.min(1.1, 380 / v.h)); return { z, cx: Math.min(75, Math.max(1005 - 1080 * z, 540 - mx * z)), cy: Math.min(1110, Math.max(1920 - 1920 * z, 1010 - cheveux * z)) } }
+  const z = Math.min(1.05, Math.max(.8, 470 / v.h)); return { z, cx: 540 - mx * z, cy: Math.max(1920 - 1920 * z, 640 - cheveux * z) };
+}
+/** Changement de cadre sec à la phrase ; `lent` : la caméra avance pendant la phrase forte. */
+function camera(t) {
+  const v = S.visage || { x: 340, y: 520, w: 400, h: 480 };
+  const zm = (S.zooms || []).find((z) => t >= z.debut && t < z.fin), f = zm ? zm.force ?? 1.12 : 1;
+  return { z: zm && zm.lent ? +mix(1, f, inout((t - zm.debut) / (zm.fin - zm.debut))).toFixed(4) : +(f * (1 + (zm?.derive ?? 0) * (zm ? (t - zm.debut) / (zm.fin - zm.debut) : 0))).toFixed(5), cx: v.x + v.w / 2, cy: v.y + v.h / 2 };
+}
+const net = (x) => esc(x.replace(/[;:]+$/, ""));
+/** Un mot arrive sur place, en un dixième de seconde. Sa place est déjà réservée : rien ne bouge autour. */
+const mot = (m, t, css = "", cle = m.cle) => { const p = clamp((t - m.debut + .04) / .11); return `<span class="${cle ? "cle" : ""}" style="opacity:${n2(p)};${p < 1 ? `filter:blur(${n2((1 - p) * 5)}px);` : ""}${css}">${net(m.texte)}</span>` };
+function sousTitres(t, k, s) {
+  const i = S.blocs.findIndex((b) => t >= b.debut && t < b.fin), b = S.blocs[i];
+  if (!b) return "";
+  const texte = (l) => l.mots.map((m) => m.texte).join(" ");
+  if (s && ["saisie", ...(s.sans ? ["jeu"] : []), "empile", "arc", "accroche", "decoupe", "vitrine"].includes(s.type)) return "";
+  if (s && s.type === "affiche" && afficheBasse()) return "";
+  const compact = k > .02 || (s && (s.cadre === "torse" || ["commentaire", "defile"].includes(s.type) || (s.type === "jeu" && s.ySous)));
+  if (k > .02 && s.cadre === "carte") {
+    // Sur fond clair : la ligne entière, le mot dit passe dans une pastille.
+    const l = b.lignes.filter((l) => t >= l.mots[0].debut - .04).pop() || b.lignes[0], act = l.mots.reduce((a, m, i) => (t >= m.debut - .03 ? i : a), 0);
+    return `<div class="abs" style="left:0;width:1080px;text-align:center;top:894px;opacity:${n2(clamp(k * 2 - 1))};font-weight:600;letter-spacing:-.04em;line-height:1;white-space:nowrap;font-size:${Math.min(62, 800 / large(texte(l), "600 100px Sans") * 100)}px"><div class="bloc" data-nom="sous-titre" style="display:inline-block;padding:0 12px">${l.mots.map((m, i) => `<span class="${i === act ? "actif" : ""}" style="display:inline-block;margin:0 .15em">${net(m.texte)}</span>`).join("")}</div></div>`;
   }
-  return `<div class="abs titre" style="top:${haut}px;transform:scale(${ech});transform-origin:50% 0">${h}</div>`;
+  if (compact) {
+    // Pendant un dessin : une seule ligne, discrète, pour ne regarder qu'une chose.
+    const l = b.lignes.filter((l) => t >= l.mots[0].debut - .04).pop() || b.lignes[0];
+    const y = s && s.type === "jeu" ? s.ySous ?? Z.ySousTitres : s && s.type === "defile" ? Z.ySousTitres + 50 : s && s.type === "commentaire" ? Z.ySousTitres + 190 : k > .02 ? Z.voile.y + Z.voile.h + 90 : Z.torse.y - 58;
+    return `<div class="abs st" style="top:${n2(y - 32)}px;font-size:${Math.min(62, 860 / large(texte(l), "820 100px Sans") * 100)}px"><div class="bloc" data-nom="sous-titre" style="display:inline-block">${l.mots.map((m) => mot(m, t)).join(" ")}</div></div>`;
+  }
+  return "";
 }
-function sousTitres(t, k) {
-  const c = S.captions.find((c) => t >= c.debut && t < c.fin);
-  const s = S.scenes.find((s) => t >= s.debut && t < s.fin);
-  if (!c || (s && (s.type === "chiffre" || s.type === "commentaires"))) return "";
-  const y = mix(S.ySousTitres ?? 1230, 1150, k);
-  return `<div class="abs mots" style="top:${y}px;font-size:${mix(82, 70, k)}px;${k > .5 ? "right:60px;" : ""}">` + c.mots.map((m) => {
-    const p = out((t - m.debut + .04) / .2), cle = cles.has(norm(m.texte));
-    return `<span class="${cle ? "cle" : ""}" style="opacity:${p};filter:${p < .97 ? `blur(${(1 - p) * 9}px)` : "none"};transform:translateY(${(1 - p) * 20}px)">${esc(m.texte)}</span>`;
-  }).join(" ") + "</div>";
+const FONTE = { petit: "600 100px Sans", gras: "840 100px Sans", serif: "italic 900 100px Playfair", boite: "840 100px Sans", nombre: "900 100px Sans" };
+const SERRE = { petit: .055, gras: .055, serif: .045, boite: .055, nombre: .05 };
+/** Taille de chaque style par rapport aux petits mots : le plus petit et le plus grand permis, et la part de largeur visée. */
+const ECHELLE = { petit: [1, 1, 1], gras: [1.28, 1.28, 1], serif: [1.75, 3, .8], boite: [1.35, 2, .62], nombre: [2.1, 3.3, .7] };
+const nu = (x) => net(x.replace(/[.,…]+$/, ""));
+const larg = (x, st) => { const u = nu(x); return large(u, FONTE[st]) / 100 - SERRE[st] * u.length };
+const largeurDe = (g) => g.reduce((n, m, i) => n + larg(m.texte, m.style) + (i ? .27 : 0), 0) + (g[0].style === "boite" ? .26 : 0);
+/** Il monte de quelques pixels et devient net, en 7 images. */
+const monte = (t, a, dy = .34, d = .24) => { const p = out((t - a + .04) / d); return p >= 1 ? "" : `opacity:${n2(clamp((t - a + .04) / (d * .6)))};filter:blur(${n2((1 - p) * .09)}em);transform:translateY(${n2((1 - p) * dy)}em);` };
+const degrade = (t, a) => { const x = Math.round(clamp((t - a) / 1.1) * 22) * 5; return `background-image:linear-gradient(100deg,${accent} ${x - 45}%,color-mix(in srgb,${accent},#fff 62%) ${x}%,${accent} ${x + 45}%)` };
+/** Les lettres arrivent l'une après l'autre, de la gauche. */
+const lettres = (x, t, a, dx = 0, pas = .022) => [...x].map((c, i) => { const p = out((t - a + .04 - i * pas) / .26); return c === " " || c === "\u202f" ? "<span>&nbsp;</span>" : `<span style="${p >= 1 ? "" : `opacity:${n2(clamp(p * 1.3))};filter:blur(${n2((1 - p) * .12)}em);transform:translate(${n2((1 - p) * dx)}em,${n2((1 - p) * (dx ? 0 : .3))}em);`}">${esc(c)}</span>` }).join("");
+/** Un mot fort (ou plusieurs du même accent), et les mots simples un par un. */
+function motsDe(g, t, f) {
+  const out_ = [];
+  for (let i = 0; i < g.length; i++) {
+    const m = g[i], esp = out_.length ? `margin-left:${n2(.24 * f.b)}px;` : "";
+    if (m.accent === undefined) { out_.push(`<span class="${m.style}" style="${esp}font-size:${n2(f.b * ECHELLE[m.style][0])}px;${monte(t, m.debut)}">${nu(m.texte)}</span>`); continue }
+    const q = [m]; while (g[i + 1] && g[i + 1].accent === m.accent) q.push(g[++i]);
+    const c = `${m.style}${m.blanc ? " blanc" : ""}`, taille = `font-size:${n2(f.fort)}px;`;
+    if (m.style === "boite") {
+      // Le cartouche s'ouvre de gauche à droite, mot après mot.
+      const total = largeurDe(q); let x = .13;
+      const k = q.reduce((v, w, j) => { const l = larg(w.texte, "boite") + (j ? .27 : .13), p = out((t - w.debut + .04) / .22); x += l; return v + (l + (j === q.length - 1 ? .13 : 0)) * p }, 0) / total;
+      out_.push(`<span class="${c}" style="${esp}${taille}clip-path:inset(0 ${n2((1 - clamp(k)) * 100)}% 0 0)">${q.map((w) => nu(w.texte)).join(" ")}</span>`);
+    } else if (m.style === "nombre") out_.push(`<span style="${esp}${taille}filter:drop-shadow(0 0 ${n2(f.fort * .1)}px color-mix(in srgb,${accent},transparent 35%)) drop-shadow(0 3px 5px rgba(0,0,0,.35))">${q.map((w, j) => `<span class="${c}" style="${j ? "margin-left:.2em;" : ""}">${[...nu(w.texte)].map((x, n) => { const p = out((t - w.debut + .04 - n * .045) / .28); return `<span class="degrade" style="${degrade(t, w.debut)};padding:.08em .02em;margin:-.08em -.02em;${p < 1 ? `opacity:${n2(clamp(p * 1.3))};filter:blur(${n2((1 - p) * .16)}em);transform:translateX(${n2((1 - p) * .5)}em)` : ""}">${esc(x)}</span>` }).join("")}</span>`).join("")}</span>`);
+    else out_.push(`<span class="${c}" style="${esp}${taille}">${q.map((w, j) => `<span style="${j ? "margin-left:.2em" : ""}">${lettres(nu(w.texte), t, w.debut)}</span>`).join("")}</span>`);
+  }
+  return out_.join("");
 }
+/** Mesure une pile une fois pour toutes : la place de chaque mot est réservée, rien ne bouge autour de ce qui arrive. */
+function mesurer(p) {
+  if (p.mesure) return p.mesure;
+  const w = p.place.w, B = S.format.nom === "reel" ? 66 : 54;
+  const L = p.lignes.map((l) => {
+    const forts = l.mots.filter((m) => m.accent !== undefined), simples = l.mots.filter((m) => m.accent === undefined);
+    const wS = simples.reduce((n, m, i) => n + larg(m.texte, m.style) * ECHELLE[m.style][0] + (i ? .24 : 0), 0) + (simples.length && forts.length ? .24 : 0) + (l.duo ? Math.max(...l.duo.map((d) => d.reduce((n, m, i) => n + larg(m.texte, "petit") + (i ? .24 : 0), 0))) + .22 : 0);
+    let b = B, fort = 0, wF = 0, h;
+    if (forts.length) {
+      const [mi, ma, part] = ECHELLE[forts[0].style]; wF = largeurDe(forts);
+      fort = Math.min(ma * B, Math.max(mi * B, (w * part - wS * B) / wF));
+      h = fort * { serif: .9, boite: 1.14, nombre: .92, gras: 1 }[forts[0].style];
+    } else h = B * (l.mots.some((m) => m.style === "gras") ? 1.2 : 1.02);
+    const W0 = wS * b + wF * fort, e = Math.min(1, w / W0);
+    return { l, b: b * e, fort: fort * e, w: W0 * e, h: h * e };
+  });
+  const iF = L.findIndex((x) => x.fort), wB = Math.max(...L.map((x) => x.w)), h = L.reduce((n, x) => n + x.h, 0);
+  L.forEach((x, j) => { x.dx = (wB - x.w) * (iF < 0 ? (j % 2 ? .62 : .3) : j < iF ? .2 : j > iF ? .8 : .5) });
+  return (p.mesure = { L, w: wB, h });
+}
+function dessinerPile(p, t, y, css = "", nom = "sous-titre") {
+  const { L, w } = mesurer(p);
+  return `<div class="abs pile" style="left:${n2(p.place.x - w / 2)}px;top:${n2(y)}px;width:${n2(w)}px;${css}"><section class="bloc" data-nom="${nom}">${L.map((x) => `<div style="height:${n2(x.h)}px;line-height:${n2(x.h)}px;margin-left:${n2(x.dx)}px">${x.l.duo ? `<span style="margin-right:${n2(.22 * x.b)}px;align-self:center;line-height:.98">${x.l.duo.map((d) => `<div style="justify-content:flex-end">${motsDe(d, t, x)}</div>`).join("")}</span>` : ""}${motsDe(x.l.mots, t, x)}</div>`).join("")}</section></div>`;
+}
+const haut = (p) => { const m = mesurer(p), y = p.place.cote === "torse" ? p.place.y : p.place.y - m.h / 2; return Math.max(S.marges.haut, Math.min(S.marges.bas - m.h, y)) };
+/** Sur le côté, la phrase d'avant remonte floue pendant que la suite s'écrit ; sur la poitrine, elle laisse la place d'un coup. */
+function piles(t, k, s) {
+  if (S.sobre) return sobre(t, k, s);
+  if (k > .02 || (s && (["saisie", "nom", ...(s.sans || s.ySous ? ["jeu"] : []), ...(s.sans ? ["fond", "geant"] : []), "empile", "arc", "accroche", "decoupe", "vitrine", "commentaire", "defile"].includes(s.type) || s.cadre === "torse" || (s.type === "affiche" && afficheBasse())))) return "";
+  const i = S.piles.findIndex((p) => t >= p.debut - .04 && t < p.fin - (S.piles[S.piles.indexOf(p) + 1]?.debut === p.fin ? .04 : 0)), p = S.piles[i];
+  if (!p) return "";
+  const y = haut(p), ap = S.piles[i + 1], seule = !ap || ap.debut - p.fin > .05, o = seule ? inn((t - p.fin + .16) / .16) : 0;
+  let r = dessinerPile(p, t, y, o ? `opacity:${n2(1 - o)};filter:blur(${n2(o * 9)}px)` : ""), q = y, d = p;
+  for (let j = i - 1, n = 0; n < 2 && j >= 0 && d.suite && S.piles[j].place.cote === p.place.cote && Math.abs(S.piles[j].place.x - p.place.x) < 30 && p.place.cote !== "torse"; j--, n++) {
+    const a = S.piles[j], m = mesurer(a), g = out((t - p.debut + .04) / .42), de = n ? q - m.h - 34 : haut(a), vers = q - m.h - 34;
+    r += dessinerPile(a, 1e6, n ? mix(vers + mesurer(p).h + 34, vers, g) : mix(de, vers, g), `opacity:${n2(n ? .5 * (1 - g) : mix(1, .5, g))};filter:blur(${n2(n ? 7 : g * 6)}px)`, "phrase passée");
+    q = vers; d = a;
+  }
+  return r;
+}
+/** Version sobre : rien d'écrit, sauf le mot qui compte, énorme et serré, avec sa petite ligne en capitales. */
+function sobre(t, k, s) {
+  if (k > .02 || (s && (s.sans || ["saisie", "accroche", "decoupe", "commentaire"].includes(s.type)))) return "";
+  const i = S.piles.findIndex((p) => t >= p.debut - .04 && t < p.fin), p = S.piles[i], M = p ? p.lignes.flatMap((l) => [...(l.duo || []).flat(), ...l.mots]) : [], n = M.findIndex((m) => m.accent >= 0);
+  if (n < 0) return "";
+  const q = M.filter((m) => m.accent === M[n].accent), av = M.slice(Math.max(0, n - 4), n), ap = M.slice(n + q.length, n + q.length + 4), X = .64;
+  const texte = q.map((m) => net(m.texte)).join(" ").replace(/[.,!?…]+$/, "").toUpperCase(), wT = large(texte, "italic 800 100px Playfair") / 100 - .02 * texte.length;
+  const f = Math.min(S.format.nom === "reel" ? 300 : 230, p.place.w / (wT * X)), b = S.format.nom === "reel" ? 44 : 34, y = haut(p), o = inn((t - p.fin + .16) / .16);
+  const fin_ = (g) => `<p style="font-size:${b}px;font-weight:420;letter-spacing:.005em;word-spacing:.12em;line-height:1.3;height:1.3em">${g.map((m) => `<span style="margin:0 .14em;${monte(t, m.debut, .2)}">${nu(m.texte).toUpperCase()}</span>`).join("")}</p>`;
+  const e = out((t - q[0].debut + .04) / .3);
+  return `<div class="abs pile" style="left:${n2(p.place.x - p.place.w / 2)}px;width:${n2(p.place.w)}px;top:${n2(y)}px;text-align:center;opacity:${n2(1 - o)}"><section class="bloc" data-nom="sous-titre" style="display:inline-block">${fin_(av)}<span style="display:block;margin:auto;width:${n2(wT * f * X)}px;height:${n2(f * .92)}px"><span style="font:italic 800 ${n2(f)}px/${n2(f * .92)}px Playfair;letter-spacing:-.02em;color:var(--accent);transform-origin:0 50%;transform:scaleX(${X}) scale(${n2(mix(1.14, 1, e))});opacity:${n2(clamp(e * 1.3))};${e < 1 ? `filter:blur(${n2((1 - e) * 14)}px);` : ""}text-shadow:0 0 ${n2(f * .12)}px color-mix(in srgb,var(--accent),transparent 45%),0 4px 14px rgba(0,0,0,.4)">${texte}</span></span>${fin_(ap)}</section></div>`;
+}
+/** Temps fort : le mot seul, énorme. */
+function fort(t) {
+  const f = S.forts.find((f) => t >= f.debut && t < f.fin);
+  if (!f) return "";
+  const L = f.lignes.map((l) => ({ ...l, taille: Math.min(l.grand ? 230 : 92, 850 / large(l.mots.map((m) => m.texte).join(" "), `${l.grand ? 820 : 620} 100px Sans`) * 104) }));
+  const haut = Z.ySousTitres - 60, e = Math.min(1, (S.marges.bas - haut) / L.reduce((n, l) => n + l.taille * .95, 0));
+  return `<div class="abs st" style="top:${n2(haut)}px"><div class="bloc" data-nom="temps fort" style="display:inline-block">${L.map((l) => `<div style="font-size:${n2(l.taille * e)}px;line-height:.95">${l.mots.map((m) => mot(m, t, "", l.grand)).join(" ")}</div>`).join("")}</div></div>`;
+}
+function titre(t, k, s) {
+  if (!S.titre || (S.sommaire && t >= (S.sommaire.debut ?? 0) && t < (S.sommaire.fin ?? 1e9)) || t >= (S.titreJusqua ?? 1e9) || k > .02 || (s && ["geant", "plein", "decoupe", "accroche", "affiche", "fond", "nom"].includes(s.type)) || (s && s.cadre === "haut")) return "";
+  const o = 1 - clamp((t - (S.titreJusqua ?? 1e9) + .2) / .2);
+  const mots = S.titre.split(" ");
+  // Deux lignes équilibrées quand il est long.
+  let coupe = mots.length;
+  if (S.titre.length > 19) coupe = mots.reduce((b, _, i) => { const d = (j) => Math.abs(mots.slice(0, j).join(" ").length - S.titre.length / 2); return i && d(i) < d(b) ? i : b }, 1);
+  const h = mots.slice(0, coupe).map(esc).join(" ") + (coupe < mots.length ? "<br>" + mots.slice(coupe).map(esc).join(" ") : "");
+  return `<div class="abs titre" style="top:${n2(S.yTitre - (1 - o) * 14)}px;font-size:62px;opacity:${n2(o)}"><b class="bloc" data-nom="titre">${h}</b></div>`;
+}
+const coche = (p, c = "#fff", w = 9) => `<path d="M-19 1 L-6 14 L20 -14" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${n2(1 - p)}"/>`;
+const croix = (p, c = "#fff", w = 9) => `<path d="M-15 -15 L15 15" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${n2(1 - clamp(p * 2))}"/>${p > .5 ? `<path d="M15 -15 L-15 15" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${n2(1 - clamp(p * 2 - 1))}"/>` : ""}`;
+const nombre = (x, dec = 0) => x.toFixed(dec).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
+/** Compteur à rouleaux, comme un vrai compteur : flou de vitesse, puis il se pose net sur la valeur. */
+function rouleau(v, vers, dec, vitesse) {
+  const fin = Math.round(vers * 10 ** dec), x = v * 10 ** dec, C = String(fin).padStart(dec + 1, "0").length;
+  let h = "";
+  for (let i = C - 1; i >= 0; i--) {
+    const p = 10 ** i, q = x / p, f = q % 1, pos = Math.floor(q) + (i ? clamp((f - 1 + 1 / p) * p) : f), d = Math.floor(pos), r = pos - d;
+    const flou = Math.abs(vitesse) * 10 ** dec / p, cl = flou > .55 ? "v3" : flou > .25 ? "v2" : flou > .06 ? "v1" : "";
+    const vide = i > dec && x < p - .5;
+    h += `<span class="roue" style="width:${vide ? 0 : ".57em"}"><span style="${cl ? `filter:url(#${cl});` : ""}display:block;height:1em"><i style="top:${n2(-r)}em">${d % 10}</i><i style="top:${n2(1 - r)}em">${(d + 1) % 10}</i></span></span>`;
+    if (i === dec && dec) h += ",";
+    else if (i % 3 === dec % 3 && i > dec && !vide) h += '<span style="display:inline-block;width:.16em"></span>';
+  }
+  return h;
+}
+/** Course du compteur : il part vite et freine jusqu'à l'instant où le nombre est dit. */
+const course = (s, t) => { const d = s.debut + .1, a = s.a ?? s.debut + 1.2, v = (t) => mix(s.de ?? 0, s.vers, out((t - d) / Math.max(.4, a - d))); return [v(t), v(t) - v(t - 1 / 30)] };
+const tag = (texte, taille, css = "") => `<span class="tag" style="font-size:${n2(taille)}px;${css}">${esc(texte)}</span>`;
+/** « *mot* » passe dans la couleur du reel. */
+const teinte = (x) => esc(x).replace(/\*(.+?)\*/g, '<span style="color:var(--vif)">$1</span>');
+const hTitre = (s) => !s.titre ? 0 : s.cadre === "carte" ? 128 : 62;
+const tete = (s) => !s.titre ? "" : s.cadre === "carte" ? `<h1 style="height:128px;font-weight:640;letter-spacing:-.055em;font-size:${n2(Math.min(94, 860 / large(s.titre.replace(/\*/g, ""), "640 100px Sans") * 104))}px">${teinte(s.titre)}</h1>` : `<h1>${teinte(s.titre)}</h1>`;
+let HD = 600; // hauteur du dessin
+const reste = (s) => HD - hTitre(s);
+// Chaque dessin occupe 900 × 600. Une seule chose en couleur vive : celle qui compte.
 const D = {
-  visage: () => "",
-  // Un nombre ou un mot géant, composé de travers comme une affiche.
-  chiffre(s, t) {
-    const lignes = [];
-    if (s.avant) lignes.push(`<div style="${pose(t, s.debut, s.fin, { dx: -50, dy: 0 })}font-size:74px;font-weight:500;letter-spacing:-.02em">${esc(s.avant)}</div>`);
-    const n = Math.max(2, String(s.gros).length);
-    lignes.push(`<div style="${pose(t, s.debut + .12, s.fin, { dy: 90, z: .8, d: .6 })}font-size:${Math.min(500, 1240 / n)}px;font-weight:900;letter-spacing:-.065em;line-height:.86;transform-origin:0 100%">${esc(s.gros)}</div>`);
-    if (s.apres) lignes.push(`<div style="${pose(t, s.debut + .32, s.fin, { dx: 60, dy: 0 })}font-family:Serif;font-style:italic;font-size:138px;line-height:.9;color:var(--rose);margin:-8px 0 0 90px">${esc(s.apres)}</div>`);
-    const v = clamp((t - s.debut) / .3) * (1 - inout((t - s.fin + .24) / .24));
-    return `<div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(15,8,10,.1) 25%,rgba(15,8,10,.82) 78%);opacity:${v}"></div><div class="abs" style="left:80px;right:160px;bottom:430px;transform:rotate(-4deg) scale(${1 + (t - s.debut) * .008});transform-origin:0 100%;text-shadow:0 16px 50px rgba(0,0,0,.5)">${lignes.join("")}</div>`;
+  // Ce qui est nommé, en image. Signes possibles entre deux : « + », « = », « ou ».
+  objets(s, t) {
+    const E = s.elements, n = E.length, H = reste(s), w = Math.min(n === 1 ? 430 : 400, (880 - (n - 1) * 34) / n);
+    const deux = n === 4, l = deux ? 250 : w;
+    return tete(s) + `<div style="height:${H}px;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:${deux ? "14px 110px" : "34px"}">` + E.map((e, i) =>
+      `${e.signe && i ? `<div style="${pose(t, e.a, { dy: 0 })}font-size:76px;color:var(--vif);width:${e.signe.length > 1 ? 70 : 44}px;margin:0 -12px;text-align:center">${esc(e.signe)}</div>` : ""}<div class="col" style="${pose(t, e.a, { dy: 60, z: .82 })}">${pic(e.image, deux ? 200 : l - (e.signe || E.some((x) => x.signe) ? 40 : 0))}${e.texte ? `<div style="font-size:${n > 2 ? 40 : 52}px;margin-top:8px;text-align:center">${esc(e.texte)}</div>` : ""}</div>`).join("") + "</div>";
   },
-  // Photos autour du visage : elles arrivent quand on les nomme.
-  cartes(s, t) {
-    const P = [[52, 640, -7], [700, 700, 6], [44, 1010, 5], [690, 1070, -5]];
-    return s.elements.slice(0, 4).map((e, i) => {
-      const [x, y, r] = P[i], fl = Math.sin((t - e.a) * 1.1 + i) * 5;
-      return `<div class="abs" style="left:${x}px;top:${y + fl}px"><div style="${pose(t, e.a, s.fin, { rot: r, dx: x < 500 ? -120 : 120, dy: 40, z: .8, d: .6 })}"><div class="photo" style="width:${s.elements.length > 2 ? 230 : 290}px;height:${s.elements.length > 2 ? 290 : 400}px"><img src="${esc(e.image)}"></div>${e.texte ? `<div style="text-align:center;margin-top:8px;font-family:Main;font-size:46px;line-height:1;text-shadow:0 2px 10px rgba(0,0,0,.8)">${esc(e.texte)}</div>` : ""}</div></div>`;
-    }).join("");
-  },
-  // Fond sombre, idée écrite pas à pas, l'étape en cours éclairée.
-  schema(s, t) {
-    const E = s.elements, h = Math.min(170, 640 / E.length);
-    const actif = E.reduce((a, e, i) => (t >= e.a ? i : a), -1);
-    return `<div class="abs carte" style="left:70px;right:70px;top:450px;padding:38px 42px 30px;${pose(t, s.debut + .18, s.fin, { dy: 80 })}">
-      <div style="font-size:42px;font-weight:650;color:rgba(255,255,255,.72);letter-spacing:-.02em;margin-bottom:18px">${riche(s.titre || "")}</div>` + E.map((e, i) => {
-      const p = out((t - e.a) / .45), vif = i === actif;
-      return `<div style="display:flex;align-items:center;gap:26px;height:${h}px;border-top:2px solid rgba(253,196,196,.12);opacity:${mix(.16, vif ? 1 : .55, p)}">
-        <div class="puce" style="background:${p > .1 ? "var(--rose)" : "rgba(253,196,196,.3)"};transform:scale(${mix(.8, 1, p)})">${i + 1}</div>
-        <div style="flex:1;font-size:56px;font-weight:750;letter-spacing:-.03em;line-height:1.05;clip-path:inset(-20% ${(1 - p) * 100}% -20% 0)">${riche(e.texte)}</div>
-        ${e.image ? `<img src="${esc(e.image)}" style="height:${h - 26}px;width:${h - 26}px;object-fit:cover;object-position:top;border-radius:18px;opacity:${p};transform:scale(${mix(.8, 1, p)})">` : ""}</div>`;
+  // Barres côte à côte : la différence se voit avant de se lire.
+  compare(s, t) {
+    const E = s.elements, H = reste(s), max = Math.max(...E.map((e) => e.valeur)), haut = H - 160;
+    const cle = s.fort ?? E.length - 1;
+    return tete(s) + `<div style="height:${H}px;display:flex;align-items:flex-end;justify-content:center;gap:70px">` + E.map((e, i) => {
+      const p = inout((t - e.a) / .7), h = Math.max(14, haut * e.valeur / max * p);
+      return `<div class="col" style="width:230px;opacity:${n2(clamp((t - e.a + .1) / .15))}">${e.affiche !== false ? `<div style="font-size:66px;font-weight:850;margin-bottom:10px;white-space:nowrap">${nombre(e.valeur * p, e.dec ?? 0)}${esc(e.unite ?? s.unite ?? "")}</div>` : ""}
+        <div style="width:210px;height:${n2(h)}px;border-radius:24px 24px 8px 8px;background:${i === cle ? "var(--vif)" : "var(--rose)"}"></div>
+        <div style="font-size:42px;height:84px;padding-top:14px;text-align:center;white-space:nowrap">${esc(e.texte)}</div></div>`;
     }).join("") + "</div>";
   },
-  // Tier list : chaque élément glisse dans sa ligne au moment du verdict.
-  classement(s, t) {
-    const R = s.rangs || ["S", "A", "B", "C"], C = ["#D64F7F", "#E58A8F", "#FDC4C4", "#8d7278", "#5b4a4f"], h = 640 / R.length;
-    return `<div class="abs carte" style="left:70px;right:70px;top:450px;overflow:hidden;${pose(t, s.debut + .18, s.fin, { dy: 80 })}">` + R.map((r, i) => `<div style="display:flex;height:${h}px;border-top:${i ? 2 : 0}px solid rgba(253,196,196,.14)">
-      <div style="width:130px;background:${C[i]};color:#22090f;display:grid;place-items:center;font-size:64px;font-weight:900">${esc(r)}</div>
-      <div style="flex:1;display:flex;align-items:center;gap:16px;padding:0 20px">${s.elements.filter((e) => e.rang === r).map((e) => `<div style="${pose(t, e.a, 1e9, { dx: 0, dy: -120, rot: 0, z: 1.25, d: .5 })}background:#fff;color:#1b0d11;border-radius:20px;padding:14px 24px 17px;font-size:42px;font-weight:750;letter-spacing:-.03em;line-height:1">${esc(e.texte)}</div>`).join("")}</div></div>`).join("") + "</div>";
+  // Un nombre qui tourne jusqu'à la valeur au moment où elle est dite.
+  compteur(s, t) {
+    const arr = s.a ?? s.debut + 1, p = inout((t - s.debut - .1) / Math.max(.4, arr - s.debut - .1));
+    const [v, vit] = course(s, t), fin = nombre(s.vers, s.dec ?? 0) + (s.unite ?? "");
+    const taille = Math.min(s.image ? 270 : 360, 860 / large(fin, "850 100px Sans") * 100);
+    return tete(s) + `<div class="col" style="height:${reste(s)}px;justify-content:center">${s.image ? pic(s.image, 210) : ""}<div style="font-size:${n2(taille)}px;font-weight:850;letter-spacing:-.06em;line-height:.95;color:${p >= 1 ? "var(--vif)" : "var(--encre)"};white-space:nowrap">${rouleau(v, s.vers, s.dec ?? 0, vit)}${esc(s.unite ?? "")}</div>${s.texte ? `<div style="${pose(t, arr, { dy: 20 })}font-size:58px;margin-top:14px">${esc(s.texte)}</div>` : ""}</div>`;
   },
-  // Vrais commentaires seulement, sous le visage ; ils prennent la place des sous-titres.
-  commentaires(s, t) {
-    const R = [-3, 2.5, -1.5, 3], X = [0, 120, 30, 100];
-    return `<div class="abs" style="left:50px;right:160px;top:1010px;display:flex;flex-direction:column;gap:20px">${s.elements.slice(0, 4).map((e, i) => `<div style="margin-left:${X[i]}px;width:720px"><div class="com" style="${pose(t, e.a, s.fin, { rot: R[i], dy: 90, dx: i % 2 ? 90 : -90, z: 1.12 })}"><b>${esc(e.auteur || "commentaire")}</b>${esc(e.texte)}</div></div>`).join("")}</div>`;
+  // Une courbe qui se dessine. « tendance » : les points bougent, la ligne montre où ça va.
+  courbe(s, t) {
+    const H = reste(s), P = s.points, lo = Math.min(...P), hi = Math.max(...P), g = 60, d = 830, h = 120, b = H - 100;
+    const X = (i) => mix(g, d, i / (P.length - 1)), Y = (v) => mix(b, h, (v - lo) / (hi - lo || 1));
+    const fin = s.jusqua ?? Math.min(s.fin - .8, s.debut + 2.2), k = inout((t - s.debut - .25) / (fin - s.debut - .25));
+    const lisse = (Q) => Q.reduce((c, [x, y], i) => { if (!i) return `M${x} ${y}`; const [a, z] = Q[i - 1], m = (a + x) / 2; return `${c} C${m} ${z} ${m} ${y} ${x} ${y}` }, "");
+    const moy = P.map((_, i) => { const q = P.slice(Math.max(0, i - 2), i + 3); return q.reduce((x, y) => x + y, 0) / q.length });
+    const trace = lisse((s.tendance ? moy : P).map((v, i) => [n2(X(i)), n2(Y(v))])), id = "c" + Math.round(s.debut * 100);
+    return tete(s) + `<svg width="900" height="${H}" style="overflow:visible"><defs><clipPath id="${id}"><rect x="0" y="-40" width="${n2(mix(g - 12, d + 24, k))}" height="${H + 80}"/></clipPath></defs>
+      <path d="M${g} ${b + 26} H${d}" stroke="var(--pale)" stroke-width="5" stroke-linecap="round"/>
+      <g clip-path="url(#${id})">${s.tendance ? P.map((v, i) => `<circle cx="${n2(X(i))}" cy="${n2(Y(v))}" r="13" fill="var(--rose)"/>`).join("") : ""}<path d="${trace}" fill="none" stroke="var(--vif)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></g>
+      ${[s.gauche, s.droite].map((x, i) => x ? `<text x="${i ? d : g}" y="${b + 82}" text-anchor="${i ? "end" : "start"}" font-size="40" fill="var(--encre)">${esc(x)}</text>` : "").join("")}
+      ${(s.elements || []).map((e) => { const x = X(e.x), y = Y((s.tendance && !e.point ? moy : P)[e.x]), p = out((t - e.a) / .35), f = Math.min(48, 700 / large(e.texte, "760 100px Sans") * 100), lt = large(e.texte, `760 ${f}px Sans`) / 2; return p ? `<g opacity="${n2(p)}"><circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(24 * p)}" fill="#fff" stroke="var(--nuit)" stroke-width="9"/><text x="${n2(Math.min(880 - lt, Math.max(20 + lt, x)))}" y="${n2(Math.min(y, ...(s.tendance ? P : []).map(Y).filter((_, i) => Math.abs(X(i) - x) < lt + 20)) - 50)}" text-anchor="middle" font-size="${n2(f)}" fill="var(--encre)" stroke="var(--contour)" stroke-width="14" paint-order="stroke">${esc(e.texte)}</text></g>` : "" }).join("")}</svg>`;
+  },
+  // La semaine se coche au fil de la phrase.
+  semaine(s, t) {
+    const H = reste(s), J = ["L", "M", "M", "J", "V", "S", "D"];
+    return tete(s) + `<svg width="900" height="${H}">` + J.map((j, i) => {
+      const e = s.elements.find((e) => e.jour === i), p = e ? out((t - e.a) / .35) : 0, x = 66 + i * 128, y = H / 2 + 14, non = e && e.etat === "non";
+      return `<g transform="translate(${x} ${n2(y)})"><text y="-88" text-anchor="middle" font-size="46" fill="var(--encre)" opacity="${e ? 1 : .45}">${j}</text><rect x="-56" y="-56" width="112" height="112" rx="32" fill="var(--pale)"/>${p ? `<g transform="scale(${n2(mix(.7, 1, p))})"><rect x="-56" y="-56" width="112" height="112" rx="32" fill="${non ? "var(--nuit)" : "var(--vif)"}" opacity="${n2(p)}"/><g transform="scale(1.35)">${non ? croix(out((t - e.a - .1) / .35)) : coche(out((t - e.a - .1) / .35))}</g></g>` : ""}</g>`;
+    }).join("") + "</svg>";
+  },
+  // « 8 sur 10 » : dix pastilles, huit s'allument.
+  proportion(s, t) {
+    const H = reste(s), T = s.total, parL = T > 12 ? 10 : T > 5 ? Math.ceil(T / 2) : T, L = Math.ceil(T / parL), pas = Math.min(860 / parL, (H - 130) / L), a = s.a ?? s.debut + .5;
+    const k = clamp((t - a) / .7) * s.n, oy = (H - 100 - L * pas) / 2;
+    return tete(s) + `<svg width="900" height="${H}">` + Array.from({ length: T }, (_, i) => {
+      const x = 450 + ((i % parL) - (parL - 1) / 2) * pas, y = oy + (Math.floor(i / parL) + .5) * pas, p = i < s.n ? out((k - i)) : 0, r = pas * .4;
+      return `<g transform="translate(${n2(x)} ${n2(y)})"><g fill="var(--pale)"><circle cy="${n2(-r * .45)}" r="${n2(r * .46)}"/><path d="M${n2(-r * .8)} ${n2(r)} a${n2(r * .8)} ${n2(r * .82)} 0 0 1 ${n2(r * 1.6)} 0 z"/></g><g fill="var(--vif)" opacity="${n2(p)}"><circle cy="${n2(-r * .45)}" r="${n2(r * .46)}"/><path d="M${n2(-r * .8)} ${n2(r)} a${n2(r * .8)} ${n2(r * .82)} 0 0 1 ${n2(r * 1.6)} 0 z"/></g></g>`;
+    }).join("") + `<text x="450" y="${H - 22}" text-anchor="middle" font-size="68" fill="var(--encre)" opacity="${n2(out((t - a - .3) / .3))}">${esc(s.texte ?? `${s.n} sur ${T}`)}</text></svg>`;
+  },
+  // Les étapes, avec leur image. L'étape dite est nette, les autres s'effacent.
+  liste(s, t) {
+    const E = s.elements, H = reste(s), h = Math.min(230, H / E.length), actif = E.reduce((a, e, i) => (t >= e.a ? i : a), -1);
+    return tete(s) + `<div style="height:${H}px;display:flex;flex-direction:column;justify-content:center;padding:0 20px">` + E.map((e, i) => {
+      const vu = t >= e.a, passe = vu && i < actif ? out((t - E[actif].a) / .3) : 0;
+      return `<div style="height:${n2(h)}px;display:flex;align-items:center;gap:32px;${vu ? pose(t, e.a, { dx: -50, dy: 0, z: 1 }) : "opacity:0;"}"><div style="opacity:${n2(1 - passe * .5)};display:flex;align-items:center;gap:32px">${e.image ? pic(e.image, h - 22) : `<div style="width:${n2(h * .56)}px;height:${n2(h * .56)}px;border-radius:50%;background:var(--vif);color:#fff;display:grid;place-items:center;font-size:${n2(h * .34)}px">${i + 1}</div>`}<div style="font-size:${Math.min(88, h * .46, 620 / large(e.texte, "760 100px Sans") * 100)}px;white-space:nowrap">${esc(e.texte)}</div></div></div>`;
+    }).join("") + "</div>";
+  },
+  // L'idée reçue se fait barrer, la vraie prend sa place.
+  barre(s, t) {
+    const H = reste(s), a = s.a ?? s.debut + 1, p = inout((t - a) / .32), v = s.vrai ? out((t - (s.aVrai ?? a + .5)) / .4) : 0;
+    const f = Math.min(150, 820 / large(s.faux, "760 100px Sans") * 100), g = s.vrai ? Math.min(150, 820 / large(s.vrai, "760 100px Sans") * 100) : 0;
+    return tete(s) + `<div class="col" style="height:${H}px;justify-content:center;gap:34px">${s.image ? pic(s.image, 200) : ""}<div style="${pose(t, s.debut + .15, {})}"><div style="position:relative;font-size:${n2(f)}px;white-space:nowrap;"><span style="opacity:${n2(1 - .5 * p)}">${esc(s.faux)}</span><svg style="position:absolute;left:-3%;top:0;width:106%;height:100%;overflow:visible;clip-path:inset(-40% ${n2((1 - p) * 104 - 4)}% -40% -4%)" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 60 C 30 50, 68 66, 100 52" fill="none" stroke="var(--vif)" stroke-width="13" vector-effect="non-scaling-stroke" stroke-linecap="round" opacity="${p ? 1 : 0}"/></svg></div></div>${s.vrai ? `<div style="font-size:${n2(g)}px;white-space:nowrap;opacity:${n2(v)};transform:translateY(${n2((1 - v) * 30)}px)">${esc(s.vrai)}</div>` : ""}</div>`;
+  },
+  // Une question, deux chemins : chaque branche se trace quand elle est dite.
+  choix(s, t) {
+    const H = reste(s), q = out((t - s.debut - .1) / .35), fq = Math.min(56, 760 / large(s.question, "760 100px Sans") * 100);
+    return tete(s) + `<div style="position:relative;height:${H}px"><svg class="abs" width="900" height="${H}" style="left:0;top:0">${s.elements.map((e, i) => `<path d="M450 112 C450 200 ${i ? 680 : 220} 150 ${i ? 680 : 220} 232" fill="none" stroke="var(--rose)" stroke-width="10" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${n2(1 - inout((t - e.a + .15) / .35))}" opacity="${t > e.a - .15 ? 1 : 0}"/>`).join("")}</svg>
+      <div class="abs" style="left:0;width:900px;top:10px;text-align:center;opacity:${n2(q)}"><span style="display:inline-block;background:var(--nuit);color:#fff;border-radius:30px;padding:20px 36px 26px;font-size:${n2(fq)}px">${esc(s.question)}</span></div>
+      ${s.elements.map((e, i) => `<div class="abs col" style="left:${i ? 470 : 10}px;width:420px;top:240px;${pose(t, e.a + .1, {})}"><span style="background:var(--${i === (s.fort ?? 1) ? "vif" : "pale"});color:${i === (s.fort ?? 1) ? "#fff" : "var(--encre)"};border-radius:26px;padding:12px 26px 17px;font-size:46px;white-space:nowrap">${esc(e.texte)}</span>${e.image ? pic(e.image, Math.min(190, H - 420)) : ""}<div style="font-size:${n2(Math.min(50, 400 / large(e.vers ?? "", "760 100px Sans") * 100))}px;margin-top:18px;text-align:center;white-space:nowrap">${esc(e.vers)}</div></div>`).join("")}</div>`;
+  },
+  // Conversation. Jamais un faux témoignage : ce qu'elle se dit, ou un vrai commentaire.
+  messages(s, t) {
+    return tete(s) + `<div style="height:${reste(s)}px;display:flex;flex-direction:column;justify-content:center;gap:24px;padding:0 10px">` + s.elements.map((e) =>
+      `<div style="align-self:${e.moi ? "flex-end" : "flex-start"};max-width:760px;transform-origin:${e.moi ? "100% 100%" : "0 100%"};${pose(t, e.a, { z: .8, dy: 40 })}">${e.auteur ? `<div style="font-size:32px;font-weight:600;opacity:.55;margin:0 0 8px 26px">${esc(e.auteur)}</div>` : ""}<div style="background:${e.moi ? "var(--vif)" : "#fff"};color:${e.moi ? "#fff" : "var(--nuit)"};text-shadow:none;border-radius:44px;border-bottom-${e.moi ? "right" : "left"}-radius:12px;padding:24px 38px 30px;font-size:54px;font-weight:620;line-height:1.1">${esc(e.texte)}</div></div>`).join("") + "</div>";
+  },
+  // Un vrai écran de l'appli : le téléphone défile jusqu'à l'endroit dit.
+  telephone(s, t) {
+    const w = 430, ih = w * s.image.ratio, H = s.cadre === "carte" ? 590 : 640, max = Math.max(0, ih - H);
+    let y = 0; const vis = (e) => Math.min(max, Math.max(0, e.y * ih - H / 2));
+    (s.elements || []).forEach((e) => { y = mix(y, vis(e), inout((t - e.a + .25) / .5)) });
+    const e = (s.elements || []).filter((e) => t >= e.a).pop();
+    return `<div style="position:relative;height:600px"><div class="abs" style="left:${s.elements?.some((e) => e.texte) ? 30 : 223}px;top:${s.cadre === "carte" ? 10 : -20}px;width:${w + 24}px;height:${H + 24}px;border-radius:62px;background:#140a0d;padding:12px;box-shadow:0 26px 60px rgba(20,5,10,.25);${pose(t, s.debut + .12, { dy: 60, z: .92, d: .5 })}"><div style="width:${w}px;height:${H}px;border-radius:50px;overflow:hidden;position:relative;background:#fff"><img src="${s.image.f}" style="position:absolute;left:0;top:${n2(-y)}px;width:${w}px">${e && e.h ? `<div class="abs" style="left:10px;right:10px;top:${n2(e.y * ih - y - e.h * ih / 2)}px;height:${n2(e.h * ih)}px;border:8px solid var(--vif);border-radius:26px;opacity:${n2(out((t - e.a - .15) / .3))}"></div>` : ""}</div></div>
+      ${e && e.texte ? `<div class="abs" style="left:530px;width:360px;top:200px;font-size:${n2(Math.min(76, 350 / Math.max(...e.texte.split(" ").map((m) => large(m, "760 100px Sans"))) * 100))}px;${pose(t, e.a, { dx: -30, dy: 0 })}">${esc(e.texte)}</div>` : ""}</div>`;
+  },
+  // Chaque élément tombe dans sa ligne au moment du verdict.
+  classement(s, t) {
+    const R = s.rangs || ["S", "A", "B", "C"], C = ["#D64F7F", "#EE8FA6", "#FDC4C4", "#F5E1DF"], H = reste(s), h = (H - (R.length - 1) * 12) / R.length;
+    return tete(s) + `<div style="display:flex;flex-direction:column;gap:12px">` + R.map((r, i) => `<div style="display:flex;height:${n2(h)}px;border-radius:24px;overflow:hidden;background:rgba(255,255,255,.16)"><div style="width:${n2(Math.max(110, h))}px;background:${C[Math.min(i, 3)]};color:${i ? "var(--nuit)" : "#fff"};text-shadow:none;display:grid;place-items:center;font-size:${n2(h * .5)}px;font-weight:850">${esc(r)}</div><div style="display:flex;align-items:center;gap:16px;padding:0 18px">${s.elements.filter((e) => e.rang === r).map((e) => `<div class="col" style="flex-direction:row;gap:10px;${pose(t, e.a, { dy: -60, z: 1.15 })}">${e.image ? pic(e.image, h - 12) : ""}${e.texte ? `<span style="font-size:42px;white-space:nowrap">${esc(e.texte)}</span>` : ""}</div>`).join("")}</div></div>`).join("") + "</div>";
+  },
+  // Deux camps, un par côté : chaque ligne tombe quand elle est dite. Vert ce qu'on garde, bordeaux ce qu'on laisse.
+  colonnes(s, t) {
+    const H = reste(s), n = Math.max(...[0, 1].map((c) => s.elements.filter((e) => e.col === c).length)), h = Math.min(92, (H - 110) / n);
+    return tete(s) + `<div style="display:flex;gap:36px;height:${H}px">` + [s.gauche, s.droite].map((nom, c) => {
+      const E = s.elements.filter((e) => e.col === c), a = E.length ? Math.min(...E.map((e) => e.a)) - .25 : s.debut;
+      const f = Math.min(54, ...E.map((e) => 424 / large(e.texte, "700 100px Sans") * 100));
+      return `<div style="width:432px"><div style="${pose(t, Math.max(s.debut, a), { dy: 24 })}transform-origin:0 50%">${tag(nom, Math.min(50, 390 / large(nom.toUpperCase(), "820 100px Sans") * 100), `background:${(s.fort ?? 1) === c ? "#2F9E63" : "#8C1F3F"};color:#fff;text-shadow:none;`)}</div><div style="height:22px"></div>${E.map((e) => `<div style="height:${n2(h)}px;font-size:${n2(f)}px;font-weight:700;white-space:nowrap;${pose(t, e.a, { dy: 26, z: 1 })}">${esc(e.texte)}</div>`).join("")}</div>`;
+    }).join("") + "</div>";
+  },
+  // Un mur d'images qui défile en perspective : beaucoup de choses d'un coup d'œil.
+  mur(s, t) {
+    const h = reste(s), E = s.elements, n = E.length, v = (t - s.debut) * 70;
+    const col = (c) => { const L = E.filter((_, i) => i % 2 === c), pas = 262, T = pas * L.length; return `<div style="position:relative;width:400px;height:${h}px;transform:rotateY(${c ? -16 : 16}deg)">` + Array.from({ length: L.length * 3 }, (_, i) => { const y = ((i * pas + (c ? -v : v)) % (T * 2) + T * 2) % (T * 2) - T / 2; return i < L.length * 2 ? `<div class="abs" style="left:0;top:${n2(y)}px;width:400px;height:240px;border-radius:26px;overflow:hidden;background:#fff;box-shadow:0 14px 34px rgba(40,10,20,.14);display:grid;place-items:center">${L[i % L.length].image.f ? `<img src="${L[i % L.length].image.f}" style="width:100%;height:100%;object-fit:cover">` : pic(L[i % L.length].image, 200)}</div>` : "" }).join("") + "</div>" };
+    return tete(s) + `<div style="height:${h}px;overflow:hidden;perspective:1300px;display:flex;justify-content:center;gap:44px;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)">${n > 1 ? col(0) + col(1) : col(0)}</div>`;
+  },
+  // Photos posées l'une sur l'autre, comme sur une table, avec le mot qui compte.
+  photos(s, t) {
+    const H = HD, P = [[-6, -150, -20], [5, 140, 10], [-2, 0, 40]], n = s.elements.length, w = n === 1 ? 560 : 440, hp = Math.min(H - (s.texte ? 90 : 0), w * 1.22);
+    return `<div style="position:relative;height:${H}px">` + s.elements.map((e, i) => { const [r, x, y] = n === 1 ? [-3, 0, 0] : P[i], k = ressort((t - e.a) / .55);
+      return `<img src="${e.image.f || e.image.o}" class="abs" style="left:${450 - w / 2 + x}px;top:${y + 20}px;width:${w}px;height:${n2(hp)}px;object-fit:${e.image.f ? "cover" : "contain"};background:#fff;border:14px solid #fff;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.4);opacity:${n2(clamp((t - e.a) / .1))};transform:translateY(${n2((1 - k) * 160)}px) rotate(${n2(r + (1 - k) * 9)}deg) scale(${n2(mix(1.18, 1, k))})">` }).join("") +
+      (s.texte ? `<div class="abs st" style="left:0;width:900px;bottom:0;font-size:${n2(Math.min(210, 880 / large(s.texte, "820 100px Sans") * 100))}px;font-weight:820;${pose(t, s.a ?? s.debut + .6, { dy: 50 })}">${esc(s.texte)}</div>` : "") + "</div>";
   },
 };
-window.render = async (t, src) => {
-  const img = $("img");
-  img.src = src; await img.decode();
-  const k = modeFenetre(t), cam = $("cam");
-  const s = S.scenes.find((s) => t >= s.debut && t < s.fin);
-  // Zoom lent, plus un cran sur les scènes « visage » : ce sont les phrases qui comptent.
-  let z = 1 + ((t % 9) / 9) * .035;
-  if (s && s.type === "visage") z += .14 * inout((t - s.debut) / .28) * (1 - inout((t - s.fin + .3) / .3));
-  Object.assign(cam.style, { left: mix(0, 60, k) + "px", top: mix(0, 1285, k) + "px", width: mix(1080, 960, k) + "px", height: mix(1920, 700, k) + "px", borderRadius: `${k * 46}px ${k * 46}px 0 0`, boxShadow: `0 -10px 80px rgba(0,0,0,${k * .5})` });
-  img.style.objectPosition = `50% ${mix(50, S.visageY ?? 32, k)}%`;
-  img.style.transformOrigin = `50% ${S.visageY ?? 32}%`;
-  img.style.transform = `scale(${z})`;
-  $("ui").innerHTML = (s ? D[s.type](s, t) : "") + titre(t) + sousTitres(t, k);
+/** Étiquettes posées au-dessus de la tête (relevées sur Marvin Ndiaye seul face caméra, 24/12/2026). */
+const H = {
+  // Une chose, sa note ou son chiffre : le compteur roule et se pose quand le nombre est dit.
+  note(s, t) {
+    const [v, vit] = course(s, t), f = 104;
+    return `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:12px"><div style="${pose(t, s.aTexte ?? s.debut, { dy: 16 })}transform-origin:0 100%">${tag(s.texte, Math.min(52, 620 / large(s.texte.toUpperCase(), "820 100px Sans") * 100))}</div><div class="carte" style="${pose(t, s.debut + .1, { dy: 24 })}transform-origin:0 50%"><span style="font-size:${f}px;font-weight:800;letter-spacing:-.05em;line-height:1">${rouleau(v, s.vers, s.dec ?? 0, vit)}</span>${s.unite ? `<span style="font-size:${f * .46}px;font-weight:460;letter-spacing:-.02em;opacity:.82;margin-left:8px">${esc(s.unite)}</span>` : ""}</div></div>`;
+  },
+  // VRAI ou FAUX : les 2 arrivent, puis la réponse grossit et l'autre se retire.
+  verdict(s, t) {
+    const k = ressort((t - s.a) / .5);
+    return `<div style="display:flex;align-items:center;justify-content:center;gap:26px;width:920px;height:190px">` + s.options.map((o, i) => {
+      const e = ressort((t - s.debut - i * .07) / .45), oui = i === s.choix, z = mix(.86, oui ? 1.34 : .56, k);
+      return `<div style="opacity:${n2(clamp((t - s.debut - i * .07) / .08))};margin:0 ${n2((z - 1) * 90)}px;transform:rotate(${n2(oui ? k * (i ? 2.5 : -2.5) : 0)}deg) scale(${n2(z * e)})">${tag(o, Math.min(92, 330 / large(o.toUpperCase(), "820 100px Sans") * 100), `border-radius:20px;padding:14px 26px 19px;opacity:${n2(oui ? 1 : 1 - .15 * k)};`)}</div>`;
+    }).join("") + "</div>";
+  },
+  // Où on en est : 1 à N, le numéro en cours s'allume, son nom en dessous.
+  etapes(s, t) {
+    const n = s.total, k = ressort((t - (s.a ?? s.debut + .35)) / .45);
+    return `<div style="width:920px;display:flex;flex-direction:column;align-items:center;gap:18px"><div style="display:flex;gap:12px">` + Array.from({ length: n }, (_, i) => { const act = i === s.actif - 1;
+      return `<div style="${pose(t, s.debut + i * .045, { dy: 26 })}"><div style="width:66px;height:74px;border-radius:15px;display:grid;place-items:center;font-size:44px;font-weight:800;letter-spacing:-.04em;background:${act && k > .2 ? "#fff" : "rgba(24,20,21,.8)"};color:${act && k > .2 ? "#0c0708" : `rgba(255,255,255,${i < s.actif - 1 ? .95 : .5})`};transform:scale(${n2(act ? mix(1, 1.16, k) : 1)})">${i + 1}</div></div>` }).join("") +
+      `</div>${s.texte ? `<div style="${pose(t, s.a ?? s.debut + .35, { dy: 20 })}">${tag(s.texte, Math.min(72, 860 / large(s.texte.toUpperCase(), "820 100px Sans") * 100), "border-radius:18px;padding:10px 24px 15px;")}</div>` : ""}</div>`;
+  },
+  // À la fin : tout ce qui a été dit, d'un coup d'œil.
+  recap(s, t) {
+    const f = s.elements.length > 4 ? 38 : 44;
+    return `<div style="width:920px;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 16px">` + s.elements.map((e) => `<div style="${pose(t, e.a, { dy: 20, z: .8 })}display:flex;border-radius:13px;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.22)">${tag(e.texte, f, "border-radius:0;box-shadow:none;")}${e.valeur != null ? `<span style="background:#181415;color:#fff;font-size:${f}px;font-weight:800;letter-spacing:-.04em;line-height:1;padding:7px 14px 10px">${esc(e.valeur)}</span>` : ""}</div>`).join("") + "</div>";
+  },
+};
+/** Mots empilés en très gros sous le menton ; celui qui compte, en couleur, penche et passe devant. */
+function empile(s, t) {
+  const o = 1 - inn((t - s.fin + .15) / .15), haut = Z.ySousTitres - 70;
+  const L = s.elements.map((e) => ({ ...e, f: Math.min(e.accent ? 250 : 170, (e.accent ? 720 : 700) / large(e.texte, "840 100px Sans") * 100) }));
+  const e = Math.min(1, (S.marges.bas - 30 - haut) / L.reduce((n, l) => n + l.f * (l.accent ? .98 : .8), 0)); let y = haut;
+  return L.map((l, i) => { const f = l.f * e, k = ressort((t - l.a) / .42), larg = large(l.texte, "840 100px Sans") / 100 * f * .94, x = l.accent ? Math.max(110, Math.min(930 - larg, 250)) : 90 + (i % 2) * 46;
+    const h = `<div class="abs bloc st" data-nom="mots empilés" style="left:${n2(x)}px;top:${n2(y)}px;width:auto;text-align:left;z-index:${l.accent ? 3 : 1};font-size:${n2(f)}px;font-weight:840;line-height:.98;letter-spacing:-.06em;color:${l.accent ? "var(--vifclair)" : "#fff"};opacity:${n2(clamp((t - l.a + .03) / .08) * o)};transform-origin:20% 50%;transform:translateY(${n2((1 - k) * 60)}px) rotate(${n2(l.accent ? 6 + (1 - k) * 10 : -1.5)}deg) scale(${n2(mix(l.accent ? .5 : .85, 1, k))})">${esc(l.texte)}</div>`;
+    y += f * (l.accent ? .98 : .8); return h }).join("");
+}
+/** La phrase court sur une courbe autour du buste, mot après mot. */
+function arc(s, t) {
+  const o = 1 - inn((t - s.fin + .18) / .18), tout = s.elements.map((e) => e.texte).join(" "), y = Z.ySousTitres + 40, c = 230;
+  const f = Math.min(150, 930 / large(tout, "780 100px Sans") * 100);
+  return `<div class="abs bloc" data-nom="arc" style="left:50px;top:${y - 110}px;width:910px;height:${c + 170}px;opacity:${n2(o)}"><svg width="910" height="${c + 170}" style="overflow:visible;filter:drop-shadow(0 6px 22px rgba(0,0,0,.45))"><path id="ch" d="M0 ${f * .8} Q 455 ${f * .8 + c} 910 ${f * .8}" fill="none"/><text font-size="${n2(f)}" font-weight="780" letter-spacing="-.045em"><textPath href="#ch" startOffset="50%" text-anchor="middle">${s.elements.map((e) => { const p = ressort((t - e.a) / .35); return `<tspan fill="${e.accent ? "var(--vifclair)" : "#fff"}" opacity="${n2(clamp((t - e.a + .03) / .09))}" dy="0" font-size="${n2(f * mix(.7, 1, Math.min(1, p)))}">${esc(e.texte)}</tspan>` }).join(" ")}</textPath></text></svg></div>`;
+}
+/** Deux mots géants de chaque côté, qui passent derrière la tête. */
+function cotes(s, t) {
+  const v = S.visage || { x: 340, y: 520, w: 400, h: 480 }, o = 1 - inn((t - s.fin + .15) / .15);
+  return s.elements.map((e, i) => { const g = i % 2 === 0, dispo = g ? v.x - v.w * .1 - 40 : 1040 - (v.x + v.w * 1.1), f = Math.min(210, dispo / large(e.texte.toUpperCase(), "860 100px Sans") * 106), k = ressort((t - e.a) / .45), et = Math.min(3, Math.max(1.3, 330 / f));
+    return `<div class="abs" style="${g ? "left:40px" : "right:40px"};top:${n2(v.y + v.h * (g ? .02 : .3))}px;font-size:${n2(f)}px;font-weight:860;letter-spacing:-.06em;line-height:.8;white-space:nowrap;color:${(s.fort ?? 0) === i ? "var(--vifclair)" : "#fff"};text-shadow:0 8px 30px rgba(0,0,0,.3);opacity:${n2(clamp((t - e.a) / .08) * o)};transform-origin:${g ? "0" : "100%"} 0;transform:translateX(${n2((1 - k) * (g ? -120 : 120))}px) scaleY(${n2(et * mix(.3, 1, k))})">${esc(e.texte.toUpperCase())}</div>` }).join("");
+}
+/** Bandeau d'images qui file devant le buste. */
+function defile(s, t) {
+  const e = out((t - s.debut) / .6), o = inn((t - s.fin + .3) / .3), w = 330, x = 50 + (1 - e) * 1040 - (t - s.debut) * 110 - o * 1200, y = Z.ySousTitres + 110;
+  return s.elements.map((q, i) => { const g = x + i * (w + 22); return g > 1090 || g < -w - 10 ? "" : `<div class="abs" style="left:${n2(g)}px;top:${y}px;width:${w}px;height:280px;border-radius:26px;overflow:hidden;background:#fff;box-shadow:0 16px 40px rgba(0,0,0,.35);display:grid;place-items:center;color:#0c0708;font-weight:760;letter-spacing:-.035em">${q.image.f ? `<img src="${q.image.f}" style="position:absolute;width:100%;height:100%;object-fit:cover">` : `<div class="col">${pic(q.image, q.texte ? 178 : 230)}${q.texte ? `<div style="font-size:${n2(Math.min(42, 300 / large(q.texte, "760 100px Sans") * 100))}px;white-space:nowrap">${esc(q.texte)}</div>` : ""}</div>`}</div>` }).join("");
+}
+/** Ouverture : gras, écriture à la main qui se trace, petits traits et autocollant. */
+function accroche(s, t) {
+  const o = 1 - inn((t - s.fin + .2) / .2); let y = Z.ySousTitres - 90;
+  return `<div style="opacity:${n2(o)}">` + s.elements.map((e, i) => { const main = e.main, p = main ? "700 100px Main" : "820 100px Sans", f = Math.min(main ? 168 : 104, 780 / large(e.texte, p) * (main ? 100 : 105)), larg = large(e.texte, p) / 100 * f * (main ? 1 : .96), x = 510 - larg / 2, k = main ? inout((t - e.a) / .55) : ressort((t - e.a) / .4), h = f * (main ? .92 : 1.02);
+    const r = `<div class="abs bloc st ${main ? "main" : ""}" data-nom="accroche" style="left:${n2(x)}px;top:${n2(y)}px;width:auto;text-align:left;font-size:${n2(f)}px;line-height:1;${main ? `letter-spacing:0;clip-path:inset(-20% ${n2((1 - k) * 100 - (k >= 1 ? 10 : 0))}% -30% -5%)` : `font-weight:820;opacity:${n2(clamp((t - e.a) / .08))};transform:scale(${n2(mix(.8, 1, k))})`}">${esc(e.texte)}</div>` +
+      (i === 0 ? `<svg class="abs" width="90" height="90" viewBox="0 0 90 90" style="left:${n2(x - 78)}px;top:${n2(y - 62)}px">${["M12 76 L38 80", "M22 44 L46 62", "M50 20 L62 50"].map((d, j) => `<path d="${d}" stroke="var(--rose)" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${n2(1 - out((t - e.a - .15 - j * .06) / .25))}" opacity="${t > e.a + .15 + j * .06 ? 1 : 0}"/>`).join("")}</svg>` : "") +
+      (e.image ? `<div class="abs" style="left:${n2(Math.min(790, x + larg - 10))}px;top:${n2(y + f * .55)}px;${pose(t, e.a + .2, { dy: 30, z: .5 })}">${pic(e.image, 210, "transform:rotate(9deg);")}</div>` : "");
+    y += h; return r }).join("") + "</div>";
+}
+/** Bord de papier déchiré, toujours le même pour un même texte. */
+function dechire(cle, pas = 14) {
+  let x = 11; for (const c of cle) x = (x * 31 + c.charCodeAt(0)) % 65521;
+  const r = () => (x = (x * 75 + 74) % 65537) / 65537, P = [];
+  for (let i = 0; i <= pas; i++) P.push(`${n2(i / pas * 100)}% ${n2(r() * 7)}%`);
+  for (let i = pas; i >= 0; i--) P.push(`${n2(i / pas * 100)}% ${n2(100 - r() * 7)}%`);
+  return `polygon(${P.join(",")})`;
+}
+const papierMot = (x, f) => `<span style="display:inline-block;filter:drop-shadow(0 5px 9px rgba(0,0,0,.35));text-shadow:none"><span class="main" style="display:inline-block;color:#1B0D11;background:#FFFDF9 url(${window.grain});clip-path:${dechire(x)};padding:${n2(f * .12)}px ${n2(f * .3)}px;line-height:1">${esc(x)}</span></span>`;
+/** Pas assez de vide au-dessus de la tête : l'accroche passe sous le menton, à la place des sous-titres. */
+const afficheBasse = () => !!S.visage && S.visage.y - S.visage.h * .16 < 215 + 340;
+/** Accroche en grand au-dessus de la tête. Styles : gros, main, serif, papier ; « chiffre » se pose à gauche, sur toute la hauteur. */
+function affiche(s, t) {
+  const o = 1 - inn((t - s.fin + .2) / .2), v = S.visage, sous = afficheBasse(), haut = sous ? Z.ySousTitres - 50 : 215, bas = sous ? Math.min(S.marges.bas - 20, haut + 520) : v ? Math.min(760, v.y - v.h * .16) : 560, C = s.elements.find((e) => e.style === "chiffre"), L = s.elements.filter((e) => e !== C);
+  const P = { gros: "820 100px Sans", main: "700 100px Main", serif: "italic 800 100px Playfair", papier: "700 100px Main", titre: "560 100px Titre" }, H = bas - haut, gauche = C ? Math.min(H * .62, 330) : 0, W = (sous ? 850 : 920) - gauche;
+  const T = L.map((e) => { const st = e.style || "gros", max = { gros: 190, main: 118, serif: 230, papier: 120, titre: 170 }[st]; if (st === "titre") e = { ...e, texte: e.texte.toUpperCase() }; return { ...e, st, f: Math.min(max, (W - (st === "papier" ? 90 : 0)) / large(e.texte, P[st]) * 104), k: { gros: .92, main: .84, serif: 1.08, papier: 1.24, titre: .98 }[st] } });
+  const e = Math.min(1, H / T.reduce((n, l) => n + l.f * l.k, 0)); let y = haut;
+  const lueur = "text-shadow:0 0 16px rgba(255,255,255,.75),0 0 46px rgba(255,255,255,.4),0 4px 20px rgba(0,0,0,.35)";
+  return `<div style="opacity:${n2(o)}">` + (C ? `<div class="abs bloc st" data-nom="affiche" style="left:70px;top:${haut}px;width:${n2(gauche)}px;height:${n2(H)}px;font-size:${n2(Math.min(H * 1.22, gauche / large(C.texte, "680 100px Sans") * 100))}px;font-weight:680;line-height:${n2(H)}px;letter-spacing:-.05em;${lueur};transform-origin:50% 60%;${pose(t, C.a, { dy: 30, z: .5 })}">${esc(C.texte)}</div>` : "") + T.map((l) => {
+    const f = l.f * e, h = l.f * l.k * e, k = l.st === "main" ? inout((t - l.a) / .5) : ressort((t - l.a) / .42);
+    const h2 = `<div class="abs bloc st ${l.st === "main" ? "main" : l.st === "serif" ? "serif" : ""}" data-nom="affiche" style="left:${n2(80 + gauche)}px;width:${n2(W)}px;top:${n2(y)}px;height:${n2(h)}px;line-height:${n2(h)}px;text-align:${C ? "left;padding-left:14px" : "center"};font-size:${n2(f)}px;${l.st === "titre" ? "font-family:Titre;font-weight:560;letter-spacing:-.045em;" : ""}${l.st === "gros" ? `font-weight:820;${C ? lueur : ""}` : ""};color:${l.accent ? "#FFD0DA" : "#fff"};${l.st === "main" ? `letter-spacing:0;clip-path:inset(-20% ${n2((1 - k) * 100 - (k >= 1 ? 5 : 0))}% -30% -5%)` : `opacity:${n2(clamp((t - l.a) / .07))};transform:rotate(${n2(l.st === "papier" ? -1.5 - (1 - k) * 6 : 0)}deg) scale(${n2(mix(.7, 1, k))})`}">${l.st === "papier" ? papierMot(l.texte, f) : esc(l.texte)}</div>`;
+    y += h; return h2 }).join("") + "</div>";
+}
+/** Une image en autocollant : photo au liseré blanc, ou objet détouré. */
+const colle = (q, w, h) => q.f ? `<div style="width:${n2(w)}px;height:${n2(h)}px;border:9px solid #fff;border-radius:26px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.35)"><img src="${q.f}" style="width:100%;height:100%;object-fit:cover;object-position:50% 0"></div>` : pic(q, w);
+/** Autocollants de chaque côté du visage, qui passent derrière la personne, avec un petit papier écrit à la main. */
+function autocollants(s, t) {
+  const v = S.visage || { x: 340, y: 520, w: 400, h: 480 }, o = inn((t - s.fin + .2) / .2);
+  const gG = v.x - v.w * .1, gD = 1080 - v.x - v.w * 1.1, seul = Math.min(gG, gD) < 230 ? (gG > gD ? 1 : 2) : 0;
+  return s.elements.map((e, i) => { const g = seul ? seul === 1 : i % 2 === 0, r = seul ? i : i >> 1, w = Math.min(300, Math.max(220, (g ? v.x - v.w * .1 : 1080 - v.x - v.w * 1.1) - 30)), h = e.image.f ? w * 1.25 : w, k = ressort((t - e.a) / .5), rot = (g ? -6 : 6) * (r ? -.6 : 1), y = v.y + v.h * (.02 + r * .72);
+    return `<div class="abs" style="${g ? "left:24px" : "right:24px"};top:${n2(y)}px;width:${n2(w)}px;opacity:${n2(clamp((t - e.a) / .07) * (1 - o))};transform:translateX(${n2((1 - k) * (g ? -200 : 200))}px) rotate(${n2(rot + (1 - k) * (g ? -16 : 16))}deg)">${colle(e.image, w, h)}${e.texte ? `<div class="abs" style="left:50%;top:${n2(h - 34)}px;white-space:nowrap;font-size:${n2(Math.min(64, w * .86 / large(e.texte, "700 100px Main") * 100))}px;transform:translateX(-50%) rotate(${g ? -3 : 3}deg)">${papierMot(e.texte, 50)}</div>` : ""}</div>` }).join("");
+}
+/** Le décor derrière la personne devient un collage : fond de papier, images et objets qui se posent quand on les dit. */
+function decor(s, t) {
+  const fd = s.fond || "#F3ABAE", k = Math.min(1, (t - s.debut) / .3), E = s.elements, v = S.visage || { x: 340, y: 520, w: 400, h: 480 }, cx = v.x + v.w / 2;
+  const G = [[-30, 150, 440, 520, -4], [660, 190, 450, 540, 5], [-40, 720, 400, 480, 3], [720, 780, 400, 500, -4], [330, 60, 420, 380, 2], [-20, 1240, 400, 460, -3]];
+  return `<div class="abs papier" style="background-color:${fd};background-image:url(${window.grain});opacity:${n2(out(k))}"></div>` + E.map((e, i) => { const [x, y, w, h, r] = G[i], p = ressort((t - e.a) / .45), dx = (i % 2 ? 1 : -1), l = (t - s.debut) * 5;
+    return `<div class="abs" style="left:${n2(x + (cx - 540) * .3 + dx * l)}px;top:${n2(y - l * .6)}px;width:${w}px;height:${h}px;display:grid;place-items:center;opacity:${n2(clamp((t - e.a) / .07))};transform:translate(${n2((1 - p) * dx * 180)}px,${n2((1 - p) * 60)}px) rotate(${n2(r + (1 - p) * dx * 12)}deg)">${colle(e.image, w, h)}</div>` }).join("");
+}
+/**
+ * Mise en scène libre : chaque acteur (objet, mot, anneau, trait, règle, nombre) joue une suite d'états.
+ * Un état { a, x, y, t, r, o, v, d, e } se déclenche à « a », dure « d » et suit l'allure « e » :
+ * ressort (défaut), doux, fuite, chute (tombe et rebondit), sec. Ce qui n'est pas redit reste comme avant.
+ */
+const ALLURES = { ressort, doux: inout, fuite: (p) => inn(clamp(p)), pose: (p) => out(clamp(p)), sec: (p) => (p > 0 ? 1 : 0),
+  chute: (p) => { p = clamp(p); return p < .55 ? (p / .55) ** 2 : p < .82 ? 1 - .13 * (1 - ((p - .685) / .135) ** 2) : 1 - .03 * (1 - ((p - .91) / .09) ** 2) } };
+const BASE = { x: 540, y: 960, t: 200, r: 0, o: 1, v: 0 };
+function etatActeur(e, t) {
+  let av = { ...BASE, ...e.cles[0] }, cur = { ...av, o: t < e.cles[0].a ? 0 : av.o };
+  for (const c of e.cles.slice(1)) { if (t < c.a) break;
+    const p = (ALLURES[c.e || "ressort"])((t - c.a) / (c.d ?? .5)), dep = etatBrut(e, c.a);
+    cur = Object.fromEntries(Object.keys(BASE).map((k) => [k, mix(dep[k], c[k] ?? av[k], p)])); av = { ...av, ...c } }
+  return cur;
+}
+/** L'état juste avant un déclenchement : un mouvement interrompu repart d'où il était. */
+const etatBrut = (e, a) => { const i = e.cles.findIndex((c) => c.a >= a - 1e-6); return i <= 1 ? { ...BASE, ...e.cles[0] } : etatActeur({ ...e, cles: e.cles.slice(0, i) }, a) };
+function jeu(s, t, devant) {
+  const v = S.visage || { x: 340, y: 520, w: 400, h: 480 }, u = v.w / 400, fin = 1 - inn((t - s.fin + .22) / .22);
+  return s.elements.map((e, i) => {
+    if ((e.devant ?? true) !== devant) return "";
+    const c = etatActeur(e, t), p = etatActeur(e, t - 1 / 30); if (c.o * fin < .01) return "";
+    const tete = e.ancre === "tete", X = (q) => tete ? v.x + v.w / 2 + q.x * u : q.x, Y = (q) => tete ? v.y + v.h / 2 + q.y * u : q.y, T = tete ? c.t * u : c.t;
+    const fx = p.o < .01 ? 0 : Math.min(26, Math.abs(X(c) - X(p)) * .22), fy = p.o < .01 ? 0 : Math.min(26, Math.abs(Y(c) - Y(p)) * .22), flou = fx + fy > 2.5;
+    const col = e.couleur === "vif" ? "var(--vif)" : e.couleur === "clair" ? "var(--vifclair)" : e.couleur || "#fff", st = `text-shadow:0 5px 22px rgba(0,0,0,.4)`;
+    let h = "";
+    if (e.image) h = e.photo || e.image.f ? colle(e.image, T, T * (e.ratio || 1.25)) : pic(e.image, T);
+    else if (e.forme === "anneau") { const R = T / 2, w = e.trait || 34, P = 2 * Math.PI * (R - w / 2); h = `<svg width="${n2(T)}" height="${n2(T)}" style="overflow:visible;filter:drop-shadow(0 8px 26px rgba(0,0,0,.35))"><circle cx="${n2(R)}" cy="${n2(R)}" r="${n2(R - w / 2)}" fill="none" stroke="${e.fond || "rgba(255,255,255,.3)"}" stroke-width="${w}"/><circle cx="${n2(R)}" cy="${n2(R)}" r="${n2(R - w / 2)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="${c.v > .002 ? "round" : "butt"}" stroke-dasharray="${n2(P * clamp(c.v))} ${n2(P * 2)}" transform="rotate(-90 ${n2(R)} ${n2(R)})"/></svg>` }
+    else if (e.forme === "regle") { const L = T * clamp(c.v), n = e.graduations || 10; h = `<svg width="${n2(T)}" height="60" style="overflow:visible;filter:drop-shadow(0 4px 12px rgba(0,0,0,.45))"><path d="M0 30 H${n2(L)}" stroke="${col}" stroke-width="7" stroke-linecap="round"/>${Array.from({ length: n + 1 }, (_, j) => j / n * T <= L + 1 ? `<path d="M${n2(j / n * T)} ${j % 5 ? 18 : 4} V30" stroke="${col}" stroke-width="7" stroke-linecap="round"/>` : "").join("")}</svg>` }
+    else if (e.forme === "trait") h = `<svg width="${n2(T)}" height="${n2(T * (e.ratio || .5))}" viewBox="0 0 100 ${n2(100 * (e.ratio || .5))}" style="overflow:visible;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))"><path d="${e.d}" pathLength="1" fill="none" stroke="${col}" stroke-width="${e.trait || 4}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1.02" stroke-dashoffset="${n2(1.02 * (1 - clamp(c.v)))}" opacity="${c.v > .01 ? 1 : 0}"/></svg>`;
+    else { const x = e.nombre ? `${esc(e.avant || "")}${n2(Math.round(c.v)).toLocaleString("fr-FR")}${esc(e.apres || "")}` : esc(e.texte), f = { main: "font-family:Main;font-weight:700", serif: "font-family:Playfair;font-style:italic;font-weight:800;letter-spacing:-.035em", titre: "font-family:Titre;font-weight:560;letter-spacing:-.045em" }[e.style] || "font-weight:840;letter-spacing:-.055em";
+      h = e.style === "papier" ? `<div style="font-size:${n2(T)}px">${papierMot(e.texte, T)}</div>` : `<div style="font-size:${n2(T)}px;line-height:1;white-space:nowrap;color:${col};${f};${st};font-variant-numeric:tabular-nums">${x}</div>` }
+    // Au repos et devant : sa place est contrôlée comme celle d'un texte.
+    if (e.devant !== false && !flou && Math.hypot(X(c) - X(p), Y(c) - Y(p)) < 1) h = `<div class="bloc" data-nom="${esc(e.texte || e.forme || (e.nombre ? "nombre" : "image"))}">${h}</div>`;
+    return (flou ? `<svg width="0" height="0" style="position:absolute"><filter id="f${i}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${n2(fx)} ${n2(fy)}"/></filter></svg>` : "") +
+      `<div class="abs" style="left:${n2(X(c))}px;top:${n2(Y(c))}px;z-index:${e.z || 1};opacity:${n2(clamp(c.o) * fin)};transform:translate(-50%,-50%) rotate(${n2(c.r)}deg);transform-origin:${e.pivot || "50% 50%"};${flou ? `filter:url(#f${i})` : ""}">${h}</div>`;
+  }).join("");
+}
+/** Étiquette blanche, images dessous ; la bonne se fait entourer à la main, avec une flèche. */
+function vitrine(s, t) {
+  const o = 1 - inn((t - s.fin + .2) / .2), n = s.elements.length, y = Z.ySousTitres + (s.texte ? 110 : 90), dispo = S.marges.bas - y - (s.texte ? 120 : 10), w = Math.min(n === 1 ? 480 : 300, (900 - (n - 1) * 18) / n), h = Math.min(dispo, w * 1.12), x0 = 510 - (n * w + (n - 1) * 18) / 2;
+  let r = s.texte ? `<div class="abs bloc" data-nom="vitrine" style="left:60px;width:900px;top:${y}px;text-align:center;${pose(t, s.debut + .05, { dy: 40, z: .8 })};z-index:3"><span style="display:inline-block;background:#fff;border-radius:24px;padding:20px 32px;font-weight:820;letter-spacing:-.035em;line-height:1;white-space:nowrap;box-shadow:0 14px 34px rgba(0,0,0,.28);font-size:${n2(Math.min(66, 800 / large(s.texte, "820 100px Sans") * 100))}px">${esc(s.texte)}</span></div>` : "";
+  const yi = y + (s.texte ? 118 : 0);
+  s.elements.forEach((e, i) => { const x = x0 + i * (w + 18);
+    r += `<div class="abs bloc" data-nom="vitrine" style="left:${n2(x)}px;top:${n2(yi)}px;width:${n2(w)}px;height:${n2(h)}px;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 14px 34px rgba(0,0,0,.3);display:grid;place-items:center;${pose(t, e.a, { dy: 24, z: .8 })}">${e.image.f ? `<img src="${e.image.f}" style="position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 0">` : `<div class="col">${pic(e.image, Math.min(w, h) * (e.texte ? .66 : .82))}${e.texte ? `<div style="font-weight:760;letter-spacing:-.035em;white-space:nowrap;font-size:${n2(Math.min(42, (w - 30) / large(e.texte, "760 100px Sans") * 100))}px">${esc(e.texte)}</div>` : ""}</div>`}</div>` });
+  const c = s.cle, a = s.a;
+  if (c !== undefined && a !== undefined && t >= a) { const x = x0 + c * (w + 18), p = inout((t - a) / .45), q = out((t - a - .35) / .3), cx = x + w / 2, cy = yi + h / 2, rx = w * .56, ry = h * .54, d = cx > 510 ? -1 : 1;
+    r += `<svg class="abs" width="1080" height="1920" style="left:0;top:0;z-index:4;overflow:visible;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))" fill="none" stroke="var(--vif)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1.01" stroke-dashoffset="${n2(1.01 * (1 - p))}" d="M${n2(cx - rx * .3)} ${n2(cy - ry * 1.04)} C${n2(cx + rx * 1.1)} ${n2(cy - ry * 1.2)} ${n2(cx + rx * 1.25)} ${n2(cy + ry * .9)} ${n2(cx)} ${n2(cy + ry)} C${n2(cx - rx * 1.3)} ${n2(cy + ry * 1.05)} ${n2(cx - rx * 1.2)} ${n2(cy - ry * .95)} ${n2(cx + rx * .25)} ${n2(cy - ry * .97)}"/></svg>` }
+  return `<div style="opacity:${n2(o)}">${r}</div>`;
+}
+/** Découpage papier : la personne détourée au ciseau, un rond de couleur, un mot en serif. */
+function papier(s, t) {
+  const a = s.a ?? s.debut + .25, k = ressort((t - a) / .5), v = S.visage || { x: 340, y: 520, w: 400, h: 480 }, g = place(3), cy = (v.y + v.h * .55) * g.z + g.cy;
+  return `<div class="abs papier" style="background-color:#F6EBDD;background-image:url(${window.grain})"></div><svg class="abs" width="1080" height="1920" style="left:0;top:0"><circle cx="540" cy="${n2(cy)}" r="${n2(430 * k)}" fill="var(--vif)"/><circle cx="540" cy="${n2(cy)}" r="485" fill="none" stroke="#1B0D11" stroke-opacity=".5" stroke-width="4" stroke-dasharray="1 17" stroke-linecap="round" transform="rotate(${n2(t * 6)} 540 ${n2(cy)})" opacity="${n2(clamp(k))}"/></svg>`;
+}
+function papierTexte(s, t) {
+  const a = s.a ?? s.debut + .25, f = Math.min(230, 850 / large(s.texte, "italic 800 100px Playfair") * 100), k = ressort((t - a) / .45), hP = s.avant ? 74 : 0, y = Math.max(215, 520 - hP - f * 1.1);
+  return `<div class="abs bloc" data-nom="découpe" style="left:90px;width:860px;top:${n2(y)}px;text-align:center;color:#1B0D11">${s.avant ? `<div style="font-size:62px;font-weight:560;letter-spacing:-.045em;height:${hP}px;line-height:1;${pose(t, s.debut + .02, { dy: 16 })}">${esc(s.avant)}</div>` : ""}<div class="serif" style="font-size:${n2(f)}px;line-height:1.1;white-space:nowrap;color:var(--vif);opacity:${n2(clamp((t - a) / .07))};transform:translateY(${n2((1 - k) * 50)}px) rotate(${n2((1 - k) * -5)}deg)">${esc(s.texte)}</div></div>`;
+}
+/** Sommaire au-dessus de la tête : les numéros d'abord, chaque ligne se remplit quand on y arrive. */
+function sommaire(t, k, s) {
+  const M = S.sommaire;
+  if (!M || t < (M.debut ?? 0) || t > (M.fin ?? 1e9) || k > .02 || (s && (["haut", "plein", "papier"].includes(s.cadre) || ["geant", "accroche", "fond", "nom"].includes(s.type)))) return "";
+  const E = M.elements, act = E.reduce((a, e, i) => (t >= e.a ? i : a), -1), col = E.length <= 4 ? 2 : 3, w = 920 / col, f = Math.min(col === 2 ? 50 : 44, ...E.map((e) => (w - 62) / large(e.texte, "700 100px Sans") * 100));
+  return `<div class="abs bloc st" data-nom="sommaire" style="left:80px;width:920px;top:${S.yTitre}px;text-align:left;text-shadow:0 0 3px rgba(10,4,6,.9),0 3px 10px rgba(10,4,6,.75),0 0 40px rgba(10,4,6,.6);--vifclair:#FFD0DA"><div style="text-align:center;font-size:${n2(Math.min(76, 900 / large(M.titre.replace(/\*/g, ""), "760 100px Sans") * 104))}px;font-weight:760;letter-spacing:-.045em;margin-bottom:16px">${teinte(M.titre).replace("--vif", "--vifclair")}</div><div style="display:grid;grid-template-columns:repeat(${col},1fr);gap:6px 0">${E.map((e, i) => `<div style="font-size:${n2(f)}px;font-weight:700;letter-spacing:-.035em;line-height:1.16;opacity:${i > act ? .62 : 1};color:${i === act ? "var(--vifclair)" : "#fff"}">${i + 1}. <span style="display:inline-block;${i <= act ? pose(t, e.a, { dx: -14, dy: 0, z: 1, d: .3 }) : "opacity:0;"}">${esc(e.texte)}</span></div>`).join("")}</div></div>`;
+}
+/** La question s'écrit pendant qu'elle est lue. */
+function saisie(s, t) {
+  const k = clamp((t - s.debut - .05) / (s.a - s.debut)), n = Math.floor(k * s.texte.length + 1e-6), f = 58;
+  const L = [""]; s.texte.split(" ").forEach((m) => { const l = L[L.length - 1]; if (l && large(l + " " + m, `560 ${f}px Sans`) > 800) L.push(m); else L[L.length - 1] = l ? l + " " + m : m });
+  let reste = n; const o = 1 - inn((t - s.fin + .15) / .15);
+  return `<div class="abs" style="left:0;width:1080px;top:${Z.ySousTitres - 70}px;text-align:center;opacity:${n2(o)}"><div class="bloc" data-nom="question" style="display:inline-block;text-align:left;font-size:${f}px">${L.map((l) => { const v = l.slice(0, Math.max(0, reste)); reste -= l.length + 1; return `<div style="height:${f * 1.36}px;white-space:nowrap">${v ? `<span class="saisie">${esc(v)}</span>` : ""}<span style="opacity:0">${esc(l.slice(v.length))}</span></div>` }).join("")}</div></div>`;
+}
+/** Le mot à commenter se tape dans la barre, puis il part. */
+function commentaire(s, t) {
+  const m = s.mot, fin = s.a + .07 * m.length, n = Math.floor(clamp((t - s.a) / (fin - s.a)) * m.length + 1e-6), e = out((t - s.debut) / .35), o = 1 - inn((t - s.fin + .18) / .18), k = ressort((t - fin - .35) / .45), parti = t > fin + .35;
+  return `<div class="abs bloc" data-nom="commentaire" style="left:170px;width:740px;height:112px;top:${n2(Z.ySousTitres - 10 + (1 - e) * 70)}px;opacity:${n2(clamp(e * 1.4) * o)};${e < 1 ? `filter:blur(${n2((1 - e) * 7)}px);` : ""}border-radius:56px;background:#fff;box-shadow:0 14px 44px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 42px"><span style="font-size:${n ? 52 : 42}px;font-weight:${n ? 820 : 460};letter-spacing:${n ? "-.02em" : "-.03em"};color:${n ? "#0c0708" : "#8d8587"}">${n ? esc(m.slice(0, n)) : "Ajouter un commentaire…"}</span><svg width="76" height="76" viewBox="-38 -38 76 76"><circle r="38" fill="${n ? "var(--vif)" : "#e9e3e4"}"/>${parti ? `<g transform="scale(${n2(k)})">${coche(out((t - fin - .35) / .3), "#fff", 7)}</g>` : `<path d="M0 17 V-15 M-13 -3 L0 -16 L13 -3" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`}</svg></div>`;
+}
+/** Ce qui est nommé se pose à côté du visage, au-dessus des sous-titres, jamais dessus. */
+function autour(s, t) {
+  const v = S.visage || { x: 340, y: 520, w: 400, h: 480 }, E = s.elements, o = inn((t - s.fin + .18) / .18);
+  const mg = v.x - 40, md = 1040 - (v.x + v.w), deux = Math.min(mg, md) >= 240, cote = Math.max(mg, md) >= 240;
+  const rangs = cote ? Math.ceil(E.length / (deux ? 2 : 1)) : 1, leg = E.some((e) => e.texte) ? 62 : 0;
+  const haut = Math.max(S.marges.haut + 20, v.y - 60), bas = Z.ySousTitres - 95;
+  const T = cote ? Math.min(330, (deux ? Math.min(mg, md) : Math.max(mg, md)) - 6, (bas - haut) / rangs - leg - 14) : Math.min(270, 880 / E.length - 20);
+  return E.map((e, i) => {
+    let x, y;
+    if (cote) {
+      const gauche = deux ? i % 2 === 0 : mg > md, rang = deux ? Math.floor(i / 2) : i;
+      x = gauche ? Math.max(40, v.x - T - 6) : Math.min(1040 - T, v.x + v.w + 6);
+      y = haut + ((bas - haut) - rangs * (T + leg + 14)) / 2 + rang * (T + leg + 14);
+    } else { x = 510 - (E.length * (T + 20) - 20) / 2 + i * (T + 20); y = Math.min(Z.ySousTitres + 190, S.marges.bas - T - leg) }
+    const p = out((t - e.a) / .32), f = Math.min(50, (T + 30) / large(e.texte || "a", "760 100px Sans") * 100);
+    return `<div class="abs bloc" data-nom="objet" style="left:${n2(x)}px;top:${n2(y)}px;opacity:${n2(1 - o)}"><div class="col" style="width:${n2(T)}px;${pose(t, e.a, { dy: 40, z: .55, d: .32 })}">${pic(e.image, T, `transform:rotate(${n2((i % 2 ? 5 : -5) * (2 - p))}deg);`)}${e.texte ? `<div class="st" style="font-size:${n2(f)}px;font-weight:760;margin-top:8px">${esc(e.texte)}</div>` : ""}</div></div>`;
+  }).join("");
+}
+/** Mot ou nombre géant derrière la tête : contour lumineux (blanc) ou dégradé qui brille (vif), lettre après lettre. */
+function geant(s, t) {
+  const a = s.a ?? s.debut, v = S.visage || { x: W * .42, y: H_ * .27, w: W * .16, h: H_ * .25 }, o = inn((t - s.fin + .2) / .2), vif = s.couleur === "vif", couche = W > H_;
+  const w1 = large(s.texte, "900 100px Sans") / 100 - .05 * s.texte.length, f0 = (couche ? W * .9 : 1010) / w1, f = Math.min(couche ? 560 : 460, f0), sy = f < f0 ? 1 : Math.min(1.5, (couche ? 380 : 330) / f);
+  const y = couche ? Math.max(f * sy * .42 + 30, v.y + v.h * .12) : Math.max(200 + f * sy * .42, v.y - f * sy * .3 - 20);
+  return `<div class="abs geant" style="width:${W}px;top:${n2(y - f * .5)}px;font-size:${n2(f)}px;line-height:1;font-weight:900;letter-spacing:-.05em;opacity:${n2(1 - o)};transform:scaleY(${n2(sy)}) scale(${n2(1 + .035 * (t - a))});filter:${o ? `blur(${n2(o * 22)}px) ` : ""}drop-shadow(0 0 ${n2(f * .06)}px ${vif ? accent : "rgba(255,255,255,.75)"})">${[...s.texte].map((c, i) => { const p = out((t - a + .04 - i * .05) / .42); return c === " " ? "&nbsp;" : `<span style="display:inline-block;opacity:${n2(clamp(p * 1.2))};${p < 1 ? `filter:blur(${n2((1 - p) * .14)}em);` : ""}transform:translateX(${n2((1 - p) * .35)}em);${vif ? "" : `-webkit-text-stroke:${n2(f * .012)}px #fff;`}"><span class="degrade" style="padding:0 .04em;margin:0 -.04em;${vif ? degrade(t, a) : "background-image:linear-gradient(180deg,#fff 20%,rgba(255,255,255,.35))"}">${esc(c)}</span></span>` }).join("")}</div>`;
+}
+/** Captures en 3D derrière la personne : elles arrivent du côté libre et tournent à peine. */
+const DESCENTE = 210;
+function captures(s, t) {
+  const couche = W > H_, E = s.elements || [], hC = couche ? 700 : 760;
+  return `<div class="abs" style="left:0;top:0;width:${W}px;height:${H_}px;perspective:1500px;opacity:${n2(1 - inn((t - s.fin + .15) / .15))}">${E.map((e, i) => {
+    const p = out((t - e.a) / .6), w = Math.min(couche ? 980 : 900, hC / (e.image.ratio || 1)), n = E.length, q = i - (n - 1) / 2, h = w * (e.image.ratio || 1);
+    const x = couche ? W * .66 + q * 420 : W / 2 + q * 300, y = couche ? H_ * .46 + q * 60 : 560 + q * 90;
+    return `<div class="abs" style="left:${n2(x - w / 2)}px;top:${n2(y - h / 2)}px;width:${n2(w)}px;opacity:${n2(clamp(p * 1.5))};${p < 1 ? `filter:blur(${n2((1 - p) * 16)}px);` : ""}transform:translateX(${n2((1 - p) * 420)}px) rotateY(${n2(-20 + 3 * (t - s.debut))}deg) rotateX(6deg) rotateZ(${n2(5 + q * 5)}deg)"><img src="${e.image.o || e.image.f}" style="display:block;width:100%;${e.image.o ? "" : "border:14px solid #fff;border-radius:22px;box-shadow:0 40px 90px rgba(0,0,0,.55)"}"></div>` }).join("")}</div>`;
+}
+/** Nom de la personne, géant derrière elle, l'image passe en noir et blanc. */
+function nomGeant(s, t) {
+  const M = s.texte.toUpperCase().split(" ").reduce((L, m, i, T) => { (T.length > 2 && i >= Math.ceil(T.length / 2) ? (L[1] ??= []) : (L[T.length === 2 ? i : 0] ??= [])).push(m); return L }, []).map((l) => l.join(" "));
+  const v = S.visage || { x: W * .42, y: H_ * .27, w: W * .16, h: H_ * .25 }, o = inn((t - s.fin + .15) / .15), couche = W > H_, max = couche ? 430 : 400;
+  const F = M.map((l) => Math.min(max, W * .94 / (large(l, "900 100px Titre") / 100 - .03 * l.length))), h = F.reduce((n, f) => n + f * .92, 0), y = couche ? Math.max(20, (H_ - h) / 2 - 60) : Math.max(180, v.y - h * .72);
+  const style = `white-space:nowrap;font-family:Titre;font-weight:900;letter-spacing:-.03em;line-height:.92;color:var(--accent);opacity:${n2(1 - o)};filter:drop-shadow(0 0 26px color-mix(in srgb,var(--accent),transparent 40%));`;
+  if (couche && M.length === 2 && Math.abs(v.x + v.w / 2 - W / 2) < W * .12) {
+    // Personne au milieu : un mot de chaque côté, chacun passe à peine derrière elle.
+    const l = W / 2 - v.w * .55 - 60, f = Math.min(...M.map((m) => l / (large(m, "900 100px Titre") / 100 - .03 * m.length)), 330), c = v.x + v.w / 2;
+    return M.map((m, i) => `<div class="abs" style="${i ? `left:${n2(c + v.w * .5)}px` : `right:${n2(W - c + v.w * .5)}px`};top:${n2(v.y + v.h * .5 - f / 2)}px;font-size:${n2(f)}px;${style}transform:translateX(${n2((i ? 1 : -1) * 9 * (t - s.debut))}px)">${lettres(m, t, (s.a ?? s.debut) + i * .12, i ? -.4 : .4, .03)}</div>`).join("");
+  }
+  return `<div class="abs" style="left:0;width:${W}px;top:${n2(y)}px;text-align:center;white-space:nowrap;font-family:Titre;font-weight:900;letter-spacing:-.03em;color:var(--accent);opacity:${n2(1 - o)};transform:scale(${n2(1 + .03 * (t - s.debut))});filter:drop-shadow(0 0 26px color-mix(in srgb,var(--accent),transparent 40%))">${M.map((l, i) => `<div style="font-size:${n2(F[i])}px;line-height:.92">${lettres(l, t, (s.a ?? s.debut) + i * .12, .4, .03)}</div>`).join("")}</div>`;
+}
+/** Passage d'un plan à l'autre : filé (1 à 0 puis 0 à -1) ou éclat de lumière (2 + force). */
+function passage(t) {
+  for (const x of S.transitions || []) {
+    const d = t - x.a;
+    if (x.type === "flash" && d >= 0 && d < .2) return n2(2 + (1 - d / .2) ** 2);
+    if (x.type === "file" && Math.abs(d) < .14) return n2((d < 0 ? 1 : -1) * Math.max(.02, 1 - Math.abs(d) / .14) ** 1.6);
+  }
+  return 0;
+}
+function etat(t) {
+  const s = cadreDe(t), k = voile(t), cam = camera(t);
+  let avant = "", arriere = "", trame = [k ? 1 : 0, k, cam.z, cam.cx, cam.cy, -1, 0, 0];
+  if (k && s.cadre === "carte") { const g = place(2); trame = [2, k, n2(g.z), n2(g.cx), n2(g.cy), -1, 0, 0]; arriere = `<div class="abs papier" style="background-color:#FFFBFA;background-image:radial-gradient(#E9D5D6 2.6px,transparent 3px);background-size:36px 36px"></div>` }
+  if (s && s.type === "libre") {
+    // Le dessin vit dans sa propre page : la marque dit laquelle montrer et à quel instant.
+    const m = `<!--libre ${S.scenes.indexOf(s)} ${n2(t)}-->`;
+    if (s.devant) avant += m; else arriere = m;
+  } else if (s && s.type === "geant") {
+    arriere = geant(s, t);
+  } else if (s && s.type === "fond") {
+    const v = S.visage || { x: W * .42, w: W * .16 }, c = s.cote || (W > H_ ? "gauche" : "bas"), tx = c === "bas" ? 0 : W * (c === "gauche" ? .24 : .76) - v.x - v.w / 2;
+    const net_ = inout((t - s.debut - .12) / .45) * (1 - inout((t - s.fin + .3) / .3));
+    arriere = s.image ? "" : captures(s, t);
+    trame = [4, n2(net_), 1, n2(tx), c === "bas" ? DESCENTE : 0, s.media ?? -1, n2(t - s.debut + (s.depuis ?? 0)), n2((t - s.debut) / (s.fin - s.debut))];
+  } else if (s && s.type === "nom") {
+    trame = [5, n2(1 - inn((t - s.fin + .15) / .15)), 1, 0, 0, -1, 0, 0]; arriere = nomGeant(s, t);
+    if (s.sous) { const p = out((t - (s.a ?? s.debut) - .4) / .35); avant += `<div class="abs pile" style="left:0;width:${W}px;top:${W > H_ ? H_ - 230 : 1330}px;text-align:center"><section class="bloc" data-nom="nom" style="display:inline-block;font-size:${W > H_ ? 58 : 62}px;font-weight:640;opacity:${n2(clamp(p * 1.3))};${p < 1 ? `filter:blur(${n2((1 - p) * 8)}px);` : ""}transform:translateY(${n2((1 - p) * 22)}px)">${esc(s.sous)}</section></div>` }
+  } else if (s && s.type === "saisie") avant += saisie(s, t);
+  else if (s && s.type === "empile") avant += empile(s, t);
+  else if (s && s.type === "arc") avant += arc(s, t);
+  else if (s && s.type === "cotes") arriere = cotes(s, t);
+  else if (s && s.type === "affiche") avant += affiche(s, t);
+  else if (s && s.type === "autocollants") arriere = autocollants(s, t);
+  else if (s && s.type === "jeu") { arriere = s.elements.some((e) => e.devant === false) ? jeu(s, t, false) : ""; avant += jeu(s, t, true) }
+  else if (s && s.type === "decor") arriere = decor(s, t);
+  else if (s && s.type === "vitrine") avant += vitrine(s, t);
+  else if (s && s.type === "defile") avant += defile(s, t);
+  else if (s && s.type === "accroche") avant += accroche(s, t);
+  else if (s && s.type === "decoupe") { const g = place(3); trame = [3, n2(ressort((t - s.debut) / .4)), n2(g.z), n2(g.cx), n2(g.cy), -1, s.couleur ? 0 : 1, 0]; arriere = papier(s, t); avant += papierTexte(s, t) }
+  else if (s && s.type === "commentaire") avant += commentaire(s, t);
+  else if (s && s.type === "plein") {
+    if (s.texte) avant += `<div class="abs" style="left:60px;top:${S.yTitre}px;${pose(t, s.a ?? s.debut + .1, { dy: 20 })}">${tag(s.texte, 52)}</div>`;
+  } else if (s && s.cadre === "haut") {
+    const o = inn((t - s.fin + .2) / .2);
+    avant += `<div class="abs bloc" data-nom="${s.type}" style="left:${s.type === "note" ? 60 : 80}px;top:${n2(Z.haut.y - o * 22)}px;opacity:${n2(1 - o)}">${H[s.type](s, t)}</div>`;
+  } else if (s && s.cadre === "visage") avant += autour(s, t);
+  else if (s) {
+    const nu = s.cadre === "torse", carte = s.cadre === "carte", z = nu ? Z.torse : carte ? Z.carte : Z.voile, e = z.w / 900;
+    HD = Math.min(nu ? 520 : 660, z.h / e);
+    const entree = nu ? out((t - s.debut) / .3) : clamp((t - s.debut - .06) / .15), o = inn((t - s.fin + (nu ? .2 : .26)) / .2);
+    const w = 900 * e, h = HD * e, vu = n2(entree * (1 - o));
+    if (nu) avant += `<div class="abs" style="left:0;top:${z.y - 260}px;width:1080px;height:${1920 - z.y + 260}px;background:linear-gradient(transparent,rgba(14,5,8,.62) 300px,rgba(14,5,8,.72));opacity:${vu}"></div>`;
+    avant += `<div class="abs bloc ${carte ? "" : "nu"}" data-nom="${s.type}" style="left:${n2(z.x + (z.w - w) / 2)}px;top:${n2(nu ? z.y : z.y + (z.h - h) / 2)}px;width:${n2(w)}px;height:${n2(h)}px;opacity:${vu}"><div class="dessin" style="height:${n2(HD)}px;transform:scale(${n2(e)})">${D[s.type](s, t)}</div></div>`;
+  }
+  // Un plan plein écran : la photo avance doucement, la vidéo joue.
+  if (s && s.type === "plein") trame = [0, 0, 1, 0, 0, s.media, n2(t - s.debut + (s.depuis ?? 0)), n2((t - s.debut) / (s.fin - s.debut))];
+  return { avant: avant + sommaire(t, k, s) + titre(t, k, s) + sousTitres(t, k, s) + piles(t, k, s) + fort(t), arriere, trame: [...trame, passage(t)] };
+}
+/** Liste des images à dessiner : les instants identiques partagent la même. */
+window.plan = (n, fps) => {
+  const vus = new Map(), images = [], trames = [];
+  const num = (h, couche, t) => { if (!h) return -1; const c = couche + h; if (!vus.has(c)) { vus.set(c, images.length); images.push({ couche, t }) } return vus.get(c) };
+  for (let i = 0; i < n; i++) { const t = i / fps, e = etat(t); trames.push([num(e.avant, "avant", t), num(e.arriere, "arriere", t), ...e.trame]) }
+  return { images, trames };
+};
+window.dessiner = async ({ couche, t }) => {
+  const e = etat(t), libre = /<!--libre (\d+) /.exec(e[couche])?.[1];
+  for (const f of document.querySelectorAll("#libres iframe")) f.style.visibility = f.dataset.i === libre ? "visible" : "hidden";
+  if (libre) { const c = S.scenes[libre]; await document.querySelector(`#libres iframe[data-i="${libre}"]`).contentWindow.seek(t, { debut: c.debut, fin: c.fin }) }
+  $("avant").innerHTML = couche === "avant" ? e.avant : ""; $("arriere").innerHTML = couche === "arriere" ? e.arriere : "";
+  return [...document.querySelectorAll(".bloc")].filter((b) => +getComputedStyle(b).opacity > .5).map((b) => {
+    // Le contenu qui déborde de sa carte se voit aussi.
+    const r = b.getBoundingClientRect(); let d = 0;
+    if (b.querySelector(".dessin")) b.querySelectorAll("h1,span,text,.dessin div").forEach((x) => { const q = x.getBoundingClientRect(); if (q.width && +getComputedStyle(x).opacity > .9) d = Math.max(d, r.left - q.left, q.right - r.right, r.top - q.top, q.bottom - r.bottom) });
+    return { nom: b.dataset.nom, x: r.left, y: r.top, w: r.width, h: r.height, deborde: d };
+  });
 };
 </script>
