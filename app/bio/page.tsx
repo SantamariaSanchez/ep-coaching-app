@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import SatinPage from "@/components/public/SatinPage";
-import { DEFAULT_BOOKING_URL } from "@/lib/coach-booking";
+import { SOURCES, trackedAuditUrl } from "@/lib/source-links";
 import { BRAND_SOCIALS } from "@/lib/brand-links";
 import { getPublicVictories } from "@/utils/community";
 
@@ -51,6 +51,7 @@ export default async function BioPage({ searchParams }: { searchParams: Promise<
   // sinon le réseau d'origine se perdait au clic sur « Rejoindre ».
   const { src } = await searchParams;
   const tag = typeof src === "string" && /^[a-z0-9_.-]{1,40}$/i.test(src) ? `?src=${src.toLowerCase()}` : "";
+  const auditUrl = trackedAuditUrl(typeof src === "string" && SOURCES[src.toLowerCase()] ? src : "instagram");
   const links = base.map((l) => ({ ...l, href: `${l.href}${tag}` }));
 
   return (
@@ -61,7 +62,7 @@ export default async function BioPage({ searchParams }: { searchParams: Promise<
         {links.map(({ href, title, desc }) => (
           <Link key={href} href={href}><span>{title}<small>{desc}</small></span><ChevronRight size={18} aria-hidden /></Link>
         ))}
-        <a href={DEFAULT_BOOKING_URL}><span>Réserver mon audit<small>30 minutes avec moi, tu repars avec ton plan</small></span><ChevronRight size={18} aria-hidden /></a>
+        <a href={auditUrl}><span>Réserver mon audit<small>30 minutes avec moi, tu repars avec ton plan</small></span><ChevronRight size={18} aria-hidden /></a>
         <a href={BRAND_SOCIALS.whatsapp.url} target="_blank" rel="noopener noreferrer"><span>M&apos;écrire sur WhatsApp<small>C&apos;est moi qui réponds</small></span><ChevronRight size={18} aria-hidden /></a>
       </nav>
     </SatinPage>

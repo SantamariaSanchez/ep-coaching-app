@@ -122,7 +122,7 @@ export function leadMail(i: LeadMailInput): MailContent | null {
     case "j8":
       return {
         subject: "tu fais ça seule ?",
-        html: P("Salut,") + P("Une semaine que tu as le guide. Si tu avances, garde le rythme.") + P("Si tu bloques toujours au même endroit, il manque souvent quelqu'un pour adapter le plan à ta vraie semaine.") + P("C'est ce que je fais en coaching. Tu remplis un court formulaire, je le lis moi-même, et je te dis honnêtement si je peux t'aider.") + LINK(`${i.candidatureUrl}?src=email`, "Remplir le formulaire") + SIGN + stop,
+        html: P("Salut,") + P("Une semaine que tu as le guide. Si tu avances, garde le rythme.") + P("Si tu bloques toujours au même endroit, il manque souvent quelqu'un pour adapter le plan à ta vraie semaine.") + P("C'est ce que je fais en coaching. On se parle 30 minutes en visio, tu me montres ta semaine, et je te dis honnêtement si je peux t'aider. C'est sans frais.") + LINK(i.candidatureUrl, "Choisir un créneau") + SIGN + stop,
       };
     case "j16":
       return {
@@ -132,7 +132,7 @@ export function leadMail(i: LeadMailInput): MailContent | null {
     case "j30":
       return {
         subject: "je ne te relance plus après ça",
-        html: P("Salut,") + P("C'est le dernier mail de relance. Tu continues à recevoir la newsletter, une idée concrète par mail.") + P("Si un jour tu veux un plan adapté à ta semaine, le formulaire reste ouvert.") + LINK(`${i.candidatureUrl}?src=email`, "Remplir le formulaire") + SIGN + stop,
+        html: P("Salut,") + P("C'est le dernier mail de relance. Tu continues à recevoir la newsletter, une idée concrète par mail.") + P("Si un jour tu veux un plan adapté à ta semaine, mon calendrier reste ouvert.") + LINK(i.candidatureUrl, "Choisir un créneau") + SIGN + stop,
       };
     default:
       return null;

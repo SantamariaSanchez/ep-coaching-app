@@ -513,7 +513,7 @@ function wordCount(s: string): number {
 
 export const YT_LINKS = {
   app: "https://ep-coaching.vercel.app/auth/client",
-  call: "https://ep-coaching-formulaires.vercel.app/prequalification",
+  call: "https://ep-coaching.vercel.app/s/youtube/audit",
   site: "https://santamariasanchez.github.io/EPCoaching/",
   instagram: "https://www.instagram.com/santamariasanchezep_/",
 };
@@ -584,7 +584,7 @@ export function checkDescription(desc: string | null | undefined): DescriptionIs
     { id: "clean_links", ok: links.every((l) => !/[?&](utm_|ref=)/.test(l)), text: "Les liens sont nus, sans paramètre." },
     { id: "subscribe", ok: /abonne/i.test(d), text: "Une phrase d'abonnement." },
     { id: "question", ok: /\?/.test(d), text: "Une question pour les commentaires." },
-    { id: "links_block", ok: ["ep-coaching.vercel.app/auth/client", "prequalification", "santamariasanchez.github.io/EPCoaching", "instagram.com/santamariasanchezep_"].every((l) => d.includes(l)), text: "Le bloc de liens est complet (appli, appel, site, Instagram)." },
+    { id: "links_block", ok: ["ep-coaching.vercel.app/auth/client", "/audit", "santamariasanchez.github.io/EPCoaching", "instagram.com/santamariasanchezep_"].every((l) => d.includes(l)), text: "Le bloc de liens est complet (appli, appel, site, Instagram)." },
     { id: "who", ok: /\bje suis\b/i.test(d), text: "Le « qui je suis » avec ton nom public." },
     { id: "hashtags", ok: (d.match(/#[\p{L}\p{N}_]+/gu) ?? []).length >= 3 && (d.match(/#[\p{L}\p{N}_]+/gu) ?? []).length <= 5, text: "3 à 5 hashtags." },
     { id: "forbidden", ok: !/[—–]/.test(d) && !/lien en bio/i.test(d) && !/commente\s+\d{3}/i.test(d) && !/\b\d{1,2}:\d{2}\b/.test(d), text: "Pas de tiret cadratin, de « lien en bio », de « commente un numéro » ni de chapitres horodatés." },

@@ -15,7 +15,7 @@ test("cliente d'un coach avec son lien : le lien du coach", () => {
   assert.deepEqual(r, { url: "https://calendly.com/lea/appel", withWho: "Léa" });
 });
 
-test("coach sans lien, coach IA ou pas de coach : préqualification EP Coaching", () => {
+test("coach sans lien, coach IA ou pas de coach : l'audit EP Coaching", () => {
   assert.equal(resolveBooking({ full_name: "Léa Martin" }).url, DEFAULT_BOOKING_URL);
   assert.equal(resolveBooking({ booking_url: "https://x.io/a", is_ai_coach: true }).url, DEFAULT_BOOKING_URL);
   assert.equal(resolveBooking(null).withWho, "l'équipe EP Coaching");

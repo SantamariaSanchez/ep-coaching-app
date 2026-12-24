@@ -1,3 +1,4 @@
+import { trackedAuditUrl } from "@/lib/source-links";
 import { guideUrlWithKey } from "@/lib/guide-access";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { isNonGuideLead } from "@/lib/lead-followup";
@@ -14,7 +15,7 @@ import {
 // ne peuvent jamais envoyer le même mail deux fois.
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
-const CANDIDATURE_URL = "https://ep-coaching-formulaires.vercel.app/prequalification";
+const CANDIDATURE_URL = trackedAuditUrl("mail");
 const MAX_PER_RUN = 40;
 
 type Admin = ReturnType<typeof createAdminClient>;
