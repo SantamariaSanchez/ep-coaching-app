@@ -6906,7 +6906,6 @@ export const EN: Record<string, string> = {
   "Reprendre doucement": "Ease back in",
   "La muscu et toi ?": "You and lifting?",
   "Je commence": "I'm just starting",
-  "Moins d'un an": "Less than 1 year",
   "Une semaine normale, pas ta meilleure.": "A normal week, not your best one.",
   "Le temps d'une séance": "Time per workout",
   "1 h": "1 h",
