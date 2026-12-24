@@ -66,6 +66,7 @@ scripts/*
 !.claude/skills/
 .claude/skills/*
 !.claude/skills/ecrire-un-reel/
+!.claude/skills/monter-un-reel/
 
 # Ruflo local secrets and runtime data
 .env
