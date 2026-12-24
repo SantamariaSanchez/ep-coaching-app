@@ -54,7 +54,7 @@ export const INTENTS: Intent[] = [
   { id: "message", label: "Envoyer un message", icon: "message", keywords: "message écrire client membre conversation", href: { client: null, coach: `${K}/messages` } },
   { id: "taches_equipe", label: "Tâches de mon équipe", icon: "tasks", keywords: "tâches équipe assigner staff setter closer monteur", href: { client: null, coach: `${K}/mon-equipe` } },
   { id: "ecrire", label: "Écrire un script", icon: "pen", keywords: "écrire script reel vidéo texte post", href: { client: null, coach: `${K}/studio?onglet=scripts` }, segment: { coach: "studio" } },
-  { id: "tournage", label: "Aller tourner", icon: "video", keywords: "tourner tournage filmer prompteur vidéo", href: { client: null, coach: `${K}/studio?onglet=scripts` }, segment: { coach: "studio" } },
+  { id: "tournage", label: "Mes scripts", icon: "video", keywords: "tourner tournage filmer prompteur vidéo", href: { client: null, coach: `${K}/studio?onglet=scripts` }, segment: { coach: "studio" } },
   { id: "carrousel", label: "Faire un carrousel", icon: "layers", keywords: "carrousel carousel slides post instagram linkedin légende", href: { client: null, coach: `${K}/studio?onglet=generateur` }, segment: { coach: "studio" } },
   { id: "ads", label: "Ce que rapportent mes ads", icon: "megaphone", keywords: "ads publicité pub roas rentabilité dépense coût par lead meta google", href: { client: null, coach: `${K}/business/ads` }, segment: { coach: "business/ads" } },
   { id: "partager", label: "Partager un contenu", icon: "share", keywords: "partager publier post communauté membres mot du coach", href: { client: null, coach: `${K}/communaute/coach` } },

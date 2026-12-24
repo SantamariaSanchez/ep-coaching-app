@@ -18,12 +18,10 @@ import FreeTierGate from "@/components/ui/FreeTierGate";
 import FreeTierBanner from "@/components/ui/FreeTierBanner";
 import EmailVerificationBanner from "@/components/ui/EmailVerificationBanner";
 import TwoFactorNudgeBanner from "@/components/ui/TwoFactorNudgeBanner";
-import DailyGateOverlay from "@/components/ui/DailyGateOverlay";
 import { getUser, getProfile, isSubscribed } from "@/utils/auth";
 import { isEmailVerified } from "@/lib/email-verification";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { isStrongSession } from "@/lib/mfa";
-import { getDailyGateStatus } from "@/lib/daily-gate";
 import { freeTierStatus, freeTierUrgencyLabel } from "@/lib/free-tier";
 import { getAccessType } from "@/utils/auth-client";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
@@ -89,41 +87,6 @@ async function requireStrongSessionIfNeeded(
   if (!strong) redirect("/auth/2fa");
 }
 
-// Perf (repasse masterclass 2026-09-10, retour direct : "le chargement au
-// logo est trop long, changer d'onglet prend 3s") : ce composant fait son
-// propre aller-retour Supabase (getDailyGateStatus, qui en enchaîne
-// lui-même jusqu'à 3 en série dans le pire cas — voir lib/daily-gate.ts)
-// et est rendu dans une <Suspense> dédiée plus bas. Avant cette passe,
-// cet appel était awaited AU NIVEAU DU LAYOUT LUI-MÊME (Promise.all avec
-// requireStrongSessionIfNeeded) : comme DashboardLayout est une async
-// function qui n'avait encore rien retourné à ce stade, TOUTE la réponse
-// HTTP — y compris {children}, donc la vraie page demandée — restait
-// bloquée derrière cette chaîne de requêtes, sur CHAQUE navigation, alors
-// que la carte de rappel elle-même est déjà non bloquante côté UX (voir
-// DailyGateOverlay.tsx, "carte de rappel compacte, non bloquante"). La
-// isoler dans sa propre Suspense laisse le layout retourner dès que
-// user/profile sont connus, donc {children} peut commencer à streamer
-// immédiatement : la carte de rappel, elle, apparaît quelques centaines de
-// ms plus tard sans rien bloquer, exactement comme son propre design le
-// prévoyait déjà.
-async function DailyGateLoader({
-  userId,
-  isCoach,
-}: {
-  userId: string;
-  isCoach: boolean;
-}) {
-  const gate = await getDailyGateStatus(userId);
-  return (
-    <DailyGateOverlay
-      initialActive={gate.active}
-      initialPendingMeal={gate.pendingMeal}
-      mealBaseHref={isCoach ? "/dashboard/coach/moi/nutrition" : "/dashboard/client/nutrition"}
-      bilanHref={isCoach ? "/dashboard/coach/moi/bilan" : "/dashboard/client/bilan"}
-    />
-  );
-}
-
 // La question « notifications » du téléphone attend la première victoire
 // (lib/push-moment.ts). Un coach l'a dès l'arrivée : ses prospects en dépendent.
 async function PushMomentLoader({ userId, isCoach }: { userId: string; isCoach: boolean }) {
@@ -171,17 +134,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // logo remplacent ceux d'EP Coaching pour ses clients.
   const brand = profile?.role === "client" ? await getCoachBrand(profile.coach_id) : null;
   const brandCss = brand ? brandCssVars(brand.color) : null;
-  // Suspense fallback={null} : rien ne s'affiche tant que le calcul n'est
-  // pas prêt (la carte n'apparaissait déjà qu'après coup dans l'ancien
-  // comportement bloquant, ce n'est donc pas une régression visuelle,
-  // seulement un déblocage du reste de la page pendant ce temps-là).
-  const gateOverlay: React.ReactNode =
-    user && profile ? (
-      <Suspense fallback={null}>
-        <DailyGateLoader userId={user.id} isCoach={isCoach} />
-      </Suspense>
-    ) : null;
-
   return (
     <I18nProvider locale={locale}>
     <div style={{ minHeight: "100vh", background: "var(--ep-bg)" }}>
@@ -205,7 +157,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
       {/* Verrou dur : rien d'autre ne doit rester utilisable en dessous tant
           que le compte gratuit est verrouillé (voir lib/free-tier.ts). */}
       {tierStatus.locked && <FreeTierGate />}
-      {gateOverlay}
       {/* Dans les enfants et non au dessus de DashboardNav : la barre latérale
           desktop est en position fixed et recouvrirait les 220 premiers pixels
           du bandeau. Ici, il hérite du décalage du contenu. */}

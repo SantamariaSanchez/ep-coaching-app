@@ -32,7 +32,7 @@ self.addEventListener("push", (event) => {
     (async () => {
       await self.registration.showNotification(data.title || "EP Coaching", {
         body: data.body || "Nouveau message",
-        icon: "/brand/ep-192.png",
+        icon: "/brand/ep-192.png?v=2412",
         badge: "/brand/ep-badge.png",
         data: { url: data.url || "/", type: data.type, blockId: data.blockId },
         // Un réveil (type "alarm") doit rester affiché tant qu'il n'est pas

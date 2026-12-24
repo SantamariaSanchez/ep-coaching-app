@@ -22,25 +22,25 @@
   ],
   "icons": [
     {
-      "src": "/brand/ep-192.png",
+      "src": "/brand/ep-192.png?v=2412",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/brand/ep-512.png",
+      "src": "/brand/ep-512.png?v=2412",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/brand/ep-maskable-192.png",
+      "src": "/brand/ep-maskable-192.png?v=2412",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/brand/ep-maskable-512.png",
+      "src": "/brand/ep-maskable-512.png?v=2412",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -54,7 +54,7 @@
       "url": "/go/note",
       "icons": [
         {
-          "src": "/brand/ep-192.png",
+          "src": "/brand/ep-192.png?v=2412",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -66,7 +66,7 @@
       "url": "/go/bilan",
       "icons": [
         {
-          "src": "/brand/ep-192.png",
+          "src": "/brand/ep-192.png?v=2412",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -78,7 +78,7 @@
       "url": "/go/agenda",
       "icons": [
         {
-          "src": "/brand/ep-192.png",
+          "src": "/brand/ep-192.png?v=2412",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -91,7 +91,7 @@
       "url": "/go/recherche",
       "icons": [
         {
-          "src": "/brand/ep-192.png",
+          "src": "/brand/ep-192.png?v=2412",
           "sizes": "192x192",
           "type": "image/png"
         }

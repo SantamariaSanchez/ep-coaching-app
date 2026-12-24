@@ -3,14 +3,13 @@
 import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState, useTransition } from "react";
-import { ShootingMode } from "@/components/coach/ScriptFormatView";
-import { ChevronDown, ChevronRight, Clock, FileText, Clapperboard, PlayCircle, CheckCircle2, Film } from "lucide-react";
+import { ChevronDown, ChevronRight, Clock, FileText, Clapperboard, PlayCircle, CheckCircle2 } from "lucide-react";
 import { updateVideoStatus, updateVideoYoutubeUrl, updateVideoNotes, updateVideoScript } from "@/app/dashboard/coach/admin/tournage/actions";
 import { STATUS_LABELS, VIDEO_STATUSES, type FormationGroup, type FounderVideoScript, type VideoStatus } from "@/lib/founder-video-scripts-shared";
 import { withAlpha } from "@/lib/theme-color";
 
 // Tournage des formations (fondateur), refait le 2026-09-30 : on ouvre sur
-// la PROCHAINE vidéo à tourner (prompteur en un tap), puis la progression
+// la PROCHAINE vidéo à tourner puis la progression
 // par formation, des filtres par statut et des actions explicites (plus de
 // pastille qui change de statut au clic sans prévenir).
 
@@ -50,7 +49,6 @@ function chip(active: boolean): React.CSSProperties {
   };
 }
 
-const btn: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 14px", borderRadius: 12, border: "none", background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 600, letterSpacing: "0.03em", textTransform: "uppercase", cursor: "pointer" };
 const ghost: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 13px", borderRadius: 12, border: "1px solid rgba(var(--ep-line-rgb),0.45)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.8)", fontSize: 12, fontWeight: 600, cursor: "pointer" };
 
 export default function TournageWorkspace({ formations }: { formations: FormationGroup[] }) {
@@ -61,11 +59,6 @@ export default function TournageWorkspace({ formations }: { formations: Formatio
     Object.fromEntries(formations.flatMap((f) => f.videos.map((v) => [v.id, v.status])))
   );
   const [filter, setFilter] = useState<Filter>("a_tourner");
-  const [prompter, setPrompter] = useState<FounderVideoScript | null>(null);
-  // Session figée à l'ouverture depuis « Prochaine vidéo » : la file vivante
-  // rétrécit à chaque vidéo tournée, le compteur et « Passer » partent donc
-  // de cette liste-là (sinon « Passer » était annulé au clic suivant).
-  const [session, setSession] = useState<{ ids: string[]; index: number; shot: number } | null>(null);
   const [, start] = useTransition();
 
   const all = useMemo(() => formations.flatMap((f) => f.videos), [formations]);
@@ -81,25 +74,6 @@ export default function TournageWorkspace({ formations }: { formations: Formatio
   };
   const readyMinutes = Math.round(queue.reduce((s, v) => s + minutesOf(v.word_count), 0));
   const [open, setOpen] = useState<number | null>(next?.formation_num ?? formations[0]?.formation_num ?? null);
-
-  // Vidéo suivante de la session (ou fermeture en fin de liste). Hors session
-  // (vidéo ouverte depuis sa ligne), on ferme après « J'ai tourné ».
-  function advance(markedShot: boolean) {
-    if (!session) {
-      setPrompter(null);
-      return;
-    }
-    const index = session.index + 1;
-    const nextId = session.ids[index];
-    const nextVideo = nextId ? all.find((v) => v.id === nextId) ?? null : null;
-    if (!nextVideo) {
-      setPrompter(null);
-      setSession(null);
-      return;
-    }
-    setSession({ ...session, index, shot: session.shot + (markedShot ? 1 : 0) });
-    setPrompter(nextVideo);
-  }
 
   function setStatus(id: string, status: VideoStatus) {
     const prev = statusById[id];
@@ -146,9 +120,6 @@ export default function TournageWorkspace({ formations }: { formations: Formatio
             {tr("Formation")}{" "}{next.formation_num} · {next.section_title}{" "}{tr("· environ")}{" "}{minutesOf(next.word_count)}{" "}{tr("min")}
           </p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button type="button" style={btn} onClick={() => { setSession({ ids: queue.map((v) => v.id), index: 0, shot: 0 }); setPrompter(next); }}>
-              <Film size={14} />{" "}{tr("Tourner")}
-            </button>
             <button type="button" style={ghost} onClick={() => setStatus(next.id, "tourne")}>
               <CheckCircle2 size={14} />{" "}{tr("Déjà tournée")}
             </button>
@@ -203,7 +174,7 @@ export default function TournageWorkspace({ formations }: { formations: Formatio
                   {videos.length === 0 ? (
                     <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: "6px 4px" }}>{tr("Aucune vidéo «")}{" "}{f.label.toLowerCase()}{" "}{tr("» dans cette formation.")}</p>
                   ) : (
-                    videos.map((v) => <VideoRow key={v.id} video={v} status={statusOf(v)} onStatus={(s) => setStatus(v.id, s)} onPrompter={() => { setSession(null); setPrompter(v); }} />)
+                    videos.map((v) => <VideoRow key={v.id} video={v} status={statusOf(v)} onStatus={(s) => setStatus(v.id, s)} />)
                   )}
                 </div>
               )}
@@ -212,27 +183,11 @@ export default function TournageWorkspace({ formations }: { formations: Formatio
         })}
       </div>
 
-      {prompter && (
-        <ShootingMode
-          key={prompter.id}
-          scriptId={prompter.id}
-          title={prompter.video_title}
-          formatId={null}
-          content={prompter.script_content}
-          onClose={() => { setPrompter(null); setSession(null); }}
-          onShot={() => {
-            setStatus(prompter.id, "tourne");
-            advance(true);
-          }}
-          session={session ? { index: session.index, total: session.ids.length, shot: session.shot } : undefined}
-          onSkip={session ? () => advance(false) : undefined}
-        />
-      )}
     </div>
   );
 }
 
-function VideoRow({ video, status, onStatus, onPrompter }: { video: FounderVideoScript; status: VideoStatus; onStatus: (s: VideoStatus) => void; onPrompter: () => void }) {
+function VideoRow({ video, status, onStatus }: { video: FounderVideoScript; status: VideoStatus; onStatus: (s: VideoStatus) => void }) {
   const tr = useT();
   const [expanded, setExpanded] = useState(false);
   const [youtubeUrl, setYoutubeUrl] = useState(video.youtube_url ?? "");
@@ -263,11 +218,6 @@ function VideoRow({ video, status, onStatus, onPrompter }: { video: FounderVideo
       {expanded && (
         <div style={{ padding: "0 12px 14px", display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-            {status === "pret_a_tourner" && (
-              <button type="button" style={btn} onClick={onPrompter}>
-                <Film size={13} />{" "}{tr("Tourner")}
-              </button>
-            )}
             <Select value={status} onChange={(e) => onStatus(e.target.value as VideoStatus)} aria-label={tr("Statut de la vidéo")} style={{ ...field, width: "auto", padding: "9px 10px", fontWeight: 600 }}>
               {VIDEO_STATUSES.map((s) => (
                 <option key={s} value={s}>{STATUS_LABELS[s]}</option>

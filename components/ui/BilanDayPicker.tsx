@@ -27,7 +27,7 @@ export default function BilanDayPicker({ basePath, today, selected, logs }: { ba
   const days = Array.from({ length: 7 }, (_, i) => shift(today, -6 + i));
 
   return (
-    <div>
+    <div className="ep-day-pick">
       <ol className="ep-week" data-pick="true" aria-label="Choisir le jour">
         {days.map((d) => {
           const st = bilanState(byDate.get(d));

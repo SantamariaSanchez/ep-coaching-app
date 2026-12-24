@@ -359,7 +359,7 @@ export function HomeQuick({ quick, action, bilanHref, trackerHref }: { quick: Ho
       action={action}
       fields={quick.fields}
       extraFields={[]}
-      minimum={quick.minimum}
+     
       isWeighDay={quick.isWeighDay}
       nextWeighLabel={quick.nextWeighLabel}
       lastWeight={quick.lastWeight}

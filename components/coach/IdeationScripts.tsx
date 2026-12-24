@@ -2,7 +2,6 @@
 
 import Select from "@/components/ui/Select";
 import Sheet from "@/components/ui/Sheet";
-import Fab from "@/components/ui/Fab";
 import Pic from "@/components/ui/Pic";
 import type { PicName } from "@/lib/pics";
 import { reelSeriesOf } from "@/lib/reel-series";
@@ -15,7 +14,7 @@ import { BulletsPanel, DraftPanel, type ScriptVersionMode } from "@/components/c
 import { useT } from "@/components/i18n/I18nProvider";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { AlignLeft, Camera, Check, ChevronDown, Copy, ListChecks, StickyNote, Pencil, Plus, Search, SlidersHorizontal, Sparkles, Wand2, X } from "lucide-react";
+import { AlignLeft, Check, ChevronDown, Copy, ListChecks, StickyNote, Pencil, Plus, Search, SlidersHorizontal, Sparkles, Wand2, X } from "lucide-react";
 import { createScript, updateScript, deleteScript, publishScript, reopenScript, type ScriptDeletionReason } from "@/app/dashboard/coach/studio/actions";
 import { saveMontageProcessAction } from "@/app/actions/app-setup";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
@@ -28,8 +27,7 @@ import Link from "next/link";
 import { safeAction } from "@/lib/safe-action";
 import YoutubeStudio from "@/components/coach/YoutubeStudio";
 import { CONTENT_FORMATS, DEFAULT_CONTENT_FORMAT, buildFormatScriptPrompt, getContentFormat } from "@/lib/content-formats";
-import { ContentFormatPicker, FormatGuide, ScriptBody, ShootingMode } from "@/components/coach/ScriptFormatView";
-import { isFilmableScript, shootingOrder } from "@/lib/shooting-session";
+import { ContentFormatPicker, FormatGuide, ScriptBody } from "@/components/coach/ScriptFormatView";
 import { daysLeftToFilm, seasonFirst, seasonLabel } from "@/lib/reel-season";
 import { defaultFormatFor, formatsForPlatform, isWrittenPlatform, writtenPromptRules } from "@/lib/written-content";
 
@@ -56,7 +54,7 @@ function formatDuration(seconds: number | null): string | null {
 // les scripts YouTube produits par la routine quotidienne étaient jusque-là
 // visuellement identiques à des scripts Instagram dans cette liste).
 // Élargi le 2026-09-16 (retour direct : "je veux être une référence pour
-// tout sujet dans ma niche... met en place mon contenu pour X, Reddit,
+// tout sujet dans ma niche... met en place mon contenu pour Reddit,
 // WhatsApp, Discord, Telegram, YouTube en format texte, les carrousels et
 // stories Insta") : `platform` reste du texte libre en base (pas de CHECK
 // sur coach_scripts, voir migration 20260901d), ces nouvelles valeurs sont
@@ -131,7 +129,13 @@ const scriptPic = (s: Pick<CoachScript, "pillar" | "platform">): PicName =>
   SERIES_PIC[reelSeriesOf(s.pillar)?.id ?? ""] ?? (s.platform === "youtube" ? "video" : s.platform === "reel" ? "clap" : "telephone");
 
 /** La première phrase dite, pour reconnaître le script sans l'ouvrir. */
-const firstLine = (s: CoachScript) => (s.content ?? "").trim().split(/(?<=[.!?])\s|\n/)[0] ?? "";
+/** Sous le titre : la première phrase du script qui dit autre chose que lui. */
+const subLine = (s: CoachScript) => {
+  const flat = (x: string) => x.normalize("NFD").replace(/[^a-zA-Z0-9]+/g, " ").trim().toLowerCase();
+  const title = flat(s.title);
+  const parts = (s.content ?? "").trim().split(/(?<=[.!?])\s|\n+/).filter(Boolean);
+  return parts.find((x) => { const f = flat(x); return f && !f.startsWith(title) && !title.startsWith(f); }) ?? "";
+};
 
 // Copier est le geste principal : l'icône devient une coche, le tél vibre.
 function CopyButton({ text, variant = "pill", label = "Copier", onCopied }: { text: string; variant?: "pill" | "round" | "main"; label?: string; onCopied?: () => void }) {
@@ -230,13 +234,6 @@ export default function MyScripts({
   const [newPlatform, setNewPlatform] = useState("reel");
   // Format de contenu (2026-10-21) : face caméra, B-roll, clone, tier list...
   const [newContentFormat, setNewContentFormat] = useState(DEFAULT_CONTENT_FORMAT);
-  // Mode tournage (texte en grand, plans B-roll à cocher) et prompteur lancé
-  // pour un seul script, en plus du tournage automatique en file.
-  const [shootingId, setShootingId] = useState<string | null>(null);
-  // Session de tournage (18/11) : « Tourner » enchaîne tous les scripts prêts,
-  // du plus ancien au plus récent. « Tourné » ou « Passer » ouvre le suivant.
-  const [session, setSession] = useState<{ ids: string[]; index: number; shot: number } | null>(null);
-  const [sessionDone, setSessionDone] = useState<{ ids: string[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -317,53 +314,6 @@ export default function MyScripts({
   const filtered = toMake.filter(matchesSearch).filter(matchesFilters);
   // Les reels liés à une date passent devant tant qu'il est temps (lib/reel-season.ts).
   const activeScripts = seasonFirst(filtered.slice().sort((a, b) => daysInStage(b) - daysInStage(a)), new Date(now));
-
-  // File du tournage automatique : uniquement du contenu filmé (jamais
-  // LinkedIn/Threads, voir WRITTEN_PLATFORMS), pas encore tourné, avec un
-  // vrai script à lire — du plus ancien au plus récent (l'inverse du tri
-  // "le plus en retard d'abord" utilisé pour activeScripts, ici on veut
-  // vraiment vider le plus vieux stock en premier).
-  const filmableScripts = useMemo(
-    () =>
-      scripts
-        .filter((s) => isFilmableScript(s))
-        .slice()
-        .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()),
-    [scripts]
-  );
-
-  // Prompteur caméra supprimé (audit 2026-11-13) : « Tourner » ouvre le mode
-  // tournage (texte en grand) sur le plus ancien script prêt.
-  function startFilmingQueue() {
-    if (filmableScripts.length === 0) return;
-    setSessionDone(null);
-    const ordered = shootingOrder(filmableScripts);
-    setSession({ ids: ordered.map((s) => s.id), index: 0, shot: 0 });
-    setShootingId(ordered[0].id);
-  }
-
-  function nextInSession(markedShot: boolean) {
-    if (!session) {
-      setShootingId(null);
-      return;
-    }
-    const shot = session.shot + (markedShot ? 1 : 0);
-    const index = session.index + 1;
-    if (index >= session.ids.length) {
-      setSession(null);
-      setShootingId(null);
-      setSessionDone({ ids: session.ids });
-      return;
-    }
-    setSession({ ...session, index, shot });
-    setShootingId(session.ids[index]);
-  }
-
-  function closeShooting() {
-    if (session && session.shot > 0) setSessionDone({ ids: session.ids });
-    setSession(null);
-    setShootingId(null);
-  }
 
   function submitNew() {
     setError(null);
@@ -567,21 +517,6 @@ export default function MyScripts({
         <button type="button" className="ep-round-btn" onClick={() => setShowForm(true)} aria-label={tr("Nouveau script")}><Plus size={22} aria-hidden /></button>
       </div>
 
-      {sessionDone && (() => {
-        // Compté sur l'état réel des scripts : un enregistrement qui échoue
-        // remet le script « à tourner », le récap ne doit pas le compter.
-        const shot = scripts.filter((x) => sessionDone.ids.includes(x.id) && x.status === "tourne").length;
-        return (
-          <div role="status" className="ep-group" style={{ marginTop: 16 }}>
-            <div className="ep-group-row">
-              <Pic name="clap" size={52} />
-              <span className="ep-group-text"><strong>{shot} {shot > 1 ? tr("tournés") : tr("tourné")}</strong><small>{tr("Ils sont dans « À poster »")}</small></span>
-              <button type="button" onClick={() => setSessionDone(null)} aria-label={tr("Fermer")} className="ep-round-btn"><X size={18} aria-hidden /></button>
-            </div>
-          </div>
-        );
-      })()}
-
       {activeScripts.length === 0 ? (
         <div className="ep-empty" style={{ marginTop: 16 }}>
           <Pic name="clap" size={120} />
@@ -595,10 +530,10 @@ export default function MyScripts({
               return (
                 <motion.li key={script.id} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }} className="ep-group-row">
                   <button type="button" onClick={() => setExpandedId(script.id)} className="ep-script-open">
-                    <Pic name={scriptPic(script)} size={50} />
+                    <Pic name={scriptPic(script)} size={44} />
                     <span className="ep-group-text">
                       <strong>{script.title}</strong>
-                      <small>{urgency ? <em>{tr(urgency)}</em> : firstLine(script) || PLATFORM_LABELS[script.platform]?.label}</small>
+                      {urgency ? <small><em>{tr(urgency)}</em></small> : subLine(script) && <small>{subLine(script)}</small>}
                     </span>
                   </button>
                   {copyText(script) && <CopyButton key={script.status} text={copyText(script)} variant="round" label={script.status === "tourne" ? "Copier la description" : "Copier le script"} onCopied={() => offerDone(script)} />}
@@ -610,10 +545,6 @@ export default function MyScripts({
       )}
       {activeScripts.length > shown && <button type="button" className="ep-btn-secondary w-full" style={{ marginTop: 14 }} onClick={() => setShown((n) => n + 40)}>{tr("Voir la suite")}</button>}
       {stage === "tourne" && <ScriptTrash items={trashed} onRestore={(s) => reopen(s.id)} />}
-
-      {stage === "a_tourner" && filmableScripts.length > 0 && !openScript && (
-        <Fab onClick={startFilmingQueue}><Camera size={20} aria-hidden /> {tr("Tourner")}</Fab>
-      )}
 
       {showFilters && (
         <Sheet label={tr("Filtres")} onClose={() => setShowFilters(false)} footer={<button type="button" className="ep-btn-primary w-full" onClick={() => setShowFilters(false)}>{tr("Voir")} {activeScripts.length}</button>}>
@@ -665,25 +596,6 @@ export default function MyScripts({
 
       {openScript && renderSheet(openScript)}
 
-      {(() => {
-        const shooting = shootingId ? scripts.find((s) => s.id === shootingId) : null;
-        if (!shooting) return null;
-        return (
-          <ShootingMode
-            key={shooting.id}
-            scriptId={shooting.id}
-            title={shooting.title}
-            platform={shooting.platform}
-            // En version Points clés, le prompteur montre les points (texte simple).
-            formatId={(versionMode[shooting.id] ?? "script") === "points" && shooting.bullets ? "face_cam" : shooting.content_format}
-            content={(versionMode[shooting.id] ?? "script") === "points" && shooting.bullets ? bulletsToText(shooting.bullets) : shooting.content ?? ""}
-            onClose={closeShooting}
-            onShot={shooting.status === "a_tourner" ? () => { cycleStatus(shooting.id, "a_tourner"); nextInSession(true); } : undefined}
-            session={session ? { index: session.index, total: session.ids.length, shot: session.shot } : undefined}
-            onSkip={session ? () => nextInSession(false) : undefined}
-          />
-        );
-      })()}
     </div>
   );
 
@@ -714,9 +626,6 @@ export default function MyScripts({
           ) : (
             <div className="ep-script-bar">
               {copyText(script) && <CopyButton key={script.status} text={copyText(script)} variant="main" label={script.status === "tourne" && !isNotFilmed(script) ? "Copier la description" : "Copier"} />}
-              {!isNotFilmed(script) && script.status === "a_tourner" && !!script.content && (
-                <button type="button" onClick={() => { setSession(null); setShootingId(script.id); }} className="ep-round-btn" aria-label={tr("Mode tournage")} title={tr("Mode tournage")}><Camera size={21} aria-hidden /></button>
-              )}
               <button type="button" onClick={() => cycleStatus(script.id, written ? "tourne" : script.status)} className="ep-btn-secondary">{tr(written || script.status === "tourne" ? "Posté" : script.status === "a_tourner" ? "Tourné" : "Récupérer")}</button>
             </div>
           )

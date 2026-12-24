@@ -18,7 +18,8 @@ import type { CheckIn } from "@/utils/checkins";
 import { Play, TrendingUp, Scale, ChevronDown } from "lucide-react";
 import ExerciseProgressionChart from "@/components/ui/ExerciseProgressionChart";
 import HighlightsStrip from "@/components/ui/HighlightsStrip";
-import { } from "lucide-react";
+import Pic from "@/components/ui/Pic";
+import { sessionPic } from "@/lib/pics";
 import { accessoriesForSession, ALWAYS_ACCESSORIES } from "@/lib/session-accessories";
 import ClientProgressCharts from "@/components/ui/ClientProgressCharts";
 import SessionHistoryCard from "@/components/ui/SessionHistoryCard";
@@ -70,6 +71,12 @@ function StartSessionButton({
   const t = useT();
   const { start, loading, error: startError } = useStartSession(sessionBasePath);
 
+  // Une ligne : la dernière fois, puis ce qu'il faut glisser dans le sac.
+  const sub = [
+    lastSession && new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(lastSession.session_date + "T12:00:00")),
+    ...bag.map((a) => t(a).toLowerCase()),
+  ].filter(Boolean).join(", ");
+
   function handleStart() {
     start({ dayLabel, programId, muscleGroups });
   }
@@ -81,14 +88,10 @@ function StartSessionButton({
       disabled={loading}
       className="ep-play-row group disabled:opacity-50"
     >
+      <Pic name={sessionPic(dayLabel, muscleGroups)} size={44} />
       <span className="ep-tile-text">
         <strong>{dayLabel}</strong>
-        <small>
-          {lastSession
-            ? `${t("Dernière fois le")} ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" }).format(new Date(lastSession.session_date + "T12:00:00"))}`
-            : t("Première fois")}
-        </small>
-        {bag.length > 0 && <small>{t("À prendre :")} {bag.map((a) => t(a).toLowerCase()).join(", ")}</small>}
+        {sub && <small>{sub}</small>}
       </span>
       <span className="ep-play-btn" aria-label={t("Démarrer")}>
         {loading
@@ -118,10 +121,7 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
 
   if (asking) {
     return (
-      <div className="border border-dashed border-(--ep-line)/30 rounded-xl px-4 py-3.5">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
-          {t("Quelle séance veux-tu faire ?")}
-        </p>
+      <div className="py-2">
         <div className="flex gap-2">
           <input
             autoFocus
@@ -129,19 +129,16 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
             onChange={(e) => setDayLabel(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleStart(); } }}
             placeholder={t("Ex. Dos triceps quad")} aria-label={t("Nom de la séance")}
-            className="flex-1 bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50"
+            className="ep-input flex-1"
           />
           <button
             onClick={handleStart}
             disabled={loading}
-            className="px-4 rounded-lg bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-sm font-semibold transition-colors"
+            className="ep-btn-primary"
           >
             {loading ? "…" : t("Démarrer")}
           </button>
         </div>
-        <p className="text-xs text-(--ep-muted) mt-2">
-          {t("Sert à proposer un échauffement adapté, modifiable ensuite si besoin.")}
-        </p>
         {startError && (
           <p className="text-xs text-red-400 mt-1.5">{startError}</p>
         )}
@@ -164,14 +161,9 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
   }
 
   return (
-    <button
-      onClick={() => setAsking(true)}
-      className={primary
-        ? "ep-btn-primary w-full flex items-center justify-center gap-2"
-        : "ep-btn-secondary w-full"}
-    >
-      <Plus size={16} strokeWidth={2} />
-      {primary ? t("Démarrer une séance libre") : t("Séance libre")}
+    <button onClick={() => setAsking(true)} className="ep-play-row">
+      <span className="ep-play-add" aria-hidden><Plus size={20} strokeWidth={1.8} /></span>
+      <span className="ep-tile-text"><strong>{t("Séance libre")}</strong></span>
     </button>
   );
 }
@@ -324,7 +316,7 @@ export default function LogbookClient({
   }
 
   return (
-    <div className="px-4 pt-5 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
+    <div className="px-4 pt-1 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
       <h1 className="sr-only">{t("Logbook")}</h1>
 
       {/* ── Séance en cours ── */}
@@ -344,8 +336,7 @@ export default function LogbookClient({
 
       {/* ── Démarrer une séance ── */}
       <section className="mb-8">
-        <SectionLabel>{t("Démarrer une séance")}</SectionLabel>
-        <div className="space-y-2">
+        <div className="ep-play-list">
           {program?.days.map((day) => {
             const muscleGroups = [
               ...new Set(

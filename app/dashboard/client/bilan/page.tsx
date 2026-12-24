@@ -106,7 +106,6 @@ export default async function ClientBilanPage({ searchParams }: { searchParams: 
         action={upsertDailyLog}
         fields={layout.fields}
         extraFields={layout.extraFields}
-        minimum={layout.minimum}
         isWeighDay={date !== today || isWeighDay(tracking, isoDow)}
         nextWeighLabel={nextWeighDayLabel(tracking, isoDow)}
         lastWeight={lastWeight}
@@ -115,13 +114,7 @@ export default async function ClientBilanPage({ searchParams }: { searchParams: 
         hasPlan={!!activePlan}
         trackerHref={date === today ? "/dashboard/client/nutrition" : `/dashboard/client/nutrition?jour=${date}`}
         tone={tracking.tone}
-        allowQuick={tracking.level !== "simple"}
       />
-      <p style={{ margin: "4px 4px 0" }}>
-        <Link href={date === today ? "?complet=1" : `?jour=${date}&complet=1`} className="ep-tile-link">
-          {t("Formulaire complet")}
-        </Link>
-      </p>
     </div>
   ) : (
     <div className="animate-scale-in">
@@ -130,12 +123,8 @@ export default async function ClientBilanPage({ searchParams }: { searchParams: 
   );
 
   return (
-    <div className="page-transition mx-auto px-4 pt-5 pb-24 md:pb-10" style={{ maxWidth: 1120 }}>
-      <header className="animate-fade-up" style={{ marginBottom: 20 }}>
-        <h1 className="ep-title-xl">{t("Bilan")}</h1>
-        <p className="ep-home-date">{fmt(date)}</p>
-      </header>
-
+    <div className="page-transition mx-auto px-4 pt-2 pb-24 md:pb-10" style={{ maxWidth: 1120 }}>
+      <h1 className="sr-only">{t("Bilan")}, {fmt(date)}</h1>
       <div style={{ marginBottom: 14 }}>
         <BilanDayPicker basePath="/dashboard/client/bilan" today={today} selected={date} logs={allLogs} />
       </div>
@@ -146,6 +135,10 @@ export default async function ClientBilanPage({ searchParams }: { searchParams: 
 
         <div className="order-1 lg:order-none lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-4 flex flex-col gap-4">
           <BilanCollapse key={date} doneAtLoad={doneToday}>{formBlock}</BilanCollapse>
+        </div>
+
+        <div className="order-3 lg:col-start-2 lg:row-start-1">
+          <BilanProgressView logs={allLogs} exportHref={`/api/export/daily-logs/${user.id}`} />
           <details className="ep-disclosure ep-home-details">
             <summary><span className="ep-disclosure-text">{t("Réglages")}</span><ChevronDown size={18} className="ep-disclosure-chev" aria-hidden /></summary>
             <div className="flex flex-col gap-3 pb-3">
@@ -156,12 +149,9 @@ export default async function ClientBilanPage({ searchParams }: { searchParams: 
             onPick={setTrackingLevelAction}
           />
           <WearableToggle value={tracking.wearable} onSet={setWearableAction} />
+          <Link href={date === today ? "?complet=1" : `?jour=${date}&complet=1`} className="ep-tile-link">{t("Formulaire complet")}</Link>
             </div>
           </details>
-        </div>
-
-        <div className="order-3 lg:col-start-2 lg:row-start-1">
-          <BilanProgressView logs={allLogs} exportHref={`/api/export/daily-logs/${user.id}`} />
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { markFirstWin } from "@/lib/push-moment";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { changedFields, fieldFilled, formatHours, hoursBetween, parseDecimal, parseHours } from "@/lib/bilan-quick";
 import { Check, ChevronDown, Minus, Plus } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -16,7 +16,7 @@ import type { DailyLog } from "@/utils/daily-logs";
 // réponses restent en brouillon, se tapent au clavier (poids, sommeil « 7h30 »)
 // ou s'ajustent avec − / +, et partent en un seul envoi avec le bouton
 // « Enregistrer le bilan ». La dernière valeur connue n'est plus pré-remplie
-// en douce : « Reprendre … » la reprend d'un tap.
+// en douce : en gris, elle se reprend d'un tap.
 
 export type QuickAction = (
   prev: { error?: string; success?: boolean } | null,
@@ -31,8 +31,6 @@ export interface QuickBilanProps {
   fields: BilanField[];
   /** Champs permis par la personne mais hors niveau : sous « Plus de détails ». */
   extraFields: BilanField[];
-  /** Les 3 infos de la version rapide. */
-  minimum: BilanField[];
   /** Jour de pesée pour cette personne ? Sinon la pesée est repliée. */
   isWeighDay: boolean;
   nextWeighLabel?: string | null;
@@ -46,8 +44,6 @@ export interface QuickBilanProps {
   trackerHref?: string;
   /** Sommeil et FC importés automatiquement : rien à saisir. */
   tone?: "encourageant" | "neutre" | "technique";
-  /** Proposer la version rapide (3 infos) : niveaux Standard et Avancé. */
-  allowQuick?: boolean;
   /** Message affiché une fois le bilan complet. */
   doneNote?: string | null;
   /** Accueil : replié sur une ligne, s'ouvre d'un tap. */
@@ -56,21 +52,11 @@ export interface QuickBilanProps {
   footer?: React.ReactNode;
 }
 
-const chipBase: React.CSSProperties = {
-  minHeight: 48, borderRadius: 14, fontSize: 15, fontWeight: 600, cursor: "pointer",
-  border: "1px solid transparent", background: "var(--ep-field)", color: "var(--ep-ink)",
-  display: "flex", alignItems: "center", justifyContent: "center", padding: "0 8px", flex: 1,
-};
-const chipOn: React.CSSProperties = { background: "var(--ep-accent)", borderColor: "var(--ep-accent)", color: "var(--ep-on-accent)" };
-const labelStyle: React.CSSProperties = { fontSize: 14, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 8px" };
-
-function Chips<T extends string | number>({ value, options, onPick, label }: { value: T | null; options: { v: T; label: string }[]; onPick: (v: T) => void; label: string }) {
+function Chips<T extends string | number>({ value, options, onPick, label }: { value: T | null; options: { v: T; label: string; name?: string }[]; onPick: (v: T) => void; label: string }) {
   return (
-    <div role="group" aria-label={label} style={{ display: "flex", gap: 6 }}>
+    <div role="group" aria-label={label} className="ep-bl-chips" data-dots={options.length === 5 || undefined}>
       {options.map((o) => (
-        <button key={String(o.v)} type="button" aria-pressed={value === o.v} onClick={() => onPick(o.v)} style={{ ...chipBase, ...(value === o.v ? chipOn : null) }}>
-          {o.label}
-        </button>
+        <button key={String(o.v)} type="button" aria-pressed={value === o.v} aria-label={o.name} title={o.name} onClick={() => onPick(o.v)}>{o.label}</button>
       ))}
     </div>
   );
@@ -78,18 +64,16 @@ function Chips<T extends string | number>({ value, options, onPick, label }: { v
 
 /**
  * Champ numérique : on tape la valeur au clavier, ou on ajuste avec − / +.
- * Rien ne part au serveur ici : la valeur reste en brouillon jusqu'au bouton
- * « Enregistrer le bilan ». La dernière valeur connue est proposée à part
- * (« Reprendre … »), jamais comptée comme saisie sans un tap.
+ * Rien ne part au serveur ici. La dernière valeur connue s'affiche en gris,
+ * jamais comptée comme saisie sans un tap.
  */
 function NumberInput({
-  value, onChange, parse, format, editFormat, step, min, max, unit, label, suggestion, inputMode = "decimal", placeholder, reading,
+  value, onChange, parse, format, editFormat, step, min, max, unit, label, suggestion, inputMode = "decimal", placeholder,
 }: {
   value: number | null; onChange: (n: number | null) => void; parse: (raw: string) => number | null;
   format: (n: number) => string; editFormat?: (n: number) => string; step: number; min: number; max: number; unit: string; label: string;
-  suggestion?: number | null; inputMode?: "decimal" | "numeric" | "text"; placeholder?: string; reading?: (n: number) => string;
+  suggestion?: number | null; inputMode?: "decimal" | "numeric" | "text"; placeholder?: string;
 }) {
-  const t = useT();
   const [text, setText] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
   const decimals = String(step).split(".")[1]?.length ?? 0;
@@ -114,39 +98,30 @@ function NumberInput({
   }
   const shown = text ?? (value == null ? "" : format(value));
   return (
-    <div>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <button type="button" onClick={() => bump(-step)} aria-label={`${label} −`} style={{ ...chipBase, flex: "0 0 48px", minHeight: 48 }}><Minus size={18} /></button>
-        <label style={{ flex: 1, position: "relative", display: "block" }}>
-          <span className="sr-only">{label}</span>
-          <input
-            type="text" inputMode={inputMode} enterKeyHint="done" autoComplete="off"
-            value={shown}
-            placeholder={placeholder ?? (suggestion != null ? format(suggestion) : "")}
-            onFocus={(e) => { setText(value == null ? "" : edit(value)); requestAnimationFrame(() => e.target.select()); }}
-            onChange={(e) => typed(e.target.value)}
-            onBlur={() => { setText(null); setInvalid(false); }}
-            onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
-            aria-invalid={invalid}
-            style={{
-              width: "100%", minHeight: 48, borderRadius: 14, textAlign: "center", fontSize: 20, fontWeight: 600,
-              fontVariantNumeric: "tabular-nums", color: "var(--ep-ink)", background: "var(--ep-field)",
-              border: `1px solid ${invalid ? "var(--ep-bad)" : "transparent"}`, padding: unit ? "0 34px 0 8px" : "0 8px",
-            }}
-          />
-          {unit && <span aria-hidden style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 13, fontWeight: 600, color: "var(--ep-muted)", pointerEvents: "none" }}>{unit}</span>}
-        </label>
-        <button type="button" onClick={() => bump(step)} aria-label={`${label} +`} style={{ ...chipBase, flex: "0 0 48px", minHeight: 48 }}><Plus size={18} /></button>
-      </div>
-      {value == null && suggestion != null && (
-        <button type="button" onClick={() => onChange(suggestion)} style={{ marginTop: 6, background: "none", border: "none", padding: "4px 0", minHeight: 32, cursor: "pointer", fontSize: 13, fontWeight: 600, color: "var(--ep-accent)" }}>
-          {t("Reprendre")} {format(suggestion)}{unit ? ` ${unit}` : ""}
-        </button>
-      )}
-      {reading && text !== null && value != null && !invalid && (
-        <p aria-live="polite" style={{ margin: "5px 0 0", fontSize: 12, fontWeight: 600, color: "var(--ep-accent)", textAlign: "center" }}>= {reading(value)}</p>
-      )}
-      {invalid && <p role="alert" style={{ margin: "5px 0 0", fontSize: 11, color: "var(--ep-bad)" }}>{t("Valeur non reconnue")}</p>}
+    <div className="ep-bl-num" data-empty={value == null || undefined} data-bad={invalid || undefined}>
+      <button type="button" onClick={() => bump(-step)} aria-label={`${label} −`}><Minus size={16} aria-hidden /></button>
+      <label>
+        <span className="sr-only">{label}</span>
+        <input
+          type="text" inputMode={inputMode} enterKeyHint="done" autoComplete="off" data-big
+          value={shown}
+          placeholder={suggestion != null ? format(suggestion) : placeholder ?? "–"}
+          size={Math.max(3, (shown || (suggestion != null ? format(suggestion) : placeholder ?? "")).length)}
+          onFocus={(e) => {
+            // Dernière valeur connue en gris : la toucher la reprend, puis on la corrige.
+            const start = value ?? suggestion ?? null;
+            if (value == null && start != null) onChange(start);
+            setText(start == null ? "" : edit(start));
+            requestAnimationFrame(() => e.target.select());
+          }}
+          onChange={(e) => typed(e.target.value)}
+          onBlur={() => { setText(null); setInvalid(false); }}
+          onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+          aria-invalid={invalid}
+        />
+        {unit && <small aria-hidden>{unit}</small>}
+      </label>
+      <button type="button" onClick={() => bump(step)} aria-label={`${label} +`}><Plus size={16} aria-hidden /></button>
     </div>
   );
 }
@@ -155,7 +130,7 @@ const TRI = [{ v: "low", label: "Bas" }, { v: "medium", label: "Moyen" }, { v: "
 
 export default function QuickBilan(props: QuickBilanProps) {
   const t = useT();
-  const { today, existing, action, minimum } = props;
+  const { today, existing, action } = props;
   // Ce qui est en base / ce que la personne est en train de remplir
   // (sauvegardé tout seul 1,5 s après la dernière saisie, voir save()).
   const [saved, setSaved] = useState<Partial<DailyLog>>(existing ?? {});
@@ -163,27 +138,18 @@ export default function QuickBilan(props: QuickBilanProps) {
   const [diet, setDiet] = useState<"oui" | null>(null);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [errorText, setErrorText] = useState<string | null>(null);
-  const quickStored = useSyncExternalStore(
-    (cb) => { window.addEventListener("ep-bilan-quick", cb); return () => window.removeEventListener("ep-bilan-quick", cb); },
-    () => { try { return localStorage.getItem("ep-bilan-quick") === "1"; } catch { return false; } },
-    () => false
-  );
-  const quick = quickStored;
   const [weighAnyway, setWeighAnyway] = useState(false);
   const doneSent = useRef(false);
 
-  // Version rapide mémorisée sur cet appareil (confort, jamais critique).
-  function toggleQuick() {
-    try { localStorage.setItem("ep-bilan-quick", quick ? "0" : "1"); } catch { /* ignoré */ }
-    window.dispatchEvent(new Event("ep-bilan-quick"));
-  }
-
+  const hasClockRow = [...props.fields, ...props.extraFields].includes("horaires_sommeil");
   // Niveau Avancé : une quinzaine de données, les 6 premières à l'écran, le
   // reste sous « Plus de détails » (jamais perdu, jamais obligatoire).
-  const MAX_PRIMARY = 6;
-  const shortList = props.allowQuick && quick ? props.fields.filter((f) => minimum.includes(f)) : props.fields.slice(0, MAX_PRIMARY);
+  const MAX_PRIMARY = 7;
+  const five = (low: string, high: string) => [1, 2, 3, 4, 5].map((v) => ({ v, label: String(v), name: v === 1 ? `1, ${low}` : v === 5 ? `5, ${high}` : undefined }));
+  const shortList = props.fields.slice(0, MAX_PRIMARY);
   const primary = shortList;
   const details = [...props.fields.filter((f) => !shortList.includes(f)), ...props.extraFields];
+  if (props.fields.includes("sommeil") && !hasClockRow) details.unshift("horaires_sommeil");
 
   const needsWeigh = primary.includes("poids") && (props.isWeighDay || weighAnyway || existing?.weight_morning != null);
   const required = primary.filter((f) => (f === "poids" ? needsWeigh : true));
@@ -206,7 +172,6 @@ export default function QuickBilan(props: QuickBilanProps) {
     if (status !== "saving") setStatus("idle");
   }
   // L'horloge (coucher / lever) calcule la durée de sommeil toute seule.
-  const hasClockRow = [...props.fields, ...props.extraFields].includes("horaires_sommeil");
   function putClock(patch: Partial<DailyLog>) {
     setLog((l) => {
       const next = { ...l, ...patch };
@@ -269,14 +234,12 @@ export default function QuickBilan(props: QuickBilanProps) {
         if (!needsWeigh) {
           return (
             <Row key={f} label={t("Poids")}>
-              <button type="button" onClick={() => setWeighAnyway(true)} style={{ ...chipBase, flex: "none", width: "100%", minHeight: 44, fontWeight: 600 }}>
-                {props.nextWeighLabel ? `${t("Prochaine pesée")} ${props.nextWeighLabel}` : t("Pas de pesée aujourd'hui")}
-              </button>
+              <button type="button" className="ep-bl-link" onClick={() => setWeighAnyway(true)}>{props.nextWeighLabel ?? <Plus size={18} aria-label={t("Ajouter")} />}</button>
             </Row>
           );
         }
         return (
-          <Row key={f} label={t("Poids à jeun")}>
+          <Row key={f} label={t("Poids")}>
             <NumberInput
               label={t("Poids")} value={log.weight_morning ?? null} suggestion={props.lastWeight} step={0.1} min={30} max={300} unit="kg"
               parse={parseDecimal} format={(n) => n.toFixed(1).replace(".", ",")} editFormat={(n) => String(n).replace(".", ",")}
@@ -286,25 +249,24 @@ export default function QuickBilan(props: QuickBilanProps) {
         );
       case "seance":
         return (
-          <Row key={f} label={t("Séance du jour")}>
+          <Row key={f} label={t("Séance")}>
             <Chips
               label={t("Séance du jour")}
               value={!log.training_name ? null : log.training_name === "Repos" ? "repos" : "faite"}
-              options={[{ v: "faite", label: props.sessionName ? `${t("Faite")} · ${props.sessionName}` : t("Séance faite") }, { v: "repos", label: t("Repos") }]}
+              options={[{ v: "faite", label: t("Faite") }, { v: "repos", label: t("Repos") }]}
               onPick={(v) => put({ training_name: v === "repos" ? "Repos" : props.sessionName || "Séance" })}
             />
           </Row>
         );
       case "energie":
         return (
-          <Row key={f} label={t("Comment tu te sens ?")}>
-            <Chips label={t("Énergie")} value={log.energy ?? null} options={[1, 2, 3, 4, 5].map((v) => ({ v, label: String(v) }))} onPick={(v) => put({ energy: v })} />
-            <Scale low={t("À plat")} high={t("Au top")} />
+          <Row key={f} label={t("Énergie")}>
+            <Chips label={t("Énergie")} value={log.energy ?? null} options={five(t("À plat"), t("Au top"))} onPick={(v) => put({ energy: v })} />
           </Row>
         );
       case "pas":
         return (
-          <Row key={f} label={t("Pas")} hint={log.steps == null && props.autoSteps != null ? t("Comptés automatiquement : « Reprendre » pour les garder") : undefined}>
+          <Row key={f} label={t("Pas")}>
             <NumberInput
               label={t("Pas")} value={log.steps ?? null} suggestion={props.autoSteps} step={500} min={0} max={100000} unit="" inputMode="numeric"
               parse={(raw) => { const n = parseDecimal(raw.replace(/[\s.]/g, "")); return n == null ? null : Math.round(n); }}
@@ -314,19 +276,12 @@ export default function QuickBilan(props: QuickBilanProps) {
         );
       case "sommeil":
         return (
-          <Row key={f} label={t("Sommeil")} hint={t("Tape 7h30, ou règle coucher et lever")}>
+          <Row key={f} label={t("Sommeil")}>
             <NumberInput
               label={t("Sommeil")} value={log.sleep_hours ?? null} suggestion={props.lastSleep} step={0.25} min={0} max={16} unit="" inputMode="text"
-              parse={parseHours} format={formatHours} editFormat={(n) => formatHours(n).replace(/\s/g, "")} placeholder={t("ex. 7h30")}
-              reading={formatHours}
+              parse={parseHours} format={formatHours} editFormat={(n) => formatHours(n).replace(/\s/g, "")} placeholder="7 h 30"
               onChange={(n) => put({ sleep_hours: n })}
             />
-            {!hasClockRow && (
-              <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                <TimeField label={t("Coucher (hier soir)")} value={log.bedtime_actual?.slice(0, 5) ?? ""} onChange={(v) => putClock({ bedtime_actual: v || null })} />
-                <TimeField label={t("Lever (ce matin)")} value={log.wake_time_actual?.slice(0, 5) ?? ""} onChange={(v) => putClock({ wake_time_actual: v || null })} />
-              </div>
-            )}
           </Row>
         );
       case "digestion":
@@ -340,9 +295,9 @@ export default function QuickBilan(props: QuickBilanProps) {
       case "faim":
         return <Row key={f} label={t("Faim")}><Chips label={t("Faim")} value={log.hunger ?? null} options={TRI.map((o) => ({ v: o.v, label: t(o.label) }))} onPick={(v) => put({ hunger: v as DailyLog["hunger"] })} /></Row>;
       case "humeur":
-        return <Row key={f} label={t("Moral")}><Chips label={t("Moral")} value={log.mood ?? null} options={[1, 2, 3, 4, 5].map((v) => ({ v, label: String(v) }))} onPick={(v) => put({ mood: v })} /><Scale low={t("Bas")} high={t("Excellent")} /></Row>;
+        return <Row key={f} label={t("Moral")}><Chips label={t("Moral")} value={log.mood ?? null} options={five(t("Bas"), t("Excellent"))} onPick={(v) => put({ mood: v })} /></Row>;
       case "courbatures":
-        return <Row key={f} label={t("Courbatures")}><Chips label={t("Courbatures")} value={log.soreness ?? null} options={[1, 2, 3, 4, 5].map((v) => ({ v, label: String(v) }))} onPick={(v) => put({ soreness: v })} /><Scale low={t("Aucune")} high={t("Très fortes")} /></Row>;
+        return <Row key={f} label={t("Courbatures")}><Chips label={t("Courbatures")} value={log.soreness ?? null} options={five(t("Aucune"), t("Très fortes"))} onPick={(v) => put({ soreness: v })} /></Row>;
       case "hydratation":
         return (
           <Row key={f} label={t("Eau bue")}>
@@ -351,9 +306,9 @@ export default function QuickBilan(props: QuickBilanProps) {
         );
       case "sommeil_qualite":
         return (
-          <Row key={f} label={t("Qualité du sommeil")} hint={t("Le score de ta bague ou de ta montre, de 0 à 100")}>
+          <Row key={f} label={t("Score de sommeil")}>
             <NumberInput
-              label={t("Qualité du sommeil")} value={log.sleep_rating ?? null} step={1} min={0} max={100} unit="/100" inputMode="numeric"
+              label={t("Qualité du sommeil")} value={log.sleep_rating ?? null} step={1} min={0} max={100} unit="" inputMode="numeric"
               parse={(raw) => { const n = parseDecimal(raw); return n == null ? null : Math.round(n); }}
               format={(n) => String(n)} placeholder="82"
               onChange={(n) => put({ sleep_rating: n })}
@@ -363,18 +318,18 @@ export default function QuickBilan(props: QuickBilanProps) {
       case "horaires_sommeil":
         return (
           <Row key={f} label={t("Coucher et lever")}>
-            <div style={{ display: "flex", gap: 8 }}>
-              <TimeField label={t("Coucher (hier soir)")} value={log.bedtime_actual?.slice(0, 5) ?? ""} onChange={(v) => putClock({ bedtime_actual: v || null })} />
-              <TimeField label={t("Lever (ce matin)")} value={log.wake_time_actual?.slice(0, 5) ?? ""} onChange={(v) => putClock({ wake_time_actual: v || null })} />
+            <div className="ep-bl-pair">
+              <TimeField label={t("Coucher")} value={log.bedtime_actual?.slice(0, 5) ?? ""} onChange={(v) => putClock({ bedtime_actual: v || null })} />
+              <TimeField label={t("Lever")} value={log.wake_time_actual?.slice(0, 5) ?? ""} onChange={(v) => putClock({ wake_time_actual: v || null })} />
             </div>
           </Row>
         );
       case "cardio_repos":
         return (
           <Row key={f} label={t("FC de repos et VFC")}>
-            <div style={{ display: "flex", gap: 8 }}>
-              <NumField label={t("FC repos (bpm)")} value={log.resting_hr ?? null} min={25} max={220} onChange={(v) => put({ resting_hr: v })} />
-              <NumField label={t("VFC (ms)")} value={log.hrv ?? null} min={5} max={300} onChange={(v) => put({ hrv: v })} />
+            <div className="ep-bl-pair">
+              <NumField label={t("FC repos")} value={log.resting_hr ?? null} min={25} max={220} onChange={(v) => put({ resting_hr: v })} />
+              <NumField label={t("VFC")} value={log.hrv ?? null} min={5} max={300} onChange={(v) => put({ hrv: v })} />
             </div>
           </Row>
         );
@@ -384,66 +339,47 @@ export default function QuickBilan(props: QuickBilanProps) {
   const [openHere, setOpenHere] = useState(false);
   const open = !props.collapsible || openHere;
   const message = props.tone === "encourageant" ? t("C'est noté pour aujourd'hui.") : props.doneNote ?? t("Bilan du jour terminé.");
-  const saveLabel = complete ? t("Enregistrer le bilan") : t("Enregistrer");
-  const left = required.length - doneCount;
 
   return (
-    <section className="ep-tile ep-bilan" aria-label={t("Bilan du jour")}>
-      <BilanRing done={doneCount} total={required.length} complete={complete}
-        title={t("Bilan du jour")}
-        sub={status === "error" ? t("Non enregistré") : complete ? (status === "saved" ? t("Enregistré") : t("Tout est rempli")) : left > 1 ? `${left} ${t("infos à remplir")}` : t("Une info à remplir")}
-        warn={status === "error"}
-        toggle={props.collapsible ? { open: openHere, onToggle: () => setOpenHere((o) => !o) } : null} />
+    <section className={props.collapsible ? "ep-tile ep-bilan" : "ep-bilan"} aria-label={t("Bilan du jour")}>
+      {props.collapsible && (
+        <BilanRing done={doneCount} total={required.length} complete={complete}
+          title={t("Bilan")}
+          sub={status === "error" ? t("Non enregistré") : complete ? (status === "saved" ? t("Enregistré") : t("Tout est rempli")) : `${doneCount}/${required.length}`}
+          warn={status === "error"}
+          toggle={{ open: openHere, onToggle: () => setOpenHere((o) => !o) }} />
+      )}
 
       {open && (
       <div className="ep-bilan-body">
 
-      {savedComplete && !dirty && (
-        <p style={{ margin: "0 0 16px", fontSize: 14, fontWeight: 600, color: "var(--ep-ok)", display: "flex", alignItems: "center", gap: 6 }}>
-          <Check size={16} strokeWidth={3} aria-hidden /> {message}
-        </p>
-      )}
+      <div className="ep-bl">
+        {primary.map(row)}
+        {props.hasPlan && (
+          <Row label={t("Diète suivie")}>
+            <Chips
+              label={t("Diète suivie")} value={diet}
+              options={[{ v: "oui", label: t("Oui") }, { v: "non", label: t("Non") }]}
+              onPick={async (v) => {
+                if (v === "oui") { setDiet(diet === "oui" ? null : "oui"); return; }
+                // Ce qui est déjà rempli est enregistré avant d'aller au tracker.
+                if (await save()) window.location.href = props.trackerHref ?? "/dashboard/client/nutrition";
+              }}
+            />
+          </Row>
+        )}
+        {details.length > 0 && (
+          <details>
+            <summary>{t("Plus")}<ChevronDown size={18} aria-hidden /></summary>
+            <div className="ep-bl">{details.map(row)}</div>
+          </details>
+        )}
+      </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>{primary.map(row)}</div>
-
-      {props.hasPlan && (
-        <div style={{ marginTop: 14 }}>
-          <p style={labelStyle}>{t("Diète suivie ?")}</p>
-          <Chips
-            label={t("Diète suivie ?")} value={diet}
-            options={[{ v: "oui", label: t("Oui, comme prévu") }, { v: "non", label: t("Non, autrement") }]}
-            onPick={async (v) => {
-              if (v === "oui") { setDiet(diet === "oui" ? null : "oui"); return; }
-              // Ce qui est déjà rempli est enregistré avant d'aller au tracker.
-              if (await save()) window.location.href = props.trackerHref ?? "/dashboard/client/nutrition";
-            }}
-          />
-        </div>
-      )}
-
-      {(details.length > 0 || props.allowQuick) && (
-        <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
-          {props.allowQuick && (
-            <button type="button" onClick={toggleQuick} style={{ background: "none", border: "none", textAlign: "left", fontSize: 12, fontWeight: 600, color: "var(--ep-accent)", cursor: "pointer", minHeight: 36, padding: 0 }}>
-              {quick ? t("Afficher tout le bilan") : t("Version rapide : 3 infos")}
-            </button>
-          )}
-          {details.length > 0 && (
-            <details>
-              <summary style={{ listStyle: "none", cursor: "pointer", minHeight: 36, display: "flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 600, color: "var(--ep-muted)" }}>
-                {t("Plus de détails")} <ChevronDown size={14} />
-              </summary>
-              <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: 10 }}>{details.map(row)}</div>
-            </details>
-          )}
-        </div>
-      )}
-
-      {/* Le bouton n'existe que s'il y a quelque chose à envoyer. */}
-      {dirty && (
-        <button type="button" onClick={() => void save()} className="ep-btn-primary ep-fade-in" style={{ marginTop: 20, width: "100%", minHeight: 52 }}>
-          {saveLabel}
-        </button>
+      {savedComplete && !dirty ? (
+        <p className="ep-bl-done"><Check size={17} strokeWidth={2.6} aria-hidden /> {message}</p>
+      ) : dirty && (
+        <button type="button" onClick={() => void save()} className="ep-btn-primary ep-fade-in ep-bl-save">{t("Enregistrer")}</button>
       )}
       <p aria-live="polite" style={{ margin: errorText ? "6px 0 0" : 0, fontSize: 12, fontWeight: 600, color: "var(--ep-bad)", textAlign: "center" }}>
         {status === "error" ? errorText ?? t("Erreur, réessaie") : ""}
@@ -484,43 +420,19 @@ function BilanRing({ done, total, complete, title, sub, warn, toggle }: {
     : <div className="ep-bilan-head">{inner}</div>;
 }
 
-function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <p style={labelStyle}>{label}</p>
-      {children}
-      {hint && <p style={{ margin: "5px 0 0", fontSize: 13, color: "var(--ep-muted)" }}>{hint}</p>}
-    </div>
-  );
-}
-
-function Scale({ low, high }: { low: string; high: string }) {
-  return (
-    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "var(--ep-muted)", marginTop: 6 }}>
-      <span>{low}</span><span>{high}</span>
-    </div>
-  );
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return <div className="ep-bl-row"><p>{label}</p>{children}</div>;
 }
 
 function TimeField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <label style={{ flex: 1, fontSize: 13, color: "var(--ep-muted)" }}>
-      {label}
-      <input type="time" defaultValue={value} onChange={(e) => onChange(e.target.value)} style={{ ...chipBase, width: "100%", marginTop: 6, fontSize: 16 }} />
-    </label>
-  );
+  return <input type="time" aria-label={label} title={label} defaultValue={value} onChange={(e) => onChange(e.target.value)} />;
 }
 
 function NumField({ label, value, min, max, onChange }: { label: string; value: number | null; min: number; max: number; onChange: (v: number | null) => void }) {
   return (
-    <label style={{ flex: 1, fontSize: 13, color: "var(--ep-muted)" }}>
-      {label}
-      <input
-        type="number" inputMode="numeric" defaultValue={value ?? ""} min={min} max={max}
-        onChange={(e) => { const raw = e.target.value; if (!raw) { onChange(null); return; } const n = Number(raw); if (n >= min && n <= max) onChange(n); }}
-        style={{ ...chipBase, width: "100%", marginTop: 6, fontSize: 16 }}
-      />
-    </label>
+    <input
+      type="number" inputMode="numeric" aria-label={label} placeholder={label} defaultValue={value ?? ""} min={min} max={max}
+      onChange={(e) => { const raw = e.target.value; if (!raw) { onChange(null); return; } const n = Number(raw); if (n >= min && n <= max) onChange(n); }}
+    />
   );
 }
-

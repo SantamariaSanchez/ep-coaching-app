@@ -349,7 +349,7 @@ export const ADMIN_SIDEBAR_ITEMS: SidebarGroup["items"] = [
   // demande du 2026-09-23. Nom "Tournage" plutot que "Formations" pour ne
   // pas entrer en collision avec /formations, le catalogue "Academie EP"
   // deja existant (visible cote coach/client, produit paye).
-  { label: "Tournage", icon: Video, segment: "admin/tournage" },
+  { label: "Vidéos", icon: Video, segment: "admin/tournage" },
 ];
 
 // ── Hook ────────────────────────────────────────────────────────────────────

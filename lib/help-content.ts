@@ -171,7 +171,7 @@ export const GUIDES: Guide[] = [
     for: ["coach"],
     steps: [
       "Dans Studio, crée un script (la plateforme se choisit une fois pour toutes).",
-      "Lance le prompteur : il enchaîne tes scripts prêts à tourner, du plus ancien au plus récent.",
+      "Copie un script, puis coche-le une fois tourné.",
       "Marque « J'ai tourné » puis « J'ai posté ». Il se range dans « Publiés », et tu peux le rouvrir si tu t'es trompé.",
     ],
     href: "studio",
