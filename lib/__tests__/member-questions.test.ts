@@ -39,7 +39,7 @@ test("aucun déficit ni vitesse de perte chiffrés : la page est lue par tout le
 });
 
 test("douleur, règles, traitement et rapport à la nourriture renvoient vers un professionnel", () => {
-  for (const id of ["mal", "regles", "culpabilite", "creatine"]) {
+  for (const id of ["mal", "regles", "culpabilite", "creatine", "comparer"]) {
     assert.match(MEMBER_QUESTIONS.find((x) => x.id === id)!.a, /médecin/, id);
   }
 });

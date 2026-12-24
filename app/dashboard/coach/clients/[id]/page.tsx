@@ -36,7 +36,7 @@ import { getPeriodLogs, computeCycleStats } from "@/utils/period-tracking";
 import { getScheduleBlocks } from "@/utils/agenda";
 import { getStepSettings, getStepRoutineItems, getStepLogs } from "@/utils/steps";
 import { getBiometricLogs, getBiometricInsights } from "@/utils/biometrics";
-import { getMindsetProfile, getHabitLogs } from "@/utils/mindset";
+import { getFocusHabit, getHabitLogs } from "@/utils/mindset";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { saveClientIntake, addPeriodLog, deletePeriodLog, updateClientStepGoal, sendIntakeReminder } from "./intake/actions";
 import { generatePlanSuggestions } from "./autogenerate/actions";
@@ -102,7 +102,7 @@ export default async function ClientDetailPage({
     biometricInsights,
     coachingPhase,
     supplements,
-    mindsetProfile,
+    focusHabit,
     mindsetHabitLogs,
     measurements,
     medicalConstraints,
@@ -143,7 +143,7 @@ export default async function ClientDetailPage({
     // dans ClientProfileTabs (client.subscription_status === "active").
     client.subscription_status === "active" ? getClientCoachingPhase(id) : Promise.resolve(null),
     getClientSupplements(id),
-    getMindsetProfile(id),
+    getFocusHabit(id, todayInParis()),
     getHabitLogs(id, thirtyDaysAgoStr),
     // Item 13 : comparateur avant/après (mensurations + photos de check-in).
     getClientMeasurementsAsCoach(id),
@@ -267,7 +267,7 @@ export default async function ClientDetailPage({
         suggestSupplement={suggestSupplement}
         setSupplementStatus={setSupplementStatus}
         deleteSupplement={deleteSupplement}
-        mindsetProfile={mindsetProfile}
+        focusHabit={focusHabit}
         mindsetHabitLogs={mindsetHabitLogs}
         medicalConstraints={medicalConstraints}
         recoveryLogs={recoveryLogs}

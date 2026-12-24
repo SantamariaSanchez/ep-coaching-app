@@ -301,9 +301,9 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
   {
     key: "contenu-07",
     category: "contenu",
-    name: "Nouveau contenu mindset",
-    subject: "Un nouveau contenu sur le mental vient d'arriver",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Un nouveau contenu sur le mindset (motivation, discipline, gestion du mental) vient d'être ajouté. Le physique ne suit jamais longtemps sans la tête derrière.</p><p>Dix minutes de lecture, potentiellement un vrai déclic.</p>",
+    name: "Une habitude pendant 14 jours",
+    subject: "Une seule habitude, pendant 14 jours",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>Si t'as l'impression de tout recommencer chaque mois, essaie avec une seule chose. Un verre d'eau au réveil, 10 minutes de marche après manger, ou ton sac prêt la veille.</p><p>Tu choisis la tienne dans l'appli, dans Mental, et tu la gardes 14 jours. Un jour raté, tu reprends le lendemain, ton compte continue.</p>",
   },
 
   // ─────────────────────────── ÉVÉNEMENT ───────────────────────────

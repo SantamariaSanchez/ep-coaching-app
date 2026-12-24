@@ -13,20 +13,6 @@ export interface EngagementProgressData {
 
 // Progression sobre de l'accompagnement : « Mois X sur 6 ». Aucune échéance
 // commerciale côté client, juste un repère de parcours.
-export function EngagementChip({ progress }: { progress: EngagementProgressData }) {
-  const t = useT();
-  return (
-    <span
-      style={{
-        fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", padding: "2px 7px", borderRadius: 999,
-        color: "var(--ep-muted)", background: "rgba(var(--ep-ink-rgb),0.06)", border: "1px solid rgba(var(--ep-ink-rgb),0.1)",
-      }}
-    >
-      {t("Mois")} {progress.monthIndex} {t("sur")} {progress.months}
-    </span>
-  );
-}
-
 export default function EngagementProgressCard({ progress }: { progress: EngagementProgressData }) {
   const t = useT();
   return (

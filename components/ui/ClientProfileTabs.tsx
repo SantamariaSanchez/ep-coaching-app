@@ -23,7 +23,7 @@ import type { PeriodLog, CycleStats } from "@/utils/period-tracking";
 import type { ScheduleBlock } from "@/utils/agenda";
 import type { StepRoutineItem, StepLog } from "@/utils/steps";
 import type { BiometricLog, BiometricInsight } from "@/utils/biometrics";
-import type { MindsetProfile, MindsetHabitLog } from "@/utils/mindset";
+import type { FocusHabit, MindsetHabitLog } from "@/utils/mindset";
 import type { Measurement } from "@/utils/measurements";
 import type { ClientMedicalConstraint, RecoveryLog } from "@/lib/client-medical-constraints";
 import ClientMedicalConstraintsPanel from "./ClientMedicalConstraintsPanel";
@@ -87,7 +87,7 @@ const TABS = [
   { key: "agenda", label: "Agenda" },
   { key: "pas", label: "Pas" },
   { key: "sommeil", label: "Sommeil" },
-  { key: "mindset", label: "Mindset" },
+  { key: "mindset", label: "Mental" },
   { key: "rappels", label: "Rappels" },
 ] as const;
 
@@ -178,7 +178,7 @@ export default function ClientProfileTabs({
   suggestSupplement,
   setSupplementStatus,
   deleteSupplement,
-  mindsetProfile,
+  focusHabit,
   mindsetHabitLogs,
   medicalConstraints,
   recoveryLogs,
@@ -265,9 +265,9 @@ export default function ClientProfileTabs({
   deleteSupplement: (clientId: string, supplementId: string) => Promise<{ error?: string }>;
   // Conception de la diète : modèles proposés en point de départ, et chemin
   // inverse pour capitaliser un plan sur mesure en modèle réutilisable.
-  // Mindset : profil de quiz + habitudes, en lecture seule (voir
+  // Mental : l'habitude du moment et les autres, en lecture seule (voir
   // CoachClientMindsetView). Le journal reste volontairement absent d'ici.
-  mindsetProfile: MindsetProfile | null;
+  focusHabit: FocusHabit | null;
   mindsetHabitLogs: MindsetHabitLog[];
   // Contraintes médicales rattachées à ce client (Axe 8, tourné en outil
   // le 2026-09-09) — voir ClientMedicalConstraintsPanel.
@@ -507,7 +507,7 @@ export default function ClientProfileTabs({
       */}
       {activeTab === "mindset" && (
         <div>
-          <CoachClientMindsetView profile={mindsetProfile} habitLogs={mindsetHabitLogs} />
+          <CoachClientMindsetView focus={focusHabit} habitLogs={mindsetHabitLogs} />
         </div>
       )}
 

@@ -99,8 +99,8 @@ function initialLastNotifiedAt(dayOfWeek: number, startTime: string): string | n
 }
 
 function revalidateAgendaPaths() {
+  revalidatePath("/dashboard/client");
   revalidatePath("/dashboard/client/agenda");
-  revalidatePath("/dashboard/client/aujourdhui");
   revalidatePath("/dashboard/coach/moi/agenda");
 }
 

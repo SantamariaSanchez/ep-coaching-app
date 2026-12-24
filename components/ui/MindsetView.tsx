@@ -1,743 +1,273 @@
 "use client";
 
-import Glyph from "@/components/ui/Glyph";
-import { useT } from "@/components/i18n/I18nProvider";
-import { useState, useMemo, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
-  Brain,
-  ListChecks,
-  Lightbulb,
-  PenLine,
-  ChevronLeft,
-  ChevronRight,
-  RotateCcw,
-  Quote,
-  Flame,
-  Trash2,
-  Moon,
-  Smartphone,
-  Target,
-  Utensils,
-  Sparkles,
-  EyeOff,
-  ClipboardList,
-  Wind,
-  GlassWater,
-  Activity,
-  Backpack,
-  Flag,
-  Check,
+  Activity, Backpack, Check, Copy, Egg, EyeOff, Flag, Footprints, GlassWater, Moon, Pencil, RefreshCw, Shuffle,
+  Smartphone, Sparkles, Trash2, Utensils, Wind, X, type LucideIcon,
 } from "lucide-react";
-import {
-  QUIZ_QUESTIONS,
-  computeQuizResult,
-  PROFILE_TYPES,
-  ENVIRONMENTS,
-  OBSTACLES,
-  HABITS,
-  TIPS,
-  getTipsFor,
-  getDailyQuote,
-  JOURNAL_PROMPTS,
-  getPromptOfDay,
-  type QuizResult,
-  type TipCategory,
-} from "@/lib/mindset-content";
-import type { MindsetProfile, MindsetHabitLog, MindsetJournalEntry } from "@/utils/mindset";
-import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
-import { todayInParis } from "@/lib/dates";
+import Glyph from "@/components/ui/Glyph";
+import Sheet from "@/components/ui/Sheet";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import { useT } from "@/components/i18n/I18nProvider";
+import { addJournalEntry, deleteJournalEntry, setFocusHabit, toggleHabitLog, updateJournalEntry } from "@/app/dashboard/client/mindset/actions";
+import { formatIsoFr } from "@/lib/roadmap-weeks";
+import { FOCUS_HABIT_CANDIDATES, FOCUS_HABIT_DAYS, focusHabitProgress } from "@/lib/focus-habit";
+import { HABITS, JOURNAL_LABELS, JOURNAL_PROMPTS, promptIndexOfDay, type HabitDef } from "@/lib/mindset-content";
+import { parseReflectionContent } from "@/lib/weekly-review-helpers";
+import { safeAction } from "@/lib/safe-action";
+import type { FocusHabit, MindsetJournalEntry } from "@/utils/mindset";
 
-const ICONS: Record<string, React.ElementType> = {
-  Moon, Smartphone, Target, Utensils, Sparkles, EyeOff, ClipboardList, Wind,
-  GlassWater, Activity, Backpack, Flag,
-};
+const ICONS: Record<string, LucideIcon> = { Activity, Backpack, Egg, EyeOff, Flag, Footprints, GlassWater, Moon, Smartphone, Sparkles, Utensils, Wind };
+const MOODS = [
+  { value: 1, emoji: "😞", label: "Très dure" },
+  { value: 2, emoji: "😕", label: "Difficile" },
+  { value: 3, emoji: "😐", label: "Moyenne" },
+  { value: 4, emoji: "🙂", label: "Bonne" },
+  { value: 5, emoji: "😄", label: "Excellente" },
+];
+const DRAFT = "ep-journal-draft";
+/** Une semaine est rangée avec ses intitulés : en liste, seules ses réponses comptent. */
+const preview = (e: MindsetJournalEntry) =>
+  e.prompt_key === "bilan_semaine" ? Object.values(parseReflectionContent(e.content)).filter(Boolean).join(", ") || e.content : e.content;
+const FIRST: readonly string[] = FOCUS_HABIT_CANDIDATES;
 
-const CATEGORY_LABELS: Record<TipCategory, string> = {
-  motivation: "Motivation",
-  stress: "Stress",
-  image_corporelle: "Image corporelle",
-  discipline: "Discipline",
-  social: "Social",
-  alimentation: "Alimentation",
-  competition: "Compétition",
-  recuperation: "Récupération",
-};
-
-function fmtDate(d: string) {
-  return new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" }).format(
-    new Date(d + "T12:00:00")
-  );
-}
-
-// ── Quiz ──────────────────────────────────────────────────────────────────────
-
-function QuizFlow({ onComplete }: { onComplete: (result: QuizResult) => void }) {
-  const tr = useT();
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const q = QUIZ_QUESTIONS[step];
-  const progress = Math.round(((step + 1) / QUIZ_QUESTIONS.length) * 100);
-
-  function selectAnswer(value: string) {
-    const next = { ...answers, [q.key]: value };
-    setAnswers(next);
-    if (step < QUIZ_QUESTIONS.length - 1) {
-      setStep((s) => s + 1);
-    } else {
-      const result = computeQuizResult(next);
-      if (result) onComplete(result);
-    }
-  }
-
+// « Mental » : une seule habitude pendant 14 jours, et un endroit pour écrire.
+export default function MindsetView({ today, focus, entries }: { today: string; focus: FocusHabit | null; entries: MindsetJournalEntry[] }) {
+  const t = useT();
   return (
-    <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
-      <div className="flex items-center justify-between mb-4">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
-          {tr("Question")}{" "}{step + 1} / {QUIZ_QUESTIONS.length}
-        </p>
-        {step > 0 && (
-          <button
-            onClick={() => setStep((s) => s - 1)}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
-          >
-            <ChevronLeft size={12} />{" "}{tr("Retour")}
-          </button>
-        )}
-      </div>
-
-      <div className="h-1.5 bg-(--ep-s2) rounded-full overflow-hidden mb-5">
-        <div
-          className="h-full bg-gradient-to-r from-(--ep-accent) to-(--ep-accent-2) rounded-full transition-all duration-300"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
-
-      <p className="text-base font-semibold text-(--ep-strong) mb-4 leading-snug">{q.question}</p>
-
-      <div className="space-y-2">
-        {q.options.map((opt) => (
-          <button
-            key={opt.value}
-            onClick={() => selectAnswer(opt.value)}
-            className="w-full text-left px-4 py-3 bg-(--ep-s2) border border-(--ep-line)/25 hover:border-(--ep-accent)/50 hover:bg-(--ep-s4) rounded-lg text-sm text-(--ep-strong) transition-colors flex items-center justify-between gap-3"
-          >
-            {opt.label}
-            <ChevronRight size={14} className="text-(--ep-muted) flex-shrink-0" />
-          </button>
-        ))}
-      </div>
+    <div className="page-transition ep-page-medium ep-stack" style={{ padding: "16px 16px 96px" }}>
+      <h1 className="sr-only">{t("Mental")}</h1>
+      <Habit key={`${focus?.key}-${focus?.since}`} today={today} focus={focus} />
+      <Journal today={today} entries={entries} />
     </div>
   );
 }
 
-function ScoreBar({ label, value, color }: { label: string; value: number; color: string }) {
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-1">
-        <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{label}</span>
-        <span className="text-xs font-semibold text-(--ep-strong)">{value}%</span>
-      </div>
-      <div className="h-2 bg-(--ep-s2) rounded-full overflow-hidden">
-        <div className="h-full rounded-full transition-all duration-500" style={{ width: `${value}%`, background: color }} />
-      </div>
-    </div>
-  );
-}
+function Habit({ today, focus }: { today: string; focus: FocusHabit | null }) {
+  const t = useT();
+  const toast = useToast();
+  const router = useRouter();
+  const [now, setNow] = useState(focus);
+  const [busy, setBusy] = useState(false);
+  const [all, setAll] = useState(false);
+  const [hold, menu] = useHoldMenu((h: HabitDef) => ({
+    title: t(h.label),
+    actions: [
+      { label: "En choisir une autre", icon: RefreshCw, run: () => setAll(true) },
+      { label: "Repartir pour 14 jours", icon: Check, run: () => void choose(h.key) },
+      { label: "Enlever", icon: X, danger: true, run: () => void choose(null) },
+    ],
+  }));
 
-function ProfileTab({
-  profile,
-  onSave,
-}: {
-  profile: MindsetProfile | null;
-  onSave: (result: QuizResult) => Promise<{ error?: string }>;
-}) {
-  const tr = useT();
-  const [showQuiz, setShowQuiz] = useState(!profile?.quiz_completed_at);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleComplete(result: QuizResult) {
-    setSaving(true);
-    setError(null);
-    const res = await onSave(result);
-    setSaving(false);
-    // Ne ferme le quiz que si l'enregistrement a réussi — sinon les
-    // réponses étaient silencieusement perdues et l'utilisateur retombait
-    // sur l'état "Fais ton profil mindset" sans explication.
-    if (res.error) {
-      setError(res.error);
-    } else {
-      setShowQuiz(false);
-    }
+  async function choose(key: string | null, since = today) {
+    const before = now;
+    setAll(false);
+    setNow(key ? { key, since, progress: focusHabitProgress(since, today, []) } : null);
+    const res = await safeAction(() => setFocusHabit(key, since));
+    if (res.error) { setNow(before); toast(t(res.error), { error: true }); return; }
+    if (before) toast(t(key ? "C'est changé" : "Habitude enlevée"), { actionLabel: t("Annuler"), onAction: () => void choose(before.key, before.since) });
+    // Les jours déjà cochés de cette habitude viennent du serveur.
+    router.refresh();
   }
 
-  if (showQuiz) {
+  async function tick(done: boolean) {
+    if (!now || busy) return;
+    const before = now;
+    const cells = now.progress.cells.map((c, i) => (i === now.progress.dayIndex - 1 ? (done ? "done" : "future") : c));
+    navigator.vibrate?.(done ? 12 : 6);
+    setBusy(true);
+    setNow({ ...now, progress: { ...now.progress, cells, daysDone: cells.filter((c) => c === "done").length } });
+    const res = await safeAction(() => toggleHabitLog(before.key, today, done));
+    setBusy(false);
+    if (res.error) { setNow(before); toast(t(res.error), { error: true }); }
+  }
+
+  const row = (h: HabitDef) => {
+    const Icon = ICONS[h.icon] ?? Check;
     return (
-      <div className="space-y-4">
-        {error && <p className="text-xs text-red-400 text-center">{tr(error)}</p>}
-        {saving ? (
-          <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-8 text-center">
-            <p className="text-xs text-(--ep-muted) uppercase tracking-widest font-semibold">{tr("Sauvegarde…")}</p>
-          </div>
-        ) : (
-          <QuizFlow onComplete={handleComplete} />
-        )}
-        {profile?.quiz_completed_at && (
-          <button
-            onClick={() => setShowQuiz(false)}
-            className="text-[11px] text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
-          >
-            {tr("Annuler et garder mon profil actuel")}
-          </button>
-        )}
-      </div>
-    );
-  }
-
-  if (!profile) {
-    return (
-      <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/30 rounded-xl p-8 text-center">
-        <Brain size={32} className="text-(--ep-accent)/40 mx-auto mb-3" strokeWidth={1.5} />
-        <p className="text-sm font-semibold text-(--ep-strong) mb-1">{tr("Découvre ton profil mindset")}</p>
-        <p className="text-xs text-(--ep-muted) mb-5 max-w-sm mx-auto">
-          {tr("7 questions pour comprendre ton rapport à la motivation, au stress, à ton image et à la discipline, et recevoir des conseils vraiment adaptés à ta situation.")}
-        </p>
-        <button
-          onClick={() => setShowQuiz(true)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) rounded-xl transition-colors"
-        >
-          {tr("Commencer le quiz")}
-        </button>
-      </div>
-    );
-  }
-
-  const profileDef = PROFILE_TYPES.find((p) => p.key === profile.profile_type);
-  const envDef = ENVIRONMENTS.find((e) => e.key === profile.environment);
-  const obstacleDef = OBSTACLES.find((o) => o.key === profile.main_obstacle);
-
-  return (
-    <div className="space-y-4">
-      <div className="bg-(--ep-s1) border border-(--ep-accent)/30 rounded-xl p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)/70 mb-1">{tr("Ton profil")}</p>
-        <p className="text-lg font-semibold text-(--ep-strong) mb-1">{profileDef?.label}</p>
-        <p className="text-xs text-(--ep-muted) mb-4 leading-relaxed">{profileDef?.description}</p>
-        <div className="flex flex-wrap gap-2 mb-5">
-          <span className="text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted)">
-            {envDef?.label}
-          </span>
-          <span className="text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full bg-(--ep-s2) border border-(--ep-line)/25 text-(--ep-muted)">
-            {tr("Obstacle principal ·")}{" "}{obstacleDef?.label}
-          </span>
-        </div>
-
-        <div className="space-y-3">
-          <ScoreBar label={tr("Motivation")} value={profile.motivation_score ?? 0} color="var(--ep-accent)" />
-          <ScoreBar label={tr("Gestion du stress")} value={profile.stress_score ?? 0} color="var(--ep-info)" />
-          <ScoreBar label={tr("Sérénité image corporelle")} value={profile.body_image_score ?? 0} color="var(--ep-warn)" />
-          <ScoreBar label={tr("Discipline")} value={profile.discipline_score ?? 0} color="var(--ep-ok)" />
-        </div>
-      </div>
-
-      <button
-        onClick={() => setShowQuiz(true)}
-        className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
-      >
-        <RotateCcw size={12} />{" "}{tr("Refaire le quiz")}
+      <button key={h.key} type="button" className="ep-group-row" onClick={() => void choose(h.key)}>
+        <Icon size={20} strokeWidth={1.8} className="ep-group-icon" aria-hidden />
+        <span className="ep-group-text"><strong>{t(h.label)}</strong><small>{t(h.description)}</small></span>
       </button>
-    </div>
+    );
+  };
+  const sheet = all && (
+    <Sheet label={t("Une habitude")} onClose={() => setAll(false)}>
+      <h2 className="ep-sheet-title" style={{ marginRight: 48, marginBottom: 14 }}>{t("Laquelle pendant 14 jours ?")}</h2>
+      <div className="ep-group" data-inset>{HABITS.filter((h) => h.key !== now?.key).map(row)}</div>
+    </Sheet>
+  );
+
+  const habit = now && HABITS.find((h) => h.key === now.key);
+  if (!now || !habit) {
+    return (
+      <section className="ep-sec">
+        <div className="ep-sec-head">
+          <h2>{t("Une habitude, 14 jours")}</h2>
+          <button type="button" onClick={() => setAll(true)}>{t("Toutes")}</button>
+        </div>
+        <div className="ep-group">{HABITS.filter((h) => FIRST.includes(h.key)).map(row)}</div>
+        {sheet}
+      </section>
+    );
+  }
+
+  const { cells, dayIndex, daysDone, finished } = now.progress;
+  const done = !finished && cells[dayIndex - 1] === "done";
+  return (
+    <>
+    <section className="ep-hero" data-quiet={done || undefined} {...hold(habit)}>
+      <div className="ep-hero-text">
+        <span className="ep-hero-kicker">{finished ? t("14 jours, c'est fini") : `${t("Jour")} ${dayIndex} ${t("sur")} ${FOCUS_HABIT_DAYS}`}</span>
+        <h2 className="ep-hero-title">{t(habit.label)}</h2>
+        <div className="ep-habit-days" role="img" aria-label={`${daysDone} ${t("sur")} ${FOCUS_HABIT_DAYS}`}>
+          {cells.map((c, i) => <i key={i} data-done={c === "done" || undefined} data-today={(!finished && i === dayIndex - 1) || undefined} />)}
+        </div>
+      </div>
+      {finished ? (
+        <div className="ep-hero-actions">
+          <button type="button" className="ep-hero-btn" onClick={() => setAll(true)}>{t("Choisir la suivante")}</button>
+          <button type="button" className="ep-hero-side" aria-label={t("Repartir pour 14 jours")} onClick={() => void choose(habit.key)}><RefreshCw size={22} aria-hidden /></button>
+        </div>
+      ) : (
+        <button type="button" className="ep-hero-btn" aria-pressed={done} onClick={() => void tick(!done)}>
+          {done && <Check size={20} strokeWidth={2.4} aria-hidden />}{t(done ? "Fait aujourd'hui" : "C'est fait")}
+        </button>
+      )}
+    </section>
+    {menu}
+    {sheet}
+    </>
   );
 }
 
-// ── Habitudes ─────────────────────────────────────────────────────────────────
+function Journal({ today, entries }: { today: string; entries: MindsetJournalEntry[] }) {
+  const t = useT();
+  const toast = useToast();
+  const [list, setList] = useState(entries);
+  const [seen, setSeen] = useState(entries);
+  if (seen !== entries) { setSeen(entries); setList(entries); }
+  const [idx, setIdx] = useState(promptIndexOfDay(today));
+  const [text, setText] = useState("");
+  const [mood, setMood] = useState<number | null>(null);
+  const [open, setOpen] = useState<{ entry: MindsetJournalEntry; text: string } | null>(null);
+  const prompt = JOURNAL_PROMPTS[idx];
 
-function HabitsTab({
-  today,
-  habitLogs,
-  onToggle,
-}: {
-  today: string;
-  habitLogs: MindsetHabitLog[];
-  onToggle: (habitKey: string, checked: boolean) => Promise<{ error?: string }>;
-}) {
-  const tr = useT();
-  const [optimisticLogs, setOptimisticLogs] = useState(habitLogs);
-  // MASTERCLASS.md Axe E (même piège que todayLogs dans ClientNutritionView) :
-  // sans ça, revenir sur cette page sans remontage complet du composant
-  // pouvait laisser un habitLogs plus frais du serveur ignoré.
+  // Relu après l'affichage : rien n'est perdu si elle change d'écran en écrivant.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- resync legitime avec le prop serveur, voir le commentaire ci-dessus.
-    setOptimisticLogs(habitLogs);
-  }, [habitLogs]);
-  const [error, setError] = useState<string | null>(null);
-
-  const loggedToday = useMemo(
-    () => new Set(optimisticLogs.filter((l) => l.logged_at === today).map((l) => l.habit_key)),
-    [optimisticLogs, today]
-  );
-
-  function streakFor(habitKey: string): number {
-    const dates = new Set(optimisticLogs.filter((l) => l.habit_key === habitKey).map((l) => l.logged_at));
-    let streak = 0;
-    const cursor = new Date(today + "T12:00:00");
-    while (dates.has(cursor.toISOString().split("T")[0])) {
-      streak++;
-      cursor.setDate(cursor.getDate() - 1);
-    }
-    return streak;
-  }
-
-  async function handleToggle(habitKey: string) {
-    const checked = !loggedToday.has(habitKey);
-    setError(null);
-    setOptimisticLogs((prev) =>
-      checked
-        ? [...prev, { id: `optimistic-${habitKey}`, client_id: "", habit_key: habitKey, logged_at: today }]
-        : prev.filter((l) => !(l.habit_key === habitKey && l.logged_at === today))
-    );
-    const result = await onToggle(habitKey, checked);
-    if (result.error) {
-      // Échec côté serveur : on annule l'optimisme plutôt que de laisser
-      // l'utilisateur croire que son habitude est loggée alors qu'elle ne
-      // l'est pas.
-      setOptimisticLogs((prev) =>
-        checked
-          ? prev.filter((l) => !(l.habit_key === habitKey && l.logged_at === today))
-          : [...prev, { id: `optimistic-${habitKey}`, client_id: "", habit_key: habitKey, logged_at: today }]
-      );
-      setError(result.error);
-    }
-  }
-
-  const doneCount = HABITS.filter((h) => loggedToday.has(h.key)).length;
-
-  const byCategory = useMemo(() => {
-    const map: Record<string, typeof HABITS> = {};
-    for (const h of HABITS) {
-      if (!map[h.category]) map[h.category] = [];
-      map[h.category].push(h);
-    }
-    return map;
+    const kept = window.localStorage.getItem(DRAFT);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- le stockage du téléphone n'existe pas côté serveur
+    if (kept) setText(kept);
   }, []);
-
-  const CATEGORY_TITLES: Record<string, string> = {
-    sommeil: "Sommeil",
-    nutrition: "Nutrition & mindset",
-    stress: "Gestion du stress",
-    discipline: "Discipline",
-    social: "Social",
-    recuperation: "Récupération",
+  const write = (v: string) => {
+    setText(v);
+    try { if (v) window.localStorage.setItem(DRAFT, v); else window.localStorage.removeItem(DRAFT); } catch { /* navigation privée */ }
   };
 
-  return (
-    <div className="space-y-5">
-      {error && <p className="text-xs text-red-400">{tr(error)}</p>}
-      <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-4 flex items-center justify-between">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-0.5">{tr("Aujourd'hui")}</p>
-          <p className="text-lg font-semibold text-(--ep-strong)">{doneCount} / {HABITS.length}{" "}{tr("habitudes")}</p>
-        </div>
-        <Flame size={28} className={doneCount > 0 ? "text-(--ep-accent)" : "text-(--ep-ink)/15"} strokeWidth={1.7} />
-      </div>
-
-      {Object.entries(byCategory).map(([cat, habits]) => (
-        <div key={cat}>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">
-            {CATEGORY_TITLES[cat] ?? cat}
-          </p>
-          <div className="space-y-2">
-            {habits.map((h) => {
-              const Icon = ICONS[h.icon] ?? Target;
-              const checked = loggedToday.has(h.key);
-              const streak = streakFor(h.key);
-              return (
-                <div
-                  key={h.key}
-                  onClick={() => handleToggle(h.key)}
-                  className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
-                    checked ? "bg-(--ep-s1) border-(--ep-accent)/35" : "bg-(--ep-s2) border-(--ep-line)/20 hover:border-(--ep-line)/40"
-                  }`}
-                >
-                  <span
-                    className={`flex-shrink-0 w-6 h-6 rounded-lg border flex items-center justify-center transition-colors ${
-                      checked ? "bg-(--ep-accent) border-(--ep-accent)" : "border-(--ep-line)/40"
-                    }`}
-                  >
-                    {checked && <Check size={13} className="text-(--ep-strong)" strokeWidth={3} />}
-                  </span>
-                  <Icon size={16} className={checked ? "text-(--ep-accent)" : "text-(--ep-muted)"} strokeWidth={1.8} />
-                  <div className="flex-1 min-w-0">
-                    <p className={`text-sm font-semibold ${checked ? "text-(--ep-strong)" : "text-(--ep-ink)/70"}`}>{h.label}</p>
-                    <p className="text-[11px] text-(--ep-muted) leading-snug">{h.description}</p>
-                  </div>
-                  {streak > 1 && (
-                    <span className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-400">
-                      <Flame size={11} /> {streak}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-// ── Conseils ──────────────────────────────────────────────────────────────────
-
-function TipsTab({ profile }: { profile: MindsetProfile | null }) {
-  const tr = useT();
-  const [activeCategory, setActiveCategory] = useState<TipCategory | "all" | "pour_toi">(
-    profile ? "pour_toi" : "all"
-  );
-
-  const personalized = useMemo(
-    () => getTipsFor(profile?.profile_type ?? null, profile?.environment ?? null),
-    [profile]
-  );
-
-  const categories = useMemo(() => {
-    const set = new Set(TIPS.map((t) => t.category));
-    return Array.from(set);
-  }, []);
-
-  const visible = useMemo(() => {
-    if (activeCategory === "pour_toi") return personalized;
-    if (activeCategory === "all") return TIPS;
-    return TIPS.filter((t) => t.category === activeCategory);
-  }, [activeCategory, personalized]);
-
-  return (
-    <div className="space-y-5">
-      <div className="bg-gradient-to-br from-(--ep-s1) to-(--ep-s2) border border-(--ep-line)/40 rounded-xl p-5 flex items-start gap-3">
-        <Quote size={18} className="text-(--ep-accent) flex-shrink-0 mt-0.5" />
-        <p className="text-sm text-(--ep-strong) font-medium italic leading-relaxed">{getDailyQuote()}</p>
-      </div>
-
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {profile && (
-          <button
-            onClick={() => setActiveCategory("pour_toi")}
-            className={`flex-shrink-0 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest rounded-full border transition-colors ${
-              activeCategory === "pour_toi"
-                ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                : "border-(--ep-line)/25 text-(--ep-muted)"
-            }`}
-          >
-            {tr("Pour toi")}
-          </button>
-        )}
-        <button
-          onClick={() => setActiveCategory("all")}
-          className={`flex-shrink-0 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest rounded-full border transition-colors ${
-            activeCategory === "all" ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
-          }`}
-        >
-          {tr("Tout")}
-        </button>
-        {categories.map((c) => (
-          <button
-            key={c}
-            onClick={() => setActiveCategory(c)}
-            className={`flex-shrink-0 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest rounded-full border transition-colors ${
-              activeCategory === c ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
-            }`}
-          >
-            {CATEGORY_LABELS[c]}
-          </button>
-        ))}
-      </div>
-
-      <div className="space-y-2.5">
-        {visible.map((tip) => (
-          <div key={tip.id} className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4">
-            <div className="flex items-center gap-2 mb-1.5">
-              <Lightbulb size={13} className="text-amber-400" />
-              <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
-                {CATEGORY_LABELS[tip.category]}
-              </span>
-            </div>
-            <p className="text-sm font-semibold text-(--ep-strong) mb-1">{tip.title}</p>
-            <p className="text-xs text-(--ep-muted) leading-relaxed">{tip.body}</p>
-          </div>
-        ))}
-        {visible.length === 0 && (
-          <p className="text-xs text-(--ep-muted) italic text-center py-6">{tr("Aucun conseil dans cette catégorie.")}</p>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ── Journal ───────────────────────────────────────────────────────────────────
-
-const MOODS = [
-  { value: 1, emoji: "😞" },
-  { value: 2, emoji: "😕" },
-  { value: 3, emoji: "😐" },
-  { value: 4, emoji: "🙂" },
-  { value: 5, emoji: "😄" },
-];
-
-function JournalTab({
-  entries,
-  onAdd,
-  onDelete,
-}: {
-  entries: MindsetJournalEntry[];
-  onAdd: (promptKey: string | null, content: string, mood: number | null) => Promise<{ error?: string; id?: string }>;
-  onDelete: (id: string) => Promise<{ error?: string }>;
-}) {
-  const tr = useT();
-  const confirm = useConfirm();
-  const dayPrompt = getPromptOfDay();
-  const [selectedPrompt, setSelectedPrompt] = useState<string | null>(dayPrompt.key);
-  const [content, setContent] = useState("");
-  const [mood, setMood] = useState<number | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [localEntries, setLocalEntries] = useState(entries);
-  // MASTERCLASS.md Axe E : même piège que todayLogs dans ClientNutritionView.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- resync legitime avec le prop serveur, meme piege que ci-dessus.
-    setLocalEntries(entries);
-  }, [entries]);
-
-  const activePrompt = JOURNAL_PROMPTS.find((p) => p.key === selectedPrompt) ?? null;
-
-  async function handleSubmit() {
-    if (!content.trim()) return;
-    setSaving(true);
-    setError(null);
-    const result = await onAdd(selectedPrompt, content.trim(), mood);
-    setSaving(false);
-    if (result.error) {
-      // Ne pas ajouter l'entrée en local si l'enregistrement a échoué —
-      // avant, elle apparaissait quand même jusqu'au prochain rechargement,
-      // où elle disparaissait sans explication.
-      setError(result.error);
-      return;
+  async function add(entry: Pick<MindsetJournalEntry, "prompt_key" | "content" | "mood" | "entry_date">) {
+    const temp: MindsetJournalEntry = { ...entry, id: crypto.randomUUID(), client_id: "", created_at: new Date().toISOString() };
+    setList((l) => [temp, ...l].sort((a, b) => b.entry_date.localeCompare(a.entry_date)));
+    const res = await safeAction(() => addJournalEntry({ promptKey: entry.prompt_key, content: entry.content, mood: entry.mood, entryDate: entry.entry_date }));
+    if (res.error || !res.id) {
+      setList((l) => l.filter((e) => e.id !== temp.id));
+      toast(t(res.error ?? "Ça n'a pas marché, réessaie."), { error: true });
+      return false;
     }
-    setLocalEntries((prev) => [
-      {
-        id: result.id ?? `optimistic-${Date.now()}`,
-        client_id: "",
-        // MASTERCLASS.md Axe L : UTC, pas Paris — juste l'echo optimiste
-        // local le temps du resync serveur (voir le vrai entry_date posé
-        // côté action), mais évite quand même d'afficher la mauvaise date
-        // entre minuit et 1h/2h du matin.
-        entry_date: todayInParis(),
-        prompt_key: selectedPrompt,
-        content: content.trim(),
-        mood,
-        created_at: new Date().toISOString(),
-      },
-      ...prev,
-    ]);
-    setContent("");
+    const id = res.id;
+    setList((l) => l.map((e) => (e.id === temp.id ? { ...e, id } : e)));
+    return true;
+  }
+
+  async function save() {
+    const content = text.trim();
+    if (!content) return;
+    const kept = mood;
+    write("");
     setMood(null);
+    if (!(await add({ prompt_key: prompt.key, content, mood: kept, entry_date: today }))) { write(content); setMood(kept); }
   }
 
-  async function handleDelete(id: string) {
-    if (!(await confirm("Supprimer cette entrée du journal ?"))) return;
-    const prev = localEntries;
-    setLocalEntries((cur) => cur.filter((e) => e.id !== id));
-    const result = await onDelete(id);
-    if (result.error) {
-      setError(result.error);
-      setLocalEntries(prev);
-    }
+  async function edit(entry: MindsetJournalEntry, next: string) {
+    const content = next.trim();
+    setOpen(null);
+    if (!content || content === entry.content) return;
+    setList((l) => l.map((e) => (e.id === entry.id ? { ...e, content } : e)));
+    const res = await safeAction(() => updateJournalEntry(entry.id, content));
+    if (res.error) { setList((l) => l.map((e) => (e.id === entry.id ? entry : e))); toast(t(res.error), { error: true }); }
   }
+
+  async function remove(entry: MindsetJournalEntry) {
+    setList((l) => l.filter((e) => e.id !== entry.id));
+    const res = await safeAction(() => deleteJournalEntry(entry.id));
+    if (res.error) { setList((l) => [entry, ...l].sort((a, b) => b.entry_date.localeCompare(a.entry_date))); toast(t(res.error), { error: true }); return; }
+    toast(t("Supprimé"), { actionLabel: t("Annuler"), onAction: () => void add(entry) });
+  }
+
+  const [hold, menu] = useHoldMenu((e: MindsetJournalEntry) => ({
+    title: preview(e),
+    actions: [
+      { label: "Modifier", icon: Pencil, run: () => setOpen({ entry: e, text: e.content }) },
+      { label: "Copier", icon: Copy, run: () => void navigator.clipboard.writeText(e.content).then(() => toast(t("Copié"))) },
+      { label: "Supprimer", icon: Trash2, danger: true, run: () => void remove(e) },
+    ],
+  }));
 
   return (
-    <div className="space-y-5">
-      {error && <p className="text-xs text-red-400">{tr(error)}</p>}
-      <div className="bg-(--ep-s1) border border-(--ep-line)/40 rounded-xl p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">{tr("Choisis un thème")}</p>
-        <div className="flex gap-2 overflow-x-auto pb-3">
-          {JOURNAL_PROMPTS.map((p) => (
-            <button
-              key={p.key}
-              onClick={() => setSelectedPrompt(p.key)}
-              className={`flex-shrink-0 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest rounded-full border transition-colors ${
-                selectedPrompt === p.key ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)" : "border-(--ep-line)/25 text-(--ep-muted)"
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
+    <>
+      <section className="ep-sec">
+        <div className="ep-sec-head">
+          <h2>{t("Écrire")}</h2>
+          <button type="button" aria-label={t("Une autre question")} onClick={() => setIdx((i) => (i + 1) % JOURNAL_PROMPTS.length)}><Shuffle size={20} strokeWidth={1.9} aria-hidden /></button>
         </div>
+        <div className="ep-form" style={{ gap: 14 }}>
+          <label className="ep-field">
+            <span>{t(prompt.prompt)}</span>
+            <textarea className="ep-input ep-autogrow" rows={3} maxLength={10000} value={text} onChange={(e) => write(e.target.value)} placeholder={t("Écris comme ça vient")} />
+          </label>
+          {text.trim() && (
+            <div className="ep-journal-foot">
+              <div role="radiogroup" aria-label={t("Ta journée")}>
+                {MOODS.map((m) => (
+                  <button key={m.value} type="button" role="radio" aria-checked={mood === m.value} aria-label={t(m.label)} onClick={() => setMood(mood === m.value ? null : m.value)}><Glyph value={m.emoji} size={22} /></button>
+                ))}
+              </div>
+              <button type="button" className="ep-btn-primary" onClick={() => void save()}>{t("Garder")}</button>
+            </div>
+          )}
+        </div>
+      </section>
 
-        {activePrompt && (
-          <p className="text-sm text-(--ep-strong) italic mb-3 leading-relaxed">{activePrompt.prompt}</p>
-        )}
-
-        <textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          rows={4}
-          placeholder={tr("Écris librement…")} aria-label={tr("Écris librement…")}
-          className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors resize-none"
-        />
-
-        <div className="flex items-center justify-between mt-3">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mr-1">{tr("Humeur")}</span>
-            {MOODS.map((m) => (
-              <button
-                key={m.value}
-                onClick={() => setMood(mood === m.value ? null : m.value)}
-                className={`w-8 h-8 rounded-lg flex items-center justify-center text-base transition-colors ${
-                  mood === m.value ? "bg-(--ep-accent)/20 border border-(--ep-accent)/50" : "border border-transparent hover:bg-(--ep-s2)"
-                }`}
-              >
-                <Glyph value={m.emoji} />
+      {list.length > 0 && (
+        <section className="ep-sec">
+          <div className="ep-group" data-plain>
+            {list.map((e) => (
+              <button key={e.id} type="button" className="ep-group-row" {...hold(e)} onClick={() => setOpen({ entry: e, text: e.content })}>
+                <span className="ep-group-text">
+                  <small>{formatIsoFr(e.entry_date, { day: "numeric", month: "long" })}{e.prompt_key && JOURNAL_LABELS[e.prompt_key] ? `, ${t(JOURNAL_LABELS[e.prompt_key])}` : ""}</small>
+                  <strong className="ep-clamp-2">{preview(e)}</strong>
+                </span>
+                {e.mood != null && <Glyph value={MOODS[e.mood - 1]?.emoji} size={20} className="ep-group-icon" label={t(MOODS[e.mood - 1]?.label ?? "")} />}
               </button>
             ))}
           </div>
-          <button
-            onClick={handleSubmit}
-            disabled={!content.trim() || saving}
-            className="px-4 py-2 text-[11px] font-semibold uppercase tracking-widest bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) rounded-lg transition-colors"
-          >
-            {saving ? "…" : tr("Enregistrer")}
-          </button>
-        </div>
-      </div>
+        </section>
+      )}
+      {menu}
 
-      <div className="space-y-2">
-        {localEntries.length === 0 ? (
-          <p className="text-xs text-(--ep-muted) italic text-center py-6">{tr("Aucune entrée pour l'instant.")}</p>
-        ) : (
-          localEntries.map((entry) => {
-            const prompt = JOURNAL_PROMPTS.find((p) => p.key === entry.prompt_key);
-            const moodEmoji = MOODS.find((m) => m.value === entry.mood)?.emoji;
-            return (
-              <div key={entry.id} className="bg-(--ep-s2) border border-(--ep-line)/15 rounded-xl p-4">
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
-                      {fmtDate(entry.entry_date)}
-                    </span>
-                    {prompt && (
-                      <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)/60">
-                        {prompt.label}
-                      </span>
-                    )}
-                    {moodEmoji && <Glyph value={moodEmoji} size={16} className="text-(--ep-muted)" />}
-                  </div>
-                  <button
-                    onClick={() => handleDelete(entry.id)}
-                    aria-label={tr("Supprimer cette entrée de journal")}
-                    className="flex h-8 w-8 items-center justify-center text-(--ep-muted) hover:text-red-400 transition-colors"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-                <p className="text-sm text-(--ep-strong)/85 leading-relaxed whitespace-pre-wrap">{entry.content}</p>
-              </div>
-            );
-          })
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ── Main component ────────────────────────────────────────────────────────────
-
-type Tab = "profil" | "habitudes" | "conseils" | "journal";
-
-interface Props {
-  today: string;
-  mindsetProfile: MindsetProfile | null;
-  habitLogs: MindsetHabitLog[];
-  journalEntries: MindsetJournalEntry[];
-  saveMindsetQuiz: (result: QuizResult) => Promise<{ error?: string }>;
-  toggleHabitLog: (habitKey: string, date: string, checked: boolean) => Promise<{ error?: string }>;
-  addJournalEntry: (params: { promptKey: string | null; content: string; mood: number | null }) => Promise<{ error?: string; id?: string }>;
-  deleteJournalEntry: (entryId: string) => Promise<{ error?: string }>;
-}
-
-export default function MindsetView({
-  today,
-  mindsetProfile,
-  habitLogs,
-  journalEntries,
-  saveMindsetQuiz,
-  toggleHabitLog,
-  addJournalEntry,
-  deleteJournalEntry,
-}: Props) {
-  const tr = useT();
-  // Le quiz de profil est une configuration ponctuelle ; une fois fait, ce
-  // qu'on vient remplir ici au quotidien c'est le journal — sans ça la page
-  // rouvrait chaque jour sur le quiz déjà répondu, et il fallait cliquer
-  // sur "Journal" à chaque visite pour atteindre ce qu'on venait faire.
-  const [tab, setTab] = useState<Tab>(mindsetProfile?.quiz_completed_at ? "journal" : "profil");
-
-  const tabs: { key: Tab; label: string; icon: React.ElementType }[] = [
-    { key: "profil", label: tr("Profil"), icon: Brain },
-    { key: "habitudes", label: tr("Habitudes"), icon: ListChecks },
-    { key: "conseils", label: tr("Conseils"), icon: Lightbulb },
-    { key: "journal", label: tr("Journal"), icon: PenLine },
-  ];
-
-  return (
-    <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <h1 className="sr-only">{tr("Mindset")}</h1>
-
-      <div className="flex gap-1 mb-6 border-b border-(--ep-line)/20 overflow-x-auto">
-        {tabs.map(({ key, label, icon: Icon }) => (
-          <button
-            key={key}
-            onClick={() => setTab(key)}
-            className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
-              tab === key ? "text-(--ep-accent) border-b-2 border-(--ep-accent)" : "text-(--ep-muted) hover:text-(--ep-ink)/70"
-            }`}
-          >
-            <Icon size={13} />
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {/*
-        Repasse 2026-09-15 : même piège de démontage déjà trouvé et corrigé
-        sur CoachMoiNutritionTabs.tsx (MASTERCLASS.md Axe BW) et
-        IdeationHub.tsx/IdeationScripts.tsx — un rendu conditionnel ici
-        perdait tout texte de journal en cours de frappe dès qu'on quittait
-        l'onglet "Journal" ne serait-ce qu'un instant. Les 4 onglets
-        restent désormais montés en permanence, seule la visibilité change.
-      */}
-      <div hidden={tab !== "profil"}>
-        <ProfileTab
-          profile={mindsetProfile}
-          onSave={(result) => saveMindsetQuiz(result)}
-        />
-      </div>
-
-      <div hidden={tab !== "habitudes"}>
-        <HabitsTab
-          today={today}
-          habitLogs={habitLogs}
-          onToggle={(habitKey, checked) => toggleHabitLog(habitKey, today, checked)}
-        />
-      </div>
-
-      <div hidden={tab !== "conseils"}>
-        <TipsTab profile={mindsetProfile} />
-      </div>
-
-      <div hidden={tab !== "journal"}>
-        <JournalTab
-          entries={journalEntries}
-          onAdd={(promptKey, content, mood) => addJournalEntry({ promptKey, content, mood })}
-          onDelete={(id) => deleteJournalEntry(id)}
-        />
-      </div>
-    </div>
+      {open && (
+        <Sheet
+          label={t("Modifier")}
+          onClose={() => void edit(open.entry, open.text)}
+          footer={<button type="button" className="ep-btn-primary" onClick={() => void edit(open.entry, open.text)}>{t("OK")}</button>}
+        >
+          <label className="ep-field" style={{ paddingTop: 18 }}>
+            <span style={{ paddingRight: 52 }}>{formatIsoFr(open.entry.entry_date, { weekday: "long", day: "numeric", month: "long" })}</span>
+            <textarea className="ep-input ep-autogrow ep-selectable" style={{ maxHeight: "50vh" }} rows={6} maxLength={10000} value={open.text} onChange={(e) => setOpen({ ...open, text: e.target.value })} />
+          </label>
+        </Sheet>
+      )}
+    </>
   );
 }

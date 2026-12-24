@@ -3,7 +3,7 @@
 import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { MapPin } from "lucide-react";
+import { Map } from "lucide-react";
 import RoadmapCalendar from "@/components/roadmap/RoadmapCalendar";
 import RoadmapEditor from "@/components/roadmap/RoadmapEditor";
 import PhasePilotCard from "@/components/roadmap/PhasePilotCard";
@@ -13,16 +13,7 @@ import type { RoadmapPageData } from "@/utils/phase-pilot";
 
 // Road map d'un membre (/dashboard/client/roadmap).
 //
-// Audit 2026-09-28 :
-// - les données (road map + pilote de phase) sont lues côté serveur
-//   (app/dashboard/client/roadmap/page.tsx, utils/phase-pilot.ts) au lieu
-//   d'un fetch ici qui ne vérifiait pas res.ok : une erreur de chargement
-//   s'affichait "Ton coach n'a pas encore configuré ta road map" ;
-// - le membre gratuit (le seul type de membre aujourd'hui) n'avait QUE
-//   l'éditeur, sans aucun résumé : il a maintenant la même vue d'ensemble
-//   (semaine de la road map, pilote de phase, objectifs) au-dessus ;
-// - "Semaine {n}" était la semaine ISO de l'année, sans rapport avec la
-//   road map (voir components/roadmap/RoadmapSummary.tsx).
+// Un membre gratuit la construit seul, une cliente suivie la lit.
 
 const BASE_PATH = "/dashboard/client";
 
@@ -58,9 +49,6 @@ export default function RoadmapView({
       <div className="page-transition" style={{ padding: "24px 20px 80px", maxWidth: 900, margin: "0 auto" }}>
         <div style={{ marginBottom: 20 }}>
           <h1 className="sr-only">{t("Ma Road Map")}</h1>
-          <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: "0 0 6px" }}>
-            {t("Construis toi-même tes phases et tes objectifs, en autonomie, sans suivi coach.")}
-          </p>
           {roadmap && <RoadmapStatusLine roadmap={roadmap} phases={phases} today={today} />}
         </div>
 
@@ -89,14 +77,13 @@ export default function RoadmapView({
 
   if (!roadmap) {
     return (
-      <div style={{ padding: "32px 20px", maxWidth: 700, margin: "0 auto", textAlign: "center" }}>
-        <MapPin size={40} style={{ color: "rgba(var(--ep-accent-rgb),0.3)", margin: "0 auto 16px" }} strokeWidth={1.5} />
-        <h1 style={{ fontSize: 22, fontWeight: 600, color: "var(--ep-ink)", letterSpacing: "-0.02em", marginBottom: 8 }}>
-          {t("Road Map non configurée")}
-        </h1>
-        <p style={{ fontSize: 13, color: "var(--ep-muted)" }}>
-          {t("Ton coach n'a pas encore configuré ta road map.")}
-        </p>
+      <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
+        <h1 className="sr-only">{t("Ma Road Map")}</h1>
+        <div className="ep-empty">
+          <Map size={32} strokeWidth={1.6} aria-hidden />
+          <strong>{t("Pas encore de road map")}</strong>
+          <p>{t("Ton coach la remplit après votre premier appel. Tu la verras ici.")}</p>
+        </div>
       </div>
     );
   }
@@ -112,13 +99,9 @@ export default function RoadmapView({
       {overview}
 
       {/* Calendar */}
-      <section>
-        <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.6)", marginBottom: 12 }}>
-          {t("Calendrier")}
-        </p>
-        <div className="ep-card" style={{ padding: 16 }}>
-          <RoadmapCalendar roadmap={roadmap} phases={phases} objectives={objectives} clientId={userId} />
-        </div>
+      <section className="ep-sec">
+        <div className="ep-sec-head"><h2>{t("Calendrier")}</h2></div>
+        <RoadmapCalendar roadmap={roadmap} phases={phases} objectives={objectives} clientId={userId} />
       </section>
     </div>
   );

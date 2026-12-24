@@ -1,74 +1,56 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp, PlayCircle, Search } from "lucide-react";
-import { GUIDES, type HelpSpace } from "@/lib/help-content";
+import { ChevronRight, Play, Search } from "lucide-react";
+import Sheet from "@/components/ui/Sheet";
+import { useT } from "@/components/i18n/I18nProvider";
 import { restartTour } from "@/components/help/WelcomeTour";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
-import BackLink from "@/components/ui/BackLink";
-
-// Aide (2026-09-30) : la visite en 5 écrans, puis des guides
-// courts, pas à pas, filtrés selon le profil.
+import { GUIDES, type Guide, type HelpSpace } from "@/lib/help-content";
 
 const COACH_PATHS: Record<string, string> = { agenda: "moi/agenda", bilan: "moi/bilan" };
 
+// « Aide » : une recherche, une liste. Un tap ouvre les étapes dans une fiche.
 export default function HelpCenter({ space }: { space: HelpSpace }) {
   const t = useT();
   const [q, setQ] = useState("");
-  const [open, setOpen] = useState<string | null>(null);
-  const base = `/dashboard/${space}`;
-  const guides = GUIDES.filter((g) => g.for.includes(space)).filter((g) => !q || fuzzyMatchAny([g.title, g.steps.join(" ")], q));
+  const [open, setOpen] = useState<Guide | null>(null);
+  const guides = GUIDES.filter((g) => g.for.includes(space) && (!q.trim() || fuzzyMatchAny([g.title, g.steps.join(" ")], q)));
+  const href = open?.href && `/dashboard/${space}/${space === "coach" ? COACH_PATHS[open.href] ?? open.href : open.href}`;
 
   return (
-    <div className="page-transition" style={{ padding: "22px 16px 110px", maxWidth: 720, margin: "0 auto" }}>
-      <BackLink fallback={space === "staff" ? "/equipe" : `/dashboard/${space}/plus`} />
+    <div className="page-transition ep-page-medium ep-stack" style={{ padding: "16px 16px 96px" }}>
       <h1 className="sr-only">{t("Aide")}</h1>
-      <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: "0 0 16px" }}>{t("Tout ce qu'il faut pour utiliser l'appli sans te poser de question.")}</p>
-
-      <button type="button" onClick={restartTour} className="ep-card-hero" style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", marginBottom: 16, cursor: "pointer", textAlign: "left", color: "var(--ep-ink)" }}>
-        <PlayCircle size={26} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
-        <span>
-          <span style={{ display: "block", fontSize: 15, fontWeight: 600 }}>{t("Découvrir l'appli en une minute")}</span>
-          <span style={{ display: "block", fontSize: 12, color: "var(--ep-muted)" }}>{t("La visite guidée, écran par écran")}</span>
-        </span>
-      </button>
-
-      <div className="ep-card" style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", marginBottom: 12 }}>
-        <Search size={16} style={{ color: "var(--ep-muted)" }} />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Chercher un tuto")} aria-label={t("Chercher un tuto")} style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "var(--ep-ink)", fontSize: 14 }} />
+      <label className="ep-searchbar">
+        <Search size={20} aria-hidden />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Chercher")} aria-label={t("Chercher")} />
+      </label>
+      <div className="ep-group" data-plain>
+        {!q.trim() && (
+          <button type="button" className="ep-group-row" onClick={restartTour}>
+            <Play size={20} strokeWidth={1.8} className="ep-group-icon" aria-hidden />
+            <span className="ep-group-text"><strong>{t("Revoir la visite de l'appli")}</strong></span>
+          </button>
+        )}
+        {guides.map((g) => (
+          <button key={g.id} type="button" className="ep-group-row" onClick={() => setOpen(g)}>
+            <span className="ep-group-text"><strong>{t(g.title)}</strong></span>
+            <ChevronRight size={18} className="ep-group-icon" aria-hidden />
+          </button>
+        ))}
+        {guides.length === 0 && <p className="ep-group-empty">{t("Rien pour ce mot. Essaie avec un autre.")}</p>}
       </div>
-
-      <div className="ep-card" style={{ padding: 0, overflow: "hidden" }}>
-        {guides.map((g, idx) => {
-          const isOpen = open === g.id;
-          const href = g.href ? `${base}/${space === "coach" ? COACH_PATHS[g.href] ?? g.href : g.href}` : null;
-          return (
-            <div key={g.id} style={{ borderTop: idx ? "1px solid rgba(var(--ep-ink-rgb),0.06)" : "none" }}>
-              <button type="button" onClick={() => setOpen(isOpen ? null : g.id)} aria-expanded={isOpen} style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "15px 14px", minHeight: 52, background: "none", border: "none", cursor: "pointer", color: "var(--ep-ink)", textAlign: "left", fontSize: 14.5, fontWeight: 600 }}>
-                <span style={{ flex: 1 }}>{g.title}</span>
-                {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-              </button>
-              {isOpen && (
-                <div style={{ padding: "0 14px 16px" }}>
-                  <ol style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 8 }}>
-                    {g.steps.map((s, k) => (
-                      <li key={k} style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.78)", lineHeight: 1.55 }}>{s}</li>
-                    ))}
-                  </ol>
-                  {href && (
-                    <Link href={href} style={{ display: "inline-block", marginTop: 12, padding: "10px 14px", borderRadius: 12, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 12, fontWeight: 600, textDecoration: "none" }}>
-                      {g.cta ?? t("Y aller")}
-                    </Link>
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })}
-        {guides.length === 0 && <p style={{ padding: 16, fontSize: 13, color: "var(--ep-muted)", margin: 0 }}>{t("Aucun tuto ne correspond.")}</p>}
-      </div>
+      {open && (
+        <Sheet
+          label={t(open.title)}
+          onClose={() => setOpen(null)}
+          footer={href ? <Link href={href} className="ep-btn-primary" onClick={() => setOpen(null)}>{t(open.cta ?? "Y aller")}</Link> : undefined}
+        >
+          <h2 className="ep-sheet-title" style={{ paddingRight: 52 }}>{t(open.title)}</h2>
+          <ol className="ep-steps" style={{ marginTop: 18 }}>{open.steps.map((s) => <li key={s}>{t(s)}</li>)}</ol>
+        </Sheet>
+      )}
     </div>
   );
 }

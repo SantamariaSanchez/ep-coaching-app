@@ -25,7 +25,7 @@ async function guardOwn(): Promise<{ error: string } | { userId: string; supabas
 }
 
 function revalidateAll() {
-  for (const p of ["/dashboard/coach/moi/programme", "/dashboard/coach/moi/agenda", "/dashboard/coach", "/dashboard/client/program", "/dashboard/client/agenda", "/dashboard/client/aujourdhui", "/dashboard/client"]) revalidatePath(p);
+  for (const p of ["/dashboard/coach/moi/programme", "/dashboard/coach/moi/agenda", "/dashboard/coach", "/dashboard/client/program", "/dashboard/client/agenda", "/dashboard/client"]) revalidatePath(p);
 }
 
 export async function applyLighterProgram(sessions: number): Promise<{ error?: string; previousId?: string }> {

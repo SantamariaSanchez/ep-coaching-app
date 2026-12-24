@@ -223,7 +223,6 @@ export async function upsertDailyLog(
     revalidatePath("/dashboard/client/nutrition");
     revalidatePath("/dashboard/coach/moi/nutrition");
     revalidatePath("/dashboard/client");
-    revalidatePath("/dashboard/client/aujourdhui");
     return { success: true };
   } catch (e) {
     console.error("upsertDailyLog error:", e);

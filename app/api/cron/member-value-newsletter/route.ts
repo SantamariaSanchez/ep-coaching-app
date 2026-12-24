@@ -99,8 +99,8 @@ const FEATURES: FeatureSpot[] = [
     subject: "Les jours où t'as zéro envie",
     eyebrow: "Le mental",
     hook: "Tout le monde en a, même celles qui s'entraînent depuis 10 ans.",
-    body: "Ces jours-là, fais la version courte : la moitié de ta séance, ou juste une marche. La section Mindset t'aide à préparer ces jours avant qu'ils arrivent.",
-    cta: "Ouvrir Mindset",
+    body: "Ces jours-là, fais la version courte : la moitié de ta séance, ou juste une marche. Et pour que ça tienne, garde une seule petite habitude pendant 14 jours. Tu la choisis dans Mental.",
+    cta: "Choisir mon habitude",
   },
 ];
 

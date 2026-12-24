@@ -21,9 +21,9 @@ const MAX_ITEMS = 60;
 const MAX_GRAMS = 5000;
 
 function done(userId: string, dates: string[]) {
+  revalidatePath("/dashboard/client");
   revalidatePath("/dashboard/client/nutrition");
   revalidatePath("/dashboard/coach/moi/nutrition");
-  revalidatePath("/dashboard/client/aujourdhui");
   revalidatePath("/dashboard/client/bilan");
   revalidatePath("/dashboard/coach/moi/bilan");
   const admin = createAdminClient();

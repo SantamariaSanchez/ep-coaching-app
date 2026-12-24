@@ -1,235 +1,141 @@
 "use server";
 
-import { createServerSupabase } from "@/lib/supabase-server";
-import { requireAuth } from "@/lib/auth-guards";
-import { revalidatePath } from "next/cache";
-import { getCoachForClient } from "@/utils/insert-notification";
-import { notifyUser } from "@/lib/notify";
-import { HABITS, type QuizResult } from "@/lib/mindset-content";
 import { after } from "next/server";
+import { revalidatePath } from "next/cache";
+import { createServerSupabase } from "@/lib/supabase-server";
 import { createAdminClient } from "@/lib/supabase-admin";
+import { requireAuth } from "@/lib/auth-guards";
+import { notifyUser } from "@/lib/notify";
+import { HABITS, habitStreak } from "@/lib/mindset-content";
 import { todayInParis } from "@/lib/dates";
+import { addDaysToDate } from "@/lib/weekly-review-helpers";
 
-export async function saveMindsetQuiz(result: QuizResult): Promise<{ error?: string }> {
-  const guard = await requireAuth();
-  if (!guard.ok) return { error: guard.error };
+const FAILED = "Ça n'a pas marché, réessaie.";
+const MAX_LEN = 10000;
+const isDate = (d: unknown): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
 
-  try {
-    const supabase = await createServerSupabase();
-    const fields = {
-      profile_type: result.profile_type,
-      environment: result.environment,
-      main_obstacle: result.main_obstacle,
-      motivation_score: result.motivation_score,
-      body_image_score: result.body_image_score,
-      stress_score: result.stress_score,
-      discipline_score: result.discipline_score,
-      quiz_completed_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-
-    const { data: existingRows } = await supabase
-      .from("mindset_profiles")
-      .select("id")
-      .eq("client_id", guard.userId)
-      .order("updated_at", { ascending: false });
-
-    let error;
-    if (existingRows && existingRows.length > 0) {
-      ({ error } = await supabase
-        .from("mindset_profiles")
-        .update(fields)
-        .eq("id", existingRows[0].id));
-      if (existingRows.length > 1) {
-        await supabase
-          .from("mindset_profiles")
-          .delete()
-          .in("id", existingRows.slice(1).map((r) => r.id));
-      }
-    } else {
-      ({ error } = await supabase
-        .from("mindset_profiles")
-        .insert({ client_id: guard.userId, ...fields }));
-    }
-
-    if (error) return { error: "Erreur lors de la sauvegarde." };
-
-    revalidatePath("/dashboard/client/mindset");
-    revalidatePath("/dashboard/coach/moi/mindset");
-    revalidatePath(`/dashboard/coach/clients/${guard.userId}`);
-
-    // Le coach n'avait aujourd'hui aucune visibilité sur le profil mindset
-    // de son client — ce complète/refait le quiz devient le déclencheur
-    // naturel pour aller y jeter un œil. Fire-and-forget via after() (sinon
-    // coupé à la fin de la requête sur Vercel), jamais bloquant.
-    after(() => (async () => {
-      const coach = await getCoachForClient(guard.userId);
-      if (!coach) return;
-      const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", guard.userId).maybeSingle();
-      const clientName = (profile as { full_name: string | null } | null)?.full_name ?? "Un client";
-      await notifyUser(coach.id, {
-        type: "mindset_quiz_completed",
-        title: "🧠 Quiz mindset complété",
-        body: `${clientName} vient de compléter son quiz mindset.`,
-        url: `/dashboard/coach/clients/${guard.userId}`,
-        senderId: guard.userId,
-      });
-    })().catch(() => {}));
-
-    return {};
-  } catch (e) {
-    console.error("saveMindsetQuiz error:", e);
-    return { error: "Erreur inattendue." };
-  }
+function done() {
+  revalidatePath("/dashboard/client/mindset");
+  revalidatePath("/dashboard/coach/moi/mindset");
 }
 
-export async function toggleHabitLog(
-  habitKey: string,
-  date: string,
-  checked: boolean
-): Promise<{ error?: string }> {
+export async function toggleHabitLog(habitKey: string, date: string, checked: boolean): Promise<{ error?: string }> {
   const guard = await requireAuth();
   if (!guard.ok) return { error: guard.error };
-
+  if (!isDate(date)) return { error: FAILED };
   try {
     const supabase = await createServerSupabase();
-    if (checked) {
-      const { error } = await supabase
-        .from("mindset_habit_logs")
-        .insert({ client_id: guard.userId, habit_key: habitKey, logged_at: date });
-      if (error) return { error: "Erreur lors de l'enregistrement." };
-      // Fire-and-forget — une série qui franchit un palier (7/30/100 jours)
-      // mérite un petit coup de pouce, jamais bloquant pour la coche elle-même.
-      after(() => checkHabitStreakMilestone(guard.userId, habitKey, date).catch(() => {}));
-    } else {
-      const { error } = await supabase
-        .from("mindset_habit_logs")
-        .delete()
-        .eq("client_id", guard.userId)
-        .eq("habit_key", habitKey)
-        .eq("logged_at", date);
-      if (error) return { error: "Erreur lors de la suppression." };
-    }
-
-    revalidatePath("/dashboard/client/mindset");
-    revalidatePath("/dashboard/coach/moi/mindset");
+    const { error } = checked
+      ? await supabase.from("mindset_habit_logs").insert({ client_id: guard.userId, habit_key: habitKey, logged_at: date })
+      : await supabase.from("mindset_habit_logs").delete().eq("client_id", guard.userId).eq("habit_key", habitKey).eq("logged_at", date);
+    // Déjà coché depuis un autre appareil : c'est le résultat voulu.
+    if (error && error.code !== "23505") return { error: FAILED };
+    if (checked) after(() => checkHabitStreakMilestone(guard.userId, habitKey, date).catch(() => {}));
+    done();
     return {};
   } catch (e) {
     console.error("toggleHabitLog error:", e);
-    return { error: "Erreur inattendue." };
+    return { error: FAILED };
   }
 }
 
 const STREAK_MILESTONES = [7, 30, 100];
 
-// Même algorithme que côté client (components/ui/MindsetView.tsx) : une
-// série cassée par un seul jour manquant, jamais un simple comptage brut.
-async function checkHabitStreakMilestone(clientId: string, habitKey: string, date: string): Promise<void> {
+async function checkHabitStreakMilestone(userId: string, habitKey: string, date: string): Promise<void> {
   const supabase = await createServerSupabase();
-  const since = new Date(date);
-  since.setDate(since.getDate() - Math.max(...STREAK_MILESTONES));
   const { data } = await supabase
     .from("mindset_habit_logs")
     .select("logged_at")
-    .eq("client_id", clientId)
+    .eq("client_id", userId)
     .eq("habit_key", habitKey)
-    .gte("logged_at", since.toISOString().split("T")[0]);
+    .gte("logged_at", addDaysToDate(date, -Math.max(...STREAK_MILESTONES)));
+  const streak = habitStreak(((data as { logged_at: string }[] | null) ?? []).map((l) => l.logged_at), date);
+  const habit = HABITS.find((h) => h.key === habitKey);
+  if (!habit || !STREAK_MILESTONES.includes(streak)) return;
 
-  const dates = new Set((data as { logged_at: string }[] | null)?.map((l) => l.logged_at) ?? []);
-  let streak = 0;
-  const cursor = new Date(date + "T12:00:00");
-  while (dates.has(cursor.toISOString().split("T")[0])) {
-    streak++;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-
-  if (!STREAK_MILESTONES.includes(streak)) return;
-
-  // Réutilisé par la page "moi" du coach (voir app/dashboard/coach/moi/mindset)
-  // — sans ce détour, sa propre notif de série le renvoyait vers l'espace client.
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", clientId).maybeSingle();
-  const url = (profile as { role: string } | null)?.role === "coach" ? "/dashboard/coach/moi/mindset" : "/dashboard/client/mindset";
-
-  const habitLabel = HABITS.find((h) => h.key === habitKey)?.label ?? "cette habitude";
-  await notifyUser(clientId, {
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
+  await notifyUser(userId, {
     type: "mindset_streak_milestone",
     title: `🔥 ${streak} jours d'affilée`,
-    body: `"${habitLabel}" tenue ${streak} jours de suite, continue comme ça.`,
-    url,
+    body: `${habit.label} : ${streak} jours de suite.`,
+    url: (profile as { role: string } | null)?.role === "coach" ? "/dashboard/coach/moi/mindset" : "/dashboard/client/mindset",
   });
 }
 
-export async function addJournalEntry(params: {
-  promptKey: string | null;
-  content: string;
-  mood: number | null;
-}): Promise<{ error?: string; id?: string }> {
+/** « entryDate » sert à remettre un texte supprimé à sa date. */
+export async function addJournalEntry(params: { promptKey: string | null; content: string; mood: number | null; entryDate?: string }): Promise<{ error?: string; id?: string }> {
   const guard = await requireAuth();
   if (!guard.ok) return { error: guard.error };
-  if (!params.content.trim()) return { error: "Le contenu ne peut pas être vide." };
-
+  const content = params.content.trim().slice(0, MAX_LEN);
+  if (!content) return { error: "Écris au moins un mot." };
+  const today = todayInParis();
+  const date = isDate(params.entryDate) && params.entryDate <= today ? params.entryDate : today;
   try {
     const supabase = await createServerSupabase();
     const { data, error } = await supabase
       .from("mindset_journal_entries")
-      .insert({
-        client_id: guard.userId,
-        prompt_key: params.promptKey,
-        content: params.content.trim(),
-        mood: params.mood,
-      })
+      .insert({ client_id: guard.userId, prompt_key: params.promptKey, content, mood: params.mood, entry_date: date })
       .select("id")
       .single();
-
-    if (error || !data) return { error: "Erreur lors de l'enregistrement." };
-
-    revalidatePath("/dashboard/client/mindset");
-    revalidatePath("/dashboard/coach/moi/mindset");
+    if (error || !data) return { error: FAILED };
+    done();
     return { id: data.id };
   } catch (e) {
     console.error("addJournalEntry error:", e);
-    return { error: "Erreur inattendue." };
+    return { error: FAILED };
+  }
+}
+
+export async function updateJournalEntry(entryId: string, text: string): Promise<{ error?: string }> {
+  const guard = await requireAuth();
+  if (!guard.ok) return { error: guard.error };
+  const content = text.trim().slice(0, MAX_LEN);
+  if (!content) return { error: "Écris au moins un mot." };
+  try {
+    const supabase = await createServerSupabase();
+    const { error } = await supabase.from("mindset_journal_entries").update({ content }).eq("id", entryId).eq("client_id", guard.userId);
+    if (error) return { error: FAILED };
+    done();
+    return {};
+  } catch (e) {
+    console.error("updateJournalEntry error:", e);
+    return { error: FAILED };
   }
 }
 
 export async function deleteJournalEntry(entryId: string): Promise<{ error?: string }> {
   const guard = await requireAuth();
   if (!guard.ok) return { error: guard.error };
-
   try {
     const supabase = await createServerSupabase();
-    const { error } = await supabase
-      .from("mindset_journal_entries")
-      .delete()
-      .eq("id", entryId)
-      .eq("client_id", guard.userId);
-    if (error) return { error: "Suppression impossible, réessaie." };
-
-    revalidatePath("/dashboard/client/mindset");
-    revalidatePath("/dashboard/coach/moi/mindset");
+    const { error } = await supabase.from("mindset_journal_entries").delete().eq("id", entryId).eq("client_id", guard.userId);
+    if (error) return { error: FAILED };
+    done();
     return {};
   } catch (e) {
     console.error("deleteJournalEntry error:", e);
-    return { error: "Erreur inattendue." };
+    return { error: FAILED };
   }
 }
 
 // Habitude du moment : une seule à la fois, 14 jours (lib/focus-habit.ts).
-// null = la retirer pour en choisir une autre.
-export async function setFocusHabit(habitKey: string | null): Promise<{ error?: string }> {
+// null = l'enlever. « since » sert à l'annulation, pour retrouver son départ.
+export async function setFocusHabit(habitKey: string | null, since?: string): Promise<{ error?: string }> {
   const guard = await requireAuth();
   if (!guard.ok) return { error: guard.error };
-  if (habitKey !== null && !HABITS.some((h) => h.key === habitKey)) return { error: "Habitude inconnue." };
+  if (habitKey !== null && !HABITS.some((h) => h.key === habitKey)) return { error: FAILED };
+  const today = todayInParis();
+  const start = isDate(since) && since <= today ? since : today;
   try {
     const { error } = await createAdminClient()
       .from("profiles")
-      .update({ focus_habit_key: habitKey, focus_habit_since: habitKey ? todayInParis() : null })
+      .update({ focus_habit_key: habitKey, focus_habit_since: habitKey ? start : null })
       .eq("id", guard.userId);
-    if (error) return { error: "Erreur lors de l'enregistrement." };
-    revalidatePath("/dashboard/client/aujourdhui");
+    if (error) return { error: FAILED };
+    done();
     return {};
   } catch (e) {
     console.error("setFocusHabit error:", e);
-    return { error: "Erreur inattendue." };
+    return { error: FAILED };
   }
 }

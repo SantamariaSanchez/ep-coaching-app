@@ -11,7 +11,7 @@ import { HABIT_RULES, NUTRITION_RULES, SUPPLEMENT_RULES, TRAINING_RULES } from "
 //   monde, y compris par quelqu'un qui a une relation difficile à la nourriture.
 // - Une douleur, un traitement, une grossesse : on envoie vers un médecin.
 
-export type QuestionTheme = "salle" | "manger" | "poids" | "complements" | "forme";
+export type QuestionTheme = "salle" | "manger" | "poids" | "tete" | "complements" | "forme";
 
 export interface MemberQuestion {
   id: string;
@@ -28,6 +28,7 @@ export const QUESTION_THEMES: { id: QuestionTheme; label: string }[] = [
   { id: "salle", label: "À la salle" },
   { id: "manger", label: "Manger" },
   { id: "poids", label: "Ton poids" },
+  { id: "tete", label: "Dans ta tête" },
   { id: "complements", label: "Compléments" },
   { id: "forme", label: "Pas et sommeil" },
 ];
@@ -153,6 +154,35 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   {
     id: "se-peser", theme: "poids", q: "Il faut que je me pèse tous les jours ?", short: "Seulement si ça te fait rien.",
     a: "Se peser souvent donne une moyenne plus juste. Mais si le chiffre décide de ta journée, arrête un moment : un mètre de couture, une photo et tes vêtements suffisent pour voir si tu avances.",
+  },
+  // ── Dans ta tête ──
+  {
+    id: "regard", theme: "tete", q: "Tout le monde me regarde à la salle ?", short: "Beaucoup moins que tu crois.",
+    a: "On se croit toujours plus regardée qu'on l'est vraiment. Les autres comptent leurs répétitions ou regardent leur téléphone. Pour les premières fois, choisis une heure calme, et décide de tes 3 premières machines avant d'arriver.",
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
+    id: "pas-envie", theme: "tete", q: "J'ai pas envie d'y aller, je fais quoi ?", short: "Vas-y 10 minutes.",
+    a: "Fais ton premier exercice. Si au bout de 10 minutes t'as toujours pas envie, tu rentres, et t'es quand même venue. L'envie arrive souvent une fois que t'as commencé. Et si t'as plus envie depuis 2 semaines, allège ton programme.",
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
+    id: "miroir", theme: "tete", q: "Je me vois toujours pareille dans le miroir ?", short: "C'est normal, tu te vois tous les jours.",
+    a: "Tu remarques pas un changement qui se fait un peu chaque jour. Prends une photo par mois, même endroit, même lumière, et compare avec celle d'il y a 3 mois. Regarde aussi tes poids à la salle, eux ils bougent avant.",
+    link: { path: "photos", label: "Mes photos" },
+  },
+  {
+    id: "comparer", theme: "tete", q: "Je me compare aux filles sur Instagram ?", short: "Coupe celles qui te font du mal.",
+    a: "Tu vois leur meilleure photo, avec la bonne lumière et la bonne pose. Arrête de suivre les comptes après lesquels tu te sens moins bien, ça prend 2 minutes. Si ton physique t'occupe la tête toute la journée, parles-en à ton médecin ou à quelqu'un en qui tu as confiance.",
+  },
+  {
+    id: "remarques", theme: "tete", q: "On commente ce que je mange, je réponds quoi ?", short: "« J'aime bien manger comme ça. »",
+    a: "Et tu changes de sujet. T'as pas à expliquer ton assiette ni à dire que tu fais attention. Plus tu te justifies, plus ça devient une discussion. Avec tes proches, dis-leur une fois, au calme, que ces remarques te gênent.",
+  },
+  {
+    id: "abandon", theme: "tete", q: "J'abandonne toujours au bout d'un mois ?", short: "Ton plan est sûrement trop lourd.",
+    a: "On commence souvent avec 5 séances, un menu et plus aucun resto, et ça tient jusqu'à la première grosse semaine. Garde 2 séances et une seule habitude pendant 14 jours. Quand ça se fait tout seul, tu ajoutes la suite.",
+    link: { path: "mindset", label: "Choisir une habitude" },
   },
   // ── Compléments ──
   {
