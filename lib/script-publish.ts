@@ -1,6 +1,7 @@
 import type { createAdminClient } from "@/lib/supabase-admin";
 import { isWrittenPlatform } from "@/lib/written-content";
 import { trashCutoff } from "@/lib/script-trash";
+import { currentHook } from "@/lib/claude-writing-policy";
 
 // Publier et rouvrir un script (23/12/2026). Avant, « Publié » supprimait la
 // ligne : le filtre Publié restait vide, un clic par erreur perdait le texte,
@@ -32,7 +33,7 @@ export async function markScriptPublished(admin: Admin, coachId: string, id: str
     .eq("id", id)
     .eq("coach_id", coachId)
     .neq("status", "publie")
-    .select("id, title, hook, pillar, platform, source_reference")
+    .select("id, title, hook, content, pillar, platform, source_reference")
     .maybeSingle();
   if (error) return { error: "Publication impossible, réessaie." };
   if (!script) {
@@ -44,7 +45,7 @@ export async function markScriptPublished(admin: Admin, coachId: string, id: str
   const { error: logError } = await admin.from("content_published_log").insert({
     coach_id: coachId,
     title: script.title,
-    hook: script.hook,
+    hook: currentHook(script.content as string | null, script.hook as string | null),
     pillar: script.pillar,
     platform: script.platform,
     source_reference: script.source_reference,

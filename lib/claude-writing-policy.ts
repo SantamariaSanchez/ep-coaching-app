@@ -107,14 +107,29 @@ export function spokenWordCount(text: string): number {
  * étiquette de format (Plan, Écran, Voix off, Exercice, Question, S :, A = …).
  * Sert à garder l'accroche alignée quand le contenu est raccourci sans que
  * l'accroche soit repassée (02/12 : 68 accroches restées sur l'ancienne version).
+ * Premier paragraphe long : ses premières phrases, 25 mots au plus (24/12 : 14 reels
+ * réécrits gardaient l'accroche d'un autre sujet, leur paragraphe dépassait 25 mots).
  */
 export function hookFromContent(content: string | null | undefined): string | null {
   if (!content) return null;
   const first = content.split("\n").map((l) => l.trim()).find((l) => l.length > 0);
   if (!first) return null;
   if (/^(plan|écran|ecran|voix off|exercice|erreur fréquente|bonne exécution|consigne clé|question|réponse|mythe|réalité|commentaire|slide \d+|story \d+|visuel|[A-Z])\s*[:=]/i.test(first)) return null;
-  const n = wordCount(first);
-  return n >= 5 && n <= 25 ? first : null;
+  if (wordCount(first) <= 25) return wordCount(first) >= 5 ? first : null;
+  let out = "";
+  for (const part of first.split(/(?<=[.!?…»])\s+(?=[\p{Lu}«0-9])/u)) {
+    const next = out ? `${out} ${part}` : part;
+    if (out && wordCount(next) > 25) break;
+    out = next;
+    if (wordCount(out) >= 8) break;
+  }
+  const words = out.split(/\s+/);
+  return words.length <= 25 ? out : `${words.slice(0, 25).join(" ").replace(/[,;:]$/, "")}…`;
+}
+
+/** L'accroche d'un script : ce qu'il dit en premier, sinon celle qui est enregistrée. */
+export function currentHook(content: string | null | undefined, hook: string | null | undefined): string | null {
+  return hookFromContent(content) ?? (hook?.trim() || null);
 }
 
 export function reelLengthRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {

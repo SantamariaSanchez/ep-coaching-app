@@ -5,7 +5,7 @@
 import { splitInternalNote } from "@/lib/internal-note";
 import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
 import { cleanSource, hasRealSource, SCRIPT_SOURCE_RULE, SOURCE_SCHEMA, sourceReference, sourceRefusal } from "@/lib/script-source";
-import { claudeFormatRefusal, MISSING_POINTS_REFUSAL, REAL_SOURCE_RULE, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, readyStockRefusal, READY_SCRIPTS_CAP } from "@/lib/claude-writing-policy";
+import { claudeFormatRefusal, currentHook, MISSING_POINTS_REFUSAL, REAL_SOURCE_RULE, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, readyStockRefusal, READY_SCRIPTS_CAP } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, sanitizeBullets } from "@/lib/script-bullets";
 import { withSpokenEnding } from "@/lib/reel-ending";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
@@ -423,7 +423,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
 
     case "mes_scripts": {
       const limit = numArg(args.nombre, 1, 200) ?? 50;
-      const base = "id, title, hook, status, platform, pillar, source_reference, updated_at";
+      const base = "id, title, hook, content, status, platform, pillar, source_reference, updated_at";
       const query = (cols: string) => {
         const fix = args.a_corriger === true || args.sans_source === true;
         // En mode « à corriger », le seuil dépend de la plateforme : on lit large
@@ -439,7 +439,9 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       let { data, error } = await query(`${base}, content_format`);
       if (isMissingColumnError(error)) ({ data, error } = await query(base));
       const now = new Date();
-      let rows = (data ?? []) as unknown as { id: string; title: string; hook: string | null; status: string; platform: string | null; pillar: string | null; source_reference: string | null; content_format?: string | null; updated_at?: string | null }[];
+      let rows = (data ?? []) as unknown as { id: string; title: string; hook: string | null; content: string | null; status: string; platform: string | null; pillar: string | null; source_reference: string | null; content_format?: string | null; updated_at?: string | null }[];
+      // L'accroche affichée est toujours la première phrase du texte d'aujourd'hui.
+      rows = rows.map((r) => ({ ...r, hook: currentHook(r.content, r.hook) }));
       // Reel ou vidéo dont on ne retrouve pas la transcription : à reprendre depuis un vrai passage.
       const orphan = (r: (typeof rows)[number]) => (r.platform === "reel" || r.platform === "youtube") && r.status === "a_tourner" && !hasRealSource(r.source_reference);
       const orphans = rows.filter(orphan).length;
@@ -474,7 +476,8 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
           lines.push(`\n${label} :`);
           current = label;
         }
-        lines.push(`${i + 1}. ${r.title}${r.hook ? ` : « ${r.hook} »` : ""} (${r.id.slice(0, 8)})${urgency}`);
+        const hook = currentHook(r.content, r.hook);
+        lines.push(`${i + 1}. ${r.title}${hook ? ` : « ${hook} »` : ""} (${r.id.slice(0, 8)})${urgency}`);
       });
       if (rows.length > ordered.length) lines.push(`\n… et ${rows.length - ordered.length} de plus.`);
       return text(lines.join("\n"));

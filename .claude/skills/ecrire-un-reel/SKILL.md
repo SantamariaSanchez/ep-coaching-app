@@ -9,14 +9,14 @@ Résultat attendu : un seul reel, qu'Emmanuel a envie de tourner demain matin pa
 
 Emmanuel envoie une capture Instagram par jour, notée dans « Résultats des reels » (Notion, sous le PROCESS MAÎTRE). C'est la seule source de vues, on n'en cherche pas ailleurs. Avant d'écrire, ouvre les 5 reels les plus vus et les 5 moins vus du même âge et compare une seule chose : ouverture, sujet, format ou fin. Un reel qui marche se reteste, 3 dans le même sens font une leçon.
 
-## 1. Le passage
+## 1. Une transcription, suivie du début à la fin
 
-Lis en entier, juste avant d'écrire, une ou deux transcriptions du même créateur (Notion, Dépôt rapide). Choisis UN passage et garde ce qui a marché : son avis, son ordre, ses relances, ses mots exacts. Jamais de synonyme : un mot qui marche chez lui reste ce mot (« complications » ne devient pas « galères », « bon nulle part » ne devient pas « tu sais rien faire »). Change seulement le monde autour : la salle, manger, son corps, sa vie de débutante.
-Un business man qui parle d'argent sert autant qu'une coach : « La majorité des gens qui font pas de vidéos, c'est pour 5 ou 6 personnes autour d'eux » devient « La majorité des filles qui osent pas s'inscrire à la salle, c'est pour 5 ou 6 personnes ».
-Si le passage est un avis, c'est aussi celui d'Emmanuel : il l'a déposé parce qu'il est d'accord. « Moi je pense » est permis, une scène vécue inventée jamais.
+Toutes les transcriptions qu'Emmanuel dépose dans Notion ont déjà marché : ne cherche pas leurs vues, ne les note pas. Prends-en UNE, lis-la en entier, et suis-la : son avis, son ordre, ses relances, ses mots exacts. Le début du reel est son début, la fin est sa fin, sauf quand la sienne vend autre chose.
+Jamais de synonyme : « complications » ne devient pas « galères », « discipliné » ne devient pas « motivé ». Change seulement le monde autour (la salle, manger, son physique, sa vie de débutante) et passe au féminin. Un avis du créateur est aussi celui d'Emmanuel, il l'a déposé parce qu'il est d'accord : « moi je pense » est permis, une scène vécue inventée jamais.
 
-Où le trouver : la « Banque de passages (mot pour mot) » dans Notion, sous le PROCESS MAÎTRE, lignes à l'état « Libre » dont « Servi pour » ne contient pas « Reel ». Lis la colonne « Attention », puis ouvre la fiche entière. Rien qui convient : `chasseur-de-sujets`, ou 4 à 6 agents `mangeur-*` par petits groupes (`EQUIPE.md`). Un bon passage trouvé en route va dans la banque.
-Copie d'abord le passage tel quel, puis remplace seulement les mots de son monde à lui et passe au féminin. Relis les 2 côte à côte : tout autre mot changé se remet. Demande-toi à chaque phrase si c'est encore vrai à la salle : « une entreprise achète ta prévisibilité » devient faux avec une salle de sport, donc ce passage ne se transpose pas. Pour ça, 2 colonnes : à gauche les phrases exactes du passage, à droite ce que chacune devient pour elle. Le reel se construit avec la colonne de droite. Une phrase sans rien à gauche est de toi : garde-la seulement si le texte ne tient pas sans elle, et relis-la avec le reste : c'est là que naissent les contradictions.
+Écris 2 colonnes : à gauche ses phrases, à droite ce que chacune devient pour elle. À chaque ligne, demande-toi si c'est encore vrai à la salle : « une entreprise achète ta prévisibilité » devient faux, donc ce passage ne se transpose pas. Une phrase sans rien à gauche est de toi : 1 sur 3 au plus, et c'est là que naissent les scènes inventées et les contradictions.
+
+Où la trouver : la « Banque de passages (mot pour mot) » dans Notion, lignes « Libre » dont « Servi pour » ne contient pas « Reel ». Lis « Attention », puis ouvre la fiche entière. Rien qui convient : le Dépôt rapide, fiches « À traiter » (surtout les créatrices), ou `chasseur-de-sujets`. Un bon passage trouvé en route va dans la Banque.
 
 ## 2. Quatre lignes avant le texte
 
@@ -39,7 +39,7 @@ Ce qui a été refusé par Emmanuel : le riz le soir, tenir la salle après janv
 2. Posé à côté de 5 autres du stock, il n'a ni la même ouverture, ni le même plan, ni la même fin. Le plan usé : constat, scène, conseil, « Oui mais », avis, consigne.
    Son avis arrive dans les 3 premières phrases, sans « moi je » 1 fois sur 2. Une seule petite chute de fin de paragraphe par reel. Un seul détail daté ou cité par reel (la copine, mardi, 5 heures).
    Mesuré sur 485 vraies vidéos, ce qui nous trahit : phrases trop courtes (vise 16 mots en moyenne, colles-en 3 ou 4 avec « parce que », « du coup »), « Si tu » en début de phrase (« Quand tu » passe mieux), « Toi tu », « ce soir », et les phrases de coach qui comprend tout (« on est d'accord », « je vais pas te mentir »). La réponse se garde après 1 ou 2 exemples, sinon elle part dès qu'elle l'a. Le conseil ne commence pas par « Donc ».
-   Un passage qui touche à une maladie se prend sans la maladie, et on ne la remplace pas par un mot plus doux.
+   Un passage qui touche à une maladie se prend sans la maladie.
 3. L'agent `relecteur-oral` ne dit ni « à reprendre » ni « à jeter ». Au 2e essai raté, ne retouche plus : repars du passage source, ou change de passage.
 4. Un chiffre ou une histoire vraie : `verificateur-de-faits` n'a laissé ni FAUX ni TROP FORT.
 

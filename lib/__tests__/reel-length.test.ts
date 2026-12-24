@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reelLengthRefusal, wordCount, spokenWordCount, REEL_MAX_WORDS, REEL_MIN_WORDS, spokenSeconds, readyStockRefusal, READY_SCRIPTS_CAP, hookFromContent } from "../claude-writing-policy";
+import { reelLengthRefusal, wordCount, spokenWordCount, REEL_MAX_WORDS, REEL_MIN_WORDS, spokenSeconds, readyStockRefusal, READY_SCRIPTS_CAP, hookFromContent, currentHook } from "../claude-writing-policy";
 
 test("un reel de plus de 2 minutes est refusé, YouTube et LinkedIn ne sont pas concernés", () => {
   const long = Array.from({ length: REEL_MAX_WORDS + 1 }, () => "mot").join(" ");
@@ -38,8 +38,13 @@ test("hookFromContent : première ligne dite, jamais une étiquette de format", 
   assert.equal(hookFromContent("A = moi, le coach\nB : la cliente"), null);
   assert.equal(hookFromContent("S : chaussures plates | stables"), null);
   assert.equal(hookFromContent("Trop court."), null);
-  assert.equal(hookFromContent("mot ".repeat(30)), null);
+  // Premier paragraphe long : la première phrase, jamais l'accroche de l'ancien sujet (24/12).
+  assert.equal(hookFromContent(`Les repas triche existent pour les gens malheureux. ${"Je vais me faire bannir encore. ".repeat(6)}`), "Les repas triche existent pour les gens malheureux.");
+  assert.equal(hookFromContent(`Les filles, ça c'est du poulet blanc. ${"mot ".repeat(30)}`.trim())?.startsWith("Les filles, ça c'est du poulet blanc."), true);
+  assert.equal(hookFromContent("mot ".repeat(30)), `${"mot ".repeat(25).trim()}…`);
   assert.equal(hookFromContent(null), null);
+  assert.equal(currentHook("Tu manges autant que ton mec, et c'est normal.", "À 18 heures, ta machine est prise."), "Tu manges autant que ton mec, et c'est normal.");
+  assert.equal(currentHook("Plan : la salle", "Ancienne accroche"), "Ancienne accroche");
 });
 
 test("un reel coupé au milieu est refusé", () => {
