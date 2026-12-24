@@ -38,7 +38,18 @@ const words = (t: string): string[] => t.toLowerCase().normalize("NFC").replace(
 /** Texte ramené à ses mots : retrouve une citation malgré la ponctuation et les guillemets. */
 export const flatWords = (t: string): string => ` ${words(t).join(" ")} `;
 
-export function cleanSource(raw: unknown): ScriptSource | null {
+/** Un connecteur ouvert avant l'ajout du champ l'envoie en texte : on lit le JSON dedans. */
+function fromText(raw: unknown): unknown {
+  if (typeof raw !== "string") return raw;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+export function cleanSource(input: unknown): ScriptSource | null {
+  const raw = fromText(input);
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");

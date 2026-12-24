@@ -83,6 +83,13 @@ test("une source mal formée ne casse rien", () => {
   assert.deepEqual(cleanSource({ passages: [1, " a "] }), { url: "", creator: "", passages: ["a"] });
 });
 
+test("une source envoyée en texte (connecteur ouvert avant l'ajout du champ) se lit pareil", () => {
+  const sent = { lien: url, createur: "@quelquun", passages };
+  assert.deepEqual(cleanSource(JSON.stringify(sent)), cleanSource(sent));
+  assert.equal(cleanSource("[1"), null);
+  assert.equal(sourceRefusal("reel", cleanSource(JSON.stringify(sent)), "Un texte sans rapport.") === null, false);
+});
+
 test("le connecteur n'écrit plus « Claude » à la place de la source", () => {
   const code = readFileSync("lib/mcp-tools.ts", "utf8");
   assert.doesNotMatch(code, /source_reference: "Claude"/);
