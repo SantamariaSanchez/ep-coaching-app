@@ -109,8 +109,9 @@ const ALLOWED = /commente \S+ et (?:je t'envoie|on )|abonne-toi, commente|et je 
 const ALLOWED_YOUTUBE = /santamaria|j'accompagne|j'aide les débutantes|débute[ns]?t? la musculation|professionnel de santé|poser un diagnostic|description|un virgule six|à très vite|à la prochaine/i;
 
 // « parce qu'il y a » est dans toutes les vraies vidéos : une suite faite
-// seulement de petits mots de liaison n'est pas un tampon.
-const LINK_WORDS = new Set("parce quand dans avec pour plus alors mais donc comme cette sont était avait fait faire tout tous même juste veux peux peut dire être avoir vers sans vraiment aussi après avant".split(" "));
+// seulement de petits mots de liaison n'est pas un tampon. Pareil pour « tu vas à
+// la salle » ou « 2 séances par semaine » : c'est le lieu et le sujet du compte.
+const LINK_WORDS = new Set("parce quand dans avec pour plus alors mais donc comme cette sont était avait fait faire tout tous même juste veux peux peut dire être avoir vers sans vraiment aussi après avant salle séance séances semaine fois".split(" "));
 const isStampable = (gram: string[]) => gram.some((w) => w.length >= 4 && !w.endsWith("'") && !LINK_WORDS.has(w));
 
 /** Suites de 5 mots de ce texte déjà collées dans plusieurs autres scripts prêts. */
