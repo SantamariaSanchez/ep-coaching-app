@@ -106,7 +106,7 @@ function NumberInput({
         <input
           type="text" inputMode={inputMode} enterKeyHint="done" autoComplete="off" data-big
           value={shown}
-          placeholder={suggestion != null ? format(suggestion) : placeholder ?? "–"}
+          placeholder={suggestion != null ? format(suggestion) : placeholder ?? "-"}
           size={Math.max(3, (shown || (suggestion != null ? format(suggestion) : placeholder ?? "")).length)}
           onFocus={(e) => {
             // Dernière valeur connue en gris : la toucher la reprend, puis on la corrige.

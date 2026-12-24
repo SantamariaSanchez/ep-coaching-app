@@ -32,8 +32,8 @@ export const PROFILE_TYPES: { key: ProfileType; label: string; description: stri
 
 export const ENVIRONMENTS: { key: Environment; label: string }[] = [
   { key: "etudiant", label: "Étudiant" },
-  { key: "salarie", label: "Salarié(e) temps plein" },
-  { key: "independant", label: "Indépendant(e) / horaires irréguliers" },
+  { key: "salarie", label: "Salariée à temps plein" },
+  { key: "independant", label: "À ton compte, horaires irréguliers" },
   { key: "parent", label: "Parent" },
   { key: "autre", label: "Autre" },
 ];
@@ -42,7 +42,7 @@ export const OBSTACLES: { key: ObstacleKey; label: string }[] = [
   { key: "motivation", label: "Tenir la motivation sur la durée" },
   { key: "stress", label: "Gérer le stress / la charge mentale" },
   { key: "image_corporelle", label: "Mon rapport à mon image / mon reflet" },
-  { key: "discipline", label: "Rester discipliné(e) (nutrition, sommeil, séances)" },
+  { key: "discipline", label: "Tenir dans la durée (nutrition, sommeil, séances)" },
   { key: "social", label: "Le regard ou le manque de soutien de l'entourage" },
   { key: "temps", label: "Manquer de temps" },
 ];
@@ -82,8 +82,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     question: "Qu'est-ce qui décrit le mieux ton quotidien ?",
     options: [
       { value: "etudiant", label: "Étudiant" },
-      { value: "salarie", label: "Salarié(e) à temps plein" },
-      { value: "independant", label: "Indépendant(e), horaires irréguliers" },
+      { value: "salarie", label: "Salariée à temps plein" },
+      { value: "independant", label: "À ton compte, horaires irréguliers" },
       { value: "parent", label: "Parent" },
       { value: "autre", label: "Autre situation" },
     ],
@@ -118,7 +118,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     axis: "body_image",
     question: "Quand tu regardes ton reflet ou tes photos de progression, tu te sens plutôt...",
     options: [
-      { value: "a", label: "Serein(e), factuel, je vois ce qu'il y a à voir", score: 4 },
+      { value: "a", label: "Tranquille, je vois ce qu'il y a à voir", score: 4 },
       { value: "b", label: "Plutôt neutre, ça dépend du jour", score: 3 },
       { value: "c", label: "Souvent critique envers moi-même", score: 2 },
       { value: "d", label: "Très anxiogène, je préfère éviter", score: 1 },
@@ -144,7 +144,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       { value: "motivation", label: "Tenir la motivation sur la durée" },
       { value: "stress", label: "Gérer le stress / la charge mentale" },
       { value: "image_corporelle", label: "Mon rapport à mon image" },
-      { value: "discipline", label: "Rester discipliné(e)" },
+      { value: "discipline", label: "Tenir dans la durée" },
       { value: "social", label: "Le regard ou le manque de soutien de l'entourage" },
       { value: "temps", label: "Manquer de temps" },
     ],
@@ -329,10 +329,10 @@ export interface JournalPrompt {
 }
 
 export const JOURNAL_PROMPTS: JournalPrompt[] = [
-  { key: "avant_seance", label: "Avant la séance", prompt: "Quelle est ton intention pour cette séance ? Qu'est-ce qui te rendrait fier(e) en sortant ?" },
-  { key: "apres_seance", label: "Après la séance", prompt: "Comment t'es-tu senti(e) pendant la séance ? Qu'est-ce qui a bien fonctionné, qu'est-ce que tu ajusterais ?" },
-  { key: "obstacle", label: "Face à un obstacle", prompt: "Qu'est-ce qui te freine en ce moment ? Si tu en parlais à un ami dans la même situation, que lui dirais-tu ?" },
-  { key: "gratitude", label: "Gratitude", prompt: "Cite 3 choses, liées ou non au sport, pour lesquelles tu es reconnaissant(e) aujourd'hui." },
+  { key: "avant_seance", label: "Avant la séance", prompt: "Quelle est ton intention pour cette séance ? Qu'est-ce qui te rendrait fière en sortant ?" },
+  { key: "apres_seance", label: "Après la séance", prompt: "Comment tu t'es sentie pendant la séance ? Qu'est-ce qui a bien fonctionné, qu'est-ce que tu ajusterais ?" },
+  { key: "obstacle", label: "Face à un obstacle", prompt: "Qu'est-ce qui te freine en ce moment ? Si une copine vivait la même chose, tu lui dirais quoi ?" },
+  { key: "gratitude", label: "Gratitude", prompt: "Cite 3 choses, liées ou non au sport, pour lesquelles tu dis merci aujourd'hui." },
   { key: "bilan_semaine", label: "Bilan de semaine", prompt: "Qu'est-ce qui a marché cette semaine ? Qu'est-ce qui doit changer la semaine prochaine ?" },
   { key: "image_corporelle", label: "Rapport au corps", prompt: "Comment te sens-tu par rapport à ton corps aujourd'hui ? Est-ce une pensée factuelle ou une émotion du moment ?" },
   { key: "victoire", label: "Petite victoire", prompt: "Quelle petite victoire (sport ou non) as-tu eue récemment que tu n'as pas vraiment célébrée ?" },

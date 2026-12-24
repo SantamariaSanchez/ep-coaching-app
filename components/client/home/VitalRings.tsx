@@ -41,7 +41,7 @@ export default async function VitalRings({ day, quick, show, self = false }: {
   // Avec une bague, un anneau vide ne sert à rien : ces chiffres sont dans son appli.
   const ring = !quick?.wearable;
   if (ring || steps > 0) rings.push({ key: "pas", icon: Footprints, hue: "pas", value: fr(steps), name: `${t("pas")}, ${t("sur")} ${fr(goal)}`, pct: steps / goal, href: `${base}/steps` });
-  if (ring || log?.sleep_hours) rings.push({ key: "sommeil", icon: MoonStar, hue: "sommeil", value: log?.sleep_hours ? hours(log.sleep_hours) : "–", name: t("Sommeil"), pct: (log?.sleep_hours ?? 0) / 8, href: `${base}/tracking` });
+  if (ring || log?.sleep_hours) rings.push({ key: "sommeil", icon: MoonStar, hue: "sommeil", value: log?.sleep_hours ? hours(log.sleep_hours) : "-", name: t("Sommeil"), pct: (log?.sleep_hours ?? 0) / 8, href: `${base}/tracking` });
 
   return (
     <nav className="ep-vitals animate-fade-up" aria-label={t("Ma journée")} data-no-swipe>

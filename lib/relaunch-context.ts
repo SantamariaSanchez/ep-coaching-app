@@ -15,7 +15,7 @@ const GOALS: Record<string, string> = {
 const LEVELS: Record<string, string> = {
   debutant: "débute en musculation",
   intermediaire: "a déjà une base en musculation",
-  confirme: "est confirmé(e) en musculation",
+  confirme: "a un niveau confirmé en musculation",
 };
 
 export function relaunchContext(input: { goal?: string | null; level?: string | null; eatingRelationship?: unknown }): string {

@@ -67,7 +67,7 @@ export default function BlockSheet({ placed, ctx, space, editable, completedKeys
     <Sheet label={b.label} onClose={onClose} footer={action || undefined}>
       <div className="ep-ag-sheet" data-hue={hueOf(kind)}>
         <h2 className="ep-sheet-title">{b.label}</h2>
-        <p className="ep-ag-when">{t(DAY_LABELS[placed.col])}, {clockLabel(placed.s)} – {clockLabel(placed.e)}</p>
+        <p className="ep-ag-when">{t(DAY_LABELS[placed.col])}, {clockLabel(placed.s)} à {clockLabel(placed.e)}</p>
 
         {editable && (handlers.onEdit || handlers.onMenu) && (
           <div className="ep-ag-tools">

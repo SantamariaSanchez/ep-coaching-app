@@ -942,7 +942,7 @@ function RowDetailsDialog({ row, onChange, onClose }: { row: SheetRow; onChange:
           <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {tr("Muscle")}
             <Select value={row.muscle_group} onChange={(e) => onChange({ muscle_group: e.target.value, muscle_subgroup: "" })} className={`${field} mt-1`}>
-              <option value="">—</option>
+              <option value="">-</option>
               {MUSCLE_GROUPS.map((g) => (
                 <option key={g} value={g}>{g}</option>
               ))}
@@ -951,7 +951,7 @@ function RowDetailsDialog({ row, onChange, onClose }: { row: SheetRow; onChange:
           <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {tr("Partie")}
             <Select value={row.muscle_subgroup} onChange={(e) => onChange({ muscle_subgroup: e.target.value })} disabled={subgroups.length === 0} className={`${field} mt-1 disabled:opacity-40`}>
-              <option value="">—</option>
+              <option value="">-</option>
               {subgroups.map((g) => (
                 <option key={g} value={g}>{g}</option>
               ))}

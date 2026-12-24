@@ -536,7 +536,7 @@ export default function SessionSheet({
                       aria-label={tr("Technique")}
                       className={`w-full bg-transparent px-1.5 py-2 text-[12px] focus:outline-none focus:bg-(--ep-accent)/[0.07] ${row.technique ? "text-amber-300 font-semibold" : "text-(--ep-muted)"}`}
                     >
-                      <option value="" className="bg-(--ep-s3) text-(--ep-strong)">—</option>
+                      <option value="" className="bg-(--ep-s3) text-(--ep-strong)">-</option>
                       {TECHNIQUES.map((t) => (
                         <option key={t.key} value={t.key} className="bg-(--ep-s3) text-(--ep-strong)">{t.label}</option>
                       ))}

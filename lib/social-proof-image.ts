@@ -26,7 +26,7 @@ const BRAND = {
   bg: "#000000",
   ink: "#FFFFFF",
   muted: "rgba(255,255,255,0.62)",
-  accent: "#E01E1E",
+  accent: "#F28BB0",
   panel: "#111111",
 };
 

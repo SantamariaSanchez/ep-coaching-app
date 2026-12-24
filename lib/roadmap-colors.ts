@@ -7,9 +7,9 @@ export const PHASE_COLORS = {
     icon: "📈",
   },
   deficit: {
-    bg: "rgba(224, 30, 30, 0.15)",
-    border: "rgba(224, 30, 30, 0.4)",
-    solid: "#E01E1E",
+    bg: "rgba(214, 79, 127, 0.15)",
+    border: "rgba(214, 79, 127, 0.4)",
+    solid: "#D64F7F",
     label: "Perte de gras (déficit)",
     icon: "🔥",
   },
@@ -77,7 +77,7 @@ export const WEEK_PERFORMANCE_COLORS = {
   excellent: { bg: "rgba(34, 197, 94, 0.85)", label: "Excellente semaine" },
   good:      { bg: "rgba(34, 197, 94, 0.45)", label: "Bonne semaine" },
   average:   { bg: "rgba(251, 146, 60, 0.6)",  label: "Semaine moyenne" },
-  poor:      { bg: "rgba(224, 30, 30, 0.6)",   label: "Semaine difficile" },
+  poor:      { bg: "rgba(214, 79, 127, 0.45)",   label: "Semaine difficile" },
   empty:     { bg: "rgba(245, 237, 237, 0.06)", label: "Aucune donnée" },
   future:    { bg: "rgba(245, 237, 237, 0.03)", label: "À venir" },
 } as const;

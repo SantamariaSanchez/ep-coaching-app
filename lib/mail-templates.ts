@@ -238,7 +238,7 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
     category: "annonce_app",
     name: "Correctif de bug important",
     subject: "Un problème signalé a été corrigé",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Un bug que tu m'avais peut-être signalé (ou que d'autres ont remonté) vient d'être corrigé. Ferme complètement l'appli et rouvre-la pour être sûr de charger la dernière version.</p><p>Merci d'avoir remonté ce genre de souci, ça aide vraiment à améliorer l'appli pour tout le monde.</p>",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>Un bug que tu m'avais peut-être signalé (ou que d'autres ont remonté) vient d'être corrigé. Ferme complètement l'appli et rouvre-la pour charger la dernière version.</p><p>Merci d'avoir remonté ce genre de souci, ça aide vraiment à améliorer l'appli pour tout le monde.</p>",
   },
   {
     key: "annonce_app-05",
@@ -289,7 +289,7 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
     category: "contenu",
     name: "Module de formation complété (félicitations)",
     subject: "Tu as terminé un module, bravo",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Tu viens de terminer un module de formation en entier. C'est le genre d'investissement en toi-même qui paie sur la durée, même si ça ne se voit pas tout de suite.</p><p>Le module suivant t'attend quand tu es prêt.</p>",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>Tu viens de terminer un module de formation en entier. C'est le genre d'investissement en toi-même qui paie sur la durée, même si ça ne se voit pas tout de suite.</p><p>Le module suivant t'attend quand tu veux.</p>",
   },
   {
     key: "contenu-06",
@@ -421,7 +421,7 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
     category: "avis",
     name: "Demande d'avis Google/Instagram",
     subject: "Un avis en ligne, ça m'aiderait beaucoup",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Si tu es satisfait de ton accompagnement, un avis rapide en ligne m'aiderait énormément à me faire connaître. Ça prend deux minutes et ça compte vraiment pour moi.</p><p>Le lien est disponible sur simple demande en réponse à cet email.</p>",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>Si ton accompagnement te plaît, un avis rapide en ligne m'aiderait énormément à me faire connaître. Ça prend deux minutes et ça compte vraiment pour moi.</p><p>Le lien est disponible sur simple demande en réponse à cet email.</p>",
   },
   {
     key: "avis-04",
@@ -560,7 +560,7 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
     category: "reengagement",
     name: "Nouveauté depuis le départ",
     subject: "Beaucoup de choses ont changé depuis",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Depuis que tu es parti, pas mal de choses ont évolué dans l'appli et dans l'accompagnement. Si tu veux jeter un œil à ce qui a changé, je peux te faire un point rapide.</p><p>Aucune obligation, juste une porte ouverte si l'envie revient.</p>",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>Depuis ton départ, pas mal de choses ont évolué dans l'appli et dans l'accompagnement. Si tu veux jeter un œil à ce qui a changé, je peux te faire un point rapide.</p><p>Aucune obligation, juste une porte ouverte si l'envie revient.</p>",
   },
   {
     key: "reengagement-04",
@@ -699,7 +699,7 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
     category: "competition",
     name: "Félicitations après compétition",
     subject: "Félicitations pour ta compétition, {{contact.PRENOM}}",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Bravo pour être monté sur scène. Peu importe le classement final, avoir mené une prep complète jusqu'au bout est déjà un vrai accomplissement.</p><p>On regarde la suite (repos, reverse diet, prochain objectif) dès que tu es prêt.</p>",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>Bravo, tu es montée sur scène. Peu importe le classement final, avoir mené une prep complète jusqu'au bout est déjà un vrai accomplissement.</p><p>On regarde la suite (repos, reverse diet, prochain objectif) dès que tu veux.</p>",
   },
   {
     key: "competition-05",

@@ -12,10 +12,10 @@ import { durationLabel, isOvernight, windowLabel, windowSpan, type DayWindow } f
 import { Chip, ErrorText, PrimaryButton, SectionLabel, TimeSelect } from "./ui";
 
 const PRESETS: { label: string; icon: typeof Sun; w: DayWindow }[] = [
-  { label: "Journée 6h – 22h", icon: Sun, w: { start: 360, end: 1320 } },
-  { label: "Lève-tôt 5h – 21h", icon: Sunrise, w: { start: 300, end: 1260 } },
-  { label: "Couche-tard 9h – 1h", icon: Sunset, w: { start: 540, end: 60 } },
-  { label: "Nuit 20h – 8h", icon: Moon, w: { start: 1200, end: 480 } },
+  { label: "Journée 6h à 22h", icon: Sun, w: { start: 360, end: 1320 } },
+  { label: "Lève-tôt 5h à 21h", icon: Sunrise, w: { start: 300, end: 1260 } },
+  { label: "Couche-tard 9h à 1h", icon: Sunset, w: { start: 540, end: 60 } },
+  { label: "Nuit 20h à 8h", icon: Moon, w: { start: 1200, end: 480 } },
 ];
 
 export default function AgendaSettingsSheet({
@@ -96,7 +96,7 @@ export default function AgendaSettingsSheet({
         </p>
         {!ready && (
           <p className="text-[11px] leading-relaxed" style={{ color: "var(--ep-warn)" }}>
-            {t("L'enregistrement des réglages arrive avec la prochaine mise à jour de la base. En attendant, l'agenda reste sur 6h – 22h.")}
+            {t("L'enregistrement des réglages arrive avec la prochaine mise à jour de la base. En attendant, l'agenda reste sur 6h à 22h.")}
           </p>
         )}
         <ErrorText>{err}</ErrorText>

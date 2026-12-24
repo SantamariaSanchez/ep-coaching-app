@@ -10,15 +10,15 @@ const filler = (n: number, seed = "mot") => Array.from({ length: n }, (_, i) => 
 function script(): string {
   return [
     "Tu fais des abdos tous les soirs et ton ventre ne part pas. Ce n'est pas un problème de volonté.",
-    `Je suis Emmanuel Santamaria Sanchéz, coach en bodybuilding natural. Dans cette vidéo, je te montre trois choses. Le guide gratuit est dans la description. Si tu pèses 60 kilos, regarde. ${filler(40)}`,
+    `Je suis Emmanuel Santamaria Sanchéz, coach en bodybuilding natural. Dans cette vidéo, je te montre trois choses. Si tu pèses 60 kilos, regarde. ${filler(40)}`,
     `Premier point : le gras ne part pas là où tu travailles. ${filler(180)} 2 kilos, 500 calories, 3 séances.`,
-    `Regarde bien ce calcul. ${filler(150)} 1 800 calories sur 7 jours.`,
+    `Et si tu manges 1 800 calories sur 7 jours ? ${filler(150)}`,
     `Deuxième point : le déficit décide. ${filler(180)} 10 000 pas.`,
-    `Petite parenthèse, le guide est dans la description. On reprend. ${filler(120)}`,
-    `Retiens bien ça. ${filler(160)}`,
+    `Si tu te demandes combien manger, le guide est dans la description. ${filler(120)}`,
+    `Moi je pense que tu te compliques la vie. ${filler(160)}`,
     `Troisième point, celui que je t'ai annoncé : ton tour de taille. ${filler(180)}`,
-    `Donc si je devais récapituler cette vidéo, trois choses. ${filler(60)}`,
-    "Abonne-toi, et le lien du guide est dans la description. Je te dis à très vite.",
+    `Ce soir, mesure ton tour de taille et note le chiffre. ${filler(60)}`,
+    "Abonne-toi si tu veux la suite.",
   ].join("\n\n");
 }
 
@@ -69,7 +69,7 @@ test("aucun chapitre ni timecode dans le module (décision d'Emmanuel)", async (
 
 test("analyse : script conforme sans alerte de rétention", () => {
   const a = analyzeYoutubeScript({ content: script(), durationSec: 720 });
-  for (const id of ["hook_open", "promise", "intro_direct", "time_to_value", "resource_mid", "recap", "end_asks"]) assert.equal(a.checks.find((c) => c.id === id)!.ok, true, id);
+  for (const id of ["hook_open", "promise", "intro_direct", "time_to_value", "resource", "formules", "recap", "end_asks"]) assert.equal(a.checks.find((c) => c.id === id)!.ok, true, id);
   assert.ok(a.passed >= a.total - 3);
 });
 
@@ -96,7 +96,7 @@ test("description : modèle par défaut, conforme au contrôle", () => {
     question: "Depuis combien de semaines tu t'entraînes sans te peser ? Écris-moi le chiffre en commentaire !", themes: "la motivation et la progression", hashtags: ["motivation", "#musculation", "bodybuilding"],
   });
   assert.ok(checkDescription(d).every((c) => c.ok), JSON.stringify(checkDescription(d).filter((c) => !c.ok)));
-  assert.ok(d.startsWith("Je t'ai préparé"));
+  assert.ok(d.startsWith("Le guide gratuit"));
   assert.ok(!/00:00/.test(d));
   assert.equal(checkDescription(d + "\n\n00:00 Intro\n01:10 Partie 1").find((c) => c.id === "forbidden")!.ok, false);
 });
@@ -144,7 +144,7 @@ test("titre : les titres de référence d'Emmanuel tiennent le moule", () => {
   assert.ok(scoreTitle("Tu as peur de perdre tes muscles en sèche ? Voici ce qui les protège VRAIMENT").criteria.find((c) => c.id === "clean")!.ok);
   assert.equal(scoreTitle("Tu VEUX perdre du gras VRAIMENT ?").criteria.find((c) => c.id === "clean")!.ok, false);
   const gen = generateTitles({ pain: "tu es en déficit", mistake: "la surcharge progressive" });
-  assert.ok(gen.some((x) => /^Tu es en déficit mais .+\? Voici ce qui te bloque$/.test(x.text)));
+  assert.ok(gen.some((x) => /^Tu es en déficit mais ton physique ne change pas \?$/.test(x.text)));
   assert.ok(gen.every((x) => !/\b(lien en bio|bio|profil|balance|carnet|plateau)\b/i.test(x.text)));
 });
 
@@ -172,12 +172,24 @@ test("titleKeywords : garde les mots porteurs sans accents", () => {
   assert.deepEqual(titleKeywords("Pourquoi ta récupération bloque tes progrès"), ["recuperation", "bloque", "progres"]);
 });
 
-test("relances : « écoute bien » et « retiens ça » comptent comme relances", () => {
+test("du neuf toutes les 90 secondes : une question ou un chiffre compte, une formule non", () => {
   const block = (n: number) => Array.from({ length: n }, () => "blabla").join(" ");
-  const paras = [];
-  for (let i = 0; i < 8; i++) paras.push(`${i % 2 ? "Écoute bien, on fait la somme." : "Retiens ces trois fuites."} ${block(250)}`);
-  const a = analyzeYoutubeScript({ content: paras.join("\n\n"), durationSec: 900 });
-  assert.equal(a.checks.find((c) => c.id === "relances")!.ok, true);
+  const check = (lead: string, id: string) => analyzeYoutubeScript({ content: Array.from({ length: 6 }, () => `${lead} ${block(250)}`).join("\n\n") }).checks.find((c) => c.id === id)!;
+  assert.equal(check("Et toi, tu fais quoi le samedi ?", "relances").ok, true);
+  assert.equal(check("Retiens bien ça.", "relances").ok, false);
+  assert.equal(check("Retiens bien ça.", "formules").ok, false);
+});
+
+test("titres et analyse : rien de ce qu'Emmanuel a refusé le 24/12/2026", () => {
+  const list = generateTitles({ subject: "la salle", pain: "tu vas à la salle", result: "prendre du muscle", mistake: "changer de programme", myth: "il faut souffrir", truth: "il faut durer", count: 3, audience: "tu débutes", mechanism: "le repos" });
+  assert.ok(list.length >= 6);
+  for (const t of list) assert.doesNotMatch(t.text, /voici|voilà|vraiment|secret|méthode/i, t.text);
+  // Les titres gardés passent le moule.
+  for (const t of ["Si tu débutes la muscu, oublie le no pain no gain", "Les questions que t'oses pas poser quand tu débutes à la salle", "Prendre du muscle à la maison quand tu débutes, c'est possible", "Tu vas à la salle mais ton physique ne change pas ?"]) {
+    assert.ok(scoreTitle(t).criteria.find((c) => c.id === "mould")!.ok, t);
+  }
+  const recap = analyzeYoutubeScript({ content: `${script()}\n\nDonc si je devais récapituler, trois choses.` });
+  assert.equal(recap.checks.find((c) => c.id === "recap")!.ok, false);
 });
 
 test("miniatures : image en plein geste, idée éliminée si pas emballable, brief avant tournage (Paddy Galloway)", async () => {
@@ -190,11 +202,10 @@ test("miniatures : image en plein geste, idée éliminée si pas emballable, bri
   assert.ok(PUBLISH_CHECKLIST.some((c) => c.id === "brief_miniature"));
 });
 
-test("titres : mécanisme peu connu et nouvelles règles (Jake Trinder)", () => {
+test("titres : mécanisme peu connu (Jake Trinder)", () => {
   const list = generateTitles({ result: "faire pousser tes fessiers", mechanism: "la surcharge progressive", subject: "la perte de gras" });
   const texts = list.map((t) => t.text);
   assert.ok(texts.some((t) => t === "Si tu comprends pas la surcharge progressive, tu comprends pas faire pousser tes fessiers" || /^Si tu comprends pas la surcharge progressive/.test(t)));
-  assert.ok(texts.some((t) => /^Les nouvelles règles pour la perte de gras/.test(t)));
 });
 
 test("la vidéo tient seule et le sujet passe le filtre de l'offre", () => {
@@ -210,7 +221,7 @@ test("la vidéo tient seule et le sujet passe le filtre de l'offre", () => {
 
 test("fin de vidéo : deux demandes au plus, l'intro dit pour qui", () => {
   const base = script();
-  const four = base.replace("Abonne-toi, et le lien du guide est dans la description.", "Abonne-toi, le guide est dans la description, dis-moi en commentaire ce que tu en penses, et tu peux réserver un audit gratuit.");
+  const four = base.replace("Abonne-toi si tu veux la suite.", "Abonne-toi, le guide est dans la description, dis-moi en commentaire ce que tu en penses, et tu peux réserver un audit gratuit.");
   const end = (c: string) => analyzeYoutubeScript({ content: c, durationSec: 720 }).checks.find((x) => x.id === "end_asks")!;
   assert.equal(end(base).ok, true);
   assert.equal(end(four).ok, false);

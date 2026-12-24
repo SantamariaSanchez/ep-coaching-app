@@ -71,7 +71,7 @@ export default function BlockFormSheet({ initial, editing, date, overlapsFor, fr
         {/* Changer le début garde la durée : la fin suit. */}
         <div className="ep-ag-times">
           <TimeField value={form.start_time} label={t("Début")} onChange={(v) => setForm((f) => ({ ...f, start_time: v, end_time: shiftEnd(f.start_time, f.end_time, v) }))} />
-          <span aria-hidden>–</span>
+          <span aria-hidden>à</span>
           <TimeField value={end} label={t("Fin")} onChange={(v) => set({ end_time: v })} />
         </div>
         <div className="ep-chips" role="group" aria-label={t("Durée")}>

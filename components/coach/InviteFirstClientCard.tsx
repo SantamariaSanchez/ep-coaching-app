@@ -22,7 +22,7 @@ export function inviteMessage(link: string, coachFirstName: string | null): stri
   const signature = coachFirstName ? `\n\n${coachFirstName}` : "";
   return (
     "Salut ! Pour ton coaching, tout va se passer sur l'appli EP Coaching : ton programme, ta diète, tes bilans et nos messages.\n\n" +
-    `Crée ton compte avec ce lien (30 secondes), tu seras directement rattaché(e) à moi :\n${link}\n\n` +
+    `Crée ton compte avec ce lien (30 secondes), ton compte sera directement relié au mien :\n${link}\n\n` +
     "Ensuite remplis ta fiche de départ, je prépare ton programme dès que je la reçois." +
     signature
   );

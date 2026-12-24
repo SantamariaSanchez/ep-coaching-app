@@ -58,7 +58,7 @@ function CanvasBlockField({
         aria-label={label}
         rows={4}
         maxLength={20000}
-        className="w-full flex-1 bg-(--ep-s2) border border-(--ep-ink)/12 rounded-lg px-3 py-2.5 text-[12.5px] text-(--ep-ink) placeholder:text-(--ep-muted) focus:outline-none focus:border-[#E01E1E]/50 resize-none leading-relaxed"
+        className="w-full flex-1 bg-(--ep-s2) border border-(--ep-ink)/12 rounded-lg px-3 py-2.5 text-[12.5px] text-(--ep-ink) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent) resize-none leading-relaxed"
       />
     </div>
   );

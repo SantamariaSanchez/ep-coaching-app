@@ -205,7 +205,7 @@ export default function WeekBuilderSheet({
                               className="h-8 rounded-md text-[11px] font-semibold border"
                               style={{ background: on ? "rgba(var(--ep-accent-rgb),0.18)" : "transparent", borderColor: on ? "rgba(var(--ep-accent-rgb),0.6)" : "rgba(var(--ep-line-rgb),0.25)", color: on ? "var(--ep-strong)" : "var(--ep-muted)" }}
                             >
-                              {d ? DAY_SHORT[d] : "—"}
+                              {d ? DAY_SHORT[d] : "-"}
                             </button>
                           );
                         })}
@@ -426,7 +426,7 @@ export default function WeekBuilderSheet({
                     const Icon = b.icon ? AGENDA_ICON_MAP[b.icon] : null;
                     return (
                       <li key={k} className="flex items-center gap-2 text-[12px] py-1 border-b border-(--ep-line)/10" style={{ opacity: b.kept ? 0.55 : 1 }}>
-                        <span className="w-[86px] flex-shrink-0 tabular-nums text-(--ep-muted)">{clockLabel(b.s)}–{clockLabel(b.e)}</span>
+                        <span className="w-[86px] flex-shrink-0 tabular-nums text-(--ep-muted)">{clockLabel(b.s)}-{clockLabel(b.e)}</span>
                         {Icon && <Icon size={12} style={{ color: b.color, flexShrink: 0 }} />}
                         <span className="min-w-0 truncate text-(--ep-strong) font-semibold">{b.label}</span>
                         {b.tasks > 0 && <span className="text-[11px] text-(--ep-muted) flex-shrink-0">{b.tasks} {t("tâches")}</span>}

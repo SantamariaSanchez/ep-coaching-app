@@ -90,7 +90,7 @@ export default function BilanProgressView({ logs, exportHref }: {
         )}
         <div className="ep-tile">
           <div className="ep-big">
-            <strong>{now != null ? num(now, metric.decimals) : "–"}{metric.unit && <small> {metric.unit}</small>}</strong>
+            <strong>{now != null ? num(now, metric.decimals) : "-"}{metric.unit && <small> {metric.unit}</small>}</strong>
             <span>
               {t("Moyenne sur 7 jours")}
               {delta != null && delta !== 0 && `, ${delta > 0 ? "+" : "−"}${num(Math.abs(delta), metric.decimals)}${metric.unit ? ` ${metric.unit}` : ""} ${t("en une semaine")}`}
@@ -157,10 +157,10 @@ export default function BilanProgressView({ logs, exportHref }: {
                     {wLogs.map((log) => (
                       <tr key={log.id}>
                         <td>{fmtWeekday(log.log_date)}</td>
-                        <td>{log.weight_morning != null ? num(log.weight_morning, 1) : "–"}</td>
-                        <td>{log.calories_kcal ?? "–"}</td>
-                        <td>{log.steps != null ? num(log.steps, 0) : "–"}</td>
-                        <td>{log.sleep_hours != null ? `${num(log.sleep_hours, 1)} h` : "–"}</td>
+                        <td>{log.weight_morning != null ? num(log.weight_morning, 1) : "-"}</td>
+                        <td>{log.calories_kcal ?? "-"}</td>
+                        <td>{log.steps != null ? num(log.steps, 0) : "-"}</td>
+                        <td>{log.sleep_hours != null ? `${num(log.sleep_hours, 1)} h` : "-"}</td>
                       </tr>
                     ))}
                   </tbody>

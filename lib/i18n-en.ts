@@ -7993,4 +7993,8 @@ export const EN: Record<string, string> = {
   "En moyenne ça va, mais {n} nuits sur {total} sont courtes.": "On average you are fine, but {n} of {total} nights are short.",
   "Copier « {x} »": "Copy “{x}”",
   "Impossible de copier ici.": "Can’t copy here.",
+  "Titre changé": "Title changed",
+  "Autres titres": "Other titles",
+  "Extraits à sortir en reels": "Clips to post as reels",
+  "Il manque dans la description": "Missing in the description",
 };

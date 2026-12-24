@@ -1,430 +1,133 @@
 "use client";
 
-// Studio YouTube : le panneau d'une vidéo longue. Structure et points de
-// relecture, titres, description au modèle d'Emmanuel, miniatures A/B, clips
-// pour les reels, checklist de publication. Pas de chapitres. Toute la logique vit dans
-// lib/youtube-studio.ts (pure, testée) ; ce composant ne fait qu'afficher et
-// enregistrer le plan (coach_scripts.video_plan).
+// Ce qui va avec une vidéo YouTube, dans la fiche du script : ce qu'il reste à
+// corriger, les autres titres, les 2 miniatures, les extraits à sortir en reels
+// et la publication. Une liste, sans onglets ni questionnaire (24/12/2026).
+// Toute la logique vit dans lib/youtube-studio.ts (pure, testée).
 
-import Select from "@/components/ui/Select";
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, Copy, Film, Loader2, X } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
+import CopyButton from "@/components/ui/CopyButton";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { safeAction } from "@/lib/safe-action";
 import { saveVideoPlan, updateScript } from "@/app/dashboard/coach/studio/actions";
 import type { CoachScript } from "@/lib/coach-ideation";
-import { SCRIPT_VOICE_POINTS } from "@/lib/content-vocabulary";
 import {
-  CHECKLIST_GROUPS, HOOK_TYPES, PUBLISH_CHECKLIST, TITLE_ANGLES, TITLE_MAX_CHARS, YT_STRUCTURES,
-  analyzeYoutubeScript, autoChecklist, buildVideoBlueprint, checkDescription, cleanVideoPlan, deriveClips,
-  fmtTime, generateTitles, getYtStructure, journalRow, scoreTitle, thumbnailIdeas,
-  type TitleInput, type VideoPlan,
+  PUBLISH_STEPS, analyzeYoutubeScript, autoChecklist, checkDescription, cleanVideoPlan, deriveClips, fmtTime, scoreTitle,
+  type VideoPlan,
 } from "@/lib/youtube-studio";
-
-type Tab = "structure" | "titres" | "description" | "miniatures" | "clips" | "publication";
-
-const TABS: { id: Tab; label: string }[] = [
-  { id: "structure", label: "Structure" },
-  { id: "titres", label: "Titres" },
-  { id: "description", label: "Description" },
-  { id: "miniatures", label: "Miniatures" },
-  { id: "clips", label: "Clips" },
-  { id: "publication", label: "Publication" },
-];
-
-const ink = (a: number) => `rgba(var(--ep-ink-rgb),${a})`;
-const label: React.CSSProperties = { fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: ink(0.4) };
-const field: React.CSSProperties = {
-  width: "100%", background: "rgba(var(--ep-shade-rgb),0.4)", border: `1px solid ${ink(0.12)}`, borderRadius: 8,
-  padding: "8px 10px", fontSize: 12.5, color: "var(--ep-ink)", fontFamily: "inherit",
-};
-
-function scoreColor(n: number): string {
-  return n >= 75 ? "var(--ep-ok)" : n >= 50 ? "var(--ep-warn)" : "var(--ep-bad)";
-}
-
-function CopyMini({ text }: { text: string }) {
-  const tr = useT();
-  const [done, setDone] = useState(false);
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        void navigator.clipboard?.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }).catch(() => undefined);
-      }}
-      aria-label={tr("Copier")}
-      style={{ background: "none", border: "none", cursor: "pointer", color: done ? "var(--ep-ok)" : ink(0.45), padding: 4, display: "inline-flex" }}
-    >
-      {done ? <Check size={14} /> : <Copy size={14} />}
-    </button>
-  );
-}
-
-function Pill({ ok, children }: { ok: boolean; children: React.ReactNode }) {
-  return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, color: ok ? "var(--ep-ok)" : "var(--ep-bad)", fontWeight: 600 }}>
-      {ok ? <Check size={12} /> : <X size={12} />}
-      {children}
-    </span>
-  );
-}
 
 export default function YoutubeStudio({ script, onPatch }: { script: CoachScript; onPatch: (patch: Partial<CoachScript>) => void }) {
   const tr = useT();
-  const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<Tab>("structure");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
+  const [clipsOpen, setClipsOpen] = useState(false);
   const plan = useMemo(() => cleanVideoPlan(script.video_plan), [script.video_plan]);
 
   async function savePlan(next: VideoPlan) {
-    setBusy(true);
-    setError(null);
     onPatch({ video_plan: next });
     const res = await safeAction(() => saveVideoPlan(script.id, next));
-    setBusy(false);
     if (res.error) {
-      setError(res.error);
       onPatch({ video_plan: plan });
+      toast(res.error, { error: true });
     }
   }
 
-  async function applyField(patch: { title?: string; caption?: string }) {
-    setBusy(true);
-    setError(null);
-    const res = await safeAction(() => updateScript(script.id, patch));
-    setBusy(false);
+  // Le titre remplacé prend la place du titre choisi dans la liste : rien ne se perd.
+  async function swapTitle(title: string) {
+    const previous = script.title;
+    const titles = Array.from(new Set((plan.titles ?? []).map((t) => (t === title ? previous : t))));
+    onPatch({ title });
+    const res = await safeAction(() => updateScript(script.id, { title }));
     if (res.error) {
-      setError(res.error);
+      onPatch({ title: previous });
+      toast(res.error, { error: true });
       return;
     }
-    onPatch({ ...(patch.title !== undefined ? { title: patch.title } : {}), ...(patch.caption !== undefined ? { instagram_caption: patch.caption } : {}) });
+    await savePlan({ ...plan, titles });
+    toast(tr("Titre changé"));
   }
 
-  // Calculé même fermé : le score s'affiche dans l'en-tête, comme une colonne de statut.
-  const analysis = useMemo(() => analyzeYoutubeScript({ content: script.content, durationSec: script.duration_seconds, title: script.title }), [script.content, script.duration_seconds, script.title]);
-  const descOk = useMemo(() => checkDescription(script.instagram_caption ?? "").every((c) => c.ok), [script.instagram_caption]);
-  const ready = analysis.passed === analysis.total && descOk;
+  const todo = useMemo(() => {
+    const list = analyzeYoutubeScript({ content: script.content, durationSec: script.duration_seconds, title: script.title })
+      .checks.filter((c) => !c.ok).map((c) => ({ id: c.id, label: c.label, detail: c.detail }));
+    for (const c of scoreTitle(script.title).criteria) if (!c.ok && c.hint) list.push({ id: `titre_${c.id}`, label: "Titre", detail: c.hint });
+    for (const c of checkDescription(script.instagram_caption)) if (!c.ok) list.push({ id: `desc_${c.id}`, label: "Il manque dans la description", detail: c.text });
+    return list;
+  }, [script.content, script.duration_seconds, script.title, script.instagram_caption]);
 
-  return (
-    <div style={{ marginTop: 10, border: `1px solid ${ink(0.1)}`, borderRadius: 10, background: "rgba(var(--ep-shade-rgb),0.25)" }}>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", background: "none", border: "none", cursor: "pointer", color: "var(--ep-ink)" }}
-      >
-        <Film size={14} style={{ color: "var(--ep-accent)" }} />
-        <span style={{ fontSize: 12.5, fontWeight: 600, flex: 1, textAlign: "left" }}>{tr("Studio YouTube")}</span>
-        {plan.structure && <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-accent)" }}>{plan.structure}</span>}
-        <span
-          title={ready ? tr("Script et description prêts à tourner") : tr("Ouvre le studio pour voir ce qu'il reste à corriger")}
-          style={{ fontSize: 11, fontWeight: 600, padding: "3px 8px", borderRadius: 999, color: ready ? "var(--ep-on-accent, #fff)" : scoreColor(analysis.total ? (analysis.passed / analysis.total) * 100 : 0), background: ready ? "#16a34a" : ink(0.06), whiteSpace: "nowrap" }}
-        >
-          {ready ? tr("Prêt à tourner") : `${analysis.passed}/${analysis.total}${descOk ? "" : ` · ${tr("description")}`}`}
-        </span>
-        <ChevronDown size={14} style={{ transform: open ? "rotate(180deg)" : undefined, transition: "transform .15s" }} />
-      </button>
-
-      {open && (
-        <div style={{ padding: "0 12px 12px" }}>
-          <div role="tablist" style={{ display: "flex", gap: 4, overflowX: "auto", paddingBottom: 8 }}>
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                role="tab"
-                aria-selected={tab === t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                style={{
-                  flexShrink: 0, padding: "6px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 600, cursor: "pointer",
-                  border: `1px solid ${tab === t.id ? "var(--ep-accent)" : ink(0.12)}`,
-                  background: tab === t.id ? "rgba(var(--ep-accent-rgb),0.12)" : "transparent",
-                  color: tab === t.id ? "var(--ep-accent)" : ink(0.6),
-                }}
-              >
-                {tr(t.label)}
-              </button>
-            ))}
-            {busy && <Loader2 size={14} style={{ alignSelf: "center", color: ink(0.4) }} />}
-          </div>
-          {error && <p role="alert" style={{ margin: "0 0 8px", fontSize: 12, color: "var(--ep-bad)" }}>{error}</p>}
-
-          {tab === "structure" && analysis && <StructureTab script={script} plan={plan} analysis={analysis} savePlan={savePlan} />}
-          {tab === "titres" && <TitlesTab script={script} plan={plan} savePlan={savePlan} applyTitle={(title) => applyField({ title })} />}
-          {tab === "description" && <DescriptionTab script={script} />}
-          {tab === "miniatures" && <ThumbnailsTab script={script} plan={plan} savePlan={savePlan} />}
-          {tab === "clips" && <ClipsTab script={script} />}
-          {tab === "publication" && <PublicationTab script={script} plan={plan} savePlan={savePlan} />}
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ── Structure et rétention ───────────────────────────────────────────────
-
-function StructureTab({ script, plan, analysis, savePlan }: { script: CoachScript; plan: VideoPlan; analysis: ReturnType<typeof analyzeYoutubeScript>; savePlan: (p: VideoPlan) => void }) {
-  const tr = useT();
-  const structure = getYtStructure(plan.structure);
-  const blueprint = useMemo(() => buildVideoBlueprint({ durationMin: analysis.minutes || 12, parts: 4 }), [analysis]);
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-        <span style={{ fontSize: 22, fontWeight: 600, color: scoreColor(analysis.total ? (analysis.passed / analysis.total) * 100 : 0) }}>{analysis.passed}/{analysis.total}</span>
-        <span style={{ fontSize: 11.5, color: ink(0.55) }}>
-          {tr("points de relecture tenus")} · {analysis.words} {tr("mots")} · {analysis.minutes} min
-        </span>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        {analysis.checks.map((c) => (
-          <div key={c.id}>
-            <Pill ok={c.ok}>{tr(c.label)}</Pill>
-            {!c.ok && c.detail && <p style={{ margin: "2px 0 0 16px", fontSize: 11, color: ink(0.55) }}>{c.detail}</p>}
-          </div>
-        ))}
-      </div>
-
-      <div>
-        <span style={label}>{tr("Structure de la vidéo")}</span>
-        <Select
-          value={plan.structure ?? ""}
-          onChange={(e) => savePlan({ ...plan, structure: e.target.value || undefined })}
-          aria-label={tr("Structure de la vidéo")}
-          style={{ ...field, marginTop: 4 }}
-        >
-          <option value="">{tr("Choisir une structure")}</option>
-          {YT_STRUCTURES.map((s) => <option key={s.id} value={s.id}>{s.id} · {s.name}</option>)}
-        </Select>
-        {structure && <p style={{ margin: "6px 0 0", fontSize: 11.5, color: ink(0.6) }}>{structure.steps.join(" → ")}</p>}
-      </div>
-      <div>
-        <span style={label}>{tr("Type de hook")}</span>
-        <Select
-          value={plan.hookType ?? ""}
-          onChange={(e) => savePlan({ ...plan, hookType: e.target.value || undefined })}
-          aria-label={tr("Type de hook")}
-          style={{ ...field, marginTop: 4 }}
-        >
-          <option value="">{tr("Choisir un type")}</option>
-          {HOOK_TYPES.map((h) => <option key={h.id} value={h.id}>{h.id} · {h.label}</option>)}
-        </Select>
-      </div>
-
-      <details>
-        <summary style={{ ...label, cursor: "pointer" }}>{tr("Comment ça se dit dans les vraies références")}</summary>
-        <ul style={{ margin: "6px 0 0", paddingLeft: 16, fontSize: 11.5, color: ink(0.65), display: "flex", flexDirection: "column", gap: 3 }}>
-          {SCRIPT_VOICE_POINTS.map((p) => <li key={p}>{p.replace(/^- /, "")}</li>)}
-        </ul>
-      </details>
-      <details>
-        <summary style={{ ...label, cursor: "pointer" }}>{tr("Chronologie type")} {fmtTime(blueprint.durationSec)}</summary>
-        <ul style={{ margin: "6px 0 0", paddingLeft: 16, fontSize: 11.5, color: ink(0.65), display: "flex", flexDirection: "column", gap: 3 }}>
-          {blueprint.segments.map((s) => <li key={s.id}>{fmtTime(s.startSec)} · {s.label} (~{s.words} {tr("mots")})</li>)}
-        </ul>
-      </details>
-      <p style={{ margin: 0, fontSize: 11, color: ink(0.45) }}>{script.title}</p>
-    </div>
-  );
-}
-
-// ── Titres ───────────────────────────────────────────────────────────────
-
-function TitlesTab({ script, plan, savePlan, applyTitle }: { script: CoachScript; plan: VideoPlan; savePlan: (p: VideoPlan) => void; applyTitle: (t: string) => void }) {
-  const tr = useT();
-  const [input, setInput] = useState<TitleInput>({ count: 3 });
-  const [custom, setCustom] = useState("");
-  const candidates = useMemo(() => generateTitles(input), [input]);
-  const current = scoreTitle(script.title);
-  const set = (k: keyof TitleInput, v: string) => setInput((p) => ({ ...p, [k]: k === "count" ? Number(v) || undefined : v }));
-  const fields: [keyof TitleInput, string, string][] = [
-    ["subject", "Sujet", "ton ventre"],
-    ["pain", "Douleur (à la 2e personne)", "tu fais des abdos tous les soirs"],
-    ["result", "Résultat visé", "perdre ton ventre"],
-    ["mistake", "Erreur à arrêter", "faire des abdos pour perdre du ventre"],
-    ["myth", "Idée reçue", "manger le soir fait grossir"],
-    ["truth", "La vérité", "ton total de la semaine décide"],
-    ["count", "Nombre de raisons", "3"],
-  ];
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <div>
-        <span style={label}>{tr("Titre actuel")}</span>
-        <p style={{ margin: "4px 0 0", fontSize: 13, fontWeight: 600 }}>
-          {script.title} <span style={{ color: scoreColor((current.passed / current.total) * 100) }}>{current.passed}/{current.total}</span>
-          <span style={{ color: ink(0.45), fontWeight: 600 }}> · {Array.from(script.title).length}/{TITLE_MAX_CHARS}</span>
-        </p>
-        <div style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 4 }}>
-          {current.criteria.filter((c) => !c.ok && c.hint).map((c) => <span key={c.id} style={{ fontSize: 11, color: ink(0.55) }}>{c.hint}</span>)}
-        </div>
-      </div>
-
-      <details>
-        <summary style={{ ...label, cursor: "pointer" }}>{tr("Générer des titres par angle")}</summary>
-        <div style={{ display: "grid", gap: 6, marginTop: 8 }}>
-          {fields.map(([k, lab, ph]) => (
-            <label key={k} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <span style={{ fontSize: 11, color: ink(0.55) }}>{tr(lab)}</span>
-              <input value={String(input[k] ?? "")} onChange={(e) => set(k, e.target.value)} placeholder={ph} style={field} inputMode={k === "count" ? "numeric" : undefined} />
-            </label>
-          ))}
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 10 }}>
-          {candidates.length === 0 && <p style={{ margin: 0, fontSize: 11.5, color: ink(0.5) }}>{tr("Remplis au moins un champ pour obtenir des titres.")}</p>}
-          {candidates.map((c) => (
-            <div key={c.text} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 8px", borderRadius: 8, border: `1px solid ${ink(0.08)}` }}>
-              <span style={{ fontSize: 12.5, flex: 1 }}>{c.text}</span>
-              <span style={{ fontSize: 11, fontWeight: 600, color: ink(0.4), textTransform: "uppercase" }}>{TITLE_ANGLES.find((a) => a.id === c.angle)?.label}</span>
-              <button type="button" onClick={() => applyTitle(c.text)} style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-accent)", background: "none", border: "none", cursor: "pointer" }}>{tr("Utiliser")}</button>
-              <button type="button" onClick={() => savePlan({ ...plan, titles: Array.from(new Set([...(plan.titles ?? []), c.text])).slice(0, 10) })} style={{ fontSize: 11, color: ink(0.5), background: "none", border: "none", cursor: "pointer" }}>{tr("Garder")}</button>
-            </div>
-          ))}
-        </div>
-      </details>
-
-      <div>
-        <span style={label}>{tr("Tester un titre")}</span>
-        <input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={tr("Écris un titre")} style={{ ...field, marginTop: 4 }} />
-        {custom.trim() && (() => {
-          const s = scoreTitle(custom);
-          return (
-            <div style={{ marginTop: 6 }}>
-              <strong style={{ color: scoreColor((s.passed / s.total) * 100) }}>{s.passed}/{s.total}</strong>
-              {s.criteria.filter((c) => !c.ok && c.hint).map((c) => <p key={c.id} style={{ margin: "2px 0 0", fontSize: 11, color: ink(0.55) }}>{c.hint}</p>)}
-            </div>
-          );
-        })()}
-      </div>
-
-      {(plan.titles?.length ?? 0) > 0 && (
-        <div>
-          <span style={label}>{tr("Titres gardés pour le test")}</span>
-          <ul style={{ margin: "4px 0 0", paddingLeft: 16, fontSize: 12.5 }}>{plan.titles!.map((t) => <li key={t}>{t}</li>)}</ul>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ── Description ──────────────────────────────────────────────────────────
-
-function DescriptionTab({ script }: { script: CoachScript }) {
-  const tr = useT();
-  const checks = checkDescription(script.instagram_caption);
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      <span style={label}>{tr("Contrôle de la description")}</span>
-      {checks.map((c) => <Pill key={c.id} ok={c.ok}>{tr(c.text)}</Pill>)}
-      <p style={{ margin: 0, fontSize: 11, color: ink(0.5) }}>
-        {tr("Modèle : lien du guide en première ligne, faux problème et vrai problème, phrase règle, question en commentaire, abonnement, liens, qui je suis, hashtags. Les titres alternatifs et l'idée de miniature ne vont jamais dans la description.")}
-      </p>
-    </div>
-  );
-}
-
-// ── Miniatures ───────────────────────────────────────────────────────────
-
-function ThumbnailsTab({ script, plan, savePlan }: { script: CoachScript; plan: VideoPlan; savePlan: (p: VideoPlan) => void }) {
-  const tr = useT();
-  const ideas = useMemo(() => thumbnailIdeas({ title: script.title }), [script.title]);
-  const describe = (c: (typeof ideas.concepts)[number]) => `${c.label} : ${c.composition} Émotion : ${c.emotion}`;
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      {ideas.concepts.map((c) => (
-        <div key={c.id} style={{ border: `1px solid ${ink(0.1)}`, borderRadius: 8, padding: 10 }}>
-          <strong style={{ fontSize: 12.5 }}>{tr(c.label)}</strong>
-          <p style={{ margin: "4px 0 0", fontSize: 12, color: ink(0.7) }}>{c.composition}</p>
-          <p style={{ margin: "4px 0 0", fontSize: 11.5, color: ink(0.55) }}>{tr("Émotion")} : {c.emotion}</p>
-          <p style={{ margin: "2px 0 0", fontSize: 11.5, color: ink(0.55) }}>{tr("Contraste")} : {c.contrast}</p>
-          {c.textOptions.length > 0 && <p style={{ margin: "2px 0 0", fontSize: 11.5, color: ink(0.55) }}>{tr("Texte possible (2 à 4 mots)")} : {c.textOptions.join(" · ")}</p>}
-          <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
-            <button type="button" onClick={() => savePlan({ ...plan, thumbA: describe(c) })} style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-accent)", background: "none", border: "none", cursor: "pointer" }}>{tr("Choisir comme A")}</button>
-            <button type="button" onClick={() => savePlan({ ...plan, thumbB: describe(c) })} style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-info)", background: "none", border: "none", cursor: "pointer" }}>{tr("Choisir comme B")}</button>
-          </div>
-        </div>
-      ))}
-      {(plan.thumbA || plan.thumbB) && (
-        <div style={{ fontSize: 12 }}>
-          {plan.thumbA && <p style={{ margin: 0 }}><strong>A</strong> · {plan.thumbA}</p>}
-          {plan.thumbB && <p style={{ margin: "4px 0 0" }}><strong>B</strong> · {plan.thumbB}</p>}
-        </div>
-      )}
-      <span style={label}>{tr("Test A/B")}</span>
-      <ul style={{ margin: 0, paddingLeft: 16, fontSize: 11.5, color: ink(0.65), display: "flex", flexDirection: "column", gap: 3 }}>{ideas.abTest.map((t) => <li key={t}>{t}</li>)}</ul>
-      <span style={label}>{tr("Règles")}</span>
-      <ul style={{ margin: 0, paddingLeft: 16, fontSize: 11.5, color: ink(0.65), display: "flex", flexDirection: "column", gap: 3 }}>{ideas.rules.map((t) => <li key={t}>{t}</li>)}</ul>
-    </div>
-  );
-}
-
-// ── Clips ────────────────────────────────────────────────────────────────
-
-function ClipsTab({ script }: { script: CoachScript }) {
-  const tr = useT();
+  const titles = (plan.titles ?? []).filter((t) => t !== script.title);
+  const thumbs = [plan.thumbA, plan.thumbB].filter((t): t is string => !!t);
   const clips = useMemo(() => deriveClips(script.content, script.duration_seconds), [script.content, script.duration_seconds]);
-  if (!clips.length) return <p style={{ margin: 0, fontSize: 12, color: ink(0.55) }}>{tr("Le script est trop court pour en tirer des clips.")}</p>;
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      <p style={{ margin: 0, fontSize: 11.5, color: ink(0.55) }}>{tr("Passages de 30 à 60 secondes à tourner en reels. Les titres hook ne reprennent que des mots du passage : relis-les avant de choisir. Appel à l'action fixe : Commente « VIDEO » pour recevoir la vidéo complète.")}</p>
-      {clips.map((c) => (
-        <div key={c.n} style={{ border: `1px solid ${ink(0.1)}`, borderRadius: 8, padding: 10 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <strong style={{ fontSize: 12.5, flex: 1 }}>{tr("Clip")} {c.n} · {fmtTime(c.atSec)} · ~{c.seconds} s</strong>
-            <CopyMini text={c.text} />
-          </div>
-          <p style={{ margin: "6px 0 0", fontSize: 12, color: ink(0.7), whiteSpace: "pre-wrap" }}>{c.text.length > 360 ? `${c.text.slice(0, 360)}...` : c.text}</p>
-          {c.hooks.length > 0 && (
-            <ul style={{ margin: "6px 0 0", paddingLeft: 16, fontSize: 12 }}>{c.hooks.map((h) => <li key={h}>{h}</li>)}</ul>
-          )}
-          <div style={{ display: "flex", alignItems: "flex-start", gap: 6, marginTop: 6 }}>
-            <pre style={{ margin: 0, flex: 1, fontSize: 11.5, whiteSpace: "pre-wrap", fontFamily: "inherit", color: ink(0.6) }}>{c.description}</pre>
-            <CopyMini text={c.description} />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-// ── Publication et recyclage ─────────────────────────────────────────────
-
-function PublicationTab({ script, plan, savePlan }: { script: CoachScript; plan: VideoPlan; savePlan: (p: VideoPlan) => void }) {
-  const tr = useT();
   const auto = useMemo(() => autoChecklist({ title: script.title, description: script.instagram_caption, content: script.content, plan }), [script.title, script.instagram_caption, script.content, plan]);
   const done = (id: string) => plan.checklist?.[id] === true || auto[id] === true;
-  const total = PUBLISH_CHECKLIST.length;
-  const count = PUBLISH_CHECKLIST.filter((i) => done(i.id)).length;
-  const row = journalRow({ id: script.id, title: script.title, pillar: script.pillar, contentFormat: script.content_format, sourceReference: script.source_reference, plan });
-  const rowText = Object.entries(row).map(([k, v]) => `${k} : ${v}`).join("\n");
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      <p style={{ margin: 0, fontSize: 12, fontWeight: 600 }}>{count}/{total}</p>
-      {CHECKLIST_GROUPS.map((g) => (
-        <div key={g.id}>
-          <span style={label}>{tr(g.label)}</span>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 4 }}>
-            {PUBLISH_CHECKLIST.filter((i) => i.group === g.id).map((i) => (
-              <label key={i.id} style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 12, cursor: "pointer" }}>
-                <input
-                  type="checkbox"
-                  checked={done(i.id)}
-                  disabled={auto[i.id] === true}
-                  onChange={(e) => savePlan({ ...plan, checklist: { ...(plan.checklist ?? {}), [i.id]: e.target.checked } })}
-                  style={{ marginTop: 2 }}
-                />
-                <span style={{ color: done(i.id) ? ink(0.5) : "var(--ep-ink)" }}>{tr(i.label)}</span>
-              </label>
+    <>
+      {!!script.content && todo.length > 0 && (
+        <section className="ep-sec">
+          <div className="ep-sec-head"><h2>{tr("À reprendre")}</h2></div>
+          <ul className="ep-group" data-plain>
+            {todo.map((c) => <li key={c.id} className="ep-group-row"><span className="ep-group-text"><strong>{tr(c.label)}</strong>{c.detail && <small>{c.detail}</small>}</span></li>)}
+          </ul>
+        </section>
+      )}
+
+      {titles.length > 0 && (
+        <section className="ep-sec">
+          <div className="ep-sec-head"><h2>{tr("Autres titres")}</h2></div>
+          <ul className="ep-group" data-plain>
+            {titles.map((t) => (
+              <li key={t} className="ep-group-row">
+                <span className="ep-group-text"><strong>{t}</strong></span>
+                <button type="button" onClick={() => swapTitle(t)} className="ep-pill-btn">{tr("Utiliser")}</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {thumbs.length > 0 && (
+        <section className="ep-sec">
+          <div className="ep-sec-head"><h2>{tr("Miniatures")}</h2></div>
+          <ul className="ep-group" data-plain>
+            {thumbs.map((t) => <li key={t} className="ep-group-row"><span className="ep-group-text ep-selectable"><strong style={{ fontWeight: 450 }}>{t}</strong></span></li>)}
+          </ul>
+        </section>
+      )}
+
+      {clips.length > 0 && (
+        <section className="ep-sec">
+          <div className="ep-group" data-plain>
+            <button type="button" className="ep-group-row" aria-expanded={clipsOpen} onClick={() => setClipsOpen((o) => !o)}>
+              <span className="ep-group-text"><strong>{tr("Extraits à sortir en reels")}</strong></span>
+              <span className="ep-group-side">{clips.length}</span>
+              <ChevronDown size={18} aria-hidden="true" style={{ transform: clipsOpen ? "rotate(180deg)" : undefined, transition: "transform .15s", color: "var(--ep-muted)" }} />
+            </button>
+            {clipsOpen && clips.map((c) => (
+              <div key={c.n} className="ep-group-row">
+                <span className="ep-group-text"><strong style={{ fontWeight: 450 }} className="ep-clamp-2">{c.text}</strong><small>{fmtTime(c.atSec)} · {c.seconds} s</small></span>
+                <CopyButton text={c.text} variant="round" />
+              </div>
             ))}
           </div>
+        </section>
+      )}
+
+      <section className="ep-sec">
+        <div className="ep-sec-head"><h2>{tr("Publication")}</h2></div>
+        <div className="ep-group">
+          {PUBLISH_STEPS.map((s) => {
+            const on = done(s.id);
+            return (
+              <button key={s.id} type="button" role="checkbox" aria-checked={on} className="ep-group-row" onClick={() => savePlan({ ...plan, checklist: { ...(plan.checklist ?? {}), [s.id]: !on } })}>
+                <span aria-hidden="true" className="ep-group-icon" style={{ width: 22, height: 22, borderRadius: 99, display: "grid", placeItems: "center", border: on ? "none" : "1.5px solid rgba(var(--ep-ink-rgb),0.28)", background: on ? "var(--ep-accent)" : "transparent", color: "var(--ep-on-accent)" }}>{on && <Check size={14} strokeWidth={2.6} />}</span>
+                <span className="ep-group-text"><strong style={on ? { color: "var(--ep-muted)" } : undefined}>{tr(s.label)}</strong></span>
+              </button>
+            );
+          })}
         </div>
-      ))}
-      <div>
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <span style={label}>{tr("Ligne du Journal de rotation")}</span>
-          <CopyMini text={rowText} />
-        </div>
-        <pre style={{ margin: "4px 0 0", fontSize: 11, whiteSpace: "pre-wrap", fontFamily: "inherit", color: ink(0.6) }}>{rowText}</pre>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }

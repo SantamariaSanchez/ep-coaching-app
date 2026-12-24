@@ -450,7 +450,7 @@ export default function WeeklyAgenda({
       setReach({ p: m.p, data, reach: scope === "jour" ? "jour" : "semaine", undo: done.undo });
       return;
     }
-    runOps(ops, moves.length > 1 ? t("{n} blocs déplacés", { n: moves.length }) : `${nameOf(m.p.block)}, ${clockLabel(m.s)} – ${clockLabel(m.e)}`, keep);
+    runOps(ops, moves.length > 1 ? t("{n} blocs déplacés", { n: moves.length }) : `${nameOf(m.p.block)}, ${clockLabel(m.s)} à ${clockLabel(m.e)}`, keep);
   }
 
   /** Règle un bloc jusqu'où on le demande, et laisse changer d'avis dans la barre du bas. */
@@ -906,7 +906,7 @@ export default function WeeklyAgenda({
                 >
                   <span aria-hidden className="absolute left-0 right-0" style={hitExpand(pillH)} />
                   <TIcon size={compact ? 9 : 11} style={{ color: "var(--ep-ok)" }} />
-                  {dragging ? <span className="tabular-nums">{clockLabel(s)} – {clockLabel(e)}</span> : durationLabel(e - s)}
+                  {dragging ? <span className="tabular-nums">{clockLabel(s)} à {clockLabel(e)}</span> : durationLabel(e - s)}
                   {!compact && !dragging && steps > 0 && <span style={{ color: "var(--ep-muted)" }}>· ~{formatSteps(steps)} {t("pas")}</span>}
                 </span>
               </div>
@@ -977,7 +977,7 @@ export default function WeeklyAgenda({
                   <span className="absolute left-0 right-0" style={hitExpand(labelH)} />
                   {Icon && <Icon size={compact ? 9 : 11} style={{ color: color, flexShrink: 0 }} strokeWidth={2.4} />}
                   <span className="truncate min-w-0">{nameOf(b)}</span>
-                  {(!compact || dragging) && <span className="flex-shrink-0 tabular-nums font-semibold" style={{ color: "var(--ep-muted)" }}>{clockLabel(s)}{dragging && ` – ${clockLabel(e)}`}</span>}
+                  {(!compact || dragging) && <span className="flex-shrink-0 tabular-nums font-semibold" style={{ color: "var(--ep-muted)" }}>{clockLabel(s)}{dragging && ` à ${clockLabel(e)}`}</span>}
                 </div>
               </div>
             );
@@ -1028,7 +1028,7 @@ export default function WeeklyAgenda({
               </p>
               {h >= 40 && (
                 <p className="flex items-center gap-1.5 tabular-nums text-(--ep-muted)" style={{ fontSize: small ? 8.5 : 11.5 }}>
-                  {dragging ? <b className="text-(--ep-strong)">{clockLabel(s)} – {clockLabel(e)}</b> : <>{clockLabel(s)} – {clockLabel(e)}</>}
+                  {dragging ? <b className="text-(--ep-strong)">{clockLabel(s)} à {clockLabel(e)}</b> : <>{clockLabel(s)} à {clockLabel(e)}</>}
                   {tasks.length > 0 && !compact && (
                     <span className="flex items-center gap-0.5 font-semibold" style={{ color: done === tasks.length && done > 0 ? "var(--ep-ok)" : "var(--ep-muted)" }}>
                       <CircleCheck size={10} /> {isTodayBlock ? `${done}/${tasks.length}` : tasks.length}
@@ -1037,7 +1037,7 @@ export default function WeeklyAgenda({
                 </p>
               )}
               {dragging && h < 40 && (
-                <span className="absolute right-1 top-0 text-[11px] font-semibold tabular-nums text-(--ep-strong)" style={{ lineHeight: oneLine ? `${Math.max(3, h - 1)}px` : undefined, background: withAlpha(color, "40") }}>{clockLabel(s)} – {clockLabel(e)}</span>
+                <span className="absolute right-1 top-0 text-[11px] font-semibold tabular-nums text-(--ep-strong)" style={{ lineHeight: oneLine ? `${Math.max(3, h - 1)}px` : undefined, background: withAlpha(color, "40") }}>{clockLabel(s)} à {clockLabel(e)}</span>
               )}
               {/* Le bas du bloc s'étire : au survol à la souris, ou quand le bloc est sélectionné. */}
               {canDrag && h >= 22 && (
@@ -1345,7 +1345,7 @@ export default function WeeklyAgenda({
           <button type="button" className="ep-chip" data-main="" onClick={() => setBuilder({ scopeCol: null })}><Wand2 size={15} aria-hidden /> {t("Construire ma semaine")}</button>
           {editing && viewMode === "day" && selAll.length > 0 && <button type="button" className="ep-chip" onClick={() => pickDay(sel)}><ListChecks size={16} aria-hidden /> {t("Tout sélectionner")}</button>}
           <button type="button" className="ep-chip" onClick={() => setTemplatesFor(sel)}><Layers size={15} aria-hidden /> {t("Modèles")}</button>
-          <button type="button" className="ep-chip" onClick={() => setSettingsOpen(true)} aria-label={t("Mes heures")}><Clock size={15} aria-hidden /> {clockLabel(ws)} – {clockLabel(we)}</button>
+          <button type="button" className="ep-chip" onClick={() => setSettingsOpen(true)} aria-label={t("Mes heures")}><Clock size={15} aria-hidden /> {clockLabel(ws)} à {clockLabel(we)}</button>
           {viewMode === "day" && missing.map((m) => (
             <button
               key={m.key} type="button" className="ep-chip"

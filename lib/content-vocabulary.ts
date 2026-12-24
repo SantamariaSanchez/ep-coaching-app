@@ -103,7 +103,8 @@ export function checkVocabulary(text: string | null | undefined): VocabularyIssu
 export function usesVous(text: string | null | undefined): boolean {
   if (!text) return false;
   // « rendez-vous » est un nom commun, pas du vouvoiement.
-  return /\b(vous|votre|vos)\b/i.test(text.replace(/rendez-vous/gi, "rendez"));
+  // « vous tournez » parle de 2 personnes sur la même machine.
+  return /\b(vous|votre|vos)\b/i.test(text.replace(/rendez-vous/gi, "rendez").replace(/\bvous tournez\b/gi, "on tourne"));
 }
 
 // ── Formules du dictionnaire (version EP Coaching) ───────────────────────

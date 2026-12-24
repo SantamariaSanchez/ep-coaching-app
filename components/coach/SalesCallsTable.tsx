@@ -105,7 +105,7 @@ export default function SalesCallsTable({ calls, kind }: { calls: SalesCall[]; k
   const list = calls.map((c) => ({ ...c, ...edits[c.id] }));
   const open = list.find((c) => c.id === openId);
   const known = list.filter((c) => c.show_up !== null), came = list.filter((c) => c.show_up), won = list.filter((c) => c.closed);
-  const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : "–");
+  const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : "-");
 
   async function patch(id: string, p: CallPatch) {
     const before = edits[id];

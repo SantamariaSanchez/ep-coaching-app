@@ -57,10 +57,10 @@ function CampaignSheet({ campaign: c, onPatch, onDelete, onClose }: { campaign: 
           {AD_STATUSES.map((s) => <button key={s} type="button" aria-pressed={c.status === s} onClick={() => onPatch({ status: s }, { status: s })}>{t(STATUS_LABELS[s])}</button>)}
         </div>
         <Figures items={[
-          { value: m.costPerLead !== null ? eur(m.costPerLead, 2) : "–", label: t("par lead") },
-          { value: m.cpc !== null ? eur(m.cpc, 2) : "–", label: t("par clic") },
-          { value: m.ctr !== null ? `${m.ctr.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "–", label: t("cliquent") },
-          { value: m.roas !== null ? `×${m.roas.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}` : "–", label: t("rapporté") },
+          { value: m.costPerLead !== null ? eur(m.costPerLead, 2) : "-", label: t("par lead") },
+          { value: m.cpc !== null ? eur(m.cpc, 2) : "-", label: t("par clic") },
+          { value: m.ctr !== null ? `${m.ctr.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "-", label: t("cliquent") },
+          { value: m.roas !== null ? `×${m.roas.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}` : "-", label: t("rapporté") },
         ]} />
         <div className="ep-numlist">
           {FIELDS.map((f) => (
@@ -140,7 +140,7 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
           <Figures items={[
             { value: eur(total.spend), label: t("dépensé") },
             { value: total.leads.toLocaleString("fr-FR"), label: t(total.leads > 1 ? "leads" : "lead") },
-            { value: total.avgCostPerLead !== null ? eur(total.avgCostPerLead, 2) : "–", label: t("par lead") },
+            { value: total.avgCostPerLead !== null ? eur(total.avgCostPerLead, 2) : "-", label: t("par lead") },
           ]} />
           <div className="ep-group">
             {shown.map((c) => {

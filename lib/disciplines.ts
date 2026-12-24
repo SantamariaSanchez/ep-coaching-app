@@ -459,7 +459,7 @@ const calisthenics: Discipline = {
       { label: "Dips (max)", value: dips ? String(dips) : "à compléter" },
     ];
   },
-  tip: "Monte d'une étape quand tu tiens la précédente 3 séries de 10 secondes, proprement. Les tendons suivent plus lentement que les muscles : sois patient.",
+  tip: "Monte d'une étape quand tu tiens la précédente 3 séries de 10 secondes, proprement. Les tendons suivent plus lentement que les muscles : prends ton temps.",
 };
 
 // ── Rééducation et reprise ─────────────────────────────────────────────
