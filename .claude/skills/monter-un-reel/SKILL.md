@@ -63,7 +63,7 @@ Ses références (captures du 24/12/2026, 35 reels) partagent 5 choses :
 - **Une seule couleur vive** par reel.
 - **Des sous-titres qui laissent la place** quand un dessin parle.
 
-Dans un reel qu'il a liké (melvynxdev, Notion), les signes d'un montage fait par une IA : dernier mot de chaque phrase surligné ou en italique, dégradé en fond, filtre VHS, caméra qui suit le visage, pas une seconde sans effet. N'en faire aucun : l'italique et le cartouche demandés par Emmanuel se posent pour le sens, jamais par automatisme.
+Dans un reel qu'il a liké (melvynxdev, Notion), les signes d'un montage fait par une IA : dernier mot de chaque phrase surligné ou en italique, dégradé en fond, filtre VHS, caméra qui suit le visage, pas une seconde sans effet, « pop » sur tout ce qui arrive (préférer un fondu), coins arrondis partout, émojis et icônes à la place de vraies images. N'en faire aucun : l'italique et le cartouche demandés par Emmanuel se posent pour le sens, jamais par automatisme.
 
 Marvin Ndiaye seul face caméra donne le rythme : changement de cadre sec à chaque phrase, étiquette et note, beaucoup de passages bruts.
 
@@ -74,7 +74,7 @@ Rien sur le visage, à droite ni tout en bas (boutons d'Instagram).
 
 ## Outils
 
-- Installés par `installer.sh`, à importer dans une scène `libre` : three.js (3D), GSAP et animejs (mouvement), matter-js (chute, chocs), flubber (une forme devient une autre), opentype.js (texte en volume), lottie-web, simplex-noise, lucide-static (icônes), carte du monde, p5, motion, ogl, Babylon.js. Polices libres dans `@fontsource/` : Instrument Sans, Schibsted Grotesk, Funnel Display, Libre Caslon Condensed, Valley Sans, Scoutie Sans, Isometra. HyperFrames (Apache 2.0, skill `hyperframes-registry`) : environ 450 animations à chercher avant d'en écrire une.
+- Installés par `installer.sh`, à importer dans une scène `libre` : three.js (3D), GSAP et animejs (mouvement), matter-js (chute, chocs), flubber (une forme devient une autre), opentype.js (texte en volume), lottie-web, simplex-noise, lucide-static (icônes), carte du monde, p5, motion, ogl, Babylon.js, pixi.js (2D rapide), troika-three-text (texte 3D net), three-bvh-csg (découper un objet 3D), postprocessing (flou, lumière), gl-transitions, @paper-design/shaders (matières, papier), roughjs (trait à la main), d3, canvas-confetti, Theatre.js, Rive, Lottie. Icônes et logos : lucide, tabler, phosphor, simple-icons, twemoji. Polices libres dans `@fontsource/` : Instrument Sans, Schibsted Grotesk, Funnel Display, Libre Caslon Condensed, Valley Sans, Scoutie Sans, Isometra, Instrument Serif, Bricolage Grotesque, DM Serif Display, Playfair Display, Anton, Archivo Black, Bebas Neue, Space Grotesk. HyperFrames (Apache 2.0, skill `hyperframes-registry`) : environ 450 animations à chercher avant d'en écrire une.
 - Le pack `claude-video-effects` (56 effets) est sous licence **non commerciale** : jamais dans une vidéo d'EP Coaching.
 - Avant d'installer autre chose : lire la licence, puis demander à Emmanuel.
 
