@@ -6,8 +6,12 @@ import Link from "next/link";
 import type { CoachDirectoryEntry } from "@/lib/coach-directory";
 import { COACH_SPECIALIZATIONS } from "@/lib/coach-specializations";
 
-// Page publique : jamais de coach IA ici (lib/coach-directory.ts). Avec un seul
-// coach, pas de filtre : il n'y a rien à trier.
+// Page publique : jamais de coach IA ici (lib/coach-directory.ts). Les filtres
+// n'arrivent qu'à partir de 5 coachs : avant, tout tient sur un écran.
+const FILTER_FROM = 5;
+/** Une liste de 18 spécialités ne dit plus rien : les 4 premières suffisent. */
+const SHOWN_SPECIALTIES = 4;
+
 export default function CoachDirectoryExplorer({ coaches }: { coaches: CoachDirectoryEntry[] }) {
   const t = useT();
   const [tag, setTag] = useState<string | null>(null);
@@ -24,10 +28,10 @@ export default function CoachDirectoryExplorer({ coaches }: { coaches: CoachDire
 
   return (
     <>
-      {coaches.length > 1 && usedTags.length > 0 && (
+      {coaches.length >= FILTER_FROM && usedTags.length > 0 && (
         <div className="ep-chips" role="group" aria-label={t("Filtrer")}>
-          <button type="button" aria-pressed={tag === null} onClick={() => setTag(null)}>{t("Tous")}</button>
-          {usedTags.map((s) => <button key={s} type="button" aria-pressed={tag === s} onClick={() => setTag(s)}>{s}</button>)}
+          <button type="button" className="ep-chip" aria-pressed={tag === null} onClick={() => setTag(null)}>{t("Tous")}</button>
+          {usedTags.map((s) => <button key={s} type="button" className="ep-chip" aria-pressed={tag === s} onClick={() => setTag(s)}>{s}</button>)}
         </div>
       )}
       {shown.length === 0 && <p className="gd-note">{t("Aucun coach ne correspond à ce critère pour l'instant.")}</p>}
@@ -46,7 +50,7 @@ function CoachCard({ coach }: { coach: CoachDirectoryEntry }) {
       {coach.avatar_url ? <img src={coach.avatar_url} alt="" /> : <i aria-hidden>{first[0]}</i>}
       <h2>{name}</h2>
       {coach.bio && <p>{coach.bio}</p>}
-      {coach.specializations.length > 0 && <p className="gd-note">{coach.specializations.join(", ")}</p>}
+      {coach.specializations.length > 0 && <p className="gd-note">{coach.specializations.slice(0, SHOWN_SPECIALTIES).join(", ")}</p>}
       {coach.accepting_new_clients
         ? <Link href={`/auth/client?coach=${coach.invite_code}`} className="ep-btn-primary">{t("Commencer avec")}{" "}{first}</Link>
         : <p className="gd-note">{t("Complet pour le moment, inscris-toi et rejoins sa liste d'attente depuis ton espace membre.")}</p>}

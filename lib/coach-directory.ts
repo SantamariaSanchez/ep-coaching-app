@@ -78,6 +78,8 @@ export async function getCoachDirectory(
     // Fondateur — restait invisible sur cet annuaire public.
     const resolvedAvatars = await resolveAvatarUrls(eligible.map((r) => ({ id: r.id, avatar_url: r.avatar_url })));
 
+    // Le fondateur d'abord : c'est lui qu'on vient chercher sur cette page.
+    const owner = new Set(eligible.filter((r) => r.is_platform_owner).map((r) => r.id));
     return eligible
       .map((r) => ({
         id: r.id,
@@ -91,6 +93,7 @@ export async function getCoachDirectory(
         is_ai_coach: r.is_ai_coach ?? false,
       }))
       .sort((a, b) => {
+        if (owner.has(a.id) !== owner.has(b.id)) return owner.has(a.id) ? -1 : 1;
         if (a.accepting_new_clients !== b.accepting_new_clients) return a.accepting_new_clients ? -1 : 1;
         return (a.full_name ?? "").localeCompare(b.full_name ?? "");
       });
