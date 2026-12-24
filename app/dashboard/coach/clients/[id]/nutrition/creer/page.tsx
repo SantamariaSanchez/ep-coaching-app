@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import DietSpace from "@/components/diet-builder/DietSpace";
 import { pastModels, planModel, templateModel } from "@/lib/diet-space";
+import { createCustomFood } from "@/app/dashboard/client/nutrition/actions";
 import { getEatingRelation } from "@/lib/eating-safety-server";
 import { createDietTemplateAction } from "@/app/dashboard/coach/programmation/diet/actions";
 import { getClientById, getProfile, getUser } from "@/utils/auth";
@@ -41,6 +42,7 @@ export default async function CreerDieteClientePage({ params }: { params: Promis
       stopPlan={deactivateDietPlan.bind(null, id)}
       removePlan={deleteDietPlan.bind(null, id)}
       saveModel={createDietTemplateAction}
+      createFood={createCustomFood}
     />
   );
 }

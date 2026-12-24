@@ -6846,4 +6846,12 @@ export const EN: Record<string, string> = {
   "Refaire ma semaine": "Redo my week",
   "Compléter les trous": "Fill the gaps",
   "Nouveau bloc": "New block",
+  "Aucun aliment du catalogue ne convient. Pars de 0.": "No food in the catalogue fits. Start from 0.",
+  "Ce qu'il manque": "What's missing",
+  "Heure du repas": "Meal time",
+  "Pour 100 g, comme sur l'étiquette": "Per 100 g, as on the label",
+  "Chercher une marque": "Search brands",
+  "Aucune marque trouvée.": "No brand found.",
+  "Créer « {name} »": "Create “{name}”",
+  "Les heures n'ont pas pu être posées dans l'agenda.": "Times couldn't be added to your schedule.",
 };

@@ -55,7 +55,7 @@ Ne jamais lui demander ni lui rappeler de filmer : un script mis dans l'appli se
 Un contenu marche quand il est posté puis que des leads entrent dans l'appli. Posté sans trafic : changer l'angle, ne pas refaire pareil.
 Modèles : un passage réel d'un autre créateur, lu en entier dans Notion (reels, vidéos YouTube, podcasts). Jamais les reels d'Emmanuel, jamais un script inventé, jamais un calcul de calories (`REAL_SOURCE_RULE` et `REEL_MIX_RULE` dans `lib/claude-writing-policy.ts`).
 Chaque reel est dans un des cinq formats du compte (`lib/reel-series.ts`, rangé dans `pillar`). On répète la forme, jamais une phrase.
-Un reel dure de 1 à 2 minutes à l'oral, 220 à 440 mots à son débit (`REEL_LENGTH_RULE`) : on garde plus de la source, on ne répète pas. Les nombres passent en chiffres tout seuls (`lib/digits.ts`).
+Un reel dure de 1 à 2 minutes à l'oral, 220 à 440 mots à son débit (`REEL_LENGTH_RULE`) : on garde plus de la source, on ne répète pas. 1 étude au plus par reel, dans 1 reel sur 3 au plus. Les nombres passent en chiffres tout seuls (`lib/digits.ts`).
 Sur dix reels : six d'aide concrète pour la débutante, deux avis tranchés, deux histoires de quelqu'un qui vit la même chose qu'elle. Première phrase de 5 à 8 mots (`REEL_OPENING_RULE`).
 Le titre dit ce qu'elle veut ou ce qu'elle vit (gras, ventre, fessiers, salle, manger), jamais un détail de l'histoire ni une énigme (`REEL_TITLE_RULE`, 24/12/2026). Aucun sujet de culture générale.
 Écrire ou reprendre un reel : suivre `.claude/skills/ecrire-un-reel/SKILL.md` (un seul script à la fois, preuve avant d'enregistrer). Un choix business difficile à annuler passe par l'agent `jury-business`.
@@ -83,6 +83,7 @@ Une flamme compte les jours suivis, sans reproche quand elle s'arrête.
 Vitesse : `components/ui/InstantNav.tsx` garde les pages en mémoire et la vide à chaque écriture. Une lecture au chargement passe par `lib/read-client.ts` (GET), jamais par une Server Action, qui viderait cette mémoire.
 Logo changé : relancer `scripts/build-logo.py` et changer le `?v=` des icônes (`manifest.json`, `app/layout.tsx`, `sw.js`), sinon le téléphone garde l'ancien.
 Appli Android : `native/twa`, fichier servi `public/ep-coaching.apk`.
+Agenda : glisser un bloc le déplace, appui long le sélectionne (clic droit sur ordinateur), plusieurs à la fois. Un changement vaut pour ce jour, « Semaine type » le fait valoir chaque semaine (`lib/agenda-bulk.ts`).
 Barre du bas : ovale en verre, flottante, qui se réduit quand on ne la touche pas. Sur ordinateur, les mêmes onglets dans un rail à gauche, nom au survol.
 Ce qui passe par-dessus la page bloque le défilement avec `lib/scroll-lock.ts`, jamais avec `body.style.overflow`.
 Avant de livrer un écran, le regarder avec Playwright sur mobile (390 px) et sur ordinateur (1440 px, à la souris et à la molette).

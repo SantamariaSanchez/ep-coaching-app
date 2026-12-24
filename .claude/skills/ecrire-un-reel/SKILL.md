@@ -15,7 +15,7 @@ Pour une histoire, réponds en une ligne chacune, et change de sujet s'il en man
 - Quelle information est gardée pour le dernier quart ?
 Six reels sur dix sont des reels d'aide : un problème précis, ton avis, des étapes faisables ce soir. Pas de personnage, mais une position avec laquelle on peut être en désaccord, défendue du début à la fin. La règle complète est `REEL_STAKES_RULE` dans `lib/claude-writing-policy.ts`. 
 
-Un reel dure entre 1 et 2 minutes : 220 à 440 mots à son débit, le plus souvent 260 à 340 (`REEL_LENGTH_RULE`). À 45 secondes, il manque de la matière, jamais des phrases : retourne lire la source et garde un fait, une objection ou un moment de plus. Quelque chose change toutes les 60 à 80 mots. Relis chaque paragraphe en cachant les autres : s'il dit la même chose qu'un autre, il part. Si la source ne tient pas une minute, prends-en une autre.
+Un reel dure entre 1 et 2 minutes : 220 à 440 mots à son débit, le plus souvent 260 à 340 (`REEL_LENGTH_RULE`). Une étude au plus, et dans un reel sur trois au plus : 30 reels sur 36 en citaient une le 24/12, on ne voyait plus que ça. À 45 secondes, il manque de la matière, jamais des phrases : retourne lire la source et garde un fait, une objection ou un moment de plus. Quelque chose change toutes les 60 à 80 mots. Relis chaque paragraphe en cachant les autres : s'il dit la même chose qu'un autre, il part. Si la source ne tient pas une minute, prends-en une autre.
 
 Les nombres s'écrivent en chiffres (« 2 kilos », « 100 euros »), « un » reste « un ».
 

@@ -22,6 +22,7 @@ import {
   type TemplateBlock,
 } from "@/lib/agenda-engine";
 import type { AgendaOps } from "@/lib/agenda-bulk";
+import { cleanMealTimes, planMealBlocks, type MealTime } from "@/lib/meal-agenda";
 import { dbErrorResult } from "@/lib/db-error";
 
 // Chacun (client ou coach pour lui-même) gère uniquement son propre agenda —
@@ -463,4 +464,28 @@ export async function getAgendaMealTimes(date: string): Promise<Record<string, s
   } catch {
     return {};
   }
+}
+
+/** Les heures choisies dans l'espace diète, posées dans l'agenda de la personne connectée. */
+export async function saveMealTimes(times: MealTime[]): Promise<{ error?: string }> {
+  const guard = await requireAuth();
+  if (!guard.ok) return { error: guard.error };
+  const wanted = cleanMealTimes(times);
+  if (wanted.length === 0) return {};
+  const supabase = createAdminClient();
+  const { data, error } = await supabase.from("schedule_blocks").select("*").eq("owner_id", guard.userId).is("specific_date", null);
+  if (error) return dbErrorResult(error, "saveMealTimes", "Les heures n'ont pas pu être posées dans l'agenda.");
+  const plan = planMealBlocks((data ?? []) as ScheduleBlock[], wanted);
+  const results = await Promise.all([
+    ...plan.move.map((m) =>
+      supabase.from("schedule_blocks").update({ start_time: `${m.start}:00`, end_time: `${m.end}:00`, last_notified_at: initialLastNotifiedAt(m.day, m.start) }).eq("id", m.id).eq("owner_id", guard.userId).then((r) => r.error)
+    ),
+    insertRows(supabase, plan.add.map((a) => ({
+      owner_id: guard.userId, day_of_week: a.day, start_time: `${a.start}:00`, end_time: `${a.end}:00`, label: a.label, color: a.color, icon: a.icon,
+      notes: null, tasks: [], notify: a.notify, link_ref: a.link_ref, last_notified_at: initialLastNotifiedAt(a.day, a.start),
+    }))).then((r) => r.error),
+    plan.remove.length ? supabase.from("schedule_blocks").delete().in("id", plan.remove).eq("owner_id", guard.userId).then((r) => r.error) : null,
+  ]);
+  revalidateAgendaPaths();
+  return results.some(Boolean) ? { error: "Les heures n'ont pas pu être posées dans l'agenda." } : {};
 }
