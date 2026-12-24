@@ -1,51 +1,102 @@
-"""Transcrit un reel, un temps par mot, au format « mots » de montage.json.
+"""Transcrit un reel : un temps par mot, prêt pour montage.json.
 
-    pip install vosk
-    python scripts/montage-reel/transcrire.py reel.mp4 mots.json
+    ~/.cache/ep-montage/venv/bin/python scripts/montage-reel/transcrire.py reel.mp4 mots.json [script.txt]
 
-Le modèle français (41 Mo) est téléchargé une fois dans ~/.cache/ep-transcription.
-Les temps sont fiables, pas l'orthographe : les mots de la salle (leg curl,
-logbook, ischios) et la ponctuation se corrigent à la main dans mots.json,
-d'après le script du Studio, sans toucher à « debut » et « fin ».
+Avec le script du Studio, l'orthographe et les chiffres du script remplacent ce
+qui a été mal entendu. Un passage improvisé reste tel qu'il est dit. Les
+différences sont affichées : les relire, puis corriger « texte » à la main,
+jamais « debut » ni « fin ».
 """
+import difflib
 import json
 import pathlib
+import re
 import subprocess
 import sys
-import zipfile
+import unicodedata
 
-from vosk import KaldiRecognizer, Model, SetLogLevel
+import numpy as np
+import sherpa_onnx
 
-NOM = "vosk-model-small-fr-0.22"
-CACHE = pathlib.Path.home() / ".cache" / "ep-transcription"
-
-
-def modele() -> Model:
-    dossier = CACHE / NOM
-    if not dossier.exists():
-        CACHE.mkdir(parents=True, exist_ok=True)
-        archive = CACHE / f"{NOM}.zip"
-        subprocess.run(["curl", "-fsS", "-o", str(archive), f"https://alphacephei.com/vosk/models/{NOM}.zip"], check=True)
-        with zipfile.ZipFile(archive) as z:
-            z.extractall(CACHE)
-        archive.unlink()
-    return Model(str(dossier))
+D = pathlib.Path.home() / ".cache/ep-montage/modeles/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"
+HZ = 16000
+BLOC = 40  # secondes ; on coupe au moment le plus calme juste avant
 
 
-def main(video: str, sortie: str) -> None:
-    SetLogLevel(-1)
-    son = subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], check=True, capture_output=True).stdout
-    r = KaldiRecognizer(modele(), 16000)
-    r.SetWords(True)
-    mots = []
-    for i in range(0, len(son), 8000):
-        if r.AcceptWaveform(son[i:i + 8000]):
-            mots += json.loads(r.Result()).get("result", [])
-    mots += json.loads(r.FinalResult()).get("result", [])
-    out = [{"texte": m["word"], "debut": round(m["start"], 2), "fin": round(m["end"], 2)} for m in mots]
-    pathlib.Path(sortie).write_text("[\n" + ",\n".join("  " + json.dumps(m, ensure_ascii=False) for m in out) + "\n]\n", encoding="utf-8")
-    print(f"{sortie} : {len(out)} mots")
+def entendre(video: str) -> list[dict]:
+    son = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-map", "0:a:0", "-ac", "1", "-ar", str(HZ), "-f", "f32le", "-"], check=True, capture_output=True).stdout, np.float32)
+    r = sherpa_onnx.OfflineRecognizer.from_transducer(encoder=str(D / "encoder.int8.onnx"), decoder=str(D / "decoder.int8.onnx"), joiner=str(D / "joiner.int8.onnx"), tokens=str(D / "tokens.txt"), num_threads=4, model_type="nemo_transducer")
+    pas = HZ // 50
+    force = np.sqrt(np.convolve(np.add.reduceat(son**2, np.arange(0, len(son), pas)), np.ones(9) / 9, "same") / pas)
+    mots, i = [], 0
+    while i < len(son):
+        j = min(len(son), i + BLOC * HZ)
+        if j < len(son):
+            a = (j - 8 * HZ) // pas
+            j = int(a + np.argmin(force[a:j // pas])) * pas
+        s = r.create_stream()
+        s.accept_waveform(HZ, son[i:j])
+        r.decode_stream(s)
+        t0 = i / HZ
+        for tok, t in zip(s.result.tokens, s.result.timestamps):
+            t = t0 + float(t)
+            if tok.startswith((" ", "▁")) or not mots:
+                mots.append({"texte": tok.strip(" ▁"), "debut": t, "dernier": t})
+            else:
+                mots[-1]["texte"] += tok
+                if re.search(r"\w", tok):
+                    mots[-1]["dernier"] = t
+        i = j
+    mots = [m for m in mots if re.search(r"\w", m["texte"])]
+    for k, m in enumerate(mots):
+        suite = mots[k + 1]["debut"] if k + 1 < len(mots) else len(son) / HZ
+        m["fin"] = min(suite, m["dernier"] + 0.24)
+    return [{"texte": m["texte"], "debut": round(m["debut"], 2), "fin": round(max(m["fin"], m["debut"] + 0.04), 2)} for m in mots]
+
+
+def cle(s: str) -> str:
+    s = unicodedata.normalize("NFD", s.lower().replace("œ", "oe"))
+    return re.sub(r"[^a-z0-9]", "", "".join(c for c in s if not unicodedata.combining(c)))
+
+
+NOMBRE = re.compile(r"^(zero|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|trente|quarante|cinquante|soixante|cent|cents|mille|et|un|pour)+$")
+
+
+def corriger(mots: list[dict], script: str) -> list[dict]:
+    vrais = [w for w in re.sub(r"[«»\"“”()]", " ", script).split() if cle(w)]
+    out = []
+    for op, a, b, c, d in difflib.SequenceMatcher(None, [cle(m["texte"]) for m in mots], [cle(w) for w in vrais], autojunk=False).get_opcodes():
+        dits, ecrits = mots[a:b], vrais[c:d]
+        if op == "equal":
+            out += [{**m, "texte": w} for m, w in zip(dits, ecrits)]
+            continue
+        x, y = "".join(cle(m["texte"]) for m in dits), "".join(cle(w) for w in ecrits)
+        nombre = bool(y) and bool(NOMBRE.match(x)) and any(ch.isdigit() for ch in y)
+        if op == "replace" and (nombre or difflib.SequenceMatcher(None, x, y).ratio() >= 0.55):
+            t0, t1 = dits[0]["debut"], dits[-1]["fin"]
+            if len(dits) == len(ecrits):
+                out += [{**m, "texte": w} for m, w in zip(dits, ecrits)]
+            else:
+                tot, p = sum(len(w) for w in ecrits), 0
+                for w in ecrits:
+                    out.append({"texte": w, "debut": round(t0 + (t1 - t0) * p / tot, 2), "fin": round(t0 + (t1 - t0) * (p + len(w)) / tot, 2)})
+                    p += len(w)
+            print(f"  corrigé  {t0:6.2f} s  {' '.join(m['texte'] for m in dits)} -> {' '.join(ecrits)}")
+        else:
+            out += dits
+            quand = dits[0]["debut"] if dits else (mots[a]["debut"] if a < len(mots) else mots[-1]["fin"])
+            print(f"  à relire {quand:6.2f} s  dit « {' '.join(m['texte'] for m in dits)} », écrit « {' '.join(ecrits)} »")
+    return out
+
+
+def main(video: str, sortie: str, script: str | None = None) -> None:
+    mots = entendre(video)
+    if script:
+        mots = corriger(mots, pathlib.Path(script).read_text(encoding="utf-8"))
+    pathlib.Path(sortie).write_text("[\n" + ",\n".join("  " + json.dumps(m, ensure_ascii=False) for m in mots) + "\n]\n", encoding="utf-8")
+    print(f"{sortie} : {len(mots)} mots, de {mots[0]['debut']} à {mots[-1]['fin']} s" if mots else "Aucune parole entendue")
+    print(" ".join(m["texte"] for m in mots))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])

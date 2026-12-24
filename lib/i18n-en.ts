@@ -6112,7 +6112,7 @@ export const EN: Record<string, string> = {
   "Incrustations": "Overlays",
   "Mot clé": "Keyword",
   "Marges": "Margins",
-  "Le titre hook est écrit en gros au-dessus de ta tête dès la première image, dans un cartouche blanc à texte noir (ou blanc très épais), et il reste affiché.": "The hook title sits large above your head from the very first frame, black text in a white box (or very bold white), and it stays on screen.",
+  "Le titre hook est écrit en gros au-dessus de ta tête dès la première image, dans un cartouche blanc à texte noir ou en blanc très épais, puis il s'efface après quelques secondes.": "The hook title sits large above your head from the very first frame, black text in a white box or very bold white, then it fades out after a few seconds.",
   "Toi de la tête à la taille, de face, dans un vrai lieu (salle, cuisine, chambre). Laisse de la place au-dessus de ta tête pour le titre.": "You from head to waist, facing the camera, in a real place (gym, kitchen, bedroom). Leave room above your head for the title.",
   "4 mots au plus à la fois, en gras, sous le menton, jamais sur le visage.": "4 words at most at a time, bold, below the chin, never over the face.",
   "Ce que tu nommes apparaît à côté de toi au moment où tu le dis : photo de l'aliment ou de la machine, capture de l'appli, vrai commentaire, liste qui se remplit.": "What you name appears next to you as you say it: photo of the food or machine, app screenshot, real comment, list filling up.",

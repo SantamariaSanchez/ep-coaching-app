@@ -1,35 +1,40 @@
-// Monte un reel animé. Mode d'emploi : scripts/montage-reel/README.md
-//   npx tsx scripts/montage-reel/render.ts montage.json --images   → une image par scène, à valider d'abord
-//   npx tsx scripts/montage-reel/render.ts montage.json            → la vidéo
+// Monte un reel reçu d'Emmanuel. Mode d'emploi : scripts/montage-reel/README.md
+//   npx tsx scripts/montage-reel/render.ts montage.json --images       une image par moment, à regarder d'abord
+//   npx tsx scripts/montage-reel/render.ts montage.json --extrait 4 12 quelques secondes, pour juger le rythme
+//   npx tsx scripts/montage-reel/render.ts montage.json                le reel entier, puis son contrôle
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
-import { REEL_H, REEL_W, groupCaptions, remapScenes, remapWords, type MontageScene, type MontageWord, type Segment } from "../../lib/reel-montage";
+import { MARGES, REEL_H, REEL_W, cadrages, groupBlocs, placerForts, verifierScenes, yTitre, zonesLibres, type Fort, type MontageScene, type Sommaire, verifierSommaire, type MontageWord, type Visage } from "../../lib/reel-montage";
 import { reelTitleRefusal } from "../../lib/reel-title";
+import { toDigits } from "../../lib/digits";
 
 interface Spec {
   rush: string;
   sortie: string;
-  titre: string;
-  styleTitre?: "mixte" | "papier" | "cartouche";
-  mots: MontageWord[];
-  motsCles?: string[];
-  /** Coupes, seulement si Emmanuel les demande ; absent = le reel entier. */
-  gardes?: Segment[];
-  scenes: MontageScene[];
+  titre?: string;
+  /** Mots affichés en gros dans les sous-titres ; les nombres le sont toujours. */
+  cles?: string[];
+  /** Seconde où le titre s'efface (5 par défaut). */
+  titreJusqua?: number;
+  /** Fichier produit par transcrire.py, ou la liste elle-même. */
+  mots: string | MontageWord[];
+  forts?: Fort[];
+  /** Cadres choisis à la main (`lent` : la caméra avance pendant la phrase). Sans ce champ : un cadre sec une phrase sur deux. */
+  zooms?: { debut: number; fin: number; force?: number; lent?: boolean }[];
+  scenes?: MontageScene[];
+  /** Liste affichée au-dessus de la tête, qui se remplit au fil du reel. */
+  sommaire?: Sommaire;
   accent?: string;
-  /** Hauteur du visage dans le rush, en % (32 par défaut). */
-  visageY?: number;
-  yTitre?: number;
-  ySousTitres?: number;
 }
-/**
- * Une retouche n'écrase jamais la version d'avant : elle passe dans `versions/`
- * avec le montage.json qui l'a produite, pour pouvoir revenir en arrière.
- */
+const PY = join(homedir(), ".cache/ep-montage/venv/bin/python");
+const PAGES = 4;
+
+/** Une retouche n'écrase jamais la version d'avant : elle passe dans `versions/` avec ses réglages. */
 function garderVersion(out: string) {
   if (!existsSync(out)) return;
   const dir = join(dirname(out), "versions");
@@ -41,102 +46,168 @@ function garderVersion(out: string) {
   if (existsSync(`${out}.json`)) renameSync(`${out}.json`, join(dir, `${nom}-v${n}.json`));
   console.log(`Version d'avant gardée : ${join(dir, `${nom}-v${n}.mp4`)}`);
 }
-
-const FPS = 30;
-const PAGES = 3;
+const probe = (f: string, args: string[]) => execFileSync("ffprobe", ["-v", "error", "-of", "csv=p=0", ...args, f], { encoding: "utf8" }).trim();
+const son = (f: string) => createHash("md5").update(execFileSync("ffmpeg", ["-v", "error", "-i", f, "-map", "0:a:0", "-c", "copy", "-f", "data", "-"], { maxBuffer: 1 << 30 })).digest("hex");
+const mediane = (v: number[]) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)];
+const centile = (v: number[], p: number) => [...v].sort((a, b) => a - b)[Math.min(v.length - 1, Math.floor(v.length * p))];
 
 async function main() {
-  const [file, flag] = process.argv.slice(2);
-  if (!file) throw new Error("Usage : npx tsx scripts/montage-reel/render.ts montage.json [--images]");
+  const [file, mode, a1, a2] = process.argv.slice(2);
+  if (!file) throw new Error("Usage : npx tsx scripts/montage-reel/render.ts montage.json [--images | --extrait 4 12]");
+  if (!existsSync(PY)) throw new Error("Rien n'est installé sur cette machine : lancer scripts/montage-reel/installer.sh");
   const base = dirname(resolve(file));
   const spec = JSON.parse(readFileSync(file, "utf8")) as Spec;
-  const refusal = reelTitleRefusal(spec.titre);
-  if (refusal) throw new Error(refusal);
-  const rush = resolve(base, spec.rush);
-  const out = resolve(base, spec.sortie);
+  const refus = spec.titre ? reelTitleRefusal(spec.titre) : null;
+  if (refus) throw new Error(refus);
+  const rush = resolve(base, spec.rush), out = resolve(base, spec.sortie);
+  if (rush === out) throw new Error("La sortie écraserait le reel reçu");
+  const mots = (typeof spec.mots === "string" ? (JSON.parse(readFileSync(resolve(base, spec.mots), "utf8")) as MontageWord[]) : spec.mots).map((m) => ({ ...m, texte: toDigits(m.texte) }));
 
-  const probe = (args: string[]) => execFileSync("ffprobe", ["-v", "error", "-of", "csv=p=0", ...args, rush], { encoding: "utf8" }).trim();
-  const total = Number(probe(["-show_entries", "format=duration"]));
-  const hasAudio = probe(["-select_streams", "a", "-show_entries", "stream=index"]) !== "";
+  const flux = (e: string) => probe(rush, ["-select_streams", "v:0", "-show_entries", `stream=${e}`]).split(",")[0];
+  const total = Number(flux("duration")) || Number(probe(rush, ["-show_entries", "format=duration"]));
+  const [num, den] = flux("avg_frame_rate").split("/").map(Number);
+  // La cadence du téléphone est gardée (24, 25, 30) ; au-dessus, 30 comme Instagram.
+  const cadence = num / (den || 1);
+  const fps = cadence > 31 || !cadence ? 30 : Math.abs(cadence - Math.round(cadence)) < 0.05 ? Math.round(cadence) : Number(cadence.toFixed(3));
+  const codec = probe(rush, ["-select_streams", "a:0", "-show_entries", "stream=codec_name"]).split(",")[0];
   // iPhone filme souvent en HDR : sans conversion, l'image sort délavée.
-  const hdr = /arib-std-b67|smpte2084/.test(probe(["-select_streams", "v:0", "-show_entries", "stream=color_transfer"]));
-  const sdr = hdr ? "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:param=0.8:desat=0:peak=5,zscale=t=bt709:m=bt709:r=tv,format=yuv420p," : "";
-  const gardes = (spec.gardes?.length ? spec.gardes : [[0, total] as Segment]).map(([a, b]): Segment => [a, Math.min(b, total)]);
-  gardes.forEach(([a, b], i) => {
-    if (!(a >= 0 && b > a) || (i > 0 && a < gardes[i - 1][1])) throw new Error(`Passage gardé ${i + 1} invalide : ${a} à ${b}`);
-  });
-  const duree = gardes.reduce((s, [a, b]) => s + b - a, 0);
-  const scenes = remapScenes(spec.scenes, gardes).map((s) => ({
-    ...s,
-    elements: s.elements?.map((e) => {
-      if (!e.image) return e;
-      const p = resolve(base, e.image);
-      if (!existsSync(p)) throw new Error(`Image introuvable : ${p}`);
-      return { ...e, image: pathToFileURL(p).href };
-    }),
-  }));
-  const data = { ...spec, scenes, duree, captions: groupCaptions(remapWords(spec.mots, gardes)) };
+  const hdr = /arib-std-b67|smpte2084/.test(flux("color_transfer"));
+  const matrice = /bt470bg|smpte170m/.test(flux("color_space")) ? "bt601" : "bt709";
+  const filtre = `${hdr ? "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:param=0.8:desat=0:peak=5,zscale=t=bt709:m=bt709:r=tv,format=yuv420p," : ""}scale=${REEL_W}:${REEL_H}:force_original_aspect_ratio=increase:in_color_matrix=${matrice}:flags=lanczos,crop=${REEL_W}:${REEL_H},setsar=1`;
 
   const tmp = mkdtempSync(join(tmpdir(), "reel-"));
   const browser = await chromium.launch();
   try {
-    mkdirSync(join(tmp, "in"));
-    mkdirSync(join(tmp, "out"));
-    const n = gardes.length;
-    const cut = [
-      ...gardes.map(([a, b], i) => `[0:v]trim=${a}:${b},setpts=PTS-STARTPTS,${sdr}scale=${REEL_W}:${REEL_H}:force_original_aspect_ratio=increase,crop=${REEL_W}:${REEL_H},setsar=1,fps=${FPS}[v${i}]`),
-      `${gardes.map((_, i) => `[v${i}]`).join("")}concat=n=${n}[v]`,
-    ].join(";");
-    execFileSync("ffmpeg", ["-v", "error", "-i", rush, "-filter_complex", cut, "-map", "[v]", "-q:v", "2", join(tmp, "in", "%05d.jpg")], { stdio: "inherit" });
-    const frames = Math.floor(duree * FPS);
-    const pad = (i: number) => String(i + 1).padStart(5, "0");
-    const src = (i: number) => {
-      // La coupe peut rendre une image de moins que le calcul : on tient la dernière.
-      for (let j = i; j >= 0; j--) if (existsSync(join(tmp, "in", `${pad(j)}.jpg`))) return pathToFileURL(join(tmp, "in", `${pad(j)}.jpg`)).href;
-      throw new Error("Aucune image lue dans le rush");
+    // Le visage ne se cherche qu'une fois par vidéo.
+    const cache = join(homedir(), ".cache/ep-montage/visages");
+    mkdirSync(cache, { recursive: true });
+    const fv = join(cache, `${createHash("md5").update(readFileSync(rush)).digest("hex")}-2.json`);
+    if (!existsSync(fv)) execFileSync(PY, [join(__dirname, "visage.py"), rush, filtre, fv], { stdio: "inherit" });
+    const { vus, images, coupes } = JSON.parse(readFileSync(fv, "utf8")) as { vus: number[][]; images: number; coupes: number[] };
+    const suivi = vus.length >= images * 0.3;
+    if (!suivi) console.log("À regarder : visage rarement trouvé, cadrage habituel utilisé. Vérifier les images de près.");
+    // Le visage bouge : on garde sa place habituelle, et le menton le plus bas.
+    const visage: Visage | null = suivi ? (() => {
+      const x = mediane(vus.map((v) => v[1])), y = mediane(vus.map((v) => v[2])), w = mediane(vus.map((v) => v[3]));
+      return { x, y, w, h: centile(vus.map((v) => v[2] + v[4]), 0.95) - y };
+    })() : null;
+
+    const zones = zonesLibres(visage);
+    const cales = placerForts(spec.forts ?? [], mots);
+    const { scenes, alertes } = verifierScenes(spec.scenes ?? [], cales.forts, total, zones);
+    const fichiers = new Set<string>();
+    const image = (nom: string) => {
+      const p = resolve(base, nom);
+      if (existsSync(p)) {
+        const [w, h] = probe(p, ["-select_streams", "v:0", "-show_entries", "stream=width,height"]).split(",").map(Number);
+        const f = pathToFileURL(p).href;
+        fichiers.add(f);
+        return { f, ratio: h / w };
+      }
+      const o = join(__dirname, "objets", `${nom}.webp`);
+      if (!existsSync(o)) throw new Error(`Image « ${nom} » : ni un fichier, ni un autocollant de scripts/montage-reel/objets`);
+      fichiers.add(pathToFileURL(o).href);
+      return { o: pathToFileURL(o).href };
     };
-    const open = async () => {
+    // Photos et vidéos plein écran : posées par composer.py.
+    const medias: { chemin: string; video: boolean }[] = [];
+    const media = (nom: string) => {
+      const chemin = resolve(base, nom);
+      if (!existsSync(chemin)) throw new Error(`Plan « ${nom} » introuvable`);
+      return medias.push({ chemin, video: /\.(mp4|mov|m4v|webm|mkv)$/i.test(chemin) }) - 1;
+    };
+    const prets: { type: string; debut: number; fin: number; image?: unknown }[] = scenes.map((s) => s.type === "plein" ? { ...s, media: media(s.image as string), elements: undefined } : ({ ...s, ...(s.image ? { image: image(s.image as string) } : {}), elements: s.elements?.map((e) => (e.image ? { ...e, image: image(e.image) } : e)) }));
+    prets.forEach((s) => { if (s.type === "telephone" && !(s.image && "f" in (s.image as object))) throw new Error(`Scène téléphone (${s.debut} s) : il faut une vraie capture de l'appli`); });
+
+    if (visage && scenes.some((s) => s.type === "cotes") && Math.min(visage.x - visage.w * 0.1 - 40, 1040 - (visage.x + visage.w * 1.1)) < 200) console.log("À regarder : cotes : trop peu de place à côté de la tête, prendre plutôt « empile » ou « geant »");
+    const zooms = spec.zooms ?? cadrages(mots, coupes, scenes.filter((s) => s.cadre !== "plein"), total);
+    if (spec.sommaire) verifierSommaire(spec.sommaire, total);
+    const data = { sommaire: spec.sommaire, titre: spec.titre, titreJusqua: spec.titreJusqua ?? 5, zooms, accent: spec.accent, scenes: prets, forts: cales.forts, blocs: groupBlocs(cales.captions, spec.cles), visage, zones, yTitre: yTitre(visage), marges: MARGES, fichiers: [...fichiers] };
+    const ouvrir = async () => {
       const page = await browser.newPage({ viewport: { width: REEL_W, height: REEL_H } });
       page.on("pageerror", (e) => { throw e; });
       await page.goto(pathToFileURL(join(__dirname, "scene.html")).href);
-      await page.evaluate((d) => (window as unknown as { init: (d: unknown) => Promise<void> }).init(d), data);
+      await page.evaluate((d) => (window as never as { init: (d: unknown) => Promise<void> }).init(d), data);
       return page;
     };
-    const draw = (page: Awaited<ReturnType<typeof open>>, i: number) =>
-      page.evaluate(([t, s]) => (window as unknown as { render: (t: number, s: string) => Promise<void> }).render(t as number, s as string), [i / FPS, src(i)]);
+    const pages = [await ouvrir()];
+    const n = Math.round(total * fps);
+    type Plan = { images: { couche: string; t: number }[]; trames: number[][] };
+    const plan = await pages[0].evaluate(([n, fps]) => (window as never as { plan: (n: number, f: number) => Plan }).plan(n, fps), [n, fps]);
 
-    if (flag === "--images") {
-      const page = await open();
-      const at = [0, ...scenes.map((s) => Math.floor((s.debut + (s.fin - s.debut) * 0.82) * FPS))];
-      for (const [k, i] of at.entries()) {
-        await draw(page, Math.min(i, frames - 1));
-        const name = `${out.replace(/\.\w+$/, "")}-${k}.png`;
-        await page.screenshot({ path: name });
-        console.log(name);
-      }
-      return;
-    }
+    // Quels instants ? Tout, un extrait, ou une image par moment.
+    let de = 0, a = n, instants: number[] = [];
+    if (mode === "--extrait") [de, a] = [Math.round(Number(a1) * fps), Math.min(n, Math.round(Number(a2) * fps))];
+    if (mode === "--images") instants = [...new Set([0.5, ...prets.flatMap((s) => [s.debut + (s.fin - s.debut) * 0.45, s.fin - 0.45]), ...cales.forts.map((f) => f.fin - 0.08), ...zooms.slice(0, 2).map((z) => (z.debut + z.fin) / 2)])].map((t) => Math.min(t, total - 0.1)).sort((x, y) => x - y);
+    const trames = mode === "--images" ? instants.map((t) => plan.trames[Math.min(n - 1, Math.floor(t * fps))]) : plan.trames.slice(de, a);
+    const utiles = [...new Set(trames.flatMap((t) => [t[0], t[1]]))].filter((i) => i >= 0);
 
-    let next = 0;
-    await Promise.all(Array.from({ length: PAGES }, async () => {
-      const page = await open();
-      while (next < frames) {
-        const i = next++;
-        await draw(page, i);
-        await page.screenshot({ path: join(tmp, "out", `${pad(i)}.jpg`), type: "jpeg", quality: 94 });
+    const soucis = new Map<string, string>();
+    const rate = (t: number, quoi: string) => { if (!soucis.has(quoi)) soucis.set(quoi, `${t.toFixed(1)} s : ${quoi}`); };
+    while (pages.length < Math.min(PAGES, Math.ceil(utiles.length / 10))) pages.push(await ouvrir());
+    let k = 0;
+    await Promise.all(pages.map(async (page) => {
+      while (k < utiles.length) {
+        const i = utiles[k++], im = plan.images[i];
+        type Bloc = { nom: string; x: number; y: number; w: number; h: number; deborde: number };
+        const blocs = await page.evaluate((im) => (window as never as { dessiner: (i: unknown) => Bloc[] }).dessiner(im), im);
+        await page.screenshot({ path: join(tmp, `${i}.png`), omitBackground: true });
+        const [, , mode2, k2, z, cx, cy, plan2] = plan.trames[Math.min(n - 1, Math.round(im.t * fps))];
+        const v = vus.filter((v) => Math.abs(v[0] - im.t) <= 0.3);
+        const gx = Math.min(Math.max(cx - REEL_W / z / 2, 0), REEL_W - REEL_W / z), gy = Math.min(Math.max(cy - REEL_H / z / 2, 0), REEL_H - REEL_H / z);
+        const cache = (mode2 === 1 && k2 > 0.3) || (mode2 === 2 && k2 < 1) || plan2 >= 0;
+        const st = blocs.find((b) => b.nom === "sous-titre");
+        for (const b of blocs) {
+          if (st && b !== st && Math.min(b.x + b.w, st.x + st.w) - Math.max(b.x, st.x) > 8 && Math.min(b.y + b.h, st.y + st.h) - Math.max(b.y, st.y) > 14) rate(im.t, `${b.nom} : passe sur les sous-titres`);
+          if (b.deborde > 40 && !/^(photos|mur|accroche|affiche|vitrine)$/.test(b.nom)) rate(im.t, `${b.nom} : le contenu déborde de ${Math.round(b.deborde)} px`);
+          if (b.x < MARGES.gauche - 1 || b.x + b.w > MARGES.droite + 1 || b.y < MARGES.haut - 1 || b.y + b.h > MARGES.bas + 1) rate(im.t, `${b.nom} : hors de la zone visible sur Instagram`);
+          else if (b.y + b.h > MARGES.icones && b.x + b.w > MARGES.droiteIcones + (b.nom === "sous-titre" ? 40 : 25)) rate(im.t, `${b.nom} : sous les boutons Instagram, à droite`);
+          for (const [, x, y, w, h] of cache ? [] : v) {
+            const fx = mode2 > 1 ? x * z + cx : (x - gx) * z, fy = mode2 > 1 ? y * z + cy : (y - gy) * z;
+            const c = Math.max(0, Math.min(b.x + b.w, fx + w * z) - Math.max(b.x, fx)) * Math.max(0, Math.min(b.y + b.h, fy + h * z) - Math.max(b.y, fy));
+            if (c > 0.03 * w * h * z * z) rate(im.t, `${b.nom} : touche le visage`);
+          }
+        }
       }
     }));
-    // Le son n'est jamais retouché (règle d'Emmanuel) : recopié tel quel. Il
-    // n'est réencodé que si des coupes demandées obligent à le découper.
-    const audio = !hasAudio
-      ? ["-map", "0:v"]
-      : !spec.gardes?.length
-        ? ["-map", "0:v", "-map", "1:a:0", "-c:a", "copy"]
-        : ["-filter_complex", [...gardes.map(([a, b], i) => `[1:a]atrim=${a}:${b},asetpts=PTS-STARTPTS[a${i}]`), `${gardes.map((_, i) => `[a${i}]`).join("")}concat=n=${n}:v=0:a=1[a]`].join(";"), "-map", "0:v", "-map", "[a]", "-c:a", "aac", "-b:a", "256k"];
+    [...alertes, ...[...soucis.values()].sort((x, y) => parseFloat(x) - parseFloat(y))].forEach((s) => console.log(`À regarder : ${s}`));
+
+    const audio = !codec || mode === "--extrait" ? null : codec === "aac" ? ["-c:a", "copy"] : ["-c:a", "aac", "-b:a", "320k"];
+    const planche = join(tmp, "plan.json");
+    const ecrire = (p: object) => writeFileSync(planche, JSON.stringify({ rush, filtre, fps, dossier: tmp, medias, audio, ...p }));
+    if (mode === "--images") {
+      const dir = join(dirname(out), "images");
+      rmSync(dir, { recursive: true, force: true });
+      mkdirSync(dir, { recursive: true });
+      ecrire({ trames: plan.trames, sortie: "" });
+      const noms = instants.map((t) => join(dir, `${t.toFixed(1).padStart(5, "0")}.jpg`));
+      execFileSync(PY, [join(__dirname, "composer.py"), planche, ...instants.flatMap((t, i) => [t.toFixed(3), noms[i]])], { stdio: "inherit" });
+      // Une planche en taille téléphone : c'est là qu'on juge si ça se lit.
+      const col = Math.min(6, noms.length);
+      execFileSync("ffmpeg", ["-v", "error", "-y", "-pattern_type", "glob", "-i", join(dir, "*.jpg"), "-vf", `scale=300:-1,tile=${col}x${Math.ceil(noms.length / col)}:padding=6`, "-frames:v", "1", `${dir}.jpg`]);
+      console.log(`${noms.length} images dans ${dir}, planche ${dir}.jpg`);
+      return;
+    }
+    if (mode === "--extrait") {
+      const court = join(tmp, "court.mkv"), sortie = out.replace(/\.\w+$/, "-extrait.mp4");
+      execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(de / fps), "-i", rush, "-t", String((a - de) / fps), "-map", "0:v:0", "-map", "0:a:0?", "-c:v", "libx264", "-crf", "12", "-preset", "ultrafast", "-c:a", "aac", court]);
+      ecrire({ rush: court, trames, sortie, audio: codec ? ["-c:a", "copy"] : null });
+      execFileSync(PY, [join(__dirname, "composer.py"), planche], { stdio: "inherit" });
+      console.log(sortie);
+      return;
+    }
+    const neuf = join(tmp, "neuf.mp4");
+    ecrire({ trames, sortie: neuf });
+    execFileSync(PY, [join(__dirname, "composer.py"), planche], { stdio: "inherit" });
+    // Contrôle : même voix, même durée. Sinon la vidéo n'est pas livrée.
+    const duree = Number(probe(neuf, ["-select_streams", "v:0", "-show_entries", "stream=duration"]).split(",")[0]);
+    if (Math.abs(duree - total) > 0.1) throw new Error(`Durée changée : ${total.toFixed(2)} s reçues, ${duree.toFixed(2)} s montées`);
+    if (codec === "aac" && son(rush) !== son(neuf)) throw new Error("Le son a changé pendant le montage");
+    mkdirSync(dirname(out), { recursive: true });
     garderVersion(out);
-    execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", join(tmp, "out", "%05d.jpg"), "-i", rush, ...audio, "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], { stdio: "inherit" });
-    copyFileSync(file, `${out}.json`);
-    console.log(`${out} (${duree.toFixed(1)} s, ${scenes.length} scènes)`);
+    copyFileSync(neuf, out);
+    writeFileSync(`${out}.json`, JSON.stringify({ ...spec, mots }, null, 1));
+    console.log(`${out}\n${duree.toFixed(1)} s à ${fps} images/s, ${prets.length} motion designs, ${cales.forts.length} temps forts, ${soucis.size} point(s) à regarder, son ${!codec ? "absent" : codec === "aac" ? "identique au fichier reçu" : `converti de ${codec} en aac, volume inchangé`}`);
   } finally {
     await browser.close();
     rmSync(tmp, { recursive: true, force: true });

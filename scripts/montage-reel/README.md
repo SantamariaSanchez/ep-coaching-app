@@ -1,56 +1,58 @@
-# Motion design des reels
+# Montage des reels
 
-Règle d'Emmanuel (22/12/2026) : il filme son reel face caméra et l'envoie. Claude pose **uniquement les motion designs**.
-- On ne monte un reel que quand il en envoie un. Jamais de reel fabriqué sans lui.
-- On ne touche pas au son : ni musique, ni bruitage, ni volume, ni voix. Il est recopié tel quel.
-- On ne coupe rien, sauf s'il le demande (`gardes`).
+Emmanuel envoie un reel face caméra, déjà coupé, avec sa voix. On pose **uniquement** l'image : motion design et sous-titres.
+Aucun son ajouté ni touché (la piste est recopiée sans décodage), aucune coupe sauf demande (`gardes` n'existe plus : la durée ne change jamais), aucun reel fabriqué sans lui.
+Le déroulé et le goût sont dans `.claude/skills/monter-un-reel/SKILL.md`. Ici : les commandes et les réglages.
 
-Le but n'est jamais « des sous-titres sur une vidéo » : chaque idée dite se voit à l'écran, au standard de ses captures de référence (`lib/reel-visual-codes.ts`).
-
-## Dans l'ordre
-
-1. **Transcrire** avec `scripts/montage-reel/transcrire.py` : un temps par mot, pour caler chaque animation sur la parole. Corriger à la main les mots de la salle et la ponctuation, d'après le script du Studio.
-2. **Repérer les blancs et les ratés** : d'après les temps des mots, lister les silences longs et les phrases recommencées, et les proposer à Emmanuel. Ne rien couper tant qu'il n'a pas dit oui.
-3. **Découper en scènes** : choisir pour chaque phrase le type qui la rend plus claire (tableau). Le visage reste plein écran quand c'est personnel.
-4. **Images d'abord** : `npx tsx scripts/montage-reel/render.ts montage.json --images`. Les regarder en petit, taille téléphone, et corriger.
-5. **Vidéo** : la même commande sans `--images`. La vérifier en entier avant de l'envoyer à Emmanuel. Une retouche n'écrase rien : la version d'avant part dans `versions/` avec ses réglages.
-
-## Scènes
-
-| type | quand | champs |
-|---|---|---|
-| `visage` | phrase forte ou personnelle, la caméra se rapproche | aucun |
-| `schema` | une explication en 2 à 4 points | `titre`, `elements: [{a, texte, image?}]` |
-| `classement` | un verdict entre plusieurs exercices | `rangs?`, `elements: [{a, rang, texte}]` |
-| `cartes` | on nomme un objet, un aliment, un écran de l'appli | `elements: [{a, image, texte?}]` (4 au plus) |
-| `chiffre` | un nombre ou un mot à retenir | `avant?`, `gros`, `apres?` |
-| `commentaires` | on répond à de vrais commentaires | `elements: [{a, auteur, texte}]` (4 au plus) |
-
-`a` est l'instant du rush où la chose est **dite** : elle apparaît à ce moment, ni avant ni après. `*mot*` passe en italique rose.
-Tous les temps sont ceux du rush . Une scène illisible ou mal placée est refusée avec la raison.
-
-Titre : `styleTitre` = `mixte` (défaut), `papier` ou `cartouche`. Un seul style par reel, à varier d'un reel à l'autre.
-
-## Le goût
-
-- Une idée à la fois. Deux scènes fortes ne se suivent pas sans respirer : revenir au visage.
-- 1 à 3 `motsCles` par reel, pas un par phrase.
-- Pas de rebond, pas d'emoji, pas d'effet qui n'explique rien.
-- Jamais de faux commentaire, de faux chiffre, ni d'image d'une cliente sans son accord.
-
-## Exemple
-
-```json
-{
-  "rush": "rush.mp4", "sortie": "reel.mp4", "titre": "Un kilo de plus en une nuit",
-  "styleTitre": "mixte", "motsCles": ["eau"], "visageY": 32,
-  "mots": [{ "texte": "Un", "debut": 4.1, "fin": 4.6 }],
-  "scenes": [
-    { "type": "schema", "debut": 4, "fin": 8, "titre": "D'où il *vient*",
-      "elements": [{ "a": 4.3, "texte": "Le sel du resto" }, { "a": 6, "texte": "De l'eau, pas du gras" }] },
-    { "type": "chiffre", "debut": 9, "fin": 11, "avant": "attends", "gros": "3", "apres": "jours" }
-  ]
-}
+```bash
+scripts/montage-reel/installer.sh                                    # 1 fois par machine, 2 minutes environ
+~/.cache/ep-montage/venv/bin/python scripts/montage-reel/transcrire.py rush.mp4 mots.json script.txt  # script.txt : le texte du Studio, il corrige les mots mal entendus
+R="npx tsx --tsconfig ./tsconfig.json scripts/montage-reel/render.ts"
+$R montage.json --images                                             # planche d'images fixes, à regarder d'abord
+$R montage.json --extrait 4 12                                       # quelques secondes, pour le rythme
+$R montage.json                                                      # le reel entier
 ```
 
-Polices (licence OFL) dans `fonts/` : Inter Tight, Instrument Serif, Caveat.
+`render.ts` ouvre `scene.html` (dessin déterministe à l'instant t), `composer.py` pose les calques, détoure la personne et recadre. `visage.py` trouve le visage et les coupes. Les règles vérifiées sont dans `lib/reel-montage.ts`.
+
+## montage.json
+
+`rush`, `sortie`, `mots` (liste ou fichier), `titre` et `titreJusqua` (5 s par défaut), `accent` (couleur, rose par défaut), `cles` (mots en gros dans les sous-titres), `forts` (temps forts calés sur la voix), `sommaire`, `scenes`.
+`a` est l'instant où la chose est **dite**. Dans un `titre`, `*mot*` passe en couleur. Une image est un nom de `objets/` (`poulet`, `haltere`…) ou un fichier.
+
+| scène | à quoi elle sert | champs |
+|---|---|---|
+| `jeu` | **à prendre d'abord** : montrer l'idée par un mouvement | 1 à 16 `elements`, voir plus bas ; `ySous` (hauteur des sous-titres), `sans` (pas de sous-titres) |
+| `affiche` | l'accroche, en grand au-dessus de la tête (ou sous le menton s'il n'y a pas la place) | 1 à 4 `elements` avec `style` : `gros`, `main`, `serif`, `titre`, `papier`, `chiffre` ; `accent` |
+| `accroche` | l'accroche sous le menton : gras, manuscrit (`main: true`), autocollant | 1 à 3 `elements` |
+| `decoupe` | un mot fort : la personne découpée sur du papier, un rond de couleur | `avant`, `texte`, `a`, `couleur` (noir et blanc sinon) |
+| `decor` | plusieurs choses d'un même univers : collage derrière la personne | 2 à 6 `elements` avec `image`, `fond` |
+| `autocollants` | 1 à 4 choses nommées, de chaque côté du visage | `elements` avec `image`, `texte` |
+| `vitrine` | comparer 1 à 3 images, entourer la bonne | `texte`, `elements`, `cle`, `a` |
+| `defile` | beaucoup d'exemples d'un coup, en bandeau | 3 à 9 `elements` |
+| `mur` | montrer qu'il y a beaucoup de choses | `titre`, 4 à 12 images |
+| `empile`, `arc` | une phrase courte à retenir, mot après mot | `elements` avec `texte`, `accent` |
+| `cotes` | 2 mots opposés, de chaque côté de la tête | 2 `elements`, `fort` |
+| `geant` | 1 mot derrière la tête | `texte` |
+| `liste`, `courbe`, `barre`, `telephone`, `choix`, `classement` | expliquer : la vidéo se range dans une carte, la tête dépasse | voir `scene.html` |
+| `semaine`, `proportion`, `compteur`, `compare`, `messages`, `colonnes` | un repère chiffré ou une opposition | voir `scene.html` |
+| `note`, `verdict`, `etapes`, `recap` | noter, trancher, compter les étapes (langage de Marvin Ndiaye) | voir `scene.html` |
+| `saisie`, `commentaire` | une question tapée, le mot à commenter | `texte` ou `mot`, `a` |
+| `photos`, `plein` | ses vraies photos et plans | `elements`, ou `image` et `depuis` (5 s au plus) |
+
+Un élément de `jeu` : `image`, `texte` (avec `style`), `nombre: true` (avec `avant`, `apres`) ou `forme` (`anneau`, `regle`, `trait` avec son tracé `d`). `devant: false` le passe derrière la personne, `ancre: "tete"` le place par rapport au visage.
+Ses `cles` sont ses états successifs : `a` (instant), `x`, `y` (centre), `t` (taille), `r` (rotation), `o` (opacité), `v` (valeur du nombre, ou part tracée de 0 à 1), `d` (durée), `e` (allure : `ressort`, `doux`, `chute`, `fuite`, `pose`, `sec`). Ce qui n'est pas redit ne change pas.
+
+```json
+{ "type": "jeu", "debut": 1.2, "fin": 7.7, "ySous": 1500, "elements": [
+  { "a": 1.3, "image": "chocolat", "cles": [{ "a": 1.3, "x": 270, "y": 760, "t": 360 }, { "a": 1.3, "y": 1280, "d": 0.6, "e": "chute" }, { "a": 3.7, "x": 775, "d": 0.8, "e": "doux" }] },
+  { "a": 3.7, "forme": "regle", "cles": [{ "a": 3.7, "x": 540, "y": 1425, "t": 640, "v": 0 }, { "a": 3.7, "v": 1, "d": 0.8, "e": "doux" }] }] }
+```
+
+`cadre` déplace une explication : `torse` (sur le buste), `carte`, `voile` (vidéo floutée derrière).
+`sommaire` : `{ titre, debut, fin, elements: [{ a, texte }] }`, la liste numérotée au-dessus de la tête qui se remplit quand il y arrive.
+
+Une scène illisible, bavarde ou mal placée est refusée avec la raison. « À regarder » n'est pas bloquant, mais se regarde.
+
+`objets/` : images de l'appli détourées par `objets.py` (demande en plus `onnxruntime`, `pillow` et le modèle IS-Net, hors installation). `fessiers` et `biceps` ont un détourage sale : ne pas les utiliser.
+Polices (licence OFL) dans `fonts/` : Inter Tight, Playfair Display, Caveat.
