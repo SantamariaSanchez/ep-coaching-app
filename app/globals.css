@@ -2239,6 +2239,18 @@ html[data-theme="claire"] .ep-glass, html[data-theme="douce"] .ep-glass { box-sh
 .ep-script-open small { font-size: 13px; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--hue) 80%, var(--ep-muted)); }
 .ep-script-list .ep-copy-round:not([data-copied]) { color: var(--ep-muted); }
 @media (min-width: 900px) { .ep-script-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; } .ep-script-list li + li { box-shadow: none; } .ep-script-list li { border-top: 1px solid rgba(var(--ep-ink-rgb), 0.07); } .ep-script-list li:hover strong { color: var(--ep-accent-hi2, var(--ep-accent)); } }
+/* Posts écrits : le prochain en grand, les autres en liste. */
+.ep-post-goal { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.ep-post-goal .ep-meter { flex: 1; }
+.ep-post-goal small { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ep-muted); }
+.ep-post-next { margin-top: 18px; border-radius: 28px; overflow: hidden; background: var(--ep-s1); }
+.ep-post-next > button { display: block; width: 100%; padding: 20px 20px 0; border: 0; background: none; color: var(--ep-ink); font: inherit; text-align: left; cursor: pointer; }
+.ep-post-next > button span { display: block; max-height: 232px; overflow: hidden; font-size: 16.5px; line-height: 1.5; letter-spacing: -0.012em; white-space: pre-line; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+.ep-post-next > button span::first-line { font-weight: 540; color: var(--ep-strong); }
+.ep-post-next footer { display: flex; gap: 8px; padding: 14px; }
+.ep-post-next footer .ep-btn-primary { flex: 1; }
+.ep-post-text { font-size: 16px; line-height: 1.55; }
+.ep-post-text p { margin: 0 0 16px; white-space: pre-wrap; }
 .ep-copy { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; cursor: pointer; }
 .ep-copy > svg { animation: epCopy 0.42s var(--ep-spring); }
 @keyframes epCopy { from { transform: scale(0.4) rotate(-14deg); opacity: 0; } }

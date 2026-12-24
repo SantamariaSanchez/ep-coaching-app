@@ -7,6 +7,7 @@ import type { PicName } from "@/lib/pics";
 import { reelSeriesOf } from "@/lib/reel-series";
 import { AnimatePresence, motion } from "framer-motion";
 import ScriptTrash from "@/components/coach/ScriptTrash";
+import CopyButton from "@/components/ui/CopyButton";
 import { STUDIO_GROUPS, groupLabel, groupOf } from "@/lib/content-themes";
 import { SCRIPT_STALE_DAYS } from "@/lib/script-staleness";
 import { bulletsToText } from "@/lib/script-bullets";
@@ -157,35 +158,6 @@ const subLine = (s: CoachScript) => {
   const parts = (s.content ?? "").trim().split(/(?<=[.!?])\s|\n+/).filter(Boolean);
   return parts.find((x) => { const f = flat(x); return f && !f.startsWith(title) && !title.startsWith(f); }) ?? "";
 };
-
-// Copier est le geste principal : l'icône devient une coche, le tél vibre.
-function CopyButton({ text, variant = "pill", label = "Copier", onCopied }: { text: string; variant?: "pill" | "round" | "main"; label?: string; onCopied?: () => void }) {
-  const tr = useT();
-  const [copied, setCopied] = useState(false);
-  const Icon = copied ? Check : Copy;
-  return (
-    <button
-      type="button"
-      data-copied={copied || undefined}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-        } catch {
-          return; // Presse-papier refusé : le texte reste sélectionnable à la main.
-        }
-        navigator.vibrate?.(8);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1600);
-        onCopied?.();
-      }}
-      aria-label={tr(label)}
-      className={`ep-copy ${variant === "main" ? "ep-btn-primary" : variant === "round" ? "ep-copy-round" : "ep-pill-btn"}`}
-    >
-      <Icon key={copied ? "ok" : "copy"} size={variant === "pill" ? 16 : 20} strokeWidth={copied ? 2.8 : 2} aria-hidden />
-      {variant !== "round" && (copied ? tr("Copié") : tr(label))}
-    </button>
-  );
-}
 
 // ── Mes scripts (workspace) ──────────────────────────────────────────────
 
