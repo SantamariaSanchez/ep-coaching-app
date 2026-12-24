@@ -11,7 +11,11 @@ Le défaut du 23/12, vu en plein tournage : des remarques justes sur la vie, san
 - Qui veut quoi, et qu'est-ce que cette personne perd si ça rate ?
 - Quelles sont les deux choses qui changent la situation en route ?
 - Quelle information est gardée pour le dernier quart ?
-Six reels sur dix sont des reels d'aide : un problème précis, ton avis, des étapes faisables ce soir. Pas de personnage, mais une position avec laquelle on peut être en désaccord, défendue du début à la fin. La règle complète est `REEL_STAKES_RULE` dans `lib/claude-writing-policy.ts`. « Histoire vraie » va jusqu'à 240 mots, le reste 180.
+Six reels sur dix sont des reels d'aide : un problème précis, ton avis, des étapes faisables ce soir. Pas de personnage, mais une position avec laquelle on peut être en désaccord, défendue du début à la fin. La règle complète est `REEL_STAKES_RULE` dans `lib/claude-writing-policy.ts`. 
+
+Un reel dure entre 1 et 2 minutes : 220 à 440 mots à son débit, le plus souvent 260 à 340 (`REEL_LENGTH_RULE`). À 45 secondes, il manque de la matière, jamais des phrases : retourne lire la source et garde un fait, une objection ou un moment de plus. Quelque chose change toutes les 60 à 80 mots. Relis chaque paragraphe en cachant les autres : s'il dit la même chose qu'un autre, il part. Si la source ne tient pas une minute, prends-en une autre.
+
+Les nombres s'écrivent en chiffres (« 2 kilos », « 100 euros »), « un » reste « un ».
 
 Écris-le comme on le dirait à une copine. Lis deux ou trois vraies transcriptions du même créateur juste avant : c'est la voix, pas une liste de règles. La première phrase fait 5 à 8 mots et dit de quoi on parle (`REEL_OPENING_RULE`, même fichier) ; le titre dit la même chose. Aucune mise en place derrière : ce que tout le monde croit, puis ton avis, ou directement le moment où ça se gâte. Chaque reel finit à sa façon, et souvent sans blague ni conseil : la dernière information suffit. Le contrôle laisse passer « donc du coup », « tout simplement parce que », « il n'y a pas de problème », et une fois « sauf que » ou « résultat » : ce sont leurs mots, garde-les. Une vraie personne redit son idée importante et donne son avis (« moi je trouve que ») ; elle ne place pas une petite phrase qui claque après chaque explication, et elle n'invente pas une tante ou une grand-mère pour décorer.
 

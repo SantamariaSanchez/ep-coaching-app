@@ -53,7 +53,7 @@ test("signature IA : trop de phrases en « Et » ou « Donc » est refusé", () 
   const real = "Tu regardes ton téléphone le soir dans ton lit et tu tombes sur une story de ta copine. Elle est à la mer. Toi tu trouves ta vie nulle, alors que t'as passé une bonne journée. ".repeat(3);
   assert.equal(connectorRefusal("reel", real), null);
   assert.equal(connectorStartShare("Et oui. Elle rentre chez elle."), 0.5);
-  assert.match(connectorRefusal("reel", real + "Bon, donc oui, donc non, donc peut-être, donc voilà.")!, /4 « donc »/);
+  assert.match(connectorRefusal("reel", real + "Bon, donc oui, donc non, donc peut-être, donc voilà, donc ok, donc bref.")!, /6 « donc »/);
   assert.equal(connectorRefusal("youtube", ours), null);
 });
 

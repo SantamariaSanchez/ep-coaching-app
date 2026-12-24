@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reelLengthRefusal, wordCount, spokenWordCount, REEL_MAX_WORDS, STORY_MAX_WORDS, readyStockRefusal, READY_SCRIPTS_CAP, hookFromContent } from "../claude-writing-policy";
+import { reelLengthRefusal, wordCount, spokenWordCount, REEL_MAX_WORDS, REEL_MIN_WORDS, spokenSeconds, readyStockRefusal, READY_SCRIPTS_CAP, hookFromContent } from "../claude-writing-policy";
 
-test("un reel de plus de 180 mots est refusé, YouTube et LinkedIn ne sont pas concernés", () => {
+test("un reel de plus de 2 minutes est refusé, YouTube et LinkedIn ne sont pas concernés", () => {
   const long = Array.from({ length: REEL_MAX_WORDS + 1 }, () => "mot").join(" ");
-  const ok = Array.from({ length: 140 }, () => "mot").join(" ");
+  const ok = Array.from({ length: REEL_MIN_WORDS }, () => "mot").join(" ");
   assert.match(reelLengthRefusal("reel", long) ?? "", /trop long pour un reel/);
   assert.equal(reelLengthRefusal("reel", ok), null);
   assert.equal(reelLengthRefusal("youtube", long), null);
@@ -13,8 +13,8 @@ test("un reel de plus de 180 mots est refusé, YouTube et LinkedIn ne sont pas c
 });
 
 test("en B-roll, seules les lignes Voix off comptent", () => {
-  const plan = Array.from({ length: 30 }, () => "Plan : un long plan descriptif de la scène\nÉcran : texte\nVoix off : quatre mots prononcés ici").join("\n\n");
-  assert.equal(spokenWordCount(plan), 30 * 4);
+  const plan = Array.from({ length: 60 }, () => "Plan : un long plan descriptif de la scène\nÉcran : texte\nVoix off : quatre mots prononcés ici").join("\n\n");
+  assert.equal(spokenWordCount(plan), 60 * 4);
   assert.equal(reelLengthRefusal("reel", plan), null);
   assert.equal(spokenWordCount("Voix off : un deux"), 2);
 });
@@ -43,14 +43,14 @@ test("hookFromContent : première ligne dite, jamais une étiquette de format", 
 });
 
 test("un reel coupé au milieu est refusé", () => {
-  assert.match(reelLengthRefusal("reel", "Ton iPhone a deux écrans d'appel différents, et c'est fait exprès. J'étais persuadé que")!, /l'air coupé/);
+  assert.match(reelLengthRefusal("reel", "Ton iPhone a deux écrans d'appel différents, et c'est fait exprès. J'étais persuadé que")!, /entre 1 et 2 minutes/);
   assert.equal(reelLengthRefusal("youtube", "Trop court"), null);
 });
 
-test("une Histoire vraie a droit à 240 mots, les autres formats restent à 180", () => {
+test("un reel dure entre 1 et 2 minutes, quel que soit son format", () => {
   const words = (n: number) => Array.from({ length: n }, () => "mot").join(" ");
-  assert.equal(reelLengthRefusal("reel", words(STORY_MAX_WORDS), "Histoire vraie"), null);
-  assert.match(reelLengthRefusal("reel", words(STORY_MAX_WORDS + 1), "Histoire vraie") ?? "", /trop long/);
-  assert.match(reelLengthRefusal("reel", words(STORY_MAX_WORDS), "On fait le point") ?? "", /maximum 180/);
-  assert.match(reelLengthRefusal("reel", words(STORY_MAX_WORDS)) ?? "", /trop long/);
+  assert.equal(spokenSeconds(REEL_MIN_WORDS), 60);
+  assert.equal(spokenSeconds(REEL_MAX_WORDS), 120);
+  assert.match(reelLengthRefusal("reel", words(166)) ?? "", /environ 45 s/);
+  assert.equal(reelLengthRefusal("reel", words(300)), null);
 });

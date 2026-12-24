@@ -25,7 +25,7 @@ for (const r of reels) {
   const weak = findWeakHooks(null, r.content);
   const problems = [
     reelTitleRefusal(r.title),
-    reelLengthRefusal("reel", r.content, r.pillar),
+    reelLengthRefusal("reel", r.content),
     bodyRefusal("reel", r.content),
     rhythmRefusal("reel", r.content),
     connectorRefusal("reel", r.content),

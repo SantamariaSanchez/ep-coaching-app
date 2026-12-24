@@ -4,7 +4,6 @@
 // LinkedIn reste en post texte. Les autres formats restent dans l'appli pour
 // le coach : la règle ne s'applique qu'aux écritures faites par Claude.
 // Fichier pur, testé.
-import { reelSeriesOf } from "./reel-series";
 
 // D'où vient un script (22/12) : un passage réel d'un autre créateur, qui a déjà
 // fait des vues. Les reels d'Emmanuel ne servent pas de modèle (peu de vues), et
@@ -54,15 +53,18 @@ export function claudeFormatRefusal(platform: string, format: string | null | un
 export const MISSING_POINTS_REFUSAL =
   "Refusé : un reel a aussi sa version « Points clés » (champ points_cles : idee, points, cta). L'idée principale (ou la question, ou le cas à résoudre), 4 à 8 points courts, puis le CTA. Rien n'a été enregistré.";
 
-// Longueur d'un reel (01/12, Emmanuel : « l'algorithme Insta est rapide ») :
-// tout le stock faisait plus de 200 mots (moyenne 299, environ 2 min). Cible
-// 90 à 160 mots, soit 35 à 60 secondes à l'oral ; refus au-delà de 180.
-export const REEL_MAX_WORDS = 180;
-// 23/12 : une histoire avec un début, deux retournements et une chute ne tient pas
-// en 180 mots. « Histoire vraie » va jusqu'à 240, environ 80 secondes.
-export const STORY_MAX_WORDS = 240;
-// 23/12 : un reel est parti coupé au milieu d'une phrase, à 45 mots, sans aucun refus.
-export const REEL_MIN_WORDS = 70;
+// Longueur d'un reel (24/12/2026, Emmanuel : « un reel ça doit faire entre 1 et
+// 2 min, actuellement ils sont tous autour de 45 s »). Le stock faisait 166 mots
+// en moyenne pour 45 s à son débit : 220 mots par minute. Donc 220 à 440 mots.
+export const REEL_WORDS_PER_MINUTE = 220;
+export const REEL_MIN_WORDS = 220;
+export const REEL_MAX_WORDS = 440;
+
+/** Durée dite face caméra, en secondes. */
+export const spokenSeconds = (words: number): number => Math.round((words / REEL_WORDS_PER_MINUTE) * 60);
+
+export const REEL_LENGTH_RULE =
+  `Un reel dure entre 1 et 2 minutes à l'oral : ${REEL_MIN_WORDS} à ${REEL_MAX_WORDS} mots, le plus souvent 260 à 340. On n'allonge jamais avec des phrases qui redisent : on garde plus de la source. Il faut assez de matière pour que quelque chose change toutes les 60 à 80 mots (un nouveau fait, un retournement, une objection, un exemple différent, un moment précis). Si la source ne tient pas une minute, change de source. Une liste a 3 à 5 points qui valent chacun leur place, le meilleur à la fin. Les nombres s'écrivent en chiffres (2, 100), « un » reste « un ».`;
 
 export function wordCount(text: string): number {
   return text.trim() ? text.trim().split(/\s+/).length : 0;
@@ -98,13 +100,12 @@ export function hookFromContent(content: string | null | undefined): string | nu
   return n >= 5 && n <= 25 ? first : null;
 }
 
-export function reelLengthRefusal(platform: string | null | undefined, content: string | null | undefined, series?: string | null): string | null {
+export function reelLengthRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
   if (platform !== "reel" || !content) return null;
-  const max = reelSeriesOf(series)?.id === "histoire_vraie" ? STORY_MAX_WORDS : REEL_MAX_WORDS;
   const n = spokenWordCount(content);
-  if (n < REEL_MIN_WORDS) return `Refusé : ${n} mots, le texte a l'air coupé (cible 90 à 160 mots, minimum ${REEL_MIN_WORDS}). Rien n'a été enregistré.`;
-  if (n <= max) return null;
-  return `Refusé : ${n} mots, c'est trop long pour un reel (cible 90 à 160 mots, 35 à 60 secondes, maximum ${max} dans ce format, ${STORY_MAX_WORDS} pour une Histoire vraie). Une seule idée, le hook dans la première phrase, coupe les explications. Rien n'a été enregistré.`;
+  if (n < REEL_MIN_WORDS) return `Refusé : ${n} mots, environ ${spokenSeconds(n)} s. Un reel dure entre 1 et 2 minutes (${REEL_MIN_WORDS} à ${REEL_MAX_WORDS} mots). Reprends la source et garde plus de matière : un fait, une objection ou un retournement de plus, jamais une phrase qui redit. Rien n'a été enregistré.`;
+  if (n <= REEL_MAX_WORDS) return null;
+  return `Refusé : ${n} mots, c'est trop long pour un reel (plus de 2 minutes, maximum ${REEL_MAX_WORDS} mots). Une seule idée, coupe ce qui redit. Rien n'a été enregistré.`;
 }
 
 /**

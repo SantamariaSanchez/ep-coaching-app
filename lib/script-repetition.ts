@@ -8,7 +8,7 @@
 
 const BODY = /(?<!\p{L})(?:ton|le) corps(?!\p{L})/giu;
 
-/** Fois où « ton corps » passe dans un script : une dans un reel ou un post, deux dans une vidéo longue. */
+/** Fois où « ton corps » passe dans un script : une dans un reel ou un post, 2 dans une vidéo longue. */
 export const BODY_MAX = { short: 1, youtube: 2 } as const;
 
 /** En dessous, le texte sonne haché. 23/12 : ramené de 10 à 8, de vrais reels de coachs parlent à 9,7 mots par phrase. */
@@ -53,7 +53,8 @@ export function rhythmRefusal(platform: string | null | undefined, content: stri
 // 23/12 (soir) : ramené de 0,33 à 0,45. À 0,33, l'histoire du plombier de Marvin et
 // une réponse de Sabrina Shaitia étaient refusées : quand on raconte, on dit « et ».
 export const CONNECTOR_START_MAX = 0.45;
-export const DONC_MAX = 3;
+// 24/12 : 5 au lieu de 3, les reels sont passés de 45 s à 1 ou 2 minutes.
+export const DONC_MAX = 5;
 
 export function connectorStartShare(text: string): number {
   const starts = text.split(/[.!?…]+\s+|\n+/).map((s) => words(s)).filter((w) => w.length > 1).map((w) => w[0]);

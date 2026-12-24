@@ -4,7 +4,7 @@
 // (et, pour un coach, sur ses propres clients).
 import { splitInternalNote } from "@/lib/internal-note";
 import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
-import { claudeFormatRefusal, MISSING_POINTS_REFUSAL, REAL_SOURCE_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, reelLengthRefusal, readyStockRefusal, READY_SCRIPTS_CAP } from "@/lib/claude-writing-policy";
+import { claudeFormatRefusal, MISSING_POINTS_REFUSAL, REAL_SOURCE_RULE, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, reelLengthRefusal, readyStockRefusal, READY_SCRIPTS_CAP } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, sanitizeBullets } from "@/lib/script-bullets";
 import { withSpokenEnding } from "@/lib/reel-ending";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
@@ -35,6 +35,7 @@ import { SCRIPT_CONTENT_MAX } from "@/lib/script-limits";
 import { getLeadMagnetTitleByAnyKeyword } from "@/lib/lead-magnets";
 import { ctaGuideRecap } from "@/lib/cta-keywords";
 import { reelTitleRefusal } from "@/lib/reel-title";
+import { digitsIn } from "@/lib/digits";
 import { buildReelCaption, captionAskRefusal, captionSubjectRefusal, withCaptionSubject } from "@/lib/reel-caption";
 import { reelTopicRefusal } from "@/lib/reel-topics";
 import { daysSince, isStaleScript, SCRIPT_STALE_DAYS, SCRIPT_STALE_DAYS_YOUTUBE, staleScripts } from "@/lib/script-staleness";
@@ -133,7 +134,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
   {
     name: "ajouter_script",
     roles: ["coach"],
-    description: "Ajoute un script dans le Studio du coach, statut « à tourner ». Claude n'écrit que du face caméra (face_cam) pour les reels et YouTube ; LinkedIn en post_texte ; plus aucun carrousel ni post ou story Instagram. " + REAL_SOURCE_RULE + " " + REEL_STAKES_RULE + " " + REEL_OPENING_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Un reel a aussi sa version Points clés (points_cles). Le contenu est le texte lu mot pour mot, en paragraphes courts. Un post écrit arrive dans l'onglet « Posts à publier », jamais dans la file du tournage. Règles des posts écrits : " + (writtenPromptRules("linkedin") ?? "") + " Cas client et storytelling : jamais de client ni d'histoire inventés, un vrai cas (avec accord) ou le parcours du coach ; pour une histoire du quotidien, lis d'abord notes_vecues et n'utilise que ce qu'il y a dedans. Écris comme les vraies références : ouverture sur une question qui revient ou un faux problème (jamais une scène inventée), parties annoncées à l'oral, exemple chiffré refaisable, nuance, règle courte ; jamais de chapitre ni de timecode, ni de tiret cadratin ; dis adhésion (pas adhérence) et Road map.",
+    description: "Ajoute un script dans le Studio du coach, statut « à tourner ». Claude n'écrit que du face caméra (face_cam) pour les reels et YouTube ; LinkedIn en post_texte ; plus aucun carrousel ni post ou story Instagram. " + REAL_SOURCE_RULE + " " + REEL_STAKES_RULE + " " + REEL_LENGTH_RULE + " " + REEL_OPENING_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Un reel a aussi sa version Points clés (points_cles). Le contenu est le texte lu mot pour mot, en paragraphes courts. Un post écrit arrive dans l'onglet « Posts à publier », jamais dans la file du tournage. Règles des posts écrits : " + (writtenPromptRules("linkedin") ?? "") + " Cas client et storytelling : jamais de client ni d'histoire inventés, un vrai cas (avec accord) ou le parcours du coach ; pour une histoire du quotidien, lis d'abord notes_vecues et n'utilise que ce qu'il y a dedans. Écris comme les vraies références : ouverture sur une question qui revient ou un faux problème (jamais une scène inventée), parties annoncées à l'oral, exemple chiffré refaisable, nuance, règle courte ; jamais de chapitre ni de timecode, ni de tiret cadratin ; dis adhésion (pas adhérence) et Road map.",
     inputSchema: {
       type: "object",
       properties: {
@@ -499,6 +500,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
     }
 
     case "ajouter_script": {
+      args = digitsIn(args);
       const title = String(args.titre ?? "").trim().slice(0, 200);
       const content = String(args.contenu ?? "").trim().slice(0, SCRIPT_CONTENT_MAX);
       if (!title || !content) return text("Titre et contenu obligatoires.");
@@ -518,7 +520,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       // Ce que Claude peut écrire (25/11) : face caméra, LinkedIn texte, aucun carrousel.
       const policy = claudeFormatRefusal(asked && asked !== platform ? asked : platform, isContentFormatId(args.format_contenu) ? args.format_contenu : null);
       if (policy) return text(policy);
-      const tooLong = reelLengthRefusal(platform, content, typeof args.pilier === "string" ? args.pilier : null);
+      const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
       const repeated = bodyRefusal(platform, content) ?? rhythmRefusal(platform, content) ?? connectorRefusal(platform, content) ?? officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n"));
       if (repeated) return text(repeated);

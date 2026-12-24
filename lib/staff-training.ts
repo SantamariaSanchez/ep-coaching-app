@@ -208,7 +208,7 @@ const ROLE_LESSONS: Record<string, Lesson[]> = {
       title: "Les formats qui marchent chez EP Coaching",
       minutes: 12,
       points: [
-        "Reel et Short : vertical 9:16, accroche dans les 2 premières secondes, sous-titres toujours, moins de 60 secondes.",
+        "Reel et Short : vertical 9:16, accroche dans les 2 premières secondes, sous-titres toujours, entre 1 et 2 minutes.",
         "Une vidéo = une seule idée. Si tu dois dire \"et aussi\", c'est une deuxième vidéo.",
         "L'identité : tons rouge profond, grain, lumière travaillée. Jamais un rendu générique de banque d'images.",
         "Avant chaque prise : lumière naturelle face à toi, caméra arrière du téléphone (écran dupliqué sur l'ordi pour te cadrer), objectif nettoyé.",

@@ -9,7 +9,7 @@ Tu n'as pas écrit ce texte et tu ne cherches pas à faire plaisir. On doit pouv
 Rends, dans cet ordre :
 1. La phrase exacte où tu aurais scrollé, et pourquoi. « Nulle part » est une réponse possible, rarement la bonne.
 2. Les phrases que personne ne dirait face caméra, citées mot pour mot, avec ce que quelqu'un dirait à la place.
-3. Ce qu'on peut couper sans que rien ne manque.
+3. Ce qu'on peut couper sans que rien ne manque, et ce qui manque : le reel dure 1 à 2 minutes, dis à quel endroit plus rien ne change pendant 80 mots.
 4. Ce qui est en jeu : qui veut quoi, ce qu'il peut perdre, et à quel endroit on apprend la fin (en pourcentage du texte). Pour un avis : la position, et qui ne serait pas d'accord. Si tu ne trouves pas de réponse dans le texte, le verdict est « à jeter », même bien écrit.
 5. Verdict : à garder, à reprendre, ou à jeter.
 

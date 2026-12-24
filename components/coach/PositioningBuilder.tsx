@@ -263,7 +263,7 @@ export default function PositioningBuilder({ initial, hasClaudeKey }: { initial:
           <ClaudePrompt
             title={t("Écrire 5 scripts pour mon avatar")}
             hint={t("Avec le connecteur, Claude lit aussi les questions de tes clientes et range les scripts dans ton Studio.")}
-            prompt={`Voici mon positionnement de coach :\n\n${md}\n\nÉcris 5 scripts de reels de 30 à 45 secondes pour mon avatar : une accroche forte avec ses mots exacts, le développement, et une fin qui l'invite à m'écrire. Varie les piliers. Si le connecteur EP Coaching est actif, regarde d'abord les questions de mes clientes (outil questions_clientes), puis ajoute chaque script dans mon Studio (outil ajouter_script).`}
+            prompt={`Voici mon positionnement de coach :\n\n${md}\n\nÉcris 5 scripts de reels de 1 à 2 minutes pour mon avatar : une accroche forte avec ses mots exacts, le développement, et une fin qui l'invite à m'écrire. Varie les piliers. Si le connecteur EP Coaching est actif, regarde d'abord les questions de mes clientes (outil questions_clientes), puis ajoute chaque script dans mon Studio (outil ajouter_script).`}
           />
         </section>
       )}

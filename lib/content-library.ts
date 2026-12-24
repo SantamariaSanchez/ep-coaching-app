@@ -27,10 +27,10 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
       "Tu es coach sportif/nutrition, marque EP Coaching, ton direct et sans blabla, jamais de tiret dans le texte. Écris-moi 10 hooks (première phrase d'une vidéo courte) sur le sujet suivant : [SUJET]. Contrainte : chaque hook doit créer une tension ou une curiosité en une phrase, sans jamais révéler la réponse. Varie les angles : question qui revient, faux problème (« tu penses que t'as un problème de X, c'est pas du tout le cas »), mythe à casser, paradoxe, ciblage (« si tu... » puis ce qu'elle doit arrêter de faire), aveu. Jamais de chiffre inventé. Numérote-les, une phrase par hook, pas de blabla explicatif autour.",
   },
   {
-    title: "Script Reel/Short (30-60s)",
+    title: "Script de reel (1 à 2 min)",
     category: "Script",
     prompt:
-      "Écris-moi le script complet d'un Reel/Short de 30 à 45 secondes sur : [SUJET]. Structure imposée : hook (1 phrase, 0-2s), problème/tension (2-3 phrases), le point clé à retenir (le cœur du contenu, avec un exemple concret si possible), punchline courte, puis l'appel à commenter (numéro du guide ou mot clé, jamais « lien en bio »). Ton : coach direct, tutoiement, jamais de tiret. Indique aussi entre crochets ce qui doit être filmé/montré à chaque étape (ex. [face caméra], [démo geste technique], [texte à l'écran]).",
+      "Écris-moi le script complet d'un reel de 1 à 2 minutes sur : [SUJET]. Structure imposée : hook (1 phrase, 0-2s), problème/tension (2-3 phrases), le point clé à retenir (le cœur du contenu, avec un exemple concret si possible), punchline courte, puis l'appel à commenter (numéro du guide ou mot clé, jamais « lien en bio »). Ton : coach direct, tutoiement, jamais de tiret. Indique aussi entre crochets ce qui doit être filmé/montré à chaque étape (ex. [face caméra], [démo geste technique], [texte à l'écran]).",
   },
   {
     title: "10 variantes de concept vidéo sur un thème",

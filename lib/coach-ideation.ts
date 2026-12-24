@@ -1,3 +1,4 @@
+import { digitsIn } from "@/lib/digits";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { trashCutoff } from "@/lib/script-trash";
 
@@ -148,7 +149,8 @@ export async function getCoachScripts(coachId: string): Promise<CoachScript[]> {
     if (isMissingColumnError(error)) ({ data, error } = await query(`${base}, content_format`));
     if (isMissingColumnError(error)) ({ data, error } = await query(base));
     const rows = (data as unknown as CoachScript[]) ?? [];
-    return rows;
+    // Les nombres s'affichent en chiffres, même dans un script enregistré avant la règle.
+    return rows.map((r) => ({ ...r, ...digitsIn({ title: r.title, content: r.content, hook: r.hook, cta: r.cta, instagram_caption: r.instagram_caption, hook_variants: r.hook_variants, bullets: r.bullets }) }));
   } catch {
     return [];
   }

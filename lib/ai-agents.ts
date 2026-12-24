@@ -11,7 +11,7 @@
 // Organisation, sans table de correspondance séparée.
 
 import { COACHING_KNOWLEDGE_PROMPT } from "@/lib/coaching-knowledge";
-import { REAL_SOURCE_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE } from "@/lib/claude-writing-policy";
+import { REAL_SOURCE_RULE, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE } from "@/lib/claude-writing-policy";
 import { ICP_PROMPT_BLOCK } from "@/lib/icp";
 import { REEL_SERIES_RULE } from "@/lib/reel-series";
 
@@ -26,7 +26,7 @@ export const AGENT_BRAND_CONTEXT = [
   ICP_PROMPT_BLOCK,
 ].join("\n\n");
 
-const AGENT_REEL_RULES = [REAL_SOURCE_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_MIX_RULE, REEL_SERIES_RULE].join("\n\n");
+const AGENT_REEL_RULES = [REAL_SOURCE_RULE, REEL_OPENING_RULE, REEL_LENGTH_RULE, REEL_STAKES_RULE, REEL_MIX_RULE, REEL_SERIES_RULE].join("\n\n");
 
 export interface AIAgent {
   key: string;
@@ -230,7 +230,7 @@ Zéro tiret em/en dans toute réponse écrite.`,
     skills: [
       "Trouver le détail précis qui ouvre un reel",
       "Raconter une histoire vraie sans en tirer une leçon à la fin",
-      "Faire court : une idée, 90 à 160 mots, jusqu'à 240 pour une histoire vraie",
+      "Tenir 1 à 2 minutes sur une seule idée, sans jamais redire",
     ],
     exampleTasks: [
       "Voici une transcription qui a marché, écris un reel à partir du même mécanisme",
