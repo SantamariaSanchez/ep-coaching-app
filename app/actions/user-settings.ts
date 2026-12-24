@@ -7,26 +7,25 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { isLocale, LOCALE_COOKIE, type Locale } from "@/lib/i18n";
 import { parseAppearance } from "@/lib/theme-color";
 
-// Réglages du compte (table user_settings) : langue et baisse automatique
-// du stock de courses. Ceux propres à un appareil sont dans
+// Réglages du compte (table user_settings) : langue, apparence,
+// fuseau. Ceux propres à un appareil sont dans
 // lib/device-settings.ts.
 
 export interface UserSettings {
   locale: Locale;
-  pantryAuto: boolean;
 }
 
 export async function getUserSettingsAction(): Promise<UserSettings> {
   const user = await getUser();
-  const fallback: UserSettings = { locale: "fr", pantryAuto: true };
+  const fallback: UserSettings = { locale: "fr" };
   if (!user) return fallback;
   const { data } = await createAdminClient()
     .from("user_settings")
-    .select("locale, pantry_auto")
+    .select("locale")
     .eq("user_id", user.id)
     .maybeSingle();
   if (!data) return fallback;
-  return { locale: isLocale(data.locale) ? data.locale : "fr", pantryAuto: data.pantry_auto !== false };
+  return { locale: isLocale(data.locale) ? data.locale : "fr" };
 }
 
 async function upsert(userId: string, patch: Record<string, unknown>) {
@@ -44,17 +43,6 @@ export async function setLocaleAction(locale: string): Promise<{ error?: string 
   const { error } = await upsert(user.id, { locale });
   if (error) console.error("setLocaleAction error:", error);
   revalidatePath("/", "layout");
-  return {};
-}
-
-export async function setPantryAutoAction(enabled: boolean): Promise<{ error?: string }> {
-  const user = await getUser();
-  if (!user) return { error: "Non authentifié." };
-  const { error } = await upsert(user.id, { pantry_auto: !!enabled });
-  if (error) {
-    console.error("setPantryAutoAction error:", error);
-    return { error: "Enregistrement impossible, réessaie." };
-  }
   return {};
 }
 

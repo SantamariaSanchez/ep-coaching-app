@@ -124,12 +124,6 @@ export async function getIntentHints(userId: string, space: "coach" | "client", 
     const { data } = await admin.from("daily_logs").select("steps").eq("client_id", userId).eq("log_date", today).maybeSingle();
     return data?.steps ? t("{n} pas aujourd'hui", { n: fr(Number(data.steps)) }) : null;
   });
-  add("courses", async () => {
-    const { data } = await admin.from("pantry_items").select("quantity, low_threshold").eq("owner_id", userId);
-    const rows = (data ?? []) as { quantity: number; low_threshold: number | null }[];
-    const low = rows.filter((r) => Number(r.quantity) <= 0 || (r.low_threshold != null && Number(r.quantity) <= Number(r.low_threshold))).length;
-    return rows.length ? (low ? t("{n} article(s) à racheter", { n: low }) : t("Stock à jour")) : null;
-  });
   add("records", async () => {
     const { count } = await admin.from("performance_entries").select("id", { count: "exact", head: true }).eq("owner_id", userId).gte("performed_on", shiftDate(today, -30));
     return count ? t("{n} saisie(s) ce mois", { n: count }) : null;

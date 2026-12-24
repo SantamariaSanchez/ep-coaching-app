@@ -372,7 +372,9 @@ export function aggregatePlan(
   plan: DietPlanWithMeals | null,
   start: string,
   days: number,
-  choiceFor: (date: string) => VariantChoice = () => ({})
+  choiceFor: (date: string) => VariantChoice = () => ({}),
+  /** Un seul repas de la journée ; null pour tous. */
+  slot: string | null = null
 ): ShoppingLine[] {
   if (!plan) return [];
   const map = new Map<string, ShoppingLine>();
@@ -380,6 +382,7 @@ export function aggregatePlan(
     const date = addDays(start, i);
     const seenToday = new Set<string>();
     for (const item of planItemsFor(plan, date, choiceFor(date))) {
+      if (slot && item.slot !== slot) continue;
       const line = map.get(item.food.id) ?? { foodId: item.food.id, food: item.food, grams: 0, rayon: rayonOf(item.food), days: 0 };
       line.grams += item.grams;
       if (!seenToday.has(item.food.id)) {

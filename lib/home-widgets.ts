@@ -280,20 +280,6 @@ export async function loadBody(userId: string): Promise<BodyWidget | null> {
   });
 }
 
-// ── Courses ────────────────────────────────────────────────────────────────
-
-export interface ShoppingWidget { low: string[]; total: number }
-
-export async function loadShopping(userId: string): Promise<ShoppingWidget | null> {
-  return safe(async () => {
-    const { data } = await createAdminClient().from("pantry_items").select("name, quantity, low_threshold").eq("owner_id", userId);
-    const rows = (data ?? []) as { name: string; quantity: number; low_threshold: number | null }[];
-    if (!rows.length) return null;
-    const low = rows.filter((r) => Number(r.quantity) <= 0 || (r.low_threshold != null && Number(r.quantity) <= Number(r.low_threshold))).map((r) => r.name);
-    return { low, total: rows.length };
-  });
-}
-
 // ── Prépa : photos et road map ─────────────────────────────────────────────
 
 export interface PrepWidget { phase: string | null; phaseEnd: string | null; daysLeft: number | null; lastPhoto: string | null; photoDays: number | null }
