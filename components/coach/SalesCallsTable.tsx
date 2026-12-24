@@ -66,7 +66,7 @@ function CallSheet({ call, onPatch, onDelete, onClose }: { call: SalesCall; onPa
         {call.show_up !== false && <YesNo value={call.closed} yes={t("Signé")} no={t("Perdu")} onChange={(v) => onPatch({ closed: v, ...(v ? { show_up: true } : {}) })} />}
         {call.closed && (
           <label className="ep-amount">
-            <input inputMode="decimal" autoFocus={!f.revenue} placeholder="0" aria-label={t("Montant")} value={f.revenue} onChange={set("revenue")} onBlur={() => { const n = Number(f.revenue.replace(",", ".")); onPatch({ revenue_amount: f.revenue.trim() && Number.isFinite(n) ? n : null }); }} />
+            <input data-big inputMode="decimal" autoFocus={!f.revenue} placeholder="0" aria-label={t("Montant")} value={f.revenue} onChange={set("revenue")} onBlur={() => { const n = Number(f.revenue.replace(",", ".")); onPatch({ revenue_amount: f.revenue.trim() && Number.isFinite(n) ? n : null }); }} />
             <span>€</span>
           </label>
         )}

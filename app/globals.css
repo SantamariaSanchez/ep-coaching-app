@@ -3310,3 +3310,35 @@ input.ep-title-input.ep-title-input { margin-top: 20px; font-size: 25px !importa
 .ep-prompt > a { flex: 1; min-width: 0; padding-right: 4px; }
 .ep-prompt > button { flex-shrink: 0; width: 48px; height: 48px; display: grid; place-items: center; border: 0; background: none; color: var(--ep-muted); cursor: pointer; }
 .ep-prompt > button:active { color: var(--ep-accent); }
+
+/* Compta du coach (24/12/2026). */
+.ep-fin-month { display: flex; align-items: center; gap: 8px; }
+.ep-fin-month strong { flex: 1; text-align: center; font-size: 17px; font-weight: 530; letter-spacing: -0.02em; color: var(--ep-strong); }
+.ep-fin-month strong::first-letter { text-transform: uppercase; }
+.ep-fin-month .ep-round-btn:disabled { opacity: 0.35; }
+.ep-fin-month > .ep-round-btn:first-child { margin-right: 52px; }
+.ep-fin-goal { margin-top: 8px; display: flex; flex-direction: column; gap: 10px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; text-align: center; color: var(--ep-muted); cursor: pointer; }
+.ep-fin-bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.ep-fin-bars button { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--ep-muted); cursor: pointer; }
+.ep-fin-bars button > span { display: flex; align-items: flex-end; justify-content: center; gap: 4px; width: 100%; height: 88px; }
+.ep-fin-bars i { width: 34%; max-width: 18px; min-height: 3px; border-radius: 6px; background: var(--ep-accent); opacity: 0.45; transition: height 0.35s var(--ep-ease-out); }
+.ep-fin-bars i[data-out] { background: var(--ep-muted); opacity: 0.35; }
+.ep-fin-bars [aria-pressed="true"] i { opacity: 1; }
+.ep-fin-bars [aria-pressed="true"] i[data-out] { opacity: 0.7; }
+.ep-fin-bars small { font-size: 13px; }
+.ep-fin-bars [aria-pressed="true"] small { color: var(--ep-strong); font-weight: 530; }
+.ep-fin-year { margin: 14px 0 0; font-size: 14px; text-align: center; color: var(--ep-muted); font-variant-numeric: tabular-nums; }
+.ep-fin-found { margin-left: auto; align-self: center; font-size: 15px; font-weight: 530; color: var(--ep-strong); font-variant-numeric: tabular-nums; }
+.ep-fin-settings input { width: 7ch; min-height: 44px; border: 0; outline: 0; background: none; font: inherit; font-size: 17px; text-align: right; color: var(--ep-strong); }
+.ep-fin-settings input::placeholder { color: var(--ep-muted); opacity: 0.6; }
+.ep-fin-settings .ep-group-row:focus-within { background: rgba(var(--ep-accent-rgb), 0.08); }
+.ep-fin-settings + .ep-form-hint { margin-top: 12px; }
+.ep-sheet-title + .ep-fin-settings, .ep-sheet-title + .ep-fin-import, .ep-sheet-title + .ep-fin-drop { margin-top: 18px; }
+.ep-fin-drop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 34px 20px; border-radius: 24px; background: var(--ep-field); color: var(--ep-muted); text-align: center; cursor: pointer; }
+.ep-fin-drop strong { font-size: 17px; font-weight: 530; color: var(--ep-strong); }
+.ep-fin-drop small { font-size: 14px; }
+.ep-fin-drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.ep-fin-drop:focus-within { box-shadow: 0 0 0 2px rgba(var(--ep-accent-rgb), 0.6); }
+.ep-fin-import .ep-tick[aria-pressed="true"] { background: var(--ep-accent); border-color: var(--ep-accent); color: var(--ep-on-accent); }
+.ep-fin-import .ep-group-row[data-off] { opacity: 0.55; }
+.ep-fin-import .ep-group-row + .ep-group-row::before { left: 68px; }

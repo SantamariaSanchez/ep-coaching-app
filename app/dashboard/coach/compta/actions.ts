@@ -14,7 +14,7 @@ export async function createFinanceEntry(input: {
   amount: number;
   entryDate: string;
   note?: string;
-}): Promise<{ error?: string; success?: boolean }> {
+}): Promise<{ error?: string; success?: boolean; id?: string }> {
   const guard = await requireCoach();
   if (!guard.ok) return { error: guard.error };
 
@@ -27,7 +27,7 @@ export async function createFinanceEntry(input: {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.entryDate)) return { error: "Date invalide." };
 
   const admin = createAdminClient();
-  const { error } = await admin.from("coach_finance_entries").insert({
+  const { data, error } = await admin.from("coach_finance_entries").insert({
     coach_id: guard.userId,
     kind: input.kind,
     category: input.category,
@@ -35,11 +35,11 @@ export async function createFinanceEntry(input: {
     amount: Math.round(input.amount * 100) / 100,
     entry_date: input.entryDate,
     note: input.note?.trim() || null,
-  });
+  }).select("id").single();
   if (error) return { error: error.message };
 
   revalidatePath("/dashboard/coach/compta");
-  return { success: true };
+  return { success: true, id: data.id as string };
 }
 
 export async function deleteFinanceEntry(id: string): Promise<{ error?: string; success?: boolean }> {
