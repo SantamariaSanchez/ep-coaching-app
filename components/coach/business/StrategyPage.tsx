@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, ChevronRight, Copy, Handshake, LayoutGrid, Minus, Mountain, Pencil, Plus, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
+import { Check, ChevronRight, Copy, Crosshair, Handshake, LayoutGrid, Minus, Mountain, Pencil, Plus, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
 import Figures from "@/components/ui/Figures";
 import FoodFlame from "@/components/nutrition/FoodFlame";
 import Sheet from "@/components/ui/Sheet";
@@ -179,6 +180,11 @@ export default function StrategyPage({ day, otherDays, week, goals: firstGoals, 
       <section className="ep-sec">
         <div className="ep-sec-head"><h2>{t("Le long terme")}</h2></div>
         <div className="ep-group">
+          <Link href="/dashboard/coach/positionnement" className="ep-group-row">
+            <Crosshair size={20} strokeWidth={1.7} className="ep-group-icon" aria-hidden />
+            <span className="ep-group-text"><strong>{t("Ma niche")}</strong></span>
+            <ChevronRight size={18} className="ep-group-side" aria-hidden />
+          </Link>
           {long.map((r) => (
             <button key={r.kind} type="button" className="ep-group-row" onClick={() => setOpen({ kind: r.kind })}>
               <r.icon size={20} strokeWidth={1.7} className="ep-group-icon" aria-hidden />

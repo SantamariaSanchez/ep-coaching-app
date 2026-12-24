@@ -1958,6 +1958,7 @@ h2.ep-hero-title { margin-bottom: 0; color: inherit; }
 .ep-field > legend { margin-bottom: 10px; }
 .ep-field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ep-autogrow { resize: none; field-sizing: content; min-height: 76px; max-height: 320px; }
+.ep-autogrow[rows="1"] { min-height: 52px; }
 .ep-unit { position: relative; display: block; }
 .ep-unit .ep-input { padding-right: 44px; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
 .ep-unit .ep-input::-webkit-inner-spin-button { display: none; }
@@ -3365,3 +3366,8 @@ input.ep-title-input.ep-title-input { margin-top: 20px; font-size: 25px !importa
 .ep-biz-add { display: flex; align-items: center; gap: 10px; }
 .ep-biz-add .ep-input { flex: 1; min-width: 0; }
 .ep-biz-add .ep-round-btn:disabled { opacity: 0.4; }
+
+/* Ma niche (24/12/2026). */
+.ep-niche { display: flex; align-items: flex-start; gap: 8px; }
+.ep-niche > p { flex: 1; margin: 0; font-size: 21px; font-weight: 500; line-height: 1.36; letter-spacing: -0.02em; color: var(--ep-strong); text-wrap: pretty; }
+.ep-niche-bio { margin: 0; font-size: 16px; line-height: 1.6; white-space: pre-line; color: var(--ep-ink); }

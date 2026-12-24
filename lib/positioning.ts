@@ -79,7 +79,7 @@ export const NICHE_PRESETS: NichePreset[] = [
       desires: "Retrouver un ventre plat, avoir de l'énergie le soir, être un exemple pour ses enfants",
       objections: "Je n'ai pas le temps, j'ai déjà essayé, je ne veux pas peser mes aliments à vie",
       tried: "Jeûne intermittent, application de calories, abonnement salle jamais utilisé",
-      words: "« j'ai pris du bide », « je n'ai pas le temps », « je craque le soir »",
+      words: "« j'ai pris du bide », « je n'ai pas le temps », « le soir je grignote »",
       where: "Instagram et LinkedIn le soir, podcasts dans la voiture",
       pillars: "Repas rapides du quotidien, mythes du régime, avant/après de clients, organisation de la semaine",
     },
@@ -89,7 +89,7 @@ export const NICHE_PRESETS: NichePreset[] = [
     label: "Prise de muscle",
     example: {
       niche: "Prise de muscle pour les hommes de 18 à 30 ans qui stagnent malgré la salle",
-      result: "Prendre 4 à 6 kg de muscle visible sur la bonne balance poids/gras",
+      result: "Prendre 4 à 6 kg de muscle sans prendre trop de gras",
       timeframe: "6 mois",
       mechanism: "Programme en volume progressif, suivi des charges à chaque séance, nutrition en léger surplus",
       avatarName: "Yanis",
@@ -108,7 +108,7 @@ export const NICHE_PRESETS: NichePreset[] = [
     key: "bodybuilding_compet",
     label: "Bodybuilding de compétition",
     example: {
-      niche: "Préparation à la compétition de bodybuilding, première prépa",
+      niche: "Première prépa bodybuilding pour les compétiteurs qui débutent",
       result: "Monter sur scène sec, plein et confiant, avec un posing maîtrisé",
       timeframe: "16 à 24 semaines de prépa",
       mechanism: "Sèche progressive suivie chaque semaine, posing hebdo en vidéo, peak week planifiée",
@@ -128,7 +128,7 @@ export const NICHE_PRESETS: NichePreset[] = [
     key: "enhanced",
     label: "Athlètes enhanced (suivi santé)",
     example: {
-      niche: "Suivi santé et entraînement des athlètes enhanced qui veulent limiter les risques",
+      niche: "Suivi santé et entraînement pour les athlètes enhanced qui veulent limiter les risques",
       result: "Progresser en gardant des bilans sanguins et une tension sous contrôle",
       timeframe: "Suivi continu, bilan tous les 3 mois",
       mechanism: "Prises de sang régulières lues avec un médecin, tension suivie chaque semaine, entraînement et nutrition adaptés",
@@ -170,7 +170,7 @@ export const NICHE_PRESETS: NichePreset[] = [
     label: "Street workout et calisthenics",
     example: {
       niche: "Calisthenics pour ceux qui veulent leur première traction, leur muscle-up ou leur premier front lever",
-      result: "Réussir ton premier muscle-up ou tenir 10 secondes de front lever",
+      result: "Réussir un premier muscle-up ou tenir 10 secondes de front lever",
       timeframe: "12 semaines",
       mechanism: "Progressions par étapes (tuck, advanced tuck, straddle), force au poids du corps et lest, suivi de chaque étape",
       avatarName: "Yanis",
@@ -210,7 +210,7 @@ export const NICHE_PRESETS: NichePreset[] = [
     label: "Hyrox",
     example: {
       niche: "Préparation Hyrox pour les pratiquants de salle qui veulent leur première course",
-      result: "Finir sa première Hyrox en moins de 1 h 30",
+      result: "Finir une première Hyrox en moins de 1 h 30",
       timeframe: "12 semaines",
       mechanism: "Course + stations travaillées ensemble, simulations chronométrées, stratégie de roxzone",
       avatarName: "Mehdi",
@@ -230,7 +230,7 @@ export const NICHE_PRESETS: NichePreset[] = [
     label: "CrossFit",
     example: {
       niche: "CrossFit pour les pratiquants qui veulent passer au niveau RX",
-      result: "Faire les WOD en RX et ses premiers muscle-ups",
+      result: "Faire les WOD en RX et réussir leurs premiers muscle-ups",
       timeframe: "6 mois",
       mechanism: "Force, gymnastique et haltérophilie programmées en parallèle des WOD",
       avatarName: "Lucas",
@@ -249,8 +249,8 @@ export const NICHE_PRESETS: NichePreset[] = [
     key: "reeducation",
     label: "Rééducation et reprise après blessure",
     example: {
-      niche: "Reprise du sport après une blessure au dos, au genou ou à l'épaule",
-      result: "Revenir à son sport sans douleur et sans rechute",
+      niche: "Reprise du sport pour les personnes blessées au dos, au genou ou à l'épaule",
+      result: "Reprendre le sport sans douleur et sans rechute",
       timeframe: "8 à 12 semaines",
       mechanism: "Échelle de douleur suivie à chaque séance, charge remontée progressivement, en lien avec le kiné",
       avatarName: "Nadia",
@@ -269,8 +269,8 @@ export const NICHE_PRESETS: NichePreset[] = [
     key: "femmes",
     label: "Femmes (cycle, grossesse, post-partum)",
     example: {
-      niche: "Remise en forme des mamans après la grossesse",
-      result: "Retrouver un ventre tonique et de l'énergie sans abîmer son périnée",
+      niche: "Remise en forme pour les mamans après la grossesse",
+      result: "Retrouver un ventre tonique et de l'énergie sans abîmer le périnée",
       timeframe: "16 semaines",
       mechanism: "Reprise progressive validée par la sage-femme, séances courtes à la maison, entraînement selon le cycle",
       avatarName: "Émilie",
@@ -289,7 +289,7 @@ export const NICHE_PRESETS: NichePreset[] = [
     key: "seniors",
     label: "Seniors et santé",
     example: {
-      niche: "Rester autonome et fort après 60 ans",
+      niche: "Force et autonomie pour les plus de 60 ans",
       result: "Monter les escaliers sans effort, réduire le risque de chute",
       timeframe: "12 semaines",
       mechanism: "2 séances de force adaptées, équilibre et mobilité chaque jour",
@@ -309,7 +309,7 @@ export const NICHE_PRESETS: NichePreset[] = [
     key: "prepa",
     label: "Préparation physique",
     example: {
-      niche: "Préparation physique des footballeurs amateurs",
+      niche: "Préparation physique pour les footballeurs amateurs",
       result: "Être plus rapide, plus explosif et moins blessé sur la saison",
       timeframe: "Une intersaison (8 semaines)",
       mechanism: "Force, vitesse et prévention des blessures calées sur le calendrier des matchs",
@@ -327,18 +327,22 @@ export const NICHE_PRESETS: NichePreset[] = [
   },
 ];
 
-/** Phrase de positionnement en une ligne. */
+/**
+ * Phrase de positionnement en une ligne, celle qu'on dit à quelqu'un : le
+ * début de chaque réponse seulement, jamais le paragraphe entier.
+ */
 export function oneLiner(p: Positioning): string {
   // « Perte de gras pour les salariés pressés » : on garde la personne.
   const raw = p.niche.trim();
   const idx = raw.toLowerCase().indexOf(" pour ");
-  const base = idx > 0 ? raw.slice(idx + 6).trim() : raw;
-  const who = /^(les|des|la|le|l'|l’|un|une|mes|ces|tous|toutes|ceux|celles)/i.test(base) ? base : `les ${base}`;
-  const result = p.result.trim();
-  if (!who || !result) return "";
-  const time = p.timeframe.trim() ? ` en ${p.timeframe.trim()}` : "";
-  const how = p.mechanism.trim() ? ` grâce à ${lowerFirst(p.mechanism.trim())}` : "";
-  return `J'aide ${lowerFirst(who)} à ${lowerFirst(result)}${time}${how}.`;
+  const base = firstClause(idx > 0 ? raw.slice(idx + 6) : raw, 90, true);
+  const result = firstClause(p.result, 90);
+  if (!base || !result) return "";
+  const known = /^(?:les|des|la|le|un|une|mes|ces|tous|toutes|ceux|celles)\s|^l['’]/i.test(base);
+  const who = known ? base : `les ${base}`;
+  const time = /^\d/.test(p.timeframe.trim()) ? ` en ${firstClause(p.timeframe, 30)}` : "";
+  const how = p.mechanism.trim() ? ` Ma méthode : ${lowerFirst(firstClause(p.mechanism, 80))}.` : "";
+  return `J'aide ${lowerFirst(who)} à ${lowerFirst(result)}${time}.${how}`;
 }
 
 /** Limite d'une bio Instagram (caractères). */
