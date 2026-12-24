@@ -8414,4 +8414,5 @@ export const EN: Record<string, string> = {
   "Mettre une formation en ligne": "Put a course online",
   "Ajouter quelqu'un à ton équipe": "Add someone to your team",
   "Suivre tes scripts": "Follow your scripts",
+  "Il t'attend dans « À poster ».": "It's waiting for you in “To post”.",
 };

@@ -2248,6 +2248,14 @@ html .ep-round-btn.ep-round-btn[data-on] { background: var(--ep-strong); }
 .ep-post-next > button span::first-line { font-weight: 540; color: var(--ep-strong); }
 .ep-post-next footer { display: flex; gap: 8px; padding: 14px; }
 .ep-post-next footer .ep-btn-primary { flex: 1; }
+.ep-post-next footer [data-ready] { background: var(--ep-strong); color: var(--ep-page); }
+.ep-post-list .ep-script-open { padding-right: 4px; }
+.ep-post-list .ep-copy-round { margin-right: -2px; }
+.ep-post-list .ep-copy-round[data-copied] { background: none; color: var(--ep-accent-hi2, var(--ep-accent)); }
+.ep-post-done { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border: 1.5px solid rgba(var(--ep-ink-rgb), 0.16); border-radius: 999px; background: none; color: var(--ep-muted); cursor: pointer; transition: scale 0.22s var(--ep-ease-out), background-color 0.18s, color 0.18s; }
+.ep-post-done:active { scale: 0.9; }
+.ep-post-done[data-ready] { border-color: transparent; background: var(--ep-strong); color: var(--ep-page); }
+@media (hover: hover) { .ep-post-done:hover { color: var(--ep-strong); border-color: rgba(var(--ep-ink-rgb), 0.4); } .ep-post-done[data-ready]:hover { color: var(--ep-page); } }
 .ep-post-text { font-size: 16px; line-height: 1.55; }
 .ep-post-text p { margin: 0 0 16px; white-space: pre-wrap; }
 .ep-copy { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; cursor: pointer; }

@@ -21,7 +21,8 @@ import { ScriptBody } from "@/components/coach/ScriptFormatView";
 const NONE: Record<string, number> = {};
 
 // Posts écrits : ils ne se tournent pas. Le prochain est en grand, on copie,
-// on poste, on touche « Posté », le suivant monte (24/12). Il part à la
+// on poste, on touche « Posté », le suivant monte (24/12). Chaque ligne a les 2
+// mêmes gestes, sans ouvrir le post : la coche s'allume une fois le texte copié. Il part à la
 // corbeille, récupérable cinq jours. Un onglet par réseau, l'objectif du jour
 // en une barre (lib/content-targets.ts), tout le détail dans la fiche.
 export default function WrittenPosts({ initialPosts, publishedToday = NONE, targets = NONE, platforms }: {
@@ -52,6 +53,7 @@ export default function WrittenPosts({ initialPosts, publishedToday = NONE, targ
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   const [open, setOpen] = useState<{ id: string; edit?: boolean } | null>(null);
   const [writing, setWriting] = useState(false);
+  const [copied, setCopied] = useState<Set<string>>(() => new Set());
   const [, start] = useTransition();
 
   // Onglets : les types des plateformes du coach, plus tout type qui a un
@@ -126,7 +128,8 @@ export default function WrittenPosts({ initialPosts, publishedToday = NONE, targ
 
   const edited = (id: string, content: string) => setPosts((prev) => prev.map((x) => (x.id === id ? { ...x, content } : x)));
 
-  const copyAll = (p: CoachScript) => void navigator.clipboard?.writeText(mainText(p)).then(() => toast(t("Copié"))).catch(() => toast(t("Impossible de copier."), { error: true }));
+  const markCopied = (id: string) => setCopied((prev) => new Set(prev).add(id));
+  const copyAll = (p: CoachScript) => void navigator.clipboard?.writeText(mainText(p)).then(() => { markCopied(p.id); toast(t("Copié")); }).catch(() => toast(t("Impossible de copier."), { error: true }));
   const [hold, holdMenu] = useHoldMenu<CoachScript>((p) => ({
     title: p.title,
     actions: [
@@ -170,8 +173,8 @@ export default function WrittenPosts({ initialPosts, publishedToday = NONE, targ
             <span>{preview(next)}</span>
           </button>
           <footer>
-            <CopyButton key={next.id} text={mainText(next)} variant="main" label={active.hasCaption ? "Copier la légende" : "Copier"} />
-            <button type="button" className="ep-btn-secondary" onClick={() => publish(next)}>{t("Posté")}</button>
+            <CopyButton key={next.id} text={mainText(next)} variant="main" label={active.hasCaption ? "Copier la légende" : "Copier"} onCopied={() => markCopied(next.id)} />
+            <button type="button" className="ep-btn-secondary" data-ready={copied.has(next.id) || undefined} onClick={() => publish(next)}><Check size={18} aria-hidden />{t("Posté")}</button>
           </footer>
         </article>
       ) : (
@@ -179,14 +182,15 @@ export default function WrittenPosts({ initialPosts, publishedToday = NONE, targ
       )}
 
       {rest.length > 0 && (
-        <ul className="ep-script-list">
+        <ul className="ep-script-list ep-post-list">
           {rest.map((p) => (
             <li key={p.id} data-hue="sommeil">
               <button type="button" className="ep-script-open" {...hold(p)} onClick={() => setOpen({ id: p.id })}>
                 <strong>{firstLine(p)}</strong>
                 <span>{secondLine(p)}</span>
               </button>
-              <CopyButton text={mainText(p)} variant="round" />
+              <CopyButton text={mainText(p)} variant="round" onCopied={() => markCopied(p.id)} />
+              <button type="button" className="ep-post-done" data-ready={copied.has(p.id) || undefined} aria-label={t("Posté")} title={t("Posté")} onClick={() => publish(p)}><Check size={20} strokeWidth={2.4} aria-hidden /></button>
             </li>
           ))}
         </ul>

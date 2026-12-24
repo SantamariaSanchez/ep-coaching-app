@@ -413,7 +413,9 @@ export default function MyScripts({
       if (result.error) {
         setScripts(backup);
         setError(result.error);
+        return;
       }
+      if (current === "a_tourner" && next === "tourne") toast(tr("Il t'attend dans « À poster »."), { onAction: () => reopen(id, "a_tourner") });
     });
   }
 
@@ -520,6 +522,7 @@ export default function MyScripts({
                     <strong>{script.title}</strong>
                   </button>
                   {copyText(script) && <CopyButton key={script.status} text={copyText(script)} variant="round" label={script.status === "tourne" ? "Copier la description" : "Copier le script"} onCopied={() => offerDone(script)} />}
+                  <button type="button" className="ep-post-done" aria-label={tr(stage === "tourne" ? "Posté" : "Tourné")} title={tr(stage === "tourne" ? "Posté" : "Tourné")} onClick={() => cycleStatus(script.id, script.status)}><Check size={20} strokeWidth={2.4} aria-hidden /></button>
                 </motion.li>
               );
             })}
