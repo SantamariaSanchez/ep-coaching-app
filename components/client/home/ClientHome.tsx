@@ -165,12 +165,12 @@ function upsellPitch(
 
 // ── Pièces communes ────────────────────────────────────────────────────────────
 
-function dateLabel(date: string, locale: Locale): string {
+export function dateLabel(date: string, locale: Locale): string {
   const s = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${date}T12:00:00`));
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-async function StreakMeta({ streakDays }: { streakDays: number }) {
+export async function StreakMeta({ streakDays }: { streakDays: number }) {
   const t = await getT();
   if (streakDays <= 1) return null;
   return (
@@ -356,7 +356,7 @@ async function ProgressRow({ start, current, goal }: { start: number | null; cur
   );
 }
 
-function HomeQuick({ quick, action }: { quick: HomeQuickData; action: QuickAction }) {
+export function HomeQuick({ quick, action, bilanHref, trackerHref }: { quick: HomeQuickData; action: QuickAction; bilanHref?: string; trackerHref?: string }) {
   return (
     <HomeQuickBilan
       today={quick.today}
@@ -373,6 +373,8 @@ function HomeQuick({ quick, action }: { quick: HomeQuickData; action: QuickActio
       tone={quick.tone}
       doneAtLoad={quick.doneAtLoad}
       summary={quick.summary}
+      bilanHref={bilanHref}
+      trackerHref={trackerHref}
     />
   );
 }

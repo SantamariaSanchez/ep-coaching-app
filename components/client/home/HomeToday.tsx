@@ -4,19 +4,18 @@ import { AGENDA_ICON_MAP } from "@/lib/agenda-presets";
 import { formatSteps } from "@/lib/agenda-engine";
 import { minutesLabel, pickNow, type HomeBlock, type HomeDayData, type HomeTodo } from "@/lib/client-home";
 import { HomeStartSession } from "@/components/client/home/HomeClient";
+import { homePaths } from "@/lib/home-paths";
 import MoveSession from "@/components/ui/MoveSession";
 import { isoWeekday, shortHour, WEEKDAY_SHORT } from "@/lib/program-week";
 import {
   CalendarPlus, Check, ChevronDown, ChevronRight, Circle, CheckCircle2, ClipboardCheck, ClipboardList, Clock, Droplet,
-  Dumbbell, Footprints, ListChecks, MessageCircle, Moon, Sparkles, Trophy, UtensilsCrossed, type LucideIcon,
+  Dumbbell, Footprints, ListChecks, MessageCircle, Moon, PencilLine, Sparkles, Trophy, UtensilsCrossed, type LucideIcon,
 } from "lucide-react";
 
 // Accueil « Aujourd'hui » (refonte 2026-12-23) : une seule grande carte de
 // couleur, la séance, avec le seul bouton plein de l'écran. Chaque info
 // n'apparaît qu'une fois : l'agenda liste, il ne répète pas les boutons.
 // Données calculées par lib/client-home.ts ; ici, uniquement l'affichage.
-
-const C = "/dashboard/client";
 
 const KIND_ICON: Record<string, LucideIcon> = {
   seance: Dumbbell,
@@ -74,15 +73,16 @@ export async function WeekRow({ day }: { day: HomeDayData }) {
 
 // ── La séance du jour ────────────────────────────────────────────────────
 
-export async function TrainingHero({ day, coached }: { day: HomeDayData; coached: boolean }) {
+export async function TrainingHero({ day, coached, self = false }: { day: HomeDayData; coached: boolean; self?: boolean }) {
   const t = await getT();
+  const P = homePaths(self);
   const tr = day.training;
   const s = tr.today;
 
   if (s && s.state !== "done") {
     return (
       <section className="ep-hero animate-fade-up stagger-1">
-        <Link href={`${C}/program`} className="ep-hero-text">
+        <Link href={P.program} className="ep-hero-text">
           <span className="ep-hero-kicker">
             {s.state === "resume" ? t("Séance en cours") : s.time ? `${t("Ta séance à")} ${shortHour(s.time)}` : t("Ta séance")}
           </span>
@@ -93,7 +93,7 @@ export async function TrainingHero({ day, coached }: { day: HomeDayData; coached
           </span>
         </Link>
         <div className="ep-hero-actions">
-          <HomeStartSession session={s} />
+          <HomeStartSession session={s} base={P.logbook} />
           <MoveSession dayId={s.dayId} days={tr.schedule} todayDow={isoWeekday(day.date)} variant="icon" />
         </div>
       </section>
@@ -102,14 +102,14 @@ export async function TrainingHero({ day, coached }: { day: HomeDayData; coached
 
   const next = tr.next ? `${tr.next.label}, ${t(tr.next.when)}${tr.next.time ? ` ${shortHour(tr.next.time)}` : ""}` : null;
   const calm = s
-    ? { icon: Check, title: `${s.dayLabel}, ${t("c'est fait")}`, sub: next, href: `${C}/logbook`, cta: null }
+    ? { icon: Check, title: `${s.dayLabel}, ${t("c'est fait")}`, sub: next, href: P.logbook, cta: null }
     : tr.next
-      ? { icon: Moon, title: t("Jour de repos"), sub: next ? `${t("Prochaine")} : ${next}` : null, href: `${C}/program`, cta: null }
+      ? { icon: Moon, title: t("Jour de repos"), sub: next ? `${t("Prochaine")} : ${next}` : null, href: P.program, cta: null }
       : tr.hasProgram
-        ? { icon: Trophy, title: t("Semaine bouclée"), sub: t("Toutes tes séances sont faites."), href: `${C}/program`, cta: null }
+        ? { icon: Trophy, title: t("Semaine bouclée"), sub: t("Toutes tes séances sont faites."), href: P.program, cta: null }
         : coached
-          ? { icon: Dumbbell, title: t("Programme en préparation"), sub: t("Ton coach s'en occupe."), href: `${C}/logbook`, cta: t("Séance libre") }
-          : { icon: Dumbbell, title: t("Choisis ton programme"), sub: t("Prêt à l'emploi, tu commences aujourd'hui."), href: `${C}/program`, cta: t("Choisir") };
+          ? { icon: Dumbbell, title: t("Programme en préparation"), sub: t("Ton coach s'en occupe."), href: P.logbook, cta: t("Séance libre") }
+          : { icon: Dumbbell, title: self ? t("Crée ton programme") : t("Choisis ton programme"), sub: self ? t("Quatre réponses et tes séances sont prêtes.") : t("Prêt à l'emploi, tu commences aujourd'hui."), href: P.program, cta: self ? t("Créer") : t("Choisir") };
   const Icon = calm.icon;
   return (
     <Link href={calm.href} className="ep-tile ep-tile-row animate-fade-up stagger-1">
@@ -130,10 +130,11 @@ function Meter({ value, max, strong = false }: { value: number; max: number; str
   return <span className="ep-meter" data-strong={strong || undefined}><i style={{ width: `${pct}%` }} /></span>;
 }
 
-export async function NutritionTile({ day, coached = false, habits = false }: { day: HomeDayData; coached?: boolean; habits?: boolean }) {
+export async function NutritionTile({ day, coached = false, habits = false, self = false }: { day: HomeDayData; coached?: boolean; habits?: boolean; self?: boolean }) {
   const t = await getT();
+  const P = homePaths(self);
   const n = day.nutrition;
-  const href = n.next ? `${C}/nutrition?repas=${n.next.slot}` : `${C}/nutrition`;
+  const href = n.next ? `${P.nutrition}?repas=${n.next.slot}` : P.nutrition;
   const nextLine = n.next
     ? { label: t(n.next.label), when: n.next.when === "late" ? t("À cocher") : n.next.when === "now" ? t("Maintenant") : n.next.time }
     : null;
@@ -151,8 +152,15 @@ export async function NutritionTile({ day, coached = false, habits = false }: { 
     );
   }
   // Relation à l'alimentation signalée, ou suivi sans chiffres : le repas seul.
+  const noteBar = (
+    <Link href={`${P.nutrition}?noter=1`} className="ep-searchbar animate-fade-up stagger-2">
+      <PencilLine size={20} strokeWidth={1.8} aria-hidden />
+      <span>{t("Qu'est-ce que t'as mangé ?")}</span>
+    </Link>
+  );
   if (habits || !n.target) {
     return (
+      <>
       <Link href={href} className="ep-tile ep-tile-row animate-fade-up stagger-2">
         <span className="ep-tile-icon"><UtensilsCrossed size={20} strokeWidth={2} aria-hidden /></span>
         <span className="ep-tile-text">
@@ -161,9 +169,12 @@ export async function NutritionTile({ day, coached = false, habits = false }: { 
         </span>
         <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
       </Link>
+      {self && noteBar}
+      </>
     );
   }
   return (
+    <>
     <Link href={href} className="ep-tile animate-fade-up stagger-2">
           <span className="ep-kcal">
             <strong>{fmt(n.eaten.kcal)}</strong>
@@ -185,6 +196,8 @@ export async function NutritionTile({ day, coached = false, habits = false }: { 
         <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
       </span>
     </Link>
+    {noteBar}
+    </>
   );
 }
 
@@ -212,7 +225,7 @@ async function TaskList({ block }: { block: HomeBlock }) {
   );
 }
 
-export async function DayList({ day, agendaHref = `${C}/agenda` }: { day: HomeDayData; agendaHref?: string }) {
+export async function DayList({ day, agendaHref = homePaths().agenda }: { day: HomeDayData; agendaHref?: string }) {
   const t = await getT();
   const now = pickNow(day.blocks, day.now, 3);
   const count = day.blocks.filter((b) => !b.marker).length;

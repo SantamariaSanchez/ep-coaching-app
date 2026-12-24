@@ -479,7 +479,7 @@ export function computeNav(pathname: string, isFreeTier: boolean, showCycle: boo
 // Pages qui posent elles-mêmes note rapide et recherche dans la ligne de
 // leur titre (accueil client, components/client/home/HomeClient.tsx) : la
 // nav n'ajoute pas sa petite ligne d'icônes au-dessus (~46 px de perdus).
-const PAGES_WITH_OWN_TOOLS = new Set(["/dashboard/client"]);
+const PAGES_WITH_OWN_TOOLS = new Set(["/dashboard/client", "/dashboard/coach"]);
 
 // ── Component ───────────────────────────────────────────────────────────────
 

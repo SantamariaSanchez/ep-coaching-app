@@ -4,7 +4,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check, ChevronDown, UtensilsCrossed } from "lucide-react";
-import DietToday, { type DayMeal, type DayMealItem, type WeekDay } from "@/components/nutrition/DietToday";
+import DietToday, { slotAt, type DayMeal, type DayMealItem, type WeekDay } from "@/components/nutrition/DietToday";
 import CookMode, { readCookSession, type CookItem, type CookSession } from "@/components/nutrition/CookMode";
 import { dayAdherence, dayKindOf, slotTime, type MealStatus, type TrainingDay } from "@/lib/diet-day";
 import { getMealChecks, setMealCheck, type MealChecks } from "@/app/dashboard/client/nutrition/meal-check-actions";
@@ -200,7 +200,16 @@ export default function NutritionTracker({
   // avec le rendu serveur.
   const [choices, setChoices] = useState<Record<string, VariantChoice>>(() => ({ [startDate]: readLS(`ep-variants:${planKey}:${startDate}`, {}) }));
   const [overrides, setOverrides] = useState<Record<string, Record<string, Override>>>(() => ({ [startDate]: readLS(`ep-flex:${planKey}:${startDate}`, {}) }));
-  const [sheet, setSheet] = useState<SheetState>(null);
+  // ?noter=1 : « Qu'est-ce que t'as mangé ? » touché sur l'accueil.
+  const [sheet, setSheet] = useState<SheetState>(() =>
+    typeof window !== "undefined" && !readOnly && searchParams.get("noter") === "1" ? { kind: "add", slot: slotAt(nowHHMM()), free: true } : null
+  );
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("noter")) return;
+    url.searchParams.delete("noter");
+    window.history.replaceState(window.history.state, "", url);
+  }, []);
   // Enregistrement optimiste : plus aucun bouton n'est bloqué pendant une sauvegarde.
   const busy = false;
   const [error, setError] = useState<string | null>(null);

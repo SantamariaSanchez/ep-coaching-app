@@ -2,6 +2,7 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
+import { ChevronLeft, ChevronRight, SlidersHorizontal } from "lucide-react";
 import ClientNutritionView from "@/components/ui/ClientNutritionView";
 import CoachClientNutritionTabs from "@/components/ui/CoachClientNutritionTabs";
 import type { ComponentProps } from "react";
@@ -19,27 +20,13 @@ export default function CoachMoiNutritionTabs({
   const t = useT();
   const [tab, setTab] = useState<"suivi" | "gerer">("suivi");
 
+  const go = (next: "suivi" | "gerer") => {
+    setTab(next);
+    window.scrollTo({ top: 0 });
+  };
+
   return (
     <div>
-      <div className="flex gap-1 mb-6 border-b border-(--ep-line)/20 overflow-x-auto">
-        {([
-          { key: "suivi" as const, label: t("Suivi du jour") },
-          { key: "gerer" as const, label: t("Mes objectifs & plan") },
-        ]).map(({ key, label }) => (
-          <button
-            key={key}
-            onClick={() => setTab(key)}
-            className={`px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
-              tab === key
-                ? "text-(--ep-accent) border-b-2 border-(--ep-accent)"
-                : "text-(--ep-muted) hover:text-(--ep-ink)/70"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
       {/*
         Retour direct 2026-09-11 ("ça reste coché seulement si je reste sur
         la page") : rendu conditionnel avant ce correctif — passer sur
@@ -56,8 +43,20 @@ export default function CoachMoiNutritionTabs({
       */}
       <div hidden={tab !== "suivi"}>
         <ClientNutritionView {...clientView} />
+        <div className="px-4 ep-page-medium">
+          <div className="ep-group">
+            <button type="button" onClick={() => go("gerer")} className="ep-group-row" style={{ width: "100%", textAlign: "left" }}>
+              <SlidersHorizontal size={20} strokeWidth={1.9} className="ep-group-icon" aria-hidden />
+              <span className="ep-group-text"><strong>{t("Régler mes objectifs et mon plan")}</strong></span>
+              <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
+            </button>
+          </div>
+        </div>
       </div>
-      <div hidden={tab !== "gerer"}>
+      <div hidden={tab !== "gerer"} className="px-4 pt-5 ep-page-medium">
+        <button type="button" onClick={() => go("suivi")} className="ep-chip" style={{ marginBottom: 20 }}>
+          <ChevronLeft size={16} aria-hidden /> {t("Mes repas du jour")}
+        </button>
         <CoachClientNutritionTabs {...manageProps} />
       </div>
     </div>

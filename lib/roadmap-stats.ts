@@ -1,5 +1,6 @@
 "use client";
 
+import { eatenRows } from "@/lib/food-adherence";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClientSupabase } from "@/lib/supabase-client";
 import { getWeekPerformanceColor, type PerformanceKey } from "@/lib/roadmap-colors";
@@ -235,7 +236,7 @@ export async function getWeekStats(
 
   const supabase = createClientSupabase();
 
-  const [dailyLogs, foodLogs, sessions, checkins, planned] = await Promise.all([
+  const [dailyLogs, rawFoodLogs, mealChecks, sessions, checkins, planned] = await Promise.all([
     selectAll<WeekStatsRows["dailyLogs"][number]>((from, to) =>
       supabase
         .from("daily_logs")
@@ -246,15 +247,26 @@ export async function getWeekStats(
         .order("log_date")
         .range(from, to)
     ),
-    selectAll<WeekStatsRows["foodLogs"][number]>((from, to) =>
+    selectAll<WeekStatsRows["foodLogs"][number] & { meal_slot: string | null; diet_plan_meal_id: string | null }>((from, to) =>
       supabase
         .from("food_logs")
-        .select("logged_at, calories")
+        .select("logged_at, calories, meal_slot, diet_plan_meal_id")
         .eq("client_id", clientId)
         .gte("logged_at", rangeStart)
         .lte("logged_at", rangeEnd)
         .order("logged_at")
         .order("id")
+        .range(from, to)
+    ),
+    selectAll<{ log_date: string; meal_slot: string; status: string }>((from, to) =>
+      supabase
+        .from("meal_checks")
+        .select("log_date, meal_slot, status")
+        .eq("client_id", clientId)
+        .gte("log_date", rangeStart)
+        .lte("log_date", rangeEnd)
+        .order("log_date")
+        .order("meal_slot")
         .range(from, to)
     ),
     selectAll<{ session_date: string }>((from, to) =>
@@ -289,7 +301,8 @@ export async function getWeekStats(
     weeks,
     {
       dailyLogs,
-      foodLogs,
+      // Un repas pré-rempli par le plan et jamais coché ne compte pas.
+      foodLogs: eatenRows(rawFoodLogs, mealChecks),
       sessionDates: sessions.map((s) => s.session_date),
       checkinWeekStarts: checkins.map((c) => c.week_start),
     },

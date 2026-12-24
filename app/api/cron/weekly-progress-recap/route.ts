@@ -1,3 +1,4 @@
+import { readFollowedFood } from "@/lib/followed-food-server";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { notifyUser } from "@/lib/notify";
@@ -62,7 +63,7 @@ export async function GET(req: Request) {
   const [sessionsRes, workoutsRes, foodRes, dailyRes, profilesRes] = await Promise.all([
     admin.from("sessions").select("id, client_id, session_date").eq("is_completed", true).gte("session_date", weekAgoDateStr).lte("session_date", today),
     admin.from("workout_logs").select("client_id, session_id, logged_at").gte("logged_at", weekAgoDateStr).lte("logged_at", today),
-    admin.from("food_logs").select("client_id, logged_at").gte("logged_at", weekAgoDateStr).lte("logged_at", today),
+    readFollowedFood(null, weekAgoDateStr, today),
     admin.from("daily_logs").select("client_id, log_date, weight_morning").gte("log_date", twoWeeksAgoDateStr),
     admin.from("profiles").select("id, role, subscription_status"),
   ]);

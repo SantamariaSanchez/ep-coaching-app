@@ -1,3 +1,4 @@
+import { followedFoodDays } from "@/lib/food-adherence";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { AUDIT_CLICK_PATH } from "@/lib/source-links";
 import { computeBusinessLoop, type LoopMetrics, type LoopReport } from "@/lib/business-loop";
@@ -45,8 +46,12 @@ export async function loadBusinessLoopMetrics(coachId: string): Promise<LoopMetr
 
   const selfFoodDays = async (): Promise<number> => {
     try {
-      const { data } = await admin.from("food_logs").select("logged_at").eq("client_id", coachId).gte("created_at", since7).limit(2000);
-      return new Set(((data ?? []) as { logged_at: string | null }[]).map((r) => String(r.logged_at ?? "").slice(0, 10)).filter(Boolean)).size;
+      // Un repas pré-rempli par le plan ne compte pas (lib/food-adherence.ts).
+      const [logs, checks] = await Promise.all([
+        admin.from("food_logs").select("logged_at, diet_plan_meal_id").eq("client_id", coachId).gte("created_at", since7).limit(2000),
+        admin.from("meal_checks").select("log_date").eq("client_id", coachId).gte("log_date", since7.slice(0, 10)).limit(200),
+      ]);
+      return followedFoodDays(logs.data ?? [], checks.data ?? []).size;
     } catch {
       return 0;
     }

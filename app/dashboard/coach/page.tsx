@@ -1,30 +1,34 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { PhoneCall } from "lucide-react";
+import { ChevronRight, Clapperboard, ClipboardList, Megaphone, MessageCircle, PhoneCall, Users, type LucideIcon } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { isBlockOnDate } from "@/lib/agenda-day";
-import { getUser, getProfile, getClients, isSubscribed } from "@/utils/auth";
-import { getPointsMap } from "@/lib/gamification";
-import { isEligibleForLegendReward } from "@/lib/gamification-types";
-import { getCoachingPhaseOverview } from "@/lib/coaching-phase";
-import { getClientsLastActivity, getClientsWeeklyConsistency } from "@/lib/client-activity";
-import { getClientsIntakeCompletion } from "@/utils/client-intake";
-import { relaunchMember } from "@/app/dashboard/coach/communaute/membres/actions";
-import { getNutritionProfile, getTodayLogs } from "@/utils/nutrition";
-import { getScheduleBlocks } from "@/utils/agenda";
-import { getAllLiveEventsForCoach } from "@/utils/live-events";
+import { getUser, getProfile, getClients, getAllMessageableMembers } from "@/utils/auth";
+import { getPendingReplies } from "@/utils/checkins";
+import { getClientHomeDay } from "@/utils/client-home";
+import { getClientActivityStreak } from "@/lib/client-activity";
+import { getAppSetup } from "@/lib/app-setup-server";
+import { isOn } from "@/lib/app-setup";
+import { getHomeQuickData } from "@/lib/tracking-home-server";
 import { createServerSupabase } from "@/lib/supabase-server";
-import { todayInParis, nowInParis, parisDateOf } from "@/lib/dates";
+import { todayInParis, parisDateOf } from "@/lib/dates";
 import { auditWhen } from "@/lib/prequal-inbox";
-import { isSlotStarted } from "@/lib/nutrition-engine";
-import ClientsSection from "@/components/ui/ClientsSection";
-import DashboardStats from "@/components/coach/DashboardStats";
+import { homePaths, selfHomeDay } from "@/lib/home-paths";
+import { getLocale, getT } from "@/lib/i18n-server";
 import UrgentAlertsSection from "@/components/coach/UrgentAlertsSection";
-import MyDayCard from "@/components/coach/MyDayCard";
 import BusinessLoopCard from "@/components/coach/BusinessLoopCard";
 import { loadBusinessLoop } from "@/utils/business-loop";
 import { messagePreview } from "@/components/messaging/message-format";
-import { getAllMessageableMembers } from "@/utils/auth";
+import { dateLabel, HomeQuick, StreakMeta } from "@/components/client/home/ClientHome";
+import { HomeAutoRefresh, HomeHeaderTools } from "@/components/client/home/HomeClient";
+import { DayList, HomeHeader, NutritionTile, TrainingHero, WeekRow } from "@/components/client/home/HomeToday";
+import { upsertCoachDailyLog } from "@/app/dashboard/coach/moi/bilan/actions";
+
+// Accueil du coach (refonte 24/12/2026). Emmanuel s'entraîne et mange avec son
+// appli : sa séance, ses repas et sa journée viennent en premier, avec les
+// mêmes cartes que ses clientes. Ensuite ce qui attend une réponse, puis le
+// business. Les chiffres et la liste complète vivent dans l'onglet Clients.
+
+type Row = { key: string; href: string; icon: LucideIcon; label: string; sub?: string | null; side?: string };
 
 export default async function CoachDashboard() {
   const user = await getUser();
@@ -51,59 +55,32 @@ export default async function CoachDashboard() {
     redirect("/onboarding/coach");
   }
 
-  // Retour direct 2026-09-09 : "onglet par onglet, masterclass" — la grille
-  // de clients ici réutilisait déjà ClientsSection mais sans lui passer les
-  // données d'enrichissement (alertes, phase de coaching, silence, fiche
-  // incomplète, constance hebdo, relance) que /dashboard/coach/clients lui
-  // passe pourtant — les cartes du tableau de bord affichaient donc les
-  // clients "à nu", sans aucun des signaux de triage visibles sur la vraie
-  // page Clients. Même chargement, dupliqué ici pour que les deux vues
-  // restent cohérentes.
-  const clientIds = clients.map((c) => c.id);
-  // Sans aucun client (2026-10-08) : on n'affiche ni alertes « tout va
-  // bien », ni tuiles à zéro, ni grille vide. Seulement ce qui sert.
-  const hasClients = clients.length > 0;
   const todayStr = todayInParis();
-  const { isoDow, hhmm } = nowInParis();
+  const owner = !!profile?.is_platform_owner;
   const supabase = await createServerSupabase();
-  // Un seul aller-retour pour les clients ET « ma journée » (perf 2026-11-14 :
-  // les deux lots étaient indépendants mais attendus l'un après l'autre).
-  const [
-    [pointsMap, phaseOverview, activity, intakeComplete, weeklyConsistency],
-    [nutritionProfile, todayFoodLogs, scheduleBlocks, liveEvents, unreadMsgs, messageable],
-    prequalOpen,
-    auditsToday,
-  ] = await Promise.all([
-    Promise.all([
-      getPointsMap(clientIds),
-      getCoachingPhaseOverview(clientIds),
-      getClientsLastActivity(clientIds),
-      getClientsIntakeCompletion(clientIds),
-      getClientsWeeklyConsistency(clientIds),
-    ]),
-    Promise.all([
-      getNutritionProfile(user.id),
-      getTodayLogs(user.id, todayStr),
-      getScheduleBlocks(user.id),
-      getAllLiveEventsForCoach(user.id),
-      supabase
-        .from("messages")
-        .select("id, conversation_id, content, type, created_at")
-        .eq("receiver_id", user.id)
-        .eq("is_read", false)
-        .order("created_at", { ascending: false }),
-      // Membres gratuits compris : sinon leur message non lu s'affichait
-      // "Membre" au lieu de leur nom.
-      getAllMessageableMembers(user.id).catch(() => []),
-    ]),
-    // Candidatures (formulaire) pas encore rappelées : sans setter en poste,
-    // c'est au fondateur de les traiter (lib/prequal-inbox.ts).
-    profile?.is_platform_owner
+  const appSetupP = getAppSetup(user.id);
+  const [t, locale, appSetup, rawDay, quick, streak, unread, pendingReplies, prequalOpen, audits, businessLoop] = await Promise.all([
+    getT(),
+    getLocale(),
+    appSetupP,
+    getClientHomeDay(user.id, { coached: false, checkinDone: true }),
+    appSetupP.then((a) => getHomeQuickData(user.id, a)),
+    getClientActivityStreak(user.id).catch(() => 0),
+    supabase
+      .from("messages")
+      .select("id, conversation_id, content, type, created_at")
+      .eq("receiver_id", user.id)
+      .eq("is_read", false)
+      .order("created_at", { ascending: false })
+      .then((r) => (r.data ?? []) as { id: string; conversation_id: string; content: string | null; type: string }[], () => []),
+    clients.length > 0 ? getPendingReplies() : Promise.resolve([]),
+    // Candidatures pas encore rappelées : sans setter, c'est au fondateur de
+    // les traiter (lib/prequal-inbox.ts).
+    owner
       ? createAdminClient().from("prequalification_responses").select("id", { count: "exact", head: true }).eq("status", "nouveau").then((r) => r.count ?? 0, () => 0)
       : Promise.resolve(0),
-    // Audits stratégiques réservés aujourd'hui (fuseau Paris, marge d'un jour
-    // UTC filtrée ensuite) : sans closer, personne d'autre ne les voit.
-    profile?.is_platform_owner
+    // Audits réservés aujourd'hui (fuseau Paris, marge d'un jour UTC filtrée ensuite).
+    owner
       ? createAdminClient()
           .from("prospect_bookings")
           .select("starts_at, name")
@@ -111,167 +88,101 @@ export default async function CoachDashboard() {
           .gte("starts_at", `${todayStr}T00:00:00+02:00`)
           .lte("starts_at", `${todayStr}T23:59:59+01:00`)
           .order("starts_at")
-          .then((r) => (r.data ?? []) as { starts_at: string; name: string | null }[], () => [])
+          .then((r) => ((r.data ?? []) as { starts_at: string; name: string | null }[]).filter((a) => parisDateOf(a.starts_at) === todayStr), () => [])
       : Promise.resolve([] as { starts_at: string; name: string | null }[]),
+    owner ? loadBusinessLoop(user.id).catch(() => null) : Promise.resolve(null),
   ]);
-  const auditsTodayParis = auditsToday.filter((a) => parisDateOf(a.starts_at) === todayStr);
-  const ouraEligibleIds = clients
-    .filter((c) => isEligibleForLegendReward(pointsMap[c.id] ?? 0, isSubscribed(c)))
-    .map((c) => c.id);
 
-  const today = new Date();
-  const formattedDate = (() => {
-    const s = new Intl.DateTimeFormat("fr-FR", {
-      weekday: "long", day: "numeric", month: "long",
-    }).format(today);
-    return s.charAt(0).toUpperCase() + s.slice(1);
-  })();
+  const day = selfHomeDay(rawDay);
+  const paths = homePaths(true);
+  const showTraining = isOn(appSetup, "entrainement");
+  const showNutrition = isOn(appSetup, "nutrition");
 
-  // Section "Ma journée" (retour direct 2026-09-09, "au moins 20 idées") :
-  // rien de personnel n'apparaissait jusqu'ici sur le tableau de bord, alors
-  // que le coach s'entraîne et se suit lui-même au quotidien (voir Moi >
-  // Nutrition, Sommeil, Agenda). Même sources de données déjà utilisées par
-  // ces pages, agrégées ici pour un coup d'oeil sans naviguer.
+  // Une ligne par conversation, la plus récente d'abord. Membres gratuits
+  // compris, sinon leur nom manque.
+  const names = new Map<string, string>();
+  if (unread.length > 0) {
+    const members = await getAllMessageableMembers(user.id).catch(() => []);
+    for (const c of [...members, ...clients]) if (c.full_name) names.set(c.id, c.full_name);
+  }
+  const talks = [...new Map([...unread].reverse().map((m) => [m.conversation_id, m])).values()].reverse();
 
-  // Repas déjà commencés seulement (journée pré-remplie avec le plan).
-  const started = todayFoodLogs.filter((l) => isSlotStarted(l.meal_slot ?? "breakfast", hhmm));
-  const sum = (k: "calories" | "proteins" | "carbs" | "fats") => started.reduce((s, l) => s + (l[k] ?? 0), 0);
-  const nutrition = todayFoodLogs.length > 0 || nutritionProfile?.calories_target
-    ? {
-        kcal: sum("calories"), kcalTarget: nutritionProfile?.calories_target ?? null,
-        proteins: sum("proteins"), proteinsTarget: nutritionProfile?.proteins_target ?? null,
-        carbs: sum("carbs"), carbsTarget: nutritionProfile?.carbs_target ?? null,
-        fats: sum("fats"), fatsTarget: nutritionProfile?.fats_target ?? null,
-      }
-    : null;
-
-  // Idée "onglet Aujourd'hui, suite" (2026-09-09) : l'agenda vient d'être
-  // reconstruit avec du montage/tournage partout entre les moments qui
-  // comptent — "prochain créneau" tel quel tombait donc presque toujours sur
-  // "Travail : montage", jamais très utile à afficher. On saute les blocs de
-  // travail (icon "travail") pour ne surfacer que le prochain repas, trajet,
-  // live, formation ou séance — l'info qu'on a vraiment envie de voir d'un
-  // coup d'oeil.
-  const nextBlock = scheduleBlocks
-    .filter((b) => isBlockOnDate(b, todayStr, isoDow) && b.start_time >= hhmm && b.icon !== "travail")
-    .sort((a, b) => a.start_time.localeCompare(b.start_time))[0] ?? null;
-
-  // Retour direct : "c'est mieux si ça dit le créneau actuel comme ça je
-  // sais je dois faire quoi" — celui-ci n'est volontairement PAS filtré sur
-  // "travail" contrairement à nextBlock ci-dessus : si c'est vraiment ce
-  // qu'il y a à faire là, tout de suite (même du montage), c'est ça qu'il
-  // faut afficher, pas le sauter pour une projection plus "intéressante".
-  const currentBlock = scheduleBlocks
-    .filter((b) => isBlockOnDate(b, todayStr, isoDow) && b.start_time <= hhmm && b.end_time > hhmm)
-    .sort((a, b) => a.start_time.localeCompare(b.start_time))[0] ?? null;
-
-
-  const nowMs = today.getTime();
-  const nextLive = liveEvents
-    .filter((e) => e.status === "scheduled" && new Date(e.starts_at).getTime() > nowMs)
-    .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime())[0] ?? null;
-
-  const clientNameById = new Map([...messageable, ...clients].map((c) => [c.id, c.full_name ?? "Client"]));
-  // Audit friction coach (2026-09-16) : chaque ligne pointait vers la liste
-  // générale des conversations (/dashboard/coach/messages) au lieu de la
-  // conversation déjà identifiée par son nom sur la carte — un clic de plus
-  // pour retrouver le bon membre. `conversation_id` correspond ici à l'id du
-  // client (une conversation par membre, voir CoachConversationsList), donc
-  // au segment [clientId] de /dashboard/coach/messages/[clientId].
-  const unreadMsgsData = (unreadMsgs.data ?? []) as { id: string; conversation_id: string; content: string | null; type: string; created_at: string }[];
-  const unreadTotal = unreadMsgsData.length;
-  const unreadPreview = unreadMsgsData.slice(0, 3).map((m) => ({
-    id: m.id,
-    clientId: m.conversation_id,
-    senderName: clientNameById.get(m.conversation_id) ?? "Membre",
-    content: messagePreview(m.type, m.content, 60),
-    createdAt: m.created_at,
-  }));
-
-  // Le circuit du business (26/11), réservé au fondateur : le maillon qui
-  // bloque, en premier sur la page.
-  const businessLoop = profile?.is_platform_owner ? await loadBusinessLoop(user.id).catch(() => null) : null;
+  const rows: Row[] = [
+    ...audits.map((a, i) => ({
+      key: `audit-${i}`, href: "/dashboard/coach/admin/leads", icon: PhoneCall,
+      label: a.name ? `${t("Audit avec")} ${a.name.split(" ")[0]}` : t("Audit"), sub: t("Aujourd'hui"), side: auditWhen(a.starts_at).split(", ").pop(),
+    })),
+    ...(prequalOpen > 0
+      ? [{ key: "prequal", href: "/dashboard/coach/admin/leads#candidatures", icon: Megaphone, label: `${prequalOpen} ${prequalOpen > 1 ? t("candidatures à rappeler") : t("candidature à rappeler")}` }]
+      : []),
+    ...talks.slice(0, 3).map((m) => ({
+      key: m.id, href: `/dashboard/coach/messages/${m.conversation_id}`, icon: MessageCircle,
+      label: names.get(m.conversation_id) ?? t("Membre"), sub: messagePreview(m.type, m.content, 60),
+    })),
+    ...(talks.length > 3 ? [{ key: "talks", href: "/dashboard/coach/messages", icon: MessageCircle, label: t("Voir tous les messages") }] : []),
+    ...pendingReplies.slice(0, 3).map((c) => ({
+      key: c.id, href: `/dashboard/coach/clients/${c.client_id}/checkins`, icon: ClipboardList,
+      label: `${t("Check-in de")} ${(c.profiles?.full_name ?? t("Client")).split(" ")[0]}`, sub: `${t("Semaine")} ${c.week_number}`,
+    })),
+  ];
 
   return (
-    <div
-      className="page-transition ep-page-wide"
-      style={{ padding: "16px 16px 48px" }}
-    >
-      {/* ── Header ───────────────────────────────────────────────────────────── */}
-      <div className="animate-fade-up" style={{ marginBottom: 14 }}>
-        <p className="ep-section-title" style={{ margin: 0 }}>
-          {formattedDate}
-        </p>
-      </div>
-
-      {businessLoop && <BusinessLoopCard report={businessLoop} />}
-
-      {/* ── Urgent alerts ─────────────────────────────────────────────────────
-          Audit friction coach (2026-09-16) : remonté avant "Ma journée" et les
-          stats. Un signal client urgent (décrochage, silence prolongé...) est
-          l'information la plus critique du tableau de bord d'un coach qui a
-          peu de temps — elle ne doit pas attendre après ses propres infos
-          personnelles (nutrition, sommeil) pour apparaître. */}
-      {auditsTodayParis.length > 0 && (
-        <Link
-          href="/dashboard/coach/admin/leads"
-          className="ep-card flex items-center gap-2.5"
-          style={{ padding: "11px 14px", marginBottom: 12, border: "1px solid rgba(var(--ep-accent-rgb),0.6)", color: "var(--ep-ink)", textDecoration: "none" }}
-        >
-          <PhoneCall size={16} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
-          <span style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>
-            {auditsTodayParis.length > 1 ? `${auditsTodayParis.length} audits aujourd'hui` : "Audit aujourd'hui"} · {auditsTodayParis.map((a) => `${auditWhen(a.starts_at).split(", ").pop()}${a.name ? ` ${a.name.split(" ")[0]}` : ""}`).join(", ")}
-          </span>
-          <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-accent-hi2)" }}>Préparer</span>
-        </Link>
-      )}
-
-      {prequalOpen > 0 && (
-        <Link
-          href="/dashboard/coach/admin/leads#candidatures"
-          className="ep-card flex items-center gap-2.5"
-          style={{ padding: "11px 14px", marginBottom: 12, border: "1px solid rgba(var(--ep-accent-rgb),0.45)", color: "var(--ep-ink)", textDecoration: "none" }}
-        >
-          <PhoneCall size={16} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
-          <span style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>
-            {prequalOpen} {prequalOpen > 1 ? "candidatures à rappeler" : "candidature à rappeler"}
-          </span>
-          <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ep-accent-hi2)" }}>Voir</span>
-        </Link>
-      )}
-
-      {hasClients && <UrgentAlertsSection />}
-
-      {/* ── Ma journée ───────────────────────────────────────────────────────
-          Idée #18 : juste après les alertes, avant la gestion clients — c'est
-          ce qui est le plus pertinent au quotidien pour un coach qui se suit
-          lui-même. */}
-      <MyDayCard
-        currentBlock={currentBlock ? { label: currentBlock.label, endTime: currentBlock.end_time } : null}
-        nextBlock={nextBlock ? { label: nextBlock.label, startTime: nextBlock.start_time } : null}
-        unreadPreview={unreadPreview}
-        unreadTotal={unreadTotal}
-        nutrition={nutrition}
-        hasUpcomingLive={nextLive != null}
+    <div className="page-transition ep-page-wide" style={{ padding: "20px 16px 100px", position: "relative" }}>
+      <HomeAutoRefresh />
+      <HomeHeader
+        title={t("Aujourd'hui")}
+        date={dateLabel(day.date, locale)}
+        meta={<StreakMeta streakDays={streak} />}
+        tools={<HomeHeaderTools base="/dashboard/coach" />}
       />
 
-      {/* ── Stats (client-side fetch) ────────────────────────────────────────── */}
-      {hasClients && <DashboardStats />}
-
-      {/* ── Clients ─────────────────────────────────────────────────────────── */}
-      {hasClients && (
-        <section>
-          <ClientsSection
-            clients={clients}
-            ouraEligibleIds={ouraEligibleIds}
-            phaseOverview={phaseOverview}
-            activity={activity}
-            intakeComplete={intakeComplete}
-            weeklyConsistency={weeklyConsistency}
-            relaunchMember={relaunchMember}
-          />
-        </section>
-      )}
+      <div className="ep-cols-main">
+        <div className="ep-stack">
+          {showTraining && <TrainingHero day={day} coached={false} self />}
+          {showTraining && <WeekRow day={day} />}
+          {quick && <HomeQuick quick={quick} action={upsertCoachDailyLog} bilanHref={paths.bilan} trackerHref={paths.nutrition} />}
+          {showNutrition && <NutritionTile day={day} habits={!!quick?.nutritionHabits} self />}
+        </div>
+        <div className="ep-stack">
+          {rows.length > 0 && (
+            <section className="ep-sec animate-fade-up stagger-2">
+              <div className="ep-sec-head"><h2>{t("À faire")}</h2></div>
+              <div className="ep-group">
+                {rows.map(({ key, href, icon: Icon, label, sub, side }) => (
+                  <Link key={key} href={href} className="ep-group-row">
+                    <Icon size={20} strokeWidth={1.9} className="ep-group-icon" aria-hidden />
+                    <span className="ep-group-text">
+                      <strong>{label}</strong>
+                      {sub && <small>{sub}</small>}
+                    </span>
+                    {side && <span className="ep-group-side">{side}</span>}
+                    <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+          <DayList day={day} agendaHref={paths.agenda} />
+          {clients.length > 0 && <UrgentAlertsSection />}
+          <section className="ep-sec animate-fade-up stagger-4">
+            <div className="ep-sec-head"><h2>{t("Ton business")}</h2></div>
+            <div className="ep-group">
+              {businessLoop && <BusinessLoopCard report={businessLoop} />}
+              <Link href="/dashboard/coach/clients" className="ep-group-row">
+                <Users size={20} strokeWidth={1.9} className="ep-group-icon" aria-hidden />
+                <span className="ep-group-text"><strong>{t("Clients")}</strong></span>
+                <span className="ep-group-side">{clients.length}</span>
+                <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
+              </Link>
+              <Link href="/dashboard/coach/studio" className="ep-group-row">
+                <Clapperboard size={20} strokeWidth={1.9} className="ep-group-icon" aria-hidden />
+                <span className="ep-group-text"><strong>{t("Studio")}</strong></span>
+                <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
+              </Link>
+            </div>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

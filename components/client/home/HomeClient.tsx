@@ -32,9 +32,9 @@ export function HomeHeaderTools({ base = "/dashboard/client" }: { base?: string 
 }
 
 /** Démarrer ou reprendre la séance du jour du programme. */
-export function HomeStartSession({ session }: { session: HomeSession }) {
+export function HomeStartSession({ session, base = "/dashboard/client/logbook" }: { session: HomeSession; base?: string }) {
   const t = useT();
-  const { start, loading, error } = useStartSession("/dashboard/client/logbook");
+  const { start, loading, error } = useStartSession(base);
   const resume = session.state === "resume";
   return (
     <div style={{ flex: 1, minWidth: 0 }}>

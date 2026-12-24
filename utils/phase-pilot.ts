@@ -1,3 +1,4 @@
+import { eatenRows } from "@/lib/food-adherence";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Roadmap, RoadmapPhase, RoadmapObjective } from "@/utils/roadmap";
 import { computePhasePilot, type PhasePilot, type PilotPerspective } from "@/lib/phase-pilot";
@@ -107,7 +108,7 @@ async function loadPilot(
   const foodFrom = addDaysIso(today, -14);
   const sessionsFrom = addDaysIso(today, -27);
 
-  const [dailyRes, foodRes, sessionsRes, nutritionRes, programRes, profileRes] = await Promise.all([
+  const [dailyRes, foodRes, sessionsRes, nutritionRes, programRes, profileRes, checksRes] = await Promise.all([
     supabase
       .from("daily_logs")
       .select("log_date, weight_morning, sleep_hours")
@@ -118,7 +119,7 @@ async function loadPilot(
       .limit(1000),
     supabase
       .from("food_logs")
-      .select("logged_at, calories, proteins")
+      .select("logged_at, calories, proteins, meal_slot, diet_plan_meal_id")
       .eq("client_id", clientId)
       .gte("logged_at", foodFrom)
       .lte("logged_at", today)
@@ -146,6 +147,7 @@ async function loadPilot(
       .limit(1)
       .maybeSingle(),
     supabase.from("profiles").select("competition_date").eq("id", clientId).maybeSingle(),
+    supabase.from("meal_checks").select("log_date, meal_slot, status").eq("client_id", clientId).gte("log_date", foodFrom).lte("log_date", today).limit(500),
   ]);
 
   for (const res of [dailyRes, foodRes, sessionsRes, nutritionRes, programRes, profileRes]) {
@@ -161,7 +163,8 @@ async function loadPilot(
     .filter((s): s is { date: string; hours: number } => s.hours != null && s.hours > 0);
 
   const byDay = new Map<string, { kcal: number; protein: number }>();
-  for (const r of (foodRes.data ?? []) as Row[]) {
+  // Un repas pré-rempli et jamais coché n'a peut-être pas été mangé.
+  for (const r of eatenRows((foodRes.data ?? []) as Row[], (checksRes.data ?? []) as Row[])) {
     const date = String(r.logged_at).slice(0, 10);
     const d = byDay.get(date) ?? { kcal: 0, protein: 0 };
     d.kcal += num(r.calories) ?? 0;

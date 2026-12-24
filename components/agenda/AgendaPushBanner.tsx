@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BellRing, Share } from "lucide-react";
+import { BellRing } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 
 // Rappels de l'agenda (2026-11-15, retour d'Emmanuel : « faut que les notif
@@ -10,25 +10,18 @@ import { useT } from "@/components/i18n/I18nProvider";
 // reçoit rien, et le bouton vivait au fond des Paramètres. Ce bandeau
 // s'affiche dans l'agenda seulement quand CET appareil ne recevra pas les
 // rappels, avec l'action qui débloque :
-// - iPhone dans Safari : les notifications n'existent qu'une fois l'appli
-//   ajoutée à l'écran d'accueil (limite d'Apple) ;
-// - permission jamais demandée : un bouton « Activer » ;
-// - permission refusée : où la réautoriser.
+// - permission jamais demandée : un bouton « Activer ».
+// Refusée, ou iPhone sans l'appli installée : PushDeliveryAlert le dit déjà.
 // Dans l'appli native (Capacitor), NativeBridge gère déjà tout : rien ici.
 
-type State = "hidden" | "ios-install" | "prompt" | "denied" | "done";
+type State = "hidden" | "prompt" | "done";
 
 function computeState(): State {
   if (typeof window === "undefined") return "hidden";
   const w = window as Window & { Capacitor?: { isNativePlatform?: () => boolean } };
   if (w.Capacitor?.isNativePlatform?.()) return "hidden";
-  const ua = navigator.userAgent;
-  const ios = /iPad|iPhone|iPod/.test(ua);
-  const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-  if (ios && !standalone) return "ios-install";
   if (typeof Notification === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window)) return "hidden";
-  if (Notification.permission === "granted") return "hidden";
-  return Notification.permission === "denied" ? "denied" : "prompt";
+  return Notification.permission === "default" ? "prompt" : "hidden";
 }
 
 export default function AgendaPushBanner() {
@@ -49,7 +42,7 @@ export default function AgendaPushBanner() {
       await navigator.serviceWorker.ready;
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
-        setState(permission === "denied" ? "denied" : "prompt");
+        setState(permission === "denied" ? "hidden" : "prompt");
         return;
       }
       const b64 = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!;
@@ -84,28 +77,15 @@ export default function AgendaPushBanner() {
     );
   }
 
-  if (state === "ios-install") {
-    return (
-      <div className="ep-card" style={box}>
-        <Share size={17} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
-        <p style={{ margin: 0, fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.75)", lineHeight: 1.5 }}>
-          {t("Sur iPhone, les rappels marchent seulement depuis l'appli sur l'écran d'accueil : touche Partager puis « Sur l'écran d'accueil », ouvre EP Coaching depuis l'icône, et active les rappels ici.")}
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="ep-card" style={box}>
       <BellRing size={17} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: "var(--ep-ink)" }}>
-          {state === "denied" ? t("Rappels bloqués sur cet appareil") : t("Tes rappels ne sonneront pas sur cet appareil")}
+          {t("Tes rappels ne sonneront pas sur cet appareil")}
         </p>
         <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.45 }}>
-          {state === "denied"
-            ? t("Autorise les notifications pour ce site dans les réglages du navigateur (ou du téléphone), puis recharge.")
-            : t("Un tap pour recevoir chaque bloc à l'heure.")}
+          {t("Un tap pour recevoir chaque bloc à l'heure.")}
         </p>
         {error && <p style={{ margin: "4px 0 0", fontSize: 11.5, color: "var(--ep-bad)" }}>{error}</p>}
       </div>

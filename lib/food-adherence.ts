@@ -22,3 +22,16 @@ export function followedFoodDays(logs: FoodLogRow[], checks: { log_date?: unknow
   }
   return days;
 }
+
+/**
+ * Lignes vraiment mangées : aliment noté à la main, ou repas du plan coché.
+ * Sert à tout calcul qui décide (moyenne de calories, ajustement de phase).
+ */
+export function eatenRows<T extends FoodLogRow & { meal_slot?: unknown }>(
+  logs: T[],
+  checks: { log_date?: unknown; meal_slot?: unknown; status?: unknown }[]
+): T[] {
+  const key = (d: unknown, slot: unknown) => `${String(d ?? "").slice(0, 10)}|${String(slot ?? "breakfast")}`;
+  const done = new Set(checks.filter((c) => c.status !== "saute").map((c) => key(c.log_date, c.meal_slot)));
+  return logs.filter((l) => !l.diet_plan_meal_id || done.has(key(l.logged_at, l.meal_slot)));
+}

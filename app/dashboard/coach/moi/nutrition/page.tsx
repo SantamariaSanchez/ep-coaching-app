@@ -65,7 +65,7 @@ export default async function CoachMonNutritionPage() {
   ]);
 
   return (
-    <div className="px-6 py-8 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
+    <div className="pb-24 md:pb-8 page-transition">
       <h1 className="sr-only">{t("Ma nutrition")}</h1>
 
       <CoachMoiNutritionTabs

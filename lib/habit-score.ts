@@ -1,3 +1,4 @@
+import { readFollowedFood } from "@/lib/followed-food-server";
 import { isBlockOnDate } from "@/lib/agenda-day";
 import { createAdminClient } from "@/lib/supabase-admin";
 
@@ -121,7 +122,7 @@ export async function getDailyHabitScore(userId: string, date: string): Promise<
         .eq("client_id", userId)
         .eq("log_date", date)
         .maybeSingle(),
-      supabase.from("food_logs").select("id", { count: "exact", head: true }).eq("client_id", userId).eq("logged_at", date),
+      readFollowedFood([userId], date, date),
       supabase.from("step_settings").select("daily_goal").eq("client_id", userId).maybeSingle(),
       supabase.from("step_logs").select("steps_actual").eq("client_id", userId).eq("log_date", date).maybeSingle(),
       supabase.from("schedule_blocks").select("id, tasks, day_of_week, specific_date, skipped_dates").eq("owner_id", userId),
@@ -138,7 +139,7 @@ export async function getDailyHabitScore(userId: string, date: string): Promise<
     const components: HabitScoreComponent[] = [
       { key: "morning", label: "Bilan matin", ratio: morningDone ? 1 : 0 },
       { key: "evening", label: "Bilan soir", ratio: eveningDone ? 1 : 0 },
-      { key: "nutrition", label: "Nutrition loguée", ratio: (foodLogRes.count ?? 0) > 0 ? 1 : 0 },
+      { key: "nutrition", label: "Nutrition loguée", ratio: (foodLogRes.data.length) > 0 ? 1 : 0 },
     ];
 
     const goal = (stepSettingsRes.data as { daily_goal: number } | null)?.daily_goal ?? 0;

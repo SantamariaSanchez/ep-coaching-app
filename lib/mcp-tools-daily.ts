@@ -4,6 +4,7 @@
 // règles que lib/mcp-tools.ts : chaque outil n'agit que sur les données du
 // propriétaire de la clé et, pour un coach, sur SES clients (coach_id), jamais
 // ceux d'un autre coach. Toutes les entrées sont bornées et validées ici.
+import { readFollowedFood } from "@/lib/followed-food-server";
 import { reelTitleRefusal } from "@/lib/reel-title";
 import { buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject, captionSubjectRefusal, withCaptionSubject } from "@/lib/reel-caption";
 import { reelTopicRefusal } from "@/lib/reel-topics";
@@ -723,7 +724,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         admin.from("daily_logs").select("log_date, weight_morning, steps, sleep_hours").eq("client_id", ownerId).gte("log_date", since).order("log_date"),
         admin.from("sessions").select("session_date").eq("client_id", ownerId).eq("is_completed", true).gte("session_date", since),
         admin.from("personal_records").select("exercise_name, weight_kg, reps, achieved_at").eq("client_id", ownerId).gte("achieved_at", since).order("achieved_at", { ascending: false }).limit(20),
-        admin.from("food_logs").select("logged_at").eq("client_id", ownerId).gte("logged_at", since).limit(5000),
+        readFollowedFood([ownerId], since),
       ]);
       const L = (logs ?? []) as { log_date: string; weight_morning: number | null; steps: number | null; sleep_hours: number | null }[];
       const lines = [`Tes progrès sur ${weeks} semaines`];

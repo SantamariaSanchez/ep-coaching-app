@@ -1,3 +1,4 @@
+import { readFollowedFood } from "@/lib/followed-food-server";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { notifyUser } from "@/lib/notify";
@@ -108,12 +109,8 @@ export async function GET(req: Request) {
     }
 
     if (daysSinceOnboarding >= NUTRITION_STALE_DAYS) {
-      const { count: recentFoodLogs } = await supabase
-        .from("food_logs")
-        .select("id", { count: "exact", head: true })
-        .eq("client_id", client.id)
-        .gte("logged_at", daysAgo(NUTRITION_STALE_DAYS).split("T")[0]);
-      if ((recentFoodLogs ?? 0) === 0) reasons.push("nutrition");
+      const { data: recentFood } = await readFollowedFood([client.id], daysAgo(NUTRITION_STALE_DAYS));
+      if (recentFood.length === 0) reasons.push("nutrition");
     }
 
     const { count: staleTasks } = await supabase

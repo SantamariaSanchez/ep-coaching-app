@@ -1675,7 +1675,7 @@ function PlanDetailRow({
               <p className="text-[11px] text-(--ep-muted) truncate">{plan.objective}</p>
             )}
             <p className="text-[11px] text-(--ep-muted) uppercase tracking-widest">
-              {plan.mode} {isWeekly && tr("· hebdo")} · {plan.diet_plan_meals.length}{" "}{tr("aliment")}{plan.diet_plan_meals.length !== 1 ? "s" : ""} ·{" "}
+              {plan.mode === "flexible" ? tr("Flexible") : tr("Fixe")} {isWeekly && tr("· hebdo")} · {plan.diet_plan_meals.length}{" "}{tr("aliment")}{plan.diet_plan_meals.length !== 1 ? "s" : ""} ·{" "}
               {new Date(plan.created_at).toLocaleDateString("fr-FR")}
             </p>
           </div>

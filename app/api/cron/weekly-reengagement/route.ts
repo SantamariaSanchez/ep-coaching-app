@@ -1,3 +1,4 @@
+import { readFollowedFood } from "@/lib/followed-food-server";
 import { NextResponse } from "next/server";
 import { getMarketingOptedOutIds } from "@/lib/email-opt-out-server";
 import { unsubscribeUrl } from "@/lib/email-unsubscribe";
@@ -118,11 +119,7 @@ export async function GET(req: Request) {
         .select("id", { count: "exact", head: true })
         .eq("client_id", client.id)
         .gte("created_at", dormantSince),
-      supabase
-        .from("food_logs")
-        .select("id", { count: "exact", head: true })
-        .eq("client_id", client.id)
-        .gte("created_at", dormantSince),
+      readFollowedFood([client.id], dormantSince),
       supabase
         .from("sessions")
         .select("id", { count: "exact", head: true })
@@ -132,7 +129,7 @@ export async function GET(req: Request) {
     const isActive =
       (checkins.count ?? 0) > 0 ||
       (dailyLogs.count ?? 0) > 0 ||
-      (foodLogs.count ?? 0) > 0 ||
+      foodLogs.data.length > 0 ||
       (sessions.count ?? 0) > 0;
     if (isActive) {
       skippedActive++;

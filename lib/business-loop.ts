@@ -88,8 +88,8 @@ export function computeBusinessLoop(m: LoopMetrics): LoopReport {
     action:
       videoOut >= SHOOT_TARGET_7D
         ? null
-        : "Tourne au moins un reel par jour dans le Studio (mode tournage), puis publie-le. Le stock est là : il ne manque que la caméra.",
-    owner: "emmanuel",
+        : "Les scripts les plus anciens du stock passent en premier : s'ils ne donnent pas envie, ils sont réécrits.",
+    owner: "claude",
   });
 
   steps.push({

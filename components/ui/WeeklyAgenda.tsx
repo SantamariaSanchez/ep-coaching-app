@@ -1348,14 +1348,8 @@ export default function WeeklyAgenda({
 
   const canEditGrid = editable && !!(actions.setScheduleBlockTimes || actions.placeColumnBlocks || actions.addScheduleBlock);
   const editToggle = canEditGrid ? (
-    <button
-      type="button"
-      onClick={toggleEditing}
-      aria-pressed={editing}
-      className="flex items-center gap-1.5 h-9 px-3 rounded-lg text-[11px] font-black uppercase tracking-wider whitespace-nowrap"
-      style={{ border: "1px solid rgba(var(--ep-line-rgb),0.3)", color: "rgba(var(--ep-ink-rgb),0.7)" }}
-    >
-      <Pencil size={12} /> {t("Modifier")}
+    <button type="button" onClick={toggleEditing} aria-pressed={editing} aria-label={t("Modifier")} title={t("Modifier")} className="ep-round-btn">
+      <Pencil size={17} />
     </button>
   ) : null;
 
@@ -1455,16 +1449,9 @@ export default function WeeklyAgenda({
 
       {/* Barre d'outils */}
       <div className="flex items-center gap-2">
-        <div className="flex rounded-lg border border-(--ep-line)/30 p-0.5">
+        <div className="ep-seg" style={{ flex: "0 1 200px" }}>
           {(["day", "week"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => setViewMode(m)}
-              aria-pressed={viewMode === m}
-              className="px-4 h-10 rounded-md text-[13px] font-bold"
-              style={{ background: viewMode === m ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent", color: viewMode === m ? "var(--ep-strong)" : "var(--ep-muted)" }}
-            >
+            <button key={m} type="button" onClick={() => setViewMode(m)} aria-pressed={viewMode === m}>
               {m === "day" ? t("Jour") : t("Semaine")}
             </button>
           ))}
@@ -1476,11 +1463,8 @@ export default function WeeklyAgenda({
               c'est aujourd'hui. Un appel est ponctuel par défaut. */}
           {editable && actions.addScheduleBlock && !editing && (
             <>
-              <button type="button" onClick={() => openQuickNow(false)} className="flex items-center gap-1 h-9 px-2.5 rounded-lg text-[11px] font-black uppercase tracking-wider whitespace-nowrap" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }} aria-label={t("Ajouter un bloc")}>
-                <Plus size={13} /> {t("Ajouter")}
-              </button>
-              <button type="button" onClick={() => openQuickNow(true)} className="flex items-center gap-1 h-9 px-2.5 rounded-lg text-[11px] font-black uppercase tracking-wider whitespace-nowrap" style={{ border: "1px solid rgba(var(--ep-pink-rgb),0.55)", color: "var(--ep-strong)" }} aria-label={t("Ajouter un appel")}>
-                <Phone size={13} /> {t("Appel")}
+              <button type="button" onClick={() => openQuickNow(true)} className="ep-round-btn" aria-label={t("Ajouter un appel")} title={t("Ajouter un appel")}>
+                <Phone size={17} />
               </button>
             </>
           )}
@@ -1491,6 +1475,11 @@ export default function WeeklyAgenda({
           )}
           {/* En modification, « Terminé » est dans la bande juste dessous. */}
           {!editing && editToggle}
+          {editable && actions.addScheduleBlock && !editing && (
+            <button type="button" onClick={() => openQuickNow(false)} className="ep-round-btn" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }} aria-label={t("Ajouter un bloc")} title={t("Ajouter un bloc")}>
+              <Plus size={20} />
+            </button>
+          )}
         </div>
       </div>
       {editBand}
@@ -1640,7 +1629,7 @@ export default function WeeklyAgenda({
             <p className="text-[11px] text-(--ep-muted) text-center leading-relaxed">
               {editing
                 ? t("Poignée ou appui long pour déplacer · tire le bas d'un bloc pour l'allonger · tape un créneau libre pour l'ajouter à ta semaine type")
-                : t("Tape un bloc pour le voir ou le changer ce jour-là · tape un créneau libre pour ajouter un rdv · pince pour zoomer")}
+                : t("Touche un bloc pour le changer, un créneau libre pour ajouter.")}
             </p>
           )}
         </div>

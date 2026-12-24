@@ -1,3 +1,4 @@
+import { readFollowedFood } from "@/lib/followed-food-server";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import type { ProgramWithDays } from "@/utils/programs";
@@ -318,7 +319,7 @@ export async function computeCalibrationSignals(
       .eq("client_id", clientId)
       .eq("is_completed", true)
       .gte("session_date", windowStartStr),
-    supabase.from("food_logs").select("logged_at").eq("client_id", clientId).gte("logged_at", windowStartStr),
+    readFollowedFood([clientId], windowStartStr),
     supabase.from("daily_logs").select("log_date").eq("client_id", clientId).gte("log_date", windowStartStr),
     supabase.from("check_ins").select("week_start").eq("client_id", clientId).gte("week_start", windowStartStr),
   ]);

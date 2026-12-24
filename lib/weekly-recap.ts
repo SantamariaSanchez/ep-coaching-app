@@ -1,3 +1,4 @@
+import { readFollowedFood } from "@/lib/followed-food-server";
 import { createServerSupabase } from "@/lib/supabase-server";
 import type { WeeklyRecapStats } from "@/lib/weekly-recap-format";
 import { todayInParis } from "@/lib/dates";
@@ -54,7 +55,7 @@ export async function getMyWeeklyRecap(clientId: string): Promise<WeeklyRecapSta
         .eq("client_id", clientId)
         .gte("logged_at", weekAgoDateStr)
         .lte("logged_at", today),
-      supabase.from("food_logs").select("logged_at").eq("client_id", clientId).gte("logged_at", weekAgoDateStr).lte("logged_at", today),
+      readFollowedFood([clientId], weekAgoDateStr, today),
       supabase.from("daily_logs").select("log_date, weight_morning").eq("client_id", clientId).gte("log_date", twoWeeksAgoDateStr),
     ]);
     const firstError = sessionsRes.error ?? workoutsRes.error ?? foodRes.error ?? dailyRes.error;

@@ -1,6 +1,13 @@
+import { readFollowedFood } from "@/lib/followed-food-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { createServerSupabase } from "@/lib/supabase-server";
 import type { Db } from "@/lib/db-types";
+
+/** Repas vraiment suivis, au format des autres sources (midi : la journée compte, pas l'heure). */
+async function followedAt(ids: string[], sinceIso: string) {
+  const { data } = await readFollowedFood(ids, sinceIso);
+  return { data: data.map((r) => ({ client_id: r.client_id, created_at: `${r.logged_at}T12:00:00.000Z` })) };
+}
 
 export interface ClientActivity {
   lastActivityAt: string | null;
@@ -30,7 +37,7 @@ export async function getClientsLastActivity(
 
     const [{ data: workouts }, { data: foods }, { data: daily }] = await Promise.all([
       admin.from("workout_logs").select("client_id, created_at").in("client_id", clientIds).gte("created_at", sinceIso),
-      admin.from("food_logs").select("client_id, created_at").in("client_id", clientIds).gte("created_at", sinceIso),
+      followedAt(clientIds, sinceIso),
       admin.from("daily_logs").select("client_id, created_at").in("client_id", clientIds).gte("created_at", sinceIso),
     ]);
 
@@ -49,7 +56,7 @@ export async function getClientsLastActivity(
       const ts = latest[id] ?? null;
       result[id] = {
         lastActivityAt: ts,
-        daysSinceActivity: ts ? Math.floor((now - new Date(ts).getTime()) / 86400000) : null,
+        daysSinceActivity: ts ? Math.max(0, Math.floor((now - new Date(ts).getTime()) / 86400000)) : null,
       };
     }
     return result;
@@ -77,7 +84,7 @@ export async function getClientActivityStreak(clientId: string, db?: Db): Promis
 
     const [{ data: workouts }, { data: foods }, { data: daily }] = await Promise.all([
       supabase.from("workout_logs").select("created_at").eq("client_id", clientId).gte("created_at", sinceIso),
-      supabase.from("food_logs").select("created_at").eq("client_id", clientId).gte("created_at", sinceIso),
+      followedAt([clientId], sinceIso),
       supabase.from("daily_logs").select("created_at").eq("client_id", clientId).gte("created_at", sinceIso),
     ]);
 
@@ -126,7 +133,7 @@ export async function getClientsWeeklyConsistency(
 
     const [{ data: workouts }, { data: foods }, { data: daily }] = await Promise.all([
       admin.from("workout_logs").select("client_id, created_at").in("client_id", clientIds).gte("created_at", sinceIso),
-      admin.from("food_logs").select("client_id, created_at").in("client_id", clientIds).gte("created_at", sinceIso),
+      followedAt(clientIds, sinceIso),
       admin.from("daily_logs").select("client_id, created_at").in("client_id", clientIds).gte("created_at", sinceIso),
     ]);
 

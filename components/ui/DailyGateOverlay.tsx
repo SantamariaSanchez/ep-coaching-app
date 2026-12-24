@@ -157,6 +157,8 @@ export default function DailyGateOverlay({
   // Déjà sur la page de destination : pas besoin de le rappeler par-dessus.
   // Pendant une séance, rien ne s'interpose : l'écran est à l'entraînement.
   if (pathname.includes("/logbook/session/")) return null;
+  // L'accueil propose déjà le bilan et le repas à cocher.
+  if (pathname === "/dashboard/client" || pathname === "/dashboard/coach") return null;
   if (initialActive === "meal" && pathname === mealBaseHref) return null;
   if ((initialActive === "morning" || initialActive === "evening") && pathname === bilanHref) return null;
 

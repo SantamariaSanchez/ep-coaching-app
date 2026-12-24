@@ -1,3 +1,5 @@
+import { eatenRows } from "@/lib/food-adherence";
+import { readFollowedFood } from "@/lib/followed-food-server";
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { classifyClient, type TrafficLight } from "@/lib/client-traffic-light";
@@ -171,11 +173,11 @@ export async function getClientAlerts(
   }
 
   // ── 3. Adhésion nutrition < 70% sur les 3 derniers jours ─────────────────
-  const { data: recentLogs } = await supabase
-    .from("food_logs")
-    .select("logged_at, calories")
-    .eq("client_id", clientId)
-    .gte("logged_at", isoDate(d3));
+  const [{ data: rawLogs }, { data: recentChecks }] = await Promise.all([
+    supabase.from("food_logs").select("logged_at, calories, meal_slot, diet_plan_meal_id").eq("client_id", clientId).gte("logged_at", isoDate(d3)),
+    supabase.from("meal_checks").select("log_date, meal_slot, status").eq("client_id", clientId).gte("log_date", isoDate(d3)),
+  ]);
+  const recentLogs = eatenRows((rawLogs ?? []) as { logged_at: string; calories: number | null; meal_slot: string | null; diet_plan_meal_id: string | null }[], recentChecks ?? []);
 
   const loggedDays = new Set(
     (recentLogs ?? []).map((l: { logged_at: string }) =>
@@ -460,11 +462,7 @@ export async function getClientHighlights(
   }
 
   // ── 2. Adhésion nutrition ≥ 6/7 jours ────────────────────────────────────
-  const { data: goodLogs } = await supabase
-    .from("food_logs")
-    .select("logged_at")
-    .eq("client_id", clientId)
-    .gte("logged_at", isoDate(d7));
+  const { data: goodLogs } = await readFollowedFood([clientId], isoDate(d7));
 
   const loggedDays = new Set(
     (goodLogs ?? []).map((l: { logged_at: string }) => l.logged_at.split("T")[0])
@@ -572,11 +570,7 @@ async function getClientSummaryStats(clientId: string) {
         .not("weight", "is", null)
         .order("week_start", { ascending: true }),
 
-      supabase
-        .from("food_logs")
-        .select("logged_at")
-        .eq("client_id", clientId)
-        .gte("logged_at", isoDate(d7)),
+      readFollowedFood([clientId], isoDate(d7)),
 
       supabase
         .from("sessions")

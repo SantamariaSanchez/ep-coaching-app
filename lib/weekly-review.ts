@@ -1,3 +1,4 @@
+import { eatenRows } from "@/lib/food-adherence";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getDailyHabitScore } from "@/lib/habit-score";
 import {
@@ -62,6 +63,7 @@ export async function getWeeklyReview(
       programRes,
       dailyRes,
       foodRes,
+      checksRes,
       nutritionRes,
       stepLogsRes,
       stepSettingsRes,
@@ -100,10 +102,11 @@ export async function getWeeklyReview(
       // seuls le jour et les calories comptent ici.
       admin
         .from("food_logs")
-        .select("logged_at, calories")
+        .select("logged_at, calories, meal_slot, diet_plan_meal_id")
         .eq("client_id", userId)
         .gte("logged_at", weekStart)
         .lte("logged_at", weekEnd),
+      admin.from("meal_checks").select("log_date, meal_slot, status").eq("client_id", userId).gte("log_date", weekStart).lte("log_date", weekEnd),
       admin
         .from("nutrition_profiles")
         .select("calories_target")
@@ -180,7 +183,7 @@ export async function getWeeklyReview(
 
     // ── Nutrition ──────────────────────────────────────────────────────
     const kcalByDay = new Map<string, number>();
-    for (const f of (foodRes.data ?? []) as { logged_at: string; calories: number | null }[]) {
+    for (const f of eatenRows((foodRes.data ?? []) as { logged_at: string; calories: number | null; meal_slot: string | null; diet_plan_meal_id: string | null }[], checksRes.data ?? [])) {
       const day = f.logged_at.slice(0, 10);
       kcalByDay.set(day, (kcalByDay.get(day) ?? 0) + (Number(f.calories) || 0));
     }
