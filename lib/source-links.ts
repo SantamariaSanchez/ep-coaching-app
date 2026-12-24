@@ -67,6 +67,15 @@ export function auditRedirect(source: string): string | null {
   return url.toString();
 }
 
+/** Calendly avec le prénom, le nom et l'email déjà donnés à l'inscription dans l'appli. */
+export function auditPrefilled(fullName: string, email: string): string {
+  const url = new URL(auditRedirect("app")!);
+  const name = fullName.trim().replace(/\s+/g, " ").slice(0, 120);
+  if (name) url.searchParams.set("name", name);
+  if (email.trim()) url.searchParams.set("email", email.trim().slice(0, 200));
+  return url.toString();
+}
+
 /** Lien d'audit suivi, absolu, à coller hors de l'appli (mail, description) : le clic est compté. */
 export function trackedAuditUrl(source: string, origin = "https://ep-coaching.vercel.app"): string {
   const key = SOURCES[source.toLowerCase()] ? source.toLowerCase() : "site";

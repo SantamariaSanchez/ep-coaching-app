@@ -8,12 +8,8 @@ import { ChevronRight } from "lucide-react";
 import Pic from "@/components/ui/Pic";
 import PasswordInput from "@/components/ui/PasswordInput";
 import { selfSignup } from "./actions";
-import { prequalPrefill } from "@/lib/prequal-prefill";
+import { auditPrefilled } from "@/lib/source-links";
 import { readRememberedContact } from "@/lib/lead-contact";
-
-// Avant de reserver un appel, le prospect passe par un questionnaire de
-// prequalification — plus de lien Calendly direct.
-const PREQUALIFICATION_URL = "https://ep-coaching-formulaires.vercel.app/prequalification";
 
 const BARE: React.CSSProperties = {};
 
@@ -104,10 +100,9 @@ export default function SignupFlow({ onLoginClick, onCreated }: { onLoginClick: 
   function handleChoice(choice: "free" | "coaching") {
     setSubmitting(choice);
     if (choice === "coaching") {
-      // Coordonnées déjà saisies : transmises dans le fragment (jamais envoyé
-      // à un serveur ni journalisé) pour ne pas les redemander au formulaire.
+      // Prénom et email déjà saisis : Calendly les affiche, on les redemande pas.
       // Invitée par un coach qui a son lien d'appel : on l'y envoie.
-      window.location.href = coachBookingUrl ?? `${PREQUALIFICATION_URL}#${prequalPrefill(fullName, email, phone)}`;
+      window.location.href = coachBookingUrl ?? auditPrefilled(fullName, email);
     } else {
       router.push("/dashboard/client");
       router.refresh();
