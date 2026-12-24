@@ -14,7 +14,7 @@ Emmanuel envoie une capture Instagram par jour, notée dans « Résultats des re
 Toutes les transcriptions qu'Emmanuel dépose dans Notion ont déjà marché : ne cherche pas leurs vues, ne les note pas. Prends-en UNE, lis-la en entier, et suis-la : son avis, son ordre, ses relances, ses mots exacts. Le début du reel est son début, la fin est sa fin, sauf quand la sienne vend autre chose.
 Jamais de synonyme : « complications » ne devient pas « galères », « discipliné » ne devient pas « motivé ». Change seulement le monde autour (la salle, manger, son physique, sa vie de débutante) et passe au féminin. Un avis du créateur est aussi celui d'Emmanuel, il l'a déposé parce qu'il est d'accord : « moi je pense » est permis, une scène vécue inventée jamais.
 
-Écris 2 colonnes : à gauche ses phrases, à droite ce que chacune devient pour elle. À chaque ligne, demande-toi si c'est encore vrai à la salle : « une entreprise achète ta prévisibilité » devient faux, donc ce passage ne se transpose pas. Une phrase sans rien à gauche est de toi : 1 sur 3 au plus, et c'est là que naissent les scènes inventées et les contradictions.
+Écris 2 colonnes : à gauche ses phrases, à droite ce que chacune devient pour elle. À chaque ligne, demande-toi si c'est encore vrai à la salle : « une entreprise achète ta prévisibilité » devient faux, donc ce passage ne se transpose pas. Une phrase sans rien à gauche est de toi : 1 sur 3 au plus. Sur 7 reels relus le 24/12, presque tous les défauts venaient de ces phrases-là : à chaque correction, cherche d'abord si la source l'a déjà dit.
 
 Où la trouver : la « Banque de passages (mot pour mot) » dans Notion, lignes « Libre » dont « Servi pour » ne contient pas « Reel ». Lis « Attention », puis ouvre la fiche entière. Rien qui convient : le Dépôt rapide, fiches « À traiter » (surtout les créatrices), ou `chasseur-de-sujets`. Un bon passage trouvé en route va dans la Banque.
 
@@ -22,7 +22,7 @@ Où la trouver : la « Banque de passages (mot pour mot) » dans Notion, lignes 
 
 - L'avis, en une phrase avec laquelle quelqu'un peut ne pas être d'accord.
 - À qui elle l'enverrait, et pourquoi.
-- Ce qui change au milieu (une objection, un fait, un cas où il donne raison à l'autre).
+- Ce qui change au milieu, pris dans la source (un fait, un cas où il donne raison à l'autre). Elle n'en a pas ? N'en invente pas.
 - Le titre : ce qu'elle veut ou ce qu'elle vit, avec les mots qu'elle taperait (`REEL_TITLE_RULE`).
 
 Pour une histoire : qui veut quoi, ce que la personne perd si ça rate, les 2 choses qui changent la situation, ce qu'on garde pour la fin. S'il en manque une, change de sujet.
@@ -36,7 +36,7 @@ Ce qui a été refusé par Emmanuel : le riz le soir, tenir la salle après janv
 ## 4. Preuve avant d'enregistrer
 
 1. `npx tsx scripts/check-reel.mts <fichier.json> <stock.json>` ne trouve rien (`[{ "id", "title", "content", "cta", "source": { "lien", "createur", "passages", "fichier" } }]`, où `fichier` est la transcription entière copiée hors du dépôt : chaque passage doit s'y trouver mot pour mot).
-2. Posé à côté de 5 autres du stock, il n'a ni la même ouverture, ni le même plan, ni la même fin. Le plan usé : constat, scène, conseil, « Oui mais », avis, consigne.
+2. Posé à côté de 5 autres du stock, il n'a ni la même ouverture, ni le même plan, ni la même fin. Le plan usé : constat, scène, conseil, « Oui mais », avis, consigne. Une réplique « Oui mais… » seule sur sa ligne est refusée : 14 de nos reels l'avaient, aucune vraie vidéo ne la pose comme ça.
    Son avis arrive dans les 3 premières phrases, sans « moi je » 1 fois sur 2. Une seule petite chute de fin de paragraphe par reel. Un seul détail daté ou cité par reel (la copine, mardi, 5 heures).
    Mesuré sur 485 vraies vidéos, ce qui nous trahit : phrases trop courtes (vise 16 mots en moyenne, colles-en 3 ou 4 avec « parce que », « du coup »), « Si tu » en début de phrase (« Quand tu » passe mieux), « Toi tu », « ce soir », et les phrases de coach qui comprend tout (« on est d'accord », « je vais pas te mentir »). La réponse se garde après 1 ou 2 exemples, sinon elle part dès qu'elle l'a. Le conseil ne commence pas par « Donc ».
    Un passage qui touche à une maladie se prend sans la maladie.

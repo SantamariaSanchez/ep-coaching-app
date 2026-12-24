@@ -13,6 +13,7 @@
 import { REEL_TITLE_MAX_CHARS, REEL_TITLE_MAX_WORDS, REEL_TITLE_MIN_WORDS } from "@/lib/reel-title";
 import { findAiTics } from "./ai-tics";
 import { ICP_PROMPT_BLOCK } from "./icp";
+import { REAL_SOURCE_RULE, REEL_LENGTH_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE } from "./claude-writing-policy";
 
 export interface VocabularyIssue {
   /** Ce qui a été trouvé dans le texte (tel quel). */
@@ -196,42 +197,29 @@ export const SCRIPT_VOICE_NOTES = [
 ].join("\n");
 
 /**
- * Règles collées devant chaque prompt copié depuis le Studio, pour que
- * Claude écrive avec le vocabulaire des transcripts et pas avec le sien.
+ * Règles collées devant chaque prompt copié depuis le Studio. Refait le
+ * 24/12/2026 : 27 consignes empilées se contredisaient (un moule unique,
+ * « jamais deux phrases longues », les vues à vérifier) et donnaient toujours
+ * le même reel. Les règles d'un reel viennent de lib/claude-writing-policy.ts,
+ * ici on n'ajoute que le vocabulaire et ce qui trahit un texte écrit par une IA.
  */
 export const VOCABULARY_PROMPT_BLOCK = [
-  "RÈGLES D'ÉCRITURE (vocabulaire des créateurs de la niche, à respecter à la lettre) :",
-  "- Tutoiement, ton direct. Écris comme on parle : des phrases de 12 à 18 mots en moyenne, reliées par « parce que », « mais », « donc », « et si », « alors que ». Une suite de phrases de cinq mots sonne récitée (relevé sur 467 transcriptions).",
-  "- « Ton corps » : une fois au plus dans un reel, deux dans une vidéo longue. Marvin ne le dit jamais. Dis « tu », tes muscles, ton poids, ta dépense, ton gras.",
-  "- Avant de garder une phrase, justifie-la : de quelle vraie vidéo vient sa tournure, et à quoi elle sert (apprendre, relancer, faire réagir). Pas de réponse, tu l'enlèves.",
-  "- Moule qui marche : une affirmation dès la première phrase, « parce que » juste derrière, l'objection qu'elle a en tête avec sa réponse, ce qu'elle fait à la place, puis une question à laquelle elle répond en un mot (« et par curiosité, toi ça part d'où en premier ? »).",
-  "- Quatre structures de vraies vidéos, à choisir selon le sujet et à ne jamais prendre deux fois de suite : 1) au lieu de X, dis Y (quatre ou cinq remplacements numérotés, chacun justifié tout de suite, puis « laquelle tu dis tout le temps ? ») ; 2) ce que t'as déjà remarqué sans le comprendre, l'explication avec un vieux détail, un petit twist, puis à quoi ça te sert ; 3) la scène rejouée au téléphone ou à la porte, pourquoi on tombe dedans, puis quoi répondre mot pour mot ; 4) la nouveauté utile (ce qui change, le moment gênant que ça évite, où cliquer dans les réglages).",
-  "- Mots à utiliser : en fait, tout simplement, en gros, du coup, ouais mais, je m'explique, regarde bien, c'est aussi simple que ça, le nerf de la guerre, la base des bases, c'est du cas par cas. Métier : diète, déficit, surplus, maintenance, macros, adhésion, séance, monter en charge, proche de l'échec, check-in, suivi, roadmap, logbook. Dis « prise de muscle » et « perte de gras » ; « prise de masse » et « sèche » seulement quand le sujet reprend le mot que les gens tapent.",
-  "- Hooks types : « Est-ce que je dois perdre du gras avant de prendre du muscle ? » « La majorité des gens pensent qu'ils ont un problème de X. C'est pas du tout le cas. » « J'aimerais casser un petit peu un mythe. »",
-  "- Fins types : « Donc si je devais récapituler cette vidéo... » « Ce que tu dois retenir, c'est que... » « Le plus important, c'est de passer à l'action. »",
-  "- INTERDITS : citer une étude ou un chercheur, inventer un chiffre ou un témoignage, le tiret cadratin, tout chapitre ou timecode, « lien en bio », « aujourd'hui on va parler de », « j'accompagne les gens qui », adhérence (dis adhésion), Trajectoire (dis Road map), mindset, game changer, booster, hack, scaler, littéralement, tension mécanique, périodisation, macronutriments, « barre » (dire « monter en charge »), l'âge d'Emmanuel.",
-  "- Jamais : « concrètement », « sauf que », « la vérité, c'est que », les contrastes « ce n'est pas X, c'est Y », « le problème c'est pas X », « tu ne manques pas de X, tu manques de Y », « X a pas changé. Y, si. ». Mots que les créateurs ne disent jamais : balance (l'objet), lundi, plateau, carnet, feuille de route.",
-  "- Méthode MATRICE : un seul contenu réel lu dans Notion par script, recopié phrase par phrase, seul le sujet change. Si tu ne peux pas dire de quel créateur vient la phrase, réécris-la.",
-  "- Choix du reel modèle : garde un passage seulement si la vidéo a fait plus de vues que le compte n'a d'abonnés, si elle se refait avec un téléphone dans une salle ou une chambre, et si tu l'as regardée jusqu'au bout. Un seul non et tu passes à la suivante.",
-  "- Cible : femmes de 18 ans et plus qui débutent la muscu et veulent perdre du gras sans culpabiliser.",
-  `- Titre d'un reel (texte à l'écran) : une ligne, ${REEL_TITLE_MIN_WORDS} à ${REEL_TITLE_MAX_WORDS} mots, ${REEL_TITLE_MAX_CHARS} caractères au plus, aucune ponctuation (ex. « Ta routine fessiers TikTok »).`,
-  "- Ouverture d'un reel : le sujet et ce qu'elle y gagne (ou ce qu'elle veut éviter), en une phrase courte (quinze mots environ) qu'on ne peut comprendre que d'une façon. Le texte à l'écran, l'ouverture parlée et l'image disent la même chose. Les deux à quatre phrases suivantes confirment tout de suite la promesse de l'ouverture.",
-  "- Rétention d'un reel : chaque phrase fait avancer l'idée, aucune redite, aucune mise en place avant le sujet. Une liste annonce son nombre et dit lequel compte le plus (« le troisième, c'est celui que tout le monde rate ») pour qu'elle reste jusqu'au bout. Vers 4 à 7 secondes, une phrase relance (« ouais mais », ce qu'elle risque si elle continue comme ça).",
-  "- Précision : décris la situation exacte qu'elle vit (l'heure, l'endroit, l'objet, la quantité) plutôt qu'un mot vague : « tu finis le paquet de céréales debout dans la cuisine à 23 h » plutôt que « tu craques ». Elle doit s'y voir.",
-  "- Valeur d'un reel : chaque conseil vient avec un exemple tiré de sa vie, et en sortant du reel elle peut appliquer au moins un geste tout de suite (si elle ne peut rien faire, il manque du concret). Alterne une phrase longue qui explique et une phrase courte, jamais trois courtes de suite : c'est ce qui sonne récité.",
-  "- Short et reel (méthode des shorts viraux, à appliquer PAR-DESSUS le moule d'un vrai transcript de créateur, jamais à sa place : on garde ses phrases, son ordre et ses connecteurs, puis on vérifie ces points) : 1) le hook est d'abord une image, compréhensible sans le son, qui pourrait servir de miniature YouTube ; 2) la phrase juste après annonce ce qu'elle verra à la fin (« et à la fin je te montre... ») : hook + annonce en trois secondes ; 3) zéro transition « c'est parti » : on enchaîne direct sur l'action ; 4) l'histoire avance par « mais » et « du coup » (un rebondissement par étape), pas par « et puis » ; 5) une liste annoncée (« trois étapes ») pour qu'elle sache où elle en est ; 6) écris la dernière phrase AVANT le reste et coupe juste après elle, pas une seconde de trop.",
-  "- Short et reel, en plus : le hook ne donne pas seulement envie de savoir la suite, il lui fait sentir que la suite va lui servir. Entre deux parties, une relance courte qui garde la boucle ouverte (« et c'est pas encore le plus important »).",
-  "- Ordre pour convaincre : d'abord une scène où elle se reconnaît, ensuite le chiffre ou l'explication, et seulement à la fin pourquoi on peut te croire. Jamais tes diplômes ou ton parcours en ouverture.",
-  "- Le problème avant la solution : elle doit sentir ce que son problème lui coûte (sa soirée, sa semaine, son envie d'y retourner) avant d'entendre un conseil. Une solution donnée trop tôt n'intéresse personne. Un ressenti ne se nomme pas, il se montre avec un détail (« t'as la main sur la poignée de la salle et tu fais demi-tour » plutôt que « t'as peur »).",
-  "- Le miroir : une histoire ou un exemple, même celui d'Emmanuel, se retourne vers elle avant la fin (« si je te raconte ça, c'est parce que... »), avec une seule chose à faire. Si cette phrase ne peut pas se finir, l'histoire est à retirer.",
-  "- La phrase à retenir : dix mots au plus, affirmée sans « je pense » ni « peut-être », placée juste avant la fin. C'est elle qu'elle répète à sa copine. Écris-la en premier ; elle seule a le droit d'être dite deux fois. Après elle, l'appel à l'action et rien d'autre.",
-  "- Mots simples : un mot qu'une fille de 12 ans ne comprend pas se remplace par ce qu'il veut dire (« ce que tu dépenses dans la journée » plutôt qu'un terme technique). Plateformes : Instagram = très visuel et sous-titré à chaque seconde, pensé pour être envoyé à une copine ; YouTube Shorts = un peu plus long, plus d'histoire, environ 30 à 35 secondes.",
-  "- Haut de l'entonnoir (vues, abonnées, commentaires) : on a le droit à la prise de position qui fait débat (une idée reçue fitness, une tendance TikTok, une actu du moment), à une anecdote vraie d'Emmanuel ou d'une situation que la cible vit, et à une opinion tranchée. Toujours vrai, jamais d'attaque personnelle, jamais un fait inventé ; finir par une question qui fait réagir (« t'es d'accord ? ») quand ce n'est pas un reel à numéro de guide.",
+  "RÈGLES D'ÉCRITURE (elles passent avant tout le reste de ce message) :",
+  `- La source : ${REAL_SOURCE_RULE}`,
+  "- Une seule transcription, suivie du début à la fin : son avis, son ordre, ses relances, sa fin. Toutes celles déposées dans Notion ont déjà marché, ne cherche pas leurs vues. Ce que tu ajoutes tient en une phrase sur trois au plus, et seulement ce qui manque à une débutante. Une phrase de la source qui devient fausse à la salle s'enlève.",
+  "- Le plan est celui de la source. Jamais le même moule d'un texte à l'autre : constat, scène, conseil, « oui mais », avis, consigne. Une objection se glisse dans une phrase, jamais en réplique seule sur sa ligne.",
+  `- Titre et ouverture d'un reel : ${REEL_OPENING_RULE}`,
+  `- Titre d'un reel (texte à l'écran) : une ligne, ${REEL_TITLE_MIN_WORDS} à ${REEL_TITLE_MAX_WORDS} mots, ${REEL_TITLE_MAX_CHARS} caractères au plus, aucune ponctuation.`,
+  `- La voix : ${REEL_VOICE_RULE}`,
+  "- Le rythme : des phrases de 16 mots en moyenne (mesuré sur 485 vraies vidéos), reliées par « parce que », « du coup », « alors que ». Une suite de phrases de cinq mots sonne récitée.",
+  `- La longueur : ${REEL_LENGTH_RULE}`,
+  `- Une histoire : ${REEL_STAKES_RULE}`,
+  `- Ce qu'il défend : ${REEL_VALUES_RULE}`,
+  "- On parle à une femme : « prête », « seule », « débutante ». Jamais une phrase qui l'accuse, qui parle de sa vie comme si on la connaissait, ou qui la pousse à moins manger.",
+  "- Mots à utiliser : en fait, tout simplement, en gros, du coup, je m'explique, c'est du cas par cas. Métier : diète, déficit, surplus, maintenance, macros, glucides, adhésion, séance, monter en charge, proche de l'échec, check-in, suivi, logbook. Dis « prise de muscle » et « perte de gras » ; « prise de masse » et « sèche » seulement quand le sujet reprend le mot que les gens tapent.",
+  "- INTERDITS : inventer un chiffre, un témoignage ou une cliente, le tiret cadratin, tout chapitre ou timecode, « lien en bio », « aujourd'hui on va parler de », « j'accompagne les gens qui », adhérence (dis adhésion), Trajectoire (dis Road map), mindset, game changer, booster, hack, scaler, littéralement, tension mécanique, périodisation, macronutriments, l'âge d'Emmanuel. Mots que les créateurs ne disent jamais : balance (l'objet), lundi, plateau, palier, accroche, carnet, feuille de route, barre, craquer, féculents.",
+  "- Tournures qui trahissent une IA : « ce n'est pas X, c'est Y », « le problème c'est pas X », « tu ne manques pas de X, tu manques de Y », « la vérité, c'est que », « concrètement », « en résumé », « imagine », « tu te dis », les listes de trois, la phrase jolie en fin de paragraphe.",
+  "- La fin : celle de la source, puis une seule demande, différente du texte d'avant. Reel à guide : « Commente [numéro], je t'envoie » et ce que le guide contient vraiment. Sinon une question facile. Rien après. YouTube : « le lien est dans la description ». LinkedIn : un lien ou une question, jamais les deux.",
+  "- Avant de rendre le texte, relis chaque phrase et demande-toi de quelle vraie vidéo elle vient. Pas de réponse : enlève-la.",
   ICP_PROMPT_BLOCK,
-  "- Fin d'un reel : une seule phrase d'action, puis plus rien. Reel à guide : « abonne-toi, commente [numéro] et je t'envoie le guide en privé », le numéro toujours à la fin et jamais plus tôt. Sujet large : une question facile à répondre en un mot. « Envoie ça à... » reste rare (aucune des 467 vraies vidéos relevées ne le dit). Jamais « like ».",
-  "- L'amplificateur : juste après l'ouverture, une phrase courte qui la fait se pencher vers l'écran (« la troisième fait un peu mal », « et c'est fait exprès », « juste avec le bruit »). Elle ajoute une surprise, elle ne répète pas l'ouverture.",
-  "- Histoire vraie (relevé dans des reels de culture) : 1) la phrase choc ou le fait bizarre ; 2) qui, quand, où, en une phrase ; 3) l'obstacle ; 4) le retournement ; 5) un détail drôle ou visuel qu'on retient ; 6) ce que ça change pour elle. Date et lieu vérifiés sur une source ; une phrase seulement rapportée s'écrit « aurait répondu ».",
-  "- Reel de culture : aucune phrase signature recopiée d'un reel à l'autre. La fin parle de ce sujet-là, comme « et si t'en connais d'autres, on se donne rendez-vous en commentaire » ou « et ça te fait une petite anecdote à raconter ».",
-  "- Un mot savant ou une notion s'explique par une scène de sa journée (« laconique : tu lui écris un roman, il t'envoie ok »), jamais par la définition du dictionnaire.",
-  "- Appel à l'action : reel = faire commenter un numéro de guide ou un mot clé (PROG, DIETE, COACHING, APPLI...) ; YouTube = « le lien est dans la description » ; LinkedIn et Threads = un lien OU une question, jamais les deux.",
 ].join("\n");
