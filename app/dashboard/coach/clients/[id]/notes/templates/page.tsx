@@ -1,51 +1,23 @@
-import { getT } from "@/lib/i18n-server";
-﻿import { redirect, notFound } from "next/navigation";
-import Link from "next/link";
-import { getUser, getProfile, getClientById } from "@/utils/auth";
+import { redirect, notFound } from "next/navigation";
+import BackButton from "@/components/ui/BackButton";
 import NoteTemplates from "@/components/ui/NoteTemplates";
-import { ChevronLeft } from "lucide-react";
+import { getT } from "@/lib/i18n-server";
+import { getUser, getProfile, getClientById } from "@/utils/auth";
 
-export default async function NoteTemplatesPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function NoteTemplatesPage({ params }: { params: Promise<{ id: string }> }) {
   const t = await getT();
   const { id } = await params;
-
   const user = await getUser();
   if (!user) redirect("/");
-
-  const [profile, client] = await Promise.all([
-    getProfile(user.id),
-    getClientById(id, user.id),
-  ]);
-
+  const [profile, client] = await Promise.all([getProfile(user.id), getClientById(id, user.id)]);
   if (profile?.role === "client") redirect("/dashboard/client");
   if (!client) notFound();
 
   return (
-    <div className="px-6 py-8 max-w-2xl mx-auto page-transition">
-      <div className="flex items-center gap-4 mb-8">
-        <Link
-          href={`/dashboard/coach/clients/${id}/notes`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors"
-        >
-          <ChevronLeft size={14} />
-          {t("Notes")}
-        </Link>
-      </div>
-
-      <div className="mb-8">
-        <h1 className="ep-page-title">
-          {client.full_name}
-        </h1>
-        <p className="mt-1 text-xs text-(--ep-muted)">
-          {t("Clique sur un modèle pour le déplier, copie le message puis colle-le dans sa conversation.")}
-        </p>
-      </div>
-
-      <NoteTemplates clientName={client.full_name ?? "Membre"} clientId={id} />
+    <div className="page-transition ep-page-medium ep-stack" style={{ padding: "16px 16px 96px" }}>
+      <BackButton fallbackHref={`/dashboard/coach/clients/${id}/notes`} expect={`/dashboard/coach/clients/${id}/notes`} label={t("Notes")} />
+      <h1 className="ep-page-title">{t("Messages prêts")}</h1>
+      <NoteTemplates clientName={client.full_name ?? t("Cliente")} clientId={id} />
     </div>
   );
 }

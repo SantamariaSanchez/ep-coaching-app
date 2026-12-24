@@ -314,11 +314,11 @@ async function WeightDelta({ delta, good }: { delta: number; good: boolean | nul
 /** Retour de la semaine du coach : la note, deux lignes, la prochaine action. */
 async function CoachNoteMini({ note }: { note: CoachNote }) {
   const t = await getT();
+  if (!note.observations && !note.next_actions) return null;
   return (
     <section className="ep-sec animate-fade-up stagger-3">
       <div className="ep-sec-head">
         <h2>{t("Retour de ton coach")}</h2>
-        {note.rating != null && <span>{note.rating}/10</span>}
       </div>
       <Link href="/dashboard/client/messages" className="ep-tile">
         {note.observations && <p className="ep-note">{note.observations}</p>}

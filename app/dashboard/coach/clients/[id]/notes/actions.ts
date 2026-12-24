@@ -9,8 +9,8 @@ import { stripProtected } from "@/lib/safe-row";
 export async function saveCoachNote(
   clientId: string,
   noteId: string | null,
-  data: CoachNoteInput
-): Promise<{ error?: string }> {
+  data: Partial<CoachNoteInput>
+): Promise<{ error?: string; id?: string }> {
   const guard = await requireOwnClient(clientId);
   if (!guard.ok) return { error: guard.error };
   try {
@@ -23,16 +23,17 @@ export async function saveCoachNote(
         .eq("id", noteId)
         .eq("client_id", clientId);
       if (error) return { error: "Erreur lors de la mise à jour." };
-    } else {
-      const { error } = await supabase
-        .from("coach_notes")
-        .insert({ ...stripProtected(data), client_id: clientId });
-      if (error) return { error: "Erreur lors de l'enregistrement." };
+      revalidatePath(`/dashboard/coach/clients/${clientId}/notes`);
+      return { id: noteId };
     }
-
+    const { data: row, error } = await supabase
+      .from("coach_notes")
+      .insert({ ...stripProtected(data), client_id: clientId })
+      .select("id")
+      .single();
+    if (error || !row) return { error: "Erreur lors de l'enregistrement." };
     revalidatePath(`/dashboard/coach/clients/${clientId}/notes`);
-    revalidatePath(`/dashboard/coach/notes`);
-    return {};
+    return { id: row.id as string };
   } catch {
     return { error: "Erreur inattendue." };
   }
@@ -40,19 +41,21 @@ export async function saveCoachNote(
 
 export async function saveKeyDecision(
   clientId: string,
-  data: KeyDecisionInput
-): Promise<{ error?: string }> {
+  data: KeyDecisionInput,
+  id?: string
+): Promise<{ error?: string; id?: string }> {
   const guard = await requireOwnClient(clientId);
   if (!guard.ok) return { error: guard.error };
   try {
     const supabase = createAdminClient(); // admin bypasses RLS for cross-user writes
-    const { error } = await supabase
-      .from("key_decisions")
-      .insert({ ...stripProtected(data), client_id: clientId });
-    if (error) return { error: "Erreur lors de l'enregistrement." };
+    const table = supabase.from("key_decisions");
+    const { data: row, error } = id
+      ? await table.update(stripProtected(data)).eq("id", id).eq("client_id", clientId).select("id").maybeSingle()
+      : await table.insert({ ...stripProtected(data), client_id: clientId }).select("id").single();
+    if (error || !row) return { error: "Erreur lors de l'enregistrement." };
 
     revalidatePath(`/dashboard/coach/clients/${clientId}/notes`);
-    return {};
+    return { id: row.id as string };
   } catch {
     return { error: "Erreur inattendue." };
   }
