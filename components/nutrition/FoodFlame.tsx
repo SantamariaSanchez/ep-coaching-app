@@ -36,7 +36,7 @@ export default function FoodFlame({ flame, owner = true }: { flame: Flame; owner
   return (
     <>
       <button type="button" className="ep-flame" data-on={flame.today || undefined} onClick={() => setOpen(true)} aria-label={`${flame.current} ${t("jours notés d'affilée")}`}>
-        <Pic name="flamme" size={30} bare /> {flame.current}
+        <Pic name="flamme" size={30} bare /> {flame.current || null}
       </button>
       {open && (
         <Sheet label={t("Ta flamme")} onClose={() => { setOpen(false); setWon(false); }}>

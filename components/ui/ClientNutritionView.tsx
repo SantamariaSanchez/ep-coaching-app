@@ -7,7 +7,8 @@ import type { FoodFlame as Flame } from "@/lib/food-streak";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Plus, Trash2, X, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Check, Clock, Zap, BookOpen, Camera, Lightbulb, Bookmark, Flame as FlameIcon, AlertTriangle, UtensilsCrossed, Search, ScanBarcode, CalendarDays, ShoppingCart } from "lucide-react";
+import Link from "next/link";
+import { SlidersHorizontal, Plus, Trash2, X, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Check, Clock, Zap, BookOpen, Camera, Lightbulb, Bookmark, Flame as FlameIcon, AlertTriangle, UtensilsCrossed, Search, ScanBarcode, CalendarDays, ShoppingCart } from "lucide-react";
 import BarcodeScannerModal from "@/components/ui/BarcodeScannerModal";
 import { onKeyActivate } from "@/lib/a11y";
 import { buildShoppingList, FOOD_IDEAS } from "@/lib/shopping-list";
@@ -1676,7 +1677,9 @@ export default function ClientNutritionView({
           <button key={id} type="button" aria-pressed={activeTab === id} aria-label={tr(label)} title={tr(label)} onClick={() => setActiveTab(activeTab === id ? "today" : id)} className="ep-round-btn" data-on={activeTab === id || undefined}><Icon size={21} aria-hidden /></button>
         ))}
         <button type="button" onClick={() => openCreateFood("", null)} aria-label={tr("Créer un aliment")} title={tr("Créer un aliment")} className="ep-round-btn"><Plus size={22} aria-hidden /></button>
+        {planHref && <Link href={planHref} aria-label={tr("Régler ma diète")} title={tr("Régler ma diète")} className="ep-round-btn"><SlidersHorizontal size={20} aria-hidden /></Link>}
       </div>
+      {planHref && noTargets && <Link href={planHref} className="ep-btn-primary w-full mb-4">{tr("Calculer mes calories")}</Link>}
       {seasonMode && (
         <div className="mb-3">
           <SeasonModeBadge mode={seasonMode} />
@@ -1701,7 +1704,6 @@ export default function ClientNutritionView({
           readOnly={readOnly}
           agendaMealTimes={agendaMealTimes}
           trainingDays={trainingDays}
-          planHref={planHref}
           lowAdherence={lowAdherence}
         />
       )}

@@ -14,18 +14,12 @@ import {
   type EatingRelation,
   type EatingSafetyLevel,
 } from "@/lib/eating-safety";
+import { TRAINING_TYPES, estimateEnergy } from "@/lib/energy-needs";
 import { useState, useMemo, useEffect } from "react";
 import type { NutritionProfile, NutritionProfileInput } from "@/utils/nutrition";
 import type { DailyLog } from "@/utils/daily-logs";
 import { computeObservedTdee } from "@/lib/tdee-suggestion";
 import { AlertCircle, Check, FlameKindling, TrendingUp, ChevronDown } from "lucide-react";
-
-const TRAINING_TYPES = [
-  { label: "Musculation", kcal_per_hour: 45 },
-  { label: "Cardio léger", kcal_per_hour: 200 },
-  { label: "Cardio modéré", kcal_per_hour: 350 },
-  { label: "Cardio intense", kcal_per_hour: 500 },
-];
 
 // Activité professionnelle uniquement — volontairement indépendante des pas
 // quotidiens (déjà comptés séparément juste en dessous). Avant cette
@@ -153,7 +147,7 @@ export default function NutritionForm({
 
   const [form, setForm] = useState(() => {
     return {
-      gender: (existingProfile?.gender ?? "Homme") as "Homme" | "Femme",
+      gender: (existingProfile?.gender ?? "Femme") as "Homme" | "Femme",
       // La valeur sauvegardée par le coach (override) prime sur le dernier
       // poids loggé par le client — sinon toute correction manuelle était
       // écrasée au rechargement suivant.
@@ -238,29 +232,19 @@ export default function NutritionForm({
 
   const calc = useMemo(() => {
     const w = parseFloat(form.weight);
-    const h = parseFloat(form.height);
-    const a = parseFloat(form.age);
-    if (!w || !h || !a || w <= 0 || h <= 0 || a <= 0) return null;
-
-    const bmr =
-      form.gender === "Homme"
-        ? 10 * w + 6.25 * h - 5 * a + 5
-        : 10 * w + 6.25 * h - 5 * a - 161;
-
-    const kcalPerHour =
-      TRAINING_TYPES.find((t) => t.label === form.trainingType)
-        ?.kcal_per_hour ?? 45;
-    const sessions = parseFloat(form.sessionsPerWeek) || 0;
-    const duration = parseFloat(form.sessionDuration) || 0;
-    const eat = kcalPerHour * (duration / 60) * sessions / 7;
-
-    const steps = parseFloat(form.stepsPerDay) || 0;
-    const neatSteps = steps * 0.04;
-    const neatActivity = parseFloat(form.activityLevel) || 0;
-    const neat = neatSteps + neatActivity;
-
-    const tef = 0.1 * (bmr + eat + neat);
-    const tdee = bmr + eat + neat + tef;
+    const energy = estimateEnergy({
+      gender: form.gender,
+      weight: w,
+      height: parseFloat(form.height),
+      age: parseFloat(form.age),
+      trainingType: form.trainingType,
+      sessionsPerWeek: parseFloat(form.sessionsPerWeek),
+      sessionMinutes: parseFloat(form.sessionDuration),
+      stepsPerDay: parseFloat(form.stepsPerDay),
+      activityKcal: parseFloat(form.activityLevel),
+    });
+    if (!energy) return null;
+    const { bmr, eat, neat, tef, tdee } = energy;
 
     const adj = parseFloat(form.adjustment) || 0;
     const caloriesTarget = tdee + adj;

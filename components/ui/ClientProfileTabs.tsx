@@ -20,15 +20,10 @@ import { groupLogsByWeek } from "@/lib/daily-logs-helpers";
 import type { PhotoUpdate } from "@/utils/photos";
 import type {
   NutritionProfile,
-  NutritionProfileInput,
   Food,
   FoodLogWithFood,
   DietPlanWithMeals,
-  DietMode,
-  DietStructure,
 } from "@/utils/nutrition";
-import type { DietPlanMealInput } from "@/app/dashboard/coach/clients/[id]/nutrition/diet-plan-actions";
-import type { DietPlanTemplateWithMeals } from "@/utils/diet-templates";
 import type { ClientSupplement } from "@/utils/supplements";
 import type { ClientIntake, ClientIntakeInput } from "@/utils/client-intake";
 import { ALLERGEN_LABELS, DIET_LABELS } from "@/lib/recipes-data";
@@ -246,13 +241,7 @@ export default function ClientProfileTabs({
   historyLogs,
   foods,
   activePlan,
-  allPlans,
   today,
-  saveNutritionProfile,
-  createDietPlan,
-  deactivateDietPlan,
-  activateDietPlan,
-  deleteDietPlan,
   intake,
   eatingRelation = null,
   experienceLevel = "intermediaire",
@@ -283,8 +272,6 @@ export default function ClientProfileTabs({
   suggestSupplement,
   setSupplementStatus,
   deleteSupplement,
-  dietTemplates,
-  saveDietAsTemplate,
   mindsetProfile,
   mindsetHabitLogs,
   medicalConstraints,
@@ -322,13 +309,7 @@ export default function ClientProfileTabs({
   historyLogs: FoodLogWithFood[];
   foods: Food[];
   activePlan: DietPlanWithMeals | null;
-  allPlans: DietPlanWithMeals[];
   today: string;
-  saveNutritionProfile: (clientId: string, data: NutritionProfileInput) => Promise<{ error?: string }>;
-  createDietPlan: (clientId: string, name: string, mode: DietMode, meals: DietPlanMealInput[], structure?: DietStructure, objective?: string) => Promise<{ error?: string; id?: string }>;
-  deactivateDietPlan: (clientId: string, planId: string) => Promise<{ error?: string }>;
-  activateDietPlan: (clientId: string, planId: string) => Promise<{ error?: string }>;
-  deleteDietPlan: (clientId: string, planId: string) => Promise<{ error?: string }>;
   intake: ClientIntake | null;
   eatingRelation?: EatingRelation | null;
   /** Niveau d'entraînement du client (quiz d'onboarding). */
@@ -376,15 +357,6 @@ export default function ClientProfileTabs({
   deleteSupplement: (clientId: string, supplementId: string) => Promise<{ error?: string }>;
   // Conception de la diète : modèles proposés en point de départ, et chemin
   // inverse pour capitaliser un plan sur mesure en modèle réutilisable.
-  dietTemplates: DietPlanTemplateWithMeals[];
-  saveDietAsTemplate: (
-    name: string,
-    mode: DietMode,
-    meals: DietPlanMealInput[],
-    structure?: DietStructure,
-    objective?: string,
-    notes?: string
-  ) => Promise<{ error?: string; id?: string }>;
   // Mindset : profil de quiz + habitudes, en lecture seule (voir
   // CoachClientMindsetView). Le journal reste volontairement absent d'ici.
   mindsetProfile: MindsetProfile | null;
@@ -997,26 +969,13 @@ export default function ClientProfileTabs({
       <div hidden={activeTab !== "nutrition"}>
         <CoachClientNutritionTabs
           clientId={client.id}
-          clientWeight={latestWeight ?? client.weight_start}
-          recentDailyLogs={recentDailyLogs}
           nutritionProfile={nutritionProfile}
           todayLogs={todayLogs}
           historyLogs={historyLogs}
           foods={foods}
           activePlan={activePlan}
-          allPlans={allPlans}
           today={today}
-          intake={intake}
-          eatingRelation={eatingRelation}
           supplements={supplements}
-          dietTemplates={dietTemplates}
-          saveDietAsTemplate={saveDietAsTemplate}
-          subjectLabel={client.full_name ?? "ce client"}
-          saveNutritionProfile={saveNutritionProfile}
-          createDietPlan={createDietPlan}
-          deactivateDietPlan={deactivateDietPlan}
-          activateDietPlan={activateDietPlan}
-          deleteDietPlan={deleteDietPlan}
           suggestSupplement={suggestSupplement}
           setSupplementStatus={setSupplementStatus}
           deleteSupplement={deleteSupplement}

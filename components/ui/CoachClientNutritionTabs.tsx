@@ -2,29 +2,18 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useMemo } from "react";
-import { X, CheckCircle2, Plus } from "lucide-react";
-import NutritionForm from "@/components/ui/NutritionForm";
+import Link from "next/link";
+import { Pencil, X } from "lucide-react";
+import Pic from "@/components/ui/Pic";
 import MicroBarList from "@/components/ui/MicroBarList";
-import ClientReferenceCard from "@/components/ui/ClientReferenceCard";
 import SupplementsSection from "@/components/ui/SupplementsSection";
-import type { ClientIntake } from "@/utils/client-intake";
-import type { EatingRelation } from "@/lib/eating-safety";
 import type { ClientSupplement } from "@/utils/supplements";
-import type { RoadmapWithData } from "@/utils/roadmap";
-import { PlansListView, MODE_LABELS } from "@/components/ui/DietPlanManager";
-import DietBuilder from "@/components/diet-builder/DietBuilder";
-import type { DietPlanTemplateWithMeals } from "@/utils/diet-templates";
 import type {
   NutritionProfile,
-  NutritionProfileInput,
   Food,
   FoodLogWithFood,
   DietPlanWithMeals,
-  DietMode,
-  DietStructure,
 } from "@/utils/nutrition";
-import type { DietPlanMealInput } from "@/app/dashboard/coach/clients/[id]/nutrition/diet-plan-actions";
-import type { DailyLog } from "@/utils/daily-logs";
 
 const MEAL_SLOTS = [
   { key: "breakfast", label: "Petit-déjeuner" },
@@ -257,318 +246,50 @@ function HistoryView({
 
 interface Props {
   clientId: string;
-  clientWeight: number | null;
-  recentDailyLogs?: DailyLog[];
   nutritionProfile: NutritionProfile | null;
   todayLogs: FoodLogWithFood[];
   historyLogs: FoodLogWithFood[];
   foods: Food[];
   activePlan: DietPlanWithMeals | null;
-  allPlans: DietPlanWithMeals[];
   today: string;
-  intake?: ClientIntake | null;
-  /** Relation à l'alimentation déclarée par le client (null = jamais posée). */
-  eatingRelation?: EatingRelation | null;
-  roadmap?: RoadmapWithData | null;
-  roadmapHref?: string;
   supplements: ClientSupplement[];
-  /** Modèles de diète du coach, proposés en point de départ dans le constructeur. */
-  dietTemplates?: DietPlanTemplateWithMeals[];
-  /** Chemin inverse : enregistrer le plan sur mesure comme modèle réutilisable. */
-  saveDietAsTemplate?: (
-    name: string,
-    mode: DietMode,
-    meals: DietPlanMealInput[],
-    structure?: DietStructure,
-    objective?: string,
-    notes?: string
-  ) => Promise<{ error?: string; id?: string }>;
-  subjectLabel?: string;
-  // Coach sur sa propre page "Moi" : CoachMoiNutritionTabs affiche déjà un
-  // onglet "Suivi du jour" séparé qui rend ClientNutritionView en entier
-  // (saisie interactive + historique + courses). Sans ce flag, "Suivi du
-  // jour" et "Historique alimentaire" apparaissaient une seconde fois ici,
-  // en lecture seule, avec les mêmes données : de la vraie duplication, pas
-  // juste une impression.
-  isOwnPlan?: boolean;
-  saveNutritionProfile: (clientId: string, data: NutritionProfileInput) => Promise<{ error?: string }>;
-  createDietPlan: (
-    clientId: string,
-    name: string,
-    mode: DietMode,
-    meals: DietPlanMealInput[],
-    structure?: DietStructure,
-    objective?: string,
-    dayNotes?: Record<string, string> | null,
-    socialNotes?: string | null
-  ) => Promise<{ error?: string; id?: string }>;
-  deactivateDietPlan: (clientId: string, planId: string) => Promise<{ error?: string }>;
-  activateDietPlan: (clientId: string, planId: string) => Promise<{ error?: string }>;
-  deleteDietPlan: (clientId: string, planId: string) => Promise<{ error?: string }>;
-  updateDietPlanMode?: (clientId: string, planId: string, mode: DietMode) => Promise<{ error?: string }>;
   suggestSupplement: (clientId: string, input: { name: string; dosage?: string; timing?: string; notes?: string }) => Promise<{ error?: string }>;
   setSupplementStatus: (clientId: string, supplementId: string, status: "active" | "stopped") => Promise<{ error?: string }>;
   deleteSupplement: (clientId: string, supplementId: string) => Promise<{ error?: string }>;
 }
 
-type Tab = "plan" | "today" | "history" | "supplements";
+const TABS = [["today", "Aujourd'hui"], ["history", "Historique"], ["supplements", "Compléments"]] as const;
 
-export default function CoachClientNutritionTabs({
-  clientId,
-  clientWeight,
-  recentDailyLogs = [],
-  nutritionProfile,
-  todayLogs,
-  historyLogs,
-  foods,
-  activePlan,
-  allPlans,
-  today,
-  intake = null,
-  eatingRelation = null,
-  roadmap = null,
-  roadmapHref,
-  supplements,
-  dietTemplates = [],
-  saveDietAsTemplate,
-  subjectLabel = "ce client",
-  isOwnPlan = false,
-  saveNutritionProfile,
-  createDietPlan,
-  deactivateDietPlan,
-  activateDietPlan,
-  deleteDietPlan,
-  updateDietPlanMode,
-  suggestSupplement,
-  setSupplementStatus,
-  deleteSupplement,
-}: Props) {
+// La nutrition d'une cliente : sa diète en une ligne (toucher l'ouvre dans
+// l'espace diète), puis ce qu'elle a mangé.
+export default function CoachClientNutritionTabs({ clientId, nutritionProfile, todayLogs, historyLogs, foods, activePlan, today, supplements, suggestSupplement, setSupplementStatus, deleteSupplement }: Props) {
   const tr = useT();
-  const [tab, setTab] = useState<Tab>("plan");
-  const [showBuilder, setShowBuilder] = useState(allPlans.length === 0);
-  // Plan repris dans l'éditeur (« Modifier le plan actif ») : enregistrer
-  // crée une nouvelle version active, l'ancienne reste dans l'historique.
-  const [editPlan, setEditPlan] = useState<typeof activePlan>(null);
-  const [changingMode, setChangingMode] = useState(false);
-  // Objectifs TDEE repliés par défaut dès qu'un plan existe déjà — simplification
-  // demandée le 2026-08-30 ("réorganise les onglets, que ce soit simple") :
-  // fusionné dans l'onglet Plan au lieu d'être un onglet séparé, puisque les
-  // objectifs ne servent qu'à construire le plan (on les règle une fois, on
-  // les rouvre rarement). Ouverts par défaut seulement quand il n'y a encore
-  // rien à voir dans le plan.
-  const [showObjectifs, setShowObjectifs] = useState(allPlans.length === 0);
-
-  const allTabs: { key: Tab; label: string }[] = [
-    { key: "plan", label: tr("Plan & objectifs") },
-    { key: "today", label: tr("Suivi du jour") },
-    { key: "history", label: tr("Historique alimentaire") },
-    { key: "supplements", label: tr("Compléments") },
-  ];
-  // Sur "Moi", ces deux là existent déjà (en interactif, pas en lecture
-  // seule) sous l'onglet "Suivi du jour" du dessus, voir isOwnPlan ci-dessus.
-  const tabs = isOwnPlan ? allTabs.filter((t) => t.key !== "today" && t.key !== "history") : allTabs;
-
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>("today");
+  const p = nutritionProfile;
   return (
-    <div>
-      {/* Tabs */}
-      <div className="flex gap-1 mb-6 border-b border-(--ep-line)/20 overflow-x-auto">
-        {tabs.map(({ key, label }) => (
-          <button
-            key={key}
-            onClick={() => setTab(key)}
-            className={`px-4 py-2.5 text-xs font-semibold uppercase tracking-widest transition-colors rounded-t-lg -mb-px whitespace-nowrap ${
-              tab === key
-                ? "text-(--ep-accent) border-b-2 border-(--ep-accent)"
-                : "text-(--ep-muted) hover:text-(--ep-ink)/70"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+    <div className="ep-stack">
+      <Link href={`/dashboard/coach/clients/${clientId}/nutrition/creer`} className="ep-group-row ep-diet-link">
+        <Pic name="bol" size={52} />
+        <span className="ep-group-text">
+          <strong>{activePlan?.name ?? tr("Créer sa diète")}</strong>
+          {p?.calories_target ? <small>{p.calories_target} kcal · P {p.proteins_target ?? 0} · G {p.carbs_target ?? 0} · L {p.fats_target ?? 0}</small> : null}
+        </span>
+        <Pencil size={19} aria-hidden className="text-(--ep-muted)" />
+      </Link>
+      <div className="ep-seg" role="tablist">
+        {TABS.map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>{tr(label)}</button>)}
       </div>
-
-      {/* Active plan badge */}
-      {activePlan && tab !== "plan" && (
-        <div className="flex items-center justify-between flex-wrap gap-2 bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl px-4 py-2.5 mb-4">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 size={13} className="text-green-400" />
-            <p className="text-xs font-semibold text-(--ep-strong)">
-              {tr("Plan actif :")}{" "}
-              <span className="text-(--ep-accent)">{activePlan.name}</span>
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            {updateDietPlanMode ? (
-              <div className="flex items-center gap-1">
-                {(["flexible", "fixed", "fixed_flexible"] as const).map((m) => (
-                  <button
-                    key={m}
-                    disabled={changingMode || activePlan.mode === m}
-                    onClick={async () => {
-                      setChangingMode(true);
-                      await updateDietPlanMode(clientId, activePlan.id, m);
-                      setChangingMode(false);
-                    }}
-                    className={`text-[11px] font-semibold uppercase tracking-widest px-2 py-1 rounded-md border transition-colors disabled:cursor-default ${
-                      activePlan.mode === m
-                        ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                        : "border-(--ep-line)/25 text-(--ep-muted) hover:text-(--ep-ink)/70"
-                    }`}
-                  >
-                    {MODE_LABELS[m]}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <span className="text-[11px] text-(--ep-muted) uppercase font-normal">
-                {MODE_LABELS[activePlan.mode]}
-              </span>
-            )}
-            <button
-              onClick={() => deactivateDietPlan(clientId, activePlan.id)}
-              className="text-[11px] text-(--ep-muted) hover:text-red-400 transition-colors"
-            >
-              {tr("Désactiver")}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Content */}
-      {/*
-        Les 4 onglets restent montés en permanence (`hidden`, jamais un
-        rendu conditionnel `{tab === "x" && <X/>}`) : ce dernier démonte
-        ENTIÈREMENT le sous-arbre non actif, et perdait donc tout plan en
-        cours de construction dans PlanBuilder (nom, repas déjà ajoutés,
-        notes par jour...) dès qu'on jetait un œil à un autre onglet avant
-        d'enregistrer. Même bug de pattern React, même correctif, que les 5
-        autres endroits déjà corrigés (MASTERCLASS.md Axe CB) — celui-ci
-        avait été manqué lors de cette repasse car il vit dans un fichier
-        nutrition, pas dans la liste de fichiers examinés à l'époque.
-        Aucun des 4 contenus ne fait de fetch réseau au montage (tout vient
-        déjà des props), donc aucun coût à les garder montés.
-      */}
-      <div hidden={tab !== "plan"} className="space-y-5">
-          {/* Objectifs TDEE : repliés une fois qu'un plan existe déjà (voir
-              showObjectifs plus haut) — se règlent une fois, se consultent
-              rarement, pas besoin d'un onglet à part pour ça. */}
-          <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl overflow-hidden">
-            <button
-              onClick={() => setShowObjectifs((v) => !v)}
-              className="w-full flex items-center justify-between px-4 py-3 text-left"
-            >
-              <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
-                {tr("Objectifs TDEE")}
-                {nutritionProfile?.calories_target ? (
-                  <span className="ml-2 text-(--ep-accent) normal-case font-normal">
-                    {nutritionProfile.calories_target}{" "}{tr("kcal/jour")}
-                  </span>
-                ) : null}
-              </span>
-              <span className="text-(--ep-muted) text-xs">{showObjectifs ? tr("Réduire") : tr("Modifier")}</span>
-            </button>
-            {showObjectifs && (
-              <div className="px-4 pb-4">
-                <NutritionForm
-                  clientId={clientId}
-                  existingProfile={nutritionProfile}
-                  clientWeight={clientWeight}
-                  recentDailyLogs={recentDailyLogs}
-                  saveNutritionProfile={saveNutritionProfile}
-                  eatingRelation={eatingRelation}
-                  viewerIsCoach={!isOwnPlan}
-                />
-              </div>
-            )}
-          </div>
-
-          {isOwnPlan && <ClientReferenceCard intake={intake} />}
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
-              {allPlans.length}{" "}{tr("plan")}{allPlans.length !== 1 ? "s" : ""}
-            </p>
-            <div className="flex items-center gap-4">
-              {activePlan && !showBuilder && (
-                <button
-                  onClick={() => { setEditPlan(activePlan); setShowBuilder(true); }}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-ink)/60 hover:text-(--ep-strong) transition-colors"
-                >
-                  {tr("Modifier le plan actif")}
-                </button>
-              )}
-              <button
-                onClick={() => { setEditPlan(null); setShowBuilder((v) => !v); }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-(--ep-accent) px-3 py-2 text-[11px] font-semibold uppercase tracking-widest text-(--ep-on-accent)"
-              >
-                <Plus size={12} />
-                {showBuilder ? tr("Fermer") : tr("Nouveau plan")}
-              </button>
-            </div>
-          </div>
-
-          {showBuilder && (
-            <DietBuilder
-              key={editPlan?.id ?? "new"}
-              clientName={isOwnPlan ? "moi" : subjectLabel}
-              self={isOwnPlan}
-              foods={foods}
-              intake={intake}
-              templates={dietTemplates}
-              initialPlan={editPlan}
-              targets={
-                nutritionProfile
-                  ? {
-                      calories: nutritionProfile.calories_target ?? 0,
-                      proteins: nutritionProfile.proteins_target ?? 0,
-                      carbs: nutritionProfile.carbs_target ?? 0,
-                      fats: nutritionProfile.fats_target ?? 0,
-                    }
-                  : null
-              }
-              saveAsTemplate={saveDietAsTemplate}
-              onEditTargets={() => { setShowObjectifs(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-              onClose={() => { setShowBuilder(false); setEditPlan(null); }}
-              onCreate={(name, mode, meals, structure, objective, dayNotes, socialNotes) =>
-                createDietPlan(clientId, name, mode, meals, structure, objective, dayNotes, socialNotes)
-              }
-            />
-          )}
-
-          <PlansListView
-            plans={allPlans}
-            foods={foods}
-            onActivate={async (planId) => { await activateDietPlan(clientId, planId); }}
-            onDeactivate={async (planId) => { await deactivateDietPlan(clientId, planId); }}
-            onDelete={async (planId) => { await deleteDietPlan(clientId, planId); }}
-          />
-      </div>
-
-      <div hidden={tab !== "today"}>
-        <TodayLogsView logs={todayLogs} nutritionProfile={nutritionProfile} foods={foods} />
-      </div>
-
-      <div hidden={tab !== "history"}>
-        <HistoryView
-          historyLogs={historyLogs}
-          today={today}
-          targets={{ calories: nutritionProfile?.calories_target ?? 0 }}
-        />
-      </div>
-
-      <div hidden={tab !== "supplements"}>
+      {tab === "today" && <TodayLogsView logs={todayLogs} nutritionProfile={p} foods={foods} />}
+      {tab === "history" && <HistoryView historyLogs={historyLogs} today={today} targets={{ calories: p?.calories_target ?? 0 }} />}
+      {tab === "supplements" && (
         <SupplementsSection
           supplements={supplements}
-          // isCoachView pilote le texte ("Suggérer"/"ce client" vs
-          // "Ajouter"/"pour l'instant") — figé à true auparavant, donc un
-          // coach gérant SES PROPRES compléments (isOwnPlan) voyait un texte
-          // écrit pour gérer la liste d'un tiers ("Suggérer", "Aucun
-          // complément renseigné pour ce client").
-          isCoachView={!isOwnPlan}
+          isCoachView
           onAdd={(input) => suggestSupplement(clientId, input)}
           onSetStatus={(id, status) => setSupplementStatus(clientId, id, status)}
           onDelete={(id) => deleteSupplement(clientId, id)}
         />
-      </div>
+      )}
     </div>
   );
 }

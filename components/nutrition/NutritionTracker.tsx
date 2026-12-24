@@ -3,7 +3,7 @@
 import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
-import { X, Check, ChevronDown, UtensilsCrossed } from "lucide-react";
+import { X, Check } from "lucide-react";
 import DietToday, { slotAt, type DayMeal, type DayMealItem, type WeekDay } from "@/components/nutrition/DietToday";
 import CookMode, { readCookSession, type CookItem, type CookSession } from "@/components/nutrition/CookMode";
 import { dayAdherence, dayKindOf, slotTime, type MealStatus, type TrainingDay } from "@/lib/diet-day";
@@ -54,12 +54,6 @@ import type { SavedMeal } from "@/utils/saved-meals";
 //   remplace par un équivalent, et changer une quantité ré-équilibre tout
 //   seul les repas suivants.
 
-const MODES: { key: DietMode; label: string; help: string }[] = [
-  { key: "fixed", label: "Fixe", help: "Ta journée est déjà remplie avec ton plan. Rien à loguer, au bilan tu confirmes juste que tu l'as suivi." },
-  { key: "fixed_flexible", label: "Fixe-flexible", help: "Déjà rempli avec ton plan. Remplace un aliment ou change une quantité : le reste de ta journée s'ajuste tout seul." },
-  { key: "flexible", label: "Flexible", help: "Ton plan te guide repas par repas. Mange autre chose ou plus, les quantités des repas suivants se recalculent pour tenir tes macros." },
-];
-
 type Override = { foodId: string; grams: number } | { removed: true };
 type SheetState =
   | { kind: "add"; slot: string; free?: boolean }
@@ -83,7 +77,6 @@ function writeLS(key: string, value: unknown) {
 
 const noopSubscribe = () => () => {};
 const CHECKS_KEY = "ep-meal-checks";
-const DETAIL_KEY = "ep-diet-detail-open";
 const LIGHT_DISMISS_KEY = "ep-nutrition-light-dismissed";
 const WEEK_LETTERS = ["L", "M", "M", "J", "V", "S", "D"];
 
@@ -131,7 +124,6 @@ export default function NutritionTracker({
   readOnly,
   agendaMealTimes,
   trainingDays = [],
-  planHref,
   lowAdherence = null,
 }: {
   /**
@@ -144,8 +136,6 @@ export default function NutritionTracker({
   agendaMealTimes?: Record<string, string>;
   /** Séances du programme par jour de semaine (jour entraînement ou repos). */
   trainingDays?: TrainingDay[];
-  /** Lien vers la création d'un plan (membre gratuit sans diète). */
-  planHref?: string;
   /**
    * Aperçu « Voir comme mon client » : cases « mangé » du client lues côté
    * serveur, et aucune lecture/écriture propre à la personne connectée
@@ -225,7 +215,6 @@ export default function NutritionTracker({
     return s ? { slot: s.slot, initial: s } : null;
   });
   const [replaceTarget, setReplaceTarget] = useState<{ slot: string; key: string } | null>(null);
-  const [showDetail, setShowDetail] = useState<boolean>(() => readLS(DETAIL_KEY, false));
 
   // « Ce qui change dans ton plan » : la cliente voit ce que son coach a
   // modifié depuis sa dernière visite (pas pour son propre plan).
@@ -906,7 +895,6 @@ export default function NutritionTracker({
 
   // ── Affichage ──────────────────────────────────────────────────────────
   const dayLabel = date === today ? "Aujourd'hui" : date === shiftDate(today, -1) ? "Hier" : new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "short" }).format(new Date(`${date}T12:00:00`));
-  const modeInfo = MODES.find((m) => m.key === mode) ?? MODES[2];
 
   const planMealsToday: PlanMealOption[] = useMemo(() => {
     if (!plan) return [];
@@ -980,28 +968,7 @@ export default function NutritionTracker({
   const showFollowedPlan = !readOnly && isFixedLike && hasPlanToday && logs.length === 0 && !loadingDay && (date !== today || prefilledToday);
   const intro = (
     <>
-      {!plan && (
-        <section className="ep-tile">
-          <div className="flex items-start gap-3">
-            <span className="w-10 h-10 rounded-xl bg-(--ep-ink)/6 text-(--ep-accent-hi2) flex items-center justify-center flex-shrink-0">
-              <UtensilsCrossed size={18} />
-            </span>
-            <div className="min-w-0">
-              <p className="text-[17px] font-semibold tracking-tight text-(--ep-strong)">{tr("Pas encore de diète")}</p>
-              <p className="mt-1 text-[15px] leading-snug text-(--ep-muted)">
-                {isOwnPlan
-                  ? tr("Crée ton plan, ou note ce que tu manges repas par repas.")
-                  : tr("Ton coach le prépare. En attendant, note ce que tu manges, ça l'aide.")}
-              </p>
-              {isOwnPlan && planHref && (
-                <a href={planHref} className="ep-btn-primary mt-4 inline-flex">
-                  {tr("Créer mon plan")}
-                </a>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
+      {!plan && !isOwnPlan && <p className="ep-alert-line">{tr("Ta diète arrive. Note déjà tes repas.")}</p>}
       {showFollowedPlan && (
         <button type="button" disabled={busy} onClick={() => fillSlots()} className="w-full min-h-[48px] rounded-xl border border-(--ep-ok)/35 bg-(--ep-ok)/[0.08] px-4 text-sm font-semibold text-(--ep-ok) disabled:opacity-50">
           <Check size={14} className="inline -mt-0.5 mr-1.5" />
@@ -1037,49 +1004,8 @@ export default function NutritionTracker({
     </section>
   ) : null;
 
-  const footer = plan ? (
-    <section className="rounded-[24px] bg-(--ep-s1) overflow-hidden">
-      <button
-        type="button"
-        aria-expanded={showDetail}
-        onClick={() => {
-          setShowDetail((v) => {
-            writeLS(DETAIL_KEY, !v);
-            return !v;
-          });
-        }}
-        className="w-full min-h-[68px] px-[18px] flex items-center gap-3 text-left"
-      >
-        <span className="ep-tile-text">
-          <small>{isOwnPlan ? tr("Mon plan") : tr("Plan de ton coach")}</small>
-          <strong>{plan.name}</strong>
-        </span>
-        <ChevronDown size={18} className={`text-(--ep-muted) flex-shrink-0 transition-transform ${showDetail ? "rotate-180" : ""}`} />
-      </button>
-      {showDetail && (
-        <div className="px-3.5 pb-3.5">
-          <div className="ep-seg" role="group" aria-label={tr("Mode de suivi")}>
-            {MODES.map((m) => (
-              <button key={m.key} type="button" aria-pressed={mode === m.key} disabled={!onChangeMode || busy || !!readOnly} onClick={() => changeMode(m.key)}>{tr(m.label)}</button>
-            ))}
-          </div>
-          <p className="text-[11px] text-(--ep-muted) mt-2 leading-snug">{tr(modeInfo.help)}</p>
-          {!onChangeMode && <p className="text-[11px] text-(--ep-muted) mt-1">{tr("Ton coach choisit le mode de suivi de ton plan.")}</p>}
-          {mode === "flexible" && Object.keys(dayOverrides).length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                setOverrides((p) => ({ ...p, [date]: {} }));
-                writeLS(`ep-flex:${planKey}:${date}`, {});
-              }}
-              className="mt-2 w-full min-h-[44px] text-[11px] font-semibold text-(--ep-muted) underline"
-            >
-              {tr("Revenir aux repas du plan pour")} {date === today ? tr("aujourd'hui") : tr("ce jour")}
-            </button>
-          )}
-        </div>
-      )}
-    </section>
+  const footer = mode === "flexible" && plan && Object.keys(dayOverrides).length > 0 ? (
+    <button type="button" className="ep-bl-link w-full" onClick={() => { setOverrides((p) => ({ ...p, [date]: {} })); writeLS(`ep-flex:${planKey}:${date}`, {}); }}>{tr("Revenir aux repas du plan")}</button>
   ) : null;
 
   return (

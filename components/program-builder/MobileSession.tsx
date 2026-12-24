@@ -83,7 +83,7 @@ export default function MobileSession({ day, total, index, minutes, gyms, librar
       </div>
 
       {filled.length === 0 ? (
-        <button type="button" className="ep-session-empty" onClick={() => onPicking(true)}><Pic name="haltere" size={96} bare /><span>{t("Ajouter un exercice")}</span></button>
+        <button type="button" className="ep-session-empty" onClick={() => onPicking(true)}><Pic name="haltere" size={96} /><span>{t("Ajouter un exercice")}</span></button>
       ) : (
         <Reorder.Group axis="y" as="ul" values={filled} onReorder={order} className="ep-lines">
           {filled.map((r, i) => (

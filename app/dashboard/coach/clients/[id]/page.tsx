@@ -19,25 +19,15 @@ import {
   getLast30DaysLogs,
   getAllFoods,
   getActiveDietPlan,
-  getAllDietPlansWithMeals,
 } from "@/utils/nutrition";
 import { getClientSupplements } from "@/utils/supplements";
-import { getCoachDietTemplates } from "@/utils/diet-templates";
-import { createDietTemplateAction } from "@/app/dashboard/coach/programmation/diet/actions";
 import { createClientTask, deleteClientTask, sendMotivationMessage } from "./tasks/actions";
 import { saveCompetitionSettings, sendPhotoFeedback } from "./photos/actions";
 import {
-  saveNutritionProfile,
   suggestSupplement,
   setSupplementStatus,
   deleteSupplement,
 } from "./nutrition/actions";
-import {
-  createDietPlan,
-  deactivateDietPlan,
-  activateDietPlan,
-  deleteDietPlan,
-} from "./nutrition/diet-plan-actions";
 import { getClientIntake } from "@/utils/client-intake";
 import { getEatingRelation } from "@/lib/eating-safety-server";
 import { getClientConstraints, getRecoveryLogs } from "@/lib/client-medical-constraints";
@@ -119,7 +109,6 @@ export default async function ClientDetailPage({
     historyLogs,
     foods,
     activePlan,
-    allPlans,
     latestWeight,
     intake,
     periodLogs,
@@ -133,7 +122,6 @@ export default async function ClientDetailPage({
     biometricInsights,
     coachingPhase,
     supplements,
-    dietTemplates,
     mindsetProfile,
     mindsetHabitLogs,
     measurements,
@@ -161,7 +149,6 @@ export default async function ClientDetailPage({
     getLast30DaysLogs(id),
     getAllFoods(),
     getActiveDietPlan(id),
-    getAllDietPlansWithMeals(id),
     getLatestWeight(id),
     getClientIntake(id),
     getPeriodLogs(id),
@@ -177,7 +164,6 @@ export default async function ClientDetailPage({
     // dans ClientProfileTabs (client.subscription_status === "active").
     client.subscription_status === "active" ? getClientCoachingPhase(id) : Promise.resolve(null),
     getClientSupplements(id),
-    getCoachDietTemplates(user.id),
     getMindsetProfile(id),
     getHabitLogs(id, thirtyDaysAgoStr),
     // Item 13 : comparateur avant/après (mensurations + photos de check-in).
@@ -321,13 +307,7 @@ export default async function ClientDetailPage({
         historyLogs={historyLogs}
         foods={foods}
         activePlan={activePlan}
-        allPlans={allPlans}
         today={today}
-        saveNutritionProfile={saveNutritionProfile}
-        createDietPlan={createDietPlan}
-        deactivateDietPlan={deactivateDietPlan}
-        activateDietPlan={activateDietPlan}
-        deleteDietPlan={deleteDietPlan}
         intake={intake}
         eatingRelation={eatingRelation}
         experienceLevel={levelFromExperience(memberPreferences?.experience_level)}
@@ -358,8 +338,6 @@ export default async function ClientDetailPage({
         suggestSupplement={suggestSupplement}
         setSupplementStatus={setSupplementStatus}
         deleteSupplement={deleteSupplement}
-        dietTemplates={dietTemplates}
-        saveDietAsTemplate={createDietTemplateAction}
         mindsetProfile={mindsetProfile}
         mindsetHabitLogs={mindsetHabitLogs}
         medicalConstraints={medicalConstraints}
