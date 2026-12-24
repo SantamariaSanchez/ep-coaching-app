@@ -4,6 +4,8 @@ import Select from "@/components/ui/Select";
 import Sheet from "@/components/ui/Sheet";
 import Fab from "@/components/ui/Fab";
 import Pic from "@/components/ui/Pic";
+import type { PicName } from "@/lib/pics";
+import { reelSeriesOf } from "@/lib/reel-series";
 import { AnimatePresence, motion } from "framer-motion";
 import ScriptTrash from "@/components/coach/ScriptTrash";
 import { STUDIO_GROUPS, groupLabel, groupOf } from "@/lib/content-themes";
@@ -13,7 +15,7 @@ import { BulletsPanel, DraftPanel, type ScriptVersionMode } from "@/components/c
 import { useT } from "@/components/i18n/I18nProvider";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Camera, Check, ChevronDown, Copy, Pencil, Plus, Search, SlidersHorizontal, Sparkles, Wand2, X } from "lucide-react";
+import { AlignLeft, Camera, Check, ChevronDown, Copy, ListChecks, StickyNote, Pencil, Plus, Search, SlidersHorizontal, Sparkles, Wand2, X } from "lucide-react";
 import { createScript, updateScript, deleteScript, publishScript, reopenScript, type ScriptDeletionReason } from "@/app/dashboard/coach/studio/actions";
 import { saveMontageProcessAction } from "@/app/actions/app-setup";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
@@ -123,28 +125,39 @@ function isNotFilmed(script: Pick<CoachScript, "platform" | "content_format">): 
 
 const TRACKED_LINK_BASE = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
-function CopyButton({ text, bare }: { text: string; bare?: boolean }) {
+// L'image d'un script dit son format d'un coup d'œil.
+const SERIES_PIC: Record<string, PicName> = { sous_tes_yeux: "loupe", on_te_le_vend: "portefeuille", histoire_vraie: "livre", ca_t_est_arrive: "question", on_fait_le_point: "cible" };
+const scriptPic = (s: Pick<CoachScript, "pillar" | "platform">): PicName =>
+  SERIES_PIC[reelSeriesOf(s.pillar)?.id ?? ""] ?? (s.platform === "youtube" ? "video" : s.platform === "reel" ? "clap" : "telephone");
+
+/** La première phrase dite, pour reconnaître le script sans l'ouvrir. */
+const firstLine = (s: CoachScript) => (s.content ?? "").trim().split(/(?<=[.!?])\s|\n/)[0] ?? "";
+
+// Copier est le geste principal : l'icône devient une coche, le tél vibre.
+function CopyButton({ text, variant = "pill", label = "Copier", onCopied }: { text: string; variant?: "pill" | "round" | "main"; label?: string; onCopied?: () => void }) {
   const tr = useT();
   const [copied, setCopied] = useState(false);
   const Icon = copied ? Check : Copy;
   return (
     <button
       type="button"
+      data-copied={copied || undefined}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1500);
         } catch {
-          // Presse-papier refusé : le texte reste sélectionnable à la main.
+          return; // Presse-papier refusé : le texte reste sélectionnable à la main.
         }
+        navigator.vibrate?.(8);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1600);
+        onCopied?.();
       }}
-      aria-label={tr("Copier")}
-      className={bare ? "ep-round-btn" : "ep-pill-btn inline-flex items-center gap-2"}
-      style={{ color: copied ? "var(--ep-ok)" : undefined, background: bare ? "none" : undefined }}
+      aria-label={tr(label)}
+      className={`ep-copy ${variant === "main" ? "ep-btn-primary" : variant === "round" ? "ep-copy-round" : "ep-pill-btn"}`}
     >
-      <Icon size={bare ? 18 : 16} aria-hidden />
-      {!bare && (copied ? tr("Copié") : tr("Copier"))}
+      <Icon key={copied ? "ok" : "copy"} size={variant === "pill" ? 16 : 20} strokeWidth={copied ? 2.8 : 2} aria-hidden />
+      {variant !== "round" && (copied ? tr("Copié") : tr(label))}
     </button>
   );
 }
@@ -485,6 +498,17 @@ export default function MyScripts({
     });
   }
 
+  // Ce qu'on copie dépend de l'étape : le script pour filmer, la description
+  // pour poster (un post écrit se poste avec son texte).
+  function copyText(script: CoachScript): string {
+    return (script.status === "tourne" && !isNotFilmed(script) ? script.instagram_caption : script.content) ?? "";
+  }
+  /** Copié : l'étape d'après est à un toucher, sans jamais l'imposer. */
+  function offerDone(script: CoachScript) {
+    const written = isNotFilmed(script) && script.status === "a_tourner";
+    toast(tr("Copié"), { actionLabel: tr(written ? STATUS_ACTIONS.tourne : STATUS_ACTIONS[script.status]), onAction: () => cycleStatus(script.id, written ? "tourne" : script.status) });
+  }
+
   // Supprimé à l'écran tout de suite, en base quand « Annuler » a disparu.
   const pendingDeletes = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; run: () => void }>());
   useEffect(() => {
@@ -568,17 +592,16 @@ export default function MyScripts({
           <AnimatePresence initial={false}>
             {activeScripts.slice(0, shown).map((script) => {
               const urgency = script.status === "a_tourner" && script.platform === "reel" ? seasonLabel(daysLeftToFilm(script.title, new Date(now), script.content)) : null;
-              const theme = groupLabel(groupOf(script.pillar));
-              const written = isNotFilmed(script) && script.status === "a_tourner";
               return (
                 <motion.li key={script.id} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }} className="ep-group-row">
-                  <button type="button" onClick={() => setExpandedId(script.id)} className="ep-group-text ep-row-open">
-                    <strong>{script.title}</strong>
-                    <small>{theme ? tr(theme) : PLATFORM_LABELS[script.platform]?.label ?? script.platform}{urgency && <em> {tr(urgency)}</em>}</small>
+                  <button type="button" onClick={() => setExpandedId(script.id)} className="ep-script-open">
+                    <Pic name={scriptPic(script)} size={50} />
+                    <span className="ep-group-text">
+                      <strong>{script.title}</strong>
+                      <small>{urgency ? <em>{tr(urgency)}</em> : firstLine(script) || PLATFORM_LABELS[script.platform]?.label}</small>
+                    </span>
                   </button>
-                  <button type="button" onClick={() => cycleStatus(script.id, written ? "tourne" : script.status)} className="ep-tick" aria-label={`${tr(written ? STATUS_ACTIONS.tourne : STATUS_ACTIONS[script.status])} : ${script.title}`}>
-                    <Check size={18} strokeWidth={2.6} aria-hidden />
-                  </button>
+                  {copyText(script) && <CopyButton key={script.status} text={copyText(script)} variant="round" label={script.status === "tourne" ? "Copier la description" : "Copier le script"} onCopied={() => offerDone(script)} />}
                 </motion.li>
               );
             })}
@@ -689,11 +712,12 @@ export default function MyScripts({
               <button type="button" onClick={() => saveContent(script.id)} className="ep-btn-primary flex-1">{tr("Enregistrer")}</button>
             </div>
           ) : (
-            <div className="flex gap-2">
-              <button type="button" onClick={() => cycleStatus(script.id, written ? "tourne" : script.status)} className="ep-btn-primary flex-1">{tr(written ? STATUS_ACTIONS.tourne : STATUS_ACTIONS[script.status])}</button>
-              {!isNotFilmed(script) && script.status !== "publie" && !!script.content && (
-                <button type="button" onClick={() => { setSession(null); setShootingId(script.id); }} className="ep-round-btn" style={{ width: 52, height: 52, background: "var(--ep-field)" }} aria-label={tr("Mode tournage")}><Camera size={21} aria-hidden /></button>
+            <div className="ep-script-bar">
+              {copyText(script) && <CopyButton key={script.status} text={copyText(script)} variant="main" label={script.status === "tourne" && !isNotFilmed(script) ? "Copier la description" : "Copier"} />}
+              {!isNotFilmed(script) && script.status === "a_tourner" && !!script.content && (
+                <button type="button" onClick={() => { setSession(null); setShootingId(script.id); }} className="ep-round-btn" aria-label={tr("Mode tournage")} title={tr("Mode tournage")}><Camera size={21} aria-hidden /></button>
               )}
+              <button type="button" onClick={() => cycleStatus(script.id, written ? "tourne" : script.status)} className="ep-btn-secondary">{tr(written || script.status === "tourne" ? "Posté" : script.status === "a_tourner" ? "Tourné" : "Récupérer")}</button>
             </div>
           )
         }
@@ -710,13 +734,20 @@ export default function MyScripts({
           </>
         ) : (
           <>
-            <h2 className="ep-sheet-title" style={{ marginTop: 6, paddingRight: 52 }}>{script.title}</h2>
-            <p className="ep-sheet-sub">{[PLATFORM_LABELS[script.platform]?.label ?? script.platform, theme ? tr(theme) : null, duration, leads ? `${leads} lead${leads > 1 ? "s" : ""}` : null].filter(Boolean).join(", ")}</p>
-
-            <div className="ep-seg" role="tablist" style={{ margin: "20px 0 18px" }}>
-              {([["script", "Script"], ["points", "Points"], ["brouillon", "Brouillon"]] as const).map(([id, label]) => (
-                <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)}>{tr(label)}</button>
-              ))}
+            <header className="ep-script-head">
+              <Pic name={scriptPic(script)} size={46} />
+              <span>
+                <h2>{script.title}</h2>
+                <small>{[theme ? tr(theme) : PLATFORM_LABELS[script.platform]?.label ?? script.platform, duration, leads ? `${leads} lead${leads > 1 ? "s" : ""}` : null].filter(Boolean).join(", ")}</small>
+              </span>
+            </header>
+            <div className="ep-script-tools">
+              <div className="ep-seg" role="tablist">
+                {([["script", "Script", AlignLeft], ["points", "Points", ListChecks], ["brouillon", "Brouillon", StickyNote]] as const).map(([id, label, Icon]) => (
+                  <button key={id} type="button" role="tab" aria-selected={view === id} aria-label={tr(label)} title={tr(label)} onClick={() => setView(id)}><Icon size={19} aria-hidden /></button>
+                ))}
+              </div>
+              {view === "script" && openId !== script.id && <button type="button" className="ep-round-btn" onClick={() => { setOpenId(script.id); setDraft(script.content ?? ""); }} aria-label={tr("Modifier")} title={tr("Modifier")}><Pencil size={18} aria-hidden /></button>}
             </div>
 
             {view === "brouillon" ? (
@@ -737,12 +768,6 @@ export default function MyScripts({
                 <div className="ep-script-text" onClick={() => { setOpenId(script.id); setDraft(script.content ?? ""); }}>
                   {script.content ? <ScriptBody formatId={script.content_format} content={script.content} /> : <p style={{ color: "var(--ep-muted)" }}>{tr("Touche pour écrire")}</p>}
                 </div>
-                {script.content && (
-                  <div className="flex gap-2" style={{ marginTop: 16 }}>
-                    <CopyButton text={script.content} />
-                    <button type="button" className="ep-pill-btn inline-flex items-center gap-2" onClick={() => { setOpenId(script.id); setDraft(script.content ?? ""); }}><Pencil size={16} aria-hidden /> {tr("Modifier")}</button>
-                  </div>
-                )}
               </>
             )}
 
@@ -767,7 +792,7 @@ export default function MyScripts({
               <section className="ep-sec">
                 <div className="ep-sec-head"><h2>{tr("Autres débuts")}</h2></div>
                 <ul className="ep-group">
-                  {script.hook_variants.map((h, i) => <li key={i} className="ep-group-row"><span className="ep-group-text"><strong style={{ fontWeight: 450 }}>{h}</strong></span><CopyButton text={h} bare /></li>)}
+                  {script.hook_variants.map((h, i) => <li key={i} className="ep-group-row"><span className="ep-group-text"><strong style={{ fontWeight: 450 }}>{h}</strong></span><CopyButton text={h} variant="round" /></li>)}
                 </ul>
               </section>
             )}

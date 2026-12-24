@@ -1,7 +1,7 @@
 import "server-only";
 import { isBilanDone } from "@/lib/bilan-quick";
 import { getClientDailyLogs } from "@/utils/daily-logs";
-import { getTodayStepsActual } from "@/utils/steps";
+import { getStepSettings, getTodayStepsActual } from "@/utils/steps";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
 import { bilanLayout, isWeighDay, nextWeighDayLabel, type BilanField } from "@/lib/tracking-profile";
 import { nowInParis, todayInParis } from "@/lib/dates";
@@ -22,6 +22,7 @@ export interface HomeQuickData {
   lastWeight: number | null;
   lastSleep: number | null;
   autoSteps: number | null;
+  stepGoal: number;
   tone: "encourageant" | "neutre" | "technique";
   doneAtLoad: boolean;
   summary: string;
@@ -31,7 +32,7 @@ export interface HomeQuickData {
 
 export async function getHomeQuickData(userId: string, setup: AppSetup): Promise<HomeQuickData | null> {
   try {
-    const [tracking, logs, autoSteps] = await Promise.all([getTrackingProfile(userId), getClientDailyLogs(userId, 14), getTodayStepsActual(userId).catch(() => null)]);
+    const [tracking, logs, autoSteps, stepSettings] = await Promise.all([getTrackingProfile(userId), getClientDailyLogs(userId, 14), getTodayStepsActual(userId).catch(() => null), getStepSettings(userId).catch(() => null)]);
     const today = todayInParis();
     const { isoDow } = nowInParis();
     const layout = bilanLayout(tracking, setup.modules);
@@ -55,6 +56,7 @@ export async function getHomeQuickData(userId: string, setup: AppSetup): Promise
       lastWeight: logs.find((l) => l.log_date < today && l.weight_morning != null)?.weight_morning ?? null,
       lastSleep: logs.find((l) => l.log_date < today && l.sleep_hours != null)?.sleep_hours ?? null,
       autoSteps: autoSteps ?? null,
+      stepGoal: stepSettings?.daily_goal ?? 8000,
       tone: tracking.tone,
       doneAtLoad: done,
       summary: bits.join(" · "),

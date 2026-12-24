@@ -1,3 +1,4 @@
+import VitalRings from "@/components/client/home/VitalRings";
 import FoodFlame from "@/components/nutrition/FoodFlame";
 import { getFoodFlame } from "@/lib/food-streak-server";
 import type { PicName } from "@/lib/pics";
@@ -250,6 +251,7 @@ export async function WelcomeGuide({
       {hasStarted ? (
         <div className="ep-cols-main">
           <div className="ep-stack">
+            <VitalRings day={day} quick={quick ?? null} show={{ nutrition: show.nutrition, training: show.entrainement }} />
             {show.entrainement && <TrainingHero day={day} coached={false} />}
             {show.entrainement && <WeekRow day={day} />}
             {quick && quickAction && !preview && <HomeQuick quick={quick} action={quickAction} />}
@@ -429,6 +431,7 @@ export async function CoachedHome({
 
       <div className="ep-cols-main">
         <div className="ep-stack">
+          <VitalRings day={day} quick={quick ?? null} show={{ nutrition: showNutrition, training: showTraining }} />
           {showTraining && <TrainingHero day={day} coached />}
           {showTraining && <WeekRow day={day} />}
           {quick && quickAction && !preview && <HomeQuick quick={quick} action={quickAction} />}

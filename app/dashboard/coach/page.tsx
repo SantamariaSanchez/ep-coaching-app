@@ -20,6 +20,7 @@ import UrgentAlertsSection from "@/components/coach/UrgentAlertsSection";
 import BusinessLoopCard from "@/components/coach/BusinessLoopCard";
 import { loadBusinessLoop } from "@/utils/business-loop";
 import { messagePreview } from "@/components/messaging/message-format";
+import VitalRings from "@/components/client/home/VitalRings";
 import { dateLabel, HomeQuick, HomeFlame } from "@/components/client/home/ClientHome";
 import { HomeAutoRefresh, HomeHeaderTools } from "@/components/client/home/HomeClient";
 import Pic from "@/components/ui/Pic";
@@ -151,6 +152,7 @@ export default async function CoachDashboard() {
 
       <div className="ep-cols-main">
         <div className="ep-stack">
+          <VitalRings day={day} quick={quick ?? null} show={{ nutrition: showNutrition, training: showTraining }} self />
           {showTraining && <TrainingHero day={day} coached={false} self />}
           {showTraining && <WeekRow day={day} />}
           {quick && <HomeQuick quick={quick} action={upsertCoachDailyLog} bilanHref={paths.bilan} trackerHref={paths.nutrition} />}

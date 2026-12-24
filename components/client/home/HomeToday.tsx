@@ -32,9 +32,6 @@ function blockIcon(b: Pick<HomeBlock, "icon" | "kind" | "label">): LucideIcon {
   return (b.icon && AGENDA_ICON_MAP[b.icon]) || KIND_ICON[b.kind] || Clock;
 }
 
-function fmt(n: number): string {
-  return Math.round(n).toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, "\u00a0");
-}
 
 // ── En-tête ──────────────────────────────────────────────────────────────
 
@@ -83,8 +80,8 @@ export async function TrainingHero({ day, coached, self = false }: { day: HomeDa
 
   if (s && s.state !== "done") {
     return (
-      <section className="ep-hero animate-fade-up stagger-1">
-        <Pic name={sessionPic(s.dayLabel, s.muscleGroups)} size={104} bare className="ep-hero-pic" />
+      <section data-compact className="ep-hero animate-fade-up stagger-1">
+        <Pic name={sessionPic(s.dayLabel, s.muscleGroups)} size={88} bare className="ep-hero-pic" />
         <Link href={P.program} className="ep-hero-text">
           <span className="ep-hero-kicker">
             {s.state === "resume" ? t("Séance en cours") : s.time ? `${t("Ta séance à")} ${shortHour(s.time)}` : t("Ta séance")}
@@ -127,11 +124,6 @@ export async function TrainingHero({ day, coached, self = false }: { day: HomeDa
 
 // ── Nutrition ────────────────────────────────────────────────────────────
 
-function Meter({ value, max, strong = false }: { value: number; max: number; strong?: boolean }) {
-  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
-  return <span className="ep-meter" data-strong={strong || undefined}><i style={{ width: `${pct}%` }} /></span>;
-}
-
 export async function NutritionTile({ day, coached = false, habits = false, self = false }: { day: HomeDayData; coached?: boolean; habits?: boolean; self?: boolean }) {
   const t = await getT();
   const P = homePaths(self);
@@ -153,52 +145,24 @@ export async function NutritionTile({ day, coached = false, habits = false, self
       </Link>
     );
   }
-  // Relation à l'alimentation signalée, ou suivi sans chiffres : le repas seul.
   const noteBar = (
     <Link href={`${P.nutrition}?noter=1`} className="ep-searchbar animate-fade-up stagger-2">
       <PencilLine size={20} strokeWidth={1.8} aria-hidden />
       <span>{t("Qu'est-ce que t'as mangé ?")}</span>
     </Link>
   );
-  if (habits || !n.target) {
-    return (
-      <>
+  // Les chiffres sont dans les anneaux (VitalRings) : ici, le repas d'après.
+  return (
+    <>
       <Link href={href} className="ep-tile ep-tile-row animate-fade-up stagger-2">
-        <Pic name={n.next ? mealPic(n.next.label, n.next.time) : "bol"} size={56} />
+        <Pic name={n.next ? mealPic(n.next.label, n.next.time) : "bol"} size={48} />
         <span className="ep-tile-text">
-          <strong>{nextLine ? nextLine.label : t("Repas du jour")}</strong>
-          <small>{nextLine ? nextLine.when : t("Tous les repas sont cochés")}</small>
+          <strong>{nextLine ? nextLine.label : n.hasPlan ? t("Tous les repas sont cochés") : t("Noter un repas")}</strong>
+          {nextLine && <small>{nextLine.when}</small>}
         </span>
         <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
       </Link>
-      {self && noteBar}
-      </>
-    );
-  }
-  return (
-    <>
-    <Link href={href} className="ep-tile animate-fade-up stagger-2">
-          <span className="ep-kcal">
-            <strong>{fmt(n.eaten.kcal)}</strong>
-            <small>{t("sur")} {fmt(n.target.kcal)} kcal</small>
-          </span>
-          <Meter value={n.eaten.kcal} max={n.target.kcal} strong />
-          {n.target.prot > 0 && (
-            <span className="ep-kcal-line">
-              <span>{t("Protéines")}</span>
-              <span>{fmt(n.eaten.prot)} / {fmt(n.target.prot)} g</span>
-            </span>
-          )}
-      <span className="ep-tile-foot">
-        {nextLine ? (
-          <><Pic name={mealPic(n.next?.label, n.next?.time)} size={44} /><strong>{nextLine.label}</strong><small>{nextLine.when}</small></>
-        ) : (
-          <strong>{n.hasPlan ? t("Tous les repas sont cochés") : t("Noter un repas")}</strong>
-        )}
-        <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
-      </span>
-    </Link>
-    {noteBar}
+      {noteBar}
     </>
   );
 }

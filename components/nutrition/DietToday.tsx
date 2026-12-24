@@ -118,7 +118,7 @@ function MacroBar({ eaten, toCome, target, strong }: { eaten: number; toCome: nu
   const over = target > 0 && eaten > target * 1.05;
   const a = target > 0 ? Math.min(eaten / target, 1) : 0;
   const b = target > 0 ? Math.max(0, Math.min((eaten + toCome) / target, 1) - a) : 0;
-  const fill = over ? "var(--ep-warn)" : "var(--ep-accent)";
+  const fill = over ? "var(--ep-warn)" : "var(--hue, var(--ep-accent))";
   return (
     <span className="ep-meter" data-strong={strong || undefined} style={{ display: "flex" }} aria-hidden>
       <i style={{ width: `${a * 100}%`, background: fill, borderRadius: 0 }} />
@@ -360,7 +360,7 @@ export default function DietToday({
             <KcalRing eaten={eaten.calories} toCome={toCome.calories} target={target.calories} format={fmtInt} label={over ? t("kcal en plus") : t("kcal restantes")} />
             <div className="ep-macros">
               {([["proteins", t("Protéines")], ["carbs", t("Glucides")], ["fats", t("Lipides")]] as const).map(([key, label]) => (
-                <div key={key}>
+                <div key={key} data-hue={key}>
                   <span>{label}</span>
                   <strong>{fmtInt(eaten[key])}<small> / {fmtInt(target[key])} g</small></strong>
                   <MacroBar eaten={eaten[key]} toCome={toCome[key]} target={target[key]} />

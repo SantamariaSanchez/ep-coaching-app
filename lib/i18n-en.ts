@@ -6523,4 +6523,7 @@ export const EN: Record<string, string> = {
   "Rien avec ces filtres": "Nothing with these filters",
   "Voir la suite": "See more",
   "Supprimer cette recette ?": "Delete this recipe?",
+  "Copier le script": "Copy the script",
+  "Copier la description": "Copy the caption",
+  "Posté": "Posted",
 };
