@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { claudeFormatRefusal, REAL_SOURCE_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, parseTrialHooks, staleTrialHooksRefusal } from "../claude-writing-policy";
+import { claudeFormatRefusal, REAL_SOURCE_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, parseTrialHooks, staleTrialHooksRefusal } from "../claude-writing-policy";
 import { readFileSync } from "node:fs";
 
 test("reel et YouTube : face caméra seulement", () => {
@@ -36,6 +36,7 @@ test("les outils d'écriture portent la même règle de source et de répartitio
     const line = src.split(`name: "${name}"`)[1]?.split("inputSchema")[0] ?? "";
     assert.match(line, /REAL_SOURCE_RULE/, name);
     assert.match(line, /REEL_MIX_RULE/, name);
+    assert.match(line, /REEL_VOICE_RULE/, name);
     assert.match(line, /REEL_STAKES_RULE/, name);
     assert.doesNotMatch(line, /reels (spontanés )?d'Emmanuel sont bons/);
   }
@@ -56,7 +57,9 @@ test("la répartition des reels totalise dix et refuse l'anecdote sans enjeu", (
   const total = [...part.matchAll(/(six|quatre|trois|deux|un) (?=où|histoires)/g)].reduce((a, m) => a + n[m[1]], 0);
   assert.equal(total, 10);
   assert.match(REEL_MIX_RULE, /encyclopédie/);
-  assert.match(REEL_OPENING_RULE, /5 à 8 mots/);
+  assert.match(REEL_OPENING_RULE, /5 à 18 mots/);
+  assert.match(REEL_VALUES_RULE, /commencer mal/);
+  assert.match(REEL_VOICE_RULE, /Interdit : le détail mignon/);
   assert.match(REEL_STAKES_RULE, /peut le perdre/);
   assert.match(REEL_STAKES_RULE, /dernier quart/);
 });

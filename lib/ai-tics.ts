@@ -1,8 +1,9 @@
 // Tics d'écriture IA (2026-11-17, retour d'Emmanuel : « le problème c'est pas
 // ta X mais c'est ta Y, ça c'est toi qui inventes, c'est beaucoup trop IA »,
 // et « carnet » écrit à la place de « logbook »). Règle du process Notion :
-// on n'écrit qu'avec des mots et des tournures lus dans les transcripts. Ces
-// tournures-là n'y sont pas : ajouter_script et modifier_script les refusent.
+// on n'écrit qu'avec des mots et des tournures lus dans les transcripts. De vrais
+// créateurs disent parfois « c'est pas X, c'est Y », mais nos textes en étaient
+// pleins : ajouter_script et modifier_script les refusent.
 // Fichier pur, testé dans lib/__tests__/ai-tics.test.ts.
 
 export interface AiTic {
@@ -23,34 +24,34 @@ const PATTERNS: Pattern[] = [
   {
     // « Le problème, ce n'est pas ta motivation, c'est… », « le vrai problème c'est pas… »
     re: /\b(?:le|ton|ta|son) (?:vrai |seul )?(?:probl[eè]me|souci|frein|ennemi)\b[^.!?\n]{0,12}(?:ce n['’]est pas|c['’]est pas|n['’]est pas)\b[^.!?\n]{0,80}/gi,
-    why: "« Le problème, ce n'est pas X, c'est Y » : tournure d'IA, absente des transcripts",
+    why: "« Le problème, ce n'est pas X, c'est Y » : tournure qu'il reconnaît tout de suite comme écrite par une IA, dis seulement ce que c'est",
   },
   {
     // « Ce n'est pas X, c'est Y » / « C'est pas X, c'est Y » dans la même phrase.
     re: /\b(?:ce n['’]est|c['’]est) pas\b[^.!?\n]{1,70}?,\s*(?:c['’]est|mais c['’]est|c['’]est surtout)\b/gi,
-    why: "« Ce n'est pas X, c'est Y » : tournure d'IA, absente des transcripts",
+    why: "« Ce n'est pas X, c'est Y » : tournure qu'il reconnaît tout de suite comme écrite par une IA, dis seulement ce que c'est",
   },
   {
     // « … n'est pas X. C'est Y. » sur deux phrases.
     // Aussi à l'oral : « c'est pas une soirée. C'est les dix jours… » (15/12/2026).
     re: /\b(?:n['’]est|[cC]['’]est) pas\b[^.!?\n]{1,60}[.!]\s+(?:C['’]est|Ce sont)\b/g,
-    why: "« X n'est pas Y. C'est Z. » : tournure d'IA, absente des transcripts",
+    why: "« X n'est pas Y. C'est Z. » : tournure qu'il reconnaît tout de suite comme écrite par une IA, dis seulement ce que c'est",
   },
   {
     // « Tu ne manques pas de X. Tu manques de Y. »
     re: /\btu ne manques pas d[e'’](?:\s*volont[ée]|\s*motivation|\s*discipline|\s*temps|\s*d['’]efforts|[^.!?\n]{1,40}[.!,]\s*(?:tu manques|il te manque))/gi,
-    why: "« Tu ne manques pas de X, tu manques de Y » : tournure d'IA, absente des transcripts",
+    why: "« Tu ne manques pas de X, tu manques de Y » : tournure qu'il reconnaît tout de suite comme écrite par une IA, dis seulement ce que c'est",
   },
   {
     // « pas ta X mais ta Y », « pas ton X, mais ton Y »
     re: /\bpas (?:ta|ton|tes) [^.!?\n,]{1,30},? mais (?:c['’]est )?(?:ta|ton|tes)\b/gi,
-    why: "« Pas ta X mais ta Y » : tournure d'IA, absente des transcripts",
+    why: "« Pas ta X mais ta Y » : tournure qu'il reconnaît tout de suite comme écrite par une IA, dis seulement ce que c'est",
   },
   {
     // Contraste elliptique (2026-12-08, retour d'Emmanuel : « Ton corps a pas
     // tant changé. Ton regard sur lui, si. » « c'est nul, c'est trop IA »).
     re: /\b(?:a|as|ai|est|es|fait|fais|font|ont|n['’]a|n['’]as|n['’]est|n['’]es)\s+pas\b[^.!?\n]{0,60}[.!]\s+[^.!?\n]{1,50},\s*(?:si|oui|lui si|elle si)\s*[.!]/gi,
-    why: "« X a pas changé. Y, si. » : contraste elliptique d'IA, absent des transcripts",
+    why: "« X a pas changé. Y, si. » : contraste elliptique d'IA, dis seulement ce qui a changé",
   },
   {
     // Aucun lien dans un reel, ni à l'oral ni à l'écran (Guide Reels) : toutes les variantes.
