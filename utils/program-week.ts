@@ -3,7 +3,8 @@ import type { Db } from "@/lib/db-types";
 import { todayInParis } from "@/lib/dates";
 import { getClientIntake } from "@/utils/client-intake";
 import { getScheduleBlocks } from "@/utils/agenda";
-import { getExerciseLibrary } from "@/utils/exercise-library";
+import { getExerciseArchive } from "@/utils/exercise-library";
+import { movementOf } from "@/lib/exercise-catalogue";
 import { getTrainingGyms } from "@/utils/training-gyms";
 import { EXECUTION_TIPS, getTips } from "@/lib/execution-tips";
 import type { ProgramWithDays } from "@/utils/programs";
@@ -144,7 +145,7 @@ export async function getProgramWeekContext(userId: string, program: ProgramWith
   const [intake, blocks, library, training, trainingGyms] = await Promise.all([
     getClientIntake(userId),
     getScheduleBlocks(userId),
-    getExerciseLibrary(),
+    getExerciseArchive(),
     getTrainingData(userId, names, weekStart, today, db),
     getTrainingGyms(userId),
   ]);
@@ -166,7 +167,10 @@ export async function getProgramWeekContext(userId: string, program: ProgramWith
   // la séance guidée), jamais la liste générique par défaut.
   for (const name of names) {
     const key = equipmentKey(name);
+    const move = movementOf(name);
+    if (equipmentByName[key] === undefined && move) equipmentByName[key] = move.equipment;
     if (guides[key]?.instructions) continue;
+    if (move) { guides[key] = { instructions: move.how, videoUrl: guides[key]?.videoUrl ?? null, imageUrl: guides[key]?.imageUrl ?? null, tips: [] }; continue; }
     const tips = getTips(name);
     if (tips === EXECUTION_TIPS.default) continue;
     guides[key] = { instructions: null, videoUrl: guides[key]?.videoUrl ?? null, imageUrl: guides[key]?.imageUrl ?? null, tips: tips.slice(0, 3) };

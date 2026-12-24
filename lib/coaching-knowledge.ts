@@ -204,8 +204,7 @@ export const ENERGY_GUIDANCE_FR =
  * cas pratiques, fatigue, périodisation), confirmé au recoupement : volume
  * de départ 8 à 12 séries difficiles puis 10 à 25 selon la récupération
  * (jamais un nombre unique pour tous), repos standardisé d'une semaine à
- * l'autre (2 à 3 min sur le lourd, 1 à 2 min sur l'isolation, plus de 3 min
- * possible sur presse ou soulevé de terre roumain), aucun modèle de
+ * l'autre (durée : voir `restSeconds`), aucun modèle de
  * périodisation « meilleur » que les autres (le coach varie plages de
  * répétitions, repos et RIR dans la semaine). Les durées de phase et
  * d'engagement (lib/engagement.ts) sont des décisions produit : le
@@ -224,8 +223,14 @@ export const TRAINING_RULES = {
   rirRange: { min: 0, max: 3 },
   /** Un débutant sous-estime sa proximité de l'échec : on vise 2 à 3. */
   rirBeginner: { min: 2, max: 3 },
-  /** Repos entre séries, secondes. */
-  restSeconds: { compound: { min: 120, max: 180 }, isolation: { min: 60, max: 120 } },
+  /**
+   * Repos entre séries, secondes : 3 à 6 minutes (décision produit d'Emmanuel,
+   * 24/12/2026 : une série proche de l'échec ne se répète pas après 1 minute).
+   * Le Mastermind enseigne 2 à 3 min et 1 à 2 min ; la décision produit prime.
+   */
+  restSeconds: { compound: { min: 180, max: 360, usual: 180, heavy: 240 }, isolation: { min: 180, max: 240, usual: 180, heavy: 180 } },
+  /** Fourchettes proposées : larges, pour progresser avant de monter la charge (décision produit, 24/12/2026). */
+  repRangeChoices: ["6-10", "8-12", "10-15", "12-20"],
   /** Une série compte comme « difficile » à partir de 6 reps à moins de 3 reps de l'échec. */
   hardSetMinReps: 6,
   hardSetMaxRir: 3,
@@ -287,7 +292,7 @@ export type RecoveryStatus = "limited" | "normal" | "good";
 export const WEEKLY_SETS_FLOOR = 6;
 
 /** Muscles qui reçoivent déjà du travail indirect : volume direct de départ allégé. */
-export const SMALL_MUSCLE_GROUPS: readonly string[] = ["Biceps", "Triceps", "Trapèzes", "Mollets", "Abdominaux", "Avant-bras"];
+export const SMALL_MUSCLE_GROUPS: readonly string[] = ["Biceps", "Triceps", "Mollets", "Abdominaux", "Avant-bras"];
 export const SMALL_MUSCLE_VOLUME_FACTOR = 0.75;
 
 const START_SETS: Record<TrainingLevel, Record<RecoveryStatus, number>> = {
@@ -307,6 +312,13 @@ export function weeklySetsForMuscle(group: string, level: TrainingLevel, recover
   if (!SMALL_MUSCLE_GROUPS.includes(group)) return base;
   return Math.max(WEEKLY_SETS_FLOOR, Math.round(base * SMALL_MUSCLE_VOLUME_FACTOR));
 }
+
+/**
+ * Muscle choisi en priorité par la personne : fait en premier dans la séance,
+ * avec un peu plus de séries, jamais au-dessus du plafond de son niveau.
+ * Décision produit (24/12/2026), pas un chiffre du Mastermind.
+ */
+export const PRIORITY_MUSCLE_RULES = { max: 2, extraWeeklySets: 2 } as const;
 
 /** Plafond de volume à ne pas dépasser sans bilan favorable (hypothèse de travail par niveau). */
 export function weeklySetsCeilingFor(level: TrainingLevel): number {
@@ -341,7 +353,7 @@ export const SESSION_TIME_RULES = {
   /** Échauffement et transitions, en minutes. */
   overheadMinutes: 8,
   /** Durée moyenne d'une série de travail avec son repos, en minutes. */
-  minutesPerSet: { compound: 3.5, isolation: 2.25 },
+  minutesPerSet: { compound: 4.25, isolation: 3.75 },
   /** Durée par défaut si la personne n'a rien précisé. */
   defaultMinutes: 60,
 } as const;
@@ -354,14 +366,13 @@ export function sessionSetBudget(durationMin: number | null | undefined): number
 }
 
 /**
- * Repos prescrit, en secondes. Standardisé d'une semaine à l'autre. Le haut
- * de la fourchette sur les mouvements lourds, le bas quand le temps manque.
+ * Repos prescrit, en secondes. Standardisé d'une semaine à l'autre. Plus long
+ * sur les mouvements lourds, le bas de la fourchette quand le temps manque.
  */
 export function restSecondsFor(kind: "compound" | "isolation", opts: { heavy?: boolean; timeLimited?: boolean } = {}): number {
   const r = TRAINING_RULES.restSeconds[kind];
   if (opts.timeLimited) return r.min;
-  if (kind === "compound") return opts.heavy ? r.max : Math.round((r.min + r.max) / 2);
-  return Math.round((r.min + r.max) / 2);
+  return opts.heavy ? r.heavy : r.usual;
 }
 
 /** Progression de charge : décision produit, ajustée sur la récupération réelle. */
@@ -478,7 +489,7 @@ export const COACHING_KNOWLEDGE_PROMPT = `Repères de coaching à appliquer (val
 - Lipides : 0,8 à 1,5 g/kg (20 à 35 % des calories). Glucides : le reste, selon les préférences (1 à 3 g/kg en perte de gras, 3 à 5 g/kg en prise). Fibres : 14 g pour 1000 kcal. Graisses saturées et sucres ajoutés sous 10 % des calories.
 - Timing et fréquence des repas pèsent peu sur la composition corporelle : 3 à 5 repas, sans fenêtre anabolique de 30 minutes (l'effet dure plus de 24 h). Glucides avant ou après la séance : confort, pas obligation. Après la séance, ce sont les protéines qui comptent.
 - Micronutriments : d'abord l'alimentation (fruits et légumes variés, 2 à 3 portions de chaque), puis compléments seulement si un besoin est identifié, idéalement après une prise de sang. La créatine monohydrate (3 à 5 g par jour, environ 0,1 g/kg) est le seul complément vraiment évident. Vitamine D, magnésium, fer, caféine : jamais de dose personnalisée de ta part, oriente vers un professionnel de santé ; la caféine dépend de la sensibilité, de l'âge et du sommeil, et se déconseille en fin de journée selon l'heure du coucher.
-- Entraînement hypertrophie : 8 à 12 séries difficiles par groupe musculaire et par semaine au départ, jusqu'à 10 à 25 selon la récupération, 2 à 3 séances par semaine par groupe, 5 à 20 répétitions, 0 à 3 répétitions en réserve (2 à 3 pour un débutant), repos de 2 à 3 minutes sur les exercices lourds et 1 à 2 minutes sur l'isolation, excentrique contrôlé.
+- Entraînement hypertrophie : 8 à 12 séries difficiles par groupe musculaire et par semaine au départ, jusqu'à 10 à 25 selon la récupération, 2 à 3 séances par semaine par groupe, 5 à 20 répétitions, 0 à 3 répétitions en réserve (2 à 3 pour un débutant), repos de 3 à 6 minutes entre les séries, jamais 1 minute, fourchettes de répétitions larges (6-10, 8-12, 10-15, 12-20), excentrique contrôlé.
 - Proximité de l'échec : à proximité égale, 20 répétitions à 0 RIR et 6 répétitions à 0 RIR donnent le même stimulus ; ce qui compte est de s'approcher de l'échec, pas le nombre de répétitions. Les répétitions impaires comptent aussi (si la série peut aller à la 13e, on la fait). Garde un RIR constant pour lire la progression.
 - Aucun modèle de périodisation n'est meilleur qu'un autre et aucun n'est imposé : pas de mésocycle ni de montée de volume programmée par toi. Préférence du coach : varier plages de répétitions, temps de repos et RIR dans la semaine selon les exercices. On ne change pas d'exercice toutes les semaines, seulement pour une vraie raison (stagnation, douleur, lassitude).
 - Un programme dépend du niveau, de la fréquence, de la durée de séance, du matériel et de la salle, des blessures, de la récupération et de l'objectif d'entraînement. Jamais de la diète ni du nombre de calories.
@@ -493,7 +504,7 @@ export const COACHING_KNOWLEDGE_PROMPT = `Repères de coaching à appliquer (val
 - Ajuster : décide sur la moyenne du poids d'au moins deux semaines de suivi propre, jamais sur une pesée. Si tout est au vert (faim correcte, bonne adhésion) et que la perte s'arrête, baisse de 5 à 10 % des calories en gardant les protéines, sinon simplifie d'abord la semaine suivante. Avant de baisser, regarde les pas du quotidien. Si la perte est trop rapide, remonte de 150 à 300 kcal. En prise de muscle, monte seulement si le poids ne bouge pas ET que les performances ne progressent pas déjà. Toujours demander comment se sent le client avant d'ajuster.
 - Phases : le déficit dure rarement plus de 5 mois, avec 2 à 4 semaines à la maintenance si l'énergie ou l'adhésion baisse, et un retour progressif de 2 à 3 semaines à la fin. La plupart du temps se passe en maintenance ou en surplus. Fin de prise de muscle : appétit, motivation et cardio en baisse, fréquence cardiaque au repos en hausse ou composition qui se dégrade. Début d'accompagnement : 2 à 4 semaines pour installer les habitudes (pas, séances, repas) avant de pousser.
 - Plan alimentaire : propose plutôt qu'impose. Un plan strict, partiel (1 à 2 repas libres) ou un simple suivi des calories et protéines, selon ce que le client peut tenir. Pas de plan si trouble alimentaire, tout ou rien ou vie incompatible. 2 à 4 sources de protéines et de lipides différentes, des options de fruits et de féculents, un budget réaliste (pas de saumon à chaque repas).
-- Choix des exercices : tension sur le muscle visé, position étirée quand c'est possible, charge ajustable par petits paliers, facile à reproduire en salle, stable, et surtout accessible pour ce client. Composés et muscles prioritaires en premier, isolation ensuite. Ni échauffement, ni mobilité, ni gainage ne comptent comme séries d'hypertrophie.
+- Choix des exercices : des mouvements simples sur machine ou poulie (développé horizontal, tirage vertical, presse à cuisses, hip thrust…), une fois chacun. En salle, jamais d'exercice au poids du corps ni de développé couché haltères. Tension sur le muscle visé, position étirée quand c'est possible, charge ajustable par petits paliers, facile à reproduire en salle, stable, et surtout accessible pour ce client. Composés et muscles prioritaires en premier, isolation ensuite. Ni échauffement, ni mobilité, ni gainage ne comptent comme séries d'hypertrophie.
 - Progression : monte la charge quand le haut de la plage de répétitions est atteint sur toutes les séries à la proximité de l'échec visée. Quatre séances de suite sans progrès : change la plage de répétitions, la variante ou le repos avant d'ajouter des séries.
 - Rythme du suivi : un bilan par semaine suffit pour la population générale (plus pour un compétiteur), des questions courtes (victoires de la semaine, adhésion, obstacles à venir, soutien de l'entourage, ce qu'il faut ajuster), une réponse claire et un ajustement expliqué en peu de mots, réponse sous 24 h. L'accompagnement type dure 6 mois : un appel bilan un mois avant la fin, pour décider de la suite avec le client. Le but est que la personne progresse sur la durée, pas qu'elle reste abonnée.
 - Suivi client : classe mentalement chaque client en vert (il avance, on célèbre), orange (il stagne, demande ce qui a changé) ou rouge (il a du mal à suivre, demande comment simplifier le plan). Si la stagnation s'installe, propose un appel plutôt qu'un message de plus.

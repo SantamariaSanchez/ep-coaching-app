@@ -1,5 +1,6 @@
 "use client";
 
+import { lockScroll } from "@/lib/scroll-lock";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -132,10 +133,9 @@ export default function CookMode({
   }, [date, slot, portions, checked]);
 
   useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     return () => {
-      document.body.style.overflow = prev;
+      unlock();
     };
   }, []);
 

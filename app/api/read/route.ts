@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAppearanceAction } from "@/app/actions/user-settings";
+import { getNotesPeek } from "@/lib/notes-peek";
 import { getPantryAction } from "@/app/actions/pantry";
 import { getMealChecks } from "@/app/dashboard/client/nutrition/meal-check-actions";
 import { getTrackerDay } from "@/app/dashboard/client/nutrition/tracker-actions";
@@ -20,6 +21,7 @@ export async function GET(req: Request) {
     day: () => getTrackerDay(get("date")),
     appearance: () => getAppearanceAction(),
     pantry: () => getPantryAction(),
+    notes: () => getNotesPeek(get("topic"), get("self") === "1"),
   }[get("what")];
   if (!run) return NextResponse.json({ error: "Inconnu" }, { status: 400 });
   return NextResponse.json(await run(), { headers: { "Cache-Control": "private, no-store" } });

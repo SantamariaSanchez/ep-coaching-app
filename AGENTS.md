@@ -39,11 +39,18 @@ Femmes de 18 ans et plus qui débutent la muscu (page Cible de Notion, 23/12/202
 Un plan pas suivi se simplifie : moins de séances (`lib/lighter-program.ts`), suivi libre en une phrase (`lib/meal-text.ts`). L'appli propose, la personne valide, « Annuler » toujours possible. Jamais de reproche ni de score.
 Un repas pré-rempli par le plan ne compte pas comme suivi (`lib/food-adherence.ts`).
 Emmanuel n'est plus coaché par Florian depuis décembre 2026 : ni Google Sheets, ni feuille Fondation. Tout se suit dans l'appli.
-Créer un programme : sur mesure, de zéro ou un modèle, puis on touche un exercice pour le régler (`components/program-builder/ProgramSpace.tsx`).
+Créer un programme : sur mesure, de 0 ou un modèle, puis on touche un exercice pour le régler (`components/program-builder/ProgramSpace.tsx`).
+
+# Exercices
+
+Un exercice = un schéma de mouvement (`lib/exercise-catalogue.ts`) : « Tirage vertical », pas 15 tirages. On le renomme comme on veut, l'appli reconnaît le mouvement derrière (`movementOf`). Prise, coudes, 1 bras : des variantes choisies après.
+Machines et poulies présentes dans la plupart des salles. Jamais d'exercice au poids du corps en salle, ni le développé couché haltères. La marque et les réglages s'écrivent en séance (`lib/machine-note.ts`), jamais dans la liste.
+« Dos » contient grand dorsal et trapèzes, rhomboïdes. Repos de 3 à 6 minutes, fourchettes larges (`TRAINING_RULES`). Une séance peut se placer plusieurs jours.
+Pendant qu'on crée, tout reste sous les yeux : mouvements qui manquent, séries par muscle, mes notes (`components/notes/NotesPeek.tsx`).
 
 # Reels et vidéos YouTube d'Emmanuel
 
-Tant qu'il n'est pas passé au plan Max (prévu un peu après Noël), il monte lui-même. Le montage par Claude commence quand il envoie ses vidéos.
+Il est passé au plan Max le 24/12/2026 : le montage par Claude commence quand il envoie ses vidéos.
 Ne jamais lui demander ni lui rappeler de filmer : un script mis dans l'appli sera filmé. Toujours là après 4 jours sans changement (`lib/script-staleness.ts`), il est à retravailler.
 Un contenu marche quand il est posté puis que des leads entrent dans l'appli. Posté sans trafic : changer l'angle, ne pas refaire pareil.
 Modèles : un passage réel d'un autre créateur, lu en entier dans Notion (reels, vidéos YouTube, podcasts). Jamais les reels d'Emmanuel, jamais un script inventé, jamais un calcul de calories (`REAL_SOURCE_RULE` et `REEL_MIX_RULE` dans `lib/claude-writing-policy.ts`).
@@ -62,6 +69,7 @@ Le texte entier ne quitte jamais le serveur avant l'email (`lib/guide-access.ts`
 
 # Interface
 
+Un nombre s'écrit toujours en chiffres (0, 2, 100), dans l'appli, le site et les scripts. Jamais de tiret long.
 Jamais de fenêtre du navigateur (`alert`, `confirm`, `prompt`) ni de `<select>` natif : `useConfirm` et `useToast` (`components/ui/ConfirmDialogProvider.tsx`), `components/ui/Select.tsx`.
 Une action réversible se fait tout de suite, avec « Annuler » dans le message du bas, sans question avant.
 Publier un script l'envoie à la corbeille du Studio (`lib/script-trash.ts`), effacée au bout de 5 jours.
@@ -73,7 +81,9 @@ Une flamme compte les jours suivis, sans reproche quand elle s'arrête.
 Vitesse : `components/ui/InstantNav.tsx` garde les pages en mémoire et la vide à chaque écriture. Une lecture au chargement passe par `lib/read-client.ts` (GET), jamais par une Server Action, qui viderait cette mémoire.
 Logo changé : relancer `scripts/build-logo.py` et changer le `?v=` des icônes (`manifest.json`, `app/layout.tsx`, `sw.js`), sinon le téléphone garde l'ancien.
 Appli Android : `native/twa`, fichier servi `public/ep-coaching.apk`.
-Avant de livrer un écran, le regarder sur mobile (390 px) avec Playwright.
+Barre du bas : ovale en verre, flottante, qui se réduit quand on ne la touche pas. Sur ordinateur, les mêmes onglets dans un rail à gauche, nom au survol.
+Ce qui passe par-dessus la page bloque le défilement avec `lib/scroll-lock.ts`, jamais avec `body.style.overflow`.
+Avant de livrer un écran, le regarder avec Playwright sur mobile (390 px) et sur ordinateur (1440 px, à la souris et à la molette).
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 

@@ -1,3 +1,4 @@
+import { movementOf } from "@/lib/exercise-catalogue";
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth-guards";
 import { createServerSupabase } from "@/lib/supabase-server";
@@ -221,6 +222,12 @@ export async function GET(
     for (const row of (libraryRows as { name: string; instructions: string | null; video_url: string | null; image_url: string | null; accessories: string[] | null }[]) ?? []) {
       libraryByName[row.name.toLowerCase()] = { instructions: row.instructions, video_url: row.video_url, image_url: row.image_url };
       accessoriesByName[row.name] = row.accessories ?? [];
+    }
+    // Nom écrit à la main : la consigne du mouvement derrière.
+    for (const e of exercises) {
+      const key = e.name.toLowerCase();
+      const move = libraryByName[key]?.instructions ? null : movementOf(e.name);
+      if (move) libraryByName[key] = { video_url: libraryByName[key]?.video_url ?? null, image_url: libraryByName[key]?.image_url ?? null, instructions: move.how };
     }
   }
 

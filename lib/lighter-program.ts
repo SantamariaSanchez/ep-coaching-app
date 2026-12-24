@@ -17,7 +17,7 @@ import { estimateMinutes } from "@/lib/program-week";
 import type { Exercise, ExerciseInput, ProgramInput, ProgramWithDays } from "@/utils/programs";
 
 const BIG = ["Quadriceps", "Dos", "Pectoraux", "Ischio-jambiers", "Épaules", "Fessiers"];
-const SMALL = ["Biceps", "Triceps", "Mollets", "Abdominaux", "Adducteurs", "Trapèzes", "Avant-bras"];
+const SMALL = ["Biceps", "Triceps", "Mollets", "Abdominaux", "Adducteurs", "Avant-bras"];
 const MAX_EXERCISES = 7;
 const MIN_EXERCISES = 5;
 const MIN_SETS = 2;

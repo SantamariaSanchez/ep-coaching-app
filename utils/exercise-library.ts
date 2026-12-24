@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase-admin";
 import { unstable_cache } from "next/cache";
+import { MOVEMENTS } from "@/lib/exercise-catalogue";
 
 export type ExerciseCategory = "compose" | "isolation";
 export type ExerciseDifficulty = "debutant" | "intermediaire" | "avance";
@@ -39,14 +40,19 @@ export interface LibraryExercise {
   // 2026-09-10 rien ne s'affiche en séance dans ce cas (plus de devinette
   // par mots-clés utilisée comme filet, voir accessoriesForSession).
   accessories: string[];
+  /** Ancienne ligne, gardée pour les programmes déjà écrits, jamais proposée. */
+  archived_at?: string | null;
 }
 
-// 642 lignes, quasi identiques d'un chargement à l'autre (référence
-// partagée, voir commentaire ci-dessous). Mise en cache 1h ; createExercise/
+// Quasi identique d'un chargement à l'autre (référence partagée, voir
+// commentaire ci-dessous). Mise en cache 1h ; createExercise/
 // updateExercise/deleteExercise/seedOfficialExercises
 // (app/dashboard/client/exercises/actions.ts) purgent le tag
 // "exercise-library" dès qu'un exercice change.
-export const getExerciseLibrary = unstable_cache(
+const ORDER = new Map(MOVEMENTS.map((m, i) => [m.name, i]));
+
+/** Tout, anciennes lignes comprises : pour retrouver la photo ou le matériel d'un programme déjà écrit. */
+export const getExerciseArchive = unstable_cache(
   async (): Promise<LibraryExercise[]> => {
     try {
       // Shared reference content (not user-scoped) — read via the admin client
@@ -63,16 +69,22 @@ export const getExerciseLibrary = unstable_cache(
       return [];
     }
   },
-  ["exercise-library"],
+  ["exercise-library", "v2"],
   { tags: ["exercise-library"], revalidate: 3600 }
 );
+
+/** Ce qui est proposé : le catalogue, dans son ordre, puis les exercices créés à la main. */
+export async function getExerciseLibrary(): Promise<LibraryExercise[]> {
+  const rows = (await getExerciseArchive()).filter((r) => !r.archived_at);
+  return rows.sort((a, b) => (ORDER.get(a.name) ?? 999) - (ORDER.get(b.name) ?? 999));
+}
 
 // Carte nom -> bagage d'accessoires choisi, pour accessoriesForSession
 // (lib/session-accessories.ts). Un seul point d'appel plutôt que de refaire
 // le Object.fromEntries à chaque page qui affiche "à prévoir" (Programme,
 // Logbook, séance en cours, aperçu du jour côté coach).
 export async function getAccessoriesByExerciseName(): Promise<Record<string, string[]>> {
-  const library = await getExerciseLibrary();
+  const library = await getExerciseArchive();
   return Object.fromEntries(library.map((ex) => [ex.name, ex.accessories ?? []]));
 }
 
@@ -82,8 +94,7 @@ export interface MissingVideoExercise {
   timesPrescribed: number;
 }
 
-// Sur 642 exercices, 0 avaient une vidéo au moment de ce chantier — "642
-// exercices à faire" n'est pas une liste exploitable. Ici, seulement ceux
+// Seulement les exercices sans vidéo
 // réellement prescrits dans de vrais programmes clients, triés par
 // fréquence — une jointure par nom (pas de vraie clé étrangère entre
 // `exercises`, la table des séances clients, et `exercise_library`, texte
@@ -93,7 +104,7 @@ export async function getTopExercisesMissingVideo(limit = 20): Promise<MissingVi
   try {
     const supabase = createAdminClient();
     const [{ data: withoutVideo }, { data: prescribed }] = await Promise.all([
-      supabase.from("exercise_library").select("name, muscle_group").is("video_url", null).is("image_url", null),
+      supabase.from("exercise_library").select("name, muscle_group").is("archived_at", null).is("video_url", null).is("image_url", null),
       supabase.from("exercises").select("name"),
     ]);
     if (!withoutVideo || !prescribed) return [];

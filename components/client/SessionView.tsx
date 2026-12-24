@@ -66,6 +66,7 @@ import SessionClock from "@/components/client/session/SessionClock";
 import { useTypingInSession } from "@/components/client/session/useTypingInSession";
 import SwapSheet from "@/components/client/session/SwapSheet";
 import VideoSheet, { MAX_VIDEO_BYTES, formatBytes } from "@/components/client/session/VideoSheet";
+import { restSecondsFor } from "@/lib/coaching-knowledge";
 import type { ExerciseState, LibraryTip, PrevWeight, SetState, VideoState } from "@/components/client/session/types";
 import ShortSessionSheet from "@/components/client/session/ShortSessionSheet";
 import type { ShortSessionPlan } from "@/lib/short-session";
@@ -120,11 +121,9 @@ function formatTime(seconds: number) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-// Repos sans repos programmé ni réglage de l'appareil : barème par RIR.
+// Repos sans repos programmé ni réglage de l'appareil : plus long près de l'échec.
 function getSuggestedRest(rir: number): number {
-  if (rir <= 1) return 180;
-  if (rir <= 3) return 150;
-  return 90;
+  return restSecondsFor("compound", { heavy: rir <= 0 });
 }
 
 function newLocalId() {

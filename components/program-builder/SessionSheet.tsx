@@ -26,6 +26,8 @@ import { MUSCLE_GROUPS, type MuscleGroup } from "@/lib/volume-data";
 import { checkExerciseConflicts, conflictSourceLabel } from "@/lib/plan-generator";
 import { TECHNIQUES, REPS_UNITS, defaultUnitForExercise, supersetLabels, type RepsUnit } from "@/lib/program-sheet";
 import { looksUnilateral, techniqueFromScheme } from "@/lib/set-scheme";
+import { restSecondsFor } from "@/lib/coaching-knowledge";
+import { movementOf } from "@/lib/exercise-catalogue";
 import ExerciseCell from "./ExerciseCell";
 import MobileSession from "./MobileSession";
 import {
@@ -35,6 +37,7 @@ import {
   isRowFilled,
   normalizeRepsInput,
   normalizeRestInput,
+  formatRestCell,
   normalizeSupersets,
   toggleLinkWithNext,
   rowsFromPaste,
@@ -80,6 +83,7 @@ export default function SessionSheet({
   onOpenDetails,
   onSwap,
   picking = false,
+  volume = {},
   onPicking = () => {},
 }: {
   day: SheetDay;
@@ -104,6 +108,8 @@ export default function SessionSheet({
   onOpenDetails: (rowId: string) => void;
   onSwap: (rowId: string) => void;
   picking?: boolean;
+  /** Séries par muscle sur la semaine, montrées au moment de choisir. */
+  volume?: Record<string, number>;
   onPicking?: (open: boolean) => void;
 }) {
   const tr = useT();
@@ -190,7 +196,7 @@ export default function SessionSheet({
     const above = [...day.rows].reverse().find(isRowFilled);
     const unit = defaultUnitForExercise(name);
     const row: SheetRow = {
-      ...emptyRow(above && !unit ? { sets: above.sets, reps: above.reps, unit: above.unit, rir: above.rir, rest: above.rest } : { sets: "3", reps: unit === "sec" ? "30-45" : unit ? "20" : "8-12", rir: "2", rest: "1:30", unit: unit ?? "reps" }),
+      ...emptyRow(above && !unit ? { sets: above.sets, reps: above.reps, unit: above.unit, rir: above.rir, rest: above.rest } : { sets: "3", reps: unit === "sec" ? "30-45" : unit ? "20" : "8-12", rir: "2", rest: formatRestCell(restSecondsFor(l?.category === "isolation" ? "isolation" : "compound")), unit: unit ?? "reps" }),
       name,
       unilateral: looksUnilateral(name),
       muscle_group: l && (MUSCLE_GROUPS as readonly string[]).includes(l.muscle_group) ? l.muscle_group : "",
@@ -269,8 +275,6 @@ export default function SessionSheet({
     return (
       <MobileSession
         day={day}
-        index={index}
-        total={total}
         minutes={minutes}
         gyms={gyms}
         library={pickable}
@@ -286,11 +290,11 @@ export default function SessionSheet({
         onRows={setRows}
         onRemoveRow={removeRow}
         picking={picking}
+        volume={volume}
+        gymEquipment={gymEquipment}
         onPicking={onPicking}
         onLink={(i) => setRows(toggleLinkWithNext(day.rows, i))}
         onSwap={onSwap}
-        onMove={onMove}
-        onDuplicate={onDuplicate}
         onRemove={onRemove}
       />
     );
@@ -317,12 +321,12 @@ export default function SessionSheet({
           />
           <div className="flex items-center gap-1" role="group" aria-label={tr("Jour de la semaine")}>
             {[1, 2, 3, 4, 5, 6, 7].map((wd) => {
-              const on = day.weekday === wd;
+              const on = day.weekdays.includes(wd);
               return (
                 <button
                   key={wd}
                   type="button"
-                  onClick={() => onChange({ ...day, weekday: on ? null : wd })}
+                  onClick={() => onChange({ ...day, weekdays: on ? day.weekdays.filter((x) => x !== wd) : [...day.weekdays, wd].sort((a, b) => a - b) })}
                   title={`${WEEKDAY_LONG[wd]}${agendaDays.has(wd) ? tr(" · créneau sport dans son agenda") : ""}`}
                   aria-pressed={on}
                   aria-label={WEEKDAY_LONG[wd]}
@@ -399,7 +403,7 @@ export default function SessionSheet({
               <th className="py-1.5" title={tr("Nombre de séries")}>{tr("Séries")}</th>
               <th className="py-1.5" title={tr("Reps, ou secondes / mètres : tape « 30s » ou « 20m »")}>{tr("Reps / temps")}</th>
               <th className="py-1.5" title={tr("Reps en réserve (2), ou intensité : @8 pour RPE 8, 75% pour 75 % du 1RM")}>{tr("RIR / RPE")}</th>
-              <th className="py-1.5" title={tr("« 90 », « 1:30 » ou « 2 » (minutes)")}>{tr("Repos")}</th>
+              <th className="py-1.5" title={tr("« 3:30 » ou « 4 » (minutes)")}>{tr("Repos")}</th>
               <th className="py-1.5" title={tr("Descente - pause - montée - pause, ex. 3110")}>{tr("Tempo")}</th>
               <th className="py-1.5">{tr("Technique")}</th>
               <th className="py-1.5 text-left px-2">{tr("Notes pour le client")}</th>
@@ -506,7 +510,7 @@ export default function SessionSheet({
                         if (n !== row.rest) updateRow(row.id, { rest: n });
                       }}
                       onKeyDown={(e) => navKey(e, rowIdx, 4)}
-                      placeholder={restIsInternal ? "→" : filledRow ? "1:30" : ""}
+                      placeholder={restIsInternal ? "→" : filledRow ? "3:00" : ""}
                       title={restIsInternal ? tr("Superset : enchaîne avec l'exercice suivant, le repos se met sur le dernier du bloc") : undefined}
                       aria-label={tr("Repos")}
                       className={`${inputBase} ${restIsInternal && !row.rest ? "text-(--ep-muted)" : ""}`}

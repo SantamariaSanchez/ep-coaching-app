@@ -5,6 +5,7 @@
 // un plan fixe, ou un plan souple qui se recalcule quand on mange autre chose.
 // Même espace plein écran que le programme, pour soi ou pour une cliente.
 
+import { useScrollLock } from "@/lib/scroll-lock";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -107,11 +108,7 @@ export default function DietSpace({ self, clientName, foods, intake, plan, model
   const [quick, setQuick] = useState({ meals: Math.min(5, Math.max(3, intake?.meals_ideal ?? 4)), diet: (intake?.diet_type ?? "omnivore") as DietType, week: false, seed: 0 });
   const strip = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const before = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = before; };
-  }, []);
+  useScrollLock();
   const slot = current && slots.includes(current) ? current : slots[0] ?? null;
   useEffect(() => {
     strip.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
@@ -495,11 +492,10 @@ function FoodPicker({ foods, chosen, warn, onPick, onUnpick, onClose }: { foods:
   const list = useMemo(() => searchFoods(foods, q, { planIds: new Set(), recentIds: [], counts: new Map() }, family ?? "tout", 50), [foods, q, family]);
   const have = new Map(chosen.map((c) => [c.foodId, c.id]));
   return (
-    <Sheet label={t("Ajouter un aliment")} onClose={onClose} footer={<button type="button" onClick={onClose} className="ep-btn-primary w-full">{chosen.length ? `${t("Terminé")} · ${chosen.length}` : t("Fermer")}</button>}>
-      <div className="ep-pick-top">
-        <label className="ep-search-line"><Search size={19} aria-hidden /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Riz, poulet, skyr…")} aria-label={t("Chercher un aliment")} autoComplete="off" /></label>
+    <Sheet label={t("Ajouter un aliment")} onClose={onClose} footer={<button type="button" onClick={onClose} className="ep-btn-primary w-full">{chosen.length ? `${t("Terminé")} · ${chosen.length}` : t("Fermer")}</button>} top={<>
+        <label className="ep-pick-search"><Search size={19} aria-hidden /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Riz, poulet, skyr…")} aria-label={t("Chercher un aliment")} autoComplete="off" /></label>
         <div className="ep-chips">{FAMILIES.map(([k, l]) => <button key={k} type="button" aria-pressed={family === k} onClick={() => setFamily(family === k ? null : k)} className="ep-chip">{t(l)}</button>)}</div>
-      </div>
+      </>}>
       <ul className="ep-lines" data-pick>
         {list.map((f) => {
           const on = have.get(f.id), bad = warn(f);

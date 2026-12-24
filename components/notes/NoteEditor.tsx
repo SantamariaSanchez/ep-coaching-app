@@ -1,5 +1,6 @@
 "use client";
 
+import { lockScroll } from "@/lib/scroll-lock";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -169,13 +170,12 @@ export default function NoteEditor({ note, canScript, onClose, onCreated, onSave
     vv?.addEventListener("resize", fit);
     vv?.addEventListener("scroll", fit);
     const onHide = () => { if (document.visibilityState === "hidden") void flush(); };
-    const before = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     document.addEventListener("visibilitychange", onHide);
     return () => {
       vv?.removeEventListener("resize", fit);
       vv?.removeEventListener("scroll", fit);
-      document.body.style.overflow = before;
+      unlock();
       document.removeEventListener("visibilitychange", onHide);
       void flush();
     };

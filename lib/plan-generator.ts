@@ -1,13 +1,15 @@
 import type { ClientIntake } from "@/utils/client-intake";
 import type { LibraryExercise } from "@/utils/exercise-library";
 import type { RoadmapPhase, RoadmapObjective } from "@/utils/roadmap";
+import { isHomeMovement, movementOf } from "@/lib/exercise-catalogue";
 import { getEquipmentType, type EquipmentType } from "@/lib/exercise-library-content";
-import { exerciseFeasible } from "@/lib/gym-equipment";
+import { exerciseFeasible, hasGymStations } from "@/lib/gym-equipment";
 import {
   computeMacroTargets,
   restSecondsFor,
   sessionSetBudget,
   weeklySetsForMuscle,
+  PRIORITY_MUSCLE_RULES,
   weeklySetsCeilingFor,
   recoveryStatusFrom,
   SMALL_MUSCLE_GROUPS,
@@ -219,9 +221,15 @@ function isExcluded(ex: LibraryExercise, excludeText: string): boolean {
   return keywords.some((k) => haystack.includes(k));
 }
 
+/** « Chest press me fait mal » : on écarte le mouvement du catalogue derrière ce nom. */
+function withMovements(text: string | null): string[] {
+  const parts = (text ?? "").split(/[,;\n]+/).map((k) => k.trim()).filter(Boolean);
+  return [...parts, ...parts.map((p) => movementOf(p)?.name ?? "").filter((n) => n.length > 5)];
+}
+
 /** Texte d'exclusion complet : déclarations libres + précautions mécaniques tirées des blessures. */
 export function buildExcludeText(disliked: string | null, problematic: string | null, injuries: string | null): string {
-  return [disliked ?? "", problematic ?? "", injuries ?? "", injuryAvoidKeywords(injuries).join(",")].join(",");
+  return [disliked ?? "", ...withMovements(problematic), injuries ?? "", injuryAvoidKeywords(injuries).join(",")].join(",");
 }
 
 // ── Vérification de compatibilité exercice / client ─────────────────────────
@@ -378,6 +386,8 @@ function filteredCandidates(
   const eligible = pool.filter(
     (ex) =>
       isTrainingExercise(ex) &&
+      // Salle avec machines ou poulies : jamais un exercice de maison.
+      !(allowed.includes("machine") && hasGymStations(gymEquipment) && isHomeMovement(ex.name)) &&
       !isExcluded(ex, excludeText) &&
       allowed.includes(getEquipmentType(ex.equipment)) &&
       exerciseFeasible(ex, gymEquipment)
@@ -474,6 +484,8 @@ export interface ProgramPlanOptions {
   gymEquipment?: readonly string[] | null;
   /** « Ce qui marche pour lui » (fiche client) : ces exercices passent avant la liste de départ. */
   keepText?: string | null;
+  /** Muscles que la personne veut faire passer en premier (deux au plus). */
+  priorityGroups?: readonly string[];
 }
 
 export interface GeneratedProgramPlan {
@@ -517,7 +529,7 @@ function prescription(
   const beginner = level === "debutant";
   if (category === "isolation") {
     return {
-      reps: beginner ? "12-15" : "10-15",
+      reps: beginner ? "12-20" : "10-15",
       // Un débutant sous-estime sa proximité de l'échec : on vise 2 à 3.
       rir: beginner ? "2" : "1",
       rest_seconds: String(restSecondsFor("isolation", { timeLimited })),
@@ -557,7 +569,9 @@ export function generateProgramPlan(
 
   // Volume hebdomadaire visé par groupe (départ selon niveau et récupération).
   const groups = [...new Set(days.flatMap((d) => d.slots.map((sl) => sl.group)))];
-  const targetOf = (g: string) => weeklySetsForMuscle(g, level, recovery);
+  const first = (g: string) => !!options.priorityGroups?.slice(0, PRIORITY_MUSCLE_RULES.max).includes(g);
+  const targetOf = (g: string) =>
+    Math.min(weeklySetsCeilingFor(level), weeklySetsForMuscle(g, level, recovery) + (first(g) ? PRIORITY_MUSCLE_RULES.extraWeeklySets : 0));
 
   const setsFor = (): Map<Slot, number> => {
     const map = new Map<Slot, number>();
@@ -578,9 +592,9 @@ export function generateProgramPlan(
   // exercice. Le coach en est averti.
   let timeLimited = false;
   for (let guard = 0; guard < 40; guard++) {
-    const over = days.find((d) => dayTotal(d) > budget && d.slots.some((sl) => sl.priority === 3));
+    const over = days.find((d) => dayTotal(d) > budget && d.slots.some((sl) => sl.priority === 3 && !first(sl.group)));
     if (!over) break;
-    const removable = over.slots.filter((sl) => sl.priority === 3).slice(-1)[0];
+    const removable = over.slots.filter((sl) => sl.priority === 3 && !first(sl.group)).slice(-1)[0];
     over.slots.splice(over.slots.indexOf(removable), 1);
     sets = setsFor();
     timeLimited = true;
@@ -589,7 +603,7 @@ export function generateProgramPlan(
     if (dayTotal(d) <= budget) continue;
     timeLimited = true;
     // D'abord les petits muscles, qui reçoivent déjà du travail indirect.
-    const small = d.slots.filter((sl) => SMALL_MUSCLE_GROUPS.includes(sl.group));
+    const small = d.slots.filter((sl) => SMALL_MUSCLE_GROUPS.includes(sl.group) && !first(sl.group));
     for (let guard = 0; guard < 60 && dayTotal(d) > budget; guard++) {
       const reducible = small.filter((sl) => (sets.get(sl) ?? 0) > MIN_SETS_PER_SLOT).sort((a, b) => (sets.get(b) ?? 0) - (sets.get(a) ?? 0))[0];
       if (!reducible) break;
@@ -622,7 +636,7 @@ export function generateProgramPlan(
   const outDays: GeneratedDay[] = days.map((d, dayIdx) => {
     const exercises: GeneratedExercise[] = [];
     // Composés d'abord (muscles prioritaires en tête), isolation ensuite.
-    const ordered = [...d.slots].sort((a, b) => (a.category === b.category ? a.priority - b.priority : a.category === "compose" ? -1 : 1));
+    const ordered = [...d.slots].sort((a, b) => (a.category === b.category ? Number(first(b.group)) - Number(first(a.group)) || a.priority - b.priority : a.category === "compose" ? -1 : 1));
     for (const sl of ordered) {
       const ex = pick(sl.group, sl.category, dayIdx);
       if (!ex) {

@@ -24,7 +24,6 @@ test("modèles : identifiants uniques, fréquence = nombre de séances, tous les
   for (const n of [2, 3, 4, 5, 6]) assert.ok(PRESET_PROGRAMS.some((p) => p.frequency === n), `aucun modèle à ${n} séances`);
   for (const lvl of ["debutant", "intermediaire", "avance"]) assert.ok(PRESET_PROGRAMS.some((p) => p.level === lvl), lvl);
   assert.ok(PRESET_PROGRAMS.some((p) => p.style === "force"));
-  assert.ok(PRESET_PROGRAMS.some((p) => p.style === "calisthenics"));
 });
 
 test("modèles : volume par grand muscle entre le plancher et 25 séries par semaine", () => {
@@ -101,7 +100,7 @@ test("recommandation : suit la fréquence et le niveau, jamais un programme lour
   assert.equal(recommendPreset({ experience_level: "intermediaire", training_frequency: "5+" }).preset.id, "ppl_ul5");
   assert.equal(recommendPreset({ experience_level: "confirme", training_frequency: "3-4" }).preset.id, "upperlower");
   assert.equal(recommendPreset({ experience_level: "intermediaire", training_frequency: "3-4", primary_goal: "prise_muscle" }).preset.id, "haut_bas_corps");
-  assert.equal(recommendPreset({ training_frequency: "0" }).preset.id, "maison");
+  assert.equal(recommendPreset({ training_frequency: "0" }).preset.id, "debutant2");
   assert.equal(recommendPreset(null).preset.id, "debutant2");
   for (const level of ["debutant", "intermediaire", "confirme"] as const) {
     for (const freq of ["0", "1-2", "3-4", "5+"] as const) {

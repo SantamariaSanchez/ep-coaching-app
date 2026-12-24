@@ -4,25 +4,34 @@
 // vraiment dédié ») : plein écran, une séance à la fois, tout à portée de
 // pouce. En haut fermer et enregistrer, puis les séances, puis les exercices.
 
+import { useScrollLock } from "@/lib/scroll-lock";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Reorder, useDragControls } from "framer-motion";
 import { createPortal } from "react-dom";
-import { BarChart3, Bell, BellOff, BookmarkPlus, ClipboardList, Copy, Ellipsis, Loader2, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BarChart3, Bell, BellOff, BookmarkPlus, ClipboardList, Copy, Ellipsis, Loader2, NotebookPen, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import Pic from "@/components/ui/Pic";
 import Sheet from "@/components/ui/Sheet";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
+import NotesPeek from "@/components/notes/NotesPeek";
 import { volumeColor } from "./ClientContextPanel";
 import QuickStart, { type QuickAnswers } from "./QuickStart";
 import { isRowFilled, type SheetDay } from "./sheet-model";
 
 const none = () => () => {};
 
-export default function ProgramSpace({ name, onName, days, currentId, onCurrent, onAddDay, children, onAddExercise, canSave, saving, saveLabel, onSave, onClose, error, volume, volumeBefore, quick, onCreate, onBlank, templates, onTemplate, onSaveTemplate, onDeleteProgram, notify, onNotify, clientName, panel }: {
+export default function ProgramSpace({ name, onName, days, currentId, onCurrent, onAddDay, onOrder, onDuplicateDay, onRemoveDay, self, children, onAddExercise, canSave, saving, saveLabel, onSave, onClose, error, volume, volumeBefore, quick, onCreate, onBlank, templates, onTemplate, onSaveTemplate, onDeleteProgram, notify, onNotify, clientName, panel }: {
   name: string;
   onName: (v: string) => void;
   days: SheetDay[];
   currentId: string | null;
   onCurrent: (id: string) => void;
   onAddDay: () => void;
+  onOrder: (days: SheetDay[]) => void;
+  onDuplicateDay: (index: number) => void;
+  onRemoveDay: (index: number) => void;
+  /** Je programme pour moi : ma fiche est montrée avec mes notes. */
+  self: boolean;
   /** La séance ouverte. */
   children: React.ReactNode;
   onAddExercise: () => void;
@@ -51,19 +60,42 @@ export default function ProgramSpace({ name, onName, days, currentId, onCurrent,
 }) {
   const t = useT();
   const mounted = useSyncExternalStore(none, () => true, () => false);
-  const [sheet, setSheet] = useState<"menu" | "auto" | "modeles" | "volume" | "garder" | "fiche" | null>(null);
+  const [sheet, setSheet] = useState<"menu" | "auto" | "modeles" | "volume" | "garder" | "fiche" | "notes" | null>(null);
   const [templateName, setTemplateName] = useState("");
   const strip = useRef<HTMLDivElement>(null);
   const empty = days.length === 0;
 
-  useEffect(() => {
-    const before = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = before; };
-  }, []);
+  useScrollLock();
   useEffect(() => {
     strip.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
   }, [currentId, days.length]);
+
+  // Souris : la molette fait défiler la rangée des séances.
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    const wheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, [mounted, empty]);
+  const move = (i: number, dir: -1 | 1) => {
+    const next = [...days];
+    [next[i], next[i + dir]] = [next[i + dir], next[i]];
+    onOrder(next);
+  };
+  const [hold, holdMenu] = useHoldMenu<number>((i) => ({
+    title: days[i]?.label || t("Séance"),
+    actions: [
+      i > 0 && { label: "Avancer", icon: ArrowLeft, run: () => move(i, -1) },
+      i < days.length - 1 && { label: "Reculer", icon: ArrowRight, run: () => move(i, 1) },
+      { label: "Dupliquer", icon: Copy, run: () => onDuplicateDay(i) },
+      { label: "Supprimer", icon: Trash2, danger: true, run: () => onRemoveDay(i) },
+    ],
+  }));
 
   if (!mounted) return null;
   const groups = Object.keys({ ...volumeBefore, ...volume }).sort((a, b) => (volume[b] ?? 0) - (volume[a] ?? 0));
@@ -83,12 +115,9 @@ export default function ProgramSpace({ name, onName, days, currentId, onCurrent,
 
       {!empty && (
         <div ref={strip} className="ep-space-tabs" role="tablist" aria-label={t("Séances")}>
-          {days.map((d, i) => (
-            <button key={d.id} type="button" role="tab" aria-selected={d.id === currentId} onClick={() => onCurrent(d.id)}>
-              {d.label || `${t("Séance")} ${i + 1}`}
-              <i>{d.rows.filter(isRowFilled).length}</i>
-            </button>
-          ))}
+          <Reorder.Group as="div" axis="x" values={days} onReorder={onOrder} className="contents">
+            {days.map((d, i) => <Tab key={d.id} day={d} name={d.label || `${t("Séance")} ${i + 1}`} on={d.id === currentId} hold={hold(i)} onOpen={() => onCurrent(d.id)} />)}
+          </Reorder.Group>
           {days.length < 7 && <button type="button" data-add onClick={onAddDay} aria-label={t("Ajouter une séance")} title={t("Ajouter une séance")}><Plus size={19} aria-hidden /></button>}
         </div>
       )}
@@ -98,7 +127,7 @@ export default function ProgramSpace({ name, onName, days, currentId, onCurrent,
         {empty ? (
           <div className="ep-space-start" >
             <button type="button" onClick={() => setSheet("auto")}><Pic name="cible" size={60} /><strong>{t("Sur mesure")}</strong></button>
-            <button type="button" onClick={onBlank}><Pic name="haltere" size={60} /><strong>{t("De zéro")}</strong></button>
+            <button type="button" onClick={onBlank}><Pic name="haltere" size={60} /><strong>{t("De 0")}</strong></button>
             {templates.length > 0 && <button type="button" onClick={() => setSheet("modeles")}><Pic name="logbook" size={60} /><strong>{t("Un modèle")}</strong></button>}
             {onDeleteProgram && <button type="button" className="ep-link-danger" onClick={onDeleteProgram}><Trash2 size={18} aria-hidden />{t("Supprimer le programme")}</button>}
           </div>
@@ -109,12 +138,15 @@ export default function ProgramSpace({ name, onName, days, currentId, onCurrent,
         <div className="ep-space-tools ep-glass">
           <button type="button" onClick={() => setSheet("volume")} aria-label={t("Séries par muscle")} title={t("Séries par muscle")}><BarChart3 size={21} aria-hidden /></button>
           <button type="button" onClick={() => setSheet("auto")} aria-label={t("Remplir sur mesure")} title={t("Remplir sur mesure")}><Sparkles size={21} aria-hidden /></button>
+          <button type="button" onClick={() => setSheet("notes")} aria-label={t("Mes notes")} title={t("Mes notes")}><NotebookPen size={20} aria-hidden /></button>
           {panel && <button type="button" onClick={() => setSheet("fiche")} aria-label={`${t("Fiche")} ${clientName ?? ""}`} title={t("Fiche")}><ClipboardList size={21} aria-hidden /></button>}
           {onNotify && <button type="button" onClick={() => onNotify(!notify)} aria-pressed={notify} aria-label={`${t("Prévenir")} ${clientName ?? ""}`} title={t("Prévenir")}>{notify ? <Bell size={21} aria-hidden /> : <BellOff size={21} aria-hidden />}</button>}
           <button type="button" data-main onClick={onAddExercise}><Plus size={20} aria-hidden />{t("Exercice")}</button>
         </div>
       )}
 
+      {holdMenu}
+      {sheet === "notes" && <NotesPeek topic="programme" self={self} onClose={() => setSheet(null)} />}
       {sheet === "auto" && (
         <Sheet label={t("Sur mesure")} onClose={() => setSheet(null)}>
           <QuickStart initial={quick.initial} busy={quick.busy} self={quick.self} onCreate={(a) => { setSheet(null); onCreate(a); }} />
@@ -158,5 +190,17 @@ export default function ProgramSpace({ name, onName, days, currentId, onCurrent,
       {sheet === "fiche" && panel && <Sheet label={t("Fiche")} onClose={() => setSheet(null)}><div style={{ paddingTop: 30 }}>{panel}</div></Sheet>}
     </div>,
     document.body
+  );
+}
+
+/** Une séance de la rangée : on la glisse à la souris, appui long au doigt. */
+function Tab({ day, name, on, hold, onOpen }: { day: SheetDay; name: string; on: boolean; hold: ReturnType<ReturnType<typeof useHoldMenu<number>>[0]>; onOpen: () => void }) {
+  const drag = useDragControls();
+  return (
+    <Reorder.Item as="div" value={day} dragListener={false} dragControls={drag} className="ep-space-tab">
+      <button type="button" role="tab" aria-selected={on} {...hold} onPointerDown={(e) => { hold.onPointerDown(e); if (e.pointerType === "mouse" && e.button === 0) drag.start(e, { distanceThreshold: 6 }); }} onClick={onOpen}>
+        {name}<i>{day.rows.filter(isRowFilled).length}</i>
+      </button>
+    </Reorder.Item>
   );
 }

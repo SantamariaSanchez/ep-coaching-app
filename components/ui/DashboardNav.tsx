@@ -1,13 +1,12 @@
 "use client";
 
 import GlassTabBar from "@/components/ui/GlassTabBar";
-import { MeProvider } from "@/components/ui/MyAvatar";
+import MyAvatar, { MeProvider } from "@/components/ui/MyAvatar";
 import Link from "next/link";
 import { hiddenSegments, isOn, type AppSetup, type Modules } from "@/lib/app-setup";
 import { cleanPositioning, isPositioningDone } from "@/lib/positioning";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import {
   Home, Users, ClipboardCheck, LogOut, Dumbbell, Apple,
   ClipboardList, TrendingUp, User, BookOpen,
@@ -26,7 +25,6 @@ import ActiveSessionBanner from "@/components/ui/ActiveSessionBanner";
 import InstantNav from "@/components/ui/InstantNav";
 import SwipeNavigator from "@/components/ui/SwipeNavigator";
 import type { SwipeContext } from "@/lib/swipe-nav";
-import InstallAppHint from "@/components/ui/InstallAppHint";
 import CommandPalette from "@/components/ui/CommandPalette";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useTypingInSession } from "@/components/client/session/useTypingInSession";
@@ -549,15 +547,6 @@ export default function DashboardNav({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, tabs, mobileSubItems, base, t]);
   const [isDesktop, setIsDesktop] = useState(false);
-  // Version ordinateur : barre latérale de 240 px à partir de 1024 px, rail
-  // d'icônes de 68 px en dessous (tablette) ou à la demande (touche « [ » ou
-  // bouton en bas). Le choix de la personne est mémorisé ; sans choix, la
-  // largeur de la fenêtre décide.
-  const [isWide, setIsWide] = useState(false);
-  const [railPref, setRailPref] = useState<boolean | null>(null);
-  const collapsed = isDesktop && (railPref ?? !isWide);
-  const sidebarW = collapsed ? 68 : 240;
-
   // Clavier ouvert (téléphone, appli native) : la nav du bas remontait
   // au-dessus du clavier et recouvrait le champ en cours de saisie. Même
   // mécanisme que la séance, qui gère déjà le sien (voir useTypingInSession).
@@ -599,15 +588,6 @@ export default function DashboardNav({
   const [hasPersonalCoach, setHasPersonalCoach] = useState(false);
 
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 1024px)");
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsWide(wide.matches);
-    const hw = (e: MediaQueryListEvent) => setIsWide(e.matches);
-    wide.addEventListener("change", hw);
-    try {
-      const saved = localStorage.getItem("ep-sidebar-collapsed");
-      if (saved === "1" || saved === "0") setRailPref(saved === "1");
-    } catch {}
     const mq = window.matchMedia("(min-width: 768px)");
     // `window` n'existe pas côté serveur : lire matchMedia pendant le rendu
     // (même via un initialiseur "lazy" de useState) produirait un mismatch
@@ -619,18 +599,10 @@ export default function DashboardNav({
     mq.addEventListener("change", h);
     return () => {
       mq.removeEventListener("change", h);
-      wide.removeEventListener("change", hw);
     };
   }, []);
 
-  function toggleRail() {
-    const next = !collapsed;
-    setRailPref(next);
-    try { localStorage.setItem("ep-sidebar-collapsed", next ? "1" : "0"); } catch {}
-  }
-
-  // Raccourcis clavier (ordinateur) : « / » recherche, « [ » replie la barre,
-  // « g » puis une lettre pour aller à une page. Jamais dans un champ de saisie.
+  // Raccourcis clavier (ordinateur) : « / » recherche, « g » puis une lettre pour aller à une page. Jamais dans un champ de saisie.
   useEffect(() => {
     if (!isDesktop) return;
     let armed = 0;
@@ -642,15 +614,12 @@ export default function DashboardNav({
       const el = e.target as HTMLElement | null;
       if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
       if (e.key === "/") { e.preventDefault(); window.dispatchEvent(new Event("ep:open-search")); return; }
-      if (e.key === "[") { toggleRail(); return; }
       if (e.key === "g") { armed = Date.now(); return; }
       if (armed && Date.now() - armed < 1200 && go[e.key]) { armed = 0; router.push(go[e.key]); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    // toggleRail ne dépend que de `collapsed`, relu à chaque frappe via la fermeture.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isDesktop, isCoach, base, router, collapsed]);
+  }, [isDesktop, isCoach, base, router]);
 
   useEffect(() => {
     if (isCoach) {
@@ -760,13 +729,6 @@ export default function DashboardNav({
     }
   }, [pendingCount, unreadMessages, openQuestions]);
 
-  async function handleSignOut() {
-    const supabase = createClientSupabase();
-    await supabase.auth.signOut();
-    router.push("/");
-    router.refresh();
-  }
-
   function getBadgeCount(badge?: BadgeKey): number {
     if (badge === "pending")      return pendingCount;
     if (badge === "messages")     return unreadMessages;
@@ -778,371 +740,34 @@ export default function DashboardNav({
     return 0;
   }
 
-  const initials = userName
-    ? userName.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)
-    : "EP";
-
   // ── Desktop sidebar ─────────────────────────────────────────────────────────
   return (
     <MeProvider name={userName ?? me.name} photo={me.photo} base={base}>
-      <aside
-        style={{
-          display: isDesktop ? "flex" : "none",
-          flexDirection: "column",
-          position: "fixed",
-          left: 0, top: 0,
-          height: "100%",
-          zIndex: 40,
-          width: sidebarW,
-          transition: "width 0.2s var(--ep-ease-out)",
-          overflow: "hidden",
-          background: "var(--ep-bg)",
-          borderRight: "1px solid rgba(var(--ep-ink-rgb),0.08)",
-        }}
-      >
-        {/* Logo */}
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", paddingTop: 28, paddingBottom: 24, position: "relative" }}>
-          {collapsed ? <EPLogo size="sm" showCoaching={false} /> : <EPLogo size="md" showCoaching />}
-        </div>
-
-        {/* Bouton de recherche visible (2026-09-08) : la palette de commande
-            existait déjà (clients, pages, aliments, exercices...) mais
-            n'avait jamais de point d'entrée visible, seulement Ctrl/Cmd+K —
-            personne ne peut découvrir un raccourci qui ne s'affiche nulle
-            part. */}
-        <div style={{ display: "flex", flexDirection: collapsed ? "column" : "row", gap: 6, margin: collapsed ? "0 12px 12px" : "0 16px 12px" }}>
-        <button
-          title={`${t("Rechercher")} (/)`}
-          type="button"
-          onClick={() => window.dispatchEvent(new Event("ep:open-search"))}
-          style={{
-            flex: 1, minWidth: 0,
-            display: "flex", alignItems: "center", justifyContent: collapsed ? "center" : "flex-start", gap: 8,
-            minHeight: 40, padding: "8px 10px",
-            background: "rgba(var(--ep-ink-rgb),0.04)", border: "1px solid rgba(var(--ep-accent-rgb),0.14)",
-            borderRadius: 10, color: "var(--ep-muted)", cursor: "pointer",
-            fontSize: 12, fontWeight: 600, textAlign: "left",
-          }}
-        >
-          <Search size={13} style={{ flexShrink: 0 }} />
-          {!collapsed && <span style={{ flex: 1 }}>{t("Rechercher")}</span>}
-          {!collapsed && <span style={{
-            fontSize: 11, fontWeight: 600, color: "var(--ep-muted)",
-            border: "1px solid rgba(var(--ep-ink-rgb),0.2)", borderRadius: 4, padding: "1px 5px",
-          }}>
-            ⌘K
-          </span>}
-        </button>
-        {/* Note rapide : le même geste qu'au téléphone, sans bouton flottant. */}
-        <Link
-          prefetch={false}
-          href={`${base}/notes?capture=1`}
-          aria-label={t("Note rapide")}
-          title={t("Note rapide")}
-          style={{
-            width: collapsed ? "100%" : 40, minHeight: 40, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
-            background: "rgba(var(--ep-ink-rgb),0.04)", border: "1px solid rgba(var(--ep-accent-rgb),0.14)",
-            borderRadius: 10, color: "rgba(var(--ep-ink-rgb),0.6)",
-          }}
-        >
-          <NotebookPen size={14} strokeWidth={1.8} />
-        </Link>
-        </div>
-
-        <div className="ep-divider-subtle" style={{ margin: "0 16px 8px" }} />
-
-        {/* Sidebar nav */}
-        <nav style={{ flex: 1, padding: collapsed ? "0 8px" : "0 10px", overflowY: "auto", overflowX: "hidden" }}>
-          {sidebar.map((group, gi) => (
-            <div key={gi} style={{ marginBottom: 4 }}>
-              {group.group && collapsed && gi > 0 && <div className="ep-divider-subtle" style={{ margin: "8px 10px" }} />}
-              {group.group && !collapsed && (
-                <p style={{
-                  fontSize: 11,
-                  fontWeight: 600,
-                  letterSpacing: "0.18em",
-                  textTransform: "uppercase",
-                  color: "var(--ep-muted)",
-                  padding: "14px 10px 5px",
-                  margin: 0,
-                }}>
-                  {t(group.group)}
-                </p>
-              )}
-              {group.items.map(({ label, icon: Icon, segment, badge, href: hrefOverride, locked }, i) => {
-                const active = isSidebarActive(segment);
-                const href = hrefOverride ?? (segment ? `${base}/${segment}` : base);
-                const count = getBadgeCount(badge);
-                return (
-                  <Link prefetch={false}
-                    key={href}
-                    href={href}
-                    title={collapsed ? t(label) : undefined}
-                    aria-label={collapsed ? t(label) : undefined}
-                    className="animate-fade-up ep-nav-link"
-                    style={{
-                      animationDelay: `${(gi * 3 + i) * 30}ms`,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: collapsed ? "center" : "flex-start",
-                      gap: 10,
-                      minHeight: 40,
-                      padding: collapsed ? "9px 0" : "9px 12px",
-                      borderRadius: 10,
-                      marginBottom: 1,
-                      position: "relative",
-                      color: active ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.6)",
-                      fontWeight: active ? 700 : 500,
-                      fontSize: 13,
-                      textDecoration: "none",
-                    }}
-                    onMouseEnter={(e) => {
-                      if (active) return;
-                      const el = e.currentTarget as HTMLAnchorElement;
-                      el.style.background = "rgba(var(--ep-ink-rgb),0.05)";
-                      el.style.color = "rgba(var(--ep-ink-rgb),0.65)";
-                    }}
-                    onMouseLeave={(e) => {
-                      if (active) return;
-                      const el = e.currentTarget as HTMLAnchorElement;
-                      el.style.background = "transparent";
-                      el.style.color = "rgba(var(--ep-ink-rgb),0.6)";
-                    }}
-                  >
-                    {/* layoutId partagé : Framer Motion fait glisser ce fond
-                        d'un item à l'autre au lieu de le faire sauter — un
-                        seul élément "voyage" visuellement entre les deux
-                        positions plutôt que de disparaître puis réapparaître
-                        ailleurs. z-index négatif : passe derrière icône/texte
-                        sans qu'ils aient besoin d'un positionnement dédié. */}
-                    {active && (
-                      <motion.div
-                        layoutId="sidebar-active-pill"
-                        // bounce: 0 — un item de nav qui se sélectionne n'est
-                        // pas un geste avec de l'élan (flick, drag relâché),
-                        // c'est un repositionnement : la doctrine Apple range
-                        // ça avec les déplacements/repositionnements, sans
-                        // rebond, pas avec les interactions à élan.
-                        transition={{ type: "spring", bounce: 0, duration: 0.35 }}
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          zIndex: -1,
-                          borderRadius: 10,
-                          background: "rgba(var(--ep-accent-rgb),0.1)",
-                          borderLeft: "2px solid var(--ep-accent)",
-                        }}
-                      />
-                    )}
-                    <Icon
-                      size={16}
-                      strokeWidth={active ? 2.2 : 1.7}
-                      style={{ color: active ? "var(--ep-accent)" : "inherit", flexShrink: 0 }}
-                    />
-                    {!collapsed && <span style={{ flex: 1 }}>{t(label)}</span>}
-                    {locked && !collapsed && (
-                      <Lock size={11} style={{ color: "var(--ep-muted)", flexShrink: 0 }} strokeWidth={2} />
-                    )}
-                    {count > 0 && (
-                      <span
-                        className="animate-pulse-glow animate-badge-pop"
-                        style={{
-                          ...(collapsed ? { position: "absolute", top: 3, right: 8 } : {}),
-                          background: "var(--ep-accent)",
-                          color: "var(--ep-on-accent)",
-                          borderRadius: "50%",
-                          width: 16,
-                          height: 16,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontSize: 11,
-                          fontWeight: 600,
-                          flexShrink: 0,
-                        }}
-                      >
-                        {count > 9 ? "9+" : count}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
+      {/* Ordinateur : les mêmes onglets qu'au téléphone, sur le côté. Le nom
+          s'affiche au survol. Le reste est dans « Plus ». */}
+      <aside className="ep-rail">
+        <Link prefetch={false} href={base} aria-label="EP Coaching" className="ep-rail-logo"><EPLogo size="sm" showCoaching={false} /></Link>
+        <nav aria-label={t("Navigation principale")}>
+          {tabs.map((tab) => {
+            const Icon = tab.icon, on = isTabActive(tab), count = getBadgeCount(tab.badge);
+            return (
+              <Link key={tab.href} prefetch={false} href={tab.href} aria-current={on ? "page" : undefined} aria-label={t(tab.label)} data-tip={t(tab.label)} className="ep-rail-item">
+                <Icon size={24} strokeWidth={on ? 2.1 : 1.8} aria-hidden />
+                {count > 0 && <span className="ep-nav-badge">{count > 9 ? "9+" : count}</span>}
+              </Link>
+            );
+          })}
         </nav>
-
-        {/* Bottom: user + logout */}
-        <div style={{ borderTop: "1px solid rgba(var(--ep-accent-rgb),0.08)", padding: collapsed ? "12px 8px" : "14px 12px" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: collapsed ? "center" : "flex-start", gap: 10, marginBottom: 10 }} title={collapsed ? userName ?? undefined : undefined}>
-            <div style={{
-              width: 34,
-              height: 34,
-              borderRadius: 10,
-              background: "var(--ep-accent)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 12,
-              fontWeight: 600,
-              color: "var(--ep-on-accent)",
-              flexShrink: 0,
-            }}>
-              {initials}
-            </div>
-            {!collapsed && <div style={{ minWidth: 0 }}>
-              <div style={{
-                fontSize: 12,
-                fontWeight: 600,
-                color: "var(--ep-ink)",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}>
-                {userName ?? "…"}
-              </div>
-              <div style={{
-                fontSize: 11,
-                color: "var(--ep-muted)",
-                textTransform: "capitalize",
-              }}>
-                {userRole ?? "…"}
-              </div>
-            </div>}
-          </div>
-
-          {userRole === "coach" && hasPersonalCoach && (
-            <Link prefetch={false}
-              href={isCoach ? "/dashboard/client" : "/dashboard/coach"}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: collapsed ? "center" : "flex-start",
-                gap: 8,
-                width: "100%",
-                minHeight: 40,
-                padding: "7px 10px",
-                borderRadius: 8,
-                background: "transparent",
-                color: "var(--ep-muted)",
-                fontSize: 12,
-                fontWeight: 600,
-                textDecoration: "none",
-                marginBottom: 2,
-              }}
-              className="ep-nav-link"
-              onMouseEnter={(e) => {
-                const el = e.currentTarget as HTMLAnchorElement;
-                el.style.color = "var(--ep-accent)";
-                el.style.background = "rgba(var(--ep-accent-rgb),0.07)";
-              }}
-              onMouseLeave={(e) => {
-                const el = e.currentTarget as HTMLAnchorElement;
-                el.style.color = "var(--ep-muted)";
-                el.style.background = "transparent";
-              }}
-            >
-              <ArrowLeftRight size={14} strokeWidth={1.7} />
-              {!collapsed && (isCoach ? t("Mon coaching perso") : t("Mon espace coach"))}
-            </Link>
-          )}
-
-          {userRole === "client" && (
-            <Link prefetch={false}
-              href="/dashboard/client/abonnement"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: collapsed ? "center" : "flex-start",
-                gap: 8,
-                width: "100%",
-                minHeight: 40,
-                padding: "7px 10px",
-                borderRadius: 8,
-                background: "transparent",
-                color: "var(--ep-muted)",
-                fontSize: 12,
-                fontWeight: 600,
-                textDecoration: "none",
-                marginBottom: 2,
-              }}
-              className="ep-nav-link"
-              onMouseEnter={(e) => {
-                const el = e.currentTarget as HTMLAnchorElement;
-                el.style.color = "var(--ep-accent)";
-                el.style.background = "rgba(var(--ep-accent-rgb),0.07)";
-              }}
-              onMouseLeave={(e) => {
-                const el = e.currentTarget as HTMLAnchorElement;
-                el.style.color = "var(--ep-muted)";
-                el.style.background = "transparent";
-              }}
-            >
-              <Crown size={14} strokeWidth={1.7} />
-              {!collapsed && t("Mon coaching")}
-            </Link>
-          )}
-
-          <button
-            onClick={handleSignOut}
-            title={collapsed ? t("Déconnexion") : undefined}
-            aria-label={t("Déconnexion")}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: collapsed ? "center" : "flex-start",
-              gap: 8,
-              width: "100%",
-              minHeight: 40,
-              padding: "7px 10px",
-              borderRadius: 8,
-              background: "transparent",
-              border: "none",
-              color: "var(--ep-muted)",
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: "pointer",
-              transition: "color 0.15s, background 0.15s",
-            }}
-            onMouseEnter={(e) => {
-              const el = e.currentTarget as HTMLButtonElement;
-              el.style.color = "var(--ep-accent)";
-              el.style.background = "rgba(var(--ep-accent-rgb),0.07)";
-            }}
-            onMouseLeave={(e) => {
-              const el = e.currentTarget as HTMLButtonElement;
-              el.style.color = "var(--ep-muted)";
-              el.style.background = "transparent";
-            }}
-          >
-            <LogOut size={14} strokeWidth={1.7} />
-            {!collapsed && t("Déconnexion")}
-          </button>
-
-          {!collapsed && <InstallAppHint />}
-
-          <button
-            type="button"
-            onClick={toggleRail}
-            title={`${collapsed ? t("Agrandir le menu") : t("Réduire le menu")} ([)`}
-            aria-label={collapsed ? t("Agrandir le menu") : t("Réduire le menu")}
-            style={{
-              display: "flex", alignItems: "center", justifyContent: collapsed ? "center" : "flex-start", gap: 8,
-              width: "100%", minHeight: 40, padding: "7px 10px", marginTop: 2, borderRadius: 8,
-              background: "transparent", border: "none", color: "var(--ep-muted)",
-              fontSize: 12, fontWeight: 600, cursor: "pointer",
-            }}
-          >
-            {collapsed ? <PanelLeftOpen size={15} strokeWidth={1.7} /> : <PanelLeftClose size={15} strokeWidth={1.7} />}
-            {!collapsed && t("Réduire le menu")}
-          </button>
-        </div>
+        <button type="button" onClick={() => window.dispatchEvent(new Event("ep:open-search"))} aria-label={t("Rechercher")} data-tip={`${t("Rechercher")} (/)`} className="ep-rail-item"><Search size={22} strokeWidth={1.8} aria-hidden /></button>
+        <Link prefetch={false} href={`${base}/notes?capture=1`} aria-label={t("Note rapide")} data-tip={t("Note rapide")} className="ep-rail-item"><NotebookPen size={22} strokeWidth={1.8} aria-hidden /></Link>
+        {hasPersonalCoach && <Link prefetch={false} href={isCoach ? "/dashboard/client" : "/dashboard/coach"} aria-label={isCoach ? t("Mon coaching perso") : t("Mon espace coach")} data-tip={isCoach ? t("Mon coaching perso") : t("Mon espace coach")} className="ep-rail-item"><ArrowLeftRight size={22} strokeWidth={1.8} aria-hidden /></Link>}
+        <div className="ep-rail-me"><MyAvatar /></div>
       </aside>
 
       {/* ── Page content ─────────────────────────────────────────────────────── */}
       <main
+        className="ep-main"
         style={{
-          marginLeft: isDesktop ? sidebarW : 0,
-          transition: "margin-left 0.2s var(--ep-ease-out)",
           // La barre flottante du bas + safe area inset
           paddingBottom: isDesktop ? 0 : "calc(88px + env(safe-area-inset-bottom, 0px))",
           minHeight: "100vh",
@@ -1159,7 +784,7 @@ export default function DashboardNav({
             l'en-tête de séance (chrono, progression) et passait dessous. */}
         {/* Ma photo puis les pages de la rubrique, qui défilent jusqu'au bord
             (24/12/2026). Recherche et notes : accueil et onglet Plus. */}
-        {!isDesktop && !onSessionPage && mobileSubItems.length > 1 && (
+        {!onSessionPage && mobileSubItems.length > 1 && (
           <div className="ep-subnav">
           <nav ref={subnavRef} aria-label={t("Pages de la rubrique")} data-no-swipe>
             {mobileSubItems.map(({ label, icon: Icon, segment, badge, href: hrefOverride, locked }) => {
@@ -1172,7 +797,7 @@ export default function DashboardNav({
                   href={href}
                   className="ep-subtab"
                   aria-label={t(label)}
-                  title={t(label)}
+                  data-tip={t(label)}
                   data-locked={locked || undefined}
                   aria-current={active ? "page" : undefined}
                 >

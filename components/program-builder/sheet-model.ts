@@ -6,6 +6,7 @@ import type { ProgramWithDays, DayInput, ExerciseInput, TensionFocus } from "@/u
 import type { ProgramTemplateWithDays } from "@/utils/program-templates";
 import { parseRepsInput, type RepsUnit } from "@/lib/program-sheet";
 import { splitEffortCell } from "@/lib/training-styles";
+import { restSecondsFor } from "@/lib/coaching-knowledge";
 
 export interface SheetRow {
   id: string;
@@ -36,7 +37,8 @@ export interface SheetRow {
 export interface SheetDay {
   id: string;
   label: string;
-  weekday: number | null;
+  /** Jours de la semaine (1 = lundi). Une séance peut revenir plusieurs fois. */
+  weekdays: number[];
   notes: string;
   rows: SheetRow[];
   /** Salle rattachée à la séance : seuls les exercices faisables avec son matériel sont proposés. */
@@ -74,8 +76,8 @@ export function emptyRow(prefill?: Partial<SheetRow>): SheetRow {
   };
 }
 
-export function emptyDay(label: string, rows = DEFAULT_ROWS, weekday: number | null = null): SheetDay {
-  return { id: uid(), label, weekday, notes: "", rows: Array.from({ length: rows }, () => emptyRow()) };
+export function emptyDay(label: string, rows = DEFAULT_ROWS, weekdays: number[] = []): SheetDay {
+  return { id: uid(), label, weekdays, notes: "", rows: Array.from({ length: rows }, () => emptyRow()) };
 }
 
 export function isRowFilled(r: SheetRow): boolean {
@@ -246,12 +248,12 @@ function padRows(rows: SheetRow[], key: string): SheetRow[] {
 // clavier cassée). Les séances ajoutées ensuite, côté client, utilisent uid().
 export function daysFromProgram(program: ProgramWithDays | null, prefix = "p"): SheetDay[] {
   if (!program) return [];
-  return program.days.map((d, i) => {
+  return groupRepeats(program.days).map(({ day: d, weekdays }, i) => {
     const key = `${prefix}${i}`;
     return {
       id: key,
       label: d.day_label,
-      weekday: d.weekday ?? null,
+      weekdays,
       gym_id: d.gym_id ?? null,
       notes: d.notes ?? "",
       rows: padRows(normalizeSupersets(d.exercises.map((e, j) => rowFromExercise(`${key}r${j}`, e, key))), key),
@@ -266,7 +268,7 @@ export function daysFromTemplate(template: ProgramTemplateWithDays): SheetDay[] 
     return {
       id: key,
       label: d.day_label,
-      weekday: null,
+      weekdays: [],
       notes: d.notes ?? "",
       rows: padRows(normalizeSupersets(d.exercises.map((e, j) => rowFromExercise(`${key}r${j}`, e, key))), key),
     };
@@ -281,57 +283,87 @@ export function daysFromInput(days: DayInput[]): SheetDay[] {
     return {
       id: key,
       label: d.day_label,
-      weekday: d.weekday ?? null,
+      weekdays: d.weekday ? [d.weekday] : [],
       notes: d.notes ?? "",
       rows: padRows(normalizeSupersets(d.exercises.map((e, j) => rowFromExercise(`${key}r${j}`, { ...e, is_direct: e.is_direct !== false }, key))), key),
     };
   });
 }
 
+/**
+ * Une séance placée plusieurs jours est enregistrée une fois par jour. À la
+ * réouverture, les copies identiques redeviennent une seule séance.
+ */
+export function groupRepeats<T extends { day_label: string; weekday?: number | null; gym_id?: string | null; notes?: string | null; exercises: object[] }>(days: T[]): { day: T; weekdays: number[] }[] {
+  const out: { day: T; weekdays: number[]; key: string }[] = [];
+  for (const day of days) {
+    const key = JSON.stringify([day.day_label, day.gym_id ?? null, day.notes ?? null, day.exercises.map((e) => Object.entries(e).filter(([k, v]) => !["id", "day_id", "position", "created_at"].includes(k) && v != null).sort(([a], [b]) => a.localeCompare(b)))]);
+    const same = day.weekday ? out.find((o) => o.key === key && o.weekdays.length > 0 && !o.weekdays.includes(day.weekday!)) : undefined;
+    if (same) same.weekdays.push(day.weekday!);
+    else out.push({ day, weekdays: day.weekday ? [day.weekday] : [], key });
+  }
+  return out.map(({ day, weekdays }) => ({ day, weekdays: weekdays.sort((a, b) => a - b) }));
+}
+
+/** Combien de fois la séance revient dans la semaine. */
+export function timesPerWeek(d: SheetDay): number {
+  return Math.max(1, d.weekdays.length);
+}
+
+/** Brouillon gardé sur l'appareil avant les jours multiples. */
+export function upgradeDays(days: (SheetDay & { weekday?: number | null })[]): SheetDay[] {
+  return days.map(({ weekday, ...d }) => ({ ...d, weekdays: d.weekdays ?? (weekday ? [weekday] : []) }));
+}
+
 /** Convertit la grille en DayInput[] (lignes vides ignorées, supersets en A/B/C). */
 export function daysToInput(days: SheetDay[]): DayInput[] {
-  return days.map((d, i) => {
-    const filled = normalizeSupersets(d.rows.filter(isRowFilled));
-    const letters = new Map<string, string>();
-    for (const r of filled) {
-      if (r.superset && !letters.has(r.superset)) letters.set(r.superset, String.fromCharCode(65 + letters.size));
-    }
-    const exercises: ExerciseInput[] = filled.map((r) => {
-      const sets = parseInt(r.sets, 10);
-      // Case « RIR » : un chiffre = RIR, « @8 » ou « 75 % » = intensité (force).
-      const effort = splitEffortCell(r.rir);
-      const rir = effort.rir ?? NaN;
-      return {
-        name: r.name.trim(),
-        sets: Number.isFinite(sets) && sets > 0 ? sets : null,
-        reps: r.reps.trim() || null,
-        rir: Number.isFinite(rir) ? rir : null,
-        intensity: effort.intensity,
-        rest_seconds: parseRest(r.rest),
-        notes: r.notes.trim() || null,
-        muscle_group: r.muscle_group || null,
-        muscle_subgroup: r.muscle_subgroup || null,
-        is_direct: r.is_direct,
-        tension_focus: (r.tension_focus || null) as TensionFocus | null,
-        resistance_notes: r.resistance_notes.trim() || null,
-        rom_notes: r.rom_notes.trim() || null,
-        availability_notes: r.availability_notes.trim() || null,
-        discomfort_notes: r.discomfort_notes.trim() || null,
-        superset_group: r.superset ? letters.get(r.superset) ?? null : null,
-        reps_unit: r.unit === "reps" ? null : r.unit,
-        technique: r.technique || null,
-        tempo: r.tempo.trim() || null,
-        unilateral: r.unilateral,
-      };
-    });
+  const most = Math.max(1, ...days.map(timesPerWeek));
+  const once = days.map(dayToInput);
+  // Push, Pull, Legs, puis de nouveau Push, Pull, Legs.
+  return Array.from({ length: most }, (_, turn) => days.flatMap((d, i) => (turn < timesPerWeek(d) ? [{ ...once[i], weekday: d.weekdays[turn] ?? null }] : []))).flat();
+}
+
+function dayToInput(d: SheetDay, i: number): DayInput {
+  const filled = normalizeSupersets(d.rows.filter(isRowFilled));
+  const letters = new Map<string, string>();
+  for (const r of filled) {
+    if (r.superset && !letters.has(r.superset)) letters.set(r.superset, String.fromCharCode(65 + letters.size));
+  }
+  const exercises: ExerciseInput[] = filled.map((r) => {
+    const sets = parseInt(r.sets, 10);
+    // Case « RIR » : un chiffre = RIR, « @8 » ou « 75 % » = intensité (force).
+    const effort = splitEffortCell(r.rir);
+    const rir = effort.rir ?? NaN;
     return {
-      day_label: d.label.trim() || `Séance ${String.fromCharCode(65 + i)}`,
-      weekday: d.weekday,
-      gym_id: d.gym_id ?? null,
-      notes: d.notes.trim() || null,
-      exercises,
+      name: r.name.trim(),
+      sets: Number.isFinite(sets) && sets > 0 ? sets : null,
+      reps: r.reps.trim() || null,
+      rir: Number.isFinite(rir) ? rir : null,
+      intensity: effort.intensity,
+      rest_seconds: parseRest(r.rest),
+      notes: r.notes.trim() || null,
+      muscle_group: r.muscle_group || null,
+      muscle_subgroup: r.muscle_subgroup || null,
+      is_direct: r.is_direct,
+      tension_focus: (r.tension_focus || null) as TensionFocus | null,
+      resistance_notes: r.resistance_notes.trim() || null,
+      rom_notes: r.rom_notes.trim() || null,
+      availability_notes: r.availability_notes.trim() || null,
+      discomfort_notes: r.discomfort_notes.trim() || null,
+      superset_group: r.superset ? letters.get(r.superset) ?? null : null,
+      reps_unit: r.unit === "reps" ? null : r.unit,
+      technique: r.technique || null,
+      tempo: r.tempo.trim() || null,
+      unilateral: r.unilateral,
     };
   });
+  return {
+    day_label: d.label.trim() || `Séance ${String.fromCharCode(65 + i)}`,
+    weekday: null,
+    gym_id: d.gym_id ?? null,
+    notes: d.notes.trim() || null,
+    exercises,
+  };
 }
 
 // ── Splits ─────────────────────────────────────────────────────────────────
@@ -374,7 +406,7 @@ export function estimateMinutes(day: SheetDay): number {
     if (!sets) return;
     const work = r.unit === "sec" ? Math.max(20, parseInt(r.reps, 10) || 40) : 40;
     const inSupersetNotLast = r.superset && rows[i + 1]?.superset === r.superset;
-    const rest = inSupersetNotLast ? 10 : parseRest(r.rest) ?? 90;
+    const rest = inSupersetNotLast ? 10 : parseRest(r.rest) ?? restSecondsFor("compound");
     total += sets * (work + rest);
   });
   // + transitions entre exercices

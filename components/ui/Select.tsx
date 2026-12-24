@@ -1,5 +1,6 @@
 "use client";
 
+import { lockScroll } from "@/lib/scroll-lock";
 import { Children, Fragment, isValidElement, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search, X } from "lucide-react";
@@ -88,14 +89,11 @@ export default function Select({ value, defaultValue, onChange, children, name, 
 
   useEffect(() => {
     if (!open) return;
-    const before = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     const chosen = panel.current?.querySelector<HTMLElement>('[aria-selected="true"]') ?? panel.current?.querySelector<HTMLElement>('[role="option"]');
     chosen?.scrollIntoView({ block: "center" });
     chosen?.focus({ preventScroll: true });
-    return () => {
-      document.body.style.overflow = before;
-    };
+    return unlock;
   }, [open]);
 
   function onKey(e: React.KeyboardEvent) {

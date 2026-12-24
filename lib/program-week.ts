@@ -4,6 +4,7 @@
 // accessoires, quelle salle et quels exos »). Calculs purs, partagés par le
 // serveur (utils/program-week.ts) et l'affichage (ProgramWeekView).
 
+import { restSecondsFor } from "@/lib/coaching-knowledge";
 import type { ProgramDay, Exercise } from "@/utils/programs";
 import type { ScheduleBlock } from "@/utils/agenda";
 
@@ -117,7 +118,7 @@ export function estimateMinutes(exercises: Exercise[]): number | null {
     const sets = ex.sets ?? 3;
     const next = exercises[i + 1];
     const chained = !!ex.superset_group && next?.superset_group === ex.superset_group;
-    const rest = chained ? 15 : ex.rest_seconds ?? 90;
+    const rest = chained ? 15 : ex.rest_seconds ?? restSecondsFor("compound");
     seconds += 120 + sets * 50 + Math.max(0, sets - (i === exercises.length - 1 ? 1 : 0)) * rest;
   });
   return Math.max(5, Math.round(seconds / 60 / 5) * 5);

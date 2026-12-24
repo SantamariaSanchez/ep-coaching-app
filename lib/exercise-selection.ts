@@ -14,12 +14,13 @@
 
 import type { LibraryExercise } from "@/utils/exercise-library";
 import type { TrainingLevel } from "@/lib/coaching-knowledge";
+import { MOVEMENTS, movementOf } from "@/lib/exercise-catalogue";
 
 export type SlotCategory = "compose" | "isolation";
 
 /** Exercices qui ne comptent jamais comme séries d'hypertrophie (échauffement, mobilité, rééducation, positions statiques). */
 const NON_TRAINING =
-  /stretch|étirement|mobilit|drill|\bcars?\b|circles|cercles|cat-cow|rotation (externe|interne)|y-t-w|bird dog|dead bug|activation|clam shell|monster walk|alfredson|tibialis|wall sit|hip hinge avec|thoracic|t-spine|dead hang|pigeon|leg swing|corde|double unders|mountain climbers|terminal knee|marchette|squeeze ballon|copenhagen|\(position|progression (tuck|advanced)|bus driver|lu raises|cuban|svend|kickback machine|adduction poulie/i;
+  /stretch|étirement|mobilit|drill|\bcars?\b|circles|cercles|cat-cow|rotation (externe|interne)|y-t-w|bird dog|dead bug|activation|clam shell|monster walk|alfredson|tibialis|wall sit|hip hinge avec|thoracic|t-spine|dead hang|pigeon|leg swing|corde|double unders|mountain climbers|terminal knee|marchette|squeeze ballon|copenhagen|\(position|progression (tuck|advanced)|bus driver|lu raises|cuban|svend/i;
 
 export function isTrainingExercise(ex: Pick<LibraryExercise, "name" | "muscle_group">): boolean {
   if (ex.muscle_group === "Full Body / Cardio") return false;
@@ -31,114 +32,13 @@ interface Preferred {
   isolation: string[];
 }
 
-/**
- * Ordre de préférence par groupe (noms exacts de la bibliothèque). Un nom
- * d'un autre groupe peut figurer ici : il est alors rattaché au groupe visé
- * (ex. soulevé de terre roumain, rangé côté dos, travaille les ischios).
- */
-export const PREFERRED_EXERCISES: Record<string, Preferred> = {
-  Pectoraux: {
-    compose: [
-      "Développé incliné haltères",
-      "Développé à la machine (chest press)",
-      "Développé couché haltères",
-      "Développé incliné machine",
-      "Développé couché barre",
-      "Développé couché Smith machine",
-      "Développé incliné barre",
-      "Pompes",
-      "Dips pectoraux",
-    ],
-    isolation: ["Écarté à la poulie vis-à-vis", "Pec deck / Butterfly", "Crossover poulie haute", "Écarté incliné haltères", "Écarté couché haltères"],
-  },
-  Dos: {
-    compose: [
-      "Tirage vertical poulie haute (lat pulldown)",
-      "Tirage horizontal poulie basse",
-      "Machine tirage horizontal assis",
-      "Rowing buste penché machine",
-      "Tirage horizontal haltère (rowing unilatéral)",
-      "Tirage vertical unilatéral",
-      "Tirage vertical prise serrée (V-bar)",
-      "Rowing T-bar",
-      "Tirage horizontal barre",
-      "Tractions pronation",
-      "Traction australienne (bodyweight row)",
-      "Rowing inversé (inverted row)",
-    ],
-    isolation: ["Pull-over poulie haute", "Tirage bras tendus (straight-arm pulldown)"],
-  },
-  Épaules: {
-    compose: ["Développé épaules machine", "Développé militaire haltères", "Développé épaules Smith machine", "Développé militaire barre", "Landmine press", "Pike push-up"],
-    isolation: [
-      "Élévations latérales haltères",
-      "Élévations latérales poulie",
-      "Élévations latérales machine",
-      "Reverse pec deck",
-      "Face pull",
-      "Oiseau (élévations postérieures) haltères",
-    ],
-  },
-  Biceps: {
-    compose: [],
-    isolation: ["Curl incliné haltères", "Curl poulie basse", "Curl pupitre (Larry Scott)", "Curl haltères alterné", "Curl barre EZ", "Curl marteau", "Curl machine", "Curl barre droite"],
-  },
-  Triceps: {
-    compose: ["Dips triceps (barres parallèles)", "Développé couché prise serrée haltères", "Dips triceps (banc)"],
-    isolation: [
-      "Triceps overhead poulie basse (corde)",
-      "Extension poulie haute corde",
-      "Overhead triceps extension barre EZ",
-      "Extension poulie haute barre droite",
-      "Extension triceps machine",
-      "Barre au front (skull crusher)",
-    ],
-  },
-  Quadriceps: {
-    compose: [
-      "Presse à cuisses (leg press)",
-      "Hack squat",
-      "Squat Smith machine",
-      "Squat barre (back squat)",
-      "Squat gobelet (goblet squat)",
-      "Fentes bulgares",
-      "Fentes avant",
-      "Leg press pied bas (accent quadriceps)",
-      "Step-up",
-    ],
-    isolation: ["Leg extension", "Sissy squat"],
-  },
-  "Ischio-jambiers": {
-    compose: ["Soulevé de terre roumain", "Soulevé de terre roumain unilatéral", "Romanian deadlift barre sumo", "Glute-ham raise (GHR)"],
-    isolation: ["Leg curl assis", "Leg curl couché", "Leg curl debout", "Leg curl sur swiss ball", "Nordic ham curl"],
-  },
-  Fessiers: {
-    compose: [
-      "Hip thrust machine",
-      "Hip thrust barre",
-      "Leg press pied haut (accent fessiers)",
-      "Fentes marchées",
-      "Squat sumo",
-      "Cable pull-through",
-      "Hip thrust kettlebell",
-      "Pont fessier (glute bridge)",
-      "Hip thrust unilatéral",
-    ],
-    isolation: ["Kickback poulie", "Abduction hanche machine", "Abduction hanche poulie", "Frog pump"],
-  },
-  Mollets: {
-    compose: [],
-    isolation: ["Mollets assis machine", "Mollets debout machine", "Mollets à la presse", "Mollets debout haltère unilatéral", "Mollets Smith machine", "Mollets debout unilatéral sans équipement"],
-  },
-  Abdominaux: {
-    compose: [],
-    isolation: ["Crunch poulie haute", "Relevé de jambes suspendu", "Relevé de jambes au sol", "Crunch machine", "Crunch au sol"],
-  },
-  Trapèzes: {
-    compose: [],
-    isolation: ["Shrugs haltères", "Shrugs barre", "Shrugs poulie basse"],
-  },
-};
+/** Ordre de préférence par groupe : celui du catalogue (lib/exercise-catalogue.ts). */
+export const PREFERRED_EXERCISES: Record<string, Preferred> = Object.fromEntries(
+  [...new Set(MOVEMENTS.map((m) => m.group))].map((group) => {
+    const names = (category: SlotCategory) => MOVEMENTS.filter((m) => m.group === group && m.category === category).map((m) => m.name);
+    return [group, { compose: names("compose"), isolation: names("isolation") }];
+  })
+);
 
 /** Candidats venant d'un autre groupe que celui visé (soulevé de terre roumain pour les ischios, par exemple). */
 export function crossGroupCandidates(library: LibraryExercise[], group: string, category: SlotCategory): LibraryExercise[] {
@@ -176,7 +76,7 @@ export function mentionedInText(exName: string, text: string | null | undefined)
     .split(/[,;\n\/]|\bet\b|\bou\b/)
     .map((f) => f.trim())
     .filter((f) => f.length >= 6)
-    .some((f) => name.includes(f));
+    .some((f) => name.includes(f) || movementOf(f)?.name === exName);
 }
 
 /** Bonus de rang pour un exercice que le client fait déjà avec succès : il passe avant la liste de départ. */
@@ -225,7 +125,7 @@ export function rankCandidates(
  */
 const INJURY_AVOID: { test: RegExp; avoid: string[] }[] = [
   { test: /genou|rotul|ménisq|menisq|croisé|croise|tendin\w* rotulien/i, avoid: ["fente", "pistol", "sissy", "sauté", "step-up", "bulgare", "leg extension", "spanish"] },
-  { test: /dos|lombaire|lombalg|hernie|sciatique|vertèbre|vertebre|rachis/i, avoid: ["soulevé de terre", "good morning", "rack pull", "hyperextension", "rowing buste penché", "t-bar", "yates", "pendlay", "squat barre", "front squat", "zercher", "swing", "trap bar", "safety squat", "glute-ham"] },
+  { test: /dos|lombaire|lombalg|hernie|sciatique|vertèbre|vertebre|rachis/i, avoid: ["soulevé de terre", "good morning", "rack pull", "hyperextension", "extension de hanche", "rowing buste penché", "t-bar", "yates", "pendlay", "squat barre", "front squat", "zercher", "swing", "trap bar", "safety squat", "glute-ham"] },
   { test: /épaule|epaule|coiffe|acromion|clavicule/i, avoid: ["militaire barre", "nuque", "tirage menton", "upright", "dips", "arnold", "pike", "appui renversé", "développé couché barre", "écarté couché", "shrug press", "ring", "décliné"] },
   { test: /coude|épicondyl|epicondyl|golfeur|tennis elbow/i, avoid: ["barre au front", "skull", "french", "nuque haltère", "curl barre droite", "21s", "jm press", "tate", "spider", "pupitre"] },
   { test: /poignet|canal carpien/i, avoid: ["curl poignet", "wrist", "pompes", "dips", "farmer", "barre droite", "appui renversé"] },

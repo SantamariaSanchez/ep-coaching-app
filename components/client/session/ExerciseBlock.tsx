@@ -43,7 +43,8 @@ import {
 } from "@/lib/live-session";
 import { parseRepScheme, rangeForSet, formatRange, suggestSet, formatKg, type RepRange } from "@/lib/set-targets";
 import { techniqueLabel, techniqueHint, unitShort, formatRest } from "@/lib/program-sheet";
-import { TENSION_FOCUS_LABELS } from "@/lib/exercise-library-content";
+import { MACHINE_BRANDS, TENSION_FOCUS_LABELS } from "@/lib/exercise-library-content";
+import { addSetting, brandIn, hasMachine, MACHINE_SETTINGS, toggleBrand } from "@/lib/machine-note";
 import { getTips } from "@/lib/execution-tips";
 import {
   BODYWEIGHT_MODES,
@@ -919,6 +920,7 @@ export default function ExerciseBlock({
   const [painNoted, setPainNoted] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
 
   const exercise = ex.exercise;
   const unitKey = exercise.reps_unit;
@@ -1148,8 +1150,14 @@ export default function ExerciseBlock({
                   )}
                 </div>
               )}
+              {panel === "note" && hasMachine(exercise.name) && (
+                <div className="ep-machine">
+                  {MACHINE_BRANDS.map((b) => <button key={b} type="button" aria-pressed={brandIn(ex.clientNotes) === b} onClick={() => onNotesChange(toggleBrand(ex.clientNotes, b))}>{b}</button>)}
+                </div>
+              )}
               {panel === "note" && (
                 <textarea
+                  ref={noteRef}
                   value={ex.clientNotes}
                   onChange={(e) => onNotesChange(e.target.value)}
                   placeholder={t("Ex. siège au cran 4, pieds en haut de la plateforme")}
@@ -1157,6 +1165,11 @@ export default function ExerciseBlock({
                   rows={2}
                   className="w-full bg-(--ep-s1) border border-(--ep-line)/30 rounded-lg px-2.5 py-2 text-xs text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50 resize-none"
                 />
+              )}
+              {panel === "note" && (
+                <div className="ep-machine">
+                  {MACHINE_SETTINGS.map((k) => <button key={k} type="button" onClick={() => { onNotesChange(addSetting(ex.clientNotes, t(k))); noteRef.current?.focus(); }}><Plus size={13} aria-hidden />{t(k)}</button>)}
+                </div>
               )}
             </div>
           )}

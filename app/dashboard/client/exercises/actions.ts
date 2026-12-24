@@ -145,7 +145,8 @@ export async function seedOfficialExercises(): Promise<{ error?: string; inserte
     const supabase = createAdminClient();
     const { data: existing, error: fetchError } = await supabase
       .from("exercise_library")
-      .select("name");
+      .select("name")
+      .is("archived_at", null);
     if (fetchError) return { error: "Erreur lors de la lecture de la bibliothèque." };
 
     const existingNames = new Set((existing ?? []).map((r) => r.name));
@@ -161,18 +162,10 @@ export async function seedOfficialExercises(): Promise<{ error?: string; inserte
       category: e.category,
       difficulty: e.difficulty,
       instructions: e.instructions,
-      ...(e.skill_key ? { skill_key: e.skill_key, skill_step: e.skill_step ?? null } : {}),
       created_by: null,
       is_official: true,
     }));
-    let { error } = await supabase.from("exercise_library").insert(rows);
-    // Migration 20261021a pas encore passée : on importe sans la progression.
-    if (error) {
-      ({ error } = await supabase
-        .from("exercise_library")
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        .insert(rows.map(({ skill_key, skill_step, ...rest }: Record<string, unknown>) => rest)));
-    }
+    const { error } = await supabase.from("exercise_library").insert(rows);
     if (error) return { error: "Erreur lors de l'import." };
 
     revalidatePath("/dashboard/client/exercises");

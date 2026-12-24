@@ -22,6 +22,7 @@ import type { ProgramTemplateWithDays, ProgramTemplateInput } from "@/utils/prog
 import type { LibraryExercise } from "@/utils/exercise-library";
 import type { TrainingGym } from "@/utils/training-gyms";
 import { equipmentFilterFor } from "@/lib/gym-equipment";
+import { movementOf } from "@/lib/exercise-catalogue";
 import { MUSCLE_GROUPS, MUSCLE_SUBGROUPS, type MuscleGroup } from "@/lib/volume-data";
 import { TENSION_FOCUS_LABELS, TENSION_FOCUS_OPTIONS } from "@/lib/exercise-library-content";
 import { findSwapCandidate, generateProgramPlan, recoveryFromIntake } from "@/lib/plan-generator";
@@ -46,7 +47,9 @@ import {
   isGeneratedLabel,
   isRowFilled,
   splitLabels,
+  timesPerWeek,
   uid,
+  upgradeDays,
 } from "./sheet-model";
 
 interface BuilderState {
@@ -155,7 +158,10 @@ export default function ProgramBuilder({
   const [detailsFor, setDetailsFor] = useState<{ dayId: string; rowId: string } | null>(null);
   const [library, setLibrary] = useState<LibraryExercise[]>([]);
 
-  const [currentId, setCurrentId] = useState<string | null>(() => program?.days[startDay] ? `p${startDay}` : null);
+  const [currentId, setCurrentId] = useState<string | null>(() => {
+    const d = program?.days[startDay];
+    return d ? state.days.find((x) => x.label === d.day_label && (!d.weekday || x.weekdays.includes(d.weekday)))?.id ?? null : null;
+  });
   const [picking, setPicking] = useState(false);
   // Téléphone : l'espace plein écran au lieu du tableau (même seuil que la nav).
   const [isMobile, setIsMobile] = useState<boolean | null>(null);
@@ -181,6 +187,7 @@ export default function ProgramBuilder({
       const raw = localStorage.getItem(draftKey);
       if (!raw) return;
       const draft = JSON.parse(raw) as { savedAt: string; basedOn: string | null; state: BuilderState };
+      draft.state.days = upgradeDays(draft.state.days);
       // Brouillon périmé : le programme a été livré depuis (autre appareil).
       if (draft.basedOn !== (program?.id ?? null)) {
         localStorage.removeItem(draftKey);
@@ -285,8 +292,8 @@ export default function ProgramBuilder({
       const copy: SheetDay = {
         ...src,
         id: uid(),
-        label: `${src.label} (2)`,
-        weekday: null,
+        label: `${src.label} 2`,
+        weekdays: [],
         rows: src.rows.map((r) => ({ ...r, id: uid(), superset: r.superset ? `${r.superset}-c` : null })),
       };
       const days = [...s.days];
@@ -368,7 +375,7 @@ export default function ProgramBuilder({
           is_direct: e.is_direct,
         }));
         while (rows.length < DEFAULT_ROWS) rows.push(emptyRow());
-        return { ...emptyDay(d.dayLabel, 0), rows, weekday: weekdays[i] ?? null, gym_id: access === "salle" ? defaultGym?.id ?? null : null };
+        return { ...emptyDay(d.dayLabel, 0), rows, weekdays: weekdays[i] ? [weekdays[i]!] : [], gym_id: access === "salle" ? defaultGym?.id ?? null : null };
       }),
     }));
   }
@@ -395,7 +402,9 @@ export default function ProgramBuilder({
     const day = state.days.find((d) => d.id === dayId);
     const row = day?.rows.find((r) => r.id === rowId);
     if (!day || !row) return;
-    const current = library.find((l) => l.name.toLowerCase() === row.name.trim().toLowerCase());
+    // Un nom écrit à la main garde le mouvement qui est derrière.
+    const move = movementOf(row.name);
+    const current = library.find((l) => l.name.toLowerCase() === row.name.trim().toLowerCase()) ?? (move && { muscle_group: move.group, category: move.category });
     if (!current?.category) return;
     const next = findSwapCandidate(
       { muscle_group: current.muscle_group, category: current.category },
@@ -404,7 +413,7 @@ export default function ProgramBuilder({
       intake?.exercises_problematic ?? null,
       intake?.injuries ?? null,
       intake?.training_access ?? null,
-      day.rows.map((r) => r.name),
+      day.rows.flatMap((r) => [r.name, movementOf(r.name)?.name ?? r.name]),
       experienceLevel,
       equipmentFilterFor(gyms.find((g) => g.id === day.gym_id)),
       intake?.exercises_that_work ?? null
@@ -421,7 +430,7 @@ export default function ProgramBuilder({
       for (const r of d.rows) {
         if (!isRowFilled(r) || !r.is_direct || !r.muscle_group) continue;
         const sets = parseInt(r.sets, 10);
-        if (sets > 0) v[r.muscle_group] = (v[r.muscle_group] ?? 0) + sets;
+        if (sets > 0) v[r.muscle_group] = (v[r.muscle_group] ?? 0) + sets * timesPerWeek(d);
       }
     return v;
   }, [state.days]);
@@ -450,7 +459,7 @@ export default function ProgramBuilder({
     const input: ProgramInput = {
       name: state.name.trim() || (state.type !== "Custom" ? `${SPLITS.find((s) => s.key === state.type)?.label ?? "Programme"}` : tr("Programme")),
       type: state.type || null,
-      frequency: state.days.length || null,
+      frequency: state.days.reduce((a, d) => a + timesPerWeek(d), 0) || null,
       objective: state.objective.trim() || null,
       coach_notes: state.coach_notes.trim() || null,
       volume_targets: program?.volume_targets ?? null,
@@ -495,7 +504,7 @@ export default function ProgramBuilder({
       frequency: state.days.length || null,
       objective: state.objective.trim() || null,
       notes: state.coach_notes.trim() || null,
-      days: daysToInput(state.days).map((d) => ({ ...d, weekday: null })),
+      days: daysToInput(state.days.map((d) => ({ ...d, weekdays: [] }))),
     }).catch(() => ({ error: tr("Connexion perdue, réessaie.") }));
     toast(res.error ?? tr("Modèle enregistré"), res.error ? { error: true } : undefined);
     return !res.error;
@@ -515,7 +524,7 @@ export default function ProgramBuilder({
       frequency: state.days.length || null,
       objective: state.objective.trim() || null,
       notes: state.coach_notes.trim() || null,
-      days: daysToInput(state.days).map((d) => ({ ...d, weekday: null })),
+      days: daysToInput(state.days.map((d) => ({ ...d, weekdays: [] }))),
     });
     setTemplateForm(res.error ? { ...templateForm, busy: false, error: res.error } : { ...templateForm, busy: false, done: true });
     if (!res.error) setTimeout(() => setTemplateForm(null), 2000);
@@ -561,6 +570,10 @@ export default function ProgramBuilder({
       update((s) => ({ ...s, days: [...s.days, day] }));
       setCurrentId(day.id);
     };
+    const removeSession = (i: number) => {
+      if (i === idx) setCurrentId((state.days[i + 1] ?? state.days[i - 1])?.id ?? null);
+      removeDay(i);
+    };
     return (
       <ProgramSpace
         name={state.name}
@@ -569,6 +582,10 @@ export default function ProgramBuilder({
         currentId={cur?.id ?? null}
         onCurrent={setCurrentId}
         onAddDay={addSession}
+        onOrder={(days) => update((s) => ({ ...s, days }))}
+        onDuplicateDay={duplicateDay}
+        onRemoveDay={removeSession}
+        self={mode === "self"}
         onAddExercise={() => setPicking(true)}
         canSave={dirty && totalExercises > 0}
         saving={saving}
@@ -610,9 +627,10 @@ export default function ProgramBuilder({
             picking={picking}
             onPicking={setPicking}
             onChange={updateDay}
+            volume={liveVolume}
             onMove={(dir) => moveDay(idx, dir)}
             onDuplicate={() => duplicateDay(idx)}
-            onRemove={() => { setCurrentId((state.days[idx + 1] ?? state.days[idx - 1])?.id ?? null); removeDay(idx); }}
+            onRemove={() => removeSession(idx)}
             onOpenDetails={() => {}}
             onSwap={(rowId) => swapRow(cur.id, rowId)}
           />

@@ -12,6 +12,7 @@
 // encore été renseigné ne filtre rien (sinon la liste serait vide à tort).
 
 import { getEquipmentType } from "@/lib/exercise-library-content";
+import { MOVEMENTS } from "@/lib/exercise-catalogue";
 
 export type GymKind = "commerciale" | "crossfit" | "home_gym" | "poids_du_corps" | "custom";
 
@@ -287,9 +288,13 @@ const POULIE_RULES: Rule[] = [
   { test: /tirage horizontal|poulie basse|rowing haute/, needs: [["low_row", "cable_station"]] },
 ];
 
+const MOVE_NEEDS = [...MOVEMENTS].sort((a, b) => b.name.length - a.name.length).map((m) => ({ key: norm(m.name), needs: m.needs }));
+
 /** Ce qu'il faut pour faire cet exercice, d'après son nom et son champ matériel. */
 export function requirementsFor(name: string, equipment: string | null): Requirement {
   const n = norm(name);
+  const move = MOVE_NEEDS.find((m) => n === m.key || n.startsWith(`${m.key} `));
+  if (move) return move.needs;
   const named = NAME_RULES.find((r) => r.test.test(n));
   if (named) return named.needs;
 
@@ -377,4 +382,10 @@ export function coarseTypesFor(equipment: readonly string[]): ReturnType<typeof 
   if (have.has("cable_station") || have.has("lat_pulldown") || have.has("low_row")) types.add("poulie");
   if (have.has("barbell") || have.has("dumbbells") || have.has("kettlebells")) types.add("poids_libre");
   return [...types];
+}
+
+/** Matériel non précisé, ou une vraie salle (machines ou poulies). Faux pour la maison et le CrossFit. */
+export function hasGymStations(equipment: readonly string[] | null | undefined): boolean {
+  if (!equipment) return true;
+  return equipment.some((k) => k !== "ghd" && (MACHINE_KEYS.includes(k) || k === "cable_station" || k === "lat_pulldown" || k === "low_row"));
 }

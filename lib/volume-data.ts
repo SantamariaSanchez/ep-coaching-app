@@ -11,23 +11,15 @@ export const MUSCLE_GROUPS = [
   "Mollets",
   "Abdominaux",
   "Avant-bras",
-  "Trapèzes",
 ] as const;
 
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
 
 // Sous-groupes anatomiques (chefs musculaires) par groupe principal
 export const MUSCLE_SUBGROUPS: Record<MuscleGroup, string[]> = {
-  Pectoraux: ["Chef sternal", "Chef claviculaire", "Petit pectoral"],
-  Dos: [
-    "Grand dorsal",
-    "Rhomboïdes",
-    "Trapèze moyen",
-    "Trapèze inférieur",
-    "Érecteurs (lombaire)",
-    "Érecteurs (thoracique)",
-  ],
-  Épaules: ["Faisceau antérieur", "Faisceau latéral", "Faisceau postérieur"],
+  Pectoraux: ["Milieu", "Haut"],
+  Dos: ["Grand dorsal", "Trapèzes, rhomboïdes"],
+  Épaules: ["Avant", "Côté", "Arrière"],
   Biceps: ["Chef long", "Chef court", "Brachial"],
   Triceps: ["Chef long", "Chef latéral", "Chef médial"],
   Quadriceps: ["Rectus femoris", "Vaste latéral", "Vaste médial", "Vaste intermédiaire"],
@@ -37,7 +29,6 @@ export const MUSCLE_SUBGROUPS: Record<MuscleGroup, string[]> = {
   Mollets: ["Gastrocnémien", "Soléaire"],
   Abdominaux: ["Droit abdominal", "Obliques", "Transverse"],
   "Avant-bras": ["Fléchisseurs", "Extenseurs"],
-  Trapèzes: ["Trapèze supérieur", "Trapèze moyen", "Trapèze inférieur"],
 };
 
 import { SMALL_MUSCLE_GROUPS, SMALL_MUSCLE_VOLUME_FACTOR, TRAINING_RULES, WEEKLY_SETS_FLOOR } from "@/lib/coaching-knowledge";

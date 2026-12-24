@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import ProgramBuilder from "./ProgramBuilder";
+import { groupRepeats } from "./sheet-model";
 import type { ProgramWithDays, ProgramInput } from "@/utils/programs";
 import type { ProgramTemplateWithDays, ProgramTemplateInput } from "@/utils/program-templates";
 
@@ -48,7 +49,7 @@ export default function TemplateSheetEditor({
       frequency: input.frequency,
       objective: input.objective ?? null,
       notes: input.coach_notes ?? null,
-      days: input.days.map((d) => ({ ...d, weekday: null })),
+      days: groupRepeats(input.days).map(({ day }) => ({ ...day, weekday: null })),
     });
     if (res.id) idRef.current = res.id;
     return { error: res.error };

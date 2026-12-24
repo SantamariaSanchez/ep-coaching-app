@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { EXERCISE_LIBRARY_SEED } from "../exercise-library-seed";
 import { generateProgramPlan, computeNutritionTargets, buildProgramSuggestions, findSwapCandidate, levelFromExperience } from "../plan-generator";
 import { isTrainingExercise } from "../exercise-selection";
+import { MOVEMENTS } from "../exercise-catalogue";
 import { NUTRITION_RULES, TRAINING_RULES, WEEKLY_SETS_FLOOR, weeklySetsCeilingFor, type TrainingLevel, type RecoveryStatus } from "../coaching-knowledge";
 import type { LibraryExercise } from "@/utils/exercise-library";
 
@@ -51,7 +52,7 @@ test("volume par muscle : dans les fourchettes quand le temps le permet, jamais 
   for (let n = 3; n <= 6; n++) {
     for (const level of LEVELS) {
       for (const recovery of RECOVERIES) {
-        const plan = generateProgramPlan(n, LIB, null, null, "salle", null, { level, recovery, sessionMinutes: 120 });
+        const plan = generateProgramPlan(n, LIB, null, null, "salle", null, { level, recovery, sessionMinutes: 180 });
         assert.equal(plan.timeLimited, false, `${n} ${level} ${recovery}`);
         for (const [g, sets] of Object.entries(plan.weeklySetsByGroup)) {
           assert.ok(sets >= WEEKLY_SETS_FLOOR - 1, `${g} ${sets} (${n} ${level} ${recovery})`);
@@ -189,28 +190,27 @@ test("niveau : « confirmé » du quiz devient avancé, inconnu devient intermé
 const pectoralNames = (plan: ReturnType<typeof generateProgramPlan>) =>
   plan.days.flatMap((d) => d.exercises).filter((e) => e.muscle_group === "Pectoraux").map((e) => e.name);
 
-test("ce qui marche pour lui : la chest press citée par le client passe avant le développé haltères de la liste de départ", () => {
-  const withKeep = generateProgramPlan(3, LIB, null, null, "salle", null, { level: "intermediaire", keepText: "Chest press, tirage vertical" });
-  assert.ok(pectoralNames(withKeep).includes("Développé à la machine (chest press)"), "la chest press doit être retenue");
-  assert.equal(pectoralNames(withKeep)[0], "Développé à la machine (chest press)", "elle passe en premier");
+test("ce qui marche pour lui : le mouvement cité par le client passe avant la liste de départ", () => {
+  const withKeep = generateProgramPlan(3, LIB, null, null, "salle", null, { level: "intermediaire", keepText: "DC incliné smith, tirage vertical" });
+  assert.equal(pectoralNames(withKeep)[0], "Développé incliné", "il passe en premier");
   const without = generateProgramPlan(3, LIB, null, null, "salle", null, { level: "intermediaire" });
-  assert.equal(pectoralNames(without)[0], "Développé incliné haltères", "sans info, la liste de départ s'applique");
+  assert.equal(pectoralNames(without)[0], "Développé horizontal", "sans info, la liste de départ s'applique");
 });
 
 test("un seul mot ne suffit pas : « press » ne rattache pas toutes les presses", () => {
   const plan = generateProgramPlan(3, LIB, null, null, "salle", null, { keepText: "press" });
-  assert.equal(pectoralNames(plan)[0], "Développé incliné haltères");
+  assert.equal(pectoralNames(plan)[0], "Développé horizontal");
 });
 
 test("chest press absente de la salle : jamais proposée même si le client l'aime", () => {
-  const gym = ["dumbbells", "barbell", "bench", "cable_station", "lat_pulldown", "low_row"];
+  const gym = ["dumbbells", "lat_pulldown", "low_row", "leg_press"];
   const plan = generateProgramPlan(3, LIB, null, null, "salle", null, { keepText: "chest press", gymEquipment: gym });
-  assert.ok(!pectoralNames(plan).includes("Développé à la machine (chest press)"));
+  assert.ok(!pectoralNames(plan).includes("Développé horizontal"));
 });
 
 test("exercice problématique déclaré : exclu même s'il est cité comme efficace", () => {
   const plan = generateProgramPlan(3, LIB, null, "chest press", "salle", null, { keepText: "chest press" });
-  assert.ok(!pectoralNames(plan).includes("Développé à la machine (chest press)"));
+  assert.ok(!pectoralNames(plan).includes("Développé horizontal"));
 });
 
 test("salle inconnue : la note prévient que le matériel est supposé", () => {
@@ -221,8 +221,8 @@ test("salle inconnue : la note prévient que le matériel est supposé", () => {
 });
 
 test("les suggestions expliquent pourquoi un exercice est gardé", () => {
-  const sugg = buildProgramSuggestions(3, LIB, null, null, "salle", null, "intermediaire", null, "chest press");
-  const reasons = sugg.flatMap((d) => d.groups).flatMap((g) => [...g.compound, ...g.isolation]).filter((s) => s.name.includes("chest press")).map((s) => s.reason);
+  const sugg = buildProgramSuggestions(3, LIB, null, null, "salle", null, "intermediaire", null, "développé incliné machine");
+  const reasons = sugg.flatMap((d) => d.groups).flatMap((g) => [...g.compound, ...g.isolation]).filter((s) => s.name === "Développé incliné").map((s) => s.reason);
   assert.ok(reasons.length > 0 && reasons.every((r) => /à garder/.test(r)));
 });
 
@@ -258,4 +258,25 @@ test("moins de cinq nuits renseignées : on retombe sur la fiche d'onboarding", 
 test("beaucoup de jours très stressants sur la période : récupération limitée", () => {
   const logs = Array.from({ length: 10 }, (_, i) => night(i, 7.5, { stress: i < 5 ? "high" : "low" }));
   assert.equal(recoveryFromLogs(logs, null), "limited");
+});
+
+// ── Catalogue de mouvements (24/12/2026) ──
+
+test("en salle : jamais d'exercice de maison, au poids du corps ni de développé couché haltères", () => {
+  for (let n = 2; n <= 6; n++) {
+    for (const level of LEVELS) {
+      const plan = generateProgramPlan(n, LIB, null, null, "salle", null, { level, sessionMinutes: 90 });
+      for (const e of plan.days.flatMap((d) => d.exercises)) {
+        const m = MOVEMENTS.find((x) => x.name === e.name)!;
+        assert.ok(!m.home && m.equipment !== "Poids du corps" && m.equipment !== "Haltères", e.name);
+      }
+    }
+  }
+});
+
+test("muscle prioritaire : fait en premier, avec plus de séries, sans dépasser le plafond", () => {
+  const base = generateProgramPlan(4, LIB, null, null, "salle", null, { level: "debutant", sessionMinutes: 120 });
+  const first = generateProgramPlan(4, LIB, null, null, "salle", null, { level: "debutant", sessionMinutes: 120, priorityGroups: ["Fessiers"] });
+  assert.ok(first.weeklySetsByGroup["Fessiers"] >= base.weeklySetsByGroup["Fessiers"]);
+  assert.ok(first.weeklySetsByGroup["Fessiers"] <= weeklySetsCeilingFor("debutant"));
 });

@@ -1,7 +1,8 @@
 import { getActiveProgram } from "@/utils/programs";
 import { getActiveDietPlan } from "@/utils/nutrition";
 import { getClientIntake } from "@/utils/client-intake";
-import { getAccessoriesByExerciseName, getExerciseLibrary } from "@/utils/exercise-library";
+import { getAccessoriesByExerciseName, getExerciseArchive } from "@/utils/exercise-library";
+import { movementOf } from "@/lib/exercise-catalogue";
 import { accessoriesForSession } from "@/lib/session-accessories";
 import type { AgendaContext, AgendaMealItem } from "@/lib/agenda-links";
 
@@ -14,7 +15,7 @@ export async function getAgendaContext(userId: string): Promise<AgendaContext> {
     getActiveDietPlan(userId).catch(() => null),
     getClientIntake(userId).catch(() => null),
     getAccessoriesByExerciseName().catch(() => ({}) as Record<string, string[]>),
-    getExerciseLibrary().catch(() => []),
+    getExerciseArchive().catch(() => []),
   ]);
 
   const equipmentByName = new Map(library.map((e) => [e.name, e.equipment]));
@@ -31,7 +32,7 @@ export async function getAgendaContext(userId: string): Promise<AgendaContext> {
       reps: e.reps,
       rest: e.rest_seconds,
       notes: e.notes,
-      equipment: equipmentByName.get(e.name) ?? null,
+      equipment: equipmentByName.get(e.name) ?? movementOf(e.name)?.equipment ?? null,
     })),
     accessories: accessoriesForSession(d.exercises.map((e) => e.name), accessoriesByName).map((a) => a.accessory),
   }));

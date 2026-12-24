@@ -317,10 +317,14 @@ export default function ProgramWeekView({
   const todayDow = isoWeekday(ctx.today);
 
   const infos: DayInfo[] = useMemo(() => {
-    const doneLabels = new Set(ctx.doneThisWeek.map((r) => norm(r.day_label)));
+    // Une même séance peut revenir plusieurs jours : la 1re faite coche le 1er jour, la 2e le suivant.
+    const doneCount = new Map<string, number>();
+    for (const r of ctx.doneThisWeek) doneCount.set(norm(r.day_label), (doneCount.get(norm(r.day_label)) ?? 0) + 1);
     return program.days.map((day) => {
-      const done = doneLabels.has(norm(day.day_label));
-      const resume = ctx.openSessionLabel != null && norm(ctx.openSessionLabel) === norm(day.day_label);
+      const before = program.days.filter((d) => norm(d.day_label) === norm(day.day_label) && (d.weekday ?? 9) * 100 + d.position < (day.weekday ?? 9) * 100 + day.position).length;
+      const done = (doneCount.get(norm(day.day_label)) ?? 0) > before;
+      const resume = ctx.openSessionLabel != null && norm(ctx.openSessionLabel) === norm(day.day_label)
+        && !program.days.some((d) => d !== day && d.weekday === todayDow && norm(d.day_label) === norm(day.day_label));
       return {
         day,
         minutes: estimateMinutes(day.exercises),

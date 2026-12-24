@@ -1,5 +1,6 @@
 "use client";
 
+import { lockScroll } from "@/lib/scroll-lock";
 import { useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
@@ -9,10 +10,12 @@ import { useT } from "@/components/i18n/I18nProvider";
 // Fiche qui monte du bas (téléphone) ou s'ouvre au centre (ordinateur) : une
 // recette, un exercice. Un glissé vers le bas, Échap, le fond ou la croix la ferment, et le focus
 // revient là où il était.
-export default function Sheet({ label, onClose, children, footer }: {
+export default function Sheet({ label, onClose, children, footer, top }: {
   label: string;
   onClose: () => void;
   children: React.ReactNode;
+  /** Recherche et filtres : restent en haut, la liste défile dessous. */
+  top?: React.ReactNode;
   /** Bouton principal, toujours visible en bas de la fiche. */
   footer?: React.ReactNode;
 }) {
@@ -24,8 +27,7 @@ export default function Sheet({ label, onClose, children, footer }: {
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     panel.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") { close.current(); return; }
@@ -39,17 +41,18 @@ export default function Sheet({ label, onClose, children, footer }: {
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
+      unlock();
       before?.focus?.({ preventScroll: true });
     };
   }, []);
 
   return createPortal(
     <div className="ep-sheet ep-fade-in" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} data-no-swipe>
-      <div ref={panel} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} className="ep-sheet-panel ep-sheet-in">
+      <div ref={panel} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} className="ep-sheet-panel ep-sheet-in" data-tall={top ? "" : undefined}>
         <button type="button" onClick={onClose} aria-label={t("Fermer")} className="ep-sheet-close"><X size={20} aria-hidden /></button>
         <span className="ep-sheet-grip" aria-hidden />
-        <div className="ep-sheet-body">{children}</div>
+        {top && <div className="ep-sheet-top">{top}</div>}
+        <div className="ep-sheet-body" data-under={top ? "" : undefined}>{children}</div>
         {footer && <div className="ep-sheet-foot">{footer}</div>}
       </div>
     </div>,
