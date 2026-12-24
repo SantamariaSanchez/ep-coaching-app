@@ -1,8 +1,9 @@
 """Détoure la personne sur toute la vidéo, pour poser des mots et des objets derrière elle.
 
-    python detourer.py reel [première dernière]      images de reel/f/rush, numérotées à partir de 1
+    python detourer.py reel [première dernière [épaules]]      images de reel/f/rush, numérotées à partir de 1
 
 Environ 0,6 s par image : le lancer dès que le rush arrive, pendant l'écriture du montage.
+Épaules : la ligne, en pixels, où commence le col de la veste (900 par défaut).
 Sorties : reel/f/cut/0001.webp (la personne seule) et reel/contour.json (le tour de sa silhouette).
 """
 import json
@@ -59,7 +60,9 @@ def finir(arg):
     _, l, s, _ = cv2.connectedComponentsWithStats((a > 0.4).astype(np.uint8))
     a *= cv2.dilate((l == 1 + int(np.argmax(s[1:, 4]))).astype(np.uint8), np.ones((25, 25)))
     c = np.clip((cv2.GaussianBlur(corps(im), (0, 0), 5) - 0.45) / 0.25, 0, 1)
-    a[epaules:] = np.maximum.accumulate(np.maximum(a[epaules:], c[epaules:]), 0)
+    # Fondu de 60 lignes sous la mâchoire, puis tout ce qui est sous la veste est la veste.
+    a = np.maximum(a, c * np.clip((np.arange(1920) - epaules) / 60, 0, 1)[:, None])
+    a[epaules + 260:] = np.maximum.accumulate(a[epaules + 260:], 0)
     # La couleur du mur reste dans les cheveux et les bords : on la remplace par celle de la personne, prise juste à côté.
     f = im.astype(np.float32)
     d = cv2.erode((a > 0.97).astype(np.uint8), np.ones((7, 7))).astype(np.float32)
@@ -70,7 +73,7 @@ def finir(arg):
     cv2.imwrite(f"f/cut/{q:04d}.webp", np.dstack([(f * (1 - w) + propre * w).clip(0, 255), a * 255]).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 88])
     e = cv2.GaussianBlur(cv2.dilate((a > 0.5).astype(np.uint8) * 255, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))), (0, 0), 16)
     c = max(cv2.findContours((e > 127).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=len)[:, 0]
-    c = c[(c[:, 1] < epaules + 80) & (c[:, 0] > 2) & (c[:, 0] < 1077)]
+    c = c[(c[:, 1] < epaules + 250) & (c[:, 0] > 2) & (c[:, 0] < 1077)]
     t = c[c[:, 1].argmin(), 0]
     g, r = c[c[:, 0] <= t], c[c[:, 0] > t]
     x = np.vstack([g[np.argsort(-g[:, 1], kind="stable")], r[np.argsort(r[:, 1], kind="stable")]])
@@ -80,11 +83,12 @@ def finir(arg):
 if __name__ == "__main__":
     os.chdir(sys.argv[1])
     A, B = map(int, sys.argv[2:4]) if len(sys.argv) > 3 else (1, len(os.listdir("f/rush")))
+    E = int(sys.argv[4]) if len(sys.argv) > 4 else 900
     for x in ("f/alpha", "f/cut"):
         os.makedirs(x, exist_ok=True)
     L = sorted({*range(A, B + 1, 2), B})
     with ProcessPoolExecutor(2) as e:
         list(e.map(brut, [L[: len(L) // 2], L[len(L) // 2:]]))
     with ProcessPoolExecutor(4) as e:
-        json.dump(dict(e.map(finir, [(q, A, B, 1040) for q in range(A, B + 1)], chunksize=8)), open("contour.json", "w"))
+        json.dump(dict(e.map(finir, [(q, A, B, E) for q in range(A, B + 1)], chunksize=8)), open("contour.json", "w"))
     print(B - A + 1, "images détourées")

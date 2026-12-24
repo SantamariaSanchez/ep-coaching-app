@@ -76,6 +76,8 @@ Polices (licence OFL) dans `fonts/` : Inter Tight, Playfair Display, Caveat.
 
 Le style des références du 24/12/2026. `detourer.py` découpe la personne sur toute la vidéo (0,6 s par image : le lancer dès réception). Une caméra virtuelle voyage dans la pièce ; mots en relief, objets 3D et textes sont posés sur le mur, derrière elle, avec leur ombre. `piece.js` ne change pas, `film.js` se réécrit à chaque reel (celui du dépôt est un modèle de 13 s). Le mur doit être assez uni ; il se prolonge tout seul au-dessus du cadre. Mode d'emploi en tête de `piece/rendu.cjs`.
 
+`objets.js` : le petit muscle (personnage qui parle, force, tombe), haltère, pile de poids, presse, hack squat, siège, téléphone, pot, guide. Les réutiliser, en ajouter à chaque reel. Repères appris sur le reel 2 : à droite du visage, 270 px de large au plus par ligne ; un bloc de texte disparaît avant que le suivant, au même endroit, commence ; tester une image sur fond de couleur, c'est là qu'un mauvais détourage se voit.
+
 ## `film/` : le montage écrit à la main
 
 Pour un reel où tout le dessin est créé pour lui (reel 1, 24/12/2026). Une page dessine l'instant demandé : vidéo, objets 3D, mots. Mode d'emploi en tête de `film/rendu.cjs`. Les mots de `BLOCS` doivent suivre la transcription dans l'ordre : au moindre mot différent, le rendu s'arrête. `anneau` demande en plus `f/cut/` (la personne détourée, en webp).
