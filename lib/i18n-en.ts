@@ -8130,4 +8130,8 @@ export const EN: Record<string, string> = {
   "Cette vidéo arrive bientôt": "This video is coming soon",
   "J'ai terminé": "I'm done",
   "Vidéo suivante": "Next video",
+  "Pas encore de photo": "No photo yet",
+  "Retour envoyé": "Feedback sent",
+  "Ce qui a changé, et la suite": "What changed, and what comes next",
+  "À 30 jours, les photos passent à une par jour.": "At 30 days out, photos switch to one a day.",
 };
