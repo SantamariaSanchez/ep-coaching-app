@@ -20,7 +20,7 @@ interface ClientResult {
 interface LibraryResult {
   key: string;
   label: string;
-  category: "Aliment" | "Exercice" | "Salle" | "Science" | "Recette";
+  category: "Aliment" | "Exercice" | "Science" | "Recette";
 }
 
 interface Result {
@@ -38,7 +38,6 @@ function libraryHref(result: LibraryResult, isCoach: boolean): string {
   const base = isCoach ? "/dashboard/coach" : "/dashboard/client";
   switch (result.category) {
     case "Exercice":
-    case "Salle":
       return `${base}/exercises`;
     case "Aliment":
       return isCoach ? "/dashboard/coach/moi/nutrition" : "/dashboard/client/nutrition";

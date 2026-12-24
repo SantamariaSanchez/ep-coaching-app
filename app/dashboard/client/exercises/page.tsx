@@ -1,93 +1,40 @@
 import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
-import { getUser, getProfile, isSubscribed } from "@/utils/auth";
+import { getUser, getProfile } from "@/utils/auth";
 import { getExerciseLibrary } from "@/utils/exercise-library";
-import { getGymsWithReviews } from "@/utils/gyms";
 import { getClientIntake } from "@/utils/client-intake";
-import { getTotalPoints } from "@/lib/gamification";
-import { getEquipmentType, type EquipmentType } from "@/lib/exercise-library-content";
-import ExerciseLibraryView from "@/components/ui/ExerciseLibraryView";
-import GymsDirectoryView from "@/components/ui/GymsDirectoryView";
-import LibraryHub from "@/components/ui/LibraryHub";
-import TrainingGymsManager from "@/components/gyms/TrainingGymsManager";
+import { getClientPersonalRecords } from "@/utils/sessions";
 import { getTrainingGyms } from "@/utils/training-gyms";
-import { createExercise, updateExercise, deleteExercise } from "./actions";
-import { createGym, updateGym, deleteGym, upsertGymReview, deleteGymReview, setMyGymForCurrentUser } from "../gyms/actions";
-import { Dumbbell } from "lucide-react";
+import { bestByMovement, placeFrom } from "@/lib/exercise-view";
+import ExerciseList from "@/components/exercises/ExerciseList";
+import ExercisesHub from "@/components/exercises/ExercisesHub";
+import TrainingGymsManager from "@/components/gyms/TrainingGymsManager";
+import { archiveExercise, createExercise, updateExercise } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function ClientExercisesPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ tab?: string }>;
-}) {
-  const tr = await getT();
+export default async function ClientExercisesPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
-
   const profile = await getProfile(user.id);
   if (profile?.role === "coach") redirect("/dashboard/coach/exercises");
 
-  const { tab } = await searchParams;
-
-  const [exercises, points, gyms, intake, myGyms] = await Promise.all([
+  const [{ tab }, exercises, intake, gyms, records] = await Promise.all([
+    searchParams,
     getExerciseLibrary(),
-    getTotalPoints(user.id),
-    getGymsWithReviews(),
     getClientIntake(user.id),
     getTrainingGyms(user.id),
+    getClientPersonalRecords(user.id),
   ]);
 
-  const exerciseTypeCounts = exercises.reduce<Record<EquipmentType, number>>((acc, ex) => {
-    const t = getEquipmentType(ex.equipment);
-    acc[t] = (acc[t] ?? 0) + 1;
-    return acc;
-  }, {} as Record<EquipmentType, number>);
-
   return (
-    <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <div className="mb-6">
-        <h1 className="ep-page-title flex items-center gap-3">
-          <Dumbbell size={26} className="text-(--ep-accent)" strokeWidth={1.8} />
-          {tr("Bibliothèque")}
-        </h1>
-      </div>
-
-      <LibraryHub
-        initialTab={tab === "gyms" ? "gyms" : tab === "mine" ? "mine" : "exercises"}
-        myGymCount={myGyms.length}
-        myGymsView={<TrainingGymsManager ownerId={user.id} gyms={myGyms} />}
-        exerciseCount={exercises.length}
-        gymCount={gyms.length}
-        exerciseView={
-          <ExerciseLibraryView
-            exercises={exercises}
-            trainingGyms={myGyms}
-            isCoach={false}
-            points={points}
-            isSubscribed={isSubscribed(profile)}
-            createExercise={createExercise}
-            updateExercise={updateExercise}
-            deleteExercise={deleteExercise}
-            currentUserId={user.id}
-          />
-        }
-        gymView={
-          <GymsDirectoryView
-            gyms={gyms}
-            isCoach={false}
-            currentUserId={user.id}
-            createGym={createGym}
-            updateGym={updateGym}
-            deleteGym={deleteGym}
-            upsertGymReview={upsertGymReview}
-            deleteGymReview={deleteGymReview}
-            exerciseTypeCounts={exerciseTypeCounts}
-            myGymName={intake?.gym_name}
-            onSetMyGym={setMyGymForCurrentUser}
-          />
-        }
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
+      <div className="ep-page-head"><h1 className="ep-page-title">{t("Exercices")}</h1></div>
+      <ExercisesHub
+        start={tab === "mine" || tab === "gyms" ? "gyms" : "list"}
+        list={<ExerciseList exercises={exercises} gyms={gyms} place={placeFrom(intake?.training_access)} bests={bestByMovement(records)} isCoach={false} canEditAll={false} userId={user.id} actions={{ create: createExercise, update: updateExercise, archive: archiveExercise }} />}
+        gyms={<TrainingGymsManager ownerId={user.id} gyms={gyms} suggest={intake?.gym_name ?? undefined} />}
       />
     </div>
   );

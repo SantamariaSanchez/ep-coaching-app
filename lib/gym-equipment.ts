@@ -17,10 +17,10 @@ import { MOVEMENTS } from "@/lib/exercise-catalogue";
 export type GymKind = "commerciale" | "crossfit" | "home_gym" | "poids_du_corps" | "custom";
 
 export const GYM_KIND_LABELS: Record<GymKind, string> = {
-  commerciale: "Grande salle commerciale",
-  crossfit: "Salle de CrossFit",
-  home_gym: "Home gym",
-  poids_du_corps: "Poids du corps",
+  commerciale: "Salle de sport",
+  crossfit: "CrossFit",
+  home_gym: "Chez moi",
+  poids_du_corps: "Sans matériel",
   custom: "Autre salle",
 };
 
@@ -181,16 +181,14 @@ const HOME: string[] = ["dumbbells", "adjustable_bench", "resistance_bands", "pu
 
 export interface GymTemplate {
   kind: GymKind;
-  label: string;
-  hint: string;
   equipment: string[];
 }
 
 export const GYM_TEMPLATES: GymTemplate[] = [
-  { kind: "commerciale", label: "Grande salle commerciale", hint: "Machines, poulies, haltères, racks : à ajuster avec les photos de ta salle.", equipment: COMMERCIAL },
-  { kind: "crossfit", label: "Salle de CrossFit", hint: "Barres, anneaux, rameur, box, kettlebells.", equipment: CROSSFIT },
-  { kind: "home_gym", label: "Home gym", hint: "Haltères, banc, élastiques, barre de traction.", equipment: HOME },
-  { kind: "poids_du_corps", label: "Poids du corps", hint: "Aucun matériel : seuls les exercices au poids du corps sont proposés.", equipment: [] },
+  { kind: "commerciale", equipment: COMMERCIAL },
+  { kind: "crossfit", equipment: CROSSFIT },
+  { kind: "home_gym", equipment: HOME },
+  { kind: "poids_du_corps", equipment: [] },
 ];
 
 export function templateFor(kind: GymKind): GymTemplate | null {

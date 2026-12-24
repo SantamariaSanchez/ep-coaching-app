@@ -2,10 +2,9 @@
 
 import { createAdminClient } from "@/lib/supabase-admin";
 import { canEditSharedEntry, SHARED_EDIT_DENIED } from "@/lib/shared-library-guard";
-import { requireAuth, requireCoach } from "@/lib/auth-guards";
+import { requireAuth } from "@/lib/auth-guards";
 import { revalidatePath, updateTag } from "next/cache";
 import type { ExerciseCategory, ExerciseDifficulty } from "@/utils/exercise-library";
-import { EXERCISE_LIBRARY_SEED } from "@/lib/exercise-library-seed";
 
 export interface CreateExerciseInput {
   name: string;
@@ -86,13 +85,13 @@ export async function createExercise(input: CreateExerciseInput): Promise<{ erro
   }
 }
 
-// Editing/attaching videos and deleting stays coach-only — keeps moderation
-// of the shared library simple in a single-coach app.
+// Chacun corrige les exercices qu'il a créés ; les autres sont au fondateur
+// (canEditSharedEntry). Photo et vidéo : le coach seulement.
 export async function updateExercise(
   id: string,
   fields: Partial<CreateExerciseInput>
 ): Promise<{ error?: string }> {
-  const guard = await requireCoach();
+  const guard = await requireAuth();
   if (!guard.ok) return { error: guard.error };
   if (!(await canEditSharedEntry(guard.userId, "exercise_library", id))) return { error: SHARED_EDIT_DENIED };
 
@@ -107,8 +106,8 @@ export async function updateExercise(
     if (fields.category !== undefined) updateData.category = fields.category;
     if (fields.difficulty !== undefined) updateData.difficulty = fields.difficulty;
     if (fields.instructions !== undefined) updateData.instructions = fields.instructions?.trim() || null;
-    if (fields.video_url !== undefined) updateData.video_url = fields.video_url?.trim() || null;
-    if (fields.image_url !== undefined) updateData.image_url = fields.image_url?.trim() || null;
+    if (guard.role === "coach" && fields.video_url !== undefined) updateData.video_url = fields.video_url?.trim() || null;
+    if (guard.role === "coach" && fields.image_url !== undefined) updateData.image_url = fields.image_url?.trim() || null;
     if (fields.position !== undefined) updateData.position = fields.position;
     if (fields.freedom_of_movement !== undefined) updateData.freedom_of_movement = fields.freedom_of_movement;
     if (fields.is_unilateral !== undefined) updateData.is_unilateral = fields.is_unilateral;
@@ -133,59 +132,17 @@ export async function updateExercise(
   }
 }
 
-// Imports the official exercise list straight from the app's code (see
-// lib/exercise-library-seed.ts) instead of relying on pasting hundreds of
-// SQL rows by hand in the Supabase editor — far less error-prone, and safe
-// to click more than once (only inserts names that don't already exist).
-export async function seedOfficialExercises(): Promise<{ error?: string; inserted?: number }> {
-  const guard = await requireCoach();
-  if (!guard.ok) return { error: guard.error };
-
-  try {
-    const supabase = createAdminClient();
-    const { data: existing, error: fetchError } = await supabase
-      .from("exercise_library")
-      .select("name")
-      .is("archived_at", null);
-    if (fetchError) return { error: "Erreur lors de la lecture de la bibliothèque." };
-
-    const existingNames = new Set((existing ?? []).map((r) => r.name));
-    const missing = EXERCISE_LIBRARY_SEED.filter((e) => !existingNames.has(e.name));
-    if (missing.length === 0) return { inserted: 0 };
-
-    const rows = missing.map((e) => ({
-      name: e.name,
-      muscle_group: e.muscle_group,
-      muscle_subgroup: e.muscle_subgroup,
-      equipment: e.equipment,
-      brand: e.brand,
-      category: e.category,
-      difficulty: e.difficulty,
-      instructions: e.instructions,
-      created_by: null,
-      is_official: true,
-    }));
-    const { error } = await supabase.from("exercise_library").insert(rows);
-    if (error) return { error: "Erreur lors de l'import." };
-
-    revalidatePath("/dashboard/client/exercises");
-    revalidatePath("/dashboard/coach/exercises");
-    updateTag("exercise-library");
-    return { inserted: missing.length };
-  } catch (e) {
-    console.error("seedOfficialExercises error:", e);
-    return { error: "Erreur inattendue." };
-  }
-}
-
-export async function deleteExercise(id: string): Promise<{ error?: string }> {
-  const guard = await requireCoach();
+/**
+ * Retiré de la liste, jamais effacé : un programme déjà écrit garde sa photo et
+ * son matériel. `gone: false` le remet (bouton « Annuler »).
+ */
+export async function archiveExercise(id: string, gone: boolean): Promise<{ error?: string }> {
+  const guard = await requireAuth();
   if (!guard.ok) return { error: guard.error };
   if (!(await canEditSharedEntry(guard.userId, "exercise_library", id))) return { error: SHARED_EDIT_DENIED };
 
   try {
-    const supabase = createAdminClient();
-    const { error } = await supabase.from("exercise_library").delete().eq("id", id);
+    const { error } = await createAdminClient().from("exercise_library").update({ archived_at: gone ? new Date().toISOString() : null }).eq("id", id);
     if (error) return { error: "Erreur lors de la suppression." };
 
     revalidatePath("/dashboard/client/exercises");
@@ -193,7 +150,7 @@ export async function deleteExercise(id: string): Promise<{ error?: string }> {
     updateTag("exercise-library");
     return {};
   } catch (e) {
-    console.error("deleteExercise error:", e);
+    console.error("archiveExercise error:", e);
     return { error: "Erreur inattendue." };
   }
 }

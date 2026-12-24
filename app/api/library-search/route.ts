@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth-guards";
 import { getAllFoods } from "@/utils/nutrition";
 import { getExerciseLibrary } from "@/utils/exercise-library";
-import { getGymsWithReviews } from "@/utils/gyms";
 import { getScienceArticles } from "@/utils/science";
 import { RECIPES } from "@/lib/recipes-data";
 import { getCommunityRecipes } from "@/utils/community-recipes";
@@ -11,7 +10,7 @@ import { enforceRateLimit, PRESETS } from "@/lib/rate-limit";
 import { fuzzyMatch } from "@/lib/fuzzy-search";
 
 // Item 38 (chantier 50 idées) : recherche unique à travers les bibliothèques
-// de contenu déjà existantes mais séparées (aliments, exercices, salles,
+// de contenu déjà existantes mais séparées (aliments, exercices,
 // science, ressources) — appelée depuis la palette de commande (item 5). Les
 // 4 premières lectures passent déjà par unstable_cache (item 1/4), donc
 // filtrer ici ne recharge rien : c'est la même donnée déjà en mémoire, juste
@@ -21,7 +20,7 @@ import { fuzzyMatch } from "@/lib/fuzzy-search";
 export interface LibrarySearchResult {
   key: string;
   label: string;
-  category: "Aliment" | "Exercice" | "Salle" | "Science" | "Recette";
+  category: "Aliment" | "Exercice" | "Science" | "Recette";
 }
 
 export async function GET(req: Request) {
@@ -39,10 +38,9 @@ export async function GET(req: Request) {
   const q = cleanText(searchParams.get("q"), LIMITS.searchQuery)?.toLowerCase().trim();
   if (!q || q.length < 2) return NextResponse.json({ results: [] });
 
-  const [foods, exercises, gyms, articles, communityRecipes] = await Promise.all([
+  const [foods, exercises, articles, communityRecipes] = await Promise.all([
     getAllFoods(),
     getExerciseLibrary(),
-    getGymsWithReviews(),
     getScienceArticles(),
     getCommunityRecipes(),
   ]);
@@ -70,10 +68,6 @@ export async function GET(req: Request) {
       .filter((e) => fuzzyMatch(e.name, q))
       .slice(0, 5)
       .map((e) => ({ key: `ex-${e.id}`, label: e.name, category: "Exercice" as const })),
-    ...gyms
-      .filter((g) => fuzzyMatch(g.name, q))
-      .slice(0, 5)
-      .map((g) => ({ key: `gym-${g.id}`, label: g.name, category: "Salle" as const })),
     ...articles
       .filter((a) => fuzzyMatch(a.title_fr ?? a.title, q))
       .slice(0, 5)

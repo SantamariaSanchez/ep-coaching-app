@@ -1,310 +1,221 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, Check, ChevronDown, Plus, Trash2, X } from "lucide-react";
+import { Camera, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
-import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
-import {
-  EQUIPMENT_GROUPS,
-  GYM_KIND_LABELS,
-  GYM_TEMPLATES,
-  equipmentLabel,
-  templateFor,
-  type GymKind,
-} from "@/lib/gym-equipment";
+import { useConfirm, useToast } from "@/components/ui/ConfirmDialogProvider";
+import Pic from "@/components/ui/Pic";
+import Sheet from "@/components/ui/Sheet";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
+import { EQUIPMENT_GROUPS, GYM_KIND_LABELS, GYM_TEMPLATES, equipmentLabel, type GymKind } from "@/lib/gym-equipment";
+import type { PicName } from "@/lib/pics";
+import { safeAction } from "@/lib/safe-action";
 import type { TrainingGym } from "@/utils/training-gyms";
 import { addGymPhoto, createTrainingGym, deleteGymPhoto, deleteTrainingGym, updateTrainingGym } from "@/app/actions/training-gyms";
 
-// Mes salles : le matériel de chaque salle (tags cochables, pré-remplis par un
-// type de salle ou suggérés d'après une photo) décide des exercices proposés
-// dans la programmation. Le client gère les siennes, le coach celles de son
-// client. Cochage manuel toujours possible, la suggestion par photo n'est
-// qu'un coup de pouce.
+const KIND_PIC: Record<GymKind, PicName> = { commerciale: "machine", crossfit: "kettlebell", home_gym: "haltere", poids_du_corps: "basket", custom: "machine" };
 
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={on}
-      className={`min-h-9 inline-flex items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-semibold transition-colors ${
-        on ? "border-(--ep-accent)/55 bg-(--ep-accent)/15 text-(--ep-strong)" : "border-(--ep-line)/30 text-(--ep-ink)/60"
-      }`}
-    >
-      {on && <Check size={12} aria-hidden />}
-      {children}
-    </button>
-  );
-}
-
-function PhotoAdder({ gymId, onDone }: { gymId: string; onDone: () => void }) {
-  const t = useT();
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [tags, setTags] = useState<string[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
-
-  async function pick(f: File | null) {
-    setFile(f);
-    setTags([]);
-    setNote(null);
-    setPreview(f ? URL.createObjectURL(f) : null);
-    if (!f) return;
-    setBusy(true);
-    try {
-      const fd = new FormData();
-      fd.append("photo", f);
-      const res = await fetch("/api/ai/analyze-gym-photo", { method: "POST", body: fd });
-      const json = (await res.json()) as { equipment?: string[]; error?: string };
-      if (res.ok && json.equipment) {
-        setTags(json.equipment);
-        setNote(json.equipment.length ? t("Matériel suggéré d'après la photo : vérifie et corrige.") : t("Rien de sûr sur la photo : coche ce que tu vois."));
-      } else {
-        setNote(t("Coche le matériel qu'on voit sur la photo."));
-      }
-    } catch {
-      setNote(t("Coche le matériel qu'on voit sur la photo."));
-    }
-    setBusy(false);
-  }
-
-  async function save() {
-    if (!file) return;
-    setBusy(true);
-    const fd = new FormData();
-    fd.append("photo", file);
-    fd.append("equipment", JSON.stringify(tags));
-    const res = await addGymPhoto(gymId, fd);
-    setBusy(false);
-    if (res.error) {
-      setNote(res.error);
-      return;
-    }
-    setFile(null);
-    setPreview(null);
-    setTags([]);
-    onDone();
-  }
-
-  return (
-    <div className="mt-2 rounded-xl border border-dashed border-(--ep-line)/35 p-3">
-      {!file ? (
-        <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 text-[12.5px] font-semibold text-(--ep-accent)">
-          <Camera size={15} aria-hidden /> {t("Ajouter une photo de machine")}
-          <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
-        </label>
-      ) : (
-        <div className="space-y-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {preview && <img src={preview} alt="" className="max-h-48 w-full rounded-lg object-cover" />}
-          {note && <p className="text-[11.5px] text-(--ep-ink)/60">{note}</p>}
-          <div className="flex flex-wrap gap-1.5">
-            {EQUIPMENT_GROUPS.flatMap((g) => g.items).map((i) => (
-              <Chip key={i.key} on={tags.includes(i.key)} onClick={() => setTags((c) => (c.includes(i.key) ? c.filter((k) => k !== i.key) : [...c, i.key]))}>
-                {i.label}
-              </Chip>
-            ))}
-          </div>
-          <div className="flex gap-2">
-            <button type="button" disabled={busy} onClick={save} className="min-h-11 flex-1 rounded-xl bg-(--ep-accent) text-[12.5px] font-semibold uppercase tracking-wider text-(--ep-on-accent) disabled:opacity-50">
-              {busy ? t("Envoi…") : t("Enregistrer la photo")}
-            </button>
-            <button type="button" onClick={() => pick(null)} className="min-h-11 rounded-xl border border-(--ep-line)/35 px-3 text-(--ep-ink)/60" aria-label={t("Annuler")}>
-              <X size={15} />
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function GymCard({ gym, onChanged }: { gym: TrainingGym; onChanged: () => void }) {
-  const t = useT();
-  const ask = useConfirm();
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState(gym.name);
-  const [city, setCity] = useState(gym.city ?? "");
-  const [equipment, setEquipment] = useState<string[]>(gym.equipment);
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-
-  function save(next: { equipment?: string[] }) {
-    setError(null);
-    start(async () => {
-      const res = await updateTrainingGym(gym.id, { name, city, ...next });
-      if (res.error) setError(res.error);
-      else onChanged();
-    });
-  }
-
-  function toggle(key: string) {
-    const next = equipment.includes(key) ? equipment.filter((k) => k !== key) : [...equipment, key];
-    setEquipment(next);
-    save({ equipment: next });
-  }
-
-  return (
-    <section className="rounded-2xl border border-(--ep-line)/30 bg-(--ep-s1)">
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-h-14 w-full items-center gap-2 px-3.5 py-2 text-left">
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-semibold text-(--ep-strong)">{gym.name}</span>
-          <span className="block truncate text-[11.5px] text-(--ep-muted)">
-            {[gym.city, t(GYM_KIND_LABELS[gym.kind]), `${equipment.length} ${t("équipements")}`, `${gym.photos.length} ${t("photos")}`].filter(Boolean).join(" · ")}
-          </span>
-        </span>
-        <ChevronDown size={16} className="shrink-0 text-(--ep-muted)" style={{ transform: open ? "rotate(180deg)" : undefined }} aria-hidden />
-      </button>
-      {open && (
-        <div className="space-y-3 border-t border-(--ep-line)/15 px-3.5 py-3">
-          <div className="grid grid-cols-2 gap-2">
-            <input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => save({})} aria-label={t("Nom de la salle")} className="min-h-11 rounded-lg border border-(--ep-line)/30 bg-(--ep-s2) px-3 text-[13px] text-(--ep-strong)" />
-            <input value={city} onChange={(e) => setCity(e.target.value)} onBlur={() => save({})} placeholder={t("Ville")} aria-label={t("Ville")} className="min-h-11 rounded-lg border border-(--ep-line)/30 bg-(--ep-s2) px-3 text-[13px] text-(--ep-strong)" />
-          </div>
-
-          <div>
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Partir d'un type de salle")}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {GYM_TEMPLATES.map((tpl) => (
-                <Chip
-                  key={tpl.kind}
-                  on={false}
-                  onClick={() => {
-                    setEquipment(tpl.equipment);
-                    start(async () => {
-                      const res = await updateTrainingGym(gym.id, { kind: tpl.kind, equipment: tpl.equipment });
-                      if (res.error) setError(res.error);
-                      else onChanged();
-                    });
-                  }}
-                >
-                  {t(tpl.label)}
-                </Chip>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Matériel disponible")}</p>
-            <div className="space-y-1">
-              {EQUIPMENT_GROUPS.map((g) => {
-                const count = g.items.filter((i) => equipment.includes(i.key)).length;
-                const isOpen = openGroup === g.key;
-                return (
-                  <div key={g.key} className="rounded-xl border border-(--ep-line)/20">
-                    <button type="button" onClick={() => setOpenGroup(isOpen ? null : g.key)} aria-expanded={isOpen} className="flex min-h-11 w-full items-center justify-between px-3 text-[12.5px] font-semibold text-(--ep-ink)/85">
-                      <span>{t(g.label)}</span>
-                      <span className="text-[11px] tabular-nums text-(--ep-muted)">{count}/{g.items.length}</span>
-                    </button>
-                    {isOpen && (
-                      <div className="flex flex-wrap gap-1.5 px-3 pb-3">
-                        {g.items.map((i) => (
-                          <Chip key={i.key} on={equipment.includes(i.key)} onClick={() => toggle(i.key)}>
-                            {t(i.label)}
-                          </Chip>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            {equipment.length === 0 && gym.kind !== "poids_du_corps" && (
-              <p className="mt-1 text-[11.5px] text-(--ep-muted)">{t("Tant qu'aucun matériel n'est coché, cette salle ne filtre aucun exercice.")}</p>
-            )}
-          </div>
-
-          <div>
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Photos des machines")}</p>
-            {gym.photos.length > 0 && (
-              <div className="grid grid-cols-3 gap-1.5">
-                {gym.photos.map((p) => (
-                  <div key={p.id} className="relative">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.url} alt={p.equipment.map(equipmentLabel).join(", ")} loading="lazy" className="aspect-square w-full rounded-lg object-cover" />
-                    <button
-                      type="button"
-                      aria-label={t("Supprimer la photo")}
-                      onClick={() => start(async () => { await deleteGymPhoto(p.id); onChanged(); })}
-                      className="absolute right-1 top-1 rounded-md bg-(--ep-bg)/80 p-1.5 text-(--ep-ink)"
-                    >
-                      <Trash2 size={12} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-            <PhotoAdder gymId={gym.id} onDone={onChanged} />
-          </div>
-
-          {error && <p className="text-[12px] text-(--ep-bad)">{error}</p>}
-          <button
-            type="button"
-            disabled={pending}
-            onClick={async () => {
-              if (await ask(t("Supprimer cette salle ?"), { confirmLabel: t("Supprimer") })) start(async () => { await deleteTrainingGym(gym.id); onChanged(); });
-            }}
-            className="inline-flex min-h-11 items-center gap-1.5 text-[12px] font-semibold text-(--ep-bad)"
-          >
-            <Trash2 size={13} /> {t("Supprimer la salle")}
-          </button>
-        </div>
-      )}
-    </section>
-  );
-}
-
-export default function TrainingGymsManager({ ownerId, gyms }: { ownerId: string; gyms: TrainingGym[] }) {
+/** Ses salles. Ce qu'il y a dedans décide des exercices proposés. Le coach remplit aussi celles de sa cliente. */
+export default function TrainingGymsManager({ ownerId, gyms, suggest }: {
+  ownerId: string;
+  gyms: TrainingGym[];
+  /** Le nom donné à l'inscription, pour ne pas le redemander. */
+  suggest?: string;
+}) {
   const t = useT();
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [kind, setKind] = useState<GymKind>("commerciale");
-  const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-  const refresh = () => router.refresh();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [gone, setGone] = useState<string[]>([]);
+  const list = gyms.filter((g) => !gone.includes(g.id));
+  const open = list.find((g) => g.id === openId);
+
+  async function remove(g: TrainingGym) {
+    if (!(await confirm(`${t("Supprimer")} « ${g.name} » ?`, { danger: true, confirmLabel: t("Supprimer") }))) return;
+    setGone((x) => [...x, g.id]);
+    const res = await safeAction(() => deleteTrainingGym(g.id));
+    if (res.error) { setGone((x) => x.filter((id) => id !== g.id)); toast(t(res.error), { error: true }); return; }
+    router.refresh();
+  }
+
+  const [hold, holdMenu] = useHoldMenu<TrainingGym>((g) => ({
+    title: g.name,
+    actions: [
+      { label: "Modifier", icon: Pencil, run: () => setOpenId(g.id) },
+      { label: "Supprimer", icon: Trash2, danger: true, run: () => void remove(g) },
+    ],
+  }));
 
   return (
-    <div className="space-y-3">
-      <p className="text-[12.5px] leading-snug text-(--ep-ink)/60">
-        {t("Une salle, son matériel, ses photos. Les séances rattachées ne proposent que les exercices faisables.")}
-      </p>
-      {gyms.map((g) => (
-        <GymCard key={g.id + g.equipment.join(",") + g.photos.length} gym={g} onChanged={refresh} />
-      ))}
-      <section className="rounded-2xl border border-dashed border-(--ep-line)/35 p-3.5">
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Nouvelle salle")}</p>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Nom (ex. On Air Annecy)")} aria-label={t("Nom de la salle")} className="mb-2 min-h-11 w-full rounded-lg border border-(--ep-line)/30 bg-(--ep-s2) px-3 text-[13px] text-(--ep-strong)" />
-        <div className="mb-2 flex flex-wrap gap-1.5">
+    <div>
+      {holdMenu}
+      {list.length > 0 ? (
+        <>
+          <div className="ep-group" data-pics>
+            {list.map((g) => (
+              <button key={g.id} type="button" className="ep-group-row" {...hold(g)} onClick={() => setOpenId(g.id)}>
+                <Pic name={KIND_PIC[g.kind]} size={48} />
+                <span className="ep-group-text"><strong>{g.name}</strong><small>{[g.city, g.equipment.length > 0 ? `${g.equipment.length} ${t("équipements")}` : t(GYM_KIND_LABELS[g.kind])].filter(Boolean).join(" · ")}</small></span>
+              </button>
+            ))}
+          </div>
+          <button type="button" className="ep-btn-secondary w-full" style={{ marginTop: 16 }} onClick={() => setAdding(true)}><Plus size={19} aria-hidden />{t("Ajouter une salle")}</button>
+        </>
+      ) : (
+        <div className="ep-empty">
+          <Pic name="machine" size={104} bare />
+          <strong>{t("Où tu t'entraînes ?")}</strong>
+          <p>{t("Tu verras seulement les exercices que tu peux y faire.")}</p>
+          <button type="button" className="ep-btn-primary" onClick={() => setAdding(true)}>{t("Ajouter une salle")}</button>
+        </div>
+      )}
+      {adding && <NewGym ownerId={ownerId} suggest={list.length === 0 ? suggest : undefined} onClose={() => setAdding(false)} onMade={(id) => { setAdding(false); setOpenId(id); router.refresh(); }} />}
+      {open && <GymSheet key={open.id} gym={open} onClose={() => { setOpenId(null); router.refresh(); }} />}
+    </div>
+  );
+}
+
+function NewGym({ ownerId, suggest, onClose, onMade }: { ownerId: string; suggest?: string; onClose: () => void; onMade: (id: string) => void }) {
+  const t = useT();
+  const toast = useToast();
+  const [name, setName] = useState(suggest ?? "");
+  const [kind, setKind] = useState<GymKind>("commerciale");
+  const [busy, setBusy] = useState(false);
+
+  async function create() {
+    setBusy(true);
+    const res = await safeAction(() => createTrainingGym({ ownerId, name: name.trim() || t(GYM_KIND_LABELS[kind]), kind }));
+    setBusy(false);
+    if (!res.id) { toast(t(res.error ?? "Ça n'a pas marché. Réessaie."), { error: true }); return; }
+    onMade(res.id);
+  }
+
+  return (
+    <Sheet label={t("Nouvelle salle")} onClose={onClose} footer={<button type="button" className="ep-btn-primary w-full" disabled={busy} onClick={() => void create()}>{busy ? <Loader2 size={20} className="animate-spin" aria-label={t("Enregistrement…")} /> : t("Créer")}</button>}>
+      <h2 className="ep-sheet-title" style={{ paddingRight: 52 }}>{t("Nouvelle salle")}</h2>
+      <div className="ep-form" style={{ marginTop: 18 }}>
+        <label className="ep-field"><span>{t("Nom")}</span><input className="ep-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Basic-Fit Annecy" autoFocus={!suggest} maxLength={80} autoComplete="off" /></label>
+        <div className="ep-group" data-inset data-pics role="radiogroup" aria-label={t("Genre de salle")}>
           {GYM_TEMPLATES.map((tpl) => (
-            <Chip key={tpl.kind} on={kind === tpl.kind} onClick={() => setKind(tpl.kind)}>
-              {t(tpl.label)}
-            </Chip>
+            <button key={tpl.kind} type="button" role="radio" aria-checked={kind === tpl.kind} className="ep-group-row" onClick={() => setKind(tpl.kind)}>
+              <Pic name={KIND_PIC[tpl.kind]} size={44} />
+              <span className="ep-group-text"><strong>{t(GYM_KIND_LABELS[tpl.kind])}</strong></span>
+              <span className="ep-radio" data-on={kind === tpl.kind || undefined} aria-hidden />
+            </button>
           ))}
         </div>
-        <p className="mb-2 text-[11.5px] text-(--ep-muted)">{t(templateFor(kind)?.hint ?? "")}</p>
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() =>
-            start(async () => {
-              const res = await createTrainingGym({ ownerId, name, kind });
-              if (res.error) setError(res.error);
-              else {
-                setName("");
-                setError(null);
-                refresh();
-              }
-            })
-          }
-          className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-(--ep-accent) text-[12.5px] font-semibold uppercase tracking-wider text-(--ep-on-accent) disabled:opacity-50"
-        >
-          <Plus size={14} /> {t("Créer la salle")}
-        </button>
-        {error && <p className="mt-1.5 text-[12px] text-(--ep-bad)">{error}</p>}
-      </section>
-    </div>
+      </div>
+    </Sheet>
+  );
+}
+
+function GymSheet({ gym, onClose }: { gym: TrainingGym; onClose: () => void }) {
+  const t = useT();
+  const toast = useToast();
+  const [name, setName] = useState(gym.name);
+  const [city, setCity] = useState(gym.city ?? "");
+  const [have, setHave] = useState<string[]>(gym.equipment);
+  const [group, setGroup] = useState("jambes");
+  const [photos, setPhotos] = useState(gym.photos);
+  /** Photo choisie, avec le matériel reconnu dessus : elle garde ou enlève avant d'ajouter. */
+  const [shot, setShot] = useState<{ file: File; url: string; seen: string[]; keep: string[] } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const shown = EQUIPMENT_GROUPS.find((g) => g.key === group)!;
+
+  async function save(patch: Parameters<typeof updateTrainingGym>[1]) {
+    const res = await safeAction(() => updateTrainingGym(gym.id, patch));
+    if (res.error) toast(t(res.error), { error: true });
+  }
+  function toggle(key: string) {
+    const next = have.includes(key) ? have.filter((k) => k !== key) : [...have, key];
+    setHave(next);
+    void save({ equipment: next });
+  }
+
+  async function look(file: File | undefined) {
+    if (!file) return;
+    setBusy(true);
+    const form = new FormData();
+    form.append("photo", file);
+    const seen = await fetch("/api/ai/analyze-gym-photo", { method: "POST", body: form }).then((r) => r.json()).then((j: { equipment?: string[] }) => j.equipment ?? []).catch(() => [] as string[]);
+    setBusy(false);
+    setShot({ file, url: URL.createObjectURL(file), seen, keep: seen });
+  }
+  async function addShot() {
+    if (!shot) return;
+    setBusy(true);
+    const form = new FormData();
+    form.append("photo", shot.file);
+    form.append("equipment", JSON.stringify(shot.keep));
+    const res = await safeAction<{ error?: string; photo?: { id: string; url: string; equipment: string[] } }>(() => addGymPhoto(gym.id, form));
+    setBusy(false);
+    if (!res.photo) { toast(t(res.error ?? "L'envoi n'a pas marché. Réessaie."), { error: true }); return; }
+    setPhotos((p) => [...p, res.photo!]);
+    setHave((h) => [...new Set([...h, ...shot.keep])]);
+    setShot(null);
+  }
+  async function dropPhoto(id: string) {
+    const was = photos;
+    setPhotos((p) => p.filter((x) => x.id !== id));
+    const res = await safeAction(() => deleteGymPhoto(id));
+    if (res.error) { setPhotos(was); toast(t(res.error), { error: true }); }
+  }
+
+  if (shot) {
+    return (
+      <Sheet label={t("Photo de la salle")} onClose={() => setShot(null)} footer={<button type="button" className="ep-btn-primary w-full" disabled={busy} onClick={() => void addShot()}>{busy ? <Loader2 size={20} className="animate-spin" aria-label={t("Envoi…")} /> : t("Ajouter")}</button>}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={shot.url} alt="" style={{ width: "100%", maxHeight: 320, objectFit: "cover", borderRadius: 20 }} />
+        {shot.seen.length > 0 && (
+          <>
+            <h3 className="ep-sheet-h">{t("Reconnu sur la photo")}</h3>
+            <div className="ep-chips" data-wrap>
+              {shot.seen.map((k) => <button key={k} type="button" className="ep-chip ep-chip-field" aria-pressed={shot.keep.includes(k)} onClick={() => setShot({ ...shot, keep: shot.keep.includes(k) ? shot.keep.filter((x) => x !== k) : [...shot.keep, k] })}>{t(equipmentLabel(k))}</button>)}
+            </div>
+          </>
+        )}
+      </Sheet>
+    );
+  }
+
+  return (
+    <Sheet label={gym.name} onClose={onClose}>
+      <input className="ep-title-input" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name !== gym.name && void save({ name })} aria-label={t("Nom de la salle")} maxLength={80} />
+      <input className="ep-sub-input" value={city} onChange={(e) => setCity(e.target.value)} onBlur={() => city !== (gym.city ?? "") && void save({ city })} placeholder={t("Ville")} aria-label={t("Ville")} maxLength={80} />
+
+      <h3 className="ep-sheet-h">{t("Ce qu'il y a dedans")}</h3>
+      <div className="ep-chips" style={{ marginInline: -20, paddingInline: 20 }}>
+        {EQUIPMENT_GROUPS.map((g) => {
+          const n = g.items.filter((i) => have.includes(i.key)).length;
+          return <button key={g.key} type="button" className="ep-chip ep-chip-field" aria-pressed={group === g.key} onClick={() => setGroup(g.key)}>{t(g.label)}{n > 0 && <small style={{ opacity: 0.6 }}>{n}</small>}</button>;
+        })}
+      </div>
+      <div className="ep-group" data-inset data-plain style={{ marginTop: 12 }}>
+        {shown.items.map((i) => (
+          <button key={i.key} type="button" role="checkbox" aria-checked={have.includes(i.key)} className="ep-group-row" style={{ minHeight: 50 }} onClick={() => toggle(i.key)}>
+            <span className="ep-group-text"><strong>{t(i.label)}</strong></span>
+            <span className="ep-radio" data-on={have.includes(i.key) || undefined} aria-hidden />
+          </button>
+        ))}
+      </div>
+
+      <h3 className="ep-sheet-h">{t("Photos des machines")}</h3>
+      <div className="ep-photo-grid" data-three>
+        {photos.map((p) => (
+          <div key={p.id} className="ep-photo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.url} alt={p.equipment.map((k) => t(equipmentLabel(k))).join(", ")} loading="lazy" />
+            <button type="button" onClick={() => void dropPhoto(p.id)} aria-label={t("Supprimer la photo")}><X size={18} aria-hidden /></button>
+          </div>
+        ))}
+        <label className="ep-photo ep-photo-add">
+          {busy ? <Loader2 size={24} className="animate-spin" aria-label={t("Je regarde la photo")} /> : <Camera size={24} aria-label={t("Ajouter une photo")} />}
+          <input type="file" accept="image/*" hidden disabled={busy} onChange={(e) => { void look(e.target.files?.[0]); e.target.value = ""; }} />
+        </label>
+      </div>
+    </Sheet>
   );
 }
