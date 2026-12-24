@@ -34,3 +34,31 @@ export function reelTitleRefusal(title: string): string | null {
   if (!issues.length) return null;
   return `Titre hook refusé, rien n'est enregistré : « ${title} » a ${issues.join(", ")}. Un titre de reel, c'est le texte à l'écran : une ligne, 3 à 7 mots, sans ponctuation (ex. « Un kilo de plus en une nuit »).`;
 }
+
+// 24/12/2026, Emmanuel : « tu te rends compte de la stupidité des titres, "il a
+// mis un poulet au four", ça rivalise pas du tout ». Une centaine de vrais titres
+// de créatrices fitness relevés dans Notion : ils disent TOUS ce qu'elle veut ou
+// ce qu'elle vit, avec ses mots (« taille fine et fessiers bombés », « le meilleur
+// cardio pour perdre du gras », « je perds du poids mais je ne vois pas de
+// différence »). Jamais un détail de l'histoire.
+const SUBJECTS =
+  "gras|graisse|ventre|taille|hanches?|fessiers?|fesses?|cuisses?|jambes?|bras|dos|epaules?|abdos|visage|cellulite|vergetures|peau|silhouette|physique|corps|formes|" +
+  "poids|kilos?|kg|maigri\\w*|minci\\w*|grossi\\w*|mincir|perdre|muscl\\w*|muscu|tonique|seche|regimes?|dietes?|calories?|proteines?|creatine|whey|glucides?|sucres?|manger?|manges?|mange|faim|fringales?|craqu\\w*|grignot\\w*|repas|assiette|dessert|petit-dej|restos?|frigo|aliments?|" +
+  "salle|seances?|series?|repetitions?|repos|programme|exercices?|machines?|charges?|cardio|courir|course|marche|pas|pilates|sport|sportive|gym|squat|courbatures?|echauffement|progress\\w*|resultats?|debut\\w*|coach\\w*|entrain\\w*|routine|traction|leg curl|" +
+  "motivation|discipline|regle|regles|cycle|sommeil|dors|fatigu\\w*|stress|complex\\w*|miroir|photo|photos|maillot|bikini|jean|tenue|legging|regarde\\w*|regard|jug\\w*|compar\\w*|confiance|honte";
+const SUBJECT = new RegExp(`(^|[^a-z])(${SUBJECTS})(?![a-z])`);
+const flat = (s: string) => s.toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'");
+
+/** Le titre nomme-t-il ce que vit ou ce que veut la débutante ? « pas » ne compte que précédé d'un nombre ou d'un article (10 000 pas, mes pas). */
+export function reelTitleNamesHer(raw: string): boolean {
+  const t = flat(raw ?? "").replace(/(^|[^a-z])pas(?![a-z])/g, (m, before, at: number, all: string) => (/(\d|\b(les|mes|tes|ses|de|des))\s$/.test(all.slice(0, at + String(before).length)) ? m : `${before}`));
+  return SUBJECT.test(t);
+}
+
+export function reelTitleSubjectRefusal(title: string): string | null {
+  if (reelTitleNamesHer(title)) return null;
+  return `Titre refusé, rien n'est enregistré : « ${title} » ne dit pas de quoi parle le reel. ${REEL_TITLE_RULE}`;
+}
+
+export const REEL_TITLE_RULE =
+  "Le titre dit ce qu'une débutante veut ou ce qu'elle vit, avec les mots qu'elle taperait dans la recherche (gras, ventre, fessiers, kilos, salle, séance, manger). En le lisant une seconde, elle sait que c'est pour elle. Jamais un détail de l'histoire, un personnage ou une énigme (« Il a mis un poulet au four »). Pars d'un vrai titre de créatrice de la niche relevé dans Notion (page « Vrais titres et débuts des créatrices ») : un résultat (« Taille fine et fessiers bombés »), un problème qu'elle se dit tout bas (« Je perds du poids et ça se voit pas »), une comparaison (« Marche ou course pour perdre du gras »), une erreur (« Ce qui bloque tes fessiers »), un classement (« Les 5 zones les plus dures à perdre »).";

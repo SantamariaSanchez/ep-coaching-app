@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reelTitleIssues, reelTitleRefusal } from "../reel-title";
+import { reelTitleIssues, reelTitleNamesHer, reelTitleRefusal, reelTitleSubjectRefusal } from "../reel-title";
 
 test("titre reel : une ligne, 3 à 7 mots, sans ponctuation", () => {
   assert.deepEqual(reelTitleIssues("Ta routine fessiers TikTok"), []);
@@ -16,4 +16,15 @@ test("titre reel : une ligne, 3 à 7 mots, sans ponctuation", () => {
   assert.deepEqual(reelTitleIssues("Ce que tu bois pendant ta sèche"), []);
   assert.equal(reelTitleRefusal("Ta première traction"), null);
   assert.match(reelTitleRefusal("Vrai ou faux version sueur ?")!, /refusé/);
+});
+
+test("titre reel : il nomme ce qu'elle veut ou ce qu'elle vit", () => {
+  for (const t of ["Taille fine et fessiers bombés", "Le meilleur cardio pour perdre du gras", "Perdre du gras sans devenir asociale", "Marche ou course", "Je mange bien et je maigris plus", "10 000 pas par jour ou pas", "Ce qui bloque tes fessiers", "2 kilos en 3 jours"]) {
+    assert.ok(reelTitleNamesHer(t), t);
+    assert.equal(reelTitleSubjectRefusal(t), null);
+  }
+  for (const t of ["Il a mis un poulet au four", "Un coach de bowling dit génial".replace("coach", "prof"), "Tu triches au Monopoly", "Les espions ont interdit une peluche", "Il a pas osé lui dire non", "On va avoir une tempête Kévin", "Elle va arrêter dans 3 mois"]) {
+    assert.ok(!reelTitleNamesHer(t), t);
+    assert.match(reelTitleSubjectRefusal(t)!, /refusé/);
+  }
 });

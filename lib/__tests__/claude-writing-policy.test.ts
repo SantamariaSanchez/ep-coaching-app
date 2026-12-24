@@ -51,9 +51,9 @@ test("un reel qui change de sujet apporte ses accroches d'essai", () => {
 });
 
 test("la répartition des reels totalise dix et refuse l'anecdote sans enjeu", () => {
-  const part = REEL_MIX_RULE.split("Sur dix reels :")[1].split(". Une anecdote")[0];
+  const part = REEL_MIX_RULE.split("Sur dix reels :")[1].split(". Un sujet")[0];
   const n: Record<string, number> = { un: 1, deux: 2, trois: 3, quatre: 4, six: 6 };
-  const total = [...part.matchAll(/(six|quatre|trois|deux|un) (?=où|histoires|sujets|seul)/g)].reduce((a, m) => a + n[m[1]], 0);
+  const total = [...part.matchAll(/(six|quatre|trois|deux|un) (?=où|histoires)/g)].reduce((a, m) => a + n[m[1]], 0);
   assert.equal(total, 10);
   assert.match(REEL_MIX_RULE, /encyclopédie/);
   assert.match(REEL_OPENING_RULE, /5 à 8 mots/);

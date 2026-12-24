@@ -34,7 +34,7 @@ import { YOUTUBE_TOOLS, youtubeToolsForRole, callYoutubeTool } from "@/lib/mcp-t
 import { SCRIPT_CONTENT_MAX } from "@/lib/script-limits";
 import { getLeadMagnetTitleByAnyKeyword } from "@/lib/lead-magnets";
 import { ctaGuideRecap } from "@/lib/cta-keywords";
-import { reelTitleRefusal } from "@/lib/reel-title";
+import { reelTitleRefusal, reelTitleSubjectRefusal } from "@/lib/reel-title";
 import { digitsIn } from "@/lib/digits";
 import { buildReelCaption, captionAskRefusal, captionSubjectRefusal, withCaptionSubject } from "@/lib/reel-caption";
 import { reelTopicRefusal } from "@/lib/reel-topics";
@@ -532,7 +532,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
         if (stamp) return text(stamp);
       }
       if (platform === "reel") {
-        const badTitle = reelTitleRefusal(title);
+        const badTitle = reelTitleRefusal(title) ?? reelTitleSubjectRefusal(title);
         if (badTitle) return text(badTitle);
         const badTopic = reelTopicRefusal(platform, title);
         if (badTopic) return text(badTopic);

@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "../lib/ai-tics";
 import { reelLengthRefusal } from "../lib/claude-writing-policy";
-import { reelTitleRefusal } from "../lib/reel-title";
+import { reelTitleRefusal, reelTitleSubjectRefusal } from "../lib/reel-title";
 import { bulletsDriftRefusal, sanitizeBullets } from "../lib/script-bullets";
 import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal, rhythmRefusal, stampRefusal } from "../lib/script-repetition";
 
@@ -25,6 +25,7 @@ for (const r of reels) {
   const weak = findWeakHooks(null, r.content);
   const problems = [
     reelTitleRefusal(r.title),
+    reelTitleSubjectRefusal(r.title),
     reelLengthRefusal("reel", r.content),
     bodyRefusal("reel", r.content),
     rhythmRefusal("reel", r.content),

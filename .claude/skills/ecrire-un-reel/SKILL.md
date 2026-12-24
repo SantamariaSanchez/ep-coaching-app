@@ -7,7 +7,9 @@ Résultat attendu : un seul reel, qu'on ne distingue pas d'une vraie transcripti
 
 Avant d'écrire, quatre choses doivent être claires en une ligne chacune : le passage réel d'où il vient (agent `chasseur-de-sujets`), le format du compte (`lib/reel-series.ts`), la question que la personne se pose jusqu'à la fin, et à qui elle l'enverrait (ça lui rappelle quelqu'un, ça sert tout de suite, ou ça divise). Pas de destinataire, pas de reel.
 
-Le défaut du 23/12, vu en plein tournage : des remarques justes sur la vie, sans personne à suivre. Avant d'écrire, réponds en une ligne chacune, et change de sujet s'il en manque une :
+Le défaut du 24/12 : des titres qui cachent le sujet (« Il a mis un poulet au four ») et des anecdotes que n'importe quel compte pourrait poster. Écris le titre AVANT le texte, à partir d'un vrai titre de créatrice (page Notion « Vrais titres et débuts des créatrices »). Lis-le seul : une femme qui veut commencer la muscu sait-elle en une seconde que c'est pour elle ? Sinon, change de sujet, pas de mots (`REEL_TITLE_RULE`).
+
+Pour une histoire, réponds en une ligne chacune, et change de sujet s'il en manque une :
 - Qui veut quoi, et qu'est-ce que cette personne perd si ça rate ?
 - Quelles sont les deux choses qui changent la situation en route ?
 - Quelle information est gardée pour le dernier quart ?

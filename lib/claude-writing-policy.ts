@@ -1,3 +1,5 @@
+import { REEL_TITLE_RULE } from "./reel-title";
+
 // Ce que Claude a le droit d'écrire par le connecteur (décision d'Emmanuel,
 // 25/11) : uniquement du face caméra pour les reels et YouTube, plus aucun
 // carrousel, plus rien pour les posts et stories Instagram ni Threads.
@@ -9,21 +11,23 @@
 // fait des vues. Les reels d'Emmanuel ne servent pas de modèle (peu de vues), et
 // un script sorti de nulle part (calcul de calories du resto) a été rejeté.
 export const REAL_SOURCE_RULE =
-  "Pars d'un passage précis d'une transcription d'un AUTRE créateur lue en entier dans Notion (reel, vidéo YouTube ou podcast) : son angle, sa structure et ses mots simples, jamais son nom. Les reels d'Emmanuel ne servent pas de modèle. Aucun calcul de calories, aucune anecdote inventée ou attribuée à Emmanuel. Refais toi-même chaque calcul et vérifie chaque chiffre ou étude du créateur avant de le reprendre. Garde un seul mécanisme par reel, et ouvre sur son plus petit détail concret (un point après « ok », une remarque sous une photo), pas sur le nom de la théorie.";
+  "Pars d'un passage précis d'une transcription d'un AUTRE créateur lue en entier dans Notion (reel, vidéo YouTube ou podcast) : son angle, sa structure et ses mots simples, jamais son nom. Les reels d'Emmanuel ne servent pas de modèle. Aucun calcul de calories, aucune anecdote inventée ou attribuée à Emmanuel. Refais toi-même chaque calcul et vérifie chaque chiffre ou étude du créateur avant de le reprendre. Garde une seule idée par reel, et ouvre sur le problème de celle qui regarde, jamais sur une scène dont elle ne comprend pas le rapport avec elle.";
 
 // Répartition du stock de reels. Élargie le 22/12 (Emmanuel : pas uniquement la
 // muscu). Resserrée le 23/12 (« les scripts convertissent pas, faut ma brand ») :
 // un reel sur quatre était une anecdote d'encyclopédie que n'importe qui peut poster.
 // Le même soir, l'aide passe de trois à six : celles qui viennent pour l'histoire
-// ne deviennent pas des clientes, celles qu'on a aidées si.
+// ne deviennent pas des clientes, celles qu'on a aidées si. Le 24/12, un tiers du
+// stock était encore hors sujet : plus aucun reel hors de la vie de la débutante.
 export const REEL_MIX_RULE =
-  "Un reel sert à faire connaître Emmanuel, coach de filles qui débutent. Sur dix reels : six où il aide pour de vrai (un problème précis de débutante, son avis, des étapes qu'elle peut faire ce soir, puis un guide ou COACHING), deux histoires racontées du début à la fin, deux sujets larges du quotidien où il prend une position avec laquelle on peut être en désaccord (regard des autres, culpabilité, comparaison, famille, arnaques, habitudes). Une petite remarque sur la vie, sans personne et sans position, n'est pas un reel. Une anecdote d'encyclopédie sans personne, sans enjeu et sans avis n'est pas un reel. Ne ramène jamais de force un sujet de vie vers le sport.";
+  "Un reel sert à faire connaître Emmanuel, coach de femmes qui débutent la muscu. Tout se passe dans sa vie à elle : perdre du gras, prendre des formes, la salle, manger sans se priver, le regard des autres, le sommeil, la motivation. Sur dix reels : six où il aide pour de vrai (un problème précis de débutante, son avis, des étapes qu'elle peut faire ce soir, puis un guide ou COACHING), deux où il prend une position avec laquelle on peut être en désaccord (un régime, une arnaque, la comparaison, une phrase qu'on lui répète), deux histoires racontées du début à la fin, avec quelqu'un qui vit la même chose qu'elle. Un sujet qui pourrait être posté par n'importe quel compte de culture générale (un jeu, un objet, une anecdote d'encyclopédie) n'est pas un reel, même bien raconté.";
 
 // 23/12 au soir : trois masterclass lues dans Notion disent la même chose, et le
 // stock faisait l'inverse (premières phrases de 25 mots). Enseignement de créateurs,
 // pas une preuve : à garder ou à jeter selon les reels postés.
 export const REEL_OPENING_RULE =
-  "La première phrase dite fait 5 à 8 mots simples et dit de quoi ça parle, si possible du côté de l'erreur (arrête, évite, tu perds, jamais). Le titre à l'écran dit la même chose qu'elle. Juste après, ce que tout le monde croit, dit clairement, puis ce que toi tu penses. Aucune mise en place : commence là où ça devient intéressant. Vers la deuxième ou troisième phrase, relance avec un problème ou une surprise. Chaque affirmation a son détail précis (« trois séances en deux semaines », jamais « pas assez »). Dans une liste, annonce ce qui arrive en dernier. Coupe toute phrase qui redit la précédente. Varie d'un reel à l'autre : pas deux « Arrête » de suite.";
+  REEL_TITLE_RULE + " " +
+  "La première phrase dite fait 5 à 8 mots simples et dit de quoi ça parle, si possible du côté de l'erreur (arrête, évite, tu perds, jamais). Juste après, ce que tout le monde croit, dit clairement, puis ce que toi tu penses. Aucune mise en place : commence là où ça devient intéressant. Vers la deuxième ou troisième phrase, relance avec un problème ou une surprise. Chaque affirmation a son détail précis (« trois séances en deux semaines », jamais « pas assez »). Dans une liste, annonce ce qui arrive en dernier. Coupe toute phrase qui redit la précédente. Varie d'un reel à l'autre : pas deux « Arrête » de suite.";
 
 // 23/12, en plein tournage (« affreux », « ça ne convertit pas ») : les scripts
 // étaient des remarques justes sur la vie, sans personnage ni suspense. Méthode
