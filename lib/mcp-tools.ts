@@ -4,6 +4,7 @@
 // (et, pour un coach, sur ses propres clients).
 import { splitInternalNote } from "@/lib/internal-note";
 import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
+import { cleanSource, hasRealSource, SCRIPT_SOURCE_RULE, SOURCE_SCHEMA, sourceReference, sourceRefusal } from "@/lib/script-source";
 import { claudeFormatRefusal, MISSING_POINTS_REFUSAL, REAL_SOURCE_RULE, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, readyStockRefusal, READY_SCRIPTS_CAP } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, sanitizeBullets } from "@/lib/script-bullets";
 import { withSpokenEnding } from "@/lib/reel-ending";
@@ -117,7 +118,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
     name: "mes_scripts",
     roles: ["coach"],
     description: "Scripts du Studio du coach (identifiant court, statut, titre, plateforme, format de contenu, accroche). L'identifiant sert à modifier_script et publier_script. Un script « à tourner » inchangé depuis 4 jours (14 pour YouTube) est marqué « À CORRIGER » : s'il n'a pas été tourné, c'est qu'il n'est pas assez bon, on le réécrit en priorité. a_corriger: true ne liste que ceux-là, du plus ancien au plus récent.",
-    inputSchema: { type: "object", properties: { statut: { type: "string", enum: ["a_tourner", "tourne", "publie"] }, nombre: { type: "number" }, a_corriger: { type: "boolean", description: "Seulement les scripts à tourner inchangés depuis 4 jours (14 pour YouTube), les plus anciens d'abord" } } },
+    inputSchema: { type: "object", properties: { statut: { type: "string", enum: ["a_tourner", "tourne", "publie"] }, nombre: { type: "number" }, sans_source: { type: "boolean", description: "Seulement les reels et vidéos à tourner dont la transcription d'origine n'est pas connue" }, a_corriger: { type: "boolean", description: "Seulement les scripts à tourner inchangés depuis 4 jours (14 pour YouTube), les plus anciens d'abord" } } },
   },
   {
     name: "plan_de_tournage",
@@ -134,7 +135,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
   {
     name: "ajouter_script",
     roles: ["coach"],
-    description: "Ajoute un script dans le Studio du coach, statut « à tourner ». Claude n'écrit que du face caméra (face_cam) pour les reels et YouTube ; LinkedIn en post_texte ; plus aucun carrousel ni post ou story Instagram. " + REAL_SOURCE_RULE + " " + REEL_STAKES_RULE + " " + REEL_LENGTH_RULE + " " + REEL_VOICE_RULE + " " + REEL_VALUES_RULE + " " + REEL_OPENING_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Un reel a aussi sa version Points clés (points_cles). Le contenu est le texte lu mot pour mot, en paragraphes courts. Un post écrit arrive dans l'onglet « Posts à publier », jamais dans la file du tournage. Règles des posts écrits : " + (writtenPromptRules("linkedin") ?? "") + " Cas client et storytelling : jamais de client ni d'histoire inventés, un vrai cas (avec accord) ou le parcours du coach ; pour une histoire du quotidien, lis d'abord notes_vecues et n'utilise que ce qu'il y a dedans. Écris comme les vraies références : ouverture sur une question qui revient ou un faux problème (jamais une scène inventée), parties annoncées à l'oral, exemple chiffré refaisable, nuance, règle courte ; jamais de chapitre ni de timecode, ni de tiret cadratin ; dis adhésion (pas adhérence) et Road map.",
+    description: "Ajoute un script dans le Studio du coach, statut « à tourner ». Claude n'écrit que du face caméra (face_cam) pour les reels et YouTube ; LinkedIn en post_texte ; plus aucun carrousel ni post ou story Instagram. " + REAL_SOURCE_RULE + " " + SCRIPT_SOURCE_RULE + " " + REEL_STAKES_RULE + " " + REEL_LENGTH_RULE + " " + REEL_VOICE_RULE + " " + REEL_VALUES_RULE + " " + REEL_OPENING_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Un reel a aussi sa version Points clés (points_cles). Le contenu est le texte lu mot pour mot, en paragraphes courts. Un post écrit arrive dans l'onglet « Posts à publier », jamais dans la file du tournage. Règles des posts écrits : " + (writtenPromptRules("linkedin") ?? "") + " Cas client et storytelling : jamais de client ni d'histoire inventés, un vrai cas (avec accord) ou le parcours du coach ; pour une histoire du quotidien, lis d'abord notes_vecues et n'utilise que ce qu'il y a dedans. Écris comme les vraies références : ouverture sur une question qui revient ou un faux problème (jamais une scène inventée), parties annoncées à l'oral, exemple chiffré refaisable, nuance, règle courte ; jamais de chapitre ni de timecode, ni de tiret cadratin ; dis adhésion (pas adhérence) et Road map.",
     inputSchema: {
       type: "object",
       properties: {
@@ -147,6 +148,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
         sujet: { type: "string", description: "Reel : de quoi parle la vidéo, en une phrase naturelle (20 à 140 caractères, sans hashtag), avec les mots que quelqu'un taperait dans la recherche Instagram. Posée dans la description, jamais dite. Obligatoire pour un nouveau reel ou un nouveau sujet, sauf si « description » est donnée." },
         description: { type: "string", description: "Légende publiée sous un post Instagram (post_insta) ou sous un reel" },
         pilier: { type: "string", description: `Reel : le format du compte, obligatoire (${REEL_SERIES.map((s) => s.label).join(", ")}). YouTube et LinkedIn : libre.` },
+        source: SOURCE_SCHEMA,
         points_cles: {
           type: "object",
           description: "Version « Points clés » du script, obligatoire pour un reel : ouverture (ce qu'on voit à l'image dans la première seconde, avant de parler : un geste, un objet, un mouvement), idee (idée principale, question ou cas à résoudre), points (4 à 8 points courts à développer à l'oral), ecrans (même ordre que points : ce qu'on voit à l'image pendant ce point, un objet ou un geste réel de la salle ou du quotidien, \"\" pour rester face caméra ; l'image montre ce qui est dit et change souvent), cta. " + reelVisualPromptBlock(),
@@ -421,9 +423,9 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
 
     case "mes_scripts": {
       const limit = numArg(args.nombre, 1, 200) ?? 50;
-      const base = "id, title, hook, status, platform, pillar, updated_at";
+      const base = "id, title, hook, status, platform, pillar, source_reference, updated_at";
       const query = (cols: string) => {
-        const fix = args.a_corriger === true;
+        const fix = args.a_corriger === true || args.sans_source === true;
         // En mode « à corriger », le seuil dépend de la plateforme : on lit large
         // puis on filtre et on coupe, sinon de vieux scripts YouTube non
         // concernés masqueraient les reels à corriger.
@@ -437,12 +439,17 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       let { data, error } = await query(`${base}, content_format`);
       if (isMissingColumnError(error)) ({ data, error } = await query(base));
       const now = new Date();
-      let rows = (data ?? []) as unknown as { id: string; title: string; hook: string | null; status: string; platform: string | null; pillar: string | null; content_format?: string | null; updated_at?: string | null }[];
+      let rows = (data ?? []) as unknown as { id: string; title: string; hook: string | null; status: string; platform: string | null; pillar: string | null; source_reference: string | null; content_format?: string | null; updated_at?: string | null }[];
+      // Reel ou vidéo dont on ne retrouve pas la transcription : à reprendre depuis un vrai passage.
+      const orphan = (r: (typeof rows)[number]) => (r.platform === "reel" || r.platform === "youtube") && r.status === "a_tourner" && !hasRealSource(r.source_reference);
+      const orphans = rows.filter(orphan).length;
+      if (args.sans_source === true) rows = rows.filter(orphan).slice(0, limit);
       if (args.a_corriger === true) rows = staleScripts(rows, now).slice(0, limit);
       const stale = (r: (typeof rows)[number]) => (isStaleScript(r, now) ? ` · À CORRIGER (${daysSince(r.updated_at, now)} j sans tournage)` : "");
       const staleCount = rows.filter((r) => isStaleScript(r, now)).length;
       const head = staleCount ? `${staleCount} script(s) à corriger en priorité (à tourner inchangés depuis ${SCRIPT_STALE_DAYS} jours pour un reel, ${SCRIPT_STALE_DAYS_YOUTUBE} pour YouTube).\n` : "";
-      return text(rows.length ? head + rows.map((r) => `- ${r.id.slice(0, 8)} [${r.status}]${stale(r)} ${r.title}${r.platform ? ` (${r.platform}, ${getContentFormat(r.content_format).label})` : ` (${getContentFormat(r.content_format).label})`}${r.hook ? ` : « ${r.hook} »` : ""}`).join("\n") : "Aucun script.");
+      const orphanHead = orphans ? `${orphans} script(s) à tourner sans transcription d'origine : à reprendre depuis un vrai passage.\n` : "";
+      return text(rows.length ? orphanHead + head + rows.map((r) => `- ${r.id.slice(0, 8)} [${r.status}]${stale(r)}${orphan(r) ? " · SANS SOURCE" : ""} ${r.title}${r.platform ? ` (${r.platform}, ${getContentFormat(r.content_format).label})` : ` (${getContentFormat(r.content_format).label})`}${r.hook ? ` : « ${r.hook} »` : ""}`).join("\n") : "Aucun script.");
     }
 
     case "plan_de_tournage": {
@@ -500,12 +507,14 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
     }
 
     case "ajouter_script": {
+      // Lue avant le passage en chiffres : une citation se garde telle quelle.
+      const source = cleanSource(args.source);
       args = digitsIn(args);
       const title = String(args.titre ?? "").trim().slice(0, 200);
       const content = String(args.contenu ?? "").trim().slice(0, SCRIPT_CONTENT_MAX);
       if (!title || !content) return text("Titre et contenu obligatoires.");
       // Tournures d'IA absentes des transcripts : refusées, rien n'est enregistré.
-      const tics = findAiTics([title, content, args.accroche, args.cta, args.description].filter((x) => typeof x === "string").join("\n"));
+      const tics = findAiTics([title, content, args.accroche, args.cta, args.description].filter((x) => typeof x === "string").join("\n"), source?.passages.join("\n"));
       if (tics.length) return text(aiTicsRefusal(tics));
       // Accroches interdites (Bible J2) : refusées, rien n'est enregistré.
       const weak = findWeakHooks(typeof args.accroche === "string" ? args.accroche : null, content);
@@ -520,9 +529,11 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       // Ce que Claude peut écrire (25/11) : face caméra, LinkedIn texte, aucun carrousel.
       const policy = claudeFormatRefusal(asked && asked !== platform ? asked : platform, isContentFormatId(args.format_contenu) ? args.format_contenu : null);
       if (policy) return text(policy);
+      const noSource = sourceRefusal(platform, source, content);
+      if (noSource) return text(noSource);
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
-      const repeated = bodyRefusal(platform, content) ?? rhythmRefusal(platform, content) ?? connectorRefusal(platform, content) ?? officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n"));
+      const repeated = bodyRefusal(platform, content) ?? rhythmRefusal(platform, content) ?? connectorRefusal(platform, content, source?.passages.join("\n")) ?? officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n"));
       if (repeated) return text(repeated);
       const noSeries = reelSeriesRefusal(platform, args.pilier);
       if (noSeries) return text(noSeries);
@@ -591,7 +602,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
         hook: typeof args.accroche === "string" ? args.accroche.slice(0, 500) : null,
         cta: spokenCta,
         pillar: (platform === "reel" ? reelSeriesOf(args.pilier as string)?.label : null) ?? (typeof args.pilier === "string" ? args.pilier.slice(0, 100) : null),
-        source_reference: "Claude",
+        source_reference: source && source.url ? sourceReference(source) : null,
       };
       const ctaNote = typeof args.cta === "string" ? splitInternalNote(args.cta).note : null;
       let { error } = await admin.from("coach_scripts").insert({ ...row, ...(ctaNote ? { draft: ctaNote } : {}), content_format: contentFormat, ...(caption ? { instagram_caption: caption } : {}), ...(bullets ? { bullets } : {}) });

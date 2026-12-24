@@ -11,6 +11,7 @@ import { buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject,
 import { reelTopicRefusal } from "@/lib/reel-topics";
 import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
 import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
+import { cleanSource, isSmallEdit, SCRIPT_SOURCE_RULE, SOURCE_SCHEMA, sourceReference, sourceRefusal } from "@/lib/script-source";
 import { claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
 import { withSpokenEnding } from "@/lib/reel-ending";
 import { bulletsDriftRefusal, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
@@ -97,7 +98,7 @@ export const DAILY_TOOLS: ToolDef[] = [
   {
     name: "modifier_script",
     roles: ["coach"],
-    description: "Met à jour un script du Studio : titre, accroche, contenu, appel à l'action, description (légende du post), version Points clés (points_cles), format de contenu (format_contenu) ou statut (a_tourner, tourne). Claude n'écrit que du face caméra pour les reels et YouTube ; aucun carrousel. " + REAL_SOURCE_RULE + " " + REEL_STAKES_RULE + " " + REEL_LENGTH_RULE + " " + REEL_VOICE_RULE + " " + REEL_VALUES_RULE + " " + REEL_OPENING_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Seuls les champs donnés changent.",
+    description: "Met à jour un script du Studio : titre, accroche, contenu, appel à l'action, description (légende du post), version Points clés (points_cles), format de contenu (format_contenu) ou statut (a_tourner, tourne). Claude n'écrit que du face caméra pour les reels et YouTube ; aucun carrousel. " + REAL_SOURCE_RULE + " " + SCRIPT_SOURCE_RULE + " À redonner quand le texte change, sauf petite correction. " + REEL_STAKES_RULE + " " + REEL_LENGTH_RULE + " " + REEL_VOICE_RULE + " " + REEL_VALUES_RULE + " " + REEL_OPENING_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Seuls les champs donnés changent.",
     inputSchema: {
       type: "object",
       properties: {
@@ -112,6 +113,7 @@ export const DAILY_TOOLS: ToolDef[] = [
         statut: { type: "string", enum: ["a_tourner", "tourne"] },
         pilier: { type: "string", description: `Reel : le format du compte (${REEL_SERIES.map((s) => s.label).join(", ")}), à changer si le nouveau sujet n'est plus le même format.` },
         accroches_essai: { type: "array", items: { type: "string" }, description: "2 ou 3 autres accroches pour tester le même texte en reel d'essai. Obligatoire quand le titre et le contenu d'un reel changent." },
+        source: SOURCE_SCHEMA,
         points_cles: {
           type: "object",
           description: "Version « Points clés » : ouverture (ce qu'on voit à l'image dans la première seconde, avant de parler), idee (idée principale, question ou cas à résoudre), points (4 à 8 points courts), ecrans (même ordre que points : ce qu'on voit à l'image pendant ce point, \"\" pour rester face caméra), cta.",
@@ -390,6 +392,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
     case "modifier_script": {
       const script = await findOwnScript(admin, ownerId, str(args.script, 200));
       if (!script) return text("Script introuvable dans ton Studio. Utilise mes_scripts pour voir les identifiants.");
+      const source = cleanSource(args.source);
       args = digitsIn(args);
       const patch: Record<string, string | null | string[] | ScriptBullets> = { updated_at: new Date().toISOString() };
       if (args.points_cles && typeof args.points_cles === "object") {
@@ -446,6 +449,21 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const trialHooks = parseTrialHooks(args.accroches_essai);
       if (trialHooks.length) patch.hook_variants = trialHooks;
       const newSubject = typeof patch.title === "string" && patch.title !== script.title && patch.content !== undefined;
+      // Nouveau texte : il dit de quelle transcription il part. Une petite correction ne redemande rien.
+      if (typeof patch.content === "string" && !source) {
+        const { data: cur } = await admin.from("coach_scripts").select("content").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
+        const small = !newSubject && isSmallEdit((cur as { content?: string | null } | null)?.content, patch.content);
+        if (!small) {
+          const noSource = sourceRefusal(script.platform, null, patch.content);
+          if (noSource) return text(noSource);
+        }
+      }
+      if (source) {
+        if (typeof patch.content !== "string") return text("Donne aussi le contenu : la source se vérifie avec le texte. Rien n'a été enregistré.");
+        const badSource = sourceRefusal(script.platform, source, patch.content);
+        if (badSource) return text(badSource);
+        patch.source_reference = sourceReference(source, script.source_reference);
+      }
       const staleHooks = staleTrialHooksRefusal(script.platform, newSubject, trialHooks);
       if (staleHooks) return text(staleHooks);
       if (Object.keys(patch).length === 1 && !(script.platform === "reel" && typeof args.sujet === "string")) return text("Aucun champ à modifier.");
@@ -479,14 +497,14 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         if (mismatch) return text(mismatch);
       }
       // Tournures d'IA absentes des transcripts : refusées, rien n'est modifié.
-      const tics = findAiTics([patch.title, patch.hook, patch.content, patch.cta, patch.instagram_caption, ...trialHooks].filter((x): x is string => typeof x === "string").join("\n"));
+      const tics = findAiTics([patch.title, patch.hook, patch.content, patch.cta, patch.instagram_caption, ...trialHooks].filter((x): x is string => typeof x === "string").join("\n"), source?.passages.join("\n"));
       if (tics.length) return text(aiTicsRefusal(tics));
       // Accroches interdites (Bible J2), sur l'accroche ou le contenu modifiés.
       const weak = findWeakHooks(typeof patch.hook === "string" ? patch.hook : null, typeof patch.content === "string" ? patch.content : null);
       if (weak.length) return text(weakHooksRefusal(weak));
       // Répétitions entre scripts, « ton corps » et phrases hachées (23/12).
       if (typeof patch.content === "string") {
-        const repeated = bodyRefusal(script.platform, patch.content) ?? rhythmRefusal(script.platform, patch.content) ?? connectorRefusal(script.platform, patch.content);
+        const repeated = bodyRefusal(script.platform, patch.content) ?? rhythmRefusal(script.platform, patch.content) ?? connectorRefusal(script.platform, patch.content, source?.passages.join("\n"));
         if (repeated) return text(repeated);
       }
       const official = officialToneRefusal(script.platform, [patch.content, patch.cta].filter((x) => typeof x === "string").join("\n"));

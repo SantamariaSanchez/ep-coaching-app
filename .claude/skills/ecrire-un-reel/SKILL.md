@@ -7,9 +7,12 @@ Résultat attendu : un seul reel, qu'Emmanuel a envie de tourner demain matin pa
 
 ## 1. Le passage
 
-Lis en entier, juste avant d'écrire, une ou deux transcriptions du même créateur (Notion, Dépôt rapide). Choisis UN passage et garde ce qui a marché : son avis, son ordre, ses relances, ses mots. Change seulement le monde autour : la salle, manger, son corps, sa vie de débutante.
+Lis en entier, juste avant d'écrire, une ou deux transcriptions du même créateur (Notion, Dépôt rapide). Choisis UN passage et garde ce qui a marché : son avis, son ordre, ses relances, ses mots exacts. Jamais de synonyme : un mot qui marche chez lui reste ce mot (« complications » ne devient pas « galères », « bon nulle part » ne devient pas « tu sais rien faire »). Change seulement le monde autour : la salle, manger, son corps, sa vie de débutante.
 Un business man qui parle d'argent sert autant qu'une coach : « La majorité des gens qui font pas de vidéos, c'est pour 5 ou 6 personnes autour d'eux » devient « La majorité des filles qui osent pas s'inscrire à la salle, c'est pour 5 ou 6 personnes ».
 Si le passage est un avis, c'est aussi celui d'Emmanuel : il l'a déposé parce qu'il est d'accord. « Moi je pense » est permis, une scène vécue inventée jamais.
+
+Où le trouver : la « Banque de passages (mot pour mot) » dans Notion, sous le PROCESS MAÎTRE, lignes à l'état « Libre » dont « Servi pour » ne contient pas « Reel ». Lis la colonne « Attention », puis ouvre la fiche entière. Rien qui convient : `chasseur-de-sujets`, ou 4 à 6 agents `mangeur-*` par petits groupes (`EQUIPE.md`). Un bon passage trouvé en route va dans la banque.
+Copie d'abord le passage tel quel, puis remplace seulement les mots de son monde à lui et passe au féminin. Relis les 2 côte à côte : tout autre mot changé se remet. Pour ça, 2 colonnes : à gauche les phrases exactes du passage, à droite ce que chacune devient pour elle. Le reel se construit avec la colonne de droite. Une phrase sans rien à gauche est de toi : garde-la seulement si le texte ne tient pas sans elle.
 
 ## 2. Quatre lignes avant le texte
 
@@ -28,10 +31,11 @@ Ce qui a été refusé par Emmanuel : le riz le soir, tenir la salle après janv
 
 ## 4. Preuve avant d'enregistrer
 
-1. `npx tsx scripts/check-reel.mts <fichier.json> <stock.json>` ne trouve rien (`[{ "id", "title", "content", "cta" }]`).
+1. `npx tsx scripts/check-reel.mts <fichier.json> <stock.json>` ne trouve rien (`[{ "id", "title", "content", "cta", "source": { "lien", "createur", "passages", "fichier" } }]`, où `fichier` est la transcription entière copiée hors du dépôt : chaque passage doit s'y trouver mot pour mot).
 2. Posé à côté de 5 autres du stock, il n'a ni la même ouverture, ni la même fin.
 3. L'agent `relecteur-oral` ne dit ni « à reprendre » ni « à jeter ». Au 2e essai raté, ne retouche plus : repars du passage source, ou change de passage.
 4. Un chiffre ou une histoire vraie : `verificateur-de-faits` n'a laissé ni FAUX ni TROP FORT.
 
-Enregistre avec `modifier_script`, avec `sujet` (la phrase qu'on taperait dans la recherche, jamais dite). Les points clés reprennent les mots du texte. La dernière phrase et la demande se lisent à la suite. Fini veut dire enregistré dans le Studio et relu là-bas.
+Enregistre avec `modifier_script`, avec `source` (`lib/script-source.ts` : sans elle, ou si le texte ne s'en sert pas, le Studio refuse) et `sujet` (la phrase qu'on taperait dans la recherche, jamais dite). Les points clés reprennent les mots du texte. La dernière phrase et la demande se lisent à la suite. Fini veut dire enregistré dans le Studio et relu là-bas. Dans la Banque, ajoute « Reel » dans « Servi pour » et le titre dans Script.
+À reprendre en premier : `mes_scripts` avec `sans_source: true`.
 Une erreur qui revient 2 fois se corrige ici ou dans le contrôle, pas seulement dans le script. Pour ajouter une règle, enlèves-en une.

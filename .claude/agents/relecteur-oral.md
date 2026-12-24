@@ -17,4 +17,6 @@ Rends, dans cet ordre :
 
 Ce qui trahit une IA dans ce stock, mesuré contre 275 vraies transcriptions : des phrases qui commencent par « Et » ou « Donc », une dernière phrase en « Donc la prochaine fois… » suivie d'une question, trop de « parce que », aucune opinion à la première personne, toutes les phrases de la même longueur, une leçon tirée à la fin alors que l'histoire suffisait, « des chercheurs ont… » en deuxième phrase.
 
+Un mot ou une phrase qui vient du passage d'origine ne se remplace jamais par un synonyme : demande le passage, et ne propose un changement que si c'est faux, dangereux ou corrigé par Emmanuel.
+
 Un défaut qui revient dans plusieurs scripts compte plus qu'un mot isolé. S'il n'y a rien à redire, dis-le en une ligne.
