@@ -1,31 +1,42 @@
 "use client";
 
-// Régler un bloc : l'heure en grand, son nom, ses jours. Le type (qui donne
-// l'icône et la couleur), la note et le rappel viennent dessous, sans menu caché.
+// Régler un bloc : l'heure en grand, son nom, son jour. Le type (qui donne
+// l'icône et la couleur), la note et le rappel viennent dessous. Les 3 points
+// ouvrent le reste : répéter, dupliquer, copier, supprimer.
 
 import { useState } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
+import { MoreHorizontal } from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
+import DateField from "@/components/ui/DateField";
+import TimeField from "@/components/ui/TimeField";
 import { AGENDA_PRESETS } from "@/lib/agenda-presets";
 import { ALL_DAYS, DAY_LABELS, MEAL_SLOT_NAMES, MEAL_SLOT_ORDER, TRAVEL_MODES, blockKind, durationLabel, hhmm, mealSlotOf, shiftEnd, toMin, travelModeOf } from "@/lib/agenda-engine";
+import type { Repeat } from "@/lib/agenda-bulk";
 import type { BlockFormData } from "./types";
 
 const DURATIONS = [15, 30, 45, 60, 90, 120];
 
-export default function BlockFormSheet({ initial, editing, allowRepeat, overlapsFor, freeSlotFor, onSave, onClose }: {
+type When = "jour" | "semaine" | "tous" | "choix";
+
+export default function BlockFormSheet({ initial, editing, date, overlapsFor, freeSlotFor, onMenu, onSave, onClose }: {
   initial: BlockFormData;
   editing: boolean;
-  allowRepeat: boolean;
+  /** La date touchée dans l'agenda : celle d'un bloc posé un seul jour. */
+  date: string | null;
   overlapsFor: (f: BlockFormData) => string[];
   /** Premier créneau libre de même durée ce jour-là (null : journée pleine). */
   freeSlotFor?: (f: BlockFormData) => { start: string; end: string } | null;
-  onSave: (data: BlockFormData, repeatDays: number[]) => Promise<string | null>;
+  /** Les 3 points, pour un bloc qui existe déjà. */
+  onMenu?: () => void;
+  /** `repeat` : seulement à la création. */
+  onSave: (data: BlockFormData, repeat: Repeat | null) => string | null;
   onClose: () => void;
 }) {
   const t = useT();
   const [form, setForm] = useState<BlockFormData>(initial);
-  const [repeat, setRepeat] = useState<number[]>([]);
-  const [busy, setBusy] = useState(false);
+  const [when, setWhen] = useState<When>(initial.specific_date ? "jour" : "semaine");
+  const [days, setDays] = useState<number[]>([initial.day_of_week]);
   const [err, setErr] = useState<string | null>(null);
   const set = (patch: Partial<BlockFormData>) => setForm((f) => ({ ...f, ...patch }));
   const end = form.end_time === "24:00" ? "00:00" : form.end_time;
@@ -34,38 +45,34 @@ export default function BlockFormSheet({ initial, editing, allowRepeat, overlaps
   const slot = over.length > 0 && freeSlotFor ? freeSlotFor(form) : null;
   const kind = blockKind(form);
 
-  async function save() {
+  function save() {
     if (!form.label.trim()) return setErr("Donne un nom à ce bloc.");
     if (minutes <= 0) return setErr("L'heure de fin doit être après l'heure de début.");
-    setBusy(true);
     setErr(null);
-    const res = await onSave({ ...form, label: form.label.trim(), end_time: end === "00:00" ? "24:00" : end, notes: form.notes?.trim() || null }, repeat);
-    setBusy(false);
+    const repeat: Repeat | null = editing ? null : when === "jour" ? { kind: "jour" } : { kind: "jours", days: when === "tous" ? ALL_DAYS : when === "choix" ? days : [form.day_of_week] };
+    const { specific_date, ...rest } = form;
+    const once = editing ? !!initial.specific_date : when === "jour";
+    const res = onSave({ ...rest, ...(once ? { specific_date: specific_date ?? date } : {}), label: form.label.trim(), end_time: end === "00:00" ? "24:00" : end, notes: form.notes?.trim() || null }, repeat);
     if (res) setErr(res);
   }
 
-  function pickDay(d: number) {
-    if (!allowRepeat) return set({ day_of_week: d });
-    if (d === form.day_of_week) {
-      if (!repeat.length) return;
-      const [first, ...others] = repeat;
-      set({ day_of_week: first });
-      setRepeat(others);
-    } else setRepeat((r) => (r.includes(d) ? r.filter((x) => x !== d) : [...r, d].sort()));
-  }
+  const setDate = (d: string) => set({ specific_date: d, day_of_week: new Date(`${d}T12:00:00Z`).getUTCDay() || 7 });
+  const chip = (w: When, label: string) => <button key={w} type="button" className="ep-chip" aria-pressed={when === w} onClick={() => setWhen(w)}>{label}</button>;
+  const once = editing ? !!initial.specific_date : when === "jour";
 
   return (
     <Sheet
       label={t(editing ? "Modifier le bloc" : "Nouveau bloc")}
       onClose={onClose}
-      footer={<button type="submit" form="bloc" disabled={busy} className="ep-btn-primary w-full disabled:opacity-50">{t("Enregistrer")}</button>}
+      footer={<button type="submit" form="bloc" className="ep-btn-primary w-full">{t("Enregistrer")}</button>}
     >
-      <form id="bloc" className="ep-form ep-ag-form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+      <form id="bloc" className="ep-form ep-ag-form" onSubmit={(e) => { e.preventDefault(); save(); }}>
+        {onMenu && <button type="button" className="ep-round-btn ep-ag-more" onClick={onMenu} aria-label={t("Répéter, dupliquer, supprimer")} title={t("Répéter, dupliquer, supprimer")}><MoreHorizontal size={20} aria-hidden /></button>}
         {/* Changer le début garde la durée : la fin suit. */}
         <div className="ep-ag-times">
-          <input data-big type="time" required value={form.start_time} aria-label={t("Début")} className="ep-rem-time" onChange={(e) => { const v = e.target.value; if (v) setForm((f) => ({ ...f, start_time: v, end_time: shiftEnd(f.start_time, f.end_time, v) })); }} />
+          <TimeField value={form.start_time} label={t("Début")} onChange={(v) => setForm((f) => ({ ...f, start_time: v, end_time: shiftEnd(f.start_time, f.end_time, v) }))} />
           <span aria-hidden>–</span>
-          <input data-big type="time" required value={end} aria-label={t("Fin")} className="ep-rem-time" onChange={(e) => e.target.value && set({ end_time: e.target.value })} />
+          <TimeField value={end} label={t("Fin")} onChange={(v) => set({ end_time: v })} />
         </div>
         <div className="ep-chips" role="group" aria-label={t("Durée")}>
           {DURATIONS.map((m) => <button key={m} type="button" className="ep-chip" aria-pressed={minutes === m} onClick={() => set({ end_time: hhmm(Math.min(1440, toMin(form.start_time) + m)) })}>{durationLabel(m)}</button>)}
@@ -76,10 +83,23 @@ export default function BlockFormSheet({ initial, editing, allowRepeat, overlaps
 
         <input className="ep-build-input" value={form.label} onChange={(e) => set({ label: e.target.value })} maxLength={80} placeholder={t("Cours, montage, courses…")} aria-label={t("Nom")} />
 
-        {/* Bloc d'un seul jour : sa date se change en le glissant. */}
-        {!form.specific_date && (
+        {!editing && (
+          <div className="ep-chips" role="group" aria-label={t("Répéter")}>
+            {date && chip("jour", t("Une seule fois"))}
+            {chip("semaine", t("Chaque {jour}", { jour: t(DAY_LABELS[form.day_of_week]).toLowerCase() }))}
+            {chip("tous", t("Tous les jours"))}
+            {chip("choix", t("Choisir les jours"))}
+          </div>
+        )}
+        {once && (form.specific_date ?? date) && <DateField value={(form.specific_date ?? date)!} onChange={setDate} label={t("Date")} />}
+        {!editing && when === "choix" && (
           <div className="ep-days" role="group" aria-label={t("Jours")}>
-            {ALL_DAYS.map((d) => <button key={d} type="button" aria-pressed={form.day_of_week === d || repeat.includes(d)} aria-label={t(DAY_LABELS[d])} onClick={() => pickDay(d)}>{t(DAY_LABELS[d]).slice(0, 1)}</button>)}
+            {ALL_DAYS.map((d) => <button key={d} type="button" aria-pressed={days.includes(d)} aria-label={t(DAY_LABELS[d])} onClick={() => setDays((x) => (x.includes(d) ? (x.length > 1 ? x.filter((y) => y !== d) : x) : [...x, d].sort()))}>{t(DAY_LABELS[d]).slice(0, 1)}</button>)}
+          </div>
+        )}
+        {editing && !once && (
+          <div className="ep-days" role="group" aria-label={t("Jour")}>
+            {ALL_DAYS.map((d) => <button key={d} type="button" aria-pressed={form.day_of_week === d} aria-label={t(DAY_LABELS[d])} onClick={() => set({ day_of_week: d })}>{t(DAY_LABELS[d]).slice(0, 1)}</button>)}
           </div>
         )}
 

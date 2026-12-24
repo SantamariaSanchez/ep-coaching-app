@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isBlockOnDate } from "@/lib/agenda-day";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { notifyUser } from "@/lib/notify";
 import { nowInParis, addMinutesToHhmm } from "@/lib/dates";
@@ -27,6 +28,9 @@ interface ScheduleBlockRow {
   owner_id: string;
   label: string;
   end_time: string;
+  day_of_week: number;
+  specific_date: string | null;
+  skipped_dates: string[] | null;
 }
 
 function parisDateStr(date: Date): string {
@@ -71,12 +75,13 @@ export async function GET(req: Request) {
 
   const { data: blocks } = await supabase
     .from("schedule_blocks")
-    .select("owner_id, label, end_time")
+    .select("owner_id, label, end_time, day_of_week, specific_date, skipped_dates")
     .eq("day_of_week", todayDow)
     .eq("icon", "salle")
     .lte("end_time", nowTime);
 
-  const planned = (blocks as ScheduleBlockRow[] | null) ?? [];
+  // Une séance décalée ou retirée de ce jour n'est pas une séance manquée.
+  const planned = ((blocks as ScheduleBlockRow[] | null) ?? []).filter((b) => isBlockOnDate(b, today, todayDow));
   // Un seul rappel par personne même si plusieurs blocs "salle" le même jour.
   const byOwner = new Map<string, ScheduleBlockRow>();
   for (const b of planned) if (!byOwner.has(b.owner_id)) byOwner.set(b.owner_id, b);
@@ -100,7 +105,7 @@ export async function GET(req: Request) {
     // séances prévues par semaine = jours avec un bloc « salle » dans l'agenda.
     const since14 = parisDateStr(new Date(now.getTime() - 13 * 86_400_000));
     const [{ data: weekBlocks }, { count: done14 }] = await Promise.all([
-      supabase.from("schedule_blocks").select("day_of_week").eq("owner_id", ownerId).eq("icon", "salle").not("day_of_week", "is", null),
+      supabase.from("schedule_blocks").select("day_of_week").eq("owner_id", ownerId).eq("icon", "salle").is("specific_date", null),
       supabase.from("sessions").select("id", { count: "exact", head: true }).eq("client_id", ownerId).eq("is_completed", true).gte("session_date", since14),
     ]);
     const plannedPerWeek = new Set(((weekBlocks ?? []) as { day_of_week: number }[]).map((b) => b.day_of_week)).size;
