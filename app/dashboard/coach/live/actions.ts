@@ -549,7 +549,7 @@ export async function scheduleFlashCall(
     .from("live_events")
     .insert({
       host_id: guard.userId,
-      title: `Point flash : ${request.reason.slice(0, 60)}`,
+      title: request.reason.length > 60 ? `${request.reason.slice(0, 59)}…` : request.reason,
       type: "acces_direct",
       invited_client_id: request.client_id,
       room_slug: generateRoomSlug(),
@@ -567,7 +567,7 @@ export async function scheduleFlashCall(
 
   notifyUser(request.client_id, {
     type: "live_scheduled",
-    title: "⚡ Ton point flash est programmé",
+    title: "⚡ Ton coach t'appelle",
     // Heure de Paris : sans fuseau, le serveur (UTC) décalait de 1 à 2 h.
     body: formatLiveDateTime(startsAt),
     url: "/dashboard/client/live",
@@ -601,8 +601,8 @@ export async function declineFlashCall(requestId: string): Promise<{ error?: str
   if (request) {
     notifyUser(request.client_id, {
       type: "flash_declined",
-      title: "Point flash non retenu",
-      body: "Ton coach n'a pas pu accepter cette demande, écris-lui en message.",
+      title: "Pas d'appel cette fois",
+      body: "Ton coach ne peut pas se libérer, écris-lui par message.",
       url: "/dashboard/client/messages",
       senderId: guard.userId,
     }).catch(() => {});

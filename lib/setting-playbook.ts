@@ -35,6 +35,7 @@ export const SETTING_STEPS: SettingStep[] = [
     label: "Confirmer",
     messages: [
       "Tu veux un coup de main ?",
+      "Le conseil est bon, il reste à le caler sur ta semaine. Tu t'entraînes quels jours ?",
       "Si je résume : tu veux [objectif], tu t'entraînes déjà un peu, et ce qui coince c'est surtout [blocage]. C'est ça ?",
       "Ça se règle, mais pas en 2 messages. Le plus simple, c'est qu'on en parle au téléphone. On regarde où t'en es et par quoi commencer. Ça te dit ?",
     ],

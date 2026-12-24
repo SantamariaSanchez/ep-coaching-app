@@ -1,9 +1,8 @@
 import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
-import { Eye } from "lucide-react";
 import { getUser, getProfile } from "@/utils/auth";
 import { getAvailableSlotsForCoach } from "@/utils/live-events";
-import { capitalize, formatLiveDateTime } from "@/lib/live-time";
+import { capitalize, formatRelativeLiveDate } from "@/lib/live-time";
 import { getMyAvailabilityRules } from "../actions";
 import AvailabilityManager from "@/components/coach/AvailabilityManager";
 import BackButton from "@/components/ui/BackButton";
@@ -12,48 +11,18 @@ export default async function CoachAvailabilityPage() {
   const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
-
   const profile = await getProfile(user.id);
   if (profile?.role === "client") redirect("/dashboard/client/live");
-
-  const [rules, slots] = await Promise.all([
-    getMyAvailabilityRules(),
-    getAvailableSlotsForCoach(user.id),
-  ]);
-  // Aperçu de ce que voient réellement tes clients : les règles sont
-  // désormais lues en heure de Paris (avant, le serveur UTC les décalait de
-  // 1 à 2 h), mieux vaut pouvoir vérifier d'un coup d'oeil le premier
-  // créneau proposé.
-  const preview = slots.slice(0, 3);
+  const [rules, slots] = await Promise.all([getMyAvailabilityRules(), getAvailableSlotsForCoach(user.id)]);
 
   return (
-    <div className="px-6 py-8 ep-page-medium pb-24 md:pb-8 page-transition">
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
       <BackButton fallbackHref="/dashboard/coach/live" />
-      <h1 className="sr-only">{t("Mes disponibilités")}</h1>
-
-      {rules.length > 0 && (
-        <div className="ep-card" style={{ padding: "14px 16px", marginBottom: 20 }}>
-          <p className="ep-label" style={{ marginBottom: 6, display: "flex", alignItems: "center", gap: 5 }}>
-            <Eye size={11} />{" "}{t("Ce que voient tes clients")}
-          </p>
-          {preview.length > 0 ? (
-            <>
-              <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.7)", margin: 0, lineHeight: 1.6 }}>
-                {t("Prochains créneaux libres :")}{" "}
-                {preview.map((s) => capitalize(formatLiveDateTime(s.startsAt))).join(", ")}.
-              </p>
-              <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "4px 0 0" }}>
-                {slots.length}{" "}{t("créneau")}{slots.length > 1 ? "x" : ""}{" "}{t("proposé")}{slots.length > 1 ? "s" : ""}{" "}{t("sur les 14 prochains jours.")}
-              </p>
-            </>
-          ) : (
-            <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: 0 }}>
-              {t("Aucun créneau libre sur les 14 prochains jours : ton planning est plein ou tes plages sont trop courtes.")}
-            </p>
-          )}
-        </div>
-      )}
-
+      <h1 className="ep-sheet-title" style={{ margin: "10px 0 0" }}>{t("Mes heures d'appel")}</h1>
+      {/* Ce qu'elles voient vraiment : les rendez-vous déjà pris sont retirés. */}
+      <p className="ep-sheet-sub" style={{ marginBottom: 20 }}>
+        {slots.length > 0 ? `${t("Premier créneau libre :")} ${capitalize(formatRelativeLiveDate(slots[0].startsAt))}` : rules.length > 0 ? t("Tout est pris pour les 14 prochains jours") : t("Ouvre un jour pour qu'elles réservent toutes seules")}
+      </p>
       <AvailabilityManager initialRules={rules} />
     </div>
   );

@@ -98,7 +98,7 @@ export async function bookAvailabilitySlot(input: {
     .from("live_events")
     .insert({
       host_id: input.coachId,
-      title: `${input.onboarding ? "Appel d'onboarding" : "1:1"} avec ${myProfile?.full_name ?? "un client"}`,
+      title: `${input.onboarding ? "Appel d'onboarding" : "Appel"} avec ${myProfile?.full_name ?? "une cliente"}`,
       type: "1to1",
       invited_client_id: guard.userId,
       room_slug: generateRoomSlug(),
@@ -111,8 +111,8 @@ export async function bookAvailabilitySlot(input: {
 
   after(() => notifyUser(input.coachId, {
     type: "live_booked",
-    title: input.onboarding ? "📅 Appel d'onboarding réservé" : "📅 Nouveau 1:1 réservé",
-    body: `${myProfile?.full_name ?? "Un client"} a réservé un créneau : ${formatLiveDateTime(input.startsAt)}.`,
+    title: input.onboarding ? "📅 Appel d'onboarding réservé" : "📅 Appel réservé",
+    body: `${myProfile?.full_name ?? "Une cliente"} a réservé un créneau : ${formatLiveDateTime(input.startsAt)}.`,
     url: "/dashboard/coach/live",
     senderId: guard.userId,
   }).catch(() => {}));
@@ -185,7 +185,7 @@ export async function bookWeeklyCheckin(input: {
 
     const { error } = await admin.from("live_events").insert({
       host_id: input.coachId,
-      title: `Suivi hebdo avec ${myProfile?.full_name ?? "un client"}`,
+      title: `Suivi avec ${myProfile?.full_name ?? "une cliente"}`,
       type: "checkin_hebdo",
       invited_client_id: guard.userId,
       room_slug: generateRoomSlug(),
@@ -210,8 +210,8 @@ export async function bookWeeklyCheckin(input: {
 
   after(() => notifyUser(input.coachId, {
     type: "live_booked",
-    title: "📅 Suivi hebdomadaire activé",
-    body: `${myProfile?.full_name ?? "Un client"} a réservé un suivi hebdo : ${created} séance${created > 1 ? "s" : ""}, chaque ${formatParis(input.startsAt, { weekday: "long" })} à ${formatLiveTime(input.startsAt)}.`,
+    title: "📅 Suivi réservé chaque semaine",
+    body: `${myProfile?.full_name ?? "Une cliente"} a réservé un suivi hebdo : ${created} séance${created > 1 ? "s" : ""}, chaque ${formatParis(input.startsAt, { weekday: "long" })} à ${formatLiveTime(input.startsAt)}.`,
     url: "/dashboard/coach/live",
     senderId: guard.userId,
   }).catch(() => {}));
@@ -226,7 +226,7 @@ export async function requestFlashCall(reason: string): Promise<{ error?: string
   const guard = await requireClient();
   if (!guard.ok) return { error: guard.error };
 
-  if (!reason.trim()) return { error: "Explique brièvement la décision à prendre." };
+  if (!reason.trim()) return { error: "Écris ta question." };
 
   const admin = createAdminClient();
   const { data: myProfile } = await admin
@@ -245,8 +245,8 @@ export async function requestFlashCall(reason: string): Promise<{ error?: string
 
   after(() => notifyUser(myProfile.coach_id, {
     type: "flash_request",
-    title: "⚡ Demande de point flash",
-    body: `${myProfile.full_name ?? "Un client"} : ${reason.trim().slice(0, 60)}`,
+    title: "⚡ Une question urgente",
+    body: `${myProfile.full_name ?? "Une cliente"} : ${reason.trim().slice(0, 60)}`,
     url: "/dashboard/coach/live",
     senderId: guard.userId,
   }).catch(() => {}));

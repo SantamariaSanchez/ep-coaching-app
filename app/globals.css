@@ -2873,6 +2873,29 @@ body:has(.ep-ag-bar) .ep-bottom-nav, body:has(.ep-ag-bar) .ep-fab { display: non
 }
 @media (prefers-reduced-motion: reduce) { .ep-call ul, .ep-call-q small { animation: none; } }
 
+/* Live (24/12/2026) : le prochain appel en grand, tout le reste en lignes. */
+.ep-live-open { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+a.ep-hero-btn { text-decoration: none; }
+.ep-live-add { align-self: flex-start; }
+.ep-live-when { display: flex; align-items: center; gap: 10px; color: var(--ep-muted); }
+.ep-live-when .ep-date { min-height: 50px; padding: 0 18px; font-size: 16.5px; font-weight: 450; }
+.ep-live-text { margin: 16px 0 0; font-size: 16.5px; line-height: 1.5; letter-spacing: -0.012em; color: var(--ep-ink); white-space: pre-wrap; text-wrap: pretty; }
+.ep-live-end { display: flex; flex-direction: column; margin-top: 18px; }
+.ep-link-quiet { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; color: var(--ep-accent); font-size: 16px; font-weight: 480; text-decoration: none; }
+.ep-avail { cursor: default; gap: 10px; }
+.ep-avail > strong { flex: 0 0 92px; font-size: 16.5px; font-weight: 480; letter-spacing: -0.02em; color: var(--ep-strong); }
+.ep-avail[data-off] > strong { color: var(--ep-muted); font-weight: 420; }
+.ep-avail > span { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.ep-avail > span button { display: flex; flex-direction: column; padding: 8px 14px; border: 0; border-radius: 16px; background: rgba(var(--ep-accent-rgb), 0.12); color: var(--ep-strong); font: inherit; font-size: 15.5px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; text-align: left; cursor: pointer; }
+.ep-avail > span small { font-size: 13px; color: var(--ep-muted); }
+.ep-daypick { display: flex; justify-content: space-between; gap: 6px; }
+.ep-daypick button { width: 42px; height: 42px; border: 0; border-radius: 99px; background: var(--ep-field); color: var(--ep-ink); font: inherit; font-size: 16px; cursor: pointer; transition: background-color 0.2s, scale 0.25s var(--ep-spring); }
+.ep-daypick button:active { scale: 0.9; }
+.ep-daypick button[aria-pressed="true"] { background: var(--ep-accent); color: var(--ep-on-accent); }
+.ep-book { display: flex; flex-direction: column; }
+.ep-book .ep-slot-days { margin: 0 -16px 18px; padding: 0 16px; }
+.ep-book > .ep-btn-primary { margin-top: 22px; min-height: 54px; }
+
 /* Échauffement (24/12/2026) : un cercle, 3 lignes à cocher, un bouton. */
 .ep-warm { display: flex; flex-direction: column; min-height: 100svh; max-width: 560px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 0 0; }
 .ep-warm header { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }

@@ -81,7 +81,8 @@ export const CALL_SCRIPTS: CallScript[] = [
         { text: "Si j'ai bien compris : [sa situation], [son envie], [ce qui coince]. C'est bien ça ?", why: "Tu attends son oui avant de conseiller quoi que ce soit." },
         { text: "Ta priorité, c'est [une seule chose]. Le reste attend." },
         { text: "La première semaine, tu fais [action]. Ensuite [action]. Et seulement après, [action].", why: "Un vrai plan qu'elle peut suivre seule. On ne retient rien pour vendre." },
-        { text: "Qu'est-ce qui pourrait t'empêcher de le faire cette semaine ?" },
+        { text: "On met ta première séance dans l'appli, là, ensemble. T'as envie de commencer par quoi ?", why: "Tu la construis devant elle, avec sa salle et ses jours. Elle la garde, qu'elle continue avec toi ou pas." },
+        { text: "Tu te vois la faire cette semaine ? Qu'est-ce qui pourrait t'en empêcher ?" },
       ] },
       { id: "finir", label: "Pour finir", questions: [
         { text: "Avec ça, tu peux commencer dès demain. Tu veux le faire de ton côté, ou tu veux que je le fasse avec toi ?", why: "Le choix est libre. Avec toi : passe au script Vente. Seule : souhaite-lui bonne chance, pour de vrai. " + MINOR },
@@ -111,6 +112,7 @@ export const CALL_SCRIPTS: CallScript[] = [
         { says: "Je dois réfléchir", text: "Bien sûr. À quoi, exactement ? Je peux peut-être t'aider à y voir clair.", why: "Si elle veut quand même attendre, on dit oui, on fixe un jour ensemble et tu envoies le récap. Jamais de faux délai, jamais de place limitée inventée." },
         { says: "Je dois en parler", text: "Normal. Tu veux qu'on se rappelle à 3 ?", why: "Un parent qui réfléchit reçoit le récap écrit : programme, première semaine, prix, comment on arrête. Aucune pression, pas d'acompte." },
         { says: "J'ai déjà eu un coach", text: "Qu'est-ce qui t'a manqué, avec lui ?", why: "Tu montres ce qui sera différent sur ce point précis. Jamais un mot contre l'autre coach." },
+        { says: "T'as déjà eu des clientes ?", text: "Je démarre, tu serais une de mes premières. C'est moi qui te réponds, personne d'autre. Regarde mes vidéos, teste l'appli, et prends ton temps.", why: "Tant que c'est vrai, tu le dis comme ça. Jamais « on », jamais « l'équipe »." },
         { says: "C'est gratuit sur Insta", text: "Oui, et l'appli t'en donne aussi. Qu'est-ce qui t'a manqué pour aller au bout ?", why: "L'information est gratuite. Quelqu'un qui te suit chaque semaine, non." },
         { says: "J'ai pas le temps", text: "T'as combien, en vrai, dans ta semaine ? On part de là.", why: "2 séances tenues valent mieux que 5 prévues. Si elle n'a vraiment rien, c'est pas le moment : dis-le." },
         { says: "Je tiendrai pas", text: "Tu y penseras surtout les premiers mois. Après, ça devient une habitude.", why: "Ne promets pas de date où ça devient facile." },
