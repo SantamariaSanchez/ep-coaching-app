@@ -514,7 +514,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const content = String(args.contenu ?? "").trim().slice(0, SCRIPT_CONTENT_MAX);
       if (!title || !content) return text("Titre et contenu obligatoires.");
       // Tournures d'IA absentes des transcripts : refusées, rien n'est enregistré.
-      const tics = findAiTics([title, content, args.accroche, args.cta, args.description].filter((x) => typeof x === "string").join("\n"));
+      const tics = findAiTics([title, content, args.accroche, args.cta, args.description].filter((x) => typeof x === "string").join("\n"), source?.passages.join("\n"));
       if (tics.length) return text(aiTicsRefusal(tics));
       // Accroches interdites (Bible J2) : refusées, rien n'est enregistré.
       const weak = findWeakHooks(typeof args.accroche === "string" ? args.accroche : null, content);
@@ -533,7 +533,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (noSource) return text(noSource);
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
-      const repeated = bodyRefusal(platform, content) ?? rhythmRefusal(platform, content) ?? connectorRefusal(platform, content) ?? officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n"));
+      const repeated = bodyRefusal(platform, content) ?? rhythmRefusal(platform, content) ?? connectorRefusal(platform, content, source?.passages.join("\n")) ?? officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n"));
       if (repeated) return text(repeated);
       const noSeries = reelSeriesRefusal(platform, args.pilier);
       if (noSeries) return text(noSeries);

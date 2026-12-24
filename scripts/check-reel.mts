@@ -32,7 +32,8 @@ function quoteRefusal(r: Reel): string | null {
 let refused = 0;
 for (const r of reels) {
   const others = [...stock.values()].filter((o) => o.id !== r.id).map(spoken);
-  const tics = findAiTics([r.title, spoken(r)].join("\n"));
+  const said = cleanSource(r.source)?.passages.join("\n") ?? "";
+  const tics = findAiTics([r.title, spoken(r)].join("\n"), said);
   const weak = findWeakHooks(null, r.content);
   const problems = [
     sourceRefusal("reel", cleanSource(r.source), r.content),
@@ -42,7 +43,7 @@ for (const r of reels) {
     reelLengthRefusal("reel", r.content),
     bodyRefusal("reel", r.content),
     rhythmRefusal("reel", r.content),
-    connectorRefusal("reel", r.content),
+    connectorRefusal("reel", r.content, said),
     officialToneRefusal("reel", spoken(r)),
     stampRefusal(spoken(r), others, "reel"),
     bulletsDriftRefusal(sanitizeBullets(stock.get(r.id)?.bullets), r.content),

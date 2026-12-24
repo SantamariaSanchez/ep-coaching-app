@@ -20,11 +20,17 @@ export const SOURCE_MIN_WORDS = 40;
  * rapport presque jamais plus de 2.
  */
 export const SOURCE_MIN_SHARED = 5;
-/** Au-delà, ce n'est plus reprendre une façon de parler, c'est recopier sa vidéo. */
-export const SOURCE_MAX_RUN = 20;
+/**
+ * Part des tournures citées qui restent telles quelles. Mesuré le 24/12 sur le même
+ * passage : 20 % dans le reel plein de synonymes qu'Emmanuel a refusé, 76 % dans
+ * celui qui garde les mots et change seulement le monde autour.
+ */
+export const SOURCE_MIN_KEPT = 0.4;
+/** Au-delà, la situation de la débutante n'est plus dedans : c'est sa vidéo recopiée. */
+export const SOURCE_MAX_RUN = 40;
 
 export const SCRIPT_SOURCE_RULE =
-  `Champ source obligatoire (reel et YouTube) : lien de la fiche Notion lue en entier, créateur, et ${SOURCE_MIN_PASSAGES} à ${SOURCE_MAX_PASSAGES} passages recopiés mot pour mot (${SOURCE_MIN_WORDS} mots au moins en tout). Le texte garde leur ordre et leurs tournures en changeant le monde autour, sans recopier plus de ${SOURCE_MAX_RUN} mots d'affilée. Le créateur n'est jamais nommé dans le script.`;
+  `Champ source obligatoire (reel et YouTube) : lien de la fiche Notion lue en entier, créateur, et ${SOURCE_MIN_PASSAGES} à ${SOURCE_MAX_PASSAGES} passages recopiés mot pour mot (${SOURCE_MIN_WORDS} mots au moins en tout). Garde ses mots EXACTS et leur ordre, jamais un synonyme : « complications » reste « complications ». Change seulement ce qui parle de son monde à lui (son métier, son argent) et passe au féminin. Ne cite que ce que tu reprends vraiment, sans recopier plus de ${SOURCE_MAX_RUN} mots d'affilée. Le créateur n'est jamais nommé dans le script.`;
 
 const PLATFORMS = ["reel", "youtube"];
 const words = (t: string): string[] => t.toLowerCase().normalize("NFC").replace(/[’']/g, " ").match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -68,6 +74,13 @@ export function sharedPhrases(passages: string[], content: string): string[] {
   return [...found];
 }
 
+/** Part des suites de 3 mots de la source gardées telles quelles, de 0 à 1. */
+export function keptShare(passages: string[], content: string): number {
+  const text = flatWords(content);
+  const grams = passages.flatMap((p) => { const w = words(p); return w.slice(0, -2).map((_, i) => ` ${w.slice(i, i + 3).join(" ")} `); });
+  return grams.length ? grams.filter((g) => text.includes(g)).length / grams.length : 0;
+}
+
 /** La plus longue suite de mots recopiée telle quelle. */
 export function longestCopy(passages: string[], content: string): string {
   const text = flatWords(content);
@@ -94,8 +107,10 @@ export function sourceRefusal(platform: string | null | undefined, source: Scrip
   const spoken = digitsIn(content);
   const shared = sharedPhrases(passages, spoken);
   if (shared.length < SOURCE_MIN_SHARED) return no(`le texte ne se sert presque pas de sa source (${shared.length} tournure(s) en commun, ${SOURCE_MIN_SHARED} au moins). Repars des phrases du passage et change seulement le monde autour.`);
-  const copy = longestCopy(passages, spoken);
-  if (words(copy).length > SOURCE_MAX_RUN) return no(`${words(copy).length} mots recopiés d'affilée (« ${copy.slice(0, 120)}… »). Garde l'idée et la tournure, pas la phrase entière.`);
+  const kept = keptShare(passages, spoken);
+  if (kept < SOURCE_MIN_KEPT) return no(`seulement ${Math.round(kept * 100)} % des tournures du passage sont restées, ${SOURCE_MIN_KEPT * 100} % au moins. Tu as pris des synonymes : remets ses mots exacts, et change seulement ce qui parle de son monde à lui.`);
+  const copy = longestCopy([passages.join(" ")], spoken);
+  if (words(copy).length > SOURCE_MAX_RUN) return no(`${words(copy).length} mots recopiés d'affilée (« ${copy.slice(0, 120)}… »). Garde ses mots, sans synonyme, et mets la situation de la débutante au milieu.`);
   return null;
 }
 

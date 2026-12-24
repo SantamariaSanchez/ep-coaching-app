@@ -497,14 +497,14 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         if (mismatch) return text(mismatch);
       }
       // Tournures d'IA absentes des transcripts : refusées, rien n'est modifié.
-      const tics = findAiTics([patch.title, patch.hook, patch.content, patch.cta, patch.instagram_caption, ...trialHooks].filter((x): x is string => typeof x === "string").join("\n"));
+      const tics = findAiTics([patch.title, patch.hook, patch.content, patch.cta, patch.instagram_caption, ...trialHooks].filter((x): x is string => typeof x === "string").join("\n"), source?.passages.join("\n"));
       if (tics.length) return text(aiTicsRefusal(tics));
       // Accroches interdites (Bible J2), sur l'accroche ou le contenu modifiés.
       const weak = findWeakHooks(typeof patch.hook === "string" ? patch.hook : null, typeof patch.content === "string" ? patch.content : null);
       if (weak.length) return text(weakHooksRefusal(weak));
       // Répétitions entre scripts, « ton corps » et phrases hachées (23/12).
       if (typeof patch.content === "string") {
-        const repeated = bodyRefusal(script.platform, patch.content) ?? rhythmRefusal(script.platform, patch.content) ?? connectorRefusal(script.platform, patch.content);
+        const repeated = bodyRefusal(script.platform, patch.content) ?? rhythmRefusal(script.platform, patch.content) ?? connectorRefusal(script.platform, patch.content, source?.passages.join("\n"));
         if (repeated) return text(repeated);
       }
       const official = officialToneRefusal(script.platform, [patch.content, patch.cta].filter((x) => typeof x === "string").join("\n"));

@@ -66,23 +66,25 @@ export function connectorStartShare(text: string): number {
  * cause mesurée ensuite : 47 % de nos reels s'ouvraient par « X, et Y », contre
  * 3 % sur 188 vraies vidéos, et 17 sur 96 disaient « tu te dis », contre 2 sur 188.
  */
-function openingMould(content: string): string | null {
+function openingMould(content: string, source: string): string | null {
   const text = content.replace(/’/g, "'").trim();
   const first = text.split(/(?<=[.!?…])\s|\n/)[0] ?? "";
   // Une vraie phrase longue peut contenir « et » (« Hier j'ai rencontré un mec…, et… ») :
   // c'est la petite phrase symétrique façon slogan qui trahit.
   if (words(first).length <= 16 && /, et |et pourtant|, alors que /i.test(first)) return "Refusé : la première phrase est en deux morceaux (« …, et … », « …, alors que … »). La moitié de nos reels s'ouvraient comme ça, 3 % des vrais. Mets un point après le titre, puis enchaîne par un fait, une question ou un détail. Rien n'a été enregistré.";
-  if (/(?<!\p{L})(?:tu te dis|tu t'es dit)(?!\p{L})/iu.test(text)) return "Refusé : « tu te dis », notre tic le plus visible (17 reels sur 96, 2 vraies vidéos sur 188). Mets la pensée directement entre guillemets, ou montre ce qu'elle fait. Rien n'a été enregistré.";
+  const youTell = /(?<!\p{L})(?:tu te dis|tu t'es dit)(?!\p{L})/iu;
+  // Le créateur le dit dans le passage repris : on garde ses mots.
+  if (youTell.test(text) && !youTell.test(source.replace(/’/g, "'"))) return "Refusé : « tu te dis », notre tic le plus visible (17 reels sur 96, 2 vraies vidéos sur 188). Mets la pensée directement entre guillemets, ou montre ce qu'elle fait. Rien n'a été enregistré.";
   return null;
 }
 
-export function connectorRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
+export function connectorRefusal(platform: string | null | undefined, content: string | null | undefined, source = ""): string | null {
   if (platform !== "reel" || !content || words(content).length < 60) return null;
   const share = connectorStartShare(content);
   if (share > CONNECTOR_START_MAX) return `Refusé : ${Math.round(share * 100)} % des phrases commencent par « Et » ou « Donc », contre 12 % dans les vraies vidéos. Commence par la personne, l'objet, l'action ou une question. Rien n'a été enregistré.`;
   const donc = words(content).filter((w) => w === "donc").length;
   if (donc > DONC_MAX) return `Refusé : ${donc} « donc », maximum ${DONC_MAX}. La plupart des vraies vidéos n'en ont aucun. Rien n'a été enregistré.`;
-  return openingMould(content);
+  return openingMould(content, source);
 }
 
 // 23/12, Emmanuel : « mec c'est Insta ». Aucun créateur ne finit un reel par

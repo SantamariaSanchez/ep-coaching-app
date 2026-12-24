@@ -18,6 +18,8 @@ interface Pattern {
   why: string;
   /** Les vrais créateurs le disent : permis ce nombre de fois, refusé seulement quand ça devient un tic. */
   allow?: number;
+  /** Consigne de fond (pas une question de mots) : refusé même si la source le dit. */
+  always?: true;
 }
 
 const PATTERNS: Pattern[] = [
@@ -54,6 +56,7 @@ const PATTERNS: Pattern[] = [
     why: "« X a pas changé. Y, si. » : contraste elliptique d'IA, dis seulement ce qui a changé",
   },
   {
+    always: true,
     // Aucun lien dans un reel, ni à l'oral ni à l'écran (Guide Reels) : toutes les variantes.
     re: /\blien\b[^.!?\n]{0,20}\b(?:en|dans|sur)\s+(?:ma |la |mon |le )?(?:bio|profil)\b|\b(?:check|regarde)\s+(?:la|ma)\s+bio\b/gi,
     why: "Lien en bio ou sur le profil : interdit dans un reel, fais commenter un numéro de guide ou COACHING",
@@ -133,24 +136,32 @@ const PATTERNS: Pattern[] = [
   // pour une débutante, la transposer à des exercices ou des aliments sonne
   // faux. On garde le principe du verdict par cas, avec des mots de la salle.
   {
+    always: true,
     re: /\bje garde ou je vire\b|\bje vire\b(?:\s+direct)?|\bje garde totalement\b/gi,
     why: "« Je garde / je vire » : moule de Marvin pensé pour un employé, Emmanuel n'en a pas. Donne le verdict avec des mots de la salle (« tu le gardes », « tu l'enlèves », « tu le fais », « tu le laisses »)",
   },
   {
+    always: true,
     re: /\breste sous cette vid[ée]o\b/gi,
     why: "« Reste sous cette vidéo » : consigne lourde dans le CTA, garde un seul geste (commente le mot)",
   },
 ];
 
-/** Tics d'IA trouvés dans un texte (un seul signalement par passage). */
-export function findAiTics(text: string | null | undefined): AiTic[] {
+/**
+ * Tics d'IA trouvés dans un texte (un seul signalement par passage). `source` : les
+ * passages du créateur. Une tournure qu'il dit lui-même n'est pas un tic, elle reste
+ * autant de fois qu'il la dit (24/12, Emmanuel : « tu prends un mot bien et tu le
+ * rends pas bien car tu prends des synonymes »).
+ */
+export function findAiTics(text: string | null | undefined, source = ""): AiTic[] {
   if (!text) return [];
   const out: AiTic[] = [];
   const seen = new Set<string>();
   for (const p of PATTERNS) {
     p.re.lastIndex = 0;
     const hits = [...text.matchAll(p.re)];
-    if (hits.length <= (p.allow ?? 0)) continue;
+    const said = p.always ? 0 : [...source.matchAll(p.re)].length;
+    if (hits.length <= Math.max(p.allow ?? 0, said)) continue;
     for (const m of hits) {
       const found = m[0].trim();
       const key = found.toLowerCase();
@@ -167,7 +178,7 @@ export function aiTicsRefusal(tics: AiTic[]): string {
   return [
     "Script refusé : il contient des tournures qui ne viennent pas des transcripts.",
     ...tics.slice(0, 8).map((t) => `- « ${t.found} » : ${t.why}`),
-    "Relis les transcripts (Notion, page Transcription) et réécris ces phrases avec des mots et des tournures que tu y as lus. Rien n'a été enregistré.",
+    "Relis les transcripts (Notion, page Transcription) et remets les mots exacts du passage, sans synonyme. Rien n'a été enregistré.",
   ].join("\n");
 }
 

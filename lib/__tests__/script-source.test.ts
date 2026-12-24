@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { findAiTics } from "../ai-tics";
 import { cleanSource, hasRealSource, isNotionPage, isSmallEdit, longestCopy, sharedPhrases, sourceReference, sourceRefusal } from "../script-source";
 
 // Textes écrits pour le test : le dépôt est public, aucune vraie transcription ici.
@@ -33,6 +34,21 @@ test("recopier la vidéo d'un autre est refusé", () => {
 test("LinkedIn et une fiche sans texte ne demandent rien", () => {
   assert.equal(sourceRefusal("linkedin", null, real), null);
   assert.equal(sourceRefusal("reel", null, null), null);
+});
+
+test("des synonymes à la place des mots du créateur sont refusés", () => {
+  const p = ["Quel que soit le métier que tu vas choisir, il y aura des complications, et tu laisses jamais assez de temps pour maîtriser celui que t'as commencé.", "À la fin du mois t'as rien maîtrisé, t'es bon nulle part, alors fais la même chose pendant 30 jours."];
+  const exact = "Quel que soit le régime que tu vas choisir, il y aura des complications, et tu laisses jamais assez de temps pour maîtriser celui que t'as commencé. À la fin du mois t'as rien maîtrisé, t'es bonne nulle part, alors fais la même chose pendant 30 jours.";
+  const synonyms = "Prends n'importe quel régime, t'auras des galères, et tu laisses jamais assez de temps à celui que t'as démarré. Au bout du mois tu sais rien faire, alors fais la même chose pendant 30 jours.";
+  assert.equal(sourceRefusal("reel", { ...source, passages: p }, exact), null);
+  assert.match(sourceRefusal("reel", { ...source, passages: p }, synonyms) ?? "", /synonymes/);
+});
+
+test("un mot que le créateur dit n'est plus refusé comme un tic, un lien en bio si", () => {
+  const line = "L'erreur, c'est pas que t'es pas motivée, c'est que t'arrêtes.";
+  assert.equal(findAiTics(line).length, 1);
+  assert.equal(findAiTics(line, "L'erreur, c'est pas que tu es pas bon en vente, c'est que tu arrêtes.").length, 0);
+  assert.equal(findAiTics("Clique sur le lien en bio.", "Clique sur le lien en bio.").length, 1);
 });
 
 test("les petits mots partagés par tout le monde ne comptent pas", () => {
