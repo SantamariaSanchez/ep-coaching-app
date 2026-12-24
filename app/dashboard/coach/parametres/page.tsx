@@ -27,6 +27,7 @@ import ConnectionsCard from "@/components/settings/ConnectionsCard";
 import LanguageDisplayCard from "@/components/settings/LanguageDisplayCard";
 import TrainingNutritionCard from "@/components/settings/TrainingNutritionCard";
 import DeviceAboutCard from "@/components/settings/DeviceAboutCard";
+import { Group } from "@/components/settings/SettingsKit";
 import SettingsShell from "@/components/settings/SettingsShell";
 import ClaudeConnect from "@/components/notes/ClaudeConnect";
 import { getUserSettingsAction } from "@/app/actions/user-settings";
@@ -97,7 +98,7 @@ export default async function CoachParametresPage() {
       sections={[
         {
           id: "affichage",
-          title: t("Ambiance, langue et affichage"),
+          title: "Affichage",
           keywords: "ambiance apparence thème clair sombre rose bleu vert violet orange rouge douce couleur fond langue anglais english français page d'ouverture accueil vibration haptique mon appli rubriques disciplines personnalisation taille du texte animations accessibilité",
           node: (
             <>
@@ -109,41 +110,41 @@ export default async function CoachParametresPage() {
         },
         {
           id: "activite",
-          title: t("Mon activité de coach"),
+          title: "Mon activité",
           keywords: "nouveaux clients liste d'attente spécialisations niches annuaire visibilité",
           node: (
-            <>
+            <Group>
               <AcceptingClientsCard initialAccepting={accepting} waitlist={waitlist} />
               <BookingLinkCard initialLink={profile.booking_url ?? null} />
               <CoachSpecializationsCard initialSpecializations={specializations} />
               <PrivacyCard initialVisible={directoryVisible} />
-            </>
+            </Group>
           ),
         },
         ...(!profile.is_platform_owner
           ? [{
               id: "abonnement",
-              title: t("Abonnement et paiements"),
+              title: "Abonnement et paiements",
               keywords: "abonnement facture stripe paiement lien d'invitation code coach personnel",
               node: (
-                <>
+                <Group>
                   <MyPlatformSubscriptionCard billing={myBilling} />
                   <InviteLinkCard inviteCode={profile.invite_code} />
                   <PaymentLinkCard initialLink={profile.external_payment_link} />
                   <PersonalCoachCard linkedCoachName={linkedCoachName} />
-                </>
+                </Group>
               ),
             }]
           : []),
         {
           id: "entrainement",
-          title: t("Séance et courses"),
+          title: "Séance et courses",
           keywords: "repos minuteur chrono son bip vibration séance entraînement courses stock inventaire aliments repas",
           node: <TrainingNutritionCard initialPantryAuto={settings.pantryAuto} />,
         },
         {
           id: "notifications",
-          title: t("Notifications"),
+          title: "Notifications",
           keywords: "notifications rappels push autorisations heures calmes silence newsletter email pas podomètre",
           node: (
             <>
@@ -160,7 +161,7 @@ export default async function CoachParametresPage() {
         },
         {
           id: "connexions",
-          title: t("Claude, Notion et objets"),
+          title: "Claude et appareils",
           keywords: "claude ia intelligence artificielle notion connecteur clé oura bague montre connexion",
           node: (
             <>
@@ -171,7 +172,7 @@ export default async function CoachParametresPage() {
         },
         {
           id: "securite",
-          title: t("Compte et sécurité"),
+          title: "Compte",
           keywords: "compte email mot de passe déconnexion déconnecter partout appareils sessions supprimer exporter données double authentification 2fa sécurité",
           node: (
             <>
@@ -183,7 +184,7 @@ export default async function CoachParametresPage() {
         },
         {
           id: "appareil",
-          title: t("Appareil et à propos"),
+          title: "À propos",
           keywords: "cache version mise à jour appareil mentions légales cgu confidentialité",
           node: (
             <>

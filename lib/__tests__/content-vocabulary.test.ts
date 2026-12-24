@@ -109,3 +109,8 @@ test("les structures des vraies vidéos arrivent dans la règle d'écriture", ()
   const source = VOCABULARY_PROMPT_BLOCK;
   for (const s of ["au lieu de X, dis Y", "un petit twist", "quoi répondre mot pour mot"]) assert.ok(source.includes(s), s);
 });
+
+test("on parle à une femme : le masculin est signalé, le féminin passe", () => {
+  assert.equal(checkVocabulary("Quand t'es vraiment fatigué le soir").some((i) => i.why === "Parlé au masculin"), true);
+  assert.equal(checkVocabulary("Quand t'es vraiment fatiguée, tu te sens perdue").some((i) => i.why === "Parlé au masculin"), false);
+});

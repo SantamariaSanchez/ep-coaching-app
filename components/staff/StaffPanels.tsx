@@ -1,5 +1,5 @@
 import { FileText, Circle } from "lucide-react";
-import { SALES_CALL_LIBRARY } from "@/lib/sales-call-library";
+import SalesCallTabs from "@/components/coach/SalesCallTabs";
 import { getRoleCard } from "@/lib/staff-roles";
 import { memberSummary, parisDate, type TeamMemberData } from "@/lib/staff-kpis";
 import type { ApplicationForStaff, NewClientRow } from "@/lib/staff";
@@ -101,26 +101,7 @@ export function NewClientsPanel({ clients }: { clients: NewClientRow[] }) {
 }
 
 export function ScriptsLibrary() {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      {SALES_CALL_LIBRARY.map((cat) => (
-        <details key={cat.id} className="ep-card" style={{ padding: "13px 15px" }}>
-          <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 600, color: "var(--ep-ink)" }}>
-            {cat.label} <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 600 }}>({cat.questions.length} questions)</span>
-          </summary>
-          <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "10px 0 12px", lineHeight: 1.6 }}>{cat.intro}</p>
-          <ol style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 10 }}>
-            {cat.questions.map((q) => (
-              <li key={q.text} style={{ fontSize: 13, color: "var(--ep-ink)", lineHeight: 1.55 }}>
-                {q.text}
-                <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "3px 0 0" }}>{q.note}</p>
-              </li>
-            ))}
-          </ol>
-        </details>
-      ))}
-    </div>
-  );
+  return <SalesCallTabs calls={[]} leads={[]} scriptsOnly />;
 }
 
 export function TeamView({ team }: { team: TeamMemberData[] }) {

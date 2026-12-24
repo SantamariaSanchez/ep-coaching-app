@@ -6,7 +6,8 @@ import { getPersonalPhotos } from "@/utils/personal-photos";
 import { getClientMeasurements } from "@/utils/measurements";
 import { getAppSetup } from "@/lib/app-setup-server";
 import { isOn } from "@/lib/app-setup";
-import PersonalPhotosView from "@/components/ui/PersonalPhotosView";
+import PhotosView from "@/components/photos/PhotosView";
+import { mergePhotoSets, personalSetInfo, setsFromPersonalPhotos } from "@/lib/photo-sets";
 import { uploadPersonalPhoto, deletePersonalPhoto, logPersonalMeasurement } from "./personal-actions";
 import { createAdminClient } from "@/lib/supabase-admin";
 
@@ -47,18 +48,18 @@ export default async function CoachMonPhotosPage() {
   ]);
   const competition = competitionRow.data as { competition_category: string | null; competition_date: string | null } | null;
 
+  const circumferences = isOn(appSetup, "mensurations");
+  const bodyFat = isOn(appSetup, "masse_grasse");
   return (
-    <PersonalPhotosView
-      photos={photos}
-      uploadPersonalPhoto={uploadPersonalPhoto}
-      deletePersonalPhoto={deletePersonalPhoto}
-      competitionCategory={competition?.competition_category ?? null}
-      competitionDate={competition?.competition_date ?? null}
-      measurements={measurements}
-      logMeasurement={logPersonalMeasurement}
-      showCircumferences={isOn(appSetup, "mensurations")}
-      showBodyFat={isOn(appSetup, "masse_grasse")}
-      showComparator={isOn(appSetup, "photos")}
+    <PhotosView
+      sets={mergePhotoSets(setsFromPersonalPhotos(photos))}
+      info={personalSetInfo(photos)}
+      send={{ kind: "self", upload: uploadPersonalPhoto }}
+      remove={deletePersonalPhoto}
+      compare={isOn(appSetup, "photos")}
+      measures={circumferences || bodyFat ? { rows: measurements, log: logPersonalMeasurement, circumferences, bodyFat } : null}
+      posingCategory={competition?.competition_category}
+      competitionDate={competition?.competition_date}
     />
   );
 }

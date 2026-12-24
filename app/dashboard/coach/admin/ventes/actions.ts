@@ -16,6 +16,7 @@ const PATH = "/dashboard/coach/admin/ventes";
 export async function addSalesCall(input: {
   leadName: string;
   callDate: string; // "YYYY-MM-DD"
+  kind?: SalesCallKind;
 }): Promise<{ error?: string }> {
   const guard = await requireCoach();
   if (!guard.ok) return { error: guard.error };
@@ -32,6 +33,7 @@ export async function addSalesCall(input: {
     lead_name: leadName,
     // MASTERCLASS.md Axe L : todayInParis(), pas new Date().toISOString().
     call_date: input.callDate || todayInParis(),
+    call_kind: input.kind && input.kind in SALES_CALL_KIND_LABEL ? input.kind : "decouverte",
   });
   if (error) return { error: "Erreur lors de l'enregistrement." };
 

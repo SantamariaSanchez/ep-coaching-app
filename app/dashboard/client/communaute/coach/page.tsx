@@ -1,57 +1,35 @@
-import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
+import { getT } from "@/lib/i18n-server";
 import { getUser, getProfile } from "@/utils/auth";
 import { getCoachPosts, getViewedPostIds, recordCoachPostView } from "@/utils/coach-posts";
-import { MessageSquareText, Sparkles } from "lucide-react";
+import { timeAgo } from "@/lib/time-ago";
+import Pic from "@/components/ui/Pic";
 
 export const dynamic = "force-dynamic";
 
-function formatDate(dateStr: string) {
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(
-    new Date(dateStr)
-  );
-}
-
 export default async function ClientCoachPostsPage() {
-  const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
-
   const profile = await getProfile(user.id);
   const coachId = profile?.role === "coach" ? profile.id : profile?.coach_id;
-  const posts = coachId ? await getCoachPosts(coachId) : [];
-
-  // Calculé AVANT de marquer comme vu ci-dessous, sinon plus rien ne
-  // ressortirait jamais comme "Nouveau" dès l'affichage de la page.
-  const viewedIds = await getViewedPostIds(user.id, posts.map((p) => p.id));
-  await Promise.all(
-    posts.filter((p) => !viewedIds.has(p.id)).map((p) => recordCoachPostView(user.id, p.id))
-  );
+  const [t, posts] = await Promise.all([getT(), coachId ? getCoachPosts(coachId) : []]);
+  // Lu avant de marquer comme vu, sinon plus rien ne ressortirait comme nouveau.
+  const seen = await getViewedPostIds(user.id, posts.map((p) => p.id));
+  await Promise.all(posts.filter((p) => !seen.has(p.id)).map((p) => recordCoachPostView(user.id, p.id)));
 
   return (
-    <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <h1 className="sr-only">{t("Mot du coach")}</h1>
-
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
+      <div className="ep-page-head"><h1 className="ep-page-title">{t("Annonces")}</h1></div>
       {posts.length === 0 ? (
-        <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl p-10 text-center">
-          <MessageSquareText size={28} className="text-(--ep-ink)/15 mx-auto mb-3" strokeWidth={1.5} />
-          <p className="text-sm text-(--ep-muted)">{t("Aucune publication pour l'instant.")}</p>
-        </div>
+        <div className="ep-empty"><Pic name="messages" size={104} bare /><strong>{t("Rien de neuf")}</strong><p style={{ margin: 0, color: "var(--ep-muted)" }}>{t("Les annonces de ton coach arrivent ici.")}</p></div>
       ) : (
-        <div className="space-y-3">
-          {posts.map((post) => (
-            <div key={post.id} className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-5">
-              <div className="flex items-start gap-2 mb-1">
-                <p className="text-base font-semibold text-(--ep-strong) flex-1">{post.title}</p>
-                {!viewedIds.has(post.id) && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-(--ep-accent)/15 border border-(--ep-accent)/40 text-(--ep-accent) flex-shrink-0">
-                    <Sparkles size={9} />{" "}{t("Nouveau")}
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] text-(--ep-muted) mb-3">{formatDate(post.created_at)}</p>
-              <p className="text-sm text-(--ep-ink)/65 leading-relaxed whitespace-pre-wrap">{post.content}</p>
-            </div>
+        <div className="ep-feed">
+          {posts.map((p) => (
+            <article key={p.id}>
+              <h2>{p.title}{!seen.has(p.id) && <i aria-label={t("Nouveau")} />}</h2>
+              <p>{p.content}</p>
+              <small>{timeAgo(p.created_at)}</small>
+            </article>
           ))}
         </div>
       )}

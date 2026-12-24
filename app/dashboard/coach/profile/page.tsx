@@ -1,7 +1,7 @@
 import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
-import Link from "next/link";
-import { Settings, ChevronRight } from "lucide-react";
+import { Settings } from "lucide-react";
+import { Group, LinkRow } from "@/components/settings/SettingsRows";
 import { getUser, getProfile } from "@/utils/auth";
 import { getCommunityPostCount } from "@/utils/community";
 import { getClientIntake } from "@/utils/client-intake";
@@ -32,40 +32,26 @@ export default async function CoachProfilePage() {
   ]);
 
   return (
-    <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <h1 className="sr-only">{t("Mon profil")}</h1>
-
-      <ProfileHeader profile={profile} postCount={postCount} avatarSrc={avatarSrc} />
-
-      <ProfileEditor
-        fullName={profile.full_name ?? ""}
-        phone={profile.phone}
-        bio={profile.bio}
-        instagramHandle={profile.instagram_handle}
-        website={(websiteRow.data as { website: string | null } | null)?.website ?? null}
-      />
-
-      <div className="mt-8">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
-          {t("Ma fiche")}
-        </p>
-        <h2 className="text-xl font-semibold uppercase tracking-tight mb-4">{t("Mes infos personnelles")}</h2>
-        <ClientIntakeForm clientId={user.id} existingIntake={intake} saveClientIntake={saveClientIntake} isSelf />
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
+      <ProfileHeader profile={profile} postCount={postCount} avatarSrc={avatarSrc} editable />
+      <div className="ep-who-cols">
+        <div className="ep-stack">
+          <ProfileEditor
+            fullName={profile.full_name ?? ""}
+            phone={profile.phone}
+            bio={profile.bio}
+            instagramHandle={profile.instagram_handle}
+            website={(websiteRow.data as { website: string | null } | null)?.website ?? null}
+          />
+          <Group>
+            <LinkRow icon={Settings} title={t("Paramètres")} href="/dashboard/coach/parametres" />
+          </Group>
+        </div>
+        <div>
+          <div className="ep-sec-head"><h2>{t("Mes infos personnelles")}</h2></div>
+          <ClientIntakeForm clientId={user.id} existingIntake={intake} saveClientIntake={saveClientIntake} isSelf />
+        </div>
       </div>
-
-      <Link
-        href="/dashboard/coach/parametres"
-        style={{
-          display: "flex", alignItems: "center", gap: 10, marginTop: 24,
-          padding: "14px 16px", borderRadius: 12,
-          background: "rgba(var(--ep-ink-rgb),0.03)", border: "1px solid rgba(var(--ep-ink-rgb),0.08)",
-          textDecoration: "none", color: "var(--ep-ink)", fontSize: 13, fontWeight: 600,
-        }}
-      >
-        <Settings size={16} style={{ color: "var(--ep-accent)" }} />
-        <span style={{ flex: 1 }}>{t("Paramètres")}</span>
-        <ChevronRight size={15} style={{ color: "var(--ep-muted)" }} />
-      </Link>
     </div>
   );
 }

@@ -92,6 +92,11 @@ export async function getClientIntake(clientId: string): Promise<ClientIntake | 
   }
 }
 
+/** Questionnaire de coaching vraiment rempli : une ligne peut exister avec seulement sa taille ou sa salle. */
+export function intakeComplete(intake: Pick<ClientIntake, "goal_3_months"> | null): boolean {
+  return !!intake?.goal_3_months?.trim();
+}
+
 // Pour la liste des clients (item 14 du chantier 50 idées) : repérer d'un
 // coup d'œil qui n'a jamais terminé sa fiche. "Complète" ne veut pas dire
 // "toutes les colonnes remplies" — goal_3_months est rempli tard dans le

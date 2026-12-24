@@ -32,6 +32,9 @@ interface Rule {
 // Les règles du fondateur passent en premier : ce sont celles qui coûtent le
 // plus cher si elles partent en ligne (bio, étude citée, tiret, etc.).
 const RULES: Rule[] = [
+  // La cible est une femme (page Cible) : on s'adresse à elle au féminin.
+  // 172 guides lui parlaient au masculin jusqu'au 24/12/2026.
+  { re: /(?<![a-zà-ÿ])(?:tu es|t'es|tu te sens|te sentir|tu restes|tu seras|tu arrives|es-tu)(?: (?:pas|plus|trop|déjà|vraiment|souvent|un peu|toujours|très|encore|tout|juste))* (?:perdu|planté|débutant|prêt|motivé|fatigué|stressé|frustré|bloqué|seul|sûr|content|assis|convaincu|découragé|concentré|épuisé|blessé|musclé|régulier|obligé|affamé|satisfait|essoufflé|gêné|inscrit)(?![a-zà-ÿ])/gi, why: "Parlé au masculin", fix: "La cible est une femme : « prête », « seule », « débutante »." },
   { re: /lien (?:est )?(?:en|dans (?:ma|la)) bio|dans (?:ma|la) bio/gi, why: "Jamais de lien dans la bio", fix: "Reel : « Commente [numéro du guide] et je te l'envoie ». YouTube : « le lien est dans la description »." },
   { re: /\b(?:une|selon une|d'après une) [ée]tudes?\b|\bchercheurs?\b|\brevue scientifique\b/gi, why: "Aucune étude ni source citée", fix: "Parle comme un coach qui sait : « je vais être très clair là-dessus », « tu vas voir »." },
   { re: /[—–]/g, why: "Jamais de tiret cadratin ou demi-cadratin", fix: "Une virgule, un point, ou deux phrases." },

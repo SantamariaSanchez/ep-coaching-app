@@ -29,10 +29,7 @@ export default async function ClientScienceEtudesPage() {
   return (
     <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
       <div className="mb-2">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
-          {t("Contenu")}
-        </p>
-        <h1 className="text-3xl font-semibold uppercase tracking-tight flex items-center gap-3">
+        <h1 className="ep-page-title flex items-center gap-3">
           <FlaskConical size={26} className="text-(--ep-accent)" strokeWidth={1.8} />
           {t("Science")}
         </h1>

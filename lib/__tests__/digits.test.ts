@@ -25,3 +25,10 @@ test("ce qui n'est pas un nombre ne bouge pas", () => {
   assert.equal(hasSpelledNumber("2 jours, un an"), false);
   assert.equal(hasSpelledNumber("deux jours"), true);
 });
+
+test("les nombres à virgule", () => {
+  assert.equal(toDigits("Mardi, soixante-quatorze virgule deux. Mercredi, soixante-quinze virgule un."), "Mardi, 74,2. Mercredi, 75,1.");
+  assert.equal(toDigits("un virgule six à deux virgule deux grammes"), "1,6 à 2,2 grammes");
+  assert.equal(toDigits("soixante-treize virgule neuf"), "73,9");
+  assert.equal(toDigits("mets une virgule ici"), "mets une virgule ici");
+});

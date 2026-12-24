@@ -1,14 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Languages, Home, Vibrate, SlidersHorizontal, Trophy, ChevronRight } from "lucide-react";
+import { Languages, Home, Vibrate, SlidersHorizontal, Trophy } from "lucide-react";
 import { LOCALES, type Locale } from "@/lib/i18n";
 import { useLocale, useT } from "@/components/i18n/I18nProvider";
 import { setLocaleAction } from "@/app/actions/user-settings";
 import { setDeviceSetting, useDeviceSettings } from "@/lib/device-settings";
-import { CardShell, ChoiceChips, Divider, SettingRow, Toggle } from "@/components/settings/SettingsKit";
+import { Group, LinkRow, PickRow, SwitchRow } from "@/components/settings/SettingsKit";
 import { safeAction } from "@/lib/safe-action";
 
 const START_PAGES: Record<"coach" | "client", { value: string; label: string }[]> = {
@@ -30,16 +29,15 @@ const START_PAGES: Record<"coach" | "client", { value: string; label: string }[]
   ],
 };
 
-// Langue, page d'ouverture, vibrations, et accès direct à la
-// personnalisation (Mon appli) et aux disciplines suivies.
+// Langue, page d'ouverture, vibrations. Côté cliente, « Mon appli » et ses
+// disciplines sont dans la rubrique « Toi ».
 export default function LanguageDisplayCard({ space }: { space: "coach" | "client" }) {
   const t = useT();
   const locale = useLocale();
   const router = useRouter();
   const device = useDeviceSettings();
-  const [pending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
   const [lang, setLang] = useState<Locale>(locale);
-  const base = `/dashboard/${space}`;
 
   function changeLocale(next: Locale) {
     const previous = lang;
@@ -54,47 +52,12 @@ export default function LanguageDisplayCard({ space }: { space: "coach" | "clien
   }
 
   return (
-    <CardShell>
-      <div>
-        <SettingRow icon={Languages} title={t("Langue de l'appli")} hint={t("Menus, boutons et réglages. Les contenus écrits par ton coach restent dans leur langue.")} />
-        <div style={{ marginTop: 10, opacity: pending ? 0.6 : 1 }}>
-          <ChoiceChips
-            label={t("Langue de l'appli")}
-            value={lang}
-            onChange={changeLocale}
-            options={LOCALES.map((l) => ({ value: l.value, label: l.native }))}
-          />
-        </div>
-      </div>
-      <Divider />
-      <div>
-        <SettingRow icon={Home} title={t("Page d'ouverture")} hint={t("L'écran qui s'affiche quand tu ouvres l'appli sur cet appareil.")} />
-        <div style={{ marginTop: 10 }}>
-          <ChoiceChips
-            label={t("Page d'ouverture")}
-            value={device.startPage}
-            onChange={(v) => setDeviceSetting("startPage", v)}
-            options={START_PAGES[space].map((o) => ({ value: o.value, label: t(o.label) }))}
-          />
-        </div>
-      </div>
-      <Divider />
-      <SettingRow icon={Vibrate} title={t("Vibrations de l'interface")} hint={t("Petit retour au toucher quand tu valides une série ou un repas.")} active={device.haptics}>
-        <Toggle on={device.haptics} onChange={(v) => setDeviceSetting("haptics", v)} label={t("Vibrations de l'interface")} />
-      </SettingRow>
-      <Divider />
-      <LinkRow href={`${base}/mon-appli`} icon={SlidersHorizontal} title={t("Personnaliser mon appli")} hint={t("Choisis les rubriques affichées : ce que tu n'utilises pas disparaît du menu.")} />
-      <LinkRow href={`${base}/${space === "coach" ? "moi/" : ""}performances`} icon={Trophy} title={t("Mes disciplines")} hint={t("Course, Hyrox, CrossFit, force, rééducation, suivi santé.")} />
-    </CardShell>
-  );
-}
-
-function LinkRow({ href, icon, title, hint }: { href: string; icon: React.ElementType; title: string; hint: string }) {
-  return (
-    <Link href={href} style={{ textDecoration: "none" }}>
-      <SettingRow icon={icon} title={title} hint={hint}>
-        <ChevronRight size={16} style={{ color: "var(--ep-muted)" }} />
-      </SettingRow>
-    </Link>
+    <Group>
+      <PickRow icon={Languages} title={t("Langue")} value={lang} onChange={changeLocale} options={LOCALES.map((l) => ({ value: l.value, label: l.native }))} />
+      <PickRow icon={Home} title={t("Page d'ouverture")} value={device.startPage} onChange={(v) => setDeviceSetting("startPage", v)} options={START_PAGES[space]} />
+      <SwitchRow icon={Vibrate} title={t("Vibrations")} on={device.haptics} onChange={(v) => setDeviceSetting("haptics", v)} />
+      {space === "coach" && <LinkRow icon={SlidersHorizontal} title={t("Mon appli")} href="/dashboard/coach/mon-appli" />}
+      {space === "coach" && <LinkRow icon={Trophy} title={t("Mes disciplines")} href="/dashboard/coach/moi/performances" />}
+    </Group>
   );
 }

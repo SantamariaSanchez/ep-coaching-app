@@ -21,7 +21,6 @@ export default function BackButton({
   label,
   expect,
   siteLabel,
-  variant = "caps",
   icon = "chevron",
   className,
   style,
@@ -31,7 +30,6 @@ export default function BackButton({
   label?: string;
   expect?: string | string[];
   siteLabel?: string;
-  variant?: "caps" | "plain";
   icon?: "chevron" | "arrow";
   className?: string;
   style?: CSSProperties;
@@ -50,20 +48,15 @@ export default function BackButton({
   const text = fromSite && siteLabel ? siteLabel : label ?? t("Retour");
   const Icon = icon === "arrow" ? ArrowLeft : ChevronLeft;
 
-  const base =
-    variant === "caps"
-      ? "inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6"
-      : "inline-flex items-center gap-1.5 text-[13px] font-semibold text-(--ep-muted) hover:text-(--ep-ink)/80 transition-colors";
-
   return (
     <button
       type="button"
       onClick={() => goBack(router, fallbackHref, expect)}
       aria-label={text ? undefined : t("Retour")}
-      className={className ?? base}
-      style={{ background: "none", border: "none", padding: 0, cursor: "pointer", minHeight: 32, ...style }}
+      className={className ?? "ep-back"}
+      style={style}
     >
-      <Icon size={iconSize ?? (variant === "caps" ? 14 : 16)} />
+      <Icon size={iconSize ?? 22} strokeWidth={1.8} aria-hidden />
       {text}
     </button>
   );

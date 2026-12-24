@@ -7,7 +7,7 @@ import { getAccessType } from "@/utils/auth-client";
 import { getThisWeekCheckin, getWeekStart } from "@/utils/checkins";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { getLatestCoachNote } from "@/utils/notes";
-import { getClientIntake } from "@/utils/client-intake";
+import { getClientIntake, intakeComplete } from "@/utils/client-intake";
 import { getPeriodLogs } from "@/utils/period-tracking";
 import { getTrialDaysLeft } from "@/utils/coaching-trial";
 import { getMemberPreferences } from "@/utils/member-preferences";
@@ -135,7 +135,7 @@ export default async function ClientDashboard({
     getAppSetup(user.id),
     getMemberPreferences(user.id).catch(() => null),
   ]);
-  if (!intake) redirect("/onboarding/intake");
+  if (!intake || !intakeComplete(intake)) redirect("/onboarding/intake");
 
   // Premières semaines : la checklist de départ, puis plus jamais.
   const weeks = weeksSince(profile?.start_date, todayInParis());

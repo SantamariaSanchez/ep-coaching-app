@@ -152,13 +152,13 @@ export default function TwoFactorSetup({
   if (!enrollment) {
     return (
       <div>
-        {error && <p className="text-xs text-red-400 mb-3">{t(error)}</p>}
+        {error && <p role="alert" className="text-[14px] text-(--ep-bad) mb-3">{t(error)}</p>}
         <button
           onClick={start}
           disabled={busy}
-          className="flex items-center justify-center gap-2 w-full bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 rounded-lg py-3 text-(--ep-on-accent) font-semibold text-xs uppercase tracking-widest transition-colors"
+          className="ep-btn-primary w-full"
         >
-          {busy ? <Loader2 size={13} className="animate-spin" /> : <ShieldCheck size={13} />}
+          {busy ? <Loader2 size={18} className="animate-spin" /> : <ShieldCheck size={18} />}
           {busy ? t("Préparation…") : t("Activer la double authentification")}
         </button>
       </div>
@@ -167,7 +167,7 @@ export default function TwoFactorSetup({
 
   return (
     <div>
-      <p className="text-[12px] text-(--ep-ink)/60 leading-relaxed mb-3">
+      <p className="ep-sheet-sub" style={{ margin: "0 0 14px" }}>
         {t("Scanne ce QR code avec ton application d'authentification (Google Authenticator, Authy, 1Password…), puis saisis le code à 6 chiffres qu'elle affiche.")}
       </p>
 
@@ -192,10 +192,10 @@ export default function TwoFactorSetup({
         </p>
       )}
 
-      <p className="text-[11px] text-(--ep-muted) text-center mb-1 uppercase tracking-widest font-semibold">
+      <p className="text-[14px] text-(--ep-muted) text-center mb-1">
         {t("Ou saisis cette clé à la main")}
       </p>
-      <p className="text-[11px] text-(--ep-muted) text-center font-mono break-all mb-4">
+      <p className="ep-selectable text-[15px] text-(--ep-strong) text-center font-mono break-all mb-4">
         {enrollment.secret}
       </p>
 
@@ -205,17 +205,17 @@ export default function TwoFactorSetup({
         inputMode="numeric"
         autoComplete="one-time-code"
         placeholder="123456" aria-label="Code à 6 chiffres"
-        className="w-full bg-(--ep-shade)/40 border border-(--ep-line)/35 rounded-lg px-4 py-3 text-center text-lg tracking-[0.4em] text-(--ep-ink) outline-none focus:border-(--ep-accent)/60 mb-3"
+        className="ep-input" style={{ textAlign: "center", letterSpacing: "0.3em", marginBottom: 12 }}
       />
 
-      {error && <p className="text-xs text-red-400 mb-3">{t(error)}</p>}
+      {error && <p role="alert" className="text-[14px] text-(--ep-bad) mb-3">{t(error)}</p>}
 
       <button
         onClick={confirm}
         disabled={busy || code.length < 6}
-        className="flex items-center justify-center gap-2 w-full bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 rounded-lg py-3 text-(--ep-on-accent) font-semibold text-xs uppercase tracking-widest transition-colors"
+        className="ep-btn-primary w-full"
       >
-        {busy ? <Loader2 size={13} className="animate-spin" /> : <ShieldCheck size={13} />}
+        {busy ? <Loader2 size={18} className="animate-spin" /> : <ShieldCheck size={18} />}
         {busy ? t("Vérification…") : t("Confirmer et activer")}
       </button>
     </div>

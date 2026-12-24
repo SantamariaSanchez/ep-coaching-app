@@ -1,4 +1,3 @@
-import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
 import { getCommunityPostsPage } from "@/utils/community";
@@ -9,7 +8,6 @@ export default async function CoachVictoriesPage({
 }: {
   searchParams: Promise<{ share?: string }>;
 }) {
-  const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
 
@@ -22,9 +20,7 @@ export default async function CoachVictoriesPage({
   ]);
 
   return (
-    <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <h1 className="sr-only">{t("Victoires")}</h1>
-
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
       <CommunityFeed
         type="victory"
         initialPosts={posts}

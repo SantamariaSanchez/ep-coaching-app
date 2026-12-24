@@ -78,7 +78,11 @@ export function toDigits(text: string): string {
     }
     return result;
   });
-  return out.replace(/(\d)\s+pour\s+(?:cent|100)(?![\p{L}\p{N}])/giu, "$1 %");
+  // « soixante-quatorze virgule deux » : 74,2.
+  const decimal = out
+    .replace(/(?<![\p{L}\p{N}])une?\s+virgule\s+(?=\d)/giu, "1,")
+    .replace(/(\d)\s+virgule\s+(un|neuf|\d+)(?![\p{L}\p{N}])/giu, (_, a: string, b: string) => `${a},${{ un: "1", neuf: "9" }[b.toLowerCase()] ?? b}`);
+  return decimal.replace(/(\d)\s+pour\s+(?:cent|100)(?![\p{L}\p{N}])/giu, "$1 %");
 }
 
 /** Vrai s'il reste un nombre écrit en lettres. */

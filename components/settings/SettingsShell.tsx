@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Bell, Briefcase, ChevronLeft, ChevronRight, CreditCard, Dumbbell, Info, Lock, Palette, Search, UserRound, Watch, X, type LucideIcon } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import BackLink from "@/components/ui/BackLink";
@@ -14,66 +14,74 @@ export interface SettingsSection {
   node: React.ReactNode;
 }
 
-// Page Paramètres rangée par rubriques (2026-10-07) : sommaire en pastilles
-// pour sauter à une rubrique, et recherche tolérante aux fautes ("vibration",
-// "langue", "mot de passe") qui ne garde que les rubriques concernées.
+const ICONS: Record<string, LucideIcon> = {
+  toi: UserRound, affichage: Palette, activite: Briefcase, abonnement: CreditCard, entrainement: Dumbbell,
+  notifications: Bell, connexions: Watch, securite: Lock, appareil: Info,
+};
+
+// Un sommaire, puis une rubrique à la fois (24/12/2026). Sur ordinateur, les
+// deux côte à côte. La rubrique est dans l'adresse (#notifications) : le bouton
+// retour du téléphone revient au sommaire, et un lien peut y mener droit.
 export default function SettingsShell({ sections, backHref = "/dashboard/client/plus" }: { sections: SettingsSection[]; backHref?: string }) {
   const t = useT();
   const [query, setQuery] = useState("");
-  const visible = useMemo(() => {
+  const [id, setId] = useState("");
+  useEffect(() => {
+    const read = () => setId(window.location.hash.slice(1));
+    read();
+    window.addEventListener("hashchange", read);
+    window.addEventListener("popstate", read);
+    return () => { window.removeEventListener("hashchange", read); window.removeEventListener("popstate", read); };
+  }, []);
+
+  const list = useMemo(() => {
     const q = query.trim();
-    if (!q) return sections;
-    return sections.filter((s) => fuzzyMatchAny([t(s.title), s.title, s.keywords, t(s.keywords)], q));
+    return q ? sections.filter((s) => fuzzyMatchAny([t(s.title), s.title, s.keywords, t(s.keywords)], q)) : sections;
   }, [sections, query, t]);
+  const open = sections.find((s) => s.id === id);
+
+  const pushed = useRef(false);
+  function show(next: string) {
+    const phone = window.matchMedia("(max-width: 899px)").matches;
+    if (phone) { pushed.current = true; window.history.pushState(null, "", `#${next}`); window.scrollTo(0, 0); }
+    else window.history.replaceState(null, "", `#${next}`);
+    setId(next);
+  }
+  function backToList() {
+    if (pushed.current) { pushed.current = false; window.history.back(); return; }
+    window.history.replaceState(null, "", window.location.pathname);
+    setId("");
+  }
 
   return (
-    <div className="px-4 sm:px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackLink fallback={backHref} />
+    <div className="page-transition ep-page-wide ep-set" data-open={open ? "" : undefined}>
       <h1 className="sr-only">{t("Paramètres")}</h1>
-
-      <div style={{ position: "relative", marginBottom: 12 }}>
-        <Search size={16} style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "var(--ep-muted)" }} />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("Chercher un réglage (langue, vibration, mot de passe...)")}
-          aria-label={t("Chercher un réglage")}
-          className="ep-input"
-          style={{ width: "100%", paddingLeft: 38, paddingRight: query ? 38 : 12 }}
-        />
-        {query && (
-          <button type="button" onClick={() => setQuery("")} aria-label={t("Effacer")} style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "var(--ep-muted)", cursor: "pointer", padding: 6 }}>
-            <X size={15} />
-          </button>
-        )}
-      </div>
-
-      {!query && (
-        <nav aria-label={t("Rubriques")} style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 6, marginBottom: 8, touchAction: "pan-x" }}>
-          {sections.map((s) => (
-            <a
-              key={s.id}
-              href={`#${s.id}`}
-              style={{ flexShrink: 0, padding: "7px 12px", borderRadius: 999, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", textDecoration: "none", background: "rgba(var(--ep-ink-rgb),0.05)", border: "1px solid rgba(var(--ep-ink-rgb),0.08)", color: "rgba(var(--ep-ink-rgb),0.7)" }}
-            >
-              {t(s.title)}
-            </a>
-          ))}
+      <div className="ep-set-index">
+        <BackLink fallback={backHref} />
+        <label className="ep-searchbar">
+          <Search size={19} aria-hidden />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Chercher un réglage")} aria-label={t("Chercher un réglage")} />
+          {query && <button type="button" onClick={() => setQuery("")} aria-label={t("Effacer")}><X size={18} aria-hidden /></button>}
+        </label>
+        <nav className="ep-group ep-settings" aria-label={t("Paramètres")}>
+          {list.map((s) => {
+            const Icon = ICONS[s.id] ?? Info;
+            return (
+              <button key={s.id} type="button" className="ep-group-row" aria-current={(open ?? sections[0]).id === s.id ? "true" : undefined} onClick={() => show(s.id)}>
+                <Icon size={21} strokeWidth={1.8} aria-hidden />
+                <span className="ep-group-text"><strong>{t(s.title)}</strong></span>
+                <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
+              </button>
+            );
+          })}
+          {list.length === 0 && <p className="ep-group-empty">{t("Aucun réglage ne correspond.")}</p>}
         </nav>
-      )}
-
-      {visible.length === 0 && (
-        <p style={{ fontSize: 13, color: "var(--ep-muted)", padding: "24px 0", textAlign: "center" }}>{t("Aucun réglage ne correspond.")}</p>
-      )}
-
+      </div>
       {sections.map((s) => (
-        <section key={s.id} id={s.id} style={{ scrollMarginTop: 80, marginTop: 30, display: visible.includes(s) ? "block" : "none" }}>
-          <h2 style={{ display: "flex", alignItems: "center", gap: 10, margin: "0 0 12px", fontSize: 11, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--ep-accent)" }}>
-            {t(s.title)}
-            <span aria-hidden style={{ flex: 1, height: 1, background: "rgba(var(--ep-accent-rgb),0.18)" }} />
-          </h2>
-          <div className="settings-section-body">{s.node}</div>
+        <section key={s.id} className="ep-set-body" aria-label={t(s.title)} data-now={(open ?? sections[0]).id === s.id || undefined}>
+          <button type="button" className="ep-set-back" onClick={backToList}><ChevronLeft size={18} aria-hidden />{t("Paramètres")}</button>
+          <h2 className="ep-sheet-title">{t(s.title)}</h2>
+          {s.node}
         </section>
       ))}
     </div>

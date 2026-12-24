@@ -37,10 +37,7 @@ export default async function NoteTemplatesPage({
       </div>
 
       <div className="mb-8">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
-          {t("Modèles de messages")}
-        </p>
-        <h1 className="text-3xl font-semibold uppercase tracking-tight">
+        <h1 className="ep-page-title">
           {client.full_name}
         </h1>
         <p className="mt-1 text-xs text-(--ep-muted)">

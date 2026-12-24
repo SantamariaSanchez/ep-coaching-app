@@ -95,8 +95,7 @@ export default async function TeamCockpitPage() {
 
   return (
     <div className="px-6 py-8 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref={founder ? "/dashboard/coach/plus" : "/dashboard/coach/mon-equipe"} label={t("Retour")} className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6" />
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">{founder ? t("Administration") : t("Mon équipe")}</p>
+      <BackButton fallbackHref={founder ? "/dashboard/coach/plus" : "/dashboard/coach/mon-equipe"} label={t("Retour")} />
       <h1 className="sr-only">{t("Pilotage de l'équipe")}</h1>
       <div className="flex flex-wrap gap-2 mt-4">
         <Link href="/dashboard/coach/admin/equipe/messages" className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-on-accent) bg-(--ep-accent) rounded-lg px-3 py-2">

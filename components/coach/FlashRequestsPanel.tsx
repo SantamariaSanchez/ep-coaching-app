@@ -1,130 +1,82 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Zap, Check, X, Clock } from "lucide-react";
-import { scheduleFlashCall, declineFlashCall, type FlashRequest } from "@/app/dashboard/coach/live/actions";
+import { Check, X } from "lucide-react";
+import { useT } from "@/components/i18n/I18nProvider";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
+import DateField from "@/components/ui/DateField";
+import TimeField from "@/components/ui/TimeField";
+import Sheet from "@/components/ui/Sheet";
+import { declineFlashCall, scheduleFlashCall, type FlashRequest } from "@/app/dashboard/coach/live/actions";
+import { formatCountdown, parisHhmm, parisWallClockToIso } from "@/lib/live-time";
+import { todayInParis } from "@/lib/dates";
 import { safeAction } from "@/lib/safe-action";
 
-// Retour direct 2026-09-09 ("ajoute des choses auxquelles on n'a pas encore
-// pensé", section Live) : le point flash promet une "réponse rapide sur une
-// décision clé" (voir lib/live-types.ts), mais rien n'indiquait depuis
-// combien de temps une demande attendait — impossible de repérer d'un
-// coup d'oeil celle qui traîne. waitLabel/urgency calculés côté client
-// (pas juste au chargement de la page) pour rester justes même si l'onglet
-// reste ouvert un moment sans rafraîchir.
-function waitInfo(createdAt: string, now: number): { label: string; urgency: "ok" | "warn" | "late" } {
-  const minutes = Math.floor((now - new Date(createdAt).getTime()) / 60000);
-  const label = minutes < 1 ? "à l'instant" : minutes < 60 ? `il y a ${minutes} min` : `il y a ${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, "0")}`;
-  const urgency = minutes < 15 ? "ok" : minutes < 60 ? "warn" : "late";
-  return { label, urgency };
-}
-const URGENCY_COLOR = { ok: "rgba(var(--ep-ink-rgb),0.35)", warn: "var(--ep-yellow)", late: "var(--ep-accent)" } as const;
-
+/** Une question qui ne peut pas attendre : on cale 15 minutes, ou on répond par message. */
 export default function FlashRequestsPanel({ requests }: { requests: FlashRequest[] }) {
   const t = useT();
+  const toast = useToast();
   const router = useRouter();
-  const [schedulingId, setSchedulingId] = useState<string | null>(null);
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState("");
-  const [error, setError] = useState("");
-  const [isPending, startTransition] = useTransition();
-  // MASTERCLASS.md Axe E : lazy useState(Date.now()) plutôt que Date.now()
-  // direct au rendu (impur), rafraîchi ensuite chaque minute pour que
-  // l'attente affichée reste juste sans recharger la page.
   const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 60_000);
-    return () => clearInterval(id);
-  }, []);
+  const [open, setOpen] = useState<FlashRequest | null>(null);
+  const [date, setDate] = useState(todayInParis);
+  const [time, setTime] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { const i = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(i); }, []);
 
+  // Proposé : dans 30 minutes, arrondi au quart d'heure.
+  function show(r: FlashRequest) {
+    setTime(parisHhmm(new Date(Math.ceil((now + 30 * 60_000) / 900_000) * 900_000)));
+    setDate(todayInParis());
+    setOpen(r);
+  }
+  async function act(run: () => Promise<{ error?: string }>, ok: string) {
+    setBusy(true);
+    const res = await safeAction(run);
+    setBusy(false);
+    if (res.error) { toast(t(res.error), { error: true }); return; }
+    toast(t(ok));
+    setOpen(null);
+    router.refresh();
+  }
+  const [hold, holdMenu] = useHoldMenu<FlashRequest>((r) => ({
+    title: r.client_name ?? t("Client"),
+    actions: [
+      { label: "Caler 15 minutes", icon: Check, run: () => show(r) },
+      { label: "Refuser", icon: X, danger: true, run: () => void act(() => declineFlashCall(r.id), "Elle est prévenue") },
+    ],
+  }));
   if (requests.length === 0) return null;
 
-  function handleSchedule(requestId: string) {
-    if (!date || !time) {
-      setError("Choisis une date et une heure.");
-      return;
-    }
-    setError("");
-    startTransition(async () => {
-      const startsAt = new Date(`${date}T${time}:00`).toISOString();
-      const result = await safeAction(() => scheduleFlashCall(requestId, startsAt));
-      if (result.error) setError(result.error);
-      else {
-        setSchedulingId(null);
-        router.refresh();
-      }
-    });
-  }
-
-  function handleDecline(requestId: string) {
-    startTransition(async () => {
-      await safeAction(() => declineFlashCall(requestId));
-      router.refresh();
-    });
-  }
-
   return (
-    <div className="ep-card" style={{ padding: "16px 18px", marginBottom: 16 }}>
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3 flex items-center gap-1.5">
-        <Zap size={12} style={{ color: "var(--ep-accent)" }} />
-        {t("Demandes de point flash (")}{requests.length})
-      </p>
-      <div className="space-y-2.5">
-        {requests.map((r) => {
-          const wait = waitInfo(r.created_at, now);
-          return (
-          <div key={r.id} className="bg-(--ep-shade)/20 border border-(--ep-line)/15 rounded-lg p-3">
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-xs text-(--ep-strong) font-semibold">{r.client_name ?? t("Client")}</p>
-              <span
-                title={t("Depuis combien de temps cette demande attend une réponse")}
-                style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 11, fontWeight: 600, color: URGENCY_COLOR[wait.urgency], flexShrink: 0 }}
-              >
-                <Clock size={10} />
-                {wait.label}
-              </span>
-            </div>
-            <p className="text-xs text-(--ep-muted) mt-1">{r.reason}</p>
-
-            {schedulingId === r.id ? (
-              <div className="mt-2.5 space-y-2">
-                <div className="grid grid-cols-2 gap-2">
-                  <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label={t("Date")} className="ep-input" style={{ fontSize: 12 }} />
-                  <input type="time" value={time} onChange={(e) => setTime(e.target.value)} aria-label={t("Heure")} className="ep-input" style={{ fontSize: 12 }} />
-                </div>
-                <div className="flex gap-2">
-                  <button onClick={() => handleSchedule(r.id)} disabled={isPending} className="text-[11px] font-semibold text-(--ep-accent)">
-                    {t("Confirmer")}
-                  </button>
-                  <button onClick={() => setSchedulingId(null)} className="text-[11px] font-semibold text-(--ep-muted)">
-                    {t("Annuler")}
-                  </button>
-                </div>
-                {error && <p className="text-red-400 text-[11px]">{t(error)}</p>}
-              </div>
-            ) : (
-              <div className="flex gap-3 mt-2">
-                <button
-                  onClick={() => { setSchedulingId(r.id); setError(""); }}
-                  className="flex items-center gap-1 text-[11px] font-semibold text-green-400"
-                >
-                  <Check size={12} />{" "}{t("Programmer")}
-                </button>
-                <button
-                  onClick={() => handleDecline(r.id)}
-                  disabled={isPending}
-                  className="flex items-center gap-1 text-[11px] font-semibold text-(--ep-muted) hover:text-red-400"
-                >
-                  <X size={12} />{" "}{t("Refuser")}
-                </button>
-              </div>
-            )}
-          </div>
-          );
-        })}
+    <section style={{ marginBottom: 20 }}>
+      <div className="ep-sec-head"><h2>{t("On t'attend")}</h2></div>
+      <div className="ep-group">
+        {requests.map((r) => (
+          <button key={r.id} type="button" className="ep-group-row" {...hold(r)} onClick={() => show(r)}>
+            <span className="ep-initial">{(r.client_name ?? "?").charAt(0).toUpperCase()}</span>
+            <span className="ep-group-text"><strong>{r.client_name ?? t("Client")}</strong><small>{r.reason}</small></span>
+            <span className="ep-group-side" suppressHydrationWarning>{formatCountdown(now - new Date(r.created_at).getTime())}</span>
+          </button>
+        ))}
       </div>
-    </div>
+      {holdMenu}
+      {open && (
+        <Sheet label={open.client_name ?? t("Client")} onClose={() => setOpen(null)} footer={
+          // Heure de Paris, même quand le coach est en voyage.
+          <button type="button" className="ep-btn-primary w-full" disabled={busy} onClick={() => { const at = parisWallClockToIso(date, time); if (at) void act(() => scheduleFlashCall(open.id, at), "C'est programmé"); }}>{t("Caler 15 minutes")}</button>
+        }>
+          <h2 className="ep-sheet-title" style={{ paddingRight: 52 }}>{open.client_name ?? t("Client")}</h2>
+          <p className="ep-live-text ep-selectable">{open.reason}</p>
+          <div className="ep-live-when" style={{ marginTop: 20 }}>
+            <DateField value={date} onChange={setDate} label={t("Date")} min={todayInParis()} />
+            <TimeField value={time} onChange={setTime} label={t("Heure de Paris")} />
+          </div>
+          <div className="ep-live-end"><button type="button" className="ep-link-danger" disabled={busy} onClick={() => void act(() => declineFlashCall(open.id), "Elle est prévenue")}><X size={18} aria-hidden />{t("Refuser")}</button></div>
+        </Sheet>
+      )}
+    </section>
   );
 }

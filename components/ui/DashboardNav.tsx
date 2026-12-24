@@ -410,8 +410,12 @@ export function computeNav(pathname: string, isFreeTier: boolean, showCycle: boo
     // pour couvrir des pages sans rapport avec le contenu de l'onglet mais
     // rattachées à lui malgré tout — voir "Compte" (profil/paramètres)
     // ci-dessous, seul point d'entrée cohérent indépendant du rôle affiché.
-    const exact = tab.exactMatch ? pathname === tab.href : false;
-    return exact || tab.matchSegments.some((seg) => pathname.startsWith(`${base}/${seg}`));
+    if (tab.exactMatch && pathname === tab.href) return true;
+    // Un seul onglet allumé : le segment le plus précis gagne (« admin/ventes »
+    // est à Business, pas aussi à Plus qui couvre « admin »).
+    const reach = (x: TabItem) => Math.max(0, ...x.matchSegments.filter((seg) => pathname === `${base}/${seg}` || pathname.startsWith(`${base}/${seg}/`)).map((seg) => seg.length));
+    const mine = reach(tab);
+    return mine > 0 && tabs.every((x) => reach(x) <= mine);
   }
 
   // Un seul élément actif : le chemin le plus précis gagne (sur

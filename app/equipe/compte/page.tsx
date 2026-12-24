@@ -36,7 +36,7 @@ export default async function StaffAccountPage() {
           <p className="ep-label" style={{ marginBottom: 8 }}>{t("Mot de passe")}</p>
           <StaffPasswordCard />
         </div>
-        <AccessibilityCard className="" />
+        <AccessibilityCard />
       </div>
     </div>
   );

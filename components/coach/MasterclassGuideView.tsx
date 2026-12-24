@@ -102,7 +102,7 @@ export default function MasterclassGuideView({
             {guide.estimatedMinutes}{" "}{t("min")}
           </span>
         </div>
-        <h1 className="text-2xl font-semibold uppercase tracking-tight text-(--ep-strong) leading-tight">
+        <h1 className="ep-page-title">
           {guide.title}
         </h1>
         <p className="mt-2 text-[13px] text-(--ep-muted) leading-relaxed">{guide.summary}</p>

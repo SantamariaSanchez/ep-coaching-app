@@ -1,22 +1,15 @@
-﻿import { redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { getUser, getProfile, isSubscribed } from "@/utils/auth";
-import { todayInParis } from "@/lib/dates";
-import {
-  getClientPhotoUpdates,
-  getThisWeekPhotoUpdate,
-  getTodayPhotoUpdate,
-} from "@/utils/photos";
+import { getClientPhotoUpdates } from "@/utils/photos";
 import { getPersonalPhotos } from "@/utils/personal-photos";
-import ClientPhotosView from "@/components/ui/ClientPhotosView";
-import PersonalPhotosView from "@/components/ui/PersonalPhotosView";
+import PhotosView from "@/components/photos/PhotosView";
 import { submitPhotoUpdate } from "./actions";
 import { uploadPersonalPhoto, deletePersonalPhoto, logClientMeasurement } from "./personal-actions";
 import { getClientMeasurements } from "@/utils/measurements";
 import { getAppSetup } from "@/lib/app-setup-server";
 import { isOn } from "@/lib/app-setup";
-import MeasurementsSection from "@/components/ui/MeasurementsSection";
 import { getClientCheckinPhotos } from "@/utils/checkins";
-import { mergePhotoSets, photoUpdateSets, setsFromCheckins } from "@/lib/photo-sets";
+import { mergePhotoSets, personalSetInfo, photoUpdateSets, setsFromCheckins, setsFromPersonalPhotos, updateSetInfo, videoOnlySets } from "@/lib/photo-sets";
 
 export default async function ClientPhotosPage() {
   const user = await getUser();
@@ -28,78 +21,48 @@ export default async function ClientPhotosPage() {
   // plusieurs pages client en auditant public/manifest.json.
   if (profile?.role === "coach") redirect("/dashboard/coach/moi/photos");
 
-  // Membres gratuits : pas de coach pour relire ces photos, pas de catégorie
-  // de compétition, pas de raison de passer par un lien Drive externe — un
-  // simple suivi perso avec upload direct suffit largement.
   // Mensurations et masse grasse (2026-09-29) : saisissables par tout le
   // monde, affichées selon "Mon appli" (masquées si ni mensurations ni
   // masse grasse ne sont suivies).
   const [measurements, appSetup] = await Promise.all([getClientMeasurements(user.id), getAppSetup(user.id)]);
   const showCircumferences = isOn(appSetup, "mensurations");
   const showBodyFat = isOn(appSetup, "masse_grasse");
-  const showMeasures = showCircumferences || showBodyFat;
-  // Comparateur photo : jamais mis en avant chez quelqu'un qui a coupé le
-  // suivi photo dans « Mon appli ».
-  const showComparator = isOn(appSetup, "photos");
+  const measures = showCircumferences || showBodyFat
+    ? { rows: measurements, log: logClientMeasurement, circumferences: showCircumferences, bodyFat: showBodyFat }
+    : null;
+  // Jamais de comparaison chez quelqu'un qui a coupé le suivi photo.
+  const compare = isOn(appSetup, "photos");
 
+  // Sans coach, personne à qui les envoyer : ses photos restent à elle.
   if (!isSubscribed(profile)) {
     const photos = await getPersonalPhotos(user.id).catch(() => []);
     return (
-      <PersonalPhotosView
-        photos={photos}
-        uploadPersonalPhoto={uploadPersonalPhoto}
-        deletePersonalPhoto={deletePersonalPhoto}
-        measurements={measurements}
-        logMeasurement={showMeasures ? logClientMeasurement : undefined}
-        showCircumferences={showCircumferences}
-        showBodyFat={showBodyFat}
-        showComparator={showComparator}
+      <PhotosView
+        sets={mergePhotoSets(setsFromPersonalPhotos(photos))}
+        info={personalSetInfo(photos)}
+        send={{ kind: "self", upload: uploadPersonalPhoto }}
+        remove={deletePersonalPhoto}
+        compare={compare}
+        measures={measures}
       />
     );
   }
 
-  const frequency = profile?.photo_frequency ?? "weekly";
-  const today = todayInParis();
-
-  // Wrap in try/catch — table might not exist yet in Supabase
-  let photoHistory: Awaited<ReturnType<typeof getClientPhotoUpdates>> = [];
-  let weekUpdate = null;
-  let dayUpdate = null;
-  let checkinPhotos: Awaited<ReturnType<typeof getClientCheckinPhotos>> = [];
-  try {
-    [photoHistory, weekUpdate, dayUpdate, checkinPhotos] = await Promise.all([
-      getClientPhotoUpdates(user.id, 20),
-      frequency === "weekly" ? getThisWeekPhotoUpdate(user.id) : Promise.resolve(null),
-      frequency === "daily" ? getTodayPhotoUpdate(user.id) : Promise.resolve(null),
-      // Photos physique des bilans : la source principale d'une semaine à
-      // l'autre, comparées avec les envois de cette page.
-      showComparator ? getClientCheckinPhotos(user.id) : Promise.resolve([]),
-    ]);
-  } catch (e) {
-    console.error("Photos fetch error:", e);
-    // Render page with empty state — table may not exist yet
-  }
-
-  const alreadySubmitted = frequency === "weekly" ? !!weekUpdate : !!dayUpdate;
-  const compareSets = showComparator
-    ? mergePhotoSets(setsFromCheckins(checkinPhotos), photoUpdateSets(photoHistory))
-    : null;
-
+  // Les photos des bilans et celles envoyées d'ici, dans la même grille.
+  const [updates, checkins] = await Promise.all([
+    getClientPhotoUpdates(user.id, 20).catch(() => []),
+    compare ? getClientCheckinPhotos(user.id).catch(() => []) : Promise.resolve([]),
+  ]);
   return (
-    <>
-    <ClientPhotosView
-      today={today}
-      profile={profile}
-      photoHistory={photoHistory}
-      alreadySubmitted={alreadySubmitted}
-      submitPhotoUpdate={submitPhotoUpdate}
-      compareSets={compareSets}
+    <PhotosView
+      sets={mergePhotoSets(setsFromCheckins(checkins), photoUpdateSets(updates))}
+      videos={videoOnlySets(updates)}
+      info={updateSetInfo(updates)}
+      send={{ kind: "coach", submit: submitPhotoUpdate }}
+      compare={compare}
+      measures={measures}
+      posingCategory={profile?.competition_category}
+      competitionDate={profile?.competition_date}
     />
-    {showMeasures && (
-      <div className="px-6 max-w-2xl mx-auto pb-24 md:pb-8">
-        <MeasurementsSection measurements={measurements} logMeasurement={logClientMeasurement} showCircumferences={showCircumferences} showBodyFat={showBodyFat} />
-      </div>
-    )}
-    </>
   );
 }

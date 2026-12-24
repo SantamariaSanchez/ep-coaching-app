@@ -1,77 +1,21 @@
 "use client";
 
+import { useState } from "react";
+import { Eye } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
-import { useState, useTransition, useEffect } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { toggleDirectoryVisible } from "@/app/dashboard/coach/profile/actions";
+import { SwitchRow } from "@/components/settings/SettingsKit";
 import { safeAction } from "@/lib/safe-action";
 
-// Axe FP (MASTERCLASS.md, audit Paramètres 2026-09-23) : aucune rubrique
-// Confidentialité n'existait — un coach ne pouvait se retirer de
-// l'annuaire public /coachs qu'en désactivant accepting_new_clients, un
-// réglage au sens différent (accepter ou non de nouveaux clients, pas être
-// visible ou non). Même pattern optimiste + rollback que AcceptingClientsCard.
 export default function PrivacyCard({ initialVisible }: { initialVisible: boolean }) {
   const t = useT();
+  const toast = useToast();
   const [visible, setVisible] = useState(initialVisible);
-  const [isPending, startTransition] = useTransition();
-
-  useEffect(() => {
-    setVisible(initialVisible);
-  }, [initialVisible]);
-
-  function toggle() {
-    const next = !visible;
-    const previous = visible;
-    setVisible(next);
-    startTransition(async () => {
-      const result = await safeAction(() => toggleDirectoryVisible(next));
-      if (result.error) setVisible(previous);
-    });
+  async function change(v: boolean) {
+    setVisible(v);
+    const res = await safeAction(() => toggleDirectoryVisible(v));
+    if (res.error) { setVisible(!v); toast(t(res.error), { error: true }); }
   }
-
-  return (
-    <div className="mt-8">
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1">
-        {t("Confidentialité")}
-      </p>
-      <h2 className="text-xl font-semibold uppercase tracking-tight mb-4">{t("Visibilité")}</h2>
-      <div className="ep-card" style={{ padding: "16px 20px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          {visible ? (
-            <Eye size={18} style={{ color: "var(--ep-ok)", flexShrink: 0 }} />
-          ) : (
-            <EyeOff size={18} style={{ color: "var(--ep-accent)", flexShrink: 0 }} />
-          )}
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-ink)" }}>
-              {visible ? t("Visible dans l'annuaire public des coachs") : t("Masqué de l'annuaire public")}
-            </p>
-            <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ep-muted)" }}>
-              {visible
-                ? t("N'importe quel visiteur de /coachs peut te trouver et te contacter.")
-                : t("Personne ne te trouve depuis /coachs. Tes clients déjà liés à toi ne sont pas affectés.")}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={toggle}
-            disabled={isPending}
-            role="switch"
-            aria-checked={visible}
-            aria-label={t("Visibilité dans l'annuaire public des coachs")}
-            style={{
-              flexShrink: 0, width: 40, height: 24, borderRadius: 999, border: "none", cursor: "pointer",
-              background: visible ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.15)", position: "relative", transition: "background 0.15s ease",
-            }}
-          >
-            <span style={{
-              position: "absolute", top: 3, left: visible ? 19 : 3, width: 18, height: 18, borderRadius: "50%",
-              background: "var(--ep-bg)", transition: "left 0.15s ease",
-            }} />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+  return <SwitchRow icon={Eye} title={t("Visible dans l'annuaire des coachs")} on={visible} onChange={(v) => void change(v)} />;
 }

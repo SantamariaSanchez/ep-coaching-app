@@ -1,108 +1,50 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { SlidersHorizontal, Check } from "lucide-react";
+import { Apple, CalendarCheck, Flag, SlidersHorizontal, Target, TrendingUp, Trophy, type LucideIcon } from "lucide-react";
+import { useT } from "@/components/i18n/I18nProvider";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { PREFERENCE_QUESTIONS, type MemberPreferences } from "@/lib/personalization";
 import { saveMemberPreferences } from "@/app/onboarding/actions";
+import { Group, LinkRow, PickRow } from "@/components/settings/SettingsKit";
 import { safeAction } from "@/lib/safe-action";
 
-// Priorité 1 du mandat permanent (rétention/activation) : le quiz de
-// personnalisation (objectif, niveau, obstacle...) ne se répondait qu'une
-// fois à l'inscription puis restait figé pour toujours, alors qu'il pilote
-// réellement l'ordre des fonctionnalités et les messages du dashboard
-// (derivePersonalization, lib/personalization.ts) — un objectif qui change
-// 3 mois plus tard ne se reflétait donc jamais nulle part. Même pattern
-// optimiste + tap-to-save que CoachSpecializationsCard : chaque réponse se
-// sauvegarde seule, pas de bouton "Enregistrer" séparé. saveMemberPreferences
-// fait déjà un upsert partiel (les autres champs ne sont jamais touchés),
-// donc rejouable question par question sans risque d'écraser le reste.
-export default function PreferencesCard({
-  initialPreferences,
-}: {
-  initialPreferences: MemberPreferences | null;
-}) {
-  const t = useT();
-  const router = useRouter();
-  const [answers, setAnswers] = useState<Partial<MemberPreferences>>(initialPreferences ?? {});
-  const [isPending, startTransition] = useTransition();
-  const [savedKey, setSavedKey] = useState<string | null>(null);
+const ROW: Record<string, { label: string; icon: LucideIcon }> = {
+  primary_goal: { label: "Objectif", icon: Target },
+  experience_level: { label: "Niveau", icon: TrendingUp },
+  training_frequency: { label: "Séances par semaine", icon: CalendarCheck },
+  tracks_nutrition: { label: "Je note ce que je mange", icon: Apple },
+  biggest_obstacle: { label: "Ce qui me freine", icon: Flag },
+};
+const ORDER = Object.keys(ROW);
 
-  function select<K extends keyof MemberPreferences>(key: K, value: NonNullable<MemberPreferences[K]>) {
-    const previous = answers[key] ?? null;
-    setAnswers((prev) => ({ ...prev, [key]: value }));
-    setSavedKey(null);
-    startTransition(async () => {
-      const result = await safeAction(() => saveMemberPreferences({ [key]: value } as Partial<MemberPreferences>));
-      if (result.error) {
-        setAnswers((prev) => ({ ...prev, [key]: previous }));
-      } else {
-        setSavedKey(key);
-        setTimeout(() => setSavedKey((k) => (k === key ? null : k)), 1800);
-        // Sans ça, le tableau de bord (Router Cache client, pas concerné par
-        // le revalidatePath serveur) continuerait de servir l'ancien ordre de
-        // personnalisation tant qu'un rechargement complet ne le forcerait
-        // pas — même cause que le bug de l'Axe FO (MASTERCLASS.md).
-        router.refresh();
-      }
-    });
+/** Ce qui règle son accueil et ses messages. Un objectif change : il se change ici. */
+export default function PreferencesCard({ initialPreferences }: { initialPreferences: MemberPreferences | null }) {
+  const t = useT();
+  const toast = useToast();
+  const router = useRouter();
+  const [answers, setAnswers] = useState<Partial<Record<string, string | null>>>((initialPreferences ?? {}) as Record<string, string | null>);
+
+  async function save(key: string, value: string) {
+    const before = answers[key] ?? null;
+    setAnswers((a) => ({ ...a, [key]: value }));
+    const res = await safeAction(() => saveMemberPreferences({ [key]: value } as Partial<MemberPreferences>));
+    if (res.error) { setAnswers((a) => ({ ...a, [key]: before })); toast(t(res.error), { error: true }); return; }
+    router.refresh();
   }
 
   return (
-    <div className="mt-8">
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1 flex items-center gap-1.5">
-        <SlidersHorizontal size={12} />{" "}{t("Ton profil")}
-      </p>
-      <h2 className="text-xl font-semibold uppercase tracking-tight mb-4">{t("Personnalisation")}</h2>
-      <div className="ep-card" style={{ padding: "16px 20px" }}>
-        <p style={{ margin: "0 0 16px", fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.5 }}>
-          {t("Tes réponses de bienvenue, modifiables à tout moment. Elles règlent ton tableau de bord et tes messages.")}
-        </p>
-        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          {PREFERENCE_QUESTIONS.map((question) => (
-            <div key={question.key}>
-              <p style={{
-                margin: "0 0 8px", fontSize: 12.5, fontWeight: 600, color: "var(--ep-ink)",
-                display: "flex", alignItems: "center", gap: 6,
-              }}>
-                {t(question.title)}
-                {savedKey === question.key && (
-                  <span style={{ color: "var(--ep-ok)", fontWeight: 600, fontSize: 11, display: "inline-flex", alignItems: "center", gap: 3 }}>
-                    <Check size={11} />{" "}{t("Enregistré")}
-                  </span>
-                )}
-              </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {question.options.map((opt) => {
-                  const active = answers[question.key] === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      disabled={isPending}
-                      onClick={() => select(question.key, opt.value)}
-                      style={{
-                        fontSize: 11.5,
-                        fontWeight: 600,
-                        padding: "7px 12px",
-                        borderRadius: 999,
-                        cursor: "pointer",
-                        border: active ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
-                        background: active ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-shade-rgb),0.25)",
-                        color: active ? "var(--ep-ink)" : "var(--ep-muted)",
-                        transition: "background 0.15s ease, border-color 0.15s ease",
-                      }}
-                    >
-                      {t(opt.label)}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+    <>
+      <Group>
+        {[...PREFERENCE_QUESTIONS].sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key)).map((q) => (
+          <PickRow key={q.key} icon={ROW[q.key].icon} title={t(ROW[q.key].label)} value={answers[q.key] ?? ""} options={q.options as { value: string; label: string }[]} onChange={(v) => void save(q.key, v)} />
+        ))}
+      </Group>
+      <Group>
+        <LinkRow icon={SlidersHorizontal} title={t("Mon appli")} href="/dashboard/client/mon-appli" />
+        <LinkRow icon={Trophy} title={t("Mes disciplines")} href="/dashboard/client/performances" />
+      </Group>
+    </>
   );
 }

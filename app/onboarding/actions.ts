@@ -10,9 +10,17 @@ import { notifyUser } from "@/lib/notify";
 import { pushFounder } from "@/lib/admin-notify";
 import { requireAuth } from "@/lib/auth-guards";
 import type { MemberPreferences } from "@/lib/personalization";
-import { PRESET_PROGRAMS } from "@/lib/preset-programs";
 import { getAccessType } from "@/utils/auth-client";
-import { getActiveProgram, saveProgramForClient } from "@/utils/programs";
+import { getExerciseLibrary } from "@/utils/exercise-library";
+import { saveOwnProgram } from "@/app/dashboard/client/program/actions";
+import { saveOwnNutritionProfile } from "@/app/dashboard/client/nutrition/actions";
+import { generateProgramPlan, type TrainingAccess } from "@/lib/plan-generator";
+import { spreadWeekdays } from "@/lib/lighter-program";
+import { MEMBER_QUESTIONS, modulesFromAnswers } from "@/lib/app-setup";
+import { parseEatingRelation } from "@/lib/eating-safety";
+import { recordEatingRelation } from "@/lib/eating-safety-server";
+import { APP_QUESTIONS, cleanAnswers, DEFAULT_STEPS, many, one, PRIORITY_QUESTIONS, type Answers } from "@/lib/onboarding-questions";
+import { appAnswersFrom, basicIntakeFrom, num, painText, preferencesFrom, programLevel, targetsFrom } from "@/lib/onboarding-map";
 import { stripProtected } from "@/lib/safe-row";
 
 // Labels historiques utilisés côté fiche client coach (profiles.goal /
@@ -103,52 +111,87 @@ export async function completeOnboarding(): Promise<{ error?: string }> {
   }
 }
 
-// Installe le programme de départ choisi dans le tour d'onboarding (voir
-// recommendPreset() dans lib/preset-programs.ts) : un membre gratuit sort de
-// l'inscription avec une vraie séance prête à lancer au lieu d'un écran
-// "Créer mon programme" vide. Réservé aux membres gratuits (getAccessType,
-// seule source de vérité) : le programme d'un client accompagné est fait
-// par son coach, et on n'écrase jamais un programme déjà actif.
-export async function installStarterProgram(presetId: string): Promise<{ error?: string }> {
+/**
+ * Fin de l'arrivée dans l'appli : chaque réponse règle quelque chose. Objectif
+ * et niveau, calories, programme sur mesure posé sur ses jours, douleurs et
+ * allergies. Les réglages de coaching (diète, programme) d'une personne
+ * accompagnée restent faits par son coach.
+ */
+export async function finishAppOnboarding(raw: Answers): Promise<{ error?: string }> {
   try {
     const guard = await requireAuth();
     if (!guard.ok) return { error: guard.error };
+    const id = guard.userId;
+    const a = cleanAnswers(raw, [...APP_QUESTIONS, ...PRIORITY_QUESTIONS]);
+    const admin = createAdminClient();
+    const { data: profile, error } = await admin.from("profiles").select("role, full_name, subscription_status").eq("id", id).maybeSingle();
+    if (error || !profile) return { error: "Impossible de vérifier ton accès, réessaie." };
+    const free = getAccessType(profile) === "membre_gratuit";
 
-    const preset = PRESET_PROGRAMS.find((p) => p.id === presetId);
-    if (!preset) return { error: "Programme introuvable." };
+    const saved = await saveMemberPreferences(preferencesFrom(a));
+    if (saved.error) return saved;
 
-    const supabase = await createServerSupabase();
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("role, subscription_status")
-      .eq("id", guard.userId)
-      .maybeSingle();
-    // Profil illisible : getAccessType(null) vaudrait « membre gratuit » et on
-    // risquerait d'installer un programme chez une cliente accompagnée.
-    if (profileError || !profile) return { error: "Impossible de vérifier ton accès, réessaie." };
-    if (getAccessType(profile) !== "membre_gratuit") {
-      return { error: "Ton programme est préparé par ton coach." };
+    const { data: setup } = await admin.from("user_app_setup").select("answers").eq("user_id", id).maybeSingle();
+    const answers = { ...((setup?.answers as Record<string, unknown>) ?? {}), ...appAnswersFrom(a) };
+    const now = new Date().toISOString();
+    await admin.from("user_app_setup").upsert(
+      { user_id: id, answers, modules: modulesFromAnswers(MEMBER_QUESTIONS, answers), completed_at: now, updated_at: now },
+      { onConflict: "user_id" }
+    );
+
+    const intake = basicIntakeFrom(a);
+    if (Object.keys(intake).length) await admin.from("client_intake").upsert({ client_id: id, ...intake, updated_at: now }, { onConflict: "client_id" });
+    const own: Record<string, unknown> = {};
+    if (num(a, "poids")) own.weight_start = num(a, "poids");
+    if (one(a, "coucher")) own.target_bedtime = one(a, "coucher");
+    if (Object.keys(own).length) await admin.from("profiles").update(own).eq("id", id);
+
+    const relation = parseEatingRelation(one(a, "relation"));
+    if (relation) await recordEatingRelation(id, relation, profile.full_name as string | null);
+
+    if (free) {
+      const target = targetsFrom(a);
+      if (target) {
+        await saveOwnNutritionProfile(id, {
+          calories_target: target.calories, proteins_target: target.proteins, carbs_target: target.carbs, fats_target: target.fats,
+          calories_offset_rest: null, calories_offset_high: null, tdee: target.tdee, bmr: target.bmr, phase: target.phaseApplied,
+          gender: one(a, "sexe") || "Femme", height: num(a, "taille")!, age: num(a, "age")!, training_type: "Musculation",
+          sessions_per_week: num(a, "seances") ?? 3, session_duration: num(a, "duree") ?? 60, steps_per_day: num(a, "pas") ?? DEFAULT_STEPS, activity_level: 0,
+        });
+      }
+      await createFirstProgram(id, a);
     }
-
-    // Lecture directe avec contrôle d'erreur : getActiveProgram renvoie null
-    // aussi en cas de panne, ce qui aurait écrasé un programme existant.
-    const { data: active, error: activeError } = await supabase
-      .from("programs")
-      .select("id")
-      .eq("client_id", guard.userId)
-      .eq("is_active", true)
-      .limit(1);
-    if (activeError) return { error: "Impossible de vérifier ton programme, réessaie." };
-    if (active && active.length > 0) {
-      const existing = await getActiveProgram(guard.userId);
-      if (!existing || existing.days.length > 0) return {};
-    }
-
-    return await saveProgramForClient(supabase, guard.userId, preset.input);
+    return completeOnboarding();
   } catch (e) {
-    console.error("installStarterProgram error:", e);
+    console.error("finishAppOnboarding error:", e);
     return { error: "Erreur inattendue." };
   }
+}
+
+/** Le premier programme, fait avec ses réponses. Jamais à la place d'un programme déjà actif. */
+async function createFirstProgram(id: string, a: Answers): Promise<void> {
+  const admin = createAdminClient();
+  const { data: active, error } = await admin.from("programs").select("id").eq("client_id", id).eq("is_active", true).limit(1);
+  if (error || active?.length) return;
+  const n = num(a, "seances") ?? 3;
+  const access = (one(a, "lieu") || "salle") as TrainingAccess;
+  const plan = generateProgramPlan(n, await getExerciseLibrary(), null, null, access, painText(a), {
+    level: programLevel(a), sessionMinutes: num(a, "duree") ?? 60, priorityGroups: many(a, "muscles"),
+  });
+  const days = plan.days.filter((d) => d.exercises.length > 0);
+  if (!days.length) return;
+  const own = many(a, "jours").map(Number);
+  const weekdays = spreadWeekdays(own.length >= days.length ? own : [1, 2, 3, 4, 5, 6], days.length);
+  await saveOwnProgram(id, {
+    name: "Mon programme", type: "Custom", frequency: days.length,
+    days: days.map((d, i) => ({
+      day_label: d.dayLabel, weekday: weekdays[i] ?? null,
+      exercises: d.exercises.map((e) => ({
+        name: e.name, sets: Number(e.sets), reps: e.reps, rir: Number(e.rir), rest_seconds: Number(e.rest_seconds), notes: null,
+        muscle_group: e.muscle_group, muscle_subgroup: e.muscle_subgroup, is_direct: true,
+      })),
+    })),
+  });
 }
 
 const CHECKIN_DAYS = ["", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
@@ -193,12 +236,12 @@ async function announceOnboardingDone(userId: string): Promise<void> {
       subject: `Ton espace est prêt, ${first}`,
       htmlContent: wrapBrandedEmail(`
         <p style="margin:0 0 14px;">${escapeHtml(first)}, ton espace EP Coaching est prêt${goal ? ` pour ton objectif : <strong>${escapeHtml(goal.toLowerCase())}</strong>` : ""}.</p>
-        <p style="margin:0 0 10px;">Pour les 7 prochains jours, garde juste trois choses en tête :</p>
+        <p style="margin:0 0 10px;">Pour les 7 prochains jours, garde juste 3 choses en tête :</p>
         <p style="margin:0 0 8px;"><strong>1. Ton bilan du matin.</strong> Poids et sommeil, 20 secondes. C'est ce qui permet d'ajuster ta diète au bon moment.</p>
         <p style="margin:0 0 8px;"><strong>2. Ta séance du jour.</strong> Elle est déjà dans l'onglet Training : tu ouvres, tu suis.</p>
         <p style="margin:0 0 14px;"><strong>3. Tes repas.</strong> Tu valides en un tap ce que tu as mangé.</p>
         ${checkinDay ? `<p style="margin:0 0 14px;">Et chaque ${checkinDay}, ton check-in de la semaine : 5 minutes pour faire le point, ton coach s'en sert pour ajuster la suite.</p>` : ""}
-        <p style="margin:0 0 18px;">Le meilleur plan, c'est celui que tu suis. Pas besoin d'être parfait, juste régulier.</p>
+        <p style="margin:0 0 18px;">Le meilleur plan, c'est celui que tu suis. Une séance ratée, ça arrive : tu reprends à la suivante.</p>
         <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px;"><tr><td style="border-radius:10px;background:#E01E1E;"><a href="${appUrl}/dashboard/client" style="display:inline-block;padding:13px 30px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#ffffff;text-decoration:none;border-radius:10px;">Ouvrir mon espace</a></td></tr></table>
         <p style="margin:0;">${escapeHtml(signature)}</p>
       `),
