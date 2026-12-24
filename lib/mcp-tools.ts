@@ -35,7 +35,7 @@ import { YOUTUBE_TOOLS, youtubeToolsForRole, callYoutubeTool } from "@/lib/mcp-t
 import { SCRIPT_CONTENT_MAX } from "@/lib/script-limits";
 import { getLeadMagnetTitleByAnyKeyword } from "@/lib/lead-magnets";
 import { ctaGuideRecap } from "@/lib/cta-keywords";
-import { reelTitleRefusal, reelTitleSubjectRefusal } from "@/lib/reel-title";
+import { duplicateTitleRefusal, reelTitleRefusal, reelTitleSubjectRefusal } from "@/lib/reel-title";
 import { digitsIn } from "@/lib/digits";
 import { buildReelCaption, captionAskRefusal, captionSubjectRefusal, withCaptionSubject } from "@/lib/reel-caption";
 import { reelTopicRefusal } from "@/lib/reel-topics";
@@ -547,6 +547,9 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
         if (badTitle) return text(badTitle);
         const badTopic = reelTopicRefusal(platform, title);
         if (badTopic) return text(badTopic);
+        const { data: titles } = await admin.from("coach_scripts").select("title").eq("coach_id", ownerId).eq("platform", "reel").limit(1000);
+        const twin = duplicateTitleRefusal(title, ((titles ?? []) as { title: string | null }[]).map((r) => r.title));
+        if (twin) return text(twin);
       }
       const { count: readyCount } = await admin.from("coach_scripts").select("id", { count: "exact", head: true }).eq("coach_id", ownerId).eq("status", "a_tourner");
       const stockFull = readyStockRefusal(readyCount ?? 0);

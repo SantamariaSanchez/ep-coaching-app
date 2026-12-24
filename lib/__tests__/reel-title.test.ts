@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reelTitleIssues, reelTitleNamesHer, reelTitleRefusal, reelTitleSubjectRefusal } from "../reel-title";
+import { duplicateTitleRefusal, reelTitleIssues, reelTitleNamesHer, reelTitleRefusal, reelTitleSubjectRefusal } from "../reel-title";
 
 test("titre reel : une ligne, 3 à 7 mots, sans ponctuation", () => {
   assert.deepEqual(reelTitleIssues("Ta routine fessiers TikTok"), []);
@@ -27,4 +27,10 @@ test("titre reel : il nomme ce qu'elle veut ou ce qu'elle vit", () => {
     assert.ok(!reelTitleNamesHer(t), t);
     assert.match(reelTitleSubjectRefusal(t)!, /refusé/);
   }
+});
+
+test("titre reel : jamais le même que celui d'un autre reel", () => {
+  assert.match(duplicateTitleRefusal("T'oses pas aller à la salle", ["Tes abdos sont déjà là", "T’oses pas aller a la Salle"])!, /déjà le titre/);
+  assert.equal(duplicateTitleRefusal("Tu passes devant la salle sans entrer", ["T'oses pas aller à la salle", null]), null);
+  assert.equal(duplicateTitleRefusal("", [""]), null);
 });

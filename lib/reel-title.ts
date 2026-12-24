@@ -60,5 +60,13 @@ export function reelTitleSubjectRefusal(title: string): string | null {
   return `Titre refusé, rien n'est enregistré : « ${title} » ne dit pas de quoi parle le reel. ${REEL_TITLE_RULE}`;
 }
 
+/** 2 reels au même titre se confondent dans la liste du Studio et sur le compte. Les accents, la casse et la ponctuation ne comptent pas. */
+export function duplicateTitleRefusal(title: string, others: (string | null | undefined)[]): string | null {
+  const key = (s: string) => flat(s).replace(/[^a-z0-9]+/g, " ").trim();
+  const mine = key(title ?? "");
+  if (!mine || !others.some((o) => key(o ?? "") === mine)) return null;
+  return `Titre refusé, rien n'est enregistré : « ${title} » est déjà le titre d'un autre reel. Dis ce que celui-ci a de différent.`;
+}
+
 export const REEL_TITLE_RULE =
   "Le titre dit ce qu'une débutante veut ou ce qu'elle vit, avec les mots qu'elle taperait dans la recherche (gras, ventre, fessiers, kilos, salle, séance, manger). En le lisant une seconde, elle sait que c'est pour elle. Jamais un détail de l'histoire, un personnage ou une énigme (« Il a mis un poulet au four »). Pars d'un vrai titre de créatrice de la niche relevé dans Notion (page « Vrais titres et débuts des créatrices ») : un résultat (« Taille fine et fessiers bombés »), un problème qu'elle se dit tout bas (« Je perds du poids et ça se voit pas »), une comparaison (« Marche ou course pour perdre du gras »), une erreur (« Ce qui bloque tes fessiers »), un classement (« Les 5 zones les plus dures à perdre »).";

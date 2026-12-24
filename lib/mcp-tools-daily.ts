@@ -5,7 +5,7 @@
 // propriétaire de la clé et, pour un coach, sur SES clients (coach_id), jamais
 // ceux d'un autre coach. Toutes les entrées sont bornées et validées ici.
 import { readFollowedFood } from "@/lib/followed-food-server";
-import { reelTitleRefusal, reelTitleSubjectRefusal } from "@/lib/reel-title";
+import { duplicateTitleRefusal, reelTitleRefusal, reelTitleSubjectRefusal } from "@/lib/reel-title";
 import { digitsIn } from "@/lib/digits";
 import { buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject, captionSubjectRefusal, withCaptionSubject } from "@/lib/reel-caption";
 import { reelTopicRefusal } from "@/lib/reel-topics";
@@ -407,6 +407,9 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
           if (badTitle) return text(badTitle);
           const badTopic = reelTopicRefusal(script.platform, t);
           if (badTopic) return text(badTopic);
+          const { data: titles } = await admin.from("coach_scripts").select("title").eq("coach_id", ownerId).eq("platform", "reel").neq("id", script.id).limit(1000);
+          const twin = duplicateTitleRefusal(t, ((titles ?? []) as { title: string | null }[]).map((r) => r.title));
+          if (twin) return text(twin);
         }
         patch.title = t;
       }

@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "../lib/ai-tics";
 import { reelLengthRefusal } from "../lib/claude-writing-policy";
-import { reelTitleRefusal, reelTitleSubjectRefusal } from "../lib/reel-title";
+import { duplicateTitleRefusal, reelTitleRefusal, reelTitleSubjectRefusal } from "../lib/reel-title";
 import { bulletsDriftRefusal, sanitizeBullets } from "../lib/script-bullets";
 import { cleanSource, flatWords, sourceRefusal } from "../lib/script-source";
 import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal, rhythmRefusal, stampRefusal } from "../lib/script-repetition";
@@ -40,6 +40,7 @@ for (const r of reels) {
     quoteRefusal(r),
     reelTitleRefusal(r.title),
     reelTitleSubjectRefusal(r.title),
+    duplicateTitleRefusal(r.title, [...stock.values()].filter((o) => o.id !== r.id).map((o) => o.title)),
     reelLengthRefusal("reel", r.content),
     bodyRefusal("reel", r.content),
     rhythmRefusal("reel", r.content),
