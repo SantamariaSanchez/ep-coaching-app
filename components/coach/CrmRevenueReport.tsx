@@ -14,7 +14,7 @@ export default function CrmRevenueReport({ bySource, plans, videos = [], t }: { 
           { value: String(plans.sales), label: t(plans.sales > 1 ? "ventes" : "vente") },
         ]} />
       )}
-      <ul className="ep-bars">
+      <ul className="ep-rank">
         {[...bySource].sort((a, b) => b.collected - a.collected || b.clients - a.clients || b.leads - a.leads).map((r) => (
           <li key={r.key}>
             <span>{t(r.label)}</span>

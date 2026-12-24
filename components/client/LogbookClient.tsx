@@ -114,7 +114,7 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
 
   function handleStart() {
     // Le texte tapé sert aussi à cibler l'échauffement (voir
-    // detectWarmupTypes dans lib/warmup-data.ts) — d'où l'intérêt de
+    // warmupTypes dans lib/warmup-data.ts) — d'où l'intérêt de
     // demander "dos triceps" plutôt que de figer "Séance libre".
     start({ dayLabel: dayLabel.trim() || "Séance libre", muscleGroups: [] });
   }
