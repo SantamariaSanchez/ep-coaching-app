@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import { getT } from "@/lib/i18n-server";
 import {
-  loadAgenda, loadMeal, loadWorkout, loadLive, loadDesk, loadContent, loadBody, loadShopping, loadPrep,
+  loadAgenda, loadMeal, loadWorkout, loadLive, loadDesk, loadContent, loadBody, loadPrep,
 } from "@/lib/home-widgets";
 
 // Widgets de l'accueil (2026-10-08). Règles : une carte = une info utile
@@ -82,7 +82,7 @@ export async function MealW({ userId, href }: { userId: string; href: string }) 
     return (
       <Card href={href} icon={Utensils} title={t("Repas")} tone="var(--ep-ok)">
         <span style={big}>{t("Pas encore de plan")}</span>
-        <span style={sub}>{t("Calcule tes besoins en 1 minute")}</span>
+        <span style={sub}>{t("Calcule tes besoins en une minute")}</span>
       </Card>
     );
   }
@@ -222,20 +222,11 @@ export async function BodyW({ userId, href }: { userId: string; href: string }) 
 }
 
 // ── Courses ────────────────────────────────────────────────────────────────
-export async function ShoppingW({ userId, href }: { userId: string; href: string }) {
-  const [t, s] = await Promise.all([getT(), loadShopping(userId)]);
-  if (!s) {
-    return (
-      <Card href={href} icon={ShoppingBasket} title={t("Courses")} tone="var(--ep-ok)">
-        <span style={big}>{t("Ta liste de courses")}</span>
-        <span style={sub}>{t("Faite à partir de ton plan, le stock baisse tout seul")}</span>
-      </Card>
-    );
-  }
+export async function ShoppingW({ href }: { href: string }) {
+  const t = await getT();
   return (
     <Card href={href} icon={ShoppingBasket} title={t("Courses")} tone="var(--ep-ok)">
-      <span style={big}>{s.low.length ? t("{n} à racheter", { n: s.low.length }) : t("Stock à jour")}</span>
-      {s.low.length > 0 && <span style={{ ...sub, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.low.slice(0, 4).join(", ")}</span>}
+      <span style={big}>{t("Ta liste de courses")}</span>
     </Card>
   );
 }

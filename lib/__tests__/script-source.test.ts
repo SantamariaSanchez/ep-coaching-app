@@ -1,0 +1,69 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { cleanSource, hasRealSource, isNotionPage, isSmallEdit, longestCopy, sharedPhrases, sourceReference, sourceRefusal } from "../script-source";
+
+// Textes écrits pour le test : le dépôt est public, aucune vraie transcription ici.
+const url = "https://app.notion.com/p/43e7c035d8f0000000000000000000aa";
+const passages = [
+  "La majorité des gens qui ouvrent jamais leur boutique, c'est à cause de cinq ou six personnes autour d'eux, et ces gens-là pensent même pas à toi.",
+  "Alors tu vas prendre une feuille, tu vas écrire leurs prénoms, et tu vas regarder combien de fois ils t'ont vraiment aidé cette année.",
+];
+const source = { url, creator: "@quelquun", passages };
+const real = "La majorité des filles qui osent pas s'inscrire à la salle, c'est à cause de 5 ou 6 personnes autour d'elles. Et ces gens-là pensent même pas à toi quand ils mangent le soir. Donc prends une feuille, écris leurs prénoms, et regarde combien de fois ils t'ont vraiment aidé.";
+const unrelated = "Le gras du ventre part en dernier chez beaucoup de femmes. Tu te regardes dans la glace et tu vois rien bouger, alors que ton jean flotte déjà un peu à la taille.";
+
+test("un texte parti de son passage est accepté, même quand les nombres passent en chiffres", () => {
+  assert.equal(sourceRefusal("reel", source, real), null);
+});
+
+test("un script sans source, avec Claude pour source ou sans rapport avec elle est refusé", () => {
+  assert.match(sourceRefusal("reel", null, real) ?? "", /d'où il vient/);
+  assert.match(sourceRefusal("youtube", { ...source, creator: "Claude" }, real) ?? "", /jamais Claude/);
+  assert.match(sourceRefusal("reel", { ...source, url: "https://instagram.com/reel/abc" }, real) ?? "", /fiche Notion/);
+  assert.match(sourceRefusal("reel", { ...source, passages: ["Une petite phrase."] }, real) ?? "", /passages au moins/);
+  assert.match(sourceRefusal("reel", source, unrelated) ?? "", /presque pas de sa source/);
+});
+
+test("recopier la vidéo d'un autre est refusé", () => {
+  assert.match(sourceRefusal("reel", source, passages.join(" ")) ?? "", /recopiés d'affilée/);
+  assert.ok(longestCopy(passages, real).split(" ").length < 20);
+});
+
+test("LinkedIn et une fiche sans texte ne demandent rien", () => {
+  assert.equal(sourceRefusal("linkedin", null, real), null);
+  assert.equal(sourceRefusal("reel", null, null), null);
+});
+
+test("les petits mots partagés par tout le monde ne comptent pas", () => {
+  assert.deepEqual(sharedPhrases(["il y a et c'est ça que tu as"], "il y a et c'est ça que tu as"), []);
+});
+
+test("la source rangée se relit, et le suivi des leads n'est pas perdu", () => {
+  const ref = sourceReference(source, "Claude lead_magnets:131 guide");
+  assert.ok(hasRealSource(ref));
+  assert.match(ref, /lead_magnets:131/);
+  assert.match(ref, /cinq ou six/);
+  assert.equal(hasRealSource("Claude"), false);
+  assert.equal(hasRealSource(null), false);
+  assert.ok(isNotionPage("https://www.notion.so/Titre-43e7c035-d8f0-0000-0000-0000000000aa"));
+  assert.equal(isNotionPage("https://notion.so.pirate.com/43e7c035d8f0000000000000000000aa"), false);
+});
+
+test("une faute corrigée ne redemande pas la source, un texte réécrit si", () => {
+  assert.ok(isSmallEdit(real, real.replace("le soir", "le midi")));
+  assert.equal(isSmallEdit(real, unrelated), false);
+  assert.equal(isSmallEdit(null, real), false);
+});
+
+test("une source mal formée ne casse rien", () => {
+  assert.equal(cleanSource("x"), null);
+  assert.deepEqual(cleanSource({ passages: [1, " a "] }), { url: "", creator: "", passages: ["a"] });
+});
+
+test("le connecteur n'écrit plus « Claude » à la place de la source", () => {
+  const code = readFileSync("lib/mcp-tools.ts", "utf8");
+  assert.doesNotMatch(code, /source_reference: "Claude"/);
+  assert.match(code, /sourceRefusal\(platform, source, content\)/);
+  assert.match(readFileSync("lib/mcp-tools-daily.ts", "utf8"), /patch\.source_reference = sourceReference/);
+});

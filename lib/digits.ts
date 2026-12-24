@@ -51,6 +51,18 @@ function valueOf(words: string[]): number | null {
   return total + cur;
 }
 
+// « 1 minute » se lit « une minute » : devant un nom, c'est un article, il reste
+// en lettres (Emmanuel, 24/12/2026). Une fourchette (1 à 3), une taille (1 mètre
+// 85) et une unité abrégée (1 kg) gardent leur chiffre.
+const ONE_F = "minute|heure|série|séance|fois|seconde|seule|répétition|cuillère|félicitation|maison|version|canette|femme|fille|personne|semaine|variante|journée|année|chose|phrase|question|idée|photo|vidéo|assiette|main|machine|pomme|banane|jambe|page|étape|erreur|raison|copine|amie";
+const ONE_M = "kilo|an|exercice|jour|mois|kiwi|objectif|seul|mètre|grand|légume|litre|équivalent|ajustement|féculent|cycle|cours|mouvement|repas|verre|soir|matin|muscle|chiffre|message|geste|carré|point|conseil|mec|gars|coach|programme|guide|test|euro|gramme|bras|œuf|yaourt|café";
+const ONE = new RegExp(`(?<![\\p{L}\\p{N},.-]|(?:^|[^\\p{L}])(?:à|ou|semaine|jour|numéro|étape) )1 (?:(${ONE_F})|(${ONE_M}))(?![\\p{L}]|s(?!\\p{L})| \\d)`, "giu");
+const oneInLetters = (text: string) => text.replace(ONE, (m, f: string | undefined, noun: string | undefined, at: number) => {
+  const start = /(?:^|[.!?…]\s+|[«\n]\s*)$/.test(text.slice(0, at));
+  const word = f ? "une" : "un";
+  return `${start ? word[0].toUpperCase() + word.slice(1) : word} ${f ?? noun}`;
+});
+
 /** Remplace les nombres écrits en lettres par des chiffres. « un » et « une » seuls ne bougent pas. */
 export function toDigits(text: string): string {
   const out = text.replace(NUMBER, (match, offset: number, whole: string) => {
@@ -82,7 +94,7 @@ export function toDigits(text: string): string {
   const decimal = out
     .replace(/(?<![\p{L}\p{N}])une?\s+virgule\s+(?=\d)/giu, "1,")
     .replace(/(\d)\s+virgule\s+(un|neuf|\d+)(?![\p{L}\p{N}])/giu, (_, a: string, b: string) => `${a},${{ un: "1", neuf: "9" }[b.toLowerCase()] ?? b}`);
-  return decimal.replace(/(\d)\s+pour\s+(?:cent|100)(?![\p{L}\p{N}])/giu, "$1 %");
+  return oneInLetters(decimal.replace(/(\d)\s+pour\s+(?:cent|100)(?![\p{L}\p{N}])/giu, "$1 %"));
 }
 
 /** Vrai s'il reste un nombre écrit en lettres. */

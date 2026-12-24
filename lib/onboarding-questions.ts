@@ -114,7 +114,7 @@ export const APP_QUESTIONS: Question[] = [
     fields: [{
       id: "annees", type: "list",
       options: [
-        { value: "jamais", label: "Je commence", pic: "pousse" }, { value: "moins_1", label: "Moins de 1 an", pic: "bronze" },
+        { value: "jamais", label: "Je commence", pic: "pousse" }, { value: "moins_1", label: "Moins d'un an", pic: "bronze" },
         { value: "1_3", label: "1 à 3 ans", pic: "argent" }, { value: "plus_3", label: "Plus de 3 ans", pic: "or" },
       ],
     }],
@@ -235,7 +235,7 @@ export const COACHING_QUESTIONS: Question[] = [
       { id: "obj3", type: "area", optional: true, placeholder: "Avec tes mots" },
     ],
   },
-  { id: "obj12", chapter: "Où tu vas", title: "Et dans 1 an ?", fields: [{ id: "obj12", type: "area", placeholder: "Même si ça te paraît loin" }] },
+  { id: "obj12", chapter: "Où tu vas", title: "Et dans un an ?", fields: [{ id: "obj12", type: "area", placeholder: "Même si ça te paraît loin" }] },
   {
     id: "essais", chapter: "Où tu vas", title: "Tu as déjà essayé quoi ?",
     fields: [

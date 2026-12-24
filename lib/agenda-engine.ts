@@ -358,6 +358,8 @@ export interface AgendaPrefs {
   /** Réveil (vraie alarme) à l'heure de début de journée, s'il n'y en a pas déjà un. */
   wakeAlarm: boolean;
   notify: boolean;
+  /** Repas et séances prévus que la personne a retirés d'un jour (« dinner:4 », « seance|Push@2026-12-24 »). */
+  hidden: string[];
 }
 
 const W = (label: string, tasks: string[], minutes = 0, when: WorkWhen = "libre"): WorkItem => ({ label, tasks, minutes, when, days: [1, 2, 3, 4, 5, 6, 7] });
@@ -390,6 +392,7 @@ export const DEFAULT_PREFS: AgendaPrefs = {
   breaks: true,
   wakeAlarm: true,
   notify: true,
+  hidden: [],
 };
 
 function clampInt(v: unknown, min: number, max: number, fallback: number): number {
@@ -439,6 +442,7 @@ export function sanitizePrefs(raw: unknown): AgendaPrefs {
     breaks: typeof r.breaks === "boolean" ? r.breaks : DEFAULT_PREFS.breaks,
     wakeAlarm: typeof r.wakeAlarm === "boolean" ? r.wakeAlarm : DEFAULT_PREFS.wakeAlarm,
     notify: typeof r.notify === "boolean" ? r.notify : DEFAULT_PREFS.notify,
+    hidden: Array.isArray(r.hidden) ? [...new Set(r.hidden.filter((k): k is string => typeof k === "string" && /^[^@]{1,90}(:[1-7]|@\d{4}-\d{2}-\d{2})$/.test(k)))].slice(-400) : [],
   };
 }
 

@@ -8,11 +8,10 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { SlidersHorizontal, Plus, Trash2, X, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Check, Clock, Zap, BookOpen, Camera, Lightbulb, Bookmark, Flame as FlameIcon, AlertTriangle, UtensilsCrossed, Search, ScanBarcode, CalendarDays, ShoppingCart } from "lucide-react";
+import { SlidersHorizontal, Plus, Trash2, X, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Check, Clock, Zap, BookOpen, Camera, Bookmark, Flame as FlameIcon, AlertTriangle, UtensilsCrossed, Search, ScanBarcode, CalendarDays, ShoppingCart } from "lucide-react";
 import BarcodeScannerModal from "@/components/ui/BarcodeScannerModal";
 import { onKeyActivate } from "@/lib/a11y";
-import { buildShoppingList, FOOD_IDEAS } from "@/lib/shopping-list";
-import GroceryHub from "@/components/nutrition/GroceryHub";
+import ShoppingList from "@/components/nutrition/ShoppingList";
 import MicroBarList from "@/components/ui/MicroBarList";
 import NutritionTracker from "@/components/nutrition/NutritionTracker";
 import type { MealChecks } from "@/app/dashboard/client/nutrition/meal-check-actions";
@@ -601,13 +600,6 @@ export default function ClientNutritionView({
   // découplé de l'action elle-même) n'a pas cette race : l'écriture est
   // déjà terminée à ce moment précis.
   const router = useRouter();
-
-  // Liste de courses : besoins de la semaine (plan ou habitudes), confrontés
-  // au stock réel dans GroceryHub.
-  const shoppingList = useMemo(
-    () => buildShoppingList(activePlan, historyLogsState),
-    [activePlan, historyLogsState]
-  );
 
   // Repas enregistrés — état local pour refléter création/suppression sans
   // recharger la page (même pattern que `foods`).
@@ -1668,7 +1660,7 @@ export default function ClientNutritionView({
   const isFreeTracking = planMode === "flexible";
 
   return (
-    <div className="px-4 pt-5 pb-8 ep-page-medium">
+    <div className="ep-nutri px-4 pt-5 pb-8 ep-page-medium" data-tab={activeTab}>
       <h1 className="sr-only">{tr("Nutrition")}</h1>
       <div className="flex items-center gap-2 mb-4">
         {flame && <FoodFlame flame={flame} owner={!readOnly} />}
@@ -1679,7 +1671,7 @@ export default function ClientNutritionView({
         <button type="button" onClick={() => openCreateFood("", null)} aria-label={tr("Créer un aliment")} title={tr("Créer un aliment")} className="ep-round-btn"><Plus size={22} aria-hidden /></button>
         {planHref && <Link href={planHref} aria-label={tr("Régler ma diète")} title={tr("Régler ma diète")} className="ep-round-btn"><SlidersHorizontal size={20} aria-hidden /></Link>}
       </div>
-      {planHref && noTargets && <Link href={planHref} className="ep-btn-primary w-full mb-4">{tr("Calculer mes calories")}</Link>}
+      {planHref && noTargets && activeTab === "today" && <Link href={planHref} className="ep-btn-primary w-full mb-4">{tr("Calculer mes calories")}</Link>}
       {seasonMode && (
         <div className="mb-3">
           <SeasonModeBadge mode={seasonMode} />
@@ -1890,41 +1882,7 @@ export default function ClientNutritionView({
         </div>
       )}
 
-      {/* ── COURSES TAB ──────────────────────────────────────────────────────
-          Générée depuis le plan structuré du coach s'il y en a un, sinon
-          depuis les aliments réellement loggués récemment (au moins 2 fois)
-          — jamais vide de sens même sans plan fixe. */}
-      {activeTab === "courses" && (
-        <div className="space-y-5">
-          <GroceryHub needs={shoppingList.items} source={shoppingList.source} foods={foods} plan={activePlan} today={today} />
-
-          {/* Idées de sources — pour varier en plan flexible, sans dépendre
-              uniquement de ce qui a déjà été loggué. */}
-          <div className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3 flex items-center gap-1.5">
-              <Lightbulb size={12} className="text-amber-400" />
-              {tr("Idées pour varier")}
-            </p>
-            <div className="space-y-3">
-              {FOOD_IDEAS.map((group) => (
-                <div key={group.key}>
-                  <p className="text-xs font-semibold text-(--ep-strong) mb-1.5">{group.label}</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {group.items.map((item) => (
-                      <span
-                        key={item}
-                        className="text-[11px] text-(--ep-muted) bg-(--ep-s2) border border-(--ep-line)/20 rounded-full px-2.5 py-1"
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      {activeTab === "courses" && <ShoppingList plan={activePlan} today={today} logs={historyLogsState} />}
 
       {/* ── SEARCH MODAL ──────────────────────────────────────────────────── */}
       {addingToSlot && (

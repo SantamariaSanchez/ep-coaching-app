@@ -56,25 +56,12 @@ export async function GET(req: Request) {
   }
 
   const now = new Date();
-  // Référence Paris seulement pour le nettoyage des blocs ponctuels passés
-  // (avec un jour de marge pour les fuseaux en retard sur Paris).
-  const parisToday = parisDateStr(now);
-  const yesterday = parisDateStr(new Date(now.getTime() - 86400000));
-
   const supabase = createAdminClient();
 
-  // Nettoyage : la migration 20260901c_schedule_blocks_specific_date
-  // prévoyait "un nettoyage quotidien (voir routine Sync Google Calendar)
-  // supprime tout bloc dont specific_date est dans le passé", mais cette
-  // routine n'a jamais existé — les blocs ponctuels (rendez-vous coiffeur,
-  // appels de vente...) s'accumulaient indéfiniment en base. Ce cron tourne
-  // déjà toutes les 5 min avec les bons accès, plutôt qu'une routine à
-  // part : retour direct 2026-09-09, "ya encore le rdv du coiffeur de la
-  // semaine derniere" — l'affichage (WeeklyAgenda.tsx) filtre maintenant
-  // aussi ces blocs, mais autant les supprimer réellement plutôt que de
-  // laisser la table grossir pour rien.
-  await supabase.from("schedule_blocks").delete().not("specific_date", "is", null).lt("specific_date", yesterday);
-  void parisToday;
+  // L'agenda se feuillette sur toute l'année (24/12/2026) : un rendez-vous passé
+  // reste à sa date. On n'enlève que ce qui a plus de 13 mois.
+  const old = parisDateStr(new Date(now.getTime() - 395 * 86400000));
+  await supabase.from("schedule_blocks").delete().not("specific_date", "is", null).lt("specific_date", old);
 
   // Tous les blocs à notifier, évalués chacun à l'heure locale de son
   // propriétaire (user_settings.timezone, Paris par défaut).

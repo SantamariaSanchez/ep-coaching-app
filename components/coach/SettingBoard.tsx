@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight, MessageCircle, Check, X } from "lucide-react";
+import { ChevronRight, MessageCircle, MoreHorizontal, Check, Plus, X } from "lucide-react";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
@@ -9,26 +9,50 @@ import CopyLine from "@/components/ui/CopyLine";
 import Sheet from "@/components/ui/Sheet";
 import { updateLeadStatus } from "@/app/dashboard/coach/admin/leads/actions";
 import { safeAction } from "@/lib/safe-action";
-import { SETTING_STEPS, fillMessage, stepForStatus } from "@/lib/setting-playbook";
+import { fillMessage, stepForStatus } from "@/lib/setting-playbook";
+import { settingSteps } from "@/lib/script-book";
+import type { ScriptBookApi } from "@/components/coach/useScriptBook";
 
 export interface SettingLead { id: string; name: string; firstName: string | null; status: string; due: boolean; line: string }
 
-function Messages({ step, firstName }: { step: string; firstName?: string | null }) {
-  const s = SETTING_STEPS.find((x) => x.id === step) ?? SETTING_STEPS[0];
-  return <div className="ep-copylines">{s.messages.map((m) => <CopyLine key={m} text={fillMessage(m, firstName)} />)}</div>;
+function Messages({ step, firstName, book }: { step: string; firstName?: string | null; book: ScriptBookApi }) {
+  const t = useT();
+  const steps = settingSteps(book.book);
+  const s = steps.find((x) => x.id === step) ?? steps[0];
+  const key = `setting:${s.id}`;
+  return (
+    <div className="ep-copylines">
+      {s.lines.map((line) => {
+        const { onContextMenu, ...hold } = book.holdLine({ key, lines: s.lines, line });
+        return (
+          <div key={line.id} className="ep-mine" {...hold} onContextMenu={onContextMenu}>
+            <CopyLine text={fillMessage(line.text, firstName)} />
+            {!book.readOnly && <button type="button" className="ep-line-more" onClick={onContextMenu} aria-label={t("Modifier, déplacer, supprimer")} title={t("Modifier, déplacer, supprimer")}><MoreHorizontal size={19} aria-hidden /></button>}
+          </div>
+        );
+      })}
+      {!book.readOnly && (
+        <div className="ep-chips">
+          <button type="button" className="ep-chip" onClick={() => book.add(key, s.lines)}><Plus size={16} aria-hidden /> {t("Ajouter un message")}</button>
+          {book.reset(key)}
+        </div>
+      )}
+    </div>
+  );
 }
 
-function Steps({ step, onPick }: { step: string; onPick: (id: string) => void }) {
+function Steps({ step, onPick, book }: { step: string; onPick: (id: string) => void; book: ScriptBookApi }) {
   const t = useT();
   return (
     <div className="ep-chips">
-      {SETTING_STEPS.map((s) => <button key={s.id} type="button" className="ep-chip" aria-pressed={s.id === step} onClick={() => onPick(s.id)}>{t(s.label)}</button>)}
+      {settingSteps(book.book).map((s) => <button key={s.id} type="button" className="ep-chip" aria-pressed={s.id === step} {...(s.mine && !book.readOnly ? book.holdStep({ step: s, onGone: () => onPick("engager") }) : {})} onClick={() => onPick(s.id)}>{s.mine ? s.label : t(s.label)}</button>)}
+      {!book.readOnly && <button type="button" className="ep-chip" onClick={() => book.addStep(onPick)} aria-label={t("Ajouter une étape")} title={t("Ajouter une étape")}><Plus size={17} aria-hidden /></button>}
     </div>
   );
 }
 
 // Les personnes à qui écrire, puis les messages de l'étape où elles en sont.
-export default function SettingBoard({ leads }: { leads: SettingLead[] }) {
+export default function SettingBoard({ leads, book }: { leads: SettingLead[]; book: ScriptBookApi }) {
   const t = useT();
   const toast = useToast();
   const [list, setList] = useState(leads);
@@ -73,7 +97,7 @@ export default function SettingBoard({ leads }: { leads: SettingLead[] }) {
           ))}
         </div>
       )}
-      {!open && <><Steps step={step} onPick={setStep} /><Messages step={step} /></>}
+      {!open && <><Steps step={step} onPick={setStep} book={book} /><Messages step={step} book={book} /></>}
       {holdMenu}
       {open && (
         <Sheet
@@ -87,8 +111,8 @@ export default function SettingBoard({ leads }: { leads: SettingLead[] }) {
           }
         >
           <h2 className="ep-sheet-title" style={{ paddingRight: 52, marginBottom: 16 }}>{open.name}</h2>
-          <Steps step={step} onPick={setStep} />
-          <Messages step={step} firstName={open.firstName} />
+          <Steps step={step} onPick={setStep} book={book} />
+          <Messages step={step} firstName={open.firstName} book={book} />
         </Sheet>
       )}
     </div>

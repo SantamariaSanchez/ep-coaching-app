@@ -1,14 +1,17 @@
 // Preuve avant d'enregistrer un reel : les mêmes contrôles que le Studio, en local.
 // Usage : npx tsx scripts/check-reel.mts nouveaux.json [stock.json]
-// Chaque fichier : [{ id, title, content, cta }]. Le stock sert à repérer les phrases déjà utilisées ailleurs.
+// Chaque fichier : [{ id, title, content, cta, source: { lien, createur, passages, fichier } }].
+// source.fichier : la transcription entière, copiée de Notion dans un fichier texte. Chaque
+// passage doit s'y trouver mot pour mot, c'est la seule preuve qu'il n'est pas inventé. Le stock sert à repérer les phrases déjà utilisées ailleurs.
 import fs from "node:fs";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "../lib/ai-tics";
 import { reelLengthRefusal } from "../lib/claude-writing-policy";
 import { reelTitleRefusal, reelTitleSubjectRefusal } from "../lib/reel-title";
 import { bulletsDriftRefusal, sanitizeBullets } from "../lib/script-bullets";
+import { cleanSource, flatWords, sourceRefusal } from "../lib/script-source";
 import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal, rhythmRefusal, stampRefusal } from "../lib/script-repetition";
 
-type Reel = { id: string; title: string; content: string; cta?: string | null; bullets?: unknown; pillar?: string | null };
+type Reel = { id: string; title: string; content: string; cta?: string | null; bullets?: unknown; pillar?: string | null; source?: { fichier?: string } & Record<string, unknown> };
 const read = (path: string): Reel[] => JSON.parse(fs.readFileSync(path, "utf8"));
 
 const [file, stockFile] = process.argv.slice(2);
@@ -18,12 +21,22 @@ const stock = new Map((stockFile ? read(stockFile) : []).map((r) => [r.id, r]));
 for (const r of reels) stock.set(r.id, { ...stock.get(r.id), ...r });
 
 const spoken = (r: Reel) => `${r.content}\n${r.cta ?? ""}`;
+function quoteRefusal(r: Reel): string | null {
+  const passages = cleanSource(r.source)?.passages ?? [];
+  if (!r.source?.fichier) return "source.fichier manque : copie la transcription entière dans un fichier texte, pour vérifier les citations.";
+  const full = flatWords(fs.readFileSync(r.source.fichier, "utf8"));
+  const missing = passages.filter((p) => !full.includes(flatWords(p)));
+  return missing.length ? `Citation absente de la transcription : ${missing.map((p) => `« ${p} »`).join(", ")}` : null;
+}
+
 let refused = 0;
 for (const r of reels) {
   const others = [...stock.values()].filter((o) => o.id !== r.id).map(spoken);
   const tics = findAiTics([r.title, spoken(r)].join("\n"));
   const weak = findWeakHooks(null, r.content);
   const problems = [
+    sourceRefusal("reel", cleanSource(r.source), r.content),
+    quoteRefusal(r),
     reelTitleRefusal(r.title),
     reelTitleSubjectRefusal(r.title),
     reelLengthRefusal("reel", r.content),

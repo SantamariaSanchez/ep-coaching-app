@@ -8,6 +8,7 @@ import { useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import Sheet from "@/components/ui/Sheet";
+import TimeField from "@/components/ui/TimeField";
 import { AGENDA_ICON_MAP } from "@/lib/agenda-presets";
 import { KIND_STYLE, MEAL_SLOT_NAMES, MEAL_SLOT_ORDER, clockLabel, defaultMealAbs, durationLabel, type AgendaPrefs, type DayWindow, type TemplateBlock } from "@/lib/agenda-engine";
 import { dietSlotsForDay, sessionForDay, type AgendaContext } from "@/lib/agenda-links";
@@ -64,7 +65,7 @@ export default function QuickAddSheet({ col, start: initialStart, gapEnd, window
     <Sheet label={t("Ajouter un bloc")} onClose={onClose}>
       <div className="ep-ag-quick">
         <div className="ep-ag-times">
-          <input data-big type="time" required value={clockLabel(start)} aria-label={t("Début")} className="ep-rem-time" onChange={(e) => { const [h, m] = e.target.value.split(":").map(Number); if (Number.isFinite(h)) setStart(Math.floor(initialStart / 1440) * 1440 + h * 60 + m); }} />
+          <TimeField value={clockLabel(start)} label={t("Début")} onChange={(v) => { const [h, m] = v.split(":").map(Number); setStart(Math.floor(initialStart / 1440) * 1440 + h * 60 + m); }} />
         </div>
         {onceLabel && (
           <div className="ep-seg" role="group" aria-label={t("Quand")}>

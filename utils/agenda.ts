@@ -61,6 +61,8 @@ export interface AgendaSettings {
   templates: DayTemplate[];
   /** false tant que la migration 20261020 n'est pas passée : les réglages ne s'enregistrent pas encore. */
   ready: boolean;
+  /** Moment de la lecture : une page lue avant la dernière modification ne l'écrase pas à l'écran. */
+  readAt: number;
 }
 
 /**
@@ -69,7 +71,8 @@ export interface AgendaSettings {
  * (6h-22h) si rien n'est enregistré ou si la migration n'est pas passée.
  */
 export async function getAgendaSettings(ownerId: string): Promise<AgendaSettings> {
-  const fallback: AgendaSettings = { window: DEFAULT_WINDOW, prefs: sanitizePrefs({}), templates: [], ready: false };
+  const readAt = Date.now();
+  const fallback: AgendaSettings = { window: DEFAULT_WINDOW, prefs: sanitizePrefs({}), templates: [], ready: false, readAt };
   try {
     const { data, error } = await createAdminClient().from("user_settings").select("*").eq("user_id", ownerId).maybeSingle();
     if (error) return fallback;
@@ -81,6 +84,7 @@ export async function getAgendaSettings(ownerId: string): Promise<AgendaSettings
       prefs: sanitizePrefs(row.agenda_prefs),
       templates: sanitizeTemplates(row.agenda_templates),
       ready,
+      readAt,
     };
   } catch {
     return fallback;

@@ -9,13 +9,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import ScriptTrash from "@/components/coach/ScriptTrash";
 import CopyButton from "@/components/ui/CopyButton";
 import { STUDIO_GROUPS, groupLabel, groupOf } from "@/lib/content-themes";
-import { SCRIPT_STALE_DAYS } from "@/lib/script-staleness";
-import { bulletsToText } from "@/lib/script-bullets";
 import { BulletsPanel, DraftPanel, type ScriptVersionMode } from "@/components/coach/ScriptVersions";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { AlignLeft, Check, ChevronDown, Copy, ListChecks, StickyNote, Pencil, Plus, Search, Sparkles, Wand2, X, RotateCcw, Trash2 } from "lucide-react";
+import { AlignLeft, Check, ChevronDown, Copy, ListChecks, StickyNote, Pencil, Search, Sparkles, Wand2, RotateCcw, Trash2 } from "lucide-react";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import { createScript, updateScript, deleteScript, publishScript, reopenScript, type ScriptDeletionReason } from "@/app/dashboard/coach/studio/actions";
 import { saveMontageProcessAction } from "@/app/actions/app-setup";
@@ -27,18 +25,13 @@ import type { BusinessCanvas } from "@/lib/coach-business-canvas";
 import type { LeadTracking, SlugLeadCounts } from "@/lib/content-leads-tracking";
 import Link from "next/link";
 import { safeAction } from "@/lib/safe-action";
-import { REEL_MIN_WORDS, spokenSeconds, spokenWordCount } from "@/lib/claude-writing-policy";
+import { spokenSeconds, spokenWordCount } from "@/lib/claude-writing-policy";
 import YoutubeStudio from "@/components/coach/YoutubeStudio";
 import { CONTENT_FORMATS, DEFAULT_CONTENT_FORMAT, buildFormatScriptPrompt, getContentFormat } from "@/lib/content-formats";
 import { ContentFormatPicker, FormatGuide, ScriptBody } from "@/components/coach/ScriptFormatView";
 import { daysLeftToFilm, seasonFirst, seasonLabel } from "@/lib/reel-season";
 import { defaultFormatFor, formatsForPlatform, isWrittenPlatform, writtenPromptRules } from "@/lib/written-content";
 
-const STATUS_LABELS: Record<ScriptStatus, { label: string; color: string }> = {
-  a_tourner: { label: "À tourner", color: "var(--ep-yellow)" },
-  tourne: { label: "Tourné", color: "var(--ep-info)" },
-  publie: { label: "Publié", color: "var(--ep-ok)" },
-};
 // Cycle : à tourner, tourné, posté. Posté, le script part à la corbeille.
 const STATUS_CYCLE: Record<ScriptStatus, ScriptStatus> = { a_tourner: "tourne", tourne: "publie", publie: "tourne" };
 const STATUS_ACTIONS: Record<ScriptStatus, string> = { a_tourner: "J'ai tourné", tourne: "J'ai posté", publie: "Récupérer" };
@@ -128,36 +121,16 @@ const TRACKED_LINK_BASE = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coachin
 
 // L'image d'un script dit son format d'un coup d'œil.
 const SERIES_PIC: Record<string, PicName> = { sous_tes_yeux: "loupe", on_te_le_vend: "portefeuille", histoire_vraie: "livre", ca_t_est_arrive: "question", on_fait_le_point: "cible" };
-/** Une couleur par format, la même sur la pastille, la carte et la ligne. */
-const SERIES_HUE: Record<string, string> = { sous_tes_yeux: "glu", on_te_le_vend: "kcal", histoire_vraie: "lip", ca_t_est_arrive: "prot", on_fait_le_point: "seance" };
-const hueOf = (pillar: string | null) => SERIES_HUE[reelSeriesOf(pillar)?.id ?? ""] ?? "sommeil";
 /** Durée dite, comme sur une vidéo : 1:20. */
 const spokenTime = (content: string | null): string | null => {
   const sec = spokenSeconds(spokenWordCount(content ?? ""));
   return sec < 5 ? null : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 };
-/** Trois reels de formats différents, ceux qui tiennent déjà 1 à 2 minutes d'abord. */
-function pickThree(list: CoachScript[]): CoachScript[] {
-  const reels = list.filter((s) => s.platform === "reel");
-  const full = reels.filter((s) => spokenWordCount(s.content ?? "") >= REEL_MIN_WORDS);
-  const out: CoachScript[] = [];
-  for (const s of [...full, ...reels]) {
-    if (out.length === 3) break;
-    if (!out.some((o) => o.id === s.id || o.pillar === s.pillar)) out.push(s);
-  }
-  return out;
-}
 const scriptPic = (s: Pick<CoachScript, "pillar" | "platform">): PicName =>
   SERIES_PIC[reelSeriesOf(s.pillar)?.id ?? ""] ?? (s.platform === "youtube" ? "video" : s.platform === "reel" ? "clap" : "telephone");
 
-/** La première phrase dite, pour reconnaître le script sans l'ouvrir. */
-/** Sous le titre : la première phrase du script qui dit autre chose que lui. */
-const subLine = (s: CoachScript) => {
-  const flat = (x: string) => x.normalize("NFD").replace(/[^a-zA-Z0-9]+/g, " ").trim().toLowerCase();
-  const title = flat(s.title);
-  const parts = (s.content ?? "").trim().split(/(?<=[.!?])\s|\n+/).filter(Boolean);
-  return parts.find((x) => { const f = flat(x); return f && !f.startsWith(title) && !title.startsWith(f); }) ?? "";
-};
+/** Écrit ou repris depuis moins de 2 jours : « Nouveaux ». */
+const NEW_DAYS = 2;
 
 // ── Mes scripts (workspace) ──────────────────────────────────────────────
 
@@ -262,8 +235,11 @@ export default function MyScripts({
     return fuzzyMatchAny([script.title, script.content, script.hook, script.pillar], searchQuery);
   }
 
-  const [platformFilter, setPlatformFilter] = useState<string | "all">("all");
-  const [themeFilter, setThemeFilter] = useState<string | "all">("all");
+  // Trois filtres qui se combinent : ce que c'est, quand, et le format.
+  const [platformFilter, setPlatformFilter] = useState<string | null>(null);
+  const [whenFilter, setWhenFilter] = useState<"new" | "soon" | null>(null);
+  const [themeFilter, setThemeFilter] = useState<string | null>(null);
+  const clearFilters = () => { setPlatformFilter(null); setWhenFilter(null); setThemeFilter(null); };
   // Lien depuis la recherche globale (?script=) : le script visé doit être
   // visible, donc on lève recherche et filtres en cours, puis on fait
   // défiler jusqu'à lui.
@@ -272,8 +248,7 @@ export default function MyScripts({
     setSeenFocusId(focusScriptId);
     if (focusScriptId) {
       setSearchQuery("");
-      setPlatformFilter("all");
-      setThemeFilter("all");
+      clearFilters();
       setExpandedId(focusScriptId);
     }
   }
@@ -282,25 +257,6 @@ export default function MyScripts({
   const nPost = toMake.length - nShoot;
   useEffect(() => { onCounts?.({ a_tourner: nShoot, tourne: nPost }); }, [nShoot, nPost, onCounts]);
   const trashed = useMemo(() => scripts.filter((s) => s.status === "publie"), [scripts]);
-  const themes = useMemo(() => STUDIO_GROUPS.filter((th) => toMake.some((s) => groupOf(s.pillar) === th.id)), [toMake]);
-  const usedPlatforms = useMemo(() => Object.entries(PLATFORM_LABELS).filter(([id]) => toMake.some((s) => s.platform === id)), [toMake]);
-  function matchesFilters(script: CoachScript): boolean {
-    if (script.status !== stage) return false;
-    if (platformFilter !== "all" && script.platform !== platformFilter) return false;
-    if (themeFilter !== "all" && groupOf(script.pillar) !== themeFilter) return false;
-    return true;
-  }
-
-  // Retour direct 2026-09-11 ("si un script est là depuis trop longtemps
-  // faut le faire remonter pour que je le tourne et post, ou si un
-  // tournage est toujours pas posté") : un script qui traîne dans une
-  // étape est un vrai problème de production (le pipeline s'engorge), pas
-  // juste une info secondaire — donc remonté en premier dans la liste, pas
-  // seulement signalé par une couleur. `updated_at` avance à chaque
-  // changement de statut (cycleStatus), donc c'est bien "depuis combien de
-  // temps dans CETTE étape", pas depuis la création du script.
-  // À tourner : règle d'Emmanuel (15/12/2026), pas tourné en 4 jours = à corriger.
-  const STALE_DAYS: Record<ScriptStatus, number> = { a_tourner: SCRIPT_STALE_DAYS, tourne: 2, publie: Infinity };
   // Initialiseur paresseux (calculé une seule fois, au montage) plutôt que
   // Date.now() directement pendant le rendu : appel impur, fait échouer
   // react-hooks/purity (même correctif déjà utilisé ailleurs dans ce
@@ -308,12 +264,25 @@ export default function MyScripts({
   // suffit très largement ici, une dérive de quelques minutes sur un
   // décompte en jours ne change rien.
   const [now] = useState(() => Date.now());
-  function daysInStage(script: CoachScript): number {
-    return (now - new Date(script.updated_at).getTime()) / 86400000;
-  }
-  const filtered = toMake.filter(matchesSearch).filter(matchesFilters);
-  // Les reels liés à une date passent devant tant qu'il est temps (lib/reel-season.ts).
-  const activeScripts = seasonFirst(filtered.slice().sort((a, b) => daysInStage(b) - daysInStage(a)), new Date(now));
+  const inStage = toMake.filter((s) => s.status === stage);
+  const daysLeft = (s: CoachScript) => (s.status === "a_tourner" && s.platform === "reel" ? daysLeftToFilm(s.title, new Date(now), s.content) : null);
+  const isNew = (s: CoachScript) => now - new Date(s.updated_at).getTime() < NEW_DAYS * 86400000;
+  const isSoon = (s: CoachScript) => { const left = daysLeft(s); return left !== null && left >= 0; };
+  const fits = (s: CoachScript, skip?: "platform" | "when" | "theme") =>
+    (skip === "platform" || !platformFilter || s.platform === platformFilter) &&
+    (skip === "when" || !whenFilter || (whenFilter === "new" ? isNew(s) : isSoon(s))) &&
+    (skip === "theme" || !themeFilter || groupOf(s.pillar) === themeFilter);
+  // Le dernier écrit en haut ; ceux qui ont une date passent devant tant qu'il est temps (lib/reel-season.ts).
+  const activeScripts = seasonFirst(inStage.filter((s) => matchesSearch(s) && fits(s)).sort((a, b) => b.updated_at.localeCompare(a.updated_at)), new Date(now));
+  // Une pastille n'existe que si elle change la liste.
+  const chips = [
+    ...Object.entries(PLATFORM_LABELS).map(([id, { label }]) => ({ id, label, group: "platform" as const, test: (s: CoachScript) => s.platform === id, on: platformFilter === id, toggle: () => setPlatformFilter(platformFilter === id ? null : id) })),
+    { id: "new", label: "Nouveaux", group: "when" as const, test: isNew, on: whenFilter === "new", toggle: () => setWhenFilter(whenFilter === "new" ? null : "new") },
+    { id: "soon", label: "À faire vite", group: "when" as const, test: isSoon, on: whenFilter === "soon", toggle: () => setWhenFilter(whenFilter === "soon" ? null : "soon") },
+    ...STUDIO_GROUPS.map((g) => ({ id: g.id, label: g.label, group: "theme" as const, test: (s: CoachScript) => groupOf(s.pillar) === g.id, on: themeFilter === g.id, toggle: () => setThemeFilter(themeFilter === g.id ? null : g.id) })),
+  ]
+    .map((c) => { const pool = inStage.filter((s) => fits(s, c.group)); return { ...c, n: pool.filter(c.test).length, all: pool.length }; })
+    .filter((c) => c.on || (c.n > 0 && c.n < c.all));
 
   function submitNew() {
     setError(null);
@@ -515,16 +484,7 @@ export default function MyScripts({
       ],
     };
   });
-  const activeFilters = (platformFilter !== "all" ? 1 : 0) + (themeFilter !== "all" ? 1 : 0);
-  // Les formats en pastilles, comme les stories : on touche, la liste suit.
-  const bubbles = [
-    ...themes.map((th) => ({ id: th.id, label: th.label, pic: SERIES_PIC[th.id] ?? "etoile", hue: SERIES_HUE[th.id] ?? "sommeil", on: themeFilter === th.id, toggle: () => { setPlatformFilter("all"); setThemeFilter(themeFilter === th.id ? "all" : th.id); } })),
-    ...(usedPlatforms.some(([id]) => id === "youtube") ? [{ id: "youtube", label: "YouTube", pic: "video" as PicName, hue: "kcal", on: platformFilter === "youtube", toggle: () => { setThemeFilter("all"); setPlatformFilter(platformFilter === "youtube" ? "all" : "youtube"); } }] : []),
-  ];
-  const urgencyOf = (s: CoachScript) => (s.status === "a_tourner" && s.platform === "reel" ? seasonLabel(daysLeftToFilm(s.title, new Date(now), s.content)) : null);
-  // Trois scripts choisis pour maintenant : l'appli tranche, la liste reste dessous.
-  const picks = stage === "a_tourner" && !searchQuery.trim() && !activeFilters ? pickThree(activeScripts) : [];
-  const rest = activeScripts.filter((s) => !picks.includes(s));
+  const filtering = !!(platformFilter || whenFilter || themeFilter || searchQuery.trim());
   const openScript = expandedId ? scripts.find((s) => s.id === expandedId) ?? null : null;
 
   return (
@@ -536,58 +496,37 @@ export default function MyScripts({
         </label>
       )}
 
-      {bubbles.length > 1 && (
-        <div className="ep-bubbles" role="group" aria-label={tr("Filtres")}>
-          {bubbles.map((b) => (
-            <button key={b.id} type="button" data-hue={b.hue} aria-pressed={b.on} onClick={b.toggle}>
-              <Pic name={b.pic} size={58} round />
-              <span>{tr(b.label)}</span>
-            </button>
-          ))}
+      {chips.length > 0 && (
+        <div className="ep-chips" role="group" aria-label={tr("Filtres")}>
+          {chips.map((c) => <button key={c.id} type="button" className="ep-chip" aria-pressed={c.on} onClick={c.toggle}>{tr(c.label)} <small>{c.n}</small></button>)}
         </div>
       )}
 
       {activeScripts.length === 0 ? (
         <div className="ep-empty" style={{ marginTop: 16 }}>
           <Pic name="clap" size={120} />
-          <strong>{searchQuery.trim() || activeFilters ? tr("Aucun résultat") : stage === "tourne" ? tr("Rien à poster") : tr("Rien à tourner")}</strong>
+          <strong>{filtering ? tr("Aucun résultat") : stage === "tourne" ? tr("Rien à poster") : tr("Rien à tourner")}</strong>
         </div>
       ) : (
-        <>
-          {picks.length > 0 && (
-            <ul className="ep-takes">
-              {picks.map((script) => (
-                <li key={script.id} data-hue={hueOf(script.pillar)}>
+        <ul className="ep-shots">
+          <AnimatePresence initial={false}>
+            {activeScripts.slice(0, shown).map((script) => {
+              const left = daysLeft(script);
+              const soon = seasonLabel(left);
+              return (
+                <motion.li key={script.id} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>
                   <button type="button" {...hold(script)} onClick={() => setExpandedId(script.id)}>
-                    <Pic name={scriptPic(script)} size={46} round />
+                    <small data-kind={script.platform}><b>{script.platform === "youtube" ? "YouTube" : script.platform === "reel" ? "Reel" : PLATFORM_LABELS[script.platform]?.label ?? script.platform}</b>{spokenTime(script.content)}{soon && <i>{tr(soon)}</i>}</small>
                     <strong>{script.title}</strong>
-                    <span>{subLine(script)}</span>
-                  </button>
-                  <footer>
-                    <small>{urgencyOf(script) ? tr(urgencyOf(script)!) : spokenTime(script.content)}</small>
-                    {copyText(script) && <CopyButton text={copyText(script)} label="Copier" onCopied={() => offerDone(script)} />}
-                  </footer>
-                </li>
-              ))}
-            </ul>
-          )}
-          <ul className="ep-script-list">
-            <AnimatePresence initial={false}>
-              {rest.slice(0, shown).map((script) => (
-                <motion.li key={script.id} data-hue={hueOf(script.pillar)} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>
-                  <button type="button" {...hold(script)} onClick={() => setExpandedId(script.id)} className="ep-script-open">
-                    <strong>{script.title}</strong>
-                    <span>{subLine(script)}</span>
-                    <small>{[urgencyOf(script) ? tr(urgencyOf(script)!) : null, script.platform === "youtube" ? "YouTube" : null, spokenTime(script.content)].filter(Boolean).join(", ")}</small>
                   </button>
                   {copyText(script) && <CopyButton key={script.status} text={copyText(script)} variant="round" label={script.status === "tourne" ? "Copier la description" : "Copier le script"} onCopied={() => offerDone(script)} />}
                 </motion.li>
-              ))}
-            </AnimatePresence>
-          </ul>
-        </>
+              );
+            })}
+          </AnimatePresence>
+        </ul>
       )}
-      {rest.length > shown && <button type="button" className="ep-btn-secondary w-full" style={{ marginTop: 14 }} onClick={() => setShown((n) => n + 40)}>{tr("Voir la suite")}</button>}
+      {activeScripts.length > shown && <button type="button" className="ep-btn-secondary w-full" style={{ marginTop: 14 }} onClick={() => setShown((n) => n + 40)}>{tr("Voir la suite")}</button>}
       {stage === "tourne" && <ScriptTrash items={trashed} onRestore={(s) => reopen(s.id)} />}
 
       {creating && (

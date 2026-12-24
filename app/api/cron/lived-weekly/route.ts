@@ -29,7 +29,7 @@ export async function GET(req: Request) {
     await notifyUser(coachId, {
       type: "lived_weekly_prompt",
       title: "📝 Qu'est-ce qui s'est passé cette semaine ?",
-      body: "1 minute, à la voix ou au texte. C'est ton vécu qui fait tes meilleures histoires.",
+      body: "Une minute, à la voix ou au texte. C'est ton vécu qui fait tes meilleures histoires.",
       url: "/dashboard/coach/studio",
     });
     notified++;

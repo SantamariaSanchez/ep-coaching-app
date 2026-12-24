@@ -41,7 +41,7 @@ export default function ReferralRow({ code: initial, friends, months, points }: 
     <>
       <button type="button" className="ep-group-row" onClick={() => void show()}>
         <Pic name="cadeau" size={44} />
-        <span className="ep-group-text"><strong>{t("Inviter une amie")}</strong><small>{t("1 mois offert si elle prend le coaching")}</small></span>
+        <span className="ep-group-text"><strong>{t("Inviter une amie")}</strong><small>{t("Un mois offert si elle prend le coaching")}</small></span>
         {friends > 0 && <span className="ep-group-side">{friends}</span>}
         <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
       </button>
@@ -50,7 +50,7 @@ export default function ReferralRow({ code: initial, friends, months, points }: 
           <h2 className="ep-sheet-title" style={{ paddingRight: 52 }}>{t("Inviter une amie")}</h2>
           <ul className="ep-group" data-inset style={{ margin: "14px 0 18px" }}>
             <li className="ep-group-row"><span className="ep-group-text"><strong>{t("Elle s'inscrit")}</strong></span><span className="ep-group-side">+{points} {t("points")}</span></li>
-            <li className="ep-group-row"><span className="ep-group-text"><strong>{t("Elle prend le coaching")}</strong></span><span className="ep-group-side">{t("1 mois offert")}</span></li>
+            <li className="ep-group-row"><span className="ep-group-text"><strong>{t("Elle prend le coaching")}</strong></span><span className="ep-group-side">{t("Un mois offert")}</span></li>
             {months > 0 && <li className="ep-group-row"><span className="ep-group-text"><strong>{t("Déjà gagnés")}</strong></span><span className="ep-group-side">{months} {t("mois")}</span></li>}
           </ul>
           <div style={{ display: "flex", gap: 10 }}>

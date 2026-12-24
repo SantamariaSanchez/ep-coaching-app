@@ -30,7 +30,7 @@ export interface AgendaActions {
   updateScheduleBlock?: (blockId: string, data: BlockFormData) => Promise<{ error?: string }>;
   deleteScheduleBlock?: (blockId: string) => Promise<{ error?: string }>;
   saveTaskCompletion?: (date: string, completedKeys: string[]) => Promise<{ error?: string }>;
-  applyAgendaOps?: (ops: AgendaOps) => Promise<{ error?: string; blocks?: ScheduleBlock[] }>;
+  applyAgendaOps?: (ops: AgendaOps) => Promise<{ error?: string; blocks?: ScheduleBlock[]; at?: number }>;
   saveAgendaWindow?: (start: number, end: number) => Promise<{ error?: string }>;
   saveAgendaPrefs?: (prefs: AgendaPrefs) => Promise<{ error?: string }>;
   saveDayTemplates?: (templates: DayTemplate[]) => Promise<{ error?: string }>;
@@ -43,4 +43,5 @@ export interface AgendaSettingsProp {
   prefs: AgendaPrefs;
   templates: DayTemplate[];
   ready: boolean;
+  readAt?: number;
 }

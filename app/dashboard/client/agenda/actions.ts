@@ -21,7 +21,8 @@ import {
   type DayTemplate,
   type TemplateBlock,
 } from "@/lib/agenda-engine";
-import type { AgendaOps } from "@/lib/agenda-bulk";
+import { applyHidden, type AgendaOps } from "@/lib/agenda-bulk";
+import { todayInParis } from "@/lib/dates";
 import { cleanMealTimes, planMealBlocks, type MealTime } from "@/lib/meal-agenda";
 import { dbErrorResult } from "@/lib/db-error";
 
@@ -249,26 +250,31 @@ export async function saveScheduleBlockTaskCompletion(
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d(:00)?$|^24:00(:00)?$/;
 const MAX_OPS = 200;
 
-export async function applyAgendaOps(ops: AgendaOps): Promise<{ error?: string; blocks?: ScheduleBlock[] }> {
+export async function applyAgendaOps(ops: AgendaOps): Promise<{ error?: string; blocks?: ScheduleBlock[]; at?: number }> {
   const guard = await requireAuth();
   if (!guard.ok) return { error: guard.error };
-  const { times, skip, add, remove } = ops;
-  if (![times, skip, add, remove].every((x) => Array.isArray(x) && x.length <= MAX_OPS)) return { error: "Trop de blocs d'un coup." };
+  const { times, skip, add, remove, edit, hide } = ops;
+  if (![times, skip, add, remove, edit, hide].every((x) => Array.isArray(x) && x.length <= MAX_OPS)) return { error: "Trop de blocs d'un coup." };
   const goodSpan = (x: { day_of_week: number; start_time: string; end_time: string }) =>
     x.day_of_week >= 1 && x.day_of_week <= 7 && TIME_RE.test(x.start_time) && TIME_RE.test(x.end_time) && !x.start_time.startsWith("24") && x.end_time.slice(0, 5) > x.start_time.slice(0, 5);
-  if (![...times, ...add].every(goodSpan) || !skip.every((x) => DATE_RE.test(x.date))) return { error: "Heure invalide." };
+  if (![...times, ...add, ...edit.map((x) => x.data)].every(goodSpan) || !skip.every((x) => DATE_RE.test(x.date))) return { error: "Heure invalide." };
 
   const supabase = createAdminClient();
-  const { data: created, error: insErr } = await insertRows(
-    supabase,
-    add.map((d) => ({
-      ...stripProtected(d),
-      owner_id: guard.userId,
-      link_ref: cleanLinkRef(d.link_ref),
-      specific_date: cleanDate(d.specific_date),
-      last_notified_at: initialLastNotifiedAt(d.day_of_week, d.start_time),
-    }))
-  );
+  const row = (d: BlockData) => ({
+    day_of_week: d.day_of_week,
+    start_time: `${d.start_time.slice(0, 5)}:00`,
+    end_time: `${d.end_time.slice(0, 5)}:00`,
+    label: String(d.label ?? "").trim().slice(0, 80) || "Bloc",
+    color: String(d.color ?? "").slice(0, 60),
+    icon: d.icon ?? null,
+    notes: d.notes ? String(d.notes).slice(0, 4000) : null,
+    tasks: (Array.isArray(d.tasks) ? d.tasks : []).map((x) => String(x).trim().slice(0, 300)).filter(Boolean).slice(0, 30),
+    notify: !!d.notify,
+    link_ref: cleanLinkRef(d.link_ref),
+    specific_date: cleanDate(d.specific_date),
+    last_notified_at: initialLastNotifiedAt(d.day_of_week, d.start_time),
+  });
+  const { data: created, error: insErr } = await insertRows(supabase, add.map((d) => ({ ...row(d), owner_id: guard.userId })));
   if (insErr || !created) return { error: insErr ?? "Erreur." };
 
   const skipIds = [...new Set(skip.map((x) => x.id))];
@@ -291,15 +297,25 @@ export async function applyAgendaOps(ops: AgendaOps): Promise<{ error?: string; 
             .eq("id", x.id)
             .eq("owner_id", guard.userId)
         ),
+        ...edit.map((x) => supabase.from("schedule_blocks").update(row(x.data)).eq("id", x.id).eq("owner_id", guard.userId)),
         ...(remove.length ? [supabase.from("schedule_blocks").delete().in("id", remove).eq("owner_id", guard.userId)] : []),
+        ...(hide.length ? [saveHidden(guard.userId, hide)] : []),
       ]);
   const failed = results.find((r) => r.error);
   if (failed?.error) {
     if (created.length) await supabase.from("schedule_blocks").delete().in("id", created.map((c) => c.id)).eq("owner_id", guard.userId);
-    return dbErrorResult(failed.error, "agenda");
+    return typeof failed.error === "string" ? { error: failed.error } : dbErrorResult(failed.error, "agenda");
   }
   revalidateAgendaPaths();
-  return { blocks: created };
+  return { blocks: created, at: Date.now() };
+}
+
+/** Repas et séances prévus que la personne a retirés d'un jour, gardés avec ses préférences d'agenda. */
+async function saveHidden(userId: string, hide: AgendaOps["hide"]): Promise<{ error?: string }> {
+  const { data, error } = await createAdminClient().from("user_settings").select("agenda_prefs").eq("user_id", userId).maybeSingle();
+  if (error) return { error: "Enregistrement impossible, réessaie." };
+  const prefs = sanitizePrefs((data as { agenda_prefs?: unknown } | null)?.agenda_prefs);
+  return upsertSettings(userId, { agenda_prefs: sanitizePrefs({ ...prefs, hidden: applyHidden(prefs.hidden, { hide }, todayInParis()) }) });
 }
 
 // ── Imprévus du jour (2026-10-21) ──────────────────────────────────────────
@@ -340,7 +356,10 @@ export async function saveAgendaWindow(start: number, end: number): Promise<{ er
 export async function saveAgendaPrefs(prefs: AgendaPrefs): Promise<{ error?: string }> {
   const guard = await requireAuth();
   if (!guard.ok) return { error: guard.error };
-  return upsertSettings(guard.userId, { agenda_prefs: sanitizePrefs(prefs) });
+  // Ce qui a été retiré à la main se garde : l'écran des réglages n'y touche pas.
+  const { data } = await createAdminClient().from("user_settings").select("agenda_prefs").eq("user_id", guard.userId).maybeSingle();
+  const { hidden } = sanitizePrefs((data as { agenda_prefs?: unknown } | null)?.agenda_prefs);
+  return upsertSettings(guard.userId, { agenda_prefs: sanitizePrefs({ ...prefs, hidden }) });
 }
 
 /** Liste complète des journées types (le client gère l'ajout/la suppression). */

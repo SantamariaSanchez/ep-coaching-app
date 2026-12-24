@@ -2,38 +2,36 @@
 
 // Fiche d'un bloc, refaite le 24/12 (« beaucoup trop de boutons partout ») :
 // l'heure, ce qu'il y a vraiment dedans (exercices, aliments, tâches), et une
-// seule action en bas. Modifier, copier et supprimer sont 3 icônes ; bouger se
-// fait en glissant le bloc dans l'agenda.
+// seule action en bas : quoi faire. Un crayon pour le régler, 3 points pour le
+// reste ; bouger se fait en glissant le bloc dans l'agenda.
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Copy, Pencil, Play, Plus, Trash2, X } from "lucide-react";
+import { Check, MoreHorizontal, Pencil, Play, Plus, X } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import Sheet from "@/components/ui/Sheet";
 import { DAY_LABELS, blockKind, clockLabel, formatSteps, mealSlotOf, travelModeOf, travelSteps, type Placed } from "@/lib/agenda-engine";
 import { mealItemsFor, resolveSession, type AgendaContext } from "@/lib/agenda-links";
-import type { Scope } from "@/lib/agenda-bulk";
 import { useStartSession } from "@/hooks/useStartSession";
 import type { ScheduleBlock } from "@/utils/agenda";
 
 export interface BlockSheetHandlers {
-  onSetTasks?: (tasks: string[], removedIndex?: number) => Promise<string | null>;
+  onSetTasks?: (tasks: string[], removedIndex?: number) => void;
   onToggleTask?: (key: string) => void;
-  onCopy?: () => void;
   onEdit?: () => void;
-  onDelete?: (scope: Scope) => void;
+  /** Les 3 points : répéter, dupliquer, copier, supprimer. */
+  onMenu?: () => void;
 }
 
 const hueOf = (kind: ReturnType<typeof blockKind>) => (kind === "seance" ? "seance" : kind === "repas" ? "kcal" : kind === "trajet" ? "pas" : undefined);
 
-export default function BlockSheet({ placed, ctx, space, editable, isToday, completedKeys, canCheck, destination, handlers, onClose }: {
+export default function BlockSheet({ placed, ctx, space, editable, completedKeys, canCheck, destination, handlers, onClose }: {
   /** Page à ouvrir pour un bloc sans contenu lié (formations, bilan...). */
   destination?: { label: string; href: string } | null;
   placed: Placed<ScheduleBlock>;
   ctx: AgendaContext;
   space: "coach" | "client";
   editable: boolean;
-  isToday: boolean;
   completedKeys: Set<string>;
   canCheck: boolean;
   handlers: BlockSheetHandlers;
@@ -45,20 +43,12 @@ export default function BlockSheet({ placed, ctx, space, editable, isToday, comp
   const me = space === "coach" ? "/dashboard/coach/moi" : "/dashboard/client";
   const { start, loading: starting, error: startError } = useStartSession(`${me}/logbook`);
   const [newTask, setNewTask] = useState("");
-  const [err, setErr] = useState<string | null>(null);
-  const [asking, setAsking] = useState(false);
 
   const tasks = b.tasks ?? [];
   const session = kind === "seance" ? resolveSession(ctx, b, placed.col).session : null;
   const slot = kind === "repas" ? mealSlotOf(b) : null;
   const foods = slot ? mealItemsFor(ctx, placed.col, slot) : [];
   const steps = kind === "trajet" ? travelSteps(travelModeOf(b), placed.e - placed.s) : 0;
-
-  async function saveTasks(next: string[], removed?: number) {
-    setErr(null);
-    const e = await handlers.onSetTasks?.(next, removed);
-    if (e) setErr(e);
-  }
 
   // Une seule action : ce que la personne vient faire en ouvrant ce bloc.
   const go = (href: string, label: string) => <Link href={href} onClick={onClose} className="ep-btn-primary w-full">{t(label)}</Link>;
@@ -79,18 +69,10 @@ export default function BlockSheet({ placed, ctx, space, editable, isToday, comp
         <h2 className="ep-sheet-title">{b.label}</h2>
         <p className="ep-ag-when">{t(DAY_LABELS[placed.col])}, {clockLabel(placed.s)} – {clockLabel(placed.e)}</p>
 
-        {editable && !asking && (
+        {editable && (handlers.onEdit || handlers.onMenu) && (
           <div className="ep-ag-tools">
             {handlers.onEdit && <button type="button" className="ep-round-btn" onClick={handlers.onEdit} aria-label={t("Modifier")} title={t("Modifier")}><Pencil size={18} aria-hidden /></button>}
-            {handlers.onCopy && <button type="button" className="ep-round-btn" onClick={handlers.onCopy} aria-label={t("Copier")} title={t("Copier")}><Copy size={18} aria-hidden /></button>}
-            {handlers.onDelete && <button type="button" className="ep-round-btn" onClick={() => (b.specific_date ? handlers.onDelete!("toujours") : setAsking(true))} aria-label={t("Supprimer")} title={t("Supprimer")}><Trash2 size={18} aria-hidden /></button>}
-          </div>
-        )}
-        {asking && (
-          <div className="ep-ag-tools">
-            <button type="button" className="ep-btn-secondary flex-1" onClick={() => handlers.onDelete!("jour")}>{t(isToday ? "Aujourd'hui" : "Ce jour")}</button>
-            <button type="button" className="ep-btn-secondary flex-1" onClick={() => handlers.onDelete!("toujours")}>{t("Chaque semaine")}</button>
-            <button type="button" className="ep-round-btn" onClick={() => setAsking(false)} aria-label={t("Annuler")}><X size={18} aria-hidden /></button>
+            {handlers.onMenu && <button type="button" className="ep-round-btn" onClick={handlers.onMenu} aria-label={t("Répéter, dupliquer, supprimer")} title={t("Répéter, dupliquer, supprimer")}><MoreHorizontal size={20} aria-hidden /></button>}
           </div>
         )}
 
@@ -117,19 +99,19 @@ export default function BlockSheet({ placed, ctx, space, editable, isToday, comp
               return (
                 <li key={key} data-done={done || undefined}>
                   <button type="button" disabled={!canCheck} aria-pressed={done} onClick={() => handlers.onToggleTask?.(key)}><i aria-hidden>{done && <Check size={14} strokeWidth={3} />}</i><span>{task}</span></button>
-                  {editable && handlers.onSetTasks && <button type="button" aria-label={t("Retirer la tâche")} onClick={() => void saveTasks(tasks.filter((_, j) => j !== i), i)}><X size={16} aria-hidden /></button>}
+                  {editable && handlers.onSetTasks && <button type="button" aria-label={t("Retirer la tâche")} onClick={() => handlers.onSetTasks?.(tasks.filter((_, j) => j !== i), i)}><X size={16} aria-hidden /></button>}
                 </li>
               );
             })}
           </ul>
         )}
         {editable && handlers.onSetTasks && kind !== "seance" && kind !== "repas" && (
-          <form className="ep-ag-add" onSubmit={(e) => { e.preventDefault(); const v = newTask.trim(); if (!v) return; setNewTask(""); void saveTasks([...tasks, v]); }}>
+          <form className="ep-ag-add" onSubmit={(e) => { e.preventDefault(); const v = newTask.trim(); if (!v) return; setNewTask(""); handlers.onSetTasks?.([...tasks, v]); }}>
             <Plus size={18} aria-hidden />
             <input value={newTask} onChange={(e) => setNewTask(e.target.value)} placeholder={t("Ajouter une tâche")} aria-label={t("Ajouter une tâche")} enterKeyHint="done" />
           </form>
         )}
-        {(err || startError) && <p role="alert" className="m-0 mt-3 text-[14px] text-(--ep-bad)">{t(err ?? startError ?? "")}</p>}
+        {startError && <p role="alert" className="m-0 mt-3 text-[14px] text-(--ep-bad)">{t(startError)}</p>}
       </div>
     </Sheet>
   );

@@ -11,7 +11,7 @@ import { REEL_TITLE_RULE } from "./reel-title";
 // fait des vues. Les reels d'Emmanuel ne servent pas de modèle (peu de vues), et
 // un script sorti de nulle part (calcul de calories du resto) a été rejeté.
 export const REAL_SOURCE_RULE =
-  "Pars d'un passage précis d'une transcription d'un AUTRE créateur lue en entier dans Notion (reel, vidéo YouTube ou podcast) : son angle, sa structure et ses mots simples, jamais son nom. Les reels d'Emmanuel ne servent pas de modèle. Aucun calcul de calories, aucune anecdote inventée ou attribuée à Emmanuel. Refais toi-même chaque calcul et vérifie chaque chiffre ou étude du créateur avant de le reprendre. Garde une seule idée par reel, et ouvre sur le problème de celle qui regarde, jamais sur une scène dont elle ne comprend pas le rapport avec elle.";
+  "Pars d'un passage précis d'une transcription d'un AUTRE créateur lue en entier dans Notion (reel, vidéo YouTube ou podcast) : son angle, sa structure et ses mots simples, jamais son nom. Les reels d'Emmanuel ne servent pas de modèle. Emmanuel dépose ce qu'il aime et ce qu'il pense : un avis ou une valeur dit dans ces transcriptions est aussi le sien, tu peux l'écrire avec « moi je pense » (jamais une scène vécue). Aucun calcul de calories, aucune anecdote inventée ou attribuée à Emmanuel. Refais toi-même chaque calcul et vérifie chaque chiffre ou étude du créateur avant de le reprendre. Garde une seule idée par reel, et ouvre sur le problème de celle qui regarde, jamais sur une scène dont elle ne comprend pas le rapport avec elle.";
 
 // Répartition du stock de reels. Élargie le 22/12 (Emmanuel : pas uniquement la
 // muscu). Resserrée le 23/12 (« les scripts convertissent pas, faut ma brand ») :
@@ -19,15 +19,28 @@ export const REAL_SOURCE_RULE =
 // Le même soir, l'aide passe de trois à six : celles qui viennent pour l'histoire
 // ne deviennent pas des clientes, celles qu'on a aidées si. Le 24/12, un tiers du
 // stock était encore hors sujet : plus aucun reel hors de la vie de la débutante.
+// 24/12 au soir (« y'a toujours des reels méprisables », « Marvin parle de ce qu'il
+// pense, de ses valeurs, je veux ça ») : les avis passent de deux à quatre.
 export const REEL_MIX_RULE =
-  "Un reel sert à faire connaître Emmanuel, coach de femmes qui débutent la muscu. Tout se passe dans sa vie à elle : perdre du gras, prendre des formes, la salle, manger sans se priver, le regard des autres, le sommeil, la motivation. Sur dix reels : six où il aide pour de vrai (un problème précis de débutante, son avis, des étapes qu'elle peut faire ce soir, puis un guide ou COACHING), deux où il prend une position avec laquelle on peut être en désaccord (un régime, une arnaque, la comparaison, une phrase qu'on lui répète), deux histoires racontées du début à la fin, avec quelqu'un qui vit la même chose qu'elle. Un sujet qui pourrait être posté par n'importe quel compte de culture générale (un jeu, un objet, une anecdote d'encyclopédie) n'est pas un reel, même bien raconté.";
+  "Un reel sert à faire connaître Emmanuel, coach de femmes qui débutent la muscu. Tout se passe dans sa vie à elle : perdre du gras, prendre des formes, la salle, manger sans se priver, le regard des autres, le sommeil, la motivation. Sur dix reels : quatre où il dit ce qu'il pense (une valeur, un avis avec lequel on peut être en désaccord), quatre où il aide pour de vrai (un problème précis de débutante, son avis, des étapes qu'elle peut faire ce soir, puis un guide ou COACHING), deux histoires racontées du début à la fin, avec quelqu'un qui vit la même chose qu'elle. Un sujet qui pourrait être posté par n'importe quel compte de culture générale (un jeu, un objet, une anecdote d'encyclopédie) n'est pas un reel, même bien raconté.";
+
+// Ses valeurs, celles qui reviennent dans les transcriptions qu'il dépose (page
+// Notion « 8 valeurs »). Un reel en défend une, sans jamais la nommer.
+export const REEL_VALUES_RULE =
+  "Ce qu'Emmanuel pense, et qu'un reel défend sans le réciter : commencer mal vaut mieux que préparer longtemps ; on y va parce que c'est l'heure, pas parce qu'on en a envie ; on se juge soi-même plus durement que les autres nous jugent ; les gens qui comptent dans ta tête sont cinq ou six, et ils pensent à eux ; regarde ce que tu fais, pas ce que tu dis vouloir ; un but plus petit que tu tiens vaut mieux qu'un grand qui te ronge ; un conseil peut être bon et pas fait pour toi ; on ne se punit pas pour un repas ; dire la vérité, même quand elle vend moins ; le plan s'adapte à ta vie ; ça prend du temps, et personne ne te le dit au moment de payer ; on tient mieux à deux que seule.";
+
+// La voix (24/12/2026, « c'est trop IA comme c'est écrit »). Mesuré en relisant 60
+// reels de Marvin : il part de l'avis, il parle brut, il se répète, et il ne décore
+// jamais une phrase d'un petit détail mignon.
+export const REEL_VOICE_RULE =
+  "Écris brut, comme quelqu'un qui parle sans s'être relu : « en fait », « franchement », « tu vois », « je supporte pas », « et c'est tout ». Les phrases sont longues et tiennent d'un souffle, parfois une très courte. L'idée forte est redite une fois, avec d'autres mots. Interdit : le détail mignon qui décore (« la salade avec 3 tomates cerises », « en chaussettes »), la blague de fin de paragraphe, la comparaison maligne, l'accumulation de petites scènes. Un détail reste seulement s'il prouve quelque chose. Relis à voix haute : si une phrase est trop bien tournée pour sortir de la bouche de quelqu'un, elle part.";
 
 // 23/12 au soir : trois masterclass lues dans Notion disent la même chose, et le
 // stock faisait l'inverse (premières phrases de 25 mots). Enseignement de créateurs,
 // pas une preuve : à garder ou à jeter selon les reels postés.
 export const REEL_OPENING_RULE =
   REEL_TITLE_RULE + " " +
-  "La première phrase dite fait 5 à 8 mots simples et dit de quoi ça parle, si possible du côté de l'erreur (arrête, évite, tu perds, jamais). Juste après, ce que tout le monde croit, dit clairement, puis ce que toi tu penses. Aucune mise en place : commence là où ça devient intéressant. Vers la deuxième ou troisième phrase, relance avec un problème ou une surprise. Chaque affirmation a son détail précis (« trois séances en deux semaines », jamais « pas assez »). Dans une liste, annonce ce qui arrive en dernier. Coupe toute phrase qui redit la précédente. Varie d'un reel à l'autre : pas deux « Arrête » de suite.";
+  "La première phrase est ton avis, contre ce que tout le monde croit, dit d'un souffle : 5 à 18 mots simples qui disent de quoi ça parle (« Je supporte pas les vidéos qui te promettent un ventre plat en 2 semaines »). Pas une copie du titre. Dans les cinq premières phrases, une relance : un problème, une question ou une surprise qui donne envie de la suite. Aucune mise en place : commence là où ça devient intéressant. Chaque affirmation a son détail précis (« trois séances en deux semaines », jamais « pas assez »). Dans une liste, annonce ce qui arrive en dernier. Varie d'un reel à l'autre : un avis, une question qu'on t'a posée, une phrase entendue, une scène, un chiffre. Jamais deux « Arrête » de suite.";
 
 // 23/12, en plein tournage (« affreux », « ça ne convertit pas ») : les scripts
 // étaient des remarques justes sur la vie, sans personnage ni suspense. Méthode

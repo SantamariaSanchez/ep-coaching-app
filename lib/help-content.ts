@@ -85,7 +85,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "recherche",
-    title: "Trouver une info en 1 geste",
+    title: "Trouver une info en un geste",
     for: ["coach", "client"],
     steps: [
       "Touche la loupe (en bas à droite, ou en haut de Plus).",

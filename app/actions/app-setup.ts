@@ -24,14 +24,11 @@ export async function saveAppSetupAction(answers: Record<string, unknown>): Prom
   const modules = modulesFromAnswers(questions, clean);
   const now = new Date().toISOString();
   const admin = createAdminClient();
-  // Le niveau de suivi (choisi par la personne ou son coach) n'est pas une
-  // question du questionnaire : on le conserve.
+  // Tout ce qui n'est pas une question du questionnaire est gardé : niveau de
+  // suivi, process de montage, objectifs de contenu, messages et questions du coach.
   const { data: existing } = await admin.from("user_app_setup").select("answers").eq("user_id", user.id).maybeSingle();
-  const prev = (existing?.answers as Record<string, unknown> | undefined) ?? {};
-  if (prev.tracking_level) clean.tracking_level = prev.tracking_level;
-  if (prev.tracking_level_by) clean.tracking_level_by = prev.tracking_level_by;
-  // Process de montage écrits par le coach (Studio > Montage) : gardés aussi.
-  if (prev.montage_processes) clean.montage_processes = prev.montage_processes;
+  const asked = new Set(questions.map((q) => q.key));
+  for (const [key, value] of Object.entries((existing?.answers as Record<string, unknown> | undefined) ?? {})) if (!asked.has(key)) clean[key] = value;
   const { error } = await admin
     .from("user_app_setup")
     .upsert({ user_id: user.id, answers: clean, modules, completed_at: now, updated_at: now }, { onConflict: "user_id" });
@@ -109,6 +106,22 @@ export async function saveMontageProcessAction(formatId: string, text: string): 
   const { error } = await admin
     .from("user_app_setup")
     .upsert({ user_id: user.id, answers: { ...answers, montage_processes: next }, modules: row?.modules ?? {}, completed_at: row?.completed_at ?? null, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+  if (error) return { error: "Enregistrement impossible, réessaie." };
+  return {};
+}
+
+/** Messages de setting et questions d'appel du coach (lib/script-book.ts). */
+export async function saveScriptBookAction(raw: unknown): Promise<{ error?: string }> {
+  const user = await getUser();
+  if (!user) return { error: "Non authentifié." };
+  if ((await getProfile(user.id))?.role !== "coach") return { error: "Réservé aux coachs." };
+  const { cleanBook } = await import("@/lib/script-book");
+  const admin = createAdminClient();
+  const { data: row, error: readError } = await admin.from("user_app_setup").select("answers, modules, completed_at").eq("user_id", user.id).maybeSingle();
+  if (readError) return { error: "Enregistrement impossible, réessaie." };
+  const { error } = await admin
+    .from("user_app_setup")
+    .upsert({ user_id: user.id, answers: { ...((row?.answers as Record<string, unknown>) ?? {}), script_book: cleanBook(raw) }, modules: row?.modules ?? {}, completed_at: row?.completed_at ?? null, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) return { error: "Enregistrement impossible, réessaie." };
   return {};
 }

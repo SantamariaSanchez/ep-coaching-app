@@ -500,7 +500,7 @@ export function describeTracking(p: TrackingProfile): string[] {
   const out: string[] = [];
   out.push(
     p.weighIn.mode === "off" ? "Poids : non suivi"
-    : p.weighIn.mode === "weekly" ? "Poids : 1 fois par semaine"
+    : p.weighIn.mode === "weekly" ? "Poids : une fois par semaine"
     : p.weighIn.mode === "few" ? `Poids : ${p.weighIn.perWeek} fois par semaine, avec tendance`
     : p.weighIn.weeklyAverage ? "Poids : chaque matin, moyenne hebdomadaire et tendance" : "Poids : chaque matin, avec tendance"
   );

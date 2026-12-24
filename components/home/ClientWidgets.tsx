@@ -54,7 +54,7 @@ export default function ClientWidgets({ userId, focus, coachId, coached }: { use
       case "bilan":
         return <W key={k}><BodyW userId={userId} href={`${C}/bilan`} /></W>;
       case "courses":
-        return <W key={k} h={90}><ShoppingW userId={userId} href={`${C}/nutrition?vue=courses`} /></W>;
+        return <W key={k} h={90}><ShoppingW href={`${C}/nutrition?vue=courses`} /></W>;
       case "prepa":
         return <W key={k}><PrepW userId={userId} href={`${C}/roadmap`} /></W>;
       case "agenda":

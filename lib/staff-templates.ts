@@ -46,7 +46,7 @@ export const TEMPLATES: Record<string, StaffTemplate[]> = {
   ],
   "head-of-sales": [
     SALES_PAYMENT,
-    T("Retour de coaching", "interne", "Après la réécoute d'un appel", "Appel réécouté : [prospect, date]\nCe qui a marché : [1 point]\nÀ corriger : [2 points d'action précis]\nOn vérifie ensemble le : [date]"),
+    T("Retour de coaching", "interne", "Après la réécoute d'un appel", "Appel réécouté : [prospect, date]\nCe qui a marché : [un point]\nÀ corriger : [2 points d'action précis]\nOn vérifie ensemble le : [date]"),
     T("Bilan hebdo au fondateur", "interne", "Chaque vendredi", "Semaine du [date]\nCA signé : [montant]\nVentes : [nombre] sur [appels tenus] appels\nRDV bookés : [nombre], no-show : [taux]\nGoulot de la semaine : [un seul]\nDécision proposée : [action]"),
   ],
   "createur-contenu-videaste": [

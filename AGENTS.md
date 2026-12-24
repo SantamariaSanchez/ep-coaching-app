@@ -50,18 +50,12 @@ Pendant qu'on crée, tout reste sous les yeux : mouvements qui manquent, séries
 
 # Reels et vidéos YouTube d'Emmanuel
 
-Il est passé au plan Max le 24/12/2026 : le montage par Claude commence quand il envoie ses vidéos.
-Ne jamais lui demander ni lui rappeler de filmer : un script mis dans l'appli sera filmé. Toujours là après 4 jours sans changement (`lib/script-staleness.ts`), il est à retravailler.
-Un contenu marche quand il est posté puis que des leads entrent dans l'appli. Posté sans trafic : changer l'angle, ne pas refaire pareil.
-Modèles : un passage réel d'un autre créateur, lu en entier dans Notion (reels, vidéos YouTube, podcasts). Jamais les reels d'Emmanuel, jamais un script inventé, jamais un calcul de calories (`REAL_SOURCE_RULE` et `REEL_MIX_RULE` dans `lib/claude-writing-policy.ts`).
-Chaque reel est dans un des cinq formats du compte (`lib/reel-series.ts`, rangé dans `pillar`). On répète la forme, jamais une phrase.
-Un reel dure de 1 à 2 minutes à l'oral, 220 à 440 mots à son débit (`REEL_LENGTH_RULE`) : on garde plus de la source, on ne répète pas. 1 étude au plus par reel, dans 1 reel sur 3 au plus. Les nombres passent en chiffres tout seuls (`lib/digits.ts`).
-Sur dix reels : six d'aide concrète pour la débutante, deux avis tranchés, deux histoires de quelqu'un qui vit la même chose qu'elle. Première phrase de 5 à 8 mots (`REEL_OPENING_RULE`).
-Le titre dit ce qu'elle veut ou ce qu'elle vit (gras, ventre, fessiers, salle, manger), jamais un détail de l'histoire ni une énigme (`REEL_TITLE_RULE`, 24/12/2026). Aucun sujet de culture générale.
-Écrire ou reprendre un reel : suivre `.claude/skills/ecrire-un-reel/SKILL.md` (un seul script à la fois, preuve avant d'enregistrer). Un choix business difficile à annuler passe par l'agent `jury-business`.
-Posts et stories : uniquement les textes, jamais de design.
-Il filme face caméra et envoie son reel ; on pose uniquement les motion designs, avec `scripts/montage-reel/` (lire son README d'abord).
-Ne jamais toucher au son, ne rien couper sans demande, ne monter un reel que quand il en envoie un.
+Écrire ou reprendre un reel : suivre `.claude/skills/ecrire-un-reel/SKILL.md`, un seul script à la fois, preuve avant d'enregistrer. Les règles sont dans `lib/claude-writing-policy.ts` et `lib/reel-series.ts`, jamais recopiées ailleurs.
+Ce qu'Emmanuel dépose dans Notion est ce qu'il pense : un avis ou une valeur de ces transcriptions est le sien (« moi je pense »), jamais une scène vécue inventée. Jamais ses propres reels comme modèle.
+Sur dix reels : quatre avis (« Ce que je pense »), quatre d'aide, deux histoires. Pas de détail mignon, pas de blague de fin de paragraphe : il parle brut.
+Il filme tous les matins : ne jamais lui demander ni lui rappeler de filmer. Un script inchangé depuis 4 jours est à retravailler (`lib/script-staleness.ts`). Posts et stories : uniquement les textes.
+Un choix business difficile à annuler passe par l'agent `jury-business`.
+Montage : seulement quand il envoie un reel, avec `scripts/montage-reel/` (README d'abord). On pose des motion designs, on ne touche ni au son ni aux coupes.
 
 # Guides (lead magnets)
 
@@ -71,7 +65,7 @@ Le texte entier ne quitte jamais le serveur avant l'email (`lib/guide-access.ts`
 
 # Interface
 
-Un nombre s'écrit toujours en chiffres (0, 2, 100), dans l'appli, le site et les scripts. Jamais de tiret long.
+Un nombre s'écrit en chiffres (0, 2, 100), dans l'appli, le site et les scripts. « Un » et « une » devant un nom restent en lettres (`lib/digits.ts`). Jamais de tiret long.
 Jamais de fenêtre du navigateur (`alert`, `confirm`, `prompt`) ni de `<select>` natif : `useConfirm` et `useToast` (`components/ui/ConfirmDialogProvider.tsx`), `components/ui/Select.tsx`.
 Une action réversible se fait tout de suite, avec « Annuler » dans le message du bas, sans question avant.
 Publier un script l'envoie à la corbeille du Studio (`lib/script-trash.ts`), effacée au bout de 5 jours.

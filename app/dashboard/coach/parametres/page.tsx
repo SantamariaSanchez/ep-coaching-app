@@ -138,9 +138,9 @@ export default async function CoachParametresPage() {
           : []),
         {
           id: "entrainement",
-          title: "Séance et courses",
-          keywords: "repos minuteur chrono son bip vibration séance entraînement courses stock inventaire aliments repas",
-          node: <TrainingNutritionCard initialPantryAuto={settings.pantryAuto} />,
+          title: "Séance",
+          keywords: "repos minuteur chrono son bip vibration séance entraînement",
+          node: <TrainingNutritionCard />,
         },
         {
           id: "notifications",
