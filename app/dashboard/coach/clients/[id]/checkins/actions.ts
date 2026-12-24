@@ -8,6 +8,7 @@ import { safeExternalUrl } from "@/lib/sanitize";
 import { notifyUser } from "@/lib/notify";
 import { sendBrevoEmail } from "@/utils/brevo";
 import { escapeHtml } from "@/lib/sanitize";
+import { wrapBrandedEmail } from "@/lib/email-shell";
 
 // Aperçu du retour dans la notification : assez pour donner envie d'ouvrir,
 // jamais le texte entier (un retour de check-in peut faire plusieurs paragraphes).
@@ -89,7 +90,7 @@ export async function replyToCheckin(
       await sendBrevoEmail({
         to: client.email,
         subject: "Ton coach a répondu à ton check-in",
-        htmlContent: `<div style="font-family:sans-serif;background:#270101;color:#F5EDED;padding:32px;border-radius:12px;"><h2 style="color:#E01E1E;margin-top:0;">Ton retour est prêt${first ? `, ${escapeHtml(first)}` : ""}</h2><p>Ton coach a fait le point sur ta semaine : ${media.coach_audio_path ? "message vocal" : media.coach_video_link || media.coach_video_path ? "vidéo" : "retour écrit"}, ajustements et focus pour la suite.</p><a href="${url}" style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;margin-top:16px;font-weight:bold;">Voir mon retour</a></div>`,
+        htmlContent: wrapBrandedEmail(`<h2 style="color:#29141E;margin-top:0;">Ton retour est prêt${first ? `, ${escapeHtml(first)}` : ""}</h2><p>Ton coach a fait le point sur ta semaine : ${media.coach_audio_path ? "message vocal" : media.coach_video_link || media.coach_video_path ? "vidéo" : "retour écrit"}, ajustements et focus pour la suite.</p><a href="${url}" style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;margin-top:16px;font-weight:600;">Voir mon retour</a>`),
       }).catch(() => {});
     });
   }

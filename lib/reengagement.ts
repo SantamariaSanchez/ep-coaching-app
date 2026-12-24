@@ -30,7 +30,7 @@ export interface ReengagementContext {
 
 function ctaBlock(appUrl: string, label: string, path: string): string {
   return `
-    <a href="${appUrl}${path}" style="background:transparent;color:#E01E1E;padding:11px 22px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;font-size:14px;border:1px solid rgba(224,30,30,0.5);">
+    <a href="${appUrl}${path}" style="background:transparent;color:#C43D6E;padding:11px 22px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;font-size:14px;border:1px solid #F3D9E2;">
       ${label}
     </a>`;
 }
@@ -55,7 +55,7 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
   // d'entrer dans le HTML de l'email.
   const hi = firstName ? `Salut ${escapeHtml(firstName)}` : "Salut";
   const goalLine = goal?.trim()
-    ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.75);">Tu avais noté ton objectif : <strong style="color:#ffffff;">${escapeHtml(goal.trim())}</strong>. C'est là-dessus que tout ce qui suit est calibré.</p>`
+    ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3B2530;">Tu avais noté ton objectif : <strong style="color:#29141E;">${escapeHtml(goal.trim())}</strong>. C'est là-dessus que tout ce qui suit est calibré.</p>`
     : "";
 
   switch (step) {
@@ -66,10 +66,10 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
         pushBody: "2 minutes pour voir où tu en es vraiment.",
         pushUrl: "/dashboard/client",
         html: wrapBrandedEmail(`
-          <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi}</h2>
-          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Tu as créé ton compte, et je ne t'ai pas encore montré grand-chose. Je répare ça tout de suite, sans rien te demander en retour.</p>
+          <h2 style="color:#29141E;margin:0 0 14px;font-size:20px;">${hi}</h2>
+          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3B2530;">Tu as créé ton compte, et je ne t'ai pas encore montré grand-chose. Je répare ça tout de suite, sans rien te demander en retour.</p>
           ${goalLine}
-          <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Quand tu veux passer à ton propre suivi : ton espace calcule tes besoins, garde tes séances et suit ta progression. C'est gratuit pendant ${FREE_TIER_DAYS} jours.</p>
+          <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#3B2530;">Quand tu veux passer à ton propre suivi : ton espace calcule tes besoins, garde tes séances et suit ta progression. C'est gratuit pendant ${FREE_TIER_DAYS} jours.</p>
           ${ctaBlock(appUrl, "Ouvrir mon espace", "/dashboard/client")}
         `),
       };
@@ -81,9 +81,9 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
         pushBody: "Ce n'est pas la motivation. Explication en 5 min.",
         pushUrl: "/dashboard/client/bilan",
         html: wrapBrandedEmail(`
-          <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi}</h2>
-          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Au début, la plupart des gens qui décrochent ont un seul souci : ils savent pas si ce qu'ils font marche. Du coup, ils arrêtent.</p>
-          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">C'est exactement le trou que ton espace remplit : un chiffre de départ, puis une comparaison honnête semaine après semaine.</p>
+          <h2 style="color:#29141E;margin:0 0 14px;font-size:20px;">${hi}</h2>
+          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3B2530;">Au début, la plupart des gens qui décrochent ont un seul souci : ils savent pas si ce qu'ils font marche. Du coup, ils arrêtent.</p>
+          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3B2530;">C'est exactement le trou que ton espace remplit : un chiffre de départ, puis une comparaison honnête semaine après semaine.</p>
           ${ctaBlock(appUrl, "Poser mon point de départ", "/dashboard/client/bilan")}
         `),
       };
@@ -95,14 +95,14 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
         pushBody: "Programme, nutrition, suivi : tout est déjà là.",
         pushUrl: "/dashboard/client",
         html: wrapBrandedEmail(`
-          <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi}</h2>
-          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Je te dis simplement ce que tu as entre les mains, parce que beaucoup de membres ne le savent pas :</p>
-          <ul style="margin:0 0 16px;padding-left:18px;font-size:15px;line-height:1.8;color:rgba(245,237,237,0.75);">
+          <h2 style="color:#29141E;margin:0 0 14px;font-size:20px;">${hi}</h2>
+          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3B2530;">Je te dis simplement ce que tu as entre les mains, parce que beaucoup de membres ne le savent pas :</p>
+          <ul style="margin:0 0 16px;padding-left:18px;font-size:15px;line-height:1.8;color:#3B2530;">
             <li>Un calcul de tes besoins caloriques et protéiques, adapté à ton objectif</li>
             <li>Un suivi de séances qui garde tes charges et te montre si tu progresses</li>
             <li>Un bilan hebdo qui te dit où tu en es, sans te juger</li>
           </ul>
-          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Tout ça est déjà actif sur ton compte, gratuitement pendant tes ${FREE_TIER_DAYS} premiers jours. Et si tu veux qu'un coach ajuste tout ça pour toi, tu peux réserver un appel depuis ton espace.</p>
+          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3B2530;">Tout ça est déjà actif sur ton compte, gratuitement pendant tes ${FREE_TIER_DAYS} premiers jours. Et si tu veux qu'un coach ajuste tout ça pour toi, tu peux réserver un appel depuis ton espace.</p>
           ${ctaBlock(appUrl, "Voir mon espace", "/dashboard/client")}
         `),
       };
@@ -114,9 +114,9 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
         pushBody: "Qu'est-ce qui t'a bloqué ? Ça m'aide vraiment.",
         pushUrl: "/dashboard/client/messages",
         html: wrapBrandedEmail(`
-          <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi}</h2>
-          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Tu as créé ton compte, et depuis, plus de nouvelles. Je le prends pas mal, mais j'aimerais comprendre, parce que si quelque chose ne va pas dans l'appli je préfère le corriger.</p>
-          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Réponds juste à cet email en un mot si tu veux : trop compliqué, pas le temps, pas ce que j'attendais, autre chose. Ça prend 10 secondes et ça m'aide énormément.</p>
+          <h2 style="color:#29141E;margin:0 0 14px;font-size:20px;">${hi}</h2>
+          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3B2530;">Tu as créé ton compte, et depuis, plus de nouvelles. Je le prends pas mal, mais j'aimerais comprendre, parce que si quelque chose ne va pas dans l'appli je préfère le corriger.</p>
+          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3B2530;">Réponds juste à cet email en un mot si tu veux : trop compliqué, pas le temps, pas ce que j'attendais, autre chose. Ça prend 10 secondes et ça m'aide énormément.</p>
           ${ctaBlock(appUrl, "M'écrire dans l'appli", "/dashboard/client/messages")}
         `),
       };
@@ -128,10 +128,10 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
         pushBody: "Reconnecte-toi une fois pour garder ton compte.",
         pushUrl: "/dashboard/client",
         html: wrapBrandedEmail(`
-          <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi}</h2>
-          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">C'est mon dernier message de relance, je ne vais pas t'écrire toutes les semaines pour rien. Ton compte reste ouvert pour l'instant : un compte laissé ${INACTIVITY_DELETE_DAYS} jours sans aucune connexion est supprimé, et tu es prévenu avant. Pour garder tes données, il suffit de te reconnecter une fois.</p>
+          <h2 style="color:#29141E;margin:0 0 14px;font-size:20px;">${hi}</h2>
+          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3B2530;">C'est mon dernier message de relance, je ne vais pas t'écrire toutes les semaines pour rien. Ton compte reste ouvert pour l'instant : un compte laissé ${INACTIVITY_DELETE_DAYS} jours sans aucune connexion est supprimé, et tu es prévenu avant. Pour garder tes données, il suffit de te reconnecter une fois.</p>
           ${ctaBlock(appUrl, "Garder mon compte", "/dashboard/client")}
-          <p style="margin:0;font-size:14px;line-height:1.6;color:rgba(245,237,237,0.55);">Bon courage pour la suite, sincèrement.</p>
+          <p style="margin:0;font-size:14px;line-height:1.6;color:#7A5F6B;">Bon courage pour la suite, sincèrement.</p>
         `),
       };
   }

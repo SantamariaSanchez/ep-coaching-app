@@ -13,6 +13,7 @@ import { awardPoints, POINTS } from "@/lib/gamification";
 import { requireClient } from "@/lib/auth-guards";
 import { dbErrorResult } from "@/lib/db-error";
 import { ownStoragePath } from "@/lib/storage-path";
+import { wrapBrandedEmail } from "@/lib/email-shell";
 
 type SubmitState = { error: string } | { success: true } | null;
 
@@ -149,7 +150,7 @@ export async function submitCheckin(
         ? sendBrevoEmail({
             to: coach.email,
             subject: `Nouveau check-in de ${clientName}`,
-            htmlContent: `<div style="font-family:sans-serif;background:#270101;color:#F5EDED;padding:32px;border-radius:12px;"><h2 style="color:#E01E1E;margin-top:0;">Nouveau check-in reçu</h2><p>${escapeHtml(clientName)} vient d'envoyer son check-in de la semaine ${weekNumber}.</p><a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app"}${url}" style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;margin-top:16px;font-weight:bold;">Faire son bilan</a></div>`,
+            htmlContent: wrapBrandedEmail(`<h2 style="color:#29141E;margin-top:0;">Nouveau check-in reçu</h2><p>${escapeHtml(clientName)} vient d'envoyer son check-in de la semaine ${weekNumber}.</p><a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app"}${url}" style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;margin-top:16px;font-weight:600;">Faire son bilan</a>`),
           })
         : Promise.resolve(),
     ]);

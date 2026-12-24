@@ -85,7 +85,7 @@ export function buildFollowupMessage(ctx: FollowupContext): FollowupMessage {
   const next = NEXT_STEPS.find((s) => !doneMap[s.key]);
 
   const doneLine = doneOne
-    ? `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Hier, tu as ${doneLabel(doneOne)}. C'est exactement le genre de petit geste qui, répété, fait toute la différence.</p>`
+    ? `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3B2530;">Hier, tu as ${doneLabel(doneOne)}. C'est exactement le genre de petit geste qui, répété, fait toute la différence.</p>`
     : "";
 
   if (!next) {
@@ -95,10 +95,10 @@ export function buildFollowupMessage(ctx: FollowupContext): FollowupMessage {
       pushBody: "Séance, nutrition, bilan : tu as déjà tout testé. La suite, c'est de tenir.",
       pushUrl: "/dashboard/client",
       html: wrapBrandedEmail(`
-        <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi} 👊</h2>
-        <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">En 2 jours, tu as déjà loggé une séance, noté un repas et fait un bilan. La plupart des nouveaux membres ne font jamais ça, alors bravo, sincèrement.</p>
-        <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">La seule chose qui compte maintenant, c'est de refaire pareil aujourd'hui. Pas plus, pas mieux : pareil.</p>
-        <a href="${appUrl}/dashboard/client" style="background:#E01E1E;color:#ffffff;padding:11px 22px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;font-size:14px;">
+        <h2 style="color:#29141E;margin:0 0 14px;font-size:20px;">${hi} 👊</h2>
+        <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3B2530;">En 2 jours, tu as déjà loggé une séance, noté un repas et fait un bilan. La plupart des nouveaux membres ne font jamais ça, alors bravo, sincèrement.</p>
+        <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3B2530;">La seule chose qui compte maintenant, c'est de refaire pareil aujourd'hui. Pas plus, pas mieux : pareil.</p>
+        <a href="${appUrl}/dashboard/client" style="background:#C43D6E;color:#ffffff;padding:11px 22px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;font-size:14px;">
           Ouvrir mon espace
         </a>
       `),
@@ -111,14 +111,14 @@ export function buildFollowupMessage(ctx: FollowupContext): FollowupMessage {
     pushBody: next.pitch,
     pushUrl: next.href,
     html: wrapBrandedEmail(`
-      <h2 style="color:#E01E1E;margin:0 0 14px;font-size:20px;">${hi}</h2>
+      <h2 style="color:#29141E;margin:0 0 14px;font-size:20px;">${hi}</h2>
       ${doneLine}
-      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:rgba(245,237,237,0.8);">Un geste isolé ne change rien, c'est la répétition qui construit une habitude. La suite logique aujourd'hui :</p>
-      <div style="background:#1f0101;border:1px solid rgba(137,4,4,0.35);border-radius:12px;padding:16px;margin:0 0 20px;">
-        <p style="margin:0 0 8px;font-size:16px;font-weight:700;color:#ffffff;">${next.label}</p>
-        <p style="margin:0;font-size:14px;line-height:1.5;color:rgba(245,237,237,0.65);">${next.pitch}</p>
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3B2530;">Un geste isolé ne change rien, c'est la répétition qui construit une habitude. La suite logique aujourd'hui :</p>
+      <div style="background:#FCEEF2;border-radius:16px;padding:16px;margin:0 0 20px;">
+        <p style="margin:0 0 8px;font-size:16px;font-weight:700;color:#29141E;">${next.label}</p>
+        <p style="margin:0;font-size:14px;line-height:1.5;color:#7A5F6B;">${next.pitch}</p>
       </div>
-      <a href="${appUrl}${next.href}" style="background:#E01E1E;color:#ffffff;padding:11px 22px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;font-size:14px;">
+      <a href="${appUrl}${next.href}" style="background:#C43D6E;color:#ffffff;padding:11px 22px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;font-size:14px;">
         ${next.label}
       </a>
     `),

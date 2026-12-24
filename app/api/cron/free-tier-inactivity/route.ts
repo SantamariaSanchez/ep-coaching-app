@@ -93,7 +93,7 @@ export async function GET(req: Request) {
         to: row.email,
         subject,
         htmlContent: wrapBrandedEmail(`
-          <h2 style="color:#E01E1E;margin:0 0 12px;font-size:18px;">${subject}</h2>
+          <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">${subject}</h2>
           <p style="margin:0 0 12px;">Salut ${escapeHtml(row.full_name?.split(" ")[0] ?? "")},</p>
           <p style="margin:0 0 12px;">
             Ça fait ${inactiveDays} jours que tu n'as pas ouvert l'appli. Dans ${daysLeft} jour${daysLeft > 1 ? "s" : ""},
@@ -104,7 +104,7 @@ export async function GET(req: Request) {
             connecte-toi maintenant, ou passe directement en accompagnement pour ne plus jamais y penser.
           </p>
           <a href="${appUrl}/dashboard/client"
-             style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;">
+             style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;">
             Me connecter maintenant
           </a>
         `),
@@ -119,7 +119,7 @@ export async function GET(req: Request) {
         to: row.email,
         subject,
         htmlContent: wrapBrandedEmail(`
-          <h2 style="color:#E01E1E;margin:0 0 12px;font-size:18px;">${subject}</h2>
+          <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">${subject}</h2>
           <p style="margin:0 0 12px;">Salut ${escapeHtml(row.full_name?.split(" ")[0] ?? "")},</p>
           <p style="margin:0 0 16px;">
             Ça fait ${inactiveDays} jours que tu n'as pas ouvert l'appli. Un compte laissé sans
@@ -127,7 +127,7 @@ export async function GET(req: Request) {
             tout ce qu'il contient. Il te reste encore un peu de temps pour revenir.
           </p>
           <a href="${appUrl}/dashboard/client"
-             style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;">
+             style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;">
             Ouvrir l'appli
           </a>
         `),

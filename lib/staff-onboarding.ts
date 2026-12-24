@@ -46,19 +46,19 @@ interface Step {
   founder?: boolean;
 }
 
-const h3 = (t: string) => `<h3 style="margin:16px 0 6px;font-size:14px;color:#ffffff;">${escapeHtml(t)}</h3>`;
-const p = (t: string) => `<p style="margin:0 0 12px;color:rgba(245,237,237,0.85);font-size:13px;line-height:1.6;">${t}</p>`;
+const h3 = (t: string) => `<h3 style="margin:16px 0 6px;font-size:14px;color:#29141E;">${escapeHtml(t)}</h3>`;
+const p = (t: string) => `<p style="margin:0 0 12px;color:#3B2530;font-size:13px;line-height:1.6;">${t}</p>`;
 const list = (items: string[]) =>
-  `<ul style="margin:0 0 12px;padding-left:18px;color:rgba(245,237,237,0.85);font-size:13px;">${items.map((i) => `<li style="margin:0 0 5px;">${i}</li>`).join("")}</ul>`;
+  `<ul style="margin:0 0 12px;padding-left:18px;color:#3B2530;font-size:13px;">${items.map((i) => `<li style="margin:0 0 5px;">${i}</li>`).join("")}</ul>`;
 const button = (label: string, path: string) =>
-  `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:14px auto 4px;"><tr><td style="border-radius:10px;background:#E01E1E;"><a href="${APP_URL}${path}" style="display:inline-block;padding:12px 28px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#ffffff;text-decoration:none;border-radius:10px;">${escapeHtml(label)}</a></td></tr></table>`;
+  `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:14px auto 4px;"><tr><td style="border-radius:999px;background:#C43D6E;"><a href="${APP_URL}${path}" style="display:inline-block;padding:12px 28px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">${escapeHtml(label)}</a></td></tr></table>`;
 const title = (kicker: string, t: string) =>
-  `<p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#E01E1E;">${escapeHtml(kicker)}</p><h1 style="margin:0 0 14px;font-size:20px;font-weight:800;color:#ffffff;line-height:1.3;">${escapeHtml(t)}</h1>`;
+  `<p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#C43D6E;">${escapeHtml(kicker)}</p><h1 style="margin:0 0 14px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">${escapeHtml(t)}</h1>`;
 
 const first = (m: Member) => m.full_name.trim().split(" ")[0] || "toi";
 const roleTitle = (m: Member) => getRoleCard(m.role_key)?.role.title ?? m.role_key;
 const phase = (pr: Progress, key: string) => pr.byPhase.find((b) => b.key === key);
-const lessonItems = (ls: Lesson[]) => ls.map((l) => `<strong>${escapeHtml(l.title)}</strong> <span style="color:rgba(245,237,237,0.5)">(${l.minutes} min)</span>`);
+const lessonItems = (ls: Lesson[]) => ls.map((l) => `<strong>${escapeHtml(l.title)}</strong> <span style="color:#7A5F6B">(${l.minutes} min)</span>`);
 
 export const STEPS: Step[] = [
   {
@@ -239,7 +239,7 @@ export async function runOnboarding(today: string): Promise<{ sent: number }> {
         ...pr.byPhase.filter((b) => b.total > 0).map((b) => `${escapeHtml(b.label)} : ${b.done}/${b.total} leçons`),
         `${pr.reports} rapport(s) envoyé(s), ${pr.records} fiche(s) dans son espace.`,
         step.key === "j28" ? "Cale le point du premier mois avec lui ou elle." : step.key === "j90" ? "C'est l'évaluation des 3 mois." : "",
-        `<a href="${APP_URL}/dashboard/coach/admin/equipe/${m.user_id}" style="color:#E01E1E">Ouvrir sa fiche</a>`,
+        `<a href="${APP_URL}/dashboard/coach/admin/equipe/${m.user_id}" style="color:#C43D6E">Ouvrir sa fiche</a>`,
       ].filter(Boolean);
       await notifyAdmin(`Intégration : ${m.full_name}, jour ${age}`, lines, { push: false });
       await notifyUser(m.owner_id, { type: "staff", title: `Intégration de ${m.full_name}`, body: `Jour ${age} : ${pr.done.size}/${pr.lessons.length} leçons, ${pr.reports} rapport(s).`, url: `/dashboard/coach/admin/equipe/${m.user_id}` }).catch(() => {});

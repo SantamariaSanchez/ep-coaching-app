@@ -11,6 +11,7 @@
 import { sendBrevoEmail } from "@/utils/brevo";
 import { escapeHtml } from "@/lib/sanitize";
 import { formatLiveDateTime } from "@/lib/live-time";
+import { wrapBrandedEmail } from "@/lib/email-shell";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
@@ -27,18 +28,16 @@ export async function sendLiveScheduledEmail(params: {
   return sendBrevoEmail({
     to: params.to,
     subject: `Appel programmé : ${params.title} (${dateLabel})`,
-    htmlContent: `
-      <div style="font-family:sans-serif;background:#270101;color:#F5EDED;padding:32px;border-radius:12px;">
-        <h2 style="color:#E01E1E;margin-top:0;">📅 Un appel a été programmé</h2>
+    htmlContent: wrapBrandedEmail(`
+        <h2 style="color:#29141E;margin-top:0;">📅 Un appel a été programmé</h2>
         <p>Bonjour${firstName ? ` ${escapeHtml(firstName)}` : ""},</p>
-        <p>Ton coach a programmé <strong style="color:white;">${escapeHtml(params.title)}</strong> le ${escapeHtml(dateLabel)} (heure de Paris).</p>
-        <p style="color:rgba(245,237,237,0.6);font-size:13px;">La salle ouvre 10 minutes avant le début, depuis ton espace Live.</p>
+        <p>Ton coach a programmé <strong style="color:#29141E;">${escapeHtml(params.title)}</strong> le ${escapeHtml(dateLabel)} (heure de Paris).</p>
+        <p style="color:#7A5F6B;font-size:13px;">La salle ouvre 10 minutes avant le début, depuis ton espace Live.</p>
         <a href="${APP_URL}/dashboard/client/live"
-           style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;
-                  text-decoration:none;display:inline-block;margin-top:16px;font-weight:bold;">
+           style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;
+                  text-decoration:none;display:inline-block;margin-top:16px;font-weight:600;">
           Voir le détail
         </a>
-      </div>
-    `,
+      `),
   });
 }

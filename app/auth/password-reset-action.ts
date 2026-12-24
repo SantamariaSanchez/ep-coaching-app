@@ -36,7 +36,7 @@ export async function requestPasswordReset(rawEmail: string): Promise<{ ok: true
       htmlContent: wrapBrandedEmail(`
         <p>Salut,</p>
         <p>Tu as demandé à changer ton mot de passe EP Coaching. Touche le bouton ci-dessous, il est valable 1 heure.</p>
-        <p style="margin:24px 0;"><a href="${link}" style="background:#E01E1E;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700;">Choisir mon nouveau mot de passe</a></p>
+        <p style="margin:24px 0;"><a href="${link}" style="background:#C43D6E;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:700;">Choisir mon nouveau mot de passe</a></p>
         <p style="font-size:13px;opacity:0.7;">Ce n'est pas toi ? Ignore ce mail, ton mot de passe reste le même.</p>
       `),
     });

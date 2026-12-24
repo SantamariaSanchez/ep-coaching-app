@@ -57,28 +57,28 @@ function briefingHtml(m: Member, records: StaffRecord[], isoDow: number): string
   const rituals = pb?.rituals.filter((r) => r.day === isoDow) ?? [];
   const firstName = m.full_name.split(" ")[0];
   const li = (items: string[]) =>
-    `<ul style="margin:0 0 14px;padding-left:18px;color:rgba(245,237,237,0.85);font-size:13px;">${items.map((i) => `<li style="margin:0 0 5px;">${i}</li>`).join("")}</ul>`;
+    `<ul style="margin:0 0 14px;padding-left:18px;color:#3B2530;font-size:13px;">${items.map((i) => `<li style="margin:0 0 5px;">${i}</li>`).join("")}</ul>`;
 
   const blocks: string[] = [
-    `<p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#E01E1E;">${escapeHtml(role)}</p>`,
-    `<h1 style="margin:0 0 14px;font-size:20px;font-weight:800;color:#ffffff;line-height:1.3;">Bonjour ${escapeHtml(firstName)}, voici ta journée</h1>`,
+    `<p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#C43D6E;">${escapeHtml(role)}</p>`,
+    `<h1 style="margin:0 0 14px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">Bonjour ${escapeHtml(firstName)}, voici ta journée</h1>`,
   ];
   if (agenda.length) {
-    blocks.push(`<h3 style="margin:14px 0 6px;font-size:13px;color:#ffffff;">Rendez-vous</h3>`);
+    blocks.push(`<h3 style="margin:14px 0 6px;font-size:13px;color:#29141E;">Rendez-vous</h3>`);
     blocks.push(li(agenda.map((a) => `<strong>${new Date(a.due_at!).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" })}</strong> ${escapeHtml(a.title)}`)));
   }
-  blocks.push(`<h3 style="margin:14px 0 6px;font-size:13px;color:#ffffff;">À faire en priorité</h3>`);
-  blocks.push(actions.length ? li(actions.map((a) => `${escapeHtml(a.title)}${a.detail ? `<br/><span style="color:rgba(245,237,237,0.55);font-size:12px;">${escapeHtml(a.detail)}</span>` : ""}`)) : `<p style="margin:0 0 14px;color:#4ade80;">Rien en retard, tu pars propre.</p>`);
+  blocks.push(`<h3 style="margin:14px 0 6px;font-size:13px;color:#29141E;">À faire en priorité</h3>`);
+  blocks.push(actions.length ? li(actions.map((a) => `${escapeHtml(a.title)}${a.detail ? `<br/><span style="color:#7A5F6B;font-size:12px;">${escapeHtml(a.detail)}</span>` : ""}`)) : `<p style="margin:0 0 14px;color:#1F7A5A;">Rien en retard, tu pars propre.</p>`);
   if (pb) {
-    blocks.push(`<h3 style="margin:14px 0 6px;font-size:13px;color:#ffffff;">Ta routine</h3>`);
+    blocks.push(`<h3 style="margin:14px 0 6px;font-size:13px;color:#29141E;">Ta routine</h3>`);
     blocks.push(li(pb.routine.map((b) => `<strong>${b.start}</strong> ${escapeHtml(b.title)}`)));
   }
   if (rituals.length) {
-    blocks.push(`<h3 style="margin:14px 0 6px;font-size:13px;color:#ffffff;">Rituel du jour</h3>`);
+    blocks.push(`<h3 style="margin:14px 0 6px;font-size:13px;color:#29141E;">Rituel du jour</h3>`);
     blocks.push(li(rituals.map((r) => `<strong>${escapeHtml(r.title)}</strong> : ${escapeHtml(r.detail)}`)));
   }
   blocks.push(
-    `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:10px auto 0;"><tr><td style="border-radius:10px;background:#E01E1E;"><a href="${APP_URL}/equipe" style="display:inline-block;padding:12px 28px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#ffffff;text-decoration:none;border-radius:10px;">Ouvrir ma journée</a></td></tr></table>`
+    `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:10px auto 0;"><tr><td style="border-radius:999px;background:#C43D6E;"><a href="${APP_URL}/equipe" style="display:inline-block;padding:12px 28px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">Ouvrir ma journée</a></td></tr></table>`
   );
   return wrapBrandedEmail(blocks.join(""));
 }
@@ -135,6 +135,6 @@ export async function GET(req: Request) {
     const top = computeKpis(m.role_key, records.get(m.user_id) ?? []).slice(0, 2).map((k) => `${k.label} : ${k.value}`).join(" · ");
     return `<strong>${escapeHtml(m.full_name)}</strong> (${escapeHtml(role)}) ${reportedToday(m.user_id) ? "rapport envoyé" : "<span style=\"color:#facc15\">pas de rapport</span>"}<br/><span style="opacity:0.7">${escapeHtml(top)}</span>`;
   });
-  await notifyAdmin("Récap de l'équipe du jour", [...lines, `<a href="${APP_URL}/dashboard/coach/admin/equipe" style="color:#E01E1E">Ouvrir le pilotage de l'équipe</a>`], { push: false });
+  await notifyAdmin("Récap de l'équipe du jour", [...lines, `<a href="${APP_URL}/dashboard/coach/admin/equipe" style="color:#C43D6E">Ouvrir le pilotage de l'équipe</a>`], { push: false });
   return NextResponse.json({ ok: true, recap: members.length });
 }

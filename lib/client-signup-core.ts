@@ -15,6 +15,7 @@ import { sendVerificationEmail } from "@/lib/email-verification";
 import { escapeHtml } from "@/lib/sanitize";
 import { maybeSendAICoachWelcome } from "@/lib/ai-coach-welcome";
 import { after } from "next/server";
+import { wrapBrandedEmail } from "@/lib/email-shell";
 
 // Résout un éventuel parrain — n'importe quel profil (coach ou pas), pas
 // filtré par role contrairement à resolveCoachId ci-dessous.
@@ -88,13 +89,13 @@ export async function afterClientSignup(ctx: ClientSignupContext): Promise<void>
       await sendBrevoEmail({
         to: coach.email,
         subject: `Nouveau membre communauté - ${fullName}`,
-        htmlContent: `<div style="font-family:sans-serif;background:#270101;color:#F5EDED;padding:32px;border-radius:12px;">
-          <h2 style="color:#E01E1E;margin-top:0;">Nouveau membre inscrit</h2>
+        htmlContent: wrapBrandedEmail(`
+          <h2 style="color:#29141E;margin-top:0;">Nouveau membre inscrit</h2>
           <p><strong>Nom :</strong> ${escapeHtml(fullName)}</p>
           <p><strong>Email :</strong> ${escapeHtml(email)}</p>
           <p><strong>Téléphone :</strong> ${escapeHtml(phone ?? "non renseigné")}</p>
-          <a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app"}/dashboard/coach/communaute/membres" style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;margin-top:8px;">Voir la communauté</a>
-        </div>`,
+          <a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app"}/dashboard/coach/communaute/membres" style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;margin-top:8px;">Voir la communauté</a>
+        `),
       });
     } catch (e) { console.error("Coach email error:", e); }
   }

@@ -1,5 +1,5 @@
 import { getT } from "@/lib/i18n-server";
-import { Moon, Clock, Sparkles } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 export interface SleepNight {
   date: string;
@@ -36,60 +36,52 @@ export default async function SleepSummary({ nights }: { nights: SleepNight[] })
 
   if (!withHours.length) {
     return (
-      <div className="rounded-2xl p-4 border border-(--ep-line)/25 bg-(--ep-bg)/80">
-        <p className="text-sm font-semibold text-(--ep-strong)">{t("Pas encore de nuit enregistrée")}</p>
-        <p className="text-[12.5px] text-(--ep-muted) mt-1 leading-relaxed">
-          {t("Ton sommeil se remplit avec ton bilan du matin. Reviens dans quelques jours pour voir tes tendances.")}
-        </p>
-      </div>
+      <section className="ep-tile" data-hue="sommeil">
+        <p className="ep-tile-title">{t("Pas encore de nuit enregistrée")}</p>
+        <p className="ep-tile-sub">{t("Ton sommeil se remplit avec ton bilan du matin.")}</p>
+      </section>
     );
   }
 
-  // Verdict : le point le plus important d'abord.
+  // Une phrase : le point le plus utile d'abord, avec un seul geste.
+  const fr = (n: number) => n.toFixed(1).replace(".", ",");
   let verdict: string;
-  if (avg7 != null && avg7 < 6.5) verdict = t("Tu dors {h} h en moyenne. Sous 7 h, la faim monte et la récupération baisse. Première étape : te coucher 30 minutes plus tôt.", { h: avg7.toFixed(1).replace(".", ",") });
-  else if (spread != null && spread > 60) verdict = t("Ta durée est correcte, mais tes horaires varient de plus d'une heure. Un coucher régulier compte autant.");
-  else if (avg7 != null && avg7 < 7) verdict = t("Presque bon : {h} h en moyenne. Encore 20 à 30 minutes par nuit et tu es dans la zone idéale (7 à 9 h).", { h: avg7.toFixed(1).replace(".", ",") });
-  else verdict = t("Bon sommeil : {h} h en moyenne, dans la zone idéale. Garde ces horaires, c'est là que se font la récup et les progrès.", { h: (avg7 ?? 0).toFixed(1).replace(".", ",") });
+  if (avg7 != null && avg7 < 6.5) verdict = t("Sous 7 h, la faim monte et tu récupères moins bien. Couche-toi 30 minutes plus tôt cette semaine.");
+  else if (spread != null && spread > 60) verdict = t("Tu dors assez, mais ton heure de coucher change de plus d'une heure d'un soir à l'autre. Garde la même.");
+  else if (avg7 != null && avg7 < 7) verdict = t("Presque bon. Encore 20 à 30 minutes par nuit.");
+  else if (short >= 3) verdict = t("En moyenne ça va, mais {n} nuits sur {total} sont courtes.", { n: short, total: last7.length });
+  else verdict = t("Tu dors assez. Garde ces horaires.");
 
   const delta = avg7 != null && avgPrev != null ? avg7 - avgPrev : null;
+  const bars = nights.slice(-14);
 
   return (
-    <div className="rounded-2xl p-4 border border-[#818cf8]/20" style={{ background: "linear-gradient(160deg, rgba(49,46,129,0.22), rgba(var(--ep-bg-rgb),0.85))" }}>
-      <div className="grid grid-cols-3 gap-2">
+    <section className="ep-tile ep-sleep" data-hue="sommeil">
+      <div className="ep-figures">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1"><Moon size={11} /> {t("7 nuits")}</p>
-          <p className="text-2xl font-semibold text-(--ep-strong) tabular-nums">{avg7 != null ? `${avg7.toFixed(1).replace(".", ",")} h` : "N/A"}</p>
-          {delta != null && Math.abs(delta) >= 0.1 && (
-            <p className="text-[11px] font-semibold" style={{ color: delta > 0 ? "var(--ep-ok)" : "var(--ep-orange)" }}>{delta > 0 ? "+" : ""}{delta.toFixed(1).replace(".", ",")} h {t("vs avant")}</p>
-          )}
+          <strong>{fr(avg7 ?? 0)} h</strong>
+          <span>{delta != null && Math.abs(delta) >= 0.1 ? t("par nuit, {d} h", { d: `${delta > 0 ? "+" : "-"}${fr(Math.abs(delta))}` }) : t("par nuit")}</span>
         </div>
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) flex items-center gap-1"><Clock size={11} /> {t("Coucher")}</p>
-          <p className="text-2xl font-semibold text-(--ep-strong) tabular-nums">{bedAvg != null ? fmtMin(bedAvg) : "N/A"}</p>
-          {spread != null && <p className="text-[11px] text-(--ep-muted)">± {Math.round(spread)} min</p>}
-        </div>
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Nuits courtes")}</p>
-          <p className="text-2xl font-semibold tabular-nums" style={{ color: short >= 3 ? "var(--ep-orange)" : "var(--ep-strong)" }}>{short}/{last7.length}</p>
-          <p className="text-[11px] text-(--ep-muted)">{t("moins de 7 h")}</p>
-        </div>
+        {bedAvg != null && (
+          <div>
+            <strong>{fmtMin(bedAvg)}</strong>
+            <span>{spread != null ? t("coucher, à {n} min près", { n: Math.round(spread) }) : t("coucher")}</span>
+          </div>
+        )}
       </div>
-      <p className="mt-3 flex gap-2 text-[13px] leading-relaxed text-(--ep-ink)/80">
-        <Sparkles size={14} className="text-(--ep-info) shrink-0 mt-0.5" />
-        <span>{verdict}</span>
-      </p>
-      {/* 14 dernières nuits en barres : la tendance se lit sans graphique compliqué. */}
-      <div className="flex items-end gap-1 h-14 mt-3" aria-hidden>
-        {nights.slice(-14).map((n) => {
+      <ol className="ep-sleep-bars" aria-label={t("Tes 14 dernières nuits")}>
+        {bars.map((n) => {
           const h = n.hours ?? 0;
           return (
-            <div key={n.date} className="flex-1 rounded-sm" style={{ height: h ? `${Math.max(12, Math.min(100, ((h - 4) / 6) * 100))}%` : "6%", background: !h ? "rgba(var(--ep-ink-rgb),0.08)" : h < 7 ? "rgba(var(--ep-orange-rgb),0.7)" : "rgba(129,140,248,0.75)" }} title={`${n.date} : ${h || "?"} h`} />
+            <li key={n.date} data-short={h > 0 && h < 7 ? "" : undefined} data-none={h ? undefined : ""}>
+              <i style={{ height: h ? `${Math.max(12, Math.min(100, ((h - 4) / 6) * 100))}%` : undefined }} />
+              <span className="sr-only">{h ? `${fr(h)} h` : t("Pas de nuit notée")}</span>
+            </li>
           );
         })}
-      </div>
-      <p className="text-[11px] text-(--ep-muted) mt-1">{t("14 dernières nuits. Orange : moins de 7 h.")}</p>
-    </div>
+      </ol>
+      <p className="ep-tile-sub">{verdict}{short > 0 && <> {t("En clair : les nuits de moins de 7 h.")}</>}</p>
+    </section>
   );
 }
 
@@ -97,23 +89,23 @@ export default async function SleepSummary({ nights }: { nights: SleepNight[] })
 export async function SleepUnderstand() {
   const t = await getT();
   const items = [
-    ["Pourquoi c'est la base", "C'est pendant le sommeil profond que ton corps répare les muscles et libère l'hormone de croissance. Mal dormir, c'est perdre une partie de ta séance."],
-    ["Sommeil et faim", "Une nuit courte augmente la faim et l'envie de sucre le lendemain. Si tu es en déficit, dormir est aussi important que compter tes calories."],
-    ["La règle des horaires", "Se coucher et se lever à la même heure, même le week-end, règle ton horloge interne. Tu t'endors plus vite et tu te réveilles moins fatigué."],
-    ["Les 3 ennemis du soir", "La caféine après 14 h, les écrans lumineux dans le lit et un gros repas juste avant de dormir. Garde 2 à 3 heures entre ton dernier repas et le coucher."],
-    ["Chambre idéale", "Noire, silencieuse et fraîche (autour de 18 °C). Un bruit de fond régulier aide si tu as un environnement bruyant."],
+    ["Pourquoi dormir fait du muscle", "La nuit, ton corps répare ce que ta séance a fatigué. Si tu dors mal, tu perds une partie du travail de la salle."],
+    ["Une nuit courte donne faim", "Le lendemain, tu as plus faim et tu penses plus au sucré. Ça ne vient pas de ta volonté."],
+    ["Garde la même heure, même le week-end", "Tu t'endors plus vite et tu te réveilles moins fatiguée."],
+    ["Ce qui t'empêche de dormir le soir", "Le café après 14 h, l'écran dans le lit et un gros repas juste avant de te coucher. Laisse 2 à 3 heures après ton dernier repas."],
+    ["Ta chambre", "Noire, silencieuse et fraîche, autour de 18 °C. S'il y a du bruit dehors, lance un son au-dessus."],
   ];
   return (
-    <section>
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2">{t("Comprendre ton sommeil")}</p>
-      <div className="rounded-2xl border border-(--ep-line)/25 bg-(--ep-bg)/80 divide-y divide-(--ep-line)/15">
+    <section className="ep-sec">
+      <div className="ep-sec-head"><h2>{t("Mieux dormir")}</h2></div>
+      <div className="ep-group ep-faq">
         {items.map(([title, body]) => (
-          <details key={title} className="group px-4 py-3">
-            <summary className="list-none cursor-pointer flex items-center justify-between text-[13.5px] font-semibold text-(--ep-strong)">
-              {t(title)}
-              <span className="text-(--ep-muted) group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+          <details key={title}>
+            <summary className="ep-group-row">
+              <span className="ep-group-text"><strong>{t(title)}</strong></span>
+              <ChevronDown size={18} className="ep-tile-chev" aria-hidden />
             </summary>
-            <p className="text-[12.5px] text-(--ep-ink)/60 leading-relaxed mt-2">{t(body)}</p>
+            <p>{t(body)}</p>
           </details>
         ))}
       </div>

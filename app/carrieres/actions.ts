@@ -11,6 +11,7 @@ import { POLES } from "@/lib/org-roles";
 import { routeApplicationToHr } from "@/lib/staff-automation";
 import { cleanText, escapeHtml, safeExternalUrl, LIMITS } from "@/lib/sanitize";
 import { after } from "next/server";
+import { wrapBrandedEmail } from "@/lib/email-shell";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -147,21 +148,19 @@ export async function submitApplication(formData: FormData): Promise<{ error?: s
     after(() => sendBrevoEmail({
       to: "peccoux.manu@gmail.com",
       subject: `Nouvelle candidature : ${roleTitle}`,
-      htmlContent: `
-        <div style="font-family:sans-serif;background:#270101;color:#F5EDED;padding:32px;border-radius:12px;">
-          <h2 style="color:#E01E1E;margin-top:0;">Nouvelle candidature</h2>
+      htmlContent: wrapBrandedEmail(`
+          <h2 style="color:#29141E;margin-top:0;">Nouvelle candidature</h2>
           <p><strong>Poste :</strong> ${escapeHtml(roleTitle)}</p>
           <p><strong>Nom :</strong> ${escapeHtml(name)}</p>
           <p><strong>Email :</strong> ${escapeHtml(trimmedEmail)}</p>
           <p><strong>Téléphone :</strong> ${escapeHtml(trimmedPhone) || "non renseigné"}</p>
           <p><strong>CV :</strong> ${cvPath ? "joint, à ouvrir depuis Organisation" : "non stocké (stockage indisponible), à redemander au candidat"}</p>
-          ${answersHtml ? `<div style="margin:16px 0;padding:14px 16px;background:rgba(224,30,30,0.08);border-radius:8px;">${answersHtml}</div>` : ""}
+          ${answersHtml ? `<div style="margin:16px 0;padding:14px 16px;background:#FCEEF2;border-radius:8px;">${answersHtml}</div>` : ""}
           <a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app"}/dashboard/coach/admin/organisation"
-             style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;margin-top:12px;font-weight:bold;">
+             style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;margin-top:12px;font-weight:600;">
             Voir dans l'appli
           </a>
-        </div>
-      `,
+      `),
     }).catch(() => {}));
     after(() => pushFounder({ title: "📨 Nouvelle candidature", body: `${name} · ${roleTitle}`, url: "/dashboard/coach/admin/organisation" }).catch(() => {}));
 

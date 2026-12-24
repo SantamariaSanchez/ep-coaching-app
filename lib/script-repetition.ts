@@ -108,7 +108,7 @@ const ALLOWED = /commente \S+ et (?:je t'envoie|on )|abonne-toi, commente|et je 
 
 // Ce que la chaîne redit exprès : la présentation, la phrase santé, les liens et
 // le repère protéines (1,6 à 2,2 g/kg).
-const ALLOWED_YOUTUBE = /santamaria|j'accompagne|j'aide les débutantes|débute[ns]?t? la musculation|professionnel de santé|poser un diagnostic|description|un virgule six|à très vite|à la prochaine/i;
+const ALLOWED_YOUTUBE = /santamaria|moi c'est emmanuel|j'accompagne|j'aide les débutantes|débute[ns]?t? la musculation|professionnel de santé|poser un diagnostic|description|un virgule six|à très vite|à la prochaine/i;
 
 // « parce qu'il y a » est dans toutes les vraies vidéos : une suite faite
 // seulement de petits mots de liaison n'est pas un tampon. Pareil pour « tu vas à

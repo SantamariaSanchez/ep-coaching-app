@@ -94,7 +94,7 @@ export const LEARN_GUIDES: LearnGuide[] = [
   {
     slug: "debuter-la-musculation",
     title: "Débuter la musculation sans se perdre",
-    intro: "Tu n'as pas besoin d'un programme parfait ni de tout comprendre. Commence simple, sois régulier, et laisse l'appli te guider.",
+    intro: "Tu n'as pas besoin d'un programme parfait ni de tout comprendre. Commence simple, viens régulièrement, et laisse l'appli te guider.",
     minutes: 3,
     steps: [
       {

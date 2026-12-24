@@ -234,11 +234,11 @@ export async function sendStaffVerificationEmail(email: string, fullName: string
     const link = `${APP_URL}/auth/verifier-email?token_hash=${encodeURIComponent(tokenHash)}`;
     const firstName = fullName.trim().split(" ")[0] || "toi";
     const roleTitle = getRoleCard(roleKey)?.role.title ?? "ton poste";
-    const body = `<p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#E01E1E;">Équipe EP Coaching</p>
-<h1 style="margin:0 0 16px;font-size:20px;font-weight:800;color:#ffffff;line-height:1.3;">${escapeHtml(firstName)}, ton accès ${escapeHtml(roleTitle)} est créé</h1>
+    const body = `<p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#C43D6E;">Équipe EP Coaching</p>
+<h1 style="margin:0 0 16px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">${escapeHtml(firstName)}, ton accès ${escapeHtml(roleTitle)} est créé</h1>
 <p style="margin:0 0 16px;">Une seule étape avant d'entrer dans ton espace : confirmer que cette adresse est bien la tienne. Juste après, tu signes ton contrat de collaboration et tu le reçois par email avec ta fiche de poste.</p>
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px auto 22px;"><tr><td style="border-radius:10px;background:#E01E1E;"><a href="${link}" style="display:inline-block;padding:13px 30px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#ffffff;text-decoration:none;border-radius:10px;">Confirmer mon email</a></td></tr></table>
-<p style="margin:0;font-size:12px;color:rgba(245,237,237,0.4);">Si tu n'es pas à l'origine de cette demande, ignore simplement ce message.</p>`;
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px auto 22px;"><tr><td style="border-radius:999px;background:#C43D6E;"><a href="${link}" style="display:inline-block;padding:13px 30px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">Confirmer mon email</a></td></tr></table>
+<p style="margin:0;font-size:12px;color:#7A5F6B;">Si tu n'es pas à l'origine de cette demande, ignore simplement ce message.</p>`;
     return await sendBrevoEmail({
       to: email,
       subject: `${firstName}, confirme ton accès équipe EP Coaching`,
@@ -259,29 +259,29 @@ export async function sendContractEmail(member: StaffMember, signedAt: string, s
   const firstName = member.full_name.trim().split(" ")[0] || "toi";
 
   const list = (items: string[]) =>
-    `<ul style="margin:0 0 12px;padding-left:18px;color:rgba(245,237,237,0.85);font-size:13px;">${items
+    `<ul style="margin:0 0 12px;padding-left:18px;color:#3B2530;font-size:13px;">${items
       .map((i) => `<li style="margin:0 0 4px;">${escapeHtml(i)}</li>`)
       .join("")}</ul>`;
 
-  const body = `<p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#E01E1E;">Bienvenue dans l'équipe</p>
-<h1 style="margin:0 0 14px;font-size:20px;font-weight:800;color:#ffffff;line-height:1.3;">${escapeHtml(firstName)}, c'est signé</h1>
+  const body = `<p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#C43D6E;">Bienvenue dans l'équipe</p>
+<h1 style="margin:0 0 14px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">${escapeHtml(firstName)}, c'est signé</h1>
 <p style="margin:0 0 14px;">Voici tout ce qu'il te faut pour démarrer comme ${escapeHtml(role.title)} : ta fiche de poste, ton parcours d'intégration et ton contrat signé. Garde cet email, il fait office de copie.</p>
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px auto 22px;"><tr><td style="border-radius:10px;background:#E01E1E;"><a href="${APP_URL}/equipe" style="display:inline-block;padding:13px 30px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#ffffff;text-decoration:none;border-radius:10px;">Ouvrir mon espace</a></td></tr></table>
-<h3 style="margin:18px 0 6px;font-size:14px;color:#ffffff;">Ta fiche de poste</h3>
-<p style="margin:0 0 8px;color:rgba(245,237,237,0.85);font-size:13px;">${escapeHtml(role.mission)}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px auto 22px;"><tr><td style="border-radius:999px;background:#C43D6E;"><a href="${APP_URL}/equipe" style="display:inline-block;padding:13px 30px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">Ouvrir mon espace</a></td></tr></table>
+<h3 style="margin:18px 0 6px;font-size:14px;color:#29141E;">Ta fiche de poste</h3>
+<p style="margin:0 0 8px;color:#3B2530;font-size:13px;">${escapeHtml(role.mission)}</p>
 ${list(role.tasks)}
-<p style="margin:0 0 4px;color:rgba(245,237,237,0.6);font-size:12px;font-weight:700;">Non négociable</p>
+<p style="margin:0 0 4px;color:#7A5F6B;font-size:12px;font-weight:700;">Non négociable</p>
 ${list(role.nonNegotiable)}
-<h3 style="margin:18px 0 6px;font-size:14px;color:#ffffff;">Ton parcours d'intégration</h3>
+<h3 style="margin:18px 0 6px;font-size:14px;color:#29141E;">Ton parcours d'intégration</h3>
 ${list(ONBOARDING_STEPS.map((s) => `${s.when} : ${s.label}`))}
-<h3 style="margin:18px 0 6px;font-size:14px;color:#ffffff;">Liens utiles</h3>
+<h3 style="margin:18px 0 6px;font-size:14px;color:#29141E;">Liens utiles</h3>
 ${list([
     `Ton espace : ${APP_URL}/equipe`,
     `Ta page de connexion : ${APP_URL}${staffLoginPath(member.role_key)}`,
     `Conditions de collaboration : ${APP_URL}/legal/equipe`,
     `Politique de confidentialité : ${APP_URL}/legal/confidentialite`,
   ])}
-<div style="margin:24px 0 0;padding-top:18px;border-top:1px solid rgba(245,237,237,0.12);">
+<div style="margin:24px 0 0;padding-top:18px;border-top:1px solid #F3D9E2;">
 ${contractToHtml(contract, { name: signature, signedAt, version })}
 </div>`;
 

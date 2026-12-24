@@ -251,7 +251,7 @@ export async function POST(
           // (logo, carte rouge sombre, pied de page) : celui-ci partait en
           // <div> brut, sans logo ni cadre.
           htmlContent: wrapBrandedEmail(`
-            <h2 style="color:#E01E1E;margin:0 0 12px;font-size:18px;">💪 Séance terminée</h2>
+            <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">💪 Séance terminée</h2>
             <p style="margin:0 0 12px;"><strong>${safeName}</strong> vient de terminer sa séance <em>${safeDay}</em>.</p>
             <ul style="line-height:2;padding-left:16px;margin:0 0 12px;">
               <li>Durée : ${fmt(body.duration_minutes, " min")}</li>
@@ -261,8 +261,8 @@ export async function POST(
             </ul>
             ${prLine}
             <a href="${APP_URL}/dashboard/coach/clients/${guard.userId}?tab=logbook"
-               style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;
-                      text-decoration:none;display:inline-block;margin-top:8px;font-weight:bold;">
+               style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;
+                      text-decoration:none;display:inline-block;margin-top:8px;font-weight:600;">
               Voir le logbook
             </a>
           `),

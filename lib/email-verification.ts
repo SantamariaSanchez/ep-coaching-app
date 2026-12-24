@@ -31,16 +31,11 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.a
 // (0 client payant, jamais en inventer). Sujet de l'email aussi changé :
 // "Confirme ton adresse email" seul ne donnait aucune raison d'ouvrir.
 export function verificationEmailHtml(firstName: string, link: string): string {
-  const body = `<p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#E01E1E;">Bienvenue</p>
-<h1 style="margin:0 0 16px;font-size:20px;font-weight:800;color:#ffffff;line-height:1.3;">${escapeHtml(firstName)}, t'es dedans</h1>
-<p style="margin:0 0 12px;">Ici pas de plan tout fait recopié sur quelqu'un d'autre. Ton compte est actif, ton programme et ta nutrition vont se construire sur ta vraie situation, pas sur une moyenne. Une seule chose avant de commencer, confirmer que c'est bien ton adresse, pour ne jamais perdre l'accès à ton suivi.</p>
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px auto 22px;"><tr><td style="border-radius:10px;background:#E01E1E;"><a href="${link}" style="display:inline-block;padding:13px 30px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#ffffff;text-decoration:none;border-radius:10px;">Confirmer mon email</a></td></tr></table>
-<p style="margin:0 0 8px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#F5EDED;opacity:0.5;">Pour bien démarrer</p>
-<p style="margin:0 0 6px;color:rgba(245,237,237,0.8);">1. Fais ton premier bilan du jour, 2 minutes, ça donne à ton coach une vraie photo de départ au lieu de deviner.</p>
-<p style="margin:0 0 6px;color:rgba(245,237,237,0.8);">2. Jette un oeil à la bibliothèque de ressources gratuites, sourcée sur la vraie littérature scientifique, pas sur ce qui tourne sur les réseaux.</p>
-<p style="margin:0 0 16px;color:rgba(245,237,237,0.8);">3. Complète ta fiche (objectif, matériel, salle) pour que ton programme colle à ta situation, pas à une moyenne.</p>
-<p style="margin:0 0 16px;color:rgba(245,237,237,0.6);font-size:13px;font-style:italic;">Ce que j'enseigne, je me l'applique d'abord à moi-même.</p>
-<p style="margin:0;font-size:12px;color:rgba(245,237,237,0.4);">Si tu n'es pas à l'origine de cette inscription, ignore simplement ce message.</p>`;
+  const body = `<h1 style="margin:0 0 14px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">${escapeHtml(firstName)}, t'es dedans</h1>
+<p style="margin:0 0 4px;">Confirme juste que c'est bien ton adresse, pour ne jamais perdre l'accès à ton suivi.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0 22px;"><tr><td style="border-radius:999px;background:#C43D6E;"><a href="${link}" style="display:inline-block;padding:13px 30px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">Confirmer mon email</a></td></tr></table>
+<p style="margin:0 0 20px;">Après, une seule chose à faire aujourd'hui : ton premier bilan, il prend 2 minutes. C'est lui qui nous sert de point de départ.</p>
+<p style="margin:0;font-size:12px;color:#7A5F6B;">Ce n'est pas toi qui t'es inscrite ? Ignore ce message.</p>`;
   return wrapBrandedEmail(body);
 }
 

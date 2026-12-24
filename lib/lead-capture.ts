@@ -123,13 +123,13 @@ export async function captureLead({
         to: email,
         subject: `${magnet.title} : ton contenu EP Coaching`,
         htmlContent: wrapBrandedEmail(`
-          <p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#E01E1E;">Ton contenu</p>
-          <h1 style="margin:0 0 16px;font-size:20px;font-weight:800;color:#ffffff;line-height:1.3;">${safeTitle}</h1>
-          <p style="margin:0 0 4px;">Merci de t'être inscrit(e). Ton contenu est débloqué directement sur la page, tu peux aussi y revenir quand tu veux avec ce lien :</p>
-          <table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0;"><tr><td style="border-radius:10px;background:#E01E1E;"><a href="${magnetUrl}" style="display:inline-block;padding:13px 30px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#ffffff;text-decoration:none;border-radius:10px;">Retrouver le contenu</a></td></tr></table>
-          ${optedIn ? `<p style="margin:0 0 4px;color:rgba(245,237,237,0.75);">Tu as demandé à recevoir la newsletter : un email court par jour, une chose concrète à appliquer le jour même. Tu peux te désabonner à tout moment depuis n'importe lequel de ces emails.</p>` : ""}
-          <p style="margin:16px 0 4px;">Et si tu veux aller plus loin avec un vrai suivi personnalisé, l'appli EP Coaching t'attend :</p>
-          <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 0;"><tr><td style="border-radius:10px;border:1px solid #E01E1E;"><a href="${appUrl}/auth/client" style="display:inline-block;padding:12px 28px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#E01E1E;text-decoration:none;border-radius:10px;">Créer mon compte</a></td></tr></table>
+          <p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#C43D6E;">Ton guide</p>
+          <h1 style="margin:0 0 16px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">${safeTitle}</h1>
+          <p style="margin:0 0 4px;">Il est ouvert. Tu peux y revenir quand tu veux avec ce bouton.</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0;"><tr><td style="border-radius:999px;background:#C43D6E;"><a href="${magnetUrl}" style="display:inline-block;padding:13px 30px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">Lire le guide</a></td></tr></table>
+          ${optedIn ? `<p style="margin:0 0 4px;color:#3B2530;">Tu recevras aussi un email court par jour, avec une chose à faire le jour même. Tu te désabonnes en un clic.</p>` : ""}
+          <p style="margin:16px 0 4px;">Et si tu veux un vrai suivi, l'appli est en essai gratuit.</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 0;"><tr><td style="border-radius:999px;border:1px solid #F3D9E2;"><a href="${appUrl}/auth/client" style="display:inline-block;padding:12px 28px;font-size:15px;font-weight:600;color:#C43D6E;text-decoration:none;border-radius:999px;">Créer mon compte</a></td></tr></table>
         `),
       }).catch(() => {}));
 

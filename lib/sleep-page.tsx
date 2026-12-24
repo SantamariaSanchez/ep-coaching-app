@@ -61,10 +61,8 @@ export async function SleepPage({ userId, canConnectOura, ouraStatus, isCoachVie
   const hasBiometrics = bio.some((b) => b.hrv_ms != null || b.readiness_score != null || b.resting_hr != null) || !!ouraConnection;
 
   return (
-    <div className="px-4 sm:px-6 py-6 max-w-3xl mx-auto pb-24 md:pb-8 page-transition space-y-5">
-      <div>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{t("Sommeil")}</h1>
-      </div>
+    <div className="page-transition ep-page-medium ep-stack" style={{ padding: "16px 16px 96px" }}>
+      <h1 className="sr-only">{t("Sommeil")}</h1>
       <PageLinks
         links={[
           { kind: "steps", label: "Steps", href: isCoachView ? "/dashboard/coach/moi/steps" : "/dashboard/client/steps" },
@@ -86,8 +84,8 @@ export async function SleepPage({ userId, canConnectOura, ouraStatus, isCoachVie
       />
 
       {(hasBiometrics || (canConnectOura && isOuraConfigured())) && (
-        <section>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#F5EDED]/40 mb-2">{t("Récupération détaillée")}</p>
+        <section className="ep-sec">
+          <div className="ep-sec-head"><h2>{t("Récupération détaillée")}</h2></div>
           <TrackingClient
             logs={hasBiometrics ? merged : []}
             insights={insights}

@@ -242,7 +242,7 @@ async function announceOnboardingDone(userId: string): Promise<void> {
         <p style="margin:0 0 14px;"><strong>3. Tes repas.</strong> Tu valides en un tap ce que tu as mangé.</p>
         ${checkinDay ? `<p style="margin:0 0 14px;">Et chaque ${checkinDay}, ton check-in de la semaine : 5 minutes pour faire le point, ton coach s'en sert pour ajuster la suite.</p>` : ""}
         <p style="margin:0 0 18px;">Le meilleur plan, c'est celui que tu suis. Une séance ratée, ça arrive : tu reprends à la suivante.</p>
-        <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px;"><tr><td style="border-radius:10px;background:#E01E1E;"><a href="${appUrl}/dashboard/client" style="display:inline-block;padding:13px 30px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#ffffff;text-decoration:none;border-radius:10px;">Ouvrir mon espace</a></td></tr></table>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px;"><tr><td style="border-radius:999px;background:#C43D6E;"><a href="${appUrl}/dashboard/client" style="display:inline-block;padding:13px 30px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">Ouvrir mon espace</a></td></tr></table>
         <p style="margin:0;">${escapeHtml(signature)}</p>
       `),
     }));

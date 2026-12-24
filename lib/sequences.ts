@@ -88,7 +88,7 @@ function esc(s: string): string {
 }
 
 const P = (t: string) => `<p style="margin:0 0 14px;">${t}</p>`;
-const LINK = (href: string, label: string) => `<p style="margin:18px 0;"><a href="${href}" style="color:#E01E1E;font-weight:700;text-decoration:underline;">${label}</a></p>`;
+const LINK = (href: string, label: string) => `<p style="margin:18px 0;"><a href="${href}" style="color:#C43D6E;font-weight:700;text-decoration:underline;">${label}</a></p>`;
 const SIGN = `<p style="margin:18px 0 0;">Emmanuel</p>`;
 
 export interface MailContent {
@@ -107,7 +107,7 @@ export interface LeadMailInput {
 /** Relances après un guide gratuit. Une idée par mail, un seul lien. */
 export function leadMail(i: LeadMailInput): MailContent | null {
   const g = esc(i.guideTitle);
-  const stop = `<p style="margin:18px 0 0;font-size:12px;color:rgba(245,237,237,0.45);">Tu ne veux plus de ces messages ? Désabonne-toi en bas de n'importe quel mail de la newsletter, les relances s'arrêtent avec.</p>`;
+  const stop = `<p style="margin:18px 0 0;font-size:12px;color:#7A5F6B;">Tu ne veux plus de ces messages ? Désabonne-toi en bas de n'importe quel mail de la newsletter, les relances s'arrêtent avec.</p>`;
   switch (i.step) {
     case "j2":
       return {

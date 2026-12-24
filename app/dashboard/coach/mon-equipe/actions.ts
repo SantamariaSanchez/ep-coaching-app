@@ -28,7 +28,7 @@ async function nameOf(admin: Admin, userId: string): Promise<string> {
 }
 
 function button(label: string, href: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px auto 22px;"><tr><td style="border-radius:10px;background:#E01E1E;"><a href="${href}" style="display:inline-block;padding:13px 30px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#ffffff;text-decoration:none;border-radius:10px;">${label}</a></td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px auto 22px;"><tr><td style="border-radius:999px;background:#C43D6E;"><a href="${href}" style="display:inline-block;padding:13px 30px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">${label}</a></td></tr></table>`;
 }
 
 // ── Coachs ──────────────────────────────────────────────────────────────
@@ -65,8 +65,8 @@ export async function inviteCoachAction(input: { email: string; title?: string |
     await notifyUser(target.id as string, { type: "coach_team", title: "Invitation dans une équipe", body: `${owner} t'invite à rejoindre son équipe (${title}).`, url: PATH }).catch(() => {});
   }
   const link = target?.role === "coach" ? `${APP_URL}${PATH}` : `${APP_URL}/auth/coach`;
-  const body = `<p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#E01E1E;">Invitation</p>
-<h1 style="margin:0 0 14px;font-size:20px;font-weight:800;color:#ffffff;line-height:1.3;">${escapeHtml(owner)} t'invite dans son équipe</h1>
+  const body = `<p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#C43D6E;">Invitation</p>
+<h1 style="margin:0 0 14px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">${escapeHtml(owner)} t'invite dans son équipe</h1>
 <p style="margin:0 0 14px;">Poste : <strong>${escapeHtml(title)}</strong>${share !== null ? `, ${share} % du chiffre d'affaires reversé` : ""}. ${target?.role === "coach" ? "Accepte l'invitation depuis ta page Mon équipe." : "Crée ton compte coach avec cette adresse email, puis accepte l'invitation depuis ta page Mon équipe."}</p>
 ${button(target?.role === "coach" ? "Voir l'invitation" : "Créer mon compte coach", link)}`;
   await sendBrevoEmail({ to: email, subject: `${owner} t'invite dans son équipe`, htmlContent: wrapBrandedEmail(body) }).catch(() => false);
@@ -175,11 +175,11 @@ export async function inviteStaffAction(roleKey: string, rawEmail: string): Prom
   const found = getRoleCard(roleKey);
   const owner = await nameOf(admin, guard.userId);
   const link = `${APP_URL}${staffLoginPath(roleKey)}`;
-  const body = `<p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#E01E1E;">Équipe de ${escapeHtml(owner)}</p>
-<h1 style="margin:0 0 14px;font-size:20px;font-weight:800;color:#ffffff;line-height:1.3;">Bienvenue à bord, ${escapeHtml(found?.role.title ?? "")}</h1>
+  const body = `<p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#C43D6E;">Équipe de ${escapeHtml(owner)}</p>
+<h1 style="margin:0 0 14px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">Bienvenue à bord, ${escapeHtml(found?.role.title ?? "")}</h1>
 <p style="margin:0 0 14px;">Ton espace de travail est prêt. Crée ton accès avec cette adresse email (onglet Première connexion) et confirme-la : tu retrouves ensuite tes outils, tes tâches et la messagerie de l'équipe.</p>
 ${button("Créer mon accès", link)}
-<p style="margin:0;font-size:12px;color:rgba(245,237,237,0.45);">Garde ce lien, c'est aussi ta page de connexion : ${escapeHtml(link)}</p>`;
+<p style="margin:0;font-size:12px;color:#7A5F6B;">Garde ce lien, c'est aussi ta page de connexion : ${escapeHtml(link)}</p>`;
   const sent = await sendBrevoEmail({ to: email, subject: `Ton accès ${found?.role.title ?? "équipe"} chez ${owner}`, htmlContent: wrapBrandedEmail(body) }).catch(() => false);
   revalidatePath(PATH);
   return sent ? {} : { error: "Accès autorisé, mais l'email n'est pas parti. Envoie-lui le lien toi-même : " + link };

@@ -14,10 +14,9 @@ export async function ClaudeHubPage({ userId, role }: { userId: string; role: Cl
     .eq("owner_id", userId)
     .order("created_at", { ascending: false });
   return (
-    <div className="px-4 sm:px-6 py-8 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
       <BackLink fallback={backHref} />
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-[#F5EDED]/35 mb-1">{t("Intelligence artificielle")}</p>
-      <h1 className="text-3xl font-black uppercase tracking-tight mb-4">{t("Claude")}</h1>
+      <h1 className="ep-page-title" style={{ margin: "6px 0 14px" }}>{t("Claude")}</h1>
       <ClaudeHub role={role} tokens={(tokens ?? []) as { id: string; name: string; created_at: string; last_used_at: string | null }[]} />
     </div>
   );

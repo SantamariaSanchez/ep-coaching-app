@@ -64,11 +64,11 @@ export async function GET(req: Request) {
         // Même habillage de marque que les autres emails de l'appli : ce
         // message partait en <div> brut, sans logo ni cadre.
         htmlContent: wrapBrandedEmail(`
-          <h2 style="color:#E01E1E;margin:0 0 12px;font-size:18px;">${title}</h2>
+          <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">${title}</h2>
           <p style="margin:0 0 12px;">Salut ${escapeHtml(client.full_name?.split(" ")[0] ?? "")},</p>
           <p style="margin:0 0 16px;">${body}</p>
           <a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app"}/dashboard/client/abonnement"
-             style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;">
+             style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;">
             Activer le coaching
           </a>
         `),

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CloudRain, Waves, Wind, Fan, Play, Pause, Timer, Volume2 } from "lucide-react";
+import { CloudRain, Waves, Wind, Fan, Play, Pause, Volume2 } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 
 // Boîte à outils du soir (2026-10-08, retour direct : « dans l'onglet
@@ -14,7 +14,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 type SoundKey = "pluie" | "ocean" | "ventilateur" | "blanc";
 
 const SOUNDS: { key: SoundKey; label: string; sub: string; icon: React.ElementType }[] = [
-  { key: "pluie", label: "Pluie douce", sub: "Le plus apaisant pour beaucoup", icon: CloudRain },
+  { key: "pluie", label: "Pluie douce", sub: "Une averse qui va et vient", icon: CloudRain },
   { key: "ocean", label: "Océan", sub: "Vagues lentes, respiration calme", icon: Waves },
   { key: "ventilateur", label: "Ventilateur", sub: "Bruit grave et régulier", icon: Fan },
   { key: "blanc", label: "Bruit blanc", sub: "Couvre les bruits de la rue", icon: Wind },
@@ -202,57 +202,40 @@ function Sounds() {
   }
 
   return (
-    <div>
-      <div className="grid grid-cols-2 gap-2">
+    <>
+      <div className="ep-group">
         {SOUNDS.map(({ key, label, sub, icon: Icon }) => {
           const on = playing === key;
           return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => toggle(key)}
-              className="ep-press text-left rounded-xl p-3 transition-colors"
-              style={{ background: on ? "linear-gradient(150deg, rgba(129,140,248,0.22), rgba(30,20,60,0.35))" : "rgba(var(--ep-ink-rgb),0.04)", border: `1px solid ${on ? "rgba(129,140,248,0.55)" : "rgba(var(--ep-ink-rgb),0.08)"}` }}
-            >
-              <span className="flex items-center justify-between">
-                <Icon size={17} style={{ color: on ? "#a5b4fc" : "rgba(var(--ep-ink-rgb),0.6)" }} />
-                {on ? <Pause size={14} className="text-(--ep-info)" /> : <Play size={14} className="text-(--ep-muted)" />}
-              </span>
-              <span className="block mt-2 text-[13px] font-semibold text-(--ep-strong)">{t(label)}</span>
-              <span className="block text-[11px] text-(--ep-muted) leading-snug">{t(sub)}</span>
+            <button key={key} type="button" aria-pressed={on} onClick={() => toggle(key)} className="ep-group-row">
+              <Icon size={20} className="ep-group-icon" aria-hidden />
+              <span className="ep-group-text"><strong>{t(label)}</strong><small>{on && endsAt && left ? t("Arrêt dans {t}", { t: left }) : t(sub)}</small></span>
+              <span className="ep-sleep-play" data-on={on || undefined} aria-hidden>{on ? <Pause size={16} fill="currentColor" strokeWidth={0} /> : <Play size={16} fill="currentColor" strokeWidth={0} />}</span>
             </button>
           );
         })}
       </div>
-      <div className="flex items-center gap-3 mt-3">
-        <Volume2 size={14} className="text-(--ep-muted) shrink-0" />
-        <input
-          type="range"
-          min={0.05}
-          max={1}
-          step={0.05}
-          value={volume}
-          onChange={(e) => { const v = Number(e.target.value); setVol(v); engine.setVolume(v); }}
-          aria-label={t("Volume")}
-          className="flex-1 accent-[#818cf8]"
-        />
-      </div>
-      <div className="flex items-center gap-1.5 mt-3 flex-wrap">
-        <Timer size={13} className="text-(--ep-muted)" />
+      <div className="ep-seg ep-seg-soft" role="group" aria-label={t("Arrêt automatique")}>
         {[15, 30, 60, null].map((m) => (
-          <button
-            key={String(m)}
-            type="button"
-            onClick={() => chooseTimer(m)}
-            className="px-2.5 py-1 rounded-full text-[11px] font-semibold border"
-            style={{ borderColor: minutes === m ? "rgba(129,140,248,0.6)" : "rgba(var(--ep-ink-rgb),0.12)", color: minutes === m ? "#c7d2fe" : "var(--ep-muted)", background: minutes === m ? "rgba(129,140,248,0.12)" : "transparent" }}
-          >
-            {m ? `${m} min` : t("Toute la nuit")}
-          </button>
+          <button key={String(m)} type="button" aria-pressed={minutes === m} onClick={() => chooseTimer(m)}>{m ? `${m} min` : t("Toute la nuit")}</button>
         ))}
-        {playing && endsAt && <span className="ml-auto text-[11px] text-(--ep-muted) tabular-nums">{t("Arrêt dans {t}", { t: left })}</span>}
       </div>
-    </div>
+      {playing && (
+        <label className="ep-sleep-vol">
+          <Volume2 size={18} aria-hidden />
+          <input
+            type="range"
+            min={0.05}
+            max={1}
+            step={0.05}
+            value={volume}
+            onChange={(e) => { const v = Number(e.target.value); setVol(v); engine.setVolume(v); }}
+            aria-label={t("Volume")}
+            style={{ ["--at" as string]: `${((volume - 0.05) / 0.95) * 100}%` }}
+          />
+        </label>
+      )}
+    </>
   );
 }
 
@@ -314,48 +297,21 @@ function Breathing() {
   const cycle = Math.floor(step / pattern.phases.length) + 1;
 
   return (
-    <div>
-      <div className="flex gap-1.5 flex-wrap mb-3">
+    <>
+      <div className="ep-chips">
         {PATTERNS.map((p) => (
-          <button
-            key={p.key}
-            type="button"
-            onClick={() => { setPattern(p); setRunning(false); setStep(0); }}
-            className="px-3 py-1.5 rounded-full text-[11.5px] font-semibold border"
-            style={{ borderColor: pattern.key === p.key ? "rgba(94,234,212,0.6)" : "rgba(var(--ep-ink-rgb),0.12)", color: pattern.key === p.key ? "#99f6e4" : "var(--ep-muted)", background: pattern.key === p.key ? "rgba(94,234,212,0.1)" : "transparent" }}
-          >
-            {t(p.label)}
-          </button>
+          <button key={p.key} type="button" className="ep-chip" aria-pressed={pattern.key === p.key} onClick={() => { setPattern(p); setRunning(false); setStep(0); }}>{t(p.label)}</button>
         ))}
       </div>
-      <p className="text-[12px] text-(--ep-muted) mb-4">{t(pattern.sub)}</p>
-      <div className="flex flex-col items-center py-2">
-        <div style={{ width: 180, height: 180, display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
-          <div
-            style={{
-              position: "absolute", inset: 0, borderRadius: 999,
-              background: "radial-gradient(circle at 50% 40%, rgba(94,234,212,0.45), rgba(45,212,191,0.12) 60%, transparent 72%)",
-              transform: `scale(${scale})`,
-              transition: `transform ${running ? phase.sec : 0.6}s ease-in-out`,
-              boxShadow: "0 0 60px rgba(45,212,191,0.25)",
-            }}
-          />
-          <div style={{ position: "relative", textAlign: "center" }}>
-            <p className="text-[15px] font-semibold text-(--ep-strong)">{running ? t(phase.label) : t("Prêt ?")}</p>
-            {running && <p className="text-3xl font-semibold text-(--ep-strong) tabular-nums">{count}</p>}
-          </div>
-        </div>
-        {running && <p className="text-[11px] text-(--ep-muted) mt-2">{t("Cycle {c} sur {n}", { c: Math.min(cycle, pattern.cycles), n: pattern.cycles })}</p>}
-        <button
-          type="button"
-          onClick={() => { setStep(0); setCount(pattern.phases[0].sec); setRunning((r) => !r); }}
-          className="mt-3 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[12px] font-semibold uppercase tracking-widest"
-          style={{ background: running ? "rgba(var(--ep-ink-rgb),0.08)" : "linear-gradient(135deg, #14b8a6, #0f766e)", color: "var(--ep-strong)" }}
-        >
-          {running ? <><Pause size={13} /> {t("Arrêter")}</> : <><Play size={13} /> {t("Commencer")}</>}
-        </button>
+      <div className="ep-breath">
+        <span style={{ transform: `scale(${scale})`, transitionDuration: `${running ? phase.sec : 0.6}s` }} aria-hidden />
+        <p aria-live="off"><strong>{running ? t(phase.label) : t("Prête ?")}</strong>{running && <b>{count}</b>}</p>
       </div>
-    </div>
+      <p className="ep-sleep-note">{running ? t("Cycle {c} sur {n}", { c: Math.min(cycle, pattern.cycles), n: pattern.cycles }) : t(pattern.sub)}</p>
+      <button type="button" className={running ? "ep-btn-secondary" : "ep-btn-primary"} onClick={() => { setStep(0); setCount(pattern.phases[0].sec); setRunning((r) => !r); }}>
+        {running ? t("Arrêter") : t("Commencer")}
+      </button>
+    </>
   );
 }
 
@@ -364,7 +320,7 @@ function Breathing() {
 const MEDITATIONS: { key: string; label: string; minutes: number; steps: { sec: number; text: string }[] }[] = [
   {
     key: "scan",
-    label: "Scan corporel, 8 min",
+    label: "Détendre tout le corps, 8 min",
     minutes: 8,
     steps: [
       { sec: 40, text: "Allonge-toi confortablement. Ferme les yeux. Laisse ton corps peser de tout son poids sur le matelas." },
@@ -424,45 +380,22 @@ function Meditation() {
   useEffect(() => () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }, []);
 
   return (
-    <div>
-      <div className="flex gap-1.5 flex-wrap mb-3">
+    <>
+      <div className="ep-chips">
         {MEDITATIONS.map((m) => (
-          <button
-            key={m.key}
-            type="button"
-            onClick={() => { setMed(m); setRunning(false); setIdx(0); window.speechSynthesis?.cancel(); }}
-            className="px-3 py-1.5 rounded-full text-[11.5px] font-semibold border"
-            style={{ borderColor: med.key === m.key ? "rgba(196,181,253,0.6)" : "rgba(var(--ep-ink-rgb),0.12)", color: med.key === m.key ? "#ddd6fe" : "var(--ep-muted)", background: med.key === m.key ? "rgba(var(--ep-violet-rgb),0.12)" : "transparent" }}
-          >
-            {t(m.label)}
-          </button>
+          <button key={m.key} type="button" className="ep-chip" aria-pressed={med.key === m.key} onClick={() => { setMed(m); setRunning(false); setIdx(0); window.speechSynthesis?.cancel(); }}>{t(m.label)}</button>
         ))}
       </div>
-      <div className="rounded-xl p-4 min-h-[110px] flex items-center" style={{ background: "linear-gradient(160deg, rgba(76,29,149,0.28), rgba(15,10,40,0.4))", border: "1px solid rgba(var(--ep-violet-rgb),0.25)" }}>
-        <p style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: 17, lineHeight: 1.45, color: "rgba(var(--ep-ink-rgb),0.9)", margin: 0 }}>
-          {running ? t(med.steps[idx].text) : t("Mets-toi au lit, lance la séance, et laisse-toi guider. Tu peux éteindre l'écran.")}
-        </p>
-      </div>
-      {running && (
-        <div className="h-1 rounded-full bg-(--ep-hi)/10 mt-3 overflow-hidden">
-          <div className="h-full bg-(--ep-violet) rounded-full transition-all" style={{ width: `${(idx / med.steps.length) * 100}%` }} />
-        </div>
-      )}
-      <div className="flex items-center gap-3 mt-3">
-        <button
-          type="button"
-          onClick={() => { setIdx(0); setRunning((r) => !r); if (running) window.speechSynthesis?.cancel(); }}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[12px] font-semibold uppercase tracking-widest text-(--ep-strong)"
-          style={{ background: running ? "rgba(var(--ep-ink-rgb),0.08)" : "linear-gradient(135deg, #8b5cf6, #5b21b6)" }}
-        >
-          {running ? <><Pause size={13} /> {t("Arrêter")}</> : <><Play size={13} /> {t("Commencer")}</>}
-        </button>
-        <label className="flex items-center gap-2 text-[11.5px] text-(--ep-muted)">
-          <input type="checkbox" checked={voice} onChange={(e) => setVoice(e.target.checked)} className="accent-(--ep-violet)" />
-          {t("Voix qui guide")}
-        </label>
-      </div>
-    </div>
+      <p className="ep-sleep-say">{running ? t(med.steps[idx].text) : t("Mets-toi au lit, lance la séance et laisse-toi guider.")}</p>
+      {running && <div className="ep-sleep-bar" aria-hidden><i style={{ width: `${(idx / med.steps.length) * 100}%` }} /></div>}
+      <button type="button" role="switch" aria-checked={voice} className="ep-group-row ep-sleep-voice" onClick={() => setVoice(!voice)}>
+        <span className="ep-group-text"><strong>{t("Voix qui guide")}</strong></span>
+        <span className="ep-switch" data-on={voice || undefined} aria-hidden><i /></span>
+      </button>
+      <button type="button" className={running ? "ep-btn-secondary" : "ep-btn-primary"} onClick={() => { setIdx(0); setRunning((r) => !r); if (running) window.speechSynthesis?.cancel(); }}>
+        {running ? t("Arrêter") : t("Commencer")}
+      </button>
+    </>
   );
 }
 
@@ -470,20 +403,11 @@ export default function SleepToolkit() {
   const t = useT();
   const [tab, setTab] = useState<"sons" | "respiration" | "meditation">("sons");
   return (
-    <section className="rounded-2xl p-4" style={{ background: "linear-gradient(165deg, #0d0a1f 0%, var(--ep-s5) 70%)", border: "1px solid rgba(129,140,248,0.2)" }}>
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-info)/80 mb-1">{t("Ce soir")}</p>
-      <p style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontWeight: 600, fontSize: 18, color: "var(--ep-ink)", margin: "0 0 12px" }}>{t("Pour t'endormir plus vite.")}</p>
-      <div className="grid grid-cols-3 gap-1 p-1 rounded-xl mb-4" style={{ background: "rgba(var(--ep-ink-rgb),0.05)" }}>
+    <section className="ep-sec ep-sleep-kit" data-hue="sommeil">
+      <div className="ep-sec-head"><h2>{t("Pour t'endormir")}</h2></div>
+      <div className="ep-seg" role="tablist" aria-label={t("Pour t'endormir")}>
         {([["sons", "Sons"], ["respiration", "Respiration"], ["meditation", "Méditation"]] as const).map(([k, label]) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => setTab(k)}
-            className="py-2 rounded-lg text-[12px] font-semibold transition-colors"
-            style={{ background: tab === k ? "rgba(var(--ep-ink-rgb),0.1)" : "transparent", color: tab === k ? "var(--ep-strong)" : "var(--ep-muted)" }}
-          >
-            {t(label)}
-          </button>
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{t(label)}</button>
         ))}
       </div>
       {tab === "sons" && <Sounds />}

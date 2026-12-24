@@ -77,7 +77,7 @@ export async function GET(req: Request) {
         to: row.email,
         subject,
         htmlContent: wrapBrandedEmail(`
-          <h2 style="color:#E01E1E;margin:0 0 12px;font-size:18px;">${subject}</h2>
+          <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">${subject}</h2>
           <p style="margin:0 0 12px;">Salut ${escapeHtml(row.full_name?.split(" ")[0] ?? "")},</p>
           <p style="margin:0 0 12px;">
             Tes ${FREE_TIER_DAYS} jours d'accès gratuit se terminent demain. Rien n'est perdu : tes
@@ -87,7 +87,7 @@ export async function GET(req: Request) {
             Si l'appli t'a été utile jusqu'ici, c'est le moment de passer à la suite.
           </p>
           <a href="${appUrl}/dashboard/client/abonnement"
-             style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;">
+             style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;">
             Voir l'accompagnement
           </a>
         `),
@@ -103,7 +103,7 @@ export async function GET(req: Request) {
         to: row.email,
         subject,
         htmlContent: wrapBrandedEmail(`
-          <h2 style="color:#E01E1E;margin:0 0 12px;font-size:18px;">${subject}</h2>
+          <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">${subject}</h2>
           <p style="margin:0 0 12px;">Salut ${escapeHtml(row.full_name?.split(" ")[0] ?? "")},</p>
           <p style="margin:0 0 16px;">
             Ton compte gratuit a été ouvert il y a ${status.daysUsed} jours. Dans 7 jours, l'accès se
@@ -111,7 +111,7 @@ export async function GET(req: Request) {
             Si l'appli t'aide, c'est le bon moment pour voir ce qu'un vrai accompagnement change.
           </p>
           <a href="${appUrl}/dashboard/client/abonnement"
-             style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;">
+             style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;">
             Voir l'accompagnement
           </a>
         `),

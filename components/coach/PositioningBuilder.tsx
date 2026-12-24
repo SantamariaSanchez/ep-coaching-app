@@ -250,6 +250,7 @@ export default function PositioningBuilder({ initial, hasClaudeKey }: { initial:
               ? t("Ton connecteur EP Coaching est relié : Claude lit ta fiche tout seul et peut enregistrer ses propositions dans l'appli.")
               : t("Ces demandes marchent avec ton compte Claude, même sans connecteur : ta fiche est incluse dans le texte copié. Relie EP Coaching dans Paramètres pour que Claude enregistre ses propositions directement ici.")}
           </p>
+          <div className="ep-group">
           <ClaudePrompt
             title={t("Créer ma page Notion de positionnement")}
             hint={t("Active Notion dans Claude : il crée une page complète avec ton avatar, les réponses à chaque objection et 30 idées de contenu.")}
@@ -265,6 +266,7 @@ export default function PositioningBuilder({ initial, hasClaudeKey }: { initial:
             hint={t("Avec le connecteur, Claude lit aussi les questions de tes clientes et range les scripts dans ton Studio.")}
             prompt={`Voici mon positionnement de coach :\n\n${md}\n\nÉcris 5 scripts de reels de 1 à 2 minutes pour mon avatar : une accroche forte avec ses mots exacts, le développement, et une fin qui l'invite à m'écrire. Varie les piliers. Si le connecteur EP Coaching est actif, regarde d'abord les questions de mes clientes (outil questions_clientes), puis ajoute chaque script dans mon Studio (outil ajouter_script).`}
           />
+          </div>
         </section>
       )}
     </div>

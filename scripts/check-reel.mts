@@ -1,6 +1,6 @@
-// Preuve avant d'enregistrer un reel : les mêmes contrôles que le Studio, en local.
+// Preuve avant d'enregistrer un reel ou une vidéo YouTube (platform: "youtube") : les mêmes contrôles que le Studio, en local.
 // Usage : npx tsx scripts/check-reel.mts nouveaux.json [stock.json]
-// Chaque fichier : [{ id, title, content, cta, source: { lien, createur, passages, fichier } }].
+// Chaque fichier : [{ id, platform?, title, content, cta, source: { lien, createur, passages, fichier } }].
 // source.fichier : la transcription entière, copiée de Notion dans un fichier texte. Chaque
 // passage doit s'y trouver mot pour mot, c'est la seule preuve qu'il n'est pas inventé. Le stock sert à repérer les phrases déjà utilisées ailleurs.
 import fs from "node:fs";
@@ -11,7 +11,7 @@ import { bulletsDriftRefusal, sanitizeBullets } from "../lib/script-bullets";
 import { cleanSource, flatWords, sourceRefusal } from "../lib/script-source";
 import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal, rhythmRefusal, stampRefusal } from "../lib/script-repetition";
 
-type Reel = { id: string; title: string; content: string; cta?: string | null; bullets?: unknown; pillar?: string | null; source?: { fichier?: string } & Record<string, unknown> };
+type Reel = { id: string; platform?: string; title: string; content: string; cta?: string | null; bullets?: unknown; pillar?: string | null; source?: { fichier?: string } & Record<string, unknown> };
 const read = (path: string): Reel[] => JSON.parse(fs.readFileSync(path, "utf8"));
 
 const [file, stockFile] = process.argv.slice(2);
@@ -31,23 +31,23 @@ function quoteRefusal(r: Reel): string | null {
 
 let refused = 0;
 for (const r of reels) {
+  const platform = r.platform ?? "reel";
   const others = [...stock.values()].filter((o) => o.id !== r.id).map(spoken);
   const said = cleanSource(r.source)?.passages.join("\n") ?? "";
   const tics = findAiTics([r.title, spoken(r)].join("\n"), said);
   const weak = findWeakHooks(null, r.content);
   const problems = [
-    sourceRefusal("reel", cleanSource(r.source), r.content),
+    sourceRefusal(platform, cleanSource(r.source), r.content),
     quoteRefusal(r),
-    reelTitleRefusal(r.title),
-    reelTitleSubjectRefusal(r.title),
+    platform === "reel" ? reelTitleRefusal(r.title) ?? reelTitleSubjectRefusal(r.title) : null,
     duplicateTitleRefusal(r.title, [...stock.values()].filter((o) => o.id !== r.id).map((o) => o.title)),
-    reelLengthRefusal("reel", r.content),
-    bodyRefusal("reel", r.content),
-    rhythmRefusal("reel", r.content),
-    connectorRefusal("reel", r.content, said),
-    officialToneRefusal("reel", spoken(r)),
-    stampRefusal(spoken(r), others, "reel"),
-    bulletsDriftRefusal(sanitizeBullets(stock.get(r.id)?.bullets), r.content),
+    reelLengthRefusal(platform, r.content),
+    bodyRefusal(platform, r.content),
+    rhythmRefusal(platform, r.content),
+    connectorRefusal(platform, r.content, said),
+    officialToneRefusal(platform, spoken(r)),
+    stampRefusal(spoken(r), others, platform),
+    platform === "reel" ? bulletsDriftRefusal(sanitizeBullets(stock.get(r.id)?.bullets), r.content) : null,
     tics.length ? aiTicsRefusal(tics) : null,
     weak.length ? weakHooksRefusal(weak) : null,
   ].filter(Boolean);
