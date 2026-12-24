@@ -7,7 +7,7 @@
 // TEXTE : tout ce qui est dit, dans l'ordre. 1 ligne = 1 bloc, les lignes empilées sont séparées par « / » (3 au plus), la suite sur la poitrine par « > » (2 lignes au plus, sinon Instagram la recouvre).
 //   mot normal : petit blanc      _petit italique      #énorme gras      *mot fort, serif italique, couleur de marque      ! en tête : changement de plan
 //   Exemple : « _quand je regarde / cette / #année > *folle »
-import { W, H, n2, borne, mix, sort, fonce } from "./piece.js";
+import { W, n2, borne, fonce } from "./piece.js";
 const STYLE = { n: { f: "Sans", w: 620, l: -.05, px: 92, larg: 800, h: .82, haut: .78 }, _: { f: "Sans", w: 520, i: 1, l: -.05, px: 88, larg: 800, h: .82, haut: .78 }, "#": { f: "Sans", w: 780, l: -.065, px: 330, larg: 940, h: .8, haut: .76 }, "*": { f: "Acc", w: 640, i: 1, l: -.045, px: 330, larg: 900, h: .78, haut: .8 } };
 const vite = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - (1 - x) ** 4.2;
 export function sousTitres(texte, mots, contour, { accent = "#FF2E78", tete, poitrine = 1100 } = {}) {

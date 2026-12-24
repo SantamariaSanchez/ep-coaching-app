@@ -88,4 +88,4 @@ Style envoyé le 24/12/2026 : le logo ne quitte pas le centre, le monde autour c
 
 ## `piece/soustitres.js` : les sous-titres
 
-Dans `film.js` : `const st = sousTitres(TEXTE, mots, contour, { accent })`, puis `st.derriere(t)` dans `#mur`, `st.devant(t)` dans `#dev`, `st.cadre(t)` pour la caméra. `TEXTE` reprend tout ce qui est dit : 1 ligne = 1 bloc, `/` empile, `>` passe sur la poitrine, `_italique`, `#énorme`, `*mot coloré`, `!` en tête = changement de plan. Exemple : `! ton / #muscle > _sait juste que / *c'est lourd`. Police Inter Tight et Playfair Display, licences libres dans `fonts/`.
+Dans `film.js` : `const st = sousTitres(TEXTE, mots, contour, { accent })`, puis `st.derriere(t)` dans `#mur`, `st.devant(t)` dans `#dev`, `st.cadre(t)` pour la caméra. `TEXTE` reprend tout ce qui est dit : 1 ligne = 1 bloc, `/` empile, `>` passe sur la poitrine, `_italique`, `#énorme`, `*mot coloré`, `!` en tête = changement de plan. `rendu.cjs video [de] [a]` compte en images (30 par seconde), pas en secondes. Exemple : `! ton / #muscle > _sait juste que / *c'est lourd`. Police Inter Tight et Playfair Display, licences libres dans `fonts/`.
