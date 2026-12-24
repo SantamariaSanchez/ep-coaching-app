@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import { Check, FileText, ImagePlus, Link2, Mic, Pin, Search, SquarePen, X } from "lucide-react";
+import { Check, FileText, ImagePlus, Link2, Mic, Pin, Search, SquarePen, X, PinOff, Copy, Trash2 } from "lucide-react";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import Fab from "@/components/ui/Fab";
@@ -133,6 +134,15 @@ export default function NotesApp({ initialNotes, canScript = false, embedded = f
     });
   }
 
+  const [hold, holdMenu] = useHoldMenu<Note>((n) => ({
+    title: noteTitle(n),
+    actions: [
+      { label: n.pinned ? "Désépingler" : "Épingler", icon: n.pinned ? PinOff : Pin, run: () => void update(n, { pinned: !n.pinned }) },
+      { label: "Copier", icon: Copy, run: () => void navigator.clipboard.writeText(n.body).then(() => toast(t("Copié"))).catch(() => toast(t("Impossible de copier."), { error: true })) },
+      { label: "Supprimer", icon: Trash2, danger: true, run: () => remove(n) },
+    ],
+  }));
+
   return (
     <div className={embedded ? "ep-stack" : "ep-page-medium ep-stack px-4 py-4"}>
       <h1 className="sr-only">{t("Notes")}</h1>
@@ -175,7 +185,7 @@ export default function NotesApp({ initialNotes, canScript = false, embedded = f
                         {n.imageUrl ? <img src={n.imageUrl} alt="" loading="lazy" /> : icon ?? (n.kind === "lien" ? <Link2 size={20} /> : n.kind === "dictee" ? <Mic size={20} /> : <FileText size={20} />)}
                       </span>
                     )}
-                  <button type="button" className="ep-nb-open" onClick={() => !isTemp(n.id) && setPage({ key: n.id, id: n.id })}>
+                  <button type="button" className="ep-nb-open" {...hold(n)} onClick={() => !isTemp(n.id) && setPage({ key: n.id, id: n.id })}>
                     <strong>{n.kind === "tache" && icon ? `${icon} ` : ""}{title || noteTitle(n)}</strong>
                     <small>{noteDate(n.updated_at, now)}{line && ` · ${line}`}</small>
                   </button>
@@ -189,6 +199,7 @@ export default function NotesApp({ initialNotes, canScript = false, embedded = f
 
       {!page && visible.length > 0 && <Fab onClick={write} label={t("Nouvelle note")}><SquarePen size={23} aria-hidden /></Fab>}
 
+      {holdMenu}
       {page && mounted && (page.id === null || open) && (
         <NoteEditor
           key={page.key}

@@ -14,7 +14,8 @@ import { BulletsPanel, DraftPanel, type ScriptVersionMode } from "@/components/c
 import { useT } from "@/components/i18n/I18nProvider";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { AlignLeft, Check, ChevronDown, Copy, ListChecks, StickyNote, Pencil, Plus, Search, SlidersHorizontal, Sparkles, Wand2, X } from "lucide-react";
+import { AlignLeft, Check, ChevronDown, Copy, ListChecks, StickyNote, Pencil, Plus, Search, SlidersHorizontal, Sparkles, Wand2, X, RotateCcw, Trash2 } from "lucide-react";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import { createScript, updateScript, deleteScript, publishScript, reopenScript, type ScriptDeletionReason } from "@/app/dashboard/coach/studio/actions";
 import { saveMontageProcessAction } from "@/app/actions/app-setup";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
@@ -501,6 +502,20 @@ export default function MyScripts({
   // deleteScript) pour repérer plus tard les piliers/angles les plus
   // souvent rejetés, un vrai signal pour la stratégie de contenu.
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [hold, holdMenu] = useHoldMenu<CoachScript>((s) => {
+    const written = isNotFilmed(s) && s.status === "a_tourner";
+    const text = copyText(s);
+    return {
+      title: s.title,
+      actions: [
+        !!text && { label: s.status === "tourne" && !isNotFilmed(s) ? "Copier la description" : "Copier le script", icon: Copy, run: () => void navigator.clipboard.writeText(text).then(() => toast(tr("Copié"))).catch(() => toast(tr("Impossible de copier."), { error: true })) },
+        { label: "Modifier", icon: Pencil, run: () => { setExpandedId(s.id); setOpenId(s.id); setDraft(s.content ?? ""); } },
+        { label: written || s.status === "tourne" ? "Posté" : "Tourné", icon: Check, run: () => cycleStatus(s.id, written ? "tourne" : s.status) },
+        s.status === "tourne" && !isNotFilmed(s) && { label: "Remettre à tourner", icon: RotateCcw, run: () => reopen(s.id, "a_tourner") },
+        { label: "Supprimer", icon: Trash2, danger: true, run: () => remove(s.id, "autre") },
+      ],
+    };
+  });
   const activeFilters = (platformFilter !== "all" ? 1 : 0) + (themeFilter !== "all" ? 1 : 0);
   const openScript = expandedId ? scripts.find((s) => s.id === expandedId) ?? null : null;
 
@@ -529,7 +544,7 @@ export default function MyScripts({
               const urgency = script.status === "a_tourner" && script.platform === "reel" ? seasonLabel(daysLeftToFilm(script.title, new Date(now), script.content)) : null;
               return (
                 <motion.li key={script.id} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }} className="ep-group-row">
-                  <button type="button" onClick={() => setExpandedId(script.id)} className="ep-script-open">
+                  <button type="button" {...hold(script)} onClick={() => setExpandedId(script.id)} className="ep-script-open">
                     <Pic name={scriptPic(script)} size={44} />
                     <span className="ep-group-text">
                       <strong>{script.title}</strong>
@@ -595,6 +610,7 @@ export default function MyScripts({
       )}
 
       {openScript && renderSheet(openScript)}
+      {holdMenu}
 
     </div>
   );

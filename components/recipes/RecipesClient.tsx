@@ -4,6 +4,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Copy, Heart, Lock, Minus, Pencil, Plus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import Pic from "@/components/ui/Pic";
 import Sheet from "@/components/ui/Sheet";
 import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
@@ -181,14 +182,14 @@ function FilterGroup<T extends string>({
 
 // ── Une recette dans la liste ─────────────────────────────────────────────
 
-function RecipeRow({ recipe, locked, recommended, onOpen }: { recipe: DisplayRecipe; locked: boolean; recommended: boolean; onOpen: () => void }) {
+function RecipeRow({ recipe, locked, recommended, onOpen, hold }: { hold: object; recipe: DisplayRecipe; locked: boolean; recommended: boolean; onOpen: () => void }) {
   const tr = useT();
   const sub = locked
     ? `${tr("Débloquée à")} ${FEATURE_UNLOCK_POINTS.exclusive_recipes} ${tr("points")}`
     : `${recipe.prepMinutes} min, ${recipe.kcal} kcal, ${recipe.protein} g ${tr("de protéines")}`;
   return (
     <li>
-      <button type="button" onClick={onOpen} disabled={locked} className="ep-group-row" style={{ width: "100%", textAlign: "left" }}>
+      <button type="button" {...hold} onClick={onOpen} disabled={locked} className="ep-group-row" style={{ width: "100%", textAlign: "left" }}>
         <Pic name={recipePic(recipe.name, recipe.meal)} size={64} />
         <span className="ep-group-text">
           {recommended && <em>{tr("Pour toi")}</em>}
@@ -658,6 +659,18 @@ export default function RecipesClient({
   // au journal alimentaire d'aujourd'hui — en parallèle, un seul log par
   // ingrédient plutôt qu'une entrée "recette" agrégée : cohérent avec le
   // reste du suivi, qui logue toujours au niveau aliment.
+  const [hold, holdMenu] = useHoldMenu<DisplayRecipe>((r) => {
+    const fav = !!collections?.[FAVORITES]?.includes(r.id);
+    return {
+      title: r.name,
+      actions: [
+        { label: fav ? "Retirer des favoris" : "Ajouter aux favoris", icon: Heart, run: () => toggleCollection(FAVORITES, r.id) },
+        !!r.isCommunity && r.authorId === currentUserId && !!updateRecipe && { label: "Modifier", icon: Pencil, run: () => { setShowAddForm(false); setEditingId(r.id); window.scrollTo({ top: 0, behavior: "smooth" }); } },
+        !!r.isCommunity && (r.authorId === currentUserId || !!isCoach) && { label: "Supprimer", icon: Trash2, danger: true, run: async () => { if (await confirm(tr("Supprimer cette recette ?"))) void handleDelete(r.id); } },
+      ],
+    };
+  });
+
   async function handleLogRecipeToday(recipe: DisplayRecipe, override?: FoodUse[]): Promise<{ error?: string }> {
     const uses = override ?? recipe.foodsUsed;
     if (!addFoodLog || !uses || uses.length === 0) return {};
@@ -887,7 +900,7 @@ export default function RecipesClient({
               <>
                 <ul className="ep-group ep-recipes" data-pics>
                   {filtered.slice(0, shown).map((r) => (
-                    <RecipeRow key={r.id} recipe={r} locked={!!r.exclusive && !recipesUnlocked} recommended={isRecommended(r)} onOpen={() => setExpandedId(r.id)} />
+                    <RecipeRow key={r.id} recipe={r} locked={!!r.exclusive && !recipesUnlocked} recommended={isRecommended(r)} hold={hold(r)} onOpen={() => setExpandedId(r.id)} />
                   ))}
                 </ul>
                 {filtered.length > shown && (
@@ -897,6 +910,7 @@ export default function RecipesClient({
             )}
           </section>
 
+          {holdMenu}
           {openRecipe && (
             <RecipeSheet
               key={openRecipe.id}

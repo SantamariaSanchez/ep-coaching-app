@@ -4,6 +4,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Trash2, Lock, Loader2, Trophy, ChevronDown, ChevronUp } from "lucide-react";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import type { PersonalPhoto } from "@/utils/personal-photos";
 import type { Measurement } from "@/utils/measurements";
 import PhotoCompareLauncher from "@/components/photos/PhotoCompareLauncher";
@@ -124,8 +125,14 @@ export default function PersonalPhotosView({
     }
   }
 
+  const [hold, holdMenu] = useHoldMenu<PersonalPhoto>((p) => ({
+    title: formatDate(p.taken_at),
+    actions: [{ label: "Supprimer", icon: Trash2, danger: true, run: () => void handleDelete(p) }],
+  }));
+
   return (
     <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
+      {holdMenu}
       {/* Header */}
       <h1 className="sr-only">{t("Photos")}</h1>
 
@@ -276,6 +283,7 @@ export default function PersonalPhotosView({
             {photos.map((photo) => (
               <div
                 key={photo.id}
+                {...hold(photo)}
                 className="relative bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl overflow-hidden group"
               >
                 {photo.url && (

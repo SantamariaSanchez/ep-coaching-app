@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Copy, Download, FileText, Plus, Trash2 } from "lucide-react";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useConfirm, useToast } from "@/components/ui/ConfirmDialogProvider";
 import Pic from "@/components/ui/Pic";
@@ -55,15 +56,24 @@ export default function CoachDocumentsSpace({ initialFiles: files }: { initialFi
     setTimeout(() => setCopied(false), 1500);
   }
 
+  const [hold, holdMenu] = useHoldMenu<CoachPersonalFile>((f) => ({
+    title: f.filename,
+    actions: [
+      !!f.url && { label: "Ouvrir", icon: Download, run: () => window.open(f.url!, "_blank", "noopener") },
+      { label: "Supprimer", icon: Trash2, danger: true, run: () => void remove(f) },
+    ],
+  }));
+
   return (
     <div className="ep-stack">
+      {holdMenu}
       <div className="ep-group">
         <button type="button" className="ep-group-row" disabled={busy} onClick={() => input.current?.click()}>
           <span className="ep-initial"><Plus size={20} aria-hidden /></span>
           <span className="ep-group-text"><strong>{t(busy ? "Envoi..." : "Ajouter un fichier")}</strong></span>
         </button>
         {files.map((f) => (
-          <div key={f.id} className="ep-group-row">
+          <div key={f.id} className="ep-group-row" {...hold(f)}>
             <span className="ep-initial"><FileText size={19} aria-hidden /></span>
             <a className="ep-group-text" href={f.url ?? undefined} target="_blank" rel="noopener noreferrer"><strong>{f.filename}</strong><small>{size(f.size_bytes)}</small></a>
             {f.url && <a href={f.url} target="_blank" rel="noopener noreferrer" className="ep-round-btn" aria-label={t("Télécharger")}><Download size={18} aria-hidden /></a>}

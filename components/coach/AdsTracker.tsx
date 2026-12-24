@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Pencil } from "lucide-react";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useConfirm, useToast } from "@/components/ui/ConfirmDialogProvider";
 import Figures from "@/components/ui/Figures";
@@ -119,6 +120,14 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
     if (res.error) { setList((l) => [c, ...l]); toast(t(res.error), { error: true }); }
   }
 
+  const [hold, holdMenu] = useHoldMenu<AdCampaign>((c) => ({
+    title: c.name,
+    actions: [
+      { label: "Modifier", icon: Pencil, run: () => setOpenId(c.id) },
+      { label: "Supprimer", icon: Trash2, danger: true, run: () => void remove(c) },
+    ],
+  }));
+
   return (
     <div className="ep-stack">
       {list.length === 0 ? (
@@ -139,7 +148,7 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
               const cpl = computeCampaignMetrics(c).costPerLead;
               const side = d ? DECISION[d.kind] : { label: STATUS_LABELS[c.status], tone: undefined };
               return (
-                <button key={c.id} type="button" className="ep-group-row" onClick={() => setOpenId(c.id)}>
+                <button key={c.id} type="button" className="ep-group-row" {...hold(c)} onClick={() => setOpenId(c.id)}>
                   <span className="ep-initial">{(PLATFORM_LABELS[c.platform] ?? c.platform).charAt(0)}</span>
                   <span className="ep-group-text"><strong>{c.name}</strong><small>{eur(c.spend_total)}{cpl !== null && ` · ${eur(cpl, 2)} ${t("par lead")}`}</small></span>
                   <span className="ep-group-side" data-tone={side.tone} title={d ? t(d.reason) : undefined}>{t(side.label)}</span>
@@ -153,6 +162,7 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
           </div>
         </>
       )}
+      {holdMenu}
       {open && <CampaignSheet key={open.id} campaign={open} onClose={() => setOpenId(null)} onPatch={(p, l) => void patch(open, p, l)} onDelete={() => void remove(open)} />}
       {adding && (
         <Sheet label={t("Ajouter une campagne")} onClose={() => setAdding(false)} footer={<button type="submit" form="campagne" disabled={busy || !name.trim()} className="ep-btn-primary w-full">{t("Ajouter")}</button>}>

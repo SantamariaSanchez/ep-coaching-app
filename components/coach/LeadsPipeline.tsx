@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, ChevronRight, Mail, Phone, Search, SlidersHorizontal, Trash2 } from "lucide-react";
+import { Check, ChevronRight, Mail, Phone, Search, SlidersHorizontal, Trash2, UserRound, Copy } from "lucide-react";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useConfirm, useToast } from "@/components/ui/ConfirmDialogProvider";
 import DateField from "@/components/ui/DateField";
@@ -135,6 +136,15 @@ export default function LeadsPipeline({ leads, eventsByLead, magnetTitleBySlug, 
     if (res.error) { setList((x) => [l, ...x]); toast(t(res.error), { error: true }); }
   }
 
+  const [hold, holdMenu] = useHoldMenu<Lead>((l) => ({
+    title: nameOf(l),
+    actions: [
+      { label: "Ouvrir", icon: UserRound, run: () => setOpenId(l.id) },
+      !!l.email && { label: "Copier l'email", icon: Copy, run: () => void navigator.clipboard.writeText(l.email ?? "").then(() => toast(t("Copié"))).catch(() => toast(t("Impossible de copier."), { error: true })) },
+      { label: "Supprimer", icon: Trash2, danger: true, run: () => void remove(l) },
+    ],
+  }));
+
   if (list.length === 0) return <div className="ep-empty"><Pic name="enveloppe" size={120} /><strong>{t("Pas encore de lead")}</strong></div>;
   return (
     <div className="ep-stack">
@@ -149,7 +159,7 @@ export default function LeadsPipeline({ leads, eventsByLead, magnetTitleBySlug, 
         {shown.map((l) => {
           const isDue = l.status === "nouveau" || isNextActionDue({ status: l.status, next_action_on: l.next_action_on ?? null }, today);
           return (
-            <button key={l.id} type="button" className="ep-group-row" onClick={() => setOpenId(l.id)}>
+            <button key={l.id} type="button" className="ep-group-row" {...hold(l)} onClick={() => setOpenId(l.id)}>
               <span className="ep-initial" data-due={isDue || undefined}>{nameOf(l).charAt(0).toUpperCase()}</span>
               <span className="ep-group-text"><strong>{nameOf(l)}</strong><small>{l.next_action ? `${l.next_action}${l.next_action_on ? ` · ${short(l.next_action_on)}` : ""}` : `${t(stageLabel(pipeline, l.status))} · ${short(l.created_at)}`}</small></span>
               <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
@@ -157,6 +167,7 @@ export default function LeadsPipeline({ leads, eventsByLead, magnetTitleBySlug, 
           );
         })}
       </div>
+      {holdMenu}
       {open && (
         <LeadSheet key={open.id} {...actions} lead={open} events={eventsByLead?.[open.id] ?? []} from={fromOf(open)} guide={isNonGuideLead(open.lead_magnet_slug) ? null : magnetTitleBySlug[open.lead_magnet_slug] ?? null} coachName={coachName} pipeline={pipeline}
           onChange={(p) => setList((x) => x.map((y) => (y.id === open.id ? { ...y, ...p } : y)))} onDelete={() => void remove(open)} onClose={() => setOpenId(null)} />

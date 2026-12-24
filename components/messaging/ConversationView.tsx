@@ -10,7 +10,8 @@ import {
   useCallback,
 } from "react";
 import { createClientSupabase } from "@/lib/supabase-client";
-import { Send, Mic, MicOff, Clock, Play, Pause, Image as ImageIcon, X, Search, RotateCw } from "lucide-react";
+import { Send, Mic, MicOff, Clock, Play, Pause, Image as ImageIcon, X, Search, RotateCw, Copy } from "lucide-react";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import CoachVideoRecorder from "@/components/coach/CoachVideoRecorder";
 import { safeExternalUrl } from "@/lib/sanitize";
 import { triggerAICoachReply } from "@/app/dashboard/client/messages/actions";
@@ -268,7 +269,9 @@ function MessageBubble({
   msg,
   isOwn,
   fromFounder,
+  hold,
 }: {
+  hold?: object;
   msg: Message;
   isOwn: boolean;
   /** true si ce message vient du fondateur alors que l'interlocuteur affiché
@@ -296,6 +299,7 @@ function MessageBubble({
           </span>
         )}
       <div
+        {...hold}
         className={`rounded-2xl px-3.5 py-2.5 ${
           isOwn
             ? "bg-(--ep-accent) rounded-br-sm [--ep-strong:var(--ep-on-accent)]"
@@ -394,6 +398,10 @@ export default function ConversationView({
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchTerm = searchQuery.trim().toLowerCase();
+  const [hold, holdMenu] = useHoldMenu<Message>((m) => ({
+    title: m.content ?? "",
+    actions: [{ label: "Copier", icon: Copy, run: () => void navigator.clipboard.writeText(m.content ?? "").catch(() => {}) }],
+  }));
   const visibleMessages = searchTerm
     ? messages.filter((m) => fuzzyMatchAny([m.content], searchTerm))
     : messages;
@@ -891,6 +899,7 @@ export default function ConversationView({
             {tr("Aucun message ne correspond à ta recherche.")}
           </p>
         )}
+        {holdMenu}
         {visibleMessages.map((msg, i) => {
           // Séparateur de jour (heure de Paris) dès que le jour change : sans
           // lui, un message de juin et un de septembre étaient indiscernables,
@@ -909,6 +918,7 @@ export default function ConversationView({
               )}
               <MessageBubble
                 msg={msg}
+                hold={msg.content && msg.content !== "[Vocal expiré]" ? hold(msg) : undefined}
                 isOwn={msg.sender_id === userId}
                 fromFounder={msg.sender_id !== userId && msg.sender_id !== peerId}
               />

@@ -1,10 +1,16 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClientSupabase } from "@/lib/supabase-client";
-import { Bell, BellOff, Trash2, Plus, X, Check, AlertCircle } from "lucide-react";
+import { BellRing, Pencil, Plus, Trash2 } from "lucide-react";
+import Fab from "@/components/ui/Fab";
+import Pic from "@/components/ui/Pic";
+import Sheet from "@/components/ui/Sheet";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import { plain, type PicName } from "@/lib/pics";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -27,7 +33,7 @@ const DAY_LABELS: Record<string, string> = {
 const SUGGESTIONS = [
   { label: "Se peser", time: "07:00", days: ALL_DAYS },
   { label: "Compléments matin", time: "08:00", days: ALL_DAYS },
-  { label: "Logger nutrition", time: "21:00", days: ALL_DAYS },
+  { label: "Noter mes repas", time: "21:00", days: ALL_DAYS },
   { label: "Compléments soir", time: "21:30", days: ALL_DAYS },
 ];
 
@@ -78,544 +84,165 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
 }
 
-// ── Day pills selector ────────────────────────────────────────────────────────
-
-function DayPills({
-  selected,
-  onChange,
-}: {
-  selected: string[];
-  onChange: (days: string[]) => void;
-}) {
-  const toggle = (day: string) => {
-    if (selected.includes(day)) {
-      if (selected.length === 1) return; // keep at least 1
-      onChange(selected.filter((d) => d !== day));
-    } else {
-      onChange([...selected, day].sort((a, b) => ALL_DAYS.indexOf(a) - ALL_DAYS.indexOf(b)));
-    }
-  };
-
-  return (
-    <div style={{ display: "flex", gap: 6 }}>
-      {ALL_DAYS.map((day) => {
-        const active = selected.includes(day);
-        return (
-          <button
-            key={day}
-            type="button"
-            onClick={() => toggle(day)}
-            className="ep-press"
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 8,
-              border: `1px solid ${active ? "var(--ep-accent)" : "rgba(var(--ep-accent-rgb),0.15)"}`,
-              background: active ? "rgba(var(--ep-accent-rgb),0.15)" : "rgba(var(--ep-shade-rgb),0.3)",
-              color: active ? "var(--ep-accent)" : "var(--ep-muted)",
-              fontWeight: 600,
-              fontSize: 11,
-              cursor: "pointer",
-              transition: "background 0.15s, border-color 0.15s, color 0.15s, transform 0.12s var(--ep-ease-out)",
-            }}
-          >
-            {DAY_LABELS[day]}
-          </button>
-        );
-      })}
-    </div>
-  );
+/** « Tous les jours », « En semaine », sinon les jours : L M V. */
+function daysText(days: string[]): string {
+  if (days.length === 7) return "Tous les jours";
+  const key = ALL_DAYS.filter((d) => days.includes(d)).join();
+  if (key === "lun,mar,mer,jeu,ven") return "En semaine";
+  if (key === "sam,dim") return "Le week-end";
+  return key;
 }
 
-// ── Reminder form (create / edit) ─────────────────────────────────────────────
+const PICS: [RegExp, PicName][] = [
+  [/pes|poids|balance/, "metre"],
+  [/complement|vitamine|creatine|\beau\b|boire/, "gourde"],
+  [/repas|mang|nutrition|petit-dej|dejeuner|diner|collation/, "bol"],
+  [/seance|entrain|muscu|sport|salle/, "haltere"],
+  [/dorm|couch|sommeil|nuit/, "lune"],
+  [/pas\b|march/, "basket"],
+  [/course|frigo/, "courses"],
+  [/photo/, "photo"],
+  [/bilan/, "bilan"],
+];
+const reminderPic = (label: string): PicName => PICS.find(([re]) => re.test(plain(label)))?.[1] ?? "cloche";
 
-interface FormState {
-  label: string;
-  time: string;
-  days: string[];
-}
+type FormState = { label: string; time: string; days: string[] };
 
-function ReminderForm({
-  initial,
-  onSave,
-  onCancel,
-  saving,
-}: {
-  initial?: FormState;
-  onSave: (data: FormState) => void;
-  onCancel: () => void;
-  saving: boolean;
-}) {
+function ReminderSheet({ initial, editing, saving, onSave, onClose }: { initial: FormState; editing: boolean; saving: boolean; onSave: (d: FormState) => void; onClose: () => void }) {
   const t = useT();
-  const [label, setLabel] = useState(initial?.label ?? "");
-  const [time, setTime]   = useState(initial?.time ?? "08:00");
-  const [days, setDays]   = useState<string[]>(initial?.days ?? ALL_DAYS);
-
-  const inputStyle: React.CSSProperties = {
-    width: "100%",
-    background: "rgba(var(--ep-shade-rgb),0.4)",
-    border: "1px solid rgba(var(--ep-accent-rgb),0.15)",
-    borderRadius: 8,
-    color: "var(--ep-ink)",
-    padding: "10px 14px",
-    fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
-    fontWeight: 500,
-    fontSize: 14,
-    outline: "none",
-  };
-
+  const [f, setF] = useState(initial);
+  const toggle = (d: string) => setF((x) => {
+    const days = x.days.includes(d) ? x.days.filter((y) => y !== d) : ALL_DAYS.filter((y) => y === d || x.days.includes(y));
+    return days.length ? { ...x, days } : x;
+  });
   return (
-    <div style={{
-      background: "var(--ep-s2)",
-      border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
-      borderRadius: 14,
-      padding: 20,
-      marginBottom: 16,
-    }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        {/* Label */}
-        <div>
-          <label style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", display: "block", marginBottom: 8 }}>
-            {t("Nom du rappel")}
-          </label>
-          <input
-            value={label}
-            onChange={(e) => setLabel(e.target.value)}
-            placeholder={t("Logger ma nutrition, Me peser…")} aria-label={t("Logger ma nutrition, Me peser…")}
-            style={inputStyle}
-          />
-        </div>
-
-        {/* Time */}
-        <div>
-          <label style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", display: "block", marginBottom: 8 }}>
-            {t("Heure")}
-          </label>
-          <input aria-label={t("Heure")}
-            type="time"
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
-            style={{ ...inputStyle, width: "auto", minWidth: 130 }}
-          />
-        </div>
-
-        {/* Days */}
-        <div>
-          <label style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(var(--ep-accent-rgb),0.7)", display: "block", marginBottom: 8 }}>
-            {t("Jours")}
-          </label>
-          <DayPills selected={days} onChange={setDays} />
-        </div>
-
-        {/* Buttons */}
-        <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-          <button
-            type="button"
-            onClick={() => {
-              if (!label.trim() || !time) return;
-              onSave({ label: label.trim(), time, days });
-            }}
-            disabled={saving || !label.trim()}
-            className="ep-btn-primary"
-            style={{ flex: 1, height: 42, fontSize: 12 }}
-          >
-            {saving ? t("Sauvegarde…") : initial ? t("Modifier") : t("Créer le rappel")}
-          </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            aria-label={t("Annuler")}
-            className="ep-btn-secondary"
-            style={{ height: 42, padding: "0 16px" }}
-          >
-            <X size={14} />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ── Reminder card ─────────────────────────────────────────────────────────────
-
-function ReminderCard({
-  reminder,
-  onToggle,
-  onDelete,
-  onEdit,
-}: {
-  reminder: Reminder;
-  onToggle: () => void;
-  onDelete: () => void;
-  onEdit: () => void;
-}) {
-  const t = useT();
-  const [confirmDelete, setConfirmDelete] = useState(false);
-
-  return (
-    <div
-      style={{
-        background: "var(--ep-s2)",
-        border: `1px solid ${reminder.is_active ? "rgba(var(--ep-accent-rgb),0.2)" : "rgba(var(--ep-ink-rgb),0.06)"}`,
-        borderRadius: 14,
-        padding: 16,
-        opacity: reminder.is_active ? 1 : 0.55,
-        transition: "border-color 0.2s, opacity 0.2s",
-      }}
+    <Sheet
+      label={t(editing ? "Modifier le rappel" : "Nouveau rappel")}
+      onClose={onClose}
+      footer={<button type="submit" form="rappel" disabled={saving || !f.label.trim() || !f.time} className="ep-btn-primary w-full disabled:opacity-50">{t("Enregistrer")}</button>}
     >
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-        {/* Bell icon */}
-        <div style={{
-          width: 40,
-          height: 40,
-          borderRadius: 10,
-          background: reminder.is_active ? "rgba(var(--ep-accent-rgb),0.1)" : "rgba(var(--ep-ink-rgb),0.04)",
-          border: `1px solid ${reminder.is_active ? "rgba(var(--ep-accent-rgb),0.2)" : "rgba(var(--ep-ink-rgb),0.06)"}`,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexShrink: 0,
-        }}>
-          {reminder.is_active
-            ? <Bell size={17} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
-            : <BellOff size={17} style={{ color: "var(--ep-muted)" }} strokeWidth={1.8} />
-          }
+      <form id="rappel" className="ep-form" onSubmit={(e) => { e.preventDefault(); onSave({ ...f, label: f.label.trim() }); }}>
+        <input data-big type="time" required value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} aria-label={t("Heure")} className="ep-rem-time" />
+        <input className="ep-build-input" value={f.label} onChange={(e) => setF({ ...f, label: e.target.value })} maxLength={80} placeholder={t("Me peser, prendre ma créatine…")} aria-label={t("Nom du rappel")} />
+        <div className="ep-days" role="group" aria-label={t("Jours")}>
+          {ALL_DAYS.map((d) => <button key={d} type="button" aria-pressed={f.days.includes(d)} aria-label={d} onClick={() => toggle(d)}>{DAY_LABELS[d]}</button>)}
         </div>
-
-        {/* Content — un vrai <button> plutôt qu'un <div onClick> :
-            MASTERCLASS.md Axe C, c'était la seule façon d'ouvrir l'édition
-            au clavier/lecteur d'écran (le toggle et la suppression à côté
-            sont déjà de vrais boutons, celui-ci ne l'était pas). */}
-        <button
-          type="button"
-          onClick={onEdit}
-          style={{
-            flex: 1, minWidth: 0, cursor: "pointer",
-            background: "none", border: "none", padding: 0, margin: 0,
-            textAlign: "left", font: "inherit", color: "inherit",
-          }}
-        >
-          <p style={{ fontWeight: 600, fontSize: 15, color: "var(--ep-ink)", margin: "0 0 4px", letterSpacing: "-0.01em" }}>
-            {reminder.label}
-          </p>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-accent)" }}>{reminder.time}</span>
-            <div style={{ display: "flex", gap: 3 }}>
-              {ALL_DAYS.map((day) => {
-                const active = reminder.days.includes(day);
-                return (
-                  <span key={day} style={{
-                    width: 22, height: 22,
-                    borderRadius: 5,
-                    background: active ? "rgba(var(--ep-accent-rgb),0.15)" : "rgba(var(--ep-ink-rgb),0.04)",
-                    color: active ? "var(--ep-accent)" : "var(--ep-muted)",
-                    fontSize: 11, fontWeight: 600,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                  }}>
-                    {DAY_LABELS[day]}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-        </button>
-
-        {/* Actions */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-          {/* Toggle */}
-          <button
-            onClick={onToggle}
-            title={reminder.is_active ? t("Désactiver") : t("Activer")}
-            aria-label={reminder.is_active ? t("Désactiver") : t("Activer")}
-            className="ep-press"
-            style={{
-              width: 36, height: 36, borderRadius: 8,
-              background: reminder.is_active ? "rgba(var(--ep-ok-rgb),0.1)" : "rgba(var(--ep-ink-rgb),0.04)",
-              border: `1px solid ${reminder.is_active ? "rgba(var(--ep-ok-rgb),0.2)" : "rgba(var(--ep-ink-rgb),0.06)"}`,
-              cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              transition: "background 0.15s, border-color 0.15s, transform 0.12s var(--ep-ease-out)",
-            }}
-          >
-            <Check size={14} style={{ color: reminder.is_active ? "var(--ep-ok)" : "var(--ep-muted)" }} strokeWidth={2.5} />
-          </button>
-
-          {/* Delete */}
-          {confirmDelete ? (
-            <button
-              onClick={onDelete}
-              style={{
-                height: 36, padding: "0 12px", borderRadius: 8,
-                background: "rgba(var(--ep-accent-rgb),0.15)",
-                border: "1px solid rgba(var(--ep-accent-rgb),0.3)",
-                color: "var(--ep-accent)", fontSize: 11, fontWeight: 600,
-                cursor: "pointer", letterSpacing: "0.05em", textTransform: "uppercase",
-              }}
-              onBlur={() => setConfirmDelete(false)}
-            >
-              {t("Confirmer")}
-            </button>
-          ) : (
-            <button
-              onClick={() => setConfirmDelete(true)}
-              aria-label={t("Supprimer le rappel")}
-              style={{
-                width: 36, height: 36, borderRadius: 8,
-                background: "transparent",
-                border: "1px solid rgba(var(--ep-ink-rgb),0.06)",
-                cursor: "pointer",
-                display: "flex", alignItems: "center", justifyContent: "center",
-              }}
-            >
-              <Trash2 size={14} style={{ color: "var(--ep-muted)" }} strokeWidth={1.8} />
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
+      </form>
+    </Sheet>
   );
 }
 
-// ── Main page ─────────────────────────────────────────────────────────────────
+const LOST = "Pas de réseau, réessaie.";
 
 export default function RemindersView() {
   const t = useT();
+  const toast = useToast();
   const router = useRouter();
-  const [reminders, setReminders]     = useState<Reminder[]>([]);
-  const [loading, setLoading]         = useState(true);
-  const [userId, setUserId]           = useState<string | null>(null);
-  const [hasPush, setHasPush]         = useState<boolean | null>(null);
-  const [showForm, setShowForm]       = useState(false);
-  const [editingId, setEditingId]     = useState<string | null>(null);
-  const [saving, setSaving]           = useState(false);
-  const [requestingPush, setRequestingPush] = useState(false);
-
-  const supabase = createClientSupabase();
+  const [list, setList] = useState<Reminder[] | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [hasPush, setHasPush] = useState<boolean | null>(null);
+  const [form, setForm] = useState<{ id: string | null; data: FormState } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const waiting = useRef(new Map<string, () => void>());
+  const [supabase] = useState(() => createClientSupabase());
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data: { user } }) => {
-      if (!user) {
-        router.replace("/auth/client");
-        return;
-      }
+      if (!user) { router.replace("/auth/client"); return; }
       setUserId(user.id);
-
-      const [{ data: rems }, pushOk] = await Promise.all([
-        supabase.from("reminders").select("*").eq("client_id", user.id).order("created_at"),
+      const [{ data }, push] = await Promise.all([
+        supabase.from("reminders").select("*").eq("client_id", user.id).order("time"),
         checkPushSubscription(user.id),
       ]);
-
-      setReminders((rems as Reminder[]) ?? []);
-      setHasPush(pushOk);
-      setLoading(false);
+      setList((data as Reminder[]) ?? []);
+      setHasPush(push);
     });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    // Page quittée avant la fin du délai : ce qui est supprimé le reste.
+    const w = waiting.current;
+    return () => { w.forEach((run) => run()); w.clear(); };
+  }, [supabase, router]);
 
-  async function handleCreate(data: { label: string; time: string; days: string[] }) {
+  const sort = (l: Reminder[]) => [...l].sort((a, b) => a.time.localeCompare(b.time));
+
+  async function save(id: string | null, data: FormState) {
     if (!userId) return;
     setSaving(true);
-    const { data: rem } = await supabase
-      .from("reminders")
-      .insert({ client_id: userId, ...data })
-      .select()
-      .single();
-    if (rem) setReminders((prev) => [...prev, rem as Reminder]);
-    setShowForm(false);
+    const q = id ? supabase.from("reminders").update(data).eq("id", id) : supabase.from("reminders").insert({ client_id: userId, ...data });
+    const { data: rem } = await q.select().single();
     setSaving(false);
+    if (!rem) { toast(t(LOST), { error: true }); return; }
+    setList((l) => sort([...(l ?? []).filter((r) => r.id !== id), rem as Reminder]));
+    setForm(null);
   }
 
-  async function handleEdit(id: string, data: { label: string; time: string; days: string[] }) {
-    setSaving(true);
-    const { data: rem } = await supabase
-      .from("reminders")
-      .update(data)
-      .eq("id", id)
-      .select()
-      .single();
-    if (rem) setReminders((prev) => prev.map((r) => (r.id === id ? (rem as Reminder) : r)));
-    setEditingId(null);
-    setSaving(false);
+  async function toggle(r: Reminder) {
+    const put = (on: boolean) => setList((l) => (l ?? []).map((x) => (x.id === r.id ? { ...x, is_active: on } : x)));
+    put(!r.is_active);
+    const { error } = await supabase.from("reminders").update({ is_active: !r.is_active }).eq("id", r.id);
+    if (error) { put(r.is_active); toast(t(LOST), { error: true }); }
   }
 
-  async function handleToggle(id: string, current: boolean) {
-    await supabase.from("reminders").update({ is_active: !current }).eq("id", id);
-    setReminders((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, is_active: !current } : r))
-    );
+  function remove(r: Reminder) {
+    setList((l) => (l ?? []).filter((x) => x.id !== r.id));
+    const back = () => setList((l) => sort([...(l ?? []), r]));
+    const run = () => {
+      waiting.current.delete(r.id);
+      void supabase.from("reminders").delete().eq("id", r.id).then(({ error }) => { if (error) { back(); toast(t(LOST), { error: true }); } });
+    };
+    const timer = setTimeout(run, 8000);
+    waiting.current.set(r.id, () => { clearTimeout(timer); run(); });
+    toast(t("Rappel supprimé."), { onAction: () => { clearTimeout(timer); waiting.current.delete(r.id); back(); } });
   }
 
-  async function handleDelete(id: string) {
-    await supabase.from("reminders").delete().eq("id", id);
-    setReminders((prev) => prev.filter((r) => r.id !== id));
-  }
+  const edit = (r: Reminder) => setForm({ id: r.id, data: { label: r.label, time: r.time.slice(0, 5), days: r.days } });
+  const [hold, holdMenu] = useHoldMenu<Reminder>((r) => ({
+    title: r.label,
+    actions: [
+      { label: "Modifier", icon: Pencil, run: () => edit(r) },
+      { label: "Supprimer", icon: Trash2, danger: true, run: () => remove(r) },
+    ],
+  }));
 
-  async function handleRequestPush() {
-    if (!userId) return;
-    setRequestingPush(true);
-    const ok = await requestPushPermission();
-    setHasPush(ok);
-    setRequestingPush(false);
-  }
+  if (!list) return <div className="ep-page-medium ep-stack px-4 py-4">{[0, 1, 2].map((i) => <div key={i} className="ep-skeleton" style={{ height: 72, borderRadius: 18 }} />)}</div>;
 
-  function applysuggestion(s: typeof SUGGESTIONS[0]) {
-    setShowForm(true);
-    setEditingId(null);
-    // Small trick: use a custom event to pre-fill (handled inside form via initial prop)
-    // Actually we'll use a suggestion state
-    setSuggestion(s);
-  }
-
-  const [suggestion, setSuggestion] = useState<typeof SUGGESTIONS[0] | null>(null);
-
-  if (loading) {
-    return (
-      <div style={{ padding: "32px 20px", maxWidth: 600, margin: "0 auto" }}>
-        {[...Array(3)].map((_, i) => (
-          <div key={i} className="ep-skeleton" style={{ height: 80, borderRadius: 14, marginBottom: 12 }} />
-        ))}
-      </div>
-    );
-  }
-
+  const blank: FormState = { label: "", time: "08:00", days: ALL_DAYS };
+  const ideas = SUGGESTIONS.filter((s) => !list.some((r) => r.label === s.label));
+  const line = (days: string[]) => { const d = daysText(days); return /^[A-Z]/.test(d) ? t(d) : d.split(",").join(" "); };
   return (
-    <div className="page-transition" style={{ padding: "24px 20px 80px", maxWidth: 600, margin: "0 auto" }}>
-      {/* Header */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 24 }}>
-        <div>
-          <h1 className="sr-only">{t("Mes rappels")}</h1>
-        </div>
-        {!showForm && (
-          <button
-            onClick={() => { setShowForm(true); setSuggestion(null); setEditingId(null); }}
-            className="ep-btn-primary"
-            style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}
-          >
-            <Plus size={14} />
-            {t("Nouveau rappel")}
-          </button>
-        )}
-      </div>
-
-      {/* Push permission banner */}
+    <div className="ep-page-medium ep-stack px-4 py-4 page-transition">
+      <h1 className="sr-only">{t("Mes rappels")}</h1>
       {hasPush === false && (
-        <div style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 12,
-          padding: "14px 16px",
-          background: "rgba(var(--ep-warn-rgb),0.08)",
-          border: "1px solid rgba(var(--ep-warn-rgb),0.2)",
-          borderRadius: 12,
-          marginBottom: 20,
-        }}>
-          <AlertCircle size={16} style={{ color: "var(--ep-warn)", flexShrink: 0 }} strokeWidth={2} />
-          <div style={{ flex: 1 }}>
-            <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-warn)", margin: "0 0 2px" }}>
-              {t("Active les notifications")}
-            </p>
-            <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: 0 }}>
-              {t("Pour recevoir tes rappels sur ton téléphone.")}
-            </p>
-          </div>
-          <button
-            onClick={handleRequestPush}
-            disabled={requestingPush}
-            style={{
-              padding: "8px 14px",
-              background: "rgba(var(--ep-warn-rgb),0.15)",
-              border: "1px solid rgba(var(--ep-warn-rgb),0.3)",
-              borderRadius: 8,
-              color: "var(--ep-warn)",
-              fontSize: 11,
-              fontWeight: 600,
-              cursor: "pointer",
-              flexShrink: 0,
-              letterSpacing: "0.05em",
-              textTransform: "uppercase",
-            }}
-          >
-            {requestingPush ? "…" : t("Activer")}
-          </button>
-        </div>
+        <button type="button" className="ep-alert-line ep-alert-act" onClick={async () => setHasPush(await requestPushPermission())}>
+          <BellRing size={20} aria-hidden /><span>{t("Active les notifications")}</span><strong>{t("Activer")}</strong>
+        </button>
       )}
-
-      {/* Create form */}
-      {showForm && (
-        <ReminderForm
-          initial={suggestion ? { label: suggestion.label, time: suggestion.time, days: suggestion.days } : undefined}
-          onSave={handleCreate}
-          onCancel={() => { setShowForm(false); setSuggestion(null); }}
-          saving={saving}
-        />
-      )}
-
-      {/* Edit form */}
-      {editingId && !showForm && (() => {
-        const rem = reminders.find((r) => r.id === editingId);
-        if (!rem) return null;
-        return (
-          <ReminderForm
-            initial={{ label: rem.label, time: rem.time, days: rem.days }}
-            onSave={(data) => handleEdit(editingId, data)}
-            onCancel={() => setEditingId(null)}
-            saving={saving}
-          />
-        );
-      })()}
-
-      {/* Reminder list */}
-      {reminders.length > 0 ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {reminders.map((rem) =>
-            editingId === rem.id ? null : (
-              <ReminderCard
-                key={rem.id}
-                reminder={rem}
-                onToggle={() => handleToggle(rem.id, rem.is_active)}
-                onDelete={() => handleDelete(rem.id)}
-                onEdit={() => { setEditingId(rem.id); setShowForm(false); }}
-              />
-            )
-          )}
-        </div>
-      ) : !showForm ? (
-        /* Suggestions */
-        <div>
-          <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 12px" }}>
-            {t("Rappels recommandés")}
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {SUGGESTIONS.map((s, i) => (
-              <button
-                key={i}
-                onClick={() => applysuggestion(s)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: "14px 16px",
-                  background: "var(--ep-s2)",
-                  border: "1px solid rgba(var(--ep-accent-rgb),0.1)",
-                  borderRadius: 12,
-                  cursor: "pointer",
-                  textAlign: "left",
-                  transition: "border-color 0.15s",
-                  width: "100%",
-                }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(var(--ep-accent-rgb),0.3)"; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(var(--ep-accent-rgb),0.1)"; }}
-              >
-                <span style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-ink)" }}>{s.label}</span>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-accent)" }}>{s.time}</span>
-                  <Plus size={14} style={{ color: "var(--ep-muted)" }} />
-                </div>
+      {list.length > 0 && (
+        <div className="ep-group" data-pics>
+          {list.map((r) => (
+            <div key={r.id} className="ep-group-row" data-off={!r.is_active || undefined}>
+              <button type="button" className="ep-rem-open" {...hold(r)} onClick={() => edit(r)}>
+                <Pic name={reminderPic(r.label)} size={48} />
+                <span className="ep-group-text"><strong>{r.label}</strong><small>{r.time.slice(0, 5)} · {line(r.days)}</small></span>
               </button>
-            ))}
-          </div>
+              <button type="button" role="switch" aria-checked={r.is_active} aria-label={r.label} className="ep-switch" onClick={() => void toggle(r)}><i /></button>
+            </div>
+          ))}
         </div>
-      ) : null}
+      )}
+      {ideas.length > 0 && list.length < 3 && (
+        <div className="ep-group" data-pics>
+          {ideas.map((s) => (
+            <button key={s.label} type="button" className="ep-group-row" onClick={() => setForm({ id: null, data: { ...s } })}>
+              <Pic name={reminderPic(s.label)} size={48} />
+              <span className="ep-group-text"><strong style={{ fontWeight: 400 }}>{t(s.label)}</strong><small>{s.time}</small></span>
+              <Plus size={20} aria-hidden />
+            </button>
+          ))}
+        </div>
+      )}
+      {holdMenu}
+      {!form && <Fab onClick={() => setForm({ id: null, data: blank })} label={t("Nouveau rappel")}><Plus size={24} aria-hidden /></Fab>}
+      {form && <ReminderSheet key={form.id ?? form.data.label} initial={form.data} editing={!!form.id} saving={saving} onClose={() => setForm(null)} onSave={(d) => void save(form.id, d)} />}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { musclePic } from "@/lib/pics";
 import { useMemo, useState } from "react";
 import { Reorder, useDragControls } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, Copy, GripVertical, Link2, Minus, MoreHorizontal, Plus, Repeat2, Search, SlidersHorizontal, Trash2 } from "lucide-react";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import Select from "@/components/ui/Select";
@@ -68,10 +69,18 @@ export default function MobileSession({ day, total, index, minutes, gyms, librar
     setEditId(null);
     toast(t("{name} retiré.", { name: r.name }), { onAction: () => onRows(before) });
   }
+  const [hold, holdMenu] = useHoldMenu<SheetRow>((r) => ({
+    title: r.name,
+    actions: [
+      { label: "Régler", icon: SlidersHorizontal, run: () => { setMore(false); setEditId(r.id); } },
+      { label: "Retirer", icon: Trash2, danger: true, run: () => remove(r) },
+    ],
+  }));
   const linkedNext = (i: number) => !!filled[i].superset && filled[i + 1]?.superset === filled[i].superset;
 
   return (
     <section aria-label={day.label} className="ep-session">
+      {holdMenu}
       <div className="ep-session-head">
         <input data-big value={day.label} onChange={(e) => onChange({ ...day, label: e.target.value })} placeholder={t("Nom de la séance")} aria-label={t("Nom de la séance")} />
         {filled.length > 0 && <span>{minutes} min</span>}
@@ -87,7 +96,7 @@ export default function MobileSession({ day, total, index, minutes, gyms, librar
       ) : (
         <Reorder.Group axis="y" as="ul" values={filled} onReorder={order} className="ep-lines">
           {filled.map((r, i) => (
-            <Line key={r.id} row={r} pic={picOf(r)} warn={warnings(r)} linked={linkedNext(i)} onOpen={() => { setMore(false); setEditId(r.id); }} onKey={(dir) => {
+            <Line key={r.id} row={r} pic={picOf(r)} warn={warnings(r)} linked={linkedNext(i)} hold={hold(r)} onOpen={() => { setMore(false); setEditId(r.id); }} onKey={(dir) => {
               const to = i + dir;
               if (to < 0 || to >= filled.length) return;
               const next = [...filled];
@@ -165,12 +174,12 @@ export default function MobileSession({ day, total, index, minutes, gyms, librar
   );
 }
 
-function Line({ row: r, pic, warn, linked, onOpen, onKey }: { row: SheetRow; pic: ReturnType<typeof musclePic>; warn: string | null; linked: boolean; onOpen: () => void; onKey: (dir: -1 | 1) => void }) {
+function Line({ row: r, pic, warn, linked, hold, onOpen, onKey }: { hold: object; row: SheetRow; pic: ReturnType<typeof musclePic>; warn: string | null; linked: boolean; onOpen: () => void; onKey: (dir: -1 | 1) => void }) {
   const t = useT();
   const drag = useDragControls();
   return (
     <Reorder.Item value={r} dragListener={false} dragControls={drag} className="ep-line" data-linked={linked || undefined}>
-      <button type="button" onClick={onOpen}>
+      <button type="button" {...hold} onClick={onOpen}>
         <Pic name={pic} size={48} />
         <span>
           <strong>{r.name}</strong>

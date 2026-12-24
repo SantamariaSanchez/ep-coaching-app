@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { NotebookPen, Plus, Trash2 } from "lucide-react";
+import { NotebookPen, Plus, Trash2, Pencil } from "lucide-react";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import Select from "@/components/ui/Select";
 import DateField from "@/components/ui/DateField";
 import Figures from "@/components/ui/Figures";
@@ -134,6 +135,14 @@ export default function SalesCallsTable({ calls }: { calls: SalesCall[] }) {
     router.refresh();
   }
 
+  const [hold, holdMenu] = useHoldMenu<SalesCall>((c) => ({
+    title: c.lead_name,
+    actions: [
+      { label: "Modifier", icon: Pencil, run: () => setOpenId(c.id) },
+      { label: "Supprimer", icon: Trash2, danger: true, run: () => void remove(c) },
+    ],
+  }));
+
   return (
     <div className="ep-stack">
       {list.length > 0 && (
@@ -154,7 +163,7 @@ export default function SalesCallsTable({ calls }: { calls: SalesCall[] }) {
           {list.map((c) => {
             const r = result(c);
             return (
-              <button key={c.id} type="button" className="ep-group-row" onClick={() => setOpenId(c.id)}>
+              <button key={c.id} type="button" className="ep-group-row" {...hold(c)} onClick={() => setOpenId(c.id)}>
                 <span className="ep-initial">{c.lead_name.charAt(0).toUpperCase()}</span>
                 <span className="ep-group-text"><strong>{c.lead_name}</strong>{r.text !== day(c.call_date) && <small>{day(c.call_date)}</small>}</span>
                 <span className="ep-group-side" data-tone={r.tone}>{t(r.text)}</span>
@@ -167,6 +176,7 @@ export default function SalesCallsTable({ calls }: { calls: SalesCall[] }) {
           </button>
         </div>
       )}
+      {holdMenu}
       {open && <CallSheet key={open.id} call={open} onClose={() => setOpenId(null)} onPatch={(p) => void patch(open.id, p)} onDelete={() => void remove(open)} />}
       {adding && (
         <Sheet label={t("Noter un appel")} onClose={() => setAdding(false)} footer={<button type="submit" form="appel" disabled={busy || !name.trim()} className="ep-btn-primary w-full">{t("Ajouter")}</button>}>

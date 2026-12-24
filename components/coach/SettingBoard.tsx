@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, MessageCircle, Check, X } from "lucide-react";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import CopyLine from "@/components/ui/CopyLine";
@@ -50,13 +51,21 @@ export default function SettingBoard({ leads }: { leads: SettingLead[] }) {
     toast(l.name, { actionLabel: t("Annuler"), onAction: () => { put(before); void safeAction(() => updateLeadStatus(l.id, before)); } });
   }
 
+  const [hold, holdMenu] = useHoldMenu<SettingLead>((l) => ({
+    title: l.name,
+    actions: [
+      { label: "Écrire", icon: MessageCircle, run: () => show(l) },
+      { label: l.status === "nouveau" ? "Message envoyé" : "Elle est partante", icon: Check, run: () => void move(l, l.status === "nouveau" ? "contacte" : "interesse") },
+      { label: "Pas pour elle", icon: X, danger: true, run: () => void move(l, "perdu") },
+    ],
+  }));
   const shown = list.filter((l) => l.status !== "perdu" && l.status !== "converti");
   return (
     <div className="ep-stack">
       {shown.length > 0 && (
         <div className="ep-group">
           {shown.map((l) => (
-            <button key={l.id} type="button" className="ep-group-row" onClick={() => show(l)}>
+            <button key={l.id} type="button" className="ep-group-row" {...hold(l)} onClick={() => show(l)}>
               <span className="ep-initial" data-due={l.due || undefined}>{l.name.charAt(0).toUpperCase()}</span>
               <span className="ep-group-text"><strong>{l.name}</strong><small>{l.line}</small></span>
               <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
@@ -65,6 +74,7 @@ export default function SettingBoard({ leads }: { leads: SettingLead[] }) {
         </div>
       )}
       {!open && <><Steps step={step} onPick={setStep} /><Messages step={step} /></>}
+      {holdMenu}
       {open && (
         <Sheet
           label={open.name}

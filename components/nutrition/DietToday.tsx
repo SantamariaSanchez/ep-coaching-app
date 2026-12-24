@@ -5,19 +5,8 @@ import Pic from "@/components/ui/Pic";
 import { mealPic } from "@/lib/pics";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  ArrowLeftRight,
-  Check,
-  ChefHat,
-  ChevronLeft,
-  ChevronRight,
-  MoreHorizontal,
-  Plus,
-  RotateCcw,
-  Shuffle,
-  SkipForward,
-  Trash2,
-  UtensilsCrossed, PencilLine } from "lucide-react";
+import { ArrowLeftRight, Check, ChefHat, ChevronLeft, ChevronRight, MoreHorizontal, Plus, RotateCcw, Shuffle, SkipForward, Trash2, UtensilsCrossed, PencilLine, Pencil } from "lucide-react";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import Sheet from "@/components/nutrition/Sheet";
 import { DAY_KIND_LABEL, STATUS_LABEL, fmtGrams, pickFocusMeal, simpleEquivalent, type DayAdherence, type DayKind, type DayKindInfo, type MealStatus } from "@/lib/diet-day";
 import { SLOT_END, type Macros } from "@/lib/nutrition-engine";
@@ -158,6 +147,7 @@ export default function DietToday({
   onSelectDay,
   onMarkPast,
   onEditItem,
+  onRemoveItem,
   onAdd,
   onQuickAdd,
   onChooseVariant,
@@ -204,6 +194,8 @@ export default function DietToday({
   /** Coche d'un tap tous les repas passés restés sans réponse. */
   onMarkPast?: (slots: string[]) => void;
   onEditItem?: (slot: string, item: DayMealItem) => void;
+  /** Retirer un aliment noté (appui long). */
+  onRemoveItem?: (item: DayMealItem) => void;
   onAdd?: (slot: string) => void;
   /** « Qu'est-ce que t'as mangé ? » : ajout libre, repas choisi selon l'heure. */
   onQuickAdd?: (slot: string) => void;
@@ -267,6 +259,14 @@ export default function DietToday({
     });
   }
 
+  const [hold, holdMenu] = useHoldMenu<{ slot: string; item: DayMealItem }>(({ slot, item }) => ({
+    title: item.food.name,
+    actions: [
+      { label: "Modifier", icon: Pencil, run: () => onEditItem?.(slot, item) },
+      !!item.logId && !!onRemoveItem && { label: "Supprimer", icon: Trash2, danger: true, run: () => onRemoveItem(item) },
+    ],
+  }));
+
   // Glisser la semaine de côté change de semaine, comme dans un agenda.
   const touchX = useRef<number | null>(null);
   const weekSwipe = {
@@ -282,6 +282,7 @@ export default function DietToday({
   // Grand écran : semaine en haut, repas du moment à gauche, journée à droite.
   return (
     <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_auto_auto_auto] lg:gap-x-4 lg:gap-y-3 lg:items-start">
+      {holdMenu}
       {/* Ordre mobile (audit 2026-11-13) : kcal et macros, le repas du moment, la liste des repas, puis la semaine. */}
       {/* 1. La semaine en un coup d'œil, et le choix du jour */}
       <section aria-label={t("Ma semaine")} className="order-first lg:order-none lg:col-span-2 lg:row-start-1">
@@ -523,7 +524,7 @@ export default function DietToday({
                           return (
                             <li key={i.key}>
                               {canEdit ? (
-                                <button type="button" onClick={() => onEditItem!(m.slot, i)} className="w-full flex items-center gap-3 py-2 text-left">
+                                <button type="button" {...hold({ slot: m.slot, item: i })} onClick={() => onEditItem!(m.slot, i)} className="w-full flex items-center gap-3 py-2 text-left">
                                   {body}
                                 </button>
                               ) : (

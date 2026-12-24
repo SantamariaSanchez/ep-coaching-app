@@ -1058,6 +1058,7 @@ export default function NutritionTracker({
         onSkip={skipMeal}
         onSelectDay={goTo}
         onEditItem={editItem}
+        onRemoveItem={(i) => { const log = logs.find((l) => l.id === i.logId); if (log) void removeLog(log); }}
         onAdd={(slot) => setSheet({ kind: "add", slot })}
         onQuickAdd={(slot) => setSheet({ kind: "add", slot, free: true })}
         onChooseVariant={chooseVariant}

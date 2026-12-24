@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { BookmarkPlus, CalendarDays, Check, ClipboardList, Copy, Ellipsis, Loader2, Minus, Plus, Repeat2, Scale, Search, Shuffle, Sparkles, Trash2, X } from "lucide-react";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useConfirm, useToast } from "@/components/ui/ConfirmDialogProvider";
 import Pic from "@/components/ui/Pic";
@@ -115,6 +116,17 @@ export default function DietSpace({ self, clientName, foods, intake, plan, model
   useEffect(() => {
     strip.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
   }, [slot]);
+
+  const [hold, holdMenu] = useHoldMenu<Row>((r) => {
+    const name = byId.get(r.foodId)?.name ?? "";
+    return {
+      title: name,
+      actions: [
+        { label: "Régler", icon: Scale, run: () => setEditId(r.id) },
+        { label: "Retirer", icon: Trash2, danger: true, run: () => removeRows([r], t("{name} retiré.", { name })) },
+      ],
+    };
+  });
 
   if (!mounted) return null;
 
@@ -348,7 +360,7 @@ export default function DietSpace({ self, clientName, foods, intake, plan, model
                   const warn = checkFoodWatch(f, watch);
                   return (
                     <li key={r.id} className="ep-line">
-                      <button type="button" onClick={() => setEditId(r.id)}>
+                      <button type="button" {...hold(r)} onClick={() => setEditId(r.id)}>
                         <Pic name={foodPic(f.name, f.category)} size={48} />
                         <span><strong>{f.name}</strong><small data-warn={warn.length > 0 || undefined}>{warn.length ? warn.join(", ") : r.variant > 1 ? t("Autre choix") : `${Math.round(macrosFor(f, r.grams).calories)} kcal`}</small></span>
                       </button>
@@ -381,6 +393,7 @@ export default function DietSpace({ self, clientName, foods, intake, plan, model
         </div>
       )}
 
+      {holdMenu}
       {sheet === "besoins" && (
         <Sheet label={t("Mes besoins")} onClose={() => { setSheet(null); setThen(null); }} footer={<button type="button" className="ep-btn-primary w-full" disabled={!goal || targets.needsAnswer} onClick={async () => { if (await keepTargets()) { setSheet(then); setThen(null); } }}>{t("Enregistrer")}</button>}>
           <div style={{ paddingTop: 22 }}>{error && <p role="alert" className="ep-space-error">{t(error)}</p>}<TargetsForm s={targets} onAnswer={saveRelation ? answer : undefined} /></div>
