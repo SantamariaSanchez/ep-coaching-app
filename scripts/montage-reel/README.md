@@ -71,3 +71,7 @@ Une scène illisible, bavarde ou mal placée est refusée avec la raison. « À 
 
 `objets/` : images de l'appli détourées par `objets.py` (demande en plus `onnxruntime`, `pillow` et le modèle IS-Net, hors installation). `fessiers` et `biceps` ont un détourage sale : ne pas les utiliser.
 Polices (licence OFL) dans `fonts/` : Inter Tight, Playfair Display, Caveat.
+
+## `film/` : le montage écrit à la main
+
+Pour un reel où tout le dessin est créé pour lui (reel 1, 24/12/2026). Une page dessine l'instant demandé : vidéo, objets 3D, mots. Mode d'emploi en tête de `film/rendu.cjs`. Les mots de `BLOCS` doivent suivre la transcription dans l'ordre : au moindre mot différent, le rendu s'arrête. `anneau` demande en plus `f/cut/` (la personne détourée, en webp).

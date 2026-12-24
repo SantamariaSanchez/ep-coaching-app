@@ -24,7 +24,7 @@ Commandes et champs : `scripts/montage-reel/README.md`. Une vidéo par dossier h
 - **3 façons de marquer, toujours en alternance** : serif italique coloré (l'émotion, le verbe), cartouche qui s'ouvre de gauche à droite (la notion, le nom), nombre énorme chiffre après chiffre. Le mot est choisi pour son sens. Presque jamais 2 fois la même façon de suite, et 1 bloc sur 4 environ sans mot fort.
 - **Le texte vit dans le vide** : à côté du visage si la personne est décalée, sur la poitrine si elle est au milieu. Sur le côté, la phrase d'avant remonte floue ; sur la poitrine, elle disparaît d'un coup.
 - **Le nombre ou le mot de la vidéo passe derrière la tête**, énorme (`geant`). 1 ou 2 fois par vidéo.
-- **Ce dont il parle apparaît derrière lui** (`fond`) : la mise au point passe de lui à l'image en une demi-seconde. Une vraie capture, une vraie photo.
+- **Ce dont il parle apparaît derrière lui** (`fond`) : la mise au point passe de lui à l'image en une demi-seconde. Une vraie capture de l'appli ou un objet modélisé.
 - **1 couleur vive par vidéo** (jaune, vert citron, orange, rose chez lui). Celle d'Emmanuel est un rose vif, sauf si le sujet en demande une autre.
 - **La caméra avance à peine**, puis change de cadre d'un coup. Filé ou éclat entre 2 parties seulement, 1 à 3 par minute.
 - **Des passages sans rien.** Sa vidéo la plus simple (`texte: "sobre"`) n'écrit que le mot qui compte : 1 petite ligne en capitales, 1 mot énorme. À prendre quand le propos est grave ou très direct.
@@ -46,7 +46,7 @@ Question à se poser : « si le son était coupé et qu'aucun mot n'était écri
 | « je le fais exploser » | le compte à rebours tombe à 0, il éclate en morceaux |
 | « bien sûr que tu viendrais le récupérer » | les morceaux reviennent et le reforment |
 
-Ce qui en fait un film et pas des diapos : 1 seul objet du début à la fin, une caméra qui ne s'arrête jamais, chaque coupe en plein mouvement, une fin qui répond au milieu.
+Ce qui en fait un film et pas des diapos : une caméra qui ne s'arrête jamais, chaque coupe en plein mouvement, une fin qui répond au milieu.
 
 **Le moment fort du reel est une scène `libre`**, écrite pour cette phrase et pour elle seule : 3D, objets, caméra (`libres/outils.js`). 1 ou 2 par reel, 2 à 5 secondes. Les modèles tout faits servent pour le reste.
 
@@ -54,12 +54,22 @@ Pour les autres passages, c'est la scène `jeu`. Une carte, une liste ou un tabl
 **Aucun texte inventé, nulle part** : à l'écran, seulement ses mots, ou rien. Une démo ou un essai reprend un passage réel d'un créateur, relu mot pour mot dans Notion, avec son nom et l'identifiant de la page. Les scripts du Studio dont la source est « Claude » ne comptent pas comme une source.
 Quand le dessin montre déjà le nombre ou le mot, le sous-titre se tait (`muet`). Jamais un cliché de muscu (« 5 erreurs fessiers », œuf et riz) : ses idées sont la culpabilité, le tout ou rien, la vraie vie.
 
+## La méthode du reel 1 (24/12/2026)
+
+Le premier essai suivait une seule bille du début à la fin : refusé (« tu peux pas juste faire une bille »). Ses règles depuis :
+- **Beaucoup d'idées différentes, très vite.** Un nouveau dessin toutes les 1 à 3 secondes, chacun joue le verbe de la phrase : la machine évitée se couvre d'une toile d'araignée, le plan tombe du mur puis une punaise le fait tenir, la touche mercredi casse.
+- **Jamais de b-roll** : ni banque de vidéos, ni photos. Sa vidéo est la base, le reste est modélisé et animé par nous.
+- **Un même monde qui revient** : la maison à 3 étages sert 3 fois (sa vie, la nuit, la lampe torche), les touches et le plan 2 fois. Même palette partout.
+- **Le visage revient** entre 2 dessins, au moins 1 fois toutes les 6 secondes.
+
+Point de départ : `scripts/montage-reel/film/` (`film.js` pour le rythme et la mise en page des mots, `mondes.js` pour les objets). On reprend la mécanique, on invente de nouveaux mondes pour chaque reel.
+
 ## Le goût d'Emmanuel
 
 Ses références (captures du 24/12/2026, 35 reels) partagent 5 choses :
 - **La personne et le dessin se mélangent.** Mots et images passent derrière la tête, la tête dépasse de la carte, la personne est découpée sur du papier. Un dessin posé à plat par-dessus fait amateur.
 - **Les tailles s'opposent.** Un petit mot, puis un mot 3 fois plus gros. Deux écritures dans une accroche (gras et manuscrit, ou serif et manuscrit), une seule dans les sous-titres.
-- **De la vraie matière** : photos, captures, objets détourés, papier. Pas d'icônes plates ni de rectangles vides.
+- **De la vraie matière** : objets modélisés, papier, lumière, ombres. Pas d'icônes plates ni de rectangles vides.
 - **Une seule couleur vive** par reel.
 - **Des sous-titres qui laissent la place** quand un dessin parle.
 
@@ -80,4 +90,4 @@ Rien sur le visage, à droite ni tout en bas (boutons d'Instagram).
 
 ## S'il manque des images
 
-Prendre d'abord `objets/` et les captures de l'appli. S'il faut un vrai plan (salle, assiette), le dire en livrant, sans lui demander de filmer.
+On les modélise. Jamais de banque d'images, jamais lui demander de filmer.

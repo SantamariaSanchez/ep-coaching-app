@@ -37,7 +37,7 @@ interface Spec {
   /** `pile` (par défaut) : la phrase se construit mot à mot. `sobre` : rien d'écrit, sauf les accents, énormes. */
   texte?: "pile" | "sobre";
   /** Côté du texte à partir de `a`, quand la place trouvée seule ne va pas. */
-  places?: { a: number; cote: "gauche" | "droite" | "torse" }[];
+  places?: { a: number; cote?: "gauche" | "droite" | "torse"; y?: number }[];
   /** Entre deux plans : `file` (filé flou) ou `flash` (éclat). Rare. */
   transitions?: { a: number; type: "file" | "flash" }[];
   /** Bords assombris, de 0 à 1. */
@@ -156,7 +156,8 @@ async function main() {
       const la = vus.filter((v) => v[0] >= p.debut - 0.3 && v[0] <= p.fin + 0.3);
       const med = (i: number) => mediane(la.map((v) => v[i]));
       const v = la.length ? { x: med(1), y: med(2), w: med(3), h: med(4) } : visage;
-      const place = placerPile(v, format, [...(spec.places ?? [])].reverse().find((x) => x.a <= p.debut + 0.05)?.cote);
+      const voulue = [...(spec.places ?? [])].reverse().find((x) => x.a <= p.debut + 0.05), place = placerPile(v, format, voulue?.cote);
+      if (voulue?.y) Object.assign(place, { cote: "torse", x: W / 2, y: voulue.y });
       const f = scenes.find((s) => s.type === "fond" && Math.min(s.fin, p.fin) - Math.max(s.debut, p.debut) > (p.fin - p.debut) / 2);
       if (f) Object.assign(place, { cote: "torse", x: format.nom === "reel" ? W / 2 : W * (f.cote === "droite" ? 0.72 : 0.28), y: marges.bas - (format.nom === "reel" ? 330 : 340), w: format.nom === "reel" ? 780 : 760 });
       return { ...p, place, fin: Math.min(p.fin, cales.forts.find((x) => x.debut >= p.debut)?.debut ?? Infinity) };
