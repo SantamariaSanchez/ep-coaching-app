@@ -84,6 +84,34 @@ export function setsFromPersonalPhotos(
   });
 }
 
+/** Ce qui accompagne chaque envoi au coach : sa note, le retour, la vidéo. */
+export function updateSetInfo(
+  rows: { id: string; notes: string | null; coach_feedback: string | null; coach_replied_at: string | null; video_url: string | null; video_link: string | null }[]
+): Record<string, { notes: string | null; feedback: string | null; video: string | null }> {
+  return Object.fromEntries(rows.map((r) => [`u-${r.id}`, { notes: r.notes, feedback: r.coach_replied_at ? r.coach_feedback : null, video: r.video_url ?? r.video_link }]));
+}
+
+/** Les envois sans aucune photo (routine filmée) : absents de la grille, listés à part. */
+export function videoOnlySets(
+  rows: { id: string; submitted_at: string; photo_urls: string[] | null | undefined; drive_link?: string | null; video_url: string | null; video_link: string | null }[]
+): PhotoSet[] {
+  return rows
+    .filter((r) => !r.photo_urls?.length && !r.drive_link && (r.video_url || r.video_link))
+    .map((r) => ({ id: `u-${r.id}`, date: toDay(r.submitted_at), urls: [], source: "update" as const }));
+}
+
+/** Ses propres photos, regroupées par jour : de quoi lire la note et supprimer. */
+export function personalSetInfo(
+  rows: { id: string; taken_at: string; created_at: string; url: string | null; storage_path: string; notes: string | null }[]
+): Record<string, { notes: string | null; own: { id: string; path: string }[] }> {
+  return Object.fromEntries(
+    setsFromPersonalPhotos(rows).map((s) => {
+      const own = rows.filter((r) => r.url && toDay(r.taken_at) === s.date);
+      return [s.id, { notes: [...new Set(own.map((r) => r.notes).filter((n): n is string => !!n))].join("\n") || null, own: own.map((r) => ({ id: r.id, path: r.storage_path })) }];
+    })
+  );
+}
+
 /** Fusionne plusieurs sources, de la plus ancienne à la plus récente. */
 export function mergePhotoSets(...lists: PhotoSet[][]): PhotoSet[] {
   const seen = new Set<string>();

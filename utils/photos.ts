@@ -1,4 +1,3 @@
-import { todayInParis } from "@/lib/dates";
 import { createServerSupabase } from "@/lib/supabase-server";
 import type { SubmissionType } from "@/lib/posing-data";
 import { getCachedOrCreateSignedUrl } from "@/utils/signed-url-cache";
@@ -91,57 +90,6 @@ export async function getClientPhotoUpdates(
     return await withSignedMedia(supabase, (data as PhotoUpdate[]) ?? []);
   } catch {
     return [];
-  }
-}
-
-export async function getThisWeekPhotoUpdate(
-  clientId: string
-): Promise<PhotoUpdate | null> {
-  try {
-    const supabase = await createServerSupabase();
-    // Get Monday of current week
-    const now = new Date();
-    const day = now.getDay();
-    const diff = day === 0 ? -6 : 1 - day;
-    const monday = new Date(now);
-    monday.setDate(now.getDate() + diff);
-    const mondayStr = monday.toISOString().split("T")[0];
-
-    const { data } = await supabase
-      .from("photo_updates")
-      .select("*")
-      .eq("client_id", clientId)
-      .gte("submitted_at", mondayStr)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (!data) return null;
-    const [signed] = await withSignedMedia(supabase, [data as PhotoUpdate]);
-    return signed;
-  } catch {
-    return null;
-  }
-}
-
-export async function getTodayPhotoUpdate(
-  clientId: string
-): Promise<PhotoUpdate | null> {
-  try {
-    const supabase = await createServerSupabase();
-    const today = todayInParis();
-    const { data } = await supabase
-      .from("photo_updates")
-      .select("*")
-      .eq("client_id", clientId)
-      .eq("submitted_at", today)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (!data) return null;
-    const [signed] = await withSignedMedia(supabase, [data as PhotoUpdate]);
-    return signed;
-  } catch {
-    return null;
   }
 }
 

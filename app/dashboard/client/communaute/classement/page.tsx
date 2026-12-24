@@ -1,124 +1,58 @@
-import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Trophy, Rocket, EyeOff } from "lucide-react";
+import { getT } from "@/lib/i18n-server";
 import { getUser, getProfile } from "@/utils/auth";
-import { getLeaderboard, type LeaderboardEntry } from "@/lib/leaderboard";
-import RankBadge from "@/components/ui/RankBadge";
-import BackButton from "@/components/ui/BackButton";
+import { getLeaderboard } from "@/lib/leaderboard";
+import { getRankForPoints } from "@/lib/gamification-types";
+import Face from "@/components/ui/Face";
+import Pic from "@/components/ui/Pic";
+import type { PicName } from "@/lib/pics";
 
-function initials(name: string | null): string {
-  return (name ?? "?")
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-}
-
-function LeaderboardRow({ entry, isMe }: { entry: LeaderboardEntry; isMe: boolean }) {
-  return (
-    <div
-      className={`flex items-center gap-3 rounded-xl px-4 py-3 border ${
-        isMe ? "bg-(--ep-accent)/10 border-(--ep-accent)/40" : "bg-(--ep-s1) border-(--ep-line)/20"
-      }`}
-    >
-      <span className={`w-7 text-center text-sm font-semibold tabular-nums flex-shrink-0 ${entry.position <= 3 ? "text-(--ep-accent)" : "text-(--ep-muted)"}`}>
-        {entry.position}
-      </span>
-      {entry.avatar_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={entry.avatar_url} alt="" className="w-9 h-9 rounded-full object-cover flex-shrink-0" />
-      ) : (
-        <div className="w-9 h-9 rounded-full bg-(--ep-accent) flex items-center justify-center text-[11px] font-semibold text-(--ep-on-accent) flex-shrink-0">
-          {initials(entry.full_name)}
-        </div>
-      )}
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-(--ep-strong) truncate">
-          {entry.full_name ?? "Membre"}
-          {isMe && <span className="text-(--ep-muted) font-medium"> (toi)</span>}
-        </p>
-        <RankBadge points={entry.points} />
-      </div>
-      <span className="text-xs font-semibold text-(--ep-ink)/70 flex-shrink-0">{entry.points} pts</span>
-    </div>
-  );
-}
+const MEDALS: PicName[] = ["or", "argent", "bronze"];
 
 export default async function ClassementPage() {
-  const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
-
   const profile = await getProfile(user.id);
   if (!profile) redirect("/");
   if (profile.role === "coach") redirect("/dashboard/coach/communaute/membres");
 
-  const { top, me, meHidden } = await getLeaderboard(user.id);
-  const meInTop = me ? top.some((e) => e.id === me.id) : false;
+  const [t, { top, me, meHidden }] = await Promise.all([getT(), getLeaderboard(user.id)]);
+  const podium = top.slice(0, 3);
+  const rest = top.slice(3);
+  // Au-delà des premières : sa ligne à elle, à la suite.
+  const list = me && !top.some((e) => e.id === me.id) ? [...rest, me] : rest;
 
   return (
-    <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/client/communaute/victoires" />
-
-      <div className="mb-6">
-        <h1 className="ep-page-title flex items-center gap-3">
-          <Trophy size={26} className="text-(--ep-accent)" strokeWidth={1.8} />
-          {t("Classement")}
-        </h1>
-      </div>
-
-      {meHidden && (
-        <div className="mb-4 bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl px-4 py-3 flex items-start gap-3">
-          <EyeOff size={16} className="text-(--ep-muted) flex-shrink-0 mt-0.5" strokeWidth={1.8} />
-          <p className="text-xs text-(--ep-muted) leading-relaxed">
-            {t("Tu es masqué du classement : les autres membres ne te voient pas, ta position ici n'est visible que par toi.")}{" "}
-            <Link
-              href="/dashboard/client/parametres"
-              className="font-semibold text-(--ep-accent) hover:text-(--ep-ink) transition-colors"
-            >
-              {t("Modifier")}
-            </Link>
-          </p>
-        </div>
-      )}
-
-      {me && !meInTop && (
-        <div className="mb-4">
-          <LeaderboardRow entry={me} isMe />
-        </div>
-      )}
-
-      {!me && (
-        <div className="mb-6 bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 flex items-start gap-3">
-          <Rocket size={18} className="text-(--ep-accent) flex-shrink-0 mt-0.5" strokeWidth={1.8} />
-          <div>
-            <p className="text-sm font-semibold text-(--ep-strong)">{t("Tu n'es pas encore classé")}</p>
-            <p className="text-xs text-(--ep-muted) mt-1 leading-relaxed">
-              {t("Logue une séance, note un repas ou fais ton bilan du jour : le premier point t'inscrit au classement.")}
-            </p>
-            <Link
-              href="/dashboard/client"
-              className="inline-block mt-3 text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent) hover:text-(--ep-ink) transition-colors"
-            >
-              {t("Voir mes actions à faire →")}
-            </Link>
-          </div>
-        </div>
-      )}
-
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
+      <div className="ep-page-head"><h1 className="ep-page-title">{t("Classement")}</h1></div>
       {top.length === 0 ? (
-        <p className="text-sm text-(--ep-muted) text-center py-10">
-          {t("Personne n'a encore de points. Sois le ou la première.")}
-        </p>
+        <div className="ep-empty"><Pic name="trophee" size={104} bare /><strong>{t("La place est libre")}</strong><p style={{ margin: 0, color: "var(--ep-muted)" }}>{t("Une séance ou un repas noté, et t'es première.")}</p></div>
       ) : (
-        <div className="flex flex-col gap-2">
-          {top.map((entry) => (
-            <LeaderboardRow key={entry.id} entry={entry} isMe={entry.id === user.id} />
+        <ol className="ep-podium">
+          {podium.map((e, i) => (
+            <li key={e.id} data-place={i + 1} data-me={e.id === user.id || undefined}>
+              <span><Face name={e.full_name} src={e.avatar_url} size={i === 0 ? 84 : 66} /><Pic name={MEDALS[i]} size={34} bare /></span>
+              <strong>{e.id === user.id ? t("Toi") : (e.full_name ?? t("Membre")).split(" ")[0]}</strong>
+              <small>{e.points}</small>
+            </li>
           ))}
-        </div>
+        </ol>
       )}
+      {list.length > 0 && (
+        <ol className="ep-group" style={{ marginTop: 8 }}>
+          {list.map((e) => (
+            <li key={e.id} className="ep-group-row" data-me={e.id === user.id || undefined}>
+              <span className="ep-place">{e.position}</span>
+              <Face name={e.full_name} src={e.avatar_url} size={42} />
+              <span className="ep-group-text"><strong>{e.id === user.id ? t("Toi") : e.full_name ?? t("Membre")}</strong><small>{t(getRankForPoints(e.points).rank.label)}</small></span>
+              <span className="ep-group-side">{e.points}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {top.length > 0 && !me && <p className="ep-foot-note">{t("Une séance, un repas noté ou ton bilan : ton premier point te met dedans.")}</p>}
+      {meHidden && <p className="ep-foot-note">{t("Toi seule te vois ici.")} <Link href="/dashboard/client/parametres">{t("Changer")}</Link></p>}
     </div>
   );
 }

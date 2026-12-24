@@ -1,4 +1,3 @@
-import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
 import { getUser, getProfile, getAllMessageableMembers } from "@/utils/auth";
 import { getCoachPosts, getCoachPostViewCounts } from "@/utils/coach-posts";
@@ -8,7 +7,6 @@ import { createCoachPost, updateCoachPost, deleteCoachPost } from "./actions";
 export const dynamic = "force-dynamic";
 
 export default async function CoachPostsPage() {
-  const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
 
@@ -22,9 +20,7 @@ export default async function CoachPostsPage() {
   const viewCounts = await getCoachPostViewCounts(posts.map((p) => p.id));
 
   return (
-    <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <h1 className="sr-only">{t("Mot du coach")}</h1>
-
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
       <CoachPostsManager
         posts={posts}
         viewCounts={viewCounts}

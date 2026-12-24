@@ -1,4 +1,3 @@
-import { getT } from "@/lib/i18n-server";
 import { redirect, notFound } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
 import { getCommunityPostCount } from "@/utils/community";
@@ -14,7 +13,6 @@ export default async function CoachPublicProfilePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
 
