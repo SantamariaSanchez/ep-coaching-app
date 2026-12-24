@@ -1595,7 +1595,7 @@ export default function SessionView({
         setVideo(localId, { status: "sent", error: undefined });
         videoFilesRef.current.delete(localId);
         videoQuestionsRef.current.delete(localId);
-        showNotice(tr("Vidéo envoyée à ton coach. Sa correction arrivera dans Programme, « Corrections & Questions »."));
+        showNotice(tr("Vidéo envoyée à ton coach. Sa réponse arrive dans Programme."));
       } catch (e) {
         const msg = e instanceof Error ? e.message : tr("Envoi au coach impossible, réessaie.");
         setVideo(localId, { status: "error", error: msg });

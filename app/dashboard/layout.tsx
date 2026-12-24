@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { resolveAvatarUrl } from "@/utils/avatar";
 import DashboardNav from "@/components/ui/DashboardNav";
 import { NavigationProgress } from "@/components/ui/NavigationProgress";
 import NativeBridge from "@/components/native/NativeBridge";
@@ -208,7 +209,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       {/* Dans les enfants et non au dessus de DashboardNav : la barre latérale
           desktop est en position fixed et recouvrirait les 220 premiers pixels
           du bandeau. Ici, il hérite du décalage du contenu. */}
-      <DashboardNav initialIsFreeTier={initialIsFreeTier}>
+      <DashboardNav initialIsFreeTier={initialIsFreeTier} me={{ name: profile?.full_name ?? null, photo: resolveAvatarUrl(profile?.avatar_url).catch(() => null) }}>
         {/* Compte à rebours doux avant le verrou dur ci-dessus (21 puis 7
             jours restants). Jamais affiché en même temps que le verrou :
             urgencyLabel devient null dès que locked est vrai. */}

@@ -1,12 +1,13 @@
 "use client";
 
+import Pic from "@/components/ui/Pic";
+import { mealPic } from "@/lib/pics";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowLeftRight,
   Check,
   ChefHat,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   MoreHorizontal,
@@ -308,6 +309,7 @@ export default function DietToday({
       {/* 2. Le repas du moment, en grand */}
       {isToday && focusMeal && focus && (
         <section aria-label={t("Repas du moment")} className="ep-hero order-2 lg:order-none lg:col-start-1 lg:row-start-4">
+          <Pic name={mealPic(focusMeal.slot === "snack" ? "collation" : focusMeal.label, focusMeal.time)} size={104} bare className="ep-hero-pic" />
           <div className="ep-hero-text">
             <span className="ep-hero-kicker">{focus.when === "now" ? t("C'est l'heure") : focus.when === "next" ? t("Prochain repas") : t("Pas encore coché")}, {focusMeal.time}</span>
             <h2 className="ep-hero-title ep-hero-meal">{focusMeal.label}</h2>
@@ -421,6 +423,20 @@ export default function DietToday({
                 style={flash === m.slot ? { boxShadow: "inset 0 0 0 2px rgba(var(--ep-accent-rgb),0.7)" } : undefined}
               >
                 <div className="flex items-stretch">
+                  <button type="button" aria-expanded={isOpen} onClick={() => toggleOpen(m.slot)} className="flex-1 min-w-0 flex items-center gap-2 py-3 pl-3.5 text-left min-h-[84px]" style={{ gap: 14 }}>
+                    <Pic name={mealPic(m.label, m.time)} size={56} />
+                    <span className="flex-1 min-w-0">
+                      <span className="flex items-baseline gap-2 min-w-0">
+                        <span className={`text-[16px] font-semibold tracking-tight truncate ${st === "saute" ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>{m.label}</span>
+                      </span>
+                      {(
+                        <span className="block text-[14px] text-(--ep-muted) truncate mt-0.5">
+                          {tag ? <span style={{ color: tag.color }}>{tag.label}</span> : m.time}
+                          {empty ? `, ${t("rien de noté")}` : `, ${fmtInt(m.macros.calories)} ${t("kcal")}`}
+                        </span>
+                      )}
+                    </span>
+                  </button>
                   {m.planned || !empty ? (
                     <button
                       type="button"
@@ -428,9 +444,9 @@ export default function DietToday({
                       onClick={() => onToggle(m.slot)}
                       aria-pressed={!!st}
                       aria-label={st ? `${m.label} : ${t(STATUS_LABEL[st])}. ${t("Toucher pour décocher")}` : `${t("Marquer")} ${m.label} ${t("comme mangé")}`}
-                      className="w-12 min-h-[56px] flex items-center justify-center flex-shrink-0 disabled:opacity-100"
+                      className="w-16 min-h-[56px] flex items-center justify-center flex-shrink-0 disabled:opacity-100"
                     >
-                      <StatusDot status={st} />
+                      <StatusDot status={st} size={34} />
                     </button>
                   ) : (
                     <button
@@ -438,35 +454,17 @@ export default function DietToday({
                       disabled={locked || !onAdd}
                       onClick={() => onAdd?.(m.slot)}
                       aria-label={`${t("Ajouter un aliment à")} ${m.label}`}
-                      className="w-12 min-h-[56px] flex items-center justify-center flex-shrink-0 text-(--ep-muted) disabled:opacity-50"
+                      className="w-16 min-h-[56px] flex items-center justify-center flex-shrink-0 text-(--ep-muted) disabled:opacity-50"
                     >
-                      <span className="w-[26px] h-[26px] rounded-full border-2 border-dashed border-(--ep-ink)/25 flex items-center justify-center">
-                        <Plus size={13} />
+                      <span className="w-[40px] h-[40px] rounded-full bg-(--ep-field) text-(--ep-strong) flex items-center justify-center">
+                        <Plus size={20} />
                       </span>
                     </button>
                   )}
-                  <button type="button" aria-expanded={isOpen} onClick={() => toggleOpen(m.slot)} className="flex-1 min-w-0 flex items-center gap-2 py-3 pr-4 text-left min-h-[68px]">
-                    <span className="flex-1 min-w-0">
-                      <span className="flex items-baseline gap-2 min-w-0">
-                        <span className={`text-[16px] font-semibold tracking-tight truncate ${st === "saute" ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>{m.label}</span>
-                      </span>
-                      {(!isOpen || tag) && (
-                        <span className="block text-[14px] text-(--ep-muted) truncate mt-0.5">
-                          {tag ? <span style={{ color: tag.color }}>{tag.label}, {m.time}</span> : `${m.time}, ${empty ? t("rien de noté") : m.items.map((i) => i.food.name).join(", ")}`}
-                        </span>
-                      )}
-                    </span>
-                    {!empty && (
-                      <span className="text-right flex-shrink-0 tabular-nums leading-tight">
-                        <span className="block text-[14px] text-(--ep-muted)">{fmtInt(m.macros.calories)} {t("kcal")}</span>
-                      </span>
-                    )}
-                    <ChevronDown size={16} className={`text-(--ep-muted) flex-shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} />
-                  </button>
                 </div>
 
                 {isOpen && (
-                  <div className="pl-12 pr-3.5 pb-3">
+                  <div className="px-4 pb-4">
                     {m.variants && m.variants.length > 1 && onChooseVariant && (
                       <div className="flex flex-wrap gap-1.5 mb-2">
                         {m.variants.map((v) => (

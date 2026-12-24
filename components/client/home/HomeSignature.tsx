@@ -1,23 +1,27 @@
 import Link from "next/link";
-import type { LucideIcon } from "lucide-react";
+import Pic from "@/components/ui/Pic";
+import type { PicName } from "@/lib/pics";
 import { getT } from "@/lib/i18n-server";
 
-// Quatre raccourcis choisis d'après le profil (lib/home-actions.ts), sans
-// ceux que l'écran montre déjà (séance, repas, bilan).
+// Raccourcis ronds et illustrés, qu'on fait défiler du doigt. Choisis d'après
+// le profil (lib/home-actions.ts), sans ceux que l'écran montre déjà.
 
-export type QuickActionItem = { href: string; label: string; icon: LucideIcon };
+export type QuickActionItem = { href: string; label: string; pic: PicName };
 
-export async function QuickActions({ items }: { items: QuickActionItem[] }) {
+export async function QuickActions({ items, title }: { items: QuickActionItem[]; title?: string }) {
   const t = await getT();
   if (items.length === 0) return null;
   return (
-    <nav aria-label={t("Raccourcis")} className="ep-shortcuts animate-fade-up stagger-3" style={{ gridTemplateColumns: `repeat(${Math.min(4, items.length)}, minmax(0, 1fr))` }}>
-      {items.map(({ href, label, icon: Icon }) => (
-        <Link key={href} href={href} className="ep-shortcut">
-          <Icon size={22} strokeWidth={1.9} aria-hidden />
-          <span>{t(label)}</span>
-        </Link>
-      ))}
-    </nav>
+    <section className="ep-sec animate-fade-up stagger-3">
+      {title && <div className="ep-sec-head"><h2>{t(title)}</h2></div>}
+      <nav aria-label={t(title ?? "Raccourcis")} className="ep-rounds" data-no-swipe>
+        {items.map(({ href, label, pic }) => (
+          <Link key={href} href={href}>
+            <Pic name={pic} size={72} round />
+            <span>{t(label)}</span>
+          </Link>
+        ))}
+      </nav>
+    </section>
   );
 }

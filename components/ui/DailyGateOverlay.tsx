@@ -3,7 +3,9 @@
 import { useT } from "@/components/i18n/I18nProvider";
 import { useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Sun, Moon as MoonIcon, UtensilsCrossed, X } from "lucide-react";
+import Pic from "@/components/ui/Pic";
+import type { PicName } from "@/lib/pics";
+import { X } from "lucide-react";
 
 // REFONTE COMPLÈTE 2026-08-19 (retour direct, après DEUX correctifs
 // distincts qui n'ont pas suffi — remontage stable puis sessionStorage —
@@ -52,21 +54,21 @@ export interface PendingMeal {
   label: string;
 }
 
-const REASON_META: Record<GateReason, { icon: typeof Sun; title: string; subtitle: string }> = {
+const REASON_META: Record<GateReason, { pic: PicName; title: string; subtitle: string }> = {
   morning: {
-    icon: Sun,
+    pic: "soleil",
     title: "Bilan du matin à faire",
-    subtitle: "Poids et sommeil, quand tu as deux minutes.",
+    subtitle: "Poids et sommeil",
   },
   meal: {
-    icon: UtensilsCrossed,
+    pic: "bol",
     title: "Un repas t'attend",
-    subtitle: "Un créneau du plan est passé, logue-le quand tu peux.",
+    subtitle: "À noter quand tu peux",
   },
   evening: {
-    icon: MoonIcon,
+    pic: "lune",
     title: "Bilan du soir à faire",
-    subtitle: "Pas, digestion, stress, faim : le point avant de dormir.",
+    subtitle: "Pas, digestion, stress, faim",
   },
 };
 
@@ -163,14 +165,13 @@ export default function DailyGateOverlay({
   if ((initialActive === "morning" || initialActive === "evening") && pathname === bilanHref) return null;
 
   const meta = REASON_META[initialActive];
-  const Icon = meta.icon;
   const href =
     initialActive === "meal" && initialPendingMeal
       ? `${mealBaseHref}?meal=${initialPendingMeal.slot}`
       : bilanHref;
   const subtitle =
     initialActive === "meal" && initialPendingMeal
-      ? `C'est passé l'heure du ${initialPendingMeal.label}, logue-le quand tu peux.`
+      ? `${initialPendingMeal.label}, à noter`
       : meta.subtitle;
 
   return (
@@ -185,7 +186,7 @@ export default function DailyGateOverlay({
         maxWidth: 420,
         margin: "0 auto",
       }}
-      className="bottom-[calc(84px+env(safe-area-inset-bottom))] md:bottom-4"
+      className="bottom-[calc(92px+env(safe-area-inset-bottom))] md:bottom-4"
       data-no-swipe
     >
       {/* Rappel compact sur une ligne, façon notification iOS : icône, texte,
@@ -198,27 +199,21 @@ export default function DailyGateOverlay({
         style={{
         touchAction: "none",
         display: "flex", alignItems: "center", gap: 12, padding: "10px 8px 10px 12px",
-        background: "var(--ep-s3)", borderRadius: 18,
+        background: "var(--ep-s3)", borderRadius: 22,
         border: "1px solid rgba(var(--ep-ink-rgb),0.08)",
         boxShadow: "0 12px 32px rgba(var(--ep-shade-rgb),0.45)",
       }}>
-        <div style={{
-          width: 36, height: 36, borderRadius: 10, flexShrink: 0,
-          background: "rgba(var(--ep-ink-rgb),0.08)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-        }}>
-          <Icon size={18} style={{ color: "var(--ep-strong)" }} strokeWidth={1.8} />
-        </div>
+        <Pic name={meta.pic} size={42} />
         <a href={href} onClick={dismiss} style={{ flex: 1, minWidth: 0, textDecoration: "none" }}>
-          <p style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-strong)", margin: 0, letterSpacing: "-0.01em" }}>{meta.title}</p>
-          <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: "1px 0 0", lineHeight: 1.35, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {subtitle}
+          <p style={{ fontSize: 15, fontWeight: 600, color: "var(--ep-strong)", margin: 0, letterSpacing: "-0.01em" }}>{t(meta.title)}</p>
+          <p style={{ fontSize: 13.5, color: "var(--ep-muted)", margin: "1px 0 0", lineHeight: 1.35, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {t(subtitle)}
           </p>
         </a>
         <a
           href={href}
           onClick={dismiss}
-          style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", height: 34, padding: "0 14px", borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 13.5, fontWeight: 700, textDecoration: "none" }}
+          style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", height: 40, padding: "0 16px", borderRadius: 999, background: "var(--ep-accent)", color: "var(--ep-on-accent)", fontSize: 14.5, fontWeight: 700, textDecoration: "none" }}
         >
           {t("Y aller")}
         </a>

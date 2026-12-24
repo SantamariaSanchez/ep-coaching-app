@@ -3,8 +3,12 @@
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import type { TopAlert } from "@/lib/coach-analytics";
+
+function initials(name: string | null | undefined): string {
+  return (name ?? "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+}
 
 export default function UrgentAlertsSection() {
   const t = useT();
@@ -45,12 +49,12 @@ export default function UrgentAlertsSection() {
         <h2>{t("Clients à voir")}</h2>
         {!loadError && <Link href="/dashboard/coach/prioritaires">{t("Voir tout")}</Link>}
       </div>
-      <div className="ep-group">
+      <div className="ep-group" data-pics>
         {loadError ? (
           <p className="ep-group-empty">{t("Impossible de vérifier les alertes pour l'instant. Réessaie en rechargeant la page.")}</p>
         ) : alerts.map((item, i) => (
           <Link key={i} href={`/dashboard/coach/clients/${item.clientId}`} className="ep-group-row">
-            <AlertCircle size={20} strokeWidth={1.9} className="ep-group-icon" aria-hidden />
+            <span className="ep-avatar" aria-hidden>{initials(item.clientName)}</span>
             <span className="ep-group-text">
               <strong>{item.clientName ?? t("Client")}</strong>
               <small>{item.alert.label}</small>

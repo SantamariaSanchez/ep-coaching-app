@@ -48,7 +48,7 @@ export default function CheckinReturnBar() {
       role="region"
       aria-label={t("Retour au check-in")}
       style={{
-        position: "fixed", left: 12, right: 12, bottom: "calc(env(safe-area-inset-bottom, 0px) + 84px)", zIndex: 60,
+        position: "fixed", left: 12, right: 12, bottom: "calc(env(safe-area-inset-bottom, 0px) + 92px)", zIndex: 60,
         display: "flex", alignItems: "center", gap: 8, maxWidth: 560, margin: "0 auto",
         background: "var(--ep-accent)", color: "var(--ep-on-accent)", borderRadius: 14,
         boxShadow: "0 10px 30px rgba(0,0,0,0.35)", padding: 6,

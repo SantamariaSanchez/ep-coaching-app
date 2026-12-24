@@ -22,10 +22,10 @@ export function HomeHeaderTools({ base = "/dashboard/client" }: { base?: string 
   return (
     <div className="flex md:hidden" style={{ gap: 2, flexShrink: 0 }}>
       <Link prefetch={false} href={`${base}/notes?capture=1`} aria-label={t("Note rapide")} title={t("Note rapide")} className="ep-btn-icon" style={style}>
-        <NotebookPen size={16} strokeWidth={1.8} style={{ color: "rgba(var(--ep-ink-rgb),0.6)" }} />
+        <NotebookPen size={23} strokeWidth={1.8} style={{ color: "var(--ep-ink)" }} />
       </Link>
       <button type="button" onClick={() => window.dispatchEvent(new Event("ep:open-search"))} aria-label={t("Rechercher")} title={t("Rechercher")} className="ep-btn-icon" style={style}>
-        <Search size={17} strokeWidth={1.8} style={{ color: "rgba(var(--ep-ink-rgb),0.6)" }} />
+        <Search size={23} strokeWidth={1.8} style={{ color: "var(--ep-ink)" }} />
       </button>
     </div>
   );

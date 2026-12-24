@@ -1,5 +1,6 @@
 "use client";
 
+import MyAvatar, { MeProvider } from "@/components/ui/MyAvatar";
 import Link from "next/link";
 import { hiddenSegments, isOn, type AppSetup, type Modules } from "@/lib/app-setup";
 import { cleanPositioning, isPositioningDone } from "@/lib/positioning";
@@ -11,7 +12,7 @@ import {
   Home, Users, ClipboardCheck, LogOut, Dumbbell, Apple,
   ClipboardList, TrendingUp, User, BookOpen,
   MessageCircle, GraduationCap, Activity, Watch,
-  ListChecks, Heart, Trophy, HelpCircle, Crown, Lock, UtensilsCrossed, Video, BarChart3, SlidersHorizontal, UsersRound, LayoutGrid, NotebookPen, LifeBuoy,
+  ListChecks, Heart, Trophy, HelpCircle, Crown, Lock, UtensilsCrossed, Video, SlidersHorizontal, UsersRound, LayoutGrid, NotebookPen, LifeBuoy,
   MessageSquareText, LibraryBig,
   Search, Newspaper, FlaskConical, Microscope, CalendarDays, Droplet,
   ArrowLeftRight, Settings, Shield, Mail, Sparkles,
@@ -476,19 +477,16 @@ export function computeNav(pathname: string, isFreeTier: boolean, showCycle: boo
   };
 }
 
-// Pages qui posent elles-mêmes note rapide et recherche dans la ligne de
-// leur titre (accueil client, components/client/home/HomeClient.tsx) : la
-// nav n'ajoute pas sa petite ligne d'icônes au-dessus (~46 px de perdus).
-const PAGES_WITH_OWN_TOOLS = new Set(["/dashboard/client", "/dashboard/coach"]);
-
 // ── Component ───────────────────────────────────────────────────────────────
 
 export default function DashboardNav({
   children,
   initialIsFreeTier = false,
+  me,
 }: {
   children: React.ReactNode;
   initialIsFreeTier?: boolean;
+  me: { name: string | null; photo: Promise<string | null> };
 }) {
   const t = useT();
   const [isFreeTier, setIsFreeTier] = useState(initialIsFreeTier);
@@ -842,30 +840,9 @@ export default function DashboardNav({
     ? userName.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)
     : "EP";
 
-  // Recherche + note rapide, téléphone. La page Plus a déjà sa recherche,
-  // la page Notes sa saisie : pas de bouton en double.
-  const showSearchTool = !pathname.endsWith("/plus");
-  const showNoteTool = !pathname.endsWith("/notes");
-  const toolStyle: React.CSSProperties = { width: 36, height: 36, flexShrink: 0 };
-  const mobileTools =
-    showSearchTool || showNoteTool ? (
-      <>
-        {showNoteTool && (
-          <Link prefetch={false} href={`${base}/notes?capture=1`} aria-label={t("Note rapide")} title={t("Note rapide")} className="ep-btn-icon" style={toolStyle}>
-            <NotebookPen size={16} strokeWidth={1.8} style={{ color: "rgba(var(--ep-ink-rgb),0.6)" }} />
-          </Link>
-        )}
-        {showSearchTool && (
-          <button type="button" onClick={() => window.dispatchEvent(new Event("ep:open-search"))} aria-label={t("Rechercher")} title={t("Rechercher")} className="ep-btn-icon" style={toolStyle}>
-            <Search size={17} strokeWidth={1.8} style={{ color: "rgba(var(--ep-ink-rgb),0.6)" }} />
-          </button>
-        )}
-      </>
-    ) : null;
-
   // ── Desktop sidebar ─────────────────────────────────────────────────────────
   return (
-    <>
+    <MeProvider name={userName ?? me.name} photo={me.photo} base={base}>
       <aside
         style={{
           display: isDesktop ? "flex" : "none",
@@ -1224,8 +1201,8 @@ export default function DashboardNav({
         style={{
           marginLeft: isDesktop ? sidebarW : 0,
           transition: "margin-left 0.2s var(--ep-ease-out)",
-          // Bottom padding: 72px nav + safe area inset
-          paddingBottom: isDesktop ? 0 : "calc(72px + env(safe-area-inset-bottom, 0px))",
+          // La barre flottante du bas + safe area inset
+          paddingBottom: isDesktop ? 0 : "calc(84px + env(safe-area-inset-bottom, 0px))",
           minHeight: "100vh",
           position: "relative",
           zIndex: 1,
@@ -1238,41 +1215,12 @@ export default function DashboardNav({
             plus besoin de marge pour les éviter — la bande colle en haut. */}
         {/* Séance en cours : la bande collait en haut au même endroit que
             l'en-tête de séance (chrono, progression) et passait dessous. */}
-        {/* Recherche et note rapide (2026-10-21, « le truc note et loupe ça
-            chevauche tout ») : plus de boutons flottants au-dessus du
-            contenu. Ils vivent dans l'en-tête de la page : au bout de la
-            bande des sous-onglets quand elle existe, sinon sur une petite
-            ligne en tête de page qui défile avec elle. Un tap, jamais rien
-            de recouvert, clavier ouvert compris. */}
+        {/* Ma photo puis les pages de la rubrique, qui défilent jusqu'au bord
+            (24/12/2026). Recherche et notes : accueil et onglet Plus. */}
         {!isDesktop && !onSessionPage && mobileSubItems.length > 1 && (
-          <div
-            style={{
-              position: "sticky",
-              top: 0,
-              zIndex: 30,
-              display: "flex",
-              alignItems: "center",
-              background: "var(--ep-bg)",
-            }}
-          >
-          <nav
-            style={{
-              flex: 1,
-              minWidth: 0,
-              display: "flex",
-              gap: 4,
-              overflowX: "auto",
-              scrollbarWidth: "none",
-              overflowY: "hidden",
-              WebkitOverflowScrolling: "touch",
-              // Sans ça, un swipe horizontal sur cette bande pouvait être
-              // intercepté par le scroll vertical de la page entière au lieu
-              // de faire défiler seulement les onglets.
-              touchAction: "pan-x",
-              overscrollBehavior: "contain",
-              padding: "6px 8px 6px 16px",
-            }}
-          >
+          <div className="ep-subnav">
+          <MyAvatar />
+          <nav aria-label={t("Pages de la rubrique")} data-no-swipe>
             {mobileSubItems.map(({ label, segment, badge, href: hrefOverride, locked }) => {
               const active = isSidebarActive(segment);
               const href = hrefOverride ?? (segment ? `${base}/${segment}` : base);
@@ -1281,31 +1229,11 @@ export default function DashboardNav({
                 <Link prefetch={false}
                   key={href}
                   href={href}
-                  className="ep-nav-link"
-                  style={{
-                    flexShrink: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 6,
-                    // Zone tactile de 44 px (HIG) sans allonger la bande :
-                    // la hauteur reprend celle des anciens 10 px de marge.
-                    minHeight: 44,
-                    padding: "0 14px",
-                    alignSelf: "center",
-                    borderRadius: 999,
-                    background: active ? "var(--ep-field)" : "transparent",
-                    color: active ? "var(--ep-strong)" : "var(--ep-muted)",
-                    fontWeight: active ? 600 : 500,
-                    fontSize: 15,
-                    letterSpacing: "-0.01em",
-                    whiteSpace: "nowrap",
-                    textDecoration: "none",
-                    border: "1px solid transparent",
-                    position: "relative",
-                  }}
+                  className="ep-chip"
+                  aria-current={active ? "page" : undefined}
                 >
                   {t(label)}
-                  {locked && <Lock size={10} style={{ flexShrink: 0 }} strokeWidth={2} />}
+                  {locked && <Lock size={13} style={{ flexShrink: 0 }} aria-hidden />}
                   {count > 0 && (
                     <span
                       className="animate-badge-pop"
@@ -1330,13 +1258,7 @@ export default function DashboardNav({
               );
             })}
           </nav>
-          {mobileTools && (
-            <div style={{ flexShrink: 0, display: "flex", gap: 6, padding: "0 10px 0 4px" }}>{mobileTools}</div>
-          )}
           </div>
-        )}
-        {!isDesktop && !onSessionPage && mobileSubItems.length <= 1 && mobileTools && !PAGES_WITH_OWN_TOOLS.has(pathname) && (
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 6, padding: "10px 12px 0", position: "relative", zIndex: 2 }}>{mobileTools}</div>
         )}
 
         {appSetup && !appSetup.completed && pathname === base && <AppSetupPrompt href={`${base}/mon-appli`} />}
@@ -1345,124 +1267,53 @@ export default function DashboardNav({
         </SwipeNavigator>
       </main>
 
-      {/* ── Mobile bottom nav — Oura style ─────────────────────────────────── */}
-      <nav
-        className="ep-bottom-nav"
-        // Séance en cours : plein écran, la barre reviendra à la sortie.
-        style={{ display: isDesktop || onSessionPage ? "none" : "block" }}
-      >
-        <div style={{
-          display: "flex",
-          alignItems: "stretch",
-          padding: "6px 4px 8px",
-          height: 72,
-          gap: 2,
-        }}>
-          {tabs.map((tab) => {
-            const active = isTabActive(tab);
-            const Icon = tab.icon;
-            const count = getBadgeCount(tab.badge);
-
-            return (
-              <Link prefetch={false}
-                key={tab.href}
-                href={tab.href}
-                // Toucher l'onglet déjà ouvert remonte en haut de la page,
-                // comme sur Instagram.
-                onClick={(e) => {
-                  if (pathname === tab.href) {
-                    e.preventDefault();
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }
-                }}
-                className="ep-nav-tab"
-                style={{
-                  flex: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 4,
-                  textDecoration: "none",
-                  borderRadius: 12,
-                  minHeight: 56,
-                  position: "relative",
-                }}
-              >
-                {/* Icon container with pill — même indicateur partagé que la
-                    sidebar desktop (voir layoutId plus haut), pas de scroll
-                    ici donc rien de plus à gérer. */}
-                <div
-                  style={{
-                    position: "relative",
-                    width: 48,
-                    height: 30,
-                    borderRadius: 15,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
+      {/* ── Barre du bas, mobile ── flottante, le contenu passe derrière.
+          Styles dans globals.css (.ep-bottom-nav, .ep-nav-tab). */}
+      {!isDesktop && !onSessionPage && (
+        <nav className="ep-bottom-nav" aria-label={t("Navigation principale")}>
+          <div>
+            {tabs.map((tab) => {
+              const active = isTabActive(tab);
+              const Icon = tab.icon;
+              const count = getBadgeCount(tab.badge);
+              return (
+                <Link
+                  prefetch={false}
+                  key={tab.href}
+                  href={tab.href}
+                  aria-current={active ? "page" : undefined}
+                  // Toucher l'onglet déjà ouvert remonte en haut de la page,
+                  // comme sur Instagram.
+                  onClick={(e) => {
+                    if (pathname === tab.href) {
+                      e.preventDefault();
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }
                   }}
+                  className="ep-nav-tab"
                 >
                   {active && (
-                    <motion.div
+                    <motion.span
                       layoutId="bottom-nav-active-pill"
-                      transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
+                      transition={{ type: "spring", bounce: 0.15, duration: 0.4 }}
                       aria-hidden
-                      className="ep-diamond"
-                      // Signature EP : le losange du logo marque l'onglet actif.
-                      style={{ position: "absolute", top: -9, left: "50%", marginLeft: -3.5, width: 7, height: 7 }}
+                      className="ep-nav-pill"
                     />
                   )}
-                  <Icon
-                    size={18}
-                    strokeWidth={active ? 2.3 : 1.6}
-                    style={{
-                      color: active ? "var(--ep-accent)" : "var(--ep-muted)",
-                      transition: "color 0.2s, stroke-width 0.2s",
-                    }}
-                  />
-                  {count > 0 && (
-                    <span className="animate-badge-pop" style={{
-                      position: "absolute",
-                      top: 1,
-                      right: 3,
-                      background: "var(--ep-accent)",
-                      color: "var(--ep-on-accent)",
-                      borderRadius: "50%",
-                      width: 15,
-                      height: 15,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: 11,
-                      fontWeight: 700,
-                      border: "1.5px solid var(--ep-bg)",
-                    }}>
-                      {count > 9 ? "9+" : count}
-                    </span>
-                  )}
-                </div>
-
-                {/* Label */}
-                <span style={{
-                  fontSize: 11,
-                  fontWeight: active ? 700 : 600,
-                  letterSpacing: "0.01em",
-                  color: active ? "var(--ep-strong)" : "var(--ep-muted)",
-                  transition: "color 0.2s",
-                  lineHeight: 1,
-                  whiteSpace: "nowrap",
-                }}>
-                  {t(tab.label)}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+                  <span className="ep-nav-icon">
+                    <Icon size={24} strokeWidth={active ? 2.2 : 1.8} aria-hidden />
+                    {count > 0 && <span className="ep-nav-badge animate-badge-pop">{count > 9 ? "9+" : count}</span>}
+                  </span>
+                  <span className="ep-nav-label">{t(tab.label)}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
 
       <ActiveSessionBanner />
       <CommandPalette navItems={commandPaletteNavItems} isCoach={isCoach} />
-    </>
+    </MeProvider>
   );
 }

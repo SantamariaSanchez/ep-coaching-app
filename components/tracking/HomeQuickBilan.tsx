@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, Check } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
+import Pic from "@/components/ui/Pic";
 import QuickBilan, { type QuickBilanProps } from "@/components/tracking/QuickBilan";
 
 // Le bilan sur l'accueil : une ligne, qui s'ouvre sur les 3 infos utiles
@@ -15,7 +16,7 @@ export default function HomeQuickBilan({
   if (doneAtLoad) {
     return (
       <Link href={bilanHref} className="ep-tile ep-tile-row animate-fade-up stagger-2">
-        <span className="ep-tile-icon" data-ok="true"><Check size={20} strokeWidth={3} aria-hidden /></span>
+        <Pic name="bilan" size={56} />
         <span className="ep-tile-text">
           <strong>{t("Bilan du jour fait")}</strong>
           <small>{summary}</small>

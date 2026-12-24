@@ -1,4 +1,5 @@
-import { ChevronDown, Workflow } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import Pic from "@/components/ui/Pic";
 import { getT } from "@/lib/i18n-server";
 import type { LoopReport } from "@/lib/business-loop";
 
@@ -12,7 +13,7 @@ export default async function BusinessLoopCard({ report }: { report: LoopReport 
   return (
     <details className="ep-home-details">
       <summary className="ep-group-row" style={{ listStyle: "none", cursor: "pointer" }}>
-        <Workflow size={20} strokeWidth={1.9} className="ep-group-icon" aria-hidden />
+        <Pic name="cible" size={44} />
         <span className="ep-group-text">
           <strong>{leads?.value ?? t("Le circuit")}</strong>
           {report.bottleneck?.owner === "emmanuel" && <small>{t("À débloquer")} : {report.bottleneck.label}</small>}

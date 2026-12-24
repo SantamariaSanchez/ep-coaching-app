@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ChevronRight, Clapperboard, ClipboardList, Mail, Megaphone, MessageCircle, PhoneCall, Users, type LucideIcon } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getUser, getProfile, getClients, getAllMessageableMembers } from "@/utils/auth";
 import { getPendingReplies } from "@/utils/checkins";
@@ -22,6 +22,8 @@ import { loadBusinessLoop } from "@/utils/business-loop";
 import { messagePreview } from "@/components/messaging/message-format";
 import { dateLabel, HomeQuick, StreakMeta } from "@/components/client/home/ClientHome";
 import { HomeAutoRefresh, HomeHeaderTools } from "@/components/client/home/HomeClient";
+import Pic from "@/components/ui/Pic";
+import type { PicName } from "@/lib/pics";
 import { DayList, HomeHeader, NutritionTile, TrainingHero, WeekRow } from "@/components/client/home/HomeToday";
 import { upsertCoachDailyLog } from "@/app/dashboard/coach/moi/bilan/actions";
 
@@ -31,7 +33,7 @@ import { upsertCoachDailyLog } from "@/app/dashboard/coach/moi/bilan/actions";
 // business. Les chiffres et la liste complète vivent dans l'onglet Clients.
 
 type LeadToWrite = { status: string | null; email: string | null; created_at: string; status_updated_at: string | null; lead_magnet_slug: string | null };
-type Row = { key: string; href: string; icon: LucideIcon; label: string; sub?: string | null; side?: string };
+type Row = { key: string; href: string; pic: PicName; label: string; sub?: string | null; side?: string };
 
 export default async function CoachDashboard() {
   const user = await getUser();
@@ -120,22 +122,22 @@ export default async function CoachDashboard() {
 
   const rows: Row[] = [
     ...audits.map((a, i) => ({
-      key: `audit-${i}`, href: "/dashboard/coach/admin/leads", icon: PhoneCall,
+      key: `audit-${i}`, href: "/dashboard/coach/admin/leads", pic: "telephone" as const,
       label: a.name ? `${t("Audit avec")} ${a.name.split(" ")[0]}` : t("Audit"), sub: t("Aujourd'hui"), side: auditWhen(a.starts_at).split(", ").pop(),
     })),
     ...(prequalOpen > 0
-      ? [{ key: "prequal", href: "/dashboard/coach/admin/leads#candidatures", icon: Megaphone, label: `${prequalOpen} ${prequalOpen > 1 ? t("candidatures à rappeler") : t("candidature à rappeler")}` }]
+      ? [{ key: "prequal", href: "/dashboard/coach/admin/leads#candidatures", pic: "megaphone" as const, label: `${prequalOpen} ${prequalOpen > 1 ? t("candidatures à rappeler") : t("candidature à rappeler")}` }]
       : []),
     ...(leadsWaiting > 0
-      ? [{ key: "leads", href: "/dashboard/coach/admin/leads#leads-liste", icon: Mail, label: `${leadsWaiting} ${leadsWaiting > 1 ? t("personnes à qui écrire") : t("personne à qui écrire")}`, sub: t("Le message est prêt") }]
+      ? [{ key: "leads", href: "/dashboard/coach/admin/leads#leads-liste", pic: "enveloppe" as const, label: `${leadsWaiting} ${leadsWaiting > 1 ? t("personnes à qui écrire") : t("personne à qui écrire")}`, sub: t("Le message est prêt") }]
       : []),
     ...talks.slice(0, 3).map((m) => ({
-      key: m.id, href: `/dashboard/coach/messages/${m.conversation_id}`, icon: MessageCircle,
+      key: m.id, href: `/dashboard/coach/messages/${m.conversation_id}`, pic: "messages" as const,
       label: names.get(m.conversation_id) ?? t("Membre"), sub: messagePreview(m.type, m.content, 60),
     })),
-    ...(talks.length > 3 ? [{ key: "talks", href: "/dashboard/coach/messages", icon: MessageCircle, label: t("Voir tous les messages") }] : []),
+    ...(talks.length > 3 ? [{ key: "talks", href: "/dashboard/coach/messages", pic: "messages" as const, label: t("Voir tous les messages") }] : []),
     ...pendingReplies.slice(0, 3).map((c) => ({
-      key: c.id, href: `/dashboard/coach/clients/${c.client_id}/checkins`, icon: ClipboardList,
+      key: c.id, href: `/dashboard/coach/clients/${c.client_id}/checkins`, pic: "bilan" as const,
       label: `${t("Check-in de")} ${(c.profiles?.full_name ?? t("Client")).split(" ")[0]}`, sub: `${t("Semaine")} ${c.week_number}`,
     })),
   ];
@@ -161,10 +163,10 @@ export default async function CoachDashboard() {
           {rows.length > 0 && (
             <section className="ep-sec animate-fade-up stagger-2">
               <div className="ep-sec-head"><h2>{t("À faire")}</h2></div>
-              <div className="ep-group">
-                {rows.map(({ key, href, icon: Icon, label, sub, side }) => (
+              <div className="ep-group" data-pics>
+                {rows.map(({ key, href, pic, label, sub, side }) => (
                   <Link key={key} href={href} className="ep-group-row">
-                    <Icon size={20} strokeWidth={1.9} className="ep-group-icon" aria-hidden />
+                    <Pic name={pic} size={44} />
                     <span className="ep-group-text">
                       <strong>{label}</strong>
                       {sub && <small>{sub}</small>}
@@ -180,16 +182,16 @@ export default async function CoachDashboard() {
           {clients.length > 0 && <UrgentAlertsSection />}
           <section className="ep-sec animate-fade-up stagger-4">
             <div className="ep-sec-head"><h2>{t("Ton business")}</h2></div>
-            <div className="ep-group">
+            <div className="ep-group" data-pics>
               {businessLoop && <BusinessLoopCard report={businessLoop} />}
               <Link href="/dashboard/coach/clients" className="ep-group-row">
-                <Users size={20} strokeWidth={1.9} className="ep-group-icon" aria-hidden />
+                <Pic name="personnes" size={44} />
                 <span className="ep-group-text"><strong>{t("Clients")}</strong></span>
                 <span className="ep-group-side">{clients.length}</span>
                 <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
               </Link>
               <Link href="/dashboard/coach/studio" className="ep-group-row">
-                <Clapperboard size={20} strokeWidth={1.9} className="ep-group-icon" aria-hidden />
+                <Pic name="clap" size={44} />
                 <span className="ep-group-text"><strong>{t("Studio")}</strong></span>
                 <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
               </Link>

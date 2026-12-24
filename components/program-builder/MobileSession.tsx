@@ -4,6 +4,8 @@
 // On touche un exercice pour changer ses séries, répétitions et repos ; les
 // réglages rares sont repliés. Le tableau complet reste sur ordinateur.
 
+import Pic from "@/components/ui/Pic";
+import { musclePic } from "@/lib/pics";
 import { useMemo, useState } from "react";
 import { AlertTriangle, ArrowDown, ArrowUp, ChevronDown, Link2, Minus, MoreHorizontal, Plus, Search } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -51,6 +53,7 @@ export default function MobileSession({ day, index, total, minutes, gyms, librar
   const [editId, setEditId] = useState<string | null>(null);
   const [more, setMore] = useState(false);
 
+  const muscleOf = useMemo(() => new Map(library.map((l) => [l.name.toLowerCase(), l.muscle_group])), [library]);
   const filled = day.rows.filter(isRowFilled);
   const editIdx = day.rows.findIndex((r) => r.id === editId);
   const row = editIdx >= 0 ? day.rows[editIdx] : null;
@@ -82,6 +85,7 @@ export default function MobileSession({ day, index, total, minutes, gyms, librar
               return (
                 <li key={r.id} style={{ borderTop: "1px solid rgba(var(--ep-ink-rgb),0.08)" }}>
                   <button type="button" onClick={() => { setMore(false); setEditId(r.id); }} className="ep-food-pick">
+                    <Pic name={musclePic(muscleOf.get(r.name.toLowerCase()))} size={52} />
                     <span className="ep-group-text">
                       <strong>{r.name}</strong>
                       {warn && <small className="text-(--ep-warn)"><AlertTriangle size={13} className="inline -mt-0.5 mr-1" aria-hidden />{warn}</small>}
@@ -244,6 +248,7 @@ function ExercisePicker({ library, chosen, onPick, onFree, onClose }: { library:
         {list.map((l) => (
           <li key={l.id}>
             <button type="button" onClick={() => onPick(l)} disabled={have.has(l.name.toLowerCase())} className="ep-food-pick">
+              <Pic name={musclePic(l.muscle_group)} size={52} />
               <span className="ep-group-text"><strong>{l.name}</strong><small>{t(l.muscle_group)}</small></span>
               {have.has(l.name.toLowerCase()) ? <span className="text-[15px] text-(--ep-ok)">{t("Ajouté")}</span> : <Plus size={20} aria-hidden className="text-(--ep-accent)" />}
             </button>

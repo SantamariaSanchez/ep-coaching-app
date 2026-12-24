@@ -1,3 +1,6 @@
+import { mealPic, sessionPic, type PicName } from "@/lib/pics";
+import MyAvatar from "@/components/ui/MyAvatar";
+import Pic from "@/components/ui/Pic";
 import Link from "next/link";
 import { getT } from "@/lib/i18n-server";
 import { AGENDA_ICON_MAP } from "@/lib/agenda-presets";
@@ -8,8 +11,7 @@ import { homePaths } from "@/lib/home-paths";
 import MoveSession from "@/components/ui/MoveSession";
 import { isoWeekday, shortHour, WEEKDAY_SHORT } from "@/lib/program-week";
 import {
-  CalendarPlus, Check, ChevronDown, ChevronRight, Circle, CheckCircle2, ClipboardCheck, ClipboardList, Clock, Droplet,
-  Dumbbell, Footprints, ListChecks, MessageCircle, Moon, PencilLine, Sparkles, Trophy, UtensilsCrossed, type LucideIcon,
+  Check, ChevronDown, ChevronRight, Circle, CheckCircle2, Clock, Dumbbell, Footprints, Moon, PencilLine, Sparkles, UtensilsCrossed, type LucideIcon,
 } from "lucide-react";
 
 // Accueil « Aujourd'hui » (refonte 2026-12-23) : une seule grande carte de
@@ -44,6 +46,7 @@ export function HomeHeader({ title, date, meta, tools }: {
 }) {
   return (
     <header className="ep-home-head animate-fade-up">
+      <MyAvatar className="md:hidden" />
       <h1 className="ep-title-xl">{title}</h1>
       {tools}
       <p className="ep-home-date"><span>{date}</span>{meta}</p>
@@ -82,6 +85,7 @@ export async function TrainingHero({ day, coached, self = false }: { day: HomeDa
   if (s && s.state !== "done") {
     return (
       <section className="ep-hero animate-fade-up stagger-1">
+        <Pic name={sessionPic(s.dayLabel, s.muscleGroups)} size={104} bare className="ep-hero-pic" />
         <Link href={P.program} className="ep-hero-text">
           <span className="ep-hero-kicker">
             {s.state === "resume" ? t("Séance en cours") : s.time ? `${t("Ta séance à")} ${shortHour(s.time)}` : t("Ta séance")}
@@ -102,18 +106,17 @@ export async function TrainingHero({ day, coached, self = false }: { day: HomeDa
 
   const next = tr.next ? `${tr.next.label}, ${t(tr.next.when)}${tr.next.time ? ` ${shortHour(tr.next.time)}` : ""}` : null;
   const calm = s
-    ? { icon: Check, title: `${s.dayLabel}, ${t("c'est fait")}`, sub: next, href: P.logbook, cta: null }
+    ? { pic: "medaille" as const, title: `${s.dayLabel}, ${t("c'est fait")}`, sub: next, href: P.logbook, cta: null }
     : tr.next
-      ? { icon: Moon, title: t("Jour de repos"), sub: next ? `${t("Prochaine")} : ${next}` : null, href: P.program, cta: null }
+      ? { pic: "lune" as const, title: t("Jour de repos"), sub: next ? `${t("Prochaine")} : ${next}` : null, href: P.program, cta: null }
       : tr.hasProgram
-        ? { icon: Trophy, title: t("Semaine bouclée"), sub: t("Toutes tes séances sont faites."), href: P.program, cta: null }
+        ? { pic: "trophee" as const, title: t("Semaine bouclée"), sub: t("Toutes tes séances sont faites."), href: P.program, cta: null }
         : coached
-          ? { icon: Dumbbell, title: t("Programme en préparation"), sub: t("Ton coach s'en occupe."), href: P.logbook, cta: t("Séance libre") }
-          : { icon: Dumbbell, title: self ? t("Crée ton programme") : t("Choisis ton programme"), sub: self ? t("Quatre réponses et tes séances sont prêtes.") : t("Prêt à l'emploi, tu commences aujourd'hui."), href: P.program, cta: self ? t("Créer") : t("Choisir") };
-  const Icon = calm.icon;
+          ? { pic: "haltere" as const, title: t("Programme en préparation"), sub: t("Ton coach s'en occupe."), href: P.logbook, cta: t("Séance libre") }
+          : { pic: "haltere" as const, title: self ? t("Crée ton programme") : t("Choisis ton programme"), sub: self ? t("Quatre réponses et tes séances sont prêtes.") : t("Prêt à l'emploi, tu commences aujourd'hui."), href: P.program, cta: self ? t("Créer") : t("Choisir") };
   return (
     <Link href={calm.href} className="ep-tile ep-tile-row animate-fade-up stagger-1">
-      <span className="ep-tile-icon" data-ok={s ? "true" : undefined}><Icon size={20} strokeWidth={s ? 3 : 2} aria-hidden /></span>
+      <Pic name={calm.pic} size={56} />
       <span className="ep-tile-text">
         <strong>{calm.title}</strong>
         {calm.sub && <small>{calm.sub}</small>}
@@ -142,7 +145,7 @@ export async function NutritionTile({ day, coached = false, habits = false, self
   if (!n.target && !(habits && n.hasPlan)) {
     return (
       <Link href={href} className="ep-tile ep-tile-row animate-fade-up stagger-2">
-        <span className="ep-tile-icon"><UtensilsCrossed size={20} strokeWidth={2} aria-hidden /></span>
+        <Pic name="bol" size={56} />
         <span className="ep-tile-text">
           <strong>{coached ? t("Diète en préparation") : t("Calcule tes besoins")}</strong>
           <small>{coached ? t("Ton coach s'en occupe.") : t("Une minute, et tu sais quoi viser.")}</small>
@@ -162,7 +165,7 @@ export async function NutritionTile({ day, coached = false, habits = false, self
     return (
       <>
       <Link href={href} className="ep-tile ep-tile-row animate-fade-up stagger-2">
-        <span className="ep-tile-icon"><UtensilsCrossed size={20} strokeWidth={2} aria-hidden /></span>
+        <Pic name={n.next ? mealPic(n.next.label, n.next.time) : "bol"} size={56} />
         <span className="ep-tile-text">
           <strong>{nextLine ? nextLine.label : t("Repas du jour")}</strong>
           <small>{nextLine ? nextLine.when : t("Tous les repas sont cochés")}</small>
@@ -189,7 +192,7 @@ export async function NutritionTile({ day, coached = false, habits = false, self
           )}
       <span className="ep-tile-foot">
         {nextLine ? (
-          <><strong>{nextLine.label}</strong><small>{nextLine.when}</small></>
+          <><Pic name={mealPic(n.next?.label, n.next?.time)} size={44} /><strong>{nextLine.label}</strong><small>{nextLine.when}</small></>
         ) : (
           <strong>{n.hasPlan ? t("Tous les repas sont cochés") : t("Noter un repas")}</strong>
         )}
@@ -233,7 +236,7 @@ export async function DayList({ day, agendaHref = homePaths().agenda }: { day: H
   if (count === 0) {
     return (
       <Link href={agendaHref} className="ep-tile ep-tile-row animate-fade-up stagger-3">
-        <span className="ep-tile-icon"><CalendarPlus size={20} strokeWidth={2} aria-hidden /></span>
+        <Pic name="agenda" size={56} />
         <span className="ep-tile-text">
           <strong>{t("Pose ta journée type")}</strong>
           <small>{t("Repas, séance, travail.")}</small>
@@ -284,8 +287,8 @@ export async function DayList({ day, agendaHref = homePaths().agenda }: { day: H
 
 // ── À faire ──────────────────────────────────────────────────────────────
 
-const TODO_ICON: Record<HomeTodo["kind"], LucideIcon> = {
-  message: MessageCircle, tache: ListChecks, checkin: ClipboardList, bilan: ClipboardCheck, victoire: Trophy, cycle: Droplet,
+const TODO_PIC: Record<HomeTodo["kind"], PicName> = {
+  message: "messages", tache: "video", checkin: "bilan", bilan: "bilan", victoire: "trophee", cycle: "coeur",
 };
 
 /** Rien en attente : rien à l'écran (une carte « tout est à jour » n'apprend rien). */
@@ -295,12 +298,11 @@ export async function TodoList({ todos }: { todos: HomeTodo[] }) {
   return (
     <section className="ep-sec animate-fade-up stagger-2">
       <div className="ep-sec-head"><h2>{t("À faire")}</h2></div>
-      <div className="ep-group">
+      <div className="ep-group" data-pics>
         {todos.map((todo) => {
-          const Icon = TODO_ICON[todo.kind];
           return (
             <Link key={todo.key} href={todo.href} className="ep-group-row">
-              <Icon size={20} strokeWidth={1.9} className="ep-group-icon" aria-hidden />
+              <Pic name={todo.kind === "tache" && !/film|vid[ée]o/i.test(todo.label) ? "bilan" : TODO_PIC[todo.kind]} size={44} />
               <span className="ep-group-text">
                 <strong>{t(todo.label)}</strong>
                 {todo.sub && <small data-urgent={todo.urgent || undefined}>{t(todo.sub)}</small>}

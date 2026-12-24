@@ -1,5 +1,7 @@
 "use client";
 
+import Pic from "@/components/ui/Pic";
+import { foodPic } from "@/lib/pics";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
 import { Mic, Plus, Search, ScanBarcode, X } from "lucide-react";
@@ -280,6 +282,7 @@ export default function AddFoodSheet({
           {choice.options.map((f) => (
             <li key={f.id}>
               <button type="button" className="ep-food-pick" onClick={() => { fix(choice.text, { food: f }); setChoosing(null); }}>
+                <Pic name={foodPic(f.name, f.category)} size={48} />
                 <span className="ep-group-text"><strong>{f.name}</strong><small>{Math.round(f.calories_per_100)} {tr("kcal/100 g")}</small></span>
               </button>
             </li>
@@ -353,6 +356,7 @@ export default function AddFoodSheet({
             <li key={i.text} className="ep-food-line">
               {i.food ? (
                 <>
+                  <Pic name={foodPic(i.food.name, i.food.category)} size={48} />
                   <button type="button" onClick={() => setChoosing(i.text)} className="ep-group-text text-left">
                     <strong>{i.food.name}</strong>
                     <small>{Math.round(macrosFor(i.food, toNum(i.qty)).calories)} {tr("kcal")}{!i.sure && fixes[i.text]?.grams == null ? `, ${tr("quantité à vérifier")}` : ""}</small>
@@ -380,6 +384,7 @@ export default function AddFoodSheet({
                 {pastMeals.map((m) => (
                   <li key={m.key}>
                     <button type="button" disabled={busy} onClick={() => onAddFoods(m.items)} className="ep-food-pick">
+                      <Pic name={foodPic(m.items[0]?.food.name, m.items[0]?.food.category)} size={48} />
                       <span className="ep-group-text">
                         <strong>{m.items.map((i) => i.food.name).join(", ")}</strong>
                         <small className="first-letter:uppercase">{m.label}, {Math.round(m.items.reduce((t, i) => t + macrosFor(i.food, i.grams).calories, 0))} {tr("kcal")}</small>
@@ -396,6 +401,7 @@ export default function AddFoodSheet({
             <ul className="ep-group">
               {results.map((f) => (
                 <li key={f.id} className="ep-food-line">
+                  <Pic name={foodPic(f.name, f.category)} size={48} />
                   <button type="button" onClick={() => pick(f)} className="ep-group-text text-left">
                     <strong>{f.name}</strong>
                     <small>{Math.round(f.calories_per_100)} {tr("kcal/100 g")}</small>
@@ -422,6 +428,7 @@ export default function AddFoodSheet({
                     {brands.foods.map((f) => (
                       <li key={f.name}>
                         <button type="button" onClick={() => pickBrand(f)} className="ep-food-pick">
+                          <Pic name={foodPic(f.name, f.category)} size={48} />
                           <span className="ep-group-text"><strong>{f.name}</strong><small>{f.calories_per_100} {tr("kcal/100 g")}, {f.proteins_per_100} g {tr("de protéines")}</small></span>
                         </button>
                       </li>

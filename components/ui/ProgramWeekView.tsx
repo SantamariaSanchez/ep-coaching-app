@@ -11,6 +11,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, ChevronRight, Link2 } from "lucide-react";
 import { minutesLabel } from "@/lib/client-home";
+import Pic from "@/components/ui/Pic";
+import { musclePic, sessionPic } from "@/lib/pics";
 import { useT } from "@/components/i18n/I18nProvider";
 import type { Exercise, ProgramDay, ProgramWithDays } from "@/utils/programs";
 import type { ProgramWeekContext } from "@/utils/program-week";
@@ -54,6 +56,7 @@ function ExerciseRow({ ex, tag, restShown }: { ex: Exercise; tag: string | null;
   const target = ex.sets && ex.reps ? `${ex.sets} × ${ex.reps}${NBSP}${unit}` : ex.sets ? `${ex.sets} ${t("séries")}` : ex.reps ? `${ex.reps} ${unit}` : null;
   return (
     <li className="ep-exo">
+      <Pic name={musclePic(ex.muscle_group)} size={52} />
       <span className="ep-exo-name">{tag && <b>{tag}</b>}{ex.name}</span>
       <span className="ep-exo-target">
         <strong>{target ?? t("à définir")}</strong>
@@ -181,6 +184,7 @@ function SessionCard({
   return (
     <>
       <section className="ep-hero" data-quiet={(done && !resume) || undefined} aria-label={day.day_label}>
+        {!(done && !resume) && <Pic name={sessionPic(day.day_label, day.exercises.map((e) => e.muscle_group))} size={104} bare className="ep-hero-pic" />}
         <div className="ep-hero-text">
           <span className="ep-hero-kicker">{kicker}</span>
           <h2 className="ep-hero-title">{day.day_label}</h2>

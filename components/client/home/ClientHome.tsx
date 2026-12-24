@@ -1,3 +1,4 @@
+import type { PicName } from "@/lib/pics";
 import { getT } from "@/lib/i18n-server";
 import AppFeedbackCard from "@/components/client/AppFeedbackCard";
 import { intlLocale, type Locale } from "@/lib/i18n";
@@ -20,16 +21,12 @@ import HomeQuickBilan from "@/components/tracking/HomeQuickBilan";
 import type { HomeQuickData } from "@/lib/tracking-home-server";
 import type { QuickAction } from "@/components/tracking/QuickBilan";
 import { HomeAutoRefresh, HomeHeaderTools } from "@/components/client/home/HomeClient";
-import { DayList, HomeHeader, LinkGroup, NutritionTile, TodoList, TrainingHero, WeekRow } from "@/components/client/home/HomeToday";
+import { DayList, HomeHeader, NutritionTile, TodoList, TrainingHero, WeekRow } from "@/components/client/home/HomeToday";
 import { QuickActions, type QuickActionItem } from "@/components/client/home/HomeSignature";
 import {
   TrendingDown, TrendingUp, Minus, ChevronRight, Flame,
-  Dumbbell, Apple, Trophy, HelpCircle, BookOpen,
-  Map, ClipboardCheck, Image as ImageIcon, UtensilsCrossed, Video, Lightbulb, Sunrise, CheckCircle2, Circle, ChevronDown,
-  Award, MessageCircle, LineChart, Plus,
-  Medal, HeartHandshake, Activity, HeartPulse, Footprints, ShoppingBasket, CalendarDays,
-  type LucideIcon,
-} from "lucide-react";
+  CheckCircle2, Circle, ChevronDown,
+  } from "lucide-react";
 
 // Accueil « Aujourd'hui » de l'espace client (gratuit et coaché), rendu à
 // l'identique dans l'aperçu « Voir comme mon client » de la fiche coach : la
@@ -42,19 +39,19 @@ import {
 // chaque écran n'a qu'un bouton plein.
 
 const SHORTCUTS = [
-  { href: "/dashboard/client/communaute/victoires", icon: Trophy, label: "Victoires" },
-  { href: "/dashboard/client/communaute/questions", icon: HelpCircle, label: "Questions" },
-  { href: "/dashboard/client/communaute/classement", icon: Award, label: "Classement" },
-  { href: "/dashboard/client/live", icon: Video, label: "Lives" },
+  { href: "/dashboard/client/communaute/victoires", pic: "trophee" as const, label: "Victoires" },
+  { href: "/dashboard/client/communaute/questions", pic: "messages" as const, label: "Questions" },
+  { href: "/dashboard/client/communaute/classement", pic: "medaille" as const, label: "Classement" },
+  { href: "/dashboard/client/live", pic: "video" as const, label: "Lives" },
 ];
 
 // Raccourcis choisis d'après le profil (lib/home-actions.ts), sans ce que
 // l'écran montre déjà.
-const ACTION_ICONS: Record<HomeActionIcon, LucideIcon> = {
-  plus: Plus, utensils: UtensilsCrossed, clipboard: ClipboardCheck, message: MessageCircle,
-  chart: LineChart, photo: ImageIcon, trophy: Trophy, medal: Medal, heart: HeartHandshake,
-  activity: Activity, heartpulse: HeartPulse, footprints: Footprints, basket: ShoppingBasket,
-  lightbulb: Lightbulb, calendar: CalendarDays, sunrise: Sunrise,
+const ACTION_PICS: Record<HomeActionIcon, PicName> = {
+  plus: "haltere", utensils: "bol", clipboard: "bilan", message: "messages",
+  chart: "progres", photo: "photo", trophy: "trophee", medal: "medaille", heart: "coeur",
+  activity: "chrono", heartpulse: "coeur", footprints: "basket", basket: "courses",
+  lightbulb: "idee", calendar: "agenda", sunrise: "soleil",
 };
 
 // Déjà sur l'écran ou dans la barre du bas.
@@ -69,22 +66,22 @@ function quickActions(
   const focus = setup || prefs ? derivePersona({ role: "client", setup: setup ?? null, prefs: prefs ?? null }).focus : null;
   return homeQuickActions({ focus, show, coached, hidden: hiddenSegments(setup ?? null, "client"), max: 10 })
     .filter((a) => !ON_SCREEN.includes(a.id))
-    .slice(0, 4)
-    .map((a) => ({ href: a.href, label: a.label, icon: ACTION_ICONS[a.icon] }));
+    .slice(0, 6)
+    .map((a) => ({ href: a.href, label: a.label, pic: ACTION_PICS[a.icon] }));
 }
 
 // ── Free-tier welcome guide ──────────────────────────────────────────────────
 
 const GUIDE_ITEMS = [
-  { href: "/dashboard/client/program", icon: Dumbbell, label: "Mon programme" },
-  { href: "/dashboard/client/nutrition", icon: Apple, label: "Ma nutrition" },
-  { href: "/dashboard/client/recettes", icon: UtensilsCrossed, label: "Recettes" },
-  { href: "/dashboard/client/logbook", icon: BookOpen, label: "Logbook" },
-  { href: "/dashboard/client/bilan", icon: ClipboardCheck, label: "Bilan quotidien" },
-  { href: "/dashboard/client/roadmap", icon: Map, label: "Road Map" },
-  { href: "/dashboard/client/photos", icon: ImageIcon, label: "Photos" },
-  { href: "/dashboard/client/communaute/victoires", icon: Trophy, label: "Victoires" },
-  { href: "/dashboard/client/communaute/questions", icon: HelpCircle, label: "Questions" },
+  { href: "/dashboard/client/program", pic: "haltere" as const, label: "Mon programme" },
+  { href: "/dashboard/client/nutrition", pic: "bol" as const, label: "Ma nutrition" },
+  { href: "/dashboard/client/recettes", pic: "courses" as const, label: "Recettes" },
+  { href: "/dashboard/client/logbook", pic: "logbook" as const, label: "Logbook" },
+  { href: "/dashboard/client/bilan", pic: "bilan" as const, label: "Bilan quotidien" },
+  { href: "/dashboard/client/roadmap", pic: "carte" as const, label: "Road Map" },
+  { href: "/dashboard/client/photos", pic: "photo" as const, label: "Photos" },
+  { href: "/dashboard/client/communaute/victoires", pic: "trophee" as const, label: "Victoires" },
+  { href: "/dashboard/client/communaute/questions", pic: "messages" as const, label: "Questions" },
 ];
 
 async function NoCoachBanner() {
@@ -265,7 +262,7 @@ export async function WelcomeGuide({
           <div className="ep-stack">
             <TodoList todos={todos} />
             <DayList day={day} />
-            <QuickActions items={quickActions(show, hasCoach, appSetup, prefs)} />
+            <QuickActions title="Raccourcis" items={quickActions(show, hasCoach, appSetup, prefs)} />
             <StartChecklist items={checklist} hide={["bilan"]} />
             <FirstMonthCard data={firstMonth} />
             {hasCoach ? null : <NoCoachBanner />}
@@ -288,7 +285,7 @@ export async function WelcomeGuide({
               </div>
             </section>
           )}
-          <LinkGroup title="Explorer l'appli" items={items} />
+          <QuickActions title="Explorer l'appli" items={items} />
           {!hasCoach && <NoCoachBanner />}
         </div>
       )}
@@ -446,11 +443,11 @@ export async function CoachedHome({
           <TodoList todos={todos} />
           {latestNote && <CoachNoteMini note={latestNote} />}
           <DayList day={day} />
-          <QuickActions items={quickActions({ entrainement: showTraining, nutrition: showNutrition }, true, appSetup, prefs)} />
+          <QuickActions title="Raccourcis" items={quickActions({ entrainement: showTraining, nutrition: showNutrition }, true, appSetup, prefs)} />
           <StartChecklist items={checklist} hide={["bilan"]} />
           <FirstMonthCard data={firstMonth} />
           <ProgressRow start={profile?.weight_start ?? null} current={thisWeekCheckin?.weight ?? null} goal={profile?.goal ?? null} />
-          <LinkGroup title="Communauté" items={SHORTCUTS} />
+          <QuickActions title="Communauté" items={SHORTCUTS} />
         </div>
       </div>
     </div>
