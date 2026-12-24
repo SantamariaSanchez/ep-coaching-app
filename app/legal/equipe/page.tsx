@@ -141,7 +141,6 @@ const sections: LegalSection[] = [
 export default function StaffTermsPage() {
   return (
     <LegalPage
-      eyebrow="Équipe EP Coaching"
       title="Conditions de collaboration"
       lastUpdated="25 septembre 2026"
       intro={

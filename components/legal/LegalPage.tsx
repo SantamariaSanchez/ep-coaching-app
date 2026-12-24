@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import BackButton from "@/components/ui/BackButton";
-import { EPLogo } from "@/components/ui/EPLogo";
+import { ChevronDown } from "lucide-react";
+import SatinPage from "@/components/public/SatinPage";
 
+// CGU, CGV, confidentialité, conditions de collaboration (24/12/2026) : le
+// même gabarit que les autres pages publiques. Le texte ne change pas ici.
 export interface LegalSection {
   id: string;
   title: string;
@@ -9,159 +11,42 @@ export interface LegalSection {
 }
 
 export function P({ children }: { children: ReactNode }) {
-  return <p style={{ margin: "0 0 12px" }}>{children}</p>;
+  return <p>{children}</p>;
 }
 
 export function Ul({ children }: { children: ReactNode }) {
-  return (
-    <ul style={{ margin: "0 0 12px", paddingLeft: 18, display: "grid", gap: 6 }}>{children}</ul>
-  );
+  return <ul>{children}</ul>;
 }
 
 export function Strong({ children }: { children: ReactNode }) {
-  return <strong style={{ color: "rgba(var(--ep-ink-rgb),0.88)", fontWeight: 600 }}>{children}</strong>;
+  return <strong>{children}</strong>;
 }
 
-export function LegalPage({
-  eyebrow,
-  title,
-  lastUpdated,
-  intro,
-  sections,
-  showLegalIdentity = true,
-}: {
-  eyebrow: string;
+export function LegalPage({ title, lastUpdated, intro, sections }: {
   title: string;
   lastUpdated: string;
   intro?: ReactNode;
   sections: LegalSection[];
-  /**
-   * Mentions légales de l'éditeur en pied de page. Obligatoires sur les
-   * documents contractuels (CGU, CGV, confidentialité), inutiles ailleurs :
-   * ce composant sert aussi à des pages non contractuelles comme
-   * l'assistance, où afficher l'identité administrative n'apporte rien et
-   * n'a pas à figurer. La marque publique reste "EP Coaching".
-   */
-  showLegalIdentity?: boolean;
 }) {
   return (
-    <div style={{ minHeight: "100vh", padding: "32px 18px 64px", position: "relative", zIndex: 1 }}>
-      <div style={{ maxWidth: 720, margin: "0 auto" }}>
-        {/* Retour réel (history.back) : depuis le site vitrine on y revient,
-            depuis l'appli on retrouve l'écran d'où l'on vient. L'accueil de
-            l'appli ne sert que s'il n'y a rien derrière. */}
-        <BackButton
-          fallbackHref="/"
-          label="Retour"
-          siteLabel="Retour au site"
-          icon="arrow"
-          style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-muted)", marginBottom: 24 }}
-        />
-
-        <div style={{ marginBottom: 10 }}>
-          <EPLogo size="sm" />
+    <SatinPage back title={title} line={`Mis à jour le ${lastUpdated}`}>
+      <div className="gd-text" data-legal>
+        {intro}
+        <div className="gd-asks">
+          <details>
+            <summary>Sommaire<ChevronDown size={18} aria-hidden /></summary>
+            <nav>{sections.map((s) => <a key={s.id} href={`#${s.id}`}>{s.title}</a>)}</nav>
+          </details>
         </div>
-
-        <span className="ep-badge-red" style={{ display: "inline-block" }}>
-          {eyebrow}
-        </span>
-
-        <h1
-          style={{
-            fontFamily: "var(--font-inter,'Inter'),system-ui,sans-serif",
-            fontWeight: 600,
-            fontSize: "clamp(24px, 6vw, 34px)",
-            letterSpacing: "-0.03em",
-            color: "var(--ep-ink)",
-            margin: "12px 0 6px",
-            lineHeight: 1.1,
-          }}
-        >
-          {title}
-        </h1>
-        <p style={{ fontSize: 12, color: "var(--ep-muted)", marginBottom: 28, fontWeight: 500 }}>
-          Dernière mise à jour : {lastUpdated}
-        </p>
-
-        {intro && (
-          <div
-            className="ep-card"
-            style={{
-              padding: 20,
-              marginBottom: 28,
-              fontSize: 13.5,
-              lineHeight: 1.7,
-              color: "rgba(var(--ep-ink-rgb),0.75)",
-            }}
-          >
-            {intro}
-          </div>
-        )}
-
-        <nav className="ep-card" style={{ padding: "16px 18px", marginBottom: 32 }}>
-          <p
-            style={{
-              fontSize: 11,
-              fontWeight: 600,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              color: "var(--ep-muted)",
-              margin: "0 0 10px",
-            }}
-          >
-            Sommaire
-          </p>
-          <ol style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 6 }}>
-            {sections.map((s) => (
-              <li key={s.id} style={{ fontSize: 12.5 }}>
-                <a href={`#${s.id}`} style={{ color: "rgba(var(--ep-ink-rgb),0.6)", textDecoration: "none" }}>
-                  {s.title}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-          {sections.map((s) => (
-            <section
-              key={s.id}
-              id={s.id}
-              className="ep-card"
-              style={{ padding: "22px 20px", scrollMarginTop: 90 }}
-            >
-              <h2
-                style={{
-                  fontSize: 15,
-                  fontWeight: 600,
-                  color: "var(--ep-ink)",
-                  margin: "0 0 12px",
-                  letterSpacing: "-0.01em",
-                }}
-              >
-                {s.title}
-              </h2>
-              <div style={{ fontSize: 13, lineHeight: 1.8, color: "rgba(var(--ep-ink-rgb),0.62)" }}>
-                {s.body}
-              </div>
-            </section>
-          ))}
-        </div>
-
-        <p
-          style={{
-            textAlign: "center",
-            marginTop: 40,
-            fontSize: 11,
-            color: "var(--ep-muted)",
-            fontWeight: 600,
-          }}
-        >
-          {showLegalIdentity
-            ? "EP Coaching · Emmanuel Peccoux · SIRET 10483817200013"
-            : "EP Coaching"}
-        </p>
+        {sections.map((s) => (
+          <section key={s.id} id={s.id}>
+            <h2>{s.title}</h2>
+            {s.body}
+          </section>
+        ))}
       </div>
-    </div>
+      {/* Obligatoire sur les documents contractuels. */}
+      <p className="gd-under">EP Coaching · Emmanuel Peccoux · SIRET 10483817200013</p>
+    </SatinPage>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import BackButton from "@/components/ui/BackButton";
-import { Trophy } from "lucide-react";
+import Link from "next/link";
+import SatinPage from "@/components/public/SatinPage";
 import { getPublicVictories } from "@/utils/community";
 
 export const dynamic = "force-dynamic";
@@ -30,42 +30,21 @@ export default async function ReussitesPage() {
   const victories = await getPublicVictories();
 
   return (
-    <div className="page-transition" style={{ padding: "32px 20px 100px", maxWidth: 640, margin: "0 auto" }}>
-      <div style={{ marginBottom: 24 }}>
-        <BackButton fallbackHref="/" label="Retour" siteLabel="Retour au site" icon="arrow" />
-        <h1 className="ep-page-title">Réussites</h1>
-        <p className="mt-2 text-sm text-(--ep-muted)">
-          Ce que les membres partagent eux-mêmes dans la communauté, avec leur accord pour l&apos;afficher ici.
-        </p>
-      </div>
-
+    <SatinPage back title="Leurs réussites" line="Écrites par elles, affichées avec leur accord.">
       {victories.length === 0 ? (
-        <div className="bg-(--ep-s1) border border-dashed border-(--ep-line)/25 rounded-xl py-16 text-center">
-          <Trophy size={22} className="text-(--ep-ink)/15 mx-auto mb-3" strokeWidth={1.5} />
-          <p className="text-sm text-(--ep-muted)">Aucune réussite publique pour l&apos;instant.</p>
+        <div className="gd-text">
+          <p className="gd-lead">Je démarre, il n&apos;y a encore rien ici.</p>
+          <p>Les premières réussites arriveront quand des membres voudront bien les partager. Je n&apos;en inventerai aucune.</p>
+          <Link href="/auth/client" className="ep-btn-primary gd-go">Commencer dans l&apos;appli</Link>
         </div>
-      ) : (
-        <div className="space-y-3">
-          {victories.map((v) => (
-            <div key={v.id} className="bg-(--ep-s1) border border-(--ep-line)/20 rounded-xl p-5">
-              <div className="flex items-center gap-2 mb-2">
-                <Trophy size={13} className="text-amber-400" />
-                <span className="text-xs font-black text-(--ep-strong)">{v.author_first_name}</span>
-                <span className="text-[11px] text-(--ep-muted)">· {fmtDate(v.created_at)}</span>
-              </div>
-              <p className="text-sm text-(--ep-ink)/70 leading-relaxed mb-3">{v.content}</p>
-              {v.image_url && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={v.image_url}
-                  alt={`Photo de la réussite de ${v.author_first_name}`}
-                  style={{ width: "100%", maxWidth: 320, borderRadius: 10, border: "1px solid rgba(var(--ep-line-rgb),0.25)" }}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+      ) : victories.map((v) => (
+        <article key={v.id} className="gd-win">
+          <p>{v.content}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {v.image_url && <img src={v.image_url} alt={`Photo de la réussite de ${v.author_first_name}`} />}
+          <small>{v.author_first_name}, le {fmtDate(v.created_at)}</small>
+        </article>
+      ))}
+    </SatinPage>
   );
 }

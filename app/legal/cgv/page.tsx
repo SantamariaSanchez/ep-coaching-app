@@ -252,7 +252,6 @@ const sections: LegalSection[] = [
 export default function CGVPage() {
   return (
     <LegalPage
-      eyebrow="Conditions de vente"
       title="Conditions Générales de Vente"
       lastUpdated="22 décembre 2026"
       intro={
