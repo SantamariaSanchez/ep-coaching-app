@@ -1,67 +1,28 @@
 "use client";
 
+import { BadgeCheck } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
-import { CreditCard } from "lucide-react";
 import type { CoachBillingInfo } from "@/lib/coach-billing";
-import { withAlpha } from "@/lib/theme-color";
 
-const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  trialing: { label: "Essai gratuit", color: "var(--ep-yellow)" },
-  active: { label: "Actif", color: "var(--ep-ok)" },
-  past_due: { label: "Paiement en retard", color: "var(--ep-accent)" },
-  unpaid: { label: "Impayé", color: "var(--ep-accent)" },
-  canceled: { label: "Annulé", color: "var(--ep-muted)" },
-  incomplete: { label: "Incomplet", color: "var(--ep-muted)" },
-  erreur: { label: "Erreur Stripe", color: "var(--ep-accent)" },
+const STATUS: Record<string, string> = {
+  trialing: "Essai gratuit", active: "Actif", past_due: "Paiement en retard", unpaid: "Impayé",
+  canceled: "Annulé", incomplete: "Incomplet", erreur: "Erreur Stripe",
 };
+const day = (iso: string) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
 
-function formatDate(iso: string | null): string | null {
-  if (!iso) return null;
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
-}
-
-// Un coach tiers ne pouvait jusqu'ici jamais voir l'état réel de son propre
-// abonnement plateforme (réservé à la page admin du fondateur) — carte de
-// lecture seule, aucune action de gestion ici (résiliation = via Stripe
-// directement ou demande au fondateur).
+/** Lecture seule : la résiliation passe par Stripe ou par le fondateur. */
 export default function MyPlatformSubscriptionCard({ billing }: { billing: CoachBillingInfo | null }) {
   const t = useT();
-  const statusInfo = billing?.status ? STATUS_LABELS[billing.status] : null;
-
+  const status = billing?.status ? STATUS[billing.status] : null;
+  const hint = !billing || !status ? t("Pas encore de paiement enregistré.")
+    : billing.status === "trialing" && billing.trialEnd ? `${t("Jusqu'au")} ${day(billing.trialEnd)}`
+    : billing.status === "active" && billing.currentPeriodEnd ? `${billing.amount != null ? `${billing.amount} €, ` : ""}${t("prochain prélèvement le")} ${day(billing.currentPeriodEnd)}`
+    : undefined;
   return (
-    <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl px-4 py-3.5 mb-4">
-      <div className="flex items-center gap-2 mb-2">
-        <CreditCard size={14} className="text-(--ep-accent)" />
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-strong)">{t("Mon abonnement plateforme")}</p>
-      </div>
-
-      {!billing || !statusInfo ? (
-        <p className="text-[11.5px] text-(--ep-muted) leading-relaxed">
-          {t("Pas encore de paiement enregistré.")}
-        </p>
-      ) : (
-        <div className="flex items-center gap-2 flex-wrap">
-          <span
-            style={{
-              fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em",
-              color: statusInfo.color, border: `1px solid ${withAlpha(statusInfo.color, "55")}`, borderRadius: 999, padding: "2px 8px",
-            }}
-          >
-            {t(statusInfo.label)}
-          </span>
-          {billing.amount != null && (
-            <span className="text-xs text-(--ep-muted)">
-              {billing.amount}€ / {billing.intervalMonths === 1 ? t("mois") : `${billing.intervalMonths} mois`}
-            </span>
-          )}
-          {billing.status === "trialing" && billing.trialEnd && (
-            <span className="text-[11px] text-(--ep-muted)">{t("Essai jusqu'au")}{" "}{formatDate(billing.trialEnd)}</span>
-          )}
-          {billing.status === "active" && billing.currentPeriodEnd && (
-            <span className="text-[11px] text-(--ep-muted)">{t("Prochain prélèvement le")}{" "}{formatDate(billing.currentPeriodEnd)}</span>
-          )}
-        </div>
-      )}
+    <div className="ep-group-row">
+      <BadgeCheck size={21} strokeWidth={1.8} aria-hidden />
+      <span className="ep-group-text"><strong>{t("Mon abonnement")}</strong>{hint && <small>{hint}</small>}</span>
+      {status && <span className="ep-group-side">{t(status)}</span>}
     </div>
   );
 }

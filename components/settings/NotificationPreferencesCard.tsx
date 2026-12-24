@@ -1,88 +1,32 @@
 "use client";
 
+import { useState } from "react";
+import { HeartHandshake, MessagesSquare, type LucideIcon } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
-import { useState, useTransition } from "react";
-import { BellRing, ShieldCheck } from "lucide-react";
-import { MUTABLE_CATEGORIES, CATEGORY_META, type NotificationCategory } from "@/lib/notification-preferences";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import { CATEGORY_META, MUTABLE_CATEGORIES, type NotificationCategory } from "@/lib/notification-preferences";
 import { setNotificationCategoryMuted } from "@/app/actions/notification-preferences";
+import { Group, SwitchRow } from "@/components/settings/SettingsKit";
 import { safeAction } from "@/lib/safe-action";
 
-// Card séparée de PermissionsCard : celle-là gère l'autorisation OS (le
-// canal existe ou non), celle-ci gère QUOI passer dans ce canal une fois
-// ouvert — deux décisions différentes, jamais à mélanger dans un seul
-// composant sous peine de rendre les deux illisibles.
-export default function NotificationPreferencesCard({
-  initialMuted,
-}: {
-  /** Catégories mutables actuellement coupées, ex. ["communaute"]. */
-  initialMuted: NotificationCategory[];
-}) {
-  const t = useT();
-  const [muted, setMuted] = useState<Set<NotificationCategory>>(new Set(initialMuted));
-  const [isPending, startTransition] = useTransition();
+const ICONS: Partial<Record<NotificationCategory, LucideIcon>> = { coaching: HeartHandshake, communaute: MessagesSquare };
 
-  function toggle(category: NotificationCategory) {
-    const wasMuted = muted.has(category);
-    const next = new Set(muted);
-    if (wasMuted) next.delete(category);
-    else next.add(category);
-    setMuted(next);
-    startTransition(async () => {
-      const result = await safeAction(() => setNotificationCategoryMuted(category, !wasMuted));
-      if (result.error) {
-        // Retour arrière si le serveur refuse plutôt qu'un état optimiste
-        // jamais confirmé (même principe que BusinessChecklist).
-        setMuted((prev) => {
-          const rollback = new Set(prev);
-          if (wasMuted) rollback.add(category);
-          else rollback.delete(category);
-          return rollback;
-        });
-      }
-    });
+/** Ce qui passe dans les notifications. L'autorisation du téléphone est dans PermissionsCard. */
+export default function NotificationPreferencesCard({ initialMuted }: { initialMuted: NotificationCategory[] }) {
+  const t = useT();
+  const toast = useToast();
+  const [muted, setMuted] = useState<ReadonlySet<NotificationCategory>>(new Set(initialMuted));
+
+  async function change(c: NotificationCategory, on: boolean) {
+    const set = (off: boolean) => setMuted((m) => { const n = new Set(m); if (off) n.add(c); else n.delete(c); return n; });
+    set(!on);
+    const res = await safeAction(() => setNotificationCategoryMuted(c, !on));
+    if (res.error) { set(on); toast(t(res.error), { error: true }); }
   }
 
   return (
-    <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">
-        <BellRing size={12} />{" "}{t("Ce que tu reçois en notification")}
-      </p>
-
-      <div className="flex items-start gap-2.5 pb-3.5 mb-3.5 border-b border-(--ep-line)/10">
-        <ShieldCheck size={14} className="text-(--ep-muted) flex-shrink-0 mt-0.5" />
-        <div>
-          <p className="text-sm font-semibold text-(--ep-strong)">{t(CATEGORY_META.essentiel.label)}</p>
-          <p className="text-[11px] text-(--ep-muted) mt-0.5 leading-relaxed">{t(CATEGORY_META.essentiel.description)}</p>
-        </div>
-      </div>
-
-      {MUTABLE_CATEGORIES.map((category) => {
-        const meta = CATEGORY_META[category];
-        const isMuted = muted.has(category);
-        return (
-          <div key={category} className="flex items-center justify-between gap-3 py-2.5">
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-(--ep-strong)">{t(meta.label)}</p>
-              <p className="text-[11px] text-(--ep-muted) mt-0.5 leading-relaxed">{t(meta.description)}</p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={!isMuted}
-              aria-label={t(meta.label)}
-              onClick={() => toggle(category)}
-              disabled={isPending}
-              className="relative flex-shrink-0 w-11 h-6 rounded-full transition-colors disabled:opacity-50"
-              style={{ background: isMuted ? "rgba(var(--ep-ink-rgb),0.12)" : "var(--ep-accent)" }}
-            >
-              <span
-                className="absolute top-0.5 w-5 h-5 rounded-full bg-white transition-transform"
-                style={{ transform: isMuted ? "translateX(2px)" : "translateX(22px)" }}
-              />
-            </button>
-          </div>
-        );
-      })}
-    </div>
+    <Group>
+      {MUTABLE_CATEGORIES.map((c) => <SwitchRow key={c} icon={ICONS[c] ?? MessagesSquare} title={t(CATEGORY_META[c].label)} hint={t(CATEGORY_META[c].description)} on={!muted.has(c)} onChange={(v) => void change(c, v)} />)}
+    </Group>
   );
 }

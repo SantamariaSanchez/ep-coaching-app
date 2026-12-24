@@ -60,27 +60,32 @@ export default async function ClientParametresPage() {
     <SettingsShell
       sections={[
         {
+          id: "toi",
+          title: "Toi",
+          keywords: "objectif niveau séances mon appli rubriques disciplines personnalisation",
+          node: <PreferencesCard initialPreferences={memberPreferences} />,
+        },
+        {
           id: "affichage",
-          title: t("Ambiance, langue et affichage"),
-          keywords: "ambiance apparence thème clair sombre rose bleu vert violet orange rouge douce couleur fond langue anglais english français page d'ouverture accueil vibration haptique mon appli rubriques disciplines personnalisation objectif niveau taille du texte animations accessibilité",
+          title: "Affichage",
+          keywords: "ambiance apparence thème clair sombre rose bleu vert violet orange rouge douce couleur fond langue anglais english français page d'ouverture accueil vibration haptique taille du texte animations accessibilité",
           node: (
             <>
               <AmbianceCard />
               <LanguageDisplayCard space="client" />
-              <PreferencesCard initialPreferences={memberPreferences} />
               <AccessibilityCard />
             </>
           ),
         },
         {
           id: "entrainement",
-          title: t("Séance et courses"),
+          title: "Séance et courses",
           keywords: "repos minuteur chrono son bip vibration séance entraînement courses stock inventaire aliments repas",
           node: <TrainingNutritionCard initialPantryAuto={settings.pantryAuto} />,
         },
         {
           id: "notifications",
-          title: t("Notifications"),
+          title: "Notifications",
           keywords: "notifications rappels push autorisations heures calmes silence newsletter email pas podomètre caméra micro",
           node: (
             <>
@@ -97,7 +102,7 @@ export default async function ClientParametresPage() {
         },
         {
           id: "connexions",
-          title: t("Claude, Notion et objets"),
+          title: "Claude et appareils",
           keywords: "claude ia intelligence artificielle notion connecteur clé oura bague montre connexion",
           node: (
             <>
@@ -107,26 +112,21 @@ export default async function ClientParametresPage() {
           ),
         },
         {
-          id: "confidentialite",
-          title: t("Confidentialité"),
-          keywords: "confidentialité visibilité classement communauté données vie privée",
-          node: <MemberPrivacyCard initialVisible={notifRow?.leaderboard_visible !== false} />,
-        },
-        {
           id: "securite",
-          title: t("Compte et sécurité"),
-          keywords: "compte email mot de passe déconnexion déconnecter partout appareils sessions supprimer exporter données double authentification 2fa sécurité",
+          title: "Compte",
+          keywords: "confidentialité visibilité classement communauté vie privée compte email mot de passe déconnexion déconnecter partout appareils sessions supprimer exporter données double authentification 2fa sécurité",
           node: (
             <>
               <AccountActions email={profile.email} signOutRedirect="/auth/client" />
               {/* Optionnelle côté membre : personne n'est forcé, mais l'option existe. */}
               <TwoFactorCard enabled={!!profile.mfa_enabled} mandatory={false} />
+              <MemberPrivacyCard initialVisible={notifRow?.leaderboard_visible !== false} />
             </>
           ),
         },
         {
           id: "appareil",
-          title: t("Appareil et à propos"),
+          title: "À propos",
           keywords: "cache version mise à jour appareil mentions légales cgu confidentialité",
           node: (
             <>

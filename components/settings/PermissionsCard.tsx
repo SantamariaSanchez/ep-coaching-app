@@ -3,8 +3,9 @@
 import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { Bell, Footprints, ChevronRight, AlertTriangle, Moon, Send, Smartphone } from "lucide-react";
+import { Bell, Footprints, LifeBuoy, Moon, Send } from "lucide-react";
+import Sheet from "@/components/ui/Sheet";
+import { ActionRow, Group, LinkRow, Note, SwitchRow } from "@/components/settings/SettingsKit";
 import InstallAppHint from "@/components/ui/InstallAppHint";
 import { PEDOMETER_ENABLED_KEY } from "@/lib/pedometer";
 import { setQuietHours } from "@/app/actions/quiet-hours";
@@ -42,13 +43,13 @@ export default function PermissionsCard({
   const [quietStart, setQuietStart] = useState(quietHoursStart ?? DEFAULT_QUIET_START);
   const [quietEnd, setQuietEnd] = useState(quietHoursEnd ?? DEFAULT_QUIET_END);
   const [quietSaving, setQuietSaving] = useState(false);
-  const [quietSaved, setQuietSaved] = useState(false);
   const [testPushState, setTestPushState] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   // Nouveau : vérifier que le push arrive VRAIMENT (son, vibration) sans
   // attendre un vrai événement — voir app/actions/notifications.ts.
   const [lockedTest, setLockedTest] = useState<string | null>(null);
-  const [showAndroidHelp, setShowAndroidHelp] = useState(false);
+  const [help, setHelp] = useState(false);
+  const [night, setNight] = useState(false);
   async function handleLockedTest() {
     setLockedTest("…");
     const res = await scheduleLockedTestPush();
@@ -91,7 +92,6 @@ export default function PermissionsCard({
     setQuietStart(start);
     setQuietEnd(end);
     setQuietSaving(true);
-    setQuietSaved(false);
     const res = await setQuietHours(start, end);
     setQuietSaving(false);
     if (res.error) {
@@ -102,8 +102,6 @@ export default function PermissionsCard({
       setQuietEnd(previousEnd);
       return;
     }
-    setQuietSaved(true);
-    setTimeout(() => setQuietSaved(false), 2000);
   }
 
   // localStorage n'existe pas côté serveur : lire cette valeur pendant le
@@ -163,186 +161,64 @@ export default function PermissionsCard({
     }
   }
 
+  async function disablePush() {
+    setPush(false);
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = await reg?.pushManager.getSubscription();
+      if (!sub) return;
+      const res = await fetch("/api/push/subscribe", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) });
+      if (!res.ok) throw new Error();
+      await sub.unsubscribe();
+    } catch {
+      setPush(true);
+      setPushError("Impossible de les couper, réessaie.");
+    }
+  }
+
+  const hh = (h: number) => `${h} h`;
   return (
-    <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">{tr("Autorisations")}</p>
+    <>
       <PushDeliveryAlert />
+      <Group>
+        <SwitchRow icon={Bell} title={tr("Notifications")} hint={pushError ? tr(pushError) : push ? undefined : tr("Pour tes séances, tes repas et tes messages")} on={push} disabled={pushLoading} onChange={(v) => { void (v ? enablePush() : disablePush()); }} />
+        {/* Coupe le son et la vibration la nuit, jamais la notification dans l'appli. */}
+        {push && <ActionRow icon={Moon} title={tr("Silence la nuit")} side={`${hh(quietStart)} ${tr("à")} ${hh(quietEnd)}`} onClick={() => setNight(true)} />}
+        {push && <ActionRow icon={Send} title={tr("Recevoir un essai")} side={testPushState === "sent" ? tr("Envoyé") : testPushState === "error" ? tr("Échec") : ""} disabled={testPushState === "sending"} onClick={() => void handleTestPush()} />}
+        {push && <ActionRow icon={LifeBuoy} title={tr("Elles arrivent en retard")} onClick={() => setHelp(true)} />}
+        <LinkRow icon={Footprints} title={tr("Pas")} href={stepsHref} side={pedometerEnabled ? tr("Compté") : undefined} />
+      </Group>
+      <Note>{tr("Caméra, micro, photos : Réglages du téléphone, Applications, EP Coaching, Autorisations.")}</Note>
+      <InstallAppHint />
 
-      <div className="pb-4 mb-4 border-b border-(--ep-line)/10">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Bell size={14} className="text-(--ep-muted) flex-shrink-0" />
-            <div>
-              <p className="text-sm font-semibold text-(--ep-strong)">{tr("Notifications push")}</p>
-              <p className="text-[11px] text-(--ep-muted) mt-0.5">
-                {push ? tr("Activées sur cet appareil") : tr("À activer dans Réglages > Applications > EP Coaching > Notifications")}
-              </p>
-            </div>
+      {night && (
+        <Sheet label={tr("Silence la nuit")} onClose={() => setNight(false)}>
+          <h2 className="ep-sheet-title" style={{ marginBottom: 18, paddingRight: 52 }}>{tr("Silence la nuit")}</h2>
+          <div className="ep-form" style={{ gridTemplateColumns: "1fr 1fr" }}>
+            {([["Début", quietStart, (h: number) => saveQuietHours(h, quietEnd)], ["Fin", quietEnd, (h: number) => saveQuietHours(quietStart, h)]] as const).map(([label, value, save]) => (
+              <Select key={label} className="ep-input" value={value} disabled={quietSaving} aria-label={tr(label)} onChange={(e) => void save(Number(e.target.value))}>
+                {HOURS.map((h) => <option key={h} value={h}>{hh(h)}</option>)}
+              </Select>
+            ))}
           </div>
-          {push ? (
-            <span className="text-[11px] font-semibold uppercase tracking-widest text-green-400 bg-green-500/10 border border-green-500/25 px-2.5 py-1 rounded-full flex-shrink-0">
-              {tr("Activées")}
-            </span>
-          ) : (
-            <button
-              onClick={enablePush}
-              disabled={pushLoading}
-              className="flex items-center gap-1.5 bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-50 text-(--ep-on-accent) text-[11px] font-semibold uppercase tracking-widest px-3 py-2 rounded-lg transition-colors flex-shrink-0"
-            >
-              <Bell size={12} /> {pushLoading ? tr("Activation…") : tr("Activer")}
-            </button>
-          )}
-        </div>
-        {pushError && (
-          <p className="flex items-start gap-1.5 text-[11px] text-red-400 mt-2.5 leading-relaxed">
-            <AlertTriangle size={12} className="flex-shrink-0 mt-0.5" /> {pushError}
-          </p>
-        )}
-
-        {/* Item 50 : n'a de sens que si le push est activé — coupe
-            uniquement le son/la vibration la nuit, jamais la notif in-app. */}
-        {push && (
-          <div className="flex items-center gap-2.5 mt-3.5 pt-3.5 border-t border-(--ep-line)/10">
-            <Moon size={13} className="text-(--ep-muted) flex-shrink-0" />
-            <span className="text-[11px] text-(--ep-muted) flex-shrink-0">{tr("Silence de")}</span>
-            <Select
-              value={quietStart}
-              onChange={(e) => saveQuietHours(Number(e.target.value), quietEnd)}
-              disabled={quietSaving}
-              aria-label={tr("Heure de début du silence")}
-              className="bg-(--ep-shade)/30 border border-(--ep-line)/25 rounded-md px-1.5 py-1 text-[11px] text-(--ep-strong) focus:outline-none"
-            >
-              {HOURS.map((h) => (
-                <option key={h} value={h}>{String(h).padStart(2, "0")}h</option>
-              ))}
-            </Select>
-            <span className="text-[11px] text-(--ep-muted)">à</span>
-            <Select
-              value={quietEnd}
-              onChange={(e) => saveQuietHours(quietStart, Number(e.target.value))}
-              disabled={quietSaving}
-              aria-label={tr("Heure de fin du silence")}
-              className="bg-(--ep-shade)/30 border border-(--ep-line)/25 rounded-md px-1.5 py-1 text-[11px] text-(--ep-strong) focus:outline-none"
-            >
-              {HOURS.map((h) => (
-                <option key={h} value={h}>{String(h).padStart(2, "0")}h</option>
-              ))}
-            </Select>
-            {quietSaved && <span className="text-[11px] text-green-400 font-semibold">✓</span>}
+        </Sheet>
+      )}
+      {help && (
+        <Sheet label={tr("Notifications")} onClose={() => setHelp(false)}>
+          <h2 className="ep-sheet-title" style={{ marginBottom: 12, paddingRight: 52 }}>{push ? tr("Elles arrivent en retard") : tr("Notifications")}</h2>
+          <ol className="ep-steps">
+            {/* L'envoi part à l'heure : c'est l'économie de batterie du téléphone qui retient la notification. */}
+            <li>{tr("Paramètres du téléphone, Applications, EP Coaching (ou Chrome), Batterie : « Sans restriction ».")}</li>
+            <li>{tr("Notifications, EP Coaching (ou Chrome) : autorisées, avec le son.")}</li>
+            <li>{tr("Samsung : Batterie, Limites d'utilisation en arrière-plan, retire l'appli des applis en veille.")}</li>
+            <li>{tr("Xiaomi, Oppo, Huawei : active le « Démarrage automatique ».")}</li>
+          </ol>
+          <div className="ep-group ep-settings" data-inset style={{ marginTop: 12 }}>
+            <ActionRow icon={Moon} title={tr("Essai, appli fermée")} hint={lockedTest && lockedTest !== "…" && lockedTest !== "error" ? tr("Prévue à {h} : ferme l'appli et verrouille ton téléphone", { h: lockedTest }) : lockedTest === "error" ? tr("Échec, réessaie") : tr("Tu la reçois dans 2 minutes")} disabled={lockedTest === "…"} onClick={() => void handleLockedTest()} />
+            <ActionRow icon={Bell} title={tr("Relier à nouveau ce téléphone")} disabled={pushLoading} onClick={() => void enablePush().then(() => setHelp(false))} />
           </div>
-        )}
-
-        {/* Nouveau : aucun moyen jusqu'ici de vérifier que le push arrive
-            VRAIMENT (son, vibration, bannière) sans attendre un vrai
-            événement — pertinent après l'historique "réveil sans son". */}
-        {push && (
-          <button
-            onClick={handleTestPush}
-            disabled={testPushState === "sending"}
-            className="flex items-center gap-1.5 mt-3 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 transition-colors"
-          >
-            <Send size={11} />
-            {testPushState === "sending" && tr("Envoi…")}
-            {testPushState === "sent" && tr("Envoyée, regarde ton appareil")}
-            {testPushState === "error" && tr("Échec, réessaie")}
-            {testPushState === "idle" && tr("M'envoyer une notification de test")}
-          </button>
-        )}
-
-        {/* Test appli fermée + aide Android (2026-10-08) : la notif part
-            pile à l'heure côté serveur ; si elle n'arrive qu'à l'ouverture,
-            c'est l'économie de batterie du téléphone qui endort Chrome. */}
-        {push && (
-          <button
-            onClick={handleLockedTest}
-            disabled={lockedTest === "…"}
-            className="flex items-center gap-1.5 mt-2 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 transition-colors text-left"
-          >
-            <Moon size={11} />
-            {lockedTest === null && tr("Tester appli fermée (notif dans 2 min)")}
-            {lockedTest === "…" && tr("Programmation…")}
-            {lockedTest === "error" && tr("Échec, réessaie")}
-            {lockedTest && lockedTest !== "…" && lockedTest !== "error" && tr("Prévue à {h} : ferme l'appli et verrouille ton téléphone", { h: lockedTest })}
-          </button>
-        )}
-        {push && (
-          <div className="mt-2">
-            <button
-              onClick={() => setShowAndroidHelp((v) => !v)}
-              className="flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-accent) transition-colors"
-            >
-              <AlertTriangle size={11} />
-              {tr("Les notifs arrivent seulement quand j'ouvre l'appli")}
-            </button>
-            {showAndroidHelp && (
-              <div className="mt-2 rounded-lg border border-(--ep-line)/25 bg-(--ep-shade)/30 p-3 text-[11.5px] leading-relaxed text-(--ep-ink)/70 space-y-1.5">
-                <p>{tr("L'appli envoie bien chaque notif à l'heure. Si elle n'arrive qu'à l'ouverture, ton téléphone endort Chrome pour économiser la batterie. À régler une seule fois :")}</p>
-                <p>{tr("1. Paramètres > Applications > Chrome > Batterie : choisis « Sans restriction » (ou « Non optimisée »).")}</p>
-                <p>{tr("2. Si l'appli EP Coaching est installée sur l'écran d'accueil, fais pareil pour elle.")}</p>
-                <p>{tr("3. Samsung : Paramètres > Batterie > Limites d'utilisation en arrière-plan, retire Chrome des applis en veille.")}</p>
-                <p>{tr("4. Xiaomi, Oppo, Huawei : active aussi le « Démarrage automatique » de Chrome.")}</p>
-                <p>{tr("5. Paramètres > Notifications > Chrome : autorise les notifications de ep-coaching.vercel.app avec le son.")}</p>
-                <p>{tr("Puis touche « Tester appli fermée » et verrouille ton téléphone.")}</p>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Retour direct 2026-09-10 ("les notifs, corrige, j'en reçois
-            toujours pas") : le badge "Activées" ci-dessus reste vert tant
-            qu'une ligne push_subscriptions existe côté serveur, même si
-            l'abonnement est en réalité mort côté téléphone (OS qui a
-            silencieusement révoqué la permission, appli réinstallée,
-            abonnement resté sur un ancien appareil...) — jusqu'ici, dans ce
-            cas précis, il n'y avait AUCUN moyen de se réabonner soi-même :
-            le bouton "Activer" n'était rendu QUE quand push=false. Ce lien
-            relance exactement le même enablePush() qui écrase l'ancien
-            abonnement par un nouveau (voir /api/push/subscribe), sans
-            attendre une intervention manuelle en base à chaque fois. */}
-        {push && (
-          <button
-            onClick={enablePush}
-            disabled={pushLoading}
-            className="flex items-center gap-1.5 mt-2 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-accent) disabled:opacity-50 transition-colors"
-          >
-            <Bell size={11} />
-            {pushLoading ? tr("Réactivation…") : tr("Le test n'arrive pas ? Réactiver les notifications")}
-          </button>
-        )}
-      </div>
-
-      <Link
-        href={stepsHref}
-        className="flex items-center justify-between py-1 mb-1 border-b border-(--ep-line)/10 pb-4 group"
-      >
-        <div className="flex items-center gap-2.5">
-          <Footprints size={14} className="text-(--ep-muted) flex-shrink-0" />
-          <div>
-            <p className="text-sm font-semibold text-(--ep-strong)">{tr("Mouvement (podomètre)")}</p>
-            <p className="text-[11px] text-(--ep-muted) mt-0.5">
-              {pedometerEnabled ? tr("Activé, réglages dans Steps") : tr("Non activé")}
-            </p>
-          </div>
-        </div>
-        <ChevronRight size={13} className="text-(--ep-muted) group-hover:text-(--ep-ink)/50 transition-colors flex-shrink-0" />
-      </Link>
-
-      {/* Caméra, photos, micro, localisation : plus de boutons « Autoriser »
-          dans l'appli (2026-10-13). Le téléphone demande lui-même au moment où
-          la fonction sert, et tout se règle dans les réglages du téléphone. */}
-      <div className="flex items-start gap-2.5 py-1 mb-1 border-b border-(--ep-line)/10 pb-4">
-        <Smartphone size={14} className="text-(--ep-muted) flex-shrink-0 mt-0.5" />
-        <div>
-          <p className="text-sm font-semibold text-(--ep-strong)">{tr("Caméra, photos, micro, localisation")}</p>
-          <p className="text-[11.5px] text-(--ep-muted) mt-0.5 leading-relaxed">
-            {tr("Ton téléphone te les demande la première fois que tu t'en sers (photo de progression, vidéo de technique, dictée). Pour les modifier : Réglages du téléphone > Applications > EP Coaching > Autorisations.")}
-          </p>
-        </div>
-      </div>
-
-      <div className="pt-1">
-        <InstallAppHint />
-      </div>
-    </div>
+        </Sheet>
+      )}
+    </>
   );
 }

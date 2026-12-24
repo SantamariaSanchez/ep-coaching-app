@@ -1,67 +1,47 @@
 "use client";
 
 import { useState } from "react";
-import { Timer, Volume2, Vibrate, ShoppingBasket } from "lucide-react";
+import { ShoppingBasket, Timer, Vibrate, Volume2 } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { setDeviceSetting, useDeviceSettings } from "@/lib/device-settings";
 import { setPantryAutoAction } from "@/app/actions/user-settings";
-import { CardShell, ChoiceChips, Divider, SettingRow, Toggle } from "@/components/settings/SettingsKit";
+import { Group, PickRow, SwitchRow } from "@/components/settings/SettingsKit";
+import { safeAction } from "@/lib/safe-action";
 
-const REST_OPTIONS = [0, 60, 90, 120, 180, 240];
+const REST = [0, 60, 120, 180, 240, 300, 360];
 
-// Réglages utilisés pendant la séance (minuteur de repos) et dans les
-// courses (le stock baisse quand on enregistre un repas).
+// Le minuteur vaut pour cet appareil, le stock suit le compte.
 export default function TrainingNutritionCard({ initialPantryAuto }: { initialPantryAuto: boolean }) {
   const t = useT();
+  const toast = useToast();
   const device = useDeviceSettings();
   const [pantryAuto, setPantryAuto] = useState(initialPantryAuto);
-  const [error, setError] = useState<string | null>(null);
 
   async function changePantry(v: boolean) {
     setPantryAuto(v);
-    setError(null);
-    const res = await setPantryAutoAction(v);
-    if (res.error) {
-      setPantryAuto(!v);
-      setError(t(res.error));
-    }
+    const res = await safeAction(() => setPantryAutoAction(v));
+    if (res.error) { setPantryAuto(!v); toast(t(res.error), { error: true }); }
   }
-
-  const restLabel = (s: number) => (s === 0 ? t("Auto") : s < 120 ? `${s} s` : `${s / 60} min`);
+  // Une ancienne valeur (90 s) reste choisie et visible.
+  const values = [...new Set([...REST, device.restDefaultSeconds])].sort((a, b) => a - b);
 
   return (
-    <CardShell>
-      <div>
-        <SettingRow icon={Timer} title={t("Repos par défaut")} hint={t("Quand le programme ne fixe pas de repos. Auto : plus long si la série était proche de l'échec.")} />
-        <div style={{ marginTop: 10 }}>
-          <ChoiceChips
-            label={t("Repos par défaut")}
-            value={device.restDefaultSeconds}
-            onChange={(v) => setDeviceSetting("restDefaultSeconds", v)}
-            options={REST_OPTIONS.map((s) => ({ value: s, label: restLabel(s) }))}
-          />
-        </div>
-      </div>
-      <Divider />
-      <SettingRow icon={Volume2} title={t("Son en fin de repos")} hint={t("Un bip quand le minuteur arrive à 0.")} active={device.restSound}>
-        <Toggle on={device.restSound} onChange={(v) => setDeviceSetting("restSound", v)} label={t("Son en fin de repos")} />
-      </SettingRow>
-      <SettingRow icon={Vibrate} title={t("Vibration en fin de repos")} hint={t("Le téléphone vibre, pratique avec des écouteurs.")} active={device.restVibration}>
-        <Toggle on={device.restVibration} onChange={(v) => setDeviceSetting("restVibration", v)} label={t("Vibration en fin de repos")} />
-      </SettingRow>
-      <Divider />
-      <SettingRow
-        icon={ShoppingBasket}
-        title={t("Stock de courses automatique")}
-        hint={t("Quand tu notes un repas, les aliments en stock baissent tout seuls (ex. 3 bananes achetées, 1 mangée, il en reste 2).")}
-        active={pantryAuto}
-      >
-        <Toggle on={pantryAuto} onChange={changePantry} label={t("Stock de courses automatique")} />
-      </SettingRow>
-      {error && <p style={{ margin: 0, fontSize: 12, color: "var(--ep-bad)" }}>{t(error)}</p>}
-      <p style={{ margin: 0, fontSize: 11, color: "var(--ep-muted)", lineHeight: 1.5 }}>
-        {t("Le minuteur et les vibrations sont réglés pour cet appareil. Le stock suit ton compte.")}
-      </p>
-    </CardShell>
+    <>
+      <Group>
+        <PickRow
+          icon={Timer}
+          title={t("Repos par défaut")}
+          value={device.restDefaultSeconds}
+          onChange={(v) => setDeviceSetting("restDefaultSeconds", v)}
+          options={values.map((s) => ({ value: s, label: s === 0 ? "Selon l'effort" : s % 60 ? `${s} s` : `${s / 60} min` }))}
+        />
+        <SwitchRow icon={Volume2} title={t("Son en fin de repos")} on={device.restSound} onChange={(v) => setDeviceSetting("restSound", v)} />
+        <SwitchRow icon={Vibrate} title={t("Vibration en fin de repos")} on={device.restVibration} onChange={(v) => setDeviceSetting("restVibration", v)} />
+      </Group>
+      <Group>
+        <SwitchRow icon={ShoppingBasket} title={t("Mon stock baisse tout seul")} hint={t("Quand tu notes un repas")} on={pantryAuto} onChange={(v) => void changePantry(v)} />
+      </Group>
+    </>
   );
 }

@@ -1,77 +1,132 @@
 "use client";
 
-// Briques communes des cartes de Paramètres : interrupteur, ligne de
-// réglage et choix en pastilles, pour que toutes les cartes se ressemblent.
+import { useState } from "react";
+import Link from "next/link";
+import { Check, ChevronRight, type LucideIcon } from "lucide-react";
+import { useT } from "@/components/i18n/I18nProvider";
+import Sheet from "@/components/ui/Sheet";
 
-export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
+// Les réglages, comme sur un téléphone (24/12/2026) : une ligne par réglage,
+// sa valeur à droite. On touche, on choisit, c'est enregistré.
+
+type Row = { icon: LucideIcon; title: string; hint?: string };
+
+export function Group({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      disabled={disabled}
-      onClick={() => onChange(!on)}
-      style={{
-        flexShrink: 0, width: 44, height: 26, borderRadius: 999, border: "none", cursor: disabled ? "default" : "pointer",
-        background: on ? "var(--ep-ok)" : "rgba(var(--ep-ink-rgb),0.15)", position: "relative", transition: "background 0.15s ease",
-        opacity: disabled ? 0.5 : 1,
-      }}
-    >
-      <span style={{ position: "absolute", top: 3, left: on ? 21 : 3, width: 20, height: 20, borderRadius: "50%", background: "var(--ep-bg)", transition: "left 0.15s ease" }} />
+    <>
+      {title && <div className="ep-sec-head"><h2>{title}</h2></div>}
+      <div className="ep-group ep-settings">{children}</div>
+    </>
+  );
+}
+
+export const Note = ({ children }: { children: React.ReactNode }) => <p className="ep-set-note">{children}</p>;
+
+function Body({ icon: Icon, title, hint }: Row) {
+  return (
+    <>
+      <Icon size={21} strokeWidth={1.8} aria-hidden />
+      <span className="ep-group-text"><strong>{title}</strong>{hint && <small>{hint}</small>}</span>
+    </>
+  );
+}
+
+/** Oui ou non : toute la ligne se touche. */
+export function SwitchRow({ on, onChange, disabled, ...row }: Row & { on: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={row.title} disabled={disabled} onClick={() => { navigator.vibrate?.(6); onChange(!on); }} className="ep-group-row">
+      <Body {...row} />
+      <span className="ep-switch" data-on={on || undefined} aria-hidden><i /></span>
     </button>
   );
 }
 
-export function SettingRow({ icon: Icon, title, hint, children, active }: { icon: React.ElementType; title: string; hint?: string; children?: React.ReactNode; active?: boolean }) {
+export function ActionRow({ onClick, side, danger, disabled, ...row }: Row & { onClick: () => void; side?: React.ReactNode; danger?: boolean; disabled?: boolean }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 44 }}>
-      <Icon size={18} style={{ color: active === false ? "var(--ep-muted)" : "var(--ep-accent)", flexShrink: 0 }} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600, color: "var(--ep-ink)" }}>{title}</p>
-        {hint && <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.45 }}>{hint}</p>}
-      </div>
-      {children}
-    </div>
+    <button type="button" onClick={onClick} disabled={disabled} className="ep-group-row" data-danger={danger || undefined}>
+      <Body {...row} />
+      {side && <span className="ep-group-side">{side}</span>}
+    </button>
   );
 }
 
-export function Divider() {
-  return <div style={{ height: 1, background: "rgba(var(--ep-ink-rgb),0.06)" }} />;
+export function LinkRow({ href, side, download, ...row }: Row & { href: string; side?: string; download?: boolean }) {
+  const inner = <><Body {...row} />{side && <span className="ep-group-side">{side}</span>}<ChevronRight size={18} className="ep-tile-chev" aria-hidden /></>;
+  return download ? <a href={href} className="ep-group-row">{inner}</a> : <Link href={href} className="ep-group-row">{inner}</Link>;
 }
 
-export function ChoiceChips<T extends string | number>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
+/** La valeur à droite. On touche, la liste monte. `multi` : plusieurs réponses. */
+export function PickRow<T extends string | number>({ options, value, values, onChange, side, ...row }: Row & {
+  options: { value: T; label: string }[];
+  value?: T;
+  values?: T[];
+  onChange: (v: T) => void;
+  side?: string;
+}) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const picked = values ?? (value === undefined ? [] : [value]);
+  const on = options.filter((o) => picked.includes(o.value));
   return (
-    <div role="radiogroup" aria-label={label} style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-      {options.map((o) => {
-        const active = o.value === value;
-        return (
-          <button
-            key={String(o.value)}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => onChange(o.value)}
-            className="ep-press"
-            style={{
-              padding: "8px 12px", borderRadius: 999, cursor: "pointer", fontSize: 12.5, fontWeight: 600,
-              background: active ? "rgba(var(--ep-accent-rgb),0.16)" : "rgba(var(--ep-ink-rgb),0.04)",
-              border: active ? "1px solid rgba(var(--ep-accent-rgb),0.6)" : "1px solid rgba(var(--ep-ink-rgb),0.08)",
-              color: active ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.65)",
-            }}
-          >
-            {o.label}
-          </button>
-        );
-      })}
-    </div>
+    <>
+      <ActionRow {...row} onClick={() => setOpen(true)} side={side ?? (on.length > 1 ? String(on.length) : on[0] ? t(on[0].label) : "")} />
+      {open && (
+        <Sheet label={row.title} onClose={() => setOpen(false)}>
+          <h2 className="ep-sheet-title" style={{ marginBottom: 14, paddingRight: 52 }}>{row.title}</h2>
+          <div className="ep-picks" role={values ? "group" : "radiogroup"} aria-label={row.title}>
+            {options.map((o) => {
+              const yes = picked.includes(o.value);
+              return (
+                <button key={String(o.value)} type="button" role={values ? "checkbox" : "radio"} aria-checked={yes} onClick={() => { navigator.vibrate?.(6); onChange(o.value); if (!values) setOpen(false); }}>
+                  <span>{t(o.label)}</span>
+                  {yes && <Check size={20} strokeWidth={2.6} aria-hidden />}
+                </button>
+              );
+            })}
+          </div>
+        </Sheet>
+      )}
+    </>
   );
 }
 
-export function CardShell({ children }: { children: React.ReactNode }) {
+/** Un texte à saisir (lien, code) : la fiche s'ouvre avec le champ prêt. */
+export function TextRow({ value, placeholder, onSave, side, action = "Enregistrer", type = "text", ...row }: Row & {
+  value: string;
+  placeholder: string;
+  /** Renvoie un message d'erreur, ou rien quand c'est enregistré. */
+  onSave: (v: string) => Promise<string | undefined>;
+  side?: string;
+  action?: string;
+  type?: "text" | "url" | "email" | "tel";
+}) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(value);
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const problem = await onSave(text.trim());
+    setBusy(false);
+    setError(problem);
+    if (!problem) setOpen(false);
+  }
   return (
-    <div className="ep-card" style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 16 }}>
-      {children}
-    </div>
+    <>
+      <ActionRow {...row} hint={undefined} side={side ?? value} onClick={() => { setText(value); setError(undefined); setOpen(true); }} />
+      {open && (
+        <Sheet label={row.title} onClose={() => setOpen(false)}>
+          <form onSubmit={(e) => void save(e)} className="ep-form" style={{ gap: 14 }}>
+            <h2 className="ep-sheet-title" style={{ paddingRight: 52 }}>{row.title}</h2>
+            {row.hint && <p className="ep-sheet-sub" style={{ margin: 0 }}>{row.hint}</p>}
+            <input className="ep-input" type={type} autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label={row.title} />
+            {error && <p role="alert" className="ep-set-note" data-tone="bad" style={{ padding: 0 }}>{t(error)}</p>}
+            <button type="submit" className="ep-btn-primary" disabled={busy}>{t(action)}</button>
+          </form>
+        </Sheet>
+      )}
+    </>
   );
 }

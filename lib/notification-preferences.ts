@@ -27,11 +27,11 @@ export const CATEGORY_META: Record<NotificationCategory, { label: string; descri
   },
   coaching: {
     label: "Mon coaching",
-    description: "Messages, plans, rappels, retours de ton coach ou sur ton propre suivi.",
+    description: "Messages, séances, repas et rappels",
   },
   communaute: {
     label: "Communauté",
-    description: "Nouveaux posts, questions, formations publiées.",
+    description: "Nouveaux posts et questions",
   },
 };
 

@@ -64,3 +64,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false }, { status: 500 });
   }
 }
+
+/** Couper les notifications de CET appareil : les autres continuent d'en recevoir. */
+export async function DELETE(req: Request) {
+  const guard = await requireAuth();
+  if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: 403 });
+  const { endpoint } = (await req.json().catch(() => ({}))) as { endpoint?: unknown };
+  if (typeof endpoint !== "string" || endpoint.length > 2000) return NextResponse.json({ error: "Appareil inconnu." }, { status: 400 });
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.from("push_subscriptions").delete().eq("user_id", guard.userId).eq("endpoint", endpoint);
+  return NextResponse.json({ ok: !error }, { status: error ? 500 : 200 });
+}
