@@ -2204,30 +2204,24 @@ html .ep-round-btn.ep-round-btn[data-on] { background: var(--ep-strong); }
 }
 
 /* ── Studio : lire et copier (24/12/2026) ── */
-/* Les formats en pastilles, comme les stories. */
-.ep-bubbles { display: flex; gap: 4px; margin-inline: -16px; padding: 4px 12px 2px; overflow-x: auto; scrollbar-width: none; }
-.ep-bubbles::-webkit-scrollbar { display: none; }
-.ep-bubbles button { flex: 1 0 74px; max-width: 96px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0 0; border: 0; background: none; color: var(--ep-muted); font: inherit; font-size: 12px; font-weight: 460; letter-spacing: -0.015em; white-space: nowrap; cursor: pointer; transition: color 0.2s, scale 0.22s var(--ep-ease-out); }
-.ep-bubbles button > .ep-pic { box-shadow: 0 0 0 3px var(--ep-page), 0 0 0 4.5px color-mix(in srgb, var(--hue) 55%, transparent); transition: box-shadow 0.25s, scale 0.35s var(--ep-spring); }
-.ep-bubbles button[aria-pressed="true"] { color: var(--ep-strong); }
-.ep-bubbles button[aria-pressed="true"] > .ep-pic { box-shadow: 0 0 0 3px var(--ep-page), 0 0 0 6px var(--hue); scale: 1.04; }
-.ep-bubbles:has([aria-pressed="true"]) button:not([aria-pressed="true"]) > .ep-pic { filter: saturate(0.4) brightness(0.62); }
-.ep-bubbles button:active { scale: 0.93; }
-@media (min-width: 768px) { .ep-bubbles { justify-content: center; gap: 14px; } .ep-bubbles button { flex: 0 0 92px; } }
-/* Trois scripts à dire maintenant : une carte qu'on glisse. */
-.ep-takes { list-style: none; display: flex; gap: 10px; margin: 20px -16px 0; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; }
-.ep-takes::-webkit-scrollbar { display: none; }
-.ep-takes li { position: relative; isolation: isolate; flex: 0 0 min(84%, 340px); display: flex; flex-direction: column; scroll-snap-align: start; border-radius: 28px; overflow: hidden; background: color-mix(in srgb, var(--hue) 13%, var(--ep-s1)); }
-.ep-takes li::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--hue) 42%, transparent), transparent 62%); }
-.ep-takes li::after { content: ""; position: absolute; z-index: -1; inset: 0; opacity: 0.16; mix-blend-mode: overlay; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.ep-takes li > button { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 196px; padding: 18px 18px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.ep-takes strong { margin-top: 6px; font-size: 23px; font-weight: 520; line-height: 1.14; letter-spacing: -0.035em; color: var(--ep-strong); text-wrap: balance; }
-.ep-takes li > button > span:not(.ep-pic) { font-size: 15px; line-height: 1.4; letter-spacing: -0.01em; color: color-mix(in srgb, var(--ep-strong) 66%, transparent); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.ep-takes footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 12px 18px; }
-.ep-takes footer small { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--hue); }
-.ep-takes footer .ep-copy { min-height: 42px; padding: 0 18px; border-radius: 99px; background: var(--ep-strong); color: var(--ep-page); font: inherit; font-size: 15px; font-weight: 520; }
-@media (min-width: 900px) { .ep-takes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .ep-takes li { transition: translate 0.35s var(--ep-ease-out); } .ep-takes li:hover { translate: 0 -3px; } }
-/* La suite : on lit la première phrase en entier, la couleur dit le format. */
+/* Studio : une liste, ce que c'est puis son titre */
+.ep-shots { list-style: none; margin: 10px -16px 0; padding: 0; }
+.ep-shots li { display: flex; align-items: center; gap: 4px; padding-right: 8px; overflow: hidden; }
+.ep-shots li + li { box-shadow: inset 0 1px 0 rgba(var(--ep-ink-rgb), 0.07); }
+.ep-shots li > button:first-child { flex: 1; min-width: 0; min-height: 66px; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 10px 0 10px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ep-shots small { display: flex; align-items: center; gap: 8px; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ep-muted); }
+.ep-shots small b { font-weight: 560; color: var(--ep-accent); }
+.ep-shots small[data-kind="youtube"] b { color: var(--ep-bad); }
+.ep-shots small i { font-style: normal; color: var(--ep-warn, var(--ep-ink)); }
+.ep-shots strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16.5px; font-weight: 480; letter-spacing: -0.02em; color: var(--ep-strong); }
+.ep-shots .ep-copy-round:not([data-copied]) { color: var(--ep-muted); }
+@media (hover: hover) { .ep-shots li:hover { background: rgba(var(--ep-ink-rgb), 0.035); } }
+@media (min-width: 768px) {
+  .ep-shots { margin-inline: 0; }
+  .ep-shots li > button:first-child { flex-direction: row; justify-content: flex-start; align-items: center; min-height: 56px; padding-left: 8px; }
+  .ep-shots small { flex: 0 0 168px; }
+  .ep-shots small b { min-width: 62px; }
+}
 .ep-script-list { list-style: none; margin: 22px 0 0; padding: 0; }
 .ep-script-list li { position: relative; display: flex; align-items: center; gap: 8px; overflow: hidden; }
 .ep-script-list li + li { box-shadow: inset 0 1px 0 rgba(var(--ep-ink-rgb), 0.07); }

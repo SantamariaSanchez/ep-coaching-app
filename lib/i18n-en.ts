@@ -7728,4 +7728,5 @@ export const EN: Record<string, string> = {
   "Dupliquer juste après": "Duplicate right after",
   "Copier sur d'autres jours": "Copy to other days",
   "Jusqu'où ça vaut": "How far it applies",
+  "À faire vite": "Time-sensitive",
 };
