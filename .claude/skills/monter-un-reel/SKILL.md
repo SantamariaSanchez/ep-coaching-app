@@ -3,7 +3,7 @@ name: monter-un-reel
 description: Monter un reel ou une vidéo YouTube face caméra qu'Emmanuel vient d'envoyer, du fichier reçu à la vidéo prête à poster. À utiliser dès qu'il envoie une vidéo de lui à monter, ou demande une retouche sur un reel monté.
 ---
 
-Résultat attendu : une vidéo dans le style ci-dessous, où chaque dessin fait comprendre plus vite ce qu'il dit, avec des sous-titres vivants. La voix, la durée et les coupes sont les siennes : on n'y touche pas.
+Résultat attendu : une vidéo dans le style ci-dessous, où chaque dessin fait comprendre plus vite ce qu'il dit, avec des sous-titres vivants. La voix, la durée et les coupes sont les siennes : on n'y touche pas, on ajoute seulement des bruitages discrets dessous.
 
 Commandes et champs : `scripts/montage-reel/README.md`. Une vidéo par dossier hors du dépôt, jamais commitée.
 
@@ -14,7 +14,7 @@ Commandes et champs : `scripts/montage-reel/README.md`. Une vidéo par dossier h
 3. Pour chaque passage marqué, trouver **ce qui bouge** avant de choisir une scène (voir plus bas). Choisir **un** univers pour ce reel : 1 couleur d'accent et 3 ou 4 types de scène, pas tout le catalogue. Changer d'univers d'un reel à l'autre.
 4. Les 3 premières secondes d'abord : `affiche` ou `accroche`, qui complète la phrase dite sans la recopier. Puis `sommaire` s'il annonce un nombre de points, puis 1 scène utile toutes les 6 à 10 secondes.
 5. `--images`, regarder la planche en petit comme sur un téléphone, corriger. `--extrait` sur l'ouverture et sur chaque passage chargé. Puis le rendu entier.
-6. Regarder la vidéo finie, contrôler que le son et la durée sont identiques au rush, l'envoyer avec 1 ou 2 phrases. Sa correction s'ajoute ci-dessous si elle vaut pour les prochains.
+6. Regarder la vidéo finie, contrôler que la voix et la durée sont celles du rush, poser les bruitages, l'envoyer avec 1 ou 2 phrases. Sa correction s'ajoute ci-dessous si elle vaut pour les prochains.
 
 ## Le style à répliquer : les vidéos YouTube de Marvin Ndiaye
 
@@ -63,6 +63,10 @@ Le premier essai suivait une seule bille du début à la fin : refusé (« tu pe
 - **Le visage revient** entre 2 dessins, au moins 1 fois toutes les 6 secondes.
 
 Point de départ : `scripts/montage-reel/film/` (`film.js` pour le rythme et la mise en page des mots, `mondes.js` pour les objets). On reprend la mécanique, on invente de nouveaux mondes pour chaque reel.
+
+Validé par Emmanuel (« c'est parfait, bravo ») : ce niveau de motion design est le minimum pour la suite. Il enverra des visuels pour changer de style. Ne pas multiplier les vérifications d'images : 2 ou 3 planches, puis le rendu.
+
+**Bande son** : de petits bruitages en fond, peu nombreux, sur les vrais gestes de l'image (un objet se pose, casse, une touche s'enfonce). `bruitages.py`, environ 15 dB sous la voix. Pas de musique sauf s'il la demande. Sa voix n'est jamais retraitée.
 
 ## Le goût d'Emmanuel
 
