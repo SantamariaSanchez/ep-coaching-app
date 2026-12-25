@@ -47,7 +47,7 @@ export const AUDIT_STEPS_TEXT: string[] = [
  * moins fréquent. Aucune garantie de résultat : la dernière réponse reprend les
  * CGV (articles 8 et 9), et « je démarre » se dit tant que c'est vrai. */
 export const AUDIT_FAQ: { q: string; a: string }[] = [
-  { q: "Je n'ai jamais fait de muscu", a: "On part de ce que tu sais faire aujourd'hui. Tu n'as rien à réviser avant l'appel." },
+  { q: "Je n'ai jamais fait de muscu, je vais comprendre ?", a: "Oui. On part de ce que tu sais faire aujourd'hui, et si je dis un mot que tu ne connais pas, tu m'arrêtes. Tu n'as rien à réviser avant l'appel." },
   { q: "C'est vraiment fait pour moi ?", a: "Ton plan part de ta semaine et de ce que tu as déjà essayé, et on l'ajuste à chaque point de la semaine. Si je ne peux pas t'aider, je te le dis pendant l'appel." },
   { q: "Je devrais y arriver seule, non ?", a: "Demander de l'aide, on a l'impression d'avouer qu'on n'y arrive pas. Pour moi c'est tout l'inverse. Et ton plan est à toi : tu peux le suivre sans moi." },
   { q: "C'est toi qui me suis ?", a: "Oui. Je lis ton point chaque semaine et c'est moi qui te réponds, personne d'autre." },
