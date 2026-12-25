@@ -11,7 +11,7 @@ import Select from "@/components/ui/Select";
 import Sheet from "@/components/ui/Sheet";
 import { computeRecipeNutrition } from "@/lib/recipe-nutrition";
 import { recipeTags } from "@/lib/meal-recipe";
-import { ALLERGEN_LABELS, DIET_LABELS, MEAL_LABELS, type Allergen, type Diet, type MealType } from "@/lib/recipes-data";
+import { ALLERGEN_LABELS, DIET_LABELS, MEAL_LABELS, type Allergen, type Diet, type MealType } from "@/lib/recipe-labels";
 import type { CommunityRecipeInput } from "@/app/dashboard/client/recettes/actions";
 import type { Food } from "@/utils/nutrition";
 

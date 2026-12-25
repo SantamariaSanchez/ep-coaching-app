@@ -1830,7 +1830,8 @@ button.ep-bilan-head { cursor: pointer; }
 .ep-facts > div { display: flex; flex-direction: column; }
 .ep-page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; }
 .ep-search-line { display: flex; gap: 10px; }
-.ep-search-line > .ep-round-btn { width: 52px; height: 52px; }
+.ep-search-line > .ep-searchbar { flex: 1; min-width: 0; }
+.ep-search-line > .ep-round-btn { flex: none; width: 52px; height: 52px; }
 .ep-search-line > .ep-round-btn[data-on] { background: var(--ep-strong); color: var(--ep-page); }
 .ep-searchbar input { flex: 1; min-width: 0; height: 50px; border: 0; outline: none; background: none; font: inherit; font-size: 16px; color: var(--ep-strong); }
 .ep-searchbar:focus-within { box-shadow: 0 0 0 2px rgba(var(--ep-accent-rgb), 0.6); }
@@ -2118,6 +2119,8 @@ button.ep-app-cell { border: 0; font: inherit; cursor: pointer; }
 
 /* ── La flamme et les badges ── */
 .ep-home-day { margin: 0; font-size: 25px; font-weight: 560; letter-spacing: -0.04em; color: var(--ep-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 379px) { .ep-home-day { font-size: 20px; } }
+@media (max-width: 339px) { .ep-home-head { column-gap: 7px; } .ep-home-day { font-size: 15px; } }
 .ep-flame { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px 0 6px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 19px; font-weight: 560; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--ep-strong); cursor: pointer; transition: scale 0.22s var(--ep-ease-out); }
 .ep-flame:active { scale: 0.9; }
 .ep-flame:not([data-on]) .ep-pic { filter: grayscale(1) opacity(0.55); }

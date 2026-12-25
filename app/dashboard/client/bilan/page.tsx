@@ -85,7 +85,7 @@ export default async function ClientBilanPage({ searchParams }: { searchParams: 
         fields={layout.fields}
         extraFields={layout.extraFields}
         isWeighDay={date !== today || isWeighDay(tracking, isoDow)}
-        nextWeighLabel={nextWeighDayLabel(tracking, isoDow)}
+        nextWeighLabel={t(nextWeighDayLabel(tracking, isoDow) ?? "") || null}
         lastWeight={lastWeight}
         lastSleep={lastSleep}
         autoSteps={autoSteps}

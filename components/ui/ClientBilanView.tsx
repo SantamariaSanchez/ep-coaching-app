@@ -1,7 +1,8 @@
 "use client";
 
 import { Download } from "lucide-react";
-import { useT } from "@/components/i18n/I18nProvider";
+import { useT, useLocale } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import Figures from "@/components/ui/Figures";
 import type { DailyLog } from "@/utils/daily-logs";
 import { frNumber } from "@/lib/fr-number";
@@ -21,6 +22,7 @@ const STRESS = { low: "stress bas", medium: "stress moyen", high: "stress haut" 
  *  une ligne par jour avec ce qu'elle a noté, rien d'autre. */
 export default function ClientBilanView({ weeks, clientId }: { weeks: WeekGroup[]; clientId: string }) {
   const t = useT();
+  const locale = useLocale();
   if (weeks.length === 0) return <div className="ep-empty"><strong>{t("Pas encore de bilan")}</strong></div>;
 
   const line = (l: DailyLog) => [
@@ -47,7 +49,7 @@ export default function ClientBilanView({ weeks, clientId }: { weeks: WeekGroup[
       {weeks.map(({ weekStart, logs, averages: a }, i) => (
         <section key={weekStart} className="ep-sec">
           <div className="ep-sec-head">
-            <h2>{t("Semaine du")} {at(weekStart).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</h2>
+            <h2>{t("Semaine du")} {at(weekStart).toLocaleDateString(intlLocale(locale), { day: "numeric", month: "long" })}</h2>
             {i === 0 && <a href={`/api/export/daily-logs/${clientId}`} aria-label={t("Tout télécharger")} title={t("Tout télécharger")}><Download size={19} strokeWidth={1.8} aria-hidden /></a>}
           </div>
           <Figures items={[
@@ -60,7 +62,7 @@ export default function ClientBilanView({ weeks, clientId }: { weeks: WeekGroup[
             {logs.map((l) => (
               <li key={l.id} className="ep-group-row">
                 <span className="ep-group-text">
-                  <strong>{cap(at(l.log_date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric" }))}{l.training_name ? `, ${l.training_name}` : ""}</strong>
+                  <strong>{cap(at(l.log_date).toLocaleDateString(intlLocale(locale), { weekday: "long", day: "numeric" }))}{l.training_name ? `, ${l.training_name}` : ""}</strong>
                   <small>{line(l)}</small>
                 </span>
               </li>

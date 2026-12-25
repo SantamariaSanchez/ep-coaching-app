@@ -1,4 +1,4 @@
-import { ALLERGEN_LABELS, type Allergen, type Diet, type MealType, type Phase, type Recipe, type Season } from "@/lib/recipes-data";
+import { ALLERGEN_LABELS, type Allergen, type Diet, type MealType, type Phase, type Recipe, type Season } from "@/lib/recipe-labels";
 
 // Dans quel ordre montrer les recettes à CETTE personne (25/12/2026). Avant :
 // l'ordre alphabétique, et « Pour toi » sur un plat auquel elle est allergique.

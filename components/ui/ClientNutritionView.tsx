@@ -3,7 +3,7 @@
 // La diète : la journée (NutritionTracker), l'historique du mois, les courses.
 // Tout ajout, sur n'importe quel jour, passe par la même fiche.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CalendarDays, Plus, ShoppingCart, SlidersHorizontal } from "lucide-react";
@@ -14,12 +14,13 @@ import FoodMonth from "@/components/nutrition/FoodMonth";
 import NewFoodSheet, { type NewFood } from "@/components/diet-builder/NewFoodSheet";
 import NutritionTracker from "@/components/nutrition/NutritionTracker";
 import SeasonModeBadge from "@/components/ui/SeasonModeBadge";
+import { useAllFoods } from "@/lib/use-all-foods";
 import ShoppingList from "@/components/nutrition/ShoppingList";
 import type { TrackerRecipe } from "@/components/nutrition/AddFoodSheet";
+import type { Recipe } from "@/lib/recipe-labels";
 import type { MealChecks } from "@/app/dashboard/client/nutrition/meal-check-actions";
 import type { FoodFlame as Flame } from "@/lib/food-streak";
 import type { TrainingDay } from "@/lib/diet-day";
-import { RECIPES } from "@/lib/recipes-data";
 import type { ClientIntake } from "@/utils/client-intake";
 import type { CommunityRecipe } from "@/utils/community-recipes";
 import type { DietMode, DietPlanWithMeals, Food, FoodLogWithFood, NutritionProfile } from "@/utils/nutrition";
@@ -27,12 +28,11 @@ import type { SavedMeal } from "@/utils/saved-meals";
 
 type View = "today" | "history" | "courses";
 
-export default function ClientNutritionView({ today, nutritionProfile, initialTodayLogs, historyLogs, initialFoods, recipes = [], dietMode, activePlan, seasonMode, isOwnPlan = false, readOnly, intake = null, savedMeals = [], createCustomFood, updatePlanMode, agendaMealTimes, trainingDays, planHref, lowAdherence = null, flame = null }: {
+export default function ClientNutritionView({ today, nutritionProfile, initialTodayLogs, historyLogs, recipes = [], dietMode, activePlan, seasonMode, isOwnPlan = false, readOnly, intake = null, savedMeals = [], createCustomFood, updatePlanMode, agendaMealTimes, trainingDays, planHref, lowAdherence = null, flame = null }: {
   today: string;
   nutritionProfile: NutritionProfile | null;
   initialTodayLogs: FoodLogWithFood[];
   historyLogs: FoodLogWithFood[];
-  initialFoods: Food[];
   recipes?: CommunityRecipe[];
   dietMode: DietMode;
   activePlan: DietPlanWithMeals | null;
@@ -66,15 +66,19 @@ export default function ClientNutritionView({ today, nutritionProfile, initialTo
   const [day, setDay] = useState<string | null>(null);
   const [mine, setMine] = useState<Food[]>([]);
   const [creating, setCreating] = useState<{ busy: boolean; error: string | null } | null>(null);
+  const base = useAllFoods();
   const foods = useMemo(() => {
-    const known = new Set(initialFoods.map((f) => f.id));
-    return [...mine.filter((f) => !known.has(f.id)), ...initialFoods];
-  }, [mine, initialFoods]);
+    const known = new Set(base.map((f) => f.id));
+    return [...mine.filter((f) => !known.has(f.id)), ...base];
+  }, [mine, base]);
+  // Le livre de recettes (67 Ko) arrive après la page : il ne sert qu'à l'ajout.
+  const [book, setBook] = useState<Recipe[]>([]);
+  useEffect(() => { const id = setTimeout(() => { import("@/lib/recipes-data").then((m) => setBook(m.RECIPES)).catch(() => {}); }, 1500); return () => clearTimeout(id); }, []);
   // La base de l'appli d'abord, les recettes partagées ensuite.
   const trackerRecipes = useMemo<TrackerRecipe[]>(() => {
     const keep = (r: Omit<TrackerRecipe, "source">, source: TrackerRecipe["source"]): TrackerRecipe => ({ id: r.id, name: r.name, meal: r.meal, kcal: r.kcal, protein: r.protein, carbs: r.carbs, fat: r.fat, source });
-    return [...RECIPES.map((r) => keep(r, "appli")), ...recipes.map((r) => keep(r, "communaute"))];
-  }, [recipes]);
+    return [...book.map((r) => keep(r, "appli")), ...recipes.map((r) => keep(r, "communaute"))];
+  }, [book, recipes]);
   const noTargets = !nutritionProfile;
 
   async function create(food: NewFood) {

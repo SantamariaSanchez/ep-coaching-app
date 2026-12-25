@@ -112,13 +112,18 @@ export function shortHour(hhmm: string): string {
  */
 export function estimateMinutes(exercises: Exercise[]): number | null {
   if (exercises.length === 0) return null;
+  return minutesOf(exercises.map((ex, i) => ({
+    sets: ex.sets ?? 3,
+    rest: ex.rest_seconds ?? restSecondsFor("compound"),
+    chained: !!ex.superset_group && exercises[i + 1]?.superset_group === ex.superset_group,
+  })));
+}
+
+/** Le même calcul partout : accueil, programme, agenda et éditeur affichent la même durée. */
+export function minutesOf(list: { sets: number; rest: number; chained?: boolean; work?: number }[]): number {
   let seconds = 0;
-  exercises.forEach((ex, i) => {
-    const sets = ex.sets ?? 3;
-    const next = exercises[i + 1];
-    const chained = !!ex.superset_group && next?.superset_group === ex.superset_group;
-    const rest = chained ? 15 : ex.rest_seconds ?? restSecondsFor("compound");
-    seconds += 120 + sets * 50 + Math.max(0, sets - (i === exercises.length - 1 ? 1 : 0)) * rest;
+  list.forEach(({ sets, rest, chained, work = 50 }, i) => {
+    seconds += 120 + sets * work + Math.max(0, sets - (i === list.length - 1 ? 1 : 0)) * (chained ? 15 : rest);
   });
   return Math.max(5, Math.round(seconds / 60 / 5) * 5);
 }

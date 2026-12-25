@@ -55,17 +55,21 @@ const FOOD_WORDS: [RegExp, PicName][] = [
   [/avocat|guacamole/, "avocat"],
   [/whey|caseine|creatine|proteine en poudre|bcaa/, "gourde"],
   [/\boeufs?\b|blancs? d'oeuf|omelette/, "oeuf"],
+  [/pate de campagne|terrine|rillettes|foie gras/, "boeuf"],
+  [/confiture|marmelade/, "fruit"],
+  [/houmous|tzatziki/, "bol"],
+  [/\bbeurre\b|margarine/, "laitage"],
   [/poulet|dinde|volaille/, "poulet"],
   [/saumon|thon|cabillaud|colin|merlu|sardine|truite|crevette|surimi/, "poisson"],
   [/steak|boeuf|veau|porc|jambon|viande|bacon|agneau/, "boeuf"],
   [/pates?\b|spaghetti|penne|lasagne|coquillette/, "pates"],
   [/\briz\b|semoule|quinoa|boulgour|\bble\b/, "riz"],
   [/avoine|cereale|muesli|granola|porridge/, "collation"],
-  [/pain|brioche|biscotte|wrap|tortilla|toast|galette|arepa|bagel|\bpita|naan|focaccia|sandwich|croque|quiche/, "pain"],
+  [/pain|baguette|brioche|biscotte|wrap|tortilla|toast|galette|arepa|bagel|\bpita|naan|focaccia|sandwich|croque|quiche/, "pain"],
   [/pommes? de terre|patates?|puree|gnocchi/, "patate"],
   [/skyr|yaourt|yogourt|fromage blanc|petit[- ]suisse|\blait\b|creme/, "laitage"],
   [/fromage|mozzarella|parmesan|emmental|comte|feta|chevre|cheddar|camembert/, "fromage"],
-  [/huile|beurre|margarine|mayonnaise/, "huile"],
+  [/huile|mayonnaise/, "huile"],
   [/banane|pasteque|melon|fraise|framboise|myrtille|mangue|ananas|\bpommes?\b|poire|\bpeche|orange|kiwi|fruit|smoothie|citron|compote/, "fruit"],
   [/salade|courgette|tomate|carotte|brocoli|epinard|haricots? verts?|legume|soupe|veloute|gaspacho|crudites?|chou|champignon|poivron|oignon|\bail\b|concombre/, "legume"],
   [/cafe|\bthe\b|cappuccino|croissant/, "petitdej"],
@@ -79,6 +83,42 @@ const FOOD_CATEGORIES: [RegExp, PicName][] = [
 export function foodPic(name: string | null | undefined, category?: string | null): PicName {
   const n = plain(name), c = plain(category);
   return FOOD_WORDS.find(([re]) => re.test(n))?.[1] ?? FOOD_CATEGORIES.find(([re]) => re.test(c))?.[1] ?? "bol";
+}
+
+// Une recette se reconnaît à ce qui est dans l'assiette, pas au premier mot :
+// une tarte aux poireaux n'est pas un gâteau, un curry au lait de coco n'est pas un yaourt.
+const RECIPE_WORDS: [RegExp, PicName][] = [
+  [/pizza/, "pizza"], [/\bpoke\b|chirashi|sushi/, "sushi"], [/burger|tacos/, "burger"],
+  [/pates? de fruits/, "fruit"],
+  [/smoothie bowl/, "fruit"], [/smoothie|shaker|boisson|\blassi\b|\bjus\b|agua fresca|\beau\b/, "gourde"],
+  [/tarte aux poireaux|flammekueche/, "legume"], [/quiche/, "oeuf"],
+  [/tartiflette|aligot|gratin dauphinois|pierogi/, "patate"],
+  [/ramen|\bpho\b|pad thai|udon|bun cha|nouille|laksa/, "ramen"],
+  [/saumon|\bthon\b|cabillaud|poisson|morue|bacalhau|dorade|truite|maquereau|sardine|ceviche|crevette|\blieu\b|fruits de mer|\bfish\b/, "poisson"],
+  [/poulet|dinde|volaille/, "poulet"],
+  [/steak|boeuf|porc|agneau|viande|merguez|saucisse|bavette|daube|cassoulet|couscous royal|pot au feu|choucroute/, "boeuf"],
+  [/bolognaise|lasagne|koshari/, "pates"],
+  [/buddha bowl|burrito bowl|bowl japonais|salade|taboule|fattoush|falafel/, "bol"], [/curry|\bdahl?\b|\bdal\b|chili|bibimbap|riz/, "riz"],
+  [/soupe|veloute|ragout|lentille|pois chiches?|houmous|tofu|tempeh|seitan|falafel|haricots? (rouge|noir|blanc)|chili|kimchi|blette|bortsch|ratatouille|saag|fattoush|edamame/, "legume"],
+];
+const WITH_MEAT: PicName[] = ["poulet", "boeuf", "burger", "dejeuner"];
+const WITH_FISH: PicName[] = ["poisson", "sushi", "diner"];
+
+/** L'image d'une recette. Une recette sans viande ne montre jamais de viande, une vegan jamais de poisson. */
+export function recipePic(name: string, meal: string, diet: readonly string[] = []): PicName {
+  const n = plain(name);
+  const food = foodPic(name);
+  const sweet = meal === "dessert" || meal === "petit-dej" || meal === "pre-training";
+  const byMeal: PicName = meal === "petit-dej" ? "petitdej" : meal === "dejeuner" ? "dejeuner" : meal === "diner" ? "diner" : meal === "dessert" ? "chocolat" : meal === "pre-training" ? "fruit" : "collation";
+  const pic = ((sweet && food === "chocolat") || (meal === "dessert" && food !== "bol") ? food : /fruits secs/.test(n) ? "noix" : RECIPE_WORDS.find(([re]) => re.test(n))?.[1]) ?? (food === "bol" ? byMeal : food);
+  const plant = diet.includes("vegan") || diet.includes("vegetarien");
+  if (plant && (WITH_MEAT.includes(pic) || WITH_FISH.includes(pic))) return "legume";
+  return !plant && diet.includes("pescetarien") && WITH_MEAT.includes(pic) ? "poisson" : pic;
+}
+
+/** Le nom à l'écran : sans parenthèse ni jargon après les deux-points. */
+export function recipeTitle(name: string): string {
+  return name.split(" : ")[0].replace(/\s*\([^)]*\)/g, "").trim();
 }
 
 export function musclePic(group: string | null | undefined): PicName {

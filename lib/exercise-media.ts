@@ -1,4 +1,4 @@
-import { createClientSupabase } from "@/lib/supabase-client";
+import { loadSupabase } from "@/lib/supabase-lazy";
 
 const KINDS = {
   image: { bucket: "exercise-images", max: 8, ext: "jpg", type: "image/jpeg", big: "Photo trop lourde (8 Mo maximum).", bad: "Choisis une image." },
@@ -11,7 +11,7 @@ export async function uploadExerciseMedia(file: File, kind: keyof typeof KINDS):
   if (!file.type.startsWith(`${kind}/`)) return { error: k.bad };
   if (file.size > k.max * 1024 * 1024) return { error: k.big };
   try {
-    const bucket = createClientSupabase().storage.from(k.bucket);
+    const bucket = (await loadSupabase()).storage.from(k.bucket);
     const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${(file.name.split(".").pop() || k.ext).toLowerCase()}`;
     const { error } = await bucket.upload(path, file, { contentType: file.type || k.type, upsert: false });
     if (error) return { error: "L'envoi n'a pas marché. Réessaie." };

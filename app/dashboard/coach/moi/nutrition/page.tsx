@@ -8,7 +8,7 @@ import ClientNutritionView from "@/components/ui/ClientNutritionView";
 import SupplementsSection from "@/components/ui/SupplementsSection";
 import { getProfile, getUser } from "@/utils/auth";
 import { getScheduleBlocks } from "@/utils/agenda";
-import { getActiveDietPlan, getAllFoods, getLast30DaysLogs, getNutritionProfile, getTodayLogs } from "@/utils/nutrition";
+import { getActiveDietPlan, getLast30DaysLogs, getNutritionProfile, getTodayLogs } from "@/utils/nutrition";
 import { getSavedMeals } from "@/utils/saved-meals";
 import { getClientSupplements } from "@/utils/supplements";
 import { getTrainingDays } from "@/utils/training-days";
@@ -27,11 +27,10 @@ export default async function CoachMonNutritionPage() {
   if (profile?.role !== "coach") redirect("/dashboard/client");
 
   const today = todayInParis();
-  const [nutritionProfile, todayLogs, historyLogs, foods, activePlan, supplements, savedMeals, lowAdherence, agendaMealTimes, trainingDays, flame] = await Promise.all([
+  const [nutritionProfile, todayLogs, historyLogs, activePlan, supplements, savedMeals, lowAdherence, agendaMealTimes, trainingDays, flame] = await Promise.all([
     getNutritionProfile(user.id),
     getTodayLogs(user.id, today),
     getLast30DaysLogs(user.id),
-    getAllFoods(),
     getActiveDietPlan(user.id),
     getClientSupplements(user.id),
     getSavedMeals(user.id),
@@ -50,7 +49,6 @@ export default async function CoachMonNutritionPage() {
         nutritionProfile={nutritionProfile}
         initialTodayLogs={todayLogs}
         historyLogs={historyLogs}
-        initialFoods={foods}
         dietMode={activePlan?.mode ?? "flexible"}
         activePlan={activePlan}
         seasonMode={profile.season_mode}

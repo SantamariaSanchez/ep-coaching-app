@@ -19,7 +19,7 @@ import {
   BookOpenCheck, Award, Crosshair, BrainCircuit, 
   MessageSquareHeart,
 } from "lucide-react";
-import { createClientSupabase } from "@/lib/supabase-client";
+import { loadSupabase } from "@/lib/supabase-lazy";
 import { EPLogo } from "@/components/ui/EPLogo";
 import ActiveSessionBanner from "@/components/ui/ActiveSessionBanner";
 import InstantNav from "@/components/ui/InstantNav";
@@ -614,75 +614,81 @@ export default function DashboardNav({
       .then((d) => setUnreadMessages(d.count ?? 0))
       .catch(() => {});
 
-    const supabase = createClientSupabase();
-    // getSession (lecture locale du cookie) au lieu de getUser (aller-retour
-    // de ~2 s mesuré vers le serveur d'auth au démarrage) : l'identifiant
-    // suffit ici, la base revérifie le jeton de toute façon (RLS).
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      const user = session?.user;
-      if (!user) return;
-      supabase
-        .from("profiles")
-        .select("full_name, role, subscription_status, coach_id, is_platform_owner")
-        .eq("id", user.id)
-        .single()
-        .then(({ data }) => {
-          if (data) {
-            const role = (data as { role: string }).role;
-            setUserName((data as { full_name: string | null }).full_name);
-            setUserRole(role);
-            setHasPersonalCoach(role === "coach" && !!(data as { coach_id: string | null }).coach_id);
-            setIsPlatformOwner(!!(data as { is_platform_owner: boolean | null }).is_platform_owner);
-            if (role === "coach") {
+    let gone = false;
+    let stop: (() => void) | null = null;
+    loadSupabase().then((supabase) => {
+      if (gone) return;
+      // getSession (lecture locale du cookie) au lieu de getUser (aller-retour
+      // de ~2 s mesuré vers le serveur d'auth au démarrage) : l'identifiant
+      // suffit ici, la base revérifie le jeton de toute façon (RLS).
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        const user = session?.user;
+        if (!user) return;
+        supabase
+          .from("profiles")
+          .select("full_name, role, subscription_status, coach_id, is_platform_owner")
+          .eq("id", user.id)
+          .single()
+          .then(({ data }) => {
+            if (data) {
+              const role = (data as { role: string }).role;
+              setUserName((data as { full_name: string | null }).full_name);
+              setUserRole(role);
+              setHasPersonalCoach(role === "coach" && !!(data as { coach_id: string | null }).coach_id);
+              setIsPlatformOwner(!!(data as { is_platform_owner: boolean | null }).is_platform_owner);
+              if (role === "coach") {
+                supabase
+                  .from("coach_positioning")
+                  .select("data")
+                  .eq("owner_id", user.id)
+                  .maybeSingle()
+                  .then(({ data: pos }) => {
+                    setPositioningDone(isPositioningDone(cleanPositioning((pos as { data: unknown } | null)?.data)));
+                  });
+              }
               supabase
-                .from("coach_positioning")
-                .select("data")
-                .eq("owner_id", user.id)
+                .from("user_app_setup")
+                .select("answers, modules, completed_at")
+                .eq("user_id", user.id)
                 .maybeSingle()
-                .then(({ data: pos }) => {
-                  setPositioningDone(isPositioningDone(cleanPositioning((pos as { data: unknown } | null)?.data)));
+                .then(({ data: setup }) => {
+                  const row = setup as { answers: Record<string, unknown> | null; modules: Modules | null; completed_at: string | null } | null;
+                  setAppSetup(row ? { answers: row.answers ?? {}, modules: row.modules ?? {}, completed: !!row.completed_at } : { answers: {}, modules: {}, completed: false });
                 });
+              setIsFreeTier(
+                role === "client" &&
+                  (data as { subscription_status: string }).subscription_status !== "active"
+              );
+
+              if (role === "client") {
+                supabase
+                  .from("client_intake")
+                  .select("gender")
+                  .eq("client_id", user.id)
+                  .maybeSingle()
+                  .then(({ data: intake }) => {
+                    setShowCycleTab((intake as { gender: string | null } | null)?.gender === "Femme");
+                  });
+              }
             }
-            supabase
-              .from("user_app_setup")
-              .select("answers, modules, completed_at")
-              .eq("user_id", user.id)
-              .maybeSingle()
-              .then(({ data: setup }) => {
-                const row = setup as { answers: Record<string, unknown> | null; modules: Modules | null; completed_at: string | null } | null;
-                setAppSetup(row ? { answers: row.answers ?? {}, modules: row.modules ?? {}, completed: !!row.completed_at } : { answers: {}, modules: {}, completed: false });
-              });
-            setIsFreeTier(
-              role === "client" &&
-                (data as { subscription_status: string }).subscription_status !== "active"
-            );
+          });
 
-            if (role === "client") {
-              supabase
-                .from("client_intake")
-                .select("gender")
-                .eq("client_id", user.id)
-                .maybeSingle()
-                .then(({ data: intake }) => {
-                  setShowCycleTab((intake as { gender: string | null } | null)?.gender === "Femme");
-                });
-            }
-          }
-        });
+      });
 
-    });
-
-    const ch = supabase
-      .channel("nav-msgs")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, () =>
-        fetch("/api/messages/unread").then((r) => r.json()).then((d) => setUnreadMessages(d.count ?? 0)).catch(() => {})
-      )
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages" }, () =>
-        fetch("/api/messages/unread").then((r) => r.json()).then((d) => setUnreadMessages(d.count ?? 0)).catch(() => {})
-      )
-      .subscribe();
+      const ch = supabase
+        .channel(`nav-msgs-${Math.random().toString(36).slice(2)}`)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, () =>
+          fetch("/api/messages/unread").then((r) => r.json()).then((d) => setUnreadMessages(d.count ?? 0)).catch(() => {})
+        )
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages" }, () =>
+          fetch("/api/messages/unread").then((r) => r.json()).then((d) => setUnreadMessages(d.count ?? 0)).catch(() => {})
+        )
+        .subscribe();
+      stop = () => { supabase.removeChannel(ch); };
+    }).catch(() => {});
     return () => {
-      supabase.removeChannel(ch);
+      gone = true;
+      stop?.();
     };
   }, []);
 

@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { foodPic, mealPic, musclePic, picStyle, sessionPic } from "../pics";
+import { foodPic, mealPic, musclePic, picStyle, recipePic, recipeTitle, sessionPic } from "../pics";
+import { RECIPES } from "../recipes-data";
 
 test("place l'image dans la bonne case de sa planche", () => {
   assert.equal(picStyle("haltere").backgroundPosition, "0.000% 0.000%");
@@ -53,4 +54,20 @@ test("la carte de séance montre un objet du bon étage", () => {
   assert.equal(sessionPic("Haut du corps", ["Quadriceps", "Dos"]), "haltere");
   assert.equal(sessionPic("Séance A", ["Quadriceps", "Fessiers", "Dos"]), "kettlebell");
   assert.equal(sessionPic(null, []), "haltere");
+});
+
+test("recette : l'image vient de l'assiette, jamais de viande sur une recette sans viande", () => {
+  assert.equal(recipePic("Tarte aux poireaux sans pâte", "diner", ["vegetarien"]), "legume");
+  assert.equal(recipePic("Curry de pois chiches et lait de coco", "diner", ["vegan"]), "riz");
+  assert.equal(recipePic("Truite meunière aux amandes", "diner", ["pescetarien"]), "poisson");
+  assert.equal(recipePic("Tagine de poulet, abricots secs et amandes", "diner", ["omnivore"]), "poulet");
+  assert.equal(recipePic("Tarte au citron meringuée, version allégée", "dessert", ["vegetarien"]), "tiramisu");
+  assert.equal(recipePic("Bœuf haché maigre, riz et brocoli (le classique masse)", "dejeuner", ["omnivore"]), "boeuf");
+  for (const r of RECIPES) {
+    const pic = recipePic(r.name, r.meal, r.diet);
+    if (r.diet.includes("vegan") || r.diet.includes("vegetarien")) assert.ok(!["poulet", "boeuf", "burger", "poisson", "sushi", "dejeuner", "diner"].includes(pic), `${r.name} : ${pic}`);
+    assert.ok(recipeTitle(r.name).length > 3, r.name);
+  }
+  assert.equal(recipeTitle("Riz blanc, banane et miel : pré-training glucides rapides"), "Riz blanc, banane et miel");
+  assert.equal(recipeTitle("Mug cake protéiné chocolat (2 minutes au micro-ondes)"), "Mug cake protéiné chocolat");
 });

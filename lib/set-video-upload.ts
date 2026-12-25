@@ -1,6 +1,6 @@
 "use client";
 
-import { createClientSupabase } from "@/lib/supabase-client";
+import { loadSupabase } from "@/lib/supabase-lazy";
 
 // Envoi de la vidéo d'une série vers le bucket privé set-videos, avec la
 // progression (une vidéo de série pèse vite 20 à 80 Mo sur le wifi de la
@@ -37,7 +37,7 @@ export async function uploadSetVideo(
   file: File,
   onProgress: (fraction: number) => void
 ): Promise<void> {
-  const supabase = createClientSupabase();
+  const supabase = await loadSupabase();
   const type = normalizeVideoType(file);
   const body = type === file.type ? file : new File([file], file.name || `video.${videoExtension(type)}`, { type });
 

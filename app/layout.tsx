@@ -16,6 +16,8 @@ const montserrat = localFont({
   src: "./fonts/montserrat-latin.woff2",
   variable: "--font-montserrat",
   weight: "400 900",
+  // Un seul mot sous le logo : chargée quand il s'affiche, jamais avant.
+  preload: false,
 });
 
 // Inter : police du texte de l'appli (lisibilité des petits corps sur mobile).
@@ -32,6 +34,7 @@ const playfair = localFont({
     { path: "./fonts/playfair-latin-italic.woff2", style: "italic", weight: "400 700" },
   ],
   variable: "--font-playfair",
+  preload: false,
 });
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";

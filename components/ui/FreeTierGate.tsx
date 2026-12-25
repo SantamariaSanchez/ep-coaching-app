@@ -19,7 +19,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Lock, LogOut, Trash2 } from "lucide-react";
-import { createClientSupabase } from "@/lib/supabase-client";
+import { loadSupabase } from "@/lib/supabase-lazy";
 
 // Routes qui doivent rester atteignables même verrouillé : la page
 // d'abonnement (c'est littéralement la sortie du verrou) et les paramètres
@@ -34,7 +34,7 @@ export default function FreeTierGate() {
   if (ALWAYS_REACHABLE.some((p) => pathname?.startsWith(p))) return null;
 
   async function logout() {
-    const supabase = createClientSupabase();
+    const supabase = await loadSupabase();
     await supabase.auth.signOut();
     window.location.href = "/";
   }

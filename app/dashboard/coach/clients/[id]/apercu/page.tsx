@@ -25,7 +25,6 @@ import {
   getNutritionProfile,
   getTodayLogs,
   getLast30DaysLogs,
-  getAllFoods,
   getActiveDietPlan,
 } from "@/utils/nutrition";
 import { getCommunityRecipes } from "@/utils/community-recipes";
@@ -239,11 +238,10 @@ export default async function ClientPreviewPage({
       return shiftDate(today, 1 - dow);
     })();
     const from = [weekStart, shiftDate(today, -13)].sort()[0];
-    const [nutritionProfile, todayLogs, historyLogs, foods, activePlan, recipes, savedMeals, supplements, mealChecks, agendaMealTimes, trainingDays] = await Promise.all([
+    const [nutritionProfile, todayLogs, historyLogs, activePlan, recipes, savedMeals, supplements, mealChecks, agendaMealTimes, trainingDays] = await Promise.all([
       getNutritionProfile(id, db),
       getTodayLogs(id, today, db),
       getLast30DaysLogs(id, db),
-      getAllFoods(),
       getActiveDietPlan(id, db),
       getCommunityRecipes(),
       getSavedMeals(id, db),
@@ -268,7 +266,6 @@ export default async function ClientPreviewPage({
           nutritionProfile={nutritionProfile}
           initialTodayLogs={todayLogs}
           historyLogs={historyLogs}
-          initialFoods={foods}
           recipes={recipes}
           dietMode={activePlan?.mode ?? "flexible"}
           activePlan={activePlan}

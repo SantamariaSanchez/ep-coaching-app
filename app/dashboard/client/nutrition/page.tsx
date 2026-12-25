@@ -5,7 +5,6 @@ import {
   getNutritionProfile,
   getTodayLogs,
   getLast30DaysLogs,
-  getAllFoods,
   getActiveDietPlan,
 } from "@/utils/nutrition";
 import { getCommunityRecipes } from "@/utils/community-recipes";
@@ -58,12 +57,11 @@ export default async function ClientNutritionPage() {
   // historique) et plans perso, comme les clients coachés : seule la
   // provenance du plan change (auto-géré, pas de coach).
   if (!isSubscribed(profile)) {
-    const [nutritionProfile, todayLogs, historyLogs, foods, activePlan, recipes, savedMeals, intake, supplements, [agendaMealTimes, trainingDays]] =
+    const [nutritionProfile, todayLogs, historyLogs, activePlan, recipes, savedMeals, intake, supplements, [agendaMealTimes, trainingDays]] =
       await Promise.all([
         getNutritionProfile(user.id),
         getTodayLogs(user.id, today),
         getLast30DaysLogs(user.id),
-        getAllFoods(),
         getActiveDietPlan(user.id),
         getCommunityRecipes(),
         getSavedMeals(user.id),
@@ -80,7 +78,6 @@ export default async function ClientNutritionPage() {
           nutritionProfile={nutritionProfile}
           initialTodayLogs={todayLogs}
           historyLogs={historyLogs}
-          initialFoods={foods}
           recipes={recipes}
           dietMode={activePlan?.mode ?? "flexible"}
           activePlan={activePlan}
@@ -109,12 +106,11 @@ export default async function ClientNutritionPage() {
     );
   }
 
-  const [nutritionProfile, todayLogs, historyLogs, foods, activePlan, recipes, savedMeals, intake, supplements, [agendaMealTimes, trainingDays]] =
+  const [nutritionProfile, todayLogs, historyLogs, activePlan, recipes, savedMeals, intake, supplements, [agendaMealTimes, trainingDays]] =
     await Promise.all([
       getNutritionProfile(user.id),
       getTodayLogs(user.id, today),
       getLast30DaysLogs(user.id),
-      getAllFoods(),
       getActiveDietPlan(user.id),
       getCommunityRecipes(),
       getSavedMeals(user.id),
@@ -131,7 +127,6 @@ export default async function ClientNutritionPage() {
         nutritionProfile={nutritionProfile}
         initialTodayLogs={todayLogs}
         historyLogs={historyLogs}
-        initialFoods={foods}
         recipes={recipes}
         dietMode={activePlan?.mode ?? "flexible"}
         activePlan={activePlan}

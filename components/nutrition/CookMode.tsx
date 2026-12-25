@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { Check, ChefHat, ChevronDown, Sun, X } from "lucide-react";
 import { RECIPES } from "@/lib/recipes-data";
 import { fmtGrams, matchRecipe, simpleEquivalent } from "@/lib/diet-day";
+import { writeCookSession, type CookSession } from "@/lib/cook-session";
 import type { Food } from "@/utils/nutrition";
 
 // Mode « Je cuisine » (2026-10-14). Retour direct du fondateur : « pendant
@@ -18,38 +19,6 @@ import type { Food } from "@/utils/nutrition";
 // - la vue est mémorisée sur l'appareil (voir COOK_KEY) : si le téléphone se
 //   verrouille quand même ou si l'appli est rechargée, elle se rouvre telle
 //   quelle, cases cochées comprises.
-
-export const COOK_KEY = "ep-cook-session";
-const COOK_TTL_MS = 4 * 3600 * 1000;
-
-export interface CookSession {
-  date: string;
-  slot: string;
-  portions: number;
-  checked: string[];
-  at: number;
-}
-
-export function readCookSession(today: string): CookSession | null {
-  try {
-    const raw = localStorage.getItem(COOK_KEY);
-    if (!raw) return null;
-    const s = JSON.parse(raw) as CookSession;
-    if (s.date !== today || Date.now() - s.at > COOK_TTL_MS) return null;
-    return s;
-  } catch {
-    return null;
-  }
-}
-
-function writeCookSession(s: CookSession | null) {
-  try {
-    if (s) localStorage.setItem(COOK_KEY, JSON.stringify(s));
-    else localStorage.removeItem(COOK_KEY);
-  } catch {
-    // Stockage indisponible : la vue marche quand même, sans reprise.
-  }
-}
 
 export interface CookItem {
   key: string;

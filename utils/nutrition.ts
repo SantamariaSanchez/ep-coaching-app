@@ -1,3 +1,4 @@
+import { slimFood } from "@/lib/food-slim";
 import { todayInParis } from "@/lib/dates";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -255,7 +256,7 @@ export async function attachFoods<T extends { food_id: string | null }>(client: 
   const byId = new Map<string, Food>();
   for (let i = 0; i < ids.length; i += 200) {
     const { data } = await client.from("foods").select("*").in("id", ids.slice(i, i + 200));
-    for (const f of (data ?? []) as Food[]) byId.set(f.id, f);
+    for (const f of (data ?? []) as Food[]) byId.set(f.id, slimFood(f));
   }
   return list.map((r) => ({ ...r, foods: r.food_id ? byId.get(r.food_id) ?? null : null }));
 }
@@ -338,16 +339,21 @@ export const getAllFoods = unstable_cache(
       // way on this table.
       const supabase = createAdminClient();
       const { data } = await supabase.from("foods").select("*").order("name");
-      return (data as Food[]) ?? [];
+      return ((data as Food[]) ?? []).map(slimFood);
     } catch {
       return [];
     }
   },
-  ["all-foods"],
+  ["all-foods", "slim"],
   { tags: ["foods"], revalidate: 3600 }
 );
 
 // ── Diet plan queries ─────────────────────────────────────────────────────────
+
+// Chaque ligne du plan porte son aliment : sans ses cases vides, la page pèse 2 fois moins.
+function slimPlan(plan: DietPlanWithMeals): DietPlanWithMeals {
+  return { ...plan, diet_plan_meals: (plan.diet_plan_meals ?? []).map((m) => (m.foods ? { ...m, foods: slimFood(m.foods) } : m)) };
+}
 
 export async function getActiveDietPlan(
   clientId: string, db?: Db
@@ -360,7 +366,7 @@ export async function getActiveDietPlan(
       .eq("client_id", clientId)
       .eq("is_active", true)
       .maybeSingle();
-    return (data as DietPlanWithMeals) ?? null;
+    return data ? slimPlan(data as DietPlanWithMeals) : null;
   } catch {
     return null;
   }
@@ -376,7 +382,7 @@ export async function getAllDietPlansWithMeals(
       .select("*, diet_plan_meals(*, foods(*))")
       .eq("client_id", clientId)
       .order("created_at", { ascending: false });
-    return (data as DietPlanWithMeals[]) ?? [];
+    return ((data as DietPlanWithMeals[]) ?? []).map(slimPlan);
   } catch {
     return [];
   }

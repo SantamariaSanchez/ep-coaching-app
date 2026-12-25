@@ -5,7 +5,6 @@ import type { PicName } from "@/lib/pics";
 import { getT } from "@/lib/i18n-server";
 import AppFeedbackCard from "@/components/client/AppFeedbackCard";
 import { intlLocale, type Locale } from "@/lib/i18n";
-import { INSTAGRAM_URL } from "@/lib/brand-links";
 import { hiddenSegments, isOn, type AppSetup } from "@/lib/app-setup";
 import { derivePersona } from "@/lib/persona";
 import { homeQuickActions, type HomeActionIcon } from "@/lib/home-actions";
@@ -87,22 +86,6 @@ const GUIDE_ITEMS = [
   { href: "/dashboard/client/communaute/questions", pic: "messages" as const, label: "Questions" },
 ];
 
-async function NoCoachBanner() {
-  const t = await getT();
-  return (
-    <section className="ep-sec animate-fade-up stagger-4">
-      <div className="ep-tile">
-        <p className="ep-tile-title">{t("Pas encore de coach")}</p>
-        <p className="ep-tile-sub">{t("Écris à Santamaria sur Instagram, ou choisis un autre coach.")}</p>
-        <div className="ep-tile-actions">
-          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="ep-btn-secondary">{t("Lui écrire")}</a>
-          <Link href="/dashboard/client/coachs" className="ep-btn-secondary">{t("Voir les coachs")}</Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /**
  * Checklist de départ, en une seule carte compacte. `hide` : étapes déjà
  * proposées ailleurs sur l'écran (le bilan du jour dans « À faire »), comptées
@@ -152,7 +135,7 @@ function upsellPitch(
   }
   if (streakDays >= 7) {
     return {
-      title: "Tu es régulière, un coach peut t'emmener plus loin",
+      title: "7 jours de suite. Un coach peut t'emmener plus loin",
       subtitle: "Un appel de 30 min, sans engagement.",
     };
   }
@@ -264,7 +247,6 @@ export async function WelcomeGuide({
             <QuickActions title="Raccourcis" items={quickActions(show, hasCoach, appSetup, prefs)} />
             <StartChecklist items={checklist} hide={["bilan"]} />
             <FirstMonthCard data={firstMonth} />
-            {hasCoach ? null : <NoCoachBanner />}
             <PremiumCta pitch={pitch} />
           </div>
         </div>
@@ -285,7 +267,6 @@ export async function WelcomeGuide({
             </section>
           )}
           <QuickActions title="Explorer l'appli" items={items} />
-          {!hasCoach && <NoCoachBanner />}
         </div>
       )}
 

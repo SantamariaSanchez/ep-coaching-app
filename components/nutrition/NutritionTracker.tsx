@@ -1,16 +1,19 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
+import { useT, useLocale } from "@/components/i18n/I18nProvider";
+import { intlLocale, weekLetters } from "@/lib/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { X, Check } from "lucide-react";
 import DietToday, { slotAt, type DayMeal, type DayMealItem, type WeekDay } from "@/components/nutrition/DietToday";
-import CookMode, { readCookSession, type CookItem, type CookSession } from "@/components/nutrition/CookMode";
-import { dayAdherence, dayKindOf, pieceGrams, slotTime, type MealStatus, type TrainingDay } from "@/lib/diet-day";
+import dynamic from "next/dynamic";
+import type { CookItem } from "@/components/nutrition/CookMode";
+import { readCookSession, type CookSession } from "@/lib/cook-session";
+import { dayAdherence, dayKindOf, usualPortion, slotTime, type MealStatus, type TrainingDay } from "@/lib/diet-day";
 import { readData } from "@/lib/read-client";
 import { setMealCheck, type MealChecks } from "@/app/dashboard/client/nutrition/meal-check-actions";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
-import AddFoodSheet, { type PastMeal, type PlanMealOption, type TrackerRecipe } from "@/components/nutrition/AddFoodSheet";
+import type { PastMeal, PlanMealOption, TrackerRecipe } from "@/components/nutrition/AddFoodSheet";
 import ItemSheet from "@/components/nutrition/ItemSheet";
 import { notifyGateRefresh } from "@/lib/gate-events";
 import { draftLog, isTempLogId, swapDrafts, withQuantity } from "@/lib/optimistic-logs";
@@ -81,7 +84,6 @@ function writeLS(key: string, value: unknown) {
 const noopSubscribe = () => () => {};
 const CHECKS_KEY = "ep-meal-checks";
 const LIGHT_DISMISS_KEY = "ep-nutrition-light-dismissed";
-const WEEK_LETTERS = ["L", "M", "M", "J", "V", "S", "D"];
 
 function weekOf(today: string): string[] {
   const d = new Date(`${today}T12:00:00`);
@@ -110,6 +112,11 @@ function groupBySlot(items: { slot: string; key: string; food: Food; grams: numb
   const order = [...new Set(items.map((i) => i.slot))].sort((a, b) => slotRank(a) - slotRank(b));
   return order.map((slot) => ({ slot, items: items.filter((i) => i.slot === slot).map(({ key, food, grams }) => ({ key, food, grams })) }));
 }
+
+// Ces deux écrans s'ouvrent au doigt : chargés juste après la page, pas avant.
+const loadAddFood = () => import("@/components/nutrition/AddFoodSheet");
+const AddFoodSheet = dynamic(loadAddFood, { ssr: false });
+const CookMode = dynamic(() => import("@/components/nutrition/CookMode"), { ssr: false });
 
 export default function NutritionTracker({
   today,
@@ -174,6 +181,8 @@ export default function NutritionTracker({
   }) => Promise<{ food?: Food; error?: string }>;
 }) {
   const tr = useT();
+  const locale = useLocale();
+  useEffect(() => { const id = setTimeout(loadAddFood, 1200); return () => clearTimeout(id); }, []);
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   // ?jour=AAAA-MM-JJ : ouvert depuis le bilan d'un jour passé.
   const searchParams = useSearchParams();
@@ -735,7 +744,7 @@ export default function NutritionTracker({
         const variants = variantsFor(plan, date, slot);
         return {
           slot,
-          label: slotLabel(slot),
+          label: tr(slotLabel(slot)),
           time: agenda ?? slotTime(slot),
           fromAgenda: !!agenda,
           items,
@@ -790,7 +799,7 @@ export default function NutritionTracker({
       weekDates.map((d, i) => {
         const future = d > today;
         const kind = dayKindOf(plan, d, trainingDays)?.kind ?? null;
-        const base = { date: d, letter: WEEK_LETTERS[i], isToday: d === today, isSelected: d === date, future, disabled: d < minDate, kind };
+        const base = { date: d, letter: weekLetters(locale)[i], isToday: d === today, isSelected: d === date, future, disabled: d < minDate, kind };
         if (future || !plan) return { ...base, pct: null, basis: null };
         const items = planItemsFor(plan, d, choices[d] ?? readLS(`ep-variants:${planKey}:${d}`, {}));
         const slots = [...new Set(items.map((x) => x.slot))];
@@ -804,7 +813,7 @@ export default function NutritionTracker({
         });
         return { ...base, pct: a.pct, basis: a.basis };
       }),
-    [weekDates, today, plan, choices, planKey, logsByDate, statusFor, date, minDate, trainingDays]
+    [weekDates, today, plan, choices, planKey, logsByDate, statusFor, date, minDate, trainingDays, locale]
   );
   const weekAvg = useMemo(() => {
     const vals = week.filter((d) => d.pct != null).map((d) => d.pct!);
@@ -812,7 +821,7 @@ export default function NutritionTracker({
   }, [week]);
   const weekTitle = weekDates.includes(today)
     ? tr("Cette semaine")
-    : `${tr("Semaine du")} ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(`${weekDates[0]}T12:00:00`))}`;
+    : `${tr("Semaine du")} ${new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short" }).format(new Date(`${weekDates[0]}T12:00:00`))}`;
 
   function shiftWeek(delta: number) {
     let d = shiftDate(date, delta);
@@ -930,7 +939,7 @@ export default function NutritionTracker({
   const cookMeal = cook ? dayMeals.find((m) => m.slot === cook.slot) ?? null : null;
 
   // ── Affichage ──────────────────────────────────────────────────────────
-  const dayLabel = date === today ? "Aujourd'hui" : date === shiftDate(today, -1) ? "Hier" : new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "short" }).format(new Date(`${date}T12:00:00`));
+  const dayLabel = date === today ? "Aujourd'hui" : date === shiftDate(today, -1) ? "Hier" : new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "short" }).format(new Date(`${date}T12:00:00`));
 
   const planMealsToday: PlanMealOption[] = useMemo(() => {
     if (!plan) return [];
@@ -956,21 +965,20 @@ export default function NutritionTracker({
           const sig = items.map((i) => `${i.food.id}:${i.grams}`).sort().join("|");
           if (!items.length || seen.has(sig)) continue;
           seen.add(sig);
-          const day = new Intl.DateTimeFormat("fr-FR", { weekday: "long" }).format(new Date(`${other}T12:00:00`));
+          const day = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long" }).format(new Date(`${other}T12:00:00`));
           out.push({ key: `${other}-${s.key}-${v}`, label: `${s.label} du ${day}`, items });
         }
       }
     }
     return out.slice(0, 30);
-  }, [plan, date, planMealsToday]);
+  }, [plan, date, planMealsToday, locale]);
 
   const defaultGrams = useCallback(
     (slot: string) => (food: Food) =>
       planItems.find((i) => i.slot === slot && i.food.id === food.id)?.grams ??
       habitualGrams(ctxBase.habits, food.id, slot) ??
       planItems.find((i) => i.food.id === food.id)?.grams ??
-      pieceGrams(food) ??
-      100,
+      usualPortion(food),
     [planItems, ctxBase]
   );
 
@@ -985,7 +993,7 @@ export default function NutritionTracker({
       const sig = items.map((i) => i.food.id).sort().join("|");
       if (!items.length || seen.has(sig)) continue;
       seen.add(sig);
-      const label = d === shiftDate(date, -1) ? tr("Hier") : new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${d}T12:00:00`));
+      const label = d === shiftDate(date, -1) ? tr("Hier") : new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${d}T12:00:00`));
       out.push({ key: d, label, items });
       if (out.length === 3) break;
     }
@@ -999,7 +1007,14 @@ export default function NutritionTracker({
   const [lightDismissedAt, setLightDismissedAt] = useState<string | null>(() => readLS<string | null>(LIGHT_DISMISS_KEY, null));
 
   if (!mounted) {
-    return <div className="h-64 rounded-2xl border border-(--ep-line)/20 bg-(--ep-s5)/60 animate-pulse" aria-busy="true" />;
+    // Aussi haut que l'écran : ce qui suit ne saute pas quand les repas arrivent.
+    return (
+      <div aria-busy="true" style={{ minHeight: "90dvh", display: "grid", alignContent: "start", gap: 14 }}>
+        <div className="ep-skeleton" style={{ height: 74, borderRadius: 20 }} />
+        <div className="ep-skeleton" style={{ height: 56, borderRadius: 28 }} />
+        <div className="ep-skeleton" style={{ height: 340, borderRadius: 24 }} />
+      </div>
+    );
   }
 
   const showFollowedPlan = !readOnly && isFixedLike && hasPlanToday && logs.length === 0 && !loadingDay && (date !== today || prefilledToday);
@@ -1020,12 +1035,12 @@ export default function NutritionTracker({
   // repas ne sont plus suivis, on propose l'autre façon de faire. Plan fixe
   // pas coché : noter librement, en une phrase. Suivi libre pas tenu : cocher
   // des repas déjà prêts. Masqué 14 jours après « Garder comme ça ».
-  const showLight = !readOnly && !!lowAdherence && date === today && !(lightDismissedAt && lightDismissedAt > shiftDate(today, -14));
+  const showLight = !readOnly && !!plan && !!lowAdherence && date === today && !(lightDismissedAt && lightDismissedAt > shiftDate(today, -14));
   const canSwitch = !!plan && !!onChangeMode;
   const toFree = canSwitch && isFixedLike;
   const lightBanner = showLight ? (
     <section role="note" className="ep-nudge-row">
-      <strong>{tr(toFree ? "Noter en une phrase ?" : canSwitch ? "Cocher des repas prêts ?" : plan ? "Coche juste tes repas" : "Note en une phrase")}</strong>
+      <strong>{tr(toFree ? "Noter en une phrase ?" : canSwitch ? "Cocher des repas prêts ?" : "Coche juste tes repas")}</strong>
       {canSwitch && <button type="button" disabled={busy} onClick={() => simplify(toFree ? "flexible" : "fixed")} className="ep-pill-btn">{tr("Essayer")}</button>}
       <button
         type="button"
@@ -1055,7 +1070,7 @@ export default function NutritionTracker({
           <ul className="mt-2 space-y-1 text-[15px] text-(--ep-ink)">
             {planChanges.slice(0, 6).map((c, i) => (
               <li key={i}>
-                <span className="text-(--ep-muted)">{slotLabel(c.slot)} : </span>
+                <span className="text-(--ep-muted)">{tr(slotLabel(c.slot))} : </span>
                 {c.kind === "ajout" ? `${tr("ajout de")} ${c.name}, ${c.grams} g` : c.kind === "retrait" ? `${c.name} ${tr("retiré")}` : `${c.name}, ${c.from} g ${tr("devient")} ${c.to} g`}
               </li>
             ))}
@@ -1124,6 +1139,7 @@ export default function NutritionTracker({
           savedMeals={saved}
           onForgetMeal={forgetMeal}
           warn={(f) => checkFoodWatch(f, watch)}
+          fits={(f) => checkFoodWatch(f, { ...watch, allergens: [], dislikedKeywords: [] }).length === 0}
           busy={busy}
           error={error}
           pastMeals={pastMealsFor(sheet.slot)}
@@ -1152,7 +1168,7 @@ export default function NutritionTracker({
 
       {sheetLog && sheetLog.foods && (
         <ItemSheet
-          title={`${slotLabel(sheetLog.meal_slot ?? "")} · ${dayLabel}`}
+          title={`${tr(slotLabel(sheetLog.meal_slot ?? ""))} · ${dayLabel}`}
           food={sheetLog.foods}
           grams={Number(sheetLog.quantity_g)}
           planGrams={planItems.find((i) => i.planMealId === sheetLog.diet_plan_meal_id)?.grams ?? null}

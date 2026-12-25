@@ -57,7 +57,14 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    // Les illustrations et le logo ne changent presque jamais : gardés 7 jours
+    // sur l'appareil au lieu d'être redemandés à chaque écran.
+    const keep = [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }];
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      { source: "/pics/:path*", headers: keep },
+      { source: "/brand/:path*", headers: keep },
+    ];
   },
 };
 

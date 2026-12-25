@@ -8,7 +8,7 @@ import DateField from "@/components/ui/DateField";
 import Sheet from "@/components/ui/Sheet";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import type { ClientIntake, ClientIntakeInput } from "@/utils/client-intake";
-import { ALLERGEN_LABELS, DIET_LABELS } from "@/lib/recipes-data";
+import { ALLERGEN_LABELS, DIET_LABELS } from "@/lib/recipe-labels";
 import { formatIsoFr } from "@/lib/roadmap-weeks";
 import { frNumber } from "@/lib/fr-number";
 

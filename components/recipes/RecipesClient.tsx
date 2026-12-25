@@ -8,7 +8,7 @@ import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import Pic from "@/components/ui/Pic";
 import Sheet from "@/components/ui/Sheet";
 import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
-import { foodPic, type PicName } from "@/lib/pics";
+import { foodPic, recipePic, recipeTitle, type PicName } from "@/lib/pics";
 import { hasUnlocked, FEATURE_UNLOCK_POINTS } from "@/lib/gamification-types";
 import {
   RECIPES,
@@ -36,6 +36,7 @@ import MealComposer from "@/components/recipes/MealComposer";
 import RecipeForm from "@/components/recipes/RecipeForm";
 import { todayInParis } from "@/lib/dates";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
+import { useAllFoods } from "@/lib/use-all-foods";
 import { canEat, recipeProblem, recipeScore, tasteFrom, type RecipeMoment } from "@/lib/recipe-fit";
 import { nutritionSource, NUTRITION_SOURCE_LABEL, applySwaps, totalsOf, type FoodUse } from "@/lib/recipe-nutrition";
 import { FAVORITES, collectionNames, collectionsOf, toggleInCollection, type RecipeCollections } from "@/lib/recipe-collections";
@@ -93,12 +94,6 @@ const BUDGET_LABELS: Record<string, string> = {
 const MEAL_PIC: Record<MealType, PicName> = {
   "petit-dej": "petitdej", dejeuner: "dejeuner", diner: "diner", collation: "collation", "pre-training": "fruit", "post-training": "collation", dessert: "chocolat",
 };
-/** L'aliment qu'on lit dans le nom, sinon l'image du moment de la journée. */
-function recipePic(name: string, meal: MealType): PicName {
-  const food = foodPic(name);
-  return food === "bol" ? MEAL_PIC[meal] : food;
-}
-
 // Classe une recette par profil macro à partir de ses totaux kcal/P/G/L —
 // calculé à la volée plutôt que d'exiger un tag manuel supplémentaire à la
 // création, donc toujours cohérent avec les vrais chiffres de la recette.
@@ -199,10 +194,10 @@ function RecipeRow({ recipe, locked, problem, onOpen, hold }: { hold: object; re
   return (
     <li>
       <button type="button" {...hold} onClick={onOpen} disabled={locked} className="ep-group-row" style={{ width: "100%", textAlign: "left" }}>
-        <Pic name={recipePic(recipe.name, recipe.meal)} size={64} />
+        <Pic name={recipePic(recipe.name, recipe.meal, recipe.diet)} size={64} />
         <span className="ep-group-text">
           {problem && !locked && <em>{tr(problem)}</em>}
-          <strong>{recipe.name}</strong>
+          <strong>{recipeTitle(recipe.name)}</strong>
           <small>{sub}</small>
         </span>
         {locked ? <Lock size={17} className="ep-tile-chev" aria-hidden /> : <ChevronRight size={18} className="ep-tile-chev" aria-hidden />}
@@ -278,7 +273,7 @@ function RecipeSheet({
 
   return (
     <Sheet
-      label={recipe.name}
+      label={recipeTitle(recipe.name)}
       onClose={onClose}
       footer={(canLog || onToggleCollection) && (
         <>
@@ -299,9 +294,9 @@ function RecipeSheet({
         </>
       )}
     >
-      <div className="ep-sheet-cover"><Pic name={recipePic(recipe.name, recipe.meal)} size={190} bare /></div>
+      <div className="ep-sheet-cover"><Pic name={recipePic(recipe.name, recipe.meal, recipe.diet)} size={190} bare /></div>
 
-      <h2 className="ep-sheet-title">{recipe.name}</h2>
+      <h2 className="ep-sheet-title">{recipeTitle(recipe.name)}</h2>
       <p className="ep-sheet-sub">
         {[tr(MEAL_LABELS[recipe.meal]), `${recipe.prepMinutes} min`, recipe.region !== "France entière" ? recipe.region : null, PRICE_LABELS[recipe.price]].filter(Boolean).join(", ")}
       </p>
@@ -455,7 +450,6 @@ function recipeToInput(r: DisplayRecipe): CommunityRecipeInput {
 
 export default function RecipesClient({
   communityRecipes,
-  foods: initialFoods,
   currentUserId,
   isCoach,
   points,
@@ -476,7 +470,6 @@ export default function RecipesClient({
   saveCollections,
 }: {
   communityRecipes: CommunityRecipe[];
-  foods: Food[];
   currentUserId: string;
   isCoach: boolean;
   points: number;
@@ -569,7 +562,9 @@ export default function RecipesClient({
     },
     [isCoach, recipesUnlocked, taste]
   );
-  const [foods, setFoods] = useState<Food[]>(initialFoods);
+  const base = useAllFoods();
+  const [ownFoods, setFoods] = useState<Food[]>([]);
+  const foods = useMemo(() => { const own = new Set(ownFoods.map((f) => f.id)); return [...ownFoods, ...base.filter((f) => !own.has(f.id))]; }, [ownFoods, base]);
   const [tab, setTab] = useState<"bibliotheque" | "creer">("bibliotheque");
   const [showAddForm, setShowAddForm] = useState(false);
   /** Recette de départ quand on fait sa version d'une recette existante. */
@@ -675,7 +670,7 @@ export default function RecipesClient({
   const [hold, holdMenu] = useHoldMenu<DisplayRecipe>((r) => {
     const fav = !!collections?.[FAVORITES]?.includes(r.id);
     return {
-      title: r.name,
+      title: recipeTitle(r.name),
       actions: [
         { label: fav ? "Retirer des favoris" : "Ajouter aux favoris", icon: Heart, run: () => toggleCollection(FAVORITES, r.id) },
         !!r.isCommunity && r.authorId === currentUserId && !!updateRecipe && { label: "Modifier", icon: Pencil, run: () => { setShowAddForm(false); setEditingId(r.id); } },
@@ -733,7 +728,9 @@ export default function RecipesClient({
         <button type="button" role="tab" aria-selected={tab === "creer"} onClick={() => setTab("creer")}>{tr("Composer un repas")}</button>
       </div>
 
-      {tab === "creer" ? (
+      {tab === "creer" ? base.length === 0 ? (
+        <div className="ep-skeleton" style={{ height: 320, borderRadius: 24 }} />
+      ) : (
         <MealComposer
           foods={foods}
           intake={intake}
@@ -795,11 +792,11 @@ export default function RecipesClient({
             </button>
           </div>
 
-          <div className="ep-rounds" role="group" aria-label={tr("Type de repas")} data-no-swipe style={{ marginTop: 18 }}>
+          <div className="ep-rounds" role="group" aria-label={tr("Type de repas")} data-no-swipe style={{ marginTop: 18, marginBottom: 28 }}>
             {(Object.keys(MEAL_LABELS) as MealType[]).map((m) => (
               <button key={m} type="button" aria-pressed={meals.has(m)} onClick={() => toggleSet(setMeals, m)}>
                 <Pic name={MEAL_PIC[m]} size={72} round />
-                <span>{tr(MEAL_LABELS[m])}</span>
+                <span>{tr(m === "petit-dej" ? "Petit-déj" : MEAL_LABELS[m])}</span>
               </button>
             ))}
           </div>

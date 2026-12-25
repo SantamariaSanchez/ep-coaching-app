@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getUser, getProfile, isSubscribed } from "@/utils/auth";
 import { getCommunityRecipes } from "@/utils/community-recipes";
-import { getAllFoods, getNutritionProfile } from "@/utils/nutrition";
+import { getNutritionProfile } from "@/utils/nutrition";
 import { getEatingRelation } from "@/lib/eating-safety-server";
 import { eatingSafetyLevel } from "@/lib/eating-safety";
 import { getTotalPoints } from "@/lib/gamification";
@@ -26,9 +26,8 @@ export default async function ClientRecettesPage({
   const profile = await getProfile(user.id);
   if (profile?.role === "coach") redirect("/dashboard/coach/recettes");
 
-  const [communityRecipes, foods, points, intake, collections, needs, relation] = await Promise.all([
+  const [communityRecipes, points, intake, collections, needs, relation] = await Promise.all([
     getCommunityRecipes(),
-    getAllFoods(),
     getTotalPoints(user.id),
     getClientIntake(user.id),
     getRecipeCollections(user.id),
@@ -45,7 +44,6 @@ export default async function ClientRecettesPage({
     <div className="page-transition ep-page-medium" style={{ padding: "20px 16px 110px" }}>
       <RecipesClient
         communityRecipes={communityRecipes}
-        foods={foods}
         currentUserId={user.id}
         isCoach={false}
         points={points}

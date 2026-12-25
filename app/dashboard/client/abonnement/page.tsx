@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import Link from "next/link";
+import { INSTAGRAM_URL } from "@/lib/brand-links";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { getT } from "@/lib/i18n-server";
 import { getUser, getProfile, isSubscribed } from "@/utils/auth";
 import { isCoachAcceptingNewClients, isOnWaitlist } from "@/utils/waitlist";
@@ -97,6 +99,12 @@ export default async function AbonnementPage() {
               ))}
             </div>
           </div>
+          {!coachId && (
+            <div className="ep-group ep-sec">
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="ep-group-row"><span className="ep-group-text"><strong>{t("Écrire à Santamaria sur Instagram")}</strong></span><ChevronRight size={18} className="ep-tile-chev" aria-hidden /></a>
+              <Link href="/dashboard/client/coachs" className="ep-group-row"><span className="ep-group-text"><strong>{t("Choisir un autre coach")}</strong></span><ChevronRight size={18} className="ep-tile-chev" aria-hidden /></Link>
+            </div>
+          )}
           <div className="ep-group ep-sec" data-pics>
             <ReferralRow code={referral.code} friends={referral.referredCount} months={referral.rewardedCount} points={POINTS.referral} />
           </div>

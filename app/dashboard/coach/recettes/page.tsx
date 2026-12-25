@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
 import { getCommunityRecipes } from "@/utils/community-recipes";
-import { getAllFoods } from "@/utils/nutrition";
 import { getClientIntake } from "@/utils/client-intake";
 import RecipesClient from "@/components/recipes/RecipesClient";
 import { getRecipeCollections } from "@/utils/recipe-collections";
@@ -21,9 +20,8 @@ export default async function CoachRecettesPage({
   const profile = await getProfile(user.id);
   if (profile?.role === "client") redirect("/dashboard/client/recettes");
 
-  const [communityRecipes, foods, intake, collections] = await Promise.all([
+  const [communityRecipes, intake, collections] = await Promise.all([
     getCommunityRecipes(),
-    getAllFoods(),
     getClientIntake(user.id),
     getRecipeCollections(user.id),
   ]);
@@ -32,7 +30,6 @@ export default async function CoachRecettesPage({
     <div className="page-transition ep-page-medium" style={{ padding: "20px 16px 110px" }}>
       <RecipesClient
         communityRecipes={communityRecipes}
-        foods={foods}
         currentUserId={user.id}
         isCoach={true}
         points={0}

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { intlLocale } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 import { Check } from "lucide-react";
 import BilanOtherDay from "./BilanOtherDay";
 import type { DailyLog } from "@/utils/daily-logs";
@@ -22,7 +24,8 @@ export function bilanState(log: DailyLog | undefined): "complet" | "partiel" | "
   return "partiel";
 }
 
-export default function BilanDayPicker({ basePath, today, selected, logs }: { basePath: string; today: string; selected: string; logs: DailyLog[] }) {
+export default async function BilanDayPicker({ basePath, today, selected, logs }: { basePath: string; today: string; selected: string; logs: DailyLog[] }) {
+  const locale = intlLocale(await getLocale());
   const byDate = new Map(logs.map((l) => [l.log_date, l]));
   const days = Array.from({ length: 7 }, (_, i) => shift(today, -6 + i));
 
@@ -38,9 +41,9 @@ export default function BilanDayPicker({ basePath, today, selected, logs }: { ba
               <Link
                 href={d === today ? basePath : `${basePath}?jour=${d}`}
                 aria-current={active ? "date" : undefined}
-                aria-label={`${new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(dt)}, bilan ${st}`}
+                aria-label={`${new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(dt)}, bilan ${st}`}
               >
-                <span>{new Intl.DateTimeFormat("fr-FR", { weekday: "narrow" }).format(dt)}</span>
+                <span>{new Intl.DateTimeFormat(locale, { weekday: "narrow" }).format(dt)}</span>
                 <i>{st === "complet" && !active ? <Check size={18} strokeWidth={3} aria-hidden /> : dt.getDate()}</i>
               </Link>
             </li>

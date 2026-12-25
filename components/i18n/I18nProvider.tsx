@@ -1,19 +1,21 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo } from "react";
-import { makeT, type Locale, type Translator } from "@/lib/i18n";
+import dynamic from "next/dynamic";
+import { useContext, useEffect } from "react";
+import { type Locale, type Translator } from "@/lib/i18n";
+import { I18nContext } from "./I18nContext";
 
-const I18nContext = createContext<{ locale: Locale; t: Translator }>({ locale: "fr", t: makeT("fr") });
+const EnglishProvider = dynamic(() => import("./EnglishProvider"));
 
 export function I18nProvider({ locale, children }: { locale: Locale; children: React.ReactNode }) {
-  const value = useMemo(() => ({ locale, t: makeT(locale) }), [locale]);
   // Le layout racine reste statique (pages publiques en français) : la
   // langue réelle de l'espace connecté est posée ici pour les lecteurs
   // d'écran et la correction orthographique du clavier.
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+  // En français, le contexte par défaut suffit.
+  return locale === "en" ? <EnglishProvider>{children}</EnglishProvider> : <>{children}</>;
 }
 
 /** Traducteur de l'interface : `const t = useT(); t("Aujourd'hui")`. */

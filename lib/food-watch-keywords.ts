@@ -1,5 +1,5 @@
 import type { ClientIntake } from "@/utils/client-intake";
-import { ALLERGEN_LABELS, DIET_LABELS, type Allergen, type Diet } from "@/lib/recipes-data";
+import { ALLERGEN_LABELS, DIET_LABELS, type Allergen, type Diet } from "@/lib/recipe-labels";
 
 // Avant : le "mot-clé" pour un allergène était le libellé lui-même ("gluten",
 // "lactose"...) comparé au NOM de l'aliment — ça ne matche quasiment jamais
