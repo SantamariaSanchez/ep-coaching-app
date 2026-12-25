@@ -20,6 +20,19 @@ html:not([data-theme]) .gd-top { background: linear-gradient(120deg, #3a0c20, #7
 .gd-text { padding: 0 4px; }
 .gd-text p, .gd-text li { margin: 0 0 14px; font-size: 17px; line-height: 1.6; letter-spacing: -0.008em; color: rgba(var(--ep-ink-rgb), 0.82); text-wrap: pretty; }
 .gd-text .gd-asks details p { margin: -4px 0 0; font-size: 16px; line-height: 1.55; }
+.gd-photo { display: block; width: 100%; height: auto; max-width: 420px; margin: 0 auto 22px; border-radius: 26px; }
+.gd-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; margin: 0 0 6px; }
+.gd-facts dt { font-size: 14px; color: var(--ep-muted); }
+.gd-facts dd { margin: 2px 0 0; font-size: 17px; line-height: 1.35; letter-spacing: -0.015em; color: var(--ep-strong); }
+.gd-table { width: 100%; border-collapse: collapse; margin: 4px 0 18px; font-size: 16px; line-height: 1.35; }
+.gd-table th, .gd-table td { padding: 13px 0 13px 14px; text-align: left; font-weight: 420; color: rgba(var(--ep-ink-rgb), 0.82); }
+.gd-table tr > :first-child { padding-left: 0; }
+.gd-table thead th { padding-top: 0; font-size: 14px; color: var(--ep-muted); }
+.gd-table tbody tr { border-top: 1px solid rgba(var(--ep-ink-rgb), 0.08); }
+.gd-table tbody th { color: var(--ep-strong); }
+.gd-by { display: flex; align-items: center; gap: 14px; margin-top: 34px; padding: 4px 0; color: var(--ep-strong); text-decoration: none; font-size: 17px; letter-spacing: -0.015em; }
+.gd-by img { flex-shrink: 0; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; }
+.gd-by small { display: block; margin-top: 2px; font-size: 15px; line-height: 1.35; color: var(--ep-muted); }
 .gd-text .gd-lead { font-size: 19px; line-height: 1.5; color: var(--ep-strong); }
 .gd-text section { margin-top: 34px; }
 .gd h2 { margin: 0 0 12px; font-size: 24px; font-weight: 540; line-height: 1.2; letter-spacing: -0.032em; color: var(--ep-strong); text-wrap: balance; }

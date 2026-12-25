@@ -13,18 +13,19 @@ import StandaloneRedirect from "@/components/landing/StandaloneRedirect";
 import type { Metadata } from "next";
 import { shareCard } from "@/lib/share-card";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { EPLogo } from "@/components/ui/EPLogo";
 import InstallAppHint from "@/components/ui/InstallAppHint";
 import NewsletterSignupForm from "@/components/newsletter/NewsletterSignupForm";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/brand-links";
-import { entityGraph, faqNode, SHOWCASE_URL } from "@/lib/seo-entity";
+import { entityGraph, faqNode, FOUNDER, SHOWCASE_URL } from "@/lib/seo-entity";
 import { FREE_TIER_DAYS } from "@/lib/free-tier";
 import "./landing.css";
 
 const TITLE = "EP Coaching : l'appli de muscu et nutrition pour les femmes qui débutent";
 const DESCRIPTION =
-  "Ta séance, tes repas et tes progrès dans une seule appli, pensée pour les femmes qui débutent la muscu. 60 jours gratuits, sans carte bancaire. Coaching en ligne avec Emmanuel, Audit Stratégique de 30 minutes sans frais.";
+  "Ta séance, tes repas et tes progrès dans une seule appli, pour les femmes qui débutent la muscu. 60 jours gratuits, sans carte bancaire. Créée par Emmanuel Santamaria Sanchéz, coach à Annecy.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -186,6 +187,7 @@ export default async function HomePage() {
                 <p>{a}</p>
               </details>
             ))}
+            <Link href="/reponses">Comment débuter, quoi manger, quand ça se voit<ChevronRight size={20} aria-hidden /></Link>
           </div>
         </section>
 
@@ -205,11 +207,12 @@ export default async function HomePage() {
           <div>
             <EPLogo size="sm" showCoaching />
             <p className="lp-legal" style={{ marginTop: 18 }}>
-              Créé à Annecy par Emmanuel Santamaria Sanchéz
+              Créé à Annecy par <Link href="/a-propos">Emmanuel Santamaria Sanchéz</Link>
             </p>
             <nav aria-label="Plus sur EP Coaching" style={{ marginTop: 10 }}>
               <Link href="/a-propos">À propos</Link>
               <Link href="/coach-sportif-annecy">Coach sportif à Annecy</Link>
+              <Link href="/reponses">Débuter la muscu</Link>
               <Link href="/diagnostic">Diagnostic gratuit</Link>
               <Link href="/outils">Calculateurs</Link>
               <Link href="/coachs">Les coachs</Link>
@@ -221,6 +224,7 @@ export default async function HomePage() {
               <Link href="/legal/cgv">CGV</Link>
               <Link href="/legal/confidentialite">Confidentialité</Link>
             </nav>
+            <p className="lp-legal">© EP Coaching, {FOUNDER.legalName} EI, Annecy</p>
           </div>
           <div>
             <NewsletterSignupForm source="app_home" />

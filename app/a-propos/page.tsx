@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { shareCard } from "@/lib/share-card";
 import { ChevronRight } from "lucide-react";
 import PublicPage, { Section, FaqList } from "@/components/public/PublicPage";
-import { entityGraph, faqNode, breadcrumbNode, FOUNDER, SITE_URL } from "@/lib/seo-entity";
+import { entityGraph, faqNode, breadcrumbNode, FOUNDER, FOUNDER_REF, SITE_URL } from "@/lib/seo-entity";
 import { SANTAMARIA_SOCIALS } from "@/lib/brand-links";
 
 // Page « qui est derrière » (SEO/GEO 2026-10-13) : une recherche du nom du
 // fondateur doit tomber ici, pas sur les CGU.
 
-const TITLE = "Emmanuel Santamaria Sanchéz, coach sportif et fondateur d'EP Coaching";
+const TITLE = "Emmanuel Santamaria Sanchéz, EP Coaching (Emmanuel Peccoux EI)";
 const DESCRIPTION =
-  "Coach sportif né à Girardota en Colombie, basé à Annecy et bientôt à Paris, fondateur d'EP Coaching et de son appli.";
+  "Coach en musculation et nutrition né en Colombie, installé à Annecy. Fondateur d'EP Coaching (Emmanuel Peccoux EI), l'appli et le coaching pour les femmes qui débutent la muscu.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -21,20 +22,12 @@ export const metadata: Metadata = {
 
 const FAQS = [
   {
-    q: "Qui est Emmanuel Santamaria Sanchéz ?",
-    a: `Le fondateur d'EP Coaching. ${FOUNDER.bio}`,
-  },
-  {
-    q: "D'où vient-il ?",
-    a: "Il est né à Girardota, dans la région d'Antioquia, en Colombie. Il vit à Annecy, en Haute-Savoie, et s'installe bientôt à Paris.",
-  },
-  {
     q: "Qu'est-ce qu'EP Coaching ?",
     a: "Un coaching en ligne et une appli : ta séance, ta diète, ton point de la semaine et tes messages au même endroit.",
   },
   {
     q: "Comment commencer ?",
-    a: "Réserve l'audit : 30 minutes en visio avec lui, sans frais, et tu repars avec ton plan. Le coaching dure 6 mois et se fait en ligne.",
+    a: "Réserve l'audit : 30 minutes en visio avec moi, sans frais, et tu repars avec ton plan. Le coaching dure 6 mois et se fait en ligne.",
   },
 ] as const;
 
@@ -43,9 +36,9 @@ export default function AProposPage() {
     <PublicPage
       eyebrow="À propos"
       title="Emmanuel Santamaria Sanchéz"
-      intro="Je suis coach en musculation et en nutrition. J'aide les femmes qui débutent la muscu à construire un corps qui leur ressemble."
+      intro="Coach en musculation et nutrition, fondateur d'EP Coaching."
       jsonLd={entityGraph([
-        { "@type": "AboutPage", name: TITLE, url: `${SITE_URL}/a-propos`, about: { "@id": `${SITE_URL}/a-propos#fondateur` } },
+        { "@type": "ProfilePage", name: TITLE, url: `${SITE_URL}/a-propos`, mainEntity: FOUNDER_REF },
         breadcrumbNode([
           { name: "Accueil", path: "/" },
           { name: "À propos", path: "/a-propos" },
@@ -53,9 +46,16 @@ export default function AProposPage() {
         faqNode(FAQS),
       ])}
     >
+      <Image src={FOUNDER.photo} alt={`${FOUNDER.name} au bord du lac d'Annecy`} width={537} height={671} priority className="gd-photo" />
+      <dl className="gd-facts">
+        <div><dt>Né à</dt><dd>Girardota, Colombie</dd></div>
+        <div><dt>Vit à</dt><dd>Annecy, bientôt Paris</dd></div>
+        <div><dt>Parle</dt><dd>Français et espagnol</dd></div>
+        <div><dt>Entreprise</dt><dd>EP Coaching<br />{FOUNDER.legalName}&nbsp;EI</dd></div>
+      </dl>
       <Section title="Pourquoi EP Coaching">
         <p>
-          Je suis né à Girardota, en Colombie, et j&apos;habite à Annecy. J&apos;ai créé EP Coaching, puis l&apos;appli qui va avec, pour que
+          J&apos;aide les femmes qui débutent la muscu à construire un corps qui leur ressemble. J&apos;ai créé EP Coaching, puis l&apos;appli qui va avec, pour que
           chaque cliente ait son plan et ses réponses au même endroit.
         </p>
         <p>
@@ -85,7 +85,7 @@ export default function AProposPage() {
           ))}
         </div>
       </Section>
-      <Section title="Questions fréquentes">
+      <Section title="Tes questions">
         <FaqList faqs={FAQS} />
       </Section>
     </PublicPage>

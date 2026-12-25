@@ -8,14 +8,14 @@ import "@/app/ressources/guide.css";
 // Le gabarit des pages publiques (24/12/2026), le même que celui des guides :
 // un titre sur le satin, puis une feuille qui remonte par-dessus. `back` : une
 // page qu'on ouvre depuis une autre garde un retour (l'appli installée n'en a pas).
-export default function SatinPage({ title, line, back = false, children }: { title: string; line?: React.ReactNode; back?: boolean; children: React.ReactNode }) {
+export default function SatinPage({ title, line, back = false, children }: { title: string; line?: React.ReactNode; back?: boolean | string; children: React.ReactNode }) {
   return (
     <div className="gd">
       <header className="gd-top">
         <Satin />
         <div className="gd-in">
           <div className="gd-row">
-            {back && <BackButton fallbackHref="/" label="" iconSize={26} className="gd-back" />}
+            {back && <BackButton fallbackHref={typeof back === "string" ? back : "/"} label="" iconSize={26} className="gd-back" />}
             <Link href="/" className="gd-logo" aria-label="Accueil"><EPLogo size="sm" showCoaching={false} /></Link>
           </div>
           <h1 data-long={title.length > 46 || undefined}>{title}{line && <span>{line}</span>}</h1>

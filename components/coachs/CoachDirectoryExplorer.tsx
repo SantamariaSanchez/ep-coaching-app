@@ -47,7 +47,7 @@ function CoachCard({ coach }: { coach: CoachDirectoryEntry }) {
   return (
     <article className="gd-who">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {coach.avatar_url ? <img src={coach.avatar_url} alt="" /> : <i aria-hidden>{first[0]}</i>}
+      {coach.avatar_url ? <img src={coach.avatar_url} alt={name} /> : <i aria-hidden>{first[0]}</i>}
       <h2>{name}</h2>
       {coach.bio && <p>{coach.bio}</p>}
       {coach.specializations.length > 0 && <p className="gd-note">{coach.specializations.slice(0, SHOWN_SPECIALTIES).join(", ")}</p>}

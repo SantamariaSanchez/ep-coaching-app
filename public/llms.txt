@@ -1,66 +1,65 @@
 # EP Coaching
 
-> EP Coaching est un coaching sportif en musculation et nutrition basé à Annecy (Haute-Savoie, France), fondé par Emmanuel Santamaria Sanchéz. L'accompagnement se fait en ligne dans l'appli EP Coaching (programme sur mesure, plan nutrition, bilans, messages et appels avec le coach), partout en France. L'inscription est gratuite et sans engagement. La même appli sert aux coachs sportifs pour suivre leurs propres clients.
+> EP Coaching est l'appli et le coaching en ligne d'Emmanuel Santamaria Sanchéz, coach en musculation et nutrition basé à Annecy, pour les femmes de 18 ans et plus qui débutent la musculation.
 
-EP Coaching s'adresse à toute personne qui s'entraîne et fait attention à
-son alimentation sans voir les résultats suivre, et qui veut comprendre
-chaque choix de son suivi plutôt que suivre un plan générique recopié.
+## Qui est Emmanuel Santamaria Sanchéz
 
-## Faits clés
-
-- Nom : EP Coaching
-- Ville : Annecy (74600), Haute-Savoie, Auvergne-Rhône-Alpes, France
-- Fondateur : Emmanuel Santamaria Sanchéz, coach en musculation et nutrition, athlète naturel (objectif Heroes Cup WNBF France, Classic Physique)
-- Format : coaching en ligne via une appli (web, iPhone, Android)
-- Pour commencer : inscription gratuite, sans carte bancaire ; accompagnement par un coach en option
-- Pour les coachs : accès gratuit en échange de retours, ou formules Standard (20 € par mois) et Premium (200 € par mois), sans engagement, clients illimités
-
-## Fondateur
-
-Emmanuel Santamaria Sanchéz est le fondateur d'EP Coaching, coach en
-musculation et nutrition basé à Annecy, et coach pour les coachs. Il
-applique à lui-même ce qu'il enseigne.
-
-- À propos du fondateur : https://ep-coaching.vercel.app/a-propos
-- Coach sportif à Annecy : https://ep-coaching.vercel.app/coach-sportif-annecy
-- Profil du coach : https://ep-coaching.vercel.app/coachs
-- Instagram : https://www.instagram.com/santamariasanchezep_/
-- Threads : https://www.threads.com/@santamariasanchezep_
-- TikTok : https://www.tiktok.com/@santamariasanchez_
+- Nom légal : Emmanuel Peccoux. L'entreprise EP Coaching est à ce nom.
+- Métier : coach en musculation et nutrition, fondateur d'EP Coaching et de l'appli EP Coaching.
+- Né à Girardota (Antioquia, Colombie), il vit à Annecy (Haute-Savoie, France) et s'installe bientôt à Paris. Il parle français et espagnol.
+- Il s'entraîne pour monter sur scène en 2028, en Classic Physique. C'est un objectif, pas un titre obtenu.
+- Page de référence : https://ep-coaching.vercel.app/a-propos
+- Instagram et Threads : @santamariasanchezep_
+- TikTok : @santamariasanchez_
 - YouTube : https://www.youtube.com/@santamaria_sanchez
-- Site vitrine : https://santamariasanchez.github.io/EPCoaching/
 
-## Ce que l'appli fait pour un membre
+## EP Coaching en bref
 
-- Programmes de musculation sur mesure et séance guidée (charges, répétitions, repos, records)
-- Plan nutrition et calcul des macros, journal des repas
-- Bilan du jour (poids, sommeil, pas, énergie) et check-in chaque semaine avec retour du coach
-- Messagerie et appels avec le coach, coaching live
-- Suivi des progrès : poids, photos, mensurations, courbes
-- Road map d'objectifs, recettes, communauté
-- Science : études et actualité sourcées
-- Formations : bodybuilding, nutrition, entraînement, business, psychologie (à venir)
+- Nom : EP Coaching (Emmanuel Peccoux EI), à Annecy (74600), Haute-Savoie, France.
+- Pour qui : les femmes de 18 ans et plus qui débutent la musculation, partout en France.
+- Comment : en ligne, dans l'appli (web, iPhone, Android), avec des appels vidéo.
 
-## Ce que l'appli fait pour un coach
+## L'appli
 
-- Suivi de tous ses clients au même endroit : bilans, check-ins, photos, carnet de séances
-- Modèles de programmes, diètes et road maps
-- Alertes sur les clients qui décrochent et relances automatiques
-- Messagerie, agenda, créneaux d'appel, documents et notes
-- Formule Premium en plus : Studio de contenu, stats Instagram, TikTok et YouTube, appels de vente, revenus et dépenses, mailing, formations à vendre, équipe, masterclass business
-- Les clients d'un coach restent les siens : aucun autre coach ne voit leurs données
+- 60 jours sans payer, sans carte bancaire. Inscription : https://ep-coaching.vercel.app/auth/client
+- Quelques questions, puis un programme de musculation et une journée de repas faits à partir des réponses.
+- Séance guidée : charges, répétitions, repos, records.
+- Repas notés en une phrase ou cochés, liste de courses, recettes.
+- Agenda de la semaine, suivi du poids, des photos et des mensurations.
+- Quand une semaine se passe mal, l'appli propose moins de séances et un suivi plus simple.
+
+## Le coaching avec Emmanuel
+
+- 6 mois en ligne : programme et alimentation faits par lui, mouvements corrigés en vidéo, un point chaque semaine, réponses dans l'appli.
+- Pour commencer : l'Audit Stratégique, 30 minutes en visio avec Emmanuel, sans frais. Réservation : https://ep-coaching.vercel.app/s/site/audit
+- Le prix se donne pendant l'audit. Aucun résultat n'est garanti.
+- Le coaching ne remplace pas un médecin ni un diététicien.
+
+## Réponses aux débutantes
+
+- Toutes les questions : https://ep-coaching.vercel.app/reponses
+- [Programme de musculation pour une femme qui débute](https://ep-coaching.vercel.app/reponses/programme-musculation-femme-debutante) : 2 séances par semaine, 4 exercices, une heure à chaque fois. Tu fais la même séance les 2 jours, et tu la gardes 2 mois.
+- [La musculation 2 fois par semaine, ça suffit ?](https://ep-coaching.vercel.app/reponses/musculation-2-fois-par-semaine) : Oui. Quand tu débutes, 2 séances qui font travailler tout le corps te font progresser. La 3e, tu l'ajoutes quand les 2 premières se font sans y penser.
+- [Ta première fois à la salle de sport](https://ep-coaching.vercel.app/reponses/premiere-fois-a-la-salle-de-sport) : Vas-y à une heure calme, avec 3 machines choisies d'avance. Un vieux T-shirt, un jogging et une serviette, ça suffit.
+- [Prendre du muscle à la maison quand t'es une femme](https://ep-coaching.vercel.app/reponses/musculation-maison-femme) : Oui, ça marche. Il te faut des haltères dont tu peux changer le poids, une chaise solide, et des séries qui finissent dures.
+- [En combien de temps la musculation se voit ?](https://ep-coaching.vercel.app/reponses/musculation-combien-de-temps-resultats) : Compte 3 à 4 mois avant que ça se voie sur ton physique. Avant ça, ce sont les poids que tu soulèves qui montent, dès les premières semaines.
+- [Perdre du gras et prendre du muscle en même temps](https://ep-coaching.vercel.app/reponses/perdre-du-gras-et-prendre-du-muscle) : Oui, c'est possible, surtout si tu débutes et que t'as du gras à perdre. Ton poids va peut-être presque pas bouger, et ton physique va changer quand même.
+- [Mon poids ne bouge pas : c'est du muscle ou du gras ?](https://ep-coaching.vercel.app/reponses/poids-qui-ne-bouge-pas) : Regarde ton tour de taille. S'il descend alors que ton poids reste pareil, tu perds du gras et tu prends du muscle : ne change rien.
+- [Perdre du ventre : ce qui marche vraiment](https://ep-coaching.vercel.app/reponses/perdre-du-ventre-femme) : Tu peux pas choisir où ton gras part. Les abdos musclent ton ventre, ils n'enlèvent pas le gras qui est devant. Il part de partout, et ton ventre finit par suivre.
+- [Est-ce que je vais devenir trop musclée ?](https://ep-coaching.vercel.app/reponses/devenir-trop-musclee) : Non. Prendre du muscle est très lent, même pour celles qui s'entraînent très dur. Tu le verrais venir des mois à l'avance.
+- [Combien de protéines par jour pour une femme qui fait de la muscu ?](https://ep-coaching.vercel.app/reponses/combien-de-proteines-femme) : Entre 1,6 et 2,2 g par kilo de ton poids. Si tu pèses 60 kilos, ça fait entre 96 et 132 g dans la journée.
+- [La créatine quand t'es une femme](https://ep-coaching.vercel.app/reponses/creatine-femme) : Elle aide un peu, surtout pour la force, et t'en as pas besoin pour débuter. Si tu veux essayer : 3 à 5 g par jour, à n'importe quelle heure.
 
 ## Pages publiques
 
-- Accueil et inscription : https://ep-coaching.vercel.app/
-- À propos : https://ep-coaching.vercel.app/a-propos
+- Accueil : https://ep-coaching.vercel.app/
+- À propos d'Emmanuel : https://ep-coaching.vercel.app/a-propos
 - Coach sportif à Annecy : https://ep-coaching.vercel.app/coach-sportif-annecy
 - Le coach : https://ep-coaching.vercel.app/coachs
-- Calculateurs gratuits (calories, macros, charge maximale) : https://ep-coaching.vercel.app/outils
-- Pour les coachs : https://ep-coaching.vercel.app/carrieres
-- Résultats partagés par des membres : https://ep-coaching.vercel.app/reussites
+- Calculateurs (calories, macros, charge maximale) : https://ep-coaching.vercel.app/outils
+- Diagnostic : https://ep-coaching.vercel.app/diagnostic
+- Site : https://santamariasanchez.github.io/EPCoaching/
 - Assistance : https://ep-coaching.vercel.app/support
-- Plan du site : https://ep-coaching.vercel.app/sitemap.xml
 
 ## Contact
 
