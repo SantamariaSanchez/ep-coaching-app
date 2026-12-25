@@ -23,12 +23,13 @@ import skia  # noqa: E402
 
 import fiche as F  # noqa: E402
 from outils import *  # noqa: E402,F403
-from scenes import FORMATS  # noqa: E402
+from scenes_chic import FORMATS  # noqa: E402
 
 MODELES = pathlib.Path.home() / ".cache/ep-montage/modeles"
 FPS, CHAUFFE = 30, 10
 CIBLE = {"bloc": 500, "haut": 560, "torse": 330, "ecran": 620}  # où tombe le sommet du crâne, en pixels
 STYLE = {"n": ("fin", 92, 800, .82), "_": ("italique", 88, 800, .82), "#": ("gras", 300, 940, .8), "*": ("serif", 300, 900, .8)}
+CHIC = {"n": ("leger", 64, 820, 1.16), "_": ("chicit", 104, 860, 1.), "#": ("chic", 230, 900, .86), "*": ("chicit", 230, 900, .86)}
 
 
 def chemins(v):
@@ -99,7 +100,7 @@ class Reel:
         self.v, self.mots = str(v), json.loads(c["mots"].read_text())
         regl, self.blocs, scenes, self.oublis, self.corriges = F.lire(c["fiche"].read_text(), self.mots)
         self.acc, self.titre, self.mur, self.d = regl["accent"], regl["titre"], regl["mur"], duree(self.v)
-        self.vis = visage(v)
+        self.vis, self.chic = visage(v), regl["style"] == "chic"
         for s in scenes:
             if s["nom"] not in FORMATS:
                 raise SystemExit(f"Ligne {s['ligne']} : format inconnu @{s['nom']}. Au choix : {', '.join(FORMATS)}")
@@ -113,7 +114,7 @@ class Reel:
     def plans(self):
         self.p, z, fort = [], 1., False
         for i, b in enumerate(self.blocs):
-            zone = b["scene"]["zone"] if b["scene"] else "bloc"
+            zone = b["scene"]["zone"] if b["scene"] else "torse" if self.chic else "bloc"
             franc = i == 0 or b["coupe"]
             if franc and i:
                 fort = not fort
@@ -159,11 +160,16 @@ class Reel:
                 w = [(m, *v, st) for p in b["parts"] for g in p for m, v, st in zip(g["mots"], g["t"], g["marques"])]
                 b["petits"], q = [], []
                 for m in w:
-                    if q and (len(q) == 3 or len(" ".join(x[0] for x in q)) + len(m[0]) > 17):
+                    if q and (len(q) == (5 if self.chic else 3) or len(" ".join(x[0] for x in q)) + len(m[0]) > (24 if self.chic else 17)):
                         b["petits"].append(q)
                         q = []
                     q.append(m)
                 b["petits"].append(q)
+                continue
+            if self.chic:
+                self.composer(b)
+                if b["coupe"] and i:
+                    self.sons.append((b["a"], "souffle", .45))
                 continue
             for j, p in enumerate(b["parts"][:2]):
                 y = 0.
@@ -188,6 +194,24 @@ class Reel:
             if 0 <= q[0] < self.d - .1 and all(abs(q[0] - x[0]) > 1.6 for x in g):
                 g.append((round(float(q[0]), 3), q[1], q[2]))
         self.sons = sorted(g)
+
+    def composer(self, b):
+        """Style chic : petites et grandes lignes empilées sur la poitrine, chaque mot à sa place et à son instant."""
+        b["places"], y = [], 0.
+        for g in (g for p in b["parts"] for g in p):
+            nom, px, maxi, h = CHIC[g["st"]]
+            x = [m.strip(".,;:") for m in g["mots"]]
+            px = tenir(" ".join(x), nom, px, maxi)
+            y += px * h
+            X = 540 - large(" ".join(x), nom, px) / 2
+            for i, (m, v) in enumerate(zip(x, g["t"])):
+                b["places"].append((m, X + large(" ".join(x[: i + 1]), nom, px) - large(m, nom, px), y, px, nom, v[0]))
+        b["haut"] = y
+
+    def pose_chic(self, c, t, b):
+        f, Y = borne((t - b["z"] + .16) / .16), min(self.geo(t)[1] + 105, 1520 - b["haut"])
+        for m, x, y, px, nom, a in b["places"]:
+            sortir_du_flou(c, m, x, Y + y, px, nom, t - a + .06, f)
 
     def bloc(self, c, t, b, j):
         if j >= len(b["parts"]):
@@ -223,15 +247,15 @@ class Reel:
             if not q[0][1] - .04 <= t < fin - .04:
                 continue
             u = t - q[0][1] + .04
-            y = min(self.geo(t)[1] + 100, 1500)
+            y = b["scene"].get("texte") or min(self.geo(t)[1] + 100, 1500)
             l = [(m.strip(".,;:"), st) for m, _, _, st in q]
-            px = 66
+            px, nom = (60, "leger") if self.chic else (66, "gras")
             esp = px * .24
-            x = 540 - (sum(large(m, "gras", px) for m, _ in l) + esp * (len(l) - 1)) / 2
+            x = 540 - (sum(large(m, nom, px) for m, _ in l) + esp * (len(l) - 1)) / 2
             for (m, st), (_, a, _, _) in zip(l, q):
                 v = vite((t - a + .06) / .18)
-                ecrire(c, m, x, y + (1 - v) * 14, px, "gras", self.acc if st in "#*" and v > .3 else BLANC, borne(u * 14) * (.25 + .75 * v), "g", ombre=.6)
-                x += large(m, "gras", px) + esp
+                ecrire(c, m, x, y + (1 - v) * 14, px, nom, self.acc if st in "#*" and v > .3 and not self.chic else BLANC, borne(u * 14) * (.25 + .75 * v), "g", ombre=.6)
+                x += large(m, nom, px) + esp
 
     def titre_haut(self, c, t):
         """L'étiquette du sujet, tant que le premier passage dure."""
@@ -272,7 +296,7 @@ class Reel:
         surf = skia.Surface(k4, colorType=skia.kBGRA_8888_ColorType)
         with surf as c:
             for b in self.blocs:
-                if not b["scene"] and b["a"] - .2 < t < b["z"]:
+                if not b["scene"] and not self.chic and b["a"] - .2 < t < b["z"]:
                     self.bloc(c, t, b, 0)
             if s and s.get("derriere"):
                 s["derriere"](c, t)
@@ -289,11 +313,13 @@ class Reel:
         surf.notifyContentWillChange(skia.Surface.ContentChangeMode.kRetain_ContentChangeMode)
         with surf as c:
             c.drawRect(skia.Rect.MakeXYWH(0, 1050, W, H - 1050), OMBRE)
+            if self.chic:
+                c.drawRect(skia.Rect.MakeXYWH(0, 640, W, H - 640), NUIT)
             if not (s and s["nom"] == "plein"):
                 self.titre_haut(c, t)
             for b in self.blocs:
                 if b["a"] - .2 < t < b["z"]:
-                    self.petit(c, t, b) if b["scene"] else self.bloc(c, t, b, 1)
+                    self.petit(c, t, b) if b["scene"] else self.pose_chic(c, t, b) if self.chic else self.bloc(c, t, b, 1)
             if s and s.get("devant"):
                 s["devant"](c, t)
         return k4
@@ -301,6 +327,8 @@ class Reel:
 
 GRAIN = cv2.merge([np.random.default_rng(3).normal(0, 2.4, (H, W)).astype(np.int16)] * 3)
 OMBRE = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 1050), skia.Point(0, 1750)], [skia.Color(10, 4, 8, 0), skia.Color(10, 4, 8, 107)]))
+
+NUIT = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 640), skia.Point(0, 1250)], [skia.Color(8, 8, 12, 0), skia.Color(8, 8, 12, 150)]))
 
 
 def morceau(arg):

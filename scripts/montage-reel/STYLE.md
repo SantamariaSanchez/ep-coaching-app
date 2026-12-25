@@ -61,7 +61,15 @@ Quand le dessin montre déjà le nombre ou le mot, le sous-titre se tait (`muet`
 - Une étiquette blanche donne le sujet pendant les 4 premières secondes.
 - Le cadre se resserre d'un coup à chaque nouvelle phrase, 5 à 11 coupes pour 10 à 20 secondes.
 
-Pas repris : ses plans de banque d'images (règle d'Emmanuel). Pas encore fabriqués : le document surligné et la moitié haute de l'écran.
+Pas repris : ses plans de banque d'images (règle d'Emmanuel).
+
+## 12 références de plus (25/12/2026) : Leila Hormozi, une agence immobilière, ThePrepDad
+
+- **Leila Hormozi (9 vidéos)** : presque rien à l'écran, mais tout est juste. 1 seule couleur (blanc), 2 écritures (fine sans empattement, grande avec empattements, souvent en italique), le mot important 3 fois plus grand que les autres. Chaque mot sort d'un flou à l'instant où il est dit et repart dans le flou. Le bas de l'image est sombre, donc tout se lit. L'idée est dessinée au trait fin sur elle : une semaine dont les cases se remplissent, 2 colonnes, une égalité, une goutte qui se coupe en 2, une phrase en arc au-dessus de la tête. C'est `style: chic`.
+- **Agence immobilière** : mots très gras qui se chevauchent, un derrière lui et un devant, halo de couleur floue derrière le mot fort.
+- **ThePrepDad** : 1 étiquette puis 1 carte qui ne bouge pas, son contenu change à chaque nom. Rien d'autre.
+
+Pas repris : ses photos d'illustration, et la caméra qui glisse sur le côté (le cadre d'Emmanuel est trop serré, sa manche serait coupée).
 
 ## Les sous-titres : toujours ceux-ci
 

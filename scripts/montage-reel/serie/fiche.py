@@ -3,7 +3,7 @@
 La fiche dit tout ce qui est dit, une ligne par bloc :
     mot normal   _petit italique   #énorme   *mot fort coloré     « / » empile, « > » passe sur la poitrine, « ! » en tête : changement de plan
     @format …    ouvre une scène (voir scenes.py), elle dure jusqu'à la ligne vide ou au prochain @
-    cle: valeur  réglages, avant le premier bloc : titre (étiquette du début), accent (rose, orange, vert, bleu, jaune, violet, rouge ou #code), mur (couleur du fond, rien = le vrai mur)
+    cle: valeur  réglages, avant le premier bloc : titre (étiquette du début), accent (rose, orange, vert, bleu, jaune, violet, rouge ou #code), style (rien, ou chic : tout en blanc sur la poitrine), mur (couleur du fond, rien = le vrai mur)
 """
 import difflib
 import re
@@ -45,14 +45,14 @@ def caler(ecrits, mots):
 
 
 def lire(texte, mots):
-    regl, blocs, scenes, ouverte = {"accent": "rose", "titre": "", "mur": ""}, [], [], None
+    regl, blocs, scenes, ouverte = {"accent": "rose", "titre": "", "mur": "", "style": ""}, [], [], None
     for n, l in enumerate(texte.splitlines(), 1):
         l = l.strip()
         if l.startswith("//"):
             continue
         if not l:
             ouverte = None
-        elif not blocs and not l.startswith("@") and re.match(r"^(titre|accent|mur) ?:", l):
+        elif not blocs and not l.startswith("@") and re.match(r"^(titre|accent|mur|style) ?:", l):
             k, v = l.split(":", 1)
             regl[k.strip()] = v.strip()
         elif l.startswith("@"):

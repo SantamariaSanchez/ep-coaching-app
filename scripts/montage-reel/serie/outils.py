@@ -11,8 +11,8 @@ CACHE = pathlib.Path.home() / ".cache/ep-montage/polices"
 W, H = 1080, 1920
 BLANC, NOIR = "#FFFFFF", "#111014"
 COULEURS = {"rose": "#FF2E78", "vert": "#22C55E", "bleu": "#2F6BFF", "orange": "#FF7A1A", "jaune": "#FFC91F", "violet": "#8B5CF6", "rouge": "#F0323C"}
-POLICES = {"fin": ("inter-tight", 620), "italique": ("inter-tight-italic", 520), "gras": ("inter-tight", 800), "noir": ("inter-tight", 900), "serif": ("playfair-italic", 640), "main": ("caveat", 700)}
-SERRE = {"fin": -.045, "italique": -.045, "gras": -.06, "noir": -.065, "serif": -.04, "main": 0}
+POLICES = {"fin": ("inter-tight", 620), "italique": ("inter-tight-italic", 520), "gras": ("inter-tight", 800), "noir": ("inter-tight", 900), "serif": ("playfair-italic", 640), "main": ("caveat", 700), "leger": ("inter-tight", 420), "chic": ("instrument-serif", 400), "chicit": ("instrument-serif-italic", 400)}
+SERRE = {"fin": -.045, "italique": -.045, "gras": -.06, "noir": -.065, "serif": -.04, "main": 0, "leger": -.035, "chic": -.03, "chicit": -.03}
 _f, _i = {}, {}
 
 
@@ -135,6 +135,15 @@ def ecrire(c, txt, x, y, px, nom="fin", coul=BLANC, a=1., pos="c", flou=(0, 0), 
     if flou[0] + flou[1] > .6:
         p.setImageFilter(skia.ImageFilters.Blur(flou[0], flou[1]))
     c.drawTextBlob(b, x, y, p)
+
+
+def sortir_du_flou(c, txt, x, y, px, nom, u, f=0., coul=BLANC, pos="g", ombre=.5):
+    """Un mot naît d'un flou, se pose, puis repart dans le flou (u : temps depuis qu'il est dit, f : 0 à 1 à la sortie)."""
+    if u <= 0:
+        return
+    v = vite(u / .42)
+    q = ((1 - v) + f) * px * .16
+    ecrire(c, txt, x, y + (1 - v) * px * .2 - f * px * .1, px, nom, coul, borne(u * 5) * (1 - f), pos, (q, q), ombre)
 
 
 def boite(c, x, y, l, h, r, coul, a=1., ombre=.0, trait=0, tcoul=None):

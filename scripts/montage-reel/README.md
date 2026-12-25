@@ -19,7 +19,7 @@ $R montage.json                                                      # le reel e
 
 ## `serie/` : les reels de tous les jours (à prendre d'abord)
 
-1 passage : la vidéo est lue, la personne détourée (RobustVideoMatting, 1 image sur 2), les textes et dessins posés avec Skia, le tout encodé, en 4 morceaux à la fois. `monter.py` (commandes, caméra, sous-titres), `fiche.py` (lecture de la fiche, calage sur la voix), `scenes.py` (les formats), `outils.py` (textes, polices, mouvements). Mesuré sur 4 cœurs le 25/12/2026 : 45,8 s de vidéo rendues en 73 s, écoute 30 s, planche 4 s. Format debout seulement. Mode d'emploi : `.claude/skills/monter-un-reel/SKILL.md`.
+1 passage : la vidéo est lue, la personne détourée (RobustVideoMatting, 1 image sur 2), les textes et dessins posés avec Skia, le tout encodé, en 4 morceaux à la fois. `monter.py` (commandes, caméra, sous-titres), `fiche.py` (lecture de la fiche, calage sur la voix), `scenes.py` (les formats), `scenes_chic.py` (les formats élégants et le style chic), `outils.py` (textes, polices, mouvements). Mesuré sur 4 cœurs le 25/12/2026 : 45,8 s de vidéo rendues en 73 s, écoute 30 s, planche 4 s. Format debout seulement. Mode d'emploi : `.claude/skills/monter-un-reel/SKILL.md`.
 
 L'écoute se fait 2 fois : Parakeet donne l'instant de chaque mot, Whisper réglé sur le français donne le texte. Sur 46 s, 3 mots à corriger au lieu d'une vingtaine.
 

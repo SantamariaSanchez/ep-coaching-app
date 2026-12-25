@@ -1,0 +1,324 @@
+"""Les formats élégants (références du 25/12/2026 : Leila Hormozi, agence immobilière, ThePrepDad). Ils vont avec `style: chic`, et marchent aussi sans.
+
+    @arc texte                               la phrase en arc au-dessus de sa tête, mot par mot
+    @citation texte                          entre guillemets, en italique, sur la poitrine
+    @semaine haltere:séance>1,3,5 | lune:repos>7             une semaine sur la poitrine, les cases se remplissent au mot dit (1 = lundi)
+    @colonnes elle | toi : 3 séances / 1 séance | ...        2 colonnes au trait fin, au-dessus de la tête
+    @egal 2 séances = 1 habitude             une égalité, moitié par moitié
+    @separe la faim | l'envie                1 goutte qui se coupe en 2 (1 ou 2 mots de chaque côté)
+    @carte haltere:hip thrust:fessiers | ... 1 seule carte en haut, son contenu change à chaque nom dit
+    @moitie bol:ton assiette | ...           le bas de l'écran devient une image, elle change au mot dit (ecran-seance marche)
+    @document une phrase avec des *mots surlignés            une grande page derrière lui, le feutre passe quand il le dit
+    @halo mot                                1 mot énorme, une explosion de couleur floue derrière
+    @blanc c'est pas ton corps               écran blanc, un mot à la fois, le dernier change d'écriture
+"""
+import math
+
+import skia
+
+from outils import *  # noqa: F403
+from scenes import FORMATS as AUTRES
+from scenes import HAUT_LIBRE, fuite, instants, items, mix
+
+
+def mots(s, texte):
+    w = texte.split()
+    return list(zip([m.lstrip("*") for m in w], instants(s, [m.lstrip("*") for m in w]), [m[0] == "*" for m in w]))
+
+
+def nappe(l, nom, px, maxi):
+    """Range les mots en lignes équilibrées : mot, x (depuis le centre), numéro de ligne, instant, marqué."""
+    lignes, k, out = couper(" ".join(m for m, _, _ in l), nom, px, maxi), 0, []
+    for n, x in enumerate(lignes):
+        av = ""
+        for m in x.split():
+            _, a, fort = l[k]
+            out.append((m, large((av + " " + m).strip(), nom, px) - large(m, nom, px) - large(x, nom, px) / 2, n, a, fort))
+            av, k = (av + " " + m).strip(), k + 1
+    return out, len(lignes)
+
+
+def arc(s, acc, g):
+    l, nom, R = mots(s, s["arg"]), "chic", 430
+    x = " ".join(m for m, _, _ in l)
+    px = tenir(x, nom, 150, R * math.pi * .74)
+    L = large(x, nom, px)
+
+    def dessous(c, t):
+        f, haut = fuite(s, t), g(t)[0]
+        cy, av = haut - 46 + R, ""
+        for m, a, _ in l:
+            u = t - a
+            if u > 0:
+                for i in range(len(m)):
+                    p = large((av + " " + m[: i + 1]).strip(), nom, px) - large(m[i], nom, px) / 2 - L / 2
+                    c.save()
+                    c.translate(540, cy)
+                    c.rotate(math.degrees(p / R))
+                    sortir_du_flou(c, m[i], 0, -R, px, nom, u - i * .012, f, pos="c")
+                    c.restore()
+            av = (av + " " + m).strip()
+    return {"zone": "ecran", "derriere": dessous, "sons": [(l[0][1], "volet", .5)]}
+
+
+def citation(s, acc, g):
+    nom, px = "chicit", 118 if len(s["arg"]) < 46 else 96
+    l, n = nappe(mots(s, s["arg"]), nom, px, 860)
+
+    def dessus(c, t):
+        f, y = fuite(s, t), min(g(t)[1] + 190, 1530 - n * px)
+        sortir_du_flou(c, "“ ”", 540, y - 20, 150, "chicit", t - s["a"] + .1, f, pos="c")
+        for m, x, k, a, _ in l:
+            sortir_du_flou(c, m, 540 + x, y + 40 + k * px * .98, px, nom, t - a, f)
+    return {"zone": "torse", "devant": dessus, "sans": True, "sons": [(s["a"], "papier", .5)]}
+
+
+def semaine(s, acc, g):
+    e = [x.rsplit(">", 1) for x in items(s["arg"])]
+    q = instants(s, [n.split(":")[-1] for n, _ in e])
+    L, H, P = 940, 310, 940 / 7
+    cases = []
+    for k, ((n, js), a) in enumerate(zip(e, q)):
+        for i, j in enumerate(js.split(",")):
+            j = int(j) - 1
+            pris = sum(1 for z in cases if z[0] == j)
+            h = 146 + 14 * hasard(k * 7 + j)
+            cases.append((j, 10 + pris * 168, h, n.strip(), a + i * .09, k))
+
+    def dessus(c, t):
+        u, f = t - s["a"], fuite(s, t)
+        o = vite(u / .5) * (1 - f)
+        c.save()
+        c.translate(540, 1300 + (1 - o) * 60)
+        c.concat(skia.Matrix.MakeAll(1, .04, 0, -.035, 1, 0, .00016, 0, 1))
+        c.translate(-L / 2, 0)
+        for j in range(8):
+            v = vite((u - j * .03) / .5) * (1 - f)
+            c.drawLine(j * P, 0, j * P, H * v, pinceau(BLANC, .34 * o, 2))
+        for j in range(5):
+            c.drawLine(0, j * H / 4, L * vite((u - j * .03) / .5), j * H / 4, pinceau(BLANC, .22 * o, 2))
+        for j, x in enumerate("LMMJVSD"):
+            ecrire(c, x, (j + .5) * P, -18, 36, "fin", a=.8 * o, ombre=.5)
+        for j, y, h, n, a, k in cases:
+            v = t - a
+            if v <= 0:
+                continue
+            z = ressort(v / .5)
+            c.save()
+            c.translate((j + .5) * P, y + h / 2)
+            c.scale(z, z)
+            lueur = pinceau(BLANC if k % 2 else acc, .75 * borne(1 - v / .7) * (1 - f))
+            lueur.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 26))
+            r = skia.Rect.MakeXYWH(-P / 2 + 7, -h / 2, P - 14, h)
+            c.drawRoundRect(r, 14, 14, lueur)
+            boite(c, -P / 2 + 7, -h / 2, P - 14, h, 14, BLANC if k % 2 else acc, .96 * (1 - f), .3)
+            im, _, n = n.rpartition(":")
+            if im:
+                coller(c, im, 0, -16, 92, 92, 1 - f)
+            ecrire(c, n, 0, h / 2 - 16 if im else 11, tenir(n, "gras", 34, P - 26), "gras", NOIR if k % 2 else BLANC, 1 - f, ombre=0)
+            c.restore()
+        c.restore()
+    return {"zone": "torse", "devant": dessus, "texte": 1190, "sons": [(s["a"], "volet", .5)] + [(a, "pose", 1.) for a in q]}
+
+
+def colonnes(s, acc, g):
+    tete, _, corps = s["arg"].partition(":")
+    A = items(tete)
+    L = [[x.strip() for x in l.split("/")] for l in items(corps)]
+    q = instants(s, [x for l in L for x in l])
+
+    def dessous(c, t):
+        u, f = t - s["a"], fuite(s, t)
+        n = len(L)
+        y = max(HAUT_LIBRE + 60, g(t)[0] - 70 - n * 128)
+        o = vite(u / .5) * (1 - f)
+        c.drawLine(540 - 440 * o, y + 26, 540 + 440 * o, y + 26, pinceau(BLANC, .7 * o, 3))
+        c.drawLine(540, y + 26, 540, y + 26 + (n * 128 + 20) * o, pinceau(BLANC, .7 * o, 3))
+        for j, x in enumerate(A[:2]):
+            z = " ".join(x.upper())
+            ecrire(c, z, 320 + j * 440, y, tenir(z, "leger", 46, 410), "leger", a=.85 * o)
+        for i, l in enumerate(L):
+            for j, x in enumerate(l[:2]):
+                sortir_du_flou(c, x, 320 + j * 440, y + 134 + i * 124, tenir(x, "chicit", 128, 425), "chicit", t - q[i * 2 + j], f, pos="c")
+    return {"zone": "ecran", "derriere": dessous, "sons": [(s["a"], "volet", .5)]}
+
+
+def egal(s, acc, g):
+    A, B = items(s["arg"], "=")
+    a, b = instants(s, [A, B])
+    def places(px):
+        la, le, lb, e = large(A, "chicit", px), large("=", "chic", px), large(B, "chic", px), px * .26
+        return la + le + lb + 2 * e, la + e, la + le + 2 * e
+    px = 170 * min(1, 960 / places(170)[0])
+    l, xe, xb = places(px)
+    X = 540 - l / 2
+
+    def dessous(c, t):
+        f, y = fuite(s, t), max(HAUT_LIBRE + px, g(t)[0] - 50)
+        sortir_du_flou(c, A, X, y, px, "chicit", t - a, f)
+        sortir_du_flou(c, "=", X + xe, y, px, "chic", t - b + .22, f)
+        sortir_du_flou(c, B, X + xb, y, px, "chic", t - b, f)
+    return {"zone": "haut", "derriere": dessous, "sons": [(b, "tinte", .5)]}
+
+
+# Un flou puis un seuil : 2 formes proches se collent comme 2 gouttes.
+GOUTTE = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 24, -10]
+
+
+def separe(s, acc, g):
+    A, B = items(s["arg"])
+    a, b = instants(s, [A, B])
+    nom, px = "gras", 84
+    px = min(tenir(x, nom, px, 370) for x in (A, B))
+
+    def dessous(c, t):
+        u, f = t - s["a"], fuite(s, t)
+        k, m = ressort(u / .5) * (1 - f), doux((t - max(a, s["a"] + .45)) / .55)
+        y, la, lb = g(t)[0] - 130, large(A, nom, px) + 90, large(B, nom, px) + 90
+        e = (la + lb) / 2 + 46
+        xa, xb = 540 - m * (e - (lb - la) / 2) / 2 - m * (lb - la) / 4, 540 + m * (e + (lb - la) / 2) / 2 - m * (lb - la) / 4
+        d = 540 - ((xa - la / 2) + (xb + lb / 2)) / 2 if m else 0
+        p = skia.Paint(ImageFilter=skia.ImageFilters.ColorFilter(skia.ColorFilters.Matrix(GOUTTE), skia.ImageFilters.Blur(20, 20)))
+        c.saveLayer(skia.Rect.MakeXYWH(0, y - 260, W, 520), p)
+        for x, l, coul in ((xa + d, mix(260, la, m), BLANC), (xb + d, mix(260, lb, m), BLANC)):
+            h = 150 * k
+            c.drawRoundRect(skia.Rect.MakeXYWH(x - l * k / 2, y - h / 2, l * k, h), h / 2, h / 2, pinceau(coul))
+        c.restore()
+        for x, z, q in ((xa + d, A, a), (xb + d, B, b)):
+            ecrire(c, z, x, y + px * .34, px, nom, NOIR, borne((t - max(q, a + .3)) * 5) * m * (1 - f), ombre=0)
+    return {"zone": "haut", "derriere": dessous, "sons": [(a + .3, "clic", 1.)]}
+
+
+def carte(s, acc, g):
+    e = [[y.strip() for y in x.split(":")] + ["", ""] for x in items(s["arg"])]
+    q = instants(s, [x[1] for x in e])
+    q[0] = s["a"]
+
+    def dessous(c, t):
+        u, f = t - s["a"], fuite(s, t)
+        j = max(k for k in range(len(e)) if q[k] <= t or k == 0)
+        v = t - q[j]
+        k, y = ressort(u / .5), max(HAUT_LIBRE + 130, g(t)[0] - 150)
+        c.save()
+        c.translate(540, y - f * 500)
+        z = k * (1 + .035 * math.sin(math.pi * borne(v / .3)))
+        c.scale(z, z)
+        boite(c, -430, -125, 860, 250, 44, "#121016", .94, .5, 3, "#6B6675")
+        coller(c, e[j][0], -290, 0, 200 * ressort(v / .5), 200 * ressort(v / .5))
+        for i, (x, nom, px, yy) in enumerate(((e[j][1], "gras", 78, 0 if not e[j][2] else -14), (e[j][2], "leger", 50, 58))):
+            w = v - .05 * i
+            sortir_du_flou(c, x, -160, yy + (26 if not e[j][2] else 0), tenir(x, nom, px, 540), nom, w, 0, ombre=0)
+        for i in range(len(e)):
+            c.drawCircle(392, -(len(e) - 1) * 14 + i * 28, 8, pinceau(acc if i == j else BLANC, 1 if i == j else .4))
+        c.restore()
+    return {"zone": "ecran", "derriere": dessous, "sons": [(x, "volet", .7) for x in q]}
+
+
+def moitie(s, acc, g):
+    e = [[y.strip() for y in x.split(":")] + [""] for x in items(s["arg"])]
+    q = instants(s, [x[1] or x[0] for x in e])
+    q[0] = s["a"]
+    Y = 1235
+
+    def dessus(c, t):
+        u, f = t - s["a"], fuite(s, t, .22)
+        h = (1 - vite(u / .4) + f * f) * (H - Y)
+        c.save()
+        c.translate(0, h)
+        c.clipRect(skia.Rect.MakeXYWH(0, Y, W, H - Y))
+        for j, x in enumerate(e):
+            v = t - q[j]
+            if v <= 0 or j + 1 < len(e) and t > q[j + 1] + .4:
+                continue
+            c.save()
+            c.translate((1 - vite(v / .4)) * W if j else 0, 0)
+            c.drawRect(skia.Rect.MakeXYWH(0, Y, W, H - Y), pinceau(acc if j % 2 == 0 else "#17141D"))
+            c.drawRect(skia.Rect.MakeXYWH(0, Y, W, H - Y), skia.Paint(Shader=skia.GradientShader.MakeRadial(skia.Point(540, Y + 190), 760, [skia.Color(255, 255, 255, 60), skia.Color(0, 0, 0, 70)])))
+            r = 1 + .02 * v
+            if x[0].startswith("ecran-"):
+                im = image(x[0])
+                l = 760 * r
+                c.save()
+                c.clipRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(540 - l / 2, Y + 60, l, 1200), 60, 60), True)
+                c.drawImageRect(im, skia.Rect.MakeXYWH(540 - l / 2, Y + 60, l, l * im.height() / im.width()), skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear))
+                c.restore()
+            else:
+                z = 400 * ressort(v / .55) * r
+                coller(c, x[0], 540, Y + 215, z, z)
+            c.restore()
+        c.restore()
+    return {"zone": "torse", "devant": dessus, "texte": Y - 36, "sons": [(x, "volet", .8) for x in q]}
+
+
+def document(s, acc, g):
+    nom, px = "chic", 104 if len(s["arg"]) < 60 else 84
+    l, n = nappe(mots(s, s["arg"]), nom, px, 800)
+
+    def dessous(c, t):
+        u, f = t - s["a"], fuite(s, t)
+        o = vite(u / .5)
+        c.save()
+        c.translate(540, max(HAUT_LIBRE, g(t)[0] - 100 - n * px) + (1 - o) * 1300 + f * f * 1500)
+        c.rotate(-2.4 + 5 * (1 - o))
+        boite(c, -470, 0, 940, 1500, 10, "#FBF8F1", 1, .5)
+        for m, x, k, a, fort in l:
+            y = 70 + (k + .74) * px
+            if fort:
+                v = vite((t - a) / .3)
+                w = large(m, nom, px) + 26
+                c.drawRect(skia.Rect.MakeXYWH(x - 13, y - px * .7, w * v, px * .9), pinceau("#FFE14A", .95))
+            ecrire(c, m, x, y, px, nom, NOIR, .3 + .7 * borne((t - a) * 6), "g", ombre=0)
+        for i in range(14):
+            y = 130 + n * px + i * 58
+            c.drawRoundRect(skia.Rect.MakeXYWH(-400, y, 800 - 260 * (hasard(i) if i % 4 == 3 else .1 * hasard(i)), 16), 8, 8, pinceau("#CFC9BC"))
+        c.restore()
+    return {"zone": "ecran", "derriere": dessous, "sons": [(s["a"], "papier", 1.)]}
+
+
+def halo(s, acc, g):
+    x = s["arg"]
+    p = tenir(x, "noir", 560, 900)
+    a0 = instants(s, [x])[0]
+
+    def dessous(c, t):
+        u, f = t - a0, fuite(s, t)
+        if u <= 0:
+            return
+        y = max(HAUT_LIBRE + p * .74, g(t)[0] + p * .16)
+        L = large(x, "noir", p)
+        b = pinceau(acc, 1 - f)
+        b.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 26))
+        for i in range(16):
+            v = vite((u - .1 - .012 * i) / .5)
+            r = (p * .2 + p * .2 * hasard(i)) * v * (1 + .05 * math.sin(t * 2 + i))
+            w = i * math.tau / 16
+            if r > 1:
+                c.drawCircle(540 + math.cos(w) * L * .47 * v, y - p * .34 + math.sin(w) * p * .4 * v, r, b)
+        k = .6 + .4 * ressort(u / .5)
+        c.save()
+        c.translate(540, y - p * .34)
+        c.scale(k, k)
+        ecrire(c, x, 0, p * .34, p, "noir", BLANC, borne(u * 8) * (1 - f), ombre=.25)
+        c.restore()
+    return {"zone": "haut", "derriere": dessous, "sons": [(a0 + .05, "choc", .9)]}
+
+
+def blanc(s, acc, g):
+    l = mots(s, s["arg"])
+    tours = ("noir", "chicit", "main", "gras", "serif", "noir")
+
+    def dessus(c, t):
+        u, f = t - s["a"], fuite(s, t, .1)
+        if u < 0:
+            return
+        c.drawRect(skia.Rect.MakeWH(W, H), pinceau("#FDFDFD", 1 - f))
+        j = max(k for k in range(len(l)) if l[k][1] <= t or k == 0)
+        m, a, _ = l[j]
+        v = t - a
+        nom = "noir" if j < len(l) - 1 or v > .6 else tours[min(5, int(v / .1))]
+        px = tenir(m, nom, 330, 900) * (1 + .04 * v + .16 * (1 - vite(v / .25)))
+        ecrire(c, m, 540, 900 + px * .34, px, nom, NOIR if j < len(l) - 1 else acc, 1 - f, ombre=0)
+    return {"zone": "bloc", "devant": dessus, "sans": True, "sons": [(s["a"], "souffle", .8), (l[-1][1], "choc", .8)]}
+
+
+FORMATS = {**AUTRES, **{f.__name__: f for f in (arc, citation, semaine, colonnes, egal, separe, carte, moitie, document, halo, blanc)}}

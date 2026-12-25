@@ -55,6 +55,22 @@ Un élément apparaît quand un de ses mots est dit : reprendre le mot exact de 
 | des pensées, un échange | `@messages texte \| texte` |
 | l'appli, le guide | `@ecran seance` (accueil, repas, semaine) |
 
+**Style chic** (`style: chic` dans les réglages, références Leila Hormozi du 25/12/2026) : tout en blanc, grandes lettres à empattements sur la poitrine, chaque mot sort du flou, bas de l'image assombri. Sans `mur`. À prendre pour une histoire, un avis posé, un passage calme. Le style normal (bloc derrière la tête) reste celui des reels d'énergie.
+
+| ce qu'il dit | format (va aussi sans `style: chic`) |
+|---|---|
+| une phrase d'histoire | `@arc on était toutes perdues` |
+| une phrase qu'on retient, ce que quelqu'un dit | `@citation la phrase` |
+| une semaine, des séances | `@semaine haltere:séance>1,3,5 \| lune:repos>7` (1 = lundi, 9 lettres au plus par case) |
+| 2 personnes, 2 cas, au calme | `@colonnes elle \| toi : 3 séances / 1 séance` |
+| ceci vaut cela | `@egal 2 séances = 1 habitude` |
+| 2 choses qu'on confond | `@separe la faim \| l'envie` (1 ou 2 mots) |
+| 3 à 6 exercices ou aliments d'affilée | `@carte haltere:hip thrust:fessiers \| …` |
+| montrer un repas, l'appli | `@moitie bol:ton assiette \| ecran-seance:séance` |
+| une étude, une phrase à surligner | `@document la phrase avec *mots *surlignés` |
+| 1 mot qui explose | `@halo mercredi` |
+| une phrase choc de 4 à 8 mots | `@blanc c'est pas ton corps` (1 fois par reel au plus) |
+
 Dans la fiche, écrire `|` seul, sans barre oblique devant. Images : les noms de `scripts/montage-reel/objets/`.
 
 ## Ce qui fait un bon reel
