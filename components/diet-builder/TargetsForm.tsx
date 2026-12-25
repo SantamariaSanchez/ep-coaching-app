@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { estimateEnergy } from "@/lib/energy-needs";
 import { computeMacroTargets, macrosToKcal, type NutritionPhase } from "@/lib/coaching-knowledge";
+import { MATERNITY_FOOD_MESSAGE } from "@/lib/maternity";
 import { EATING_RELATION_OPTIONS, EATING_RELATION_QUESTION, EATING_STOP_MESSAGE, deficitAllowed, eatingSafetyLevel, type EatingRelation } from "@/lib/eating-safety";
 import type { NutritionProfile, NutritionProfileInput } from "@/utils/nutrition";
 
@@ -25,7 +26,7 @@ const DAYS_AT_WORK = [
 const num = (s: string) => parseFloat(s.replace(",", ".")) || 0;
 const str = (n: number | null | undefined) => (n ? String(n) : "");
 
-export function useTargets(profile: NutritionProfile | null, weight: number | null, relation: EatingRelation | null, askRelation: boolean) {
+export function useTargets(profile: NutritionProfile | null, weight: number | null, relation: EatingRelation | null, askRelation: boolean, maternity = false) {
   const [f, setF] = useState({
     gender: profile?.gender ?? "Femme",
     weight: str(profile?.weight ?? weight),
@@ -43,7 +44,7 @@ export function useTargets(profile: NutritionProfile | null, weight: number | nu
   const [kcalText, setKcalText] = useState<string | null>(null);
   const [savedKcal, setSavedKcal] = useState(profile?.calories_target ?? null);
   const [rel, setRel] = useState(relation);
-  const blocked = !deficitAllowed(eatingSafetyLevel(rel));
+  const blocked = maternity || !deficitAllowed(eatingSafetyLevel(rel));
   const energy = estimateEnergy({ gender: f.gender, weight: num(f.weight), height: num(f.height), age: num(f.age), trainingType: profile?.training_type ?? "Musculation", sessionsPerWeek: num(f.sessions), sessionMinutes: profile?.session_duration || 60, stepsPerDay: num(f.steps), activityKcal: f.work });
   const phase: NutritionPhase = f.phase === "deficit" && (blocked || (askRelation && rel === null)) ? "maintenance" : f.phase;
   const auto = energy ? computeMacroTargets({ weightKg: num(f.weight), tdee: energy.tdee, phase, level: "debutant" }) : null;
@@ -52,8 +53,8 @@ export function useTargets(profile: NutritionProfile | null, weight: number | nu
   const value = macros ? { calories, proteins: macros.p, carbs: macros.c, fats: macros.f } : null;
 
   return {
-    f, value, kcalText, blocked, rel, phase,
-    needsAnswer: f.phase === "deficit" && askRelation && rel === null,
+    f, value, kcalText, blocked, maternity, rel, phase,
+    needsAnswer: !maternity && f.phase === "deficit" && askRelation && rel === null,
     setRel,
     /** Changer la fiche relance le calcul. */
     set(patch: Partial<typeof f>) { setF({ ...f, ...patch }); setOwn(null); setSavedKcal(null); setKcalText(null); },
@@ -115,7 +116,7 @@ export default function TargetsForm({ s, onAnswer, bare = false }: { s: Targets;
           <div className="ep-chips">{EATING_RELATION_OPTIONS.map((o) => <button key={o.value} type="button" className="ep-chip" onClick={() => onAnswer(o.value)}>{t(o.label)}</button>)}</div>
         </div>
       )}
-      {s.blocked && <p className="ep-tf-note">{t(EATING_STOP_MESSAGE)}</p>}
+      {s.blocked && <p className="ep-tf-note">{t(s.maternity ? MATERNITY_FOOD_MESSAGE : EATING_STOP_MESSAGE)}</p>}
       <div className="ep-tf-grid">
         {field("Poids", "kg", s.f.weight, (weight) => s.set({ weight }))}
         {field("Taille", "cm", s.f.height, (height) => s.set({ height }))}

@@ -106,9 +106,9 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
   {
     key: "relance-02",
     category: "relance",
-    name: "Relance nutrition non loguée",
+    name: "Relance repas non notés",
     subject: "Ton suivi nutrition s'est arrêté",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Ça fait quelques jours sans log nutrition de ton côté. C'est souvent le premier truc qui lâche quand le quotidien devient chargé, c'est normal.</p><p>Pas besoin d'être parfait, juste de reprendre un repas à la fois. Tu logues ton prochain repas aujourd'hui ?</p>",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>Ça fait quelques jours sans repas noté de ton côté. C'est souvent le premier truc qui lâche quand le quotidien devient chargé, c'est normal.</p><p>Pas besoin d'être parfait, juste de reprendre un repas à la fois. Tu notes ton prochain repas aujourd'hui ?</p>",
   },
   {
     key: "relance-03",

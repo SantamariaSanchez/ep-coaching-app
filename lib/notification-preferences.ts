@@ -68,6 +68,7 @@ const ESSENTIEL_TYPES = new Set([
   "flash_request",
   "live_booked",
   "client_eating_signal",
+  "client_maternity",
   "engagement_review_coach",
 ]);
 

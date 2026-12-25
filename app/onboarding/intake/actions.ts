@@ -11,7 +11,8 @@ import { sendBrevoEmail } from "@/utils/brevo";
 import { escapeHtml } from "@/lib/sanitize";
 import { eatingSafetyLevel, parseEatingRelation, type EatingSafetyLevel } from "@/lib/eating-safety";
 import { recordEatingRelation } from "@/lib/eating-safety-server";
-import { cleanAnswers, COACHING_QUESTIONS, one } from "@/lib/onboarding-questions";
+import { recordMaternity } from "@/lib/maternity-server";
+import { cleanAnswers, COACHING_QUESTIONS, one, saysMaternity } from "@/lib/onboarding-questions";
 import { coachingIntakeFrom, num } from "@/lib/onboarding-map";
 import { wrapBrandedEmail } from "@/lib/email-shell";
 
@@ -105,6 +106,7 @@ export async function submitOnboardingIntake(
   // est prévenue tout de suite si la réponse l'exige (lib/eating-safety.ts).
   const eating = parseEatingRelation(one(answers, "relation"));
   const safety = eatingSafetyLevel(eating);
+  if (saysMaternity(answers)) await recordMaternity(clientId).catch(() => undefined);
   if (eating) {
     await recordEatingRelation(clientId, eating, clientName).catch(() => undefined);
   }

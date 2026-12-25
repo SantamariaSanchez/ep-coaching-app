@@ -19,7 +19,7 @@ import { spreadWeekdays } from "@/lib/lighter-program";
 import { MEMBER_QUESTIONS, modulesFromAnswers } from "@/lib/app-setup";
 import { parseEatingRelation } from "@/lib/eating-safety";
 import { recordEatingRelation } from "@/lib/eating-safety-server";
-import { APP_QUESTIONS, cleanAnswers, DEFAULT_STEPS, many, one, PRIORITY_QUESTIONS, type Answers } from "@/lib/onboarding-questions";
+import { APP_QUESTIONS, cleanAnswers, DEFAULT_STEPS, many, one, PRIORITY_QUESTIONS, saysMaternity, type Answers } from "@/lib/onboarding-questions";
 import { appAnswersFrom, basicIntakeFrom, dayWindowFrom, num, painText, preferencesFrom, programLevel, targetsFrom } from "@/lib/onboarding-map";
 import { stripProtected } from "@/lib/safe-row";
 
@@ -161,7 +161,8 @@ export async function finishAppOnboarding(raw: Answers): Promise<{ error?: strin
           sessions_per_week: num(a, "seances") ?? 3, session_duration: num(a, "duree") ?? 60, steps_per_day: num(a, "pas") ?? DEFAULT_STEPS, activity_level: 0,
         });
       }
-      await createFirstProgram(id, a);
+      // Enceinte ou jeune maman : pas de programme automatique avant l'accord de sa sage-femme.
+      if (!saysMaternity(a)) await createFirstProgram(id, a);
     }
     return completeOnboarding();
   } catch (e) {

@@ -180,6 +180,7 @@ export default function QuestionSpace({ questions, answers, onChange, known, pho
                   <div key={f.id} className="ep-q-field" data-row={["stepper", "number", "date", "text"].includes(f.type) || undefined}>
                     {f.label && <p>{t(f.label)}</p>}
                     <FieldInput field={f} answers={answers} set={set} photos={photos} setPhotos={() => {}} />
+                    {f.said && many(answers, f.id).length > 0 && <p className="ep-q-note" role="status">{t(f.said)}</p>}
                   </div>
                 )
             ))}

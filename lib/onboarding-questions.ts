@@ -5,6 +5,7 @@
 //      à la diète ou au suivi. Se termine par l'appel d'onboarding, qui garde les
 //      questions ouvertes (lib/call-scripts.ts) : jamais deux fois la même chose.
 // Fichier pur, testé dans lib/__tests__/onboarding-questions.test.ts.
+import { MATERNITY_FOOD_MESSAGE } from "@/lib/maternity";
 import type { PicName } from "@/lib/pics";
 import { EATING_RELATION_OPTIONS, EATING_RELATION_QUESTION } from "@/lib/eating-safety";
 
@@ -36,6 +37,8 @@ export interface Field {
   ends?: [string, string];
   placeholder?: string;
   optional?: boolean;
+  /** Une phrase affichée dès que la réponse est donnée. */
+  said?: string;
   showIf?: (a: Answers) => boolean;
 }
 
@@ -95,6 +98,10 @@ const STEPS: Field = {
 /** Compteur de pas moyen tant que la personne n'a pas répondu. */
 export const DEFAULT_STEPS = 6500;
 
+const woman = (a: Answers) => one(a, "sexe") === "Femme";
+/** Enceinte ou jeune maman, dit à l'arrivée ou dans la question sur le cycle. */
+export const saysMaternity = (a: Answers) => woman(a) && (many(a, "maternite").includes("oui") || one(a, "cycle") === "enceinte");
+const notMaternity = (a: Answers) => !saysMaternity(a);
 const hasBody = (a: Answers) => ["age", "taille", "poids"].every((k) => Number(one(a, k)) > 0);
 
 export const APP_QUESTIONS: Question[] = [
@@ -160,13 +167,15 @@ export const APP_QUESTIONS: Question[] = [
     id: "corps", title: "Pour calculer tes besoins", optional: true,
     fields: [
       { id: "sexe", type: "chips", options: [{ value: "Femme", label: "Femme" }, { value: "Homme", label: "Homme" }] },
-      { id: "age", type: "number", label: "Âge", unit: "ans", min: 13, maxValue: 99, placeholder: "24" },
-      { id: "taille", type: "number", label: "Taille", unit: "cm", min: 120, maxValue: 230, placeholder: "165" },
-      { id: "poids", type: "number", label: "Poids", unit: "kg", min: 30, maxValue: 250, placeholder: "62" },
+      // Un seul geste, pour celles que ça concerne. Ses chiffres ne servent plus : on ne lui calcule rien.
+      { id: "maternite", type: "chips", multi: true, optional: true, showIf: woman, said: MATERNITY_FOOD_MESSAGE, options: [{ value: "oui", label: "Enceinte, ou jeune maman" }] },
+      { id: "age", type: "number", label: "Âge", unit: "ans", min: 13, maxValue: 99, placeholder: "24", showIf: notMaternity },
+      { id: "taille", type: "number", label: "Taille", unit: "cm", min: 120, maxValue: 230, placeholder: "165", showIf: notMaternity },
+      { id: "poids", type: "number", label: "Poids", unit: "kg", min: 30, maxValue: 250, placeholder: "62", showIf: notMaternity },
     ],
   },
   {
-    id: "relation", title: "Avec la nourriture", note: EATING_RELATION_QUESTION, showIf: hasBody,
+    id: "relation", title: "Avec la nourriture", note: EATING_RELATION_QUESTION, showIf: (a) => hasBody(a) && notMaternity(a),
     fields: [{ id: "relation", type: "list", options: EATING_RELATION_OPTIONS.map((o) => ({ value: o.value, label: o.label })) }],
   },
   { id: "ambiance", title: "Ton appli, tes couleurs", look: true, fields: [] },
@@ -193,7 +202,6 @@ export const PRIORITY_QUESTIONS: Question[] = [
   },
 ];
 
-const woman = (a: Answers) => one(a, "sexe") === "Femme";
 
 export const COACHING_QUESTIONS: Question[] = [
   // Toi
@@ -281,7 +289,7 @@ export const COACHING_QUESTIONS: Question[] = [
   {
     id: "cycle", chapter: "Ta santé", title: "Ton cycle", showIf: woman,
     fields: [
-      { id: "cycle", type: "chips", options: [{ value: "regulier", label: "Régulier" }, { value: "irregulier", label: "Irrégulier" }, { value: "absent", label: "Plus de règles depuis 3 mois" }, { value: "nsp", label: "Je préfère passer" }] },
+      { id: "cycle", type: "chips", options: [{ value: "regulier", label: "Régulier" }, { value: "irregulier", label: "Irrégulier" }, { value: "absent", label: "Plus de règles depuis 3 mois" }, { value: "enceinte", label: "Enceinte, ou jeune maman" }, { value: "nsp", label: "Je préfère passer" }] },
       { id: "contraception", type: "chips", label: "Contraception", options: ["Aucune", "Pilule", "Stérilet hormonal", "Stérilet cuivre", "Implant", "Autre", "Je préfère passer"].map((v) => ({ value: v, label: v })) },
     ],
   },

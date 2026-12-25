@@ -15,6 +15,8 @@ import { isFirstEverAction, celebrateFirstAction } from "@/lib/first-action-cele
 import { after } from "next/server";
 import { eatingSafetyLevel, parseEatingRelation, selfServeDeficitBlocked, type EatingSafetyLevel } from "@/lib/eating-safety";
 import { getEatingRelation, recordEatingRelation } from "@/lib/eating-safety-server";
+import { MATERNITY_FOOD_MESSAGE, lowersCalories } from "@/lib/maternity";
+import { getMaternity } from "@/lib/maternity-server";
 import { dbErrorResult } from "@/lib/db-error";
 import { foodLogInputError } from "@/lib/food-log-input";
 
@@ -54,6 +56,8 @@ export async function saveOwnNutritionProfile(
   if (selfServeDeficitBlocked(await getEatingRelation(clientId), data)) {
     return { error: "On ne te propose pas d'objectif en déficit pour l'instant. Garde la maintenance, et parles-en à un professionnel de santé si l'alimentation est un sujet difficile." };
   }
+
+  if (lowersCalories(data) && (await getMaternity(clientId))) return { error: MATERNITY_FOOD_MESSAGE };
 
   const supabase = await createServerSupabase();
 
@@ -144,8 +148,8 @@ async function notifyCoachIfDayWellLogged(clientId: string, logDate: string): Pr
   const clientName = profile?.full_name ?? "Un client";
   await notifyUser(coach.id, {
     type: "nutrition_day_logged",
-    title: "🥗 Journée nutrition bien loguée",
-    body: `${clientName} a logué ${Math.round(totalCalories)} kcal aujourd'hui, proche de son objectif.`,
+    title: "🥗 Journée de repas bien notée",
+    body: `${clientName} a noté ${Math.round(totalCalories)} kcal aujourd'hui, proche de son objectif.`,
     url: `/dashboard/coach/clients/${clientId}/nutrition`,
     senderId: clientId,
   });
@@ -269,7 +273,7 @@ export async function addFoodLog(params: {
     }
     if (!data) return { error: "Erreur lors de l'ajout (pas de data)." };
 
-    after(() => awardPoints(guard.userId, POINTS.nutrition_log_day, "Nutrition loguée", "nutrition_log_day", params.loggedAt));
+    after(() => awardPoints(guard.userId, POINTS.nutrition_log_day, "Repas notés", "nutrition_log_day", params.loggedAt));
 
     // Encouragement immédiat au membre lui-même, uniquement la toute
     // première fois (voir lib/first-action-celebration.ts) — jusqu'ici

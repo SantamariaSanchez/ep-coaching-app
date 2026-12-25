@@ -139,7 +139,7 @@ export async function getDailyHabitScore(userId: string, date: string): Promise<
     const components: HabitScoreComponent[] = [
       { key: "morning", label: "Bilan matin", ratio: morningDone ? 1 : 0 },
       { key: "evening", label: "Bilan soir", ratio: eveningDone ? 1 : 0 },
-      { key: "nutrition", label: "Nutrition loguée", ratio: (foodLogRes.data.length) > 0 ? 1 : 0 },
+      { key: "nutrition", label: "Repas notés", ratio: (foodLogRes.data.length) > 0 ? 1 : 0 },
     ];
 
     const goal = (stepSettingsRes.data as { daily_goal: number } | null)?.daily_goal ?? 0;

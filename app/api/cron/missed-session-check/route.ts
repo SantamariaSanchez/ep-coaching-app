@@ -133,7 +133,7 @@ export async function GET(req: Request) {
 
     await notifyUser(ownerId, {
       type: "missed_session_reminder",
-      title: lighter ? "🏋️ On repart doucement" : "🏋️ Séance pas encore loggée",
+      title: lighter ? "🏋️ On repart doucement" : "🏋️ Séance pas encore notée",
       body: adherence.reminder,
       url: lighter ? paths.program : paths.logbook,
     });

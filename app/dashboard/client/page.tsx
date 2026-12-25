@@ -12,6 +12,7 @@ import { getPeriodLogs } from "@/utils/period-tracking";
 import { getTrialDaysLeft } from "@/utils/coaching-trial";
 import { getMemberPreferences } from "@/utils/member-preferences";
 import { derivePersonalization } from "@/lib/personalization";
+import { isMaternity } from "@/lib/maternity";
 import { getOnboardingChecklist } from "@/lib/onboarding-checklist";
 import { getFirstMonth } from "@/lib/first-month-server";
 import { PushPermission } from "@/components/messaging/PushPermission";
@@ -58,7 +59,7 @@ export default async function ClientDashboard({
     const appSetupP = getAppSetup(user.id);
     const [preferences, checklist, activityStreak, appSetup, day, quick, askFeedback, firstMonth] = await Promise.all([
       getMemberPreferences(user.id),
-      getOnboardingChecklist(user.id),
+      appSetupP.then((a) => getOnboardingChecklist(user.id, undefined, isMaternity(a?.answers))),
       // Item 42 : signal de constance déjà calculé pour item 20, réutilisé
       // ici pour rendre la relance premium contextuelle plutôt que générique.
       getClientActivityStreak(user.id),
@@ -149,7 +150,7 @@ export default async function ClientDashboard({
       showVictory: !!thisWeekCheckin && !victoryPostedThisWeek,
       showCycle: intake.gender === "Femme" && periodLogsCount === 0 && isOn(appSetup, "cycle"),
     }),
-    weeks < 4 ? getOnboardingChecklist(user.id) : Promise.resolve([]),
+    weeks < 4 ? getOnboardingChecklist(user.id, undefined, isMaternity(appSetup?.answers)) : Promise.resolve([]),
     getHomeQuickData(user.id, appSetup),
     getFirstMonth(user.id, profile?.start_date ?? null, todayInParis()),
   ]);

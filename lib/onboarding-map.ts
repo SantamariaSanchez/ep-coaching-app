@@ -6,7 +6,8 @@ import type { NutritionPhase, TrainingLevel } from "@/lib/coaching-knowledge";
 import type { EatingRelation } from "@/lib/eating-safety";
 import { parseEatingRelation } from "@/lib/eating-safety";
 import { computeNutritionTargets, type GeneratedNutritionTargets } from "@/lib/plan-generator";
-import { DAYS, DEFAULT_STEPS, many, one, type Answers } from "@/lib/onboarding-questions";
+import { DAYS, DEFAULT_STEPS, many, one, saysMaternity, type Answers } from "@/lib/onboarding-questions";
+import { MATERNITY } from "@/lib/maternity";
 
 export const num = (a: Answers, id: string): number | null => {
   const n = Number(one(a, id).replace(",", "."));
@@ -32,7 +33,7 @@ export function preferencesFrom(a: Answers): Partial<MemberPreferences> {
 export function appAnswersFrom(a: Answers): Record<string, unknown> {
   const goal = one(a, "objectif");
   return {
-    pratique: goal === "perte_poids" ? ["musculation", "perte_gras"] : ["musculation"],
+    pratique: saysMaternity(a) ? ["musculation", MATERNITY] : goal === "perte_poids" ? ["musculation", "perte_gras"] : ["musculation"],
     ...(one(a, "annees") ? { annees: one(a, "annees") } : {}),
     ...(many(a, "muscles").length ? { muscles_prioritaires: many(a, "muscles") } : {}),
   };
@@ -48,6 +49,8 @@ const levelFrom = (a: Answers): TrainingLevel => (one(a, "annees") === "plus_3" 
 export function targetsFrom(a: Answers): (GeneratedNutritionTargets & { relation: EatingRelation }) | null {
   const age = num(a, "age"), h = num(a, "taille"), w = num(a, "poids");
   const relation = parseEatingRelation(one(a, "relation"));
+  // Ses besoins changent chaque mois : un chiffre calculé ici serait trop bas.
+  if (saysMaternity(a)) return null;
   if (!age || !h || !w || !relation) return null;
   const target = computeNutritionTargets({
     gender: one(a, "sexe") === "Homme" ? "Homme" : "Femme", weightKg: w, heightCm: h, age,
@@ -143,7 +146,7 @@ export function coachingIntakeFrom(a: Answers): Record<string, unknown> {
   // Ce qui n'a pas de colonne à lui, une ligne par sujet pour que le coach lise vite.
   const notes = [
     ["Déjà essayé", list(a, "essais")], ["A arrêté parce que", list(a, "arret")],
-    ["Cycle", { regulier: "régulier", irregulier: "irrégulier", absent: "plus de règles depuis 3 mois ou plus, à orienter vers son médecin" }[one(a, "cycle")] ?? null],
+    ["Cycle", { regulier: "régulier", irregulier: "irrégulier", absent: "plus de règles depuis 3 mois ou plus, à orienter vers son médecin", enceinte: "enceinte ou jeune maman, accord de sa sage-femme avant le programme" }[one(a, "cycle")] ?? null],
     ["Temps pour cuisiner", one(a, "cuisine") || null], ["Veut", { calories: "gérer ses calories", coach: "que tu choisisses sa diète" }[one(a, "plan")] ?? null],
     ["À la salle", one(a, "aise") || null], ["Si elle décroche", one(a, "relance") || null], ["À savoir", text(a, "autre")],
   ].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`);

@@ -1,4 +1,5 @@
 import { createServerSupabase } from "@/lib/supabase-server";
+import { MATERNITY } from "@/lib/maternity";
 import type { Db } from "@/lib/db-types";
 
 export interface OnboardingChecklistItem {
@@ -24,25 +25,27 @@ export interface OnboardingChecklistItem {
 // page Nutrition) — les deux ne peuvent arriver que si la personne revient
 // réellement utiliser l'appli, pas juste la configurer une fois.
 export async function getOnboardingChecklist(
-  userId: string, db?: Db
+  userId: string, db?: Db, maternity = false
 ): Promise<OnboardingChecklistItem[]> {
   try {
     const supabase = db ?? (await createServerSupabase());
-    const [{ count: workoutLogCount }, { count: foodLogCount }, { count: bilanCount }, { count: postCount }] =
+    const [{ count: workoutLogCount }, { count: foodLogCount }, { count: bilanCount }, { count: postCount }, { count: adaptedCount }] =
       await Promise.all([
         supabase.from("workout_logs").select("id", { count: "exact", head: true }).eq("client_id", userId),
         supabase.from("food_logs").select("id", { count: "exact", head: true }).eq("client_id", userId),
         supabase.from("daily_logs").select("id", { count: "exact", head: true }).eq("client_id", userId),
         supabase.from("community_posts").select("id", { count: "exact", head: true }).eq("author_id", userId),
+        // Enceinte ou jeune maman : sa séance adaptée se note dans Performances.
+        maternity ? supabase.from("performance_entries").select("id", { count: "exact", head: true }).eq("owner_id", userId).eq("discipline", MATERNITY) : { count: 0 },
       ]);
 
     return [
       {
         key: "workout",
-        href: "/dashboard/client/logbook",
-        title: "Logue ta première séance",
-        description: "Une séance libre ou depuis ton programme, en quelques minutes.",
-        done: (workoutLogCount ?? 0) > 0,
+        href: maternity ? "/dashboard/client/performances?d=maternite" : "/dashboard/client/logbook",
+        title: maternity ? "Note ta première séance adaptée" : "Fais ta première séance",
+        description: maternity ? "Avec l'accord de ta sage-femme ou de ton médecin." : "Une séance libre ou depuis ton programme, en quelques minutes.",
+        done: (workoutLogCount ?? 0) + (adaptedCount ?? 0) > 0,
       },
       {
         key: "nutrition",

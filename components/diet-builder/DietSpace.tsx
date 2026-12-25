@@ -67,7 +67,7 @@ const toRows = (m: DietModel, known: Set<string>): Row[] =>
   m.meals.filter((x) => known.has(x.food_id)).map((x) => ({ id: uid(), slot: x.meal_slot, day: m.structure === "weekly" ? x.day_of_week : null, foodId: x.food_id, grams: Number(x.quantity_g), notes: x.notes ?? "", variant: x.variant_group && x.variant_group > 1 ? x.variant_group : 1 }));
 
 
-export default function DietSpace({ self, template = false, clientName, foods: catalogue, intake, plan, models, profile, weight, relation, askRelation = false, back, saveTargets, saveRelation, createPlan, stopPlan, removePlan, saveModel, createFood, mealTimes, saveMealTimes, panel }: {
+export default function DietSpace({ self, template = false, clientName, foods: catalogue, intake, plan, models, profile, weight, relation, askRelation = false, maternity = false, back, saveTargets, saveRelation, createPlan, stopPlan, removePlan, saveModel, createFood, mealTimes, saveMealTimes, panel }: {
   self: boolean;
   /** Un modèle du coach : des repas et des calories, sans personne derrière. */
   template?: boolean;
@@ -82,6 +82,8 @@ export default function DietSpace({ self, template = false, clientName, foods: c
   weight: number | null;
   relation: EatingRelation | null;
   askRelation?: boolean;
+  /** Enceinte ou jeune maman : « Perdre » n'est pas proposé. */
+  maternity?: boolean;
   back: string;
   saveTargets?: (data: NutritionProfileInput) => Promise<{ error?: string }>;
   saveRelation?: (value: string) => Promise<{ error?: string }>;
@@ -104,7 +106,7 @@ export default function DietSpace({ self, template = false, clientName, foods: c
   const foods = useMemo(() => (mine.length ? [...mine, ...catalogue] : catalogue), [mine, catalogue]);
   const byId = useMemo(() => new Map(foods.map((f) => [f.id, f])), [foods]);
   const watch = useMemo(() => buildFoodWatchContext(intake), [intake]);
-  const targets = useTargets(profile, weight, relation, askRelation);
+  const targets = useTargets(profile, weight, relation, askRelation, maternity);
 
   const [way, setWay] = useState<Way>(plan ? (plan.mode === "flexible" ? "souple" : "fixe") : self && !template ? "libre" : "fixe");
   const [name, setName] = useState(plan?.name ?? "");

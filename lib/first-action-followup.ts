@@ -39,7 +39,7 @@ const NEXT_STEPS: NextStep[] = [
   {
     key: "workout",
     href: "/dashboard/client/logbook",
-    label: "Logue une séance",
+    label: "Fais une séance",
     pitch: "Même une séance libre, en quelques minutes : c'est ce qui garde tes charges d'une fois sur l'autre.",
   },
   {
@@ -59,7 +59,7 @@ const NEXT_STEPS: NextStep[] = [
 function doneLabel(step: NextStep["key"]): string {
   switch (step) {
     case "workout":
-      return "loggé une séance";
+      return "fait une séance";
     case "meal":
       return "noté un repas";
     case "bilan":

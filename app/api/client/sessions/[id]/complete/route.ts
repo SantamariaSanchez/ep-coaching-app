@@ -206,7 +206,7 @@ export async function POST(
     if (isFirstWorkout) {
       after(() => celebrateFirstAction(guard.userId, {
         type: "first_workout_logged",
-        title: "🔥 Première séance loguée !",
+        title: "🔥 Première séance faite !",
         body: "C'est noté, et ça restera dans ton historique. Continue, chaque séance compte.",
         url: "/dashboard/client/logbook",
       }).catch(() => {}));

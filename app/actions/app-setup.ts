@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getUser, getProfile } from "@/utils/auth";
 import { createAdminClient } from "@/lib/supabase-admin";
+import { isMaternity } from "@/lib/maternity";
+import { onMaternity } from "@/lib/maternity-server";
 import { COACH_QUESTIONS, MEMBER_QUESTIONS, modulesFromAnswers, type SetupQuestion } from "@/lib/app-setup";
 
 // Enregistre le questionnaire "Mon appli". Les modules sont recalculés côté
@@ -36,6 +38,7 @@ export async function saveAppSetupAction(answers: Record<string, unknown>): Prom
     console.error("saveAppSetupAction error:", error);
     return { error: "Enregistrement impossible, réessaie." };
   }
+  if (isMaternity(clean) && !isMaternity(existing?.answers as Record<string, unknown> | undefined)) await onMaternity(user.id);
   revalidatePath("/dashboard", "layout");
   return {};
 }
@@ -84,6 +87,7 @@ export async function updatePracticeAction(practices: string[]): Promise<{ error
     .from("user_app_setup")
     .upsert({ user_id: user.id, answers, modules, completed_at: row?.completed_at ?? null, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) return { error: "Enregistrement impossible, réessaie." };
+  if (isMaternity(answers) && !isMaternity(row?.answers as Record<string, unknown> | undefined)) await onMaternity(user.id);
   revalidatePath("/dashboard", "layout");
   return {};
 }

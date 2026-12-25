@@ -13,6 +13,7 @@ import { getPeriodLogs } from "@/utils/period-tracking";
 import { getTrialDaysLeft } from "@/utils/coaching-trial";
 import { getMemberPreferences } from "@/utils/member-preferences";
 import { derivePersonalization } from "@/lib/personalization";
+import { isMaternity } from "@/lib/maternity";
 import { getOnboardingChecklist } from "@/lib/onboarding-checklist";
 import { getClientActivityStreak } from "@/lib/client-activity";
 import { getClientHomeDay } from "@/utils/client-home";
@@ -100,7 +101,7 @@ export default async function ClientPreviewPage({
     if (isFree) {
       const [preferences, checklist, activityStreak, day] = await Promise.all([
         getMemberPreferences(id),
-        getOnboardingChecklist(id, db),
+        getOnboardingChecklist(id, db, isMaternity(appSetup?.answers)),
         getClientActivityStreak(id, db),
         getClientHomeDay(id, { coached: false, checkinDone: true }, db),
       ]);
@@ -152,7 +153,7 @@ export default async function ClientPreviewPage({
           },
           db
         ),
-        weeks < 4 ? getOnboardingChecklist(id, db) : Promise.resolve([]),
+        weeks < 4 ? getOnboardingChecklist(id, db, isMaternity(appSetup?.answers)) : Promise.resolve([]),
       ]);
       content = (
         <CoachedHome

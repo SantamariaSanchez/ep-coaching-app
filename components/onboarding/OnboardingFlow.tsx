@@ -6,7 +6,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import Pic from "@/components/ui/Pic";
 import QuestionSpace from "./QuestionSpace";
 import { completeOnboarding, finishAppOnboarding } from "@/app/onboarding/actions";
-import { APP_QUESTIONS, many, one, PRIORITY_QUESTIONS, type Answers } from "@/lib/onboarding-questions";
+import { APP_QUESTIONS, many, one, PRIORITY_QUESTIONS, saysMaternity, type Answers } from "@/lib/onboarding-questions";
 import { targetsFrom } from "@/lib/onboarding-map";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/onboarding-draft";
 import type { PicName } from "@/lib/pics";
@@ -76,12 +76,14 @@ export default function OnboardingFlow({ coached = false }: { coached?: boolean 
   }
 
   const target = targetsFrom(answers);
+  const maternity = saysMaternity(answers);
   const muscles = many(answers, "muscles");
   const refined = PRIORITY_QUESTIONS.every((q) => many(answers, q.fields[0].id).length > 0);
   const seances = one(answers, "seances") || "3";
   const place = { salle: "En salle", domicile_equipe: "Chez toi, avec ton matériel", domicile_minimal: "Chez toi, sans matériel" }[one(answers, "lieu")] ?? "En salle";
   const minutes = { "30": "30 min", "45": "45 min", "60": "1 h", "75": "1 h 15", "90": "1 h 30" }[one(answers, "duree")] ?? "1 h";
   const rows: { pic: PicName; title: string; line: string }[] = [
+    maternity ? { pic: "haltere", title: t("Tes séances adaptées"), line: t("Montre-les à ta sage-femme ou à ton médecin avant de commencer") } :
     { pic: "haltere", title: t("{n} séances par semaine").replace("{n}", seances), line: `${t(place)}, ${minutes}${muscles.length ? ` · ${muscles.map((m) => t(m)).join(", ")}` : ""}` },
     target
       ? { pic: "bol", title: `${frNumber(target.calories)} kcal ${t("par jour")}`, line: `${target.proteins} g ${t("de protéines")}` }
@@ -112,12 +114,12 @@ export default function OnboardingFlow({ coached = false }: { coached?: boolean 
       </div>
       {(!coached || error) && (
         <div className="ep-q-foot">
-          {!coached && !refined && !error && (
+          {!coached && !refined && !maternity && !error && (
             <button type="button" className="ep-btn-secondary" disabled={saving} onClick={() => { setAt(0); setPhase("priorite"); }}>{t("Choisir mes muscles et mes jours")}</button>
           )}
           {error && <button type="button" className="ep-btn-secondary" onClick={skip}>{t("Entrer quand même")}</button>}
           <button type="button" className="ep-btn-primary" disabled={saving} onClick={() => finish(answers)}>
-            {saving ? t("Je prépare ton programme…") : error ? t("Réessayer") : t("Ouvrir mon appli")}
+            {saving ? t(maternity ? "Une seconde…" : "Je prépare ton programme…") : error ? t("Réessayer") : t("Ouvrir mon appli")}
           </button>
         </div>
       )}

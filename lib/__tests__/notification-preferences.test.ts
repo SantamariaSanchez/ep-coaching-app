@@ -8,7 +8,7 @@ import { categoryForType, shouldSendPush } from "@/lib/notification-preferences"
 // ce qui touche ses clientes et ses ventes doit quand même arriver.
 const COACH_EVENTS = [
   "admin_event", "lead_captured", "audit_booked", "prequal_received", "client_intake_done", "coach_checkin",
-  "coach_correction", "flash_request", "live_booked", "client_eating_signal", "engagement_review_coach",
+  "coach_correction", "flash_request", "live_booked", "client_eating_signal", "client_maternity", "engagement_review_coach",
 ];
 
 test("« Mon coaching » coupé : un lead, un audit ou une cliente passe quand même", () => {

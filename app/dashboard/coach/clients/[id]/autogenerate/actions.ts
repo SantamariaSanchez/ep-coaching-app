@@ -5,6 +5,8 @@ import { getClientIntake } from "@/utils/client-intake";
 import { getLatestWeight } from "@/utils/daily-logs";
 import { getMemberPreferences } from "@/utils/member-preferences";
 import { getEatingRelation } from "@/lib/eating-safety-server";
+import { MATERNITY_COACH_MESSAGE } from "@/lib/maternity";
+import { getMaternity } from "@/lib/maternity-server";
 import { getTrainingGyms } from "@/utils/training-gyms";
 import { equipmentFilterFor } from "@/lib/gym-equipment";
 import { buildDietFramework, type DietFramework } from "@/lib/diet-models";
@@ -66,16 +68,19 @@ export async function generatePlanSuggestions(clientId: string): Promise<PlanSug
   const warnings: string[] = [];
   const admin = createAdminClient();
 
-  const [latestWeight, profileRes, preferences, eatingRelation] = await Promise.all([
+  const [latestWeight, profileRes, preferences, eatingRelation, maternity] = await Promise.all([
     getLatestWeight(clientId),
     admin.from("profiles").select("weight_start").eq("id", clientId).single(),
     getMemberPreferences(clientId),
     getEatingRelation(clientId),
+    getMaternity(clientId),
   ]);
+  if (maternity) warnings.push(MATERNITY_COACH_MESSAGE);
   const level = levelFromExperience(preferences?.experience_level);
   const weightKg = latestWeight ?? (profileRes.data as { weight_start: number | null } | null)?.weight_start ?? null;
 
-  const phase = inferPhase(intake);
+  const wanted = inferPhase(intake);
+  const phase = maternity && wanted === "deficit" ? "maintenance" : wanted;
   const sessionsPerWeek = intake.sessions_desired ?? intake.sessions_current ?? 4;
 
   // ── Nutrition ──────────────────────────────────────────────────────────
