@@ -32,10 +32,10 @@ export async function recordMaternity(userId: string): Promise<void> {
 export async function onMaternity(userId: string): Promise<void> {
   try {
     const admin = createAdminClient();
-    const { data: rows } = await admin.from("nutrition_profiles").select("id, phase, calories_target, tdee, weight").eq("client_id", userId);
+    const { data: rows } = await admin.from("nutrition_profiles").select("id, phase, calories_target, tdee, weight, height").eq("client_id", userId);
     for (const p of rows ?? []) {
       if (!lowersCalories(p) || !p.tdee) continue;
-      const m = p.weight ? computeMacroTargets({ weightKg: p.weight, tdee: p.tdee, phase: "maintenance" }) : null;
+      const m = p.weight ? computeMacroTargets({ weightKg: p.weight, heightCm: p.height, tdee: p.tdee, phase: "maintenance" }) : null;
       await admin.from("nutrition_profiles").update({
         phase: "maintenance", calories_target: m?.calories ?? Math.round(p.tdee), calories_offset_rest: null, calories_offset_high: null,
         ...(m ? { proteins_target: m.proteins, carbs_target: m.carbs, fats_target: m.fats } : {}),

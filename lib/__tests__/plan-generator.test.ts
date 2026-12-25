@@ -4,7 +4,7 @@ import { EXERCISE_LIBRARY_SEED } from "../exercise-library-seed";
 import { generateProgramPlan, computeNutritionTargets, buildProgramSuggestions, findSwapCandidate, levelFromExperience } from "../plan-generator";
 import { isTrainingExercise } from "../exercise-selection";
 import { MOVEMENTS } from "../exercise-catalogue";
-import { NUTRITION_RULES, TRAINING_RULES, WEEKLY_SETS_FLOOR, weeklySetsCeilingFor, type TrainingLevel, type RecoveryStatus } from "../coaching-knowledge";
+import { NUTRITION_RULES, TRAINING_RULES, WEEKLY_SETS_FLOOR, weeklySetsCeilingFor, deficitFloor, lowForHeight, referenceWeightKg, type TrainingLevel, type RecoveryStatus } from "../coaching-knowledge";
 import type { LibraryExercise } from "@/utils/exercise-library";
 
 const LIB = EXERCISE_LIBRARY_SEED.map((e, idx) => ({
@@ -172,10 +172,30 @@ test("nutrition : protéines et lipides dans les bornes pour toutes les phases e
   for (const phase of ["deficit", "maintenance", "surplus"] as const) {
     for (const weightKg of [50, 70, 95]) {
       const t = computeNutritionTargets({ gender: "Femme", weightKg, heightCm: 165, age: 28, sessionsPerWeek: 3, sessionDurationMin: 60, stepsPerDay: 7000, phase, level: "intermediaire" });
-      assert.ok(t.proteins / weightKg >= NUTRITION_RULES.proteinGPerKg.min - 0.05 && t.proteins / weightKg <= NUTRITION_RULES.proteinGPerKg.max + 0.05);
+      assert.ok(t.proteins / referenceWeightKg(weightKg, 165) >= NUTRITION_RULES.proteinGPerKg.min - 0.05 && t.proteins / referenceWeightKg(weightKg, 165) <= NUTRITION_RULES.proteinGPerKg.max + 0.05);
       assert.ok((t.fats * 9) / t.calories >= NUTRITION_RULES.fatPctKcal.min - 0.005);
     }
   }
+});
+
+test("nutrition : une assiette que quelqu'un peut vraiment manger, de 40 à 180 kg", () => {
+  for (const gender of ["Femme", "Homme"] as const) for (const phase of ["deficit", "maintenance", "surplus"] as const)
+    for (const heightCm of [145, 165, 190]) for (const weightKg of [40, 60, 90, 120, 180]) for (const age of [20, 45, 75]) for (const stepsPerDay of [2000, 9000]) {
+      const t = computeNutritionTargets({ gender, weightKg, heightCm, age, sessionsPerWeek: 2, sessionDurationMin: 45, stepsPerDay, phase, eatingRelation: "non" });
+      const who = `${gender} ${phase} ${heightCm} cm ${weightKg} kg ${age} ans`;
+      const { proteinGPerKg, proteinPctKcalMax, fatPctKcal } = NUTRITION_RULES;
+      assert.ok(t.proteins * 4 <= Math.max(proteinPctKcalMax * t.calories, proteinGPerKg.min * referenceWeightKg(weightKg, heightCm) * 4) + 4, `trop de protéines : ${who}, ${t.proteins} g`);
+      assert.ok(t.fats * 9 <= fatPctKcal.max * t.calories + 5, `trop de lipides : ${who}`);
+      assert.ok(t.carbs * 4 >= 0.2 * t.calories, `presque plus de glucides : ${who}, ${t.carbs} g`);
+      if (phase === "deficit") assert.ok(t.calories >= deficitFloor(gender, t.tdee) - 1, `trop peu : ${who}, ${t.calories} kcal`);
+      if (phase === "deficit" && lowForHeight(weightKg, heightCm)) assert.equal(t.phaseApplied, "maintenance", who);
+    }
+});
+
+test("nutrition : 120 kg pour 1,65 m ne donne plus 264 g de protéines et 0 glucide", () => {
+  const t = computeNutritionTargets({ gender: "Femme", weightKg: 120, heightCm: 165, age: 45, sessionsPerWeek: 2, sessionDurationMin: 45, stepsPerDay: 3500, phase: "deficit", level: "debutant", eatingRelation: "non" });
+  assert.ok(t.proteins < 170 && t.carbs > 100, `${t.proteins} g de protéines, ${t.carbs} g de glucides`);
+  assert.equal(t.phaseApplied, "deficit");
 });
 
 test("niveau : « confirmé » du quiz devient avancé, inconnu devient intermédiaire", () => {

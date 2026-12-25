@@ -108,7 +108,7 @@ export default function DietSpace({ self, template = false, clientName, foods: c
   const foods = useMemo(() => (mine.length ? [...mine, ...catalogue] : catalogue), [mine, catalogue]);
   const byId = useMemo(() => new Map(foods.map((f) => [f.id, f])), [foods]);
   const watch = useMemo(() => buildFoodWatchContext(intake), [intake]);
-  const targets = useTargets(profile, weight, relation, askRelation, maternity);
+  const targets = useTargets(profile, weight, relation, askRelation, maternity, self);
 
   const [way, setWay] = useState<Way>(plan ? (plan.mode === "flexible" ? "souple" : "fixe") : quiet ? "souple" : self && !template ? "libre" : "fixe");
   const [name, setName] = useState(plan?.name ?? "");
@@ -264,6 +264,7 @@ export default function DietSpace({ self, template = false, clientName, foods: c
 
   async function keepTargets(): Promise<boolean> {
     if (!saveTargets) return true;
+    if (targets.tooLow) return false; // La raison est écrite sous les chiffres.
     const data = targets.input();
     if (!data) { setError(t("Il manque le poids, la taille ou l'âge.")); return false; }
     const res = await saveTargets(data);
@@ -335,7 +336,7 @@ export default function DietSpace({ self, template = false, clientName, foods: c
         <button type="button" className="ep-round-btn" onClick={leave} aria-label={t("Fermer")}><X size={21} aria-hidden /></button>
         {way === "libre" ? <span className="flex-1" /> : <input value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} placeholder={t(template ? "Nom du modèle" : "Nom de la diète")} aria-label={t(template ? "Nom du modèle" : "Nom de la diète")} />}
         {way !== "libre" && !empty && <button type="button" className="ep-round-btn" onClick={() => setSheet("menu")} aria-label={t("Plus")}><Ellipsis size={21} aria-hidden /></button>}
-        {!empty && <button type="button" className="ep-space-save" onClick={save} disabled={saving || (way === "libre" ? !goal : !rows.length)}>{saving ? <Loader2 size={18} className="animate-spin" aria-label={t("Un instant…")} /> : t(self ? "Enregistrer" : "Envoyer")}</button>}
+        {!empty && <button type="button" className="ep-space-save" onClick={save} disabled={saving || (way === "libre" ? !goal || !!targets.tooLow : !rows.length)}>{saving ? <Loader2 size={18} className="animate-spin" aria-label={t("Un instant…")} /> : t(self ? "Enregistrer" : "Envoyer")}</button>}
       </header>
 
       <div className="ep-diet-ways">
@@ -431,7 +432,7 @@ export default function DietSpace({ self, template = false, clientName, foods: c
 
       {holdMenu}
       {sheet === "besoins" && (
-        <Sheet label={t("Mes besoins")} onClose={() => { setSheet(null); setThen(null); }} footer={<button type="button" className="ep-btn-primary w-full" disabled={!goal || targets.needsAnswer} onClick={async () => { if (await keepTargets()) { setSheet(then); setThen(null); } }}>{t(template ? "Continuer" : "Enregistrer")}</button>}>
+        <Sheet label={t("Mes besoins")} onClose={() => { setSheet(null); setThen(null); }} footer={<button type="button" className="ep-btn-primary w-full" disabled={!goal || targets.needsAnswer || !!targets.tooLow} onClick={async () => { if (await keepTargets()) { setSheet(then); setThen(null); } }}>{t(template ? "Continuer" : "Enregistrer")}</button>}>
           <div style={{ paddingTop: 22 }}>{error && <p role="alert" className="ep-space-error">{t(error)}</p>}<TargetsForm s={targets} bare={template} onAnswer={saveRelation ? answer : undefined} /></div>
         </Sheet>
       )}

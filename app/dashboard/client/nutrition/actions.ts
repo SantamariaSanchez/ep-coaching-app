@@ -18,6 +18,7 @@ import { getEatingRelation, recordEatingRelation } from "@/lib/eating-safety-ser
 import { MATERNITY_FOOD_MESSAGE, lowersCalories } from "@/lib/maternity";
 import { getMaternity } from "@/lib/maternity-server";
 import { dbErrorResult } from "@/lib/db-error";
+import { LOW_WEIGHT_MESSAGE, TOO_LOW_MESSAGE, deficitFloor, lowForHeight } from "@/lib/coaching-knowledge";
 import { foodLogInputError } from "@/lib/food-log-input";
 
 // Relation à l'alimentation, posée avant tout calcul de déficit (voir
@@ -59,6 +60,8 @@ export async function saveOwnNutritionProfile(
   }
 
   if (lowersCalories(data) && (await getMaternity(clientId))) return { error: MATERNITY_FOOD_MESSAGE };
+  if (lowersCalories(data) && lowForHeight(data.weight, data.height)) return { error: LOW_WEIGHT_MESSAGE };
+  if (data.tdee && data.calories_target && data.calories_target < deficitFloor(data.gender, data.tdee) - 10) return { error: TOO_LOW_MESSAGE };
 
   const supabase = await createServerSupabase();
 

@@ -6,9 +6,10 @@
 
 import { useState } from "react";
 import { useQuietFood } from "@/components/nutrition/QuietFood";
-import { useT } from "@/components/i18n/I18nProvider";
+import { frNumber } from "@/lib/fr-number";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
 import { estimateEnergy } from "@/lib/energy-needs";
-import { computeMacroTargets, macrosToKcal, type NutritionPhase } from "@/lib/coaching-knowledge";
+import { LOW_WEIGHT_MESSAGE, computeMacroTargets, deficitFloor, lowForHeight, macrosToKcal, type NutritionPhase } from "@/lib/coaching-knowledge";
 import { MATERNITY_FOOD_MESSAGE } from "@/lib/maternity";
 import { EATING_RELATION_OPTIONS, EATING_RELATION_QUESTION, EATING_STOP_MESSAGE, deficitAllowed, eatingSafetyLevel, type EatingRelation } from "@/lib/eating-safety";
 import type { NutritionProfile, NutritionProfileInput } from "@/utils/nutrition";
@@ -25,9 +26,11 @@ const DAYS_AT_WORK = [
 ];
 
 const num = (s: string) => parseFloat(s.replace(",", ".")) || 0;
-const str = (n: number | null | undefined) => (n ? String(n) : "");
+const plain = (n: number | null | undefined) => (n ? String(n) : "");
 
-export function useTargets(profile: NutritionProfile | null, weight: number | null, relation: EatingRelation | null, askRelation: boolean, maternity = false) {
+export function useTargets(profile: NutritionProfile | null, weight: number | null, relation: EatingRelation | null, askRelation: boolean, maternity = false, self = false) {
+  const locale = useLocale();
+  const str = (n: number | null | undefined) => (locale === "fr" ? plain(n).replace(".", ",") : plain(n));
   const [f, setF] = useState({
     gender: profile?.gender ?? "Femme",
     weight: str(profile?.weight ?? weight),
@@ -45,17 +48,25 @@ export function useTargets(profile: NutritionProfile | null, weight: number | nu
   const [kcalText, setKcalText] = useState<string | null>(null);
   const [savedKcal, setSavedKcal] = useState(profile?.calories_target ?? null);
   const [rel, setRel] = useState(relation);
-  const blocked = maternity || !deficitAllowed(eatingSafetyLevel(rel));
+  // Seule, elle ne peut pas viser moins quand son poids est déjà bas. Un coach décide.
+  const light = self && lowForHeight(num(f.weight), num(f.height));
+  const blocked = maternity || light || !deficitAllowed(eatingSafetyLevel(rel));
   const energy = estimateEnergy({ gender: f.gender, weight: num(f.weight), height: num(f.height), age: num(f.age), trainingType: profile?.training_type ?? "Musculation", sessionsPerWeek: num(f.sessions), sessionMinutes: profile?.session_duration || 60, stepsPerDay: num(f.steps), activityKcal: f.work });
   const phase: NutritionPhase = f.phase === "deficit" && (blocked || (askRelation && rel === null)) ? "maintenance" : f.phase;
-  const auto = energy ? computeMacroTargets({ weightKg: num(f.weight), tdee: energy.tdee, phase, level: "debutant" }) : null;
+  const auto = energy ? computeMacroTargets({ weightKg: num(f.weight), heightCm: num(f.height), gender: f.gender, tdee: energy.tdee, phase, level: "debutant" }) : null;
   const macros = own ?? (auto ? { p: auto.proteins, c: auto.carbs, f: auto.fats } : null);
   const calories = own ? savedKcal ?? macrosToKcal({ protein: own.p, carbs: own.c, fat: own.f }) : auto?.calories ?? 0;
   const value = macros ? { calories, proteins: macros.p, carbs: macros.c, fats: macros.f } : null;
 
+  // Le moins qu'elle peut viser sans coach, si son chiffre passe dessous.
+  const floor = self && energy ? Math.round(deficitFloor(f.gender, energy.tdee) / 10) * 10 : 0;
+
   return {
-    f, value, kcalText, blocked, maternity, rel, phase,
-    needsAnswer: !maternity && f.phase === "deficit" && askRelation && rel === null,
+    f, value, kcalText, blocked, rel, phase,
+    tooLow: value && floor && value.calories < floor - 10 ? floor : null,
+    /** Pourquoi « Perdre » n'est pas proposé. */
+    why: maternity ? MATERNITY_FOOD_MESSAGE : !deficitAllowed(eatingSafetyLevel(rel)) ? EATING_STOP_MESSAGE : LOW_WEIGHT_MESSAGE,
+    needsAnswer: !blocked && f.phase === "deficit" && askRelation && rel === null,
     setRel,
     /** Changer la fiche relance le calcul. */
     set(patch: Partial<typeof f>) { setF({ ...f, ...patch }); setOwn(null); setSavedKcal(null); setKcalText(null); },
@@ -70,7 +81,7 @@ export function useTargets(profile: NutritionProfile | null, weight: number | nu
     },
     setMacro(key: "p" | "c" | "f", text: string) { setOwn({ ...(macros ?? { p: 0, c: 0, f: 0 }), [key]: Math.round(num(text)) }); setSavedKcal(null); setKcalText(null); },
     input(): NutritionProfileInput | null {
-      if (!value || value.calories < 800 || !energy) return null;
+      if (!value || value.calories < Math.max(800, floor - 10) || !energy) return null;
       return {
         calories_target: value.calories, proteins_target: value.proteins, carbs_target: value.carbs, fats_target: value.fats,
         calories_offset_rest: profile?.calories_offset_rest ?? null, calories_offset_high: profile?.calories_offset_high ?? null,
@@ -116,10 +127,11 @@ export default function TargetsForm({ s, onAnswer, bare = false }: { s: Targets;
       {s.needsAnswer && onAnswer && (
         <div className="ep-tf-ask">
           <p>{t(EATING_RELATION_QUESTION)}</p>
-          <div className="ep-chips">{EATING_RELATION_OPTIONS.map((o) => <button key={o.value} type="button" className="ep-chip" onClick={() => onAnswer(o.value)}>{t(o.label)}</button>)}</div>
+          <div className="ep-chips" data-wrap>{EATING_RELATION_OPTIONS.map((o) => <button key={o.value} type="button" className="ep-chip" onClick={() => onAnswer(o.value)}>{t(o.label)}</button>)}</div>
         </div>
       )}
-      {s.blocked && <p className="ep-tf-note">{t(s.maternity ? MATERNITY_FOOD_MESSAGE : EATING_STOP_MESSAGE)}</p>}
+      {s.tooLow && <p className="ep-tf-note">{t("Sans coach, garde au moins {n} kcal par jour.", { n: frNumber(s.tooLow) })}</p>}
+      {s.blocked && <p className="ep-tf-note">{t(s.why)}</p>}
       <div className="ep-tf-grid">
         {field("Poids", "kg", s.f.weight, (weight) => s.set({ weight }))}
         {field("Taille", "cm", s.f.height, (height) => s.set({ height }))}

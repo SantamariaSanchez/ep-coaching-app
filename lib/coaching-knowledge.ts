@@ -67,6 +67,24 @@ export const NUTRITION_RULES = {
    */
   fatGPerKg: { min: 0.8, max: 1.5 },
   fatPctKcal: { min: 0.2, max: 0.35 },
+  /**
+   * Protéines : au plus 35 % des calories, sans passer sous 1,6 g/kg. Repère
+   * de population générale. Sans lui, un petit budget calorique finissait en
+   * 14 g de glucides par jour, que personne ne mange (25/12/2026).
+   */
+  proteinPctKcalMax: 0.35,
+  /**
+   * Poids de référence pour les g/kg (25/12/2026) : le gras en plus ne demande
+   * pas 2 g de protéines par kilo. Au-delà d'un IMC de 25, un quart du poids
+   * en plus compte. Convention de pratique clinique, choix produit ici. Sans
+   * lui, 120 kg pour 1,65 m donnait 264 g de protéines et 0 glucide.
+   */
+  referenceBmi: 25,
+  excessWeightShare: 0.25,
+  /** Sous cet IMC, aucun déficit proposé (seuil d'insuffisance pondérale chez l'adulte). Ne s'affiche jamais. */
+  lowBmi: 18.5,
+  /** Déficit : jamais sous ce nombre de calories sans un coach (bas des recommandations de perte de poids chez l'adulte). */
+  deficitFloorKcal: { Femme: 1200, Homme: 1500 },
   /** Fibres, g pour 1000 kcal. */
   fiberGPer1000Kcal: 14,
   /** Graisses saturées et sucres ajoutés, au maximum, en % des calories. */
@@ -160,14 +178,38 @@ export function macrosToKcal(m: { protein: number; carbs: number; fat: number })
   return Math.round(m.protein * KCAL_PER_GRAM.protein + m.carbs * KCAL_PER_GRAM.carbs + m.fat * KCAL_PER_GRAM.fat);
 }
 
+/** Le poids qui sert aux g/kg. Sans la taille, le poids réel. */
+export function referenceWeightKg(weightKg: number, heightCm?: number | null): number {
+  if (!heightCm || !(weightKg > 0)) return weightKg;
+  const top = NUTRITION_RULES.referenceBmi * (heightCm / 100) ** 2;
+  return weightKg <= top ? weightKg : top + (weightKg - top) * NUTRITION_RULES.excessWeightShare;
+}
+
+/** Poids déjà bas pour sa taille : on ne propose pas de baisser les calories. */
+export function lowForHeight(weightKg: number | null | undefined, heightCm: number | null | undefined): boolean {
+  if (!weightKg || !heightCm) return false;
+  return weightKg / (heightCm / 100) ** 2 < NUTRITION_RULES.lowBmi;
+}
+
+export const LOW_WEIGHT_MESSAGE = "À ta taille, on ne baisse pas les calories. Si tu veux perdre du poids, parles-en d'abord à ton médecin.";
+
+export const TOO_LOW_MESSAGE = "C'est trop bas sans coach. Remonte un peu les calories.";
+
+/** Le moins qu'on propose en perte de poids. Une petite dépense garde sa propre maintenance. */
+export function deficitFloor(gender: string | null | undefined, tdee: number): number {
+  return Math.min(tdee, gender === "Homme" ? NUTRITION_RULES.deficitFloorKcal.Homme : NUTRITION_RULES.deficitFloorKcal.Femme);
+}
+
 /** Objectifs journaliers : protéines et lipides d'abord, glucides = le reste. */
-export function computeMacroTargets(params: { weightKg: number; tdee: number; phase: NutritionPhase; level?: TrainingLevel }): MacroTargets {
-  const { weightKg: w, tdee, phase } = params;
-  const calories = Math.round(tdee + phaseAdjustmentKcal(tdee, phase, params.level));
-  const proteins = Math.round(proteinGPerKgFor(phase) * w);
-  const fatsByWeight = fatGPerKgFor(phase) * w;
-  const fatsFloor = (NUTRITION_RULES.fatPctKcal.min * calories) / 9;
-  const fats = Math.round(Math.max(fatsByWeight, fatsFloor));
+export function computeMacroTargets(params: { weightKg: number; heightCm?: number | null; gender?: string | null; tdee: number; phase: NutritionPhase; level?: TrainingLevel }): MacroTargets {
+  const { tdee, phase } = params;
+  const w = referenceWeightKg(params.weightKg, params.heightCm);
+  const wanted = tdee + phaseAdjustmentKcal(tdee, phase, params.level);
+  const calories = Math.round(phase === "deficit" && params.gender ? Math.max(wanted, deficitFloor(params.gender, tdee)) : wanted);
+  const { proteinGPerKg, proteinPctKcalMax, fatPctKcal } = NUTRITION_RULES;
+  const proteinsCap = Math.max((proteinPctKcalMax * calories) / 4, proteinGPerKg.min * w);
+  const proteins = Math.round(Math.min(proteinGPerKgFor(phase) * w, proteinsCap));
+  const fats = Math.round(Math.min(Math.max(fatGPerKgFor(phase) * w, (fatPctKcal.min * calories) / 9), (fatPctKcal.max * calories) / 9));
   const carbs = Math.max(0, Math.round((calories - proteins * 4 - fats * 9) / 4));
   const fiber = Math.round((calories / 1000) * NUTRITION_RULES.fiberGPer1000Kcal);
   return { calories, proteins, fats, carbs, fiber };

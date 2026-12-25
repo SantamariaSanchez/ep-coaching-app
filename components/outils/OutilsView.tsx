@@ -5,7 +5,7 @@ import Link from "next/link";
 import SatinPage from "@/components/public/SatinPage";
 import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
-import { NUTRITION_RULES, proteinGPerKgFor, fatGPerKgFor } from "@/lib/coaching-knowledge";
+import { NUTRITION_RULES, computeMacroTargets } from "@/lib/coaching-knowledge";
 import { EATING_STOP_MESSAGE, EATING_STOP_TITLE } from "@/lib/eating-safety";
 
 // Calculateurs publics, sans compte. Volontairement simples (un multiplicateur
@@ -69,9 +69,8 @@ function Calories() {
     if (flag || !(w > 0) || !(h > 0) || !(a > 0)) return null;
     const bmr = 10 * w + 6.25 * h - 5 * a + (gender === "Homme" ? 5 : -161);
     const tdee = bmr * (ACTIVITY.find((m) => m.key === activity)?.value ?? 1.375);
-    const p = proteinGPerKgFor("maintenance") * w;
-    const f = fatGPerKgFor("maintenance") * w;
-    return { tdee: Math.round(tdee), p: Math.round(p), f: Math.round(f), c: Math.round(Math.max(0, (tdee - p * 4 - f * 9) / 4)) };
+    const m = computeMacroTargets({ weightKg: w, heightCm: h, tdee, phase: "maintenance" });
+    return { tdee: m.calories, p: m.proteins, f: m.fats, c: m.carbs };
   }, [gender, weight, height, age, activity, flag]);
 
   const { surplusPct, deficitPct, deficitPctDefault } = NUTRITION_RULES;

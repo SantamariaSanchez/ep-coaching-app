@@ -6,6 +6,7 @@ import { getEquipmentType, type EquipmentType } from "@/lib/exercise-library-con
 import { exerciseFeasible, hasGymStations, templateFor as gymTemplateFor } from "@/lib/gym-equipment";
 import {
   computeMacroTargets,
+  lowForHeight,
   restSecondsFor,
   sessionSetBudget,
   weeklySetsForMuscle,
@@ -138,12 +139,15 @@ export function computeNutritionTargets(params: {
     if (!deficitAllowed(eatingSafetyLevel(params.eatingRelation))) {
       phase = "maintenance";
       note = "Relation à l'alimentation signalée : maintenance proposée, aucun déficit chiffré.";
+    } else if (lowForHeight(w, h)) {
+      phase = "maintenance";
+      note = "Poids déjà bas pour sa taille : maintenance proposée, aucun déficit.";
     }
   }
 
   // Ajustement en % de la maintenance, protéines et lipides au poids de
   // corps, glucides = le reste (règles partagées : lib/coaching-knowledge.ts).
-  const { calories, proteins, fats, carbs } = computeMacroTargets({ weightKg: w, tdee, phase, level: params.level });
+  const { calories, proteins, fats, carbs } = computeMacroTargets({ weightKg: w, heightCm: h, gender: params.gender, tdee, phase, level: params.level });
 
   return { calories, proteins, carbs, fats, tdee: Math.round(tdee), bmr: Math.round(bmr), phaseApplied: phase, note };
 }
