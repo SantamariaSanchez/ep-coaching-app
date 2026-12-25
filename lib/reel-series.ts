@@ -37,11 +37,14 @@ export function reelSeriesRefusal(platform: string | null | undefined, value: un
  * la même vidéo (« Je te traduis ce que dit vraiment… ») en changeant de métier : c'est
  * à ça qu'on le reconnaît. Le Studio n'en avait aucun. La première phrase revient mot
  * pour mot, exprès : elle ne compte pas comme une phrase recopiée.
+ * Une créatrice a compté : 2 vidéos aux vues proches, 100 000 abonnés pour celle qui était
+ * l'épisode 3 d'une série, 16 000 pour l'autre. D'où la fin qui ouvre le suivant.
  */
 export const REEL_RITUALS = [
   { start: "Je te traduis ce que dit vraiment", topic: "ceux qui lui vendent du rêve : une pub pour maigrir, une salle, un thé minceur, un programme gratuit. Leur phrase, puis ce qu'elle veut dire. Jamais une phrase de débutante." },
   { start: "Vrai ou faux version", topic: "5 ou 6 choses qu'elle entend partout. Au moins une est vraie, une autre « ça dépend »." },
   { start: "Pourquoi je te ferai jamais", topic: "ce qu'Emmanuel refuse de faire à une cliente, et pourquoi. 3 raisons, la plus forte à la fin." },
+  { start: "Même question, 2 réponses", topic: "3 ou 4 questions posées en commentaire. Le coach répond, puis la meilleure pote, plus courte et plus drôle. La pote a le dernier mot." },
 ] as const;
 
 /** La phrase ouvre-t-elle un des rendez-vous du compte ? */
@@ -53,6 +56,6 @@ export function isRitualLine(sentence: string): boolean {
 export const REEL_SERIES_RULE =
   "Chaque reel appartient à un des 6 formats du compte (champ pilier) : " +
   REEL_SERIES.map((s) => `${s.label} (${s.role.toLowerCase()}) = ${s.shape}`).join(" ") +
-  " Trois rendez-vous reviennent avec la même première phrase, 1 par semaine au plus chacun : " +
+  " Quatre rendez-vous reviennent avec la même première phrase, 1 par semaine au plus chacun : " +
   REEL_RITUALS.map((r) => `« ${r.start}… » (${r.topic})`).join(" ; ") +
-  ". Hors de ces 3 là, on répète la forme, jamais une phrase. Avant d'écrire, choisis où en est celle qui regarde : elle ne sait pas qu'elle a ce problème (montre-le), elle le sait mais pas quoi faire (décris-le mieux qu'elle), elle connaît des solutions (montre pourquoi celle-ci), elle te connaît (montre comment tu travailles), elle est prête (propose l'audit, sans urgence inventée). Un seul niveau par reel. Parle d'elle dès la première phrase, avec « tu » et « quand » plutôt que « si ». L'ordre du reel est celui de sa transcription, on ne lui colle pas un autre plan. La première phrase dite est simple et nomme pour qui c'est ou de quoi on parle. Un guide gratuit (lister_guides) quand il répond au problème du reel. Pas de lien naturel, pas de guide : on finit sur une question.";
+  ". Un rendez-vous finit en ouvrant le suivant (« écris la phrase en commentaire, je la traduis dans le prochain ») : on s'abonne quand on sait qu'il y en aura un autre. Hors de ces 4 là, on répète la forme, jamais une phrase. Avant d'écrire, choisis où en est celle qui regarde : elle ne sait pas qu'elle a ce problème (montre-le), elle le sait mais pas quoi faire (décris-le mieux qu'elle), elle connaît des solutions (montre pourquoi celle-ci), elle te connaît (montre comment tu travailles), elle est prête (propose l'audit, sans urgence inventée). Un seul niveau par reel. Parle d'elle dès la première phrase, avec « tu » et « quand » plutôt que « si ». L'ordre du reel est celui de sa transcription, on ne lui colle pas un autre plan. La première phrase dite est simple et nomme pour qui c'est ou de quoi on parle. Un guide gratuit (lister_guides) quand il répond au problème du reel. Pas de lien naturel, pas de guide : on finit sur une question.";

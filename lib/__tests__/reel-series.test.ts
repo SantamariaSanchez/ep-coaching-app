@@ -34,6 +34,8 @@ test("la première phrase d'un rendez-vous peut revenir d'un reel à l'autre, le
   assert.ok(isRitualLine("Je te traduis ce que dit vraiment une salle de sport"));
   assert.equal(isRitualLine("Je te dis ce que je pense des salles"), false);
   for (const r of REEL_RITUALS) assert.ok(REEL_SERIES_RULE.includes(r.start));
+  assert.ok(isRitualLine("Même question, 2 réponses. Une de ton coach, et une de ta meilleure pote."));
+  assert.match(REEL_SERIES_RULE, /Un rendez-vous finit en ouvrant le suivant/);
   const line = "Je te traduis ce que dit vraiment une pub pour maigrir.";
   const glued = "Le poisson rouge regarde passer les trains bleus.";
   const others = [1, 2, 3, 4].map((n) => `${line} ${glued} Numéro ${n}.`);
