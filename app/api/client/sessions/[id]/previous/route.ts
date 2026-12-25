@@ -27,7 +27,7 @@ export async function GET(
     .map((n) => n.trim())
     .filter((n) => n.length > 0 && n.length <= 200)
     .slice(0, 10);
-  if (names.length === 0) return NextResponse.json({ prevWeights: {}, prevSets: {} });
+  if (names.length === 0) return NextResponse.json({ prevWeights: {}, prevSets: {}, comebacks: {} });
 
   const supabase = await createServerSupabase();
   const { data: session } = await supabase

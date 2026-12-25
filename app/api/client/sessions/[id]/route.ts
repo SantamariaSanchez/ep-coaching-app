@@ -6,7 +6,7 @@ import { enforceRateLimit, PRESETS } from "@/lib/rate-limit";
 import { getActiveProgram } from "@/utils/programs";
 import type { Session, SessionSet, PersonalRecord } from "@/utils/sessions";
 import type { Exercise } from "@/utils/programs";
-import { loadPreviousForNames } from "@/lib/session-previous";
+import { loadPreviousForNames, type PreviousForNames } from "@/lib/session-previous";
 import { getProfile } from "@/utils/auth";
 
 interface InitData {
@@ -22,6 +22,8 @@ interface InitData {
   // sets de la séance précédente la plus récente où cet exercice a été
   // fait, dans l'ordre (set_number croissant).
   prevSets: Record<string, { weight: number | null; reps: string | null; rir: number | null }[]>;
+  // Retour après une pause, par exercice : on propose plus léger (lib/comeback.ts).
+  comebacks: PreviousForNames["comebacks"];
   existingSets: SessionSet[];
   // Note libre persistante par exercice, clé = nom exact (pas .lower, même
   // convention que accessoriesByName) — voir client_exercise_notes.
@@ -203,7 +205,7 @@ export async function GET(
   // prise, exercice ajouté), pour qu'ils aient eux aussi leur historique au
   // rechargement.
   const liveAddedNames = addedNamesFromLiveState(sess);
-  const { prevWeights, prevSets } = await loadPreviousForNames(
+  const { prevWeights, prevSets, comebacks } = await loadPreviousForNames(
     supabase,
     guard.userId,
     sessionId,
@@ -280,6 +282,7 @@ export async function GET(
     prMap,
     prevWeights,
     prevSets,
+    comebacks,
     existingSets,
     libraryByName,
     accessoriesByName,

@@ -430,6 +430,22 @@ export const PROGRESSION_RULES = {
   plateauWeeks: { min: 2, max: 3 },
 } as const;
 
+/**
+ * Retour après une pause sur un exercice. Enseignement (0 RIR, vidéo « 6 conseils
+ * après une pause ») : repartir avec des charges prudentes, retrouver ses repères,
+ * puis remonter ; jamais tester pour voir si on a « tout perdu ». Aucun chiffre
+ * n'est enseigné : les seuils et les pourcentages sont une décision produit.
+ */
+export const COMEBACK_RULES = {
+  /** Du plus long au plus court : jours sans l'exercice, part de la dernière charge gardée. */
+  steps: [
+    { afterDays: 84, keepPct: 80 },
+    { afterDays: 21, keepPct: 90 },
+  ],
+  /** Séances pour revenir à la charge d'avant : plus léger, à mi-chemin, puis comme avant. */
+  sessionsBack: 3,
+} as const;
+
 /** Habitudes : montée progressive plutôt qu'objectif d'un coup. */
 export const HABIT_RULES = {
   /** Repère de santé en population générale, pas une prescription. */

@@ -1,3 +1,6 @@
+import { comebackFor, type Comeback, type PastSession } from "@/lib/comeback";
+import { COMEBACK_RULES } from "@/lib/coaching-knowledge";
+import { todayInParis } from "@/lib/dates";
 import type { createServerSupabase } from "@/lib/supabase-server";
 
 // « Dernière fois » d'une liste d'exercices pour la séance en cours : la
@@ -20,6 +23,8 @@ export interface PrevSet {
 export interface PreviousForNames {
   prevWeights: Record<string, PrevSet>;
   prevSets: Record<string, PrevSet[]>;
+  /** Retour après une pause, exercice par exercice (lib/comeback.ts). */
+  comebacks: Record<string, Comeback<PrevSet>>;
 }
 
 // Taille des paquets pour les filtres .in() : au-delà de quelques centaines
@@ -55,18 +60,22 @@ export async function loadPreviousForNames(
 ): Promise<PreviousForNames> {
   const prevWeights: Record<string, PrevSet> = {};
   const prevSets: Record<string, PrevSet[]> = {};
+  const comebacks: Record<string, Comeback<PrevSet>> = {};
   const uniqueNames = [...new Set(names.filter((n) => typeof n === "string" && n.trim()))];
-  if (uniqueNames.length === 0) return { prevWeights, prevSets };
+  if (uniqueNames.length === 0) return { prevWeights, prevSets, comebacks };
 
   // Uniquement les séances du client lui-même, filtrées explicitement : la
   // RLS "Users see own session sets" laisse aussi un coach lire les séries de
   // SES membres, ses charges "dernière fois" auraient pu venir d'eux.
-  const own = supabase.from("sessions").select("id").eq("client_id", userId).neq("id", currentSessionId);
+  const own = supabase.from("sessions").select("id, session_date").eq("client_id", userId).neq("id", currentSessionId);
   const { data: ownSessions } = await (until ? own.lte("session_date", until) : own)
     // Les plus récentes d'abord : si la liste venait à être tronquée par le
     // plafond de lignes de PostgREST, ce sont les plus anciennes qui sautent.
     .order("session_date", { ascending: false });
-  const ownSessionIds = ((ownSessions as { id: string }[]) ?? []).map((s) => s.id);
+  const ownRows = (ownSessions as { id: string; session_date: string | null }[] | null) ?? [];
+  const ownSessionIds = ownRows.map((s) => s.id);
+  const dateBySession = new Map(ownRows.map((s) => [s.id, s.session_date]));
+  const today = until ?? todayInParis();
 
   // session_sets.details n'existe qu'après la migration 20261014 : on la
   // demande, et on retombe sur les colonnes d'origine si elle manque.
@@ -90,8 +99,8 @@ export async function loadPreviousForNames(
   // Tri global après fusion des paquets : du plus récent au plus ancien.
   lastSets.sort((a, b) => b.created_at.localeCompare(a.created_at));
 
-  const latestSessionIdByExercise: Record<string, string> = {};
-  const unsorted: Record<string, (PrevSet & { setNumber: number })[]> = {};
+  // Séances de chaque exercice, de la plus récente à la plus ancienne.
+  const sessionsByExercise: Record<string, Map<string, (PrevSet & { setNumber: number })[]>> = {};
   for (const set of lastSets) {
     const key = set.exercise_name.toLowerCase();
     const entry: PrevSet = {
@@ -101,20 +110,25 @@ export async function loadPreviousForNames(
       ...(set.details != null ? { details: set.details } : {}),
     };
     if (!(key in prevWeights)) prevWeights[key] = entry;
-    if (!(key in latestSessionIdByExercise)) latestSessionIdByExercise[key] = set.session_id;
-    if (set.session_id === latestSessionIdByExercise[key]) {
-      const group = (unsorted[key] ??= []);
-      // Doublon d'enregistrement (même numéro de série) : la version la plus
-      // récente, la première rencontrée ici, gagne.
-      if (group.some((g) => g.setNumber === set.set_number)) continue;
-      group.push({ ...entry, setNumber: set.set_number });
-    }
+    const bySession = (sessionsByExercise[key] ??= new Map());
+    const group = bySession.get(set.session_id) ?? [];
+    bySession.set(set.session_id, group);
+    // Doublon d'enregistrement (même numéro de série) : la version la plus
+    // récente, la première rencontrée ici, gagne.
+    if (group.some((g) => g.setNumber === set.set_number)) continue;
+    group.push({ ...entry, setNumber: set.set_number });
   }
-  for (const [key, rows] of Object.entries(unsorted)) {
-    prevSets[key] = rows
-      .sort((a, b) => a.setNumber - b.setNumber)
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      .map(({ setNumber, ...rest }) => rest);
+  for (const [key, bySession] of Object.entries(sessionsByExercise)) {
+    const past: PastSession<PrevSet>[] = [...bySession].slice(0, COMEBACK_RULES.sessionsBack).map(([id, rows]) => ({
+      date: dateBySession.get(id) ?? "",
+      sets: rows
+        .sort((a, b) => a.setNumber - b.setNumber)
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        .map(({ setNumber, ...rest }) => rest),
+    }));
+    prevSets[key] = past[0].sets;
+    const comeback = past.every((s) => s.date) ? comebackFor(past, today, key) : null;
+    if (comeback) comebacks[key] = comeback;
   }
-  return { prevWeights, prevSets };
+  return { prevWeights, prevSets, comebacks };
 }

@@ -1,3 +1,4 @@
+import { comebackLoad, type Comeback } from "@/lib/comeback";
 import { schemeMain } from "@/lib/set-scheme";
 // Cibles série par série pour la séance guidée (components/client/SessionView).
 //
@@ -126,15 +127,28 @@ export function suggestSet({
   range,
   prev,
   targetRir,
+  comeback = null,
 }: {
   range: RepRange;
   prev: PrevSetLike | null;
   targetRir: number | null;
+  /** Retour après une pause (lib/comeback.ts), pour cette série. */
+  comeback?: (Pick<Comeback<PrevSetLike>, "pct" | "daysAway"> & { before: PrevSetLike | null }) | null;
 }): SetSuggestion | null {
   if (!prev || prev.weight == null || prev.weight <= 0 || prev.reps == null) return null;
   const prevReps = parseInt(prev.reps, 10);
   if (!Number.isFinite(prevReps) || prevReps <= 0) return null;
 
+  const before = comeback?.before;
+  if (comeback && before?.weight) {
+    const weightKg = comebackLoad(before.weight, comeback.pct);
+    const reps = Math.min(Math.max(parseInt(before.reps ?? "", 10) || range.min, range.min), range.max);
+    if (comeback.daysAway != null) return { weightKg, reps, reason: "Plus léger, le temps de retrouver tes marques" };
+    // Séances suivantes : on remonte seulement si la dernière est bien passée.
+    if (weightKg > prev.weight && prevReps >= range.min && prev.rir !== 0) {
+      return { weightKg, reps: range.min, reason: "On remonte vers ta charge d'avant la pause" };
+    }
+  }
   if (prevReps >= range.max) {
     // Haut de fourchette atteint : on monte la charge, SAUF si ces reps ont
     // été arrachées nettement plus près de l'échec que la cible (RIR réel

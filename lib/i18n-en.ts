@@ -8992,4 +8992,7 @@ export const EN: Record<string, string> = {
   "Montre-les à ta sage-femme ou à ton médecin avant de commencer": "Show them to your midwife or doctor before you start",
   "Note ta première séance adaptée": "Log your first adapted workout",
   "Fais une séance": "Do a workout",
+  "Ça fait {n} semaines.": "It's been {n} weeks.",
+  "Ça fait {n} mois.": "It's been {n} months.",
+  "Pars plus léger, tes charges vont revenir.": "Start lighter, your weights will come back.",
 };

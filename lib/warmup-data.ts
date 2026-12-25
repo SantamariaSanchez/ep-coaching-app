@@ -1,3 +1,4 @@
+import { comebackLoad, type Comeback } from "@/lib/comeback";
 // Échauffement d'une séance, en 3 temps (lib/coaching-knowledge.ts,
 // « Échauffement ») : les articulations, les muscles à charge très légère,
 // puis la montée jusqu'à la charge du jour. Fichier pur, testé dans
@@ -55,13 +56,17 @@ const roundToPlate = (weight: number) => Math.round(weight / 2.5) * 2.5;
 export function buildMovementPreps(
   exercises: { name: string; position: number }[],
   prevWeights: Record<string, { weight: number | null }>,
-  prevSets?: Record<string, { weight: number | null }[]>
+  prevSets?: Record<string, { weight: number | null }[]>,
+  comebacks?: Record<string, Comeback<{ weight: number | null }>>
 ): MovementPrep[] {
   const mains = [...exercises].sort((a, b) => a.position - b.position).slice(0, 3);
   return mains.map((ex) => {
     const key = ex.name.toLowerCase();
     const heaviest = Math.max(0, ...(prevSets?.[key] ?? []).map((s) => s.weight ?? 0));
-    const last = heaviest || prevWeights[key]?.weight || 0;
+    const before = heaviest || prevWeights[key]?.weight || 0;
+    // Retour après une pause : on monte vers la charge allégée, pas vers l'ancienne.
+    const back = comebacks?.[key];
+    const last = back?.daysAway != null && before > 0 ? comebackLoad(before, back.pct) : before;
     const ramps: RampSet[] = [];
     for (const [part, reps] of [[0.5, 8], [0.7, 5], [0.85, 3]] as const) {
       const weightKg = roundToPlate(last * part);

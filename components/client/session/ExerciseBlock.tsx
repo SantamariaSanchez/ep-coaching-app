@@ -43,6 +43,7 @@ import {
   buildDetails,
   type SegmentDraft,
 } from "@/lib/live-session";
+import { breakLength, comebackLoad, type Comeback } from "@/lib/comeback";
 import { parseRepScheme, rangeForSet, formatRange, suggestSet, formatKg, type RepRange } from "@/lib/set-targets";
 import { techniqueLabel, techniqueHint, unitShort, formatRest } from "@/lib/program-sheet";
 import { MACHINE_BRANDS, TENSION_FOCUS_LABELS } from "@/lib/exercise-library-content";
@@ -100,13 +101,16 @@ export function prefillFor(
   ex: ExerciseState,
   setIdx: number,
   prevSets: PrevWeight[],
-  prevWeight: PrevWeight | null
+  prevWeight: PrevWeight | null,
+  comeback: Comeback<PrevWeight> | null = null
 ): { w: string; r: string } {
   const ranges = parseRepScheme(ex.exercise.reps, ex.exercise.sets);
   const range = rangeForSet(ranges, setIdx);
-  const before = [...ex.sets.slice(0, setIdx)].reverse().find((s) => s.validated);
+  const done = [...ex.sets.slice(0, setIdx)].reverse().find((s) => s.validated);
   const prev = prevSets[setIdx] ?? prevSets[prevSets.length - 1] ?? prevWeight ?? null;
-  const suggestion = range ? suggestSet({ range, prev, targetRir: ex.exercise.rir ?? null }) : null;
+  const before = comeback ? comeback.before[setIdx] ?? comeback.before[comeback.before.length - 1] ?? null : null;
+  const suggestion = range ? suggestSet({ range, prev, targetRir: ex.exercise.rir ?? null, comeback: comeback && { ...comeback, before } }) : null;
+  const easier = comeback?.daysAway != null ? comeback.pct : null;
 
   let w = "";
   const first = ex.sets.slice(0, setIdx).find((s) => s.validated && s.weightKg);
@@ -115,13 +119,13 @@ export function prefillFor(
   if (ex.exercise.technique === "top_backoff" && setIdx > 0 && first) {
     // Back-off : environ -10 % du top set.
     w = String(loadForPercent(parseFloat(first.weightKg.replace(",", ".")), 90, weightStep(parseFloat(first.weightKg))));
-  } else if (before && before.weightKg) w = before.weightKg;
-  else if (intensity?.kind === "pct" && e1rm) w = String(loadForPercent(e1rm, (intensity.min + intensity.max) / 2));
+  } else if (done && done.weightKg) w = done.weightKg;
+  else if (intensity?.kind === "pct" && e1rm) w = String(loadForPercent(easier ? (e1rm * easier) / 100 : e1rm, (intensity.min + intensity.max) / 2));
   else if (suggestion) w = String(suggestion.weightKg);
-  else if (prev?.weight != null) w = String(prev.weight);
+  else if (prev?.weight != null) w = String(easier && prev.weight > 0 ? comebackLoad(prev.weight, easier) : prev.weight);
 
   let r = "";
-  if (before && before.repsActual) r = before.repsActual;
+  if (done && done.repsActual) r = done.repsActual;
   else if (suggestion) r = String(suggestion.reps);
   else if (prev?.reps != null) r = prev.reps;
   else if (range) r = String(range.min);
@@ -840,6 +844,8 @@ export default function ExerciseBlock({
   chainNextName,
   prevSets,
   prevWeight,
+  comeback,
+  explainBreak,
   recordHolderId,
   getPrThreshold,
   libraryTip,
@@ -871,6 +877,10 @@ export default function ExerciseBlock({
   chainNextName: string | null;
   prevSets: PrevWeight[];
   prevWeight: PrevWeight | null;
+  /** Retour après une pause sur cet exercice (lib/comeback.ts). */
+  comeback: Comeback<PrevWeight> | null;
+  /** Dire pourquoi c'est plus léger : une seule fois par séance. */
+  explainBreak: boolean;
   recordHolderId: string | null;
   getPrThreshold: (excludeLocalId: string) => number | null;
   libraryTip?: LibraryTip;
@@ -940,6 +950,7 @@ export default function ExerciseBlock({
     return parts.filter(Boolean).join(" · ");
   })();
   const last = prevSets[0] ?? prevWeight;
+  const away = explainBreak && last?.weight && comeback?.daysAway != null ? breakLength(comeback.daysAway) : null;
   const lastText =
     last && last.weight != null
       ? `${formatKg(last.weight)}\u00a0kg${last.reps ? `\u00a0×\u00a0${last.reps}` : ""}`
@@ -1055,6 +1066,13 @@ export default function ExerciseBlock({
             </button>
           )}
 
+          {/* Retour après une pause : la charge proposée est déjà plus légère, on dit pourquoi. */}
+          {away && done === 0 && (
+            <p className="text-xs text-(--ep-ink)/80 leading-relaxed">
+              {t(away.unit === "mois" ? "Ça fait {n} mois." : "Ça fait {n} semaines.").replace("{n}", String(away.count))} {t("Pars plus léger, tes charges vont revenir.")}
+            </p>
+          )}
+
           {chainNextName && (
             <p className="text-[11px] font-semibold text-(--ep-accent) leading-snug">
               {t("Superset : enchaîne avec")} {chainNextName}
@@ -1166,7 +1184,7 @@ export default function ExerciseBlock({
                     set={s}
                     setIdx={idx}
                     totalSets={total}
-                    prefill={prefillFor(ex, idx, prevSets, prevWeight)}
+                    prefill={prefillFor(ex, idx, prevSets, prevWeight, comeback)}
                     range={range}
                     targetShown={rangesDiffer}
                     onHistory={() => togglePanel("history")}

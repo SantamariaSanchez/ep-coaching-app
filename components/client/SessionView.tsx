@@ -4,6 +4,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { Fragment, useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Flag, MoreVertical, Trash2, Scissors } from "lucide-react";
+import type { Comeback } from "@/lib/comeback";
 import { buildMovementPreps } from "@/lib/warmup-data";
 import WarmupStep from "@/components/client/session/WarmupStep";
 import ExercisePicker from "@/components/client/ExercisePicker";
@@ -76,6 +77,8 @@ interface InitData {
   // pas juste un set mais TOUS les sets"), dans l'ordre. Clé = nom en
   // minuscules, même convention que prevWeights.
   prevSets: Record<string, PrevWeight[]>;
+  /** Retour après une pause, clé = nom en minuscules (absent d'une réponse d'avant ce champ). */
+  comebacks?: Record<string, Comeback<PrevWeight>>;
   existingSets: DbSet[];
   libraryByName: Record<string, LibraryTip>;
   accessoriesByName: Record<string, string[]>;
@@ -542,9 +545,10 @@ export default function SessionView({
   const [planReady, setPlanReady] = useState(false);
 
   // « Dernière fois » des exercices choisis en cours de séance.
-  const [extraPrev, setExtraPrev] = useState<{ prevWeights: Record<string, PrevWeight>; prevSets: Record<string, PrevWeight[]> }>({
+  const [extraPrev, setExtraPrev] = useState<{ prevWeights: Record<string, PrevWeight>; prevSets: Record<string, PrevWeight[]>; comebacks: Record<string, Comeback<PrevWeight>> }>({
     prevWeights: {},
     prevSets: {},
+    comebacks: {},
   });
 
   // Feuilles du bas, vidéos, messages courts.
@@ -628,7 +632,7 @@ export default function SessionView({
           fetch(`/api/client/sessions/${sessionId}/previous?${qs}`)
             .then((r) => (r.ok ? r.json() : null))
             .then((prev) => {
-              if (prev) setExtraPrev((cur) => ({ prevWeights: { ...cur.prevWeights, ...prev.prevWeights }, prevSets: { ...cur.prevSets, ...prev.prevSets } }));
+              if (prev) setExtraPrev((cur) => ({ prevWeights: { ...cur.prevWeights, ...prev.prevWeights }, prevSets: { ...cur.prevSets, ...prev.prevSets }, comebacks: { ...cur.comebacks, ...prev.comebacks } }));
             })
             .catch(() => {});
         }
@@ -800,6 +804,8 @@ export default function SessionView({
       initData?.prevWeights[name.toLowerCase()] ?? extraPrev.prevWeights[name.toLowerCase()] ?? null,
     [initData, extraPrev]
   );
+  const comebackOf = (name: string): Comeback<PrevWeight> | null =>
+    initData?.comebacks?.[name.toLowerCase()] ?? extraPrev.comebacks[name.toLowerCase()] ?? null;
 
   // Enregistre (ou ré-enregistre) une série. La route POST est idempotente
   // sur (séance, exercice, numéro de série) : jamais de seconde ligne.
@@ -1020,7 +1026,7 @@ export default function SessionView({
       fetch(`/api/client/sessions/${sessionId}/previous?name=${encodeURIComponent(name)}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((prev) => {
-          if (prev) setExtraPrev((cur) => ({ prevWeights: { ...cur.prevWeights, ...prev.prevWeights }, prevSets: { ...cur.prevSets, ...prev.prevSets } }));
+          if (prev) setExtraPrev((cur) => ({ prevWeights: { ...cur.prevWeights, ...prev.prevWeights }, prevSets: { ...cur.prevSets, ...prev.prevSets }, comebacks: { ...cur.comebacks, ...prev.comebacks } }));
         })
         .catch(() => {});
     },
@@ -1546,7 +1552,7 @@ export default function SessionView({
     return (
       <WarmupStep
         sessionId={sessionId}
-        movementPreps={buildMovementPreps(initData.exercises, initData.prevWeights, initData.prevSets)}
+        movementPreps={buildMovementPreps(initData.exercises, initData.prevWeights, initData.prevSets, initData.comebacks)}
         dayLabel={session.day_label}
         muscleGroups={muscleGroups}
         onValidate={handleWarmupValidate}
@@ -1655,6 +1661,9 @@ export default function SessionView({
     return ex ? `${ex.exercise.name} · ${tr("série")} ${idx + 1}` : "";
   })();
 
+  // Retour après une pause : dit une fois, sur le premier exercice concerné.
+  const firstBack = exercises.findIndex((e) => comebackOf(e.exercise.name)?.daysAway != null);
+
   const renderBlock = (exIdx: number) => {
     const exState = exercises[exIdx];
     const isLast = isLastOfSuperset(groups, exIdx);
@@ -1669,6 +1678,8 @@ export default function SessionView({
         chainNextName={exState.exercise.superset_group && !isLast ? exercises[exIdx + 1]?.exercise.name ?? null : null}
         prevSets={prevSetsFor(exState.exercise.name)}
         prevWeight={prevWeightFor(exState.exercise.name)}
+        comeback={comebackOf(exState.exercise.name)}
+        explainBreak={exIdx === firstBack}
         recordHolderId={sessionRecords.get(exState.exercise.name.toLowerCase())?.localId ?? null}
         getPrThreshold={(excludeLocalId) => getEffectiveThreshold(exState.exercise.name, excludeLocalId)}
         libraryTip={initData.libraryByName[exState.exercise.name.toLowerCase()]}
