@@ -78,8 +78,6 @@ export function useAgendaOps({ initial, initialHidden, readAt, apply, onError, o
     return { undo, added };
   }, [apply, onError, onSaved, write, writeHidden]);
 
-  /** Blocs venus d'une autre écriture (semaine construite, journée type). */
-  const replace = useCallback((change: (prev: ScheduleBlock[]) => ScheduleBlock[]) => write(change(live.current)), [write]);
   const current = useCallback(() => live.current, []);
-  return { blocks, hidden, commit, replace, current };
+  return { blocks, hidden, commit, current };
 }

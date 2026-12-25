@@ -4,7 +4,7 @@
 // pour tous les jours où ce bloc existe. Calcul pur, sans import serveur.
 
 import { AUTO, dataOf, emptyOps, hideKey, planDelete, sameThing, type AgendaOps, type DateOf, type PlannedKey } from "@/lib/agenda-bulk";
-import { ALL_DAYS, blockKind, overlaps, toCalendar, type Placed } from "@/lib/agenda-engine";
+import { ALL_DAYS, KIND_STYLE, blockKind, findGaps, overlaps, toCalendar, type DayWindow, type Placed } from "@/lib/agenda-engine";
 import type { ScheduleBlock } from "@/utils/agenda";
 import type { BlockFormData } from "@/components/agenda/types";
 
@@ -309,4 +309,21 @@ export function planAdd(ctx: FlowCtx, col: number, data: Omit<BlockFormData, "da
 
 function merge(into: AgendaOps, more: AgendaOps): void {
   for (const k of Object.keys(into) as (keyof AgendaOps)[]) (into[k] as unknown[]).push(...more[k]);
+}
+
+/** Moins d'une demi-heure entre 2 repas : on ne pose pas de bloc de travail pour ça. */
+const WORK_MIN = 30;
+
+/** Travail ou cours, aux mêmes heures ces jours-là : posé autour des repas et de la séance, jamais dessus. */
+export function planWork(label: string, days: number[], span: Span, w: DayWindow, busyOn: (col: number) => Span[], notify: boolean): AgendaOps {
+  const ops = emptyOps();
+  for (const col of days) {
+    for (const g of findGaps(busyOn(col), w, WORK_MIN)) {
+      const s = Math.max(g.s, span.s);
+      const e = Math.min(g.e, span.e);
+      if (e - s < WORK_MIN) continue;
+      for (const piece of toCalendar(col, s, e)) ops.add.push({ day_of_week: piece.day_of_week, start_time: piece.start_time.slice(0, 5), end_time: piece.end_time.slice(0, 5), label, ...KIND_STYLE.travail, notes: null, tasks: [], notify, link_ref: null });
+    }
+  }
+  return ops;
 }

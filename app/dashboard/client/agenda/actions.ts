@@ -3,21 +3,16 @@
 import { requireAuth } from "@/lib/auth-guards";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { revalidatePath } from "next/cache";
-import { getAgendaSettings, type ScheduleBlock } from "@/utils/agenda";
+import { type ScheduleBlock } from "@/utils/agenda";
 import { isBlockTimeAlreadyPastToday } from "@/lib/schedule-time";
 import { isBlockOnDate } from "@/lib/agenda-day";
 import { stripProtected } from "@/lib/safe-row";
 import {
   blockKind,
   mealSlotOf,
-  overlaps,
-  placeAll,
   sanitizePrefs,
-  sanitizeTemplateBlock,
   sanitizeWindow,
-  toCalendar,
   type AgendaPrefs,
-  type TemplateBlock,
 } from "@/lib/agenda-engine";
 import { applyHidden, type AgendaOps } from "@/lib/agenda-bulk";
 import { todayInParis } from "@/lib/dates";
@@ -323,7 +318,7 @@ async function saveHidden(userId: string, hide: AgendaOps["hide"]): Promise<{ er
 // ne bouge jamais : seule la colonne skipped_dates du modèle change.
 
 // ── Agenda productivité (2026-10-20) ────────────────────────────────────────
-// Réglages (heures de la journée), « Construire ma semaine », glisser/étirer un
+// Réglages (heures de la journée), glisser/étirer un
 // bloc, sous-tâches. Les réglages vivent dans user_settings (migration
 // 20261020_agenda_reglages_et_liens.sql).
 
@@ -356,8 +351,9 @@ export async function saveAgendaPrefs(prefs: AgendaPrefs): Promise<{ error?: str
   if (!guard.ok) return { error: guard.error };
   // Ce qui a été retiré à la main se garde : l'écran des réglages n'y touche pas.
   const { data } = await createAdminClient().from("user_settings").select("agenda_prefs").eq("user_id", guard.userId).maybeSingle();
-  const { hidden } = sanitizePrefs((data as { agenda_prefs?: unknown } | null)?.agenda_prefs);
-  return upsertSettings(guard.userId, { agenda_prefs: sanitizePrefs({ ...prefs, hidden }) });
+  const kept = (data as { agenda_prefs?: Record<string, unknown> | null } | null)?.agenda_prefs ?? {};
+  const { hidden } = sanitizePrefs(kept);
+  return upsertSettings(guard.userId, { agenda_prefs: { ...kept, ...sanitizePrefs({ ...prefs, hidden }) } });
 }
 
 /** Sous-tâches d'un bloc (ajout / retrait depuis la fiche du bloc). */
@@ -369,85 +365,6 @@ export async function setScheduleBlockTasks(blockId: string, tasks: string[]): P
   if (error) return dbErrorResult(error, "agenda");
   revalidateAgendaPaths();
   return {};
-}
-
-const isAlarmLabel = (label: string) => /r[ée]veil/i.test(label);
-
-/** Bloc à créer exprimé dans une colonne (journée de la personne) en minutes absolues. */
-export interface ColumnBlockInput extends TemplateBlock {
-  col: number;
-}
-
-/**
- * Pose une liste de blocs (journée type appliquée, semaine construite).
- *   mode "completer" : rien n'est supprimé, les blocs qui chevauchent un
- *                      bloc déjà là sont laissés de côté ;
- *   mode "remplacer" : la semaine type des colonnes concernées est d'abord
- *                      vidée (jamais les rendez-vous datés ni le réveil),
- *                      demandé uniquement après confirmation à l'écran.
- */
-export async function placeColumnBlocks(
-  input: ColumnBlockInput[],
-  mode: "completer" | "remplacer"
-): Promise<{ error?: string; blocks?: ScheduleBlock[]; removedIds?: string[]; skipped?: number }> {
-  const guard = await requireAuth();
-  if (!guard.ok) return { error: guard.error };
-  if (!Array.isArray(input) || input.length === 0) return { error: "Rien à ajouter." };
-  if (input.length > 300) return { error: "Trop de blocs d'un coup." };
-
-  const items = input
-    .map((raw) => {
-      const b = sanitizeTemplateBlock(raw);
-      const col = Number((raw as { col?: unknown }).col);
-      return b && col >= 1 && col <= 7 ? { ...b, col } : null;
-    })
-    .filter((b): b is ColumnBlockInput => !!b);
-  if (items.length === 0) return { error: "Blocs invalides." };
-
-  const supabase = createAdminClient();
-  const settings = await getAgendaSettings(guard.userId);
-  const w = settings.window;
-  const { data: current, error: readErr } = await supabase.from("schedule_blocks").select("*").eq("owner_id", guard.userId);
-  if (readErr) return { error: readErr.message };
-  const recurring = ((current ?? []) as ScheduleBlock[]).filter((b) => !b.specific_date && !isAlarmLabel(b.label));
-  const placed = placeAll(recurring, w);
-  const cols = new Set(items.map((i) => i.col));
-
-  let removedIds: string[] = [];
-  let toPlace = items;
-  let skipped = 0;
-  if (mode === "remplacer") {
-    removedIds = placed.filter((p) => cols.has(p.col)).map((p) => p.block.id);
-    if (removedIds.length) {
-      const { error } = await supabase.from("schedule_blocks").delete().eq("owner_id", guard.userId).in("id", removedIds);
-      if (error) return dbErrorResult(error, "agenda");
-    }
-  } else {
-    toPlace = items.filter((i) => isAlarmLabel(i.label) || !placed.some((p) => p.col === i.col && overlaps(p, i)));
-    skipped = items.length - toPlace.length;
-  }
-
-  const rows = toPlace.flatMap((i) =>
-    toCalendar(i.col, i.s, i.e).map((c) => ({
-      owner_id: guard.userId,
-      day_of_week: c.day_of_week,
-      start_time: c.start_time,
-      end_time: c.end_time,
-      label: i.label,
-      color: i.color,
-      icon: i.icon,
-      notes: i.notes,
-      tasks: i.tasks,
-      notify: i.notify,
-      link_ref: i.link_ref,
-      last_notified_at: initialLastNotifiedAt(c.day_of_week, c.start_time),
-    }))
-  );
-  const { data, error } = await insertRows(supabase, rows);
-  if (error || !data) return { error: error ?? "Erreur.", removedIds };
-
-  revalidateAgendaPaths();
-  return { blocks: data, removedIds, skipped };
 }
 
 /**

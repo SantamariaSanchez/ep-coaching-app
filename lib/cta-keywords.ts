@@ -45,9 +45,13 @@ export function ctaKeywordWarning(unknown: string[]): string {
 // pour les coachs : tout le contenu (reels, YouTube et LinkedIn depuis le
 // 24/11) s'adresse aux clientes débutantes.
 const COACH_GUIDE_RE = /\bcoachs?\b(?!ing)/i;
+// « chez un coach », « signer avec un coach » : elle cherche un coach, elle n'en est pas un.
+const CLIENT_SIDE_RE = /(?:chez|avec|besoin d'|payer|changer de|passer le cap avec|sans) ?(?:un )?coach|ton coach|coach (?:en ligne ou|humain ou|ou apprendre)|un coach ne peut pas/i;
+const TRADE_RE = /sportif indépendant|activité de coach|perdre le contact client/i;
 
 export function isCoachOrientedGuide(title: string): boolean {
-  return COACH_GUIDE_RE.test(title);
+  const plain = title.replace(/’/g, "'");
+  return COACH_GUIDE_RE.test(plain) && (TRADE_RE.test(plain) || !CLIENT_SIDE_RE.test(plain));
 }
 
 /** Récapitulatif des guides cités : titre de chacun, et alerte si l'un s'adresse aux coachs alors que le contenu vise les clientes. */

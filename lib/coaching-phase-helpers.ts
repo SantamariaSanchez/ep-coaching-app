@@ -66,11 +66,6 @@ export const PHASE_DEFAULT_WEEKS: Record<CoachingPhase, number> = {
 };
 export const MAX_PHASE_WEEKS = 52;
 
-export function nextPhase(phase: CoachingPhase): CoachingPhase | null {
-  const idx = PHASE_ORDER.indexOf(phase);
-  return idx >= 0 && idx < PHASE_ORDER.length - 1 ? PHASE_ORDER[idx + 1] : null;
-}
-
 export interface CoachingPhaseState {
   phase: CoachingPhase;
   since: string; // ISO timestamp (started_at de la ligne ouverte)

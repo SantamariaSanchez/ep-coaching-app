@@ -9,7 +9,7 @@
 //  - un bloc se pose en 2 taps (créneau libre -> type -> durée), se glisse
 //    et s'étire à la souris ou au doigt (appui long), se copie sur d'autres
 //    jours en un geste ;
-//  - « Construire ma semaine » et « Copier cette journée » remplissent
+//  - « Mes heures » et « Copier cette journée » remplissent
 //    plusieurs jours d'un coup ;
 //  - on touche un bloc : tout s'y règle, dans une seule fiche. Un changement
 //    vaut pour tous les jours, ce jour de la semaine, ou juste aujourd'hui, au
@@ -27,9 +27,8 @@
 
 import { useLocale, useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
-  AlarmClock, CalendarRange, ChevronDown, ChevronLeft, ChevronRight, Clock, Columns3, CopyPlus, Footprints, List, MoreHorizontal, Plus, Wand2,
+  AlarmClock, CalendarRange, ChevronDown, ChevronLeft, ChevronRight, Clock, Columns3, CopyPlus, Footprints, List, MoreHorizontal, Plus,
   Car, Bike, TramFront, CircleCheck,
 } from "lucide-react";
 import type { ScheduleBlock } from "@/utils/agenda";
@@ -84,7 +83,6 @@ import BlockSheet, { type SheetSave } from "@/components/agenda/BlockSheet";
 import AgendaPushBanner from "@/components/agenda/AgendaPushBanner";
 import CopyDaySheet from "@/components/agenda/CopyDaySheet";
 import DayList, { type RowMove } from "@/components/agenda/DayList";
-import WeekBuilderSheet from "@/components/agenda/WeekBuilderSheet";
 import AgendaSettingsSheet from "@/components/agenda/AgendaSettingsSheet";
 import ScopeBar from "@/components/agenda/ScopeBar";
 import Sheet from "@/components/ui/Sheet";
@@ -93,9 +91,9 @@ import { useAgendaOps } from "@/components/agenda/useAgendaOps";
 import SelectionBar, { type SelectionMode } from "@/components/agenda/SelectionBar";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { AUTO, clampSpan, dataOf, emptyOps, hideKey, planCopy, planDelete, planTimes, type AgendaOps, type PlannedKey, type Scope } from "@/lib/agenda-bulk";
-import { momentDays, planAdd, planChange, planCopyDay, planRemove, whatMoves, type FlowCtx, type Reach, type Span } from "@/lib/agenda-flow";
+import { momentDays, planAdd, planChange, planCopyDay, planRemove, planWork, whatMoves, type FlowCtx, type Reach, type Span } from "@/lib/agenda-flow";
 import { isReveilLabel, nameOf, shownColor } from "@/lib/agenda-look";
-import type { AgendaActions, AgendaSettingsProp, BlockFormData, ColumnBlockInput, PlaceResult } from "@/components/agenda/types";
+import type { AgendaActions, AgendaSettingsProp, BlockFormData } from "@/components/agenda/types";
 
 export type { BlockFormData } from "@/components/agenda/types";
 
@@ -219,12 +217,11 @@ export default function WeeklyAgenda({
   initialCompletedTaskKeys?: string[];
   /** Réglages d'agenda (heures, préférences, journées types). */
   settings?: AgendaSettingsProp;
-  /** Programme et diète actifs, pour les blocs liés et « Construire ma semaine ». */
+  /** Programme et diète actifs, pour les blocs liés. */
   context?: AgendaContext;
 }) {
   const t = useT();
   const locale = useLocale() === "en" ? "en-GB" : "fr-FR";
-  const router = useRouter();
   const ctx = context ?? EMPTY_CONTEXT;
   const [win, setWin] = useState<DayWindow>(settings?.window ?? DEFAULT_WINDOW);
   const [prefs, setPrefs] = useState<AgendaPrefs>(settings?.prefs ?? DEFAULT_PREFS);
@@ -250,7 +247,6 @@ export default function WeeklyAgenda({
   const [usualReach, setUsualReach] = useState<Reach>("tous");
   /** Mois affiché dans les vues mois et année. */
   const [cal, setCal] = useState<{ y: number; m: number }>({ y: 2026, m: 1 });
-  const [builder, setBuilder] = useState<{ scopeCol: number | null } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [copyDay, setCopyDay] = useState<number | null>(null);
@@ -275,7 +271,7 @@ export default function WeeklyAgenda({
     if (dragRef.current) dragRef.current = { ...dragRef.current, p: real(dragRef.current.p), id: ids.get(dragRef.current.id) ?? dragRef.current.id };
     setDragPreview((d) => (d ? { ...d, p: real(d.p) } : d));
   }, []);
-  const { blocks, hidden, commit, replace, current } = useAgendaOps({
+  const { blocks, hidden, commit, current } = useAgendaOps({
     initial: initialBlocks, initialHidden: settings?.prefs.hidden ?? NO_HIDDEN, readAt: settings?.readAt ?? 0, apply: actions.applyAgendaOps, onError: failed, onSaved: saved,
   });
 
@@ -498,16 +494,6 @@ export default function WeeklyAgenda({
       return runOps(gone, message);
     }
     runOps(planChange(flowFor(p), [{ p, ...spanOf(data, p.s), data: content }], to, days ?? undefined), message);
-  }
-
-  async function placeItems(items: ColumnBlockInput[], mode: "completer" | "remplacer"): Promise<string | null> {
-    if (!actions.placeColumnBlocks) return "Indisponible.";
-    const res: PlaceResult = await actions.placeColumnBlocks(items, mode).catch(() => ({ error: "Connexion perdue, réessaie." }));
-    if (res.error) return res.error;
-    const removed = new Set(res.removedIds ?? []);
-    replace((prev) => [...prev.filter((b) => !removed.has(b.id)), ...(res.blocks ?? [])]);
-    router.refresh();
-    return null;
   }
 
   /** « À caler » : séance / repas prévus par le programme ou la diète mais absents de la journée. */
@@ -1309,9 +1295,9 @@ export default function WeeklyAgenda({
           <button type="button" onClick={() => openQuickNow()} className="ep-round-btn" style={{ background: "var(--ep-accent)", color: "var(--ep-on-accent)" }} aria-label={t("Ajouter un bloc")} title={t("Ajouter un bloc")}><Plus size={20} aria-hidden /></button>
         )}
       </div>
-      {editable && actions.placeColumnBlocks && !big && placed.length === 0 && (
+      {editable && canDrag && !big && blocks.length === 0 && (
         <div className="ep-chips">
-          <button type="button" className="ep-chip" data-main="" onClick={() => setBuilder({ scopeCol: null })}><Wand2 size={15} aria-hidden /> {t("Construire ma semaine")}</button>
+          <button type="button" className="ep-chip" data-main="" onClick={() => setSettingsOpen(true)}><Clock size={15} aria-hidden /> {t("Mes heures et mon travail")}</button>
         </div>
       )}
 
@@ -1478,41 +1464,32 @@ export default function WeeklyAgenda({
         </Sheet>
       )}
 
-      {builder && (
-        <WeekBuilderSheet
-          window={win}
-          prefs={prefs}
-          ctx={ctx}
-          existing={recurringPlaced}
-          alarmCols={alarmCols}
-          scopeCol={builder.scopeCol}
-          onClose={() => setBuilder(null)}
-          onApply={async (items, mode, w2, p2) => {
-            // Les réglages choisis sont gardés pour la prochaine fois (sans bloquer si la base n'est pas à jour).
-            if (actions.saveAgendaPrefs) void actions.saveAgendaPrefs(p2).catch(() => null);
-            if (actions.saveAgendaWindow && (w2.start !== win.start || w2.end !== win.end)) void actions.saveAgendaWindow(w2.start, w2.end).catch(() => null);
-            setPrefs(p2);
-            setWin(w2);
-            const e = await placeItems(items, mode);
-            if (e) return e;
-            setBuilder(null);
-            notify(builder.scopeCol ? t("Journée complétée.") : t("Semaine construite."));
-            return null;
-          }}
-        />
-      )}
-
       {settingsOpen && (
         <AgendaSettingsSheet
           window={win}
+          prefs={prefs}
+          hasSession={autos.some((p) => blockKind(p.block) === "seance")}
+          canAddWork={canDrag && !recurringPlaced.some((p) => blockKind(p.block) === "travail")}
+          canAddAlarm={canDrag && alarmCols.length === 0}
           onClose={() => setSettingsOpen(false)}
-          onSave={async (w2) => {
-            const prev = win;
+          onSave={({ window: w2, prefs: p2, work, alarm }) => {
+            const before = { win, prefs };
             setWin(w2);
-            const res = await actions.saveAgendaWindow?.(w2.start, w2.end).catch(() => ({ error: "Connexion perdue, réessaie." }));
-            if (!res?.error) return;
-            setWin(prev);
-            failed(res.error);
+            setPrefs(p2);
+            void Promise.all([
+              w2.start !== win.start || w2.end !== win.end ? actions.saveAgendaWindow?.(w2.start, w2.end) : null,
+              p2 !== prefs ? actions.saveAgendaPrefs?.(p2) : null,
+            ]).catch(() => [{ error: "Connexion perdue, réessaie." }]).then((all) => {
+              const bad = all.find((x) => x?.error);
+              if (!bad?.error) return;
+              setWin(before.win);
+              setPrefs(before.prefs);
+              failed(bad.error);
+            });
+            const weekly = [...recurringPlaced, ...weekAutos(recurringPlaced)];
+            const ops = work ? planWork(work.label, work.days, work, w2, (col) => weekly.filter((p) => p.col === col), p2.notify) : emptyOps();
+            if (alarm) ops.add.push(...ALL_DAYS.map((d) => ({ day_of_week: d, start_time: clockLabel(w2.start), end_time: clockLabel(w2.start + 5), label: "Réveil", icon: "sommeil", color: "var(--ep-violet)", notes: null, tasks: [], notify: true, link_ref: null })));
+            runOps(ops, t("Ajouté à ta semaine"));
           }}
         />
       )}

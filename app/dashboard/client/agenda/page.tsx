@@ -15,7 +15,6 @@ import {
   saveAgendaWindow,
   saveAgendaPrefs,
   setScheduleBlockTasks,
-  placeColumnBlocks,
 } from "./actions";
 import PageLinks from "@/components/ui/PageLinks";
 
@@ -49,7 +48,6 @@ export default async function ClientAgendaPage() {
         saveAgendaWindow={saveAgendaWindow}
         saveAgendaPrefs={saveAgendaPrefs}
         setScheduleBlockTasks={setScheduleBlockTasks}
-        placeColumnBlocks={placeColumnBlocks}
         settings={agendaSettings}
         context={agendaContext}
       />

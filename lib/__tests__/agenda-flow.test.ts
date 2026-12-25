@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { AUTO, applyOps, draftBlock, undoOps, type AgendaOps, type PlannedKey } from "@/lib/agenda-bulk";
 import { mealSlotOf, placeAll } from "@/lib/agenda-engine";
-import { momentDays, planAdd, planChange, planCopyDay, planRemove, reorder, settle, type FlowCtx, type Reach } from "@/lib/agenda-flow";
+import { momentDays, planAdd, planChange, planCopyDay, planRemove, planWork, reorder, settle, type FlowCtx, type Reach } from "@/lib/agenda-flow";
 import type { ScheduleBlock } from "@/utils/agenda";
 
 // « Quand je modifie un jour, ça modifie tout, et un bouton si jamais je ne le
@@ -169,4 +169,17 @@ test("un repas prévu par la diète, touché pour tous les jours, devient un vra
   const ops = planChange(ctx, [{ p: ctx.shown[3], s: 1260, e: 1290 }], "tous");
   assert.deepEqual(ops.add.map((x) => [x.day_of_week, x.start_time, x.specific_date]), [1, 2, 3, 4, 5, 6, 7].map((d) => [d, "21:00", undefined]));
   assert.deepEqual([ops.edit, ops.hide, ops.remove], [[], [], []]);
+});
+
+test("travail ou cours : posé autour du déjeuner et de la séance, jamais dessus", () => {
+  const busy = (col: number) => (col === 1 ? [{ s: 750, e: 780 }] : [{ s: 720, e: 750 }, { s: 960, e: 1035 }]);
+  const ops = planWork("Cours", [1, 2], { s: 540, e: 1020 }, win, busy, true);
+  assert.deepEqual(ops.add.map((b) => `${b.day_of_week} ${b.start_time}-${b.end_time}`), ["1 09:00-12:30", "1 13:00-17:00", "2 09:00-12:00", "2 12:30-16:00"]);
+  assert.ok(ops.add.every((b) => b.label === "Cours" && b.icon === "travail" && b.notify));
+  assert.equal(planWork("Cours", [], { s: 540, e: 1020 }, win, busy, true).add.length, 0);
+});
+
+test("une nuit de travail passe minuit sans déborder du coucher", () => {
+  const ops = planWork("Travail", [1], { s: 1290, e: 1800 }, { start: 1200, end: 480 }, () => [], false);
+  assert.deepEqual(ops.add.map((b) => `${b.day_of_week} ${b.start_time}-${b.end_time}`), ["1 21:30-24:00", "2 00:00-06:00"]);
 });

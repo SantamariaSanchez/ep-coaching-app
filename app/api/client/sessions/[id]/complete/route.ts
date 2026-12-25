@@ -1,3 +1,4 @@
+import { ENERGY_WORDS, FEELING_WORDS, wordFor } from "@/lib/session-recap";
 import { todayInParis } from "@/lib/dates";
 import { NextResponse, after } from "next/server";
 import { getProfile } from "@/utils/auth";
@@ -221,20 +222,24 @@ export async function POST(
   // le HTML du mail (sinon liens ou balises injectés dans un mail de l'appli).
   const safeName = escapeHtml(clientName);
   const safeDay = escapeHtml(dayLabel ?? "");
-  const fmt = (v: number | null, unit = "") => (v == null ? "?" : `${v}${unit}`);
   // Les PR réellement enregistrés, pas ceux envoyés par l'écran : le coach
   // ne doit pas lire un record qui n'en est pas un.
   const prLine =
     prsToInsert.length > 0
       ? `<p>🏆 <strong>${prsToInsert.length} nouveau${prsToInsert.length > 1 ? "x" : ""} PR</strong> : ${prsToInsert.map((p) => `${escapeHtml(p.exerciseName)} ${p.weightKg}kg`).join(", ")}</p>`
       : "";
+  const recapLines = [
+    body.duration_minutes != null && `Durée : ${body.duration_minutes} min`,
+    body.general_feeling != null && `Ressenti : ${wordFor(FEELING_WORDS, body.general_feeling)}`,
+    body.energy_level != null && `Énergie : ${wordFor(ENERGY_WORDS, body.energy_level)}`,
+  ].filter(Boolean);
   const prSummary = prsToInsert.length > 0 ? ` 🏆 ${prsToInsert.length} nouveau${prsToInsert.length > 1 ? "x" : ""} PR.` : "";
 
   if (coach) {
     after(() => notifyUser(coach.id, {
       type: "session_complete",
       title: "💪 Séance terminée",
-      body: `${clientName} a terminé « ${dayLabel} » (${fmt(body.duration_minutes, " min")}).${prSummary}`,
+      body: `${clientName} a terminé « ${dayLabel} »${body.duration_minutes != null ? ` (${body.duration_minutes} min)` : ""}.${prSummary}`,
       url: `/dashboard/coach/clients/${guard.userId}?tab=logbook`,
       senderId: guard.userId,
     }).catch(() => {}));
@@ -253,12 +258,7 @@ export async function POST(
           htmlContent: wrapBrandedEmail(`
             <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">💪 Séance terminée</h2>
             <p style="margin:0 0 12px;"><strong>${safeName}</strong> vient de terminer sa séance <em>${safeDay}</em>.</p>
-            <ul style="line-height:2;padding-left:16px;margin:0 0 12px;">
-              <li>Durée : ${fmt(body.duration_minutes, " min")}</li>
-              <li>Énergie : ${fmt(body.energy_level)}/5</li>
-              <li>Pump : ${fmt(body.pump)}/5</li>
-              <li>Feeling : ${fmt(body.general_feeling)}/5</li>
-            </ul>
+            <p style="margin:0 0 12px;line-height:1.7;">${recapLines.join("<br>")}</p>
             ${prLine}
             <a href="${APP_URL}/dashboard/coach/clients/${guard.userId}?tab=logbook"
                style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;

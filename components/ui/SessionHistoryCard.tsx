@@ -27,7 +27,7 @@ function isPainNote(note: string): boolean {
   return PAIN_KEYWORDS.test(note);
 }
 
-type BreakdownSet = Pick<
+export type BreakdownSet = Pick<
   SessionSet,
   "id" | "exercise_name" | "set_number" | "weight_kg" | "reps_actual" | "rir_actual" | "is_pr" | "notes" | "video_url"
 >;

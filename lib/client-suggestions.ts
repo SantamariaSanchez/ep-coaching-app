@@ -431,21 +431,21 @@ export function generateClientSuggestions(
 export function generateFatigueTrendSuggestion(
   sessions: SessionWithSets[] // le plus récent en premier, cf. getAllClientSessions
 ): ClientSuggestion | null {
-  const rated = sessions.filter((s) => s.general_feeling != null && s.energy_level != null);
+  // Les 2 questions sont facultatives : la note d'une séance est la moyenne de ce qu'elle a répondu.
+  const score = (s: SessionWithSets) => {
+    const v = [s.general_feeling, s.energy_level].filter((n): n is number => n != null);
+    return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  };
+  const rated = sessions.filter((s) => score(s) != null);
   if (rated.length < 6) return null;
 
   const recent = rated.slice(0, 3);
   const previous = rated.slice(3, 6);
-  const combinedScore = (arr: SessionWithSets[]) =>
-    arr.reduce((sum, s) => sum + (s.general_feeling ?? 0) + (s.energy_level ?? 0), 0) / arr.length;
+  const mean = (arr: SessionWithSets[]) => arr.reduce((sum, s) => sum + (score(s) ?? 0), 0) / arr.length;
 
-  const recentScore = combinedScore(recent);
-  const previousScore = combinedScore(previous);
-
-  // Baisse d'au moins 2 points cumulés (feeling + énergie, sur 10 au total)
-  // entre les 3 dernières séances et les 3 précédentes : pas un mauvais jour
-  // isolé, une vraie tendance sur 6 séances.
-  if (previousScore - recentScore < 2) return null;
+  // Baisse d'au moins 1 point sur 5 entre les 3 dernières séances et les 3
+  // précédentes : pas un mauvais jour isolé, une vraie tendance sur 6 séances.
+  if (mean(previous) - mean(recent) < 1) return null;
 
   const recentRir = recent.flatMap((s) => s.sets.map((set) => set.rir_actual).filter((r): r is number => r != null));
   const previousRir = previous.flatMap((s) => s.sets.map((set) => set.rir_actual).filter((r): r is number => r != null));

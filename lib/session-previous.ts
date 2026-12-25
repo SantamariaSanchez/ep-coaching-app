@@ -49,7 +49,9 @@ export async function loadPreviousForNames(
   supabase: Supabase,
   userId: string,
   currentSessionId: string,
-  names: string[]
+  names: string[],
+  /** Séance déjà terminée qu'on relit : on compare à ce qui venait avant elle, pas après. */
+  until?: string
 ): Promise<PreviousForNames> {
   const prevWeights: Record<string, PrevSet> = {};
   const prevSets: Record<string, PrevSet[]> = {};
@@ -59,11 +61,8 @@ export async function loadPreviousForNames(
   // Uniquement les séances du client lui-même, filtrées explicitement : la
   // RLS "Users see own session sets" laisse aussi un coach lire les séries de
   // SES membres, ses charges "dernière fois" auraient pu venir d'eux.
-  const { data: ownSessions } = await supabase
-    .from("sessions")
-    .select("id")
-    .eq("client_id", userId)
-    .neq("id", currentSessionId)
+  const own = supabase.from("sessions").select("id").eq("client_id", userId).neq("id", currentSessionId);
+  const { data: ownSessions } = await (until ? own.lte("session_date", until) : own)
     // Les plus récentes d'abord : si la liste venait à être tronquée par le
     // plafond de lignes de PostgREST, ce sont les plus anciennes qui sautent.
     .order("session_date", { ascending: false });

@@ -15,7 +15,6 @@ import {
   saveAgendaWindow,
   saveAgendaPrefs,
   setScheduleBlockTasks,
-  placeColumnBlocks,
 } from "@/app/dashboard/client/agenda/actions";
 import PageLinks from "@/components/ui/PageLinks";
 
@@ -52,7 +51,6 @@ export default async function CoachMoiAgendaPage() {
         saveAgendaWindow={saveAgendaWindow}
         saveAgendaPrefs={saveAgendaPrefs}
         setScheduleBlockTasks={setScheduleBlockTasks}
-        placeColumnBlocks={placeColumnBlocks}
         settings={agendaSettings}
         context={agendaContext}
         space="coach"

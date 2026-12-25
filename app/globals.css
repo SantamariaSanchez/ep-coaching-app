@@ -1969,6 +1969,14 @@ h2.ep-hero-title { margin-bottom: 0; color: inherit; }
 .ep-unit i { position: absolute; right: 16px; top: 50%; translate: 0 -50%; font-style: normal; font-size: 15px; color: var(--ep-muted); pointer-events: none; }
 .ep-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .ep-scale button { min-height: 48px; border: 0; border-radius: 14px; background: var(--ep-field); color: var(--ep-ink); font: inherit; font-size: 17px; font-weight: 540; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 0.18s, color 0.18s, scale 0.22s var(--ep-ease-out); }
+.ep-scale[data-words] { gap: 6px; }
+.ep-scale[data-words] button { padding: 0; font-size: 14px; font-weight: 500; letter-spacing: -0.02em; }
+.ep-recap { padding: 0 16px 96px; }
+.ep-recap[data-done] { padding-top: calc(16px + env(safe-area-inset-top)); }
+.ep-recap:not([data-done]) > .ep-hero { padding-top: calc(24px + env(safe-area-inset-top)); }
+@media (min-width: 768px) { .ep-recap { padding-top: 24px; } }
+.ep-recap-more { display: flex; justify-content: center; gap: 8px; }
+.ep-recap-more button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 0; background: none; color: var(--ep-muted); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
 .ep-scale button:active { scale: 0.92; }
 .ep-scale button[aria-pressed="true"] { background: var(--ep-accent); color: var(--ep-on-accent); }
 
@@ -2804,6 +2812,10 @@ body:has(.ep-ag-bar) .ep-toast { bottom: calc(136px + env(safe-area-inset-bottom
 .ep-dl li[data-held] .ep-dl-card { background: color-mix(in srgb, var(--hue) 30%, var(--ep-bg)); box-shadow: 0 10px 30px rgba(var(--ep-shade-rgb), 0.45); opacity: 1; }
 .ep-dl-free button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; background: none; color: var(--ep-muted); font: inherit; font-size: 13.5px; font-variant-numeric: tabular-nums; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .ep-dl[data-holding] li { transition: none; } }
+.ep-time-pair { display: flex; align-items: center; gap: 8px; flex-shrink: 0; font-size: 15px; color: var(--ep-muted); }
+.ep-time-pair .ep-date { padding: 0 12px; font-variant-numeric: tabular-nums; }
+.ep-ag-work { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.ep-ag-work .ep-input { flex: 1; min-width: 0; }
 .ep-ag-times { display: flex; align-items: center; justify-content: center; gap: 6px; padding-top: 14px; }
 .ep-ag-times > span { font-size: 30px; font-weight: 300; color: var(--ep-muted); }
 .ep-ag-times .ep-rem-time { font-size: 44px !important; min-width: 0; }

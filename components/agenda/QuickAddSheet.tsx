@@ -45,13 +45,12 @@ export default function QuickAddSheet({ col, start: initialStart, gapEnd, window
   const session = sessionForDay(ctx, col);
   const daySlots = dietSlotsForDay(ctx, col);
   const slot = [...(daySlots.length ? daySlots : MEAL_SLOT_ORDER)].sort((a, b) => Math.abs(defaultMealAbs(a, w) - start) - Math.abs(defaultMealAbs(b, w) - start))[0] ?? "lunch";
-  const work = prefs.work[0];
 
   const make = (label: string, icon: string, color: string, minutes: number, more: Partial<TemplateBlock> = {}): TemplateBlock => ({ s: start, e: start + minutes, label, icon, color, tasks: [], notes: null, link_ref: null, notify: prefs.notify, ...more });
   const types: { name: string; block: TemplateBlock }[] = [
     { name: session?.label ?? "Séance", block: make(session ? `Séance : ${session.label}` : "Séance", "salle", KIND_STYLE.seance.color, prefs.sessionMinutes, { link_ref: session?.label ?? null }) },
     { name: MEAL_SLOT_NAMES[slot] ?? "Repas", block: make(MEAL_SLOT_NAMES[slot] ?? "Repas", "repas", KIND_STYLE.repas.color, prefs.mealMinutes, { link_ref: slot }) },
-    { name: work?.label ?? "Travail", block: make(work?.label ?? "Travail", "travail", KIND_STYLE.travail.color, 60, { tasks: work?.tasks ?? [] }) },
+    { name: "Travail", block: make("Travail", "travail", KIND_STYLE.travail.color, 60) },
     { name: "Marche", block: make("Marche", "pas", KIND_STYLE.trajet.color, 30, { link_ref: "marche", notify: false }) },
     { name: "Rendez-vous", block: make("Rendez-vous", "rendezvous", "var(--ep-pink)", 30, { notify: true }) },
     { name: "Étude", block: make("Étude", "etude", KIND_STYLE.travail.color, 60) },

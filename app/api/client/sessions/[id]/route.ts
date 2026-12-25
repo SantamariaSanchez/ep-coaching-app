@@ -207,7 +207,8 @@ export async function GET(
     supabase,
     guard.userId,
     sessionId,
-    [...exercises.map((e) => e.name), ...liveAddedNames]
+    [...exercises.map((e) => e.name), ...liveAddedNames],
+    sess.is_completed ? sess.session_date : undefined
   );
 
   // Conseils + vidéo d'exemple par exercice, tirés de la bibliothèque —

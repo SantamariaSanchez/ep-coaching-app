@@ -16,25 +16,12 @@ export interface EngagementProgressData {
 export default function EngagementProgressCard({ progress }: { progress: EngagementProgressData }) {
   const t = useT();
   return (
-    <div className="ep-card" style={{ padding: "14px 16px", margin: "0 0 16px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 8 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-strong)" }}>
-          {t("Mois")} {progress.monthIndex} {t("sur")} {progress.months}
-        </span>
-        <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>
-          {t("Semaine")} {progress.weekIndex} {t("sur")} {progress.totalWeeks}
-        </span>
+    <div className="ep-tile" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <div className="ep-sec-head" style={{ padding: 0, margin: 0 }}>
+        <h3 className="ep-tile-title">{t("Mois")} {progress.monthIndex} {t("sur")} {progress.months}</h3>
+        <span>{t("Semaine")} {progress.weekIndex} {t("sur")} {progress.totalWeeks}</span>
       </div>
-      <div
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={progress.pct}
-        aria-label={t("Progression de ton accompagnement")}
-        style={{ height: 6, borderRadius: 999, background: "rgba(var(--ep-ink-rgb),0.08)", overflow: "hidden" }}
-      >
-        <div style={{ width: `${progress.pct}%`, height: "100%", background: "var(--ep-accent)", borderRadius: 999 }} />
-      </div>
+      <span className="ep-meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.pct} aria-label={t("Progression de ton accompagnement")}><i style={{ width: `${progress.pct}%` }} /></span>
     </div>
   );
 }

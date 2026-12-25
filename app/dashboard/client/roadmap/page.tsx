@@ -3,38 +3,30 @@ import { getUser, getProfile, getAccessType } from "@/utils/auth";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { loadRoadmapPageData } from "@/utils/phase-pilot";
 import { todayInParis } from "@/lib/dates";
-import RoadmapView from "@/components/client/RoadmapView";
+import { getT } from "@/lib/i18n-server";
+import RoadmapSpace from "@/components/roadmap/RoadmapSpace";
 import EngagementProgressCard from "@/components/client/EngagementProgress";
 import { getEngagementProgress } from "@/lib/engagement-server";
 
+// En autonomie, elle la construit elle-même ; suivie, elle la lit.
 export default async function ClientRoadmapPage() {
   const user = await getUser();
   if (!user) redirect("/");
-
   const profile = await getProfile(user.id);
-  // Retombait sur le dashboard générique au lieu de sa propre road map
-  // (app/dashboard/coach/moi/roadmap existe déjà) — même trou trouvé sur
-  // plusieurs pages client en auditant public/manifest.json.
   if (profile?.role === "coach") redirect("/dashboard/coach/moi/roadmap");
 
-  // Item 37 : dérivation centralisée (utils/auth-client.ts, réexportée par
-  // utils/auth.ts) plutôt que de recomposer la condition ici. Audit
-  // 2026-09-28 : calculée côté serveur avec la road map et le pilote de
-  // phase, au lieu de 3 requêtes navigateur au montage.
   const isFree = getAccessType(profile) === "membre_gratuit";
-  const data = await loadRoadmapPageData(await createServerSupabase(), user.id, "self");
-
-  // Mois X sur 6 : seulement pour un client coaché, pendant son engagement.
-  const engagement = isFree ? null : await getEngagementProgress(user.id);
+  const [t, data, engagement] = await Promise.all([
+    getT(),
+    createServerSupabase().then((db) => loadRoadmapPageData(db, user.id, "self")),
+    isFree ? null : getEngagementProgress(user.id),
+  ]);
 
   return (
-    <>
-      {engagement?.status === "active" && (
-        <div style={{ padding: "24px 20px 0", maxWidth: 900, margin: "0 auto" }}>
-          <EngagementProgressCard progress={engagement} />
-        </div>
-      )}
-      <RoadmapView userId={user.id} isFree={isFree} today={todayInParis()} data={data} />
-    </>
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
+      <h1 className="sr-only">{t("Ma road map")}</h1>
+      <RoadmapSpace ownerId={user.id} today={todayInParis()} data={data} canEdit={isFree} base={{ bilan: "/dashboard/client/bilan", weight: "/dashboard/client/progress" }} />
+      {engagement?.status === "active" && <div style={{ marginTop: 24 }}><EngagementProgressCard progress={engagement} /></div>}
+    </div>
   );
 }
