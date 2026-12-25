@@ -42,7 +42,7 @@ export const TEMPLATES: Record<string, StaffTemplate[]> = {
     T("Proposition de créneaux", "dm", "Quand le lead est qualifié", "Ça me paraît vraiment cohérent qu'on en parle 30 minutes. Je te propose [jour 1 à heure] ou [jour 2 à heure], lequel t'arrange ?"),
     T("Relance sans réponse", "dm", "48h sans réponse", "Hello [prénom], je te relance une seule fois : tu cherches toujours à avancer sur [objectif] ? Si ce n'est plus le moment, aucun souci, dis-le moi simplement."),
     T("Relance no-show", "sms", "Le jour même d'un no-show", "Salut [prénom], on devait s'appeler tout à l'heure, j'espère que tout va bien. Tu veux qu'on replanifie ? Je te propose [créneau 1] ou [créneau 2]."),
-    T("Lead non qualifié", "dm", "Quand ce n'est pas pour lui", "Merci pour ta franchise [prénom]. Pour l'instant je ne pense pas que le coaching soit la bonne étape pour toi. Les guides gratuits de l'appli te seront plus utiles : [lien]. La porte reste ouverte."),
+    T("Lead non qualifié", "dm", "Quand ce n'est pas pour lui", "Merci pour ta franchise [prénom]. Pour l'instant je ne pense pas que le coaching soit la bonne étape pour toi. L'appli toute seule te sera plus utile pour commencer : [lien]. La porte reste ouverte."),
   ],
   "head-of-sales": [
     SALES_PAYMENT,

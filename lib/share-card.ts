@@ -17,4 +17,4 @@ export function shareCard({ url, title, description, type = "website", image = S
 }
 
 /** L'image d'un guide porte son titre (app/ressources/[slug]/partage/route.tsx). */
-export const guideShareImage = (slug: string, title: string) => ({ ...SHARE_IMAGE, url: `/ressources/${slug}/partage`, alt: title });
+export const guideShareImage = (slug: string, title: string, lien: string) => ({ ...SHARE_IMAGE, url: `/ressources/${slug}/partage?lien=${lien}`, alt: title });

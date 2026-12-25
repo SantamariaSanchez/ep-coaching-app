@@ -20,7 +20,7 @@ import { REEL_SERIES_RULE } from "@/lib/reel-series";
 // maintenant des mêmes fichiers que le Studio, une seule source.
 export const AGENT_BRAND_CONTEXT = [
   "OÙ EN EST LE COMPTE : l'audience se construit, il manque des abonnées et des leads. Un contenu marche quand il est posté puis que des leads entrent dans l'appli, jamais au nombre de vues seul. Personne ne tourne à la place d'Emmanuel : il filme face caméra et monte lui-même.",
-  "LE CHEMIN : un reel ou une vidéo, puis un mot en commentaire, puis un guide gratuit reçu en privé contre un email, puis l'Audit Stratégique (un appel), puis le coaching. Une seule demande par contenu. Jamais « lien en bio ».",
+  "LE CHEMIN : un reel ou une vidéo, puis un numéro en commentaire, puis le lien du guide envoyé en DM (le seul moyen de l'ouvrir, et jamais présenté comme gratuit) contre un email, puis l'appli, puis l'Audit Stratégique (un appel), puis le coaching. Une seule demande par contenu. Jamais « lien en bio ».",
   "Cliente mineure : un parent est présent à l'appel, pas d'acompte, pas de pression, pas de témoignage ni de photo.",
   "Tu ne connais aucun chiffre qu'on ne t'a pas donné : tu le demandes ou tu dis que tu ne sais pas. Tu n'approuves pas pour faire plaisir : si l'idée est faible, dis-le dans la première phrase, avec mieux à la place.",
   ICP_PROMPT_BLOCK,

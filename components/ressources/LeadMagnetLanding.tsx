@@ -294,11 +294,14 @@ function QuizFlow({
 
 export default function LeadMagnetLanding({
   teaser,
+  invite,
   submitLead,
   openGuide,
 }: {
   teaser: GuideTeaser;
-  submitLead: (slug: string, email: string, phone: string, origin?: LeadOriginInput | null, newsletterOptIn?: boolean) => Promise<{ error?: string; magnet?: LeadMagnet }>;
+  /** Code du lien reçu en DM, vérifié par la page. */
+  invite: string | null;
+  submitLead: (slug: string, email: string, phone: string, origin?: LeadOriginInput | null, newsletterOptIn?: boolean, invite?: string | null) => Promise<{ error?: string; magnet?: LeadMagnet }>;
   openGuide: (slug: string, linkKey?: string | null) => Promise<{ magnet: LeadMagnet | null; isCoach: boolean }>;
 }) {
   const t = useT();
@@ -336,7 +339,7 @@ export default function LeadMagnetLanding({
   }, [slug, openGuide]);
 
   const submit: Submit = async (email, newsletterOptIn) => {
-    const res = await submitLead(slug, email, "", captureLeadOrigin(), newsletterOptIn);
+    const res = await submitLead(slug, email, "", captureLeadOrigin(), newsletterOptIn, invite);
     if (res.magnet) setFull(res.magnet);
     return res;
   };
@@ -356,8 +359,7 @@ export default function LeadMagnetLanding({
         ) : (
           <>
             <CaptureForm submit={submit} ctaLabel={t("Ouvrir mon guide")} />
-            {/* Le début est lisible par tous, visiteur comme moteur de
-                recherche : on sait ce qu'on va lire avant l'email. */}
+            {/* Le début se lit avant l'email : on sait ce qu'on va ouvrir. */}
             <div className="gd-text gd-peek">
               {teaser.intro && <p className="gd-lead">{teaser.intro}</p>}
               {teaser.format === "guide" && teaser.firstSection && <GuideSection s={teaser.firstSection} />}

@@ -36,6 +36,7 @@ import { getActivePlan } from "@/lib/nutrition-sync";
 import { MEAL_SLOTS, planItemsFor, slotLabel } from "@/lib/nutrition-engine";
 import { searchLeadMagnets, getCoachLeadMagnets, getLeadMagnetTitleByAnyKeyword } from "@/lib/lead-magnets";
 import { ctaGuideRecap } from "@/lib/cta-keywords";
+import { guideDmLink } from "@/lib/guide-access";
 import { isRealAccount } from "@/lib/internal-accounts";
 import { CONTENT_FORMAT_IDS, getContentFormat, isContentFormatId } from "@/lib/content-formats";
 import { isMissingColumnError } from "@/lib/coach-ideation";
@@ -138,7 +139,7 @@ export const DAILY_TOOLS: ToolDef[] = [
   {
     name: "lister_guides",
     roles: ["coach"],
-    description: "Guides gratuits EP Coaching (lead magnets) avec leur numéro à faire commenter dans les reels (ex. « commente 131 ») et leur lien. Recherche par mots clés, ou les guides écrits par le coach lui-même.",
+    description: "Guides EP Coaching (lead magnets) avec leur numéro à faire commenter dans les reels (ex. « commente 131 ») et leur lien à envoyer en DM. Un guide ne s'ouvre QUE par ce lien, envoyé en DM à quelqu'un qui a commenté le numéro : ne le mets jamais dans un post, une description, un mail ou une page, et ne dis jamais qu'un guide est gratuit. Recherche par mots clés, ou les guides écrits par le coach lui-même.",
     inputSchema: {
       type: "object",
       properties: {
@@ -575,12 +576,12 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
       if (args.mes_guides === true) {
         const mine = (await getCoachLeadMagnets(ownerId)).slice(0, limit);
-        return text(mine.length ? mine.map((g) => `- ${g.keyword} · ${g.title}${g.published ? "" : " (brouillon)"} · ${base}/ressources/${g.slug}`).join("\n") : "Tu n'as pas encore écrit de guide.");
+        return text(mine.length ? mine.map((g) => `- ${g.keyword} · ${g.title}${g.published ? "" : " (brouillon)"} · ${guideDmLink(base, g.slug, g.keyword)}`).join("\n") : "Tu n'as pas encore écrit de guide.");
       }
       const query = str(args.recherche, 100);
       const { items, total } = await searchLeadMagnets({ query: query || undefined, limit });
       if (!items.length) return text(query ? `Aucun guide ne correspond à « ${query} ».` : "Aucun guide publié.");
-      return text([`${total} guide(s)${query ? ` pour « ${query} »` : ""}, les ${items.length} premiers :`, ...items.map((g) => `- ${g.keyword} · ${g.title} · ${base}/ressources/${g.slug}`)].join("\n"));
+      return text([`${total} guide(s)${query ? ` pour « ${query} »` : ""}, les ${items.length} premiers :`, ...items.map((g) => `- ${g.keyword} · ${g.title} · ${guideDmLink(base, g.slug, g.keyword)}`)].join("\n"));
     }
 
     case "etat_du_systeme": {

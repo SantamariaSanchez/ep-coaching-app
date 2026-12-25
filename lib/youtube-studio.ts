@@ -436,7 +436,7 @@ const RELANCE_IDEAS = [
  * Chronologie d'une vidéo longue : hook 0-30 s, promesse, plan, N parties,
  * une seule suite à la fin, sans récap ; avec du neuf toutes les 2 à 3 minutes, la
  * première chose utile avant une minute, et
- * la ressource donnée au premier tiers.
+ * l'appli montrée au premier tiers.
  */
 export function buildVideoBlueprint(input: { durationMin?: number; parts?: number }): VideoBlueprint {
   const durationMin = Math.min(16, Math.max(5, input.durationMin ?? 7));
@@ -467,7 +467,7 @@ export function buildVideoBlueprint(input: { durationMin?: number; parts?: numbe
       note: "Le problème, ce qui se passe vraiment, que faire. Un exemple chiffré vérifiable, une transition qui donne envie de la suite.",
     });
   }
-  segments.push({ id: "fin", label: "Une seule suite", startSec: bodyEnd, endSec: durationSec, words: w(bodyEnd, durationSec), note: "Pas de récap de la vidéo : au plus 2 choses à faire, dans l'ordre, et la phrase du début redite. Une seule direction. Si la vidéo qui suit est déjà en ligne : « Aujourd'hui t'as réglé X. Il reste Y, et je te le montre dans cette vidéo juste ici. » Sinon, le guide gratuit. L'abonnement en une phrase au plus. La question va dans le commentaire épinglé, l'audit reste dans la description." });
+  segments.push({ id: "fin", label: "Une seule suite", startSec: bodyEnd, endSec: durationSec, words: w(bodyEnd, durationSec), note: "Pas de récap de la vidéo : au plus 2 choses à faire, dans l'ordre, et la phrase du début redite. Une seule direction. Si la vidéo qui suit est déjà en ligne : « Aujourd'hui t'as réglé X. Il reste Y, et je te le montre dans cette vidéo juste ici. » Sinon, l'appli (lien dans la description). L'abonnement en une phrase au plus. La question va dans le commentaire épinglé, l'audit reste dans la description." });
 
   const beats: RetentionBeat[] = [];
   let ri = 0;
@@ -475,7 +475,7 @@ export function buildVideoBlueprint(input: { durationMin?: number; parts?: numbe
     beats.push({ atSec: t, kind: "relance", idea: RELANCE_IDEAS[ri % RELANCE_IDEAS.length] });
     ri++;
   }
-  beats.push({ atSec: Math.round(durationSec / 3), kind: "rappel_ressource", idea: "Parle du guide au moment où elle se pose la question à laquelle il répond, une seule fois, avec des mots propres à ce sujet." });
+  beats.push({ atSec: Math.round(durationSec / 3), kind: "rappel_ressource", idea: "Montre l'appli au moment où elle se demande comment faire ça chez elle, une seule fois, avec des mots propres à ce sujet." });
   beats.sort((a, b) => a.atSec - b.atSec);
 
   return { durationSec, totalWords, segments, beats };
@@ -499,7 +499,7 @@ function wordCount(s: string): number {
 // ── Description YouTube (modèle du Centre de commandes A4) ──────
 
 export const YT_LINKS = {
-  app: "https://ep-coaching.vercel.app/auth/client",
+  app: "https://ep-coaching.vercel.app/s/youtube/auth/client",
   call: "https://ep-coaching.vercel.app/s/youtube/audit",
   site: "https://santamariasanchez.github.io/EPCoaching/",
   instagram: "https://www.instagram.com/santamariasanchezep_/",
@@ -510,7 +510,6 @@ export const YT_WHO =
 
 export interface DescriptionInput {
   /** Slug réel du guide qui prolonge la vidéo (lead_magnets). */
-  guideSlug: string;
   /** Phrase qui donne envie, avant le lien. */
   firstLine?: string;
   falseProblem: string;
@@ -535,16 +534,16 @@ export interface DescriptionBrand {
 export function buildYoutubeDescription(d: DescriptionInput, brand: DescriptionBrand = {}): string {
   const links = { ...YT_LINKS, ...Object.fromEntries(Object.entries(brand.links ?? {}).filter(([, v]) => typeof v === "string" && v.trim())) };
   const who = brand.who?.trim() || YT_WHO;
-  const first = d.firstLine?.trim() || "Le guide gratuit qui va avec la vidéo :";
+  // La première ligne mène à l'appli, jamais à un guide (règle du 25/12/2026).
+  const first = d.firstLine?.trim() || "Pour suivre tes séances et tes repas, mon application (60 jours d'essai) :";
   const lines: string[] = [
-    `${first}\nhttps://ep-coaching.vercel.app/ressources/${d.guideSlug}`,
+    `${first}\n${links.app}`,
     `${d.falseProblem.charAt(0).toUpperCase()}${d.falseProblem.slice(1).replace(/[.?!]*$/, "")}. ${d.trueProblem} Dans la vidéo, je te montre ${d.promise.replace(/^je te montre /i, "")}`,
     d.rule,
     d.question,
     `Abonne-toi si tu veux plus de vidéos sur ${d.themes}.`,
   ];
   lines.push(
-    `Mon application, avec essai gratuit :\n${links.app}`,
     `Réserver ton Audit Stratégique (sans frais) :\n${links.call}`,
     `Mon site :\n${links.site}`,
     `Mon Instagram :\n${links.instagram}`,
@@ -567,11 +566,12 @@ export function checkDescription(desc: string | null | undefined): DescriptionIs
   const links = d.match(/https?:\/\/\S+/g) ?? [];
   const checks: DescriptionIssue[] = [
     { id: "empty", ok: d.length > 0, text: "La description est écrite." },
-    { id: "guide_first", ok: /ep-coaching\.vercel\.app\/ressources\//.test(firstLines), text: "La première ligne renvoie vers le guide qui prolonge la vidéo." },
+    { id: "app_first", ok: /ep-coaching\.vercel\.app\/(s\/youtube\/)?auth\/client/.test(firstLines), text: "La première ligne mène à l'appli." },
+    { id: "no_guide", ok: !/\/ressources\/|\/g\/\d|guides? gratuit/i.test(d), text: "Aucun guide dans la description : il s'ouvre seulement avec le lien envoyé en DM." },
     { id: "clean_links", ok: links.every((l) => !/[?&](utm_|ref=)/.test(l)), text: "Les liens sont nus, sans paramètre." },
     { id: "subscribe", ok: /abonne/i.test(d), text: "Une phrase d'abonnement." },
     { id: "question", ok: /\?/.test(d), text: "Une question pour les commentaires." },
-    { id: "links_block", ok: ["ep-coaching.vercel.app/auth/client", "/audit", "santamariasanchez.github.io/EPCoaching", "instagram.com/santamariasanchezep_"].every((l) => d.includes(l)), text: "Le bloc de liens est complet (appli, appel, site, Instagram)." },
+    { id: "links_block", ok: ["/auth/client", "/audit", "santamariasanchez.github.io/EPCoaching", "instagram.com/santamariasanchezep_"].every((l) => d.includes(l)), text: "Le bloc de liens est complet (appli, appel, site, Instagram)." },
     { id: "who", ok: /\bje suis\b/i.test(d), text: "Le « qui je suis » avec ton nom public." },
     { id: "hashtags", ok: (d.match(/#[\p{L}\p{N}_]+/gu) ?? []).length >= 3 && (d.match(/#[\p{L}\p{N}_]+/gu) ?? []).length <= 5, text: "3 à 5 hashtags." },
     { id: "forbidden", ok: !/[—–]/.test(d) && !/lien en bio/i.test(d) && !/commente\s+\d{3}/i.test(d) && !/\b\d{1,2}:\d{2}\b/.test(d), text: "Pas de tiret cadratin, de « lien en bio », de « commente un numéro » ni de chapitres horodatés." },
@@ -740,7 +740,7 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
   add("recap", "La fin ne répète pas la vidéo", !recap, recap ? "Enlève le récap : elle vient de l'entendre. Finis sur un geste à faire." : "", 6);
   const end = textBetween(wordsAt(0.88), words);
   const asks = END_ASKS.filter((a) => a.re.test(end)).map((a) => a.label);
-  add("end_asks", "Une seule suite en fin de vidéo (2 demandes au plus)", asks.length >= 1 && asks.length <= 2, asks.length > 2 ? `${asks.length} demandes à la suite (${asks.join(", ")}) : garde la vidéo suivante ou le guide, et l'abonnement en une phrase. La question va en commentaire épinglé, l'audit reste dans la description.` : asks.length === 0 ? "Donne une suite : la vidéo qui règle le problème d'après, ou le guide gratuit." : "", 6);
+  add("end_asks", "Une seule suite en fin de vidéo (2 demandes au plus)", asks.length >= 1 && asks.length <= 2, asks.length > 2 ? `${asks.length} demandes à la suite (${asks.join(", ")}) : garde la vidéo suivante ou l'appli, et l'abonnement en une phrase. La question va en commentaire épinglé, l'audit reste dans la description.` : asks.length === 0 ? "Donne une suite : la vidéo qui règle le problème d'après, ou l'appli." : "", 6);
 
   // 9. Règles de marque
   const issues = checkVocabulary(content).filter((i) => !i.why.startsWith("Interdit (sauf pour la dénoncer)"));
@@ -878,7 +878,7 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "structure_choisie", group: "avant", label: "Structure Y choisie, différente des dernières vidéos (Journal de rotation)" },
   { id: "packaging_avant", group: "avant", label: "Titre et miniature décidés AVANT le script : c'est la promesse, la vidéo la tient" },
   { id: "criteres_acceptation", group: "avant", label: "Critères d'acceptation écrits : tout ce qui doit être vrai à la fin pour que le titre soit vrai (ils décident aussi du style de montage)" },
-  { id: "guide_existe", group: "avant", label: "Le guide gratuit existe et prolonge exactement la vidéo" },
+  { id: "guide_existe", group: "avant", label: "La fin mène à la vidéo suivante ou à l'appli, jamais à un guide" },
   { id: "miniature_ab", group: "avant", label: "2 miniatures A et B pensées (une seule variable qui change)" },
   { id: "brief_miniature", group: "avant", label: "Brief miniature écrit avant le tournage : les plans à prendre le jour J, plusieurs photos par concept (angles, expressions), jamais une capture choisie après coup" },
   { id: "relances_filmees", group: "tournage", label: "Du neuf toutes les 90 secondes et la boucle est refermée" },
@@ -886,7 +886,7 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "dix_secondes", group: "tournage", label: "Les 5 premières secondes tiennent la promesse du titre et de la miniature, dites et montrées" },
   { id: "description_collee", group: "publication", label: "Description collée : lien du guide en première ligne, liens nus, 3 à 5 hashtags" },
   { id: "miniature_posee", group: "publication", label: "Miniature A posée" },
-  { id: "commentaire_epingle", group: "publication", label: "Commentaire épinglé avec la ressource gratuite" },
+  { id: "commentaire_epingle", group: "publication", label: "Commentaire épinglé avec la question de la vidéo" },
   { id: "playlist_fin", group: "publication", label: "Playlist, écran de fin et carte vers une seule vidéo, celle qui règle le problème d'après" },
   { id: "journal_rotation", group: "publication", label: "Ligne ajoutée au Journal de rotation" },
   { id: "retention_lue", group: "apres", label: "Courbe de rétention regardée : à quel moment ça décroche, et pourquoi" },

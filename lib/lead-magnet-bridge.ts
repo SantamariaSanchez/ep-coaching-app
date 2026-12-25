@@ -1,4 +1,4 @@
-// Fin d'un guide gratuit : le pont vers le diagnostic dépend de ce que le
+// Fin d'un guide : le pont vers le diagnostic dépend de ce que le
 // guide vient de régler. Mécanisme tiré d'une transcription sur les lead
 // magnets (Dépôt rapide, 16/12/2026) : un guide résout UN problème en
 // entier, et en le résolvant il en fait apparaître un autre, celui que la

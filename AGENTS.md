@@ -60,7 +60,7 @@ Montage : seulement quand il envoie un reel, avec `scripts/montage-reel/` (READM
 
 # Guides (lead magnets)
 
-Être inscrit n'ouvre aucun guide. On arrive par le lien d'un guide (reçu après un commentaire sous un reel), on laisse son email, on lit ce guide et lui seul.
+Un guide s'ouvre seulement avec le lien qu'Emmanuel envoie en DM à quelqu'un qui a commenté le numéro (25/12/2026). Le lien porte un code signé (`guideDmLink`) : le numéro seul, le site, l'appli, Google, LinkedIn, YouTube ou le diagnostic n'ouvrent rien. Ensuite elle laisse son email et lit ce guide, lui seul. On ne dit jamais qu'un guide est gratuit.
 Aucune liste, recherche, visite d'accueil ni email aux membres ne montre les guides. Seul le coach a la liste, pour copier un lien.
 Le texte entier ne quitte jamais le serveur avant l'email (`lib/guide-access.ts`, test `guide-access.test.ts`).
 
@@ -75,6 +75,14 @@ Avant de livrer un écran, le regarder avec Playwright sur mobile (390 px) et su
 
 Fini veut dire : les tests passent, l'envoi est en ligne (READY), l'écran a été regardé. Un gros changement de l'appli : faire relire le plan une fois par un sous-agent qui n'a pas vu la discussion.
 Attendent toujours l'accord d'Emmanuel : un message ou un email à une personne, un paiement, une suppression. Les envois déjà prévus par l'appli ou par une routine continuent. Tout le reste se décide et se livre fini.
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
 
 ## Next.js upgrade reminders
 

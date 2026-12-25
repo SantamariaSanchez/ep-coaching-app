@@ -49,14 +49,9 @@ function Num({ label, unit, value, onChange, placeholder }: { label: string; uni
 
 const read = (v: string) => parseFloat(v.replace(",", "."));
 
-function Next({ slug, title }: { slug: string; title: string }) {
+function Next() {
   const t = useT();
-  return (
-    <>
-      <Link href="/auth/client" className="ep-btn-primary gd-go">{t("Suivre ça dans l'appli")}</Link>
-      <div className="gd-more"><Link href={`/ressources/${slug}`}>{title}</Link></div>
-    </>
-  );
+  return <Link href="/auth/client" className="ep-btn-primary gd-go">{t("Suivre ça dans l'appli")}</Link>;
 }
 
 function Calories() {
@@ -122,7 +117,7 @@ function Calories() {
               .replace("{a}", String(pct(deficitPct.min))).replace("{b}", String(pct(deficitPctDefault)))
               .replace("{c}", String(pct(surplusPct.min))).replace("{d}", String(pct(surplusPct.max)))}
           </p>
-          <Next slug="guide-macros" title={t("Le guide des macros")} />
+          <Next />
         </div>
       )}
     </div>
@@ -153,7 +148,7 @@ function OneRepMax() {
             {[95, 90, 85, 80, 75, 70].map((p) => <div key={p}><dt>{p} %</dt><dd>{Math.round((max * p) / 100)} kg</dd></div>)}
           </dl>
           <p className="gd-note">{t("Au-delà de 12 répétitions, le calcul se trompe de plus en plus. Pas besoin de tester ce maximum en vrai.")}</p>
-          <Next slug="checklist-bases-avant-ajouter-poids" title={t("Les bases avant d'ajouter du poids")} />
+          <Next />
         </div>
       )}
     </div>

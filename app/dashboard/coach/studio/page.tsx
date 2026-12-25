@@ -5,7 +5,7 @@ import { coachPlatforms } from "@/lib/app-setup";
 import { getCoachScripts } from "@/lib/coach-ideation";
 import { getNotes } from "@/lib/notes";
 import { getBusinessCanvas } from "@/lib/coach-business-canvas";
-import { getRealLeadsByScriptId, getLeadMagnetSlugByScriptId, getTrackedLeadsByScriptId } from "@/lib/content-leads-tracking";
+import { getRealLeadsByScriptId, getLeadMagnetSlugByScriptId, getTrackedLeadsByScriptId, getGuideDmLinkByScriptId } from "@/lib/content-leads-tracking";
 import IdeationHub from "@/components/coach/IdeationHub";
 import { getClientVoice } from "@/lib/client-voice-server";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -61,10 +61,11 @@ export default async function CoachStudioPage({
   // Promise.all ci-dessus plutôt que dans le même lot.
   // Lien suivi par script + leads qu'il a réellement amenés (voir
   // lib/lead-origin.ts) : l'attribution exacte, à côté de l'estimation par numéro.
-  const [realLeadsByScriptId, leadSlugByScriptId, trackedLeadsByScriptId] = await Promise.all([
+  const [realLeadsByScriptId, leadSlugByScriptId, trackedLeadsByScriptId, dmLinkByScriptId] = await Promise.all([
     getRealLeadsByScriptId(scripts),
     getLeadMagnetSlugByScriptId(scripts),
     getTrackedLeadsByScriptId(scripts.map((s) => s.id)),
+    getGuideDmLinkByScriptId(scripts, process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app"),
   ]);
 
   return (
@@ -76,7 +77,7 @@ export default async function CoachStudioPage({
         initialScripts={scripts}
         canvas={canvas}
         realLeadsByScriptId={realLeadsByScriptId}
-        leadTracking={{ slugByScriptId: leadSlugByScriptId, trackedByScriptId: trackedLeadsByScriptId }}
+        leadTracking={{ slugByScriptId: leadSlugByScriptId, trackedByScriptId: trackedLeadsByScriptId, dmLinkByScriptId }}
         platforms={appSetup.completed ? coachPlatforms(appSetup) : undefined}
         montageProcesses={(appSetup.answers.montage_processes as Record<string, string> | undefined) ?? {}}
         initialTab={onglet}

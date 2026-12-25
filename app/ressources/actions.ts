@@ -4,7 +4,7 @@ import { captureLead } from "@/lib/lead-capture";
 import { checkRateLimit, PRESETS } from "@/lib/rate-limit";
 import { cookies, headers } from "next/headers";
 import { getLeadMagnet, type LeadMagnet } from "@/lib/lead-magnets";
-import { GUIDE_COOKIE, guideCookiePath, guideKey, verifyGuideKey } from "@/lib/guide-access";
+import { GUIDE_COOKIE, guideCookiePath, guideKey, verifyGuideKey, verifyInvite } from "@/lib/guide-access";
 import { getProfile, getUser } from "@/utils/auth";
 import type { LeadOriginInput } from "@/lib/lead-origin";
 
@@ -40,8 +40,14 @@ export async function submitLead(
   email: string,
   phone: string,
   origin?: LeadOriginInput | null,
-  newsletterOptIn?: boolean
+  newsletterOptIn?: boolean,
+  invite?: string | null
 ): Promise<{ error?: string; magnet?: LeadMagnet }> {
+  // Le code du lien reçu en DM, donné par la page une fois l'accès vérifié :
+  // sans lui, personne n'ouvre un guide en appelant cette action à la main.
+  if (!verifyInvite(slug, invite)) {
+    return { error: "Ce guide s'ouvre avec le lien que je t'envoie en message." };
+  }
   // Masterclass Axe P : action publique, sans authentification, qui insère
   // en base via le client admin (RLS contournée) ET déclenche un envoi
   // d'email — strictement aucune limite avant ce fix. Même preset que les

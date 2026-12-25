@@ -159,7 +159,7 @@ export const KINDS: Record<Exclude<RecordKind, "report">, KindDef> = {
           { value: "tiktok", label: "TikTok" },
           { value: "youtube", label: "YouTube" },
           { value: "formulaire", label: "Formulaire de préqualification" },
-          { value: "lead_magnet", label: "Guide gratuit (lead magnet)" },
+          { value: "lead_magnet", label: "Guide (lead magnet)" },
           { value: "appli", label: "Inscription dans l'appli" },
           { value: "calendly", label: "Réservation Calendly directe" },
           { value: "pub", label: "Publicité" },

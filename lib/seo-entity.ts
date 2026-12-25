@@ -42,7 +42,6 @@ export const APP_FEATURES = [
   "Messagerie et appels avec le coach",
   "Logbook et records",
   "Suivi du poids, des photos et des mensurations",
-  "Guides gratuits sur l'entraînement et la nutrition",
   "Espace coach : suivi des clients, Studio de contenu, ventes et équipe",
 ];
 

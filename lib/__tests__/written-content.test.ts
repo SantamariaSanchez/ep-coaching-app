@@ -138,9 +138,10 @@ test("LinkedIn : tiret cadratin, lien en bio, puces et longueur signalés", () =
 });
 
 test("LinkedIn : un post court et propre passe", () => {
-  assert.deepEqual(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Tu ne manques pas de motivation.\n\nTu manques d'un plan.\n\nLe guide est là :\nhttps://ep-coaching.vercel.app/s/linkedin/ressources/mon-guide" }), []);
-  assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nhttps://ep-coaching.vercel.app/s/linkedin/auth/client" }).some((m) => m.message.includes("Mets plutôt le guide")));
-  assert.match(writtenPromptRules("linkedin") ?? "", /s\/linkedin\/ressources\//);
+  assert.deepEqual(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Tu ne manques pas de motivation.\n\nTu manques d'un plan.\n\nTa semaine s'écrit là :\nhttps://ep-coaching.vercel.app/s/linkedin/auth/client" }), []);
+  assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nhttps://ep-coaching.vercel.app/s/linkedin/ressources/mon-guide" }).some((m) => m.message.includes("Lien vers un guide")));
+  assert.match(writtenPromptRules("linkedin") ?? "", /s\/linkedin\/auth\/client/);
+  assert.doesNotMatch(writtenPromptRules("linkedin") ?? "", /\/ressources\//);
   assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nTu commences par quoi ?" }).some((m) => m.message.includes("Pas de lien suivi")));
 });
 

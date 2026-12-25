@@ -102,7 +102,7 @@ export default async function CarrieresPage() {
             "Programmes, diètes au gramme près, logbook",
             "Bilans, check-ins, photos et mesures de tes clients au même endroit",
             "Messagerie, agenda avec rappels, lives",
-            "Plus de 1000 guides gratuits à envoyer à tes clients",
+            "Plus de 1000 guides à envoyer à tes clients",
             "Ton espace business : scripts de contenu, notes, ventes",
           ].map((item) => (
             <li key={item} className="flex gap-2.5 text-[13px] text-(--ep-ink)/80 leading-snug">

@@ -66,13 +66,13 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Description d'un reel ou d'une vidéo YouTube",
     category: "Description",
     prompt:
-      "Écris-moi la description de cette vidéo : [RÉSUMÉ DE LA VIDÉO], plateforme : [REEL ou YOUTUBE]. REEL (Instagram, TikTok, Shorts, Facebook) : ligne 1 « Abonne toi », puis 3 à 4 lignes courtes en tu avec les mots de la vidéo (la fausse croyance, ce qu'elle coûte, le vrai déclic), dernière ligne : le même appel à commenter que dans la vidéo (« Abonne-toi, commente [NUMÉRO DU GUIDE] et je t'envoie le guide en privé » ou un mot clé). Jamais de lien, jamais « lien en bio ». YOUTUBE : première ligne = le lien du guide gratuit [LIEN] avec une phrase qui donne envie, puis 2 ou 3 phrases simples, puis le lien de l'appli, puis 3 à 5 hashtags. Jamais de chapitres ni de timecodes.",
+      "Écris-moi la description de cette vidéo : [RÉSUMÉ DE LA VIDÉO], plateforme : [REEL ou YOUTUBE]. REEL (Instagram, TikTok, Shorts, Facebook) : ligne 1 « Abonne toi », puis 3 à 4 lignes courtes en tu avec les mots de la vidéo (la fausse croyance, ce qu'elle coûte, le vrai déclic), dernière ligne : le même appel à commenter que dans la vidéo (« Abonne-toi, commente [NUMÉRO DU GUIDE] et je t'envoie le guide en privé » ou un mot clé). Jamais de lien, jamais « lien en bio ». YOUTUBE : première ligne = une phrase qui donne envie et le lien de l'appli (https://ep-coaching.vercel.app/s/youtube/auth/client), puis 2 ou 3 phrases simples, puis 3 à 5 hashtags. Jamais un lien de guide. Jamais de chapitres ni de timecodes.",
   },
   {
     title: "10 CTA différents pour la même offre",
     category: "CTA",
     prompt:
-      "Écris-moi 10 appels à l'action différents (une phrase chacun) pour donner envie de [ACTION : recevoir le guide gratuit / essayer l'appli / prendre un appel], plateforme : [REEL / YOUTUBE / LINKEDIN / THREADS]. REEL : on fait commenter le numéro du guide ([NUMÉRO]) ou un mot clé en majuscules (PROG, DIETE, COACHING, APPLI...), ex. « Commente 131, ça prend 15 secondes, et je te l'envoie ». YOUTUBE : « le lien est dans la description ». LINKEDIN et THREADS : le lien seul sur sa ligne, ou une question, jamais les deux. Jamais « lien en bio ». Toujours relier l'appel à ce que la personne obtient tout de suite. Varie le registre : simple, curiosité, défi, question directe.",
+      "Écris-moi 10 appels à l'action différents (une phrase chacun) pour donner envie de [ACTION : recevoir le guide / essayer l'appli / prendre un appel], plateforme : [REEL / YOUTUBE / LINKEDIN / THREADS]. REEL : on fait commenter le numéro du guide ([NUMÉRO]) ou un mot clé en majuscules (PROG, DIETE, COACHING, APPLI...), ex. « Commente 131, ça prend 15 secondes, et je te l'envoie ». YOUTUBE : « le lien est dans la description ». LINKEDIN et THREADS : le lien seul sur sa ligne, ou une question, jamais les deux. Jamais « lien en bio ». Toujours relier l'appel à ce que la personne obtient tout de suite. Varie le registre : simple, curiosité, défi, question directe.",
   },
   {
     title: "Réponse à un commentaire qui mérite un vrai contenu",
@@ -126,7 +126,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Plan de vidéo YouTube longue (8-15 min)",
     category: "YouTube",
     prompt:
-      "Écris-moi le plan détaillé (pas le script mot à mot) d'une vidéo YouTube de 10 à 14 minutes sur : [SUJET]. Chronologie : hook de 0 à 30 secondes (une douleur ou une question avec les mots du spectateur, la promesse du titre tenue dans les 5 premières secondes, dite et montrée à l'image ; puis juste assez de contexte, au moins une question laissée ouverte et ce qui rend ta vidéo différente des autres sur le sujet, l'intro complète en 45 secondes au plus), présentation en une phrase et promesse (ce qu'il saura faire, la ressource gratuite en description, sans plan récité ni « reste jusqu'au bout »), une première chose utile avant la fin de la première minute, 3 à 5 parties annoncées à l'oral avec pour chacune le problème, ce qui se passe vraiment, que faire, un exemple chiffré vérifiable et une transition qui donne envie de la suite, une relance toutes les 2 à 3 minutes (« regarde bien ce calcul », « mets pause et fais-le », jamais deux fois la même dans la vidéo), la ressource gratuite redonnée au premier tiers, juste après un moment de forte valeur, un récap (« donc si je devais récapituler »), puis une seule suite (la vidéo qui règle le problème d'après si elle est en ligne, sinon le guide gratuit). Jamais de chapitres ni de timecodes, ni dans le texte parlé ni dans la description : les vraies vidéos de référence n'en ont pas. Public : pratiquants qui veulent des réponses fiables, pas du contenu marketing creux.",
+      "Écris-moi le plan détaillé (pas le script mot à mot) d'une vidéo YouTube de 10 à 14 minutes sur : [SUJET]. Chronologie : hook de 0 à 30 secondes (une douleur ou une question avec les mots du spectateur, la promesse du titre tenue dans les 5 premières secondes, dite et montrée à l'image ; puis juste assez de contexte, au moins une question laissée ouverte et ce qui rend ta vidéo différente des autres sur le sujet, l'intro complète en 45 secondes au plus), présentation en une phrase et promesse (ce qu'il saura faire, l'appli pour le faire, sans plan récité ni « reste jusqu'au bout »), une première chose utile avant la fin de la première minute, 3 à 5 parties annoncées à l'oral avec pour chacune le problème, ce qui se passe vraiment, que faire, un exemple chiffré vérifiable et une transition qui donne envie de la suite, une relance toutes les 2 à 3 minutes (« regarde bien ce calcul », « mets pause et fais-le », jamais deux fois la même dans la vidéo), l'appli montrée au premier tiers, juste après un moment de forte valeur, un récap (« donc si je devais récapituler »), puis une seule suite (la vidéo qui règle le problème d'après si elle est en ligne, sinon l'appli). Jamais de chapitres ni de timecodes, ni dans le texte parlé ni dans la description : les vraies vidéos de référence n'en ont pas. Public : pratiquants qui veulent des réponses fiables, pas du contenu marketing creux.",
   },
   {
     title: "3 hooks de types différents pour une vidéo YouTube",
@@ -156,7 +156,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Description YouTube au modèle d'Emmanuel",
     category: "Description",
     prompt:
-      "Écris la description de cette vidéo YouTube : [SCRIPT OU RÉSUMÉ] avec le guide [SLUG DU GUIDE]. Ordre exact : 1) une phrase qui donne envie puis le lien nu du guide (https://ep-coaching.vercel.app/ressources/[slug]) ; 2) un paragraphe « Tu penses que ton problème, c'est X. En réalité, il est en amont : Y. » puis « Dans cette vidéo, je te montre... » ; 3) une phrase règle qui claque ; 4) une question simple pour les commentaires ; 5) « Abonne-toi si tu veux plus de vidéos sur [thèmes]. Bon visionnage ! » ; 6) les liens nus un par ligne avec un libellé (appli avec essai gratuit, réserver ton Audit Stratégique : https://ep-coaching.vercel.app/s/youtube/audit, site, Instagram) ; 7) « qui je suis » en 2 ou 3 phrases vraies ; 8) 3 à 5 hashtags. Jamais de chapitres ni de timecodes dans la description, aucun chiffre de résultat inventé, aucune étude citée, pas de tiret cadratin. Les titres alternatifs et l'idée de miniature restent en note interne, jamais dans la description.",
+      "Écris la description de cette vidéo YouTube : [SCRIPT OU RÉSUMÉ]. Ordre exact : 1) une phrase qui donne envie puis le lien nu de l'appli (https://ep-coaching.vercel.app/s/youtube/auth/client), jamais un guide ; 2) un paragraphe « Tu penses que ton problème, c'est X. En réalité, il est en amont : Y. » puis « Dans cette vidéo, je te montre... » ; 3) une phrase règle qui claque ; 4) une question simple pour les commentaires ; 5) « Abonne-toi si tu veux plus de vidéos sur [thèmes]. Bon visionnage ! » ; 6) les liens nus un par ligne avec un libellé (réserver ton Audit Stratégique : https://ep-coaching.vercel.app/s/youtube/audit, site, Instagram) ; 7) « qui je suis » en 2 ou 3 phrases vraies ; 8) 3 à 5 hashtags. Jamais de chapitres ni de timecodes dans la description, aucun chiffre de résultat inventé, aucune étude citée, pas de tiret cadratin. Les titres alternatifs et l'idée de miniature restent en note interne, jamais dans la description.",
   },
   {
     title: "Script vidéo YouTube \"vlog/dans les coulisses\"",
@@ -385,19 +385,19 @@ export interface CTAExample {
 // une vidéo YouTube renvoie en description, un post écrit met un lien OU
 // une question. Plus jamais « lien en bio ». Formules du Dictionnaire.
 export const CTA_EXAMPLES: CTAExample[] = [
-  { text: "Abonne-toi, commente [131] et je te l'envoie en privé.", goal: "Reel · guide gratuit (numéro du guide)" },
-  { text: "Si t'es débutante et que tu bloques là-dessus, abonne-toi, commente [131] et je t'envoie le guide.", goal: "Reel · guide gratuit" },
-  { text: "Abonne-toi, mets [290] en commentaire et je t'envoie la checklist.", goal: "Reel · guide gratuit" },
+  { text: "Abonne-toi, commente [131] et je te l'envoie en privé.", goal: "Reel · guide (numéro)" },
+  { text: "Si t'es débutante et que tu bloques là-dessus, abonne-toi, commente [131] et je t'envoie le guide.", goal: "Reel · guide" },
+  { text: "Abonne-toi, mets [290] en commentaire et je t'envoie la checklist.", goal: "Reel · guide" },
   { text: "Commente PROG, un seul mot, et je t'envoie ton programme dans l'appli.", goal: "Reel · appli (programme)" },
   { text: "Mets DIETE en commentaire et je t'envoie tout.", goal: "Reel · appli (diète)" },
   { text: "Commente COACHING si tu veux qu'on regarde ta situation ensemble.", goal: "Reel · coaching" },
-  { text: "Le lien du guide gratuit est dans la description, c'est évidemment gratuit.", goal: "YouTube · guide" },
+  { text: "Le lien de l'appli est dans la description, tu peux l'essayer 60 jours sans carte bancaire.", goal: "YouTube · appli" },
   { text: "Si tu veux qu'on regarde ta situation ensemble, le lien pour réserver ton Audit Stratégique (sans frais) est dans la description. Sinon, applique ce que tu vois dans cette vidéo, c'est gratuit.", goal: "YouTube · appel" },
   { text: "Abonne-toi, et dis-moi en commentaire [la question précise de cette vidéo].", goal: "YouTube · abonnement" },
   { text: "Dis-moi en commentaire où tu bloques en ce moment.", goal: "Engagement (tous formats)" },
   { text: "Dès que j'apprends un truc j'en fais une vidéo, donc si tu veux en voir plus souvent, abonne-toi.", goal: "Reel · culture" },
   { text: "Envoie cette vidéo à quelqu'un qui s'entraîne dur et qui ne voit rien bouger.", goal: "Partage" },
-  { text: "Le guide qui fait tout le calcul pour toi est juste ici :\nep-coaching.vercel.app/ressources/[slug]", goal: "LinkedIn · lien seul sur sa ligne" },
+  { text: "L'appli fait tout le calcul pour toi, juste ici :\nhttps://ep-coaching.vercel.app/s/linkedin/auth/client", goal: "LinkedIn · lien seul sur sa ligne" },
   { text: "Et toi, c'est quoi la croyance qui t'a le plus bloqué ?", goal: "LinkedIn / Threads · question" },
 ];
 

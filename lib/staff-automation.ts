@@ -695,7 +695,7 @@ export async function syncPrequalifications(): Promise<number> {
 }
 
 // Rattrapage des leads arrivés quand personne n'était là pour les traiter
-// (ou avant qu'une recrue signe son contrat) : guides gratuits et
+// (ou avant qu'une recrue signe son contrat) : guides et
 // inscriptions de membres EP des 30 derniers jours. Sans doublon grâce à
 // l'identifiant externe, donc sans risque à chaque passage.
 export async function syncCatchUp(): Promise<number> {
@@ -720,7 +720,7 @@ export async function syncCatchUp(): Promise<number> {
       email: l.email,
       phone: l.phone,
       stage: "nouveau",
-      summary: `A téléchargé un guide gratuit (${l.lead_magnet_slug ?? "ressource"}).`,
+      summary: `A ouvert un guide (${l.lead_magnet_slug ?? "ressource"}).`,
     });
     if (result === "assigned" || result === "merged") routed++;
   }

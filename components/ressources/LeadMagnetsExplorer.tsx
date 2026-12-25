@@ -98,7 +98,7 @@ function MagnetCard({
   formatLabel,
   spotlight = false,
   showKeyword = false,
-  showCopyLink = false,
+  copyLink,
 }: {
   magnet: LeadMagnetSummary;
   Icon: LucideIcon;
@@ -106,7 +106,7 @@ function MagnetCard({
   formatLabel: string;
   spotlight?: boolean;
   showKeyword?: boolean;
-  showCopyLink?: boolean;
+  copyLink?: string;
 }) {
   const t = useT();
   return (
@@ -167,9 +167,9 @@ function MagnetCard({
         </span>
         <ChevronRight size={14} className="text-(--ep-muted) group-hover:text-(--ep-accent) transition-colors" />
       </div>
-      {showCopyLink && (
+      {copyLink && (
         <div style={{ borderTop: "1px solid rgba(var(--ep-line-rgb),0.15)", paddingTop: 8, marginTop: -2 }}>
-          <CopyLinkButton url={`${process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app"}/ressources/${magnet.slug}`} />
+          <CopyLinkButton url={copyLink} />
         </div>
       )}
     </Link>
@@ -187,8 +187,11 @@ function MagnetCard({
 // aller retour serveur par frappe.
 export default function LeadMagnetsExplorer({
   magnets,
+  dmLinks,
 }: {
   magnets: LeadMagnetSummary[];
+  /** Lien signé à envoyer en DM, par guide. */
+  dmLinks: Record<string, string>;
 }) {
   const t = useT();
   const [search, setSearch] = useState("");
@@ -306,7 +309,7 @@ export default function LeadMagnetsExplorer({
         formatLabel={fmt.label}
         spotlight={!!keywordMatch}
         showKeyword
-        showCopyLink
+        copyLink={dmLinks[m.slug]}
       />
     );
   };

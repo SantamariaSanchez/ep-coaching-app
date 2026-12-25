@@ -1,5 +1,6 @@
 // Quiz public /diagnostic : 6 questions pour une débutante qui veut perdre du
-// gras, un blocage principal, le guide gratuit qui y répond, puis l'audit.
+// gras, un blocage principal, ce qu'elle fait cette semaine, puis l'appli ou
+// l'audit. Aucun guide ici : un guide s'ouvre par le lien envoyé en DM.
 // Décision produit d'Emmanuel (Chantiers business, 09/12/2026) : un quiz qui
 // mène à l'audit, avec la question de sécurité alimentaire avant tout conseil
 // nutrition (lib/eating-safety.ts : aucun déficit chiffré en niveau « stop »,
@@ -77,8 +78,6 @@ export type DiagnosticAnswers = Partial<Record<DiagnosticQuestion["id"], string>
 export interface DiagnosticResult {
   blocker: Blocker;
   safety: EatingSafetyLevel;
-  /** Slug du guide gratuit recommandé (lead_magnets officiels). */
-  guideSlug: string;
   title: string;
   explanation: string;
   /** Cette semaine : 3 choses à faire au plus, tirées de ses réponses. Vide en niveau « stop ». */
@@ -86,16 +85,6 @@ export interface DiagnosticResult {
   /** Faux en niveau « stop » : on n'envoie pas vers un audit de perte de gras. */
   showAudit: boolean;
 }
-
-export const BLOCKER_GUIDES: Record<Blocker, string> = {
-  demarrage: "guide-musculation-au-feminin-debuts",
-  programme: "guide-structurer-semaine",
-  suivi: "guide-lire-progression",
-  alimentation: "checklist-signaux-abandon-diete",
-  ecart: "guide-culpabilite-apres-ecart-alimentaire",
-  assiette: "checklist-assiette-equilibree-sans-peser",
-  tient: "guide-poids-stagne-deficit-respecte",
-};
 
 const BLOCKER_COPY: Record<Blocker, { title: string; explanation: string }> = {
   demarrage: {
@@ -196,7 +185,6 @@ export function computeDiagnostic(answers: DiagnosticAnswers): DiagnosticResult 
   return {
     blocker,
     safety,
-    guideSlug: BLOCKER_GUIDES[blocker],
     title: BLOCKER_COPY[blocker].title,
     explanation: BLOCKER_COPY[blocker].explanation,
     week: weekPlan(answers, blocker, safety),

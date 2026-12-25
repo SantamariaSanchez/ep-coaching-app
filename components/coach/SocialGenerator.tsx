@@ -35,7 +35,7 @@ const PLATFORM_SPECS: PlatformSpec[] = [
     label: "Carrousel Instagram",
     defaultOn: true,
     instruction:
-      "Un carrousel Instagram de 5 à 7 slides (une accroche forte en slide 1, une idée clé par slide ensuite, une slide de CTA finale qui invite à rejoindre EP Coaching ou à télécharger le guide complet)",
+      "Un carrousel Instagram de 5 à 7 slides (une accroche forte en slide 1, une idée clé par slide ensuite, une slide de CTA finale qui invite à rejoindre EP Coaching)",
   },
   {
     id: "legende",

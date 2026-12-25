@@ -1,9 +1,9 @@
 "use client";
 
 // Quiz public /diagnostic (logique pure dans lib/diagnostic.ts) : 6 questions,
-// contact laissé avant le résultat (le lead entre dans le CRM comme un guide,
-// avec le guide recommandé), puis résultat, guide et audit. En niveau
-// « stop » de lib/eating-safety.ts : message d'orientation, pas d'audit.
+// contact laissé avant le résultat, puis résultat, appli et audit. Aucun guide
+// (règle du 25/12/2026). En niveau « stop » de lib/eating-safety.ts : message
+// d'orientation tout de suite, sans email demandé, sans audit.
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -13,7 +13,7 @@ import { EATING_STOP_TITLE, EATING_STOP_MESSAGE, EATING_WATCH_PUBLIC } from "@/l
 import { normalizeLeadPlatform, type LeadOriginInput } from "@/lib/lead-origin";
 import { readRememberedContact, rememberContact } from "@/lib/lead-contact";
 
-type SubmitLead = (slug: string, email: string, phone: string, origin?: LeadOriginInput | null) => Promise<{ error?: string }>;
+type SubmitDiagnostic = (answers: DiagnosticAnswers, email: string, origin?: LeadOriginInput | null) => Promise<{ error?: string }>;
 
 function readOrigin(): LeadOriginInput {
   try {
@@ -40,7 +40,7 @@ function auditHref(): string {
   }
 }
 
-export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead }) {
+export default function DiagnosticQuiz({ submitDiagnostic }: { submitDiagnostic: SubmitDiagnostic }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<DiagnosticAnswers>({});
   const [email, setEmail] = useState(() => readRememberedContact()?.email ?? "");
@@ -62,7 +62,7 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
     if (!result) return;
     setSubmitting(true);
     setError(null);
-    const res = await submitLead(result.guideSlug, email, "", readOrigin()).catch(() => ({ error: "Erreur inattendue, réessaie." }));
+    const res = await submitDiagnostic(answers, email, readOrigin()).catch(() => ({ error: "Erreur inattendue, réessaie." }));
     setSubmitting(false);
     if (res.error) {
       setError(res.error);
@@ -89,9 +89,10 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
 
   if (!result) return null;
 
-  if (!done) {
+  const stop = result.safety === "stop";
+  if (!done && !stop) {
     return (
-      <SatinPage back title="Ton résultat est prêt" line="Tu le vois tout de suite, avec le guide qui va avec.">
+      <SatinPage back title="Ton résultat est prêt" line="Tu le vois tout de suite, et tu le reçois aussi par email.">
         <form onSubmit={handleSubmit} className="gd-form">
           <label className="ep-af">
             <span>Ton email</span>
@@ -106,7 +107,6 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
     );
   }
 
-  const stop = result.safety === "stop";
   return (
     <SatinPage back title={stop ? EATING_STOP_TITLE : result.title}>
       <div className="gd-text">
@@ -119,7 +119,7 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
           </section>
         )}
       </div>
-      <Link href={`/ressources/${result.guideSlug}`} className="ep-btn-primary gd-go">Lire mon guide</Link>
+      {!stop && <Link href="/auth/client" className="ep-btn-primary gd-go">Suivre ma semaine dans l&apos;appli</Link>}
       {result.showAudit && (
         <section className="gd-next">
           <h2>On regarde ton cas ensemble ?</h2>

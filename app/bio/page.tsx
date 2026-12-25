@@ -10,7 +10,7 @@ import { getPublicVictories } from "@/utils/community";
 export const dynamic = "force-dynamic";
 
 const TITLE = "Liens EP Coaching : appli, diagnostic et coaching";
-const DESCRIPTION = "Tous les liens EP Coaching d'Emmanuel Santamaria Sanchéz au même endroit : l'appli gratuite, les guides d'entraînement et de nutrition, le coaching.";
+const DESCRIPTION = "Tous les liens EP Coaching d'Emmanuel Santamaria Sanchéz au même endroit : l'appli, le diagnostic, l'audit et le coaching.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 type BioLink = { href: string; title: string; desc: string };
 
 const LINKS: BioLink[] = [
-  { href: "/diagnostic", title: "Trouver ce qui te bloque", desc: "6 questions, et le guide qui va avec" },
+  { href: "/diagnostic", title: "Trouver ce qui te bloque", desc: "6 questions, et tu sais quoi faire cette semaine" },
   { href: "/a-propos", title: "Qui je suis", desc: "Et ce que je te dois si on travaille ensemble" },
 ];
 

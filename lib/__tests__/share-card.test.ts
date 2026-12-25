@@ -8,7 +8,7 @@ test("un lien envoyé en message a toujours son image", () => {
   assert.deepEqual(card.openGraph?.images, [SHARE_IMAGE]);
   assert.deepEqual(card.twitter?.images, [SHARE_IMAGE.url]);
   assert.ok(existsSync(`public${SHARE_IMAGE.url}`));
-  assert.equal(guideShareImage("mon-guide", "Titre").url, "/ressources/mon-guide/partage");
+  assert.equal(guideShareImage("mon-guide", "Titre", "abcd2345").url, "/ressources/mon-guide/partage?lien=abcd2345");
 });
 
 test("aucune page ne réécrit son aperçu à la main, sinon elle perd l'image", () => {

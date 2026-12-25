@@ -82,7 +82,7 @@ export async function runSequences(now = Date.now()): Promise<SequenceRunResult>
 
   if (!isSendingHour(now)) return out;
 
-  // 2. Relances après un guide gratuit.
+  // 2. Relances après un guide.
   const since = new Date(now - 33 * 86_400_000).toISOString();
   const { data: leads } = await admin
     .from("leads")

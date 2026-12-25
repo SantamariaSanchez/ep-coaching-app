@@ -417,7 +417,7 @@ export const CONTENT_FORMATS: ContentFormat[] = [
     ],
     shape: "frames",
     shapeHint: "Une story par bloc : « Story 1 : le texte affiché », puis si besoin « Visuel : ce qu'on montre », « Sticker : sondage | Oui / Non » (ou question, curseur, quiz), « Lien : l'adresse ».",
-    template: "Story 1 : [le moment fort]\nVisuel : [ce qu'on montre]\n\nStory 2 : [le contexte]\nVisuel : [la preuve réelle]\n\nStory 3 : [la question]\nSticker : sondage | [option 1] / [option 2]\n\nStory 4 : [le CTA discret]\nLien : [lien vers le guide ou l'appli]\n\nStory 5 : [la suite et la résolution]",
+    template: "Story 1 : [le moment fort]\nVisuel : [ce qu'on montre]\n\nStory 2 : [le contexte]\nVisuel : [la preuve réelle]\n\nStory 3 : [la question]\nSticker : sondage | [option 1] / [option 2]\n\nStory 4 : [le CTA discret]\nLien : [lien vers l'appli]\n\nStory 5 : [la suite et la résolution]",
     filmed: false,
     onlyFor: ["story_insta"],
     rule: "Une seule idée par séquence, au moins un élément interactif, aucune coulisse ni preuve inventée, aucun DM sortant.",

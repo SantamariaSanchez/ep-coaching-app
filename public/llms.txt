@@ -56,7 +56,6 @@ applique à lui-même ce qu'il enseigne.
 - À propos : https://ep-coaching.vercel.app/a-propos
 - Coach sportif à Annecy : https://ep-coaching.vercel.app/coach-sportif-annecy
 - Le coach : https://ep-coaching.vercel.app/coachs
-- Guides gratuits (entraînement, nutrition, mental) : https://ep-coaching.vercel.app/ressources
 - Calculateurs gratuits (calories, macros, charge maximale) : https://ep-coaching.vercel.app/outils
 - Pour les coachs : https://ep-coaching.vercel.app/carrieres
 - Résultats partagés par des membres : https://ep-coaching.vercel.app/reussites

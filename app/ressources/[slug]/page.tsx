@@ -1,110 +1,56 @@
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
+import { cookies, headers } from "next/headers";
 import type { Metadata } from "next";
 import { guideShareImage, shareCard } from "@/lib/share-card";
-import { getLeadMagnet, getLeadMagnetSlugs } from "@/lib/lead-magnets";
+import { getLeadMagnet } from "@/lib/lead-magnets";
 import LeadMagnetLanding from "@/components/ressources/LeadMagnetLanding";
 import { openGuide, submitLead } from "../actions";
-import { toTeaser } from "@/lib/guide-access";
-import { SANTAMARIA_SOCIALS } from "@/lib/brand-links";
-import { FOUNDER, FOUNDER_REF, SITE_URL, breadcrumbNode } from "@/lib/seo-entity";
+import { GUIDE_COOKIE, inviteCode, openedFromInstagram, toTeaser, verifyGuideKey, verifyInvite } from "@/lib/guide-access";
+import { getProfile, getUser } from "@/utils/auth";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
-// À l'échelle visée (jusqu'à ~1000 lead magnets, produits en continu par une
-// routine cloud), pré-générer toutes les pages au build ralentirait le build
-// pour rien : on ne fige que les plus récentes, le reste se génère à la
-// première visite (ISR — dynamicParams reste à true par défaut) et est mis
-// en cache ensuite. Voir revalidate ci-dessous.
-const MAX_STATIC_PARAMS = 60;
+// Un guide ne s'affiche qu'à quelqu'un qui a reçu son lien en DM (25/12/2026).
+// Tous les autres (recherche Google, vieux post LinkedIn, adresse tapée)
+// arrivent sur /ressources, qui ne montre ni titre ni contenu.
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export const revalidate = 3600;
+const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 
-export async function generateStaticParams() {
-  const slugs = await getLeadMagnetSlugs();
-  return slugs.slice(0, MAX_STATIC_PARAMS).map((slug) => ({ slug }));
-}
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const magnet = await getLeadMagnet(slug);
-  if (!magnet) return {};
-  const url = `${APP_URL}/ressources/${slug}`;
-  const title = `${magnet.title} | EP Coaching`;
+  const robots = { index: false, follow: false };
+  const lien = one((await searchParams).lien);
+  const magnet = verifyInvite(slug, lien) ? await getLeadMagnet(slug) : undefined;
+  if (!magnet || !lien) return { title: "Guide | EP Coaching", robots };
   return {
-    title,
+    title: `${magnet.title} | EP Coaching`,
     description: magnet.hook,
-    alternates: { canonical: url },
-    ...shareCard({ url, title: magnet.title, description: magnet.hook, type: "article", image: guideShareImage(slug, magnet.title) }),
+    robots,
+    ...shareCard({ url: `${APP_URL}/ressources/${slug}`, title: magnet.title, description: magnet.hook, type: "article", image: guideShareImage(slug, magnet.title, lien) }),
   };
 }
 
-export default async function LeadMagnetPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function LeadMagnetPage({ params, searchParams }: Props) {
   const { slug } = await params;
+  const query = await searchParams;
+  const closed = `/ressources${one(query.src) ? `?src=${encodeURIComponent(one(query.src)!)}` : ""}`;
+
+  const known =
+    verifyInvite(slug, one(query.lien)) ||
+    verifyGuideKey(slug, one(query.cle)) ||
+    verifyGuideKey(slug, (await cookies()).get(GUIDE_COOKIE)?.value) ||
+    openedFromInstagram((await headers()).get("user-agent"));
+  if (!known) {
+    // Un coach relit ce qu'il envoie.
+    const user = await getUser();
+    if (!user || (await getProfile(user.id))?.role !== "coach") redirect(closed);
+  }
+
   const magnet = await getLeadMagnet(slug);
-  if (!magnet) notFound();
+  if (!magnet) redirect(closed);
 
-  // Titre/accroche/catégorie sont déjà affichés sans capture (voir Header
-  // dans LeadMagnetLanding, rendu hors du bloc `unlocked`) : reprendre
-  // exactement ces mêmes champs ici n'expose rien de plus à un robot qu'à un
-  // visiteur humain non converti, donc aucun risque de cloaking.
-  // author/E-E-A-T (retour direct 2026-09-18, GEO) : sans auteur identifié,
-  // un moteur génératif n'a aucun signal d'expertise à citer derrière ce
-  // contenu — juste "EP Coaching" en publisher, jamais une vraie personne.
-  // Ajouté sur ~700+ pages d'un coup en touchant ce seul template.
-  // Auteur exact : Emmanuel Santamaria Sanchéz seulement pour le catalogue officiel
-  // (coach_id vide). Un lead magnet écrit par un coach tiers n'est pas de
-  // lui : on crédite alors EP Coaching, jamais une personne qui n'a rien écrit.
-  const author = magnet.isOfficial
-    ? { "@type": "Person", ...FOUNDER_REF, name: FOUNDER.name, url: `${SITE_URL}/a-propos`, sameAs: SANTAMARIA_SOCIALS }
-    : { "@type": "Organization", name: "EP Coaching", url: APP_URL };
-  const pageUrl = `${APP_URL}/ressources/${slug}`;
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Article",
-        "@id": `${pageUrl}#guide`,
-        headline: magnet.title,
-        description: magnet.hook,
-        articleSection: magnet.category,
-        inLanguage: "fr-FR",
-        url: pageUrl,
-        mainEntityOfPage: pageUrl,
-        image: `${APP_URL}/og-image.jpg`,
-        ...(magnet.publishedAt ? { datePublished: magnet.publishedAt } : {}),
-        ...(magnet.updatedAt ?? magnet.publishedAt ? { dateModified: magnet.updatedAt ?? magnet.publishedAt } : {}),
-        author,
-        publisher: { "@type": "Organization", "@id": `${SITE_URL}/#entreprise`, name: "EP Coaching", url: APP_URL, logo: `${APP_URL}/icon-512.png` },
-      },
-      breadcrumbNode([
-        { name: "Accueil", path: "/" },
-        { name: magnet.title, path: `/ressources/${slug}` },
-      ]),
-    ],
-  };
-
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        // JSON.stringify n'échappe pas "<" : un titre ou une accroche
-        // contenant "</script><script>..." (titres des lead magnets de coachs
-        // tiers, saisis librement et publiés aussitôt) fermait cette balise
-        // et exécutait du script sur la page publique. \u003c reste un "<"
-        // valide pour tout lecteur JSON-LD, mais ne ferme plus rien.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
-      {/* Seul l'aperçu part dans la page : le texte entier est renvoyé par
-          submitLead, une fois l'email laissé pour CE guide. */}
-      <LeadMagnetLanding teaser={toTeaser(magnet)} submitLead={submitLead} openGuide={openGuide} />
-    </>
-  );
+  // Seul l'aperçu part dans la page : le texte entier est renvoyé par
+  // submitLead, une fois l'email laissé pour CE guide.
+  return <LeadMagnetLanding teaser={toTeaser(magnet)} invite={inviteCode(slug)} submitLead={submitLead} openGuide={openGuide} />;
 }

@@ -90,7 +90,7 @@ export const COACH_PLAN_DETAILS: Record<"standard" | "premium", CoachPlanDetails
       },
       {
         title: "Documents, notes et bibliothèque",
-        detail: "Contrats types, fichiers, notes, exercices, recettes et plus de 1000 guides gratuits à envoyer à tes clients.",
+        detail: "Contrats types, fichiers, notes, exercices, recettes et plus de 1000 guides à envoyer à tes clients.",
       },
     ],
     ctaLabel: "Choisir Standard",

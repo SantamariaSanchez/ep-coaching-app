@@ -1,8 +1,8 @@
-// Capture d'un lead sur un guide gratuit, partagée par l'action serveur de la
-// page publique (app/ressources/actions.ts) et par la route publique appelée
-// depuis le site vitrine (app/api/public/lead/route.ts). Écrit en base avec
-// le client admin (aucune session à ce stade), route le lead vers un setter,
-// livre le guide par email. La newsletter et la relance commerciale ne partent
+// Capture d'un lead : sur un guide ouvert avec le lien reçu en DM
+// (app/ressources/actions.ts) ou à la fin du diagnostic
+// (app/diagnostic/actions.ts). Écrit en base avec le client admin (aucune
+// session à ce stade), route le lead vers un setter, envoie le guide ou le
+// résultat par email. La newsletter et la relance commerciale ne partent
 // que si la personne a coché la case (consentement distinct, chantier Notion 48).
 import { routeInboundLead } from "@/lib/staff-automation";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -12,6 +12,9 @@ import { getLeadMagnet } from "@/lib/lead-magnets";
 import { guideUrlWithKey } from "@/lib/guide-access";
 import { maybeSendLeadQualification } from "@/lib/lead-qualification";
 import { escapeHtml } from "@/lib/sanitize";
+import { EATING_WATCH_PUBLIC } from "@/lib/eating-safety";
+import type { DiagnosticResult } from "@/lib/diagnostic";
+import { DIAGNOSTIC_LEAD_SLUG } from "@/lib/lead-followup";
 import { pushFounder } from "@/lib/admin-notify";
 import { notifyUser } from "@/lib/notify";
 import { LEAD_ORIGIN_PLATFORMS, normalizeLeadPlatform, platformFromReferrerHost, UUID_RE, type LeadOriginInput, type LeadOriginPlatform } from "@/lib/lead-origin";
@@ -53,7 +56,7 @@ export async function captureLead({
   email: string;
   phone: string | null;
   origin?: LeadOriginInput | null;
-  source: "ressources_public" | "site_vitrine";
+  source: "ressources_public";
   /** Case « recevoir la newsletter » cochée. Jamais déduite du téléchargement. */
   newsletterOptIn?: boolean;
 }): Promise<{ error?: string }> {
@@ -86,7 +89,7 @@ export async function captureLead({
       email: email || null,
       phone,
       stage: "nouveau",
-      summary: `A téléchargé le guide gratuit "${magnet.title}".${originFields.origin_platform ? ` Arrivé depuis : ${LEAD_ORIGIN_PLATFORMS[originFields.origin_platform as LeadOriginPlatform] ?? originFields.origin_platform}.` : ""}`,
+      summary: `A ouvert le guide "${magnet.title}".${originFields.origin_platform ? ` Arrivé depuis : ${LEAD_ORIGIN_PLATFORMS[originFields.origin_platform as LeadOriginPlatform] ?? originFields.origin_platform}.` : ""}`,
     });
 
     // Le propriétaire du guide le sait tout de suite (2026-10-13, retour
@@ -147,4 +150,54 @@ export async function captureLead({
     console.error("captureLead error:", e);
     return { error: "Erreur inattendue, réessaie." };
   }
+}
+
+/** Fin du diagnostic : le lead entre dans le CRM et reçoit son résultat par email. */
+export async function captureDiagnostic({ email, origin, result }: { email: string; origin?: LeadOriginInput | null; result: DiagnosticResult }): Promise<{ error?: string }> {
+  try {
+    const supabase = createAdminClient();
+    const originFields = await resolveOrigin(supabase, origin);
+    const { data: leadRow, error } = await supabase
+      .from("leads")
+      .insert({ lead_magnet_slug: DIAGNOSTIC_LEAD_SLUG, email, phone: null, source: "diagnostic", ...originFields })
+      .select("id")
+      .single();
+    if (error) return { error: "Erreur lors de l'enregistrement, réessaie." };
+
+    const from = originFields.origin_platform ? LEAD_ORIGIN_PLATFORMS[originFields.origin_platform as LeadOriginPlatform] ?? originFields.origin_platform : null;
+    await routeInboundLead({
+      source: "lead_magnet",
+      externalId: `leadmagnet:${leadRow.id}`,
+      name: null,
+      email,
+      phone: null,
+      stage: "nouveau",
+      summary: `A fait le diagnostic : « ${result.title} ».${from ? ` Arrivé depuis : ${from}.` : ""}`,
+    });
+    pushFounder({ title: "🧲 Nouveau lead", body: `${email} · diagnostic « ${result.title} »${from ? ` · depuis ${from}` : ""}`, url: "/dashboard/coach/admin/leads" }).catch(() => {});
+
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+    after(() => sendBrevoEmail({
+      to: email,
+      subject: "Ton résultat, et ta semaine",
+      htmlContent: wrapBrandedEmail(diagnosticMail(result, appUrl)),
+    }).catch(() => {}));
+    return {};
+  } catch (e) {
+    console.error("captureDiagnostic error:", e);
+    return { error: "Erreur inattendue, réessaie." };
+  }
+}
+
+function diagnosticMail(result: DiagnosticResult, appUrl: string): string {
+  const week = result.week.length
+    ? `<p style="margin:20px 0 8px;font-weight:600;color:#29141E;">Cette semaine</p><ol style="margin:0;padding-left:20px;">${result.week.map((l) => `<li style="margin:0 0 8px;">${escapeHtml(l)}</li>`).join("")}</ol>`
+    : "";
+  return `
+    <h1 style="margin:0 0 16px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">${escapeHtml(result.title)}</h1>
+    <p style="margin:0 0 4px;">${escapeHtml(result.explanation)}</p>
+    ${result.safety === "watch" ? `<p style="margin:16px 0 0;">${escapeHtml(EATING_WATCH_PUBLIC)}</p>` : ""}
+    ${week}
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px 0 0;"><tr><td style="border-radius:999px;background:#C43D6E;"><a href="${appUrl}/auth/client?src=email" style="display:inline-block;padding:13px 30px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">Suivre ma semaine dans l'appli</a></td></tr></table>
+  `;
 }

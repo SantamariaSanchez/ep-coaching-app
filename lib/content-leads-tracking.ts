@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase-admin";
 import { extractLeadMagnetKeywords, getLeadMagnetSlugByAnyKeyword } from "@/lib/lead-magnets";
 import { extractCtaKeywords } from "@/lib/cta-keywords";
+import { guideDmLink } from "@/lib/guide-access";
 import type { CoachScript } from "@/lib/coach-ideation";
 import { LEAD_ORIGIN_PLATFORMS } from "@/lib/lead-origin";
 
@@ -32,6 +33,8 @@ export interface SlugLeadCounts {
 /** Lien suivi par script (numéro → slug) et leads réellement amenés par ce lien. */
 export interface LeadTracking {
   slugByScriptId: Record<string, string>;
+  /** Lien à envoyer en DM pour le guide du script (lib/guide-access.ts). */
+  dmLinkByScriptId: Record<string, string>;
   trackedByScriptId: Record<string, SlugLeadCounts>;
   /** Guide cité en fin de script (« commente 797 ») : numéro, titre, clics sur /g/797 sur 30 jours. */
   guideByScriptId?: Record<string, { code: string; title: string; clicks30d: number }>;
@@ -225,6 +228,22 @@ export async function getLeadMagnetSlugByScriptId(scripts: CoachScript[]): Promi
         out[script.id] = slug;
         break;
       }
+    }
+  }
+  return out;
+}
+
+/** Le lien signé à envoyer en DM, par script (le premier guide que le script demande). */
+export async function getGuideDmLinkByScriptId(scripts: CoachScript[], appUrl: string): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  const cache = new Map<string, string | null>();
+  for (const script of scripts) {
+    for (const keyword of scriptGuideKeywords(script)) {
+      if (!cache.has(keyword)) cache.set(keyword, await getLeadMagnetSlugByAnyKeyword(keyword));
+      const slug = cache.get(keyword);
+      if (!slug) continue;
+      out[script.id] = guideDmLink(appUrl, slug, keyword);
+      break;
     }
   }
   return out;

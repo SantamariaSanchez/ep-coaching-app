@@ -2,10 +2,11 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { checklistPreview } from "@/lib/checklist-preview";
 import type { LeadMagnet, GuideSection, QuizQuestion, LeadMagnetFormat } from "@/lib/lead-magnets";
 
-// Règle d'Emmanuel (08/09 puis 23/12/2026) : être inscrit n'ouvre aucun guide.
-// On arrive par le lien d'UN guide (envoyé après un commentaire sous un reel),
-// on laisse son email, et on lit CE guide. Jamais les autres.
-// La clé est signée par guide : celle du 131 n'ouvre pas le 798.
+// Règle d'Emmanuel (08/09, 23/12 puis 25/12/2026) : un guide s'ouvre SEULEMENT
+// avec le lien qu'il envoie en DM à quelqu'un qui a commenté le numéro. Ni le
+// site, ni l'appli, ni une recherche, ni un post ne l'ouvrent, et le numéro tapé
+// à la main non plus : le lien porte un code signé pour ce guide.
+// Ensuite elle laisse son email et lit CE guide. Jamais les autres.
 
 function secret(): string | null {
   return process.env.UNSUBSCRIBE_SECRET || process.env.CRON_SECRET || null;
@@ -32,6 +33,42 @@ export function guideUrlWithKey(appUrl: string, slug: string, src?: string): str
   if (k) params.set("cle", k);
   const query = params.toString();
   return `${appUrl}/ressources/${encodeURIComponent(slug)}${query ? `?${query}` : ""}`;
+}
+
+/** Le code du lien envoyé en DM : 8 lettres ou chiffres, différents pour chaque guide. */
+export function inviteCode(slug: string, key: string | null = secret()): string | null {
+  if (!key) return null;
+  const bytes = createHmac("sha256", key).update(`invitation:${slug}`).digest();
+  return Array.from(bytes.subarray(0, 8), (b) => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("");
+}
+
+export function verifyInvite(slug: string, given: unknown, key: string | null = secret()): boolean {
+  const expected = inviteCode(slug, key);
+  if (!expected || typeof given !== "string") return false;
+  const a = Buffer.from(expected);
+  const b = Buffer.from(given.trim().toLowerCase());
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** Le lien à envoyer en DM : ep-coaching.vercel.app/g/577-k3f9x2ab. Réservé aux écrans du coach. */
+export function guideDmLink(appUrl: string, slug: string, keyword: string): string {
+  const code = inviteCode(slug);
+  return `${appUrl.replace(/\/$/, "")}/g/${encodeURIComponent(keyword)}${code ? `-${code}` : ""}`;
+}
+
+/** « 577-k3f9x2ab » : le numéro et son code. Sans code, `code` est null. */
+export function parseGuideCode(raw: string): { keyword: string; code: string | null } {
+  const m = raw.trim().match(/^(.+)-([a-z0-9]{8})$/i);
+  return m ? { keyword: m[1], code: m[2].toLowerCase() } : { keyword: raw.trim(), code: null };
+}
+
+/**
+ * Le navigateur intégré d'Instagram n'a pas de barre d'adresse : on n'y arrive
+ * sur un guide que par un lien reçu là. Les liens sans code envoyés en DM avant
+ * le 25/12/2026 continuent donc de s'ouvrir, et seulement là.
+ */
+export function openedFromInstagram(userAgent: string | null | undefined): boolean {
+  return /\bInstagram\b/.test(userAgent ?? "");
 }
 
 export const GUIDE_COOKIE = "ep-guide";

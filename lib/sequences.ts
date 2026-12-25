@@ -104,7 +104,7 @@ export interface LeadMailInput {
   candidatureUrl: string;
 }
 
-/** Relances après un guide gratuit. Une idée par mail, un seul lien. */
+/** Relances après un guide. Une idée par mail, un seul lien. */
 export function leadMail(i: LeadMailInput): MailContent | null {
   const g = esc(i.guideTitle);
   const stop = `<p style="margin:18px 0 0;font-size:12px;color:#7A5F6B;">Tu ne veux plus de ces messages ? Désabonne-toi en bas de n'importe quel mail de la newsletter, les relances s'arrêtent avec.</p>`;

@@ -16,7 +16,7 @@
 //
 // Fichier partagé client/serveur, sans import serveur.
 
-import { LINKEDIN_APP_URL, LINKEDIN_GUIDE_URL } from "@/lib/source-links";
+import { LINKEDIN_APP_URL } from "@/lib/source-links";
 import { CONTENT_FORMATS, VIDEO_CONTENT_FORMATS, getContentFormat, parseScript, type ContentFormat, type StoryFrame } from "@/lib/content-formats";
 
 export type WrittenPlatformId = "linkedin" | "threads" | "post_insta" | "story_insta";
@@ -210,10 +210,10 @@ export function checkWrittenPost(post: WrittenPostInput): WrittenCheck[] {
     }
     const urls = content.match(/https?:\/\/\S+/g) ?? [];
     if (urls.length > 1) out.push({ level: "conseil", message: "Plusieurs liens : un post, un seul appel à l'action." });
-    if (w.id === "linkedin" && !urls.some((u) => /ep-coaching\.vercel\.app\/s\/(linkedin|li)\//.test(u))) {
-      out.push({ level: "conseil", message: `Pas de lien suivi vers l'appli : LinkedIn est le canal qui amène sur l'appli. Termine par le guide qui résout le problème du post : ${LINKEDIN_GUIDE_URL}<guide>` });
-    } else if (w.id === "linkedin" && urls.some((u) => u.startsWith(LINKEDIN_APP_URL))) {
-      out.push({ level: "conseil", message: `Lien vers l'inscription : quelqu'un qui te découvre crée rarement un compte. Mets plutôt le guide qui résout le problème du post : ${LINKEDIN_GUIDE_URL}<guide>` });
+    if (urls.some((u) => /\/ressources\/|\/g\/\d/.test(u))) {
+      out.push({ level: "conseil", message: `Lien vers un guide : un guide s'ouvre seulement avec le lien envoyé en DM. Mets l'appli à la place : ${LINKEDIN_APP_URL}` });
+    } else if (w.id === "linkedin" && !urls.some((u) => /ep-coaching\.vercel\.app\/s\/(linkedin|li)\//.test(u))) {
+      out.push({ level: "conseil", message: `Pas de lien suivi vers l'appli : LinkedIn est le canal qui amène sur l'appli. Termine par ${LINKEDIN_APP_URL}` });
     }
   }
 
@@ -276,7 +276,7 @@ export function writtenPromptRules(platform: string | null | undefined): string 
   const lines: string[] = [];
   if (w.maxChars) lines.push(`${w.label} : ${w.maxChars} caractères au plus${w.foldChars ? `, et seuls les ${w.foldChars} premiers se voient avant « voir plus »` : ""}.`);
   if (w.id === "linkedin") {
-    lines.push(`Post LinkedIn : une seule idée, écrite avec les mots de sa source, sur ce que vit une débutante ou sur le métier d'Emmanuel (jamais un réglage d'exercice). Jamais 2 posts de suite avec la même forme. ${LINKEDIN_SHAPES} La 1re ligne est une phrase que quelqu'un dirait, comprise sans « voir plus ». Interdit : « Le vrai problème : », « Fais ça dans les 10 minutes », 3 lignes de scène puis une règle, la phrase de poster. Une précision entre parenthèses rend le texte humain. Fin : ce qu'elle trouve dans le guide gratuit qui parle de CE sujet, et le lien suivi seul en dernière ligne : ${LINKEDIN_GUIDE_URL}<guide>, avec l'adresse d'un guide qui existe (l'inscription ${LINKEDIN_APP_URL} seulement si aucun guide ne correspond). Jamais « lien en bio ».`);
+    lines.push(`Post LinkedIn : une seule idée, écrite avec les mots de sa source, sur ce que vit une débutante ou sur le métier d'Emmanuel (jamais un réglage d'exercice). Jamais 2 posts de suite avec la même forme. ${LINKEDIN_SHAPES} La 1re ligne est une phrase que quelqu'un dirait, comprise sans « voir plus ». Interdit : « Le vrai problème : », « Fais ça dans les 10 minutes », 3 lignes de scène puis une règle, la phrase de poster. Une précision entre parenthèses rend le texte humain. Fin : ce qu'elle fait dans l'appli sur CE sujet, et le lien suivi seul en dernière ligne : ${LINKEDIN_APP_URL}. Jamais un lien de guide, jamais « guide gratuit » (un guide s'envoie en DM après un commentaire sous un reel), jamais « lien en bio ».`);
   }
   if (w.id === "post_insta") {
     lines.push("Post Instagram : le visuel (ou les slides) d'abord, puis la légende à part, 1re ligne courte, un seul appel à l'action. Aucune preuve, aucun résultat client inventé.");

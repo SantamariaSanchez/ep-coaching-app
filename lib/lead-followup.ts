@@ -33,12 +33,16 @@ export const FORM_LEAD_SLUG = "formulaire";
 /** Slug des leads venus d'une réservation d'Audit Stratégique sur Calendly. */
 export const AUDIT_LEAD_SLUG = "audit";
 
+/** Slug des leads venus du diagnostic (/diagnostic). */
+export const DIAGNOSTIC_LEAD_SLUG = "diagnostic";
+
 /** Libellés des points d'entrée qui ne sont pas des guides (page Leads). */
 export const NON_GUIDE_LEAD_LABELS: Record<string, string> = {
   [NEWSLETTER_LEAD_SLUG]: "Newsletter",
   [APP_SIGNUP_LEAD_SLUG]: "Inscription à l'appli",
   [FORM_LEAD_SLUG]: "Formulaire de candidature",
   [AUDIT_LEAD_SLUG]: "Réservation d'Audit Stratégique",
+  [DIAGNOSTIC_LEAD_SLUG]: "Diagnostic",
 };
 
 /** Leads qui ne viennent pas d'un guide : pas de séquence « après un guide », pas de titre de guide dans la relance. */

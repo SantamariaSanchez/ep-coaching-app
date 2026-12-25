@@ -42,7 +42,7 @@ export const YOUTUBE_TOOLS: ToolDef[] = [
   {
     name: "structure_video_youtube",
     roles: ["coach"],
-    description: "Plan d'une vidéo YouTube longue : chronologie (hook 0-30 s, promesse, première chose utile, parties, récap, une seule suite), nombre de mots, relances toutes les 2 à 3 minutes, rappel de la ressource. Jamais de chapitres ni de timecodes. Renvoie aussi les 16 structures Y01 à Y16 et les types de hook pour en choisir une différente des dernières vidéos.",
+    description: "Plan d'une vidéo YouTube longue : chronologie (hook 0-30 s, promesse, première chose utile, parties, récap, une seule suite), nombre de mots, relances toutes les 2 à 3 minutes, rappel de l'appli (jamais un guide : il s'ouvre seulement avec le lien envoyé en DM). Jamais de chapitres ni de timecodes. Renvoie aussi les 16 structures Y01 à Y16 et les types de hook pour en choisir une différente des dernières vidéos.",
     inputSchema: {
       type: "object",
       properties: {
@@ -61,7 +61,7 @@ export const YOUTUBE_TOOLS: ToolDef[] = [
   {
     name: "analyser_script_youtube",
     roles: ["coach"],
-    description: "Audit d'un script YouTube du Studio : points de relecture (ouverture, promesse, première chose utile avant une minute, relances, rappel de la ressource, récap, fin), règles de marque et contrôle de la description. Lis-le avant de réécrire un script, puis corrige ce qui échoue.",
+    description: "Audit d'un script YouTube du Studio : points de relecture (ouverture, promesse, première chose utile avant une minute, relances, rappel de l'appli, récap, fin), règles de marque et contrôle de la description. Lis-le avant de réécrire un script, puis corrige ce qui échoue.",
     inputSchema: { type: "object", properties: { script: SCRIPT_REF }, required: ["script"] },
   },
   {

@@ -91,19 +91,20 @@ test("analyse : repère ouverture générique, vouvoiement, tiret et chapitre é
 
 test("description : modèle par défaut, conforme au contrôle", () => {
   const d = buildYoutubeDescription({
-    guideSlug: "guide-motivation", falseProblem: "tu as perdu ta motivation", trueProblem: "le problème est en amont : tu n'as aucun repère.",
+    falseProblem: "tu as perdu ta motivation", trueProblem: "le problème est en amont : tu n'as aucun repère.",
     promise: "le check-in d'une minute par semaine.", rule: "La motivation, c'est ce qui te lance. C'est pas ce qui te fait progresser.",
     question: "Depuis combien de semaines tu t'entraînes sans te peser ? Écris-moi le chiffre en commentaire !", themes: "la motivation et la progression", hashtags: ["motivation", "#musculation", "bodybuilding"],
   });
   assert.ok(checkDescription(d).every((c) => c.ok), JSON.stringify(checkDescription(d).filter((c) => !c.ok)));
-  assert.ok(d.startsWith("Le guide gratuit"));
+  assert.match(d.split("\n").slice(0, 2).join("\n"), /\/s\/youtube\/auth\/client/);
+  assert.equal(checkDescription(`${d}\nhttps://ep-coaching.vercel.app/ressources/x`).find((c) => c.id === "no_guide")!.ok, false);
   assert.ok(!/00:00/.test(d));
   assert.equal(checkDescription(d + "\n\n00:00 Intro\n01:10 Partie 1").find((c) => c.id === "forbidden")!.ok, false);
 });
 
 test("description : un autre coach garde ses liens et sa présentation, le contrôle reste vert", () => {
   const d = buildYoutubeDescription({
-    guideSlug: "guide-motivation", falseProblem: "tu as perdu ta motivation", trueProblem: "le problème est en amont : tu n'as aucun repère.",
+    falseProblem: "tu as perdu ta motivation", trueProblem: "le problème est en amont : tu n'as aucun repère.",
     promise: "le check-in d'une minute par semaine.", rule: "La motivation, c'est ce qui te lance.",
     question: "Depuis combien de semaines tu t'entraînes sans te peser ? Écris-moi le chiffre en commentaire !", themes: "la motivation", hashtags: ["motivation"],
   }, { who: "Je suis Léa, coach à Lyon.", links: { instagram: "https://www.instagram.com/lea_coach/", site: "  " } });

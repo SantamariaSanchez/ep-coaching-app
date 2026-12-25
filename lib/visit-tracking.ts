@@ -104,7 +104,7 @@ export function funnelSteps(c: FunnelCounts): FunnelStep[] {
   const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 1000) / 10 : null);
   return [
     { label: "Visites des pages publiques", n: c.visits, rate: null, of: null },
-    { label: "dont guides gratuits", n: c.resourceVisits, rate: pct(c.resourceVisits, c.visits), of: "des visites" },
+    { label: "dont pages des guides", n: c.resourceVisits, rate: pct(c.resourceVisits, c.visits), of: "des visites" },
     { label: "dont page d'inscription", n: c.signupPageVisits, rate: pct(c.signupPageVisits, c.visits), of: "des visites" },
     { label: "Emails laissés (guides)", n: c.leads, rate: pct(c.leads, c.resourceVisits), of: "des visites des guides" },
     { label: "Candidatures coaching", n: c.candidatures, rate: pct(c.candidatures, c.visits), of: "des visites" },

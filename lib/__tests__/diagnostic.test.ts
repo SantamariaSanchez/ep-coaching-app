@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { computeDiagnostic, isComplete, DIAGNOSTIC_QUESTIONS, BLOCKER_GUIDES } from "@/lib/diagnostic";
+import { computeDiagnostic, isComplete, DIAGNOSTIC_QUESTIONS } from "@/lib/diagnostic";
 import { findAiTics } from "@/lib/ai-tics";
 
 const base = { anciennete: "6_24_mois", programme: "ecrit", logbook: "toujours", alimentation: "repere", seances: "3", relation: "non" };
@@ -22,7 +22,6 @@ test("ce qu'elle mange passe avant le programme, avec un résultat par réponse"
   for (const [alimentation, blocker] of [["abandon", "alimentation"], ["culpabilite", "ecart"], ["rien", "assiette"]] as const) {
     const r = computeDiagnostic({ ...base, programme: "feeling", logbook: "jamais", alimentation });
     assert.equal(r.blocker, blocker);
-    assert.equal(r.guideSlug, BLOCKER_GUIDES[blocker]);
     assert.equal(r.showAudit, true);
   }
 });

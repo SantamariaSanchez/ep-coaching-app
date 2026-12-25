@@ -112,8 +112,7 @@ export function groupTrackedClicks(rows: TrackedClickRow[]): { source: string; p
 // LinkedIn = canal n°1 pour amener des leads sur l'appli (décision d'Emmanuel,
 // 16/12/2026). Du 11/11 au 18/12, environ 290 posts marqués publiés et 0 lead :
 // l'inscription avec mot de passe, demandée à quelqu'un qui découvre, ne
-// convertissait pas. Depuis le 22/12, un post = un problème = le guide gratuit
-// qui le résout (l'email laissé devient un lead avec l'origine LinkedIn, et le
-// guide dit quel post l'a amené). L'inscription directe reste permise.
+// convertissait pas. Du 22 au 25/12, les posts finissaient par un guide : fini,
+// un guide ne s'ouvre qu'avec le lien envoyé en DM (règle d'Emmanuel, 25/12).
+// Un post finit donc par l'appli, avec ce qu'elle y trouve sur CE sujet.
 export const LINKEDIN_APP_URL = "https://ep-coaching.vercel.app/s/linkedin/auth/client";
-export const LINKEDIN_GUIDE_URL = "https://ep-coaching.vercel.app/s/linkedin/ressources/";

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { shareCard } from "@/lib/share-card";
 import DiagnosticQuiz from "./DiagnosticQuiz";
-import { submitLead } from "@/app/ressources/actions";
+import { submitDiagnostic } from "./actions";
 
-const TITLE = "Diagnostic gratuit : pourquoi tu perds pas ton gras | EP Coaching";
+const TITLE = "Pourquoi tu perds pas ton gras ? | EP Coaching";
 const DESCRIPTION =
-  "6 questions pour trouver ce qui te bloque vraiment quand tu débutes la muscu et que tu veux perdre du gras, et le guide gratuit qui va avec.";
+  "6 questions pour trouver ce qui te bloque vraiment quand tu débutes la muscu et que tu veux perdre du gras, et quoi faire dès cette semaine.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -15,5 +15,5 @@ export const metadata: Metadata = {
 };
 
 export default function DiagnosticPage() {
-  return <DiagnosticQuiz submitLead={submitLead} />;
+  return <DiagnosticQuiz submitDiagnostic={submitDiagnostic} />;
 }

@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { getLeadMagnet } from "@/lib/lead-magnets";
+import { verifyInvite } from "@/lib/guide-access";
 import { SHARE_IMAGE } from "@/lib/share-card";
 
 // L'image qui s'affiche quand on envoie le lien d'un guide en message : le satin
@@ -9,8 +10,11 @@ import { SHARE_IMAGE } from "@/lib/share-card";
 const font = readFile(join(process.cwd(), "assets/inter-semibold.ttf"));
 const satin = readFile(join(process.cwd(), "assets/partage-guide.jpg"), "base64");
 
-export async function GET(_: Request, { params }: { params: Promise<{ slug: string }> }) {
-  const magnet = await getLeadMagnet((await params).slug);
+export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  // Le titre d'un guide ne se voit qu'avec le lien envoyé en DM.
+  if (!verifyInvite(slug, new URL(req.url).searchParams.get("lien"))) return new Response(null, { status: 404 });
+  const magnet = await getLeadMagnet(slug);
   if (!magnet) return new Response(null, { status: 404 });
   // « Sujet : la promesse » ou « Sujet (la promesse) » : le sujet en grand, la suite en petit.
   const parts = magnet.title.match(/^(.+?)(?: : (.+)| \((.+)\))?$/);

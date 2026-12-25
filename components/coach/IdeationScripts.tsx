@@ -119,7 +119,6 @@ function isNotFilmed(script: Pick<CoachScript, "platform" | "content_format">): 
 
 // ── Copie presse-papier générique ──────────────────────────────────────
 
-const TRACKED_LINK_BASE = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
 // L'image d'un script dit son format d'un coup d'œil.
 const SERIES_PIC: Record<string, PicName> = { sous_tes_yeux: "loupe", on_te_le_vend: "portefeuille", histoire_vraie: "livre", ca_t_est_arrive: "question", on_fait_le_point: "cible" };
@@ -577,7 +576,7 @@ export default function MyScripts({
       if (v !== "brouillon") setVersionMode((cur) => ({ ...cur, [script.id]: v }));
     };
     const slug = leadTracking?.slugByScriptId[script.id];
-    const link = slug ? `${TRACKED_LINK_BASE}/ressources/${encodeURIComponent(slug)}` : null;
+    const link = leadTracking?.dmLinkByScriptId[script.id] ?? null;
     const leads = (slug ? leadTracking?.trackedByScriptId[script.id]?.total : 0) || realLeadsByScriptId[script.id]?.total || 0;
     return (
       <Sheet
@@ -676,7 +675,7 @@ export default function MyScripts({
             {script.platform === "youtube" && <YoutubeStudio script={script} onPatch={(patch) => setScripts((prev) => prev.map((x) => (x.id === script.id ? { ...x, ...patch } : x)))} />}
 
             <div className="ep-group" style={{ marginTop: 28 }}>
-              {link && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr("Lien du guide")}</strong></span><CopyButton text={link} /></div>}
+              {link && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr("Lien du guide, à envoyer en DM")}</strong></span><CopyButton text={link} /></div>}
               <div className="ep-group-row">
                 <span className="ep-group-text"><strong>{tr("Format")}</strong></span>
                 <Select value={getContentFormat(script.content_format).id} onChange={(e) => changeContentFormat(script.id, e.target.value)} aria-label={tr("Format du contenu")} className="ep-pill-btn">
