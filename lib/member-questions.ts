@@ -191,6 +191,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     him: { q: "C'est la flemme ou je suis vraiment fatigué ?", a: "T'as dormi normalement et ça coince juste en sortant du boulot : commence par 10 minutes. T'as mal dormi plusieurs nuits et tes poids habituels te paraissent très lourds : allège. T'es malade : repose-toi, ta séance attend. Et si t'es épuisé depuis des semaines, parles-en à ton médecin." },
   },
   {
+    id: "jour-de-repos", theme: "tete", q: "Je culpabilise les jours où je me repose ?", short: "Ton muscle se construit ces jours-là.",
+    a: "Pendant ta séance, tu donnes le signal. Ton muscle se construit après, dans les 2 jours qui suivent. Un jour sans salle fait donc partie du programme. Mange normalement, marche si t'en as envie. T'as rien à rattraper.",
+    link: { path: "program", label: "Voir mon programme" },
+  },
+  {
     id: "miroir", theme: "tete", q: "Je me vois toujours pareille dans le miroir ?", short: "C'est normal, tu te vois tous les jours.",
     a: "Tu remarques pas un changement qui se fait un peu chaque jour. Prends une photo par mois, même endroit, même lumière, et pas juste après ta séance : tes muscles sont gonflés, ça fausse tout. Compare avec celle d'il y a 3 mois. Regarde aussi tes poids à la salle, eux ils bougent avant.",
     link: { path: "photos", label: "Mes photos" },
