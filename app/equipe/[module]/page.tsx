@@ -126,7 +126,7 @@ export default async function StaffModulePage({
         member.contract_version === "hors-ep" ? (
           <div className="ep-card" style={{ padding: "16px 18px" }}>
             <p style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 4px" }}>{t("Les offres de ton entreprise")}</p>
-            <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.6)", margin: 0, lineHeight: 1.6 }}>{t("Ton responsable partage ses offres, prix et liens de paiement dans l'onglet Documents. Demande-lui dans la messagerie s'il manque quelque chose.")}</p>
+            <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: 0, lineHeight: 1.6 }}>{t("Ton responsable partage ses offres, prix et liens de paiement dans l'onglet Documents. Demande-lui dans la messagerie s'il manque quelque chose.")}</p>
           </div>
         ) : (
           <OffersPanel />

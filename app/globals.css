@@ -946,7 +946,7 @@ html:is([data-theme="claire"], [data-theme="douce"]) {
   .ep-label {
     font-size: 13px;
     font-weight: 540;
-    color: rgba(var(--ep-ink-rgb), 0.62);
+    color: var(--ep-muted);
   }
   .ep-metric-value {
     font-size: 42px;
@@ -1386,7 +1386,7 @@ html.ep-native .ep-selectable {
   font-weight: 620;
   font-size: 16px;
   line-height: 1.35;
-  color: rgba(var(--ep-ink-rgb), 0.6);
+  color: var(--ep-muted);
   margin: 6px 0 0;
   letter-spacing: 0;
   text-transform: none;

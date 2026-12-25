@@ -77,7 +77,7 @@ export default function AppFeedbackCard() {
       </div>
 
       {done ? (
-        <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.5 }}>
+        <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "var(--ep-muted)", lineHeight: 1.5 }}>
           {t("Ton retour sert à décider quoi améliorer en premier.")}
         </p>
       ) : (

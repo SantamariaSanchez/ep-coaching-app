@@ -174,7 +174,7 @@ export default function VoiceNoteRecorder({ onSend }: { onSend: (blob: Blob) => 
             onClick={discard}
             disabled={phase === "sending"}
             aria-label={t("Supprimer le vocal")}
-            style={{ ...pill, padding: 0, width: 40, border: "1px solid rgba(var(--ep-line-rgb),0.4)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.6)" }}
+            style={{ ...pill, padding: 0, width: 40, border: "1px solid rgba(var(--ep-line-rgb),0.4)", background: "transparent", color: "var(--ep-muted)" }}
           >
             <Trash2 size={14} />
           </button>

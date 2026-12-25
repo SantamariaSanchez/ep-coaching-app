@@ -74,7 +74,7 @@ export function OffersPanel() {
                 {o.price}
               </p>
             </div>
-            <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.6)", margin: "0 0 8px", lineHeight: 1.55 }}>{o.forWho}</p>
+            <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "0 0 8px", lineHeight: 1.55 }}>{o.forWho}</p>
             <ul style={{ margin: "0 0 10px", paddingLeft: 16 }}>
               {o.includes.map((i) => (
                 <li key={i} style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.7)", lineHeight: 1.55 }}>{i}</li>

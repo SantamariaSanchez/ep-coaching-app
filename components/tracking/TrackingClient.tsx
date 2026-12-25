@@ -15,7 +15,7 @@ import { todayInParis } from "@/lib/dates";
 
 const TOOLTIP_STYLE = {
   contentStyle: { backgroundColor: "var(--ep-s1)", border: "1px solid rgba(var(--ep-line-rgb),0.4)", borderRadius: 8, color: "var(--ep-ink)", fontSize: 11 },
-  labelStyle: { color: "rgba(var(--ep-ink-rgb),0.6)", fontSize: 11 },
+  labelStyle: { color: "var(--ep-muted)", fontSize: 11 },
 };
 const TICK_STYLE = { fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 11 };
 

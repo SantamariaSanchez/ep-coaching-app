@@ -44,7 +44,7 @@ export default function CoachStatusToggle({
   if (confirming) {
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <span style={{ fontSize: 11, color: "rgba(var(--ep-ink-rgb),0.6)" }}>{t("Désactiver ce coach ?")}</span>
+        <span style={{ fontSize: 11, color: "var(--ep-muted)" }}>{t("Désactiver ce coach ?")}</span>
         <button
           type="button"
           onClick={() => apply("canceled")}

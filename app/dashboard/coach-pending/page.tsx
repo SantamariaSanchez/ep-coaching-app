@@ -39,7 +39,7 @@ export default async function CoachPendingPage() {
           <p style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-strong)", margin: 0 }}>
             {t("Pas prêt à payer ?")}
           </p>
-          <p style={{ fontSize: 12.5, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.6)", margin: "3px 0 0" }}>
+          <p style={{ fontSize: 12.5, lineHeight: 1.5, color: "var(--ep-muted)", margin: "3px 0 0" }}>
             {t(COACH_TESTER_PLAN.label)}{" "}({t(COACH_TESTER_PLAN.priceLabel)}){" : "}{t(COACH_TESTER_PLAN.sublabel)}
           </p>
         </div>
@@ -63,7 +63,7 @@ export default async function CoachPendingPage() {
             <Crown size={26} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
           </div>
           <h1 className="ep-h2" style={{ margin: "0 0 10px" }}>{t("Choisis ta formule")}</h1>
-          <p style={{ fontSize: 14, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.6, margin: 0 }}>
+          <p style={{ fontSize: 14, color: "var(--ep-muted)", lineHeight: 1.6, margin: 0 }}>
             {t("Ton compte coach est créé. Une seule appli pour suivre tes clients, et avec Premium pour développer ton business.")}
           </p>
         </div>
@@ -72,7 +72,7 @@ export default async function CoachPendingPage() {
           fallback={
             <div style={{ maxWidth: 440, margin: "0 auto", display: "flex", flexDirection: "column", gap: 14 }}>
               {freeOption}
-              <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.6, margin: 0, textAlign: "center" }}>
+              <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.6, margin: 0, textAlign: "center" }}>
                 {t("Ton abonnement se gère depuis ton espace sur le web. Une fois actif, reviens ici : tout sera prêt.")}
               </p>
             </div>

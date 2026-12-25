@@ -194,7 +194,7 @@ export default function InviteFirstClientCard({
             </>
           )}
           {showSteps && (
-            <ol style={{ margin: "10px 0 0", paddingLeft: 18, listStyle: "decimal", display: "grid", gap: 4, fontSize: 11.5, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.6)" }}>
+            <ol style={{ margin: "10px 0 0", paddingLeft: 18, listStyle: "decimal", display: "grid", gap: 4, fontSize: 11.5, lineHeight: 1.5, color: "var(--ep-muted)" }}>
               <li>{t("Il crée son compte avec ton lien (30 secondes) et apparaît dans tes Clients.")}</li>
               <li>{t("Tu ouvres sa fiche et cliques « Activer le coaching ».")}</li>
               <li>{t("Il remplit sa fiche de départ, puis retrouve programme, diète, bilans et messages.")}</li>

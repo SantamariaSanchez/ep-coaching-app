@@ -752,7 +752,7 @@ export function PromptLibrary({ canvas }: { canvas: BusinessCanvas | null }) {
       {context ? (
         <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(var(--ep-ok-rgb),0.06)", border: "1px solid rgba(var(--ep-ok-rgb),0.2)", borderRadius: 10, padding: "10px 12px", marginBottom: 14 }}>
           <Sparkles size={13} style={{ color: "var(--ep-ok)", flexShrink: 0 }} />
-          <p style={{ margin: 0, fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5 }}>
             {tr("Ton modèle économique est ajouté tout seul quand tu copies un prompt.")}
           </p>
         </div>
@@ -1020,7 +1020,7 @@ export function TechnicalLibrary({ initial }: { initial: Record<string, string> 
                   {tr("Ajouter")}
                 </button>
               </div>
-              <ol style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.6 }}>
+              <ol style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.6 }}>
                 {sheet.steps.map((x) => <li key={x}>{x}</li>)}
               </ol>
             </div>

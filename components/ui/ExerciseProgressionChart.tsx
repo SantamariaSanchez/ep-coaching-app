@@ -23,7 +23,7 @@ const TOOLTIP_STYLE = {
     color: "var(--ep-ink)",
     fontSize: "11px",
   },
-  labelStyle: { color: "rgba(var(--ep-ink-rgb),0.6)", fontSize: "10px" },
+  labelStyle: { color: "var(--ep-muted)", fontSize: "10px" },
 };
 
 const TICK_STYLE = { fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 11 };

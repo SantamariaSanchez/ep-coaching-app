@@ -105,13 +105,13 @@ export default function ContentTargetsCard({
                     key={d.key}
                     title={`${s} ${t("prêts")}${missing ? ` · ${t("il en manque")} ${missing}` : ""}`}
                     className="flex-shrink-0 inline-flex items-baseline gap-1 h-8 px-2.5 rounded-full text-[11.5px] font-semibold"
-                    style={{ border: `1px solid ${done >= target ? "rgba(var(--ep-ok-rgb),0.5)" : missing ? "rgba(var(--ep-warn-rgb),0.45)" : "rgba(var(--ep-ink-rgb),0.12)"}`, color: "rgba(var(--ep-ink-rgb),0.65)", lineHeight: "30px" }}
+                    style={{ border: `1px solid ${done >= target ? "rgba(var(--ep-ok-rgb),0.5)" : missing ? "rgba(var(--ep-warn-rgb),0.45)" : "rgba(var(--ep-ink-rgb),0.12)"}`, color: "var(--ep-muted)", lineHeight: "30px" }}
                   >
                     {t(d.label)} <b style={{ color: done >= target ? "var(--ep-ok)" : "var(--ep-ink)", fontWeight: 600 }}>{done}/{target}</b>
                   </span>
                 );
               })}
-              <button type="button" onClick={open} aria-label={t("Modifier mes objectifs")} className="flex-shrink-0 h-8 w-8 rounded-full inline-flex items-center justify-center" style={{ border: "1px solid rgba(var(--ep-ink-rgb),0.12)", background: "transparent", color: "rgba(var(--ep-ink-rgb),0.6)", cursor: "pointer" }}>
+              <button type="button" onClick={open} aria-label={t("Modifier mes objectifs")} className="flex-shrink-0 h-8 w-8 rounded-full inline-flex items-center justify-center" style={{ border: "1px solid rgba(var(--ep-ink-rgb),0.12)", background: "transparent", color: "var(--ep-muted)", cursor: "pointer" }}>
                 <Pencil size={12} />
               </button>
             </>

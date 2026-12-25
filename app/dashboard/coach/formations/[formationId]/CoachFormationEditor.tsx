@@ -610,7 +610,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                         <EditableTitle
                           value={sec.title}
                           onSave={(title) => renameSection(sec.id, title)}
-                          textStyle={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.04em", color: "rgba(var(--ep-ink-rgb),0.65)" }}
+                          textStyle={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.04em", color: "var(--ep-muted)" }}
                         />
                         <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 600, flexShrink: 0 }}>
                           ({sec.lessons.length})

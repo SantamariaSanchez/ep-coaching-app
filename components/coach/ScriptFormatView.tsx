@@ -390,7 +390,7 @@ function StoryCard({ frame, color, first, tr }: { frame: StoryFrame; color: stri
     >
       <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
         <span style={{ ...microLabel, color: first ? color : faint, flex: 1 }}>{tr("Story")} {frame.n}</span>
-        <button type="button" onClick={copy} aria-label={tr("Copier le texte de cette story")} style={{ width: 26, height: 26, borderRadius: 8, border: "none", background: "rgba(var(--ep-ink-rgb),0.06)", color: "rgba(var(--ep-ink-rgb),0.6)", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+        <button type="button" onClick={copy} aria-label={tr("Copier le texte de cette story")} style={{ width: 26, height: 26, borderRadius: 8, border: "none", background: "rgba(var(--ep-ink-rgb),0.06)", color: "var(--ep-muted)", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
           {copied ? <Check size={12} /> : <Copy size={12} />}
         </button>
       </div>

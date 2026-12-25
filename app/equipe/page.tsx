@@ -67,7 +67,7 @@ export default async function StaffDashboardPage({ searchParams }: { searchParam
       </h1>
       <div style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: 18 }}>
         <Target size={15} style={{ color: "var(--ep-accent)", marginTop: 2, flexShrink: 0 }} />
-        <p style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.65)", margin: 0, lineHeight: 1.6 }}>{cfg.focus}</p>
+        <p style={{ fontSize: 13.5, color: "var(--ep-muted)", margin: 0, lineHeight: 1.6 }}>{cfg.focus}</p>
       </div>
 
       <PushOptIn />

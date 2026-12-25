@@ -249,7 +249,7 @@ export default function LiveRoomLobby({
                 {copyState === "copied" ? t("Lien copié") : t("Copier le lien")}
               </button>
               {copyState === "failed" && (
-                <div style={{ fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.5 }}>
+                <div style={{ fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5 }}>
                   <p style={{ margin: "0 0 4px", display: "flex", alignItems: "center", gap: 6, color: "var(--ep-accent-hi2)", fontWeight: 600 }}>
                     <AlertCircle size={12} />{" "}{t("Copie automatique impossible, garde ce lien :")}
                   </p>
@@ -260,7 +260,7 @@ export default function LiveRoomLobby({
               )}
             </div>
 
-            <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.6, margin: "16px 0 0" }}>
+            <p style={{ fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.6, margin: "16px 0 0" }}>
               {isHost
                 ? t("Jitsi peut te demander de te connecter pour ouvrir la salle. Tes clients attendent dans le hall.")
                 : t("La visio s'ouvre dans un nouvel onglet. Si la salle affiche \"en attente de l'hôte\", ton coach arrive : reste connecté.")}

@@ -299,7 +299,7 @@ export default function CommandPalette({
             >
               <span style={{ display: "block", fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--ep-muted)" }}>{a.title}</span>
               <span style={{ display: "block", fontSize: 17, fontWeight: 600, marginTop: 2 }}>{a.value}</span>
-              {a.detail && <span style={{ display: "block", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.6)", marginTop: 2 }}>{a.detail}</span>}
+              {a.detail && <span style={{ display: "block", fontSize: 12, color: "var(--ep-muted)", marginTop: 2 }}>{a.detail}</span>}
             </button>
           ))}
           {results.length === 0 && shownAnswers.length === 0 && (
