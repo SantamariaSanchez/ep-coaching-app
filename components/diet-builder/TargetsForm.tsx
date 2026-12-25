@@ -88,7 +88,7 @@ export default function TargetsForm({ s, onAnswer, bare = false }: { s: Targets;
   const field = (label: string, unit: string, value: string, change: (v: string) => void) => (
     <label className="ep-tf-cell">
       <small>{t(label)}</small>
-      <span><input inputMode="decimal" value={value} onChange={(e) => change(e.target.value)} onFocus={(e) => e.currentTarget.select()} placeholder="0" aria-label={t(label)} />{unit && <i>{unit}</i>}</span>
+      <span><input data-big inputMode="decimal" value={value} onChange={(e) => change(e.target.value)} onFocus={(e) => e.currentTarget.select()} placeholder="0" aria-label={t(label)} />{unit && <i>{unit}</i>}</span>
     </label>
   );
   const seg = <T extends string | number>(label: string, options: { key: T; label: string }[], value: T, pick: (v: T) => void) => (
@@ -104,7 +104,7 @@ export default function TargetsForm({ s, onAnswer, bare = false }: { s: Targets;
       </label>
       <div className="ep-tf-macros">
         {([["p", "Protéines", "prot", s.value?.proteins], ["c", "Glucides", "glu", s.value?.carbs], ["f", "Lipides", "lip", s.value?.fats]] as const).map(([key, label, hue, v]) => (
-          <label key={key} data-hue={hue}><span><input inputMode="numeric" value={v ? String(v) : ""} onChange={(e) => s.setMacro(key, e.target.value)} onFocus={(e) => e.currentTarget.select()} placeholder="0" aria-label={t(label)} />g</span><small>{t(label)}</small></label>
+          <label key={key} data-hue={hue}><span><input data-big inputMode="numeric" value={v ? String(v) : ""} onChange={(e) => s.setMacro(key, e.target.value)} onFocus={(e) => e.currentTarget.select()} placeholder="0" aria-label={t(label)} />g</span><small>{t(label)}</small></label>
         ))}
       </div>
       {!bare && <>

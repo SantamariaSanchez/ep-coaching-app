@@ -33,12 +33,12 @@ export default function NewFoodSheet({ name = "", family: start = null, busy = f
   const kcal = draft.kcal ? amount(draft.kcal) : Math.round(p * 4 + c * 4 + f * 9);
   const category = family ? CATEGORY[family] : "";
   const field = (k: "kcal" | "p" | "c" | "f", title: string, hue: string) => (
-    <label data-hue={hue}><span>{t(title)}</span><input inputMode="decimal" value={draft[k]} placeholder={k === "kcal" && kcal ? String(kcal) : "0"} onChange={(e) => setDraft({ ...draft, [k]: e.target.value.replace(/[^\d.,]/g, "").slice(0, 6) })} aria-label={t(title)} /></label>
+    <label data-hue={hue}><span>{t(title)}</span><input data-big inputMode="decimal" value={draft[k]} placeholder={k === "kcal" && kcal ? String(kcal) : "0"} onChange={(e) => setDraft({ ...draft, [k]: e.target.value.replace(/[^\d.,]/g, "").slice(0, 6) })} aria-label={t(title)} /></label>
   );
   return (
     <Sheet label={t("Créer un aliment")} onClose={onClose} footer={<button type="button" className="ep-btn-primary w-full" disabled={!draft.name.trim() || !kcal || busy} onClick={() => onCreate({ name: draft.name.trim(), category: category || "Divers", calories_per_100: kcal, proteins_per_100: p, carbs_per_100: c, fats_per_100: f, fibers_per_100: 0 })}>{busy ? t("Un instant…") : t("Ajouter")}</button>}>
       <div className="ep-form">
-        <div className="ep-edit-head"><Pic name={foodPic(draft.name, category)} size={52} /><input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={t("Nom de l'aliment")} aria-label={t("Nom de l'aliment")} maxLength={200} /></div>
+        <div className="ep-edit-head"><Pic name={foodPic(draft.name, category)} size={52} /><input data-big value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={t("Nom de l'aliment")} aria-label={t("Nom de l'aliment")} maxLength={200} /></div>
         <div className="ep-chips" data-flush>{FAMILIES.map(([k, l]) => <button key={k} type="button" aria-pressed={family === k} onClick={() => setFamily(family === k ? null : k)} className="ep-chip">{t(l)}</button>)}</div>
         <section className="ep-quick">
           <h3>{t("Pour 100 g, comme sur l'étiquette")}</h3>

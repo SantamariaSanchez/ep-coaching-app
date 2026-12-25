@@ -183,7 +183,7 @@ function GymSheet({ gym, onClose }: { gym: TrainingGym; onClose: () => void }) {
 
   return (
     <Sheet label={gym.name} onClose={onClose}>
-      <input className="ep-title-input" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name !== gym.name && void save({ name })} aria-label={t("Nom de la salle")} maxLength={80} />
+      <input data-big className="ep-title-input" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name !== gym.name && void save({ name })} aria-label={t("Nom de la salle")} maxLength={80} />
       <input className="ep-sub-input" value={city} onChange={(e) => setCity(e.target.value)} onBlur={() => city !== (gym.city ?? "") && void save({ city })} placeholder={t("Ville")} aria-label={t("Ville")} maxLength={80} />
 
       <h3 className="ep-sheet-h">{t("Ce qu'il y a dedans")}</h3>

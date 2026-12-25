@@ -129,7 +129,7 @@ export default function MobileSession({ day, minutes, gyms, library, gymEquipmen
           footer={<button type="button" onClick={() => setEditId(null)} className="ep-btn-primary w-full">{t("Terminé")}</button>}
         >
           <div className="ep-form">
-            <div className="ep-edit-head"><Pic name={picOf(row)} size={52} /><input value={row.name} onChange={(e) => onPatch(row.id, { name: e.target.value })} aria-label={t("Nom de l'exercice")} autoComplete="off" /></div>
+            <div className="ep-edit-head"><Pic name={picOf(row)} size={52} /><input data-big value={row.name} onChange={(e) => onPatch(row.id, { name: e.target.value })} aria-label={t("Nom de l'exercice")} autoComplete="off" /></div>
             {move?.variants && picked && (
               <div className="ep-variants">
                 {move.variants.map((v) => <button key={v} type="button" aria-pressed={picked.includes(v)} onClick={() => onPatch(row.id, { name: movementLabel(move, picked.includes(v) ? picked.filter((x) => x !== v) : [...picked, v]), ...(v.startsWith("1 ") ? { unilateral: !picked.includes(v) } : {}) })} className="ep-chip ep-chip-field">{t(v)}</button>)}

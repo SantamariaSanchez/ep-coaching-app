@@ -2064,6 +2064,15 @@ h2.ep-hero-meal { font-size: 30px; }
 .ep-food-qty { flex-shrink: 0; display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; border-radius: 999px; background: var(--ep-field); color: var(--ep-muted); font-size: 15px; }
 .ep-food-qty input { width: 40px; border: 0; outline: none; background: none; text-align: right; font: inherit; font-size: 16px; font-weight: 540; color: var(--ep-strong); }
 .ep-food-qty:focus-within { box-shadow: 0 0 0 2px rgba(var(--ep-accent-rgb), 0.6); }
+/* Combien : le nombre au milieu, l'unité dessous (components/nutrition/QuantityField.tsx). */
+.ep-qty { display: flex; flex-direction: column; align-items: center; }
+.ep-qty-row { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 340px; }
+.ep-qty-row input { flex: 1; min-width: 0; padding: 12px 0; border: 0; outline: 0; background: none; text-align: center; font: inherit; font-size: 56px !important; line-height: 1; font-weight: 500; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; color: var(--ep-strong); }
+.ep-qty .ep-seg { min-width: 220px; max-width: 100%; }
+.ep-qty .ep-seg button { padding-inline: 16px; }
+.ep-qty-unit { margin: 0; font-size: 15px; color: var(--ep-muted); }
+.ep-qty-info { margin: 14px 0 18px; font-size: 15px; color: var(--ep-muted); text-align: center; font-variant-numeric: tabular-nums; }
+.ep-qty .ep-chips { align-self: stretch; justify-content: safe center; }
 .ep-food-x { flex-shrink: 0; width: 36px; height: 44px; margin-right: -8px; display: grid; place-items: center; border: 0; background: none; color: var(--ep-muted); }
 .ep-chip-field:not([aria-pressed="true"]) { background: var(--ep-field); }
 .ep-build-input { width: 100%; min-height: 52px; padding: 13px 16px; border: 0; border-radius: 16px; background: var(--ep-field); color: var(--ep-strong); font: inherit; font-size: 16px; outline: none; resize: vertical; }

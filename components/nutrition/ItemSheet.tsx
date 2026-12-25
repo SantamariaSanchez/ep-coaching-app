@@ -2,9 +2,13 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
-import { Minus, Plus, Repeat, Search, Trash2 } from "lucide-react";
+import { Search } from "lucide-react";
+import QuantityField from "@/components/nutrition/QuantityField";
 import Sheet from "@/components/nutrition/Sheet";
-import { equivalentGrams, normalize, roundGrams, searchFoods, similarFoods, type SearchContext } from "@/lib/nutrition-engine";
+import { foodPic } from "@/lib/pics";
+import Pic from "@/components/ui/Pic";
+import { equivalentGrams, normalize, searchFoods, similarFoods, type SearchContext } from "@/lib/nutrition-engine";
+import { sayQuantity } from "@/lib/diet-day";
 import type { Food } from "@/utils/nutrition";
 
 // Modifier un aliment du jour : quantité, remplacement par un aliment
@@ -36,10 +40,10 @@ export default function ItemSheet({
 }) {
   const t = useT();
   const [current, setCurrent] = useState<Food>(food);
-  const [qty, setQty] = useState(String(grams));
+  const [g, setG] = useState(grams);
+  // Change quand on choisit un autre aliment : la quantité repart de la sienne.
+  const [from, setFrom] = useState(grams);
   const [query, setQuery] = useState("");
-  const g = Math.max(0, Number(qty.replace(",", ".")) || 0);
-  const step = g < 20 ? 1 : 5;
 
   const boost = useMemo(() => new Set([...ctx.planIds, ...ctx.recentIds]), [ctx]);
   const similar = useMemo(() => (allowSwap ? similarFoods(food, grams, foods, 8, boost) : []), [allowSwap, food, grams, foods, boost]);
@@ -54,8 +58,14 @@ export default function ItemSheet({
 
   function pick(f: Food, eq: number) {
     setCurrent(f);
-    setQty(String(eq));
+    setG(eq);
+    setFrom(eq);
   }
+
+  const save = () => {
+    if (!busy && changed && g > 0) onSave({ food: current, grams: Math.round(g * 10) / 10 });
+  };
+  const others = searched.length > 0 ? searched : similar;
 
   return (
     <Sheet
@@ -64,102 +74,47 @@ export default function ItemSheet({
       onClose={onClose}
       footer={
         <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={onRemove}
-            disabled={busy}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl border border-(--ep-line)/40 text-(--ep-ink)/70 text-xs font-semibold uppercase tracking-widest disabled:opacity-40"
-          >
-            <Trash2 size={14} />{" "}{t("Retirer")}
-          </button>
-          <button
-            type="button"
-            onClick={() => onSave({ food: current, grams: roundGrams(g) || g })}
-            disabled={busy || !changed || g <= 0}
-            className="flex-1 px-4 py-3 rounded-xl bg-(--ep-accent) text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest disabled:opacity-40"
-          >
-            {t("Enregistrer")}
-          </button>
+          <button type="button" onClick={onRemove} disabled={busy} className="ep-btn-secondary">{t("Retirer")}</button>
+          <button type="button" onClick={save} disabled={busy || !changed || g <= 0} className="ep-btn-primary flex-1">{t("Enregistrer")}</button>
         </div>
       }
     >
-      <div className="rounded-xl border border-(--ep-line)/25 bg-(--ep-shade)/30 p-3 mb-4">
-        <div className="flex items-center gap-2">
-          <button type="button" aria-label={t("Moins")} onClick={() => setQty(String(Math.max(step, roundGrams(g - step))))} className="w-11 h-11 rounded-xl border border-(--ep-line)/35 text-(--ep-strong) flex items-center justify-center">
-            <Minus size={16} />
-          </button>
-          <div className="flex-1 relative">
-            <input
-              value={qty}
-              onChange={(e) => setQty(e.target.value)}
-              onFocus={(e) => e.currentTarget.select()}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && changed && g > 0) onSave({ food: current, grams: roundGrams(g) || g });
-              }}
-              enterKeyHint="done"
-              inputMode="decimal"
-              aria-label={t("Quantité en grammes")}
-              className="w-full h-11 text-center text-xl font-semibold bg-transparent border border-(--ep-line)/35 rounded-xl text-(--ep-strong) focus:outline-none focus:border-(--ep-accent)/60"
-            />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-(--ep-muted)">g</span>
-          </div>
-          <button type="button" aria-label={t("Plus")} onClick={() => setQty(String(roundGrams(g + step)))} className="w-11 h-11 rounded-xl border border-(--ep-line)/35 text-(--ep-strong) flex items-center justify-center">
-            <Plus size={16} />
-          </button>
-        </div>
-        <div className="flex flex-wrap gap-1.5 mt-2.5">
-          {[
-            ...(planGrams && current.id === food.id ? [{ label: `Plan ${planGrams} g`, v: planGrams }] : []),
-            { label: "½", v: roundGrams(g / 2) },
-            { label: "×1,5", v: roundGrams(g * 1.5) },
-            { label: "×2", v: roundGrams(g * 2) },
-          ].map((c) => (
-            <button key={c.label} type="button" onClick={() => setQty(String(c.v))} className="px-2.5 py-1 rounded-full border border-(--ep-line)/30 text-[11px] font-semibold text-(--ep-ink)/65">
-              {c.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <QuantityField
+        key={current.id}
+        food={current}
+        grams={from}
+        suggestions={[...(planGrams && current.id === food.id ? [planGrams] : []), from, 50, 100, 150, 200]}
+        onGrams={setG}
+        onEnter={save}
+      />
 
       {allowSwap && (
-        <>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-2 flex items-center gap-1.5">
-            <Repeat size={11} />{" "}{t("Remplacer par")}
-          </p>
-          <div className="relative mb-2">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--ep-muted)" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("Chercher un autre aliment")}
-              aria-label={t("Chercher un aliment de remplacement")}
-              className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg pl-9 pr-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60"
-            />
+        <section style={{ marginTop: 28 }}>
+          <h3 className="ep-food-h">{t("Remplacer par")}</h3>
+          <div className="ep-food-field" style={{ marginBottom: 8 }}>
+            <Search size={18} className="shrink-0" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Chercher un autre aliment")} aria-label={t("Chercher un aliment de remplacement")} />
           </div>
-          <div className="space-y-1">
-            {(searched.length > 0 ? searched : similar).map((s) => {
-              const active = current.id === s.food.id;
-              return (
-                <button
-                  key={s.food.id}
-                  type="button"
-                  onClick={() => pick(s.food, s.grams)}
-                  className={`w-full text-left px-3 py-2.5 rounded-lg border transition-colors ${active ? "border-(--ep-accent)/60 bg-(--ep-accent)/10" : "border-transparent hover:bg-(--ep-s1)"}`}
-                >
-                  <p className="text-sm text-(--ep-strong) font-medium leading-tight">
-                    {s.food.name} <span className="text-(--ep-muted) font-normal">· {s.grams} g</span>
-                  </p>
+          <ul className="ep-group">
+            {current.id !== food.id && (
+              <li>
+                <button type="button" onClick={() => pick(food, grams)} className="ep-food-pick">
+                  <Pic name={foodPic(food.name, food.category)} size={48} />
+                  <span className="ep-group-text"><strong>{t("Revenir à")} {food.name}</strong><small>{sayQuantity(food, grams)}</small></span>
                 </button>
-              );
-            })}
-            {searched.length === 0 && similar.length === 0 && <p className="text-xs text-(--ep-muted) py-2">{t("Aucun aliment proche trouvé, cherche-le au-dessus.")}</p>}
-          </div>
-          {current.id !== food.id && (
-            <button type="button" onClick={() => pick(food, grams)} className="mt-2 text-[11px] font-semibold text-(--ep-muted) underline">
-              {t("Revenir à")}{" "}{food.name}
-            </button>
-          )}
-        </>
+              </li>
+            )}
+            {others.filter((s) => s.food.id !== current.id).map((s) => (
+              <li key={s.food.id}>
+                <button type="button" onClick={() => pick(s.food, s.grams)} className="ep-food-pick">
+                  <Pic name={foodPic(s.food.name, s.food.category)} size={48} />
+                  <span className="ep-group-text"><strong>{s.food.name}</strong><small>{sayQuantity(s.food, s.grams)}</small></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {others.length === 0 && <p className="ep-group-empty">{t("Aucun aliment proche trouvé, cherche-le au-dessus.")}</p>}
+        </section>
       )}
     </Sheet>
   );

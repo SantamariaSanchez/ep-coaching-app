@@ -153,12 +153,42 @@ export function spoonGrams(food: Pick<Food, "name">): number | null {
   return SPOONS.find(([key]) => hasWord(n, key))?.[1] ?? null;
 }
 
+export type CountUnit = { grams: number; one: string; many: string };
+
+/**
+ * Comment on compte cet aliment sans balance : des œufs, des tranches, des
+ * pots, ou des cuillères à soupe pour l'huile et le beurre de cacahuète.
+ * null quand il ne se compte pas : on reste en grammes.
+ */
+export function countUnit(food: Pick<Food, "name" | "category">): CountUnit | null {
+  const n = pieceKey(food);
+  const piece = PIECES.find(([key]) => hasWord(n, key));
+  if (piece) return { grams: piece[1], one: piece[2], many: piece[3] };
+  const fam = foodFamily(food);
+  const spoon = fam === "gras" || fam === "sauce" || fam === "sucre" || fam === "autre" ? spoonGrams(food) : null;
+  return spoon ? { grams: spoon, one: "c. à soupe", many: "c. à soupe" } : null;
+}
+
+/** Le nombre d'unités, à la demie près. null quand la quantité ne tombe pas juste (137 g de banane). */
+export function countOf(unit: CountUnit, grams: number): number | null {
+  const count = grams / unit.grams;
+  const half = Math.round(count * 2) / 2;
+  return half > 0 && Math.abs(count - half) * unit.grams <= Math.max(2, unit.grams * 0.08) ? half : null;
+}
+
 function fmtHalf(n: number): string {
   const r = Math.round(n * 2) / 2;
   const whole = Math.floor(r);
   const half = r - whole >= 0.5;
   if (whole === 0 && half) return "½";
   return half ? `${whole} ½` : String(whole);
+}
+
+/** « 2 œufs », « 1 ½ banane » : la quantité comme on la dit, en grammes sinon. */
+export function sayQuantity(food: Pick<Food, "name" | "category">, grams: number): string {
+  const unit = countUnit(food);
+  const n = unit && countOf(unit, grams);
+  return unit && n ? `${fmtHalf(n)} ${n >= 2 ? unit.many : unit.one}` : fmtGrams(grams);
 }
 
 /**

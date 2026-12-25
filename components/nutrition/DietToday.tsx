@@ -503,31 +503,31 @@ export default function DietToday({
                           const body = (
                             <>
                               <span className="flex-1 min-w-0">
-                                <span className="block text-[14px] leading-snug text-(--ep-ink)/90 break-words">
+                                <span className="block text-[16px] leading-snug text-(--ep-ink) break-words">
                                   {i.food.name}
                                   {i.overridden && <Shuffle size={11} className="inline ml-1.5 -mt-0.5 text-(--ep-accent-hi2)" aria-label={t("remplacé")} />}
                                 </span>
                                 {/* Allégé (2026-12-15) : plus de kcal ni de macros par aliment, le total du repas est déjà en haut. */}
                                 {(eq || (i.adjusted && i.planGrams != null)) && (
-                                  <span className="block text-[11px] leading-snug text-(--ep-muted) tabular-nums">
+                                  <span className="block text-[14px] leading-snug text-(--ep-muted) tabular-nums">
                                     {eq}
                                     {i.adjusted && i.planGrams != null && (
                                       <span className="text-(--ep-warn)">
-                                        {eq ? " · " : ""}
+                                        {eq ? ", " : ""}
                                         {t("ajusté (plan")} {fmtGrams(i.planGrams)})
                                       </span>
                                     )}
                                   </span>
                                 )}
-                                {i.note && <span className="block text-[11px] leading-snug text-(--ep-muted) italic">{i.note}</span>}
+                                {i.note && <span className="block text-[14px] leading-snug text-(--ep-muted) italic">{i.note}</span>}
                               </span>
-                              <span className="text-[15px] font-semibold text-(--ep-strong) tabular-nums whitespace-nowrap">{fmtGrams(i.grams)}</span>
+                              <span className="text-[16px] font-medium text-(--ep-strong) tabular-nums whitespace-nowrap">{fmtGrams(i.grams)}</span>
                             </>
                           );
                           return (
                             <li key={i.key}>
                               {canEdit ? (
-                                <button type="button" {...hold({ slot: m.slot, item: i })} onClick={() => onEditItem!(m.slot, i)} className="w-full flex items-center gap-3 py-2 text-left">
+                                <button type="button" {...hold({ slot: m.slot, item: i })} onClick={() => onEditItem!(m.slot, i)} className="w-full flex items-center gap-3 min-h-[52px] py-2 text-left">
                                   {body}
                                 </button>
                               ) : (

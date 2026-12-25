@@ -6,6 +6,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
 import { Mic, Plus, Search, ScanBarcode, Trash2, X } from "lucide-react";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
+import QuantityField from "@/components/nutrition/QuantityField";
 import Sheet from "@/components/nutrition/Sheet";
 import BarcodeScannerModal from "@/components/ui/BarcodeScannerModal";
 import { macrosFor, normalize, planTotals, searchFoods, slotLabel, type PlanItem, type SearchContext } from "@/lib/nutrition-engine";
@@ -13,7 +14,7 @@ import type { Food } from "@/utils/nutrition";
 import type { SavedMeal } from "@/utils/saved-meals";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import { parseMeal, type ParsedItem } from "@/lib/meal-text";
-import { simpleEquivalent } from "@/lib/diet-day";
+import { countUnit, sayQuantity } from "@/lib/diet-day";
 import { brandFood, type BrandFood } from "@/lib/open-food-facts";
 import { useDictation } from "@/components/nutrition/useDictation";
 import { frNumber } from "@/lib/fr-number";
@@ -250,7 +251,6 @@ export default function AddFoodSheet({
 
   // Étape 2 d'un aliment : la quantité.
   if (picked) {
-    const m = macrosFor(picked, g);
     return (
       <Sheet
         title={picked.name}
@@ -259,31 +259,19 @@ export default function AddFoodSheet({
         footer={
           <div className="flex gap-2">
             <button type="button" onClick={() => setPicked(null)} className="ep-btn-secondary">{tr("Retour")}</button>
-            <button type="button" disabled={busy || g <= 0} onClick={() => addOne(picked, g)} className="ep-btn-primary flex-1">{`${tr("Ajouter")} ${g} g`}</button>
+            <button type="button" disabled={busy || g <= 0} onClick={() => addOne(picked, g)} className="ep-btn-primary flex-1">{tr("Ajouter")}</button>
           </div>
         }
       >
-        <input
-          value={qty}
-          onChange={(e) => setQty(e.target.value)}
-          onFocus={(e) => e.currentTarget.select()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && g > 0) addOne(picked, g);
-          }}
-          enterKeyHint="done"
-          inputMode="decimal"
+        <QuantityField
+          key={picked.id}
+          food={picked}
+          grams={defaultGrams(picked)}
+          suggestions={[defaultGrams(picked), ...(usualGrams?.(picked) ?? []), 50, 100, 150, 200]}
           autoFocus
-          aria-label={tr("Quantité en grammes")}
-          className="w-full bg-transparent border-0 outline-none text-center text-[56px] leading-none font-semibold tracking-[-0.05em] text-(--ep-strong) py-3"
+          onGrams={(v) => setQty(String(v))}
+          onEnter={() => addOne(picked, g)}
         />
-        <p className="text-center text-[15px] text-(--ep-muted) mb-5">
-          {[simpleEquivalent(picked, g), `${Math.round(m.calories)} ${tr("kcal")}`, `${Math.round(m.proteins)} g ${tr("de protéines")}`].filter(Boolean).join(", ")}
-        </p>
-        <div className="ep-chips">
-          {[...new Set([defaultGrams(picked), ...(usualGrams?.(picked) ?? []), 50, 100, 150, 200])].slice(0, 6).map((v) => (
-            <button key={v} type="button" onClick={() => setQty(String(v))} aria-pressed={g === v} className="ep-chip">{v} g</button>
-          ))}
-        </div>
         {error && <p role="alert" className="text-[15px] text-(--ep-bad) mt-3">{tr(error)}</p>}
       </Sheet>
     );
@@ -374,7 +362,7 @@ export default function AddFoodSheet({
                   <Pic name={foodPic(i.food.name, i.food.category)} size={48} />
                   <button type="button" onClick={() => setChoosing(i.text)} className="ep-group-text text-left">
                     <strong>{i.food.name}</strong>
-                    <small>{Math.round(macrosFor(i.food, toNum(i.qty)).calories)} {tr("kcal")}{!i.sure && fixes[i.text]?.grams == null ? `, ${tr("quantité à vérifier")}` : ""}</small>
+                    <small>{countUnit(i.food) ? `${sayQuantity(i.food, toNum(i.qty))}, ` : ""}{Math.round(macrosFor(i.food, toNum(i.qty)).calories)} {tr("kcal")}{!i.sure && fixes[i.text]?.grams == null ? `, ${tr("quantité à vérifier")}` : ""}</small>
                   </button>
                   <label className="ep-food-qty">
                     <input inputMode="decimal" value={i.qty} onFocus={(e) => e.currentTarget.select()} onChange={(e) => fix(i.text, { grams: e.target.value })} aria-label={`${tr("Grammes de")} ${i.food.name}`} />
