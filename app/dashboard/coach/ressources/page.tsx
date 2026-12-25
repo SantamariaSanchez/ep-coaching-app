@@ -5,6 +5,7 @@ import { getAllLeadMagnets, getCoachLeadMagnets } from "@/lib/lead-magnets";
 import { guideDmLink } from "@/lib/guide-access";
 import LeadMagnetsExplorer from "@/components/ressources/LeadMagnetsExplorer";
 import CoachLeadMagnetManager from "@/components/coach/CoachLeadMagnetManager";
+import { APP_URL } from "@/lib/app-url";
 
 export default async function CoachRessourcesPage() {
   const t = await getT();
@@ -27,7 +28,7 @@ export default async function CoachRessourcesPage() {
   ]);
 
   // Signés : le seul lien qui ouvre un guide (lib/guide-access.ts).
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+  const appUrl = APP_URL;
   const dmLinks = Object.fromEntries(leadMagnets.map((m) => [m.slug, guideDmLink(appUrl, m.slug, m.keyword)]));
 
   return (

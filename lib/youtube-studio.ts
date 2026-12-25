@@ -15,6 +15,7 @@
 // connecteur Claude. Testé dans lib/__tests__/youtube-studio.test.ts.
 
 import { checkVocabulary, usesVous } from "@/lib/content-vocabulary";
+import { APP_URL } from "@/lib/app-url";
 
 // ── Constantes de la méthode ─────────────────────────────────────────────
 
@@ -499,8 +500,8 @@ function wordCount(s: string): number {
 // ── Description YouTube (modèle du Centre de commandes A4) ──────
 
 export const YT_LINKS = {
-  app: "https://ep-coaching.vercel.app/s/youtube/auth/client",
-  call: "https://ep-coaching.vercel.app/s/youtube/audit",
+  app: `${APP_URL}/s/youtube/auth/client`,
+  call: `${APP_URL}/s/youtube/audit`,
   site: "https://santamariasanchez.github.io/EPCoaching/",
   instagram: "https://www.instagram.com/santamariasanchezep_/",
 };

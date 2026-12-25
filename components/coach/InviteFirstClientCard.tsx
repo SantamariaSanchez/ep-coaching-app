@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Copy, Link2, Mail, MessageCircle, Send, Share2, Smartphone, UserPlus } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { ensureInviteCode } from "@/app/dashboard/coach/profile/actions";
+import { APP_URL } from "@/lib/app-url";
 
 // « Invite ton premier client » (retour direct 2026-10-20 : « c'est encore moi
 // qui ai dû lui dire qu'il fallait envoyer le lien de coaching à son client,
@@ -12,7 +13,6 @@ import { ensureInviteCode } from "@/app/dashboard/coach/profile/actions";
 // l'onboarding tant que le coach a peu de clients, avec un message tout prêt
 // et ce que le client verra en l'ouvrant.
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
 export function inviteLinkFor(code: string): string {
   return `${APP_URL}/auth/client?coach=${code}`;

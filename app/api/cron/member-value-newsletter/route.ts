@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sendCoachCampaign, wrapBrandedEmail } from "@/lib/brevo-mailing";
 import { cronBearer } from "@/lib/cron-auth";
+import { APP_URL } from "@/lib/app-url";
 
 // Newsletter quotidienne "valeur app" pour tous les membres EP Coaching
 // (demande explicite 2026-08-30 : "que le mailing des membres soit
@@ -21,7 +22,6 @@ import { cronBearer } from "@/lib/cron-auth";
 // douce une fois toutes passées (valeur d'abord, vente rare).
 // Aucun guide : être inscrit n'ouvre pas les lead magnets (23/12/2026).
 
-const APP_URL = "https://ep-coaching.vercel.app";
 const OWNER_ID = "845b826a-0e2f-4c44-8130-a8fe1e925351";
 const OWNER_NAME = "Emmanuel";
 

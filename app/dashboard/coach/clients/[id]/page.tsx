@@ -54,6 +54,7 @@ import { getMemberPreferences } from "@/utils/member-preferences";
 import { levelFromExperience } from "@/lib/plan-generator";
 import { Eye, MessageCircle, NotebookPen } from "lucide-react";
 import BackButton from "@/components/ui/BackButton";
+import { APP_URL } from "@/lib/app-url";
 
 export default async function ClientDetailPage({
   params,
@@ -263,7 +264,7 @@ export default async function ClientDetailPage({
         coachingPhase={coachingPhase}
         engagement={engagement}
         engagementToday={engagementTodayInParis()}
-        engagementBookingUrl={`${process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app"}/dashboard/client/live/reserver`}
+        engagementBookingUrl={`${APP_URL}/dashboard/client/live/reserver`}
         calibrationSignals={calibrationSignals}
         phaseSuggestions={phaseSuggestions}
         supplements={supplements}

@@ -30,6 +30,7 @@ import { recordEatingRelation } from "@/lib/eating-safety-server";
 import { APP_QUESTIONS, cleanAnswers, DEFAULT_STEPS, many, one, PRIORITY_QUESTIONS, saysMaternity, type Answers } from "@/lib/onboarding-questions";
 import { appAnswersFrom, basicIntakeFrom, dayWindowFrom, num, painText, preferencesFrom, programLevel, targetsFrom } from "@/lib/onboarding-map";
 import { stripProtected } from "@/lib/safe-row";
+import { APP_URL } from "@/lib/app-url";
 
 // Labels historiques utilisés côté fiche client coach (profiles.goal /
 // profiles.level), conservés tels quels pour ne rien casser à l'affichage.
@@ -240,7 +241,7 @@ async function announceOnboardingDone(userId: string): Promise<void> {
   const goal = GOAL_LABELS[(prefs?.primary_goal as string | null) ?? ""] ?? null;
   const level = LEVEL_LABELS[(prefs?.experience_level as string | null) ?? ""] ?? null;
   const details = [goal ? `Objectif : ${goal}` : null, level ? `niveau ${level.toLowerCase()}` : null].filter(Boolean).join(" · ");
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+  const appUrl = APP_URL;
   // Le check-in hebdo et le coach qui ajuste n'existent que pour une cliente
   // accompagnée : ne pas les promettre à un membre gratuit.
   const accompanied = getAccessType(profile as Parameters<typeof getAccessType>[0]) === "client_accompagne";

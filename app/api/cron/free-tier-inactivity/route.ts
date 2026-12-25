@@ -7,6 +7,7 @@ import { INACTIVITY_DELETE_DAYS, INACTIVITY_LAST_CHANCE_DAYS, inactivityStep, ty
 import { lastOpenedAt } from "@/lib/last-opened";
 import { cronBearer } from "@/lib/cron-auth";
 import { escapeHtml } from "@/lib/sanitize";
+import { APP_URL } from "@/lib/app-url";
 
 // Suppression des comptes gratuits abandonnés (voir lib/free-tier.ts et CGU
 // article 5). Distinct du verrou à 60 jours calculé dans le layout (celui-là
@@ -19,7 +20,7 @@ import { escapeHtml } from "@/lib/sanitize";
 //
 // Deux avertissements avant suppression, notés dans app_metadata seulement
 // quand l'email est vraiment parti (inactivityStep) : sans eux, on ne supprime pas.
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+const appUrl = APP_URL;
 
 interface CandidateRow {
   id: string;

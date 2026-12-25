@@ -1,3 +1,4 @@
+import { APP_URL } from "@/lib/app-url";
 import "server-only";
 import { sendBrevoEmail } from "@/utils/brevo";
 import { getCoachForClient } from "@/utils/insert-notification";
@@ -23,9 +24,6 @@ import { wrapBrandedEmail } from "@/lib/email-shell";
 // Les appelants les lancent dans after() : chaque fonction attend donc
 // TOUS ses envois (notif + email) pour que rien ne soit coupé à la fin de
 // la requête sur Vercel.
-
-const APP_URL =
-  process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
 
 // En plus de l'email (seul canal historique), pousse aussi une notif
 // in-app + push au coach ASSIGNÉ à ce client — ne fait jamais échouer

@@ -3,6 +3,7 @@ import { pushFounder } from "@/lib/admin-notify";
 import { NEWSLETTER_LIST_ID } from "@/utils/brevo";
 import { enforceRateLimit, clientIp, PRESETS } from "@/lib/rate-limit";
 import { recordNewsletterLead } from "@/lib/newsletter-lead";
+import { APP_URL, FIRST_APP_URL } from "@/lib/app-url";
 
 // Point d'entrée public unique pour l'inscription à la newsletter Brevo
 // (liste "Newsletter EP Coaching", id 6, déjà existante et déjà utilisée
@@ -18,7 +19,8 @@ import { recordNewsletterLead } from "@/lib/newsletter-lead";
 // suite au changement de compte GitHub (ex emmanuelpeccoux.github.io).
 const ALLOWED_ORIGINS = new Set([
   "https://santamariasanchez.github.io",
-  "https://ep-coaching.vercel.app",
+  FIRST_APP_URL,
+  APP_URL,
 ]);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

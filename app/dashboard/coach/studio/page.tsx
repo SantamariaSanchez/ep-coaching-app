@@ -13,6 +13,7 @@ import { startOfTodayInParis } from "@/lib/dates";
 import { countByPlatform } from "@/lib/written-content";
 import { cleanProductionTime, targetsFromAnswers } from "@/lib/content-targets";
 import { REEL_CAPTION_INTRO } from "@/lib/reel-caption";
+import { APP_URL } from "@/lib/app-url";
 
 // Studio de contenu du coach : scripts, posts écrits, notes et générateur.
 // Voir components/coach/IdeationHub.tsx.
@@ -66,7 +67,7 @@ export default async function CoachStudioPage({
     getRealLeadsByScriptId(scripts),
     getLeadMagnetSlugByScriptId(scripts),
     getTrackedLeadsByScriptId(scripts.map((s) => s.id)),
-    getGuideDmLinkByScriptId(scripts, process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app"),
+    getGuideDmLinkByScriptId(scripts, APP_URL),
   ]);
 
   return (

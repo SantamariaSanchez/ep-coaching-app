@@ -1,3 +1,4 @@
+import { APP_URL } from "@/lib/app-url";
 import { ENERGY_WORDS, FEELING_WORDS, wordFor } from "@/lib/session-recap";
 import { todayInParis } from "@/lib/dates";
 import { NextResponse, after } from "next/server";
@@ -15,7 +16,6 @@ import { escapeHtml } from "@/lib/sanitize";
 import { beatsRecord } from "@/lib/real-records";
 import { cleanCompleteBody } from "@/lib/session-complete-input";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
 interface PR {
   exerciseName: string;

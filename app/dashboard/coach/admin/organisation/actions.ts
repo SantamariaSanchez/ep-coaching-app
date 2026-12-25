@@ -10,6 +10,7 @@ import { cleanText, escapeHtml, LIMITS } from "@/lib/sanitize";
 import { sendBrevoEmail } from "@/utils/brevo";
 import { wrapBrandedEmail } from "@/lib/mailing-audience";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { APP_URL } from "@/lib/app-url";
 
 export type RoleStatus = "a_pourvoir" | "en_recrutement" | "pourvu";
 
@@ -256,7 +257,7 @@ export async function sendStaffInviteEmail(inviteId: string): Promise<{ error?: 
 
   const found = getRoleCard(invite.role_key);
   if (!found) return { error: "Poste inconnu." };
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+  const appUrl = APP_URL;
   const link = `${appUrl}${staffLoginPath(invite.role_key)}`;
   const body = `<p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#C43D6E;">Équipe EP Coaching</p>
 <h1 style="margin:0 0 14px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">Bienvenue à bord, ${escapeHtml(found.role.title)}</h1>

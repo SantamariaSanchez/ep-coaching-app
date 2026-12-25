@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { autoTags, deriveTitle, normalizeTag, parseTags, type NoteKind } from "@/lib/notes";
 import { hashToken, newToken } from "@/lib/api-tokens";
 import { withLivedTag } from "@/lib/lived-content";
+import { APP_URL } from "@/lib/app-url";
 
 // Notes (2026-09-30) : chacun écrit uniquement dans SES notes, l'identité
 // vient toujours de la session.
@@ -128,7 +129,7 @@ export async function createApiTokenAction(name: string): Promise<{ error?: stri
   const { error } = await admin.from("api_tokens").insert({ owner_id: guard.userId, name: (name || "Claude").slice(0, 60), token_hash: hashToken(token) });
   if (error) return { error: "Clé impossible à créer." };
   refresh();
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+  const appUrl = APP_URL;
   return { url: `${appUrl}/api/mcp?key=${token}` };
 }
 

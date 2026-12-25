@@ -6,6 +6,7 @@ import { sendBrevoEmail } from "@/utils/brevo";
 import { wrapBrandedEmail } from "@/lib/mailing-audience";
 import { cronBearer } from "@/lib/cron-auth";
 import { escapeHtml } from "@/lib/sanitize";
+import { APP_URL } from "@/lib/app-url";
 
 // Item 43 (chantier 50 idées) : repasse automatiquement en gratuit les
 // essais coaching arrivés à échéance (trial_ends_at dépassé). Tourne une
@@ -67,7 +68,7 @@ export async function GET(req: Request) {
           <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">${title}</h2>
           <p style="margin:0 0 12px;">Salut ${escapeHtml(client.full_name?.split(" ")[0] ?? "")},</p>
           <p style="margin:0 0 16px;">${body}</p>
-          <a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app"}/dashboard/client/abonnement"
+          <a href="${APP_URL}/dashboard/client/abonnement"
              style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;">
             Continuer avec mon coach
           </a>

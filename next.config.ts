@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { hostRedirects } from "./lib/app-url";
 
 // En-têtes de sécurité appliqués à toutes les réponses. Objectif principal :
 // réduire la surface de vol du cookie de session (lisible en JS, voir
@@ -55,6 +56,9 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: "15mb",
     },
+  },
+  async redirects() {
+    return hostRedirects();
   },
   async headers() {
     // Les illustrations et le logo ne changent presque jamais : gardés 7 jours

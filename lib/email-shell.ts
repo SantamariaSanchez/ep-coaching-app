@@ -3,7 +3,8 @@
 // styles dans la page, parce qu'un client mail ne lit rien d'autre.
 // Pur (aucun accès serveur) : utilisable dans l'aperçu du composeur.
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+
+import { APP_URL } from "@/lib/app-url";
 
 /** Couleurs des emails, calées sur le thème « douce » de l'appli (app/globals.css). */
 export const EMAIL_COLORS = {

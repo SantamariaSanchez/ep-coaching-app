@@ -4,6 +4,8 @@
 // VisitBeacon (tunnel de la page Leads) et par les guides (origine du lead).
 // Fichier pur, testé.
 
+import { APP_URL } from "@/lib/app-url";
+
 export const SOURCES: Record<string, string> = {
   instagram: "instagram",
   insta: "instagram",
@@ -86,7 +88,7 @@ export function auditPrefilled(fullName: string, email: string): string {
 }
 
 /** Lien d'audit suivi, absolu, à coller hors de l'appli (mail, description) : le clic est compté. */
-export function trackedAuditUrl(source: string, origin = "https://ep-coaching.vercel.app"): string {
+export function trackedAuditUrl(source: string, origin = APP_URL): string {
   const key = SOURCES[source.toLowerCase()] ? source.toLowerCase() : "site";
   return `${origin}/s/${key}/audit`;
 }
@@ -124,4 +126,4 @@ export function groupTrackedClicks(rows: TrackedClickRow[]): { source: string; p
 // convertissait pas. Du 22 au 25/12, les posts finissaient par un guide : fini,
 // un guide ne s'ouvre qu'avec le lien envoyé en DM (règle d'Emmanuel, 25/12).
 // Un post finit donc par l'appli, avec ce qu'elle y trouve sur CE sujet.
-export const LINKEDIN_APP_URL = "https://ep-coaching.vercel.app/s/linkedin/auth/client";
+export const LINKEDIN_APP_URL = `${APP_URL}/s/linkedin/auth/client`;

@@ -12,8 +12,8 @@ import { sendBrevoEmail } from "@/utils/brevo";
 import { escapeHtml } from "@/lib/sanitize";
 import { formatLiveDateTime } from "@/lib/live-time";
 import { wrapBrandedEmail } from "@/lib/email-shell";
+import { APP_URL } from "@/lib/app-url";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
 export async function sendLiveScheduledEmail(params: {
   to: string;

@@ -14,6 +14,7 @@ import {
   buildMessage,
 } from "@/lib/reengagement";
 import { cronBearer } from "@/lib/cron-auth";
+import { APP_URL } from "@/lib/app-url";
 
 // Relance des membres dormants, en séquence (voir lib/reengagement.ts
 // pour le contenu et le raisonnement derrière chaque étape). Le nom de la
@@ -70,7 +71,7 @@ export async function GET(req: Request) {
   }
 
   const supabase = createAdminClient();
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+  const appUrl = APP_URL;
   const now = Date.now();
   const cooldown = new Date(now - MIN_DAYS_BETWEEN_MESSAGES * 24 * 60 * 60 * 1000).toISOString();
   const dormantSince = new Date(now - DORMANT_DAYS * 24 * 60 * 60 * 1000).toISOString();

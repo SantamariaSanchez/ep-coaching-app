@@ -19,6 +19,7 @@ import { pushFounder } from "@/lib/admin-notify";
 import { notifyUser } from "@/lib/notify";
 import { LEAD_ORIGIN_PLATFORMS, normalizeLeadPlatform, platformFromReferrerHost, UUID_RE, type LeadOriginInput, type LeadOriginPlatform } from "@/lib/lead-origin";
 import { after } from "next/server";
+import { APP_URL } from "@/lib/app-url";
 
 // Origine envoyée par le navigateur (voir lib/lead-origin.ts) : jamais crue
 // telle quelle. Plateforme ramenée à la liste connue, script vérifié en base
@@ -117,7 +118,7 @@ export async function captureLead({
     }
 
     if (email) {
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+      const appUrl = APP_URL;
       // Titre injecté dans du HTML : échappé (un titre de lead magnet de
       // coach tiers est une saisie libre). Le sujet reste du texte brut.
       const safeTitle = escapeHtml(magnet.title);
@@ -176,7 +177,7 @@ export async function captureDiagnostic({ email, origin, result }: { email: stri
     });
     pushFounder({ title: "🧲 Nouveau lead", body: `${email} · diagnostic « ${result.title} »${from ? ` · depuis ${from}` : ""}`, url: "/dashboard/coach/admin/leads" }).catch(() => {});
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+    const appUrl = APP_URL;
     after(() => sendBrevoEmail({
       to: email,
       subject: "Ton résultat, et ta semaine",

@@ -12,6 +12,7 @@ import { routeApplicationToHr } from "@/lib/staff-automation";
 import { cleanText, escapeHtml, safeExternalUrl, LIMITS } from "@/lib/sanitize";
 import { after } from "next/server";
 import { wrapBrandedEmail } from "@/lib/email-shell";
+import { APP_URL } from "@/lib/app-url";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -156,7 +157,7 @@ export async function submitApplication(formData: FormData): Promise<{ error?: s
           <p><strong>Téléphone :</strong> ${escapeHtml(trimmedPhone) || "non renseigné"}</p>
           <p><strong>CV :</strong> ${cvPath ? "joint, à ouvrir depuis Organisation" : "non stocké (stockage indisponible), à redemander au candidat"}</p>
           ${answersHtml ? `<div style="margin:16px 0;padding:14px 16px;background:#FCEEF2;border-radius:8px;">${answersHtml}</div>` : ""}
-          <a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app"}/dashboard/coach/admin/organisation"
+          <a href="${APP_URL}/dashboard/coach/admin/organisation"
              style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;margin-top:12px;font-weight:600;">
             Voir dans l'appli
           </a>

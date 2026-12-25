@@ -5,6 +5,7 @@ import { wrapBrandedEmail } from "@/lib/mailing-audience";
 import { expiryStep, freeTierStatus, FREE_TIER_DAYS } from "@/lib/free-tier";
 import { cronBearer } from "@/lib/cron-auth";
 import { escapeHtml } from "@/lib/sanitize";
+import { APP_URL } from "@/lib/app-url";
 
 // Prévient un membre gratuit ACTIF avant que son accès se verrouille — voir
 // lib/free-tier.ts. Distinct de app/api/cron/free-tier-inactivity, qui cible
@@ -16,7 +17,7 @@ import { escapeHtml } from "@/lib/sanitize";
 // dépend pas de cette colonne (freeTierStatus() le recalcule en direct à
 // chaque rendu), mais la garder à jour donne une date fiable pour le support
 // et pour ne plus renvoyer d'avertissement une fois verrouillé.
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+const appUrl = APP_URL;
 
 interface CandidateRow {
   id: string;

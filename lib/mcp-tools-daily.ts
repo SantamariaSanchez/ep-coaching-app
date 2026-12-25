@@ -46,6 +46,7 @@ import { businessLoopText } from "@/lib/business-loop";
 import { loadBusinessLoop } from "@/utils/business-loop";
 import { frNumber } from "./fr-number";
 import { realRecords } from "./real-records";
+import { APP_URL } from "@/lib/app-url";
 
 type Role = "coach" | "client" | "staff";
 type ToolDef = { name: string; description: string; inputSchema: Record<string, unknown>; roles: Role[] };
@@ -576,7 +577,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
 
     case "lister_guides": {
       const limit = Math.round(numArg(args.nombre, 1, 50) ?? 15);
-      const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+      const base = APP_URL;
       if (args.mes_guides === true) {
         const mine = (await getCoachLeadMagnets(ownerId)).slice(0, limit);
         return text(mine.length ? mine.map((g) => `- ${g.keyword} · ${g.title}${g.published ? "" : " (brouillon)"} · ${guideDmLink(base, g.slug, g.keyword)}`).join("\n") : "Tu n'as pas encore écrit de guide.");

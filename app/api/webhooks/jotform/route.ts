@@ -8,8 +8,8 @@ import { getRoleCard } from "@/lib/staff-roles";
 import { STAFF_CONTRACT_VERSION, STAFF_TERMS_VERSION } from "@/lib/staff-contract";
 import { fetchSubmission, fetchSubmissionPdf, jotformEnabled } from "@/lib/jotform";
 import { storeSignedContract } from "@/lib/staff-contract-files";
+import { APP_URL } from "@/lib/app-url";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
 function normalizeName(value: string): string {
   return value

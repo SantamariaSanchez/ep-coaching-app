@@ -9,8 +9,8 @@ import { getRoleCard, getStaffRoleConfig, staffLoginPath } from "@/lib/staff-rol
 import { buildStaffContract, contractToHtml } from "@/lib/staff-contract";
 import { ONBOARDING_STEPS } from "@/lib/job-applications";
 import type { StaffRecord, TeamMemberData } from "@/lib/staff-kpis";
+import { APP_URL } from "@/lib/app-url";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
 export interface StaffMember {
   user_id: string;

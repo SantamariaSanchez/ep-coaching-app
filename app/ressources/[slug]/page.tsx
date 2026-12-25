@@ -7,8 +7,8 @@ import LeadMagnetLanding from "@/components/ressources/LeadMagnetLanding";
 import { openGuide, submitLead } from "../actions";
 import { GUIDE_COOKIE, inviteCode, openedFromInstagram, toTeaser, verifyGuideKey, verifyInvite } from "@/lib/guide-access";
 import { getProfile, getUser } from "@/utils/auth";
+import { APP_URL } from "@/lib/app-url";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
 // Un guide ne s'affiche qu'à quelqu'un qui a reçu son lien en DM (25/12/2026).
 // Tous les autres (recherche Google, vieux post LinkedIn, adresse tapée)

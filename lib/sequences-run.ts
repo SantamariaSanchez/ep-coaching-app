@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { isNonGuideLead } from "@/lib/lead-followup";
 import { sendBrevoEmail, isBrevoContactSubscribed, NEWSLETTER_LIST_ID } from "@/utils/brevo";
 import { wrapBrandedEmail } from "@/lib/mailing-audience";
+import { APP_URL } from "@/lib/app-url";
 import {
   LEAD_STEPS, ONBOARDING_STEPS, auditMail, dueAuditStep, dueDayStep, firstName, isSendingHour, leadMail, onboardingMail,
   type SequenceKind,
@@ -14,7 +15,6 @@ import {
 // sequence_sends AVANT l'envoi (contrainte unique) : deux passages du cron
 // ne peuvent jamais envoyer le même mail deux fois.
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 const CANDIDATURE_URL = trackedAuditUrl("mail");
 const MAX_PER_RUN = 40;
 

@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { sendBrevoEmail } from "@/utils/brevo";
 import { escapeHtml } from "@/lib/sanitize";
 import { wrapBrandedEmail } from "@/lib/mailing-audience";
+import { APP_URL } from "@/lib/app-url";
 
 // Vérification d'email sans casser l'inscription en 30 secondes.
 //
@@ -13,7 +14,6 @@ import { wrapBrandedEmail } from "@/lib/mailing-audience";
 // on l'envoie nous mêmes via Brevo, déjà branché sur le reste de l'app. Le
 // lien pointe sur /auth/verifier-email qui consomme le jeton avec verifyOtp.
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
 // Seul vrai email de bienvenue qu'un membre rattaché à un coach humain
 // reçoit (le message de bienvenue généré par IA dans lib/ai-coach-welcome.ts

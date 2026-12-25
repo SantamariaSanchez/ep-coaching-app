@@ -8,6 +8,7 @@ import { insertNotification } from "@/utils/insert-notification";
 import { sendBrevoEmail } from "@/utils/brevo";
 import { buildFollowupMessage } from "@/lib/first-action-followup";
 import { cronBearer } from "@/lib/cron-auth";
+import { APP_URL } from "@/lib/app-url";
 
 // Relance à J+1 après la toute première action d'un membre gratuit (voir
 // lib/first-action-followup.ts pour le raisonnement complet). Résout un trou
@@ -38,7 +39,7 @@ export async function GET(req: Request) {
   }
 
   const supabase = createAdminClient();
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+  const appUrl = APP_URL;
   const now = Date.now();
   const windowStart = new Date(now - MAX_HOURS_AFTER * 60 * 60 * 1000).toISOString();
   const windowEnd = new Date(now - MIN_HOURS_AFTER * 60 * 60 * 1000).toISOString();

@@ -8,6 +8,7 @@ import { AMBIANCE_INIT_SCRIPT } from "@/lib/theme-color";
 import ConfirmDialogProvider from "@/components/ui/ConfirmDialogProvider";
 import NavTrailTracker from "@/components/ui/NavTrailTracker";
 import "./globals.css";
+import { APP_URL } from "@/lib/app-url";
 
 // Polices servies depuis le dépôt (polices variables latin, mêmes fichiers
 // que Google Fonts) : next/font/google fait échouer le build Turbopack par
@@ -37,7 +38,6 @@ const playfair = localFont({
   preload: false,
 });
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 const SITE_TITLE = "EP Coaching";
 const SITE_DESCRIPTION =
   "La communauté et tous les outils pour enfin atteindre ton objectif. Gratuit dès aujourd'hui.";

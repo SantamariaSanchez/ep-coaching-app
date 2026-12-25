@@ -8,6 +8,7 @@ import { getRoleCard } from "@/lib/staff-roles";
 import { getPlaybook } from "@/lib/staff-playbooks";
 import { PHASES, trainingFor, type Lesson } from "@/lib/staff-training";
 import { parisDate } from "@/lib/staff-kpis";
+import { APP_URL } from "@/lib/app-url";
 
 // Parcours d'intégration automatique d'une recrue (demande directe
 // 2026-09-27 : "tout en auto, les mails, l'onboarding, la formation").
@@ -16,7 +17,6 @@ import { parisDate } from "@/lib/staff-kpis";
 // vraie progression dans la formation, et le fondateur est tenu au courant
 // des moments qui comptent.
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
 type StepKey = "j1" | "j3" | "j7" | "j14" | "j28" | "j90";
 

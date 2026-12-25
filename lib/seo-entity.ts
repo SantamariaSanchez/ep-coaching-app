@@ -1,3 +1,4 @@
+import { APP_URL } from "@/lib/app-url";
 import { COMPANY_PAGES, SANTAMARIA_SOCIALS } from "@/lib/brand-links";
 
 // Identité publique d'EP Coaching pour les moteurs de recherche et les IA
@@ -7,7 +8,7 @@ import { COMPANY_PAGES, SANTAMARIA_SOCIALS } from "@/lib/brand-links";
 // source pour toutes les pages publiques, uniquement des faits vérifiés
 // (mentions légales, page À propos du site).
 
-export const SITE_URL = "https://ep-coaching.vercel.app";
+export const SITE_URL = APP_URL;
 export const SHOWCASE_URL = "https://santamariasanchez.github.io/EPCoaching/";
 
 // Nom public : « Emmanuel Santamaria Sanchéz » (avec l'accent). Il est

@@ -10,6 +10,7 @@ import { wrapBrandedEmail } from "@/lib/mailing-audience";
 import { cleanText, escapeHtml, LIMITS } from "@/lib/sanitize";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getRoleCard, isStaffRoleKey, staffLoginPath } from "@/lib/staff-roles";
+import { APP_URL } from "@/lib/app-url";
 
 // Mon équipe (2026-09-29) : un coach recrute et gère des coachs (équipe de
 // coachs) et du staff (setter, closer, monteur...). Chaque action vérifie
@@ -17,7 +18,6 @@ import { getRoleCard, isStaffRoleKey, staffLoginPath } from "@/lib/staff-roles";
 
 type Result = { error?: string };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 const PATH = "/dashboard/coach/mon-equipe";
 
 type Admin = ReturnType<typeof createAdminClient>;

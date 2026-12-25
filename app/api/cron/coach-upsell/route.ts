@@ -9,6 +9,7 @@ import { wrapBrandedEmail } from "@/lib/mailing-audience";
 import { insertNotification } from "@/utils/insert-notification";
 import { cronBearer } from "@/lib/cron-auth";
 import { escapeHtml } from "@/lib/sanitize";
+import { APP_URL } from "@/lib/app-url";
 
 // Déclenché par Supabase pg_cron les 1er et 15 de chaque mois, voir
 // supabase/migrations/20260809_coach_upsell_notifications.sql.
@@ -29,7 +30,7 @@ const URL = "/dashboard/client/abonnement";
 // rouge sombre, pied de page) : celui-ci partait en <div> brut, sans logo
 // ni cadre, donc visuellement étranger au reste.
 function emailBody(firstName: string) {
-  const url = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+  const url = APP_URL;
   return wrapBrandedEmail(`
     <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">${TITLE}</h2>
     <p style="margin:0 0 12px;">Salut ${escapeHtml(firstName)},</p>

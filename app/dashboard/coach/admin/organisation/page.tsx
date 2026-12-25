@@ -15,6 +15,7 @@ import { signCvUrls } from "@/lib/staff";
 import StaffAccessSection, { type StaffAccessInvite, type StaffAccessMember, type StaffAccessRole } from "@/components/staff/StaffAccessSection";
 import { getOpenTaskCountsByAgent } from "@/utils/ai-agents";
 import { setRoleStatus, setApplicationStatus, setApplicationNotes, toggleOnboardingStep } from "./actions";
+import { APP_URL } from "@/lib/app-url";
 
 // Réservé au propriétaire de la plateforme (comme le reste du groupe
 // Administration) — organigramme de recrutement, modèle de formation avant
@@ -104,7 +105,7 @@ export default async function OrganisationAdminPage() {
 
   // Accès équipe (demande directe 2026-09-25) : un lien de connexion par
   // métier, les emails autorisés et l'état du contrat de chaque recrue.
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+  const appUrl = APP_URL;
   const staffRoles: StaffAccessRole[] = POLES.flatMap((p) =>
     p.roles
       .filter((r) => STAFF_ROLE_KEYS.includes(r.key))

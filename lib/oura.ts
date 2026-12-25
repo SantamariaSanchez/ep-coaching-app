@@ -9,12 +9,14 @@
 //   application sur https://cloud.ouraring.com/oauth/applications avec pour
 //   redirect URI : {NEXT_PUBLIC_APP_URL}/api/oura/callback
 
+import { APP_URL } from "@/lib/app-url";
+
 const OURA_AUTH_URL = "https://cloud.ouraring.com/oauth/authorize";
 const OURA_TOKEN_URL = "https://api.ouraring.com/oauth/token";
 const OURA_API_BASE = "https://api.ouraring.com/v2/usercollection";
 
 function getAppUrl(): string {
-  return process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+  return APP_URL;
 }
 
 export function isOuraConfigured(): boolean {

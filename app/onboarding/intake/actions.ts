@@ -1,5 +1,6 @@
 "use server";
 
+import { APP_URL } from "@/lib/app-url";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { requireAuth } from "@/lib/auth-guards";
@@ -129,7 +130,7 @@ export async function submitOnboardingIntake(
         ? sendBrevoEmail({
             to: coach.email,
             subject: `${clientName} a rempli son questionnaire de coaching`,
-            htmlContent: wrapBrandedEmail(`<h2 style="color:#29141E;margin-top:0;">Nouvelle fiche client</h2><p>${escapeHtml(clientName)} vient de remplir son questionnaire de coaching. Sa fiche complète t'attend dans l'appli.</p><a href="${process.env.NEXT_PUBLIC_APP_URL ?? ""}${url}" style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;margin-top:16px;font-weight:600;">Voir sa fiche</a>`),
+            htmlContent: wrapBrandedEmail(`<h2 style="color:#29141E;margin-top:0;">Nouvelle fiche client</h2><p>${escapeHtml(clientName)} vient de remplir son questionnaire de coaching. Sa fiche complète t'attend dans l'appli.</p><a href="${APP_URL}${url}" style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;margin-top:16px;font-weight:600;">Voir sa fiche</a>`),
           })
         : Promise.resolve(),
     ]);

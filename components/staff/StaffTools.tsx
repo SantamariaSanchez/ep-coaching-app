@@ -7,8 +7,8 @@ import { FORMATION_PAYMENT_URL } from "@/lib/stripe-products";
 import { parisDate, type StaffRecord } from "@/lib/staff-kpis";
 import { KINDS } from "@/lib/staff-roles";
 import CopyField from "@/components/staff/CopyField";
+import { APP_URL } from "@/lib/app-url";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
 interface Offer {
   name: string;

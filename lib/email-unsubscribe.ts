@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { APP_URL } from "@/lib/app-url";
 
 // Lien de désinscription personnel des emails non essentiels (relances,
 // suggestions, newsletter). Signé : seul le lien reçu par la personne peut
@@ -6,7 +7,6 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 // pour qu'un antivirus qui « visite » les liens d'un email ne désinscrive pas
 // la personne à sa place.
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
 function secret(): string | null {
   return process.env.UNSUBSCRIBE_SECRET || process.env.CRON_SECRET || null;

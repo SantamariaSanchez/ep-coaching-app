@@ -5,8 +5,8 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { sendBrevoEmail } from "@/utils/brevo";
 import { wrapBrandedEmail } from "@/lib/mailing-audience";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { APP_URL } from "@/lib/app-url";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
 // Lien « mot de passe oublié » envoyé par Brevo (retour 2026-10-20 : la
 // seule coach de l'appli ne recevait jamais le mail). L'envoi par défaut de

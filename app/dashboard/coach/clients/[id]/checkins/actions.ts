@@ -1,4 +1,5 @@
 ﻿"use server";
+import { APP_URL } from "@/lib/app-url";
 import { requireOwnClient } from "@/lib/auth-guards";
 
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -86,7 +87,7 @@ export async function replyToCheckin(
       const { data: client } = await supabase.from("profiles").select("email, full_name").eq("id", clientId).maybeSingle();
       if (!client?.email) return;
       const first = (client.full_name ?? "").split(" ")[0] || "";
-      const url = `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/dashboard/client/checkin`;
+      const url = `${APP_URL}/dashboard/client/checkin`;
       await sendBrevoEmail({
         to: client.email,
         subject: "Ton coach a répondu à ton check-in",

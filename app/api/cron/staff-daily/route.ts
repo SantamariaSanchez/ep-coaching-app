@@ -12,8 +12,8 @@ import { computeNextActions } from "@/lib/staff-next-actions";
 import { computeKpis, parisDate, todayAgenda, type StaffRecord } from "@/lib/staff-kpis";
 import { runOnboarding } from "@/lib/staff-onboarding";
 import { cronBearer } from "@/lib/cron-auth";
+import { APP_URL } from "@/lib/app-url";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 const RECORD_FIELDS = "id, staff_id, kind, title, status, amount, occurred_on, due_at, data, created_at, updated_at";
 
 interface Member {

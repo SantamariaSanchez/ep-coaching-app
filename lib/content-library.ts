@@ -5,6 +5,8 @@
 // juste un import — beaucoup plus simple à faire évoluer/relire qu'une
 // table qu'il faudrait migrer à chaque ajustement de texte.
 
+import { APP_URL } from "@/lib/app-url";
+
 export interface ContentPrompt {
   title: string;
   category: "Hook" | "Script" | "Concept" | "Description" | "CTA" | "YouTube" | "Business" | "Repurposing" | "Planification";
@@ -66,7 +68,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Description d'un reel ou d'une vidéo YouTube",
     category: "Description",
     prompt:
-      "Écris-moi la description de cette vidéo : [RÉSUMÉ DE LA VIDÉO], plateforme : [REEL ou YOUTUBE]. REEL (Instagram, TikTok, Shorts, Facebook) : ligne 1 « Abonne toi », puis 3 à 4 lignes courtes en tu avec les mots de la vidéo (la fausse croyance, ce qu'elle coûte, le vrai déclic), dernière ligne : le même appel à commenter que dans la vidéo (« Abonne-toi, commente [NUMÉRO DU GUIDE] et je t'envoie le guide en privé » ou un mot clé). Jamais de lien, jamais « lien en bio ». YOUTUBE : première ligne = une phrase qui donne envie et le lien de l'appli (https://ep-coaching.vercel.app/s/youtube/auth/client), puis 2 ou 3 phrases simples, puis 3 à 5 hashtags. Jamais un lien de guide. Jamais de chapitres ni de timecodes.",
+      `Écris-moi la description de cette vidéo : [RÉSUMÉ DE LA VIDÉO], plateforme : [REEL ou YOUTUBE]. REEL (Instagram, TikTok, Shorts, Facebook) : ligne 1 « Abonne toi », puis 3 à 4 lignes courtes en tu avec les mots de la vidéo (la fausse croyance, ce qu'elle coûte, le vrai déclic), dernière ligne : le même appel à commenter que dans la vidéo (« Abonne-toi, commente [NUMÉRO DU GUIDE] et je t'envoie le guide en privé » ou un mot clé). Jamais de lien, jamais « lien en bio ». YOUTUBE : première ligne = une phrase qui donne envie et le lien de l'appli (${APP_URL}/s/youtube/auth/client), puis 2 ou 3 phrases simples, puis 3 à 5 hashtags. Jamais un lien de guide. Jamais de chapitres ni de timecodes.`,
   },
   {
     title: "10 CTA différents pour la même offre",
@@ -156,7 +158,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Description YouTube au modèle d'Emmanuel",
     category: "Description",
     prompt:
-      "Écris la description de cette vidéo YouTube : [SCRIPT OU RÉSUMÉ]. Ordre exact : 1) une phrase qui donne envie puis le lien nu de l'appli (https://ep-coaching.vercel.app/s/youtube/auth/client), jamais un guide ; 2) un paragraphe « Tu penses que ton problème, c'est X. En réalité, il est en amont : Y. » puis « Dans cette vidéo, je te montre... » ; 3) une phrase règle qui claque ; 4) une question simple pour les commentaires ; 5) « Abonne-toi si tu veux plus de vidéos sur [thèmes]. Bon visionnage ! » ; 6) les liens nus un par ligne avec un libellé (réserver ton Audit Stratégique : https://ep-coaching.vercel.app/s/youtube/audit, site, Instagram) ; 7) « qui je suis » en 2 ou 3 phrases vraies ; 8) 3 à 5 hashtags. Jamais de chapitres ni de timecodes dans la description, aucun chiffre de résultat inventé, aucune étude citée, pas de tiret cadratin. Les titres alternatifs et l'idée de miniature restent en note interne, jamais dans la description.",
+      `Écris la description de cette vidéo YouTube : [SCRIPT OU RÉSUMÉ]. Ordre exact : 1) une phrase qui donne envie puis le lien nu de l'appli (${APP_URL}/s/youtube/auth/client), jamais un guide ; 2) un paragraphe « Tu penses que ton problème, c'est X. En réalité, il est en amont : Y. » puis « Dans cette vidéo, je te montre... » ; 3) une phrase règle qui claque ; 4) une question simple pour les commentaires ; 5) « Abonne-toi si tu veux plus de vidéos sur [thèmes]. Bon visionnage ! » ; 6) les liens nus un par ligne avec un libellé (réserver ton Audit Stratégique : ${APP_URL}/s/youtube/audit, site, Instagram) ; 7) « qui je suis » en 2 ou 3 phrases vraies ; 8) 3 à 5 hashtags. Jamais de chapitres ni de timecodes dans la description, aucun chiffre de résultat inventé, aucune étude citée, pas de tiret cadratin. Les titres alternatifs et l'idée de miniature restent en note interne, jamais dans la description.`,
   },
   {
     title: "Script vidéo YouTube \"vlog/dans les coulisses\"",
@@ -397,7 +399,7 @@ export const CTA_EXAMPLES: CTAExample[] = [
   { text: "Dis-moi en commentaire où tu bloques en ce moment.", goal: "Engagement (tous formats)" },
   { text: "Dès que j'apprends un truc j'en fais une vidéo, donc si tu veux en voir plus souvent, abonne-toi.", goal: "Reel · culture" },
   { text: "Envoie cette vidéo à quelqu'un qui s'entraîne dur et qui ne voit rien bouger.", goal: "Partage" },
-  { text: "L'appli fait tout le calcul pour toi, juste ici :\nhttps://ep-coaching.vercel.app/s/linkedin/auth/client", goal: "LinkedIn · lien seul sur sa ligne" },
+  { text: `L'appli fait tout le calcul pour toi, juste ici :\n${APP_URL}/s/linkedin/auth/client`, goal: "LinkedIn · lien seul sur sa ligne" },
   { text: "Et toi, c'est quoi la croyance qui t'a le plus bloqué ?", goal: "LinkedIn / Threads · question" },
 ];
 
