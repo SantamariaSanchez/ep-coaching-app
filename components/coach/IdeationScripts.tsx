@@ -652,7 +652,7 @@ export default function MyScripts({
 
             {!WRITTEN_PLATFORMS.has(script.platform) && (
               <section className="ep-sec">
-                <div className="ep-sec-head"><h2>{tr("Description")}</h2>{script.instagram_caption && captionOpenId !== script.id && <CopyButton text={postedReelCaption(script, captionIntro)} />}</div>
+                <div className="ep-sec-head"><h2>{tr("Description")}</h2>{script.instagram_caption && captionOpenId !== script.id && <CopyButton text={postedReelCaption(script, captionIntro)} variant="round" label="Copier la description" />}</div>
                 {captionOpenId === script.id ? (
                   <>
                     <textarea value={captionDraft} onChange={(e) => setCaptionDraft(e.target.value)} rows={8} aria-label={tr("Description")} className="ep-input" style={{ width: "100%", resize: "vertical", fontSize: 16, lineHeight: 1.5 }} autoFocus />
