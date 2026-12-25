@@ -55,7 +55,7 @@ export async function upsertCoachDailyLog(
 
     // Écriture partielle : seuls les champs réellement présents dans le
     // formData sont inclus dans le payload — sans ça, chaque carte de
-    // DailyBilanForm (une par <form> indépendant) écrasait à null tout le
+    // l'ancien formulaire complet (une par <form> indépendant) écrasait à null tout le
     // reste du bilan du jour à chaque sauvegarde, puisque cette action
     // écrivait TOUS les champs même absents de la soumission en cours. Même
     // correctif que app/dashboard/client/bilan/actions.ts, jamais appliqué

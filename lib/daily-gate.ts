@@ -135,7 +135,7 @@ export async function getDailyGateStatus(userId: string): Promise<DailyGateStatu
     const log = logRes.data;
 
     // Matin : poids + sommeil, priorité absolue sur tout le reste — voir
-    // components/ui/DailyBilanForm.tsx (carte SleepCard).
+    // components/tracking/QuickBilan.tsx (Coucher et lever).
     // Seule la durée du sommeil est exigée (jamais la note de qualité), et
     // seulement au niveau Avancé.
     const needWeight = tracking.gate.morning && on("poids");

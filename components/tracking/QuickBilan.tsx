@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { changedFields, fieldFilled, formatHours, hoursBetween, parseDecimal, parseHours } from "@/lib/bilan-quick";
 import { Check, ChevronDown, Minus, Plus } from "lucide-react";
+import TimeField from "@/components/ui/TimeField";
 import { useT } from "@/components/i18n/I18nProvider";
 import type { BilanField } from "@/lib/tracking-profile";
 import type { DailyLog } from "@/utils/daily-logs";
@@ -323,8 +324,8 @@ export default function QuickBilan(props: QuickBilanProps) {
         return (
           <Row key={f} label={t("Coucher et lever")}>
             <div className="ep-bl-pair">
-              <TimeField label={t("Coucher")} value={log.bedtime_actual?.slice(0, 5) ?? ""} onChange={(v) => putClock({ bedtime_actual: v || null })} />
-              <TimeField label={t("Lever")} value={log.wake_time_actual?.slice(0, 5) ?? ""} onChange={(v) => putClock({ wake_time_actual: v || null })} />
+              <TimeField label={t("Coucher")} value={log.bedtime_actual?.slice(0, 5) ?? ""} onChange={(v) => putClock({ bedtime_actual: v || null })} placeholder={t("Coucher")} optional />
+              <TimeField label={t("Lever")} value={log.wake_time_actual?.slice(0, 5) ?? ""} onChange={(v) => putClock({ wake_time_actual: v || null })} placeholder={t("Lever")} optional />
             </div>
           </Row>
         );
@@ -424,10 +425,6 @@ function BilanRing({ done, total, complete, title, sub, warn, toggle }: {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return <div className="ep-bl-row"><p>{label}</p>{children}</div>;
-}
-
-function TimeField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return <input type="time" aria-label={label} title={label} defaultValue={value} onChange={(e) => onChange(e.target.value)} />;
 }
 
 function NumField({ label, value, min, max, onChange }: { label: string; value: number | null; min: number; max: number; onChange: (v: number | null) => void }) {

@@ -1,6 +1,7 @@
 "use client";
 
 import Select from "@/components/ui/Select";
+import DateField from "@/components/ui/DateField";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -41,7 +42,7 @@ export default function AssignTaskForm({ memberId, memberName }: { memberId: str
   return (
     <form onSubmit={submit} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 10 }}>
       <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={`Tâche pour ${memberName}`} aria-label={t("Tâche")} className="ep-input" style={{ gridColumn: "1 / -1" }} required />
-      <input type="date" value={due} onChange={(e) => setDue(e.target.value)} aria-label={t("Échéance")} className="ep-input" />
+      <DateField value={due} onChange={setDue} label={t("Échéance")} placeholder={t("Échéance")} optional wide />
       <Select value={priority} onChange={(e) => setPriority(e.target.value)} aria-label={t("Priorité")} className="ep-input">
         <option value="haute">{t("Priorité haute")}</option>
         <option value="normale">{t("Priorité normale")}</option>

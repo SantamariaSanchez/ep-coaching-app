@@ -17,6 +17,7 @@ import NotesPeek from "@/components/notes/NotesPeek";
 import Pic from "@/components/ui/Pic";
 import Select from "@/components/ui/Select";
 import Sheet from "@/components/ui/Sheet";
+import TimeField from "@/components/ui/TimeField";
 import { autoAdjustQuantities } from "@/lib/diet-adjust";
 import { buildMenu, MENU_SLOTS } from "@/lib/diet-menu";
 import { missingNeeds, type NeedKey } from "@/lib/diet-needs";
@@ -406,7 +407,7 @@ export default function DietSpace({ self, template = false, clientName, foods: c
               <Select value={slot} onChange={(e) => rename(e.target.value)} aria-label={t("Moment du repas")} className="ep-build-input">
                 {SLOTS.filter(([k]) => k === slot || !slots.includes(k)).map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}
               </Select>
-              {saveMealTimes && <input type="time" className="ep-build-input" data-time value={timeOf(slot)} onChange={(e) => { if (!e.target.value) return; setTimes({ ...times, [slot]: e.target.value }); setTimed(true); }} aria-label={t("Heure du repas")} />}
+              {saveMealTimes && <TimeField value={timeOf(slot)} onChange={(h) => { setTimes({ ...times, [slot]: h }); setTimed(true); }} label={t("Heure du repas")} />}
               <button type="button" className="ep-round-btn" onClick={removeMeal} aria-label={t("Supprimer le repas")} title={t("Supprimer le repas")}><Trash2 size={18} aria-hidden /></button>
             </div>
           </section>

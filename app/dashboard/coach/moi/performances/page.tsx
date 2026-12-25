@@ -14,9 +14,8 @@ export default async function CoachPerformancesPage() {
   if (!user) redirect("/auth/coach");
   const perf = await loadPerformance(user.id);
   return (
-    <div className="page-transition" style={{ maxWidth: 720, margin: "0 auto", padding: "28px 16px 96px" }}>
+    <div className="page-transition" style={{ maxWidth: 720, margin: "0 auto", padding: "20px 16px 96px" }}>
       <h1 className="sr-only">{t("Performances")}</h1>
-      <p style={{ fontSize: 13.5, color: "var(--ep-muted)", margin: "0 0 18px", lineHeight: 1.6 }}>{t("Tes séances, tes chiffres et tes records, discipline par discipline.")}</p>
       <PerformanceHub disciplines={perf.disciplines} entries={perf.entries} bodyweightKg={perf.bodyweightKg} isWoman={perf.isWoman} currentPractices={perf.practices} logbook={perf.logbook} />
     </div>
   );

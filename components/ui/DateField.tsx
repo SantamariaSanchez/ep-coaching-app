@@ -11,6 +11,8 @@ export default function DateField({
   min,
   max,
   placeholder = "Choisir",
+  optional,
+  wide,
 }: {
   value: string;
   onChange: (iso: string) => void;
@@ -19,9 +21,13 @@ export default function DateField({
   min?: string;
   max?: string;
   placeholder?: string;
+  /** La date peut être effacée. */
+  optional?: boolean;
+  /** Toute la largeur, comme un champ de texte. */
+  wide?: boolean;
 }) {
   return (
-    <span className="ep-date">
+    <span className="ep-date" data-wide={wide || undefined} data-empty={!value || undefined}>
       {value ? formatIsoFr(value, { day: "numeric", month: "long", year: "numeric" }) : placeholder}
       <input
         type="date"
@@ -29,7 +35,7 @@ export default function DateField({
         min={min}
         max={max}
         aria-label={label}
-        onChange={(e) => e.target.value && onChange(e.target.value)}
+        onChange={(e) => (e.target.value || optional) && onChange(e.target.value)}
         onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* le navigateur ouvre le calendrier lui-même */ } }}
       />
     </span>

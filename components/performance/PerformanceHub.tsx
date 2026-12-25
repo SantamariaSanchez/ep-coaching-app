@@ -8,6 +8,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Check, Trash2, X } from "lucide-react";
+import DateField from "@/components/ui/DateField";
 import { addPerformanceEntryAction, deletePerformanceEntryAction } from "@/app/actions/performance";
 import { updatePracticeAction } from "@/app/actions/app-setup";
 import type { LogbookRecords } from "@/lib/training-styles";
@@ -260,10 +261,10 @@ function EntrySheet({ kinds, title, onClose, onSubmit, pending, error }: { kinds
           </div>
         )}
         <div className="space-y-5">
-          <label className="block">
+          <div className="flex items-center justify-between gap-3">
             <span className="text-[15px] font-medium text-(--ep-ink)">{t("Date")}</span>
-            <input type="date" value={date} max={todayIso()} onChange={(e) => setDate(e.target.value)} className="ep-input mt-2" />
-          </label>
+            <DateField value={date} max={todayIso()} onChange={setDate} label={t("Date")} />
+          </div>
           {kind.fields.map((f) => (
             <FieldInput key={f.key} field={f} value={values[f.key] ?? ""} onChange={(v) => set(f.key, v)} />
           ))}
