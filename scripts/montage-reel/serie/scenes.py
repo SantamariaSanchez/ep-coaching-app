@@ -16,6 +16,10 @@
     @grille poulet | riz | pain x | glace x  4 à 8 images, celles marquées x sont barrées
     @ecran seance                            le vrai écran de l'appli, dans un téléphone, derrière lui
     @messages texte | texte                  des bulles de verre qui s'empilent
+    @pile sais>0 | troisième>3 | montes>5    la pile de plaques d'une machine derrière lui : la goupille va au trou dit, la charge monte et descend (0 : elle cherche)
+    @froid                                   le mur gèle, il neige, le givre prend les bords
+    @batterie 90>6                           une batterie géante derrière la tête, elle se vide (ou se remplit) au mot dit
+    @ecart grand>.3 | remontes>.8            2 colonnes derrière lui, ce qu'on dépense et ce qu'on mange : l'écart s'ouvre ou se referme au mot dit
     @objet haltere                           1 objet énorme qui tombe derrière la tête
 
 Un élément apparaît quand un de ses mots est dit. Sinon ils se répartissent dans la scène.
@@ -122,7 +126,7 @@ def photos(s, acc, g):
             coller(c, im.strip(), 0, -h / 2 + 14 + (T - 62) / 2, T - 60, T - 84)
             ecrire(c, nom.strip(), 0, h / 2 - 22, tenir(nom.strip(), "main", 64, T - 30), "main", NOIR, ombre=0)
             c.restore()
-    return {"zone": "haut", "derriere": dessous, "sons": [(a, "punaise", .8) for a in q]}
+    return {"zone": "ecran", "derriere": dessous, "sons": [(a, "punaise", .8) for a in q]}
 
 
 def versus(s, acc, g):
@@ -471,4 +475,140 @@ def objet(s, acc, g):
     return {"zone": "haut", "derriere": dessous, "sons": [(a0 + .22, "choc", .9)]}
 
 
-FORMATS = {f.__name__: f for f in (papier, photos, versus, vraifaux, tri, liste, etape, question, plein, geant, compteur, courbe, craie, grille, ecran, messages, objet)}
+def pile(s, acc, g):
+    e = [(w.strip(), int(n)) for w, n in (x.rsplit(">", 1) for x in items(s["arg"]))]
+    q = instants(s, [w for w, _ in e])
+    # Si le 2e trou arrive vite, la goupille est déjà dans le 1er quand la pile apparaît.
+    q[0] = s["a"] + (0 if not e[0][1] else -.5 if len(e) > 1 and q[1] - s["a"] < 1.6 else .3)
+    Y0, P, E, N = 215, 106, 94, 10
+
+    def dessous(c, t):
+        f = fuite(s, t, .25)
+        j = max([k for k in range(len(e)) if q[k] <= t], default=0)
+        n, av, u = e[j][1], e[j - 1][1] if j else e[0][1], t - q[j]
+        flotte = 4.5 + 3.4 * math.sin((t - s["a"]) * 4.6)
+        if not n:
+            niv, sort, pris, haut = flotte, 1, 0, 0
+        else:
+            niv = mix(av or flotte, n, doux((u - .08) / .28))
+            sort = 1 - vite((u - .36) / .14)
+            pris = n if u > .42 else 0
+            haut = 46 * (.5 - .5 * math.cos(max(0, u - .7) * 5.6))
+        for x in (330, 750):
+            c.drawRect(skia.Rect.MakeXYWH(x - 9, 0, 18, 1500), pinceau("#D9DCE6", .75 * (1 - f)))
+        c.drawRect(skia.Rect.MakeXYWH(535, 0, 10, Y0 - haut), pinceau("#16141C", 1 - f))
+        choc = 9 * math.exp(-max(0, u - .42) * 9) * math.sin(max(0, u - .42) * 50) if n else 0
+        for i in range(N, 0, -1):
+            v = t - s["a"] - (N - i) * .028
+            if v <= 0:
+                continue
+            y = Y0 + (i - 1) * P - (1 - vite(v / .26)) * 900 + f * f * 1700
+            on = i <= pris
+            y += (choc - haut) if on else 0
+            boite(c, 110, y, 860, E, 16, acc if on else "#1B1922", 1, .3)
+            c.drawRect(skia.Rect.MakeXYWH(126, y + 5, 828, 4), pinceau(BLANC, .4 if on else .16))
+            ecrire(c, str(i), 178, y + 69, 62, "noir", BLANC, 1 if on else .55, ombre=0)
+            c.drawCircle(918, y + E / 2, 15, pinceau("#07060A"))
+        if t - s["a"] > .3:
+            y = Y0 + (niv - 1) * P + E / 2 + f * f * 1700 + (choc - haut if pris else 0)
+            x = 918 + sort * 28
+            c.drawRoundRect(skia.Rect.MakeXYWH(x, y - 9, 92, 18), 9, 9, pinceau("#E9ECF4"))
+            c.drawCircle(x + 92, y, 40, pinceau(BLANC))
+            c.drawCircle(x + 92, y, 23, pinceau(acc))
+    sons = [(s["a"] + .2, "choc", .7)] + [(x + .42, "bouton", 1.) for x, (_, n) in zip(q, e) if n]
+    return {"zone": "ecran", "derriere": dessous, "sons": sons}
+
+
+def flocon(c, x, y, r, a, tour):
+    p = pinceau(BLANC, a, max(2.5, r * .13))
+    for k in range(6):
+        w = tour + k * math.pi / 3
+        dx, dy = math.cos(w), math.sin(w)
+        c.drawLine(x, y, x + dx * r, y + dy * r, p)
+        for q in (-.7, .7):
+            c.drawLine(x + dx * r * .6, y + dy * r * .6, x + dx * r * .6 + math.cos(w + q) * r * .34, y + dy * r * .6 + math.sin(w + q) * r * .34, p)
+
+
+def froid(s, acc, g):
+    def neige(c, t, de, n, bords):
+        u, f = t - s["a"], fuite(s, t, .3)
+        for i in range(de, de + n):
+            r = 14 + 40 * hasard(i + 3) ** 2
+            x = 1080 * hasard(i * 7 + 1)
+            if bords:
+                x = x * .17 if i % 2 else 1080 - x * .17
+            y = (hasard(i * 3) * 2100 + u * (260 + 9 * r)) % 2100 - 90
+            flocon(c, x + 26 * math.sin(u * 1.7 + i), y, r, .9 * borne(u * 3 - hasard(i)) * (1 - f), u * (.8 if i % 2 else -.8) + i)
+
+    def dessous(c, t):
+        u, f = t - s["a"], fuite(s, t, .3)
+        k = vite(u / .5) * (1 - f)
+        p = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, 1500)], [skia.ColorSetA(skia.Color(18, 74, 150), int(235 * k)), skia.ColorSetA(skia.Color(120, 196, 240), int(225 * k))]))
+        c.drawRect(skia.Rect.MakeWH(1080, 1920), p)
+        neige(c, t, 0, 34, False)
+
+    def dessus(c, t):
+        k = vite((t - s["a"] - .15) / 1.1) * (1 - fuite(s, t, .3))
+        b = skia.ColorSetA(skia.Color(226, 244, 255), int(225 * k))
+        for i in range(46):
+            # Le givre : des éclats qui poussent depuis les bords.
+            h = hasard(i * 5)
+            y, r = 1920 * i / 45, (70 + 130 * hasard(i * 11)) * k
+            for x, w in ((0, 1), (1080, -1)):
+                q = skia.PathBuilder().moveTo(x, y - 46).lineTo(x + w * r, y + 60 * (h - .5)).lineTo(x, y + 46).close().detach()
+                c.drawPath(q, skia.Paint(AntiAlias=True, Shader=skia.GradientShader.MakeLinear([skia.Point(x, 0), skia.Point(x + w * 200, 0)], [b, skia.ColorSetA(skia.Color(226, 244, 255), 0)])))
+        neige(c, t, 40, 12, True)
+    return {"zone": "bloc", "derriere": dessous, "devant": dessus, "sons": [(s["a"], "souffle", 1.)]}
+
+
+def batterie(s, acc, g):
+    a, b = (float(x) for x in s["arg"].split(">"))
+    t0 = s["a"] + .35
+
+    def dessous(c, t):
+        u, f = t - s["a"], fuite(s, t)
+        k, n = ressort(u / .5), mix(a, b, doux((t - t0) / .9))
+        L, H = 760, 300
+        y = max(HAUT_LIBRE + H / 2 + 20, g(t)[0] - H / 2 - 20)
+        coul = "#22C55E" if n > 50 else "#FFC91F" if n > 24 else "#F0323C"
+        alerte = .5 + .5 * math.sin(t * 11) if n < 24 and b < a else 1
+        c.save()
+        c.translate(525 + (4 * math.sin(t * 60) if n < 24 and t - t0 < 1.3 else 0), y - f * 700)
+        c.scale(k, k)
+        boite(c, L / 2 + 14, -55, 40, 110, 16, BLANC, 1, .3)
+        boite(c, -L / 2, -H / 2, L, H, 62, "#16141C", .82, .4, 14, BLANC)
+        l = max(46, (L - 68) * n / 100)
+        boite(c, -L / 2 + 34, -H / 2 + 34, l, H - 68, 34, coul, .35 + .65 * alerte)
+        ecrire(c, f"{n:.0f}", 0, 62, 178, "noir", BLANC, ombre=.3)
+        c.restore()
+    return {"zone": "ecran", "derriere": dessous, "sons": [(s["a"], "volet", .8), (t0 + .7, "casse" if b < a else "tinte", .8)]}
+
+
+def ecart(s, acc, g):
+    e = [(w.strip(), float(n)) for w, n in (x.rsplit(">", 1) for x in items(s["arg"]))]
+    q = instants(s, [w for w, _ in e])
+
+    def dessous(c, t):
+        u, f = t - s["a"], fuite(s, t, .25)
+        k, m = vite(u / .5) * (1 - f), .92
+        for x, (_, v) in zip(q, e):
+            m = mix(m, v, vite((t - x) / .45) if t > x else 0)
+        bas, H = 1330, 1010
+        for x, h, coul, im in ((60, 1, BLANC, "flamme"), (780, m, acc, "bol")):
+            y = bas - H * h * k
+            boite(c, x, y, 240, bas - y + 300, 44, coul, 1, .3)
+            coller(c, im, x + 120, y + 118, 176, 176)
+        haut, y = bas - H * k, bas - H * m * k
+        for i in range(27):
+            c.drawRoundRect(skia.Rect.MakeXYWH(316 + i * 28, haut - 4, 16, 8), 4, 4, pinceau(BLANC, .9 * k))
+        if y - haut > 120:
+            x, p = 900, pinceau(BLANC, k, 13)
+            a1, a2 = haut + 26, y - 24
+            c.drawLine(x, a1, x, a2, p)
+            for yy, w in ((a1, 1), (a2, -1)):
+                c.drawLine(x, yy, x - 30, yy + w * 32, p)
+                c.drawLine(x, yy, x + 30, yy + w * 32, p)
+    return {"zone": "ecran", "derriere": dessous, "sons": [(s["a"], "volet", .8)] + [(x, "souffle", 1.) for x in q]}
+
+
+FORMATS = {f.__name__: f for f in (papier, photos, versus, vraifaux, tri, liste, etape, question, plein, geant, compteur, courbe, craie, grille, ecran, messages, objet, pile, froid, batterie, ecart)}

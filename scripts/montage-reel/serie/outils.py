@@ -205,5 +205,7 @@ def tracer(c, d, a, coul=BLANC, trait=9, boil=0, alpha=1.):
         _i[k] = chemin(d)
     p = pinceau(coul, alpha, trait)
     e = skia.DiscretePathEffect.Make(26, 2.4, int(boil) % 3 + 1)
-    p.setPathEffect(e if a >= 1 else skia.PathEffect.MakeCompose(e, skia.TrimPathEffect.Make(0, borne(a), skia.TrimPathEffect.Mode.kNormal)))
+    # Skia ne rend rien quand il n'y a presque rien à couper : le trait est alors entier.
+    bout = skia.TrimPathEffect.Make(0, a, skia.TrimPathEffect.Mode.kNormal) if a < 1 else None
+    p.setPathEffect(skia.PathEffect.MakeCompose(e, bout) if bout else e)
     c.drawPath(_i[k], p)

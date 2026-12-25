@@ -17,7 +17,7 @@ $P $M planche a.mp4              # tout le reel sur 1 image, en 4 secondes
 $P $M rendre a.mp4 b.mp4 …       # les vidéos finies (a.monte.mp4), à la suite, en tâche de fond
 ```
 
-1. Copier les vidéos dans un dossier de travail hors du dépôt, lancer `entendre` sur toutes.
+1. Il demande 2 à 3 minutes par reel (25/12/2026). Copier les vidéos dans un dossier de travail hors du dépôt, lancer `entendre` sur toutes.
 2. Réécrire chaque fiche (30 à 50 lignes). Corriger les mots mal entendus en relisant le sens. Ne pas toucher au moteur.
 3. `planche`, 1 seule fois, la regarder. Corriger ce qui est faux ou illisible. Lire « À relire » et « Pas écrit » : ils signalent un mot différent de la voix.
 4. `rendre` tout le lot pendant qu'on écrit les fiches suivantes. Envoyer chaque reel dès qu'il est prêt, 1 phrase. Pas d'autre vérification : le moteur contrôle déjà la durée et le nombre d'images.
@@ -47,6 +47,9 @@ Un élément apparaît quand un de ses mots est dit : reprendre le mot exact de 
 | des choses nommées | `@photos chocolat:le chocolat \| pates:les pâtes` · `@grille riz \| pain x` · `@objet haltere` |
 | une phrase à retenir, un contexte | `@papier ligne \| ligne` |
 | un nombre, un mot choc | `@plein 3 : mois` · `@geant 797` · `@compteur 8>12 kg : au squat` |
+| la charge d'une machine, la goupille | `@pile sais>0 \| troisième>3 \| montes>5` (mot dit > numéro du trou, 0 : elle cherche) |
+| avoir froid, être crevée | `@froid` (le mur gèle, il neige) · `@batterie 90>6` |
+| un déficit trop grand, puis plus petit | `@ecart grand>.34 \| remontes>.62` (ce qu'on dépense, ce qu'on mange) |
 | progresser, stagner, yoyo | `@courbe monte : texte` (`descend`, `plat`, `yoyo`) |
 | une image simple | `@craie assiette : texte` (horloge, maison, lit, coeur, haltere, escalier, calendrier, balance, boucle, coche, croix, fleche, cerveau, bouteille) |
 | des pensées, un échange | `@messages texte \| texte` |
@@ -57,6 +60,9 @@ Dans la fiche, écrire `|` seul, sans barre oblique devant. Images : les noms de
 ## Ce qui fait un bon reel
 
 - **Les 3 premières secondes** : bloc énorme derrière la tête et étiquette `titre`, puis un format avant la 4e seconde.
+- Pas de `titre` quand le 1er bloc a une suite sur la poitrine (`>`) : les 2 se marchent dessus.
+- **L'idée centrale du reel a son dessin à elle** (la pile de plaques pour « où mettre la goupille », le froid, la batterie) : s'il manque, l'ajouter dans `scenes.py` et le garder pour la suite. 1 à 3 par reel.
+- Il annonce 4 points et en donne 3 : ne pas écrire le nombre, et le lui dire.
 - **1 format toutes les 3 à 6 secondes**, 2 à 4 blocs entre 2. Jamais 2 fois le même à la suite.
 - **1 formule par reel**, reprise d'un reel à l'autre comme Marvin Ndiaye : « vrai ou faux » (question, verdict), « les étapes » (etape, plein), « je garde, je jette » (tri), « 2 personnes » (versus, papier), « avis tranché » (blocs, 1 papier). C'est ce qui rend 30 reels rapides et reconnaissables.
 - Dans un même lot, changer `accent` et la formule d'un reel à l'autre.
