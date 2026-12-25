@@ -22,6 +22,7 @@ const PIECES: [string, number, string, string][] = [
   // (25/12/2026), et « Tarte aux pommes » n'est pas une pomme. Repères de
   // saisie courants, corrigeables à l'écran.
   ["pate a pizza", 230, "pâte", "pâtes"],
+  ["burger vegetal", 100, "steak", "steaks"],
   ["pizza", 350, "pizza", "pizzas"],
   ["burger", 220, "burger", "burgers"],
   ["hot dog", 150, "hot dog", "hot dogs"],
@@ -64,6 +65,19 @@ const PIECES: [string, number, string, string][] = [
   ["barre de cereales", 25, "barre", "barres"],
   ["glace vanille", 50, "boule", "boules"],
   ["sorbet", 50, "boule", "boules"],
+  // « Jus d'orange » n'est pas une orange, « Sauce tomate » n'est pas une tomate.
+  ["jus ", 200, "verre", "verres"],
+  ["smoothie", 250, "verre", "verres"],
+  ["compote", 100, "gourde", "gourdes"],
+  ["confiture", 20, "c. à soupe", "c. à soupe"],
+  ["puree de pomme de terre", 200, "portion", "portions"],
+  ["concentre de tomate", 15, "c. à soupe", "c. à soupe"],
+  ["sauce tomate", 60, "portion", "portions"],
+  ["coulis de tomate", 60, "portion", "portions"],
+  ["puree de tomate", 60, "portion", "portions"],
+  ["tomates sechees", 10, "tomate séchée", "tomates séchées"],
+  ["abricots secs", 8, "abricot sec", "abricots secs"],
+  ["abricot seche", 8, "abricot sec", "abricots secs"],
   ["oeuf de caille", 10, "œuf de caille", "œufs de caille"],
   ["blanc d oeuf", 33, "blanc d'œuf", "blancs d'œuf"],
   ["blanc doeuf", 33, "blanc d'œuf", "blancs d'œuf"],
@@ -86,9 +100,9 @@ const PIECES: [string, number, string, string][] = [
   ["tomate", 100, "tomate", "tomates"],
   ["carotte", 80, "carotte", "carottes"],
   ["courgette", 250, "courgette", "courgettes"],
+  ["petit suisse", 60, "petit-suisse", "petits-suisses"],
   ["yaourt", 125, "pot", "pots"],
   ["skyr", 150, "pot", "pots"],
-  ["compote", 100, "gourde", "gourdes"],
   ["tranche de pain", 35, "tranche", "tranches"],
   ["pain de mie", 25, "tranche", "tranches"],
   ["galette de riz", 8, "galette", "galettes"],
@@ -151,6 +165,55 @@ export function pieceWord(food: Pick<Food, "name">): string | null {
 export function spoonGrams(food: Pick<Food, "name">): number | null {
   const n = pieceKey(food);
   return SPOONS.find(([key]) => hasWord(n, key))?.[1] ?? null;
+}
+
+// Portion courante quand rien n'a été dit : [mots du nom, grammes]. Le premier trouvé gagne.
+const PORTIONS: [RegExp, number][] = [
+  [/\b(whey|caseine|isolat|proteine .*poudre|gainer|proteine vegetale)/, 30],
+  [/\b(creatine|collagene|bcaa|glutamine|carnitine|spiruline)/, 5],
+  [/\bomega/, 2],
+  [/\bbarres? /, 45],
+  [/\b(whisky|vodka|gin|rhum|tequila|pastis|liqueur)/, 40],
+  [/\b(vin |porto|champagne)/, 125],
+  [/\b(biere|soda|cidre|boisson energisante)/, 330],
+  [/\b(cafe avec lait|cappuccino|chocolat chaud|lait chocolate)/, 200],
+  [/\b(cafe|expresso)/, 100],
+  [/\b(jus de citron|vinaigre|sirop)/, 15],
+  [/\b(noix de coco|cacao|graines|goji)/, 15],
+  [/\b(granola|muesli|corn flakes|cereales muesli|flocons|avoine)/, 50],
+  [/\b(chocolat|nougat|caramel|bonbon|reglisse|marshmallow)/, 20],
+  [/\b(chips|popcorn|crackers|biscotte|biscuit|melange noix)/, 30],
+  [/\bfrites/, 150],
+  [/\b(brioche|baguette|naan|bagel|pita)/, 60],
+  [/^pain/, 50],
+  [/\b(houmous|guacamole|tarama|tapenade|tzatziki|rillettes|pate de campagne|terrine|foie gras)/, 40],
+  [/\bsaumon fume/, 60],
+  [/\b(lardons|bacon|chorizo|saucisson|salami|coppa|pancetta|jambon cru|jambon de|jambon sec|bresaola|mortadelle|kabanos)/, 40],
+  [/\b(ail|basilic|persil|menthe|coriandre|ciboulette|gingembre|cornichons|olives)/, 15],
+];
+
+/** Une portion courante, quand la personne n'a pas dit combien : une pièce, une cuillère, ou ce qu'on met d'habitude dans l'assiette. */
+export function usualPortion(food: Pick<Food, "name" | "category" | "calories_per_100">): number {
+  const piece = pieceGrams(food);
+  if (piece) return piece;
+  const n = pieceKey(food);
+  const known = PORTIONS.find(([re]) => re.test(n));
+  if (known) return known[1];
+  const fam = foodFamily(food);
+  const spoon = fam === "gras" || fam === "sauce" || fam === "sucre" ? spoonGrams(food) : null;
+  if (spoon) return spoon;
+  const kcal = food.calories_per_100;
+  if (fam === "plat") return kcal > 100 && /sauce/.test(n) ? 100 : 300;
+  if (fam === "laitier") return kcal > 200 ? 30 : /lait|kefir|babeurre/.test(n) ? 200 : 100;
+  if (fam === "boisson") return 200;
+  if (fam === "feculent") return kcal > 300 ? 50 : 150;
+  if (fam === "legumineuse") return kcal > 250 ? 80 : 150;
+  if (fam === "legume") return 150;
+  if (fam === "fruit") return kcal > 200 ? 30 : 100;
+  if (fam === "gras") return 30;
+  if (fam === "sauce") return kcal < 60 ? 60 : 15;
+  if (fam === "proteine") return 120;
+  return 100;
 }
 
 export type CountUnit = { grams: number; one: string; many: string };

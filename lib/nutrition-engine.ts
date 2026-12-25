@@ -297,7 +297,9 @@ export function similarFoods(food: Food, grams: number, foods: Food[], limit = 8
     scored.push({ food: f, score });
   }
   scored.sort((a, b) => a.score - b.score);
-  return scored.slice(0, limit).map(({ food: f }) => {
+  const twin = twinFilter();
+  twin(food);
+  return scored.filter((s) => !twin(s.food)).slice(0, limit).map(({ food: f }) => {
     const g = equivalentGrams(food, grams, f);
     return { food: f, grams: g, macros: macrosFor(f, g) };
   });
@@ -494,7 +496,26 @@ export function searchFoods(foods: Food[], query: string, ctx: SearchContext, fi
     scored.push({ food: f, score });
   }
   scored.sort((a, b) => b.score - a.score || a.food.name.localeCompare(b.food.name, "fr"));
-  return scored.slice(0, limit).map((s) => s.food);
+  const twin = twinFilter();
+  const out: Food[] = [];
+  for (const { food } of scored) {
+    if (twin(food) && !ctx.planIds.has(food.id) && !recentRank.has(food.id)) continue;
+    out.push(food);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+/** La base a des doublons (« Beurre cacahuete », « Beurre de cacahuète ») : vrai quand cet aliment, au nom et aux calories près, a déjà été vu. */
+function twinFilter(): (f: Food) => boolean {
+  const seen = new Map<string, number[]>();
+  return (f) => {
+    const words = normalize(f.name).replace(/[^a-z0-9%]+/g, " ").split(" ").filter((w) => w && !/^(de|du|des|d|l|la|le|les|a|au|aux|en)$/.test(w)).map((w) => (w.length > 3 ? w.replace(/[sx]$/, "") : w)).sort().join(" ");
+    const kcals = seen.get(words) ?? [];
+    if (kcals.some((k) => Math.abs(k - f.calories_per_100) <= Math.max(3, k * 0.08))) return true;
+    seen.set(words, [...kcals, f.calories_per_100]);
+    return false;
+  };
 }
 
 function escapeRe(s: string): string {
