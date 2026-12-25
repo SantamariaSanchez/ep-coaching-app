@@ -271,8 +271,10 @@ export function deriveTrackingProfile(input: TrackingInput): TrackingProfile {
   let weighMode = "daily" as WeighMode;
   let weighDays: number[];
   if (eating === "stop") {
-    weighMode = "weekly";
-    weighDays = [1];
+    // Aucune pesée demandée, sauf si son coach suit ça avec elle (25/12/2026).
+    weighMode = coachDecided ? "weekly" : "off";
+    weighDays = coachDecided ? [1] : [];
+    if (!coachDecided) safeguards.push("Aucune pesée demandée");
   } else if (eating === "watch" && !coachDecided) {
     weighMode = "weekly";
     weighDays = [1];

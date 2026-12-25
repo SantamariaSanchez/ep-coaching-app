@@ -10,6 +10,8 @@ import {
 import { getCommunityRecipes } from "@/utils/community-recipes";
 import { getSavedMeals } from "@/utils/saved-meals";
 import { getClientIntake } from "@/utils/client-intake";
+import { getAppSetup } from "@/lib/app-setup-server";
+import { isMaternity } from "@/lib/maternity";
 import { getFoodFlame } from "@/lib/food-streak-server";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
 import { getClientSupplements } from "@/utils/supplements";
@@ -57,7 +59,7 @@ export default async function ClientNutritionPage() {
   // historique) et plans perso, comme les clients coachés : seule la
   // provenance du plan change (auto-géré, pas de coach).
   if (!isSubscribed(profile)) {
-    const [nutritionProfile, todayLogs, historyLogs, activePlan, recipes, savedMeals, intake, supplements, [agendaMealTimes, trainingDays]] =
+    const [nutritionProfile, todayLogs, historyLogs, activePlan, recipes, savedMeals, intake, supplements, [agendaMealTimes, trainingDays], setup] =
       await Promise.all([
         getNutritionProfile(user.id),
         getTodayLogs(user.id, today),
@@ -65,9 +67,10 @@ export default async function ClientNutritionPage() {
         getActiveDietPlan(user.id),
         getCommunityRecipes(),
         getSavedMeals(user.id),
-          getClientIntake(user.id),
+        getClientIntake(user.id),
         getClientSupplements(user.id),
         agendaAndTraining,
+        getAppSetup(user.id),
       ]);
     const lowAdherence = await lowAdherenceP;
 
@@ -90,6 +93,7 @@ export default async function ClientNutritionPage() {
           agendaMealTimes={agendaMealTimes}
           trainingDays={trainingDays}
           planHref="/dashboard/client/nutrition/creer"
+          maternity={isMaternity(setup.answers)}
           lowAdherence={lowAdherence}
           flame={await flameP}
         />

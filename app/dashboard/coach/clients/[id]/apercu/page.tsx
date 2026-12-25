@@ -149,7 +149,7 @@ export default async function ClientPreviewPage({
             checkinDone: !!thisWeekCheckin,
             checkinDay: (client as { checkin_day?: number | null }).checkin_day ?? null,
             showVictory: !!thisWeekCheckin && (victoryRes.count ?? 0) === 0,
-            showCycle: intake.gender === "Femme" && periodLogs.length === 0 && isOn(appSetup, "cycle"),
+            showCycle: intake.gender === "Femme" && periodLogs.length === 0 && showsCycle(appSetup, intake.gender),
           },
           db
         ),

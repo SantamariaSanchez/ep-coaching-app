@@ -8,6 +8,8 @@
 // qui n'a pas encore répondu garde l'appli complète, rien ne disparaît sans
 // qu'il l'ait choisi.
 
+import { isMaternity } from "./maternity";
+
 export type ModuleKey =
   // Suivi du corps
   | "poids"
@@ -95,7 +97,8 @@ export function isOn(setup: AppSetup | null | undefined, key: ModuleKey): boolea
 
 /** Le cycle : pour une femme tant qu'elle ne l'a pas coupé, pour les autres seulement s'ils l'ont demandé. */
 export function showsCycle(setup: AppSetup | null | undefined, gender: string | null | undefined): boolean {
-  return gender === "Femme" ? isOn(setup, "cycle") : setup?.modules?.cycle === true;
+  // Enceinte ou jeune maman : seulement si elle le demande.
+  return gender === "Femme" && !isMaternity(setup?.answers) ? isOn(setup, "cycle") : setup?.modules?.cycle === true;
 }
 
 // ── Questionnaire ───────────────────────────────────────────────────────

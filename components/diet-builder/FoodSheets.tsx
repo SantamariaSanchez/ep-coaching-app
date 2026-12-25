@@ -4,6 +4,7 @@
 // quand on compose un repas.
 
 import { useMemo, useState } from "react";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import { Check, Minus, Plus, Repeat2, Search, Shuffle, Trash2 } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import Pic from "@/components/ui/Pic";
@@ -22,6 +23,7 @@ export function RowSheet({ row, food, foods, allowed, onGrams, onNotes, onSwap, 
   onNotes?: (v: string) => void; onVariant?: () => void;
 }) {
   const t = useT();
+  const quiet = useQuietFood();
   const [swapping, setSwapping] = useState(false);
   const m = macrosFor(food, row.grams);
   const step = row.grams >= 60 ? 10 : 5;
@@ -35,7 +37,7 @@ export function RowSheet({ row, food, foods, allowed, onGrams, onNotes, onSwap, 
           <label><input data-big inputMode="numeric" value={row.grams || ""} onFocus={(e) => e.currentTarget.select()} onChange={(e) => onGrams(Math.min(2000, parseInt(e.target.value, 10) || 0))} aria-label={t("Quantité en grammes")} /><span>g</span></label>
           <button type="button" className="ep-round-btn" aria-label={t("Plus")} onClick={() => onGrams(row.grams + step)}><Plus size={20} aria-hidden /></button>
         </div>
-        <p className="ep-diet-facts">{[simpleEquivalent(food, row.grams), `${Math.round(m.calories)} kcal`, `${Math.round(m.proteins)} g ${t("de protéines")}`].filter(Boolean).join(" · ")}</p>
+        <p className="ep-diet-facts">{[simpleEquivalent(food, row.grams), !quiet && `${Math.round(m.calories)} kcal`, !quiet && `${Math.round(m.proteins)} g ${t("de protéines")}`].filter(Boolean).join(" · ")}</p>
         {swapping && (
           <ul className="ep-lines" data-pick style={{ margin: 0 }}>
             {others.map(({ food: f, grams }) => <li key={f.id} className="ep-line"><button type="button" onClick={() => { onSwap(f); setSwapping(false); }} style={{ paddingLeft: 0 }}><Pic name={foodPic(f.name, f.category)} size={44} /><span><strong>{f.name}</strong><small>{Math.round(grams)} g</small></span></button></li>)}
@@ -54,6 +56,7 @@ export function RowSheet({ row, food, foods, allowed, onGrams, onNotes, onSwap, 
 
 export function FoodPicker({ foods, chosen, start, create, warn, onPick, onUnpick, onClose }: { foods: Food[]; chosen: { id: string; foodId: string }[]; start: NeedKey | null; create?: (f: NewFood) => Promise<{ food?: Food; error?: string }>; warn: (f: Food) => string[]; onPick: (f: Food) => void; onUnpick: (rowId: string) => void; onClose: () => void }) {
   const t = useT();
+  const quiet = useQuietFood();
   const [q, setQ] = useState("");
   const [family, setFamily] = useState<(typeof FAMILIES)[number][0] | null>(start);
   const [drafting, setDrafting] = useState(false);
@@ -99,7 +102,7 @@ export function FoodPicker({ foods, chosen, start, create, warn, onPick, onUnpic
             <li key={f.id} className="ep-line">
               <button type="button" aria-pressed={!!on} onClick={() => (on ? onUnpick(on) : onPick(f))}>
                 <Pic name={foodPic(f.name, f.category)} size={48} />
-                <span><strong>{f.name}</strong><small data-warn={bad.length > 0 || undefined}>{bad.length ? bad.join(", ") : `${Math.round(f.calories_per_100)} kcal · ${Math.round(f.proteins_per_100)} g ${t("de protéines")}`}</small></span>
+                <span><strong>{f.name}</strong><small data-warn={bad.length > 0 || undefined}>{bad.length ? bad.join(", ") : quiet ? "" : `${Math.round(f.calories_per_100)} kcal · ${Math.round(f.proteins_per_100)} g ${t("de protéines")}`}</small></span>
                 <i data-on={!!on || undefined}>{on ? <Check size={17} strokeWidth={3} aria-hidden /> : <Plus size={18} aria-hidden />}</i>
               </button>
             </li>
@@ -109,7 +112,7 @@ export function FoodPicker({ foods, chosen, start, create, warn, onPick, onUnpic
           <li key={f.name} className="ep-line">
             <button type="button" disabled={busy} onClick={() => keep(f)}>
               <Pic name={foodPic(f.name, f.category)} size={48} />
-              <span><strong>{f.name}</strong><small>{Math.round(f.calories_per_100)} kcal · {Math.round(f.proteins_per_100)} g {t("de protéines")}</small></span>
+              <span><strong>{f.name}</strong>{!quiet && <small>{Math.round(f.calories_per_100)} kcal · {Math.round(f.proteins_per_100)} g {t("de protéines")}</small>}</span>
               <i><Plus size={18} aria-hidden /></i>
             </button>
           </li>

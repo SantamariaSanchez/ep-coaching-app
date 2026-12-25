@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AlertTriangle, ChevronDown } from "lucide-react";
 import { useLocale, useT } from "@/components/i18n/I18nProvider";
@@ -48,10 +49,11 @@ export default function BilanProgressView({ logs, exportHref }: {
   exportHref?: string;
 }) {
   const t = useT();
+  const quiet = useQuietFood();
   const lang = intlLocale(useLocale());
   const fmtDay = (d: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(new Date(d + "T12:00:00"));
   const [range, setRange] = useState<(typeof RANGES)[number]["key"]>("30");
-  const available = METRICS.filter((m) => logs.some((l) => m.pick(l) != null));
+  const available = METRICS.filter((m) => !(quiet && ["poids", "kcal", "prot"].includes(m.key)) && logs.some((l) => m.pick(l) != null));
   const [picked, setPicked] = useState<string | null>(null);
   const today = todayInParis();
   const metric = available.find((m) => m.key === picked) ?? available[0];
@@ -150,18 +152,18 @@ export default function BilanProgressView({ logs, exportHref }: {
                     ].filter(Boolean).join(", ") || `${wLogs.length} ${wLogs.length > 1 ? t("bilans") : t("bilan")}`}
                   </small>
                 </span>
-                {averages.weight != null && <span className="ep-group-side">{num(averages.weight, 1)} kg</span>}
+                {averages.weight != null && !quiet && <span className="ep-group-side">{num(averages.weight, 1)} kg</span>}
                 <ChevronDown size={18} className="ep-tile-chev" aria-hidden />
               </summary>
               <div className="ep-table">
                 <table>
-                  <thead><tr><th>{t("Jour")}</th><th>{t("Poids")}</th><th>{t("Kcal")}</th><th>{t("Pas")}</th><th>{t("Sommeil")}</th></tr></thead>
+                  <thead><tr><th>{t("Jour")}</th>{!quiet && <th>{t("Poids")}</th>}{!quiet && <th>{t("Kcal")}</th>}<th>{t("Pas")}</th><th>{t("Sommeil")}</th></tr></thead>
                   <tbody>
                     {wLogs.map((log) => (
                       <tr key={log.id}>
                         <td>{fmtWeekday(log.log_date)}</td>
-                        <td>{log.weight_morning != null ? num(log.weight_morning, 1) : "-"}</td>
-                        <td>{log.calories_kcal ?? "-"}</td>
+                        {!quiet && <td>{log.weight_morning != null ? num(log.weight_morning, 1) : "-"}</td>}
+                        {!quiet && <td>{log.calories_kcal ?? "-"}</td>}
                         <td>{log.steps != null ? num(log.steps, 0) : "-"}</td>
                         <td>{log.sleep_hours != null ? `${num(log.sleep_hours, 1)} h` : "-"}</td>
                       </tr>

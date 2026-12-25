@@ -1,6 +1,7 @@
 "use client";
 
 import { Download } from "lucide-react";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import { useT, useLocale } from "@/components/i18n/I18nProvider";
 import { intlLocale } from "@/lib/i18n";
 import Figures from "@/components/ui/Figures";
@@ -22,17 +23,18 @@ const STRESS = { low: "stress bas", medium: "stress moyen", high: "stress haut" 
  *  une ligne par jour avec ce qu'elle a noté, rien d'autre. */
 export default function ClientBilanView({ weeks, clientId }: { weeks: WeekGroup[]; clientId: string }) {
   const t = useT();
+  const quiet = useQuietFood();
   const locale = useLocale();
   if (weeks.length === 0) return <div className="ep-empty"><strong>{t("Pas encore de bilan")}</strong></div>;
 
   const line = (l: DailyLog) => [
-    l.weight_morning != null && `${num(l.weight_morning)} kg`,
+    !quiet && l.weight_morning != null && `${num(l.weight_morning)} kg`,
     l.steps != null && `${frNumber(l.steps)} ${t("pas")}`,
     l.sleep_hours != null && `${num(l.sleep_hours)} h ${t("de sommeil")}`,
-    l.calories_kcal != null && `${l.calories_kcal} kcal`,
-    l.proteins_g != null && `${num(l.proteins_g)} g ${t("de protéines")}`,
-    l.carbs_g != null && `${num(l.carbs_g)} g ${t("de glucides")}`,
-    l.fats_g != null && `${num(l.fats_g)} g ${t("de lipides")}`,
+    !quiet && l.calories_kcal != null && `${l.calories_kcal} kcal`,
+    !quiet && l.proteins_g != null && `${num(l.proteins_g)} g ${t("de protéines")}`,
+    !quiet && l.carbs_g != null && `${num(l.carbs_g)} g ${t("de glucides")}`,
+    !quiet && l.fats_g != null && `${num(l.fats_g)} g ${t("de lipides")}`,
     l.water_l != null && `${num(l.water_l)} L ${t("d'eau")}`,
     l.cardio,
     l.energy != null && `${t("énergie")} ${l.energy}/5`,
@@ -53,10 +55,10 @@ export default function ClientBilanView({ weeks, clientId }: { weeks: WeekGroup[
             {i === 0 && <a href={`/api/export/daily-logs/${clientId}`} aria-label={t("Tout télécharger")} title={t("Tout télécharger")}><Download size={19} strokeWidth={1.8} aria-hidden /></a>}
           </div>
           <Figures items={[
-            ...(a.weight != null ? [{ value: num(a.weight), label: "kg" }] : []),
+            ...(a.weight != null && !quiet ? [{ value: num(a.weight), label: "kg" }] : []),
             ...(a.steps != null ? [{ value: frNumber(Math.round(a.steps)), label: t("pas par jour") }] : []),
             ...(a.sleep_hours != null ? [{ value: `${num(a.sleep_hours)} h`, label: t("sommeil") }] : []),
-            ...(a.calories_kcal != null ? [{ value: num(Math.round(a.calories_kcal)), label: "kcal" }] : []),
+            ...(a.calories_kcal != null && !quiet ? [{ value: num(Math.round(a.calories_kcal)), label: "kcal" }] : []),
           ]} />
           <ul className="ep-group" data-plain style={{ marginTop: 12 }}>
             {logs.map((l) => (

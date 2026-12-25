@@ -102,7 +102,7 @@ export default async function CheckinPage() {
         </>
       ) : (
         <>
-          {weekReview && <WeekFigures data={weekReview} />}
+          {weekReview && <WeekFigures data={weekReview} noWeight={trackingProfile?.eatingSafety === "stop"} />}
           <CheckinForm weightAvgFromLogs={avgWeight} depth={trackingDepth} trainingHint={weekReview ? trainingSummary(weekReview) : undefined} />
         </>
       )}

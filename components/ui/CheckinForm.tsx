@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import { startTransition, useActionState, useRef, useState } from "react";
 import { submitCheckin } from "@/app/dashboard/client/checkin/actions";
 import { createClientSupabase } from "@/lib/supabase-client";
@@ -50,6 +51,7 @@ export default function CheckinForm({
   depth?: "short" | "standard" | "full";
 }) {
   const t = useT();
+  const quiet = useQuietFood();
   const [showAll, setShowAll] = useState(false);
   // Sans friction (audit 2026-11-13 : « 0 check-in fait ») : version courte
   // par défaut, sauf si le coach a choisi le bilan complet.
@@ -199,7 +201,7 @@ export default function CheckinForm({
         )}
       </section>
 
-      <section className="ep-tile ep-form">
+      {!quiet && <section className="ep-tile ep-form">
         <h2>{t("Ton poids")}</h2>
         <div className="ep-field-pair">
           <label className="ep-field">
@@ -211,7 +213,7 @@ export default function CheckinForm({
             <span className="ep-unit"><input name="weight_avg" type="number" inputMode="decimal" step="0.1" min="30" max="300" defaultValue={weightAvgFromLogs ?? ""} className="ep-input" /><i>kg</i></span>
           </label>
         </div>
-      </section>
+      </section>}
 
       <section className="ep-tile ep-form">
         <div>

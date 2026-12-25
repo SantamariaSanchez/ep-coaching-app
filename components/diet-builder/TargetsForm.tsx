@@ -5,6 +5,7 @@
 // toujours taper son propre chiffre par-dessus.
 
 import { useState } from "react";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import { useT } from "@/components/i18n/I18nProvider";
 import { estimateEnergy } from "@/lib/energy-needs";
 import { computeMacroTargets, macrosToKcal, type NutritionPhase } from "@/lib/coaching-knowledge";
@@ -86,6 +87,7 @@ export type Targets = ReturnType<typeof useTargets>;
 
 export default function TargetsForm({ s, onAnswer, bare = false }: { s: Targets; onAnswer?: (v: EatingRelation) => void; /** Un modèle : juste les chiffres, sans la fiche de quelqu'un. */ bare?: boolean }) {
   const t = useT();
+  const quiet = useQuietFood();
   const field = (label: string, unit: string, value: string, change: (v: string) => void) => (
     <label className="ep-tf-cell">
       <small>{t(label)}</small>
@@ -97,6 +99,7 @@ export default function TargetsForm({ s, onAnswer, bare = false }: { s: Targets;
       {options.map((o) => <button key={o.key} type="button" role="radio" aria-checked={value === o.key} onClick={() => pick(o.key)}>{t(o.label)}</button>)}
     </div>
   );
+  if (quiet) return <p className="ep-tf-note">{t(EATING_STOP_MESSAGE)}</p>;
   return (
     <div className="ep-tf">
       <label className="ep-tf-kcal" data-hue="kcal">

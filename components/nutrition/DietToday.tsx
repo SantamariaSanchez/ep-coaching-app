@@ -1,6 +1,7 @@
 "use client";
 
 import KcalRing from "@/components/nutrition/KcalRing";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import Pic from "@/components/ui/Pic";
 import { mealPic } from "@/lib/pics";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -211,6 +212,7 @@ export default function DietToday({
   footer?: ReactNode;
 }) {
   const t = useT();
+  const quiet = useQuietFood();
   const [hhmm, setHhmm] = useState(nowHHMM);
   useEffect(() => {
     const id = setInterval(() => setHhmm(nowHHMM()), 60000);
@@ -299,7 +301,7 @@ export default function DietToday({
                   type="button"
                   disabled={d.future || d.disabled}
                   onClick={() => onSelectDay(d.date)}
-                  aria-label={`${d.letter} ${num}${kindLabel} : ${d.future ? t("à venir") : d.pct == null ? t("pas de données") : `${d.pct} %`}`}
+                  aria-label={`${d.letter} ${num}${kindLabel} : ${d.future ? t("à venir") : d.pct == null ? t("pas de données") : quiet ? t("noté") : `${d.pct} %`}`}
                   aria-current={d.isSelected ? "date" : undefined}
                 >
                   <span>{d.letter}</span>
@@ -359,7 +361,7 @@ export default function DietToday({
       {/* 3. La journée : macros et repas */}
       <section aria-label={t("Ma journée")} className={`ep-day order-1 lg:order-none ${sideCol ? "lg:col-start-1 lg:row-start-3" : "lg:col-span-2 lg:row-start-3"}`}>
         {!isToday && <p className="ep-tile-sub first-letter:uppercase" style={{ margin: "0 0 10px" }}>{dayLabel}</p>}
-        {hasTarget ? (
+        {quiet ? null : hasTarget ? (
           <div className="ep-day-row">
             <KcalRing eaten={eaten.calories} toCome={toCome.calories} target={target.calories} format={fmtInt} label={over ? t("kcal en plus") : t("kcal restantes")} />
             <div className="ep-macros">
@@ -381,7 +383,7 @@ export default function DietToday({
         {(dayKind || (nextKind && isToday)) && (
           <p className="ep-tile-sub" style={{ margin: "16px 0 0" }}>
             {dayKind && t(DAY_KIND_LABEL[dayKind.kind])}
-            {dayKind && nextKind && nextKind.kind !== dayKind.kind && isToday && `. ${t("Demain")} ${t(DAY_KIND_LABEL[nextKind.kind]).toLowerCase()}, ${fmtInt(nextKind.kcal)} ${t("kcal")}`}
+            {dayKind && nextKind && nextKind.kind !== dayKind.kind && isToday && `. ${t("Demain")} ${t(DAY_KIND_LABEL[nextKind.kind]).toLowerCase()}${quiet ? "" : `, ${fmtInt(nextKind.kcal)} ${t("kcal")}`}`}
           </p>
         )}
       </section>
@@ -397,7 +399,7 @@ export default function DietToday({
       <section aria-label={t("Mes repas")} className={`order-4 lg:order-none ${sideCol ? "lg:col-start-2 lg:row-start-3 lg:row-span-2" : "lg:col-span-2 lg:row-start-4"} rounded-[24px] bg-(--ep-s1) overflow-hidden`}>
         <div className="ep-sec-head" style={{ padding: "18px 18px 8px" }}>
           <h2>{t("Mes repas")}</h2>
-          {adherence.pct != null && <span>{adherence.pct} %</span>}
+          {adherence.pct != null && !quiet && <span>{adherence.pct} %</span>}
         </div>
 
         {onMarkPast && !readOnly && pastOpen.length > 0 && (
@@ -445,7 +447,7 @@ export default function DietToday({
                         <span className="block first-letter:uppercase text-[14px] text-(--ep-muted) truncate mt-0.5">
                           {/* L'heure seulement si elle l'a choisie (agenda) ou si son plan la donne. */}
                           {tag ? <span style={{ color: tag.color }}>{tag.label}, </span> : m.fromAgenda || m.planned ? `${m.time}, ` : null}
-                          {empty ? t("rien de noté") : `${fmtInt(m.macros.calories)} ${t("kcal")}`}
+                          {empty ? t("rien de noté") : quiet ? m.items.map((i) => i.food.name).join(", ") : `${fmtInt(m.macros.calories)} ${t("kcal")}`}
                         </span>
                       )}
                     </span>

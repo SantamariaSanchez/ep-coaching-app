@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import { Minus, Plus } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { countOf, countUnit, fmtGrams, simpleEquivalent } from "@/lib/diet-day";
@@ -25,6 +26,7 @@ export default function QuantityField({ food, grams, suggestions, autoFocus, onG
   onEnter: () => void;
 }) {
   const t = useT();
+  const quiet = useQuietFood();
   const unit = countUnit(food);
   const [counted, setCounted] = useState(() => !!unit && countOf(unit, grams) != null);
   const per = counted && unit ? unit.grams : 1;
@@ -89,7 +91,7 @@ export default function QuantityField({ food, grams, suggestions, autoFocus, onG
         <p className="ep-qty-unit">{t("grammes")}</p>
       )}
       <p className="ep-qty-info">
-        {[counted ? fmtGrams(g) : unit ? null : simpleEquivalent(food, g), `${Math.round(m.calories)} ${t("kcal")}`, `${Math.round(m.proteins)} g ${t("de protéines")}`].filter(Boolean).join(", ")}
+        {[counted ? fmtGrams(g) : unit ? null : simpleEquivalent(food, g), !quiet && `${Math.round(m.calories)} ${t("kcal")}`, !quiet && `${Math.round(m.proteins)} g ${t("de protéines")}`].filter(Boolean).join(", ")}
       </p>
       <div className="ep-chips">
         {chips.map((v) => (

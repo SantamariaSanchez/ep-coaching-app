@@ -25,7 +25,8 @@ type Show = { entrainement: boolean; nutrition: boolean; pas: boolean; sommeil: 
 const SHOW_ALL: Show = { entrainement: true, nutrition: true, pas: true, sommeil: true, poids: true };
 
 /** Les chiffres de la semaine, sur une carte. Rien de noté = pas de case. */
-export async function WeekFigures({ data: d, show = SHOW_ALL }: { data: WeeklyReviewData; show?: Show }) {
+export async function WeekFigures({ data: d, show: shown = SHOW_ALL, noWeight = false }: { data: WeeklyReviewData; show?: Show; /** Relation à la nourriture signalée : le poids ne s'affiche pas. */ noWeight?: boolean }) {
+  const show = noWeight ? { ...shown, poids: false } : shown;
   const t = await getT();
   const figures = [
     show.entrainement && { v: d.sessionsPlanned ? `${d.sessionsDone}/${d.sessionsPlanned}` : `${d.sessionsDone}`, l: t(d.sessionsDone > 1 ? "séances" : "séance") },

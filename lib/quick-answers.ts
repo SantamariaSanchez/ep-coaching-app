@@ -2,6 +2,8 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { todayInParis } from "@/lib/dates";
 import { computePayroll } from "@/lib/staff-pay";
 import { frNumber } from "./fr-number";
+import { eatingSafetyLevel } from "@/lib/eating-safety";
+import { getEatingRelation } from "@/lib/eating-safety-server";
 
 // Réponses rapides de la recherche (2026-09-30, "si je veux savoir mon
 // poids sur la semaine, bam c'est hyper simple") : quelques chiffres clés
@@ -41,10 +43,11 @@ export async function getQuickAnswers(userId: string, role: "coach" | "client", 
   const base = role === "coach" ? "/dashboard/coach/moi" : "/dashboard/client";
   const weekHref = `${base}/semaine`;
 
-  const [{ data: logs }, { data: foods }, { data: sessions }] = await Promise.all([
+  const [{ data: logs }, { data: foods }, { data: sessions }, eating] = await Promise.all([
     admin.from("daily_logs").select("log_date, weight_morning, sleep_hours, steps").eq("client_id", userId).gte("log_date", prevMonday).lte("log_date", today),
     admin.from("food_logs").select("logged_at, calories").eq("client_id", userId).gte("logged_at", monday).lte("logged_at", today),
     admin.from("sessions").select("id").eq("client_id", userId).eq("is_completed", true).gte("session_date", monday).lte("session_date", today),
+    getEatingRelation(userId),
   ]);
   const rows = (logs ?? []) as { log_date: string; weight_morning: number | null; sleep_hours: number | null; steps: number | null }[];
   const week = rows.filter((r) => r.log_date >= monday);
@@ -107,7 +110,8 @@ export async function getQuickAnswers(userId: string, role: "coach" | "client", 
     href: role === "coach" ? "/dashboard/coach/moi/programme" : "/dashboard/client/program",
   });
 
-  if (role !== "coach") return out;
+  // Relation à la nourriture signalée : ni poids ni calories dans la recherche.
+  if (role !== "coach") return eatingSafetyLevel(eating) === "stop" ? out.filter((a) => a.key !== "calories" && a.key !== "poids") : out;
 
   // ── Coach ──────────────────────────────────────────────────────────────
   const { data: clients } = await admin.from("profiles").select("id, subscription_status").eq("coach_id", userId).eq("role", "client").neq("id", userId);

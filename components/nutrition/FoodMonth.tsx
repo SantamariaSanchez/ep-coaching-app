@@ -5,6 +5,7 @@
 // couleur ne juge une journée.
 
 import { useEffect, useMemo, useState } from "react";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useT, useLocale } from "@/components/i18n/I18nProvider";
 import { intlLocale, weekLetters } from "@/lib/i18n";
@@ -27,6 +28,7 @@ export default function FoodMonth({ today, logs, checks: given, onDay }: {
   onDay: (date: string) => void;
 }) {
   const t = useT();
+  const quiet = useQuietFood();
   const locale = useLocale();
   const min = addDaysToDate(today, -WINDOW);
   const [ym, setYm] = useState(today.slice(0, 7));
@@ -53,7 +55,7 @@ export default function FoodMonth({ today, logs, checks: given, onDay }: {
   const day = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   return (
     <div>
-      {noted.length > 0 && <Figures items={[{ value: String(noted.length), label: t(noted.length > 1 ? "jours notés sur 30" : "jour noté sur 30") }, { value: frNumber(Math.round(noted.reduce((a, b) => a + b, 0) / noted.length)), label: t("kcal par jour noté") }]} />}
+      {noted.length > 0 && <Figures items={[{ value: String(noted.length), label: t(noted.length > 1 ? "jours notés sur 30" : "jour noté sur 30") }, ...(quiet ? [] : [{ value: frNumber(Math.round(noted.reduce((a, b) => a + b, 0) / noted.length)), label: t("kcal par jour noté") }])]} />}
       <div className="ep-week-nav" style={{ marginTop: noted.length > 0 ? 24 : 0 }}>
         <button type="button" onClick={() => shift(-1)} disabled={ym <= min.slice(0, 7)} aria-label={t("Mois précédent")}><ChevronLeft size={20} aria-hidden /></button>
         <strong className="first-letter:uppercase">{new Intl.DateTimeFormat(intlLocale(locale), { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 15)))}</strong>
@@ -63,9 +65,9 @@ export default function FoodMonth({ today, logs, checks: given, onDay }: {
         <div className="ep-cal-head" aria-hidden>{weekLetters(locale).map((d, i) => <span key={i}>{d}</span>)}</div>
         <div className="ep-cal-grid">
           {cells.map((date, i) => date ? (
-            <button key={date} type="button" className="ep-cal-day" disabled={date > today || date < min} data-today={date === today || undefined} data-noted={!!kcal[date] || undefined} onClick={() => onDay(date)} aria-label={`${day.format(new Date(`${date}T12:00:00Z`))}${kcal[date] ? `, ${Math.round(kcal[date])} kcal` : ""}`}>
+            <button key={date} type="button" className="ep-cal-day" disabled={date > today || date < min} data-today={date === today || undefined} data-noted={!!kcal[date] || undefined} onClick={() => onDay(date)} aria-label={`${day.format(new Date(`${date}T12:00:00Z`))}${kcal[date] ? `, ${quiet ? t("noté") : `${Math.round(kcal[date])} kcal`}` : ""}`}>
               <b>{Number(date.slice(8))}</b>
-              {kcal[date] ? <small>{frNumber(Math.round(kcal[date]))}</small> : null}
+              {kcal[date] && !quiet ? <small>{frNumber(Math.round(kcal[date]))}</small> : null}
             </button>
           ) : <span key={`v${i}`} className="ep-cal-void" />)}
         </div>

@@ -29,6 +29,8 @@ export interface HomeQuickData {
   summary: string;
   /** Alimentation en repas cochés, sans chiffres (niveau Simple, relation à l'alimentation). */
   nutritionHabits: boolean;
+  /** Relation à la nourriture signalée : ni poids ni calories affichés. */
+  noNumbers: boolean;
   /** Bague ou montre : elle compte à sa place, rien à saisir. */
   wearable: boolean;
 }
@@ -64,6 +66,7 @@ export async function getHomeQuickData(userId: string, setup: AppSetup): Promise
       doneAtLoad: done,
       summary: bits.join(", "),
       nutritionHabits: tracking.nutrition.detail === "habits",
+      noNumbers: tracking.eatingSafety === "stop",
       wearable: tracking.wearable,
     };
   } catch {

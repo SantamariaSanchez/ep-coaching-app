@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Copy, Heart, Lock, Minus, Pencil, Plus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
@@ -188,9 +189,10 @@ function FilterGroup<T extends string>({
 
 function RecipeRow({ recipe, locked, problem, onOpen, hold }: { hold: object; recipe: DisplayRecipe; locked: boolean; /** Ce qui cloche pour elle : allergie, régime, dégoût. */ problem: string | null; onOpen: () => void }) {
   const tr = useT();
+  const quiet = useQuietFood();
   const sub = locked
     ? `${tr("Débloquée à")} ${FEATURE_UNLOCK_POINTS.exclusive_recipes} ${tr("points")}`
-    : `${recipe.prepMinutes} min, ${recipe.kcal} kcal, ${recipe.protein} g ${tr("de protéines")}`;
+    : quiet ? `${recipe.prepMinutes} min` : `${recipe.prepMinutes} min, ${recipe.kcal} kcal, ${recipe.protein} g ${tr("de protéines")}`;
   return (
     <li>
       <button type="button" {...hold} onClick={onOpen} disabled={locked} className="ep-group-row" style={{ width: "100%", textAlign: "left" }}>
@@ -241,6 +243,7 @@ function RecipeSheet({
   onToggleCollection?: (name: string) => void;
 }) {
   const tr = useT();
+  const quiet = useQuietFood();
   const [newCollection, setNewCollection] = useState("");
   const [swaps, setSwaps] = useState<Record<number, FoodUse>>({});
   const [swapOpen, setSwapOpen] = useState<number | null>(null);
@@ -312,13 +315,13 @@ function RecipeSheet({
         </Link>
       )}
 
-      <dl className="ep-facts">
+      {!quiet && <dl className="ep-facts">
         <div><dd>{total.kcal * portions}</dd><dt>kcal</dt></div>
         <div><dd>{total.protein * portions} g</dd><dt>{tr("Protéines")}</dt></div>
         <div><dd>{total.carbs * portions} g</dd><dt>{tr("Glucides")}</dt></div>
         <div><dd>{total.fat * portions} g</dd><dt>{tr("Lipides")}</dt></div>
-      </dl>
-      {recipe.isCommunity && nutritionSource(recipe) === "auteur" && (
+      </dl>}
+      {!quiet && recipe.isCommunity && nutritionSource(recipe) === "auteur" && (
         <p className="text-[14px] text-(--ep-muted) mt-2">{tr(NUTRITION_SOURCE_LABEL[nutritionSource(recipe)])}, {tr("à vérifier")}.</p>
       )}
 
@@ -522,6 +525,7 @@ export default function RecipesClient({
   saveCollections?: (c: RecipeCollections) => Promise<{ error?: string }>;
 }) {
   const tr = useT();
+  const quiet = useQuietFood();
   const [collections, setCollections] = useState<RecipeCollections | null>(initialCollections);
   const [activeCollection, setActiveCollection] = useState<string | null>(null);
   const [collectionError, setCollectionError] = useState<string | null>(null);

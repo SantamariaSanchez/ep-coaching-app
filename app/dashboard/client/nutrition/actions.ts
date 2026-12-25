@@ -29,7 +29,8 @@ export async function setOwnEatingRelation(value: string): Promise<{ error?: str
   if (!relation) return { error: "Réponse inconnue." };
   const profile = await getProfile(guard.userId);
   await recordEatingRelation(guard.userId, relation, profile?.full_name ?? null);
-  revalidatePath("/dashboard/client/nutrition");
+  // Le layout pose « sans chiffres » pour toute l'appli (QuietFood).
+  revalidatePath("/dashboard", "layout");
   return { level: eatingSafetyLevel(relation) };
 }
 

@@ -87,12 +87,13 @@ test("Powerlifter confirmé : RPE par série", () => {
   assert.equal(p.photos.pose, false);
 });
 
-test("Relation à l'alimentation « actuellement » : aucun chiffre, pesée hebdomadaire, niveau Simple", () => {
+test("Relation à l'alimentation « actuellement » : aucun chiffre, aucune pesée, niveau Simple", () => {
   const p = deriveTrackingProfile({ ...competiteur, eatingRelation: "actuel" });
   assert.equal(p.level, "simple");
   assert.equal(p.nutrition.detail, "habits");
   assert.equal(p.nutrition.showNumbers, false);
-  assert.equal(p.weighIn.mode, "weekly");
+  assert.equal(p.weighIn.mode, "off");
+  assert.ok(!p.bilan.fields.includes("poids"));
   assert.ok(!p.bilan.fields.includes("faim"));
   assert.equal(p.cycle, "off");
   assert.ok(p.safeguards.length > 0);
@@ -101,7 +102,7 @@ test("Relation à l'alimentation « actuellement » : aucun chiffre, pesée hebd
 test("Le doute (« je ne sais pas ») protège comme « actuellement »", () => {
   const p = deriveTrackingProfile({ ...ines, eatingRelation: "incertain" });
   assert.equal(p.nutrition.showNumbers, false);
-  assert.equal(p.weighIn.mode, "weekly");
+  assert.equal(p.weighIn.mode, "off");
 });
 
 test("Passé de TCA : plafonné à Standard, pas de pesée quotidienne ni de macros, sauf décision du coach", () => {

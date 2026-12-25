@@ -426,7 +426,7 @@ export async function CoachedHome({
           <QuickActions title="Raccourcis" items={quickActions({ entrainement: showTraining, nutrition: showNutrition }, true, appSetup, prefs)} />
           <StartChecklist items={checklist} hide={["bilan"]} />
           <FirstMonthCard data={firstMonth} />
-          <ProgressRow start={profile?.weight_start ?? null} current={thisWeekCheckin?.weight ?? null} goal={profile?.goal ?? null} />
+          {!quick?.noNumbers && <ProgressRow start={profile?.weight_start ?? null} current={thisWeekCheckin?.weight ?? null} goal={profile?.goal ?? null} />}
           <QuickActions title="Communauté" items={SHORTCUTS} />
         </div>
       </div>

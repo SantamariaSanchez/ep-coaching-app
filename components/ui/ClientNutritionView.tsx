@@ -4,6 +4,7 @@
 // Tout ajout, sur n'importe quel jour, passe par la même fiche.
 
 import { useEffect, useMemo, useState } from "react";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CalendarDays, Plus, ShoppingCart, SlidersHorizontal } from "lucide-react";
@@ -28,7 +29,7 @@ import type { SavedMeal } from "@/utils/saved-meals";
 
 type View = "today" | "history" | "courses";
 
-export default function ClientNutritionView({ today, nutritionProfile, initialTodayLogs, historyLogs, recipes = [], dietMode, activePlan, seasonMode, isOwnPlan = false, readOnly, intake = null, savedMeals = [], createCustomFood, updatePlanMode, agendaMealTimes, trainingDays, planHref, lowAdherence = null, flame = null }: {
+export default function ClientNutritionView({ today, nutritionProfile, initialTodayLogs, historyLogs, recipes = [], dietMode, activePlan, seasonMode, isOwnPlan = false, readOnly, intake = null, savedMeals = [], createCustomFood, updatePlanMode, agendaMealTimes, trainingDays, planHref, lowAdherence = null, flame = null, maternity = false }: {
   today: string;
   nutritionProfile: NutritionProfile | null;
   initialTodayLogs: FoodLogWithFood[];
@@ -53,6 +54,7 @@ export default function ClientNutritionView({ today, nutritionProfile, initialTo
   trainingDays?: TrainingDay[];
   /** Page de réglage de la diète. */
   planHref?: string;
+  maternity?: boolean;
   /** Repas peu notés sur 14 jours (TrackingProfile.nutrition.lowAdherence). */
   lowAdherence?: { foodDays14: number } | null;
   flame?: Flame | null;
@@ -79,7 +81,9 @@ export default function ClientNutritionView({ today, nutritionProfile, initialTo
     const keep = (r: Omit<TrackerRecipe, "source">, source: TrackerRecipe["source"]): TrackerRecipe => ({ id: r.id, name: r.name, meal: r.meal, kcal: r.kcal, protein: r.protein, carbs: r.carbs, fat: r.fat, source });
     return [...book.map((r) => keep(r, "appli")), ...recipes.map((r) => keep(r, "communaute"))];
   }, [book, recipes]);
-  const noTargets = !nutritionProfile;
+  // Enceinte, jeune maman ou relation à la nourriture signalée : on ne pousse pas vers un chiffre.
+  const quiet = useQuietFood();
+  const noTargets = !nutritionProfile && !quiet && !maternity;
 
   async function create(food: NewFood) {
     setCreating({ busy: true, error: null });

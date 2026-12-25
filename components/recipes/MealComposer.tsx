@@ -5,6 +5,7 @@
 // Aucune question : le régime et les allergies viennent de sa fiche.
 
 import { useMemo, useState } from "react";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import { useRouter } from "next/navigation";
 import { Bookmark, Check, Plus, Repeat2, Shuffle, Trash2 } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -48,6 +49,7 @@ export default function MealComposer({ foods, intake, diet, aim, home, createFoo
   log?: (slot: string, uses: { food_id: string; grams: number }[]) => Promise<{ error?: string }>;
 }) {
   const t = useT();
+  const quiet = useQuietFood();
   const toast = useToast();
   const router = useRouter();
   const watch = useMemo(() => buildFoodWatchContext(intake), [intake]);
@@ -122,7 +124,7 @@ export default function MealComposer({ foods, intake, diet, aim, home, createFoo
         <div className="ep-compose-head">
           <div>
             <h2>{recipe.name || t("Ton repas")}</h2>
-            <p>{[`${recipe.kcal} kcal`, `${recipe.protein} g ${t("de protéines")}`, `${recipe.minutes} min`].join(" · ")}</p>
+            <p>{[!quiet && `${recipe.kcal} kcal`, !quiet && `${recipe.protein} g ${t("de protéines")}`, `${recipe.minutes} min`].filter(Boolean).join(" · ")}</p>
           </div>
           <button type="button" className="ep-round-btn" onClick={() => propose(slot, seed + 1)} aria-label={t("Une autre idée")} title={t("Une autre idée")}><Shuffle size={20} aria-hidden /></button>
         </div>
@@ -135,7 +137,7 @@ export default function MealComposer({ foods, intake, diet, aim, home, createFoo
               <li key={l.id} className="ep-line">
                 <button type="button" {...hold(l)} onClick={() => setEditId(l.id)}>
                   <Pic name={foodPic(f.name, f.category)} size={48} />
-                  <span><strong>{f.name}</strong><small data-warn={warn.length > 0 || undefined}>{warn.length ? warn.join(", ") : `${Math.round(macrosFor(f, l.grams).calories)} kcal`}</small></span>
+                  <span><strong>{f.name}</strong><small data-warn={warn.length > 0 || undefined}>{warn.length ? warn.join(", ") : quiet ? "" : `${Math.round(macrosFor(f, l.grams).calories)} kcal`}</small></span>
                 </button>
                 <label className="ep-food-qty" style={{ marginRight: 16 }}>
                   <input inputMode="numeric" value={l.grams || ""} onFocus={(e) => e.currentTarget.select()} onChange={(e) => edit(lines.map((x) => (x.id === l.id ? { ...x, grams: Math.min(2000, parseInt(e.target.value, 10) || 0) } : x)))} aria-label={`${t("Grammes de")} ${f.name}`} />

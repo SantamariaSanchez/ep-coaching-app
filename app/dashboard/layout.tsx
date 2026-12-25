@@ -27,6 +27,9 @@ import { freeTierStatus, freeTierUrgencyLabel } from "@/lib/free-tier";
 import { getAccessType } from "@/utils/auth-client";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { getLocale } from "@/lib/i18n-server";
+import { QuietFoodProvider } from "@/components/nutrition/QuietFood";
+import { eatingSafetyLevel } from "@/lib/eating-safety";
+import { getEatingRelation } from "@/lib/eating-safety-server";
 import { rememberOpening } from "@/lib/last-opened";
 import { LocaleSync } from "@/components/i18n/LocaleSync";
 import { getCoachBrand } from "@/lib/coach-branding-server";
@@ -111,7 +114,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // ce qui donnait l'impression que la nav "dupliquait" ou redirigeait au hasard.
   const user = await getUser();
   // En parallèle (perf 2026-10-13) : profil et langue ne dépendent pas l'un de l'autre.
-  const [profile, locale] = await Promise.all([user ? getProfile(user.id) : Promise.resolve(null), getLocale(user?.id)]);
+  const [profile, locale, eating] = await Promise.all([user ? getProfile(user.id) : Promise.resolve(null), getLocale(user?.id), user ? getEatingRelation(user.id) : Promise.resolve(null)]);
 
   // Ouvrir l'appli suffit à garder son compte (voir lib/last-opened.ts).
   if (user && profile?.role === "client") after(() => rememberOpening(user).catch(() => {}));
@@ -141,6 +144,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const brandCss = brand ? brandCssVars(brand.color) : null;
   return (
     <I18nProvider locale={locale}>
+    <QuietFoodProvider quiet={eatingSafetyLevel(eating) === "stop"}>
     <div style={{ minHeight: "100vh", background: "var(--ep-bg)" }}>
       {brandCss && <style>{`:root { ${brandCss} }`}</style>}
       <ServiceWorkerRegister />
@@ -185,6 +189,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         {children}
       </DashboardNav>
     </div>
+    </QuietFoodProvider>
     </I18nProvider>
   );
 }

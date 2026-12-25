@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import CoachReplyMedia from "@/components/ui/CoachReplyMedia";
 import { splitReply } from "@/lib/checkin-reply";
 import { safeExternalUrl } from "@/lib/sanitize";
@@ -44,19 +45,20 @@ export function CheckinAnswers({ checkin, averages, previousWeight, media = true
   media?: boolean;
 }) {
   const t = useT();
+  const quiet = useQuietFood();
   const week = averages && averages.daysLogged > 0 ? averages : null;
   const average = checkin.weight_avg ?? week?.weight;
   const sleep = checkin.sleep_hours ?? week?.sleep_hours;
   const change = ok(average) && ok(previousWeight) ? Math.round((average - previousWeight) * 10) / 10 : null;
   const figures = [
-    ok(checkin.weight) && { v: `${num(checkin.weight)} kg`, l: t("Poids") },
-    ok(average) && { v: `${num(average)} kg`, l: t("Moyenne") },
-    change !== null && { v: `${change > 0 ? "+" : ""}${num(change)} kg`, l: t("Depuis le dernier") },
+    !quiet && ok(checkin.weight) && { v: `${num(checkin.weight)} kg`, l: t("Poids") },
+    !quiet && ok(average) && { v: `${num(average)} kg`, l: t("Moyenne") },
+    !quiet && change !== null && { v: `${change > 0 ? "+" : ""}${num(change)} kg`, l: t("Depuis le dernier") },
     ok(checkin.attitude_rating) && { v: `${checkin.attitude_rating}/10`, l: t("Attitude") },
     ok(sleep) && { v: `${num(sleep)} h`, l: t("Sommeil") },
     ok(checkin.steps_per_day) && { v: num(checkin.steps_per_day, 0), l: t("Pas par jour") },
-    ok(week?.calories_kcal) && { v: num(week.calories_kcal, 0), l: t("Calories") },
-    ok(week?.proteins_g) && { v: `${num(week.proteins_g, 0)} g`, l: t("Protéines") },
+    !quiet && ok(week?.calories_kcal) && { v: num(week.calories_kcal, 0), l: t("Calories") },
+    !quiet && ok(week?.proteins_g) && { v: `${num(week.proteins_g, 0)} g`, l: t("Protéines") },
   ].filter((f): f is { v: string; l: string } => !!f);
 
   const answers = ANSWERS.flatMap(({ key, label }) => {

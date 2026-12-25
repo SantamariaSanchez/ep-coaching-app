@@ -6,6 +6,7 @@
 // Même espace plein écran que le programme, pour soi ou pour une cliente.
 
 import { useScrollLock } from "@/lib/scroll-lock";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -98,6 +99,7 @@ export default function DietSpace({ self, template = false, clientName, foods: c
   panel?: React.ReactNode;
 }) {
   const t = useT();
+  const quiet = useQuietFood();
   const router = useRouter();
   const toast = useToast();
   const confirm = useConfirm();
@@ -108,7 +110,7 @@ export default function DietSpace({ self, template = false, clientName, foods: c
   const watch = useMemo(() => buildFoodWatchContext(intake), [intake]);
   const targets = useTargets(profile, weight, relation, askRelation, maternity);
 
-  const [way, setWay] = useState<Way>(plan ? (plan.mode === "flexible" ? "souple" : "fixe") : self && !template ? "libre" : "fixe");
+  const [way, setWay] = useState<Way>(plan ? (plan.mode === "flexible" ? "souple" : "fixe") : quiet ? "souple" : self && !template ? "libre" : "fixe");
   const [name, setName] = useState(plan?.name ?? "");
   const [structure, setStructure] = useState<DietStructure>(plan?.structure ?? "daily");
   const [day, setDay] = useState<DayOfWeek>("lun");
@@ -338,13 +340,13 @@ export default function DietSpace({ self, template = false, clientName, foods: c
 
       <div className="ep-diet-ways">
         <div className="ep-seg" role="radiogroup" aria-label={t("Ma façon de manger")}>
-          {WAYS.filter((w) => !template || w.key !== "libre").map((w) => <button key={w.key} type="button" role="radio" aria-checked={way === w.key} onClick={() => { setWay(w.key); setError(null); }}>{t(w.label)}</button>)}
+          {WAYS.filter((w) => w.key !== "libre" || (!template && (!quiet || way === "libre"))).map((w) => <button key={w.key} type="button" role="radio" aria-checked={way === w.key} onClick={() => { setWay(w.key); setError(null); }}>{t(w.label)}</button>)}
         </div>
       </div>
 
       {way !== "libre" && !empty && (
         <>
-          <button type="button" className="ep-diet-sum" onClick={() => setSheet("besoins")} aria-label={t("Mes besoins")}>
+          {!quiet && <button type="button" className="ep-diet-sum" onClick={() => setSheet("besoins")} aria-label={t("Mes besoins")}>
             {([["kcal", "kcal", total.calories, goal?.calories], ["prot", "Protéines", total.proteins, goal?.proteins], ["glu", "Glucides", total.carbs, goal?.carbs], ["lip", "Lipides", total.fats, goal?.fats]] as const).map(([hue, text, v, g]) => (
               <span key={hue} data-hue={hue}>
                 <strong>{Math.round(v)}{g ? <small>/{g}</small> : null}</strong>
@@ -352,14 +354,14 @@ export default function DietSpace({ self, template = false, clientName, foods: c
                 <em>{t(text)}</em>
               </span>
             ))}
-          </button>
+          </button>}
           {structure === "weekly" && (
             <div className="ep-days" role="group" aria-label={t("Jour")} style={{ padding: "0 16px" }}>
               {WEEK.map((d, i) => <button key={d} type="button" aria-pressed={day === d} aria-label={t(WEEK_NAMES[i])} onClick={() => setDay(d)}>{t(WEEK_NAMES[i]).charAt(0)}</button>)}
             </div>
           )}
           <div ref={strip} className="ep-space-tabs" role="tablist" aria-label={t("Repas")}>
-            {slots.map((k) => <button key={k} type="button" role="tab" aria-selected={k === slot} onClick={() => setCurrent(k)}>{label(k)}<i>{Math.round(sum(today.filter((r) => r.slot === k)).calories)}</i></button>)}
+            {slots.map((k) => <button key={k} type="button" role="tab" aria-selected={k === slot} onClick={() => setCurrent(k)}>{label(k)}{!quiet && <i>{Math.round(sum(today.filter((r) => r.slot === k)).calories)}</i>}</button>)}
             {slots.length < SLOTS.length && <button type="button" data-add onClick={() => setSheet("repas")} aria-label={t("Ajouter un repas")} title={t("Ajouter un repas")}><Plus size={19} aria-hidden /></button>}
           </div>
         </>
@@ -389,7 +391,7 @@ export default function DietSpace({ self, template = false, clientName, foods: c
                     <li key={r.id} className="ep-line">
                       <button type="button" {...hold(r)} onClick={() => setEditId(r.id)}>
                         <Pic name={foodPic(f.name, f.category)} size={48} />
-                        <span><strong>{f.name}</strong><small data-warn={warn.length > 0 || undefined}>{warn.length ? warn.join(", ") : r.variant > 1 ? t("Autre choix") : `${Math.round(macrosFor(f, r.grams).calories)} kcal`}</small></span>
+                        <span><strong>{f.name}</strong><small data-warn={warn.length > 0 || undefined}>{warn.length ? warn.join(", ") : r.variant > 1 ? t("Autre choix") : quiet ? "" : `${Math.round(macrosFor(f, r.grams).calories)} kcal`}</small></span>
                       </button>
                       <label className="ep-food-qty" style={{ marginRight: 16 }}>
                         <input inputMode="numeric" value={r.grams || ""} onFocus={(e) => e.currentTarget.select()} onChange={(e) => patch(r.id, { grams: Math.min(2000, parseInt(e.target.value, 10) || 0) })} aria-label={`${t("Grammes de")} ${f.name}`} />
@@ -419,7 +421,7 @@ export default function DietSpace({ self, template = false, clientName, foods: c
       {way !== "libre" && !empty && (
         <div className="ep-space-tools ep-glass">
           <button type="button" onClick={openAuto} aria-label={t("Remplir sur mesure")} title={t("Remplir sur mesure")}><Sparkles size={21} aria-hidden /></button>
-          <button type="button" onClick={adjust} aria-label={t("Ajuster les grammes")} title={t("Ajuster les grammes")}><Scale size={21} aria-hidden /></button>
+          {!quiet && <button type="button" onClick={adjust} aria-label={t("Ajuster les grammes")} title={t("Ajuster les grammes")}><Scale size={21} aria-hidden /></button>}
           <button type="button" onClick={toggleWeek} aria-pressed={structure === "weekly"} aria-label={t("Un menu par jour")} title={t("Un menu par jour")}><CalendarDays size={21} aria-hidden /></button>
           <button type="button" onClick={() => setSheet("notes")} aria-label={t("Mes notes")} title={t("Mes notes")}><NotebookPen size={20} aria-hidden /></button>
           {panel && <button type="button" onClick={() => setSheet("fiche")} aria-label={`${t("Fiche")} ${first}`} title={t("Fiche")}><ClipboardList size={21} aria-hidden /></button>}
@@ -434,7 +436,7 @@ export default function DietSpace({ self, template = false, clientName, foods: c
         </Sheet>
       )}
       {sheet === "auto" && (
-        <Sheet label={t("Sur mesure")} onClose={() => setSheet(null)} footer={<button type="button" className="ep-btn-primary w-full" onClick={() => fill(quick.seed)}>{goal && !targets.blocked ? `${t("Créer mes repas")} · ${goal.calories} kcal` : t("Créer mes repas")}</button>}>
+        <Sheet label={t("Sur mesure")} onClose={() => setSheet(null)} footer={<button type="button" className="ep-btn-primary w-full" onClick={() => fill(quick.seed)}>{goal && !targets.blocked && !quiet ? `${t("Créer mes repas")} · ${goal.calories} kcal` : t("Créer mes repas")}</button>}>
           <div className="ep-form">
             <h2 className="ep-sheet-title">{t("Sur mesure")}</h2>
             {seg("Repas par jour", [3, 4, 5].map((n) => ({ key: n, label: String(n) })), quick.meals, (meals) => setQuick({ ...quick, meals }))}

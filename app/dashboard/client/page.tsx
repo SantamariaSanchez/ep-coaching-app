@@ -1,6 +1,6 @@
 import { getLocale } from "@/lib/i18n-server";
 import { getAppSetup } from "@/lib/app-setup-server";
-import { isOn } from "@/lib/app-setup";
+import { isOn, showsCycle } from "@/lib/app-setup";
 import { redirect } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
 import { getAccessType } from "@/utils/auth-client";
@@ -148,7 +148,7 @@ export default async function ClientDashboard({
       // Bilan de la semaine déjà envoyé mais rien partagé à la communauté :
       // moment naturel pour relancer, sans être insistant.
       showVictory: !!thisWeekCheckin && !victoryPostedThisWeek,
-      showCycle: intake.gender === "Femme" && periodLogsCount === 0 && isOn(appSetup, "cycle"),
+      showCycle: intake.gender === "Femme" && periodLogsCount === 0 && showsCycle(appSetup, intake.gender),
     }),
     weeks < 4 ? getOnboardingChecklist(user.id, undefined, isMaternity(appSetup?.answers)) : Promise.resolve([]),
     getHomeQuickData(user.id, appSetup),
