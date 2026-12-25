@@ -45,7 +45,7 @@ son() {
 musique() {
   # Seulement pour fabriquer une nouvelle ambiance : ACE-Step (MIT), 5,5 Go, 2 minutes.
   local m="$C/musique" f; mkdir -p "$m/modeles"
-  [ -x "$m/acestep.cpp/build/ace-synth" ] || { [ -d "$m/acestep.cpp" ] || git clone -q --depth 1 --recurse-submodules https://github.com/ServeurpersoCom/acestep.cpp "$m/acestep.cpp"; cmake -S "$m/acestep.cpp" -B "$m/acestep.cpp/build" -DCMAKE_BUILD_TYPE=Release >/dev/null && cmake --build "$m/acestep.cpp/build" --target ace-synth ace-lm -j4 >/dev/null; }
+  [ -x "$m/acestep.cpp/build/ace-synth" ] || { [ -d "$m/acestep.cpp" ] || git clone -q --depth 1 --recurse-submodules https://github.com/ServeurpersoCom/acestep.cpp "$m/acestep.cpp"; sed -i 's#int n = (int) std::thread::hardware_concurrency() / 2;#int n = getenv("ACE_THREADS") ? atoi(getenv("ACE_THREADS")) : (int) std::thread::hardware_concurrency() / 2;#' "$m/acestep.cpp/src/backend.h"; cmake -S "$m/acestep.cpp" -B "$m/acestep.cpp/build" -DCMAKE_BUILD_TYPE=Release >/dev/null && cmake --build "$m/acestep.cpp/build" --target ace-synth ace-lm -j4 >/dev/null; }
   for f in acestep-v15-turbo-Q8_0 Qwen3-Embedding-0.6B-Q8_0 vae-BF16 acestep-5Hz-lm-1.7B-Q8_0; do
     [ -s "$m/modeles/$f.gguf" ] || curl -fsSL --retry 4 -o "$m/modeles/$f.gguf" "https://huggingface.co/Serveurperso/ACE-Step-1.5-GGUF/resolve/main/$f.gguf"
   done

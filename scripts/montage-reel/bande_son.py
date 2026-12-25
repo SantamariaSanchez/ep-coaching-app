@@ -3,7 +3,7 @@
 Appelée par serie/monter.py (`rendre`, ou `son` pour refaire le son seul).
 
 Ce que la musique fait (détail et sources dans STYLE.md) :
-- elle reste 16 dB sous la voix, remonte dans les silences, et s'écarte dans la zone où l'on comprend les mots (2 à 4 kHz) ;
+- elle reste 19 dB sous la voix, mesurée sur ce qu'un téléphone sait rendre, remonte dans les silences, et s'écarte dans la zone où l'on comprend les mots (2 à 4 kHz) ;
 - `silence` : elle se coupe juste avant la phrase forte, puis repart sur un 1er temps à la phrase suivante ;
 - `etouffe` / `ouvre` : derrière une porte pendant le problème, grande ouverte à la solution.
 La voix n'est jamais touchée : si ça sature, c'est la musique qui baisse.
@@ -88,9 +88,9 @@ def musique(regl, mots, d):
     mes, E = 240 / m["bpm"], list(m["mesures"])
     while E[-1] < np.median(E) - 5:  # la fin qui s'éteint ne sert jamais
         E.pop()
-    # La place de la voix : pas de grave inutile, un creux là où l'on comprend les mots.
-    clair = lire(p, "highpass=f=70,equalizer=f=2600:t=q:w=.8:g=-5")
-    sourd = lire(p, "highpass=f=70,lowpass=f=520:p=2,lowpass=f=900:p=1,volume=3dB")
+    # La place de la voix : moins de grave (un téléphone ne le rend pas), un creux là où l'on comprend les mots.
+    clair = lire(p, "highpass=f=70,bass=g=-6:f=130:w=.7,equalizer=f=2600:t=q:w=.8:g=-5")
+    sourd = lire(p, "highpass=f=70,bass=g=-6:f=130:w=.7,lowpass=f=520:p=2,lowpass=f=900:p=1,volume=3dB")
     n = int(d * SR)
     coupe, reprise = None, None
     if regl.get("silence"):
@@ -134,7 +134,7 @@ def musique(regl, mots, d):
         y[-k:] *= np.linspace(1, 0, k)[:, None] ** 1.5
         out[i:j] = y
     # Sous les mots, elle s'efface ; dans les silences d'au moins 0,35 s elle respire.
-    v = np.full(int(d / .005) + 2, -12.)
+    v = np.full(int(d / .005) + 2, -15.)
     tt = np.arange(len(v)) * .005
     parts = []
     for w in mots:
@@ -143,11 +143,11 @@ def musique(regl, mots, d):
         else:
             parts.append([w["debut"], w["fin"]])
     for a, z in parts:
-        v[(tt >= a - .12) & (tt <= z + .05)] = -16.5
+        v[(tt >= a - .12) & (tt <= z + .05)] = -19.
     if ouvre:
         v[tt >= ouvre] += 1.5
     v = np.interp(np.arange(n) / SR, tt, lisser(v, .32, .1))
-    return out * db(v - m["lufs"])[:, None], f"musique {nom}, {m['bpm']} bpm" + (f", silence {coupe:.1f} à {reprise or d:.1f} s" if coupe else "")
+    return out * db(v - m["tel"])[:, None], f"musique {nom}, {m['bpm']} bpm" + (f", silence {coupe:.1f} à {reprise or d:.1f} s" if coupe else "")
 
 
 def bruitages(l, n):

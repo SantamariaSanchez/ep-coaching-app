@@ -4,10 +4,11 @@
     python fabriquer.py malice intime   refait celles-là
     python fabriquer.py mesurer         recalcule musiques.json sans rien refabriquer
 
-Compter 4 à 5 minutes par musique, sans carte graphique. Le moteur et ses modèles : `installer.sh musique`.
+Compter 3 à 5 minutes par musique, sans carte graphique. Le moteur et ses modèles : `installer.sh musique`.
 Le résultat est dans le dépôt (.opus), le montage de tous les jours n'a donc jamais besoin de ce fichier.
 """
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -17,12 +18,13 @@ import numpy as np
 ICI = pathlib.Path(__file__).resolve().parent
 ACE = pathlib.Path.home() / ".cache/ep-montage/musique"
 SR = 48000
-# Sous une voix, la mélodie doit se taire : peu d'instruments, rien dans les médiums, aucun chant.
-FIN = "sparse arrangement that leaves room for a speaking voice, no lead melody in the midrange, steady low intensity, starts immediately without intro, clean modern studio mix, instrumental, no vocals"
+# Sous une voix : peu d'instruments, aucun chant. Mais des médiums, sinon rien ne s'entend sur un téléphone.
+FIN = "sparse arrangement that leaves room for a speaking voice, clear acoustic instruments in the middle register, steady gentle intensity, starts immediately without intro, clean modern studio mix, instrumental, no vocals"
+SOURD = -16  # en dessous (part du 400 à 4000 Hz, en dB), un téléphone ne rend rien : on recommence
 # nom : (ce qu'elle fait ressentir, tempo, tonalité, description). Le tempo donne l'énergie, le mode majeur ou mineur donne l'humeur.
 AMBIANCES = {
     "malice": ("sourire en coin, une scène de la vraie vie qu'on reconnaît", 96, "G major", "Playful and warm minimal underscore, soft pizzicato strings, round upright bass, finger snaps, muted felt piano, light brushed drums, wry gentle humor"),
-    "tension": ("quelque chose cloche, on va le montrer", 84, "D minor", "Subtle suspense underscore, low pulsing synth bass, soft ticking percussion, dark warm pads, restrained and curious, investigative documentary"),
+    "tension": ("quelque chose cloche, on va le montrer", 84, "D minor", "Curious and mysterious minimal underscore, soft pizzicato strings, muted felt piano ostinato, round upright bass, light brushed drums, quiet ticking clock, elegant heist story, intriguing and restrained"),
     "espoir": ("ça va aller, une solution simple", 92, "C major", "Warm uplifting lo-fi underscore, soft felt piano motif, gentle plucked guitar, round sub bass, light brushed drums and finger snaps, airy pads, intimate and hopeful"),
     "intime": ("une histoire personnelle, on baisse la voix", 72, "A minor", "Intimate solo felt piano, close soft hammers, warm tape texture, distant cello swell, slow and tender, cinematic documentary underscore"),
     "tranche": ("un avis net, sûr de lui", 98, "E minor", "Confident minimal hip hop underscore, dry deep kick, tight rim shots, deep sub bass, short muted guitar stabs, cool and assured"),
@@ -44,13 +46,35 @@ def fabriquer(nom, graine=11, duree=56):
     (d / "r.json").write_text(json.dumps({"lm_model": "acestep-5Hz-lm-1.7B-Q8_0.gguf", "synth_model": "acestep-v15-turbo-Q8_0.gguf", "caption": f"{texte}, {FIN}", "lyrics": "[Instrumental]", "bpm": bpm, "duration": duree, "keyscale": ton, "timesignature": "4", "vocal_language": "unknown", "inference_steps": 8, "guidance_scale": 1.0, "shift": 3.0, "seed": graine, "output_format": "wav16"}))
     for outil, req in (("ace-lm", "r.json"), ("ace-synth", "r0.json")):
         with open(d / f"{outil}.log", "w") as j:
-            subprocess.run([ACE / "acestep.cpp/build" / outil, "--models", ACE / "modeles", "--request", req], cwd=d, stdout=j, stderr=j, check=True)
+            subprocess.run([ACE / "acestep.cpp/build" / outil, "--models", ACE / "modeles", "--request", req], cwd=d, stdout=j, stderr=j, check=True, env={"ACE_THREADS": str(os.cpu_count()), **os.environ})
     son = max(d.glob("*.wav"), key=lambda p: p.stat().st_mtime)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", son, "-c:a", "libopus", "-b:a", "96k", "-ar", str(SR), ICI / f"{nom}.opus"], check=True)
 
 
 def lire(p):
     return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
+
+
+def mediums(p):
+    """Part de ce qu'un téléphone sait rendre (400 à 4000 Hz), en dB par rapport à tout le morceau."""
+    x = lire(p).mean(1)
+    X, f = np.abs(np.fft.rfft(x)) ** 2, np.fft.rfftfreq(len(x), 1 / SR)
+    return float(10 * np.log10(X[(f > 400) & (f < 4000)].sum() / X.sum() + 1e-9))
+
+
+def arrets(p):
+    """Nombre de demi-secondes presque muettes dans les 40 premières secondes : un fond qui s'arrête attire l'oreille."""
+    x = lire(p).mean(1)[: 40 * SR]
+    e = 20 * np.log10(np.sqrt((x[: len(x) // 24000 * 24000].reshape(-1, 24000) ** 2).mean(1)) + 1e-6)
+    return int((e < np.median(e) - 18).sum())
+
+
+TELEPHONE = "highpass=f=250:p=2,highpass=f=250:p=2"  # ce qui reste une fois passé par un petit haut-parleur
+
+
+def volume(p, filtre="anull"):
+    s = subprocess.run(["ffmpeg", "-hide_banner", "-i", p, "-af", f"{filtre},ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    return float(s.split("Integrated loudness:")[1].split("I:")[1].split("LUFS")[0])
 
 
 def mesurer(nom):
@@ -78,17 +102,20 @@ def mesurer(nom):
     r = np.sqrt(np.convolve(x ** 2, np.ones(4800) / 4800, "same"))
     t0, mes = float((ph + q * t) * dt + L / 2 / SR), 240 / b
     e = [float(20 * np.log10(np.sqrt((x[int(a * SR): int((a + mes) * SR)] ** 2).mean()) + 1e-6)) for a in np.arange(t0, len(x) / SR - mes, mes)]
-    lufs = subprocess.run(["ffmpeg", "-hide_banner", "-i", ICI / f"{nom}.opus", "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
-    lufs = float(lufs.split("Integrated loudness:")[1].split("I:")[1].split("LUFS")[0])
-    return {"sens": AMBIANCES[nom][0], "bpm": round(float(b), 1), "t0": round(t0, 3), "duree": round(len(x) / SR, 2), "lufs": lufs, "mesures": [round(q, 1) for q in e], "creux": round(float((r > 1e-3).mean()), 2)}
+    return {"sens": AMBIANCES[nom][0], "bpm": round(float(b), 1), "t0": round(t0, 3), "duree": round(len(x) / SR, 2), "lufs": volume(ICI / f"{nom}.opus"), "tel": volume(ICI / f"{nom}.opus", TELEPHONE), "mesures": [round(q, 1) for q in e], "creux": round(float((r > 1e-3).mean()), 2)}
 
 
 def main():
     a = sys.argv[1:]
     if a != ["mesurer"]:
         for nom in a or [n for n in AMBIANCES if not (ICI / f"{n}.opus").exists()]:
-            fabriquer(nom)
-            print("fait :", nom, flush=True)
+            for graine in (11, 12, 13):
+                fabriquer(nom, graine)
+                q, trous = mediums(ICI / f"{nom}.opus"), arrets(ICI / f"{nom}.opus")
+                rate = q < SOURD or trous > 0
+                print(f"{nom} : médiums {q:.0f} dB, {trous} arrêts" + (", on recommence" if rate else ""), flush=True)
+                if not rate:
+                    break
             (ICI / "musiques.json").write_text(json.dumps({n: mesurer(n) for n in AMBIANCES if (ICI / f"{n}.opus").exists()}, ensure_ascii=False, indent=1) + "\n")
         return
     (ICI / "musiques.json").write_text(json.dumps({n: mesurer(n) for n in AMBIANCES if (ICI / f"{n}.opus").exists()}, ensure_ascii=False, indent=1) + "\n")

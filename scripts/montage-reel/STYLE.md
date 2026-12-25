@@ -127,10 +127,11 @@ Ce que disent ses transcriptions (Notion, Dépôt de contenu) :
 
 Ce que fait le moteur :
 - **Émotion** : le tempo donne l'énergie, majeur ou mineur donne l'humeur. 11 ambiances, choisies dans la fiche.
-- **Voix d'abord** : musique 16 dB dessous quand il parle, elle remonte de 4 dB dans les pauses, avec un creux vers 2,6 kHz, là où l'on comprend les mots. Si ça sature, c'est elle qui baisse, jamais lui.
+- **Voix d'abord** : musique 19 dB dessous quand il parle, mesurée au-dessus de 250 Hz : ses clientes écoutent sur un téléphone, qui ne rend pas les graves. Elle remonte de 4 dB dans les pauses, avec un creux vers 2,6 kHz, là où l'on comprend les mots. Si ça sature, c'est elle qui baisse, jamais lui.
 - **Silence** : coupée juste avant la phrase forte, elle revient sur un 1er temps. 1 fois par reel : c'est le silence qui fait écouter.
 - **Derrière une porte** pendant le problème, ouverte à la solution.
 - **Bruitages** : le point fort du son tombe sur le geste, 2 fois le même geste ne donne pas 2 fois le même son. 6 à 10 par reel.
+- **Contrôle** : une musique dont les médiums sont trop faibles est refaite toute seule (`SOURD` dans `fabriquer.py`). La 1re « tension » n'était qu'un grondement, inaudible au téléphone.
 
 Fabriquer ou refaire une ambiance : `installer.sh musique` puis `musiques/fabriquer.py` (ACE-Step, licence MIT, musique à nous). Pour un reel précis, Emmanuel peut préférer un son du moment choisi dans Instagram : `musique: non`.
 
