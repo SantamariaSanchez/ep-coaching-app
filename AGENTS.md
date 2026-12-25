@@ -17,6 +17,7 @@ Après **toute** modification de code dans ce repo (fix, feature, refactor), il 
 3. `git push origin master`.
 
 Vercel accepte 100 mises en ligne par jour, tous envois confondus : regrouper plusieurs corrections dans un envoi, et vérifier que la mise en ligne est passée (`Deployment rate limited` = rien n'est en ligne, on attend le lendemain).
+L'offre gratuite de Vercel coupe tout le site (erreur 402) quand la limite du mois est dépassée, et ne le rallume pas seule (arrivé le 25/12/2026 à 23:02). Un cron n'appelle l'appli que s'il y a quelque chose à envoyer (`supabase/migrations/20261225_crons_seulement_si_utile.sql`), une page ne se recharge jamais en boucle dans un onglet caché, et les branches `ccr-*` et `claude/*` ne fabriquent pas d'aperçu.
 
 Ne jamais laisser des changements uniquement en local — l'utilisateur teste sur le site déployé
 (`ep-coaching.vercel.app`), pas en local. Si une migration SQL est ajoutée dans `supabase/migrations/`,

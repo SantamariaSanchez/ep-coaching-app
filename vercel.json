@@ -6,7 +6,8 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "ccr-*": false
+      "ccr-*": false,
+      "claude/*": false
     }
   }
 }
