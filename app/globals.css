@@ -2673,6 +2673,15 @@ button.ep-tf-cell { cursor: pointer; }
 .ep-cal-day > span em { display: none; }
 .ep-cal-day > small { font-size: 11px; color: var(--ep-muted); text-align: center; }
 @media (hover: hover) { .ep-cal-day:hover { background: rgba(var(--ep-ink-rgb), 0.04); } }
+/* Le mois des repas : un jour noté est rose doux, aucun jour n'est rouge. */
+.ep-cal[data-food] { margin-top: 12px; }
+.ep-cal[data-food] .ep-cal-grid { margin: 0; border: 0; row-gap: 6px; }
+.ep-cal[data-food] .ep-cal-day, .ep-cal[data-food] .ep-cal-void { min-height: 64px; border: 0; padding: 4px 0; align-items: center; }
+.ep-cal[data-food] .ep-cal-day > b { align-self: center; width: 38px; height: 38px; font-size: 16px; }
+.ep-cal[data-food] .ep-cal-day[data-noted] > b { background: color-mix(in srgb, var(--ep-accent) 18%, transparent); color: var(--ep-strong); font-weight: 600; }
+.ep-cal[data-food] .ep-cal-day[data-today] > b { background: var(--ep-accent); color: var(--ep-on-accent); }
+.ep-cal[data-food] .ep-cal-day:disabled { opacity: 0.35; cursor: default; }
+.ep-group-text small[data-warn] { color: var(--ep-warn); }
 @media (min-width: 768px) {
   .ep-cal-grid { margin: 0; }
   .ep-cal-day, .ep-cal-void { min-height: 116px; }

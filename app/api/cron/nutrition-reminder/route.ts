@@ -21,6 +21,11 @@ import { cronBearer } from "@/lib/cron-auth";
 // calcul UTC figé.
 const TARGET_HHMM = "20:00";
 const WINDOW_MINUTES = 15;
+const REMINDER = {
+  title: "Qu'est-ce que t'as mangé aujourd'hui ?",
+  body: "Une phrase suffit : « 2 œufs, du riz et du poulet ».",
+  url: "/dashboard/client/nutrition?noter=1",
+};
 
 export async function GET(req: Request) {
   const auth = req.headers.get("authorization");
@@ -81,15 +86,13 @@ export async function GET(req: Request) {
       await insertNotification({
         userId: profile.client_id,
         type: "nutrition_reminder",
-        title: "⚡ Bilan nutrition du jour",
-        body: "Trop la flemme de logger ? Choisis juste tes repas habituels, l'appli calcule tout.",
-        url: "/dashboard/client/nutrition/bilan-rapide",
+        ...REMINDER,
       }).catch(() => {});
       await sendPushToUser(
         profile.client_id,
-        "⚡ Bilan nutrition du jour",
-        "Trop la flemme de logger ? Choisis juste tes repas habituels, l'appli calcule tout.",
-        "/dashboard/client/nutrition/bilan-rapide"
+        REMINDER.title,
+        REMINDER.body,
+        REMINDER.url
       ).catch(() => {});
       notified++;
     }

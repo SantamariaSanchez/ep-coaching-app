@@ -62,10 +62,19 @@ const FOLLOW_LINE = /^(?:follow|abonne-toi)\b/i;
 const HEALTH_LINE = /\b3114\b|médecin|professionnel(?:le)? de santé/i;
 const paragraphs = (caption: string | null | undefined) => (caption ?? "").trim().split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
-/** Ligne de sujet d'une description : le deuxième paragraphe, s'il n'est ni l'abonnement ni une ligne d'aide. */
+/** Une demande d'écrire quelque chose n'est jamais le sujet. */
+const ASK_LINE = /commente|en commentaire|écris-moi|dis-moi/i;
+
+/**
+ * Ligne de sujet d'une description : le deuxième paragraphe, s'il n'est ni
+ * l'abonnement ni une ligne d'aide. Une description écrite à l'envers (le sujet
+ * puis la demande) garde son sujet : sinon la demande sortait 2 fois (25/12/2026).
+ */
 export function captionSubject(caption: string | null | undefined): string | null {
-  const second = paragraphs(caption)[1];
-  return second && !FOLLOW_LINE.test(second) && !HEALTH_LINE.test(second) ? second : null;
+  const [first, second] = paragraphs(caption);
+  if (!second || FOLLOW_LINE.test(second) || HEALTH_LINE.test(second)) return null;
+  if (!ASK_LINE.test(second)) return second;
+  return ASK_LINE.test(first) ? null : first;
 }
 
 export function captionHealthLine(caption: string | null | undefined): string | null {
@@ -82,6 +91,7 @@ export function withCaptionSubject(caption: string | null | undefined, subject: 
   const line = (subject ?? "").trim();
   if (!ask) return line || null;
   const old = captionSubject(caption);
+  if (line && old && old === ask) return withCaptionSubject(rest.join("\n\n"), line, health);
   const kept = line && old ? rest.slice(1) : rest;
   return [ask, line, ...kept, health && !kept.includes(health) ? health : ""].filter(Boolean).join("\n\n");
 }

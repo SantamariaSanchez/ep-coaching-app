@@ -61,3 +61,12 @@ test("un sujet vide, trop court ou avec hashtag est refusé", () => {
   for (const bad of [null, "", "Les chats", "#chat blanc sourd aux yeux bleus", "a".repeat(141)]) assert.match(captionSubjectRefusal(bad) ?? "", /Sujet manquant/);
   assert.equal(captionSubjectRefusal("Pourquoi les salles de bain étaient roses dans les années 50."), null);
 });
+
+test("une description écrite à l'envers ne répète pas la demande", () => {
+  const before = "Ventre gonflé tout le temps et quoi faire.\n\nCommente 947, je t'envoie le guide.\n\nFollow si t'es débutante";
+  assert.equal(captionSubject(before), "Ventre gonflé tout le temps et quoi faire.");
+  const next = withCaptionSubject("Commente 947, c'est gratuit.\n\nFollow si t'es débutante", captionSubject(before));
+  assert.equal(next, "Commente 947, c'est gratuit.\n\nVentre gonflé tout le temps et quoi faire.\n\nFollow si t'es débutante");
+  assert.equal(withCaptionSubject(before, "Un autre sujet bien clair."), "Commente 947, je t'envoie le guide.\n\nUn autre sujet bien clair.\n\nFollow si t'es débutante");
+  assert.equal(captionSubject("Commente 714, je t'envoie le guide.\n\nCommente 714, je t'envoie le guide."), null);
+});

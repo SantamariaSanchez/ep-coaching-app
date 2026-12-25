@@ -114,7 +114,7 @@ export function checkFoodWatch(
   }
 
   const dislikedHit = ctx.dislikedKeywords.find((k) => name.includes(k) || k.includes(name));
-  if (dislikedHit) reasons.push(`détesté par le client (« ${dislikedHit} »)`);
+  if (dislikedHit) reasons.push(`pas aimé (« ${dislikedHit} »)`);
 
   return reasons;
 }

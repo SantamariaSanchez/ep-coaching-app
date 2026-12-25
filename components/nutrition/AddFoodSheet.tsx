@@ -4,7 +4,8 @@ import Pic from "@/components/ui/Pic";
 import { foodPic } from "@/lib/pics";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
-import { Mic, Plus, Search, ScanBarcode, X } from "lucide-react";
+import { Mic, Plus, Search, ScanBarcode, Trash2, X } from "lucide-react";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import Sheet from "@/components/nutrition/Sheet";
 import BarcodeScannerModal from "@/components/ui/BarcodeScannerModal";
 import { macrosFor, normalize, planTotals, searchFoods, slotLabel, type PlanItem, type SearchContext } from "@/lib/nutrition-engine";
@@ -93,8 +94,14 @@ export default function AddFoodSheet({
   onAddFoods,
   onAddPortion,
   onCreateFood,
+  onForgetMeal,
+  warn,
   onClose,
 }: {
+  /** Retirer un de « mes repas » (appui long). */
+  onForgetMeal?: (meal: SavedMeal) => void;
+  /** Allergie, régime ou aliment pas aimé : la raison, sinon rien. */
+  warn?: (food: Food) => string[];
   slot: string;
   date: string;
   foods: Food[];
@@ -149,6 +156,13 @@ export default function AddFoodSheet({
       if (ok === false) setAdded((a) => { const i = a.lastIndexOf(label); return i < 0 ? a : [...a.slice(0, i), ...a.slice(i + 1)]; });
     });
   }
+
+  const [hold, holdMenu] = useHoldMenu<SavedMeal>((meal) => ({ title: meal.name, actions: [{ label: "Supprimer", icon: Trash2, danger: true, run: () => onForgetMeal?.(meal) }] }));
+  /** Sous un aliment : la raison d'y faire attention, sinon ses calories. */
+  const under = (f: Food) => {
+    const why = warn?.(f) ?? [];
+    return why.length > 0 ? <small data-warn>{why.join(", ")}</small> : <small>{Math.round(f.calories_per_100)} {tr("kcal/100 g")}</small>;
+  };
 
   const results = useMemo(() => searchFoods(foods, query, ctx, "tout", query.trim() ? 30 : 15), [foods, query, ctx]);
 
@@ -284,7 +298,7 @@ export default function AddFoodSheet({
             <li key={f.id}>
               <button type="button" className="ep-food-pick" onClick={() => { fix(choice.text, { food: f }); setChoosing(null); }}>
                 <Pic name={foodPic(f.name, f.category)} size={48} />
-                <span className="ep-group-text"><strong>{f.name}</strong><small>{Math.round(f.calories_per_100)} {tr("kcal/100 g")}</small></span>
+                <span className="ep-group-text"><strong>{f.name}</strong>{under(f)}</span>
               </button>
             </li>
           ))}
@@ -405,7 +419,7 @@ export default function AddFoodSheet({
                   <Pic name={foodPic(f.name, f.category)} size={48} />
                   <button type="button" onClick={() => pick(f)} className="ep-group-text text-left">
                     <strong>{f.name}</strong>
-                    <small>{Math.round(f.calories_per_100)} {tr("kcal/100 g")}</small>
+                    {under(f)}
                   </button>
                   {/* Ajout en un tap avec la quantité habituelle (plan, sinon dernière fois). */}
                   <button type="button" disabled={busy} onClick={() => addOne(f, defaultGrams(f))} aria-label={`${tr("Ajouter")} ${f.name} ${defaultGrams(f)} g`} className="ep-pill-btn">
@@ -540,26 +554,23 @@ export default function AddFoodSheet({
         ))}
 
       {tab === "repas" && (
-        <div className="space-y-1.5">
+        <ul className="ep-group">
           {savedMeals.map((meal) => {
             const items = meal.saved_meal_items.filter((i) => i.foods);
             const kcal = items.reduce((s, i) => s + macrosFor(i.foods!, i.quantity_g).calories, 0);
             return (
-              <button
-                key={meal.id}
-                type="button"
-                disabled={busy || items.length === 0}
-                onClick={() => onAddFoods(items.map((i) => ({ food: i.foods!, grams: i.quantity_g })))}
-                className="ep-tile disabled:opacity-50"
-              >
-                <p className="text-[17px] font-semibold tracking-tight text-(--ep-strong)">{meal.name}</p>
-                <p className="text-[14px] leading-snug text-(--ep-muted) mt-0.5 line-clamp-2">{items.map((i) => `${i.foods!.name} ${i.quantity_g} g`).join(", ")}</p>
-                <p className="text-[14px] text-(--ep-ink) mt-1">{Math.round(kcal)}{" "}{tr("kcal")}</p>
-              </button>
+              <li key={meal.id} {...(onForgetMeal ? hold(meal) : {})}>
+                <button type="button" disabled={busy || items.length === 0} onClick={() => onAddFoods(items.map((i) => ({ food: i.foods!, grams: i.quantity_g })))} className="ep-food-pick">
+                  <Pic name={foodPic(items[0]?.foods?.name ?? meal.name, items[0]?.foods?.category)} size={48} />
+                  <span className="ep-group-text"><strong>{meal.name}</strong><small>{items.length}{" "}{tr(items.length > 1 ? "aliments" : "aliment")}, {Math.round(kcal)} {tr("kcal")}</small></span>
+                  <Plus size={20} aria-hidden className="text-(--ep-accent) flex-shrink-0" />
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
+      {holdMenu}
 
       {tab === "rapide" && (
         <div className="space-y-2.5">

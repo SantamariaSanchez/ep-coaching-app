@@ -5,7 +5,7 @@ import Pic from "@/components/ui/Pic";
 import { mealPic } from "@/lib/pics";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeftRight, Check, ChefHat, ChevronLeft, ChevronRight, MoreHorizontal, Plus, RotateCcw, Shuffle, SkipForward, Trash2, UtensilsCrossed, PencilLine, Pencil } from "lucide-react";
+import { ArrowLeftRight, Bookmark, Check, ChefHat, ChevronLeft, ChevronRight, MoreHorizontal, Plus, RotateCcw, Shuffle, SkipForward, Trash2, UtensilsCrossed, PencilLine, Pencil, type LucideIcon } from "lucide-react";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import Sheet from "@/components/nutrition/Sheet";
 import { DAY_KIND_LABEL, STATUS_LABEL, fmtGrams, pickFocusMeal, simpleEquivalent, type DayAdherence, type DayKind, type DayKindInfo, type MealStatus } from "@/lib/diet-day";
@@ -145,6 +145,7 @@ export default function DietToday({
   onReplace,
   onAteOther,
   onSkip,
+  onSaveMeal,
   onSelectDay,
   onMarkPast,
   onEditItem,
@@ -191,6 +192,8 @@ export default function DietToday({
   onReplace: (slot: string, itemKey: string) => void;
   onAteOther: (slot: string) => void;
   onSkip: (slot: string) => void;
+  /** Garder ce repas pour le remettre d'un tap un autre jour. */
+  onSaveMeal?: (slot: string, items: DayMealItem[]) => void;
   onSelectDay: (date: string) => void;
   /** Coche d'un tap tous les repas passés restés sans réponse. */
   onMarkPast?: (slots: string[]) => void;
@@ -647,87 +650,32 @@ export default function DietToday({
       {sheetMeal && (
         <Sheet title={sheetMeal.label} subtitle={sheetMeal.time} onClose={() => setSheetSlot(null)}>
           {!replacing ? (
-            <div className="space-y-2">
-              {sheetMeal.items.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSheetSlot(null);
-                    onCook(sheetMeal.slot);
-                  }}
-                  className="w-full min-h-[60px] rounded-2xl bg-(--ep-field) px-4 flex items-center gap-3 text-left"
-                >
-                  <ChefHat size={17} className="text-(--ep-muted) flex-shrink-0" />
-                  <span className="flex-1 text-[16px] font-semibold text-(--ep-strong)">{t("Je cuisine")}</span>
-                </button>
-              )}
-              {sheetMeal.items.length > 0 && (
-                <button type="button" disabled={busy} onClick={() => setReplacing(true)} className="w-full min-h-[60px] rounded-2xl bg-(--ep-field) px-4 flex items-center gap-3 text-left disabled:opacity-50">
-                  <ArrowLeftRight size={16} className="text-(--ep-muted) flex-shrink-0" />
-                  <span className="flex-1 text-[16px] font-semibold text-(--ep-strong)">{t("J'ai remplacé un aliment")}</span>
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setSheetSlot(null);
-                  onAteOther(sheetMeal.slot);
-                }}
-                className="w-full min-h-[60px] rounded-2xl bg-(--ep-field) px-4 flex items-center gap-3 text-left disabled:opacity-50"
-              >
-                <UtensilsCrossed size={16} className="text-(--ep-muted) flex-shrink-0" />
-                <span className="flex-1 text-[16px] font-semibold text-(--ep-strong)">{t("J'ai mangé autre chose")}</span>
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setSheetSlot(null);
-                  onSkip(sheetMeal.slot);
-                }}
-                className="w-full min-h-[60px] rounded-2xl bg-(--ep-field) px-4 flex items-center gap-3 text-left disabled:opacity-50"
-              >
-                <SkipForward size={16} className="text-(--ep-muted) flex-shrink-0" />
-                <span className="block text-[16px] font-semibold text-(--ep-strong)">{t("Je l'ai sauté")}</span>
-              </button>
-              {status[sheetMeal.slot] && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    onSetStatus(sheetMeal.slot, null);
-                    setSheetSlot(null);
-                  }}
-                  className="w-full min-h-[44px] rounded-xl text-xs font-semibold text-(--ep-muted) inline-flex items-center justify-center gap-1.5"
-                >
-                  <Trash2 size={13} /> {t("Effacer ma réponse")} ({t(STATUS_LABEL[status[sheetMeal.slot]!])})
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <p className="text-sm text-(--ep-ink)/70">{t("Lequel ?")}</p>
-              {sheetMeal.items.map((i) => (
-                <button
-                  key={i.key}
-                  type="button"
-                  onClick={() => {
-                    const slot = sheetMeal.slot;
-                    setSheetSlot(null);
-                    onReplace(slot, i.key);
-                  }}
-                  className="w-full min-h-[60px] rounded-2xl bg-(--ep-field) px-4 flex items-center gap-3 text-left"
-                >
-                  <span className="flex-1 min-w-0 text-[15px] text-(--ep-strong) break-words">{i.food.name}</span>
-                  <span className="text-sm font-semibold text-(--ep-ink)/60 tabular-nums whitespace-nowrap">{fmtGrams(i.grams)}</span>
-                  <ChevronRight size={16} className="text-(--ep-muted) flex-shrink-0" />
+            <div className="ep-group ep-settings" data-inset>
+              {([
+                sheetMeal.items.length > 0 && [ChefHat, "Je cuisine", () => onCook(sheetMeal.slot)],
+                sheetMeal.items.length > 0 && [ArrowLeftRight, "J'ai remplacé un aliment", null],
+                [UtensilsCrossed, "J'ai mangé autre chose", () => onAteOther(sheetMeal.slot)],
+                [SkipForward, "Je l'ai sauté", () => onSkip(sheetMeal.slot)],
+                !!onSaveMeal && sheetMeal.items.length > 0 && [Bookmark, "Garder ce repas", () => onSaveMeal(sheetMeal.slot, sheetMeal.items)],
+                !!status[sheetMeal.slot] && [Trash2, "Effacer ma réponse", () => onSetStatus(sheetMeal.slot, null)],
+              ].filter(Boolean) as [LucideIcon, string, (() => void) | null][]).map(([Icon, label, run]) => (
+                <button key={label} type="button" disabled={busy} className="ep-group-row" onClick={() => { if (!run) return setReplacing(true); setSheetSlot(null); run(); }}>
+                  <Icon size={21} aria-hidden /><span className="ep-group-text"><strong>{t(label)}</strong></span>
                 </button>
               ))}
-              <button type="button" onClick={() => setReplacing(false)} className="w-full min-h-[44px] text-xs font-semibold text-(--ep-muted)">
-                {t("Retour")}
-              </button>
             </div>
+          ) : (
+            <>
+              <h3 className="ep-food-h">{t("Lequel ?")}</h3>
+              <div className="ep-group ep-settings" data-inset>
+                {sheetMeal.items.map((i) => (
+                  <button key={i.key} type="button" className="ep-group-row" onClick={() => { const slot = sheetMeal.slot; setSheetSlot(null); onReplace(slot, i.key); }}>
+                    <span className="ep-group-text"><strong>{i.food.name}</strong></span>
+                    <span className="ep-group-side">{fmtGrams(i.grams)}</span>
+                  </button>
+                ))}
+              </div>
+            </>
           )}
         </Sheet>
       )}

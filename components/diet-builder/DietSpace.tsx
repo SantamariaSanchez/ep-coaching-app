@@ -23,6 +23,7 @@ import { missingNeeds, type NeedKey } from "@/lib/diet-needs";
 import type { DietType } from "@/lib/diet-models";
 import { simpleEquivalent } from "@/lib/diet-day";
 import type { EatingRelation } from "@/lib/eating-safety";
+import NewFoodSheet, { FAMILIES, type NewFood } from "@/components/diet-builder/NewFoodSheet";
 import { buildFoodWatchContext, checkFoodWatch } from "@/lib/food-watch-keywords";
 import { equivalentGrams, macrosFor, searchFoods, similarFoods } from "@/lib/nutrition-engine";
 import type { MealTime } from "@/lib/meal-agenda";
@@ -64,7 +65,6 @@ const none = () => () => {};
 const toRows = (m: DietModel, known: Set<string>): Row[] =>
   m.meals.filter((x) => known.has(x.food_id)).map((x) => ({ id: uid(), slot: x.meal_slot, day: m.structure === "weekly" ? x.day_of_week : null, foodId: x.food_id, grams: Number(x.quantity_g), notes: x.notes ?? "", variant: x.variant_group && x.variant_group > 1 ? x.variant_group : 1 }));
 
-export type NewFood = { name: string; category: string; calories_per_100: number; proteins_per_100: number; carbs_per_100: number; fats_per_100: number; fibers_per_100: number };
 
 export default function DietSpace({ self, clientName, foods: catalogue, intake, plan, models, profile, weight, relation, askRelation = false, back, saveTargets, saveRelation, createPlan, stopPlan, removePlan, saveModel, createFood, mealTimes, saveMealTimes, panel }: {
   self: boolean;
@@ -515,24 +515,17 @@ function RowSheet({ row, food, foods, allowed, onGrams, onNotes, onSwap, onVaria
   );
 }
 
-const FAMILIES = [["proteine", "Protéines"], ["feculent", "Glucides"], ["legume", "Légumes"], ["fruit", "Fruits"], ["laitier", "Laitages"], ["gras", "Gras"]] as const;
-
-const CATEGORY: Record<string, string> = { proteine: "Viandes", feculent: "Feculents", legume: "Legumes", fruit: "Fruits", laitier: "Laitiers", gras: "Matieres grasses" };
-const amount = (v: string) => Math.max(0, Number(v.replace(",", ".")) || 0);
-
 function FoodPicker({ foods, chosen, start, create, warn, onPick, onUnpick, onClose }: { foods: Food[]; chosen: Row[]; start: NeedKey | null; create?: (f: NewFood) => Promise<{ food?: Food; error?: string }>; warn: (f: Food) => string[]; onPick: (f: Food) => void; onUnpick: (rowId: string) => void; onClose: () => void }) {
   const t = useT();
   const [q, setQ] = useState("");
   const [family, setFamily] = useState<(typeof FAMILIES)[number][0] | null>(start);
-  const [draft, setDraft] = useState<{ name: string; kcal: string; p: string; c: string; f: string } | null>(null);
+  const [drafting, setDrafting] = useState(false);
   const [brands, setBrands] = useState<{ q: string; foods: NewFood[]; state: "loading" | "ok" | "error" } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const list = useMemo(() => searchFoods(foods, q, { planIds: new Set(), recentIds: [], counts: new Map() }, family ?? "tout", 50), [foods, q, family]);
   const have = new Map(chosen.map((c) => [c.foodId, c.id]));
   const text = q.trim();
-  const macros = draft ? { p: amount(draft.p), c: amount(draft.c), f: amount(draft.f) } : null;
-  const kcal = draft && macros ? (draft.kcal ? amount(draft.kcal) : Math.round(macros.p * 4 + macros.c * 4 + macros.f * 9)) : 0;
 
   async function keep(f: NewFood) {
     if (!create || busy) return;
@@ -541,7 +534,7 @@ function FoodPicker({ foods, chosen, start, create, warn, onPick, onUnpick, onCl
     const res = await create(f).catch(() => ({ error: "Connexion perdue, réessaie." as string, food: undefined }));
     setBusy(false);
     if (!res.food) { setError(res.error ?? "Erreur."); return; }
-    setDraft(null);
+    setDrafting(false);
     setBrands(null);
     setQ("");
   }
@@ -556,24 +549,7 @@ function FoodPicker({ foods, chosen, start, create, warn, onPick, onUnpick, onCl
     }
   }
 
-  if (draft && macros) {
-    const field = (k: "kcal" | "p" | "c" | "f", title: string, hue: string) => (
-      <label data-hue={hue}><span>{t(title)}</span><input inputMode="decimal" value={draft[k]} placeholder={k === "kcal" && kcal ? String(kcal) : "0"} onChange={(e) => setDraft({ ...draft, [k]: e.target.value.replace(/[^\d.,]/g, "").slice(0, 6) })} aria-label={t(title)} /></label>
-    );
-    return (
-      <Sheet label={t("Créer un aliment")} onClose={() => setDraft(null)} footer={<button type="button" className="ep-btn-primary w-full" disabled={!draft.name.trim() || !kcal || busy} onClick={() => keep({ name: draft.name.trim(), category: family ? CATEGORY[family] : "Divers", calories_per_100: kcal, proteins_per_100: macros.p, carbs_per_100: macros.c, fats_per_100: macros.f, fibers_per_100: 0 })}>{busy ? t("Un instant…") : t("Ajouter")}</button>}>
-        <div className="ep-form">
-          <div className="ep-edit-head"><Pic name={foodPic(draft.name, family ? CATEGORY[family] : "")} size={52} /><input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={t("Nom de l'aliment")} aria-label={t("Nom de l'aliment")} maxLength={200} /></div>
-          <div className="ep-chips" data-flush>{FAMILIES.map(([k, l]) => <button key={k} type="button" aria-pressed={family === k} onClick={() => setFamily(family === k ? null : k)} className="ep-chip">{t(l)}</button>)}</div>
-          <section className="ep-quick">
-            <h3>{t("Pour 100 g, comme sur l'étiquette")}</h3>
-            <div className="ep-food-new">{field("kcal", "kcal", "kcal")}{field("p", "Protéines", "prot")}{field("c", "Glucides", "glu")}{field("f", "Lipides", "lip")}</div>
-          </section>
-          {error && <p role="alert" className="ep-space-error">{t(error)}</p>}
-        </div>
-      </Sheet>
-    );
-  }
+  if (drafting) return <NewFoodSheet name={text} family={family} busy={busy} error={error} onCreate={keep} onClose={() => setDrafting(false)} />;
   return (
     <Sheet label={t("Ajouter un aliment")} onClose={onClose} footer={<button type="button" onClick={onClose} className="ep-btn-primary w-full">{chosen.length ? `${t("Terminé")} · ${chosen.length}` : t("Fermer")}</button>} top={<>
         <label className="ep-pick-search"><Search size={19} aria-hidden /><input type="search" value={q} onChange={(e) => { setQ(e.target.value); setBrands(null); setError(null); }} placeholder={t("Riz, poulet, skyr…")} aria-label={t("Chercher un aliment")} autoComplete="off" /></label>
@@ -608,7 +584,7 @@ function FoodPicker({ foods, chosen, start, create, warn, onPick, onUnpick, onCl
           {text.length >= 3 && brands?.q !== text && <button type="button" className="ep-group-row" onClick={searchBrands}><Search size={21} aria-hidden /><span className="ep-group-text"><strong>{t("Chercher une marque")}</strong></span></button>}
           {brands && brands.state !== "ok" && <p className="ep-diet-none">{t(brands.state === "loading" ? "Recherche…" : "La recherche n'a pas répondu.")}</p>}
           {brands?.state === "ok" && brands.foods.length === 0 && <p className="ep-diet-none">{t("Aucune marque trouvée.")}</p>}
-          <button type="button" className="ep-group-row" onClick={() => { setError(null); setDraft({ name: text, kcal: "", p: "", c: "", f: "" }); }}><Plus size={21} aria-hidden /><span className="ep-group-text"><strong>{text ? t("Créer « {name} »", { name: text }) : t("Créer un aliment")}</strong></span></button>
+          <button type="button" className="ep-group-row" onClick={() => { setError(null); setDrafting(true); }}><Plus size={21} aria-hidden /><span className="ep-group-text"><strong>{text ? t("Créer « {name} »", { name: text }) : t("Créer un aliment")}</strong></span></button>
         </div>
       )}
     </Sheet>

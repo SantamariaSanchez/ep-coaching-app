@@ -8456,4 +8456,12 @@ export const EN: Record<string, string> = {
   "Saison complète · 1 an": "Full season · 1 year",
   "Mensuration": "Measurement",
   "Road maps": "Road maps",
+  "jours notés sur 30": "days logged out of 30",
+  "kcal par jour noté": "kcal per logged day",
+  "Gardé dans tes repas": "Saved to your meals",
+  "Repas retiré": "Meal removed",
+  "Aliment créé": "Food created",
+  "Garder ce repas": "Save this meal",
+  "aliments": "foods",
+  "jour noté sur 30": "day logged out of 30",
 };

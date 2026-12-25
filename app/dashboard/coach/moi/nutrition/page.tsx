@@ -12,7 +12,7 @@ import { getActiveDietPlan, getAllFoods, getLast30DaysLogs, getNutritionProfile,
 import { getSavedMeals } from "@/utils/saved-meals";
 import { getClientSupplements } from "@/utils/supplements";
 import { getTrainingDays } from "@/utils/training-days";
-import { addFoodLog, createCustomFood, createSavedMeal, deleteSavedMeal, importPlanMealsAsSavedMeals, logMealItems, removeFoodLog } from "@/app/dashboard/client/nutrition/actions";
+import { createCustomFood } from "@/app/dashboard/client/nutrition/actions";
 import { deleteSupplement, setSupplementStatus, suggestSupplement } from "@/app/dashboard/coach/clients/[id]/nutrition/actions";
 import { updateDietPlanMode } from "@/app/dashboard/coach/clients/[id]/nutrition/diet-plan-actions";
 
@@ -55,14 +55,8 @@ export default async function CoachMonNutritionPage() {
         activePlan={activePlan}
         seasonMode={profile.season_mode}
         isOwnPlan
-        addFoodLog={addFoodLog}
-        removeFoodLog={removeFoodLog}
         createCustomFood={createCustomFood}
-        logMealItems={logMealItems}
         savedMeals={savedMeals}
-        createSavedMeal={createSavedMeal}
-        deleteSavedMeal={deleteSavedMeal}
-        importPlanMealsAsSavedMeals={importPlanMealsAsSavedMeals}
         updatePlanMode={updateDietPlanMode.bind(null, user.id)}
         agendaMealTimes={agendaMealTimes}
         trainingDays={trainingDays}

@@ -42,6 +42,9 @@ import {
 } from "@/app/dashboard/client/nutrition/tracker-actions";
 import type { DietMode, DietPlanWithMeals, Food, FoodLogWithFood, NutritionProfile } from "@/utils/nutrition";
 import type { SavedMeal } from "@/utils/saved-meals";
+import type { ClientIntake } from "@/utils/client-intake";
+import { buildFoodWatchContext, checkFoodWatch } from "@/lib/food-watch-keywords";
+import { createSavedMeal, deleteSavedMeal } from "@/app/dashboard/client/nutrition/actions";
 
 // Tracker nutrition (refonte demandée le 2026-09-27). Une seule surface pour
 // loguer, construite autour du plan alimentaire :
@@ -125,7 +128,13 @@ export default function NutritionTracker({
   agendaMealTimes,
   trainingDays = [],
   lowAdherence = null,
+  startDay = null,
+  intake = null,
 }: {
+  /** Jour à ouvrir d'emblée (touché dans l'historique). */
+  startDay?: string | null;
+  /** Allergies, régime, aliments pas aimés : signalés dans la recherche. */
+  intake?: ClientIntake | null;
   /**
    * Repas peu notés ces 14 derniers jours (voir TrackingProfile.nutrition) :
    * on propose une façon plus légère de suivre au lieu de laisser la
@@ -168,14 +177,19 @@ export default function NutritionTracker({
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   // ?jour=AAAA-MM-JJ : ouvert depuis le bilan d'un jour passé.
   const searchParams = useSearchParams();
-  const jour = searchParams.get("jour");
+  const jour = startDay ?? searchParams.get("jour");
   // ?repas=lunch : ouvert depuis un bloc repas de l'agenda ; ?meal=lunch :
   // ouvert depuis un rappel de repas (cron meal-reminders).
   const repas = searchParams.get("repas") ?? searchParams.get("meal");
   const startDate = jour && /^\d{4}-\d{2}-\d{2}$/.test(jour) && jour <= today && jour >= shiftDate(today, -30) ? jour : today;
   const [date, setDate] = useState(startDate);
   const [mode, setMode] = useState<DietMode>(plan ? initialMode : "flexible");
-  const [foods, setFoods] = useState<Food[]>(initialFoods);
+  // Aliments ajoutés ici, puis la base : un aliment créé ailleurs dans la page arrive tout de suite.
+  const [ownFoods, setFoods] = useState<Food[]>([]);
+  const foods = useMemo(() => {
+    const seen = new Set<string>();
+    return [...ownFoods, ...initialFoods].filter((f) => !seen.has(f.id) && seen.add(f.id));
+  }, [ownFoods, initialFoods]);
   const [logsByDate, setLogsByDate] = useState<Record<string, FoodLogWithFood[]>>(() => {
     const map: Record<string, FoodLogWithFood[]> = {};
     for (const l of historyLogs) (map[l.logged_at] ??= []).push(l);
@@ -231,6 +245,28 @@ export default function NutritionTracker({
   function dismissPlanChanges() {
     if (snapKey && plan) writeLS(snapKey, planSnapshot(plan.diet_plan_meals));
     setPlanChanges([]);
+  }
+
+  const watch = useMemo(() => buildFoodWatchContext(intake), [intake]);
+  // Mes repas : gardés d'un tap depuis un repas noté, relogués d'un tap.
+  const [forgotten, setForgotten] = useState<string[]>([]);
+  const saved = useMemo(() => savedMeals.filter((m) => !forgotten.includes(m.id)), [savedMeals, forgotten]);
+  async function saveMeal(slot: string, items: DayMealItem[]) {
+    const names = items.map((i) => i.food.name.replace(/\s*\(.*\)$/, ""));
+    const res = await createSavedMeal(names.length > 2 ? `${names.slice(0, 2).join(", ")}…` : names.join(" et "), items.map((i) => ({ foodId: i.food.id, quantityG: i.grams }))).catch(() => ({ error: "Connexion perdue, réessaie." as string, id: undefined }));
+    if (res.error) return toast(tr(res.error), { error: true });
+    const made = res.id;
+    toast(tr("Gardé dans tes repas"), made ? { actionLabel: tr("Annuler"), onAction: () => void deleteSavedMeal(made) } : undefined);
+  }
+  function forgetMeal(meal: SavedMeal) {
+    setForgotten((l) => [...l, meal.id]);
+    const gone = deleteSavedMeal(meal.id).catch(() => ({ error: "Connexion perdue, réessaie." }));
+    void gone.then((res) => {
+      if (!res.error) return;
+      setForgotten((l) => l.filter((id) => id !== meal.id));
+      toast(tr(res.error), { error: true });
+    });
+    toast(tr("Repas retiré"), { actionLabel: tr("Annuler"), onAction: () => void gone.then(() => createSavedMeal(meal.name, meal.saved_meal_items.map((i) => ({ foodId: i.food_id, quantityG: i.quantity_g })))) });
   }
 
   const choice = useMemo(() => choices[date] ?? {}, [choices, date]);
@@ -1057,6 +1093,7 @@ export default function NutritionTracker({
         onReplace={(slot, key) => setReplaceTarget({ slot, key })}
         onAteOther={ateOther}
         onSkip={skipMeal}
+        onSaveMeal={readOnly ? undefined : saveMeal}
         onSelectDay={goTo}
         onEditItem={editItem}
         onRemoveItem={(i) => { const log = logs.find((l) => l.id === i.logId); if (log) void removeLog(log); }}
@@ -1084,7 +1121,9 @@ export default function NutritionTracker({
           planMealsToday={planMealsToday}
           planMealsOther={planMealsOther}
           recipes={recipes}
-          savedMeals={savedMeals}
+          savedMeals={saved}
+          onForgetMeal={forgetMeal}
+          warn={(f) => checkFoodWatch(f, watch)}
           busy={busy}
           error={error}
           pastMeals={pastMealsFor(sheet.slot)}

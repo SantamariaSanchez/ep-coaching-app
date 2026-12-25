@@ -27,7 +27,6 @@ import {
   getLast30DaysLogs,
   getAllFoods,
   getActiveDietPlan,
-  getMostLoggedFoodsGlobal,
 } from "@/utils/nutrition";
 import { getCommunityRecipes } from "@/utils/community-recipes";
 import { getSavedMeals } from "@/utils/saved-meals";
@@ -240,7 +239,7 @@ export default async function ClientPreviewPage({
       return shiftDate(today, 1 - dow);
     })();
     const from = [weekStart, shiftDate(today, -13)].sort()[0];
-    const [nutritionProfile, todayLogs, historyLogs, foods, activePlan, recipes, savedMeals, mostUsedGlobal, supplements, mealChecks, agendaMealTimes, trainingDays] = await Promise.all([
+    const [nutritionProfile, todayLogs, historyLogs, foods, activePlan, recipes, savedMeals, supplements, mealChecks, agendaMealTimes, trainingDays] = await Promise.all([
       getNutritionProfile(id, db),
       getTodayLogs(id, today, db),
       getLast30DaysLogs(id, db),
@@ -248,7 +247,6 @@ export default async function ClientPreviewPage({
       getActiveDietPlan(id, db),
       getCommunityRecipes(),
       getSavedMeals(id, db),
-      getMostLoggedFoodsGlobal(),
       getClientSupplements(id, db),
       readMealChecks(id, from, today),
       // Agenda du client (jamais celui du coach connecté) pour l'heure des repas.
@@ -278,14 +276,7 @@ export default async function ClientPreviewPage({
           isOwnPlan={isFree}
           intake={intake}
           savedMeals={savedMeals}
-          mostUsedGlobal={mostUsedGlobal}
-          addFoodLog={previewReadOnlyAction}
-          removeFoodLog={previewReadOnlyAction}
           createCustomFood={previewReadOnlyAction}
-          createSavedMeal={previewReadOnlyAction}
-          deleteSavedMeal={previewReadOnlyAction}
-          importPlanMealsAsSavedMeals={previewReadOnlyAction}
-          logMealItems={previewReadOnlyAction}
           readOnly={{ checks: mealChecks.checks }}
           agendaMealTimes={agendaMealTimes}
           trainingDays={trainingDays}
