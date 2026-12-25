@@ -3380,11 +3380,6 @@ input.ep-title-input.ep-title-input { margin-top: 20px; font-size: 25px !importa
 @media (min-width: 900px) { .ep-sleep-kit > .ep-btn-primary, .ep-sleep-kit > .ep-btn-secondary { justify-self: center; min-width: 240px; } }
 
 /* Une demande prête pour Claude : la ligne ouvre, le bouton copie. */
-.ep-prompt { position: relative; display: flex; align-items: center; }
-.ep-prompt + .ep-prompt::before { content: ""; position: absolute; left: 16px; right: 0; top: 0; height: 1px; background: rgba(var(--ep-ink-rgb), 0.08); }
-.ep-prompt > a { flex: 1; min-width: 0; padding-right: 4px; }
-.ep-prompt > button { flex-shrink: 0; width: 48px; height: 48px; display: grid; place-items: center; border: 0; background: none; color: var(--ep-muted); cursor: pointer; }
-.ep-prompt > button:active { color: var(--ep-accent); }
 
 /* Compta du coach (24/12/2026). */
 .ep-fin-month { display: flex; align-items: center; gap: 8px; }
