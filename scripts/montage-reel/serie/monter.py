@@ -5,6 +5,7 @@
     $P monter.py planche video.mp4                        24 images du reel fini sur une seule planche : video.planche.jpg
     $P monter.py rendre video.mp4 [video2.mp4 ...]        le ou les reels finis : video.monte.mp4
     $P monter.py son video.mp4 [...]                      refait seulement la bande son d'un reel monté (5 secondes)
+    $P monter.py clip nom fichier.mp4|adresse "consigne"   range un clip IA dans la réserve, prêt pour « @ia nom » (voir IA.md)
 
 La voix, la durée et les coupes ne changent pas. Détourage, dessin et encodage se font d'un seul passage, sur tous les cœurs.
 """
@@ -24,11 +25,14 @@ import skia  # noqa: E402
 
 import fiche as F  # noqa: E402
 from outils import *  # noqa: E402,F403
-from scenes_epure import FORMATS  # noqa: E402
+from scenes_epure import FORMATS as EPURES  # noqa: E402
+from scenes_studio import CARTE, FORMATS as STUDIO  # noqa: E402
+
+FORMATS = {**EPURES, **STUDIO}
 
 MODELES = pathlib.Path.home() / ".cache/ep-montage/modeles"
 FPS, CHAUFFE = 30, 10
-CIBLE = {"bloc": 500, "haut": 560, "torse": 330, "ecran": 620}  # où tombe le sommet du crâne, en pixels
+CIBLE = {"bloc": 500, "haut": 560, "torse": 330, "ecran": 620, "coupe": 940, "fenetre": 905}  # où tombe le sommet du crâne, en pixels
 STYLE = {"n": ("fin", 92, 800, .82), "_": ("italique", 88, 800, .82), "#": ("gras", 300, 940, .8), "*": ("serif", 300, 900, .8)}
 CHIC = {"n": ("leger", 64, 820, 1.16), "_": ("chicit", 104, 860, 1.), "#": ("chic", 230, 900, .86), "*": ("chicit", 230, 900, .86)}
 EPURE = {"n": ("leger", 60, 800, 1.18), "_": ("chicit", 84, 820, 1.), "#": ("chic", 136, 860, .9), "*": ("chicit", 136, 860, .9)}
@@ -112,7 +116,7 @@ class Reel:
         for s in scenes:
             if s["nom"] not in FORMATS:
                 raise SystemExit(f"Ligne {s['ligne']} : format inconnu @{s['nom']}. Au choix : {', '.join(FORMATS)}")
-            s["z"] = min(s["z"], self.d + 1)
+            s["z"], s["dossier"] = min(s["z"], self.d + 1), pathlib.Path(v).parent
             s.update(FORMATS[s["nom"]](s, self.acc, self.geo))
         self.scenes = scenes
         self.plans()
@@ -123,7 +127,8 @@ class Reel:
         self.p, z, fort = [], 1., False
         for i, b in enumerate(self.blocs):
             zone = b["scene"]["zone"] if b["scene"] else "torse" if self.chic else "bloc"
-            franc = i == 0 or b["coupe"]
+            # Écran coupé, tableau : on y entre et on en sort d'une coupe franche.
+            franc = i == 0 or b["coupe"] or zone != self.p[-1]["zone"] and bool({zone, self.p[-1]["zone"]} & {"coupe", "fenetre"})
             if franc and i:
                 fort = not fort
             z = (1.06 if self.epure else 1.09) if fort and zone in ("bloc", "torse") else 1.
@@ -135,7 +140,7 @@ class Reel:
             hs = [self.vis["haut"][min(q, len(self.vis["haut"]) - 1)] for q in k]
             p["y"] = float(np.percentile(hs, 25))
             # Jamais plus de 380 px de mur ajouté, jamais de vide sous la personne.
-            p["dy"] = borne(CIBLE[p["zone"]] - p["y"] * p["z"], H - H * p["z"], 380 if p["y"] > 60 else 0)
+            p["dy"] = borne(CIBLE[p["zone"]] - p["y"] * p["z"], H - H * p["z"], 900 if p["zone"] in ("coupe", "fenetre") else 380 if p["y"] > 60 else 0)
 
     def cadre(self, t):
         i = max(j for j, p in enumerate(self.p) if t >= p["a"] or j == 0)
@@ -169,6 +174,15 @@ class Reel:
                     continue
                 w = [(m, *v, st) for p in b["parts"] for g in p for m, v, st in zip(g["mots"], g["t"], g["marques"])]
                 b["petits"], q = [], []
+                if s.get("legende"):
+                    # 1 à 3 mots à la fois.
+                    for m in w:
+                        if q and (len(q) == 3 or len(" ".join(x[0] for x in q)) + len(m[0]) > (15 if s["legende"][0] == "mono" else 24) or q[-1][0][-1] in ".?!,"):
+                            b["petits"].append(q)
+                            q = []
+                        q.append(m)
+                    b["petits"].append(q)
+                    continue
                 if self.epure:
                     # Des lignes de même longueur : jamais un mot seul à la fin.
                     tout = " ".join(x[0] for x in w)
@@ -210,7 +224,7 @@ class Reel:
         for s in self.scenes:
             self.sons += s["sons"]
         # Peu de bruitages : les plus marquants d'abord, 1 toutes les 1,6 s au plus.
-        rang = {"choc": 0, "tinte": 0, "bouton": 1, "papier": 1, "punaise": 1, "casse": 0, "souffle": 2, "volet": 3, "touche": 2, "clic": 4, "pose": 5, "bascule": 0, "imprime": 1, "remplit": 1, "glisse": 1, "clavier": 1, "envoi": 1, "verre": 3, "mine": 3}
+        rang = {"choc": 0, "tinte": 0, "bouton": 1, "papier": 1, "punaise": 1, "casse": 0, "souffle": 2, "volet": 3, "touche": 2, "clic": 4, "pose": 5, "bascule": 0, "imprime": 1, "remplit": 1, "glisse": 1, "clavier": 1, "envoi": 1, "verre": 3, "mine": 3, "photo": 2, "monte": 1, "inverse": 1}
         g = []
         for q in sorted(self.sons, key=lambda q: (rang[q[1]], q[0])):
             if 0 <= q[0] < self.d - .1 and all(abs(q[0] - x[0]) > (.8 if self.epure else 1.6) for x in g):
@@ -279,6 +293,15 @@ class Reel:
             if not q[0][1] - .04 <= t < fin - .04:
                 continue
             u = t - q[0][1] + .04
+            if b["scene"].get("legende"):
+                nom, y, fond = b["scene"]["legende"]
+                x = " ".join(m for m, *_ in q).strip(",;:")
+                x, px = (x.upper(), 46) if nom == "mono" else (x, 58)
+                if fond:
+                    w = large(x, nom, px) + 36
+                    boite(c, 540 - w / 2, y - px * .92, w, px * 1.3, 4, "#0B0A0D", .86)
+                ecrire(c, x, 540, y, px, nom, NOIR if nom == "livre" else BLANC, borne(u * 20), ombre=0 if nom == "livre" else .8)
+                continue
             y = b["scene"].get("texte") or min(self.geo(t)[1] + 100, 1500)
             l = [(m.strip(".,;:"), st) for m, _, _, st in q]
             px, nom = (60 if self.epure else 70, "leger") if self.chic else (66, "gras")
@@ -345,8 +368,12 @@ class Reel:
                     self.bloc(c, t, b, 0)
             if s and s.get("derriere"):
                 s["derriere"](c, t)
-            # La personne revient par-dessus.
+            # La personne revient par-dessus. Dans le tableau, elle tient dans sa carte et seule la tête dépasse en haut.
+            c.save()
+            if s and s["zone"] == "fenetre":
+                c.clipRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(CARTE[0], 0, CARTE[0] + CARTE[2], CARTE[1] + CARTE[3]), 34, 34), True)
             c.drawImage(skia.Image.fromarray(cv2.merge([f, cv2.convertScaleAbs(a, alpha=255)]), skia.kBGRA_8888_ColorType, copy=False), 0, 0)
+            c.restore()
         k3 = k4
         if fl > 0:
             q = cv2.GaussianBlur(cv2.resize(k3, (270, 480), interpolation=cv2.INTER_AREA), (0, 0), .5 + 9 * fl)
@@ -357,19 +384,24 @@ class Reel:
             k4[:] = k3
         surf.notifyContentWillChange(skia.Surface.ContentChangeMode.kRetain_ContentChangeMode)
         with surf as c:
-            c.drawRect(skia.Rect.MakeXYWH(0, 1050, W, H - 1050), OMBRE)
-            if self.chic or self.haut_clair:
+            sombre = not (s and (s.get("plein") or s["zone"] == "fenetre"))
+            if sombre:
+                c.drawRect(skia.Rect.MakeXYWH(0, 1050, W, H - 1050), OMBRE)
+            if sombre and (self.chic or self.haut_clair):
                 # Seul ce qui est sous le menton s'assombrit, jamais le visage.
                 c.save()
                 c.translate(0, self.geo(t)[1] - 30)
                 c.drawRect(skia.Rect.MakeWH(W, H), NUIT if self.chic else SOIR)
                 c.restore()
-            if not (s and s["nom"] == "plein"):
+            if not (s and (s["nom"] == "plein" or s.get("plein") or s["zone"] in ("coupe", "fenetre"))):
                 self.titre_haut(c, t)
+            if s and s.get("plein"):
+                # Il disparaît : la scène d'abord, les mots dessus.
+                s["devant"](c, t)
             for b in self.blocs:
-                if b["a"] - .2 < t < b["z"]:
+                if b["a"] - .2 < t < b["z"] and (not (s and s.get("legende")) or b["scene"] is s):
                     self.petit(c, t, b) if b["scene"] else self.pose_chic(c, t, b) if self.chic else self.bloc(c, t, b, 1)
-            if s and s.get("devant"):
+            if s and s.get("devant") and not s.get("plein"):
                 s["devant"](c, t)
         return k4
 
@@ -483,6 +515,25 @@ def planche(v, ts=None):
     print(chemins(v)["planche"], f"{time.time() - t0:.0f} s")
 
 
+def clip(nom, source, consigne=""):
+    """Range un clip fait par IA : 1080 × 1920 au plus, 30 images par seconde, sans son. La consigne est notée dans ia/index.json."""
+    from scenes_studio import BIBLIO
+    BIBLIO.mkdir(parents=True, exist_ok=True)
+    brut, fini = BIBLIO / f"{nom}.brut", BIBLIO / f"{nom}.mp4"
+    if source.startswith("https://"):
+        subprocess.run(["curl", "-fsSL", "--max-time", "120", "-o", str(brut), source], check=True)
+    r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(brut if brut.exists() else source), "-an", "-vf", "fps=30,scale='min(1920,iw)':'min(1920,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2", "-c:v", "libx264", "-crf", "17", "-g", "15", "-pix_fmt", "yuv420p", str(fini)])
+    brut.unlink(missing_ok=True)
+    if r.returncode:
+        raise SystemExit(f"Clip illisible : {source}")
+    p = pathlib.Path(__file__).resolve().parents[1] / "ia/index.json"
+    p.parent.mkdir(exist_ok=True)
+    d = json.loads(p.read_text()) if p.exists() else {}
+    d[nom] = {"consigne": consigne or d.get(nom, {}).get("consigne", ""), "duree": round(duree(str(fini)), 1)}
+    p.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
+    print(fini, d[nom])
+
+
 def entendre(l):
     import transcrire
     for i, v in enumerate(l):
@@ -509,6 +560,8 @@ if __name__ == "__main__":
         entendre(l)
     elif quoi == "planche" and l:
         planche(l[0], [float(x) for x in l[1:]])
+    elif quoi == "clip" and len(l) > 1:
+        clip(*l[:3])
     elif quoi == "son" and l:
         for v in l:
             son(v)

@@ -125,6 +125,23 @@ Un élément apparaît quand un de ses mots est dit : reprendre le mot exact de 
 | 1 mot qui explose | `@halo mercredi` |
 | une phrase choc de 4 à 8 mots | `@blanc c'est pas ton corps` (1 fois par reel au plus) |
 
+**Formats studio** (références du 25/12/2026 : rpn, alexgodlewsky, vibemarketer), avec tous les styles. Ils changent tout l'écran : 1 à 3 par reel épuré, pas plus, sur l'accroche et sur l'idée forte. Entre eux, le calme.
+
+| ce qu'il dit | format | il est |
+|---|---|---|
+| l'accroche, un titre de 2 à 4 mots | `@affiche ton corps change \| montagne \| horloge=change \| rayons:haltere` | en bas, le titre passe derrière sa tête |
+| 2 à 5 choses nommées vite | `@pilules haltere:ta séance \| lune:ton repos` | en bas |
+| expliquer, un plan, des étapes | `@tableau Ta semaine \| haltere:séance:3 fois \| lune:repos:*8 heures` (`*` : entouré en rouge) | dans une carte, la tête dépasse |
+| 1 mot ou 1 nom, 1 seconde | `@horizon Banksy` | caché |
+| un refus, un cri de 1 à 3 mots | `@gribouille aucun régime \| nuit` | caché |
+| une phrase autour d'un objet | `@autour haltere` | caché |
+| une grande idée, une victoire | `@ciel haltere : les filles / fortes` | caché |
+| des souvenirs, plusieurs exemples | `@cadres bol:repas \| haltere:séance \| nuit:sommeil` | caché |
+| un clip fait par IA | `@ia nom` · `@ia nom haut` (prix et règles : `scripts/montage-reel/IA.md`) | caché, ou en bas |
+
+Décors : `montagne`, `nuit`, `mer`, `horloge`, `salle`, `rayons:objet`. Caché : 3 secondes au plus, son visage revient juste après. Jamais 2 plein écran de suite.
+Ces formats n'ont encore servi sur aucun vrai reel : au premier, bien regarder la planche (hauteur de la tête, bord du titre).
+
 Dans la fiche, écrire `|` seul, sans barre oblique devant. Images : les noms de `scripts/montage-reel/objets/`.
 
 La planche détoure chaque image seule : un trou dans son maillot à cet endroit n'existe pas dans la vidéo rendue. Un haut clair est assombri tout seul sous le menton.
@@ -139,7 +156,7 @@ La planche détoure chaque image seule : un trou dans son maillot à cet endroit
 - **1 formule par reel**, reprise d'un reel à l'autre comme Marvin Ndiaye : « vrai ou faux » (question, verdict), « les étapes » (etape, plein), « je garde, je jette » (tri), « 2 personnes » (versus, papier), « avis tranché » (blocs, 1 papier). C'est ce qui rend 30 reels rapides et reconnaissables.
 - Dans un même lot, changer `accent` et la formule d'un reel à l'autre.
 - Le dessin joue le sens de la phrase. Rien qui serve de décoration, aucun cliché de muscu.
-- Jamais de b-roll, de photo de banque, ni de retouche de son visage.
+- Jamais de b-roll de banque, de photo de banque, ni de retouche de son visage.
 
 ## Aller plus loin
 

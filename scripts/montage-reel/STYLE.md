@@ -71,6 +71,19 @@ Pas repris : ses plans de banque d'images (règle d'Emmanuel).
 
 Pas repris : ses photos d'illustration, et la caméra qui glisse sur le côté (le cadre d'Emmanuel est trop serré, sa manche serait coupée).
 
+## 2 références de plus (25/12/2026) : tout l'écran change
+
+Vidéos 6357 et 6358, analysées image par image. Moteur : `serie/scenes_studio.py`.
+
+- **Écran coupé en 2** (rpn) : en haut une scène animée, en bas lui. Sous-titres minuscules en capitales à chasse fixe, posés sur la couture, 1 à 2 mots à la fois. `@affiche`, `@pilules`, `@ia nom haut`.
+- **Le titre reste, le décor change** toutes les 0,9 s environ. Chaque mot arrive en contour puis se remplit, et la dernière ligne déborde sur lui, derrière sa tête. C'est ce qui relie les 2 moitiés.
+- **Plein écran d'1 seconde** : 1 mot énorme sur une ligne d'horizon, 3 couleurs en rafale puis la pose ; des mots peints qui tremblent ; des mots posés autour d'un objet, la caméra avance d'un cran à chaque phrase.
+- **Tableau** (alexgodlewsky) : fond blanc, 1 fenêtre où la caméra voyage de carte en carte, stylo rouge sur le mot dit, dézoom final. Lui dans une carte, la tête qui dépasse.
+- **Décor irréel** (vibemarketer) : ciel, colonnes, objet posé dessus, titre géant derrière, nuages devant. Puis un mur de cadres dorés qui se balancent.
+- **Son** : souffles, graves aux transitions, impacts nets, 4,5 à 6,7 attaques par seconde. Trop pour le style d'Emmanuel : le moteur garde 1 bruitage toutes les 0,8 s au plus.
+
+Ce qu'on garde du style épuré : 1 idée à la fois, et du calme entre 2 plein écran.
+
 ## Les sous-titres du style normal
 
 (Depuis le 25/12/2026, le style épuré est celui par défaut : petite ligne blanche sur la poitrine. Ce qui suit sert quand il demande de l'énergie.)
@@ -109,7 +122,7 @@ Rythme mesuré : 1 idée visuelle par 0,6 à 1,2 seconde, puis 1 passage plus ca
 
 Le premier essai suivait une seule bille du début à la fin : refusé (« tu peux pas juste faire une bille »). Ses règles depuis :
 - **Beaucoup d'idées différentes, très vite.** Un nouveau dessin toutes les 1 à 3 secondes, chacun joue le verbe de la phrase : la machine évitée se couvre d'une toile d'araignée, le plan tombe du mur puis une punaise le fait tenir, la touche mercredi casse.
-- **Jamais de b-roll** : ni banque de vidéos, ni photos. Sa vidéo est la base, le reste est modélisé et animé par nous.
+- **Jamais de b-roll** (la vidéo IA est permise depuis le 25/12/2026, voir `IA.md`) : ni banque de vidéos, ni photos. Sa vidéo est la base, le reste est modélisé et animé par nous.
 - **Un même monde qui revient** : la maison à 3 étages sert 3 fois (sa vie, la nuit, la lampe torche), les touches et le plan 2 fois. Même palette partout.
 - **Le visage revient** entre 2 dessins, au moins 1 fois toutes les 6 secondes.
 
