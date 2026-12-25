@@ -84,6 +84,23 @@ Vidéos 6357 et 6358, analysées image par image. Moteur : `serie/scenes_studio.
 
 Ce qu'on garde du style épuré : 1 idée à la fois, et du calme entre 2 plein écran.
 
+## 8 références de plus (25/12/2026 au soir)
+
+Enregistrements d'écran de 5 à 21 secondes, 6366 à 6379. Moteur : `serie/scenes_cartes.py`.
+
+- **marvinndiaye_** (6366) : plan calme, étiquette blanche de 2 lignes en capitales au début, 1 à 4 mots blancs serrés au milieu du torse, recadrage plus serré sur une phrase. C'est déjà le style épuré avec `titre`.
+- **adley** (6368) : titre sur étiquette blanche qui ne bouge jamais, sous-titres noirs sur blanc, 1 à 3 mots, aucune animation. `legende: boite`.
+- **katliente** (6376) : titre de 4 lignes en escalier au-dessus de la tête, 1 mot en couleur, 2 étincelles, là dès la 1re image. `@accroche`.
+- **thejohnlundula** (6375) : fond blanc, 1 image toutes les 0,3 s environ qui recouvre les autres, légende noire à gauche, lui dans une carte. `@collage`.
+- **jeremiava** (6379) : moitié crème, cartes qui arrivent filées et s'ouvrent en éventail, étiquette du sujet dessus, 1 mot à la fois sur la couture. `@vitrine`.
+- **thebizblueprint** (6377) : carré arrondi sur fond très sombre, petite italique, mot géant, petite italique. `@carre`.
+- **dipty_chander** (6378) : le mur derrière elle change avec ce qu'elle dit, teinté d'une seule couleur ; passage en silhouette colorée d'un plan à l'autre. `@fond`.
+- **hormozi.mediavault** (6367) : il regarde un extrait posé en médaillon et réagit. Pas repris : il faut un extrait d'un autre créateur, avec son accord. À écrire si Emmanuel en envoie un.
+
+Pas repris non plus : les photos et extraits de films (indibrief, thejohnlundula, dipty_chander). On met nos objets, nos décors, l'appli ou un clip IA.
+
+Ce que les 8 ont en commun : **la 1re image dit déjà le sujet**, et le sous-titre reste petit, au même endroit, sans effet.
+
 ## Les sous-titres du style normal
 
 (Depuis le 25/12/2026, le style épuré est celui par défaut : petite ligne blanche sur la poitrine. Ce qui suit sert quand il demande de l'énergie.)

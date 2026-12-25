@@ -4,7 +4,7 @@ La fiche dit tout ce qui est dit, une ligne par bloc :
     mot normal   _petit italique   #énorme   *mot fort coloré     « / » empile, « > » passe sur la poitrine, « ! » en tête : changement de plan
     « ~ » colle 2 morceaux qui ne se séparent jamais (200~000~$)
     @format …    ouvre une scène (voir scenes.py), elle dure jusqu'à la ligne vide ou au prochain @
-    cle: valeur  réglages, avant le premier bloc : titre (étiquette du début), accent (rose, orange, vert, bleu, jaune, violet, rouge ou #code), style (rien ; chic : tout en blanc sur la poitrine ; epure : pareil en plus petit, mur flou et sombre), mur (couleur du fond, rien = le vrai mur)
+    cle: valeur  réglages, avant le premier bloc : titre (étiquette du début), accent (rose, orange, vert, bleu, jaune, violet, rouge ou #code), style (rien ; chic : tout en blanc sur la poitrine ; epure : pareil en plus petit, mur flou et sombre), legende (boite : sous-titres en petites étiquettes blanches), mur (couleur du fond, rien = le vrai mur)
     musique: malice       l'ambiance (musiques/musiques.json), « non » pour aucune
     silence: au gratin    la musique se coupe juste avant ces mots, et revient à la phrase d'après
     etouffe: ce matin-là  elle passe derrière une porte à partir de ces mots (le problème) …
@@ -50,14 +50,14 @@ def caler(ecrits, mots):
 
 
 def lire(texte, mots):
-    regl, blocs, scenes, ouverte = {"accent": "rose", "titre": "", "mur": "", "style": "", "musique": "", "silence": "", "etouffe": "", "ouvre": ""}, [], [], None
+    regl, blocs, scenes, ouverte = {"accent": "rose", "titre": "", "mur": "", "style": "", "musique": "", "silence": "", "etouffe": "", "ouvre": "", "legende": ""}, [], [], None
     for n, l in enumerate(texte.splitlines(), 1):
         l = l.strip()
         if l.startswith("//"):
             continue
         if not l:
             ouverte = None
-        elif not blocs and not l.startswith("@") and re.match(r"^(titre|accent|mur|style|musique|silence|etouffe|ouvre) ?:", l):
+        elif not blocs and not l.startswith("@") and re.match(r"^(titre|accent|mur|style|musique|silence|etouffe|ouvre|legende) ?:", l):
             k, v = l.split(":", 1)
             regl[k.strip()] = v.split(" //")[0].strip()
         elif l.startswith("@"):

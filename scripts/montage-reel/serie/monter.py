@@ -26,13 +26,15 @@ import skia  # noqa: E402
 import fiche as F  # noqa: E402
 from outils import *  # noqa: E402,F403
 from scenes_epure import FORMATS as EPURES  # noqa: E402
+from scenes_cartes import FORMATS as CARTES  # noqa: E402
 from scenes_studio import CARTE, FORMATS as STUDIO  # noqa: E402
 
-FORMATS = {**EPURES, **STUDIO}
+FORMATS = {**EPURES, **STUDIO, **CARTES}
+CADRES = {"coupe", "fenetre", "carte"}  # l'écran change : coupe franche, pas d'étiquette, il descend plus bas
 
 MODELES = pathlib.Path.home() / ".cache/ep-montage/modeles"
 FPS, CHAUFFE = 30, 10
-CIBLE = {"bloc": 500, "haut": 560, "torse": 330, "ecran": 620, "coupe": 940, "fenetre": 905}  # où tombe le sommet du crâne, en pixels
+CIBLE = {"bloc": 500, "haut": 560, "torse": 330, "ecran": 620, "coupe": 940, "fenetre": 905, "carte": 985}  # où tombe le sommet du crâne, en pixels
 STYLE = {"n": ("fin", 92, 800, .82), "_": ("italique", 88, 800, .82), "#": ("gras", 300, 940, .8), "*": ("serif", 300, 900, .8)}
 CHIC = {"n": ("leger", 64, 820, 1.16), "_": ("chicit", 104, 860, 1.), "#": ("chic", 230, 900, .86), "*": ("chicit", 230, 900, .86)}
 EPURE = {"n": ("leger", 60, 800, 1.18), "_": ("chicit", 84, 820, 1.), "#": ("chic", 136, 860, .9), "*": ("chicit", 136, 860, .9)}
@@ -107,7 +109,7 @@ class Reel:
         regl, self.blocs, scenes, self.oublis, self.corriges = F.lire(c["fiche"].read_text(), self.mots)
         self.acc, self.titre, self.mur, self.d = regl["accent"], regl["titre"], regl["mur"], duree(self.v)
         self.vis, self.epure = visage(v), regl["style"] == "epure"
-        self.chic = self.epure or regl["style"] == "chic"
+        self.chic, self.boite = self.epure or regl["style"] == "chic", regl["legende"] == "boite"
         self.regl = regl
         # Un haut clair (maillot rose et blanc) mange le texte blanc : on assombrit sous le menton, comme en chic.
         im = next(iter(lire_images(v, self.d / 2, 1, FPS, 540, 960, 4)))
@@ -128,19 +130,19 @@ class Reel:
         for i, b in enumerate(self.blocs):
             zone = b["scene"]["zone"] if b["scene"] else "torse" if self.chic else "bloc"
             # Écran coupé, tableau : on y entre et on en sort d'une coupe franche.
-            franc = i == 0 or b["coupe"] or zone != self.p[-1]["zone"] and bool({zone, self.p[-1]["zone"]} & {"coupe", "fenetre"})
+            franc = i == 0 or b["coupe"] or zone != self.p[-1]["zone"] and bool({zone, self.p[-1]["zone"]} & CADRES)
             if franc and i:
                 fort = not fort
             z = (1.06 if self.epure else 1.09) if fort and zone in ("bloc", "torse") else 1.
             if i == 0 or franc or zone != self.p[-1]["zone"]:
-                self.p.append({"a": 0. if i == 0 else b["a"] - .04, "zone": zone, "z": z, "franc": franc, "eclat": b["coupe"] and i > 0 and not self.epure})
+                self.p.append({"a": 0. if i == 0 else b["a"] - .04, "zone": zone, "cible": b["scene"] and b["scene"].get("cible"), "z": z, "franc": franc, "eclat": b["coupe"] and i > 0 and not self.epure})
         for i, p in enumerate(self.p):
             fin = self.p[i + 1]["a"] if i + 1 < len(self.p) else self.d
             k = range(int(p["a"] * 2), max(int(p["a"] * 2) + 1, int(fin * 2) + 1))
             hs = [self.vis["haut"][min(q, len(self.vis["haut"]) - 1)] for q in k]
             p["y"] = float(np.percentile(hs, 25))
             # Jamais plus de 380 px de mur ajouté, jamais de vide sous la personne.
-            p["dy"] = borne(CIBLE[p["zone"]] - p["y"] * p["z"], H - H * p["z"], 900 if p["zone"] in ("coupe", "fenetre") else 380 if p["y"] > 60 else 0)
+            p["dy"] = borne((p["cible"] or CIBLE[p["zone"]]) - p["y"] * p["z"], H - H * p["z"], 900 if p["zone"] in CADRES else 380 if p["y"] > 60 else 0)
 
     def cadre(self, t):
         i = max(j for j, p in enumerate(self.p) if t >= p["a"] or j == 0)
@@ -177,7 +179,7 @@ class Reel:
                 if s.get("legende"):
                     # 1 à 3 mots à la fois.
                     for m in w:
-                        if q and (len(q) == 3 or len(" ".join(x[0] for x in q)) + len(m[0]) > (15 if s["legende"][0] == "mono" else 24) or q[-1][0][-1] in ".?!,"):
+                        if q and (s["legende"][0] == "mot" or len(q) == 3 or len(" ".join(x[0] for x in q)) + len(m[0]) > (15 if s["legende"][0] == "mono" else 24) or q[-1][0][-1] in ".?!,"):
                             b["petits"].append(q)
                             q = []
                         q.append(m)
@@ -287,6 +289,27 @@ class Reel:
             fx, fy = (fl if cote else 0) + (s * 55 if s < 1 else 0), 0 if cote else fl
             ecrire(c, g["x"], 540 + ((e - 1) * d * b["sens"] if cote else 0) + s * 1250 * b["sens"], Y + g["y"] + g["px"] * .74 + pousse + (0 if cote else (1 - e) * d), g["px"], g["nom"], self.acc if g["st"] == "*" else BLANC, borne(u * 3.2) * (1 - s * .6), flou=(fx, fy))
 
+    def etiquette(self, c, x, y, r=0):
+        """Des mots noirs sur une petite étiquette blanche."""
+        x, nom = x.strip(".,;:"), "gras" if r else "leger"
+        w = large(x, nom, 54) + (52 if r else 26)
+        boite(c, 540 - w / 2, y - 52, w, 74, 16 if r else 3, BLANC, 1, .25)
+        ecrire(c, x, 540, y, 54, nom, NOIR, ombre=0)
+
+    def en_boite(self, c, t, b):
+        """`legende: boite` : 1 à 3 mots à la fois, net, sans mouvement."""
+        if "boites" not in b:
+            w, b["boites"], q = [(m, v[0]) for p in b["parts"] for g in p for m, v in zip(g["mots"], g["t"])], [], []
+            for m in w:
+                if q and (len(q) == 3 or sum(len(x[0]) + 1 for x in q) + len(m[0]) > 18 or q[-1][0][-1] in ".?!,"):
+                    b["boites"].append(q)
+                    q = []
+                q.append(m)
+            b["boites"].append(q)
+        q = [x for x in b["boites"] if x and x[0][1] - .04 <= t]
+        if q and t < b["z"] - .04:
+            self.etiquette(c, " ".join(m for m, _ in q[-1]), min(self.geo(t)[1] + 130, 1500))
+
     def petit(self, c, t, b):
         for i, q in enumerate(b["petits"]):
             fin = b["petits"][i + 1][0][1] if i + 1 < len(b["petits"]) else b["z"]
@@ -295,6 +318,12 @@ class Reel:
             u = t - q[0][1] + .04
             if b["scene"].get("legende"):
                 nom, y, fond = b["scene"]["legende"]
+                if nom == "mot":
+                    self.etiquette(c, " ".join(m for m, *_ in q), y, 1)
+                    continue
+                if nom == "titre":
+                    ecrire(c, " ".join(m for m, *_ in q).strip(",;:"), 44, y, 62, "titre", NOIR, borne(u * 20), "g", ombre=0)
+                    continue
                 x = " ".join(m for m, *_ in q).strip(",;:")
                 x, px = (x.upper(), 46) if nom == "mono" else (x, 58)
                 if fond:
@@ -364,14 +393,21 @@ class Reel:
         surf = skia.Surface(k4, colorType=skia.kBGRA_8888_ColorType)
         with surf as c:
             for b in self.blocs:
-                if not b["scene"] and not self.chic and b["a"] - .2 < t < b["z"]:
+                if not b["scene"] and not self.chic and not self.boite and b["a"] - .2 < t < b["z"]:
                     self.bloc(c, t, b, 0)
             if s and s.get("derriere"):
                 s["derriere"](c, t)
             # La personne revient par-dessus. Dans le tableau, elle tient dans sa carte et seule la tête dépasse en haut.
             c.save()
-            if s and s["zone"] == "fenetre":
+            if s and s.get("carte"):
+                x, y, l, h, r = s["carte"]
+                c.clipRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x, y, l, h), r, r), True)
+            elif s and s["zone"] == "fenetre":
                 c.clipRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(CARTE[0], 0, CARTE[0] + CARTE[2], CARTE[1] + CARTE[3]), 34, 34), True)
+            if s and s.get("silhouette") and s["a"] > .5 and t - s["a"] < .3:
+                # Il arrive en silhouette dans la couleur du reel, puis ses vraies couleurs reviennent.
+                q, k = teinte(self.acc), (1 - (t - s["a"]) / .3) ** 2
+                f = cv2.addWeighted(f, 1 - k, np.full_like(f, (q & 255, q >> 8 & 255, q >> 16 & 255)), k, 0)
             c.drawImage(skia.Image.fromarray(cv2.merge([f, cv2.convertScaleAbs(a, alpha=255)]), skia.kBGRA_8888_ColorType, copy=False), 0, 0)
             c.restore()
         k3 = k4
@@ -384,7 +420,7 @@ class Reel:
             k4[:] = k3
         surf.notifyContentWillChange(skia.Surface.ContentChangeMode.kRetain_ContentChangeMode)
         with surf as c:
-            sombre = not (s and (s.get("plein") or s["zone"] == "fenetre"))
+            sombre = not (s and (s.get("plein") or s["zone"] in ("fenetre", "carte")))
             if sombre:
                 c.drawRect(skia.Rect.MakeXYWH(0, 1050, W, H - 1050), OMBRE)
             if sombre and (self.chic or self.haut_clair):
@@ -393,14 +429,14 @@ class Reel:
                 c.translate(0, self.geo(t)[1] - 30)
                 c.drawRect(skia.Rect.MakeWH(W, H), NUIT if self.chic else SOIR)
                 c.restore()
-            if not (s and (s["nom"] == "plein" or s.get("plein") or s["zone"] in ("coupe", "fenetre"))):
+            if not (s and (s["nom"] == "plein" or s.get("plein") or s["zone"] in CADRES)):
                 self.titre_haut(c, t)
             if s and s.get("plein"):
                 # Il disparaît : la scène d'abord, les mots dessus.
                 s["devant"](c, t)
             for b in self.blocs:
                 if b["a"] - .2 < t < b["z"] and (not (s and s.get("legende")) or b["scene"] is s):
-                    self.petit(c, t, b) if b["scene"] else self.pose_chic(c, t, b) if self.chic else self.bloc(c, t, b, 1)
+                    self.en_boite(c, t, b) if self.boite and not (b["scene"] and (b["scene"].get("legende") or b["scene"].get("sans"))) else self.petit(c, t, b) if b["scene"] else self.pose_chic(c, t, b) if self.chic else self.bloc(c, t, b, 1)
             if s and s.get("devant") and not s.get("plein"):
                 s["devant"](c, t)
         return k4

@@ -11,8 +11,8 @@ CACHE = pathlib.Path.home() / ".cache/ep-montage/polices"
 W, H = 1080, 1920
 BLANC, NOIR = "#FFFFFF", "#111014"
 COULEURS = {"rose": "#FF2E78", "vert": "#22C55E", "bleu": "#2F6BFF", "orange": "#FF7A1A", "jaune": "#FFC91F", "violet": "#8B5CF6", "rouge": "#F0323C"}
-POLICES = {"fin": ("inter-tight", 620), "italique": ("inter-tight-italic", 520), "gras": ("inter-tight", 800), "noir": ("inter-tight", 900), "serif": ("playfair-italic", 640), "main": ("caveat", 700), "leger": ("inter-tight", 500), "heure": ("inter-tight", 360), "chic": ("instrument-serif", 400), "chicit": ("instrument-serif-italic", 400), "affiche": ("anton", 400), "mono": ("space-mono", 700), "pinceau": ("amatic", 700), "livre": ("source-serif", 700)}
-SERRE = {"fin": -.045, "italique": -.045, "gras": -.06, "noir": -.065, "serif": -.04, "main": 0, "leger": -.035, "heure": -.045, "chic": -.03, "chicit": -.03, "affiche": -.005, "mono": -.02, "pinceau": -.01, "livre": -.035}
+POLICES = {"fin": ("inter-tight", 620), "italique": ("inter-tight-italic", 520), "gras": ("inter-tight", 800), "noir": ("inter-tight", 900), "serif": ("playfair-italic", 640), "main": ("caveat", 700), "leger": ("inter-tight", 500), "heure": ("inter-tight", 360), "chic": ("instrument-serif", 400), "chicit": ("instrument-serif-italic", 400), "affiche": ("anton", 400), "mono": ("space-mono", 700), "pinceau": ("amatic", 700), "livre": ("source-serif", 700), "titre": ("inter-tight", 800)}
+SERRE = {"fin": -.045, "italique": -.045, "gras": -.06, "noir": -.065, "serif": -.04, "main": 0, "leger": -.035, "heure": -.045, "chic": -.03, "chicit": -.03, "affiche": -.005, "mono": -.02, "pinceau": -.01, "livre": -.035, "titre": -.035}
 _f, _i = {}, {}
 
 

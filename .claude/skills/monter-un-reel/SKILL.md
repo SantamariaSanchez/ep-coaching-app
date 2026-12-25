@@ -139,6 +139,18 @@ Un élément apparaît quand un de ses mots est dit : reprendre le mot exact de 
 | des souvenirs, plusieurs exemples | `@cadres bol:repas \| haltere:séance \| nuit:sommeil` | caché |
 | un clip fait par IA | `@ia nom` · `@ia nom haut` (prix et règles : `scripts/montage-reel/IA.md`) | caché, ou en bas |
 
+**Formats cartes** (8 références du 25/12/2026 au soir), même dosage : ils comptent dans les 1 à 3 du reel.
+
+| ce qu'il dit | format | il est |
+|---|---|---|
+| la toute 1re phrase | `@accroche comment tu vas / *progresser / à la #salle` (complet dès la 1re image, 2 à 4 lignes) | en entier, ses cheveux touchent le titre |
+| un lieu, une ambiance, un souvenir | `@fond nuit \| salle=séance` (un objet seul se répète sur tout le mur) | en entier, seul le mur change |
+| beaucoup d'exemples à la suite | `@collage haltere \| bol=assiette \| nuit \| ecran-seance` (4 à 8 images) | dans une carte en bas |
+| l'appli, le guide | `@vitrine Ton appli \| ecran-seance:séance \| ecran-repas:repas` (2 à 4 cartes, le titre avec ses mots) | en bas |
+| un avis posé, 2 ou 3 phrases | `@carre` (rien à régler, `*mot` choisit le mot géant) | dans un carré arrondi, le reste sombre |
+
+`legende: boite` dans les réglages : sous-titres noirs sur petites étiquettes blanches, 1 à 3 mots. Pour une histoire vécue, quand le fond est chargé. Sinon garder les petits sous-titres blancs.
+
 Décors : `montagne`, `nuit`, `mer`, `horloge`, `salle`, `rayons:objet`. Caché : 3 secondes au plus, son visage revient juste après. Jamais 2 plein écran de suite.
 Ces formats n'ont encore servi sur aucun vrai reel : au premier, bien regarder la planche (hauteur de la tête, bord du titre).
 
@@ -149,6 +161,7 @@ La planche détoure chaque image seule : un trou dans son maillot à cet endroit
 ## Ce qui fait un bon reel
 
 - **Les 3 premières secondes** (styles normal et chic) : bloc énorme derrière la tête et étiquette `titre`, puis un format avant la 4e seconde.
+- En épuré, `@accroche` peut ouvrir le reel à la place de l'objet : 1 reel sur 3 au plus, et jamais avec `titre`.
 - Pas de `titre` quand le 1er bloc a une suite sur la poitrine (`>`) : les 2 se marchent dessus.
 - **L'idée centrale du reel a son dessin à elle** (la pile de plaques pour « où mettre la goupille », le froid, la batterie) : s'il manque, l'ajouter dans `scenes.py` et le garder pour la suite. 1 à 3 par reel.
 - Il annonce 4 points et en donne 3 : ne pas écrire le nombre, et le lui dire.
