@@ -1,0 +1,209 @@
+"""Les outils de dessin du moteur de série : mouvements, textes, polices, images."""
+import math
+import os
+import pathlib
+
+import numpy as np
+import skia
+
+ICI = pathlib.Path(__file__).resolve().parent.parent
+CACHE = pathlib.Path.home() / ".cache/ep-montage/polices"
+W, H = 1080, 1920
+BLANC, NOIR = "#FFFFFF", "#111014"
+COULEURS = {"rose": "#FF2E78", "vert": "#22C55E", "bleu": "#2F6BFF", "orange": "#FF7A1A", "jaune": "#FFC91F", "violet": "#8B5CF6", "rouge": "#F0323C"}
+POLICES = {"fin": ("inter-tight", 620), "italique": ("inter-tight-italic", 520), "gras": ("inter-tight", 800), "noir": ("inter-tight", 900), "serif": ("playfair-italic", 640), "main": ("caveat", 700)}
+SERRE = {"fin": -.045, "italique": -.045, "gras": -.06, "noir": -.065, "serif": -.04, "main": 0}
+_f, _i = {}, {}
+
+
+def preparer_polices():
+    """Skia ne lit pas le woff2 variable : on fabrique une fois chaque graisse dont on a besoin."""
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib.instancer import instantiateVariableFont
+    CACHE.mkdir(parents=True, exist_ok=True)
+    for nom, (src, w) in POLICES.items():
+        p = CACHE / f"{nom}.ttf"
+        if not p.exists():
+            f = TTFont(ICI / "fonts" / f"{src}.woff2")
+            f = instantiateVariableFont(f, {"wght": w}) if "fvar" in f else f
+            f.flavor = None
+            f.save(str(p) + f".{os.getpid()}")
+            os.replace(str(p) + f".{os.getpid()}", p)
+
+
+def borne(x, a=0., b=1.):
+    return a if x < a else b if x > b else x
+
+
+def vite(x):
+    return 0. if x <= 0 else 1. if x >= 1 else 1 - (1 - x) ** 4.2
+
+
+def doux(x):
+    x = borne(x)
+    return x * x * (3 - 2 * x)
+
+
+def ressort(x):
+    """Dépasse de 9 %, puis se pose."""
+    return 0. if x <= 0 else 1. if x >= 1 else 1 - math.exp(-6.5 * x) * math.cos(9 * x)
+
+
+def hasard(i):
+    x = math.sin(i * 127.1 + 311.7) * 43758.5453
+    return x - math.floor(x)
+
+
+def teinte(h, a=1.):
+    h = COULEURS.get(h, h).lstrip("#")
+    return skia.Color(int(h[:2], 16), int(h[2:4], 16), int(h[4:6], 16), int(255 * borne(a)))
+
+
+def pinceau(c, a=1., trait=0, **k):
+    p = skia.Paint(AntiAlias=True, Color=teinte(c, a))
+    if trait:
+        p.setStyle(skia.Paint.kStroke_Style)
+        p.setStrokeWidth(trait)
+        p.setStrokeCap(skia.Paint.kRound_Cap)
+        p.setStrokeJoin(skia.Paint.kRound_Join)
+    return p
+
+
+def police(nom, px):
+    k = (nom, round(px, 1))
+    if k not in _f:
+        if nom not in _f:
+            _f[nom] = skia.Typeface.MakeFromFile(str(CACHE / f"{nom}.ttf"))
+        f = skia.Font(_f[nom], k[1])
+        f.setSubpixel(True)
+        f.setEdging(skia.Font.Edging.kAntiAlias)
+        _f[k] = f
+    return _f[k]
+
+
+def _pos(txt, nom, px):
+    k = (txt, nom, round(px, 1))
+    if k not in _i:
+        f = police(nom, px)
+        g = f.textToGlyphs(txt)
+        l = np.array(f.getWidths(g)) + SERRE[nom] * px
+        _i[k] = (g, np.concatenate([[0], np.cumsum(l)]))
+    return _i[k]
+
+
+def large(txt, nom, px):
+    return float(_pos(txt, nom, px)[1][-1] - SERRE[nom] * px) if txt else 0.
+
+
+def tenir(txt, nom, px, maxi):
+    """La plus grande taille qui tient dans la largeur."""
+    return min(px, px * maxi / max(1, large(txt, nom, px)))
+
+
+def couper(txt, nom, px, maxi):
+    """Coupe en lignes équilibrées."""
+    mots, l = txt.split(), []
+    n = max(1, math.ceil(large(txt, nom, px) / maxi))
+    cible = large(txt, nom, px) / n * 1.08
+    for m in mots:
+        if l and large(l[-1] + " " + m, nom, px) <= min(maxi, max(cible, large(m, nom, px))):
+            l[-1] += " " + m
+        else:
+            l.append(m)
+    return l
+
+
+def ecrire(c, txt, x, y, px, nom="fin", coul=BLANC, a=1., pos="c", flou=(0, 0), ombre=.35, n=None):
+    """y = ligne de base. n = nombre de lettres visibles (écriture à la machine)."""
+    if a <= .01 or not txt:
+        return
+    g, xs = _pos(txt, nom, px)
+    x -= {"g": 0, "c": .5, "d": 1}[pos] * large(txt, nom, px)
+    if n is not None:
+        g = g[: int(n)]
+        if not len(g):
+            return
+    f = police(nom, px)
+    b = skia.TextBlobBuilder()
+    b.allocRunPosH(f, g, [float(q) for q in xs[: len(g)]], 0)
+    b = b.make()
+    if ombre and flou[0] + flou[1] < 2:
+        o = pinceau("#14040A", a * ombre)
+        o.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, max(1., px * .05)))
+        c.drawTextBlob(b, x, y + px * .025, o)
+    p = pinceau(coul, a)
+    if flou[0] + flou[1] > .6:
+        p.setImageFilter(skia.ImageFilters.Blur(flou[0], flou[1]))
+    c.drawTextBlob(b, x, y, p)
+
+
+def boite(c, x, y, l, h, r, coul, a=1., ombre=.0, trait=0, tcoul=None):
+    q = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x, y, l, h), r, r)
+    if ombre:
+        o = pinceau("#000000", a * ombre)
+        o.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 16))
+        c.drawRRect(q.makeOffset(0, 12), o)
+    if coul:
+        c.drawRRect(q, pinceau(coul, a))
+    if trait:
+        c.drawRRect(q, pinceau(tcoul or BLANC, a, trait))
+
+
+def image(nom):
+    """Un nom de objets/, un écran de l'appli (ecran-accueil, ecran-seance, ecran-repas, ecran-semaine) ou un fichier."""
+    if nom not in _i:
+        p = ICI / "objets" / f"{nom}.webp"
+        if nom.startswith("ecran-"):
+            p = ICI.parent.parent / "public/landing" / f"v5-{nom[6:]}.webp"
+        if not p.exists():
+            p = pathlib.Path(nom).expanduser()
+        if not p.exists():
+            raise SystemExit(f"Image inconnue : {nom}. Voir la liste dans {ICI / 'objets'}")
+        _i[nom] = skia.Image.open(str(p)).convert(alphaType=skia.kPremul_AlphaType, colorType=skia.kN32_ColorType)
+    return _i[nom]
+
+
+def coller(c, nom, x, y, l, h, a=1., remplir=False, r=0):
+    """Centré en x, y, dans une boîte l × h."""
+    im = image(nom)
+    k = (max if remplir else min)(l / im.width(), h / im.height())
+    w, v = im.width() * k, im.height() * k
+    c.save()
+    if remplir:
+        c.clipRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x - l / 2, y - h / 2, l, h), r, r), True)
+    c.drawImageRect(im, skia.Rect.MakeXYWH(x - w / 2, y - h / 2 if remplir else y - v / 2, w, v), skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear), pinceau(BLANC, a))
+    c.restore()
+
+
+def chemin(d):
+    from fontTools.pens.basePen import BasePen
+    from fontTools.svgLib.path import parse_path
+    q = skia.PathBuilder() if hasattr(skia, "PathBuilder") else skia.Path()
+
+    class Plume(BasePen):
+        def _moveTo(self, p):
+            q.moveTo(*p)
+
+        def _lineTo(self, p):
+            q.lineTo(*p)
+
+        def _curveToOne(self, a, b, p):
+            q.cubicTo(*a, *b, *p)
+
+        def _closePath(self):
+            q.close()
+    parse_path(d, Plume(None))
+    return q.detach() if hasattr(q, "detach") else q
+
+
+def tracer(c, d, a, coul=BLANC, trait=9, boil=0, alpha=1.):
+    """Un tracé SVG qui se dessine de 0 à 1, avec un léger tremblement de main."""
+    if a <= 0:
+        return
+    k = ("tr", d)
+    if k not in _i:
+        _i[k] = chemin(d)
+    p = pinceau(coul, alpha, trait)
+    e = skia.DiscretePathEffect.Make(26, 2.4, int(boil) % 3 + 1)
+    p.setPathEffect(e if a >= 1 else skia.PathEffect.MakeCompose(e, skia.TrimPathEffect.Make(0, borne(a), skia.TrimPathEffect.Mode.kNormal)))
+    c.drawPath(_i[k], p)

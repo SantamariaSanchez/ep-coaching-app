@@ -1,129 +1,69 @@
 ---
 name: monter-un-reel
-description: Monter un reel ou une vidéo YouTube face caméra qu'Emmanuel vient d'envoyer, du fichier reçu à la vidéo prête à poster. À utiliser dès qu'il envoie une vidéo de lui à monter, ou demande une retouche sur un reel monté.
+description: Monter un ou plusieurs reels face caméra qu'Emmanuel vient d'envoyer, du fichier reçu à la vidéo prête à poster. À utiliser dès qu'il envoie une vidéo de lui à monter, ou demande une retouche sur un reel monté.
 ---
 
-Résultat attendu : une vidéo dans le style ci-dessous, où chaque dessin fait comprendre plus vite ce qu'il dit, avec des sous-titres vivants. La voix, la durée et les coupes sont les siennes : on n'y touche pas, on ajoute seulement des bruitages discrets dessous.
+Emmanuel veut poster de 20 à 50 reels par jour (25/12/2026) : du motion design partout, sans passer longtemps sur chacun. Le moteur fait le travail, on n'écrit que la fiche.
 
-Commandes et champs : `scripts/montage-reel/README.md`. Une vidéo par dossier hors du dépôt, jamais commitée.
+La voix, la durée et les coupes sont les siennes. Tous les mots à l'écran sont les siens, raccourcis au besoin, jamais inventés. Nombres en chiffres.
 
-## Déroulé
+## Déroulé, pour 1 reel ou pour 30
 
-1. `installer.sh`, puis transcrire et lancer `piece/detourer.py` en même temps. Relire tous les mots contre le script du Studio (`mes_scripts`) : un mot faux à l'écran se voit plus que tout le reste. Nombres en chiffres.
-2. Écrire en une ligne ce que la personne doit retenir, avec ses mots à lui. Lire `mon_positionnement` si l'idée n'est pas claire. Puis relire le texte et marquer seulement les passages où une image aide : une chose nommée, une comparaison, un nombre, une liste, un avis tranché. Le reste demeure brut.
-3. Pour chaque passage marqué, trouver **ce qui bouge** avant de choisir une scène (voir plus bas). Choisir **un** univers pour ce reel : 1 couleur d'accent et 3 ou 4 types de scène, pas tout le catalogue. Changer d'univers d'un reel à l'autre.
-4. Les 3 premières secondes d'abord : `affiche` ou `accroche`, qui complète la phrase dite sans la recopier. Puis `sommaire` s'il annonce un nombre de points, puis 1 scène utile toutes les 6 à 10 secondes.
-5. `--images`, regarder la planche en petit comme sur un téléphone, corriger. `--extrait` sur l'ouverture et sur chaque passage chargé. Puis le rendu entier.
-6. Regarder la vidéo finie, contrôler que la voix et la durée sont celles du rush, poser les bruitages, l'envoyer avec 1 ou 2 phrases. Sa correction s'ajoute ci-dessous si elle vaut pour les prochains.
+```bash
+scripts/montage-reel/installer.sh                       # 1 fois par machine
+P=~/.cache/ep-montage/venv/bin/python; M=scripts/montage-reel/serie/monter.py
+$P $M entendre a.mp4 b.mp4 …     # texte + fiche de départ (a.fiche.txt) ; script du Studio en .txt après la vidéo s'il existe
+$P $M planche a.mp4              # tout le reel sur 1 image, en 4 secondes
+$P $M rendre a.mp4 b.mp4 …       # les vidéos finies (a.monte.mp4), à la suite, en tâche de fond
+```
 
-## Le style à répliquer : les vidéos YouTube de Marvin Ndiaye
+1. Copier les vidéos dans un dossier de travail hors du dépôt, lancer `entendre` sur toutes.
+2. Réécrire chaque fiche (30 à 50 lignes). Corriger les mots mal entendus en relisant le sens. Ne pas toucher au moteur.
+3. `planche`, 1 seule fois, la regarder. Corriger ce qui est faux ou illisible. Lire « À relire » et « Pas écrit » : ils signalent un mot différent de la voix.
+4. `rendre` tout le lot pendant qu'on écrit les fiches suivantes. Envoyer chaque reel dès qu'il est prêt, 1 phrase. Pas d'autre vérification : le moteur contrôle déjà la durée et le nombre d'images.
 
-5 ouvertures envoyées par Emmanuel le 24/12/2026 (« faudra que tu le répliques »), mesurées image par image. Le moteur fait déjà ces mouvements ; le travail est de choisir.
+## La fiche
 
-- **La phrase se construit en bloc.** 1 à 4 lignes serrées, tailles mêlées : petits mots fins, mots pleins gras, 1 mot fort 2 à 3 fois plus gros. Chaque mot arrive quand il est dit : il monte de quelques pixels, flou puis net, en 7 images. Aucun point ni virgule à l'écran.
-- **3 façons de marquer, toujours en alternance** : serif italique coloré (l'émotion, le verbe), cartouche qui s'ouvre de gauche à droite (la notion, le nom), nombre énorme chiffre après chiffre. Le mot est choisi pour son sens. Presque jamais 2 fois la même façon de suite, et 1 bloc sur 4 environ sans mot fort.
-- **Le texte vit dans le vide** : à côté du visage si la personne est décalée, sur la poitrine si elle est au milieu. Sur le côté, la phrase d'avant remonte floue ; sur la poitrine, elle disparaît d'un coup.
-- **Le nombre ou le mot de la vidéo passe derrière la tête**, énorme (`geant`). 1 ou 2 fois par vidéo.
-- **Ce dont il parle apparaît derrière lui** (`fond`) : la mise au point passe de lui à l'image en une demi-seconde. Une vraie capture de l'appli ou un objet modélisé.
-- **1 couleur vive par vidéo** (jaune, vert citron, orange, rose chez lui). Celle d'Emmanuel est un rose vif, sauf si le sujet en demande une autre.
-- **La caméra avance à peine**, puis change de cadre d'un coup. Filé ou éclat entre 2 parties seulement, 1 à 3 par minute.
-- **Des passages sans rien.** Sa vidéo la plus simple (`texte: "sobre"`) n'écrit que le mot qui compte : 1 petite ligne en capitales, 1 mot énorme. À prendre quand le propos est grave ou très direct.
+```
+titre: Machines ou haltères ?
+accent: rose
 
-Choisir les `accents` : lire la phrase à voix haute, prendre le mot sur lequel sa voix appuie. Si c'est le dernier de la phrase à chaque fois, recommencer.
-L'ouverture (10 premières secondes) porte le plus d'effets : `geant`, `fond`, un cartouche. Ensuite, respirer.
-Pour YouTube, le format couché est reconnu tout seul ; s'occuper surtout de l'ouverture et des changements de partie, puis `sobre` sur les longs passages.
+_les / #machines                                1 ligne = 1 bloc derrière la tête, « / » empile (3 lignes au plus)
+! ton / #muscle > _sait juste que / *c'est lourd        « ! » nouvelle idée, « > » suite sur la poitrine
 
-## Montrer l'idée, pas l'écrire
+@photos machine:machine | haltere:haltère        un format, jusqu'à la ligne vide
+#machine ou *haltère pour lui c'est *pareil      dessous, ce qui est dit : petits sous-titres, mots marqués en couleur
+```
 
-Question à se poser : « si le son était coupé et qu'aucun mot n'était écrit, est-ce qu'on comprendrait ? » Le dessin joue le verbe de la phrase. Exemple sur un vrai passage de Marvin Ndiaye (Notion, 43f7c035d8f081da8b38e603ce94f012), monté dans `scripts/montage-reel/libres/exemple-jet.js` :
+`_petit italique`, `#énorme`, `*coloré`. `accent` : rose, orange, vert, bleu, jaune, violet, rouge. `mur: bleu` teinte le fond.
+Un élément apparaît quand un de ses mots est dit : reprendre le mot exact de la phrase.
 
-| il dit | on voit |
+| ce qu'il dit | format |
 |---|---|
-| « un jet qui coûte 3 millions d'euros » | la caméra tourne autour du jet, le prix se pose en géant derrière lui |
-| « maintenant il est à ton nom » | gros plan, le nom se peint sur la carlingue |
-| « je l'emmène au bout du monde » | il décolle, on le retrouve qui trace sa route sur le globe |
-| « tu as 48 heures » | le nombre se lève derrière la Terre |
-| « je le fais exploser » | le compte à rebours tombe à 0, il éclate en morceaux |
-| « bien sûr que tu viendrais le récupérer » | les morceaux reviennent et le reforment |
+| une affirmation à démonter | `@question sa phrase`, puis `*faux` · ou `@vraifaux faux` |
+| une liste, des raisons | `@liste a \| b \| c` · `@etape 2/4 nom` à chaque point d'un reel en étapes |
+| 2 choses comparées | `@versus a \| b : a1 / b1 \| a2 / b2` |
+| garder ou jeter, bien ou mal | `@tri je garde \| je jette : poulet>1 \| glace>2` |
+| des choses nommées | `@photos chocolat:le chocolat \| pates:les pâtes` · `@grille riz \| pain x` · `@objet haltere` |
+| une phrase à retenir, un contexte | `@papier ligne \| ligne` |
+| un nombre, un mot choc | `@plein 3 : mois` · `@geant 797` · `@compteur 8>12 kg : au squat` |
+| progresser, stagner, yoyo | `@courbe monte : texte` (`descend`, `plat`, `yoyo`) |
+| une image simple | `@craie assiette : texte` (horloge, maison, lit, coeur, haltere, escalier, calendrier, balance, boucle, coche, croix, fleche, cerveau, bouteille) |
+| des pensées, un échange | `@messages texte \| texte` |
+| l'appli, le guide | `@ecran seance` (accueil, repas, semaine) |
 
-Ce qui en fait un film et pas des diapos : une caméra qui ne s'arrête jamais, chaque coupe en plein mouvement, une fin qui répond au milieu.
+Dans la fiche, écrire `|` seul, sans barre oblique devant. Images : les noms de `scripts/montage-reel/objets/`.
 
-**Le moment fort du reel est une scène `libre`**, écrite pour cette phrase et pour elle seule : 3D, objets, caméra (`libres/outils.js`). 1 ou 2 par reel, 2 à 5 secondes. Les modèles tout faits servent pour le reste.
+## Ce qui fait un bon reel
 
-Pour les autres passages, c'est la scène `jeu`. Une carte, une liste ou un tableau ne sert que s'il explique vraiment plusieurs points : 1 scène sur 3 au plus.
-**Aucun texte inventé, nulle part** : à l'écran, seulement ses mots, ou rien. Une démo ou un essai reprend un passage réel d'un créateur, relu mot pour mot dans Notion, avec son nom et l'identifiant de la page. Les scripts du Studio dont la source est « Claude » ne comptent pas comme une source.
-Quand le dessin montre déjà le nombre ou le mot, le sous-titre se tait (`muet`). Jamais un cliché de muscu (« 5 erreurs fessiers », œuf et riz) : ses idées sont la culpabilité, le tout ou rien, la vraie vie.
+- **Les 3 premières secondes** : bloc énorme derrière la tête et étiquette `titre`, puis un format avant la 4e seconde.
+- **1 format toutes les 3 à 6 secondes**, 2 à 4 blocs entre 2. Jamais 2 fois le même à la suite.
+- **1 formule par reel**, reprise d'un reel à l'autre comme Marvin Ndiaye : « vrai ou faux » (question, verdict), « les étapes » (etape, plein), « je garde, je jette » (tri), « 2 personnes » (versus, papier), « avis tranché » (blocs, 1 papier). C'est ce qui rend 30 reels rapides et reconnaissables.
+- Dans un même lot, changer `accent` et la formule d'un reel à l'autre.
+- Le dessin joue le sens de la phrase. Rien qui serve de décoration, aucun cliché de muscu.
+- Jamais de b-roll, de photo de banque, de musique (sauf demande), ni de retouche de son visage.
 
-## Les sous-titres : toujours ceux-ci
+## Aller plus loin
 
-Vidéo de k.elsie envoyée le 24/12/2026 : « c'est exactement le style de sous-titres que je veux ». Remplace tout autre style de sous-titres dans les prochains reels. Moteur : `scripts/montage-reel/piece/soustitres.js`.
-
-- **Un bloc de 1 à 3 lignes serrées derrière la tête**, presque collées : une petite ligne blanche, une petite italique, puis le mot fort énorme sur toute la largeur. Les cheveux passent devant ses lettres.
-- **La fin de la phrase tombe sur la poitrine**, devant lui, 2 lignes au plus.
-- **2 façons d'être fort, en alternance** : gros blanc très gras, ou serif italique dans la couleur du reel. 1 seul mot coloré par bloc. C'est le mot qui porte le sens.
-- **Le mouvement** : chaque ligne monte d'en dessous, étirée par la vitesse, et pousse le bloc vers le haut. Sur la poitrine elle arrive de côté. Tout le bloc file sur le côté en 4 images quand la phrase est finie.
-- **Le plan reste calme**, il avance à peine, puis coupe franche avec un éclat de lumière à une nouvelle idée. Pas de voyage de caméra pendant ces passages.
-- **Tout ce qu'il dit est écrit**, sans point ni virgule. Le moteur refuse de tourner s'il manque un mot.
-
-Pendant un objet 3D ou un plein écran, le bloc se tait ou reste sur la poitrine : jamais les 2 au même endroit.
-
-**3 visuels envoyés le même jour**, à prendre comme moments forts (1 par reel au plus), modélisés par nous : un objet rétro qui tombe au milieu de cubes flous avec le mot écrit dessus (télé, holcdenis) ; des messages en panneaux de verre qui sortent d'un téléphone posé sur une table (warmblu.studio), utile quand il parle de l'appli ; une forme en milliers de points qui se défait en filaments sur fond noir (aartstock), pour une idée grave. Pas encore modélisés : à écrire dans la scène du reel qui en a besoin.
-
-## Le style à prendre par défaut : tout se passe dans sa pièce
-
-10 exemples envoyés le 24/12/2026 après le reel 1 (« vraiment c'est ce travail que tu dois avoir »). La différence avec le reel 1 : **la personne reste à l'image presque tout le temps et le motion design vit autour d'elle.** Le plein écran devient l'exception, 1 à 3 secondes, pour une phrase qui le mérite. Moteur : `scripts/montage-reel/piece/`.
-
-- **La caméra voyage de mot en mot** (augustindavid10). Un mot est posé à un endroit du mur, la caméra y file en 9 images avec un flou de vitesse, puis recule et montre les mots d'avant toujours en place. La personne passe de gauche à droite du cadre.
-- **Le mot fort en relief derrière la tête** (guilhermeleal_). Lettres épaisses jetées en culbute, en arc, avec leur ombre sur le mur. La pièce change de couleur 3 ou 4 images avant.
-- **La pièce réagit au sens** : le mur devient rose, la lumière s'éteint pour « crevée », un néon grésille pour « mardi soir », les lettres de « lâché » tombent, « qui tient » claque et la caméra tremble.
-- **2 écritures opposées** : serif italique et grosse grasse, petit et énorme. Titre jaune ou crème très gros, 3 mots minuscules en dessous (jason_swet).
-- **Chaque lettre a son moment** (futurist__, austinwhite711) : floues dans le sens du mouvement, l'une après l'autre.
-- **Le trait à la main** (johnbucog) : contour de la silhouette, ronds et gribouillis qui tremblent à 12 images par seconde.
-- **Même forme, objet différent** (benkaluza) : 4 à 6 objets de même taille au même endroit, 1 par mot. Modélisés par nous, jamais des photos de banque.
-- **Un objet passe d'un univers à l'autre** (thetwofaced_) : papier, corde, pâte à modeler, écran. À garder pour l'idée forte.
-- **Un petit personnage fil rouge et des écrans vivants** (ultra.skills) quand il parle de l'appli : curseur, avant et après, boutons qui s'allument.
-- **Papier déchiré, images qui s'empilent autour du visage** (cindiezhu), sous-titre d'1 à 3 mots en dessous.
-
-Rythme mesuré : 1 idée visuelle par 0,6 à 1,2 seconde, puis 1 passage plus calme. Jamais 2 fois la même arrivée de suite. Ne pas remonter une vidéo déjà validée quand il envoie des exemples : on installe le style pour la suivante.
-
-## La méthode du reel 1 (24/12/2026)
-
-Le premier essai suivait une seule bille du début à la fin : refusé (« tu peux pas juste faire une bille »). Ses règles depuis :
-- **Beaucoup d'idées différentes, très vite.** Un nouveau dessin toutes les 1 à 3 secondes, chacun joue le verbe de la phrase : la machine évitée se couvre d'une toile d'araignée, le plan tombe du mur puis une punaise le fait tenir, la touche mercredi casse.
-- **Jamais de b-roll** : ni banque de vidéos, ni photos. Sa vidéo est la base, le reste est modélisé et animé par nous.
-- **Un même monde qui revient** : la maison à 3 étages sert 3 fois (sa vie, la nuit, la lampe torche), les touches et le plan 2 fois. Même palette partout.
-- **Le visage revient** entre 2 dessins, au moins 1 fois toutes les 6 secondes.
-
-Pour les passages en plein écran : `scripts/montage-reel/film/` (`film.js` pour le rythme et la mise en page des mots, `mondes.js` pour les objets). On reprend la mécanique, on invente de nouveaux mondes pour chaque reel.
-
-Validé par Emmanuel (« c'est parfait, bravo ») : ce niveau de motion design est le minimum pour la suite. Il enverra des visuels pour changer de style. Ne pas multiplier les vérifications d'images : 2 ou 3 planches, puis le rendu.
-
-**Bande son** : de petits bruitages en fond, peu nombreux, sur les vrais gestes de l'image (un objet se pose, casse, une touche s'enfonce). `bruitages.py`, environ 15 dB sous la voix. Pas de musique sauf s'il la demande. Sa voix n'est jamais retraitée.
-
-## Le goût d'Emmanuel
-
-Ses références (captures du 24/12/2026, 35 reels) partagent 5 choses :
-- **La personne et le dessin se mélangent.** Mots et images passent derrière la tête, la tête dépasse de la carte, la personne est découpée sur du papier. Un dessin posé à plat par-dessus fait amateur.
-- **Les tailles s'opposent.** Un petit mot, puis un mot 3 fois plus gros. Deux écritures dans une accroche (gras et manuscrit, ou serif et manuscrit), une seule dans les sous-titres.
-- **De la vraie matière** : objets modélisés, papier, lumière, ombres. Pas d'icônes plates ni de rectangles vides.
-- **Une seule couleur vive** par reel.
-- **Des sous-titres qui laissent la place** quand un dessin parle.
-
-Dans un reel qu'il a liké (melvynxdev, Notion), les signes d'un montage fait par une IA : dernier mot de chaque phrase surligné ou en italique, dégradé en fond, filtre VHS, caméra qui suit le visage, pas une seconde sans effet, « pop » sur tout ce qui arrive (préférer un fondu), coins arrondis partout, émojis et icônes à la place de vraies images. N'en faire aucun : l'italique et le cartouche demandés par Emmanuel se posent pour le sens, jamais par automatisme.
-
-Marvin Ndiaye seul face caméra donne le rythme : changement de cadre sec à chaque phrase, étiquette et note, beaucoup de passages bruts.
-
-Refusé par lui, jamais : fond noir et rouge en halo, grille, cartes avec des coches, mots surlignés en rouge (l'ancienne VSL), du texte et des cartes à la place de vrais dessins, un écran qui répète mot pour mot ce qu'il dit.
-
-Jamais non plus : faux commentaire, faux chiffre, fausse notification, photo d'une cliente sans accord, visage retouché, extrait de la vidéo d'un autre créateur dans la sienne.
-Rien sur le visage, à droite ni tout en bas (boutons d'Instagram).
-
-## Outils
-
-- Installés par `installer.sh`, à importer dans une scène `libre` : three.js (3D), GSAP et animejs (mouvement), matter-js (chute, chocs), flubber (une forme devient une autre), opentype.js (texte en volume), lottie-web, simplex-noise, lucide-static (icônes), carte du monde, p5, motion, ogl, Babylon.js, pixi.js (2D rapide), troika-three-text (texte 3D net), three-bvh-csg (découper un objet 3D), postprocessing (flou, lumière), gl-transitions, @paper-design/shaders (matières, papier), roughjs (trait à la main), d3, canvas-confetti, Theatre.js, Rive, Lottie. Icônes et logos : lucide, tabler, phosphor, simple-icons, twemoji. Polices libres dans `@fontsource/` : Instrument Sans, Schibsted Grotesk, Funnel Display, Libre Caslon Condensed, Valley Sans, Scoutie Sans, Isometra, Instrument Serif, Bricolage Grotesque, DM Serif Display, Playfair Display, Anton, Archivo Black, Bebas Neue, Space Grotesk. HyperFrames (Apache 2.0, skill `hyperframes-registry`) : environ 450 animations à chercher avant d'en écrire une.
-- Le pack `claude-video-effects` (56 effets) est sous licence **non commerciale** : jamais dans une vidéo d'EP Coaching.
-- Avant d'installer autre chose : lire la licence, puis demander à Emmanuel.
-
-## S'il manque des images
-
-On les modélise. Jamais de banque d'images, jamais lui demander de filmer.
+Une correction d'Emmanuel qui vaut pour la suite se met dans le moteur, pas dans une fiche. Un format manque : l'ajouter dans `serie/scenes.py` (1 fonction, 20 lignes), il servira à tous les reels.
+Un reel d'exception (3D, objets animés) ou une vidéo YouTube couchée : `scripts/montage-reel/STYLE.md` et `README.md`. Compter 1 heure, seulement s'il le demande.

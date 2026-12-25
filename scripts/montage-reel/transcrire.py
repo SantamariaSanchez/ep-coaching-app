@@ -54,6 +54,32 @@ def entendre(video: str) -> list[dict]:
     return [{"texte": m["texte"], "debut": round(m["debut"], 2), "fin": round(max(m["fin"], m["debut"] + 0.04), 2)} for m in mots]
 
 
+def francais(video: str) -> str:
+    """La même voix, écoutée par un modèle à qui on dit que c'est du français : plus de mots anglais. Il donne le texte, l'autre donne les instants."""
+    d = pathlib.Path.home() / ".cache/ep-montage/modeles/sherpa-onnx-whisper-turbo"
+    if not d.exists():
+        return ""
+    son = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-map", "0:a:0", "-ac", "1", "-ar", str(HZ), "-f", "f32le", "-"], check=True, capture_output=True).stdout, np.float32)
+    global _fr
+    if "_fr" not in globals():
+        _fr = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=str(d / "turbo-encoder.int8.onnx"), decoder=str(d / "turbo-decoder.int8.onnx"), tokens=str(d / "turbo-tokens.txt"), language="fr", task="transcribe", num_threads=4)
+    r = _fr
+    pas, i, out = HZ // 50, 0, []
+    force = np.sqrt(np.convolve(np.add.reduceat(son**2, np.arange(0, len(son), pas)), np.ones(9) / 9, "same") / pas)
+    while i < len(son):
+        j = min(len(son), i + 18 * HZ)
+        if j < len(son):
+            a = (j - 8 * HZ) // pas
+            j = int(a + np.argmin(force[a:j // pas])) * pas
+        s = r.create_stream()
+        s.set_option("max_tokens_per_second", "14")
+        s.accept_waveform(HZ, np.concatenate([son[i:j], np.zeros(HZ // 2, np.float32)]))
+        r.decode_stream(s)
+        out.append(s.result.text.strip())
+        i = j
+    return " ".join(out)
+
+
 def cle(s: str) -> str:
     s = unicodedata.normalize("NFD", s.lower().replace("œ", "oe"))
     return re.sub(r"[^a-z0-9]", "", "".join(c for c in s if not unicodedata.combining(c)))

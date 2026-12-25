@@ -1,0 +1,435 @@
+"""Le moteur de série : un reel fini à partir d'une fiche courte.
+
+    P=~/.cache/ep-montage/venv/bin/python
+    $P monter.py entendre video.mp4 [script.txt] [...]    transcrit et écrit une fiche de départ à côté : video.fiche.txt
+    $P monter.py planche video.mp4                        24 images du reel fini sur une seule planche : video.planche.jpg
+    $P monter.py rendre video.mp4 [video2.mp4 ...]        le ou les reels finis : video.monte.mp4
+
+La voix, la durée et les coupes ne changent pas. Détourage, dessin et encodage se font d'un seul passage, sur tous les cœurs.
+"""
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
+
+ICI = pathlib.Path(__file__).resolve().parent
+sys.path[:0] = [str(ICI), str(ICI.parent)]
+import cv2  # noqa: E402
+import numpy as np  # noqa: E402
+import skia  # noqa: E402
+
+import fiche as F  # noqa: E402
+from outils import *  # noqa: E402,F403
+from scenes import FORMATS  # noqa: E402
+
+MODELES = pathlib.Path.home() / ".cache/ep-montage/modeles"
+FPS, CHAUFFE = 30, 10
+CIBLE = {"bloc": 500, "haut": 560, "torse": 330, "ecran": 620}  # où tombe le sommet du crâne, en pixels
+STYLE = {"n": ("fin", 92, 800, .82), "_": ("italique", 88, 800, .82), "#": ("gras", 300, 940, .8), "*": ("serif", 300, 900, .8)}
+
+
+def chemins(v):
+    v = pathlib.Path(v)
+    return {k: v.with_name(v.stem + s) for k, s in {"mots": ".mots.json", "fiche": ".fiche.txt", "visage": ".visage.json", "planche": ".planche.jpg", "monte": ".monte.mp4", "tmp": ".tmp"}.items()}
+
+
+def duree(v):
+    return float(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "csv=p=0", v], capture_output=True, text=True, check=True).stdout.strip().strip(","))
+
+
+def lire_images(v, de, n, fps=FPS, l=W, h=H, fils=1):
+    """Les images à partir de la seconde de, remplies en 1080 × 1920."""
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-threads", str(fils), "-ss", f"{max(0, de - .0005):.5f}", "-i", str(v), "-vf", f"fps={fps},scale={l}:{h}:force_original_aspect_ratio=increase:flags=bicubic,crop={l}:{h}", "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE, bufsize=l * h * 3)
+    while True:
+        b = p.stdout.read(l * h * 3)
+        if len(b) < l * h * 3:
+            break
+        yield np.frombuffer(b, np.uint8).reshape(h, l, 3)
+    p.stdout.close()
+    p.wait()
+
+
+class Detoure:
+    def __init__(self, fils=1):
+        import onnxruntime as o
+        so = o.SessionOptions()
+        so.intra_op_num_threads = fils
+        self.s = o.InferenceSession(str(MODELES / "rvm.onnx"), so, providers=["CPUExecutionProvider"])
+        self.e = [np.zeros((1, 1, 1, 1), np.float32)] * 4
+
+    def __call__(self, im):
+        p = cv2.cvtColor(cv2.resize(im, (540, 960), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB)
+        x = (p.astype(np.float32) / 255).transpose(2, 0, 1)[None]
+        _, a, *self.e = self.s.run(None, dict(src=x, r1i=self.e[0], r2i=self.e[1], r3i=self.e[2], r4i=self.e[3], downsample_ratio=np.array([.4], np.float32)))
+        return a[0, 0]
+
+
+def visage(v):
+    """Sommet du crâne et menton toutes les demi-secondes, lissés."""
+    c = chemins(v)["visage"]
+    if c.exists():
+        return json.loads(c.read_text())
+    d, y, out = Detoure(4), cv2.FaceDetectorYN.create(str(MODELES / "yunet.onnx"), "", (360, 640), .6), []
+    for im in lire_images(v, 0, 9999, 2, 540, 960, 4):
+        d.e = [np.zeros((1, 1, 1, 1), np.float32)] * 4
+        a = d(im)
+        _, f = y.detect(cv2.resize(im, (360, 640)))
+        li = np.where((a > .5).sum(1) > 40)[0]
+        f = max(f, key=lambda q: q[2] * q[3])[:4] * 3 if f is not None else None
+        out.append([float(li[0] * 2) if len(li) else None, float(f[1] + f[3]) if f is not None else None])
+    r = []
+    for j in (0, 1):
+        q = [o[j] for o in out]
+        bons = [x for x in q if x is not None] or [(250., 1050.)[j]]
+        m = float(np.median(bons))
+        q = [m if x is None else x for x in q]
+        r.append([float(np.median(q[max(0, i - 1): i + 2])) for i in range(len(q))])
+    out = {"haut": r[0], "menton": r[1]}
+    c.write_text(json.dumps(out))
+    return out
+
+
+class Reel:
+    def __init__(self, v):
+        preparer_polices()
+        c = chemins(v)
+        self.v, self.mots = str(v), json.loads(c["mots"].read_text())
+        regl, self.blocs, scenes, self.oublis, self.corriges = F.lire(c["fiche"].read_text(), self.mots)
+        self.acc, self.titre, self.mur, self.d = regl["accent"], regl["titre"], regl["mur"], duree(self.v)
+        self.vis = visage(v)
+        for s in scenes:
+            if s["nom"] not in FORMATS:
+                raise SystemExit(f"Ligne {s['ligne']} : format inconnu @{s['nom']}. Au choix : {', '.join(FORMATS)}")
+            s["z"] = min(s["z"], self.d + 1)
+            s.update(FORMATS[s["nom"]](s, self.acc, self.geo))
+        self.scenes = scenes
+        self.plans()
+        self.poser()
+
+    # La caméra : un cadre par passage, qui avance à peine. Elle change franchement sur une nouvelle idée, glisse sinon.
+    def plans(self):
+        self.p, z, fort = [], 1., False
+        for i, b in enumerate(self.blocs):
+            zone = b["scene"]["zone"] if b["scene"] else "bloc"
+            franc = i == 0 or b["coupe"]
+            if franc and i:
+                fort = not fort
+            z = 1.09 if fort and zone in ("bloc", "torse") else 1.
+            if i == 0 or franc or zone != self.p[-1]["zone"]:
+                self.p.append({"a": 0. if i == 0 else b["a"] - .04, "zone": zone, "z": z, "franc": franc, "eclat": b["coupe"] and i > 0})
+        for i, p in enumerate(self.p):
+            fin = self.p[i + 1]["a"] if i + 1 < len(self.p) else self.d
+            k = range(int(p["a"] * 2), max(int(p["a"] * 2) + 1, int(fin * 2) + 1))
+            hs = [self.vis["haut"][min(q, len(self.vis["haut"]) - 1)] for q in k]
+            p["y"] = float(np.percentile(hs, 25))
+            # Jamais plus de 380 px de mur ajouté, jamais de vide sous la personne.
+            p["dy"] = borne(CIBLE[p["zone"]] - p["y"] * p["z"], H - H * p["z"], 380 if p["y"] > 60 else 0)
+
+    def cadre(self, t):
+        i = max(j for j, p in enumerate(self.p) if t >= p["a"] or j == 0)
+        p, u = self.p[i], t - self.p[i]["a"]
+        z, dy = p["z"], p["dy"]
+        if i and not p["franc"]:
+            k = vite(u / .45)
+            z, dy = self.p[i - 1]["z"] + (z - self.p[i - 1]["z"]) * k, self.p[i - 1]["dy"] + (dy - self.p[i - 1]["dy"]) * k
+        k = 1 + .006 * min(6, u)
+        return z * k, dy - (k - 1) * 700, np.exp(-u * 9) if p["eclat"] else 0.
+
+    def geo(self, t):
+        """Sommet du crâne et menton à l'écran."""
+        z, dy, _ = self.cadre(t)
+        i = max(j for j, p in enumerate(self.p) if t >= p["a"] or j == 0)
+        q = min(max(0, t * 2), len(self.vis["menton"]) - 1)
+        m = np.interp(q, range(len(self.vis["menton"])), self.vis["menton"])
+        return self.p[i]["y"] * z + dy, float(m) * z + dy
+
+    def poser(self):
+        """Les sous-titres : le bloc empilé derrière la tête, ou une petite ligne sur la poitrine quand un format parle."""
+        self.sons = []
+        for i, b in enumerate(self.blocs):
+            s = b["scene"]
+            b["sens"] = 1 if i % 2 else -1
+            if s:
+                if s.get("sans"):
+                    b["petits"] = []
+                    continue
+                w = [(m, *v, st) for p in b["parts"] for g in p for m, v, st in zip(g["mots"], g["t"], g["marques"])]
+                b["petits"], q = [], []
+                for m in w:
+                    if q and (len(q) == 3 or len(" ".join(x[0] for x in q)) + len(m[0]) > 17):
+                        b["petits"].append(q)
+                        q = []
+                    q.append(m)
+                b["petits"].append(q)
+                continue
+            for j, p in enumerate(b["parts"][:2]):
+                y = 0.
+                for g in p:
+                    nom, px, maxi, h = STYLE[g["st"]]
+                    x = " ".join(g["mots"]).strip(" .,;:")
+                    px = tenir(x, nom, px * (.62 if j and px > 200 else 1), maxi)
+                    g.update(x=x, nom=nom, px=px, y=y, h=h, a=g["t"][0][0] - .07)
+                    y += px * h
+                der = p[-1]
+                b["bas" if j else "haut"] = der["y"] + der["px"] * .8
+                if der["st"] in "#*" and (i % 2 == 0 or b["coupe"]):
+                    self.sons.append((der["a"] + .05, "volet" if j else "pose", .6))
+            if b["coupe"] and i:
+                self.sons.append((b["a"], "souffle", .55))
+        for s in self.scenes:
+            self.sons += s["sons"]
+        # Peu de bruitages : les plus marquants d'abord, 1 toutes les 1,6 s au plus.
+        rang = {"choc": 0, "tinte": 0, "bouton": 1, "papier": 1, "punaise": 1, "casse": 0, "souffle": 2, "volet": 3, "touche": 2, "clic": 4, "pose": 5}
+        g = []
+        for q in sorted(self.sons, key=lambda q: (rang[q[1]], q[0])):
+            if 0 <= q[0] < self.d - .1 and all(abs(q[0] - x[0]) > 1.6 for x in g):
+                g.append((round(float(q[0]), 3), q[1], q[2]))
+        self.sons = sorted(g)
+
+    def bloc(self, c, t, b, j):
+        if j >= len(b["parts"]):
+            return
+        p = b["parts"][j]
+        if t < p[0]["a"] or t >= b["z"]:
+            return
+        s = borne((t - b["z"] + .13) / .13)
+        s *= s
+        haut, menton = self.geo(t)
+        if j:
+            Y = min(menton + 110, 1530 - b["bas"])
+        else:
+            # Un mot large passe derrière les cheveux. Un mot court y disparaîtrait : il se pose au-dessus.
+            passe = borne((large(p[-1]["x"], p[-1]["nom"], p[-1]["px"]) - 560) / 260)
+            Y = max(175, haut + min(92, p[-1]["px"] * .33) * passe - 14 * (1 - passe) - b["haut"])
+        for i, g in enumerate(sorted(p, key=lambda g: g["st"] != "*")):
+            i = p.index(g)
+            u = (t - g["a"]) / .36
+            if u <= 0:
+                continue
+            e, dv = vite(u), vite(u + .07) - vite(u)
+            cote = j == 1 and g["st"] != "*"
+            d = 900 if cote else max(150, g["px"] * .8)
+            pousse = 0 if j else sum((1 - vite((t - q["a"]) / .5)) * q["px"] * q["h"] * .42 for q in p[i + 1:])
+            fl = dv * d * .45
+            fx, fy = (fl if cote else 0) + (s * 55 if s < 1 else 0), 0 if cote else fl
+            ecrire(c, g["x"], 540 + ((e - 1) * d * b["sens"] if cote else 0) + s * 1250 * b["sens"], Y + g["y"] + g["px"] * .74 + pousse + (0 if cote else (1 - e) * d), g["px"], g["nom"], self.acc if g["st"] == "*" else BLANC, borne(u * 3.2) * (1 - s * .6), flou=(fx, fy))
+
+    def petit(self, c, t, b):
+        for i, q in enumerate(b["petits"]):
+            fin = b["petits"][i + 1][0][1] if i + 1 < len(b["petits"]) else b["z"]
+            if not q[0][1] - .04 <= t < fin - .04:
+                continue
+            u = t - q[0][1] + .04
+            y = min(self.geo(t)[1] + 100, 1500)
+            l = [(m.strip(".,;:"), st) for m, _, _, st in q]
+            px = 66
+            esp = px * .24
+            x = 540 - (sum(large(m, "gras", px) for m, _ in l) + esp * (len(l) - 1)) / 2
+            for (m, st), (_, a, _, _) in zip(l, q):
+                v = vite((t - a + .06) / .18)
+                ecrire(c, m, x, y + (1 - v) * 14, px, "gras", self.acc if st in "#*" and v > .3 else BLANC, borne(u * 14) * (.25 + .75 * v), "g", ombre=.6)
+                x += large(m, "gras", px) + esp
+
+    def titre_haut(self, c, t):
+        """L'étiquette du sujet, tant que le premier passage dure."""
+        z = min([s["a"] for s in self.scenes] + [4.2])
+        if not self.titre or t > z or z < 1:
+            return
+        l, f = couper(self.titre, "gras", 58, 800), borne((t - z + .15) / .15)
+        for i, x in enumerate(l):
+            w, y = large(x, "gras", 58) + 48, min(self.geo(t)[1] + 330, 1540 - 80 * len(l)) + i * 78
+            boite(c, 540 - w / 2, y - 58 + f * 60, w, 84, 14, BLANC, 1 - f)
+            ecrire(c, x, 540, y + f * 60, 58, "gras", NOIR, 1 - f, ombre=0)
+
+    def image(self, im, al, t):
+        z, dy, ecl = self.cadre(t)
+        s = next((s for s in self.scenes if s["a"] - .02 <= t < s["z"]), None)
+        a = cv2.resize(al, (W, H), interpolation=cv2.INTER_LINEAR)
+        M = np.float32([[z, 0, 540 * (1 - z)], [0, z, dy]])
+        f = cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        a = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LINEAR)
+        if dy > 1:
+            # Le mur continue au-dessus : le haut de l'image en miroir, étiré et flouté pour qu'aucun cheveu ne s'y voie.
+            n = int(dy) + 1
+            src = max(8, min(n, int(self.p[0]["y"] * .5)))
+            b = cv2.resize(cv2.GaussianBlur(im[: src][::-1], (0, 0), 6), (W, n + 24), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+            k = np.clip((np.arange(n + 24) - n + 2) / 24, 0, 1)[:, None, None]
+            f[: n + 24] = (b * (1 - k) + f[: n + 24] * k).astype(np.uint8)
+            f[: n] = np.clip(f[: n].astype(np.int16) + GRAIN[: n], 0, 255).astype(np.uint8)
+        a = cv2.min(cv2.max(cv2.addWeighted(a, 1 / .88, a, 0, -.06 / .88), 0), 1)
+        if self.mur:
+            q = teinte(self.mur)
+            fond = cv2.multiply(cv2.convertScaleAbs(f, alpha=1.35), (q & 255, q >> 8 & 255, q >> 16 & 255, 0), scale=1 / 255)
+        else:
+            fond = cv2.convertScaleAbs(f, alpha=.74)
+        fl = 0.
+        if s and s.get("flou"):
+            fl = vite((t - s["a"]) / .25) * (1 - borne((t - s["z"] + .2) / .2))
+        k4 = cv2.cvtColor(fond, cv2.COLOR_BGR2BGRA)
+        surf = skia.Surface(k4, colorType=skia.kBGRA_8888_ColorType)
+        with surf as c:
+            for b in self.blocs:
+                if not b["scene"] and b["a"] - .2 < t < b["z"]:
+                    self.bloc(c, t, b, 0)
+            if s and s.get("derriere"):
+                s["derriere"](c, t)
+            # La personne revient par-dessus.
+            c.drawImage(skia.Image.fromarray(cv2.merge([f, cv2.convertScaleAbs(a, alpha=255)]), skia.kBGRA_8888_ColorType, copy=False), 0, 0)
+        k3 = k4
+        if fl > 0:
+            q = cv2.GaussianBlur(cv2.resize(k3, (270, 480), interpolation=cv2.INTER_AREA), (0, 0), .5 + 9 * fl)
+            k3 = cv2.addWeighted(k3, 1 - borne(fl * 1.6), cv2.resize(q, (W, H)), .82 * borne(fl * 1.6), 0)
+        if ecl > .03:
+            k3 = cv2.convertScaleAbs(k3, alpha=1 + .5 * ecl)
+        if k3 is not k4:
+            k4[:] = k3
+        surf.notifyContentWillChange(skia.Surface.ContentChangeMode.kRetain_ContentChangeMode)
+        with surf as c:
+            c.drawRect(skia.Rect.MakeXYWH(0, 1050, W, H - 1050), OMBRE)
+            if not (s and s["nom"] == "plein"):
+                self.titre_haut(c, t)
+            for b in self.blocs:
+                if b["a"] - .2 < t < b["z"]:
+                    self.petit(c, t, b) if b["scene"] else self.bloc(c, t, b, 1)
+            if s and s.get("devant"):
+                s["devant"](c, t)
+        return k4
+
+
+GRAIN = cv2.merge([np.random.default_rng(3).normal(0, 2.4, (H, W)).astype(np.int16)] * 3)
+OMBRE = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 1050), skia.Point(0, 1750)], [skia.Color(10, 4, 8, 0), skia.Color(10, 4, 8, 107)]))
+
+
+def morceau(arg):
+    v, i, de, n = arg
+    cv2.setNumThreads(1)
+    r, d, av = Reel(v), Detoure(1), min(de, CHAUFFE)
+    sortie = chemins(v)["tmp"] / f"{i:03d}.mp4"
+    e = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-threads", "1", "-preset", "veryfast", "-crf", "19", "-maxrate", "14M", "-bufsize", "20M", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", str(sortie)], stdin=subprocess.PIPE)
+    dern, k = None, 0
+    avant = attente = None
+    flux = enumerate(lire_images(v, (de - av) / FPS, n + av))
+
+    def sortir(k, im, al):
+        nonlocal dern
+        if k >= av:
+            dern = r.image(im, al, (de + k - av) / FPS)
+            e.stdin.write(dern.data)
+    # Une image sur 2 passe dans le modèle, celle du milieu prend la moyenne de ses voisines : 2 fois plus vite, rien ne se voit.
+    for k, im in flux:
+        if k % 2:
+            attente = im
+            continue
+        al = d(im)
+        if attente is not None:
+            sortir(k - 1, attente, cv2.addWeighted(avant, .5, al, .5, 0))
+        sortir(k, im, al)
+        avant, attente = al, None
+    if attente is not None:
+        sortir(k, attente, avant)
+    for _ in range(n + av - k - 1):  # une dernière image manquante se répète, la durée reste celle du rush
+        e.stdin.write(dern.tobytes())
+    e.stdin.close()
+    if e.wait():
+        raise RuntimeError("encodage")
+    return str(sortie)
+
+
+def rendre(v):
+    t0, c = time.time(), chemins(v)
+    r = Reel(v)
+    N = round(r.d * FPS)
+    c["tmp"].mkdir(exist_ok=True)
+    k = os.cpu_count() or 4
+    pas = [round(N * i / k) for i in range(k + 1)]
+    with ProcessPoolExecutor(k) as e:
+        l = list(e.map(morceau, [(v, i, pas[i], pas[i + 1] - pas[i]) for i in range(k)]))
+    (c["tmp"] / "l.txt").write_text("".join(f"file '{pathlib.Path(x).resolve()}'\n" for x in l))
+    (c["tmp"] / "s.json").write_text(json.dumps(r.sons))
+    img = c["tmp"] / "image.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(c["tmp"] / "l.txt"), "-i", str(v), "-map", "0:v", "-map", "1:a", "-c", "copy", str(img)], check=True)
+    import bruitages
+    bruitages.main(str(img), str(c["tmp"] / "s.json"), str(c["monte"]))
+    # Contrôle : autant d'images que prévu, son de la même durée que le rush.
+    q = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,nb_frames,duration", "-of", "json", str(c["monte"])], capture_output=True, text=True).stdout)["streams"]
+    im = next(x for x in q if x["codec_type"] == "video")
+    assert abs(int(im["nb_frames"]) - N) <= 1, f"{im['nb_frames']} images au lieu de {N}"
+    for x in c["tmp"].iterdir():
+        x.unlink()
+    c["tmp"].rmdir()
+    print(f"{c['monte']}  {r.d:.1f} s de vidéo, {len(r.sons)} bruitages, monté en {time.time() - t0:.0f} s")
+
+
+def une(arg):
+    v, t = arg
+    cv2.setNumThreads(1)
+    global _R
+    if "_R" not in globals() or _R[0] != v:
+        _R = (v, Reel(v), Detoure(1))
+    _, r, d = _R
+    d.e = [np.zeros((1, 1, 1, 1), np.float32)] * 4
+    im = next(lire_images(v, t, 1))
+    d(im)
+    return cv2.resize(r.image(im, d(im), t)[..., :3], (270, 480), interpolation=cv2.INTER_AREA)
+
+
+def planche(v, ts=None):
+    t0, r = time.time(), Reel(v)
+    if not ts:
+        # La fin de chaque bloc ou scène, là où tout est écrit.
+        z = sorted({round(b["z"] - .22, 2) for b in r.blocs if b["z"] < r.d} | {round(r.d - .3, 2)})
+        ts = [z[round(i * (len(z) - 1) / 23)] for i in range(24)] if len(z) > 24 else z
+    ts = [min(t, r.d - .15) for t in ts]
+    with ProcessPoolExecutor(4) as e:
+        l = list(e.map(une, [(v, t) for t in ts], chunksize=max(1, len(ts) // 4)))
+    l += [np.zeros_like(l[0])] * (-len(l) % 8)
+    for im, t in zip(l, ts):
+        cv2.putText(im, f"{t:.1f}", (6, 472), cv2.FONT_HERSHEY_SIMPLEX, .5, (255, 255, 255), 1, cv2.LINE_AA)
+    cv2.imwrite(str(chemins(v)["planche"]), np.vstack([np.hstack(l[i:i + 8]) for i in range(0, len(l), 8)]))
+    for x in r.corriges:
+        print("À relire :", x)
+    for x in r.oublis:
+        print("Pas écrit :", x)
+    print(chemins(v)["planche"], f"{time.time() - t0:.0f} s")
+
+
+def entendre(l):
+    import transcrire
+    for i, v in enumerate(l):
+        if v.endswith(".txt"):
+            continue
+        c, script = chemins(v), l[i + 1] if i + 1 < len(l) and l[i + 1].endswith(".txt") else None
+        m = transcrire.entendre(v)
+        fr = [x for x in transcrire.francais(v).split() if F.nu(x)]
+        if fr:
+            m = [{"texte": x, "debut": round(a, 2), "fin": round(b, 2)} for x, (a, b) in zip(fr, F.caler(fr, m)[0])]
+        if script:
+            m = transcrire.corriger(m, pathlib.Path(script).read_text())
+        c["mots"].write_text(json.dumps(m, ensure_ascii=False))
+        if not c["fiche"].exists():
+            c["fiche"].write_text(F.brouillon(m))
+        visage(v)
+        print(f"--- {c['fiche']} ({duree(v):.0f} s, {len(m)} mots)")
+        print(" ".join(f"[{x['debut']:.0f}s] {x['texte']}" if k % 12 == 0 else x["texte"] for k, x in enumerate(m)))
+
+
+if __name__ == "__main__":
+    quoi, l = (sys.argv + ["", ""])[1], sys.argv[2:]
+    if quoi == "entendre" and l:
+        entendre(l)
+    elif quoi == "planche" and l:
+        planche(l[0], [float(x) for x in l[1:]])
+    elif quoi == "rendre" and l:
+        rates = 0
+        for v in l:
+            try:
+                rendre(v)
+            except (Exception, SystemExit) as x:
+                rates += 1
+                print("RATÉ", v, x)
+        sys.exit(rates > 0)
+    else:
+        print(__doc__)

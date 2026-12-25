@@ -3,7 +3,7 @@
 Emmanuel envoie une vidéo face caméra, déjà coupé, avec sa voix. On pose **uniquement** l'image : motion design et sous-titres.
 Aucun son ajouté ni touché (la piste est recopiée sans décodage), aucune coupe sauf demande (`gardes` n'existe plus : la durée ne change jamais), aucun reel fabriqué sans lui.
 Le format se règle tout seul : une vidéo debout sort en 1080 × 1920, une vidéo couchée en 1920 × 1080.
-Le déroulé et le goût sont dans `.claude/skills/monter-un-reel/SKILL.md`. Ici : les commandes et les réglages.
+Le déroulé est dans `.claude/skills/monter-un-reel/SKILL.md`, le goût en détail dans `STYLE.md`. Ici : les commandes et les réglages.
 
 ```bash
 scripts/montage-reel/installer.sh                                    # 1 fois par machine, 2 minutes environ
@@ -16,6 +16,12 @@ $R montage.json                                                      # le reel e
 ```
 
 `render.ts` ouvre `scene.html` (dessin déterministe à l'instant t), `composer.py` pose les calques, détoure la personne et recadre. `visage.py` trouve le visage et les coupes. Les règles vérifiées sont dans `lib/reel-montage.ts`.
+
+## `serie/` : les reels de tous les jours (à prendre d'abord)
+
+1 passage : la vidéo est lue, la personne détourée (RobustVideoMatting, 1 image sur 2), les textes et dessins posés avec Skia, le tout encodé, en 4 morceaux à la fois. `monter.py` (commandes, caméra, sous-titres), `fiche.py` (lecture de la fiche, calage sur la voix), `scenes.py` (les formats), `outils.py` (textes, polices, mouvements). Mesuré sur 4 cœurs le 25/12/2026 : 45,8 s de vidéo rendues en 73 s, écoute 30 s, planche 4 s. Format debout seulement. Mode d'emploi : `.claude/skills/monter-un-reel/SKILL.md`.
+
+L'écoute se fait 2 fois : Parakeet donne l'instant de chaque mot, Whisper réglé sur le français donne le texte. Sur 46 s, 3 mots à corriger au lieu d'une vingtaine.
 
 ## montage.json
 

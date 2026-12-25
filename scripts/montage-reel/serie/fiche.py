@@ -1,0 +1,121 @@
+"""Lit la fiche d'un reel et cale chaque mot écrit sur la voix.
+
+La fiche dit tout ce qui est dit, une ligne par bloc :
+    mot normal   _petit italique   #énorme   *mot fort coloré     « / » empile, « > » passe sur la poitrine, « ! » en tête : changement de plan
+    @format …    ouvre une scène (voir scenes.py), elle dure jusqu'à la ligne vide ou au prochain @
+    cle: valeur  réglages, avant le premier bloc : titre (étiquette du début), accent (rose, orange, vert, bleu, jaune, violet, rouge ou #code), mur (couleur du fond, rien = le vrai mur)
+"""
+import difflib
+import re
+import unicodedata
+
+VIDES = set("a ai as au aux avec c ca ce ces cet cette d dans de des donc du elle elles en es est et eux il ils j je l la le les leur lui m ma mais me mes moi mon n ne ni nos notre nous on ont ou par pas plus pour qu quand que qui quoi s sa se ses si son sont sur t ta te tes toi ton tu un une va vas vos votre vous y juste alors aussi bien fait faire etre avoir tout tous toute comme parce".split())
+
+
+CHIFFRES = dict(zip("deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize vingt trente quarante cinquante soixante cent mille".split(), "2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 20 30 40 50 60 100 1000".split()))
+
+
+def nu(s):
+    s = unicodedata.normalize("NFD", s.lower().replace("œ", "oe").replace("’", "'"))
+    return re.sub(r"[^a-z0-9%]", "", "".join(q for q in s if not unicodedata.combining(q)))
+
+
+def caler(ecrits, mots):
+    """Donne à chaque mot écrit l'instant où il est entendu. Un mot mal entendu prend la place de son voisin."""
+    a, b = [nu(x) for x in ecrits], [nu(CHIFFRES.get(m["texte"].lower().strip(".,;:!?"), m["texte"])) for m in mots]
+    t = [None] * len(a)
+    oublis, corriges = [], []
+    for op, i, j, k, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "equal":
+            for q in range(j - i):
+                t[i + q] = (mots[k + q]["debut"], mots[k + q]["fin"])
+        elif op == "replace":
+            d, f = mots[k]["debut"], mots[l - 1]["fin"]
+            for q in range(j - i):
+                t[i + q] = (d + (f - d) * q / (j - i), d + (f - d) * (q + 1) / (j - i))
+            corriges.append(f"« {' '.join(m['texte'] for m in mots[k:l])} » écrit « {' '.join(ecrits[i:j])} » à {d:.1f} s")
+        elif op == "insert":
+            oublis.append(f"« {' '.join(m['texte'] for m in mots[k:l])} » à {mots[k]['debut']:.1f} s")
+    for i, v in enumerate(t):
+        if v is None:
+            av = next((t[q][1] for q in range(i - 1, -1, -1) if t[q]), 0.)
+            t[i] = (max(0, av - .06), av)
+            corriges.append(f"« {ecrits[i]} » n'est pas entendu, à {av:.1f} s")
+    return t, oublis, corriges
+
+
+def lire(texte, mots):
+    regl, blocs, scenes, ouverte = {"accent": "rose", "titre": "", "mur": ""}, [], [], None
+    for n, l in enumerate(texte.splitlines(), 1):
+        l = l.strip()
+        if l.startswith("//"):
+            continue
+        if not l:
+            ouverte = None
+        elif not blocs and not l.startswith("@") and re.match(r"^(titre|accent|mur) ?:", l):
+            k, v = l.split(":", 1)
+            regl[k.strip()] = v.strip()
+        elif l.startswith("@"):
+            nom, _, reste = l[1:].partition(" ")
+            ouverte = {"nom": nom, "arg": reste.strip(), "ligne": n, "blocs": []}
+            scenes.append(ouverte)
+        else:
+            b = {"coupe": l.startswith("!"), "scene": ouverte, "parts": []}
+            for p in l.lstrip("! ").split(">"):
+                li = []
+                for q in filter(None, (x.strip() for x in p.split("/"))):
+                    st = q[0] if q[0] in "_#*" else "n"
+                    q = (q if st == "n" else q[1:]).strip()
+                    if ouverte:
+                        # Sous une scène, la marque vaut pour le mot qui la porte, pas pour toute la ligne.
+                        w = [(st if i == 0 else m[0] if m[0] in "#*" else "n", m.lstrip("#*_")) for i, m in enumerate(q.split())]
+                        li.append({"st": "n", "mots": [m for _, m in w], "marques": [x for x, _ in w]})
+                    else:
+                        li.append({"st": st, "mots": [m.lstrip("#*_") or m for m in q.split()]})
+                if li:
+                    b["parts"].append(li)
+            blocs.append(b)
+            if ouverte:
+                ouverte["blocs"].append(b)
+    tous = [(g, i) for b in blocs for p in b["parts"] for g in p for i in range(len(g["mots"]))]
+    t, oublis, corriges = caler([g["mots"][i] for g, i in tous], mots)
+    for g, _ in tous:
+        g["t"] = []
+    for (g, _), v in zip(tous, t):
+        g["t"].append(v)
+    for b in blocs:
+        b["a"] = b["parts"][0][0]["t"][0][0]
+        b["fin"] = b["parts"][-1][-1]["t"][-1][1]
+    for i, b in enumerate(blocs):
+        b["z"] = min(blocs[i + 1]["a"] if i + 1 < len(blocs) else 1e9, b["fin"] + 1.1)
+    for s in scenes:
+        if not s["blocs"]:
+            raise SystemExit(f"Ligne {s['ligne']} : la scène @{s['nom']} n'a aucun texte dessous.")
+        s["a"], s["z"] = s["blocs"][0]["a"], s["blocs"][-1]["z"]
+        s["dits"] = [(nu(m), v[0]) for b in s["blocs"] for p in b["parts"] for g in p for m, v in zip(g["mots"], g["t"])]
+    return regl, blocs, scenes, oublis, corriges
+
+
+def brouillon(mots, titre=""):
+    """Une première fiche complète, à corriger : coupes aux silences, un mot fort par bloc."""
+    phrases, q = [], []
+    for i, m in enumerate(mots):
+        q.append(m["texte"])
+        trou = mots[i + 1]["debut"] - m["fin"] if i + 1 < len(mots) else 9
+        if m["texte"][-1] in ".?!" or trou > .34 or len(q) >= 7 or (len(q) >= 4 and (m["texte"][-1] == "," or nu(mots[i + 1]["texte"]) in VIDES and nu(m["texte"]) not in VIDES)):
+            phrases.append((q, m["texte"][-1] in ".?!"))
+            q = []
+    out, forts, debut = [f"titre: {titre}", "accent: rose", ""], 0, True
+    for q, fin in phrases:
+        w = [x.strip(".,;:!") for x in q]
+        w = [CHIFFRES.get(x.lower(), x) for x in w if x]
+        k = max(range(len(w)), key=lambda i: (len(nu(w[i])) + (30 if nu(w[i]).isdigit() else 0)) * (nu(w[i]) not in VIDES) + i * .1)
+        av, ap, l = w[:k], w[k + 1:], []
+        if av:
+            m = (len(av) + 1) // 2 if len(av) > 3 else len(av)
+            l += [" ".join(av[:m])] + (["_" + " ".join(av[m:])] if av[m:] else [])
+        l.append(("*" if forts % 2 else "#") + w[k])
+        forts += 1
+        out.append(("! " if debut else "") + " / ".join(l) + (" > _" + " ".join(ap) if ap else ""))
+        debut = fin
+    return "\n".join(out) + "\n"
