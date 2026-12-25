@@ -310,7 +310,6 @@ export interface AgendaPrefs {
   sessionTime: string; // "HH:MM"
   sessionMinutes: number;
   mealMinutes: number;
-  notify: boolean;
   /** Repas et séances prévus que la personne a retirés d'un jour (« dinner:4 », « seance|Push@2026-12-24 »). */
   hidden: string[];
 }
@@ -319,7 +318,6 @@ export const DEFAULT_PREFS: AgendaPrefs = {
   sessionTime: "18:00",
   sessionMinutes: 75,
   mealMinutes: 30,
-  notify: true,
   hidden: [],
 };
 
@@ -336,10 +334,17 @@ export function sanitizePrefs(raw: unknown): AgendaPrefs {
     sessionTime: time,
     sessionMinutes: clampInt(r.sessionMinutes, 20, 240, DEFAULT_PREFS.sessionMinutes),
     mealMinutes: clampInt(r.mealMinutes, 10, 90, DEFAULT_PREFS.mealMinutes),
-    notify: typeof r.notify === "boolean" ? r.notify : DEFAULT_PREFS.notify,
     hidden: Array.isArray(r.hidden) ? [...new Set(r.hidden.filter((k): k is string => typeof k === "string" && /^[^@]{1,90}(:[1-7]|@\d{4}-\d{2}-\d{2})$/.test(k)))].slice(-400) : [],
   };
 }
+
+/**
+ * Un bloc posé tout seul ne prévient que pour la séance. Un repas a déjà son
+ * rappel, à l'heure de l'agenda et seulement s'il n'est pas noté
+ * (lib/meal-reminders.ts) ; « Travail commence maintenant » n'apprend rien.
+ * La cloche d'un bloc s'allume dans sa fiche.
+ */
+export const SESSION_NOTIFY = true;
 
 // ── Journées types ────────────────────────────────────────────────────────
 

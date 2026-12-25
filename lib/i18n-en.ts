@@ -7332,6 +7332,7 @@ export const EN: Record<string, string> = {
   "Affichage": "Display",
   "Désactivation impossible, reconnecte-toi puis réessaie.": "Couldn't turn it off, sign in again and retry.",
   "Messages, séances, repas et rappels": "Messages, workouts, meals and reminders",
+  "Tes séances, tes repas et tes rappels. Un lead, un audit ou une cliente passe toujours.": "Your workouts, meals and reminders. A lead, an audit or a client always gets through.",
   "Nouveaux posts et questions": "New posts and questions",
   "Contents de te revoir": "Good to see you again",
   "Construis un corps qui te ressemble.": "Build a body that feels like you.",

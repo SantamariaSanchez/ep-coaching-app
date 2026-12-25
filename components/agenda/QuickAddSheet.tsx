@@ -10,7 +10,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import Sheet from "@/components/ui/Sheet";
 import TimeField from "@/components/ui/TimeField";
 import { AGENDA_ICON_MAP } from "@/lib/agenda-presets";
-import { KIND_STYLE, MEAL_SLOT_NAMES, MEAL_SLOT_ORDER, clockLabel, defaultMealAbs, durationLabel, type AgendaPrefs, type DayWindow, type TemplateBlock } from "@/lib/agenda-engine";
+import { KIND_STYLE, MEAL_SLOT_NAMES, MEAL_SLOT_ORDER, SESSION_NOTIFY, clockLabel, defaultMealAbs, durationLabel, type AgendaPrefs, type DayWindow, type TemplateBlock } from "@/lib/agenda-engine";
 import ReachSeg from "@/components/agenda/ReachSeg";
 import type { Reach } from "@/lib/agenda-flow";
 import { shownColor } from "@/lib/agenda-look";
@@ -46,15 +46,15 @@ export default function QuickAddSheet({ col, start: initialStart, gapEnd, window
   const daySlots = dietSlotsForDay(ctx, col);
   const slot = [...(daySlots.length ? daySlots : MEAL_SLOT_ORDER)].sort((a, b) => Math.abs(defaultMealAbs(a, w) - start) - Math.abs(defaultMealAbs(b, w) - start))[0] ?? "lunch";
 
-  const make = (label: string, icon: string, color: string, minutes: number, more: Partial<TemplateBlock> = {}): TemplateBlock => ({ s: start, e: start + minutes, label, icon, color, tasks: [], notes: null, link_ref: null, notify: prefs.notify, ...more });
+  const make = (label: string, icon: string, color: string, minutes: number, more: Partial<TemplateBlock> = {}): TemplateBlock => ({ s: start, e: start + minutes, label, icon, color, tasks: [], notes: null, link_ref: null, notify: false, ...more });
   const types: { name: string; block: TemplateBlock }[] = [
-    { name: session?.label ?? "Séance", block: make(session ? `Séance : ${session.label}` : "Séance", "salle", KIND_STYLE.seance.color, prefs.sessionMinutes, { link_ref: session?.label ?? null }) },
+    { name: session?.label ?? "Séance", block: make(session ? `Séance : ${session.label}` : "Séance", "salle", KIND_STYLE.seance.color, prefs.sessionMinutes, { link_ref: session?.label ?? null, notify: SESSION_NOTIFY }) },
     { name: MEAL_SLOT_NAMES[slot] ?? "Repas", block: make(MEAL_SLOT_NAMES[slot] ?? "Repas", "repas", KIND_STYLE.repas.color, prefs.mealMinutes, { link_ref: slot }) },
     { name: "Travail", block: make("Travail", "travail", KIND_STYLE.travail.color, 60) },
-    { name: "Marche", block: make("Marche", "pas", KIND_STYLE.trajet.color, 30, { link_ref: "marche", notify: false }) },
+    { name: "Marche", block: make("Marche", "pas", KIND_STYLE.trajet.color, 30, { link_ref: "marche" }) },
     { name: "Rendez-vous", block: make("Rendez-vous", "rendezvous", "var(--ep-pink)", 30, { notify: true }) },
     { name: "Étude", block: make("Étude", "etude", KIND_STYLE.travail.color, 60) },
-    { name: "Pause", block: make("Pause", "pause", KIND_STYLE.pause.color, 15, { notify: false }) },
+    { name: "Pause", block: make("Pause", "pause", KIND_STYLE.pause.color, 15) },
   ];
   // Déjà proposé au-dessus : on ne le montre pas deux fois.
   const known = new Set(types.map((x) => x.block.label));

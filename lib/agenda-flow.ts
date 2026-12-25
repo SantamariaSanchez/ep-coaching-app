@@ -315,14 +315,14 @@ function merge(into: AgendaOps, more: AgendaOps): void {
 const WORK_MIN = 30;
 
 /** Travail ou cours, aux mêmes heures ces jours-là : posé autour des repas et de la séance, jamais dessus. */
-export function planWork(label: string, days: number[], span: Span, w: DayWindow, busyOn: (col: number) => Span[], notify: boolean): AgendaOps {
+export function planWork(label: string, days: number[], span: Span, w: DayWindow, busyOn: (col: number) => Span[]): AgendaOps {
   const ops = emptyOps();
   for (const col of days) {
     for (const g of findGaps(busyOn(col), w, WORK_MIN)) {
       const s = Math.max(g.s, span.s);
       const e = Math.min(g.e, span.e);
       if (e - s < WORK_MIN) continue;
-      for (const piece of toCalendar(col, s, e)) ops.add.push({ day_of_week: piece.day_of_week, start_time: piece.start_time.slice(0, 5), end_time: piece.end_time.slice(0, 5), label, ...KIND_STYLE.travail, notes: null, tasks: [], notify, link_ref: null });
+      for (const piece of toCalendar(col, s, e)) ops.add.push({ day_of_week: piece.day_of_week, start_time: piece.start_time.slice(0, 5), end_time: piece.end_time.slice(0, 5), label, ...KIND_STYLE.travail, notes: null, tasks: [], notify: false, link_ref: null });
     }
   }
   return ops;

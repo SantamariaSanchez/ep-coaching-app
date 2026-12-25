@@ -152,7 +152,7 @@ export default async function CoachParametresPage() {
                 quietHoursStart={pushSub?.quiet_hours_start ?? null}
                 quietHoursEnd={pushSub?.quiet_hours_end ?? null}
               />
-              <NotificationPreferencesCard initialMuted={mutedCategories} />
+              <NotificationPreferencesCard initialMuted={mutedCategories} coach />
               <NewsletterPreferenceCard initialSubscribed={newsletterSubscribed} initialMarketingEnabled={await getMarketingEmailsEnabled()} />
             </>
           ),

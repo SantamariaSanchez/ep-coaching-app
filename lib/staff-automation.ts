@@ -634,7 +634,7 @@ async function notifyOwnerOfBooking(admin: Admin, name: string | null, startsAt:
   if (!owner) return;
   const when = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(startsAt));
   await notifyUser((owner as { id: string }).id, {
-    type: "staff",
+    type: "audit_booked",
     title: "Audit stratégique réservé",
     body: `${name?.trim().split(" ")[0] || "Quelqu'un"} a réservé son audit : ${when}.`,
     url: "/dashboard/coach/admin/leads",
@@ -645,7 +645,7 @@ async function notifyOwnerOfPrequal(admin: Admin, firstName: string | null) {
   const { data: owner } = await admin.from("profiles").select("id").eq("is_platform_owner", true).limit(1).maybeSingle();
   if (!owner) return;
   await notifyUser((owner as { id: string }).id, {
-    type: "staff",
+    type: "prequal_received",
     title: "Nouvelle candidature",
     body: `${firstName?.trim() || "Quelqu'un"} a rempli le formulaire : à rappeler.`,
     url: "/dashboard/coach/admin/leads#candidatures",

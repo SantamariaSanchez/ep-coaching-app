@@ -41,6 +41,7 @@ import {
   DEFAULT_WINDOW,
   KIND_STYLE,
   MEAL_SLOT_NAMES,
+  SESSION_NOTIFY,
   absOfClock,
   blockKind,
   clockLabel,
@@ -508,7 +509,7 @@ export default function WeeklyAgenda({
         label: `${t("Séance")} ${session.label}`,
         make: () => {
           const a = findFreeStart(absOfClock(prefs.sessionTime, win), prefs.sessionMinutes, busy, ws, we);
-          return a === null ? null : { s: a, e: a + prefs.sessionMinutes, label: `Séance : ${session.label}`, icon: "salle", color: KIND_STYLE.seance.color, tasks: [], notes: null, notify: prefs.notify, link_ref: session.label };
+          return a === null ? null : { s: a, e: a + prefs.sessionMinutes, label: `Séance : ${session.label}`, icon: "salle", color: KIND_STYLE.seance.color, tasks: [], notes: null, notify: SESSION_NOTIFY, link_ref: session.label };
         },
       });
     }
@@ -520,7 +521,7 @@ export default function WeeklyAgenda({
         label: t(MEAL_SLOT_NAMES[slot] ?? "Repas"),
         make: () => {
           const a = findFreeStart(defaultMealAbs(slot, win), prefs.mealMinutes, busy, ws, we);
-          return a === null ? null : { s: a, e: a + prefs.mealMinutes, label: MEAL_SLOT_NAMES[slot] ?? "Repas", icon: "repas", color: KIND_STYLE.repas.color, tasks: [], notes: null, notify: prefs.notify, link_ref: slot };
+          return a === null ? null : { s: a, e: a + prefs.mealMinutes, label: MEAL_SLOT_NAMES[slot] ?? "Repas", icon: "repas", color: KIND_STYLE.repas.color, tasks: [], notes: null, notify: false, link_ref: slot };
         },
       });
     }
@@ -1487,7 +1488,7 @@ export default function WeeklyAgenda({
               failed(bad.error);
             });
             const weekly = [...recurringPlaced, ...weekAutos(recurringPlaced)];
-            const ops = work ? planWork(work.label, work.days, work, w2, (col) => weekly.filter((p) => p.col === col), p2.notify) : emptyOps();
+            const ops = work ? planWork(work.label, work.days, work, w2, (col) => weekly.filter((p) => p.col === col)) : emptyOps();
             if (alarm) ops.add.push(...ALL_DAYS.map((d) => ({ day_of_week: d, start_time: clockLabel(w2.start), end_time: clockLabel(w2.start + 5), label: "Réveil", icon: "sommeil", color: "var(--ep-violet)", notes: null, tasks: [], notify: true, link_ref: null })));
             runOps(ops, t("Ajouté à ta semaine"));
           }}

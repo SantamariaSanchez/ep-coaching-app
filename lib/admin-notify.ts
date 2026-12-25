@@ -80,8 +80,8 @@ async function platformOwnerIds(): Promise<string[]> {
 /**
  * Notification (cloche + push) au fondateur seul, pour un événement qui a
  * déjà son propre email ou qui n'en mérite pas (lead, inscription newsletter,
- * onboarding terminé...). Type « admin_event » : jamais coupé par erreur
- * avec la communauté, réglable comme « Mon coaching ».
+ * onboarding terminé...). Type « admin_event » : jamais coupé par un réglage
+ * (lib/notification-preferences.ts).
  */
 /** Comme pushFounder, mais attendu tout de suite (tâches planifiées, hors requête utilisateur). */
 export async function notifyFounderNow(params: { title: string; body?: string; url?: string }): Promise<void> {

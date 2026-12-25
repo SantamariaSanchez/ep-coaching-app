@@ -20,7 +20,7 @@ export type NotificationCategory = "essentiel" | "coaching" | "communaute";
 
 export const MUTABLE_CATEGORIES: readonly NotificationCategory[] = ["coaching", "communaute"];
 
-export const CATEGORY_META: Record<NotificationCategory, { label: string; description: string }> = {
+export const CATEGORY_META: Record<NotificationCategory, { label: string; description: string; coachDescription?: string }> = {
   essentiel: {
     label: "Compte & suivi essentiel",
     description: "Facturation, accès, et les relances qui te ramènent quand tu décroches. Toujours actives.",
@@ -28,6 +28,7 @@ export const CATEGORY_META: Record<NotificationCategory, { label: string; descri
   coaching: {
     label: "Mon coaching",
     description: "Messages, séances, repas et rappels",
+    coachDescription: "Tes séances, tes repas et tes rappels. Un lead, un audit ou une cliente passe toujours.",
   },
   communaute: {
     label: "Communauté",
@@ -54,6 +55,20 @@ const ESSENTIEL_TYPES = new Set([
   "stagnation_escalation_coach",
   "coach_relaunch",
   "first_action_followup",
+  // Côté coach (25/12/2026) : couper « Mon coaching » pour ne plus avoir ses
+  // propres rappels de repas coupait aussi, sans le dire, un nouveau lead, un
+  // audit réservé ou une cliente qui va mal. Ces événements passent toujours.
+  "admin_event",
+  "lead_captured",
+  "audit_booked",
+  "prequal_received",
+  "client_intake_done",
+  "coach_checkin",
+  "coach_correction",
+  "flash_request",
+  "live_booked",
+  "client_eating_signal",
+  "engagement_review_coach",
 ]);
 
 const COMMUNAUTE_PREFIXES = ["community_", "coach_post", "new_formation_published"];

@@ -173,13 +173,13 @@ test("un repas prévu par la diète, touché pour tous les jours, devient un vra
 
 test("travail ou cours : posé autour du déjeuner et de la séance, jamais dessus", () => {
   const busy = (col: number) => (col === 1 ? [{ s: 750, e: 780 }] : [{ s: 720, e: 750 }, { s: 960, e: 1035 }]);
-  const ops = planWork("Cours", [1, 2], { s: 540, e: 1020 }, win, busy, true);
+  const ops = planWork("Cours", [1, 2], { s: 540, e: 1020 }, win, busy);
   assert.deepEqual(ops.add.map((b) => `${b.day_of_week} ${b.start_time}-${b.end_time}`), ["1 09:00-12:30", "1 13:00-17:00", "2 09:00-12:00", "2 12:30-16:00"]);
-  assert.ok(ops.add.every((b) => b.label === "Cours" && b.icon === "travail" && b.notify));
-  assert.equal(planWork("Cours", [], { s: 540, e: 1020 }, win, busy, true).add.length, 0);
+  assert.ok(ops.add.every((b) => b.label === "Cours" && b.icon === "travail" && !b.notify));
+  assert.equal(planWork("Cours", [], { s: 540, e: 1020 }, win, busy).add.length, 0);
 });
 
 test("une nuit de travail passe minuit sans déborder du coucher", () => {
-  const ops = planWork("Travail", [1], { s: 1290, e: 1800 }, { start: 1200, end: 480 }, () => [], false);
+  const ops = planWork("Travail", [1], { s: 1290, e: 1800 }, { start: 1200, end: 480 }, () => []);
   assert.deepEqual(ops.add.map((b) => `${b.day_of_week} ${b.start_time}-${b.end_time}`), ["1 21:30-24:00", "2 00:00-06:00"]);
 });
