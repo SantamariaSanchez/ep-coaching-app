@@ -58,6 +58,10 @@ export const EATING_STOP_MESSAGE =
 export const EATING_WATCH_MESSAGE =
   "Merci de ta confiance. On avancera sans pression sur les chiffres, avec une approche simple et sans culpabilité, et ta coach en est informée.";
 
+/** La même chose sur une page publique : personne n'est prévenu, on ne le prétend pas. */
+export const EATING_WATCH_PUBLIC =
+  "Merci de l'avoir dit. Ici, aucune consigne sur tes repas. Si manger redevient difficile, parles-en à ton médecin.";
+
 /** Texte de notification pour la coach (jamais d'interprétation clinique). */
 export function eatingCoachAlert(level: EatingSafetyLevel, clientName: string): { title: string; body: string } | null {
   if (level === "stop") {

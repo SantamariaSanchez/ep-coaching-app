@@ -9,7 +9,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import SatinPage from "@/components/public/SatinPage";
 import { DIAGNOSTIC_QUESTIONS, computeDiagnostic, type DiagnosticAnswers } from "@/lib/diagnostic";
-import { EATING_STOP_TITLE, EATING_STOP_MESSAGE, EATING_WATCH_MESSAGE } from "@/lib/eating-safety";
+import { EATING_STOP_TITLE, EATING_STOP_MESSAGE, EATING_WATCH_PUBLIC } from "@/lib/eating-safety";
 import { normalizeLeadPlatform, type LeadOriginInput } from "@/lib/lead-origin";
 import { readRememberedContact, rememberContact } from "@/lib/lead-contact";
 
@@ -111,7 +111,13 @@ export default function DiagnosticQuiz({ submitLead }: { submitLead: SubmitLead 
     <SatinPage back title={stop ? EATING_STOP_TITLE : result.title}>
       <div className="gd-text">
         <p className="gd-lead">{stop ? EATING_STOP_MESSAGE : result.explanation}</p>
-        {result.safety === "watch" && <p className="gd-call">{EATING_WATCH_MESSAGE}</p>}
+        {result.safety === "watch" && <p className="gd-call">{EATING_WATCH_PUBLIC}</p>}
+        {result.week.length > 0 && (
+          <section>
+            <h2>Cette semaine</h2>
+            <ol>{result.week.map((l) => <li key={l}>{l}</li>)}</ol>
+          </section>
+        )}
       </div>
       <Link href={`/ressources/${result.guideSlug}`} className="ep-btn-primary gd-go">Lire mon guide</Link>
       {result.showAudit && (

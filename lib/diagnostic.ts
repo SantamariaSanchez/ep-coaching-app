@@ -8,7 +8,7 @@
 // Module pur : testé dans lib/__tests__/diagnostic.test.ts.
 import { eatingSafetyLevel, parseEatingRelation, EATING_RELATION_QUESTION, EATING_RELATION_OPTIONS, type EatingSafetyLevel } from "@/lib/eating-safety";
 
-export type Blocker = "demarrage" | "programme" | "suivi" | "alimentation";
+export type Blocker = "demarrage" | "programme" | "suivi" | "alimentation" | "ecart" | "assiette" | "tient";
 
 export interface DiagnosticQuestion {
   id: "anciennete" | "programme" | "logbook" | "alimentation" | "seances" | "relation";
@@ -81,6 +81,8 @@ export interface DiagnosticResult {
   guideSlug: string;
   title: string;
   explanation: string;
+  /** Cette semaine : 3 choses à faire au plus, tirées de ses réponses. Vide en niveau « stop ». */
+  week: string[];
   /** Faux en niveau « stop » : on n'envoie pas vers un audit de perte de gras. */
   showAudit: boolean;
 }
@@ -90,30 +92,82 @@ export const BLOCKER_GUIDES: Record<Blocker, string> = {
   programme: "guide-structurer-semaine",
   suivi: "guide-lire-progression",
   alimentation: "checklist-signaux-abandon-diete",
+  ecart: "guide-culpabilite-apres-ecart-alimentaire",
+  assiette: "checklist-assiette-equilibree-sans-peser",
+  tient: "guide-poids-stagne-deficit-respecte",
 };
 
 const BLOCKER_COPY: Record<Blocker, { title: string; explanation: string }> = {
   demarrage: {
-    title: "Ton blocage : le premier pas",
+    title: "T'attends d'être prête pour commencer",
     explanation:
-      "T'as pas besoin d'être prête pour commencer. Tu commences, et c'est en commençant que tu deviens prête. La salle, c'est 3 ou 4 exercices de base bien faits, pas 15 machines au hasard.",
+      "T'as pas besoin d'être prête. Tu commences, et c'est en commençant que tu deviens prête. La salle, c'est 3 ou 4 exercices de base bien faits, pas 15 machines au hasard.",
   },
   programme: {
-    title: "Ton blocage : pas de programme",
+    title: "Tes séances repartent de 0 à chaque fois",
     explanation:
-      "Tu bosses, mais chaque séance repart de 0. Sans programme, tes muscles n'ont aucune raison de changer. Le même programme, plusieurs semaines, avec un peu plus à chaque fois : c'est ça qui fait bouger les choses.",
+      "Tu bosses, mais tu changes d'exercices tout le temps, donc tu peux jamais faire un peu plus que la dernière fois. Le même programme pendant plusieurs semaines, avec un peu plus à chaque fois, c'est ça qui fait bouger les choses.",
   },
   suivi: {
-    title: "Ton blocage : tu ne suis pas ta progression",
+    title: "Tu sais pas si tu progresses",
     explanation:
-      "Si tu notes rien, tu sais pas si tu progresses. Et si tu progresses pas en salle, y'a aucune raison que ça bouge. Un logbook, c'est 30 secondes par exercice, et c'est ce qui sépare celles qui avancent de celles qui tournent en rond.",
+      "Si tu notes rien, tu peux pas savoir si t'as fait mieux que la semaine dernière. Un logbook, c'est 30 secondes par exercice, et la fois d'après tu sais exactement ce que t'as à battre.",
   },
   alimentation: {
-    title: "Ton blocage : l'alimentation tout ou rien",
+    title: "Ton régime est trop dur à tenir",
     explanation:
       "Ta volonté, elle va très bien. Ta méthode est juste trop stricte pour être tenue. Perdre du gras, ça se fait avec des repères simples que tu tiens dans ta vraie vie. Les interdits, tu les lâches au premier resto.",
   },
+  ecart: {
+    title: "Tu te punis après un écart",
+    explanation:
+      "Un repas pas prévu, ça ruine rien. Ce qui coûte cher, c'est après : tu sautes le repas suivant, t'as trop faim le soir, et ça recommence. Au repas d'après, tu manges ce que t'avais prévu.",
+  },
+  assiette: {
+    title: "T'as pas encore de repère dans ton assiette",
+    explanation:
+      "La muscu construit ton muscle. Ton gras, lui, dépend surtout de ce que tu manges. T'as pas besoin de peser : une protéine, des légumes et des glucides à chaque repas, c'est déjà un très bon début.",
+  },
+  tient: {
+    title: "Tes bases sont déjà là",
+    explanation:
+      "T'as un programme et tu notes tes séances, c'est le plus dur. Si ton gras bouge pas depuis plusieurs semaines, ça se joue dans le détail, et 6 questions suffisent pas à le voir.",
+  },
 };
+
+/** Ce qu'on mange passe avant le programme : c'est ce qui fait perdre du gras. */
+const FOOD_BLOCKERS: Record<string, Blocker> = { abandon: "alimentation", culpabilite: "ecart", rien: "assiette" };
+
+/** Débutante : 3 jours au plus pour commencer, même si elle en a 4 (TRAINING_RULES.frequencyPerMuscle). */
+function weekPlan(answers: DiagnosticAnswers, blocker: Blocker, safety: EatingSafetyLevel): string[] {
+  if (safety === "stop") return [];
+  const starting = answers.anciennete === "pas_commence";
+  const has4 = answers.seances === "4plus";
+  const days = answers.seances === "2" ? "2 jours" : "3 jours";
+
+  let training = "Garde ton programme, change aucun exercice.";
+  if (starting) training = has4 ? "Choisis 3 jours fixes, même si t'en as 4 de libres, et fais ta première séance." : `Choisis ${days} fixes et fais ta première séance.`;
+  else if (answers.programme !== "ecrit" && answers.programme !== "coach") {
+    training = `Refais les mêmes exercices toutes les semaines, sur tes ${has4 ? "4 jours" : days}.`;
+  }
+
+  const log = answers.logbook === "toujours"
+    ? "Ouvre ton logbook avant ta série et essaie une répétition de plus."
+    : "Note ta charge et tes répétitions dans ton téléphone, juste après ta série.";
+
+  const food: Record<string, string> = {
+    abandon: "Garde tes plats habituels et ajoute juste une protéine, midi et soir.",
+    culpabilite: "Quand tu manges un truc pas prévu, ton repas d'après reste normal.",
+    rien: "Ajoute une protéine midi et soir. Le reste, tu verras après.",
+    repere: "Côté repas, change rien.",
+  };
+  // Relation à la nourriture signalée : aucune consigne sur les repas.
+  const eat = safety === "clear" ? food[answers.alimentation ?? ""] : undefined;
+
+  const foodFirst = blocker === "alimentation" || blocker === "ecart" || blocker === "assiette";
+  const order = foodFirst ? [eat, training, log] : blocker === "suivi" ? [log, training, eat] : [training, log, eat];
+  return order.filter((l): l is string => !!l);
+}
 
 /** Toutes les questions ont une réponse connue. */
 export function isComplete(answers: DiagnosticAnswers): boolean {
@@ -124,20 +178,20 @@ export function isComplete(answers: DiagnosticAnswers): boolean {
 }
 
 /**
- * Blocage principal. Ordre de priorité : démarrage, puis programme, puis
- * suivi, puis alimentation. En niveau « stop » ou « watch », on ne désigne
+ * Blocage principal. Le titre du quiz demande pourquoi elle perd pas de gras :
+ * démarrage, puis l'assiette, puis le programme, puis le suivi. Quand tout est
+ * déjà en place, on le dit. En niveau « stop » ou « watch », on ne désigne
  * jamais l'alimentation comme blocage (aucune pression sur la bouffe).
  */
 export function computeDiagnostic(answers: DiagnosticAnswers): DiagnosticResult {
   const safety = eatingSafetyLevel(parseEatingRelation(answers.relation));
+  const food = safety === "clear" ? FOOD_BLOCKERS[answers.alimentation ?? ""] : undefined;
   let blocker: Blocker;
   if (answers.anciennete === "pas_commence") blocker = "demarrage";
+  else if (food) blocker = food;
   else if (answers.programme === "feeling" || answers.programme === "videos") blocker = "programme";
   else if (answers.logbook !== "toujours") blocker = "suivi";
-  else if (answers.alimentation !== "repere") blocker = "alimentation";
-  else blocker = "suivi";
-
-  if (safety !== "clear" && blocker === "alimentation") blocker = "suivi";
+  else blocker = "tient";
 
   return {
     blocker,
@@ -145,6 +199,7 @@ export function computeDiagnostic(answers: DiagnosticAnswers): DiagnosticResult 
     guideSlug: BLOCKER_GUIDES[blocker],
     title: BLOCKER_COPY[blocker].title,
     explanation: BLOCKER_COPY[blocker].explanation,
+    week: weekPlan(answers, blocker, safety),
     showAudit: safety !== "stop",
   };
 }

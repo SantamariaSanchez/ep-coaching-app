@@ -18,23 +18,47 @@ test("pas de logbook : blocage suivi", () => {
   assert.equal(computeDiagnostic({ ...base, logbook: "parfois" }).blocker, "suivi");
 });
 
-test("tout va bien sauf la bouffe : blocage alimentation", () => {
-  const r = computeDiagnostic({ ...base, alimentation: "culpabilite" });
-  assert.equal(r.blocker, "alimentation");
-  assert.equal(r.guideSlug, BLOCKER_GUIDES.alimentation);
-  assert.equal(r.showAudit, true);
+test("ce qu'elle mange passe avant le programme, avec un résultat par réponse", () => {
+  for (const [alimentation, blocker] of [["abandon", "alimentation"], ["culpabilite", "ecart"], ["rien", "assiette"]] as const) {
+    const r = computeDiagnostic({ ...base, programme: "feeling", logbook: "jamais", alimentation });
+    assert.equal(r.blocker, blocker);
+    assert.equal(r.guideSlug, BLOCKER_GUIDES[blocker]);
+    assert.equal(r.showAudit, true);
+  }
+});
+
+test("tout est en place : on le dit, on n'invente pas un manque", () => {
+  const r = computeDiagnostic(base);
+  assert.equal(r.blocker, "tient");
+  assert.doesNotMatch(r.explanation, /tu notes rien/);
+});
+
+test("cette semaine : 3 choses tirées de ses réponses, la première répond au blocage", () => {
+  const r = computeDiagnostic({ ...base, programme: "videos", logbook: "parfois", alimentation: "rien", seances: "2" });
+  assert.equal(r.week.length, 3);
+  assert.match(r.week[0], /protéine/);
+  assert.ok(r.week.some((l) => l.includes("2 jours")));
+  assert.match(computeDiagnostic({ ...base, anciennete: "pas_commence", seances: "4plus" }).week[0], /3 jours fixes/);
+  assert.match(computeDiagnostic({ ...base, logbook: "jamais" }).week[0], /téléphone/);
+});
+
+test("relation à la nourriture signalée : aucune consigne sur les repas", () => {
+  for (const relation of ["actuel", "incertain"]) assert.deepEqual(computeDiagnostic({ ...base, alimentation: "abandon", relation }).week, []);
+  const passe = computeDiagnostic({ ...base, alimentation: "rien", relation: "passe" }).week;
+  assert.equal(passe.length, 2);
+  for (const l of passe) assert.doesNotMatch(l, /protéine|repas|plat/);
 });
 
 test("relation difficile à la nourriture : jamais l'alimentation, pas d'audit perte de gras", () => {
   for (const relation of ["actuel", "incertain"]) {
     const r = computeDiagnostic({ ...base, alimentation: "abandon", relation });
     assert.equal(r.safety, "stop");
-    assert.notEqual(r.blocker, "alimentation");
+    assert.ok(!["alimentation", "ecart", "assiette"].includes(r.blocker));
     assert.equal(r.showAudit, false);
   }
   const passe = computeDiagnostic({ ...base, alimentation: "abandon", relation: "passe" });
   assert.equal(passe.safety, "watch");
-  assert.notEqual(passe.blocker, "alimentation");
+  assert.ok(!["alimentation", "ecart", "assiette"].includes(passe.blocker));
   assert.equal(passe.showAudit, true);
 });
 
@@ -50,9 +74,10 @@ test("isComplete exige une réponse valide à chaque question", () => {
 
 test("textes sans tics IA ni mots interdits", () => {
   const texts = DIAGNOSTIC_QUESTIONS.flatMap((q) => [q.question, ...q.options.map((o) => o.label)]);
-  for (const b of ["demarrage", "programme", "suivi", "alimentation"] as const) {
-    const r = computeDiagnostic({ ...base, anciennete: b === "demarrage" ? "pas_commence" : base.anciennete, programme: b === "programme" ? "feeling" : base.programme, logbook: b === "suivi" ? "jamais" : base.logbook, alimentation: b === "alimentation" ? "rien" : base.alimentation });
-    texts.push(r.title, r.explanation);
+  const values = Object.fromEntries(DIAGNOSTIC_QUESTIONS.map((q) => [q.id, q.options.map((o) => o.value)]));
+  for (const anciennete of values.anciennete) for (const programme of values.programme) for (const logbook of values.logbook) for (const alimentation of values.alimentation) for (const seances of values.seances) {
+    const r = computeDiagnostic({ anciennete, programme, logbook, alimentation, seances, relation: "non" });
+    texts.push(r.title, r.explanation, ...r.week);
   }
-  for (const t of texts) assert.deepEqual(findAiTics(t).map((x) => JSON.stringify(x)), [], t);
+  for (const t of new Set(texts)) assert.deepEqual(findAiTics(t).map((x) => JSON.stringify(x)), [], t);
 });
