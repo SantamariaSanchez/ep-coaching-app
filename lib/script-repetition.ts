@@ -115,7 +115,8 @@ const ALLOWED_YOUTUBE = /santamaria|moi c'est emmanuel|j'accompagne|j'aide les d
 // « parce qu'il y a » est dans toutes les vraies vidéos : une suite faite
 // seulement de petits mots de liaison n'est pas un tampon. Pareil pour « tu vas à
 // la salle » ou « 2 séances par semaine » : c'est le lieu et le sujet du compte.
-const LINK_WORDS = new Set("parce quand dans avec pour plus alors mais donc comme cette sont était avait fait faire tout tous même juste veux peux peut dire être avoir vers sans vraiment aussi après avant salle séance séances semaine fois".split(" "));
+// 25/12 : « je pense que c'est le » bloquait un reel sur le gluten.
+const LINK_WORDS = new Set("parce quand dans avec pour plus alors mais donc comme cette sont était avait fait faire tout tous même juste veux peux peut dire être avoir vers sans vraiment aussi après avant salle séance séances semaine fois pense crois trouve sais quoi chose truc".split(" "));
 const isStampable = (gram: string[]) => gram.some((w) => w.length >= 4 && !w.endsWith("'") && !LINK_WORDS.has(w));
 
 /** Suites de 5 mots de ce texte déjà collées dans plusieurs autres scripts prêts. */

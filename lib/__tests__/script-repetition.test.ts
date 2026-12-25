@@ -87,3 +87,8 @@ test("une vidéo dit l'avis d'Emmanuel, elle ne résume pas le podcast d'un autr
   assert.equal(reportedSourceRefusal("reel", "Il me dit : « tu viens ? ». Je lui dis non. Il lui dit que c'est dommage. " + filler), null);
   assert.equal(reportedSourceRefusal("linkedin", resume), null);
 });
+
+test("« je pense que c'est le » se dit partout : ce n'est pas une phrase collée", () => {
+  const others = ["Moi je pense que c'est le stress.", "Franchement je pense que c'est le plus dur.", "En vrai je pense que c'est le début."];
+  assert.equal(stampRefusal("Bon, je pense que c'est le gluten.", others), null);
+});
