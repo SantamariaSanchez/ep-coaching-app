@@ -224,6 +224,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
         h: "Comment choisir ta salle",
         p: [
           "Regarde d'abord le trajet. Une salle normale à 10 minutes de chez toi, t'iras plus souvent que dans une très belle à 25 minutes. Visite-la à l'heure où tu viendras vraiment, et compte combien de personnes attendent la presse.",
+          "Les machines chères, c'est surtout du confort. Tu prends du muscle aussi dans une salle à petit prix, si tu règles bien ton siège et ton dossier.",
           "Pour le contrat, demande à le lire chez toi. Signé au comptoir, il est définitif tout de suite. Signé sur internet, t'as 14 jours pour changer d'avis.",
         ],
       },
