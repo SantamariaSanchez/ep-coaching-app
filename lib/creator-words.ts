@@ -38,6 +38,12 @@ export const SPOKEN_MARKERS: { marker: RegExp; label: string; per1000: number }[
   { marker: /(?<!\p{L})est-ce que(?!\p{L})/giu, label: "est-ce que", per1000: 0.8 },
 ];
 
+/** Une ligne pour les prompts : le mot qu'on écrivait, et ce qu'ils disent à la place. */
+export const CREATOR_WORDS_PROMPT_LINE =
+  `Leurs mots, comptés sur ${frNumber(CREATOR_WORDS_MEASURE.transcriptions)} transcriptions : ` +
+  CREATOR_SWAPS.map((s) => `« ${s.label} » (${frNumber(s.said)} fois) se dit ${s.instead}`).join(" ; ") +
+  ". Un mot que la transcription suivie emploie se garde.";
+
 const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
 const wordsOf = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 

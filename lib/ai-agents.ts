@@ -11,7 +11,7 @@
 // Organisation, sans table de correspondance séparée.
 
 import { COACHING_KNOWLEDGE_PROMPT } from "@/lib/coaching-knowledge";
-import { REAL_SOURCE_RULE, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE } from "@/lib/claude-writing-policy";
+import { REAL_SOURCE_RULE, REEL_RESULTS_RULE, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE } from "@/lib/claude-writing-policy";
 import { ICP_PROMPT_BLOCK } from "@/lib/icp";
 import { REEL_SERIES_RULE } from "@/lib/reel-series";
 
@@ -26,7 +26,7 @@ export const AGENT_BRAND_CONTEXT = [
   ICP_PROMPT_BLOCK,
 ].join("\n\n");
 
-const AGENT_REEL_RULES = [REAL_SOURCE_RULE, REEL_OPENING_RULE, REEL_LENGTH_RULE, REEL_VOICE_RULE, REEL_VALUES_RULE, REEL_STAKES_RULE, REEL_MIX_RULE, REEL_SERIES_RULE].join("\n\n");
+const AGENT_REEL_RULES = [REEL_RESULTS_RULE, REAL_SOURCE_RULE, REEL_OPENING_RULE, REEL_LENGTH_RULE, REEL_VOICE_RULE, REEL_VALUES_RULE, REEL_STAKES_RULE, REEL_MIX_RULE, REEL_SERIES_RULE].join("\n\n");
 
 export interface AIAgent {
   key: string;
@@ -313,7 +313,7 @@ Zéro tiret em/en.`,
     mission: "Faire qu'on reconnaisse Emmanuel en 3 secondes et qu'on revienne pour lui.",
     context: [
       "Le nom public est Emmanuel Santamaria Sanchéz, aucun autre.",
-      "Le compte a 5 formats reconnaissables, on répète la forme.",
+      "Le compte a 6 formats reconnaissables, on répète la forme et les phrases qui ont marché.",
       "On s'abonne pour une personne et une façon de voir, pas pour des conseils de salle.",
     ],
     skills: [

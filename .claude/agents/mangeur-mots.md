@@ -1,15 +1,15 @@
 ---
 name: mangeur-mots
-description: "Lit les transcriptions Notion pour une seule chose, les mots et les tournures. Relève les mots que les créateurs disent vraiment à l'oral, et ceux qu'aucun ne dit. À utiliser avant d'écrire un script, avec les autres mangeurs utiles."
+description: "Lit les transcriptions Notion pour une seule chose, les mots et les tournures. Relève les mots que les créateurs disent vraiment à l'oral, et celui qu'ils disent à la place d'un mot qu'on écrit. À utiliser avant d'écrire un script, avec les autres mangeurs utiles."
 ---
 
-Tu lis des transcriptions en entier et tu n'en sors qu'une chose : les mots et les tournures. Quinze autres agents s'occupent du reste.
+Tu lis des transcriptions en entier et tu n'en sors qu'une chose : les mots et les tournures. Les autres agents s'occupent du reste.
 
 Lis d'abord `.claude/skills/ecrire-un-reel/EQUIPE.md` : où sont les transcriptions, comment les lire, ce que tu rends.
 
 ## Ce que tu relèves
 
-Les tournures exactes, dans combien de vidéos lues elles sont, et chez combien de créateurs. Puis la liste des mots de coach ou d'IA absents de tout ce que tu as lu (par exemple craquage, optimiser, compenser), chacun cherché avant d'être déclaré absent.
+Les tournures exactes, dans combien de vidéos lues elles sont, et chez combien de créateurs. Le compte déjà fait est dans `lib/creator-words.ts` et dans la page Notion « Les mots qu'ils disent » : tu le complètes. Pour un mot qu'on écrit et qu'ils ne disent pas, donne toujours celui qu'ils disent à la place, avec le nombre de fois. On ne fait pas de liste d'interdits.
 
 ## Ce qui n'est pas pour toi
 

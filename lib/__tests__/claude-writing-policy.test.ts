@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { claudeFormatRefusal, REAL_SOURCE_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, parseTrialHooks, staleTrialHooksRefusal } from "../claude-writing-policy";
+import { claudeFormatRefusal, REAL_SOURCE_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_RESULTS_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, parseTrialHooks, staleTrialHooksRefusal } from "../claude-writing-policy";
 import { readFileSync } from "node:fs";
 
 test("reel et YouTube : face caméra seulement", () => {
@@ -38,6 +38,7 @@ test("les outils d'écriture portent la même règle de source et de répartitio
     assert.match(line, /REEL_MIX_RULE/, name);
     assert.match(line, /REEL_VOICE_RULE/, name);
     assert.match(line, /REEL_STAKES_RULE/, name);
+    assert.match(line, /REEL_RESULTS_RULE \+ " " \+ REAL_SOURCE_RULE/, name);
     assert.doesNotMatch(line, /reels (spontanés )?d'Emmanuel sont bons/);
   }
 });
@@ -59,7 +60,21 @@ test("la répartition des reels totalise dix et refuse l'anecdote sans enjeu", (
   assert.match(REEL_MIX_RULE, /encyclopédie/);
   assert.match(REEL_OPENING_RULE, /5 à 18 mots/);
   assert.match(REEL_VALUES_RULE, /commencer mal/);
-  assert.match(REEL_VOICE_RULE, /Interdit : le détail mignon/);
+  assert.match(REEL_VOICE_RULE, /mesurés sur 704 transcriptions/);
   assert.match(REEL_STAKES_RULE, /peut le perdre/);
   assert.match(REEL_STAKES_RULE, /dernier quart/);
+});
+
+// 25/12/2026 : Emmanuel, « les mots interdits ça sert à rien », « ton but c'est les
+// résultats », « un bon créateur c'est de toujours se répéter ».
+test("on écrit pour un résultat, avec des mécanismes, et ce qui revient est voulu", async () => {
+  for (const re of [/reconnaisse Emmanuel tout de suite/, /qu'elle commente/, /demande le guide/, /Mécanismes qui donnent des résultats/, /Un bon créateur se répète/, /On ne change pas de sujet, d'angle ou de mots pour changer/]) assert.match(REEL_RESULTS_RULE, re);
+  // Plus de liste d'interdits de style, ni de consigne de varier pour varier.
+  for (const rule of [REEL_VOICE_RULE, REEL_OPENING_RULE]) assert.doesNotMatch(rule, /Interdit|Varie d'un reel à l'autre|Jamais deux/);
+  const { REEL_SERIES_RULE } = await import("../reel-series");
+  assert.doesNotMatch(REEL_SERIES_RULE, /jamais une phrase/);
+  const { VOCABULARY_PROMPT_BLOCK } = await import("../content-vocabulary");
+  assert.ok(VOCABULARY_PROMPT_BLOCK.includes(REEL_RESULTS_RULE));
+  assert.match(VOCABULARY_PROMPT_BLOCK, /« maigrir » \(3 fois\) se dit « perdre du gras »/);
+  assert.doesNotMatch(VOCABULARY_PROMPT_BLOCK, /INTERDITS|trahissent une IA|Jamais le même moule/);
 });

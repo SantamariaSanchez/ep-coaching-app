@@ -1,5 +1,6 @@
 import { REEL_TITLE_RULE } from "./reel-title";
 import { TITLE_ORIGIN_RULE } from "./title-origin";
+import { CREATOR_WORDS_MEASURE } from "./creator-words";
 
 // Ce que Claude a le droit d'écrire par le connecteur (décision d'Emmanuel,
 // 25/11) : uniquement du face caméra pour les reels et YouTube, plus aucun
@@ -7,6 +8,14 @@ import { TITLE_ORIGIN_RULE } from "./title-origin";
 // LinkedIn reste en post texte. Les autres formats restent dans l'appli pour
 // le coach : la règle ne s'applique qu'aux écritures faites par Claude.
 // Fichier pur, testé.
+
+// Le but et la méthode (25/12/2026, Emmanuel : « les mots interdits ça sert à rien »,
+// « ton but c'est les résultats », « un bon créateur c'est de toujours se répéter »).
+// On n'écrit plus contre une liste d'interdits : le comment vient des transcriptions
+// qui enseignent, rangées par résultat dans Notion, et ce qui revient d'un reel à
+// l'autre est voulu.
+export const REEL_RESULTS_RULE =
+  "Un reel sert à 5 choses, dans cet ordre : qu'on reconnaisse Emmanuel tout de suite, qu'elle commente, qu'elle demande le guide (son email, puis l'appli, puis l'audit), que ça l'aide pour de vrai, que ça raconte quelque chose. Avant d'écrire, choisis le résultat visé et 2 ou 3 mécanismes de ce résultat dans la base Notion « Mécanismes qui donnent des résultats » : ils sortent des transcriptions qui enseignent (marque, stratégie de contenu, conférences, podcasts), rien ne s'invente. Un bon créateur se répète, c'est à ça qu'on le reconnaît : la phrase qui porte l'avis est dite au début et redite à la fin avec les mêmes mots, la demande est toujours la même phrase (« Commente 054, je t'envoie… »), un sujet, un début ou une formule qui a marché revient tel quel. On ne change pas de sujet, d'angle ou de mots pour changer.";
 
 // D'où vient un script (22/12) : un passage réel d'un autre créateur, qui a déjà
 // fait des vues. Les reels d'Emmanuel ne servent pas de modèle (peu de vues), et
@@ -30,11 +39,10 @@ export const REEL_MIX_RULE =
 export const REEL_VALUES_RULE =
   "Ce qu'Emmanuel pense, et qu'un reel défend sans le réciter : commencer mal vaut mieux que préparer longtemps ; on y va parce que c'est l'heure, pas parce qu'on en a envie ; on se juge soi-même plus durement que les autres nous jugent ; les gens qui comptent dans ta tête sont cinq ou six, et ils pensent à eux ; regarde ce que tu fais, pas ce que tu dis vouloir ; un but plus petit que tu tiens vaut mieux qu'un grand qui te ronge ; un conseil peut être bon et pas fait pour toi ; on ne se punit pas pour un repas ; dire la vérité, même quand elle vend moins ; le plan s'adapte à ta vie ; ça prend du temps, et personne ne te le dit au moment de payer ; on tient mieux à deux que seule.";
 
-// La voix (24/12/2026, « c'est trop IA comme c'est écrit »). Mesuré en relisant 60
-// reels de Marvin : il part de l'avis, il parle brut, il se répète, et il ne décore
-// jamais une phrase d'un petit détail mignon.
+// La voix (24/12/2026, « c'est trop IA comme c'est écrit »). Refaite le 25/12 : plus
+// de liste d'interdits, les mots viennent du compte fait dans lib/creator-words.ts.
 export const REEL_VOICE_RULE =
-  "Écris brut, comme quelqu'un qui parle sans s'être relu : « en fait », « franchement », « tu vois », « je supporte pas », « et c'est tout ». Les phrases sont longues et tiennent d'un souffle, parfois une très courte. L'idée forte est redite une fois, avec d'autres mots. Interdit : le détail mignon qui décore (« la salade avec 3 tomates cerises », « en chaussettes »), la blague de fin de paragraphe, la comparaison maligne, l'accumulation de petites scènes. Un détail reste seulement s'il prouve quelque chose. Relis à voix haute : si une phrase est trop bien tournée pour sortir de la bouche de quelqu'un, elle part.";
+  `Écris avec les mots que les créateurs disent vraiment, mesurés sur ${CREATOR_WORDS_MEASURE.transcriptions} transcriptions (page Notion « Les mots qu'ils disent ») : « perdre du gras », « diète », « quand tu commences », « ton physique », « la salle », « ta séance ». Ça parle, sans s'être relu : « en fait », « du coup », « tu vois », « franchement », « les gens », « est-ce que », « je supporte pas », « et c'est tout ». Les phrases sont longues et tiennent d'un souffle, parfois une très courte. L'idée forte est redite, avec les mêmes mots. Un détail reste seulement s'il prouve quelque chose. Relis à voix haute à côté de la transcription suivie : une phrase qu'elle n'aurait pas dite part.`;
 
 // 23/12 au soir : trois masterclass lues dans Notion disent la même chose, et le
 // stock faisait l'inverse (premières phrases de 25 mots). Enseignement de créateurs,
@@ -42,7 +50,7 @@ export const REEL_VOICE_RULE =
 export const REEL_OPENING_RULE =
   REEL_TITLE_RULE + " " +
   TITLE_ORIGIN_RULE + " " +
-  "La première phrase est ton avis, contre ce que tout le monde croit, dit d'un souffle : 5 à 18 mots simples qui disent de quoi ça parle (« Je supporte pas les vidéos qui te promettent un ventre plat en 2 semaines »). Pas une copie du titre. Dans les cinq premières phrases, une relance : un problème, une question ou une surprise qui donne envie de la suite. Aucune mise en place : commence là où ça devient intéressant. Chaque affirmation a son détail précis (« trois séances en deux semaines », jamais « pas assez »). Dans une liste, annonce ce qui arrive en dernier. Varie d'un reel à l'autre : un avis, une question qu'on t'a posée, une phrase entendue, une scène, un chiffre. Jamais deux « Arrête » de suite.";
+  "La première phrase est ton avis, contre ce que tout le monde croit, dit d'un souffle : 5 à 18 mots simples qui disent de quoi ça parle (« Je supporte pas les vidéos qui te promettent un ventre plat en 2 semaines »), ou pour qui c'est et quelle difficulté ça enlève. Pas une copie du titre. Dans les cinq premières phrases, une relance : un problème, une question ou une surprise qui donne envie de la suite. Aucune mise en place : commence là où ça devient intéressant. Chaque affirmation a son détail précis (« trois séances en deux semaines », jamais « pas assez »). Dans une liste, annonce ce qui arrive en dernier. Un début qui a marché se reprend.";
 
 // 23/12, en plein tournage (« affreux », « ça ne convertit pas ») : les scripts
 // étaient des remarques justes sur la vie, sans personnage ni suspense. Méthode

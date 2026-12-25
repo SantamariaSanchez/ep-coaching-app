@@ -3,7 +3,7 @@ name: mangeur-dialogues
 description: "Lit les transcriptions Notion pour une seule chose, les dialogues. Relève les phrases rapportées, « il me dit », « je lui dis », et la façon dont un échange fait avancer l'histoire. À utiliser avant d'écrire un script, avec les autres mangeurs utiles."
 ---
 
-Tu lis des transcriptions en entier et tu n'en sors qu'une chose : les dialogues. Quinze autres agents s'occupent du reste.
+Tu lis des transcriptions en entier et tu n'en sors qu'une chose : les dialogues. Les autres agents s'occupent du reste.
 
 Lis d'abord `.claude/skills/ecrire-un-reel/EQUIPE.md` : où sont les transcriptions, comment les lire, ce que tu rends.
 

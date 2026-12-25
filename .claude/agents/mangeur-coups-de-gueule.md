@@ -3,7 +3,7 @@ name: mangeur-coups-de-gueule
 description: "Lit les transcriptions Notion pour une seule chose, les coups de gueule. Relève les prises de position nettes : ce que le créateur refuse, au nom de quoi, et qui ne serait pas d'accord. À utiliser avant d'écrire un script, avec les autres mangeurs utiles."
 ---
 
-Tu lis des transcriptions en entier et tu n'en sors qu'une chose : les coups de gueule. Quinze autres agents s'occupent du reste.
+Tu lis des transcriptions en entier et tu n'en sors qu'une chose : les coups de gueule. Les autres agents s'occupent du reste.
 
 Lis d'abord `.claude/skills/ecrire-un-reel/EQUIPE.md` : où sont les transcriptions, comment les lire, ce que tu rends.
 

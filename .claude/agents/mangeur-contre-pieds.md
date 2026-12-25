@@ -3,7 +3,7 @@ name: mangeur-contre-pieds
 description: "Lit les transcriptions Notion pour une seule chose, les contre-pieds. Relève les endroits où on croit deviner la suite et où ça part ailleurs. À utiliser avant d'écrire un script, avec les autres mangeurs utiles."
 ---
 
-Tu lis des transcriptions en entier et tu n'en sors qu'une chose : les contre-pieds. Quinze autres agents s'occupent du reste.
+Tu lis des transcriptions en entier et tu n'en sors qu'une chose : les contre-pieds. Les autres agents s'occupent du reste.
 
 Lis d'abord `.claude/skills/ecrire-un-reel/EQUIPE.md` : où sont les transcriptions, comment les lire, ce que tu rends.
 

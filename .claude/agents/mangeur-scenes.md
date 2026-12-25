@@ -3,7 +3,7 @@ name: mangeur-scenes
 description: "Lit les transcriptions Notion pour une seule chose, les scènes. Relève les moments racontés : un lieu, une personne, une action, le détail qui fait qu'on s'y croit. À utiliser avant d'écrire un script, avec les autres mangeurs utiles."
 ---
 
-Tu lis des transcriptions en entier et tu n'en sors qu'une chose : les scènes. Quinze autres agents s'occupent du reste.
+Tu lis des transcriptions en entier et tu n'en sors qu'une chose : les scènes. Les autres agents s'occupent du reste.
 
 Lis d'abord `.claude/skills/ecrire-un-reel/EQUIPE.md` : où sont les transcriptions, comment les lire, ce que tu rends.
 

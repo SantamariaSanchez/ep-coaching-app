@@ -52,7 +52,8 @@ Avant de toucher à un exercice ou à un programme : lire `.claude/rules/exercic
 
 Écrire ou reprendre un reel : suivre `.claude/skills/ecrire-un-reel/SKILL.md`, un seul script à la fois, preuve avant d'enregistrer. Les règles sont dans `lib/claude-writing-policy.ts` et `lib/reel-series.ts`, jamais recopiées ailleurs.
 Ce qu'Emmanuel dépose dans Notion est ce qu'il pense : un avis ou une valeur de ces transcriptions est le sien (« moi je pense »), jamais une scène vécue inventée. Jamais ses propres reels comme modèle.
-Sur dix reels : quatre avis (« Ce que je pense »), quatre d'aide, deux histoires. Pas de détail mignon, pas de blague de fin de paragraphe : il parle brut.
+Sur dix reels : quatre avis (« Ce que je pense »), quatre d'aide, deux histoires. Il parle brut, avec les mots que disent les créateurs (`lib/creator-words.ts`).
+Un reel vise un résultat (être reconnu, faire commenter, convertir, aider, raconter) avec des mécanismes sortis des transcriptions qui enseignent (base Notion « Mécanismes qui donnent des résultats »). Un bon créateur se répète : pas de liste d'interdits, le style ne bloque plus un script (`lib/script-notes.ts`).
 Il filme tous les matins : ne jamais lui demander ni lui rappeler de filmer. Un script inchangé depuis 4 jours est à retravailler (`lib/script-staleness.ts`). Posts et stories : uniquement les textes.
 Un choix business difficile à annuler passe par l'agent `jury-business`.
 Montage : seulement quand il envoie un reel, avec `scripts/montage-reel/` (README d'abord). On pose des motion designs, on ne touche ni au son ni aux coupes.

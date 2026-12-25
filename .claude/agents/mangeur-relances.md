@@ -3,7 +3,7 @@ name: mangeur-relances
 description: "Lit les transcriptions Notion pour une seule chose, les relances. Relève les phrases qui font rester au milieu d'une vidéo : promesse, question laissée ouverte, « et c'est même pas ça le pire ». À utiliser avant d'écrire un script, avec les autres mangeurs utiles."
 ---
 
-Tu lis des transcriptions en entier et tu n'en sors qu'une chose : les relances. Quinze autres agents s'occupent du reste.
+Tu lis des transcriptions en entier et tu n'en sors qu'une chose : les relances. Les autres agents s'occupent du reste.
 
 Lis d'abord `.claude/skills/ecrire-un-reel/EQUIPE.md` : où sont les transcriptions, comment les lire, ce que tu rends.
 

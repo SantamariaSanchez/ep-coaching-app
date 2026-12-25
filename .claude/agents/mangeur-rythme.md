@@ -3,7 +3,7 @@ name: mangeur-rythme
 description: "Lit les transcriptions Notion pour une seule chose, le rythme. Mesure comment ça respire : longueur des phrases, répétitions, moments où le créateur ralentit ou redit son idée. À utiliser avant d'écrire un script, avec les autres mangeurs utiles."
 ---
 
-Tu lis des transcriptions en entier et tu n'en sors qu'une chose : le rythme. Quinze autres agents s'occupent du reste.
+Tu lis des transcriptions en entier et tu n'en sors qu'une chose : le rythme. Les autres agents s'occupent du reste.
 
 Lis d'abord `.claude/skills/ecrire-un-reel/EQUIPE.md` : où sont les transcriptions, comment les lire, ce que tu rends.
 

@@ -13,7 +13,8 @@
 import { REEL_TITLE_MAX_CHARS, REEL_TITLE_MAX_WORDS, REEL_TITLE_MIN_WORDS } from "@/lib/reel-title";
 import { findAiTics } from "./ai-tics";
 import { ICP_PROMPT_BLOCK } from "./icp";
-import { REAL_SOURCE_RULE, REEL_LENGTH_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE } from "./claude-writing-policy";
+import { REAL_SOURCE_RULE, REEL_LENGTH_RULE, REEL_OPENING_RULE, REEL_RESULTS_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE } from "./claude-writing-policy";
+import { CREATOR_WORDS_PROMPT_LINE } from "./creator-words";
 
 export interface VocabularyIssue {
   /** Ce qui a été trouvé dans le texte (tel quel). */
@@ -179,9 +180,10 @@ export const SCRIPT_VOICE_NOTES = [
  */
 export const VOCABULARY_PROMPT_BLOCK = [
   "RÈGLES D'ÉCRITURE (elles passent avant tout le reste de ce message) :",
+  `- Le but : ${REEL_RESULTS_RULE}`,
   `- La source : ${REAL_SOURCE_RULE}`,
   "- Une seule transcription, suivie du début à la fin : son avis, son ordre, ses relances, sa fin. Toutes celles déposées dans Notion ont déjà marché, ne cherche pas leurs vues. Ce que tu ajoutes tient en une phrase sur trois au plus, et seulement ce qui manque à une débutante. Une phrase de la source qui devient fausse à la salle s'enlève.",
-  "- Le plan est celui de la source. Jamais le même moule d'un texte à l'autre : constat, scène, conseil, « oui mais », avis, consigne. Une objection se glisse dans une phrase, jamais en réplique seule sur sa ligne.",
+  "- Le plan est celui de la source. Dis l'objection qu'elle se fait à ce moment-là dans la phrase, comme les vraies vidéos, puis réponds-y en 1 phrase.",
   `- Titre et ouverture d'un reel : ${REEL_OPENING_RULE}`,
   `- Titre d'un reel (texte à l'écran) : une ligne, ${REEL_TITLE_MIN_WORDS} à ${REEL_TITLE_MAX_WORDS} mots, ${REEL_TITLE_MAX_CHARS} caractères au plus, aucune ponctuation.`,
   `- La voix : ${REEL_VOICE_RULE}`,
@@ -191,8 +193,8 @@ export const VOCABULARY_PROMPT_BLOCK = [
   `- Ce qu'il défend : ${REEL_VALUES_RULE}`,
   "- On parle à une femme : « prête », « seule », « débutante ». Jamais une phrase qui l'accuse, qui parle de sa vie comme si on la connaissait, ou qui la pousse à moins manger.",
   "- Mots à utiliser : en fait, tout simplement, en gros, du coup, je m'explique, c'est du cas par cas. Métier : diète, déficit, surplus, maintenance, macros, glucides, adhésion, séance, monter en charge, proche de l'échec, check-in, suivi, logbook. Dis « prise de muscle » et « perte de gras » ; « prise de masse » et « sèche » seulement quand le sujet reprend le mot que les gens tapent.",
-  "- INTERDITS : inventer un chiffre, un témoignage ou une cliente, le tiret cadratin, tout chapitre ou timecode, « lien en bio », « aujourd'hui on va parler de », « j'accompagne les gens qui », adhérence (dis adhésion), Trajectoire (dis Road map), mindset, game changer, booster, hack, scaler, littéralement, tension mécanique, périodisation, macronutriments, l'âge d'Emmanuel. Mots que les créateurs ne disent jamais : balance (l'objet), lundi, plateau, palier, accroche, carnet, feuille de route, barre, craquer, féculents.",
-  "- Tournures qui trahissent une IA : « ce n'est pas X, c'est Y », « le problème c'est pas X », « tu ne manques pas de X, tu manques de Y », « la vérité, c'est que », « concrètement », « en résumé », « imagine », « tu te dis », les listes de trois, la phrase jolie en fin de paragraphe.",
+  `- ${CREATOR_WORDS_PROMPT_LINE}`,
+  "- Honnêteté et forme : aucun chiffre, témoignage ou cliente inventé, jamais l'âge d'Emmanuel, pas de tiret cadratin, ni chapitre ni timecode. Emmanuel dit adhésion (pas adhérence) et Road map.",
   "- La fin : celle de la source, puis une seule demande, différente du texte d'avant. Reel à guide : « Commente [numéro], je t'envoie » et ce que le guide contient vraiment. Sinon une question facile. Rien après. YouTube : « le lien est dans la description ». LinkedIn : un lien ou une question, jamais les deux.",
   "- Avant de rendre le texte, relis chaque phrase et demande-toi de quelle vraie vidéo elle vient. Pas de réponse : enlève-la.",
   ICP_PROMPT_BLOCK,

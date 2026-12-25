@@ -3,7 +3,7 @@ name: mangeur-gestes
 description: "Lit les transcriptions Notion pour une seule chose, les choses à faire. Relève les actions précises que les créateurs donnent, faisables aujourd'hui. À utiliser avant d'écrire un script, avec les autres mangeurs utiles."
 ---
 
-Tu lis des transcriptions en entier et tu n'en sors qu'une chose : les choses à faire. Quinze autres agents s'occupent du reste.
+Tu lis des transcriptions en entier et tu n'en sors qu'une chose : les choses à faire. Les autres agents s'occupent du reste.
 
 Lis d'abord `.claude/skills/ecrire-un-reel/EQUIPE.md` : où sont les transcriptions, comment les lire, ce que tu rends.
 
