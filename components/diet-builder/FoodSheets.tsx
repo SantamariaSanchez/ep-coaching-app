@@ -3,6 +3,7 @@
 // Choisir un aliment, régler un aliment : les 2 mêmes fiches dans la diète et
 // quand on compose un repas.
 
+import { ANY_MEAL } from "@/lib/common-foods";
 import { useMemo, useState } from "react";
 import { useQuietFood } from "@/components/nutrition/QuietFood";
 import { Check, Minus, Plus, Repeat2, Search, Shuffle, Trash2 } from "lucide-react";
@@ -63,7 +64,7 @@ export function FoodPicker({ foods, chosen, start, create, warn, onPick, onUnpic
   const [brands, setBrands] = useState<{ q: string; foods: NewFood[]; state: "loading" | "ok" | "error" } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const list = useMemo(() => searchFoods(foods, q, { planIds: new Set(), recentIds: [], counts: new Map() }, family ?? "tout", 50), [foods, q, family]);
+  const list = useMemo(() => searchFoods(foods, q, { planIds: new Set(), recentIds: [], counts: new Map(), slot: ANY_MEAL }, family ?? "tout", 50), [foods, q, family]);
   const have = new Map(chosen.map((c) => [c.foodId, c.id]));
   const text = q.trim();
 

@@ -9,10 +9,13 @@ const SNACK = ["Skyr nature", "Banane", "Pomme", "Fromage blanc 3%", "Amandes", 
 
 const key = (name: string) => name.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/œ/g, "oe").trim();
 const ranked = (names: string[]) => new Map(names.map((n, i) => [key(n), names.length - i] as const));
-const LISTS = { breakfast: ranked(BREAKFAST), meal: ranked(MEAL), snack: ranked(SNACK) };
+const LISTS = { breakfast: ranked(BREAKFAST), meal: ranked(MEAL), snack: ranked(SNACK), any: ranked([...new Set([...MEAL, ...BREAKFAST, ...SNACK])]) };
+
+/** Le repas quand on compose une diète : tous les moments à la fois. */
+export const ANY_MEAL = "any";
 
 /** De 0 (pas courant) à moins de 9 : toujours sous le plan et sous ce qu'elle a déjà noté. */
 export function commonFoodScore(name: string, slot: string): number {
-  const list = slot === "breakfast" ? LISTS.breakfast : slot === "lunch" || slot === "dinner" ? LISTS.meal : LISTS.snack;
-  return ((list.get(key(name)) ?? 0) * 9) / (MEAL.length + 1);
+  const list = slot === ANY_MEAL ? LISTS.any : slot === "breakfast" ? LISTS.breakfast : slot === "lunch" || slot === "dinner" ? LISTS.meal : LISTS.snack;
+  return ((list.get(key(name)) ?? 0) * 9) / (list.size + 1);
 }
