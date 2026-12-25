@@ -8371,7 +8371,7 @@ export const EN: Record<string, string> = {
   "Non, ça se choisit pas.": "No, you can't choose.",
   "Les abdos musclent ton ventre, mais ils n'enlèvent pas le gras qui est devant. Il part de partout, dans un ordre qui dépend de toi. Ton ventre finit par suivre, même si c'est pas lui le premier.": "Ab exercises build your abs, but they don't remove the fat in front of them. It goes from everywhere, in an order that depends on you. Your belly follows in the end, even if it isn't first.",
   "J'ai raté 2 semaines, j'ai tout perdu ?": "I missed 2 weeks, did I lose everything?",
-  "2 semaines sans salle, tu perds très peu. Même après une longue pause, ça revient beaucoup plus vite que la première fois. Reprends un peu plus léger, et laisse-toi 2 ou 3 séances pour retrouver tes marques.": "2 weeks without the gym, you lose very little. Even after a long break, it comes back much faster than the first time. Start a bit lighter, and give yourself 2 or 3 sessions to find your marks again.",
+  "2 semaines sans salle, tu perds très peu. Même après une longue pause, ça revient beaucoup plus vite que la première fois. Reprends un peu plus léger, et laisse-toi 2 ou 3 séances pour retrouver tes marques. Après 3 semaines sans un exercice, ta séance baisse la charge pour toi.": "2 weeks without the gym, you lose very little. Even after a long break, it comes back much faster than the first time. Start a bit lighter, and give yourself 2 or 3 sessions to find your marks again. After 3 weeks without an exercise, your workout lowers the weight for you.",
   "Reprendre ma séance": "Get back to my session",
   "Le pain et les pâtes font grossir ?": "Do bread and pasta make you gain fat?",
   "Pas tout seuls.": "Not on their own.",

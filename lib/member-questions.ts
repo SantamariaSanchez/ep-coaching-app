@@ -112,7 +112,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "semaine-ratee", theme: "salle", q: "J'ai raté 2 semaines, j'ai tout perdu ?", short: "Non.",
-    a: "2 semaines sans salle, tu perds très peu. Même après une longue pause, ça revient beaucoup plus vite que la première fois. Reprends un peu plus léger, et laisse-toi 2 ou 3 séances pour retrouver tes marques.",
+    a: "2 semaines sans salle, tu perds très peu. Même après une longue pause, ça revient beaucoup plus vite que la première fois. Reprends un peu plus léger, et laisse-toi 2 ou 3 séances pour retrouver tes marques. Après 3 semaines sans un exercice, ta séance baisse la charge pour toi.",
     link: { path: "program", label: "Reprendre ma séance" },
   },
   // ── Manger ──

@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { breakLength, comebackFor, comebackLoad, daysBetween } from "../comeback";
+import { COACHING_KNOWLEDGE_PROMPT, COMEBACK_RULES } from "../coaching-knowledge";
+import { MEMBER_QUESTIONS } from "../member-questions";
 import { suggestSet } from "../set-targets";
 import { buildMovementPreps } from "../warmup-data";
 
@@ -62,4 +64,10 @@ test("l'échauffement monte vers la charge allégée", () => {
   const back = buildMovementPreps([{ name: "Presse", position: 0 }], {}, sets, { presse: { pct: 80, daysAway: 100, before: sets.presse } })[0].ramps.at(-1)!.weightKg;
   assert.equal(usual, 85);
   assert.equal(back, 67.5);
+});
+
+test("la réponse donnée aux membres dit la même durée que la règle", () => {
+  const a = MEMBER_QUESTIONS.find((q) => q.id === "semaine-ratee")!.a;
+  assert.ok(a.includes(`${COMEBACK_RULES.steps.at(-1)!.afterDays / 7} semaines sans un exercice`));
+  assert.ok(COACHING_KNOWLEDGE_PROMPT.includes("90 % de l'ancienne charge après 3 semaines"));
 });
