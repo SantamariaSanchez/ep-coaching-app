@@ -56,9 +56,12 @@ for (const r of reels) {
   if (problems.length) refused++;
   console.log(`${problems.length ? "NON" : "OK "} ${r.id.slice(0, 8)} ${r.title} (${r.content.trim().split(/\s+/).length} mots, ${Math.round(connectorStartShare(r.content) * 100)} % Et/Donc)`);
   // Comparé à la transcription entière, pas aux seuls passages cités : ce qui reste est vraiment à nous.
+  // Un podcast contient presque tous les mots du français : là, seulement les passages cités.
   if (r.source?.fichier) {
-    const own = ownSentences([fs.readFileSync(r.source.fichier, "utf8")], r.content);
-    console.log(`     ${Math.round(own.share * 100)} % des mots ne sont pas dans la transcription${own.share > 0.35 ? ", relis ces phrases d'abord" : ""} :`);
+    const whole = fs.readFileSync(r.source.fichier, "utf8");
+    const long = platform !== "youtube" && whole.split(/\s+/).length > 2500;
+    const own = ownSentences(long ? (r.source.passages as string[]) : [whole], r.content);
+    console.log(`     ${Math.round(own.share * 100)} % des mots ne sont pas dans ${long ? "les passages cités" : "la transcription"}${own.share > 0.35 ? ", relis ces phrases d'abord" : ""} :`);
     for (const line of own.sentences) console.log(`       · ${line}`);
   }
   for (const p of problems) console.log("    ", String(p).replace(/\n/g, "\n     "));
