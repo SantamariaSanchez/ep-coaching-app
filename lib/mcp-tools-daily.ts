@@ -12,6 +12,7 @@ import { buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject,
 import { reelTopicRefusal } from "@/lib/reel-topics";
 import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
 import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
+import { cleanTitleOrigin, TITLE_ORIGIN_SCHEMA, titleOriginRefusal, withTitleOrigin } from "@/lib/title-origin";
 import { cleanSource, isSmallEdit, SCRIPT_SOURCE_RULE, SOURCE_SCHEMA, sourceReference, sourceRefusal } from "@/lib/script-source";
 import { claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
 import { withSpokenEnding } from "@/lib/reel-ending";
@@ -106,6 +107,7 @@ export const DAILY_TOOLS: ToolDef[] = [
       properties: {
         script: SCRIPT_REF,
         titre: { type: "string" },
+        titre_origine: TITLE_ORIGIN_SCHEMA,
         accroche: { type: "string" },
         contenu: { type: "string" },
         cta: { type: "string" },
@@ -411,6 +413,13 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
           const twin = duplicateTitleRefusal(t, ((titles ?? []) as { title: string | null }[]).map((r) => r.title));
           if (twin) return text(twin);
         }
+        // Un nouveau titre dit de quel vrai titre il part (25/12) : 66 sur 72 étaient inventés.
+        if (t !== script.title) {
+          const origin = cleanTitleOrigin(args.titre_origine);
+          const invented = titleOriginRefusal(script.platform, t, origin);
+          if (invented) return text(invented);
+          if (origin) patch.source_reference = withTitleOrigin(script.source_reference, origin);
+        }
         patch.title = t;
       }
       if (typeof args.accroche === "string") patch.hook = str(args.accroche, 500) || null;
@@ -465,7 +474,8 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         if (typeof patch.content !== "string") return text("Donne aussi le contenu : la source se vérifie avec le texte. Rien n'a été enregistré.");
         const badSource = sourceRefusal(script.platform, source, patch.content, reelSeriesOf(typeof patch.pillar === "string" ? patch.pillar : script.pillar)?.id === "histoire_vraie");
         if (badSource) return text(badSource);
-        patch.source_reference = sourceReference(source, script.source_reference);
+        const titleLine = typeof patch.source_reference === "string" ? patch.source_reference : script.source_reference;
+        patch.source_reference = withTitleOrigin(sourceReference(source, script.source_reference), null, titleLine);
       }
       const staleHooks = staleTrialHooksRefusal(script.platform, newSubject, trialHooks);
       if (staleHooks) return text(staleHooks);

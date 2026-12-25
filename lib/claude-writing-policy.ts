@@ -1,4 +1,5 @@
 import { REEL_TITLE_RULE } from "./reel-title";
+import { TITLE_ORIGIN_RULE } from "./title-origin";
 
 // Ce que Claude a le droit d'écrire par le connecteur (décision d'Emmanuel,
 // 25/11) : uniquement du face caméra pour les reels et YouTube, plus aucun
@@ -40,6 +41,7 @@ export const REEL_VOICE_RULE =
 // pas une preuve : à garder ou à jeter selon les reels postés.
 export const REEL_OPENING_RULE =
   REEL_TITLE_RULE + " " +
+  TITLE_ORIGIN_RULE + " " +
   "La première phrase est ton avis, contre ce que tout le monde croit, dit d'un souffle : 5 à 18 mots simples qui disent de quoi ça parle (« Je supporte pas les vidéos qui te promettent un ventre plat en 2 semaines »). Pas une copie du titre. Dans les cinq premières phrases, une relance : un problème, une question ou une surprise qui donne envie de la suite. Aucune mise en place : commence là où ça devient intéressant. Chaque affirmation a son détail précis (« trois séances en deux semaines », jamais « pas assez »). Dans une liste, annonce ce qui arrive en dernier. Varie d'un reel à l'autre : un avis, une question qu'on t'a posée, une phrase entendue, une scène, un chiffre. Jamais deux « Arrête » de suite.";
 
 // 23/12, en plein tournage (« affreux », « ça ne convertit pas ») : les scripts

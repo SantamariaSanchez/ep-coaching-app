@@ -4,6 +4,7 @@
 // (et, pour un coach, sur ses propres clients).
 import { splitInternalNote } from "@/lib/internal-note";
 import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
+import { cleanTitleOrigin, TITLE_ORIGIN_SCHEMA, titleOriginRefusal, withTitleOrigin } from "@/lib/title-origin";
 import { cleanSource, hasRealSource, SCRIPT_SOURCE_RULE, SOURCE_SCHEMA, sourceReference, sourceRefusal } from "@/lib/script-source";
 import { claudeFormatRefusal, currentHook, MISSING_POINTS_REFUSAL, REAL_SOURCE_RULE, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, readyStockRefusal, READY_SCRIPTS_CAP } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, sanitizeBullets } from "@/lib/script-bullets";
@@ -140,7 +141,8 @@ export const EXTRA_TOOLS: ToolDef[] = [
     inputSchema: {
       type: "object",
       properties: {
-        titre: { type: "string", description: "Reel : le titre hook à l'écran, une ligne, 3 à 7 mots, aucune ponctuation (ex. « Un kilo de plus en une nuit »). Le sujet est un vrai problème (culpabilité, perte de gras, peur de la salle, regard des autres), jamais un exercice ni une machine : c'est refusé. YouTube : moule « Tu + situation mais … ? + promesse »." },
+        titre: { type: "string", description: "Reel : le titre hook à l'écran, une ligne, 3 à 7 mots, aucune ponctuation, repris d'un vrai titre (titre_origine). Le sujet est un vrai problème (culpabilité, perte de gras, peur de la salle, regard des autres), jamais un exercice ni une machine : c'est refusé. YouTube : un vrai titre YouTube de Notion, transposé, 85 signes au plus." },
+        titre_origine: TITLE_ORIGIN_SCHEMA,
         accroche: { type: "string", description: "La première phrase dite (ou le premier texte à l'écran)" },
         contenu: { type: "string", description: "Le script complet, dans la forme du format choisi" },
         format_contenu: { type: "string", enum: ["face_cam", "post_texte"], description: "face_cam par défaut, post_texte pour LinkedIn" },
@@ -535,6 +537,9 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (policy) return text(policy);
       const noSource = sourceRefusal(platform, source, content, reelSeriesOf(typeof args.pilier === "string" ? args.pilier : null)?.id === "histoire_vraie");
       if (noSource) return text(noSource);
+      const origin = cleanTitleOrigin(args.titre_origine);
+      const invented = titleOriginRefusal(platform, title, origin);
+      if (invented) return text(invented);
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
       const repeated = bodyRefusal(platform, content) ?? reportedSourceRefusal(platform, content) ?? rhythmRefusal(platform, content) ?? connectorRefusal(platform, content, source?.passages.join("\n")) ?? officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n"));
@@ -609,7 +614,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
         hook: typeof args.accroche === "string" ? args.accroche.slice(0, 500) : null,
         cta: spokenCta,
         pillar: (platform === "reel" ? reelSeriesOf(args.pilier as string)?.label : null) ?? (typeof args.pilier === "string" ? args.pilier.slice(0, 100) : null),
-        source_reference: source && source.url ? sourceReference(source) : null,
+        source_reference: source && source.url ? withTitleOrigin(sourceReference(source), origin) : null,
       };
       const ctaNote = typeof args.cta === "string" ? splitInternalNote(args.cta).note : null;
       let { error } = await admin.from("coach_scripts").insert({ ...row, ...(ctaNote ? { draft: ctaNote } : {}), content_format: contentFormat, ...(caption ? { instagram_caption: caption } : {}), ...(bullets ? { bullets } : {}) });

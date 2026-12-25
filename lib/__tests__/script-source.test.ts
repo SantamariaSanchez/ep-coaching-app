@@ -94,7 +94,8 @@ test("le connecteur n'écrit plus « Claude » à la place de la source", () => 
   const code = readFileSync("lib/mcp-tools.ts", "utf8");
   assert.doesNotMatch(code, /source_reference: "Claude"/);
   assert.match(code, /sourceRefusal\(platform, source, content, /);
-  assert.match(readFileSync("lib/mcp-tools-daily.ts", "utf8"), /patch\.source_reference = sourceReference/);
+  assert.match(code, /titleOriginRefusal\(platform, title, origin\)/);
+  assert.match(readFileSync("lib/mcp-tools-daily.ts", "utf8"), /patch\.source_reference = withTitleOrigin\(sourceReference\(/);
 });
 
 test("un reel écrit surtout par Claude est refusé avec ses phrases, une histoire vraie non", () => {

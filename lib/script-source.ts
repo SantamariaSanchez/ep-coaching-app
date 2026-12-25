@@ -156,8 +156,8 @@ export function sourceReference(source: ScriptSource, before?: string | null): s
   return [`${source.creator} · ${source.url}`, ...(source.url2 ? [`${source.creator} · ${source.url2}`] : []), ...source.passages.map((p) => `« ${p} »`), ...kept].join("\n");
 }
 
-/** Un script a une source quand elle mène à une fiche Notion. */
-export const hasRealSource = (ref: string | null | undefined): boolean => (ref ?? "").split(/\s+/).some(isNotionPage);
+/** Un script a une source quand elle mène à une fiche Notion. La fiche du titre (lib/title-origin.ts) ne compte pas. */
+export const hasRealSource = (ref: string | null | undefined): boolean => (ref ?? "").replace(/^Titre : .*$/gm, "").split(/\s+/).some(isNotionPage);
 
 /** Une faute corrigée ou une phrase changée ne redemande pas la source : au moins 7 suites de 3 mots sur 10 sont restées. */
 export function isSmallEdit(before: string | null | undefined, after: string): boolean {

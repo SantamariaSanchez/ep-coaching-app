@@ -1,6 +1,6 @@
 // Preuve avant d'enregistrer un reel ou une vidéo YouTube (platform: "youtube") : les mêmes contrôles que le Studio, en local.
 // Usage : npx tsx scripts/check-reel.mts nouveaux.json [stock.json]
-// Chaque fichier : [{ id, platform?, title, content, cta, source: { lien, createur, passages, fichier } }].
+// Chaque fichier : [{ id, platform?, title, content, cta, titre_origine: { texte, lien }, source: { lien, createur, passages, fichier } }].
 // source.fichier : la transcription entière, copiée de Notion dans un fichier texte (les 2 à la suite quand il y a un lien_2). Chaque
 // passage doit s'y trouver mot pour mot, c'est la seule preuve qu'il n'est pas inventé. Le stock sert à repérer les phrases déjà utilisées ailleurs.
 import fs from "node:fs";
@@ -10,9 +10,10 @@ import { duplicateTitleRefusal, reelTitleRefusal, reelTitleSubjectRefusal } from
 import { bulletsDriftRefusal, sanitizeBullets } from "../lib/script-bullets";
 import { cleanSource, flatWords, ownSentences, sourceRefusal } from "../lib/script-source";
 import { reelSeriesOf } from "../lib/reel-series";
+import { cleanTitleOrigin, titleOriginRefusal } from "../lib/title-origin";
 import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, stampRefusal } from "../lib/script-repetition";
 
-type Reel = { id: string; platform?: string; title: string; content: string; cta?: string | null; bullets?: unknown; pillar?: string | null; source?: { fichier?: string } & Record<string, unknown> };
+type Reel = { id: string; platform?: string; title: string; content: string; cta?: string | null; bullets?: unknown; pillar?: string | null; titre_origine?: unknown; source?: { fichier?: string } & Record<string, unknown> };
 const read = (path: string): Reel[] => JSON.parse(fs.readFileSync(path, "utf8"));
 
 const [file, stockFile] = process.argv.slice(2);
@@ -41,6 +42,7 @@ for (const r of reels) {
     sourceRefusal(platform, cleanSource(r.source), r.content, reelSeriesOf(stock.get(r.id)?.pillar)?.id === "histoire_vraie"),
     quoteRefusal(r),
     platform === "reel" ? reelTitleRefusal(r.title) ?? reelTitleSubjectRefusal(r.title) : null,
+    titleOriginRefusal(platform, r.title, cleanTitleOrigin(r.titre_origine)),
     duplicateTitleRefusal(r.title, [...stock.values()].filter((o) => o.id !== r.id).map((o) => o.title)),
     reelLengthRefusal(platform, r.content),
     bodyRefusal(platform, r.content),

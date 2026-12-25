@@ -26,7 +26,7 @@ Où la trouver : la « Banque de passages (mot pour mot) » dans Notion, lignes 
 - L'avis, en une phrase avec laquelle quelqu'un peut ne pas être d'accord.
 - « À la fin, elle sait, elle sent ou elle peut faire… » : si la phrase ne se finit pas, change de passage. Et à qui elle l'enverrait.
 - Ce qui change au milieu, pris dans la source (un fait, un cas où il donne raison à l'autre). Elle n'en a pas ? N'en invente pas.
-- Le titre : ce qu'elle veut ou ce qu'elle vit, avec les mots qu'elle taperait (`REEL_TITLE_RULE`).
+- Le titre : jamais inventé. Recopie le vrai titre de la fiche (texte à l'écran, titre de la vidéo, légende), garde sa forme et ses mots, change seulement son monde à lui (`TITLE_ORIGIN_RULE`, `lib/title-origin.ts`). La fiche n'en a pas ? Un vrai titre du même créateur ou de « Vrais titres et débuts des créatrices ». Un titre proposé par un relecteur ne vaut rien sans son vrai titre.
 
 Une phrase qui n'apporte ni info, ni émotion, ni question, ni preuve se coupe. Un rendez-vous du compte finit en ouvrant le suivant (`REEL_SERIES_RULE`).
 Pour une histoire : qui veut quoi, ce que la personne perd si ça rate, les 2 choses qui changent la situation, ce qu'on garde pour la fin. S'il en manque une, ou si la source ne dit pas comment la personne a fini, ce n'est pas une histoire : garde 2 phrases pour un avis, ou change de sujet. Une comparaison avec une dette, une faute ou une maladie en fait une faute à elle : on la jette.
@@ -41,7 +41,7 @@ Finis cette phrase avant d'écrire : « ce reel la défend contre… ». Le tout
 
 ## 4. Preuve avant d'enregistrer
 
-1. `npx tsx scripts/check-reel.mts <fichier.json> <stock.json>` ne trouve rien (`[{ "id", "title", "content", "cta", "source": { "lien", "createur", "passages", "fichier" } }]`, où `fichier` est la transcription entière copiée hors du dépôt, les 2 à la suite avec un `lien_2` : chaque passage doit s'y trouver mot pour mot).
+1. `npx tsx scripts/check-reel.mts <fichier.json> <stock.json>` ne trouve rien (`[{ "id", "title", "content", "cta", "titre_origine": { "texte", "lien" }, "source": { "lien", "createur", "passages", "fichier" } }]`, où `fichier` est la transcription entière copiée hors du dépôt, les 2 à la suite avec un `lien_2` : chaque passage doit s'y trouver mot pour mot).
    Le contrôle affiche les phrases qui ne sont pas dans la transcription. Au-dessus de 35 %, reprends-les une par une : couper, ou remplacer par une phrase de la source. Un rendez-vous du compte (`REEL_RITUALS`) en a plus, c'est la forme qu'on reprend.
 2. Posé à côté de 5 autres du stock, il n'a ni la même ouverture, ni le même plan, ni la même fin (sauf la première phrase d'un rendez-vous du compte). Le plan usé : constat, scène, conseil, « Oui mais », avis, consigne. Une réplique « Oui mais… » seule sur sa ligne est refusée : 14 de nos reels l'avaient, aucune vraie vidéo ne la pose comme ça.
    Son avis arrive dans les 3 premières phrases, sans « moi je » 1 fois sur 2. Une seule petite chute de fin de paragraphe par reel. Un seul détail daté ou cité par reel (la copine, mardi, 5 heures).
@@ -51,6 +51,6 @@ Finis cette phrase avant d'écrire : « ce reel la défend contre… ». Le tout
 3. L'agent `relecteur-oral` ne dit ni « à reprendre » ni « à jeter ». Au 2e essai raté, ne retouche plus : repars du passage source, ou change de passage.
 4. Un chiffre ou une histoire vraie : `verificateur-de-faits` n'a laissé ni FAUX ni TROP FORT.
 
-Enregistre avec `modifier_script`, avec `source` (`lib/script-source.ts` : sans elle, ou si le texte ne s'en sert pas, le Studio refuse) et `sujet` (la phrase qu'on taperait dans la recherche, jamais dite). Les points clés reprennent les mots du texte. La dernière phrase et la demande se lisent à la suite. Fini veut dire enregistré dans le Studio et relu là-bas. Dans la Banque, ajoute « Reel » dans « Servi pour » et le titre dans Script.
+Enregistre avec `modifier_script`, avec `titre_origine`, `source` (`lib/script-source.ts` : sans elle, ou si le texte ne s'en sert pas, le Studio refuse) et `sujet` (la phrase qu'on taperait dans la recherche, jamais dite). Les points clés reprennent les mots du texte. La dernière phrase et la demande se lisent à la suite. Fini veut dire enregistré dans le Studio et relu là-bas. Dans la Banque, ajoute « Reel » dans « Servi pour » et le titre dans Script.
 L'ordre de tournage se fait tout seul (`lib/reel-mix.ts` : jamais 2 de suite du même créateur, du même sujet ou vers le même guide). Titre et source justes suffisent.
 Une erreur qui revient 2 fois se corrige ici ou dans le contrôle, pas seulement dans le script. Pour ajouter une règle, enlèves-en une.
