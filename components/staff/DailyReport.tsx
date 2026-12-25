@@ -8,6 +8,7 @@ import type { ReportMetric } from "@/lib/staff-roles";
 import type { StaffRecord } from "@/lib/staff-kpis";
 import { saveDailyReport } from "@/app/equipe/actions";
 import { safeAction } from "@/lib/safe-action";
+import { frNumber } from "@/lib/fr-number";
 
 function lastDays(today: string, count: number): string[] {
   const base = new Date(`${today}T12:00:00`);
@@ -15,7 +16,7 @@ function lastDays(today: string, count: number): string[] {
 }
 
 const fmt = (m: ReportMetric, v: number) =>
-  m.type === "money" ? `${v.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} €` : v.toLocaleString("fr-FR");
+  m.type === "money" ? `${frNumber(v, { maximumFractionDigits: 2 })} €` : frNumber(v);
 
 export default function DailyReport({
   metrics,

@@ -4,6 +4,7 @@ import { Download } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import Figures from "@/components/ui/Figures";
 import type { DailyLog } from "@/utils/daily-logs";
+import { frNumber } from "@/lib/fr-number";
 
 interface WeekGroup {
   weekStart: string;
@@ -13,7 +14,7 @@ interface WeekGroup {
 
 const at = (iso: string) => new Date(`${iso}T12:00:00`);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const num = (n: number) => (Math.round(n * 10) / 10).toLocaleString("fr-FR");
+const num = (n: number) => frNumber(Math.round(n * 10) / 10);
 const STRESS = { low: "stress bas", medium: "stress moyen", high: "stress haut" } as const;
 
 /** Les bilans du jour d'une cliente, semaine par semaine : les moyennes, puis
@@ -24,7 +25,7 @@ export default function ClientBilanView({ weeks, clientId }: { weeks: WeekGroup[
 
   const line = (l: DailyLog) => [
     l.weight_morning != null && `${num(l.weight_morning)} kg`,
-    l.steps != null && `${l.steps.toLocaleString("fr-FR")} ${t("pas")}`,
+    l.steps != null && `${frNumber(l.steps)} ${t("pas")}`,
     l.sleep_hours != null && `${num(l.sleep_hours)} h ${t("de sommeil")}`,
     l.calories_kcal != null && `${l.calories_kcal} kcal`,
     l.proteins_g != null && `${num(l.proteins_g)} g ${t("de protéines")}`,
@@ -51,7 +52,7 @@ export default function ClientBilanView({ weeks, clientId }: { weeks: WeekGroup[
           </div>
           <Figures items={[
             ...(a.weight != null ? [{ value: num(a.weight), label: "kg" }] : []),
-            ...(a.steps != null ? [{ value: Math.round(a.steps).toLocaleString("fr-FR"), label: t("pas par jour") }] : []),
+            ...(a.steps != null ? [{ value: frNumber(Math.round(a.steps)), label: t("pas par jour") }] : []),
             ...(a.sleep_hours != null ? [{ value: `${num(a.sleep_hours)} h`, label: t("sommeil") }] : []),
             ...(a.calories_kcal != null ? [{ value: num(Math.round(a.calories_kcal)), label: "kcal" }] : []),
           ]} />

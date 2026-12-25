@@ -7,6 +7,7 @@ import {
   formatWeightDelta,
   type WeeklyReviewData,
 } from "@/lib/weekly-review-helpers";
+import { frNumber } from "@/lib/fr-number";
 
 // Revue de la semaine : purement présentationnel (pas de "use client"),
 // tout est calculé côté serveur par lib/weekly-review.ts. Partagé entre
@@ -16,7 +17,7 @@ import {
 const DOW_SHORT = ["L", "M", "M", "J", "V", "S", "D"];
 
 function fr(n: number, digits = 0): string {
-  return n.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return frNumber(n, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 type Show = { entrainement: boolean; nutrition: boolean; pas: boolean; sommeil: boolean; poids: boolean };

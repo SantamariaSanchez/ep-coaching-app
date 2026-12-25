@@ -10,6 +10,7 @@ import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import type { ClientIntake, ClientIntakeInput } from "@/utils/client-intake";
 import { ALLERGEN_LABELS, DIET_LABELS } from "@/lib/recipes-data";
 import { formatIsoFr } from "@/lib/roadmap-weeks";
+import { frNumber } from "@/lib/fr-number";
 
 // La fiche d'une personne : 7 lignes qui disent déjà l'essentiel, et on touche
 // une ligne pour la corriger. Avant, 44 champs ouverts l'un sous l'autre.
@@ -196,7 +197,7 @@ export default function ClientIntakeForm({ clientId, existingIntake, saveClientI
           <button type="button" className="ep-group-row" onClick={() => openGroup("steps")}>
             <Footprints size={20} className="ep-group-icon" aria-hidden />
             <span className="ep-group-text"><strong>{t("Pas par jour")}</strong></span>
-            <span className="ep-group-side">{steps.toLocaleString("fr-FR")}</span>
+            <span className="ep-group-side">{frNumber(steps)}</span>
           </button>
         )}
       </div>

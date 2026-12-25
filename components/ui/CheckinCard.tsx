@@ -6,6 +6,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { CheckinAnswers, CheckinReply } from "@/components/checkin/CheckinAnswers";
 import type { CheckIn } from "@/utils/checkins";
 import type { WeeklyAverages } from "@/utils/daily-logs";
+import { frNumber } from "@/lib/fr-number";
 
 // Une semaine dans la liste du coach. Le retour se fait à un seul endroit, le
 // check-in guidé : la carte ne porte plus un 2e formulaire à remplir.
@@ -23,7 +24,7 @@ export default function CheckinCard({ checkin, dailyAverages, open }: { checkin:
           <strong>{t("Semaine")} {checkin.week_number}</strong>
           <small data-urgent={done ? undefined : ""}>{done ? day : t("Attend ton retour")}</small>
         </span>
-        {weight != null && <span className="ep-group-side">{weight.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} kg</span>}
+        {weight != null && <span className="ep-group-side">{frNumber(weight, { maximumFractionDigits: 1 })} kg</span>}
         <ChevronDown size={18} className="ep-tile-chev" aria-hidden />
       </summary>
       <div style={{ display: "flex", flexDirection: "column", gap: 20, padding: "4px 18px 20px" }}>

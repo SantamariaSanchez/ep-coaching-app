@@ -7,6 +7,7 @@ import CoachStatusToggle from "@/components/coach/CoachStatusToggle";
 import CoachClientsToggle from "@/components/coach/CoachClientsToggle";
 import { ExternalLink } from "lucide-react";
 import { withAlpha } from "@/lib/theme-color";
+import { frNumber } from "@/lib/fr-number";
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   trialing: { label: "Essai gratuit", color: "var(--ep-yellow)" },
@@ -60,7 +61,7 @@ export default async function CoachAdminPage() {
         <div>
           <p className="ep-label" style={{ marginBottom: 4 }}>{t("Revenu mensuel estimé")}</p>
           <p style={{ fontSize: 20, fontWeight: 600, color: "var(--ep-ok)", margin: 0 }}>
-            {mrr.toLocaleString("fr-FR", { maximumFractionDigits: 0 })}€
+            {frNumber(mrr, { maximumFractionDigits: 0 })}€
           </p>
         </div>
       </div>

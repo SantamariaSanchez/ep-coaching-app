@@ -14,6 +14,7 @@ import {
 } from "@/lib/steps-sync";
 import { getCoachForClient, alreadyNotifiedToday } from "@/utils/insert-notification";
 import { notifyUser } from "@/lib/notify";
+import { frNumber } from "@/lib/fr-number";
 
 // Synchro automatique des pas (2026-10-14). Appelé par :
 // - un Raccourci iOS : « Rechercher des échantillons de santé » (Nombre de
@@ -43,7 +44,7 @@ function fail(status: number, message: string, headers?: Record<string, string>)
 }
 
 function fmt(n: number): string {
-  return n.toLocaleString("fr-FR").replace(/ | /g, " ");
+  return frNumber(n);
 }
 
 export async function POST(req: Request) {

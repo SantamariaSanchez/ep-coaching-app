@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase-admin";
 import { todayInParis } from "@/lib/dates";
 import { computePayroll } from "@/lib/staff-pay";
+import { frNumber } from "./fr-number";
 
 // Réponses rapides de la recherche (2026-09-30, "si je veux savoir mon
 // poids sur la semaine, bam c'est hyper simple") : quelques chiffres clés
@@ -30,7 +31,7 @@ function mondayOf(date: string): string {
 }
 
 const avg = (l: number[]) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : null);
-const fr = (n: number, digits = 0) => n.toLocaleString("fr-FR", { maximumFractionDigits: digits, minimumFractionDigits: digits });
+const fr = (n: number, digits = 0) => frNumber(n, { maximumFractionDigits: digits, minimumFractionDigits: digits });
 
 export async function getQuickAnswers(userId: string, role: "coach" | "client", isFounder: boolean): Promise<QuickAnswer[]> {
   const admin = createAdminClient();

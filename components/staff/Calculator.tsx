@@ -2,8 +2,9 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
+import { frNumber } from "@/lib/fr-number";
 
-const eur = (v: number) => `${Math.round(v).toLocaleString("fr-FR")} €`;
+const eur = (v: number) => `${frNumber(Math.round(v))} €`;
 
 function Field({ label, value, onChange, suffix }: { label: string; value: string; onChange: (v: string) => void; suffix: string }) {
   return (
@@ -55,7 +56,7 @@ export default function Calculator() {
         <Field label={t("Panier moyen")} value={basket} onChange={setBasket} suffix="€" />
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))", gap: 10, marginBottom: 22 }}>
-        <Out label={t("Leads attendus")} value={Math.round(leads).toLocaleString("fr-FR")} />
+        <Out label={t("Leads attendus")} value={frNumber(Math.round(leads))} />
         <Out label={t("Ventes attendues")} value={sales.toFixed(1)} />
         <Out label={t("CA généré")} value={eur(revenue)} tone="good" />
         <Out label={t("ROAS")} value={roas.toFixed(2)} tone={roas >= 1 ? "good" : "bad"} />

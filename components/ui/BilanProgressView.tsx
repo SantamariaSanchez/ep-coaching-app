@@ -7,6 +7,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import type { DailyLog } from "@/utils/daily-logs";
 import { groupLogsByWeek } from "@/lib/daily-logs-helpers";
 import { todayInParis } from "@/lib/dates";
+import { frNumber } from "@/lib/fr-number";
 
 // Progression du bilan, façon Santé d'Apple : une mesure à la fois, son
 // chiffre en grand, l'écart avec la semaine d'avant, une seule courbe. Avant :
@@ -26,7 +27,7 @@ const RANGES = [
   { key: "all", label: "Tout", days: 0 },
 ] as const;
 
-const num = (n: number, d: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const num = (n: number, d: number) => frNumber(n, { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtDay = (d: string) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(d + "T12:00:00"));
 const fmtWeekday = (d: string) => new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric" }).format(new Date(d + "T12:00:00"));
 

@@ -9,11 +9,12 @@ import { getActivePlan } from "@/lib/nutrition-sync";
 import { MEAL_SLOTS, SLOT_END, planItemsFor, slotLabel } from "@/lib/nutrition-engine";
 import type { Translator } from "@/lib/i18n";
 import { getCoachAlertsCached } from "@/lib/coach-analytics";
+import { frNumber } from "./fr-number";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
 
-const fr = (n: number) => Math.round(n).toLocaleString("fr-FR");
+const fr = (n: number) => frNumber(Math.round(n));
 
 async function safe<T>(fn: () => Promise<T>): Promise<T | null> {
   try {
@@ -165,7 +166,7 @@ export async function getIntentHints(userId: string, space: "coach" | "client", 
       const spend = rows.reduce((s, r) => s + Number(r.spend_total ?? 0), 0);
       const rev = rows.reduce((s, r) => s + Number(r.revenue_generated ?? 0), 0);
       if (!spend) return null;
-      return rev ? t("{rev} € rapportés pour {spend} € (x{roas})", { rev: fr(rev), spend: fr(spend), roas: (rev / spend).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) }) : t("{spend} € dépensés, revenu à renseigner", { spend: fr(spend) });
+      return rev ? t("{rev} € rapportés pour {spend} € (x{roas})", { rev: fr(rev), spend: fr(spend), roas: frNumber(rev / spend, { maximumFractionDigits: 1 }) }) : t("{spend} € dépensés, revenu à renseigner", { spend: fr(spend) });
     });
     add("tournage", async () => {
       const { count } = await admin.from("coach_scripts").select("id", { count: "exact", head: true }).eq("coach_id", userId).eq("status", "a_tourner");

@@ -1,4 +1,4 @@
-// Illustrations de l'appli : sept planches découpées dans public/pics
+// Illustrations de l'appli : huit planches découpées dans public/pics
 // (scripts/pics-sprite.py). Un aliment, un repas ou un exercice se reconnaît à
 // son image avant d'être lu. Fichier pur, testé dans lib/__tests__/pics.test.ts.
 
@@ -9,6 +9,7 @@ const SHEETS = {
   muscles: ["fessiers", "quadriceps", "ischios", "dos", "epaules", "pectoraux", "biceps", "abdos", "mollets"],
   outils: ["loupe", "journal", "microscope", "fiole", "couronne", "clap", "telephone", "enveloppe", "dossier", "portefeuille", "cible", "fusee", "question", "megaphone", "machine", "reglages"],
   recompenses: ["flamme", "pousse", "bronze", "argent", "or", "diamant", "glace", "etoile", "fete"],
+  plats: ["pizza", "burger", "sushi", "tiramisu", "pancakes", "frites", "ramen", "cornet", "donut"],
   muscles2: ["triceps", "avantbras", "adducteurs", "trapezes"],
 } as const;
 
@@ -38,25 +39,35 @@ export function plain(v: string | null | undefined): string {
 // Le nom d'abord (« pâtes » et « riz » sont tous deux des féculents), la
 // catégorie ensuite. L'ordre compte : « beurre de cacahuète » avant « beurre ».
 const FOOD_WORDS: [RegExp, PicName][] = [
+  // Un plat ou un dessert se reconnaît entier : une pizza n'est pas une tranche de pain.
+  [/pate a pizza/, "pain"],
+  [/pizza/, "pizza"],
+  [/burger|hot dog|kebab|tacos|burrito/, "burger"],
+  [/sushi|maki|poke/, "sushi"],
+  [/crepe|pancake|gaufre/, "pancakes"],
+  [/tiramisu|tarte|eclair|fondant au|brownie|gateau|cake|muffin|clafoutis/, "tiramisu"],
+  [/frites?\b|chips/, "frites"],
+  [/ramen|\bpho\b|pad thai|nouille/, "ramen"],
+  [/\bglace|sorbet/, "cornet"],
+  [/cookie|donut|macaron|madeleine|speculoos|biscuit|sable/, "donut"],
   [/chocolat|cacao|nutella/, "chocolat"],
   [/cacahuete|amande|noix|noisette|cajou|pistache|pecan/, "noix"],
   [/avocat|guacamole/, "avocat"],
   [/whey|caseine|creatine|proteine en poudre|bcaa/, "gourde"],
   [/\boeufs?\b|blancs? d'oeuf|omelette/, "oeuf"],
   [/poulet|dinde|volaille/, "poulet"],
-  [/saumon|thon|cabillaud|colin|merlu|sardine|truite|crevette|surimi|sushi/, "poisson"],
+  [/saumon|thon|cabillaud|colin|merlu|sardine|truite|crevette|surimi/, "poisson"],
   [/steak|boeuf|veau|porc|jambon|viande|bacon|agneau/, "boeuf"],
-  [/pates?\b|spaghetti|penne|nouille|lasagne|coquillette/, "pates"],
+  [/pates?\b|spaghetti|penne|lasagne|coquillette/, "pates"],
   [/\briz\b|semoule|quinoa|boulgour|\bble\b/, "riz"],
   [/avoine|cereale|muesli|granola|porridge/, "collation"],
-  [/pain|brioche|biscotte|wrap|tortilla|toast|galette|arepa|bagel|\bpita|naan|focaccia|sandwich|burger|croque|pizza|kebab|hot dog|tacos|burrito|quiche/, "pain"],
-  [/pommes? de terre|patates?|frites?|puree|gnocchi/, "patate"],
+  [/pain|brioche|biscotte|wrap|tortilla|toast|galette|arepa|bagel|\bpita|naan|focaccia|sandwich|croque|quiche/, "pain"],
+  [/pommes? de terre|patates?|puree|gnocchi/, "patate"],
   [/skyr|yaourt|yogourt|fromage blanc|petit[- ]suisse|\blait\b|creme/, "laitage"],
   [/fromage|mozzarella|parmesan|emmental|comte|feta|chevre|cheddar|camembert/, "fromage"],
   [/huile|beurre|margarine|mayonnaise/, "huile"],
   [/banane|pasteque|melon|fraise|framboise|myrtille|mangue|ananas|\bpommes?\b|poire|\bpeche|orange|kiwi|fruit|smoothie|citron|compote/, "fruit"],
   [/salade|courgette|tomate|carotte|brocoli|epinard|haricots? verts?|legume|soupe|veloute|gaspacho|crudites?|chou|champignon|poivron|oignon|\bail\b|concombre/, "legume"],
-  [/crepe|pancake|gaufre|cookie|gateau|cake|muffin|brownie|tiramisu|tarte|donut|eclair|macaron|madeleine|fondant/, "chocolat"],
   [/cafe|\bthe\b|cappuccino|croissant/, "petitdej"],
 ];
 const FOOD_CATEGORIES: [RegExp, PicName][] = [

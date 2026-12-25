@@ -19,6 +19,7 @@ import type {
   FoodLogWithFood,
   DietPlanWithMeals,
 } from "@/utils/nutrition";
+import { frNumber } from "@/lib/fr-number";
 
 /** Un jour mangé : le total, les 3 macros, puis chaque repas sur une ligne. */
 function DayEaten({ logs, target, empty }: { logs: FoodLogWithFood[]; target?: number | null; empty: string }) {
@@ -30,8 +31,8 @@ function DayEaten({ logs, target, empty }: { logs: FoodLogWithFood[]; target?: n
     <>
       <section className="ep-sec">
         <div className="ep-sec-head">
-          <h2>{sum("calories").toLocaleString("fr-FR")} kcal</h2>
-          {target ? <span>{tr("sur")} {target.toLocaleString("fr-FR")}</span> : null}
+          <h2>{frNumber(sum("calories"))} kcal</h2>
+          {target ? <span>{tr("sur")} {frNumber(target)}</span> : null}
         </div>
         <Figures items={[
           { value: `${sum("proteins")} g`, label: tr("Protéines") },

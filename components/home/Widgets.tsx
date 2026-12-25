@@ -7,6 +7,7 @@ import { getT } from "@/lib/i18n-server";
 import {
   loadAgenda, loadMeal, loadWorkout, loadLive, loadDesk, loadContent, loadBody, loadPrep,
 } from "@/lib/home-widgets";
+import { frNumber } from "@/lib/fr-number";
 
 // Widgets de l'accueil (2026-10-08). Règles : une carte = une info utile
 // tout de suite (pas un bouton), le chiffre clé en gros, une ligne
@@ -14,7 +15,7 @@ import {
 // Chaque widget charge ses propres données dans sa Suspense : l'accueil
 // s'affiche immédiatement et se remplit bloc par bloc.
 
-const fr = (n: number) => Math.round(n).toLocaleString("fr-FR");
+const fr = (n: number) => frNumber(Math.round(n));
 
 function Card({ href, icon: Icon, title, aside, children, tone = "#F06060" }: { href: string; icon: React.ElementType; title: string; aside?: React.ReactNode; children: React.ReactNode; tone?: string }) {
   return (
@@ -204,10 +205,10 @@ export async function BodyW({ userId, href }: { userId: string; href: string }) 
     <Card href={href} icon={ClipboardCheck} title={t("Bilan du jour")} tone="var(--ep-info)" aside={<span style={{ fontSize: 11.5, fontWeight: 600, color: b.doneToday ? "var(--ep-ok)" : "var(--ep-warn)" }}>{b.doneToday ? t("Fait ✓") : t("À faire")}</span>}>
       {b.weight != null ? (
         <>
-          <span style={{ display: "block", fontSize: 24, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{b.weight.toLocaleString("fr-FR")} kg</span>
+          <span style={{ display: "block", fontSize: 24, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{frNumber(b.weight)} kg</span>
           {b.trend7 != null && (
             <span style={{ ...sub, display: "flex", alignItems: "center", gap: 5 }}>
-              <Trend size={13} /> {b.trend7 > 0 ? "+" : ""}{b.trend7.toLocaleString("fr-FR")} kg {t("sur 7 jours (moyenne)")}
+              <Trend size={13} /> {b.trend7 > 0 ? "+" : ""}{frNumber(b.trend7)} kg {t("sur 7 jours (moyenne)")}
             </span>
           )}
         </>

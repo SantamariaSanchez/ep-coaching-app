@@ -4,9 +4,10 @@ import { getT } from "@/lib/i18n-server";
 import { homePaths } from "@/lib/home-paths";
 import type { HomeDayData } from "@/lib/client-home";
 import type { HomeQuickData } from "@/lib/tracking-home-server";
+import { frNumber } from "@/lib/fr-number";
 
 const R = 27, LEN = 2 * Math.PI * R;
-const fr = (n: number) => Math.round(n).toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, "\u00a0");
+const fr = (n: number) => frNumber(Math.round(n));
 const hours = (h: number) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, "0") : ""}`; };
 
 interface Ring { key: string; icon: LucideIcon; hue: string; value: string; name: string; pct: number; href: string }

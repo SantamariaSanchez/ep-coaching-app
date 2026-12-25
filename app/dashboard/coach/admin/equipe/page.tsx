@@ -11,6 +11,7 @@ import { getRoleCard, KINDS } from "@/lib/staff-roles";
 import { computeKpis, currentMonthKey, parisDate, stageDate, type StaffRecord } from "@/lib/staff-kpis";
 import { computeNextActions } from "@/lib/staff-next-actions";
 import { isContractSigned } from "@/lib/staff-page";
+import { frNumber } from "@/lib/fr-number";
 
 export const dynamic = "force-dynamic";
 
@@ -128,7 +129,7 @@ export default async function TeamCockpitPage() {
       <div className="grid gap-3 mb-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
         <section className="ep-card" style={{ padding: "16px 18px" }}>
           <p className="ep-label" style={{ margin: "0 0 10px" }}>{t("Pipeline commercial")}</p>
-          <p style={{ fontSize: 22, fontWeight: 600, color: "var(--ep-ok)", margin: "0 0 2px" }}>{Math.round(cash).toLocaleString("fr-FR")} €</p>
+          <p style={{ fontSize: 22, fontWeight: 600, color: "var(--ep-ok)", margin: "0 0 2px" }}>{frNumber(Math.round(cash))} €</p>
           <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "0 0 12px" }}>{t("encaissés ce mois,")}{" "}{closedThisMonth.length}{" "}{t("vente(s)")}</p>
           {stageCounts.map((s) => (
             <div key={s.value} style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, padding: "4px 0", borderTop: "1px solid rgba(var(--ep-ink-rgb),0.05)" }}>

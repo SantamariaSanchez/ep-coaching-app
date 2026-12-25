@@ -39,6 +39,7 @@ import { isMissingColumnError } from "@/lib/coach-ideation";
 import { markScriptPublished, reopenPublishedScript } from "@/lib/script-publish";
 import { businessLoopText } from "@/lib/business-loop";
 import { loadBusinessLoop } from "@/utils/business-loop";
+import { frNumber } from "./fr-number";
 
 type Role = "coach" | "client" | "staff";
 type ToolDef = { name: string; description: string; inputSchema: Record<string, unknown>; roles: Role[] };
@@ -219,7 +220,7 @@ export const DAILY_TOOLS: ToolDef[] = [
 ];
 
 const text = (t: string) => ({ content: [{ type: "text", text: t }] });
-const fr = (n: number, d = 0) => n.toLocaleString("fr-FR", { maximumFractionDigits: d });
+const fr = (n: number, d = 0) => frNumber(n, { maximumFractionDigits: d });
 const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T12:00:00Z`));
 const isTime = (v: unknown): v is string => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v.trim());
 const shift = (date: string, days: number) => {

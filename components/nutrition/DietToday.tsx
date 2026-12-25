@@ -11,6 +11,7 @@ import Sheet from "@/components/nutrition/Sheet";
 import { DAY_KIND_LABEL, STATUS_LABEL, fmtGrams, pickFocusMeal, simpleEquivalent, type DayAdherence, type DayKind, type DayKindInfo, type MealStatus } from "@/lib/diet-day";
 import { SLOT_END, type Macros } from "@/lib/nutrition-engine";
 import type { Food } from "@/utils/nutrition";
+import { frNumber } from "@/lib/fr-number";
 
 // Écran du jour de la diète (refonte 2026-10-21, même saut que l'onglet
 // Programme) : la semaine en un coup d'œil, le repas du moment en héros
@@ -76,7 +77,7 @@ const STATUS_COLOR: Record<MealStatus, string> = {
 };
 
 function fmtInt(n: number): string {
-  return Math.round(n).toLocaleString("fr-FR");
+  return frNumber(Math.round(n));
 }
 
 /** Repas probable selon l'heure, pour l'ajout libre (modifiable dans le panneau). */

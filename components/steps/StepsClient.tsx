@@ -13,6 +13,7 @@ import Figures from "@/components/ui/Figures";
 import Sheet from "@/components/ui/Sheet";
 import TimeField from "@/components/ui/TimeField";
 import { Group, LinkRow, Note, SwitchRow } from "@/components/settings/SettingsKit";
+import { frNumber } from "@/lib/fr-number";
 
 // Les pas (24/12/2026), même dessin que le sommeil : le chiffre du jour, la
 // semaine en 7 barres, un tap pour ajouter. Le reste (4 semaines, objectif,
@@ -38,7 +39,7 @@ function isoOf(d: Date): string {
 }
 
 function nf(n: number): string {
-  return Math.round(n).toLocaleString("fr-FR");
+  return frNumber(Math.round(n));
 }
 
 // Il y a combien de temps, en français court (« il y a 5 min »).

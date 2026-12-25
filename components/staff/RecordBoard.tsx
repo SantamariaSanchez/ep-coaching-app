@@ -12,6 +12,7 @@ import { createStaffRecord, updateStaffRecord, setStaffRecordStatus, deleteStaff
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import { withAlpha } from "@/lib/theme-color";
 import { safeAction } from "@/lib/safe-action";
+import { frNumber } from "@/lib/fr-number";
 
 type EditableKind = Exclude<RecordKind, "report">;
 type Values = Record<string, string>;
@@ -42,7 +43,7 @@ function initialValues(kind: KindDef, r: StaffRecord | null): Values {
   return out;
 }
 
-const eur = (v: number) => `${v.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} €`;
+const eur = (v: number) => `${frNumber(v, { maximumFractionDigits: 2 })} €`;
 
 function formatField(def: FieldDef, r: StaffRecord): string | null {
   const raw = fieldValue(def, r);
@@ -53,7 +54,7 @@ function formatField(def: FieldDef, r: StaffRecord): string | null {
     case "money":
       return eur(Number(raw));
     case "number":
-      return Number(raw).toLocaleString("fr-FR");
+      return frNumber(Number(raw));
     case "date":
       return new Date(`${raw}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
     case "datetime":

@@ -1,4 +1,5 @@
 import { HABIT_RULES, NUTRITION_RULES, SUPPLEMENT_RULES, TRAINING_RULES } from "@/lib/coaching-knowledge";
+import { frNumber } from "./fr-number";
 
 // « Réponses » (24/12/2026) : les questions que se pose une femme qui débute la
 // muscu, avec une réponse qu'on comprend en 10 secondes. Remplace, côté membre,
@@ -38,7 +39,7 @@ export function questionText(x: MemberQuestion): string[] {
   return [x.q, x.short, x.a];
 }
 
-const fr = (n: number) => n.toLocaleString("fr-FR");
+const fr = (n: number) => frNumber(n);
 const minutes = (s: number) => Math.round(s / 60);
 const prot = NUTRITION_RULES.proteinGPerKg;
 const rir = TRAINING_RULES.rirBeginner;

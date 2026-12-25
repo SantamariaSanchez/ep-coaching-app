@@ -42,6 +42,7 @@ import { reelTopicRefusal } from "@/lib/reel-topics";
 import { daysSince, isStaleScript, SCRIPT_STALE_DAYS, SCRIPT_STALE_DAYS_YOUTUBE, staleScripts } from "@/lib/script-staleness";
 import { voiceMarkdown } from "@/lib/client-voice";
 import { getClientVoice } from "@/lib/client-voice-server";
+import { frNumber } from "./fr-number";
 
 type Role = "coach" | "client" | "staff";
 type ToolDef = { name: string; description: string; inputSchema: Record<string, unknown>; roles: Role[] };
@@ -191,7 +192,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
 ];
 
 const text = (t: string) => ({ content: [{ type: "text", text: t }] });
-const fr = (n: number, d = 0) => n.toLocaleString("fr-FR", { maximumFractionDigits: d });
+const fr = (n: number, d = 0) => frNumber(n, { maximumFractionDigits: d });
 const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const shift = (date: string, days: number) => {
   const d = new Date(`${date}T12:00:00Z`);

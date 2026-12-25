@@ -12,6 +12,7 @@
 //    fait en minutes absolues depuis minuit du jour de la colonne.
 
 import { MEAL_SLOT_TIMES } from "@/lib/meal-slots";
+import { frNumber } from "./fr-number";
 
 // ── Temps ─────────────────────────────────────────────────────────────────
 
@@ -203,7 +204,7 @@ export function travelSteps(mode: TravelMode, minutes: number): number {
 }
 
 export function formatSteps(n: number): string {
-  return n.toLocaleString("fr-FR").replace(/ | /g, " ");
+  return frNumber(n);
 }
 
 // ── Repas ─────────────────────────────────────────────────────────────────

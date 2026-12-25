@@ -7,6 +7,7 @@ import Link from "next/link";
 import { AlertCircle, ChevronDown } from "lucide-react";
 import type { SessionSet, SessionWithSets } from "@/utils/sessions";
 import { safeExternalUrl } from "@/lib/sanitize";
+import { frNumber } from "@/lib/fr-number";
 
 // Carte d'historique de séance, partagée par le logbook coach (fiche d'un
 // membre) et le logbook perso ("Mes dernières séances"). Extraite de
@@ -130,7 +131,7 @@ export function SessionSetsBreakdown({
                         : "bg-(--ep-field) text-(--ep-ink)"
                     }`}
                   >
-                    {s.weight_kg != null ? `${s.weight_kg.toLocaleString("fr-FR")} kg` : "···"}
+                    {s.weight_kg != null ? `${frNumber(s.weight_kg)} kg` : "···"}
                     {" × "}
                     {s.reps_actual ?? "···"}
                     {s.rir_actual != null && `, RIR ${s.rir_actual}`}

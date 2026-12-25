@@ -11,6 +11,7 @@
 import { MEAL_SLOT_TIMES, timeToMinutes } from "@/lib/meal-slots";
 import { SLOT_END, dowOf, foodFamily, normalize, planItemsFor, planTotals, slotRank, type VariantChoice } from "@/lib/nutrition-engine";
 import type { DietPlanWithMeals, Food } from "@/utils/nutrition";
+import { frNumber } from "./fr-number";
 
 // ── Équivalents simples ──────────────────────────────────────────────────
 
@@ -226,7 +227,7 @@ export function rawEquivalent(food: Pick<Food, "name">, grams: number): string |
 
 /** Grammes lisibles : « 150 g », « 1,2 kg ». */
 export function fmtGrams(g: number): string {
-  if (g >= 1000) return `${(Math.round(g / 100) / 10).toLocaleString("fr-FR")} kg`;
+  if (g >= 1000) return `${frNumber(Math.round(g / 100) / 10)} kg`;
   return `${Math.round(g)} g`;
 }
 

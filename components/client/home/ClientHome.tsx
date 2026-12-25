@@ -29,6 +29,7 @@ import { QuickActions, type QuickActionItem } from "@/components/client/home/Hom
 import {
   TrendingDown, TrendingUp, Minus, ChevronRight, CheckCircle2, Circle, ChevronDown,
   } from "lucide-react";
+import { frNumber } from "@/lib/fr-number";
 
 // Accueil « Aujourd'hui » de l'espace client (gratuit et coaché), rendu à
 // l'identique dans l'aperçu « Voir comme mon client » de la fiche coach : la
@@ -306,7 +307,7 @@ async function WeightDelta({ delta, good }: { delta: number; good: boolean | nul
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 600, color, whiteSpace: "nowrap" }}>
       <Icon size={13} strokeWidth={2} />
-      {delta > 0 ? "+" : ""}{delta.toLocaleString("fr-FR")}{" "}{t("kg")}
+      {delta > 0 ? "+" : ""}{frNumber(delta)}{" "}{t("kg")}
     </span>
   );
 }
@@ -343,7 +344,7 @@ async function ProgressRow({ start, current, goal }: { start: number | null; cur
     <Link href="/dashboard/client/progress" className="ep-tile ep-tile-row animate-fade-up stagger-4">
       <span className="ep-tile-text">
         <small>{t("Mon poids")}</small>
-        <strong style={{ fontVariantNumeric: "tabular-nums" }}>{current.toLocaleString("fr-FR")} {t("kg")}</strong>
+        <strong style={{ fontVariantNumeric: "tabular-nums" }}>{frNumber(current)} {t("kg")}</strong>
       </span>
       {delta != null && <WeightDelta delta={delta} good={good} />}
       <ChevronRight size={18} className="ep-tile-chev" aria-hidden />

@@ -26,6 +26,7 @@ import BrandSheet from "./BrandSheet";
 import ContactsSheet from "./ContactsSheet";
 import GoalSheet from "./GoalSheet";
 import VisionSheet, { type RoadmapMilestone, type Visions } from "./VisionSheet";
+import { frNumber } from "@/lib/fr-number";
 
 type Open = { kind: "goal"; goal: BusinessGoal | null } | { kind: "vision" | "canvas" | "contacts" | "brand" } | null;
 
@@ -80,7 +81,7 @@ export default function StrategyPage({ day, otherDays, week, goals: firstGoals, 
   }
 
   const valueOf = (g: BusinessGoal) => (g.metric_type === "clients_actifs" ? clients : g.metric_type === "revenu_mois" ? profit : g.manual_current_value);
-  const show = (g: BusinessGoal, n: number) => (g.metric_type === "revenu_mois" ? eurRound(n) : n.toLocaleString("fr-FR"));
+  const show = (g: BusinessGoal, n: number) => (g.metric_type === "revenu_mois" ? eurRound(n) : frNumber(n));
   const keep = (g: BusinessGoal) => setGoals((prev) => (prev.some((x) => x.id === g.id) ? prev.map((x) => (x.id === g.id ? g : x)) : [g, ...prev]));
 
   async function setStatus(g: BusinessGoal, status: BusinessGoal["status"]) {

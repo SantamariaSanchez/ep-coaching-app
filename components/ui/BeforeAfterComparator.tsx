@@ -4,6 +4,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import type { Measurement } from "@/utils/measurements";
 import type { CheckIn } from "@/utils/checkins";
 import PhotoCompareSlider from "./PhotoCompareSlider";
+import { frNumber } from "@/lib/fr-number";
 
 const FIELDS: [keyof Measurement, string, string][] = [
   ["weight", "Poids", "kg"], ["body_fat", "Masse grasse", "%"], ["waist", "Taille", "cm"], ["hips", "Hanches", "cm"],
@@ -11,7 +12,7 @@ const FIELDS: [keyof Measurement, string, string][] = [
   ["arm_flexed", "Bras contracté", "cm"], ["forearm", "Avant-bras", "cm"], ["thigh", "Cuisse", "cm"], ["calf", "Mollet", "cm"], ["neck", "Cou", "cm"],
 ];
 const day = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-const num = (n: number) => (Math.round(n * 10) / 10).toLocaleString("fr-FR");
+const num = (n: number) => frNumber(Math.round(n * 10) / 10);
 
 /** Première et dernière mesure côte à côte. Sans couleur : -1 cm est bien ou
  *  non selon ce qu'elle cherche, l'appli ne juge pas. */

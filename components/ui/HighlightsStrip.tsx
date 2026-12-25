@@ -2,6 +2,7 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import type { PersonalRecord } from "@/utils/sessions";
+import { frNumber } from "@/lib/fr-number";
 
 function fmtDate(dateStr: string) {
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(
@@ -53,7 +54,7 @@ export default function HighlightsStrip({ records }: { records: PersonalRecord[]
       <div className="ep-scroller no-scrollbar">
         {recent.map((r) => (
           <div key={r.id} className="ep-record">
-            <strong>{r.weight_kg.toLocaleString("fr-FR")}<small> kg</small></strong>
+            <strong>{frNumber(r.weight_kg)}<small> kg</small></strong>
             <span>{r.exercise_name}</span>
             <small>{fmtDate(r.achieved_at)}</small>
           </div>

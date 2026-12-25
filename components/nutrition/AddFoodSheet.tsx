@@ -15,6 +15,7 @@ import { parseMeal, type ParsedItem } from "@/lib/meal-text";
 import { simpleEquivalent } from "@/lib/diet-day";
 import { brandFood, type BrandFood } from "@/lib/open-food-facts";
 import { useDictation } from "@/components/nutrition/useDictation";
+import { frNumber } from "@/lib/fr-number";
 
 export interface TrackerRecipe {
   id: string;
@@ -301,7 +302,7 @@ export default function AddFoodSheet({
       footer={
         showSentence ? (
           <button type="button" disabled={busy || ready.length === 0} onClick={() => onAddFoods(ready)} className="ep-btn-primary w-full">
-            {ready.length ? `${tr("Ajouter")}, ${readyKcal} ${tr("kcal")}` : tr("Ajouter")}
+            {ready.length ? `${tr("Ajouter")}, ${frNumber(readyKcal)} ${tr("kcal")}` : tr("Ajouter")}
           </button>
         ) : added.length > 0 ? (
           <button type="button" onClick={onClose} className="ep-btn-primary w-full">{tr("Terminé")}</button>

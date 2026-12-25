@@ -14,11 +14,12 @@ import type { SalesCall } from "@/lib/sales-calls";
 import { SALES_CALL_KINDS, SALES_CALL_KIND_LABEL, type SalesCallKind } from "@/lib/sales-call-kinds";
 import { addSalesCall, updateSalesCall, deleteSalesCall, saveProspectQuestionsAsNote } from "@/app/dashboard/coach/admin/ventes/actions";
 import { safeAction } from "@/lib/safe-action";
+import { frNumber } from "@/lib/fr-number";
 
 type CallPatch = Parameters<typeof updateSalesCall>[1];
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
 const day = (iso: string) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(`${iso.slice(0, 10)}T12:00:00`));
-const eur = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} €`;
+const eur = (n: number) => `${frNumber(Math.round(n))} €`;
 
 function result(c: SalesCall): { text: string; tone?: "good" | "bad" } {
   if (c.closed) return { text: c.revenue_amount ? eur(c.revenue_amount) : "Signé", tone: "good" };

@@ -6,6 +6,7 @@ import { splitReply } from "@/lib/checkin-reply";
 import { safeExternalUrl } from "@/lib/sanitize";
 import type { CheckIn } from "@/utils/checkins";
 import type { WeeklyAverages } from "@/utils/daily-logs";
+import { frNumber } from "@/lib/fr-number";
 
 const ANSWERS: { key: keyof CheckIn; label: string }[] = [
   { key: "biggest_win", label: "Victoire n°1" },
@@ -30,7 +31,7 @@ const ANSWERS: { key: keyof CheckIn; label: string }[] = [
   { key: "additional_notes", label: "Notes" },
 ];
 
-const num = (n: number, digits = 1) => n.toLocaleString("fr-FR", { maximumFractionDigits: digits });
+const num = (n: number, digits = 1) => frNumber(n, { maximumFractionDigits: digits });
 const ok = (n: number | null | undefined): n is number => typeof n === "number" && Number.isFinite(n);
 
 /** Ce qu'elle a envoyé : chiffres, réponses, médias. Même vue des 2 côtés ;

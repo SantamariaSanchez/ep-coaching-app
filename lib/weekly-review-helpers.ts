@@ -12,6 +12,8 @@
 
 // ── Dates ──────────────────────────────────────────────────────────────────
 
+import { frNumber } from "./fr-number";
+
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function isValidDateStr(s: string | null | undefined): s is string {
@@ -203,7 +205,7 @@ export interface WeeklyReviewData {
 }
 
 function fr(n: number, digits = 0): string {
-  return n.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return frNumber(n, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 export function formatSleepHours(h: number): string {

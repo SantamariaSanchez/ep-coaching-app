@@ -12,6 +12,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { getStepsSyncStatus, type StepsSyncStatus } from "@/utils/steps";
 import { hashStepsToken, isMissingTable, isWellFormedStepsToken, MAX_STEPS, newStepsToken, tokenHint, upsertStepTotal } from "@/lib/steps-sync";
 import { after } from "next/server";
+import { frNumber } from "@/lib/fr-number";
 
 // Les pas sont suivis côté client (/dashboard/client/steps) comme côté coach
 // pour lui-même (/dashboard/coach/moi/steps), d'où requireAuth() plutôt qu'un
@@ -152,7 +153,7 @@ async function notifyCoachIfGoalReached(clientId: string, logDate: string, steps
   await notifyUser(coach.id, {
     type: "steps_goal_reached",
     title: "🚶 Objectif pas atteint",
-    body: `${clientName} a atteint son objectif de pas le ${logDate} (${stepsActual.toLocaleString("fr-FR")} pas).`,
+    body: `${clientName} a atteint son objectif de pas le ${logDate} (${frNumber(stepsActual)} pas).`,
     // Pas de vue pas-à-pas dédiée côté coach pour l'instant (le suivi des
     // pas est aujourd'hui self-serve côté client) — on renvoie vers la
     // fiche client, la destination la plus utile disponible.

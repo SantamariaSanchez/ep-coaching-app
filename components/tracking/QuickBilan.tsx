@@ -8,6 +8,7 @@ import { Check, ChevronDown, Minus, Plus } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import type { BilanField } from "@/lib/tracking-profile";
 import type { DailyLog } from "@/utils/daily-logs";
+import { frNumber } from "@/lib/fr-number";
 
 // Bilan du jour en un seul écran, pensé pour moins de 20 secondes. Seuls les
 // champs que le moteur de tracking juge utiles à cette personne sont affichés
@@ -273,7 +274,7 @@ export default function QuickBilan(props: QuickBilanProps) {
             <NumberInput
               label={t("Pas")} value={log.steps ?? null} suggestion={props.autoSteps} step={500} min={0} max={100000} unit="" inputMode="numeric"
               parse={(raw) => { const n = parseDecimal(raw.replace(/[\s.]/g, "")); return n == null ? null : Math.round(n); }}
-              format={(n) => n.toLocaleString("fr-FR")} editFormat={(n) => String(n)} onChange={(n) => put({ steps: n })}
+              format={(n) => frNumber(n)} editFormat={(n) => String(n)} onChange={(n) => put({ steps: n })}
             />
           </Row>
         );

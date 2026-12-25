@@ -13,6 +13,7 @@
 // Fichier partagé serveur/client, sans import serveur.
 
 import { SKILLS, estimateE1rm } from "@/lib/training-styles";
+import { frNumber } from "./fr-number";
 
 export type DisciplineKey = "course" | "hyrox" | "crossfit" | "force" | "calisthenics" | "reeducation" | "sante" | "prepa" | "maternite";
 
@@ -125,7 +126,7 @@ export function dots(totalKg: number, bodyweightKg: number, woman: boolean): num
 
 /** Nombre à la française (21,2). */
 export function frNum(n: number, digits = 1): string {
-  return n.toLocaleString("fr-FR", { maximumFractionDigits: digits });
+  return frNumber(n, { maximumFractionDigits: digits });
 }
 
 function daysAgo(dateIso: string): number {

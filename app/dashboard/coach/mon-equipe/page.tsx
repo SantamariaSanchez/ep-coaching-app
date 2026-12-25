@@ -24,6 +24,7 @@ import {
   PayConfigEditor,
   type CareerOption,
 } from "@/components/team/TeamManager";
+import { frNumber } from "@/lib/fr-number";
 
 // Mon équipe (demande directe 2026-09-29) : le parcours du coach est
 // modulable et évolue avec lui. Seul à son compte, pour une marque, avec un
@@ -217,7 +218,7 @@ export default async function MyTeamPage() {
                 <Wallet size={12} />{" "}{t("Paie du mois (")}{new Date(`${payroll.month}-15T12:00:00`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })})
               </p>
               <div className="ep-card-hero" style={{ padding: "14px 16px", marginBottom: 8 }}>
-                <p style={{ fontSize: 24, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{Math.round(payroll.total).toLocaleString("fr-FR")} €</p>
+                <p style={{ fontSize: 24, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{frNumber(Math.round(payroll.total))} €</p>
                 <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "2px 0 0" }}>{t("à verser à ton staff pour ce mois, calculé sur leurs vraies ventes et livraisons")}</p>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -228,7 +229,7 @@ export default async function MyTeamPage() {
                         <p style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{l.name}</p>
                         <p style={{ fontSize: 11.5, color: "var(--ep-muted)", margin: "2px 0 0" }}>{l.roleTitle} · {l.detail}</p>
                       </div>
-                      <p style={{ fontSize: 17, fontWeight: 600, color: "var(--ep-ink)", margin: 0, flexShrink: 0 }}>{Math.round(l.total).toLocaleString("fr-FR")} €</p>
+                      <p style={{ fontSize: 17, fontWeight: 600, color: "var(--ep-ink)", margin: 0, flexShrink: 0 }}>{frNumber(Math.round(l.total))} €</p>
                     </div>
                     <div style={{ marginTop: 8 }}>
                       <PayConfigEditor userId={l.userId} config={l.config} />

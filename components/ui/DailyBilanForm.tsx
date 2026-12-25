@@ -8,6 +8,7 @@ import type { DailyLog } from "@/utils/daily-logs";
 import { isOn, type AppSetup } from "@/lib/app-setup";
 import { hoursBetween } from "@/lib/bilan-quick";
 import { Check, Scale, Dumbbell, Moon, Apple, Footprints, BedDouble, Pencil, Sun, MoonStar } from "lucide-react";
+import { frNumber } from "@/lib/fr-number";
 
 export type BilanAction = (
   prev: { error?: string; success?: boolean } | null,
@@ -697,7 +698,7 @@ function EveningSummary({ existing, onEdit }: { existing: DailyLog; onEdit: () =
           {existing.steps != null && (
             <div>
               <p style={summaryStat}>{t("Pas")}</p>
-              <p style={summaryValue}>{existing.steps.toLocaleString("fr-FR")}</p>
+              <p style={summaryValue}>{frNumber(existing.steps)}</p>
             </div>
           )}
           {existing.calories_kcal != null && (

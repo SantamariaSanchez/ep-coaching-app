@@ -10,6 +10,7 @@ import { APP_QUESTIONS, many, one, PRIORITY_QUESTIONS, type Answers } from "@/li
 import { targetsFrom } from "@/lib/onboarding-map";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/onboarding-draft";
 import type { PicName } from "@/lib/pics";
+import { frNumber } from "@/lib/fr-number";
 
 type Phase = "app" | "pret" | "priorite";
 const DRAFT = "ep-arrivee-v2";
@@ -83,7 +84,7 @@ export default function OnboardingFlow({ coached = false }: { coached?: boolean 
   const rows: { pic: PicName; title: string; line: string }[] = [
     { pic: "haltere", title: t("{n} séances par semaine").replace("{n}", seances), line: `${t(place)}, ${minutes}${muscles.length ? ` · ${muscles.map((m) => t(m)).join(", ")}` : ""}` },
     target
-      ? { pic: "bol", title: `${target.calories.toLocaleString("fr-FR")} kcal ${t("par jour")}`, line: `${target.proteins} g ${t("de protéines")}` }
+      ? { pic: "bol", title: `${frNumber(target.calories)} kcal ${t("par jour")}`, line: `${target.proteins} g ${t("de protéines")}` }
       : { pic: "bol", title: t("Tes repas"), line: t("Tu notes, l'appli compte") },
     { pic: "flamme", title: t("Ton rythme"), line: t("Une semaine ratée ? L'appli allège, elle gronde pas") },
   ];

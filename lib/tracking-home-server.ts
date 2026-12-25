@@ -7,6 +7,7 @@ import { bilanLayout, isWeighDay, nextWeighDayLabel, type BilanField } from "@/l
 import { nowInParis, todayInParis } from "@/lib/dates";
 import type { AppSetup } from "@/lib/app-setup";
 import type { DailyLog } from "@/utils/daily-logs";
+import { frNumber } from "./fr-number";
 
 // Données de la saisie rapide de l'accueil : les 3 infos du jour selon le
 // niveau de suivi (lib/tracking-profile.ts), pré-remplies avec la dernière
@@ -44,7 +45,7 @@ export async function getHomeQuickData(userId: string, setup: AppSetup): Promise
     const existing = logs.find((l) => l.log_date === today) ?? null;
     const done = isBilanDone(existing, fields, weighToday);
     const bits: string[] = [];
-    if (existing?.weight_morning != null) bits.push(`${(Math.round(existing.weight_morning * 10) / 10).toLocaleString("fr-FR")} kg`);
+    if (existing?.weight_morning != null) bits.push(`${frNumber(Math.round(existing.weight_morning * 10) / 10)} kg`);
     if (existing?.energy != null) bits.push(`énergie ${existing.energy}/5`);
     if (existing?.sleep_hours != null) bits.push(`sommeil ${formatHours(existing.sleep_hours)}`);
     if (existing?.training_name) bits.push(existing.training_name === "Repos" ? "repos" : "séance faite");

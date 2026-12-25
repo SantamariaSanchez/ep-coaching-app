@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getRoleCard } from "@/lib/staff-roles";
 import { currentMonthKey, stageDate, type StaffRecord } from "@/lib/staff-kpis";
+import { frNumber } from "./fr-number";
 
 // Paie de l'équipe (2026-09-30) : combien payer chaque membre ce mois-ci,
 // à partir de sa rémunération (fixe + variable) et de ses vraies ventes ou
@@ -52,7 +53,7 @@ export interface PayLine {
   detail: string;
 }
 
-const eur = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} €`;
+const eur = (n: number) => `${frNumber(Math.round(n))} €`;
 const SALES_ROLES = ["closer", "head-of-sales"];
 
 function inMonth(date: string | null | undefined, month: string): boolean {

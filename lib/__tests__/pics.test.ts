@@ -11,7 +11,7 @@ test("place l'image dans la bonne case de sa planche", () => {
 });
 
 test("chaque planche existe", () => {
-  for (const n of ["haltere", "oeuf", "petitdej", "dos", "triceps"] as const) {
+  for (const n of ["haltere", "oeuf", "petitdej", "dos", "triceps", "pizza"] as const) {
     const url = picStyle(n).backgroundImage.slice(4, -1);
     assert.ok(existsSync(`public${url}`), url);
   }
@@ -26,6 +26,10 @@ test("reconnaît un aliment à son nom, puis à sa catégorie", () => {
   assert.equal(foodPic("Courgette", "Legumes"), "legume");
   assert.equal(foodPic("Lentilles", "Légumineuse"), "bol");
   assert.equal(foodPic("Arepa de maïs sucrée au miel", null), "pain");
+  assert.equal(foodPic("Pizza margherita", "Fast food"), "pizza");
+  assert.equal(foodPic("Pancake nature", "Sucreries"), "pancakes");
+  assert.equal(foodPic("Tarte aux pommes", "Sucreries"), "tiramisu");
+  assert.equal(foodPic("Glace vanille", "Sucreries"), "cornet");
   assert.equal(foodPic("Machin", null), "bol");
 });
 

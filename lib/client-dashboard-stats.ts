@@ -4,6 +4,7 @@ import { createServerSupabase } from "@/lib/supabase-server";
 import { todayInParis, nowInParis } from "@/lib/dates";
 import { isSlotStarted } from "@/lib/nutrition-engine";
 import type { Db } from "@/lib/db-types";
+import { frNumber } from "./fr-number";
 
 // Chiffres du jour de l'accueil client (anneaux + actions du jour), extraits
 // de app/api/client/dashboard-stats pour servir aussi à l'aperçu
@@ -92,7 +93,7 @@ export async function computeClientDashboardStats(userId: string, db?: Db): Prom
   const adherence = Math.round((daysWithLogs / 7) * 100);
 
   const stepsDisplay = thisWeekCheckin?.steps_per_day
-    ? thisWeekCheckin.steps_per_day.toLocaleString("fr-FR")
+    ? frNumber(thisWeekCheckin.steps_per_day)
     : "-";
   const dailySleep = ((recentSleep.data ?? []) as { sleep_hours: number | null }[])
     .map((r) => Number(r.sleep_hours))
