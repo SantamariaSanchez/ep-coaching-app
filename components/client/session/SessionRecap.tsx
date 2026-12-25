@@ -100,6 +100,9 @@ export default function SessionRecap(p: SessionRecapProps) {
       {!p.done && p.firstTime && p.setCount > 0 && (
         <p className="ep-tile ep-note">{t("Tes poids sont notés. La prochaine fois, tu verras ici ce qui a monté.")}</p>
       )}
+      {!p.done && !p.firstTime && p.lifts.length === 0 && p.setCount > 0 && (
+        <p className="ep-tile ep-note">{t("Ça monte pas à chaque fois, et c'est normal. T'étais là, ta séance compte.")}</p>
+      )}
 
       {p.done ? (
         <>

@@ -8657,6 +8657,7 @@ export const EN: Record<string, string> = {
   "Aucune série validée": "No set logged",
   "Mieux que la dernière fois": "Better than last time",
   "Tes poids sont notés. La prochaine fois, tu verras ici ce qui a monté.": "Your weights are saved. Next time, you'll see what went up here.",
+  "Ça monte pas à chaque fois, et c'est normal. T'étais là, ta séance compte.": "It won't go up every time, and that's normal. You showed up, your session counts.",
   "Rouvrir la séance": "Reopen session",
   "C'était comment ?": "How was it?",
   "Ton énergie": "Your energy",
