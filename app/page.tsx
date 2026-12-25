@@ -62,7 +62,7 @@ const FAQS = [
   },
   {
     q: "C'est gratuit ?",
-    a: `Oui, pendant ${FREE_TIER_DAYS} jours dès l'inscription, sans engagement et sans carte bancaire. Ensuite, l'accès continue avec un accompagnement.`,
+    a: `Oui, l'appli est à toi pendant ${FREE_TIER_DAYS} jours, sans engagement et sans carte bancaire. Après, ton compte est mis en pause, et tu retrouves tout si tu prends un accompagnement. Le coaching avec Emmanuel, lui, est payant.`,
   },
   {
     q: "J'ai jamais fait de muscu, je vais m'y retrouver ?",
