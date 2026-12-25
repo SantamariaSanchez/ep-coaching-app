@@ -12,7 +12,7 @@ Un seul objet au trait fin au-dessus de sa tête, qui joue ce qu'il dit. Pas de 
     @deux protéiné | normal : compares | vraie | 2 g     2 pots, leur niveau monte, grand écart au 2e mot, petit écart écrit au 3e
     @commente 770                             le champ de commentaire, le code s'écrit
     @toile 60 $                               une toile au mur et son étiquette de prix qui se balance
-    @toile 60 $ > 200 000 $ : 200000          l'étiquette se retourne au mot dit et le prix grimpe
+    @toile 60 $ > 200 000 $ : plus            l'étiquette se retourne au mot dit et le prix grimpe
     @toile 60 $ + Banksy : signés             la toile reçoit sa signature au mot dit
     @signature Banksy                         1 nom écrit à la main, derrière sa tête
     @stand passent | 2>2 | 4>4                un petit stand, les gens passent devant ; au mot dit, quelqu'un s'arrête et repart avec des toiles
@@ -399,7 +399,7 @@ def toile(s, acc, g):
         if prix and t > d - .12:
             w = borne((t - d + .12) / .24)
             k = abs(math.cos(math.pi * w))
-            m = doux((t - d) / 1.1)
+            m = doux((t - d) / .75)
             txt = x if w < .5 else f"{round((n[0] + (n[1] - n[0]) * m) / (1000 if 0 < m < 1 else 1)) * (1000 if 0 < m < 1 else 1):,}".replace(",", " ") + " $"
         o = a * vite((u - .25) / .3)
         L = large(x, "chicit", 92) + 96

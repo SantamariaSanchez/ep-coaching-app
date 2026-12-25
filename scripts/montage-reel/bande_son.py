@@ -179,7 +179,7 @@ def poser(video, sons, mots, regl, sortie, image=None):
     n = len(voix)
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", video, "-vn", "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
     force = float(r.split("Integrated loudness:")[1].split("I:")[1].split("LUFS")[0])
-    mus, dit = musique(regl, mots, n / SR)
+    mus, dit = musique(regl, mots, (n + .01) / SR)  # n / SR * SR peut retomber sur n - 1
     sfx = bruitages(sons, n) * db(force)
     fond = sfx + (mus[:n] * db(force) if mus is not None else 0)
     # Place restante au-dessus de la voix, image par image de 1 ms : c'est le fond qui cède, jamais elle.

@@ -52,7 +52,7 @@ et t'y es / *quand même
 | un pourcentage | `@part 20 : 20%` · `@part 20 > 46 : largement : fromage blanc nature` (dépasse le repère, sans chiffre) |
 | comparer 2 produits | `@deux protéiné \| normal : compares \| vraie \| 2 g` |
 | « commente 770 » | `@commente 770` |
-| une œuvre, un prix qui change | `@toile 60 $` · `@toile 60 $ > 200 000 $ : 200000` · `@toile 60 $ + Banksy : signés` |
+| une œuvre, un prix qui change | `@toile 60 $` · `@toile 60 $ > 200 000 $ : plus` (le mot juste avant le nombre, pour laisser le temps de lire) · `@toile 60 $ + Banksy : signés` |
 | un nom qu'on révèle | `@signature Banksy` |
 | des gens qui passent, qui s'arrêtent | `@stand passent \| 2>2 \| 4>4` |
 

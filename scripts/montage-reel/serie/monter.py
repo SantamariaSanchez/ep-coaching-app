@@ -445,9 +445,9 @@ def son(v):
     """Refait seulement la bande son d'un reel déjà monté."""
     import bande_son
     c, r = chemins(v), Reel(v)
-    c["monte"].rename(av := c["monte"].with_suffix(".avant.mp4"))
-    bande_son.poser(str(v), r.sons, r.mots, r.regl, str(c["monte"]), str(av))
-    av.unlink()
+    neuf = c["monte"].with_suffix(".neuf.mp4")
+    bande_son.poser(str(v), r.sons, r.mots, r.regl, str(neuf), str(c["monte"]))
+    neuf.replace(c["monte"])
 
 
 def une(arg):
