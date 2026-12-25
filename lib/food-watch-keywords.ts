@@ -34,6 +34,20 @@ function excludedCategoryKeywords(diet: Diet | null): string[] {
   return [];
 }
 
+/** Le mot entier, pluriel compris : « bar » n'est pas « barre », « lait » n'est pas « laitue ». */
+const WORDS = new Map<string, RegExp>();
+function asWord(k: string): RegExp {
+  let re = WORDS.get(k);
+  if (!re) WORDS.set(k, (re = new RegExp(`(?<!\\p{L})${k}(?:s|x)?(?!\\p{L})`, "u")));
+  return re;
+}
+/** Le nom dit lui-même que l'allergène n'y est pas. */
+const FREE_OF: Partial<Record<Allergen, RegExp>> = {
+  gluten: /sans gluten/,
+  lactose: /sans lactose|(?:lait|yaourt|cr[eè]me|boisson|beurre) (?:de |d'|d’|au |à la )?(?:coco|soja|amande|avoine|riz|noisette|cacahu[eè]te|cacao|v[ée]g[ée]tal)/,
+  "fruits-a-coque": /noix de coco|noix de muscade/,
+};
+
 export interface FoodWatchContext {
   allergens: Allergen[];
   dislikedKeywords: string[];
@@ -83,7 +97,8 @@ export function checkFoodWatch(
     }
   } else {
     for (const allergen of ctx.allergens) {
-      const hit = ALLERGEN_FOOD_KEYWORDS[allergen].find((k) => name.includes(k));
+      if (FREE_OF[allergen]?.test(name)) continue;
+      const hit = ALLERGEN_FOOD_KEYWORDS[allergen].find((k) => asWord(k).test(name));
       if (hit) reasons.push(`allergène ${ALLERGEN_LABELS[allergen].toLowerCase()} probable (« ${hit} »)`);
     }
   }

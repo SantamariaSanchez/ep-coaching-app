@@ -10,7 +10,8 @@ export interface MenuTargets { calories: number; proteins: number; carbs: number
 export interface MenuItem { slot: string; food: Food; grams: number }
 
 type Role = "p" | "c" | "f" | "fixe";
-interface Part { names: string[]; role: Role; grams: number; min: number; max: number; step?: number }
+/** `or` : seulement si rien de `names` ne convient. */
+interface Part { names: string[]; or?: string[]; role: Role; grams: number; min: number; max: number; step?: number }
 
 /** Repas selon le nombre voulu par jour. */
 export const MENU_SLOTS: Record<number, string[]> = {
@@ -22,16 +23,20 @@ export const MENU_SLOTS: Record<number, string[]> = {
 const LACTES = ["Skyr nature", "Fromage blanc 0%", "Yaourt soja nature"];
 const PLATS = ["Poulet blanc cuit", "Saumon cuit", "Dinde escalope", "Cabillaud cuit", "Steak haché 5%", "Thon au naturel (boîte)", "Crevettes cuites"];
 const VEGE = ["Tofu ferme", "Oeuf entier cuit", "Tempeh", "Tofu fumé"];
+/** Protéines et glucides à la fois : elles portent le repas quand il n'y a ni viande, ni œuf, ni soja. */
+const LEGUMINEUSES = ["Lentilles cuites", "Pois chiches cuits", "Haricots rouges cuits"];
 const FECULENTS = ["Riz basmati cuit", "Pomme de terre cuite", "Pâtes complètes (cuites)", "Quinoa cuit", "Patate douce cuite"];
 const LEGUMES = ["Haricots verts cuits", "Brocoli cuit", "Courgette cuite", "Carotte cuite", "Épinards cuits"];
 const FRUITS = ["Banane", "Pomme", "Kiwi", "Orange", "Fraises", "Myrtilles"];
 const GRAS = ["Amandes", "Beurre de cacahuète", "Noix", "Noix de cajou"];
+/** Sans fruits à coque ni arachide. */
+const GRAINES = ["Graines de courge", "Graines de tournesol"];
 
 const fruit = (grams = 130): Part => ({ names: FRUITS, role: "fixe", grams, min: grams, max: grams });
 const laitage = (grams: number): Part => ({ names: LACTES, role: "p", grams, min: 100, max: 300, step: 10 });
-const gras = (grams: number): Part => ({ names: GRAS, role: "f", grams, min: 5, max: 35, step: 5 });
+const gras = (grams: number): Part => ({ names: GRAS, or: GRAINES, role: "f", grams, min: 5, max: 35, step: 5 });
 /** Pour une journée sans laitage ni viande : la poudre végétale tient les protéines. */
-const poudre: Part = { names: ["Protéine de pois (poudre)", "Protéine végétale (pois/riz)"], role: "p", grams: 25, min: 15, max: 45, step: 5 };
+const poudre: Part = { names: ["Protéine de pois (poudre)", "Protéine végétale (pois/riz)"], role: "p", grams: 25, min: 15, max: 50, step: 5 };
 
 function breakfast(seed: number, plant: boolean): Part[] {
   if (seed % 2 === 1 && !plant) return [
@@ -41,7 +46,7 @@ function breakfast(seed: number, plant: boolean): Part[] {
     fruit(),
   ];
   return [
-    { names: ["Flocons d'avoine"], role: "c", grams: 50, min: 20, max: 110, step: 5 },
+    { names: ["Flocons d'avoine"], or: ["Pain sans gluten"], role: "c", grams: 50, min: 20, max: 110, step: 5 },
     laitage(200),
     ...(plant ? [poudre] : []),
     fruit(),
@@ -51,11 +56,11 @@ function breakfast(seed: number, plant: boolean): Part[] {
 
 const snack = (plant: boolean): Part[] => [laitage(170), ...(plant ? [poudre] : []), fruit(150), gras(15)];
 
-const plate = (): Part[] => [
-  { names: [], role: "p", grams: 130, min: 80, max: 240, step: 10 },
-  { names: FECULENTS, role: "c", grams: 180, min: 50, max: 420, step: 10 },
+const plate = (legumes: boolean): Part[] => [
+  { names: [], or: LEGUMINEUSES, role: "p", grams: 130, min: 80, max: 240, step: 10 },
+  { names: legumes ? LEGUMINEUSES : FECULENTS, or: FECULENTS, role: "c", grams: 180, min: 50, max: 420, step: 10 },
   { names: LEGUMES, role: "fixe", grams: 150, min: 150, max: 150 },
-  { names: ["Huile d'olive", "Huile olive"], role: "f", grams: 10, min: 5, max: 20, step: 5 },
+  { names: ["Huile d'olive"], or: ["Huile olive"], role: "f", grams: 10, min: 5, max: 20, step: 5 },
 ];
 
 const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
@@ -95,36 +100,61 @@ function build(slots: string[], { foods, targets, diet, seed = 0, allowed }: Ask
     return f;
   };
   const used = new Set<string>();
-  const pick = (names: string[], turn: number): Food | null => {
+  const pick = (names: string[], turn: number, fresh = false): Food | null => {
     const list = names.map(ok).filter((f): f is Food => !!f);
     if (!list.length) return null;
     for (let i = 0; i < list.length; i++) {
       const f = list[(turn + i) % list.length];
       if (!used.has(f.id)) return f;
     }
-    return list[turn % list.length];
+    return fresh ? null : list[turn % list.length];
   };
 
   const plant = diet === "vegan" || !ok("Skyr nature") && !ok("Fromage blanc 0%");
+  // Sans viande ni poisson, un des 2 plats prend des légumineuses à la place du riz.
+  const veggie = diet === "vegan" || diet === "vegetarien";
+  // Gros besoins : des assiettes plus grandes, pas une journée à qui il manque un quart.
+  const big = targets ? Math.min(1.6, Math.max(1, (targets.calories * 4) / (2000 * Math.max(3, slots.length)))) : 1;
   const mains = diet === "omnivore" ? PLATS : diet === "pescetarien" ? [...PLATS, ...VEGE] : VEGE;
   const out: (MenuItem & Part)[] = [];
   slots.forEach((slot, at) => {
-    const parts = slot === "breakfast" ? breakfast(seed, plant) : slot === "lunch" || slot === "dinner" ? plate() : snack(plant);
+    const parts = slot === "breakfast" ? breakfast(seed, plant) : slot === "lunch" || slot === "dinner" ? plate(veggie && (slot === "lunch") === (seed % 2 === 0)) : snack(plant);
     for (const part of parts) {
       const names = part.names.length ? part.names : [...mains, ...PLATS, ...VEGE];
       // Un laitage ou l'huile peut revenir dans la journée, un plat non.
-      const f = pick(names, names === part.names && (part.names === LACTES || part.role === "f" && part.names !== GRAS) ? 0 : seed + at);
+      const turn = names === part.names && (part.names === LACTES || part.role === "f" && part.names !== GRAS) ? 0 : seed + at;
+      // Les légumineuses portent déjà ce plat : pas de riz en plus.
+      if (part.role === "c" && out.some((x) => x.slot === slot && LEGUMINEUSES.includes(x.food.name))) continue;
+      // Jamais 2 fois le même plat dans la journée (8 œufs pour une végétarienne sans soja) : les légumineuses prennent le relais.
+      const own = pick(names, turn, names !== part.names);
+      const f = own ?? (part.or ? pick(part.or, turn) : null);
       if (!f) continue;
       const same = out.find((x) => x.slot === slot && x.food.id === f.id);
       if (same) continue;
       used.add(f.id);
+      if (!own && part.role === "p") {
+        out.push({ slot, food: f, names: LEGUMINEUSES, role: "c", grams: 220, min: 100, max: 420, step: 10 });
+        continue;
+      }
       const egg = /oeuf/.test(plain(f.name));
       out.push({ slot, food: f, ...part, ...(/tofu ferme/.test(plain(f.name)) ? { max: 320 } : egg ? { grams: 110, min: 110, max: 220, step: 55 } : part.step === 55 ? { grams: 200, min: 100, max: 300, step: 10 } : {}) });
     }
   });
 
-  if (targets) fit(out, targets);
-  return out.map(({ slot, food, grams }) => ({ slot, food, grams }));
+  if (targets) {
+    for (const i of out) if (i.role !== "fixe" && big > 1 && !/oeuf/.test(plain(i.food.name))) i.max = Math.round(i.max * big);
+    fit(out, targets);
+    // Il manque encore des protéines (végé, gros besoins, allergies) : une dose de poudre par repas, tant que ça manque.
+    for (const slot of ["breakfast", "afternoon", "lunch", "dinner"]) {
+      const have = out.reduce((a, i) => a + (Number(i.food.proteins_per_100) * i.grams) / 100, 0);
+      if (have >= targets.proteins * 0.88 || !slots.includes(slot) || out.some((i) => i.slot === slot && poudre.names.includes(i.food.name))) continue;
+      const f = pick(poudre.names, 0);
+      if (!f) break;
+      out.push({ slot, food: f, ...poudre });
+      fit(out, targets);
+    }
+  }
+  return slots.flatMap((slot) => out.filter((i) => i.slot === slot).map(({ food, grams }) => ({ slot, food, grams })));
 }
 
 const MACRO = { p: "proteins_per_100", c: "carbs_per_100", f: "fats_per_100" } as const;
