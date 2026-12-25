@@ -15,7 +15,8 @@ import { getExerciseLibrary } from "@/utils/exercise-library";
 import { saveOwnProgram } from "@/app/dashboard/client/program/actions";
 import { saveOwnNutritionProfile } from "@/app/dashboard/client/nutrition/actions";
 import { generateProgramPlan, type TrainingAccess } from "@/lib/plan-generator";
-import { spreadWeekdays } from "@/lib/lighter-program";
+import { nowInParis } from "@/lib/dates";
+import { firstWeekdays } from "@/lib/program-week";
 import { isOn, MEMBER_QUESTIONS, modulesFromAnswers } from "@/lib/app-setup";
 import { getAppSetup } from "@/lib/app-setup-server";
 import { isMaternity } from "@/lib/maternity";
@@ -188,7 +189,9 @@ async function createFirstProgram(id: string, a: Answers): Promise<void> {
   const days = plan.days.filter((d) => d.exercises.length > 0);
   if (!days.length) return;
   const own = many(a, "jours").map(Number);
-  const weekdays = spreadWeekdays(own.length >= days.length ? own : [1, 2, 3, 4, 5, 6], days.length);
+  // Prête aujourd'hui : elle peut commencer aujourd'hui. Inscrite le soir, c'est demain.
+  const { isoDow, hhmm } = nowInParis();
+  const weekdays = firstWeekdays(days.length, hhmm < "20:00" ? isoDow : (isoDow % 7) + 1, own);
   await saveOwnProgram(id, {
     name: "Mon programme", type: "Custom", frequency: days.length,
     days: days.map((d, i) => ({

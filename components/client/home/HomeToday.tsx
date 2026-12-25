@@ -75,14 +75,14 @@ export async function TrainingHero({ day, coached, self = false }: { day: HomeDa
   const t = await getT();
   const P = homePaths(self);
   const tr = day.training;
-  const s = tr.today;
+  const s = tr.today ?? tr.left ?? null;
 
   if (s && s.state !== "done") {
     return (
       <section data-compact className="ep-hero animate-fade-up stagger-1">
         <Pic name={sessionPic(s.dayLabel, s.muscleGroups)} size={88} bare className="ep-hero-pic" />
         <Link href={P.program} className="ep-hero-text">
-          {(s.state === "resume" || s.time) && <span className="ep-hero-kicker">{s.state === "resume" ? t("En cours") : shortHour(s.time!)}</span>}
+          {(s.state === "resume" || s.time || !tr.today) && <span className="ep-hero-kicker">{!tr.today ? t("Pas encore faite cette semaine") : s.state === "resume" ? t("En cours") : shortHour(s.time!)}</span>}
           <span className="ep-hero-title">{s.dayLabel}</span>
           <span className="ep-hero-meta">
             <span>{s.exercises} {s.exercises > 1 ? t("exercices") : t("exercice")}</span>

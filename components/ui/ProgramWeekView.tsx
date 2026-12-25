@@ -24,6 +24,8 @@ import {
   estimateMinutes,
   isoWeekday,
   sessionOfDay,
+  catchUpSession,
+  plannedDate,
   shortHour,
 } from "@/lib/program-week";
 import { formatRest, unitShort } from "@/lib/program-sheet";
@@ -143,7 +145,7 @@ type DayInfo = {
   missed: boolean;
 };
 
-type Featured = { id: string; kind: "today" | "next" | "free" | "nextweek"; date: string | null } | null;
+type Featured = { id: string; kind: "today" | "left" | "next" | "free" | "nextweek"; date: string | null } | null;
 
 // ── Carte séance (héros) ─────────────────────────────────────────────────────
 
@@ -173,7 +175,8 @@ function SessionCard({
   const t = useT();
   const { day, minutes, done, resume, missed } = info;
   const isFeatured = featured?.id === day.id;
-  const date = isFeatured && featured?.kind === "nextweek" ? featured.date : info.date;
+  const again = isFeatured && featured?.kind === "nextweek";
+  const date = again ? featured!.date : info.date;
   // Prise à la place d'une séance déjà faite, elle garde le créneau du jour.
   const slotDay = date === ctx.today ? program.days.find((d) => d.weekday === isoWeekday(ctx.today)) ?? day : day;
   const slot = ctx.slots[slotDay.id] ?? null;
@@ -185,7 +188,7 @@ function SessionCard({
     : date
       ? relativeDay(t, ctx.today, date) + (slot ? ` ${t("à")} ${shortHour(slot.start)}` : "")
       : t("Quand tu veux");
-  const kicker = done && !resume ? t("Séance faite") : missed ? `${when}, ${t("manquée")}` : when;
+  const kicker = done && !resume ? t("Séance faite") : missed && !again ? t("Pas encore faite cette semaine") : when;
 
   return (
     <>
@@ -265,12 +268,12 @@ function WeekStrip({ ctx, ordered, selectedId, onSelect }: {
           );
           return (
             <li key={wd} data-today={wd === todayDow || undefined} data-done={first?.done || undefined}
-              data-planned={(first && !first.done && !first.missed) || undefined} data-picked={picked || undefined}>
+              data-planned={(first && !first.done && !first.missed && first.date === addDaysIso(ctx.weekStart, wd - 1)) || undefined} data-picked={picked || undefined}>
               {first ? (
                 <button
                   type="button"
                   aria-pressed={picked}
-                  aria-label={`${t(WEEKDAY_LONG[wd])} : ${first.day.day_label}${first.done ? `, ${t("faite")}` : first.missed ? `, ${t("manquée")}` : ""}`}
+                  aria-label={`${t(WEEKDAY_LONG[wd])} : ${first.day.day_label}${first.done ? `, ${t("faite")}` : first.missed ? `, ${t("pas encore faite")}` : ""}`}
                   onClick={() => onSelect(on[(on.findIndex((i) => i.day.id === selectedId) + 1) % on.length].day.id)}
                 >
                   {inner}
@@ -324,6 +327,7 @@ export default function ProgramWeekView({
     const doneOn = doneDates(program.days, ctx.doneThisWeek);
     const todo = sessionOfDay(program.days, ctx.doneThisWeek, ctx.today);
     return program.days.map((day) => {
+      const planned = day.weekday ? plannedDate(day.weekday, ctx.today, program.created_at) : null;
       const done = doneOn.has(day.id);
       const resume = ctx.openSessionLabel != null && norm(ctx.openSessionLabel) === norm(day.day_label)
         && !program.days.some((d) => d !== day && d.weekday === todayDow && norm(d.day_label) === norm(day.day_label));
@@ -334,11 +338,11 @@ export default function ProgramWeekView({
         done,
         resume,
         // Faite : le jour où elle l'a vraiment faite. Proposée aujourd'hui : aujourd'hui.
-        date: doneOn.get(day.id) ?? (day.id === todo?.id ? ctx.today : day.weekday ? addDaysIso(ctx.weekStart, day.weekday - 1) : null),
-        missed: !!day.weekday && day.weekday < todayDow && !done && !resume && day.id !== todo?.id,
+        date: doneOn.get(day.id) ?? (day.id === todo?.id ? ctx.today : planned),
+        missed: !!planned && planned < ctx.today && !done && !resume && day.id !== todo?.id,
       };
     });
-  }, [program.days, ctx, todayDow]);
+  }, [program.days, program.created_at, ctx, todayDow]);
 
   // Ordre de la semaine : jours placés d'abord (lundi → dimanche), puis les
   // séances sans jour fixe dans l'ordre du programme.
@@ -355,6 +359,8 @@ export default function ProgramWeekView({
     if (resume) return { id: resume.day.id, kind: "today", date: ctx.today };
     const today = sessionOfDay(program.days, ctx.doneThisWeek, ctx.today);
     if (today) return { id: today.id, kind: "today", date: ctx.today };
+    const left = catchUpSession(program.days, ctx.doneThisWeek, ctx.today, program.created_at);
+    if (left) return { id: left.id, kind: "left", date: null };
     const next = ordered.find((i) => i.day.weekday && i.day.weekday > todayDow && !i.done);
     if (next) return { id: next.day.id, kind: "next", date: next.date };
     const free = ordered.find((i) => !i.day.weekday && !i.done);
@@ -362,7 +368,7 @@ export default function ProgramWeekView({
     const first = ordered.find((i) => i.day.weekday);
     if (first?.day.weekday) return { id: first.day.id, kind: "nextweek", date: addDaysIso(ctx.weekStart, 7 + first.day.weekday - 1) };
     return ordered[0] ? { id: ordered[0].day.id, kind: "free", date: null } : null;
-  }, [infos, ordered, todayDow, program.days, ctx.doneThisWeek, ctx.today, ctx.weekStart]);
+  }, [infos, ordered, todayDow, program.days, program.created_at, ctx.doneThisWeek, ctx.today, ctx.weekStart]);
 
   const [selectedId, setSelectedId] = useState<string | null>(featured?.id ?? null);
   const selected = infos.find((i) => i.day.id === selectedId) ?? infos.find((i) => i.day.id === featured?.id) ?? null;

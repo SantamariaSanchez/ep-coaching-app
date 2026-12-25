@@ -7,7 +7,7 @@
 
 import { isBlockOnDate } from "@/lib/agenda-day";
 import { blockKind, mealSlotOf, toMin, travelModeOf, travelSteps, MEAL_SLOT_NAMES, type AgendaKind } from "@/lib/agenda-engine";
-import { doneDates, estimateMinutes, sessionOfDay, slotForDay, weekStartOf, addDaysIso, isoWeekday, WEEKDAY_LONG } from "@/lib/program-week";
+import { catchUpSession, doneDates, estimateMinutes, plannedDate, sessionOfDay, slotForDay, weekStartOf, addDaysIso, isoWeekday, WEEKDAY_LONG } from "@/lib/program-week";
 import { planItemsFor, planTotals, macrosFor, sumMacros, slotLabel, slotRank, isSlotStarted } from "@/lib/nutrition-engine";
 import { pickFocusMeal, slotTime, type MealStatus } from "@/lib/diet-day";
 import type { ScheduleBlock } from "@/utils/agenda";
@@ -200,6 +200,8 @@ export interface HomeTraining {
   free: boolean;
   /** Jour de repos : la prochaine séance prévue. */
   next: { label: string; when: string; time: string | null } | null;
+  /** Jour de repos, mais une séance de la semaine reste à faire : elle peut la faire aujourd'hui. */
+  left?: HomeSession | null;
   /** Les 7 jours de la semaine (1 = lundi) : séance faite, séance prévue. */
   week: { weekday: number; done: boolean; planned: boolean }[];
 }
@@ -224,7 +226,9 @@ export function buildTraining(
   const plannedDays = new Set((program?.days ?? []).map((d) => d.weekday).filter(Boolean));
   const monday = weekStartOf(today);
   const weekRow = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
-    weekday, done: trainedOn.has(addDaysIso(monday, weekday - 1)), planned: plannedDays.has(weekday),
+    weekday, done: trainedOn.has(addDaysIso(monday, weekday - 1)),
+    // Rien n'était prévu avant que le programme existe.
+    planned: plannedDays.has(weekday) && plannedDate(weekday, today, program?.created_at) === addDaysIso(monday, weekday - 1),
   }));
   const empty: HomeTraining = { hasProgram: false, programName: null, today: null, free: false, next: null, schedule: [], week: weekRow };
   if (!program || program.days.length === 0) return { ...empty, hasProgram: !!program, programName: program?.name ?? null };
@@ -272,13 +276,14 @@ export function buildTraining(
   }
 
   // Jour de repos : la prochaine séance, cette semaine ou la suivante.
+  const left = catchUpSession(program.days, done, today, program.created_at);
   const placed = program.days.filter((d) => d.weekday).sort((a, b) => a.weekday! - b.weekday!);
   const after = placed.find((d) => d.weekday! > dow && !doneIds.has(d.id)) ?? placed[0];
   const inDays = after.weekday! > dow ? after.weekday! - dow : 7 - dow + after.weekday!;
   const date = addDaysIso(today, inDays);
   const slot = slotForDay(after, blocks, weekStartOf(date));
   const when = inDays === 1 ? "demain" : WEEKDAY_LONG[after.weekday!].toLowerCase();
-  return { hasProgram: true, programName: program.name, today: null, free: false, next: { label: after.day_label, when, time: slot?.start ?? null }, schedule, week: weekRow };
+  return { hasProgram: true, programName: program.name, today: null, free: false, next: { label: after.day_label, when, time: slot?.start ?? null }, left: left ? { ...toSession(left), time: null, end: null } : null, schedule, week: weekRow };
 }
 
 // ── Nutrition du jour ───────────────────────────────────────────────────

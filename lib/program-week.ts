@@ -82,6 +82,50 @@ export function sessionOfDay<D extends PlacedDay>(days: D[], done: { day_label: 
   return left[0] ?? planned;
 }
 
+/** Le jour d'une séance cette semaine. Avant la création du programme, elle n'existait pas : c'est la semaine d'après. */
+export function plannedDate(weekday: number, today: string, since?: string | null): string {
+  const date = addDaysIso(weekStartOf(today), weekday - 1);
+  return since && date < since.slice(0, 10) ? addDaysIso(date, 7) : date;
+}
+
+/**
+ * Jour sans séance prévue : celle de cette semaine qui n'est pas encore faite.
+ * Proposée seulement si elle ne colle pas deux séances de suite (rien hier,
+ * rien aujourd'hui, rien de prévu demain).
+ */
+export function catchUpSession<D extends PlacedDay>(days: D[], done: { day_label: string; session_date: string }[], today: string, since?: string | null): D | null {
+  const dow = isoWeekday(today);
+  const near = [today, addDaysIso(today, -1)];
+  if (done.some((s) => near.includes(s.session_date)) || days.some((d) => d.weekday === dow || d.weekday === (dow % 7) + 1)) return null;
+  const ids = doneDates(days, done);
+  return days.filter((d) => d.weekday && !ids.has(d.id) && plannedDate(d.weekday, today, since) < today).sort((a, b) => a.weekday! - b.weekday!)[0] ?? null;
+}
+
+/**
+ * Les jours du premier programme : la première séance tombe le jour où elle
+ * s'inscrit (ou le premier de ses jours possibles), les autres suivent, bien
+ * espacées. Le week-end seulement s'il le faut.
+ */
+export function firstWeekdays(n: number, start: number, own: number[] = []): number[] {
+  const pool = own.length >= n ? [...new Set(own)] : [1, 2, 3, 4, 5, 6, 7];
+  const from = (d: number) => (d - start + 7) % 7;
+  const first = [...pool].sort((a, b) => from(a) - from(b))[0];
+  const rest = pool.filter((d) => d !== first).sort((a, b) => from(a) - from(b));
+  let best: number[] = [first, ...rest].slice(0, n);
+  let score = -1;
+  const walk = (i: number, acc: number[]) => {
+    if (acc.length === n) {
+      const gap = Math.min(...acc.map((d, k) => (k + 1 < n ? from(acc[k + 1]) - from(d) : from(acc[0]) + 7 - from(d))));
+      const value = gap * 100 - acc.filter((d) => d === 6).length - acc.filter((d) => d === 7).length * 3;
+      if (value > score) [best, score] = [acc, value];
+      return;
+    }
+    for (let k = i; k < rest.length; k++) walk(k + 1, [...acc, rest[k]]);
+  };
+  walk(0, [first]);
+  return best;
+}
+
 export interface DaySlot {
   start: string; // "HH:MM"
   end: string | null;

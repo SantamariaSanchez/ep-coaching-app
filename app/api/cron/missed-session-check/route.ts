@@ -98,8 +98,10 @@ export async function GET(req: Request) {
 
     if ((count ?? 0) > 0) continue; // déjà loggée, rien à faire
 
-    const { data: profile } = await supabase.from("profiles").select("role, start_date").eq("id", ownerId).maybeSingle();
-    const p = profile as { role: string; start_date: string | null } | null;
+    const { data: profile } = await supabase.from("profiles").select("role, start_date, onboarding_completed_at").eq("id", ownerId).maybeSingle();
+    const p = profile as { role: string; start_date: string | null; onboarding_completed_at: string | null } | null;
+    // Arrivée aujourd'hui : sa séance est proposée dès le premier jour, on ne la lui réclame pas le soir même.
+    if (p?.onboarding_completed_at && parisDateStr(new Date(p.onboarding_completed_at)) === today) continue;
     const paths = homePaths(p?.role === "coach");
 
     // Le rappel s'adapte à ce qui a vraiment été fait sur 14 jours (26/11) :
