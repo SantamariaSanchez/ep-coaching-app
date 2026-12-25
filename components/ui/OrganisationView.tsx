@@ -657,7 +657,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             {tr("Organigramme :")}{" "}{totalRoles}{" "}{tr("postes sur")}{" "}{poles.length}{" "}{tr("pôles")}
           </p>
         </div>
-        <div className="grid grid-cols-3 gap-2 mb-4">
+        <div className="grid grid-cols-3 gap-2">
           <div className="bg-(--ep-s2) border border-(--ep-line)/15 rounded-lg px-3 py-2.5 text-center">
             <p className="text-lg font-semibold text-(--ep-strong)">{totalRoles - filledTotal - activeTotal}</p>
             <p className="text-[11px] font-semibold uppercase tracking-wider mt-0.5 text-(--ep-muted)">{tr("À pourvoir")}</p>
@@ -671,9 +671,6 @@ rapides pour être sûr qu'on te fasse gagner du temps :
             <p className="text-[11px] font-semibold uppercase tracking-wider mt-0.5 text-green-400">{tr("Pourvus")}</p>
           </div>
         </div>
-        <p className="text-[11px] text-(--ep-muted) leading-relaxed">
-          {tr("Chaque pôle peut démarrer à une seule personne, la structure tient même à 1 recrutement près. Clique un pôle ci-dessous pour voir ses postes, et le statut de chaque poste pour le mettre à jour.")}
-        </p>
       </div>
 
       {/* ── Onglets de haut niveau ── */}

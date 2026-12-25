@@ -128,19 +128,6 @@ export default async function OrganisationAdminPage() {
     for (const role of pole.roles) roleTitleByKey[role.key] = role.title;
   }
 
-  // Nouveau (retour direct 2026-09-09, "ajoute des fonctionnalités auxquelles
-  // on n'a pas encore pensé") : aucune vue d'ensemble du recrutement — fallait
-  // ouvrir chaque pôle un par un pour savoir où on en est globalement.
-  const totalRoles = POLES.reduce((sum, p) => sum + p.roles.length, 0);
-  const filledRoles = POLES.reduce(
-    (sum, p) => sum + p.roles.filter((r) => initialStatuses[r.key] === "pourvu").length,
-    0
-  );
-  const inRecruitmentRoles = POLES.reduce(
-    (sum, p) => sum + p.roles.filter((r) => initialStatuses[r.key] === "en_recrutement").length,
-    0
-  );
-
   // Coachs IA (retour direct 2026-08-19 : "si c'est des coachs dans ma
   // structure j'suis censé les voir dans organisation") — de vraies lignes
   // profiles (voir lib/ai-coaches.ts), distinctes des 19 agents IA internes
@@ -173,7 +160,7 @@ export default async function OrganisationAdminPage() {
   }));
 
   return (
-    <div className="px-6 py-8 max-w-3xl mx-auto pb-24 md:pb-8 page-transition">
+    <div className="px-4 md:px-6 py-8 max-w-3xl mx-auto pb-24 md:pb-8 page-transition">
       <BackButton fallbackHref="/dashboard/coach/plus" label={t("Retour")} />
 
       <div className="mb-6">
@@ -185,30 +172,6 @@ export default async function OrganisationAdminPage() {
         >
           {t("Voir la page publique de candidature")}{" "}<ExternalLink size={11} />
         </Link>
-      </div>
-
-      {/* Nouveau : vue d'ensemble du recrutement, sans avoir à ouvrir chaque
-          pôle un par un pour savoir où on en est globalement. */}
-      <div className="ep-card" style={{ padding: "16px 18px", marginBottom: 24 }}>
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
-          <p className="ep-label" style={{ margin: 0 }}>{t("Postes pourvus")}</p>
-          <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>
-            {filledRoles} / {totalRoles}
-            {inRecruitmentRoles > 0 && (
-              <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-yellow)", marginLeft: 8 }}>
-                · {inRecruitmentRoles}{" "}{t("en recrutement")}
-              </span>
-            )}
-          </p>
-        </div>
-        <div style={{ height: 5, background: "rgba(var(--ep-accent-rgb),0.1)", borderRadius: 3, overflow: "hidden" }}>
-          <div style={{
-            height: "100%",
-            width: `${totalRoles > 0 ? Math.round((filledRoles / totalRoles) * 100) : 0}%`,
-            background: "linear-gradient(90deg, var(--ep-ok), #22c55e)",
-            borderRadius: 3,
-          }} />
-        </div>
       </div>
 
       <StaffAccessSection
