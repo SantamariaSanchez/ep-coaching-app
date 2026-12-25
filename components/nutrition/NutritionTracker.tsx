@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { X, Check } from "lucide-react";
 import DietToday, { slotAt, type DayMeal, type DayMealItem, type WeekDay } from "@/components/nutrition/DietToday";
 import CookMode, { readCookSession, type CookItem, type CookSession } from "@/components/nutrition/CookMode";
-import { dayAdherence, dayKindOf, slotTime, type MealStatus, type TrainingDay } from "@/lib/diet-day";
+import { dayAdherence, dayKindOf, pieceGrams, slotTime, type MealStatus, type TrainingDay } from "@/lib/diet-day";
 import { readData } from "@/lib/read-client";
 import { setMealCheck, type MealChecks } from "@/app/dashboard/client/nutrition/meal-check-actions";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
@@ -933,6 +933,7 @@ export default function NutritionTracker({
       planItems.find((i) => i.slot === slot && i.food.id === food.id)?.grams ??
       habitualGrams(ctxBase.habits, food.id, slot) ??
       planItems.find((i) => i.food.id === food.id)?.grams ??
+      pieceGrams(food) ??
       100,
     [planItems, ctxBase]
   );

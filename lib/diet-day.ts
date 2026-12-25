@@ -17,6 +17,52 @@ import type { DietPlanWithMeals, Food } from "@/utils/nutrition";
 // [mot-clé normalisé, grammes d'une pièce, singulier, pluriel]. Le premier
 // mot-clé trouvé dans le nom gagne : les plus précis d'abord.
 const PIECES: [string, number, string, string][] = [
+  // Plats et desserts d'abord : « une pizza » pèse une pizza, pas 100 g
+  // (25/12/2026), et « Tarte aux pommes » n'est pas une pomme. Repères de
+  // saisie courants, corrigeables à l'écran.
+  ["pate a pizza", 230, "pâte", "pâtes"],
+  ["pizza", 350, "pizza", "pizzas"],
+  ["burger", 220, "burger", "burgers"],
+  ["hot dog", 150, "hot dog", "hot dogs"],
+  ["kebab", 350, "kebab", "kebabs"],
+  ["burrito", 300, "burrito", "burritos"],
+  ["tacos", 350, "tacos", "tacos"],
+  ["wraps poulet", 200, "wrap", "wraps"],
+  ["sandwich", 200, "sandwich", "sandwichs"],
+  ["croque monsieur", 150, "croque-monsieur", "croque-monsieur"],
+  ["cordon bleu", 100, "cordon bleu", "cordons bleus"],
+  ["nuggets", 18, "nugget", "nuggets"],
+  ["sushi", 30, "sushi", "sushis"],
+  ["gyoza", 20, "gyoza", "gyozas"],
+  ["nem", 60, "nem", "nems"],
+  ["poke bowl", 400, "bol", "bols"],
+  ["ramen", 500, "bol", "bols"],
+  ["lasagne", 300, "assiette", "assiettes"],
+  ["hachis parmentier", 300, "assiette", "assiettes"],
+  ["pad thai", 350, "assiette", "assiettes"],
+  ["quiche", 150, "part", "parts"],
+  ["tarte", 120, "part", "parts"],
+  ["clafoutis", 130, "part", "parts"],
+  ["tiramisu", 120, "part", "parts"],
+  ["fondant au chocolat", 90, "part", "parts"],
+  ["brownie", 60, "part", "parts"],
+  ["panna cotta", 110, "verrine", "verrines"],
+  ["creme brulee", 110, "ramequin", "ramequins"],
+  ["crepe suzette", 100, "crêpe", "crêpes"],
+  ["crepe", 50, "crêpe", "crêpes"],
+  ["pancake", 40, "pancake", "pancakes"],
+  ["gaufre", 70, "gaufre", "gaufres"],
+  ["cookie", 50, "cookie", "cookies"],
+  ["donut", 60, "donut", "donuts"],
+  ["eclair au chocolat", 80, "éclair", "éclairs"],
+  ["madeleine", 25, "madeleine", "madeleines"],
+  ["macaron", 15, "macaron", "macarons"],
+  ["speculoos", 8, "spéculoos", "spéculoos"],
+  ["croissant", 55, "croissant", "croissants"],
+  ["pain au chocolat", 65, "pain au chocolat", "pains au chocolat"],
+  ["barre de cereales", 25, "barre", "barres"],
+  ["glace vanille", 50, "boule", "boules"],
+  ["sorbet", 50, "boule", "boules"],
   ["oeuf de caille", 10, "œuf de caille", "œufs de caille"],
   ["blanc d oeuf", 33, "blanc d'œuf", "blancs d'œuf"],
   ["blanc doeuf", 33, "blanc d'œuf", "blancs d'œuf"],
@@ -91,6 +137,13 @@ const pieceKey = (food: Pick<Food, "name">) => normalize(food.name).replace(/['�
 export function pieceGrams(food: Pick<Food, "name">): number | null {
   const n = pieceKey(food);
   return PIECES.find(([key]) => hasWord(n, key))?.[1] ?? null;
+}
+
+/** Comment se compte cet aliment (« part », « bol », « pot »), null s'il ne se compte pas. */
+export function pieceWord(food: Pick<Food, "name">): string | null {
+  const n = pieceKey(food);
+  const word = PIECES.find(([key]) => hasWord(n, key))?.[2];
+  return word ? normalize(word) : null;
 }
 
 /** Poids d'une cuillère à soupe, null si inconnu. */

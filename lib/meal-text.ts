@@ -5,7 +5,7 @@
 // Fichier pur, testé dans lib/__tests__/meal-text.test.ts.
 
 import { normalize, searchFoods, type SearchContext } from "@/lib/nutrition-engine";
-import { pieceGrams, spoonGrams } from "@/lib/diet-day";
+import { pieceGrams, pieceWord, spoonGrams } from "@/lib/diet-day";
 import type { Food } from "@/utils/nutrition";
 
 export interface ParsedItem {
@@ -25,7 +25,7 @@ const NUMBERS: Record<string, number> = {
 };
 const NUM = "(\\d+(?:[.,]\\d+)?|" + Object.keys(NUMBERS).sort((a, b) => b.length - a.length).join("|") + ")";
 const LEAD = /^(?:alors|donc|puis|ensuite|et|avec|j ai|jai|mange|bu|pris|ce matin|ce midi|ce soir|hier|du|de la|de l|des|de|d|le|la|les|l|environ|a peu pres|genre|plus)\s+/;
-const UNIT = /^(kg|kilos?|g|gr|grammes?|cl|ml|l|litres?|cuilleres? a soupe|cas|c a s|cuilleres? a cafe|cac|c a c|cuilleres?|tranches?|pots?|verres?|bols?|poignees?|portions?|assiettes?|carres?|doses?|scoops?)\s+(?:bombees?\s+)?(?:de la |de l |d |de |du |des )?/;
+const UNIT = /^(kg|kilos?|g|gr|grammes?|cl|ml|l|litres?|cuilleres? a soupe|cas|c a s|cuilleres? a cafe|cac|c a c|cuilleres?|tranches?|pots?|verres?|bols?|poignees?|portions?|parts?|boules?|assiettes?|carres?|doses?|scoops?)\s+(?:bombees?\s+)?(?:de la |de l |d |de |du |des )?/;
 // Contenants courants, en grammes : repères de saisie, corrigeables à l'écran.
 const CONTAINERS: [RegExp, number][] = [
   [/^verre/, 200],
@@ -34,6 +34,8 @@ const CONTAINERS: [RegExp, number][] = [
   [/^assiette/, 250],
   [/^(dose|scoop)/, 30],
   [/^carre/, 10],
+  [/^part/, 110],
+  [/^boule/, 50],
   [/^tranche/, 30],
   [/^pot/, 125],
 ];
@@ -142,8 +144,11 @@ export function parseMeal(text: string, foods: Food[], ctx: SearchContext, defau
       else if (unit && /^(cuillere|cas|c a s)/.test(unit)) grams = qty * (spoonGrams(food) ?? 15);
       else {
         const piece1 = pieceGrams(food);
-        const container = unit && !(piece1 && /^(tranche|pot|carre)/.test(unit)) ? CONTAINERS.find(([re]) => re.test(unit!)) : undefined;
-        if (container) grams = qty * container[1];
+        // Un bol de ramen est un ramen ; un bol de skyr reste un bol.
+        const own = piece1 && unit && (/^(tranche|pot|carre|part|portion|boule)/.test(unit) || unit.replace(/s$/, "") === pieceWord(food));
+        const container = unit && !own ? CONTAINERS.find(([re]) => re.test(unit!)) : undefined;
+        if (/^part/.test(unit ?? "") && /^pizza/.test(clean(food.name))) grams = qty * 60;
+        else if (container) grams = qty * container[1];
         else {
           // « 150 poulet » sans unité : au-delà de 20, ce sont des grammes.
           grams = qty > 20 ? qty : piece1 ? qty * piece1 : qty * defaultGrams(food);

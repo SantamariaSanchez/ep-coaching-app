@@ -10,6 +10,7 @@ const foods = [
   food("Œuf entier", "Œufs"), food("Blanc d'œuf", "Œufs"), food("Oeuf de caille", "Oeufs"), food("Skyr nature", "Laitier"), food("Skyr (fiche diète)", "Laitier"),
   food("Poulet (blanc)", "Viande blanche"), food("Poulet basquaise", "Fast food"), food("Banane", "Fruit"), food("Banane plantain cuite", "Fruits"),
   food("Beurre de cacahuète", "Oléagineux"), food("Beurre", "Matière grasse"), food("Pain blanc", "Feculents"), food("Jambon blanc", "Viandes"), food("Lait demi-écrémé", "Laitier"), food("Avocat", "Matière grasse"),
+  food("Pizza margherita", "Fast food"), food("Pâte à pizza crue", "Feculents"), food("Tiramisu", "Sucreries"), food("Tarte aux pommes", "Sucreries"), food("Pomme", "Fruits"), food("Ramen (soupe)", "Fast food"), food("Glace vanille", "Sucreries"),
 ];
 const ctx = { planIds: new Set<string>(), recentIds: [], counts: new Map<string, number>() };
 const run = (t: string, c = ctx) => parseMeal(t, foods, c, () => 100).map((i) => [i.food?.name ?? null, i.grams]);
@@ -35,6 +36,11 @@ test("sans quantité dite : quantité habituelle, marquée à vérifier ; inconn
   assert.equal(a.sure, false);
   assert.equal(b.food, null);
   assert.equal(b.text, "xzqwk");
+});
+test("un plat pèse un plat : la phrase du site compte une vraie pizza", () => {
+  assert.deepEqual(run("une pizza et un tiramisu"), [["Pizza margherita", 350], ["Tiramisu", 120]]);
+  assert.deepEqual(run("une demi pizza, 2 parts de pizza, 200 g de pizza"), [["Pizza margherita", 175], ["Pizza margherita", 120], ["Pizza margherita", 200]]);
+  assert.deepEqual(run("une part de tarte aux pommes, une pomme, un bol de ramen, un bol de skyr, 2 boules de glace"), [["Tarte aux pommes", 120], ["Pomme", 150], ["Ramen (soupe)", 500], ["Skyr nature", 250], ["Glace vanille", 100]]);
 });
 test("découpage", () => {
   assert.deepEqual(splitMeal("1,5 l de lait + pain"), ["1.5 l de lait", "pain"]);
