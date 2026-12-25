@@ -42,6 +42,46 @@ export function isoWeekday(iso: string): number {
   return dow === 0 ? 7 : dow;
 }
 
+const sessionKey = (v: string) => v.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/^seance\s*:?\s*/, "").trim();
+type PlacedDay = Pick<ProgramDay, "id" | "day_label" | "weekday" | "position">;
+
+/**
+ * Les séances du programme déjà faites cette semaine, avec leur date. Une même séance peut
+ * revenir plusieurs jours : une séance faite coche d'abord son propre jour,
+ * sinon le premier jour qui porte ce nom.
+ */
+export function doneDates(days: PlacedDay[], done: { day_label: string; session_date: string }[]): Map<string, string> {
+  const ids = new Map<string, string>();
+  const order = [...days].sort((a, b) => (a.weekday ?? 9) - (b.weekday ?? 9) || a.position - b.position);
+  const left = done.filter((s) => {
+    const own = order.find((d) => !ids.has(d.id) && d.weekday === isoWeekday(s.session_date) && sessionKey(d.day_label) === sessionKey(s.day_label));
+    if (own) ids.set(own.id, s.session_date);
+    return !own;
+  });
+  for (const s of left) {
+    const first = order.find((d) => !ids.has(d.id) && sessionKey(d.day_label) === sessionKey(s.day_label));
+    if (first) ids.set(first.id, s.session_date);
+  }
+  return ids;
+}
+
+/**
+ * La séance à proposer un jour d'entraînement. Prévue aujourd'hui mais déjà
+ * faite plus tôt dans la semaine ? On propose celle qui reste : d'abord celle
+ * qu'elle a sautée, sinon la suivante. null : aucune séance placée ce jour-là.
+ */
+export function sessionOfDay<D extends PlacedDay>(days: D[], done: { day_label: string; session_date: string }[], today: string): D | null {
+  const dow = isoWeekday(today);
+  const doneToday = done.filter((s) => s.session_date === today).map((s) => sessionKey(s.day_label));
+  const made = days.filter((d) => doneToday.includes(sessionKey(d.day_label)));
+  if (made.length) return made.find((d) => d.weekday === dow) ?? made[0];
+  const planned = days.find((d) => d.weekday === dow) ?? null;
+  const ids = doneDates(days, done);
+  if (!planned || !ids.has(planned.id)) return planned;
+  const left = days.filter((d) => d.weekday && !ids.has(d.id)).sort((a, b) => a.weekday! - b.weekday!);
+  return left[0] ?? planned;
+}
+
 export interface DaySlot {
   start: string; // "HH:MM"
   end: string | null;

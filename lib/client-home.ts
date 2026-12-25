@@ -7,7 +7,7 @@
 
 import { isBlockOnDate } from "@/lib/agenda-day";
 import { blockKind, mealSlotOf, toMin, travelModeOf, travelSteps, MEAL_SLOT_NAMES, type AgendaKind } from "@/lib/agenda-engine";
-import { estimateMinutes, slotForDay, weekStartOf, addDaysIso, isoWeekday, WEEKDAY_LONG } from "@/lib/program-week";
+import { doneDates, estimateMinutes, sessionOfDay, slotForDay, weekStartOf, addDaysIso, isoWeekday, WEEKDAY_LONG } from "@/lib/program-week";
 import { planItemsFor, planTotals, macrosFor, sumMacros, slotLabel, slotRank, isSlotStarted } from "@/lib/nutrition-engine";
 import { pickFocusMeal, slotTime, type MealStatus } from "@/lib/diet-day";
 import type { ScheduleBlock } from "@/utils/agenda";
@@ -220,11 +220,11 @@ export function buildTraining(
   sessions: TrainingSessionRow[],
   today: string
 ): HomeTraining {
-  const doneDates = new Set(sessions.filter((s) => s.is_completed).map((s) => s.session_date));
+  const trainedOn = new Set(sessions.filter((s) => s.is_completed).map((s) => s.session_date));
   const plannedDays = new Set((program?.days ?? []).map((d) => d.weekday).filter(Boolean));
   const monday = weekStartOf(today);
   const weekRow = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
-    weekday, done: doneDates.has(addDaysIso(monday, weekday - 1)), planned: plannedDays.has(weekday),
+    weekday, done: trainedOn.has(addDaysIso(monday, weekday - 1)), planned: plannedDays.has(weekday),
   }));
   const empty: HomeTraining = { hasProgram: false, programName: null, today: null, free: false, next: null, schedule: [], week: weekRow };
   if (!program || program.days.length === 0) return { ...empty, hasProgram: !!program, programName: program?.name ?? null };
@@ -232,15 +232,19 @@ export function buildTraining(
   const weekStart = weekStartOf(today);
   const schedule = program.days.map((d) => ({ id: d.id, label: d.day_label, weekday: d.weekday ?? null }));
   const week = sessions.filter((s) => s.session_date >= weekStart);
+  const done = week.filter((s) => s.is_completed);
+  const doneIds = doneDates(program.days, done);
   const doneLabels = new Set(week.filter((s) => s.is_completed).map((s) => normLabel(s.day_label)));
   const doneToday = new Set(week.filter((s) => s.is_completed && s.session_date === today).map((s) => normLabel(s.day_label)));
   const openToday = week.find((s) => !s.is_completed && s.session_date === today) ?? null;
 
   const toSession = (d: ProgramWithDays["days"][number]): HomeSession => {
-    const slot = slotForDay(d, blocks, weekStart);
+    // Une séance prise à la place d'une autre garde le créneau du jour.
+    const plannedToday = program.days.find((x) => x.weekday === dow);
+    const slot = plannedToday ? slotForDay(plannedToday, blocks, weekStart) : null;
     const key = normLabel(d.day_label);
     const state: HomeSession["state"] =
-      openToday && normLabel(openToday.day_label) === key ? "resume" : doneToday.has(key) || (!d.weekday && doneLabels.has(key)) ? "done" : "todo";
+      openToday && normLabel(openToday.day_label) === key ? "resume" : doneToday.has(key) || doneIds.has(d.id) || (!d.weekday && doneLabels.has(key)) ? "done" : "todo";
     return {
       dayId: d.id,
       dayLabel: d.day_label,
@@ -248,15 +252,15 @@ export function buildTraining(
       muscleGroups: [...new Set(d.exercises.map((e) => e.muscle_group).filter(Boolean) as string[])],
       exercises: d.exercises.length,
       minutes: estimateMinutes(d.exercises),
-      time: d.weekday === dow ? slot?.start ?? null : null,
-      end: d.weekday === dow ? slot?.end ?? null : null,
+      time: slot?.start ?? null,
+      end: slot?.end ?? null,
       state,
     };
   };
 
   // Séance ouverte aujourd'hui : elle passe avant tout le reste.
   const resumeDay = openToday ? program.days.find((d) => normLabel(d.day_label) === normLabel(openToday.day_label)) : null;
-  const todayDay = resumeDay ?? program.days.find((d) => d.weekday === dow) ?? null;
+  const todayDay = resumeDay ?? sessionOfDay(program.days, done, today);
   const fixed = program.days.some((d) => !!d.weekday);
   if (todayDay) return { hasProgram: true, programName: program.name, today: toSession(todayDay), free: false, next: null, schedule, week: weekRow };
 
@@ -269,7 +273,7 @@ export function buildTraining(
 
   // Jour de repos : la prochaine séance, cette semaine ou la suivante.
   const placed = program.days.filter((d) => d.weekday).sort((a, b) => a.weekday! - b.weekday!);
-  const after = placed.find((d) => d.weekday! > dow) ?? placed[0];
+  const after = placed.find((d) => d.weekday! > dow && !doneIds.has(d.id)) ?? placed[0];
   const inDays = after.weekday! > dow ? after.weekday! - dow : 7 - dow + after.weekday!;
   const date = addDaysIso(today, inDays);
   const slot = slotForDay(after, blocks, weekStartOf(date));

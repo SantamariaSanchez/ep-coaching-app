@@ -4,6 +4,7 @@
 // règles que lib/mcp-tools.ts : chaque outil n'agit que sur les données du
 // propriétaire de la clé et, pour un coach, sur SES clients (coach_id), jamais
 // ceux d'un autre coach. Toutes les entrées sont bornées et validées ici.
+import { sessionOfDay, weekStartOf } from "@/lib/program-week";
 import { joinReply } from "@/lib/checkin-reply";
 import { readFollowedFood } from "@/lib/followed-food-server";
 import { duplicateTitleRefusal, reelTitleRefusal, reelTitleSubjectRefusal } from "@/lib/reel-title";
@@ -665,9 +666,11 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const prog = await activeProgram(admin, ownerId);
       if (!prog || !prog.days.length) return text("Pas de programme actif dans EP Coaching pour l'instant.");
       const dow = isoDowOf(date);
-      const day = prog.days.find((d) => d.weekday === dow);
-      const { data: sessions } = await admin.from("sessions").select("id, day_label, is_completed").eq("client_id", ownerId).eq("session_date", date);
-      const ss = (sessions ?? []) as { id: string; day_label: string | null; is_completed: boolean }[];
+      const { data: sessions } = await admin.from("sessions").select("id, day_label, is_completed, session_date").eq("client_id", ownerId).gte("session_date", weekStartOf(date)).lte("session_date", date);
+      const week = (sessions ?? []) as { id: string; day_label: string | null; is_completed: boolean; session_date: string }[];
+      const ss = week.filter((s) => s.session_date === date);
+      // Même règle que l'appli : déjà faite plus tôt dans la semaine, on propose celle qui reste.
+      const day = sessionOfDay(prog.days, week.filter((s) => s.is_completed).map((s) => ({ day_label: s.day_label ?? "", session_date: s.session_date })), date);
       if (!day) {
         return text([
           `Programme « ${prog.name} » : aucune séance placée le ${DAYS[dow]}${ss.length ? `, mais une séance notée ce jour-là : ${ss.map((s) => s.day_label).join(", ")}` : " (jour de repos ou jour libre)"}.`,
@@ -719,7 +722,8 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const { isoDow } = nowInParis();
       const wanted = str(args.seance, 100);
       const byName = wanted && prog ? prog.days.map((d) => ({ d, s: fuzzyScore(d.day_label, wanted) })).filter((x) => x.s >= 0).sort((a, b) => b.s - a.s)[0]?.d : undefined;
-      const plannedDay = byName ?? prog?.days.find((d) => d.weekday === isoDow);
+      const { data: doneRows } = byName || !prog ? { data: [] } : await admin.from("sessions").select("day_label, session_date").eq("client_id", ownerId).eq("is_completed", true).gte("session_date", weekStartOf(today)).lte("session_date", today);
+      const plannedDay = byName ?? (prog ? sessionOfDay(prog.days, (doneRows ?? []) as { day_label: string; session_date: string }[], today) ?? undefined : undefined);
       // Séance du jour déjà ouverte (même règle que l'appli : on reprend au
       // lieu d'en créer une deuxième), sinon on la démarre.
       let q = admin.from("sessions").select("id, day_label").eq("client_id", ownerId).eq("session_date", today).eq("is_completed", false).order("created_at", { ascending: false }).limit(1);
