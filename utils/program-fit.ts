@@ -4,6 +4,8 @@ import { todayInParis } from "@/lib/dates";
 import { addDaysIso, diffDaysIso } from "@/lib/roadmap-weeks";
 import { trainingAdherence, type AdherenceLevel } from "@/lib/training-adherence";
 import { fullProgramName } from "@/lib/lighter-program";
+import { createAdminClient } from "@/lib/supabase-admin";
+import { painZonesIn, programBeforePain, type PainZone } from "@/lib/pain-program";
 import type { ProgramWithDays } from "@/utils/programs";
 
 // Le programme colle-t-il à ce que la personne tient vraiment ? Lu sur les
@@ -16,6 +18,17 @@ export interface ProgramFit {
   suggested: number | null;
   /** Programme complet à remettre, quand celui-ci est une version allégée. */
   fullId: string | null;
+}
+
+/** Ses zones douloureuses, et le programme à remettre quand des exercices sont de côté. */
+export async function getProgramPain(userId: string, program: ProgramWithDays): Promise<{ zones: PainZone[]; beforeId: string | null }> {
+  const admin = createAdminClient();
+  const before = programBeforePain(program.name);
+  const [{ data: intake }, { data: old }] = await Promise.all([
+    admin.from("client_intake").select("injuries").eq("client_id", userId).maybeSingle(),
+    before ? admin.from("programs").select("id").eq("client_id", userId).eq("name", before).eq("is_active", false).order("created_at", { ascending: false }).limit(1) : Promise.resolve({ data: null }),
+  ]);
+  return { zones: painZonesIn((intake as { injuries: string | null } | null)?.injuries), beforeId: (old as { id: string }[] | null)?.[0]?.id ?? null };
 }
 
 export async function getProgramFit(userId: string, program: ProgramWithDays, db?: Db): Promise<ProgramFit | null> {

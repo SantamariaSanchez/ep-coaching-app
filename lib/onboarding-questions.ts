@@ -75,7 +75,8 @@ const PAIN: Field = {
   ],
 };
 /** À l'arrivée : la même question, sans obligation. Son premier programme en tient compte tout de suite. */
-const PAIN_FIRST: Field = { ...PAIN, optional: true, label: "Quelque chose fait mal ?", options: PAIN.options!.filter((o) => o.value !== "aucune") };
+export const PAIN_OPTIONS = PAIN.options!.filter((o) => o.value !== "aucune");
+const PAIN_FIRST: Field = { ...PAIN, optional: true, label: "Quelque chose fait mal ?", options: PAIN_OPTIONS };
 export const HEALTH_FIRST_MESSAGE = "Montre ton programme et tes calories à ton médecin avant de commencer.";
 const HEALTH_FIRST: Field = { id: "souci", type: "chips", multi: true, optional: true, said: HEALTH_FIRST_MESSAGE, options: [{ value: "oui", label: "J'ai un souci de santé" }] };
 const DIET: Field = {

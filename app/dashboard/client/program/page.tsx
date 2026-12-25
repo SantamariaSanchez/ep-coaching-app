@@ -7,8 +7,9 @@ import { getClientCorrections } from "@/utils/corrections";
 import ClientCorrectionsSection from "@/components/ui/ClientCorrectionsSection";
 import ProgramWeekView from "@/components/ui/ProgramWeekView";
 import { getProgramWeekContext } from "@/utils/program-week";
-import { getProgramFit } from "@/utils/program-fit";
+import { getProgramFit, getProgramPain } from "@/utils/program-fit";
 import ProgramFitCard from "@/components/ui/ProgramFitCard";
+import ProgramPainCard from "@/components/ui/ProgramPainCard";
 import Link from "next/link";
 import Pic from "@/components/ui/Pic";
 import PageLinks from "@/components/ui/PageLinks";
@@ -41,6 +42,7 @@ export default async function ClientProgramPage() {
   // getAccessType() est la seule source de vérité du statut (voir
   // utils/auth-client.ts) : le coach est déjà redirigé juste au-dessus.
   if (getAccessType(profile) === "membre_gratuit") {
+    const pain = hasProgram ? await getProgramPain(user.id, program) : null;
     return (
       <div className="px-4 pt-5 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
         {program && weekCtx ? (
@@ -54,7 +56,7 @@ export default async function ClientProgramPage() {
               canMove
               editHref="/dashboard/client/program/creer"
               eyebrow={t("Training")}
-              topCard={<ProgramFitCard program={program} fit={fit} own />}
+              topCard={<><ProgramFitCard program={program} fit={fit} own />{pain && <ProgramPainCard program={program} zones={pain.zones} beforeId={pain.beforeId} />}</>}
             />
           </>
         ) : (

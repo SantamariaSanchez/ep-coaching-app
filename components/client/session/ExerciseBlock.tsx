@@ -26,7 +26,7 @@ import {
   Minus,
   Gauge,
 } from "lucide-react";
-import { PAIN_NOTE, PAIN_RED_FLAGS, PAIN_GUIDANCE } from "@/lib/session-pain";
+import { PAIN_NOTE, PAIN_RED_FLAGS, PAIN_GUIDANCE, PAIN_GUIDANCE_SOLO } from "@/lib/session-pain";
 import Stepper from "./Stepper";
 import PlateCounter from "./PlateCounter";
 import { isPlateLoaded } from "@/lib/plates";
@@ -1310,7 +1310,7 @@ export default function ExerciseBlock({
           {panel === "more" && painOpen && (
             <div className="rounded-xl border border-(--ep-warn)/40 bg-(--ep-s2) p-3 space-y-2.5" role="region" aria-label={t("Douleur pendant l'exercice")}>
               <p className="text-[12px] font-semibold leading-snug" style={{ color: "var(--ep-bad)" }}>{t(PAIN_RED_FLAGS)}</p>
-              <p className="text-[12px] text-(--ep-ink)/70 leading-snug">{t(PAIN_GUIDANCE)}</p>
+              <p className="text-[12px] text-(--ep-ink)/70 leading-snug">{t(hasCoach ? PAIN_GUIDANCE : PAIN_GUIDANCE_SOLO)}</p>
               <div className="grid grid-cols-1 gap-1.5">
                 <button
                   type="button"
@@ -1325,7 +1325,7 @@ export default function ExerciseBlock({
                   className="min-h-11 rounded-xl text-[12px] font-semibold disabled:opacity-50"
                   style={{ background: "var(--ep-warn)", color: "var(--ep-bg)" }}
                 >
-                  {painNoted ? t("Exercice arrêté, gêne notée pour ton coach") : t("Arrêter cet exercice et le noter pour mon coach")}
+                  {t(hasCoach ? (painNoted ? "Exercice arrêté, gêne notée pour ton coach" : "Arrêter cet exercice et le noter pour mon coach") : painNoted ? "Exercice arrêté, douleur notée" : "Arrêter cet exercice et le noter")}
                 </button>
                 {!painNoted && (
                   <button
@@ -1336,7 +1336,7 @@ export default function ExerciseBlock({
                     }}
                     className="min-h-11 rounded-xl border border-(--ep-line)/35 text-[12px] font-semibold text-(--ep-strong)"
                   >
-                    {t("Juste le noter pour mon coach")}
+                    {t(hasCoach ? "Juste le noter pour mon coach" : "Juste le noter")}
                   </button>
                 )}
               </div>

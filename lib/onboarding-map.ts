@@ -61,16 +61,16 @@ export function targetsFrom(a: Answers): (GeneratedNutritionTargets & { relation
   return { ...target, calories: Math.round(target.calories / 10) * 10, relation };
 }
 
-const PAIN_TEXT: Record<string, string> = {
+export const PAIN_ZONES = {
   genou: "douleur au genou", dos: "douleur en bas du dos", epaule: "douleur à l'épaule", hanche: "douleur à la hanche",
   poignet: "douleur au poignet", coude: "douleur au coude", cheville: "douleur à la cheville", nuque: "douleur à la nuque",
-};
+} as const;
 export function painText(a: Answers): string | null {
   const zones = many(a, "douleurs");
   if (!zones.length) return null;
   if (zones.includes("aucune")) return "Aucune";
   const plus = text(a, "douleurs_plus");
-  return zones.map((z) => PAIN_TEXT[z] ?? z).join(", ") + (plus ? `\n${plus}` : "");
+  return zones.map((z) => (PAIN_ZONES as Record<string, string>)[z] ?? z).join(", ") + (plus ? `\n${plus}` : "");
 }
 
 export const programLevel = levelFrom;
