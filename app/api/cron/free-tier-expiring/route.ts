@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { sendBrevoEmail } from "@/utils/brevo";
 import { wrapBrandedEmail } from "@/lib/mailing-audience";
-import { freeTierStatus, EXPIRY_WARN_DAYS, FREE_TIER_DAYS } from "@/lib/free-tier";
+import { expiryStep, freeTierStatus, FREE_TIER_DAYS } from "@/lib/free-tier";
 import { cronBearer } from "@/lib/cron-auth";
 import { escapeHtml } from "@/lib/sanitize";
 
@@ -16,13 +16,7 @@ import { escapeHtml } from "@/lib/sanitize";
 // dépend pas de cette colonne (freeTierStatus() le recalcule en direct à
 // chaque rendu), mais la garder à jour donne une date fiable pour le support
 // et pour ne plus renvoyer d'avertissement une fois verrouillé.
-const WARN_REPEAT_GUARD_DAYS = 3;
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
-
-function daysSince(iso: string | null | undefined, now: number): number {
-  if (!iso) return Infinity;
-  return Math.floor((now - new Date(iso).getTime()) / 86_400_000);
-}
 
 interface CandidateRow {
   id: string;
@@ -66,11 +60,10 @@ export async function GET(req: Request) {
       continue;
     }
 
-    const warnedRecently =
-      !!row.free_tier_warned_at && daysSince(row.free_tier_warned_at, now) < WARN_REPEAT_GUARD_DAYS;
-    if (warnedRecently || !row.email) continue;
+    const step = expiryStep(status, row.free_tier_warned_at, new Date(now));
+    if (!step || !row.email) continue;
 
-    if (status.daysUsed >= EXPIRY_WARN_DAYS[1]) {
+    if (step === "dernier") {
       // 1 jour restant : dernière ligne droite avant le verrou.
       const subject = "Demain, ton accès gratuit se verrouille";
       const sent = await sendBrevoEmail({
@@ -96,9 +89,9 @@ export async function GET(req: Request) {
         warnedFinal++;
         await admin.from("profiles").update({ free_tier_warned_at: new Date(now).toISOString() }).eq("id", row.id);
       }
-    } else if (status.daysUsed >= EXPIRY_WARN_DAYS[0]) {
+    } else {
       // 7 jours restants : premier avertissement, encore le temps de réfléchir.
-      const subject = "Il te reste 7 jours d'accès gratuit";
+      const subject = `Il te reste ${status.daysLeft} jours d'accès gratuit`;
       const sent = await sendBrevoEmail({
         to: row.email,
         subject,
@@ -106,7 +99,7 @@ export async function GET(req: Request) {
           <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">${subject}</h2>
           <p style="margin:0 0 12px;">Salut ${escapeHtml(row.full_name?.split(" ")[0] ?? "")},</p>
           <p style="margin:0 0 16px;">
-            Ton compte gratuit a été ouvert il y a ${status.daysUsed} jours. Dans 7 jours, l'accès se
+            Ton compte gratuit a été ouvert il y a ${status.daysUsed} jours. Dans ${status.daysLeft} jours, l'accès se
             verrouille tant qu'aucun coach n'est pris (tes données restent, tu ne perds rien).
             Si l'appli t'aide, c'est le bon moment pour voir ce qu'un vrai accompagnement change.
           </p>

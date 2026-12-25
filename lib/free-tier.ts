@@ -124,6 +124,18 @@ export function freeTierStatus(
   };
 }
 
+/**
+ * L'email à envoyer avant le verrou : un seul par palier (7 jours, puis 1 jour).
+ * Répété tous les 3 jours, « il te reste 7 jours » partait encore à 4 jours.
+ */
+export function expiryStep(status: FreeTierStatus, warnedAt: string | null | undefined, now: Date = new Date()): "premier" | "dernier" | null {
+  if (!status.applies || status.expired) return null;
+  const warnedOn = warnedAt ? status.daysUsed - Math.max(0, daysBetween(new Date(warnedAt), now)) : -1;
+  if (status.daysUsed >= EXPIRY_WARN_DAYS[1]) return warnedOn >= EXPIRY_WARN_DAYS[1] ? null : "dernier";
+  if (status.daysUsed >= EXPIRY_WARN_DAYS[0]) return warnedOn >= EXPIRY_WARN_DAYS[0] ? null : "premier";
+  return null;
+}
+
 /** Message d'échéance affiché au membre, calibré selon ce qu'il lui reste. */
 export function freeTierUrgencyLabel(status: FreeTierStatus): string | null {
   if (!status.applies) return null;

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FREE_TIER_DAYS, freeTierStatus, freeTierUrgencyLabel, inactivityStep, type InactivityWarning } from "../free-tier";
+import { expiryStep, FREE_TIER_DAYS, freeTierStatus, freeTierUrgencyLabel, inactivityStep, type InactivityWarning } from "../free-tier";
 import { lastOpenedAt, openingIsStale } from "../last-opened";
 
 const now = new Date("2026-11-14T12:00:00Z");
@@ -81,4 +81,19 @@ test("la dernière ouverture compte, pas la dernière connexion", () => {
   assert.equal(openingIsStale("2026-12-25T01:00:00Z", t), false);
   assert.equal(openingIsStale("2026-12-24T01:00:00Z", t), true);
   assert.equal(openingIsStale(undefined, t), true);
+});
+
+test("expiryStep : 1 email à 7 jours, 1 email la veille, rien d'autre", () => {
+  const started = "2026-10-01T09:00:00Z";
+  let warned: string | null = null;
+  const sent: string[] = [];
+  for (let d = 0; d <= 62; d++) {
+    const today = new Date(Date.parse(started) + d * 86_400_000 + 3_600_000);
+    const status = freeTierStatus({ free_tier_started_at: started }, "membre_gratuit", today);
+    const step = expiryStep(status, warned, today);
+    if (!step) continue;
+    sent.push(`${status.daysLeft} ${step}`);
+    warned = today.toISOString();
+  }
+  assert.deepEqual(sent, ["7 premier", "1 dernier"]);
 });

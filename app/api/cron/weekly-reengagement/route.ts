@@ -87,6 +87,9 @@ export async function GET(req: Request) {
     .from("profiles")
     .select("id, full_name, email, reengagement_step")
     .eq("role", "client")
+    // Ces messages parlent des règles du compte gratuit (60 jours, suppression) :
+    // une cliente accompagnée ne les reçoit jamais.
+    .neq("subscription_status", "active")
     .lt("reengagement_step", REENGAGEMENT_STEPS)
     .or(`free_tier_started_at.is.null,free_tier_started_at.lt.${minAccountAge}`)
     .or(`last_reengagement_notified_at.is.null,last_reengagement_notified_at.lt.${cooldown}`);

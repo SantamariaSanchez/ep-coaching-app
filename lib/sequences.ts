@@ -112,7 +112,7 @@ export function leadMail(i: LeadMailInput): MailContent | null {
     case "j2":
       return {
         subject: "tu as eu le temps de le lire ?",
-        html: P("Salut,") + P(`Il y a deux jours tu as pris « ${g} ».`) + P("Un guide ne sert à rien s'il reste ouvert dans un onglet. Choisis une seule chose dedans, celle qui te parle le plus, et applique-la cette semaine. Une seule.") + LINK(i.guideUrl, "Retrouver le guide") + SIGN + stop,
+        html: P("Salut,") + P(`Il y a 2 jours tu as pris « ${g} ».`) + P("Un guide ne sert à rien s'il reste ouvert dans un onglet. Choisis une seule chose dedans, celle qui te parle le plus, et applique-la cette semaine. Une seule.") + LINK(i.guideUrl, "Retrouver le guide") + SIGN + stop,
       };
     case "j4":
       return {
@@ -193,7 +193,7 @@ export function onboardingMail(i: OnboardingMailInput): MailContent | null {
   const go = LINK(`${i.appUrl}/onboarding?src=email`, "Finir de configurer mon espace");
   switch (i.step) {
     case "j1":
-      return { subject: "il te reste 2 minutes", html: P(hi) + P("Ton compte est créé, mais ton espace n'est pas encore réglé. Sans ton objectif et ta semaine type, l'appli ne peut rien adapter à toi.") + P("Ça prend deux minutes.") + go + SIGN };
+      return { subject: "il te reste 2 minutes", html: P(hi) + P("Ton compte est créé, mais ton espace n'est pas encore réglé. Sans ton objectif et ta semaine type, l'appli ne peut rien adapter à toi.") + P("Ça prend 2 minutes.") + go + SIGN };
     case "j3":
       return { subject: "ton plan attend tes réponses", html: P(hi) + P("Ton plan se construit à partir de quelques réponses : ton objectif, ton matériel, le temps que tu as vraiment.") + P("Tant qu'elles manquent, tu n'as qu'un plan générique. Termine-les et tout s'adapte.") + go + SIGN };
     case "j7":

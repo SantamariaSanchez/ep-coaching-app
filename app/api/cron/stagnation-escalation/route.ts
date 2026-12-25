@@ -79,6 +79,9 @@ export async function GET(req: Request) {
     .from("profiles")
     .select("id, full_name, coach_id, checkin_day, last_stagnation_escalation_at, onboarding_completed_at")
     .eq("role", "client")
+    // Seulement les clientes accompagnées : une membre gratuite n'a pas de coach
+    // à appeler, et sa séquence à elle s'arrête (weekly-reengagement).
+    .eq("subscription_status", "active")
     .not("onboarding_completed_at", "is", null)
     .or(`last_stagnation_escalation_at.is.null,last_stagnation_escalation_at.lt.${cooldownCutoff}`);
 
@@ -146,7 +149,7 @@ export async function GET(req: Request) {
     await notifyUser(client.id, {
       type: "stagnation_escalation",
       title: "On fait le point ?",
-      body: `${reasonText.charAt(0).toUpperCase() + reasonText.slice(1)} n'a pas bougé depuis un moment. Réserve un appel avec ton coach pour ajuster ce qui coince.`,
+      body: "Ta semaine a peut-être été chargée. Réserve un appel, et on adapte ton plan à ce que t'arrives à faire.",
       url: "/dashboard/client/live/reserver",
     });
 

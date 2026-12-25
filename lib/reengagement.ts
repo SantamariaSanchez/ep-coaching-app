@@ -83,7 +83,7 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
         html: wrapBrandedEmail(`
           <h2 style="color:#29141E;margin:0 0 14px;font-size:20px;">${hi}</h2>
           <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3B2530;">Au début, la plupart des gens qui décrochent ont un seul souci : ils savent pas si ce qu'ils font marche. Du coup, ils arrêtent.</p>
-          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3B2530;">C'est exactement le trou que ton espace remplit : un chiffre de départ, puis une comparaison honnête semaine après semaine.</p>
+          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3B2530;">Dans l'appli, t'as ton point de départ, et chaque semaine tu vois ce qui a changé.</p>
           ${ctaBlock(appUrl, "Poser mon point de départ", "/dashboard/client/bilan")}
         `),
       };
@@ -125,11 +125,11 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
       return {
         subject: "Je te laisse tranquille",
         pushTitle: "Dernier message",
-        pushBody: "Reconnecte-toi une fois pour garder ton compte.",
+        pushBody: "Ouvre l'appli une fois pour garder ton compte.",
         pushUrl: "/dashboard/client",
         html: wrapBrandedEmail(`
           <h2 style="color:#29141E;margin:0 0 14px;font-size:20px;">${hi}</h2>
-          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3B2530;">C'est mon dernier message de relance, je ne vais pas t'écrire toutes les semaines pour rien. Ton compte reste ouvert pour l'instant : un compte laissé ${INACTIVITY_DELETE_DAYS} jours sans aucune connexion est supprimé, et tu es prévenu avant. Pour garder tes données, il suffit de te reconnecter une fois.</p>
+          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3B2530;">C'est mon dernier message de relance, je ne vais pas t'écrire toutes les semaines pour rien. Ton compte reste ouvert pour l'instant : un compte que personne n'ouvre pendant ${INACTIVITY_DELETE_DAYS} jours est supprimé, et je te préviens 2 fois avant. Pour garder tes données, tu ouvres l'appli une fois.</p>
           ${ctaBlock(appUrl, "Garder mon compte", "/dashboard/client")}
           <p style="margin:0;font-size:14px;line-height:1.6;color:#7A5F6B;">Bon courage pour la suite, sincèrement.</p>
         `),

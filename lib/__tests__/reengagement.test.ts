@@ -22,5 +22,5 @@ test("buildMessage : rien qui contredise les règles du compte gratuit", () => {
     assert.ok(m.subject.length > 0 && m.pushUrl.startsWith("/"));
   }
   assert.ok(buildMessage(1, ctx).html.includes(`gratuit pendant ${FREE_TIER_DAYS} jours`));
-  assert.ok(buildMessage(5, ctx).html.includes(`${INACTIVITY_DELETE_DAYS} jours sans aucune connexion`));
+  assert.ok(buildMessage(5, ctx).html.includes(`pendant ${INACTIVITY_DELETE_DAYS} jours est supprimé`));
 });

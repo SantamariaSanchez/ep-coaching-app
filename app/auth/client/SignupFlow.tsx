@@ -155,7 +155,7 @@ export default function SignupFlow({ onLoginClick, onCreated }: { onLoginClick: 
 
         <button type="submit" disabled={creatingAccount} className="ep-btn-primary">{creatingAccount ? t("Création du compte…") : t("Créer mon compte")}</button>
         <p className="ep-auth-fine">
-          {t("Après 60 jours, ton accès s'arrête si tu ne prends pas d'accompagnement, et tes données restent. Si tu n'ouvres plus l'appli pendant 60 jours, ton compte est supprimé, après 2 emails pour te prévenir.")} {t("Tu recevras aussi la newsletter, désinscription en 1 clic dans chaque email.")}
+          {t("Après 60 jours, ton accès s'arrête si tu ne prends pas d'accompagnement. Au bout de 60 jours sans ouvrir l'appli, ton compte est supprimé, avec 2 emails avant.")} {t("Newsletter comprise, tu te désinscris en 1 clic.")}
         </p>
       </form>
       <button type="button" className="ep-auth-link" onClick={onLoginClick}>{t("Déjà membre ?")} <b>{t("Me connecter")}</b></button>

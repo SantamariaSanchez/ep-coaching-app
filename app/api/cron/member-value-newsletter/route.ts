@@ -17,8 +17,8 @@ import { cronBearer } from "@/lib/cron-auth";
 // automatiser avec du contenu qui tourne.
 //
 // Angle du jour : rotation déterministe par jour de l'année (aucun état à
-// stocker) sur 7 jours : une fonction de l'appli par jour, une relance
-// coaching douce tous les 7 jours seulement (valeur d'abord, vente rare).
+// stocker) : une fonction de l'appli par jour, puis une relance coaching
+// douce une fois toutes passées (valeur d'abord, vente rare).
 // Aucun guide : être inscrit n'ouvre pas les lead magnets (23/12/2026).
 
 const APP_URL = "https://ep-coaching.vercel.app";
@@ -128,18 +128,18 @@ export async function GET(req: Request) {
 
   const now = new Date();
   const doy = dayOfYear(now);
-  // 7 jours de rotation, 1 seule relance coaching (index 6) : valeur
-  // largement dominante, vente rare et jamais insistante.
-  const slot = doy % 7;
+  // Toutes les fonctions, puis 1 relance coaching. Sur 7 jours pour 7
+  // fonctions, la relance prenait la place de la dernière : elle ne partait jamais.
+  const slot = doy % (FEATURES.length + 1);
 
   let subject: string;
   let bodyHtml: string;
 
-  if (slot === 6) {
+  if (slot === FEATURES.length) {
     subject = "Si tu préfères ne pas le faire toute seule";
     bodyHtml = coachingNudgeBody();
   } else {
-    const f = FEATURES[doy % FEATURES.length];
+    const f = FEATURES[slot];
     subject = f.subject;
     bodyHtml = featureEmailBody(f);
   }

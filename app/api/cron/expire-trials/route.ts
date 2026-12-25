@@ -54,7 +54,7 @@ export async function GET(req: Request) {
     after(() => endCoachingPhaseTracking(client.id, client.id).catch(() => {}));
 
     const title = "Ton essai coaching est terminé";
-    const body = "Tu es repassé en accès gratuit. Active un vrai coaching pour continuer avec un suivi personnalisé.";
+    const body = "Tes séances et tes repas restent dans l'appli. Si tu veux continuer avec ton coach, choisis ton accompagnement.";
     await notifyUser(client.id, { type: "trial_ended", title, body, url: "/dashboard/client/abonnement" }).catch(() => {});
     const email = client.email;
     if (email) {
@@ -69,7 +69,7 @@ export async function GET(req: Request) {
           <p style="margin:0 0 16px;">${body}</p>
           <a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app"}/dashboard/client/abonnement"
              style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;">
-            Activer le coaching
+            Continuer avec mon coach
           </a>
         `),
       }).catch(() => {}));
