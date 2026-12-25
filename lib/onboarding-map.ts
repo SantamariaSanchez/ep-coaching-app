@@ -63,7 +63,7 @@ export function targetsFrom(a: Answers): (GeneratedNutritionTargets & { relation
 
 const PAIN_TEXT: Record<string, string> = {
   genou: "douleur au genou", dos: "douleur en bas du dos", epaule: "douleur à l'épaule", hanche: "douleur à la hanche",
-  poignet: "douleur au poignet", coude: "douleur au coude", cheville: "douleur à la cheville",
+  poignet: "douleur au poignet", coude: "douleur au coude", cheville: "douleur à la cheville", nuque: "douleur à la nuque",
 };
 export function painText(a: Answers): string | null {
   const zones = many(a, "douleurs");
@@ -93,6 +93,7 @@ export function basicIntakeFrom(a: Answers): Record<string, unknown> {
   put("session_duration", one(a, "duree") ? `${one(a, "duree")} min` : null);
   put("training_access", one(a, "lieu"));
   put("injuries", painText(a));
+  if (many(a, "souci").includes("oui")) put("health_issues", "Souci de santé signalé à l'arrivée");
   put("diet_type", one(a, "regime"));
   put("allergens", many(a, "allergies"));
   put("avg_daily_steps", num(a, "pas"));

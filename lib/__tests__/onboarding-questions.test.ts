@@ -47,11 +47,20 @@ test("ce que l'appli sait déjà n'est pas redemandé", () => {
 });
 
 test("« Rien » reste seul, et 2 muscles au plus", () => {
-  const pain = PRIORITY_QUESTIONS.find((q) => q.id === "douleurs")!.fields[0];
+  const pain = COACHING_QUESTIONS.find((q) => q.id === "douleurs")!.fields[0];
   assert.deepEqual(toggleOption(pain, ["genou"], "aucune"), ["aucune"]);
   assert.deepEqual(toggleOption(pain, ["aucune"], "genou"), ["genou"]);
   const muscles = PRIORITY_QUESTIONS.find((q) => q.id === "muscles")!.fields[0];
   assert.deepEqual(toggleOption(muscles, ["Fessiers", "Dos"], "Pectoraux"), ["Dos", "Pectoraux"]);
+});
+
+test("une douleur dite à l'arrivée compte dès le premier programme, sans être obligatoire", () => {
+  const annees = APP_QUESTIONS.find((q) => q.id === "annees")!;
+  assert.equal(canContinue(annees, { annees: "jamais" }), true);
+  assert.equal(painText({}), null);
+  assert.match(painText({ douleurs: ["genou", "nuque"] })!, /genou.*nuque/);
+  assert.match(String(basicIntakeFrom({ souci: ["oui"] }).health_issues), /santé/);
+  assert.equal(basicIntakeFrom({}).health_issues, undefined);
 });
 
 test("un nombre impossible ne passe pas", () => {

@@ -17,7 +17,7 @@ const DRAFT = "ep-arrivee-v2";
 
 // Coachée : le corps, le rythme et l'assiette sont dans le questionnaire de
 // coaching juste après. Ici, seulement ce qu'il ne demande pas.
-const ASKED_LATER = new Set(["seances", "duree", "lieu", "nourriture", "sexe", "age", "taille", "poids", "relation"]);
+const ASKED_LATER = new Set(["seances", "duree", "lieu", "nourriture", "sexe", "age", "taille", "poids", "relation", "douleurs", "souci"]);
 
 export default function OnboardingFlow({ coached = false }: { coached?: boolean }) {
   const t = useT();
@@ -84,7 +84,7 @@ export default function OnboardingFlow({ coached = false }: { coached?: boolean 
   const minutes = { "30": "30 min", "45": "45 min", "60": "1 h", "75": "1 h 15", "90": "1 h 30" }[one(answers, "duree")] ?? "1 h";
   const rows: { pic: PicName; title: string; line: string }[] = [
     maternity ? { pic: "haltere", title: t("Tes séances adaptées"), line: t("Montre-les à ta sage-femme ou à ton médecin avant de commencer") } :
-    { pic: "haltere", title: t("{n} séances par semaine").replace("{n}", seances), line: `${t(place)}, ${minutes}${muscles.length ? ` · ${muscles.map((m) => t(m)).join(", ")}` : ""}` },
+    { pic: "haltere", title: t("{n} séances par semaine").replace("{n}", seances), line: many(answers, "souci").length ? t("Montre-les à ton médecin avant de commencer") : `${t(place)}, ${minutes}${muscles.length ? ` · ${muscles.map((m) => t(m)).join(", ")}` : ""}` },
     target
       ? { pic: "bol", title: `${frNumber(target.calories)} kcal ${t("par jour")}`, line: `${target.proteins} g ${t("de protéines")}` }
       : { pic: "bol", title: t("Tes repas"), line: t("Tu notes, l'appli compte") },

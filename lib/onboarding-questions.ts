@@ -71,9 +71,13 @@ const PAIN: Field = {
   options: [
     { value: "aucune", label: "Rien", alone: true },
     { value: "genou", label: "Genou" }, { value: "dos", label: "Bas du dos" }, { value: "epaule", label: "Épaule" },
-    { value: "hanche", label: "Hanche" }, { value: "poignet", label: "Poignet" }, { value: "coude", label: "Coude" }, { value: "cheville", label: "Cheville" },
+    { value: "hanche", label: "Hanche" }, { value: "poignet", label: "Poignet" }, { value: "coude", label: "Coude" }, { value: "cheville", label: "Cheville" }, { value: "nuque", label: "Nuque" },
   ],
 };
+/** À l'arrivée : la même question, sans obligation. Son premier programme en tient compte tout de suite. */
+const PAIN_FIRST: Field = { ...PAIN, optional: true, label: "Quelque chose fait mal ?", options: PAIN.options!.filter((o) => o.value !== "aucune") };
+export const HEALTH_FIRST_MESSAGE = "Montre ton programme et tes calories à ton médecin avant de commencer.";
+const HEALTH_FIRST: Field = { id: "souci", type: "chips", multi: true, optional: true, said: HEALTH_FIRST_MESSAGE, options: [{ value: "oui", label: "J'ai un souci de santé" }] };
 const DIET: Field = {
   id: "regime", type: "tiles",
   options: [
@@ -124,7 +128,7 @@ export const APP_QUESTIONS: Question[] = [
         { value: "jamais", label: "Je commence", pic: "pousse" }, { value: "moins_1", label: "Moins d'un an", pic: "bronze" },
         { value: "1_3", label: "1 à 3 ans", pic: "argent" }, { value: "plus_3", label: "Plus de 3 ans", pic: "or" },
       ],
-    }],
+    }, PAIN_FIRST, HEALTH_FIRST],
   },
   {
     id: "rythme", title: "Combien de séances par semaine ?", note: "Une semaine normale, pas ta meilleure.",
@@ -194,7 +198,6 @@ export const PRIORITY_QUESTIONS: Question[] = [
     }],
   },
   { id: "jours", title: "Tes jours possibles", optional: true, fields: [{ id: "jours", type: "days", multi: true, options: DAYS }] },
-  { id: "douleurs", title: "Quelque chose fait mal ?", note: "Je retire les exercices qui appuient dessus.", fields: [PAIN] },
   { id: "assiette", title: "Dans ton assiette", optional: true, fields: [DIET, ALLERGIES] },
   {
     id: "quotidien", title: "Tes journées", optional: true,
