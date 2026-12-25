@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { notifyUser } from "@/lib/notify";
 import { nowInParis, addMinutesToHhmm } from "@/lib/dates";
 import { cronBearer } from "@/lib/cron-auth";
-import { trainingAdherence } from "@/lib/training-adherence";
+import { onTrackThisWeek, trainingAdherence } from "@/lib/training-adherence";
 import { homePaths } from "@/lib/home-paths";
 
 // Relance en douceur si une séance était prévue dans l'agenda aujourd'hui
@@ -105,11 +105,15 @@ export async function GET(req: Request) {
     // Le rappel s'adapte à ce qui a vraiment été fait sur 14 jours (26/11) :
     // séances prévues par semaine = jours avec un bloc « salle » dans l'agenda.
     const since14 = parisDateStr(new Date(now.getTime() - 13 * 86_400_000));
-    const [{ data: weekBlocks }, { count: done14 }] = await Promise.all([
+    const monday = parisDateStr(new Date(now.getTime() - (todayDow - 1) * 86_400_000));
+    const [{ data: weekBlocks }, { count: done14 }, { count: doneWeek }] = await Promise.all([
       supabase.from("schedule_blocks").select("day_of_week").eq("owner_id", ownerId).eq("icon", "salle").is("specific_date", null),
       supabase.from("sessions").select("id", { count: "exact", head: true }).eq("client_id", ownerId).eq("is_completed", true).gte("session_date", since14),
+      supabase.from("sessions").select("id", { count: "exact", head: true }).eq("client_id", ownerId).eq("is_completed", true).gte("session_date", monday),
     ]);
-    const plannedPerWeek = new Set(((weekBlocks ?? []) as { day_of_week: number }[]).map((b) => b.day_of_week)).size;
+    const weekDows = ((weekBlocks ?? []) as { day_of_week: number }[]).map((b) => b.day_of_week);
+    if (onTrackThisWeek(weekDows, doneWeek ?? 0, todayDow)) continue; // déjà faite un autre jour
+    const plannedPerWeek = new Set(weekDows).size;
     const weeksSinceStart = p?.start_date ? Math.floor((now.getTime() - new Date(`${p.start_date}T12:00:00Z`).getTime()) / (7 * 86_400_000)) : null;
     const adherence = trainingAdherence({ plannedPerWeek, done14d: done14 ?? 0, weeksSinceStart, label: block.label });
 

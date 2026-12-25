@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { trainingAdherence } from "../training-adherence";
+import { onTrackThisWeek, trainingAdherence } from "../training-adherence";
 
 test("séances tenues : le rappel reste le rappel simple", () => {
   const a = trainingAdherence({ plannedPerWeek: 4, done14d: 7, weeksSinceStart: 5, label: "Jambes" });
@@ -29,4 +29,11 @@ test("décroché : moins de séances par semaine, au moins 2, jamais plus que pr
 test("les deux premières semaines, et sans séance prévue, on ne conclut rien", () => {
   assert.equal(trainingAdherence({ plannedPerWeek: 4, done14d: 0, weeksSinceStart: 1 }).level, "inconnu");
   assert.equal(trainingAdherence({ plannedPerWeek: 0, done14d: 0, weeksSinceStart: 9 }).level, "inconnu");
+});
+
+test("une séance avancée la veille n'est pas une séance manquée", () => {
+  assert.equal(onTrackThisWeek([1, 3, 5], 2, 5), false);
+  assert.equal(onTrackThisWeek([1, 3, 5], 3, 5), true);
+  assert.equal(onTrackThisWeek([1, 3, 5], 1, 3), false);
+  assert.equal(onTrackThisWeek([], 0, 3), false);
 });

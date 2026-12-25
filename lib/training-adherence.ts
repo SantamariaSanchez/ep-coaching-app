@@ -22,6 +22,16 @@ export interface TrainingAdherence {
   reminder: string;
 }
 
+/**
+ * Elle est à jour dans sa semaine : autant de séances faites depuis lundi que
+ * de jours d'entraînement passés, aujourd'hui compris. Une séance avancée la
+ * veille n'est pas une séance manquée.
+ */
+export function onTrackThisWeek(plannedDows: number[], doneSinceMonday: number, todayDow: number): boolean {
+  const due = new Set(plannedDows.filter((d) => d <= todayDow)).size;
+  return due > 0 && doneSinceMonday >= due;
+}
+
 export function trainingAdherence(input: { plannedPerWeek: number; done14d: number; weeksSinceStart?: number | null; label?: string }): TrainingAdherence {
   const planned14 = Math.max(0, Math.round(input.plannedPerWeek)) * 2;
   const label = input.label ? `« ${input.label} »` : "ta séance";
