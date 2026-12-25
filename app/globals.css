@@ -2029,6 +2029,12 @@ h2, .ep-h2 { letter-spacing: -0.03em; }
 .text-\[13px\] { font-size: 14.5px; }
 .tracking-widest, .tracking-wider, .tracking-wide { letter-spacing: -0.005em; }
 
+/* Un visage, un tap : enregistré. */
+.ep-moods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ep-moods button { height: 56px; border: 0; border-radius: 18px; display: grid; place-items: center; font-size: 26px; background: var(--ep-field); color: var(--ep-ink); cursor: pointer; transition: transform 120ms ease, background-color 160ms ease; }
+.ep-moods button:active { transform: scale(0.95); }
+.ep-moods button[aria-checked="true"] { background: var(--ep-accent); color: var(--ep-on-accent); }
+.ep-write-more { align-self: flex-start; min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--ep-muted); cursor: pointer; }
 .ep-sec-head button { min-height: 44px; margin: -10px 0; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--ep-muted); cursor: pointer; }
 h2.ep-hero-meal { font-size: 30px; }
 .ep-hero-list { list-style: none; margin: 16px 0 0; padding: 0; }

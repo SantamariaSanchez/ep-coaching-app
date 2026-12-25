@@ -1,24 +1,16 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
-import { useEffect, useState, useTransition } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { saveWeeklyReflection } from "@/app/dashboard/client/semaine/actions";
-import {
-  parseReflectionContent,
-  REFLECTION_FIELD_MAX,
-  REFLECTION_FIELDS,
-  type ReflectionAnswers,
-  type WeeklyReflection,
-} from "@/lib/weekly-review-helpers";
+import { parseReflectionContent, REFLECTION_FIELD_MAX, type ReflectionAnswers, type WeeklyReflection } from "@/lib/weekly-review-helpers";
 import { safeAction } from "@/lib/safe-action";
 
-// Les 3 questions de recul de la revue de la semaine. Champs CONTRÔLÉS
-// (pas de <form action>) : React 19 réinitialise les champs non contrôlés
-// après chaque form action, ce qui effacerait les réponses en cas d'erreur
-// d'enregistrement. Brouillon gardé en localStorage par semaine, pour ne
-// rien perdre si l'appli est fermée en cours d'écriture.
+// Un visage, et une phrase si elle en a envie (25/12/2026). Tout s'enregistre tout seul.
+// La phrase revient chaque jour sur l'accueil : c'est elle qui sert, les 2 autres
+// attendent derrière « Écrire plus ».
 
 const MOODS = [
   { value: 1, emoji: "😞", label: "Très dure" },
@@ -28,228 +20,79 @@ const MOODS = [
   { value: 5, emoji: "😄", label: "Excellente" },
 ];
 
-const PLACEHOLDERS: ReflectionAnswers = {
-  victory: "Ex. 4 séances tenues malgré une semaine chargée",
-  blocker: "Ex. couchers trop tardifs du mardi au jeudi",
-  intention: "Ex. au lit avant minuit 5 soirs sur 7",
-};
-
 const EMPTY: ReflectionAnswers = { victory: "", blocker: "", intention: "" };
+const SAVE_AFTER_MS = 900;
+type Review = { answers: ReflectionAnswers; mood: number | null };
 
-function draftKey(weekStart: string) {
-  return `ep-weekly-review-draft-${weekStart}`;
-}
-
-export default function WeeklyReviewReflection({
-  weekStart,
-  existing,
-}: {
-  weekStart: string;
-  existing: WeeklyReflection | null;
-}) {
+export default function WeeklyReviewReflection({ weekStart, existing }: { weekStart: string; existing: WeeklyReflection | null }) {
   const t = useT();
-  const [editing, setEditing] = useState(!existing);
-  const [answers, setAnswers] = useState<ReflectionAnswers>(() =>
-    existing ? parseReflectionContent(existing.content) : EMPTY,
-  );
-  const [mood, setMood] = useState<number | null>(existing?.mood ?? null);
-  // Dernière version enregistrée : c'est elle qu'on affiche en mode
-  // lecture, et qu'on restaure si on annule une modification.
-  const [savedVersion, setSavedVersion] = useState<{ answers: ReflectionAnswers; mood: number | null } | null>(() =>
-    existing ? { answers: parseReflectionContent(existing.content), mood: existing.mood } : null,
-  );
-  const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const toast = useToast();
+  const [review, setReview] = useState<Review>(() => ({ answers: existing ? parseReflectionContent(existing.content) : EMPTY, mood: existing?.mood ?? null }));
+  const [more, setMore] = useState(() => !!(review.answers.victory || review.answers.blocker));
+  const latest = useRef(review);
+  const dirty = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Un envoi à la fois : 2 envois en même temps créeraient 2 revues pour la semaine.
+  const queue = useRef<Promise<void>>(Promise.resolve());
 
-  // Brouillon relu APRÈS l'hydratation (localStorage n'existe pas côté
-  // serveur : le lire pendant le rendu créerait un écart serveur/client).
-  // Seulement quand aucune revue n'est encore enregistrée pour cette semaine.
-  useEffect(() => {
-    if (existing) return;
-    try {
-      const raw = window.localStorage.getItem(draftKey(weekStart));
-      if (!raw) return;
-      const draft = JSON.parse(raw) as Partial<ReflectionAnswers> & { mood?: number | null };
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setAnswers({
-        victory: typeof draft.victory === "string" ? draft.victory : "",
-        blocker: typeof draft.blocker === "string" ? draft.blocker : "",
-        intention: typeof draft.intention === "string" ? draft.intention : "",
-      });
-      if (typeof draft.mood === "number") setMood(draft.mood);
-    } catch {
-      // Stockage indisponible (navigation privée...) : on repart de zéro.
-    }
-  }, [existing, weekStart]);
-
-  function persistDraft(next: ReflectionAnswers, nextMood: number | null) {
-    try {
-      window.localStorage.setItem(draftKey(weekStart), JSON.stringify({ ...next, mood: nextMood }));
-    } catch {
-      // Pas de brouillon possible : la saisie reste en mémoire, rien de bloquant.
-    }
-  }
-
-  function update(key: keyof ReflectionAnswers, value: string) {
-    const next = { ...answers, [key]: value };
-    setAnswers(next);
-    persistDraft(next, mood);
-  }
-
-  function pickMood(value: number) {
-    const next = mood === value ? null : value;
-    setMood(next);
-    persistDraft(answers, next);
-  }
-
-  function submit() {
-    setError(null);
-    if (Object.values(answers).every((v) => !v.trim())) {
-      setError("Réponds au moins à une question.");
-      return;
-    }
-    // Enregistrement instantané (16/12/2026) : la revue s'affiche enregistrée
-    // tout de suite. Le brouillon local n'est effacé qu'après confirmation du
-    // serveur ; en cas d'échec, on revient au formulaire rempli avec l'erreur.
-    const previous = savedVersion;
-    const sent = { answers, mood };
-    setSavedVersion(sent);
-    setEditing(false);
-    startTransition(async () => {
-      const res = await safeAction(() => saveWeeklyReflection({ weekStart, answers: sent.answers, mood: sent.mood }));
+  function flush() {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    if (!dirty.current) return;
+    dirty.current = false;
+    queue.current = queue.current.then(async () => {
+      const res = await safeAction(() => saveWeeklyReflection({ weekStart, ...latest.current }));
       if (res.error) {
-        setSavedVersion(previous);
-        setEditing(true);
-        setError(res.error);
-        return;
-      }
-      try {
-        window.localStorage.removeItem(draftKey(weekStart));
-      } catch {
-        // Brouillon orphelin sans conséquence : il est ignoré dès qu'une revue existe.
+        dirty.current = true;
+        toast(t(res.error), { error: true, actionLabel: t("Réessayer"), onAction: flush });
       }
     });
   }
 
-  const hasSaved = savedVersion != null;
-
-  if (!editing && savedVersion) {
-    const shown = savedVersion.answers;
-    const moodInfo = MOODS.find((m) => m.value === savedVersion.mood);
-    return (
-      <div className="ep-card" style={{ padding: "18px" }}>
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2 min-w-0">
-            <CheckCircle2 size={16} style={{ color: "var(--ep-ok)", flexShrink: 0 }} />
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-ok)" }}>{t("Revue faite")}</p>
-            {moodInfo && (
-              <span title={`Semaine ${moodInfo.label.toLowerCase()}`} style={{ fontSize: 16 }}>
-                <Glyph value={moodInfo.emoji} />
-              </span>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="ep-btn-secondary ep-press"
-            
-          >
-            {t("Modifier")}
-          </button>
-        </div>
-        <div className="flex flex-col gap-4">
-          {REFLECTION_FIELDS.map((f) =>
-            shown[f.key].trim() ? (
-              <div key={f.key}>
-                <p className="ep-label" style={{ margin: "0 0 4px", fontSize: 14 }}>{f.label}</p>
-                <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5, color: "var(--ep-ink)", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-                  {shown[f.key]}
-                </p>
-              </div>
-            ) : null,
-          )}
-        </div>
-      </div>
-    );
+  function change(next: Review, now = false) {
+    setReview(next);
+    latest.current = next;
+    dirty.current = true;
+    if (timer.current) clearTimeout(timer.current);
+    if (now) flush();
+    else timer.current = setTimeout(flush, SAVE_AFTER_MS);
   }
 
+  // Elle quitte la page en pleine phrase : on envoie ce qui est écrit.
+  const flushRef = useRef(flush);
+  useEffect(() => { flushRef.current = flush; });
+  useEffect(() => {
+    const leave = () => { if (document.visibilityState === "hidden") flushRef.current(); };
+    document.addEventListener("visibilitychange", leave);
+    return () => { document.removeEventListener("visibilitychange", leave); flushRef.current(); };
+  }, []);
+
+  const write = (key: keyof ReflectionAnswers, label: string, placeholder?: string) => (
+    <label className="ep-field">
+      <span>{t(label)}</span>
+      <textarea
+        className="ep-input ep-autogrow" rows={2} maxLength={REFLECTION_FIELD_MAX}
+        value={review.answers[key]} placeholder={placeholder && t(placeholder)}
+        onChange={(e) => change({ ...review, answers: { ...review.answers, [key]: e.target.value } })}
+        onBlur={flush}
+      />
+    </label>
+  );
+
   return (
-    <div className="ep-tile ep-form">
-      <h2>{t("Prends du recul")}</h2>
-      <div className="flex flex-col gap-5">
-        {REFLECTION_FIELDS.map((f) => (
-          <label key={f.key} className="ep-field">
-            <span>{t(f.label)}</span>
-            <textarea
-              className="ep-input ep-autogrow"
-              rows={2}
-              maxLength={REFLECTION_FIELD_MAX}
-              value={answers[f.key]}
-              placeholder={t(PLACEHOLDERS[f.key])}
-              onChange={(e) => update(f.key, e.target.value)}
-            />
-          </label>
-        ))}
-
-        <div>
-          <span style={{ display: "block", marginBottom: 10, fontSize: 15, fontWeight: 550 }}>{t("Ton humeur")}</span>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("Humeur de la semaine")}>
-            {MOODS.map((m) => {
-              const active = mood === m.value;
-              return (
-                <button
-                  key={m.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  aria-label={t(m.label)}
-                  title={t(m.label)}
-                  onClick={() => pickMood(m.value)}
-                  className="ep-press"
-                  style={{
-                    flex: 1, height: 52, borderRadius: 16, fontSize: 24,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    background: active ? "var(--ep-accent)" : "var(--ep-field)", color: active ? "var(--ep-on-accent)" : "var(--ep-ink)",
-                    border: 0,
-                    cursor: "pointer",
-                  }}
-                >
-                  <Glyph value={m.emoji} />
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {error && (
-          <p role="alert" style={{ margin: 0, fontSize: 12, fontWeight: 600, color: "var(--ep-bad)" }}>
-            {t(error)}
-          </p>
-        )}
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={submit} disabled={pending} className="ep-btn-primary">
-            {hasSaved ? t("Mettre à jour ma revue") : t("Enregistrer ma revue")}
+    <section className="ep-sec ep-form">
+      <div className="ep-sec-head"><h2>{t("Comment c'était ?")}</h2></div>
+      <div className="ep-moods" role="radiogroup" aria-label={t("Humeur de la semaine")}>
+        {MOODS.map((m) => (
+          <button key={m.value} type="button" role="radio" aria-checked={review.mood === m.value} aria-label={t(m.label)} onClick={() => change({ ...review, mood: review.mood === m.value ? null : m.value }, true)}>
+            <Glyph value={m.emoji} />
           </button>
-          {hasSaved && (
-            <button
-              type="button"
-              onClick={() => {
-                if (savedVersion) {
-                  setAnswers(savedVersion.answers);
-                  setMood(savedVersion.mood);
-                }
-                setEditing(false);
-                setError(null);
-              }}
-              className="ep-btn-secondary"
-              style={{ padding: "12px 16px", fontSize: 11 }}
-            >
-              {t("Annuler")}
-            </button>
-          )}
-        </div>
+        ))}
       </div>
-    </div>
+      {write("intention", "Une chose pour la semaine prochaine", "Ex. au lit avant minuit 5 soirs sur 7")}
+      {more
+        ? <>{write("victory", "Ma plus grosse victoire")}{write("blocker", "Ce qui a coincé")}</>
+        : <button type="button" className="ep-write-more" onClick={() => setMore(true)}>{t("Écrire plus")}</button>}
+    </section>
   );
 }
