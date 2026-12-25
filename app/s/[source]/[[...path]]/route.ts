@@ -31,6 +31,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ source: 
   }
 
   const target = sourceRedirect(source, path ?? []);
-  if (target) await countClick(req, source, trackedClickPath(path ?? []));
+  if (target) await countClick(req, source, trackedClickPath(path ?? [], source));
   return NextResponse.redirect(`${origin}${target ?? "/"}`, 307);
 }

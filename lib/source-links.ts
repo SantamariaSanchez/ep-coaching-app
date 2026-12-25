@@ -29,6 +29,11 @@ export const SOURCES: Record<string, string> = {
   ami: "ami",
 };
 
+// Le lien de bio d'un réseau de vidéos courtes arrive sur /bio (25/12/2026) :
+// elle vient d'un reel qui a donné un numéro de guide, la case est là. Ailleurs,
+// c'est la page d'accueil qui vend l'appli.
+const LANDING: Record<string, string> = { instagram: "/bio", tiktok: "/bio" };
+
 /** Cible interne sûre (jamais un autre site), avec la source ajoutée ; null si la source est inconnue. */
 export function sourceRedirect(source: string, segments: string[] = []): string | null {
   const src = SOURCES[source.toLowerCase()];
@@ -37,7 +42,7 @@ export function sourceRedirect(source: string, segments: string[] = []): string 
     .map((s) => decodeURIComponent(s))
     .filter((s) => /^[a-z0-9_-]{1,80}$/i.test(s));
   if (clean.length !== segments.length) return `/?src=${src}`;
-  const path = clean.length ? `/${clean.join("/")}` : "/";
+  const path = clean.length ? `/${clean.join("/")}` : LANDING[src] ?? "/";
   if (path.startsWith("/dashboard") || path.startsWith("/api") || path.startsWith("/equipe")) return `/?src=${src}`;
   return `${path}?src=${src}`;
 }
@@ -86,8 +91,8 @@ export function trackedAuditUrl(source: string, origin = "https://ep-coaching.ve
 // page d'arrivée, dans le navigateur. Un clic perdu avant l'affichage était
 // invisible : impossible de savoir si un post ne fait pas cliquer ou si la page
 // perd les gens. Chemin « /s/ressources/<guide> » (jamais une visite : /s est exclu).
-export function trackedClickPath(segments: string[] = []): string {
-  const target = (sourceRedirect("app", segments) ?? "/").split("?")[0];
+export function trackedClickPath(segments: string[] = [], source = "app"): string {
+  const target = (sourceRedirect(source, segments) ?? "/").split("?")[0];
   return (target === "/" ? "/s/accueil" : `/s${target}`).slice(0, 200);
 }
 

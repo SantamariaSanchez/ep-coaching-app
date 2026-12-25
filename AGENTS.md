@@ -61,6 +61,7 @@ Montage : seulement quand il envoie un reel, avec `scripts/montage-reel/` (READM
 # Guides (lead magnets)
 
 Être inscrit n'ouvre aucun guide. On arrive par le lien d'un guide (reçu après un commentaire sous un reel), on laisse son email, on lit ce guide et lui seul.
+Le numéro dit dans le reel ouvre aussi ce guide : case sur `/bio` et `/ressources` (`lib/guide-number.ts`). `/s/instagram` et `/s/tiktok` arrivent sur `/bio`.
 Aucune liste, recherche, visite d'accueil ni email aux membres ne montre les guides. Seul le coach a la liste, pour copier un lien.
 Le texte entier ne quitte jamais le serveur avant l'email (`lib/guide-access.ts`, test `guide-access.test.ts`).
 

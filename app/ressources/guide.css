@@ -131,3 +131,12 @@ html:not([data-theme]) .gd-top { background: linear-gradient(120deg, #3a0c20, #7
   .gd-sheet { padding: 34px 36px 72px; }
   .gd-next { margin-inline: 0; border-radius: 32px; }
 }
+/* La case du numéro donné dans un reel (/bio, /ressources). */
+.gd-num { margin-bottom: 22px; }
+.gd-num label { display: block; margin: 0 4px 10px; font-size: 17px; font-weight: 520; letter-spacing: -0.015em; color: var(--ep-strong); }
+.gd-num > div { position: relative; }
+.gd .gd-num .ep-input, .gd-num .ep-input { width: 100%; min-height: 56px; padding: 0 64px 0 20px; border-radius: 99px; font-size: 17px; font-variant-numeric: tabular-nums; }
+.gd-num button { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--ep-accent); color: var(--ep-on-accent); cursor: pointer; }
+.gd-num p { margin: 10px 4px 0; font-size: 15px; line-height: 1.45; color: var(--ep-muted); text-wrap: pretty; }
+/* Dans une ligne « email + bouton », le bouton garde sa largeur. */
+.gd form > div:has(> input[type="email"]) > .ep-btn-primary { width: auto; min-height: 48px; padding-inline: 22px; flex-shrink: 0; }
