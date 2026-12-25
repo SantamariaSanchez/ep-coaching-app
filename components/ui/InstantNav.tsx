@@ -8,6 +8,11 @@ import { isBusyPage, isLivePage, watchWrites } from "@/lib/fresh-nav";
 // les onglets se chargent en entier au repos, la page visée dès que le doigt
 // touche son lien, et toute écriture vide la mémoire avant de naviguer.
 
+// Après une écriture, on attend un vrai temps mort avant de recharger les
+// onglets : cocher 5 aliments de suite ne les relit qu'une fois, pas 5.
+// La page visée se charge de toute façon dès que le doigt touche son lien.
+const AFTER_WRITE_MS = 6000;
+
 export default function InstantNav({ tabs, daily, siblings }: { tabs: string[]; daily: string[]; siblings: string[] }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -35,7 +40,7 @@ export default function InstantNav({ tabs, daily, siblings }: { tabs: string[]; 
         next(0);
       }, wait);
     };
-    const purge = () => { dirty.current = false; router.refresh(); warm(1500); };
+    const purge = () => { dirty.current = false; router.refresh(); warm(AFTER_WRITE_MS); };
 
     const stop = watchWrites(({ type, purged }) => {
       if (type === "start") {
@@ -46,7 +51,7 @@ export default function InstantNav({ tabs, daily, siblings }: { tabs: string[]; 
       }
       inflight = Math.max(0, inflight - 1);
       if (inflight) return;
-      if (purged) { dirty.current = false; warm(1500); return; }
+      if (purged) { dirty.current = false; warm(AFTER_WRITE_MS); return; }
       // On a changé de page pendant l'écriture : ce qui est affiché date d'avant.
       if (startedOn !== path.current) { purge(); return; }
       settle = window.setTimeout(() => {
