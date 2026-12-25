@@ -10,6 +10,8 @@
     @moitie bol:ton assiette | ...           le bas de l'écran devient une image, elle change au mot dit (ecran-seance marche)
     @document une phrase avec des *mots surlignés            une grande page derrière lui, le feutre passe quand il le dit
     @ruban bougé                             un mètre ruban passe autour de lui, puis se bloque au mot dit (jamais de chiffre dessus)
+    @couches muscle | gras                   le muscle gonfle au 1er mot dit, le gras au-dessus s'affine au 2e
+    @ralenti ralentissent                    un haltère monte et descend, les 3 dernières répétitions ralentissent au mot dit
     @halo mot                                1 mot énorme, une explosion de couleur floue derrière
     @blanc c'est pas ton corps               écran blanc, un mot à la fois, le dernier change d'écriture
 """
@@ -354,6 +356,75 @@ def ruban(s, acc, g):
     return {"zone": "torse", "devant": dessus, "texte": 1190, "sons": [(s["a"], "papier", .7), (a0 + .1, "bouton", 1.)]}
 
 
+def couches(s, acc, g):
+    A, B = items(s["arg"])
+    a, b = instants(s, [A, B])
+
+    def dessous(c, t):
+        u, f = t - s["a"], fuite(s, t)
+        o, m, n = vite(u / .5) * (1 - f), ressort((t - a) / .7), doux((t - b) / .8)
+        base, hm, hg = g(t)[0] + 70, mix(150, 262, m) * o, mix(104, 30, n) * o
+
+        def bosse(h, k=1.):
+            p = skia.PathBuilder().moveTo(540 - 470 * k, base)
+            for i in range(41):
+                x = i / 40
+                p.lineTo(540 + (x * 2 - 1) * 470 * k, base - h * math.sin(math.pi * x) ** .55)
+            return p
+        ombre = pinceau("#000000", .35 * o)
+        ombre.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 24))
+        c.drawPath(bosse(hm + hg).close().detach(), ombre)
+        c.drawPath(bosse(hm + hg).close().detach(), pinceau("#FFE7AE", o))
+        c.drawPath(bosse(hm, .965).close().detach(), pinceau("#E4475B", o))
+        for i in range(1, 7):
+            c.drawPath(bosse(hm * i / 7, .965).detach(), pinceau("#FFFFFF", .2 * o, 5))
+        z = .8 + .2 * m
+        ecrire(c, A, 540, base - hm * .5 + 14, tenir(A, "gras", 92, 600) * z, "gras", BLANC, o * borne((t - a) * 6), ombre=.25)
+        ecrire(c, B, 540, base - hm - hg - 24, 88, "main", "#FFE7AE", o * borne((t - b) * 6), ombre=.5)
+    return {"zone": "ecran", "derriere": dessous, "sons": [(a, "pose", .9), (b, "souffle", .6)]}
+
+
+def ralenti(s, acc, g):
+    r = instants(s, [s["arg"]])[0]
+    n, d1 = 7, max(.6, r - s["a"] - .25)
+    d2 = max(.5, (s["z"] - .25 - r) / 3)
+
+    def fait(t):
+        """Combien de répétitions sont faites à cet instant."""
+        if t < r:
+            return min(n, max(0, t - s["a"] - .25) / d1 * n)
+        return n + min(3, (t - r) / d2)
+
+    def dessous(c, t):
+        u, f, x = t - s["a"], fuite(s, t), fait(t)
+        haut = math.sin(math.pi * (x % 1)) if x < 10 else 0
+        dur = x >= n
+        y = g(t)[0] - 110 - 210 * haut
+        k = ressort(u / .5) * (1 - f)
+        c.save()
+        # Il tremble quand ça devient dur, et il descend de travers.
+        c.translate(540 + (7 * math.sin(t * 47) * haut if dur else 0), y)
+        c.rotate(4 * math.sin(t * 31) * haut if dur else 0)
+        coller(c, "haltere", 0, 0, 330 * k, 330 * k)
+        c.restore()
+
+    def dessus(c, t):
+        u, f, x = t - s["a"], fuite(s, t), fait(t)
+        y = g(t)[1] + 215
+        for i in range(10):
+            k = ressort((u - i * .025) / .4) * (1 - f)
+            l, h = 66, 104 if i >= n else 74
+            X = 540 + (i - 4.5) * 88
+            boite(c, X - l / 2 * k, y - h / 2 * k, l * k, h * k, 20, "#121016", .8, .3)
+            v = borne(x - i)
+            if v > 0:
+                c.save()
+                c.clipRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(X - l / 2 * k, y - h / 2 * k, l * k, h * k), 20, 20), True)
+                c.drawRect(skia.Rect.MakeXYWH(X - l / 2, y + h / 2 - h * v, l, h * v), pinceau(acc if i >= n else BLANC, 1 - f))
+                c.restore()
+    return {"zone": "haut", "derriere": dessous, "devant": dessus, "sons": [(s["a"], "clic", .6)] + [(r + i * d2, "pose", .8) for i in range(3)]}
+
+
 def blanc(s, acc, g):
     l = mots(s, s["arg"])
     tours = ("noir", "chicit", "main", "gras", "serif", "noir")
@@ -372,4 +443,4 @@ def blanc(s, acc, g):
     return {"zone": "bloc", "devant": dessus, "sans": True, "sons": [(s["a"], "souffle", .8), (l[-1][1], "choc", .8)]}
 
 
-FORMATS = {**AUTRES, **{f.__name__: f for f in (arc, citation, semaine, colonnes, egal, separe, carte, moitie, document, halo, ruban, blanc)}}
+FORMATS = {**AUTRES, **{f.__name__: f for f in (arc, citation, semaine, colonnes, egal, separe, carte, moitie, document, halo, ruban, couches, ralenti, blanc)}}

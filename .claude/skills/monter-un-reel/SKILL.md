@@ -68,6 +68,8 @@ Un élément apparaît quand un de ses mots est dit : reprendre le mot exact de 
 | 3 à 6 exercices ou aliments d'affilée | `@carte haltere:hip thrust:fessiers \| …` |
 | montrer un repas, l'appli | `@moitie bol:ton assiette \| ecran-seance:séance` |
 | un tour de taille, une mesure qui ne bouge pas | `@ruban bougé` (1 mètre ruban autour de lui, bloqué au mot dit) |
+| ce que veut dire tonique, muscle et gras | `@couches un peu de muscle \| un peu moins de gras` |
+| à quel point c'est lourd | `@ralenti ralentissent` (les 3 dernières répétitions ralentissent au mot dit) |
 | une étude, une phrase à surligner | `@document la phrase avec *mots *surlignés` |
 | 1 mot qui explose | `@halo mercredi` |
 | une phrase choc de 4 à 8 mots | `@blanc c'est pas ton corps` (1 fois par reel au plus) |
