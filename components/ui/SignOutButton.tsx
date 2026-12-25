@@ -16,7 +16,7 @@ export default function SignOutButton() {
   return (
     <button
       onClick={handleSignOut}
-      className="text-xs font-semibold uppercase tracking-widest text-(--ep-ink)/60 hover:text-(--ep-accent) transition-colors cursor-pointer"
+      className="text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-accent) transition-colors cursor-pointer"
     >
       Déconnexion
     </button>

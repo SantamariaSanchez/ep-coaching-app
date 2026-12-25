@@ -513,7 +513,7 @@ export default function PhotoComparator({ sets, audience, subjectName, initialAf
               aria-label={label}
               aria-pressed={view === key}
               title={label}
-              className={`w-11 h-10 rounded-[10px] flex items-center justify-center transition-colors ${view === key ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-ink)/60"}`}
+              className={`w-11 h-10 rounded-[10px] flex items-center justify-center transition-colors ${view === key ? "bg-(--ep-accent) text-(--ep-on-accent)" : "text-(--ep-muted)"}`}
             >
               <Icon size={18} />
             </button>
@@ -713,7 +713,7 @@ function SetPicker({
           <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-strong)">
             {side === "before" ? t("Photo Avant") : t("Photo Après")}
           </p>
-          <button type="button" onClick={onClose} aria-label={t("Fermer")} className="w-11 h-11 flex items-center justify-center text-(--ep-ink)/60">
+          <button type="button" onClick={onClose} aria-label={t("Fermer")} className="w-11 h-11 flex items-center justify-center text-(--ep-muted)">
             <X size={18} />
           </button>
         </div>

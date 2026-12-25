@@ -183,7 +183,7 @@ function VideoControl({
   const t = useT();
   if (video?.status === "uploading" || video?.status === "sending") {
     return (
-      <span className="h-11 min-w-11 px-2 inline-flex items-center justify-center gap-1 text-[11px] font-semibold text-(--ep-ink)/60 tabular-nums">
+      <span className="h-11 min-w-11 px-2 inline-flex items-center justify-center gap-1 text-[11px] font-semibold text-(--ep-muted) tabular-nums">
         <Loader2 size={14} className="animate-spin" />
         {video.status === "uploading" && video.progress != null ? `${Math.round(video.progress * 100)} %` : null}
       </span>
@@ -451,7 +451,7 @@ function SetEditor({
               className={`flex-1 min-h-11 rounded-xl border text-[11px] font-semibold uppercase tracking-wide ${
                 loadMode === m.key
                   ? "bg-(--ep-ink)/12 border-(--ep-ink)/30 text-(--ep-strong)"
-                  : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/60"
+                  : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted)"
               }`}
             >
               {t(m.label)}
@@ -477,7 +477,7 @@ function SetEditor({
                     ? "bg-(--ep-gold)/20 border-(--ep-gold)/60 text-(--ep-gold)"
                     : stepIndex(skill, step) > skill.steps.indexOf(st)
                       ? "bg-(--ep-okbg) border-(--ep-ok)/25 text-(--ep-ink)/70"
-                      : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/60"
+                      : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted)"
                 }`}
               >
                 {t(st)}
@@ -583,7 +583,7 @@ function SetEditor({
                   ? o.v
                     ? "bg-(--ep-okbg) border-(--ep-ok)/60 text-(--ep-ok)"
                     : "bg-(--ep-warn)/15 border-(--ep-warn)/60 text-(--ep-warn)"
-                  : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/60"
+                  : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted)"
               }`}
             >
               {o.label}
@@ -632,7 +632,7 @@ function SetEditor({
                 <button
                   type="button"
                   onClick={() => onPause(form.pauseSeconds!, `${t(techniqueLabel(ex.exercise.technique) ?? "Pause")} · ${t(segmentLabel(form.segments!, i))}`)}
-                  className="h-11 w-11 shrink-0 rounded-xl border border-(--ep-line)/25 bg-(--ep-s2) flex flex-col items-center justify-center text-(--ep-ink)/60"
+                  className="h-11 w-11 shrink-0 rounded-xl border border-(--ep-line)/25 bg-(--ep-s2) flex flex-col items-center justify-center text-(--ep-muted)"
                   aria-label={`${t("Pause de")} ${form.pauseSeconds} ${t("secondes")}`}
                 >
                   <Timer size={12} />
@@ -718,7 +718,7 @@ function SetEditor({
                   className={`h-11 rounded-lg border text-[12px] font-semibold tabular-nums ${
                     selected
                       ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
-                      : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/60"
+                      : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted)"
                   }`}
                 >
                   {String(v).replace(".", ",")}
@@ -740,7 +740,7 @@ function SetEditor({
                 className={`h-11 rounded-lg border text-sm font-semibold tabular-nums ${
                   selected
                     ? "bg-(--ep-accent) border-(--ep-accent) text-(--ep-on-accent)"
-                    : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/60"
+                    : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted)"
                 }`}
               >
                 {v}
@@ -763,7 +763,7 @@ function SetEditor({
                   className={`h-11 rounded-lg border text-sm font-semibold ${
                     selected
                       ? "bg-(--ep-gold)/20 border-(--ep-gold)/60 text-(--ep-gold)"
-                      : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-ink)/60"
+                      : "bg-(--ep-s2) border-(--ep-line)/25 text-(--ep-muted)"
                   }`}
                 >
                   ★{v}
@@ -952,7 +952,7 @@ export default function ExerciseBlock({
             ? "bg-(--ep-accent)/15 text-(--ep-accent) border-(--ep-accent)/40"
             : active
               ? "bg-(--ep-gold)/12 text-(--ep-gold) border-(--ep-gold)/35"
-              : "bg-(--ep-s2) text-(--ep-ink)/60 border-(--ep-line)/25"
+              : "bg-(--ep-s2) text-(--ep-muted) border-(--ep-line)/25"
         }`}
       >
         {label}

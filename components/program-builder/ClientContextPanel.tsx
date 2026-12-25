@@ -161,7 +161,7 @@ export default function ClientContextPanel({
                 );
               })}
             </div>
-            {intake?.availability && <p className="mt-2 text-(--ep-ink)/60 leading-relaxed">{intake.availability}</p>}
+            {intake?.availability && <p className="mt-2 text-(--ep-muted) leading-relaxed">{intake.availability}</p>}
             {intake?.work_hours && <p className="mt-1 text-(--ep-muted)">{tr("Travail")} : {intake.work_hours}</p>}
           </>
         )}

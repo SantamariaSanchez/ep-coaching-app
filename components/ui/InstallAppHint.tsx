@@ -109,7 +109,7 @@ export default function InstallAppHint() {
             <button
               onClick={() => setOpen(false)}
               aria-label={t("Fermer")}
-              className="absolute top-3 right-3 text-(--ep-muted) hover:text-(--ep-ink)/60"
+              className="absolute top-3 right-3 text-(--ep-muted) hover:text-(--ep-strong)"
             >
               <X size={14} />
             </button>
@@ -118,7 +118,7 @@ export default function InstallAppHint() {
             </p>
 
             {platform === "android" ? (
-              <ol className="space-y-2.5 text-xs text-(--ep-ink)/65">
+              <ol className="space-y-2.5 text-xs text-(--ep-muted)">
                 <li className="flex items-start gap-2">
                   <span className="font-semibold text-(--ep-accent)">1.</span>
                   {t("Ouvre ce lien dans Chrome (colle l'adresse si besoin)")}
@@ -133,7 +133,7 @@ export default function InstallAppHint() {
                 </li>
               </ol>
             ) : (
-              <ol className="space-y-2.5 text-xs text-(--ep-ink)/65">
+              <ol className="space-y-2.5 text-xs text-(--ep-muted)">
                 <li className="flex items-start gap-2">
                   <span className="font-semibold text-(--ep-accent)">1.</span>
                   {t("Ouvre ce lien dans Safari")}
@@ -151,7 +151,7 @@ export default function InstallAppHint() {
 
             <button
               onClick={dismiss}
-              className="mt-4 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-ink)/50"
+              className="mt-4 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-strong)"
             >
               {t("Ne plus afficher")}
             </button>

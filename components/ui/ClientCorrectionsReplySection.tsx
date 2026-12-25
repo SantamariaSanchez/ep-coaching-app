@@ -76,7 +76,7 @@ function AnnotatedClientVideo({
                   type="button"
                   onClick={() => onRemoveAnnotation?.(i)}
                   aria-label={tr("Supprimer l'annotation")}
-                  className="text-(--ep-muted) hover:text-(--ep-ink)/50 flex-shrink-0"
+                  className="text-(--ep-muted) hover:text-(--ep-strong) flex-shrink-0"
                 >
                   <X size={11} />
                 </button>
@@ -99,7 +99,7 @@ function AnnotatedClientVideo({
             type="button"
             onClick={handleAdd}
             disabled={!noteInput.trim()}
-            className="flex-shrink-0 bg-(--ep-s2) border border-(--ep-line)/30 hover:border-(--ep-accent)/60 disabled:opacity-40 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-ink)/60 transition-colors"
+            className="flex-shrink-0 bg-(--ep-s2) border border-(--ep-line)/30 hover:border-(--ep-accent)/60 disabled:opacity-40 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) transition-colors"
           >
             {tr("+ note")}
           </button>
@@ -226,7 +226,7 @@ function ReplyForm({
             type="button"
             onClick={() => { setVideoPath(null); setVideoName(null); if (videoInputRef.current) videoInputRef.current.value = ""; }}
             aria-label={tr("Retirer la vidéo")}
-            className="text-(--ep-muted) hover:text-(--ep-ink)/60"
+            className="text-(--ep-muted) hover:text-(--ep-strong)"
           >
             <X size={13} />
           </button>
@@ -236,7 +236,7 @@ function ReplyForm({
           type="button"
           onClick={() => videoInputRef.current?.click()}
           disabled={uploading}
-          className="w-full flex items-center justify-center gap-2 bg-(--ep-s2) border border-(--ep-line)/30 hover:border-(--ep-accent)/60 disabled:opacity-60 rounded-lg px-3 py-2 text-xs text-(--ep-ink)/60 transition-colors"
+          className="w-full flex items-center justify-center gap-2 bg-(--ep-s2) border border-(--ep-line)/30 hover:border-(--ep-accent)/60 disabled:opacity-60 rounded-lg px-3 py-2 text-xs text-(--ep-muted) transition-colors"
         >
           {uploading ? (
             <>

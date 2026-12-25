@@ -366,7 +366,7 @@ export default function LogbookClient({
 
           {(!program || program.days.length === 0) && (
             <div className="px-1 pb-2">
-              <p className="text-sm leading-relaxed text-(--ep-ink)/60">
+              <p className="text-sm leading-relaxed text-(--ep-muted)">
                 {isFree
                   ? t("Aucun programme actif. Crée ton programme ou démarre une séance libre.")
                   : t("Aucun programme actif. Démarre une séance libre ou contacte ton coach.")}
@@ -435,7 +435,7 @@ export default function LogbookClient({
               )}
               <Link
                 href={sessionBasePath}
-                className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/65 transition-colors py-2"
+                className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) transition-colors py-2"
               >
                 {t("Revenir aux dernières séances")}
               </Link>

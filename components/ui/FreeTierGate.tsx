@@ -70,14 +70,14 @@ export default function FreeTierGate() {
           <button
             type="button"
             onClick={logout}
-            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-strong) transition-colors"
           >
             <LogOut size={12} />{" "}{t("Me déconnecter")}
           </button>
           <span className="text-(--ep-ink)/15">·</span>
           <Link
             href="/dashboard/client/parametres"
-            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-strong) transition-colors"
           >
             <Trash2 size={12} />{" "}{t("Supprimer mon compte")}
           </Link>

@@ -243,7 +243,7 @@ function RoleCardView({
               {openTaskCount}
             </span>
           )}
-          <ArrowRight size={13} className="text-(--ep-muted) group-hover:text-(--ep-ink)/60 transition-colors flex-shrink-0" />
+          <ArrowRight size={13} className="text-(--ep-muted) group-hover:text-(--ep-strong) transition-colors flex-shrink-0" />
         </Link>
       )}
     </div>
@@ -339,7 +339,7 @@ function OnboardingChecklist({
               >
                 {done && <Check size={10} className="text-(--ep-okbg)" strokeWidth={3} />}
               </span>
-              <span className={`text-[11px] ${done ? "text-(--ep-muted) line-through" : "text-(--ep-ink)/65"}`}>
+              <span className={`text-[11px] ${done ? "text-(--ep-muted) line-through" : "text-(--ep-muted)"}`}>
                 {step.label}
               </span>
               <span className="text-[11px] text-(--ep-muted) ml-auto flex-shrink-0">{step.when}</span>
@@ -422,7 +422,7 @@ function ApplicationRow({
                   {application.answers![q.key]}
                 </a>
               ) : (
-                <p className="text-[11.5px] text-(--ep-ink)/65 leading-relaxed whitespace-pre-wrap">
+                <p className="text-[11.5px] text-(--ep-muted) leading-relaxed whitespace-pre-wrap">
                   {application.answers![q.key]}
                 </p>
               )}
@@ -466,7 +466,7 @@ function ApplicationRow({
       ) : (
         <button
           onClick={() => setShowNotes(true)}
-          className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
+          className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted) hover:text-(--ep-strong) transition-colors"
         >
           <StickyNote size={11} />{" "}{tr("Ajouter une note")}
         </button>
@@ -961,7 +961,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
                   {copied ? tr("Copié") : tr("Copier")}
                 </button>
               </div>
-              <pre className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg p-3 text-[11px] text-(--ep-ink)/60 leading-relaxed whitespace-pre-wrap font-mono">{script}</pre>
+              <pre className="bg-(--ep-s2) border border-(--ep-line)/20 rounded-lg p-3 text-[11px] text-(--ep-muted) leading-relaxed whitespace-pre-wrap font-mono">{script}</pre>
             </div>
 
             <div>
@@ -974,7 +974,7 @@ rapides pour être sûr qu'on te fasse gagner du temps :
                   { k: "CRM à jour", v: "100% des leads traités ont une fiche complète" },
                 ].map((c) => (
                   <div key={c.k} className="bg-(--ep-s2) border border-(--ep-line)/15 rounded-lg px-3 py-2">
-                    <p className="text-[11.5px] text-(--ep-ink)/60"><strong className="text-(--ep-strong) font-semibold">{c.k}</strong> : {c.v}</p>
+                    <p className="text-[11.5px] text-(--ep-muted)"><strong className="text-(--ep-strong) font-semibold">{c.k}</strong> : {c.v}</p>
                   </div>
                 ))}
               </div>

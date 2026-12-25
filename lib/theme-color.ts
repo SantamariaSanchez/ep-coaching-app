@@ -31,11 +31,11 @@ export const MODES: { key: Mode; label: string }[] = [
 /** [couleur sur fond sombre, couleur sur fond clair, fond sombre, fond clair] */
 export const ACCENTS: { key: Accent; label: string; dark: string; light: string; bgDark: string; bgLight: string }[] = [
   { key: "rouge", label: "Signature EP", dark: "#FDC4C4", light: "#B84A62", bgDark: "#0D0000", bgLight: "#F7F3F2" },
-  { key: "rose", label: "Rose", dark: "#EC4899", light: "#D64F7F", bgDark: "#0D0008", bgLight: "#FDF5F6" },
+  { key: "rose", label: "Rose", dark: "#EC4899", light: "#C43A6B", bgDark: "#0D0008", bgLight: "#FDF5F6" },
   { key: "bleu", label: "Bleu", dark: "#2F7BF6", light: "#1F63D6", bgDark: "#00040D", bgLight: "#F4F6FA" },
-  { key: "vert", label: "Vert", dark: "#19B36B", light: "#138A52", bgDark: "#000D05", bgLight: "#F3F7F4" },
+  { key: "vert", label: "Vert", dark: "#19B36B", light: "#107A48", bgDark: "#000D05", bgLight: "#F3F7F4" },
   { key: "violet", label: "Violet", dark: "#8B5CF6", light: "#6D3FD9", bgDark: "#06000D", bgLight: "#F6F4FB" },
-  { key: "orange", label: "Orange", dark: "#F97316", light: "#D9600C", bgDark: "#0D0500", bgLight: "#FAF5F1" },
+  { key: "orange", label: "Orange", dark: "#F97316", light: "#B9520A", bgDark: "#0D0500", bgLight: "#FAF5F1" },
 ];
 
 /** Sans choix enregistré : clair et rose, comme le site d'où elle arrive (24/12/2026). */

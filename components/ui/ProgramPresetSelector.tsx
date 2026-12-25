@@ -129,7 +129,7 @@ export default function ProgramPresetSelector({
                     {preset.description}
                   </p>
                   {isRecommended && (
-                    <p className="text-xs text-(--ep-ink)/60 mt-1.5 leading-relaxed">
+                    <p className="text-xs text-(--ep-muted) mt-1.5 leading-relaxed">
                       {recommendation?.reason}
                     </p>
                   )}
@@ -144,7 +144,7 @@ export default function ProgramPresetSelector({
                 <button
                   onClick={() => setExpanded(isExpanded ? null : preset.id)}
                   aria-expanded={isExpanded}
-                  className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/55 transition-colors py-1"
+                  className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) transition-colors py-1"
                 >
                   {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                   {t("Voir les séances")}

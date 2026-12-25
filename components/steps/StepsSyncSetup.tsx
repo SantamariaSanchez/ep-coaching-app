@@ -179,7 +179,7 @@ export default function StepsSyncSetup({
             {received ? `${t("Dernière réception")} ${ago(status.lastUsedAt)}` : hasKey ? t("Clé créée, en attente d'un premier envoi.") : t("Suis les 3 étapes ci-dessous.")}
           </p>
         </div>
-        <button onClick={() => router.refresh()} aria-label={t("Actualiser")} className="w-11 h-11 rounded-lg border border-(--ep-line)/30 flex items-center justify-center text-(--ep-ink)/60">
+        <button onClick={() => router.refresh()} aria-label={t("Actualiser")} className="w-11 h-11 rounded-lg border border-(--ep-line)/30 flex items-center justify-center text-(--ep-muted)">
           <RefreshCw size={15} />
         </button>
       </div>

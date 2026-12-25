@@ -192,14 +192,14 @@ html[data-theme="douce"] {
   --ep-ink-rgb: 59, 37, 48;
   --ep-strong: #29141E;
   --ep-strong-rgb: 41, 20, 30;
-  --ep-accent: #D64F7F;
-  --ep-accent-rgb: 214, 79, 127;
-  --ep-accent-2: #B83A67;
-  --ep-accent-2-rgb: 184, 58, 103;
-  --ep-accent-hi: #C43D6E;
-  --ep-accent-hi-rgb: 196, 61, 110;
-  --ep-accent-hi2: #CC4F7B;
-  --ep-accent-hi2-rgb: 204, 79, 123;
+  --ep-accent: #C43A6B;
+  --ep-accent-rgb: 196, 58, 107;
+  --ep-accent-2: #A32C56;
+  --ep-accent-2-rgb: 163, 44, 86;
+  --ep-accent-hi: #B53262;
+  --ep-accent-hi-rgb: 181, 50, 98;
+  --ep-accent-hi2: #C23F6D;
+  --ep-accent-hi2-rgb: 194, 63, 109;
   --ep-pink: #A8466D;
   --ep-pink-rgb: 168, 70, 109;
   --ep-line: #D893AB;
@@ -420,14 +420,14 @@ html[data-theme="claire"][data-accent="bleu"] {
 }
 html[data-theme="claire"][data-accent="vert"] {
   --ep-on-accent: #FFFFFF;
-  --ep-accent: #138A52;
-  --ep-accent-rgb: 19, 138, 82;
-  --ep-accent-2: #0E6E41;
-  --ep-accent-2-rgb: 14, 110, 65;
-  --ep-accent-hi: #117A49;
-  --ep-accent-hi-rgb: 17, 122, 73;
-  --ep-accent-hi2: #1E8F5A;
-  --ep-accent-hi2-rgb: 30, 143, 90;
+  --ep-accent: #107A48;
+  --ep-accent-rgb: 16, 122, 72;
+  --ep-accent-2: #0B6139;
+  --ep-accent-2-rgb: 11, 97, 57;
+  --ep-accent-hi: #0E6D40;
+  --ep-accent-hi-rgb: 14, 109, 64;
+  --ep-accent-hi2: #127F4C;
+  --ep-accent-hi2-rgb: 18, 127, 76;
   --ep-pink: #2F7A57;
   --ep-pink-rgb: 47, 122, 87;
   --ep-line: #86C3A5;
@@ -470,14 +470,14 @@ html[data-theme="claire"][data-accent="violet"] {
 }
 html[data-theme="claire"][data-accent="orange"] {
   --ep-on-accent: #FFFFFF;
-  --ep-accent: #D9600C;
-  --ep-accent-rgb: 217, 96, 12;
-  --ep-accent-2: #B44E08;
-  --ep-accent-2-rgb: 180, 78, 8;
-  --ep-accent-hi: #C8580B;
-  --ep-accent-hi-rgb: 200, 88, 11;
-  --ep-accent-hi2: #D96A1E;
-  --ep-accent-hi2-rgb: 217, 106, 30;
+  --ep-accent: #B9520A;
+  --ep-accent-rgb: 185, 82, 10;
+  --ep-accent-2: #964207;
+  --ep-accent-2-rgb: 150, 66, 7;
+  --ep-accent-hi: #A84A08;
+  --ep-accent-hi-rgb: 168, 74, 8;
+  --ep-accent-hi2: #B4510E;
+  --ep-accent-hi2-rgb: 180, 81, 14;
   --ep-pink: #A8562A;
   --ep-pink-rgb: 168, 86, 42;
   --ep-line: #E3A985;
@@ -1533,6 +1533,8 @@ html.ep-native .ep-selectable {
   border-radius: 28px; padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 28px;
 }
 .ep-hero-text { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
+/* Sur un thème clair, la carte est foncée et son texte presque blanc : on ne l'éteint pas. */
+html:is([data-theme="claire"], [data-theme="douce"]) :is(.ep-hero-kicker, .ep-hero-meta) { opacity: 1; }
 .ep-hero-kicker { font-size: 15px; font-weight: 540; opacity: 0.72; }
 .ep-hero-title {
   margin-top: 6px; font-family: var(--font-inter, 'Inter'), sans-serif; font-weight: 570;
@@ -2008,7 +2010,7 @@ h2.ep-hero-title { margin-bottom: 0; color: inherit; }
 .ep-line + .ep-line { border-top: 1px solid rgba(var(--ep-ink-rgb), 0.08); }
 ul.ep-group { margin: 0; padding: 0; }
 .ep-history { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 12px 16px 12px 18px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.ep-tag { flex-shrink: 0; padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ep-accent) 16%, transparent); color: var(--ep-accent); font-size: 13px; font-weight: 540; }
+.ep-tag { flex-shrink: 0; padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ep-accent) 16%, transparent); color: color-mix(in srgb, var(--ep-accent) 68%, var(--ep-strong)); font-size: 13px; font-weight: 540; }
 h2, .ep-h2 { letter-spacing: -0.03em; }
 .ep-answers:empty { display: none; }
 

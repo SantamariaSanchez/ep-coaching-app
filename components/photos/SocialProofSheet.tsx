@@ -107,7 +107,7 @@ export default function SocialProofSheet({
             <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Format Instagram 4:5")}</p>
             <p className="text-[15px] font-semibold uppercase tracking-tight text-(--ep-strong)">{t("Post preuve sociale")}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label={t("Fermer")} className="w-11 h-11 flex items-center justify-center text-(--ep-ink)/60">
+          <button type="button" onClick={onClose} aria-label={t("Fermer")} className="w-11 h-11 flex items-center justify-center text-(--ep-muted)">
             <X size={20} />
           </button>
         </div>
@@ -118,7 +118,7 @@ export default function SocialProofSheet({
             <img src={ready.url} alt={t("Aperçu du post avant / après")} className="w-full h-full object-contain" />
           ) : failed ? (
             <div className="w-full h-full flex items-center justify-center p-6 text-center">
-              <p className="text-xs text-(--ep-ink)/60">{t("Impossible de préparer l'image avec ces photos. Réessaie avec une autre semaine.")}</p>
+              <p className="text-xs text-(--ep-muted)">{t("Impossible de préparer l'image avec ces photos. Réessaie avec une autre semaine.")}</p>
             </div>
           ) : (
             <div className="w-full h-full flex items-center justify-center">
@@ -164,7 +164,7 @@ export default function SocialProofSheet({
           {sharing ? <Loader2 size={16} className="animate-spin" /> : <Share2 size={16} />}
           {t("Partager ou enregistrer")}
         </button>
-        {note && <p className="mt-2 text-[11px] text-(--ep-ink)/60 text-center">{note}</p>}
+        {note && <p className="mt-2 text-[11px] text-(--ep-muted) text-center">{note}</p>}
       </div>
     </div>
   );

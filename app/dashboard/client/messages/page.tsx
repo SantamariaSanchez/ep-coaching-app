@@ -43,7 +43,7 @@ export default async function ClientMessagesPage() {
         <div className="w-14 h-14 rounded-2xl bg-(--ep-line)/10 flex items-center justify-center mx-auto mb-4">
           <Users size={22} className="text-(--ep-muted)" strokeWidth={1.5} />
         </div>
-        <p className="text-(--ep-ink)/60 text-sm font-semibold mb-1">
+        <p className="text-(--ep-muted) text-sm font-semibold mb-1">
           {t("Tu n'as pas encore de coach.")}
         </p>
         <p className="text-(--ep-muted) text-xs mb-5">

@@ -358,7 +358,7 @@ export default function TrackingClient({
       {ouraConnected ? (
         <div className="bg-(--ep-s2) border border-green-500/20 rounded-xl px-4 py-3 flex items-center gap-2.5">
           <Watch size={15} className="text-green-400 flex-shrink-0" />
-          <p className="text-[11px] text-(--ep-ink)/60 leading-relaxed flex-1">
+          <p className="text-[11px] text-(--ep-muted) leading-relaxed flex-1">
             {t("Bague Oura connectée : sommeil, récupération et cœur se remplissent tout seuls chaque matin.")}
           </p>
           {!readOnly && disconnectOura && (
@@ -474,7 +474,7 @@ export default function TrackingClient({
                     <Icon size={15} className={`${s.color} flex-shrink-0 mt-0.5`} />
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-semibold text-(--ep-strong)">{insight.message}</p>
-                      <p className="text-xs text-(--ep-ink)/60 mt-1">{insight.suggestion}</p>
+                      <p className="text-xs text-(--ep-muted) mt-1">{insight.suggestion}</p>
                       <p className="text-[11px] text-(--ep-muted) mt-1.5">{formatDay(insight.log_date)}</p>
                     </div>
                     {!readOnly && acknowledgeBiometricInsight && (

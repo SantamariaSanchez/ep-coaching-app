@@ -60,7 +60,7 @@ export async function WeekRow({ day }: { day: HomeDayData }) {
       {day.training.week.map((d) => (
         <li key={d.weekday} data-today={d.weekday === today || undefined} data-done={d.done || undefined} data-planned={(d.planned && !d.done && d.weekday >= today) || undefined}>
           <span>{t(WEEKDAY_SHORT[d.weekday]).charAt(0)}</span>
-          <i aria-label={d.done ? t("Séance faite") : d.planned ? t("Séance prévue") : undefined}>
+          <i role={d.done || d.planned ? "img" : undefined} aria-label={d.done ? t("Séance faite") : d.planned ? t("Séance prévue") : undefined}>
             {d.done && <Check size={16} strokeWidth={3} aria-hidden />}
           </i>
         </li>

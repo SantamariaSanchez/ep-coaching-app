@@ -59,7 +59,7 @@ export default function EmailVerificationBanner({ email }: { email: string | nul
       <button
         onClick={() => setHidden(true)}
         aria-label={t("Masquer")}
-        className="flex-shrink-0 text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
+        className="flex-shrink-0 text-(--ep-muted) hover:text-(--ep-strong) transition-colors"
       >
         <X size={14} />
       </button>

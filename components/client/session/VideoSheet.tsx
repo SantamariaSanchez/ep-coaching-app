@@ -76,7 +76,7 @@ export default function VideoSheet({
       />
       {hasCoach && (
         <label className="block mt-3">
-          <span className="text-[11px] font-semibold text-(--ep-ink)/60">{t("Une question pour ton coach ? (facultatif)")}</span>
+          <span className="text-[11px] font-semibold text-(--ep-muted)">{t("Une question pour ton coach ? (facultatif)")}</span>
           <textarea
             value={question}
             onChange={(e) => setQuestion(e.target.value)}

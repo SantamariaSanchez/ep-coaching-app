@@ -53,7 +53,7 @@ export default function HighlightsStrip({ records }: { records: PersonalRecord[]
   return (
     <section className="ep-sec mb-8">
       <div className="ep-sec-head"><h2>{t("Records récents")}</h2></div>
-      <div className="ep-scroller no-scrollbar">
+      <div className="ep-scroller no-scrollbar" tabIndex={0} role="group" aria-label={t("Records récents")}>
         {recent.map((r) => (
           <div key={r.id} className="ep-record">
             <strong>{frNumber(r.weight_kg)}<small> kg</small></strong>

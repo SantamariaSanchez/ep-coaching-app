@@ -1512,7 +1512,7 @@ export default function SessionView({
       <div className="px-6 py-8 text-center">
         {loadFailed ? (
           <>
-            <p className="text-(--ep-ink)/60 text-sm mb-1">{tr("Impossible de charger la séance.")}</p>
+            <p className="text-(--ep-muted) text-sm mb-1">{tr("Impossible de charger la séance.")}</p>
             <p className="text-(--ep-muted) text-xs mb-4">
               {tr("Vérifie ta connexion : tes séries déjà validées sont enregistrées.")}
             </p>
@@ -1713,7 +1713,7 @@ export default function SessionView({
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 aria-label={tr("Options de la séance")}
-                className="h-11 w-11 -mr-1.5 flex items-center justify-center rounded-xl text-(--ep-ink)/60 active:bg-(--ep-line)/15"
+                className="h-11 w-11 -mr-1.5 flex items-center justify-center rounded-xl text-(--ep-muted) active:bg-(--ep-line)/15"
               >
                 <MoreVertical size={18} />
               </button>

@@ -195,7 +195,7 @@ export default function MasterclassGuideView({
                       </p>
                       <ul className="space-y-1">
                         {step.deliverables.map((d, i) => (
-                          <li key={i} className="flex gap-2 text-[11.5px] text-(--ep-ink)/60 leading-relaxed">
+                          <li key={i} className="flex gap-2 text-[11.5px] text-(--ep-muted) leading-relaxed">
                             <Check size={12} className="text-(--ep-ok) flex-shrink-0 mt-0.5" />
                             <span>{d}</span>
                           </li>

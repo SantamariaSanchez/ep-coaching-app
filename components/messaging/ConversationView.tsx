@@ -248,7 +248,7 @@ function VoiceRecorderButton({
       className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all select-none ${
         recording
           ? "bg-red-500 scale-110 shadow-lg shadow-red-500/30"
-          : "bg-(--ep-line)/30 hover:bg-(--ep-line)/50 text-(--ep-ink)/60"
+          : "bg-(--ep-line)/30 hover:bg-(--ep-line)/50 text-(--ep-muted)"
       }`}
       title={recording ? tr("Relâcher pour envoyer") : tr("Maintenir pour enregistrer")} aria-label={recording ? tr("Relâcher pour envoyer") : tr("Maintenir pour enregistrer")}
     >
@@ -819,7 +819,7 @@ export default function ConversationView({
           ) : (
             <button
               onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-ink)/55 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-strong) transition-colors"
             >
               <Search size={11} />{" "}{tr("Chercher dans la conversation")}
             </button>
@@ -840,7 +840,7 @@ export default function ConversationView({
         )}
         {loaded && loadError && messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full gap-3 text-center" role="alert">
-            <p className="text-sm text-(--ep-ink)/60">
+            <p className="text-sm text-(--ep-muted)">
               {tr("Impossible de charger la conversation.")}
             </p>
             <button
@@ -862,7 +862,7 @@ export default function ConversationView({
             </p>
             <button
               onClick={() => { setLoadError(false); setReloadKey((k) => k + 1); }}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-(--ep-ink)/60 hover:text-(--ep-strong) transition-colors"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted) hover:text-(--ep-strong) transition-colors"
             >
               <RotateCw size={10} />{" "}{tr("Réessayer")}
             </button>
@@ -957,7 +957,7 @@ export default function ConversationView({
         <button
           onClick={() => imageInputRef.current?.click()}
           disabled={sending}
-          className="w-10 h-10 rounded-xl bg-(--ep-line)/30 hover:bg-(--ep-line)/50 text-(--ep-ink)/60 flex items-center justify-center flex-shrink-0 transition-[background-color,transform] duration-150 active:scale-90"
+          className="w-10 h-10 rounded-xl bg-(--ep-line)/30 hover:bg-(--ep-line)/50 text-(--ep-muted) flex items-center justify-center flex-shrink-0 transition-[background-color,transform] duration-150 active:scale-90"
           title={tr("Envoyer une photo")} aria-label={tr("Envoyer une photo")}
         >
           <ImageIcon size={16} />
@@ -979,7 +979,7 @@ export default function ConversationView({
           <CoachVideoRecorder
             onSend={sendVideoMessage}
             triggerLabel=""
-            triggerClassName="w-10 h-10 rounded-xl bg-(--ep-line)/30 hover:bg-(--ep-line)/50 text-(--ep-ink)/60 flex items-center justify-center flex-shrink-0 transition-colors"
+            triggerClassName="w-10 h-10 rounded-xl bg-(--ep-line)/30 hover:bg-(--ep-line)/50 text-(--ep-muted) flex items-center justify-center flex-shrink-0 transition-colors"
           />
         )}
 
