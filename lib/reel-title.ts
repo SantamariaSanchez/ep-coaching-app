@@ -49,7 +49,7 @@ const SUBJECTS =
 // 25/12/2026, Emmanuel : « je veux aussi partager du contenu exactement comme son créateur préféré sur
 // comment gagner de l'argent ». Les mots de ses vrais titres sur ce sujet.
 const MONEY_SUBJECTS =
-  "argent|business|entreprises?|entrepren\\w*|boite|boulot|travail\\w*|metiers?|salari\\w*|salaires?|patrons?|clients?|clientes?|vendre|vends?|vendeurs?|vendeuses?|ventes?|prix|cher|chere|riches?|richesse|pauvres?|millionnaires?|reussi\\w*|echecs?|echou\\w*|se lancer|te lancer|lance toi|lances?|projets?|competences?|ecole|etudes|diplomes?";
+  "argent|business|entreprises?|entrepren\\w*|boite|boulot|travail\\w*|metiers?|salari\\w*|salaires?|patrons?|clients?|clientes?|vendre|vends?|vendeurs?|vendeuses?|ventes?|prix|cher|chere|riches?|richesse|pauvres?|millionnaires?|reussi\\w*|echecs?|echou\\w*|se lancer|te lancer|lance toi|lances?|projets?|competences?|entourage|ecole|etudes|diplomes?";
 const SUBJECT = new RegExp(`(^|[^a-z])(${SUBJECTS}|${MONEY_SUBJECTS})(?![a-z])`);
 const flat = (s: string) => s.toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'");
 
