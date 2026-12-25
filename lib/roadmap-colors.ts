@@ -1,3 +1,5 @@
+// Le nom d'une phase se comprend sans l'expliquer : une débutante lit « Semaine
+// légère » sur son téléphone, pas « Deload » (25/12/2026).
 export const PHASE_COLORS = {
   masse: {
     bg: "rgba(251, 146, 60, 0.15)",
@@ -24,28 +26,28 @@ export const PHASE_COLORS = {
     bg: "rgba(34, 197, 94, 0.12)",
     border: "rgba(34, 197, 94, 0.3)",
     solid: "#22c55e",
-    label: "Refeed",
+    label: "Recharge",
     icon: "⚡",
   },
   deload: {
     bg: "rgba(139, 92, 246, 0.12)",
     border: "rgba(139, 92, 246, 0.3)",
     solid: "#8b5cf6",
-    label: "Deload",
+    label: "Semaine légère",
     icon: "🔄",
   },
   devolume: {
     bg: "rgba(99, 102, 241, 0.12)",
     border: "rgba(99, 102, 241, 0.3)",
     solid: "#6366f1",
-    label: "Dé-volume",
+    label: "Moins de séries",
     icon: "📉",
   },
   diet_break: {
     bg: "rgba(20, 184, 166, 0.12)",
     border: "rgba(20, 184, 166, 0.3)",
     solid: "#14b8a6",
-    label: "Diet Break",
+    label: "Pause de diète",
     icon: "🧘",
   },
   competition: {
@@ -59,7 +61,7 @@ export const PHASE_COLORS = {
     bg: "rgba(234, 179, 8, 0.25)",
     border: "rgba(234, 179, 8, 0.7)",
     solid: "#f59e0b",
-    label: "Peak Week",
+    label: "Semaine avant compétition",
     icon: "💎",
   },
   custom: {

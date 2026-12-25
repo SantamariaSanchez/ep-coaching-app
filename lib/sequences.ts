@@ -197,7 +197,7 @@ export function onboardingMail(i: OnboardingMailInput): MailContent | null {
     case "j3":
       return { subject: "ton plan attend tes réponses", html: P(hi) + P("Ton plan se construit à partir de quelques réponses : ton objectif, ton matériel, le temps que tu as vraiment.") + P("Tant qu'elles manquent, tu n'as qu'un plan générique. Termine-les et tout s'adapte.") + go + SIGN };
     case "j7":
-      return { subject: "on reprend ?", html: P(hi) + P("Ça fait une semaine. Si ce n'était pas le bon moment, aucun souci, ton compte reste là.") + P("Quand tu veux reprendre, tout est gardé là où tu t'es arrêtée.") + go + SIGN };
+      return { subject: "on reprend ?", html: P(hi) + P("Ça fait une semaine. Si ce n'était pas le bon moment, aucun souci.") + P("Quand tu veux reprendre, tu repars là où tu t'étais arrêtée.") + go + SIGN };
     default:
       return null;
   }

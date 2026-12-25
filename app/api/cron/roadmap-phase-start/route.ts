@@ -3,9 +3,10 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { notifyUser } from "@/lib/notify";
 import { PHASE_COLORS } from "@/lib/roadmap-colors";
 import { cronBearer } from "@/lib/cron-auth";
+import { formatIsoFr } from "@/lib/roadmap-weeks";
 
 // Prévient le client (et son coach) le jour où une nouvelle phase de sa road
-// map démarre ("tu entres en Deload cette semaine") — avant, rien ne
+// map démarre (« Nouvelle phase : Semaine légère ») — avant, rien ne
 // signalait un changement de phase, il fallait penser à aller regarder le
 // calendrier. Tourne une fois par jour (voir la migration pg_cron associée) :
 // une date de début ne coïncide qu'avec "aujourd'hui" un seul jour dans
@@ -17,6 +18,7 @@ interface PhaseRow {
   type: string;
   label: string;
   start_date: string;
+  end_date: string;
   roadmap_id: string;
 }
 
@@ -35,7 +37,7 @@ export async function GET(req: Request) {
 
   const { data: phases } = await supabase
     .from("roadmap_phases")
-    .select("id, type, label, start_date, roadmap_id")
+    .select("id, type, label, start_date, end_date, roadmap_id")
     .eq("start_date", today);
 
   const todaysPhases = (phases as PhaseRow[] | null) ?? [];
@@ -58,12 +60,13 @@ export async function GET(req: Request) {
     const owner = profile as { role: string; coach_id: string | null; full_name: string | null } | null;
     const url = owner?.role === "coach" ? "/dashboard/coach/moi/roadmap" : "/dashboard/client/roadmap";
 
+    const until = formatIsoFr(phase.end_date, { day: "numeric", month: "long" });
     const icon = PHASE_COLORS[phase.type as keyof typeof PHASE_COLORS]?.icon ?? "📍";
 
     await notifyUser(clientId, {
       type: "roadmap_phase_started",
       title: `${icon} Nouvelle phase : ${phase.label}`,
-      body: `Ta road map entre aujourd'hui dans la phase "${phase.label}".`,
+      body: `Ça commence aujourd'hui, jusqu'au ${until}. Ta road map te montre la suite.`,
       url,
     });
     sent++;
@@ -77,8 +80,8 @@ export async function GET(req: Request) {
     if (owner?.role === "client" && owner.coach_id) {
       await notifyUser(owner.coach_id, {
         type: "roadmap_phase_started_coach",
-        title: `${icon} ${owner.full_name ?? "Un client"} entre en ${phase.label}`,
-        body: `Sa road map démarre aujourd'hui la phase "${phase.label}".`,
+        title: `${icon} ${owner.full_name ?? "Une cliente"} : ${phase.label}`,
+        body: `Sa phase commence aujourd'hui, jusqu'au ${until}. Regarde si son programme et sa diète suivent.`,
         url: `/dashboard/coach/clients/${clientId}`,
       });
     }
