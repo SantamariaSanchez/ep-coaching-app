@@ -46,9 +46,10 @@ Finis cette phrase avant d'écrire : « ce reel la défend contre… ». Le tout
    Son avis arrive dans les 3 premières phrases, sans « moi je » 1 fois sur 2. Une seule petite chute de fin de paragraphe par reel. Un seul détail daté ou cité par reel (la copine, mardi, 5 heures).
    Mesuré sur 485 vraies vidéos, ce qui nous trahit : phrases trop courtes (vise 16 mots en moyenne, colles-en 3 ou 4 avec « parce que », « du coup »), « Si tu » en début de phrase (« Quand tu » passe mieux), « Toi tu », « ce soir », et les phrases de coach qui comprend tout (« on est d'accord », « je vais pas te mentir »). La réponse se garde après 1 ou 2 exemples, sinon elle part dès qu'elle l'a. Le conseil ne commence pas par « Donc ».
    Un passage qui touche à une maladie se prend sans la maladie.
+   Relis la première phrase comme si un homme la disait à une femme : « un 7 sur 10 », elle entend une note sur son physique. Dis de quoi tu parles dans la même phrase (« ta séance »). Un repère daté (« en septembre ») devient faux en un mois : « au début ».
 3. L'agent `relecteur-oral` ne dit ni « à reprendre » ni « à jeter ». Au 2e essai raté, ne retouche plus : repars du passage source, ou change de passage.
 4. Un chiffre ou une histoire vraie : `verificateur-de-faits` n'a laissé ni FAUX ni TROP FORT.
 
 Enregistre avec `modifier_script`, avec `source` (`lib/script-source.ts` : sans elle, ou si le texte ne s'en sert pas, le Studio refuse) et `sujet` (la phrase qu'on taperait dans la recherche, jamais dite). Les points clés reprennent les mots du texte. La dernière phrase et la demande se lisent à la suite. Fini veut dire enregistré dans le Studio et relu là-bas. Dans la Banque, ajoute « Reel » dans « Servi pour » et le titre dans Script.
-À reprendre en premier : `mes_scripts` avec `sans_source: true`.
+L'ordre de tournage se fait tout seul (`lib/reel-mix.ts` : jamais 2 de suite du même créateur, du même sujet ou vers le même guide). Titre et source justes suffisent.
 Une erreur qui revient 2 fois se corrige ici ou dans le contrôle, pas seulement dans le script. Pour ajouter une règle, enlèves-en une.

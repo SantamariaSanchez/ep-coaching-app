@@ -124,7 +124,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
   {
     name: "plan_de_tournage",
     roles: ["coach"],
-    description: "Ce que le coach a à tourner, dans l'ordre de la session de tournage du Studio : scripts vidéo prêts (statut à tourner, avec contenu), regroupés par format pour ne régler le téléphone qu'une fois par type de plan, du plus ancien au plus récent dans chaque groupe. Donne le format, le titre et l'accroche. Pour lancer la session : Studio, Scripts, bouton « Tourner ».",
+    description: "Ce que le coach a à tourner, dans l'ordre de la session de tournage du Studio : scripts vidéo prêts (statut à tourner, avec contenu), regroupés par format pour ne régler le téléphone qu'une fois par type de plan. Les reels liés à une date passent devant, puis le plus récent d'abord, sans enchaîner 2 fois le même créateur d'origine, le même sujet ou le même guide. Donne le format, le titre et l'accroche.",
     inputSchema: { type: "object", properties: { nombre: { type: "number", description: "Nombre maximum de scripts (défaut 30)" } } },
   },
   {
@@ -459,10 +459,10 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const limit = numArg(args.nombre, 1, 200) ?? 30;
       const { data } = await admin
         .from("coach_scripts")
-        .select("id, title, hook, status, platform, content_format, content, cta, created_at")
+        .select("id, title, hook, status, platform, content_format, content, cta, pillar, source_reference, created_at, updated_at")
         .eq("coach_id", ownerId)
         .eq("status", "a_tourner");
-      const rows = ((data ?? []) as { id: string; title: string; hook: string | null; status: string; platform: string | null; content_format: string | null; content: string | null; cta: string | null; created_at: string }[])
+      const rows = ((data ?? []) as { id: string; title: string; hook: string | null; status: string; platform: string | null; content_format: string | null; content: string | null; cta: string | null; pillar: string | null; source_reference: string | null; created_at: string; updated_at: string | null }[])
         .filter(isFilmableScript);
       if (rows.length === 0) return text("Rien à tourner : aucun script vidéo prêt (statut à tourner avec un contenu).");
       const ordered = shootingOrder(rows).slice(0, limit);

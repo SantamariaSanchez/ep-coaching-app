@@ -29,7 +29,8 @@ import { spokenSeconds, spokenWordCount } from "@/lib/claude-writing-policy";
 import YoutubeStudio from "@/components/coach/YoutubeStudio";
 import { CONTENT_FORMATS, DEFAULT_CONTENT_FORMAT, buildFormatScriptPrompt, getContentFormat } from "@/lib/content-formats";
 import { ContentFormatPicker, FormatGuide, ScriptBody } from "@/components/coach/ScriptFormatView";
-import { daysLeftToFilm, seasonFirst, seasonLabel } from "@/lib/reel-season";
+import { daysLeftToFilm, daysLeftToPost, seasonLabel } from "@/lib/reel-season";
+import { studioOrder } from "@/lib/shooting-session";
 import { defaultFormatFor, formatsForPlatform, isWrittenPlatform, writtenPromptRules } from "@/lib/written-content";
 
 // Cycle : à tourner, tourné, posté. Posté, le script part à la corbeille.
@@ -265,15 +266,17 @@ export default function MyScripts({
   // décompte en jours ne change rien.
   const [now] = useState(() => Date.now());
   const inStage = toMake.filter((s) => s.status === stage);
-  const daysLeft = (s: CoachScript) => (s.status === "a_tourner" && s.platform === "reel" ? daysLeftToFilm(s.title, new Date(now), s.content) : null);
+  const daysLeft = (s: CoachScript) => (s.platform !== "reel" ? null : (s.status === "tourne" ? daysLeftToPost : daysLeftToFilm)(s.title, new Date(now), s.content));
   const isNew = (s: CoachScript) => now - new Date(s.updated_at).getTime() < NEW_DAYS * 86400000;
   const isSoon = (s: CoachScript) => { const left = daysLeft(s); return left !== null && left >= 0; };
   const fits = (s: CoachScript, skip?: "platform" | "when" | "theme") =>
     (skip === "platform" || !platformFilter || s.platform === platformFilter) &&
     (skip === "when" || !whenFilter || (whenFilter === "new" ? isNew(s) : isSoon(s))) &&
     (skip === "theme" || !themeFilter || groupOf(s.pillar) === themeFilter);
-  // Le dernier écrit en haut ; ceux qui ont une date passent devant tant qu'il est temps (lib/reel-season.ts).
-  const activeScripts = seasonFirst(inStage.filter((s) => matchesSearch(s) && fits(s)).sort((a, b) => b.updated_at.localeCompare(a.updated_at)), new Date(now));
+  // L'ordre du Studio (lib/shooting-session.ts), calculé une fois : cocher un
+  // script ne fait pas bouger les autres. Un script arrivé depuis passe en haut.
+  const [rank] = useState(() => new Map((["a_tourner", "tourne"] as const).flatMap((st) => studioOrder(scripts.filter((s) => s.status === st), new Date(now))).map((s, i) => [s.id, i])));
+  const activeScripts = inStage.filter((s) => matchesSearch(s) && fits(s)).sort((a, b) => (rank.get(a.id) ?? -1) - (rank.get(b.id) ?? -1));
   // Une pastille n'existe que si elle change la liste.
   const chips = [
     ...Object.entries(PLATFORM_LABELS).map(([id, { label }]) => ({ id, label, group: "platform" as const, test: (s: CoachScript) => s.platform === id, on: platformFilter === id, toggle: () => setPlatformFilter(platformFilter === id ? null : id) })),
