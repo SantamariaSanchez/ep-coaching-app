@@ -17,7 +17,7 @@ import { claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks
 import { withSpokenEnding } from "@/lib/reel-ending";
 import { bulletsDriftRefusal, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
-import { bodyRefusal, connectorRefusal, officialToneRefusal, rhythmRefusal, stampRefusal } from "@/lib/script-repetition";
+import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, stampRefusal } from "@/lib/script-repetition";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { todayInParis, nowInParis } from "@/lib/dates";
 import { fuzzyScore } from "@/lib/fuzzy-search";
@@ -507,7 +507,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       if (weak.length) return text(weakHooksRefusal(weak));
       // Répétitions entre scripts, « ton corps » et phrases hachées (23/12).
       if (typeof patch.content === "string") {
-        const repeated = bodyRefusal(script.platform, patch.content) ?? rhythmRefusal(script.platform, patch.content) ?? connectorRefusal(script.platform, patch.content, source?.passages.join("\n"));
+        const repeated = bodyRefusal(script.platform, patch.content) ?? reportedSourceRefusal(script.platform, patch.content) ?? rhythmRefusal(script.platform, patch.content) ?? connectorRefusal(script.platform, patch.content, source?.passages.join("\n"));
         if (repeated) return text(repeated);
       }
       const official = officialToneRefusal(script.platform, [patch.content, patch.cta].filter((x) => typeof x === "string").join("\n"));

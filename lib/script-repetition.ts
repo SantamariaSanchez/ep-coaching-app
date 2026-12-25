@@ -151,3 +151,25 @@ export function stampRefusal(text: string | null | undefined, others: string[], 
     "Écris une phrase qui n'existe que pour ce sujet, ou enlève-la. Rien n'a été enregistré.",
   ].join("\n");
 }
+
+/**
+ * 25/12 : une vidéo écrite par une routine passait tous les contrôles en
+ * racontant le podcast d'un autre (« elle dit que », « le coach du podcast
+ * répond ») 40 fois en 3 300 mots. Ce qu'Emmanuel dépose, c'est ce qu'il pense :
+ * il le dit lui-même. Une histoire vraie garde quelques « elle raconte » : nos
+ * vidéos bien écrites en ont 5 au plus pour 1 000 mots.
+ */
+const REPORTED = /(?<!\p{L})(?:elle|il) (?:le |te |en |l')?(?:dit|explique|raconte|répond|ajoute|donne)(?!\p{L})/giu;
+const NAMED_SOURCE = /(?<!\p{L})(?:coach|fille|mec|gars|invitée?|créatrice|créateur|animateur|animatrice) (?:du podcast|de la vidéo|de l'interview)(?!\p{L})/giu;
+export const REPORTED_MIN = 8;
+export const REPORTED_PER_1000 = 7;
+
+export function reportedSourceRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
+  if (!content || (platform !== "youtube" && platform !== "reel")) return null;
+  const text = content.replace(/’/g, "'");
+  const named = text.match(NAMED_SOURCE) ?? [];
+  if (named.length > 1) return `Refusé : « ${named[0]} » revient ${named.length} fois. Personne ne vient écouter le résumé du podcast d'un autre. Un avis de la transcription est aussi celui d'Emmanuel : dis-le à la première personne (« moi je pense que »), sans parler de la source. Rien n'a été enregistré.`;
+  const said = (text.match(REPORTED) ?? []).length;
+  if (platform !== "youtube" || said < REPORTED_MIN || (said * 1000) / Math.max(1, words(text).length) < REPORTED_PER_1000) return null;
+  return `Refusé : ${said} fois « elle dit », « il explique », « elle raconte ». La vidéo raconte quelqu'un d'autre au lieu de parler à celle qui regarde. Garde les mots de la source et dis-les directement (« moi je pense que », « tu »). Seule une histoire vraie se raconte à la troisième personne, une fois, et pas toute la vidéo. Rien n'a été enregistré.`;
+}

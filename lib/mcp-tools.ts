@@ -9,7 +9,7 @@ import { claudeFormatRefusal, currentHook, MISSING_POINTS_REFUSAL, REAL_SOURCE_R
 import { bulletsDriftRefusal, sanitizeBullets } from "@/lib/script-bullets";
 import { withSpokenEnding } from "@/lib/reel-ending";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
-import { bodyRefusal, connectorRefusal, officialToneRefusal, rhythmRefusal, stampRefusal } from "@/lib/script-repetition";
+import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, stampRefusal } from "@/lib/script-repetition";
 import { findRepeatedForms, findSaturatedThemes, repeatedFormsRefusal, saturatedRefusal, subjectText } from "@/lib/saturated-themes";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { startOfTodayInParis, todayInParis } from "@/lib/dates";
@@ -537,7 +537,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (noSource) return text(noSource);
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
-      const repeated = bodyRefusal(platform, content) ?? rhythmRefusal(platform, content) ?? connectorRefusal(platform, content, source?.passages.join("\n")) ?? officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n"));
+      const repeated = bodyRefusal(platform, content) ?? reportedSourceRefusal(platform, content) ?? rhythmRefusal(platform, content) ?? connectorRefusal(platform, content, source?.passages.join("\n")) ?? officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n"));
       if (repeated) return text(repeated);
       const noSeries = reelSeriesRefusal(platform, args.pilier);
       if (noSeries) return text(noSeries);

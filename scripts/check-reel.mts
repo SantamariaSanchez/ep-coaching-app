@@ -10,7 +10,7 @@ import { duplicateTitleRefusal, reelTitleRefusal, reelTitleSubjectRefusal } from
 import { bulletsDriftRefusal, sanitizeBullets } from "../lib/script-bullets";
 import { cleanSource, flatWords, ownSentences, sourceRefusal } from "../lib/script-source";
 import { reelSeriesOf } from "../lib/reel-series";
-import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal, rhythmRefusal, stampRefusal } from "../lib/script-repetition";
+import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, stampRefusal } from "../lib/script-repetition";
 
 type Reel = { id: string; platform?: string; title: string; content: string; cta?: string | null; bullets?: unknown; pillar?: string | null; source?: { fichier?: string } & Record<string, unknown> };
 const read = (path: string): Reel[] => JSON.parse(fs.readFileSync(path, "utf8"));
@@ -44,6 +44,7 @@ for (const r of reels) {
     duplicateTitleRefusal(r.title, [...stock.values()].filter((o) => o.id !== r.id).map((o) => o.title)),
     reelLengthRefusal(platform, r.content),
     bodyRefusal(platform, r.content),
+    reportedSourceRefusal(platform, r.content),
     rhythmRefusal(platform, r.content),
     connectorRefusal(platform, r.content, said),
     officialToneRefusal(platform, spoken(r)),

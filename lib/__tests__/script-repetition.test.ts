@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bodyRefusal, connectorRefusal, connectorStartShare, findStamps, officialToneRefusal, rhythmRefusal, stampRefusal, wordsPerSentence } from "../script-repetition";
+import { bodyRefusal, connectorRefusal, connectorStartShare, findStamps, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, stampRefusal, wordsPerSentence } from "../script-repetition";
 
 test("« ton corps » : une fois dans un reel, deux dans une vidéo longue", () => {
   assert.equal(bodyRefusal("reel", "Ton corps garde de l'eau après un repas salé."), null);
@@ -74,4 +74,16 @@ test("une histoire racontée à l'oral passe, le slogan symétrique non", () => 
   assert.equal(connectorRefusal("reel", recit), null);
   const slogan = "Tu manges bien, et tu grossis. " + recit;
   assert.match(connectorRefusal("reel", slogan) ?? "", /deux morceaux/);
+});
+
+// 25/12/2026 : une vidéo racontait le podcast d'un autre du début à la fin.
+test("une vidéo dit l'avis d'Emmanuel, elle ne résume pas le podcast d'un autre", () => {
+  const filler = "Tu fais ta séance, tu notes ton poids et tu rentres manger un vrai repas avec du riz et du poulet. ";
+  const resume = ("Elle dit que le midi compte. Il répond que oui. Elle explique pourquoi. " + filler).repeat(4);
+  assert.match(reportedSourceRefusal("youtube", resume)!, /12 fois/);
+  assert.match(reportedSourceRefusal("reel", "Le coach du podcast est d'accord. " + filler + "La coach de la vidéo aussi.")!, /première personne/);
+  // Une histoire vraie garde quelques « elle raconte », et un dialogue reste un dialogue.
+  assert.equal(reportedSourceRefusal("youtube", "Elle raconte ça dans une vidéo. " + filler.repeat(12) + "Elle dit que ça a pris 2 ans."), null);
+  assert.equal(reportedSourceRefusal("reel", "Il me dit : « tu viens ? ». Je lui dis non. Il lui dit que c'est dommage. " + filler), null);
+  assert.equal(reportedSourceRefusal("linkedin", resume), null);
 });
