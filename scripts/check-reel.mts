@@ -9,7 +9,7 @@ import fs from "node:fs";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "../lib/ai-tics";
 import { reelLengthRefusal } from "../lib/claude-writing-policy";
 import { duplicateTitleRefusal, reelTitleRefusal, reelTitleSubjectRefusal } from "../lib/reel-title";
-import { bulletsDriftRefusal, sanitizeBullets } from "../lib/script-bullets";
+import { bulletsDriftRefusal, openingNote, sanitizeBullets } from "../lib/script-bullets";
 import { cleanSource, flatWords, ownSentences, sourceRefusal } from "../lib/script-source";
 import { reelSeriesOf } from "../lib/reel-series";
 import { cleanTitleOrigin, titleOriginRefusal } from "../lib/title-origin";
@@ -59,6 +59,7 @@ for (const r of reels) {
     tics.length ? aiTicsRefusal(tics) : null,
     weak.length ? weakHooksRefusal(weak) : null,
     ...creatorWordNotes(spoken(r), said),
+    openingNote(platform, sanitizeBullets(r.bullets ?? stock.get(r.id)?.bullets)),
   ].map(asNote).filter(Boolean);
   if (problems.length) refused++;
   console.log(`${problems.length ? "NON" : "OK "} ${r.id.slice(0, 8)} ${r.title} (${r.content.trim().split(/\s+/).length} mots, ${Math.round(connectorStartShare(r.content) * 100)} % Et/Donc)`);

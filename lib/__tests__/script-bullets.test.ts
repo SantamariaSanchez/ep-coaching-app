@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BULLETS_MIN_OVERLAP, bulletsDriftRefusal, bulletsOverlap, bulletsToText, pointsFromText, sanitizeBullets, screensFromText, stripBullet } from "../script-bullets";
+import { BULLETS_MIN_OVERLAP, bulletsDriftRefusal, bulletsOverlap, bulletsToText, openingNote, pointsFromText, sanitizeBullets, screensFromText, stripBullet } from "../script-bullets";
 
 test("sanitizeBullets nettoie et retire les puces tapées", () => {
   assert.deepEqual(sanitizeBullets({ main: "  Tu sautes ta séance ?  ", points: ["- Nuit courte", "• ", "2. Flemme"], cta: "Commente 588" }), {
@@ -72,4 +72,26 @@ test("un seul point resté d'une ancienne version est refusé et nommé", () => 
   const content = "Une classe de CP, des vétérinaires et des footballeurs. En soirée, si le métier fait rêver, on pose plein de questions.";
   const b = { points: ["Une classe de CP, vétérinaires et footballeurs", "Tu cherches un gars qui décroche et se déplace", "En soirée, si le métier fait rêver, on pose des questions"] };
   assert.match(bulletsDriftRefusal(b, content) ?? "", /un gars qui décroche/);
+});
+
+test("première seconde : « face caméra » seul ne montre rien, un objet ou un geste suffit", () => {
+  const note = (opening: string, platform = "reel") => openingNote(platform, sanitizeBullets({ main: "Idée", points: ["a", "b", "c"], cta: "", opening }));
+  for (const empty of [
+    "Face caméra, tu parles tout de suite, sans dire bonjour",
+    "Assis, face caméra, tu fais non de la tête",
+    "Tu dis la phrase en regardant la caméra, avec un sourire",
+    "Face caméra, agacé, direct",
+    "Face caméra, très sérieux, ton de prof",
+    "Face caméra, au calme, tu parles doucement",
+    "Face caméra à la salle, tu commences sans dire bonjour",
+  ]) assert.match(note(empty) ?? "", /Rien à regarder/, empty);
+  for (const seen of [
+    "Un jean dans les mains, tu le regardes, puis tu regardes la caméra",
+    "Face caméra, 3 doigts levés",
+    "Tu arrives trempé, une serviette sur l'épaule",
+    "Dehors, en train de marcher, baskets aux pieds",
+    "Un cookie dans la main",
+  ]) assert.equal(note(seen), null, seen);
+  assert.equal(note("Face caméra, direct", "youtube"), null);
+  assert.equal(note(""), null);
 });

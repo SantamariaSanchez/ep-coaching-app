@@ -19,6 +19,8 @@ Prends-en UNE qui fait déjà ce que tu veux, lis-la en entier, et suis-la : son
 
 Écris 2 colonnes : à gauche ses phrases, à droite ce que chacune devient pour elle. Une phrase qui devient fausse à la salle ne se transpose pas. Une phrase sans rien à gauche est de toi : 1 sur 3 au plus. Il en manque pour tenir 1 minute ? Une 2e fiche du même créateur sur le même sujet (`lien_2`), jamais tes phrases. Avant d'enregistrer, retrouve ses 3 phrases les plus fortes, mots crus compris : elles sont dans le reel.
 
+La première image compte avant la première phrase (`ouverture` des points clés) : un objet ou un geste de l'histoire, qu'on voit dès la première seconde, jamais « face caméra » tout seul. Test : sans le son, on devine le sujet. Une histoire commence par ce qui arrive et pourquoi ça la touche, le lieu et la date viennent après. Entre 2 idées, « mais » ou « donc » doit tenir (dans le plan, pas écrit partout) : si seul « et puis » tient, l'idée est à couper.
+
 Le titre ne s'invente jamais : c'est le vrai titre de la fiche (texte à l'écran, titre de la vidéo, légende), avec sa forme et ses mots (`titre_origine`, `lib/title-origin.ts`).
 
 Où la trouver : la « Banque de passages (mot pour mot) », le Dépôt rapide (cherche par mots du sujet dans les titres), ou l'agent `chasseur-de-sujets`. Un bon passage trouvé en route va dans la Banque.
