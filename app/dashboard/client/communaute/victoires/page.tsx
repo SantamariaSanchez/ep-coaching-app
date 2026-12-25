@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
+import { canWriteCoach } from "@/utils/coach-writing";
 import { getCommunityPostsPage } from "@/utils/community";
 import CommunityFeed from "@/components/community/CommunityFeed";
 
@@ -14,9 +15,10 @@ export default async function ClientVictoriesPage({
   const profile = await getProfile(user.id);
   if (profile?.role === "coach") redirect("/dashboard/coach/communaute/victoires");
 
-  const [{ posts, nextCursor }, { share }] = await Promise.all([
+  const [{ posts, nextCursor }, { share }, canWrite] = await Promise.all([
     getCommunityPostsPage("victory", undefined, undefined, user.id),
     searchParams,
+    canWriteCoach(profile),
   ]);
 
   return (
@@ -26,6 +28,7 @@ export default async function ClientVictoriesPage({
         initialPosts={posts}
         initialNextCursor={nextCursor}
         isCoach={false}
+        canWriteCoach={canWrite}
         currentUserId={user.id}
         initialShareText={share}
       />

@@ -1,30 +1,13 @@
 import { getT } from "@/lib/i18n-server";
-﻿import { redirect } from "next/navigation";
-import { getUser, getProfile, isSubscribed, isClientCapable, roleBadge } from "@/utils/auth";
+import { redirect } from "next/navigation";
+import { getUser, getProfile, isClientCapable, roleBadge } from "@/utils/auth";
+import { canWriteCoach } from "@/utils/coach-writing";
+import CoachingOffer from "@/components/client/CoachingOffer";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { PushPermission } from "@/components/messaging/PushPermission";
 import ConversationView from "@/components/messaging/ConversationView";
 import RoleBadge from "@/components/ui/RoleBadge";
-import { ChevronRight, Users, Bot } from "lucide-react";
-import Link from "next/link";
-
-// Les membres gratuits ne peuvent pas écrire en premier au coach — seulement
-// lui répondre une fois qu'il a ouvert la conversation, pour éviter que le
-// coach se retrouve sollicité par des membres qu'il ne suit pas activement.
-// Les clients payants peuvent toujours écrire.
-async function canMemberSend(coachId: string, clientId: string): Promise<boolean> {
-  try {
-    const admin = createAdminClient();
-    const { count } = await admin
-      .from("messages")
-      .select("id", { count: "exact", head: true })
-      .eq("conversation_id", clientId)
-      .eq("sender_id", coachId);
-    return (count ?? 0) > 0;
-  } catch {
-    return false;
-  }
-}
+import { Bot } from "lucide-react";
 
 export default async function ClientMessagesPage() {
   const [t, user] = await Promise.all([getT(), getUser()]);
@@ -37,40 +20,13 @@ export default async function ClientMessagesPage() {
   // jamais "le premier coach trouvé" — indispensable en multi-coach, et pour
   // un compte coach lui-même suivi par un autre coach (double rôle).
   const coachId = profile?.coach_id ?? null;
-  if (!coachId) {
-    return (
-      <div className="px-6 py-16 text-center max-w-sm mx-auto page-transition">
-        <div className="w-14 h-14 rounded-2xl bg-(--ep-line)/10 flex items-center justify-center mx-auto mb-4">
-          <Users size={22} className="text-(--ep-muted)" strokeWidth={1.5} />
-        </div>
-        <p className="text-(--ep-muted) text-sm font-semibold mb-1">
-          {t("Tu n'as pas encore de coach.")}
-        </p>
-        <p className="text-(--ep-muted) text-xs mb-5">
-          {t("Choisis un coach pour pouvoir lui écrire directement.")}
-        </p>
-        <Link
-          href="/dashboard/client/coachs"
-          className="ep-btn-primary"
-          style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, textDecoration: "none" }}
-        >
-          {t("Trouver un coach")}
-          <ChevronRight size={14} />
-        </Link>
-      </div>
-    );
-  }
+  if (!coachId || !(await canWriteCoach(profile))) return <CoachingOffer userId={user.id} profile={profile} ask />;
 
-  // Le coach et le droit d'écrire se lisent en même temps.
-  const admin = createAdminClient();
-  const [{ data: coachProfile }, canSend] = await Promise.all([
-    admin
-      .from("profiles")
-      .select("full_name, is_platform_owner, role, subscription_status, is_ai_coach")
-      .eq("id", coachId)
-      .maybeSingle(),
-    isSubscribed(profile) ? Promise.resolve(true) : canMemberSend(coachId, user.id),
-  ]);
+  const { data: coachProfile } = await createAdminClient()
+    .from("profiles")
+    .select("full_name, is_platform_owner, role, subscription_status, is_ai_coach")
+    .eq("id", coachId)
+    .maybeSingle();
   const coachIsAI = coachProfile?.is_ai_coach === true;
   const coachName: string = coachProfile?.full_name ?? "Ton coach";
   const coachInitials = coachName
@@ -127,7 +83,6 @@ export default async function ClientMessagesPage() {
         conversationId={conversationId}
         isCoach={false}
         pushUrl="/dashboard/coach/messages"
-        canSend={canSend}
         isPeerAICoach={coachIsAI}
       />
     </div>

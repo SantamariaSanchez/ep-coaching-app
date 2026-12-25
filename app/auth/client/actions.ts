@@ -262,7 +262,7 @@ export async function loginClient(
 
   if (!profile) {
     await supabase.auth.signOut();
-    return { error: "Ton accès n'est pas encore créé. Contacte ton coach." };
+    return { error: "Ton accès n'est pas encore créé. Crée ton compte avec cet email." };
   }
 
   await clearLoginAttempts(email);

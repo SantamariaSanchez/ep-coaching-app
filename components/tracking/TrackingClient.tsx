@@ -337,9 +337,9 @@ export default function TrackingClient({
     ouraStatus === "not_configured"
       ? isCoachView
         ? "Connexion Oura pas encore activée : il manque OURA_CLIENT_ID / OURA_CLIENT_SECRET dans les variables d'environnement Vercel (voir cloud.ouraring.com/oauth/applications)."
-        : "La connexion à ta bague Oura n'est pas encore activée sur l'app. Ton coach est prévenu, réessaie un peu plus tard."
+        : "La connexion à ta bague Oura n'est pas encore activée. En attendant, note ton sommeil à la main."
       : ouraStatus === "error"
-      ? "La connexion à Oura a échoué. Réessaie, et si ça persiste, préviens ton coach."
+      ? "La connexion à Oura a échoué. Réessaie dans un moment."
       : ouraStatus === "locked"
       ? "La bague Oura est réservée aux membres en coaching."
       : null;

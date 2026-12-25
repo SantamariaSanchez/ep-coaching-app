@@ -113,8 +113,7 @@ export const LEARN_GUIDES: LearnGuide[] = [
       },
       {
         title: "Des courbatures, c'est normal au début",
-        body: "Elles diminuent après les premières semaines. Une douleur vive dans une articulation, elle, n'est pas normale : arrête l'exercice et parles-en à ton coach.",
-        action: { intent: "message_coach", label: "Écrire à mon coach" },
+        body: "Elles diminuent après les premières semaines. Une douleur vive dans une articulation, elle, n'est pas normale : arrête l'exercice et montre-la à un professionnel de santé.",
       },
       {
         title: "Le reste suit",

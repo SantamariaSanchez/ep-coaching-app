@@ -16,11 +16,13 @@ import { timeAgo } from "@/lib/time-ago";
 import type { CommunityPost, CommunityPostType } from "@/utils/community";
 
 /** Le fil : un visage, une phrase, une photo. Le reste dans l'appui long. */
-export default function CommunityFeed({ type, initialPosts, initialNextCursor, isCoach, isPlatformOwner = false, currentUserId, initialShareText }: {
+export default function CommunityFeed({ type, initialPosts, initialNextCursor, isCoach, canWriteCoach = false, isPlatformOwner = false, currentUserId, initialShareText }: {
   type: CommunityPostType;
   initialPosts: CommunityPost[];
   initialNextCursor: string | null;
   isCoach: boolean;
+  /** Sans coach, on n'envoie personne vers une messagerie fermée. */
+  canWriteCoach?: boolean;
   isPlatformOwner?: boolean;
   currentUserId?: string | null;
   initialShareText?: string;
@@ -147,7 +149,7 @@ export default function CommunityFeed({ type, initialPosts, initialNextCursor, i
         </div>
       )}
 
-      {writing && <PostComposer type={type} initial={initialShareText} privateHref={isCoach ? undefined : `${basePath}/messages`} onPosted={() => void reload()} onClose={() => setWriting(false)} />}
+      {writing && <PostComposer type={type} initial={initialShareText} privateHref={canWriteCoach ? `${basePath}/messages` : undefined} onPosted={() => void reload()} onClose={() => setWriting(false)} />}
       {open && (
         <PostComments
           post={open}

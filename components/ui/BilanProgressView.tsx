@@ -132,7 +132,7 @@ export default function BilanProgressView({ logs, exportHref }: {
           <span className="ep-tile-icon"><AlertTriangle size={20} aria-hidden /></span>
           <span className="ep-tile-text">
             <strong>{shortNights} {t("nuits à moins de 6 h")}</strong>
-            <small>{t("Priorise ton sommeil cette semaine, et parles-en à ton coach si ça dure.")}</small>
+            <small>{t("Priorise ton sommeil cette semaine.")}</small>
           </span>
         </div>
       )}

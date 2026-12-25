@@ -70,7 +70,6 @@ interface Props {
   /** Push URL for push notification (e.g. /dashboard/coach/messages) */
   pushUrl: string;
   /** false = this user can't send yet (free member waiting on the coach to open the conversation) */
-  canSend?: boolean;
   /** true = peerId est un coach IA (lib/ai-coaches.ts) : après un envoi texte, déclenche sa réponse automatique. */
   isPeerAICoach?: boolean;
 }
@@ -361,7 +360,6 @@ export default function ConversationView({
   conversationId,
   isCoach,
   pushUrl,
-  canSend = true,
   isPeerAICoach = false,
 }: Props) {
   const tr = useT();
@@ -570,7 +568,7 @@ export default function ConversationView({
 
   const sendText = useCallback(async () => {
     const content = text.trim();
-    if (!content || sending || !canSend) return;
+    if (!content || sending) return;
     setSending(true);
     setSendError(null);
 
@@ -601,11 +599,10 @@ export default function ConversationView({
     }
     setSending(false);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, sending, canSend, conversationId, userId, peerId, isPeerAICoach]);
+  }, [text, sending, conversationId, userId, peerId, isPeerAICoach]);
 
   const sendVoice = useCallback(
     async (blob: Blob, duration: number) => {
-      if (!canSend) return;
       setSending(true);
       setSendError(null);
       try {
@@ -658,12 +655,11 @@ export default function ConversationView({
       setSending(false);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [conversationId, userId, peerId, isCoach, peerName, canSend]
+    [conversationId, userId, peerId, isCoach, peerName]
   );
 
   const sendImage = useCallback(
     async (file: File) => {
-      if (!canSend) return;
       // MASTERCLASS.md Axe O : le bucket message-images rejette déjà les
       // fichiers trop lourds ou au mauvais type côté serveur, mais sans ce
       // contrôle l'utilisateur attend l'échec de l'upload réseau d'une image
@@ -722,7 +718,7 @@ export default function ConversationView({
       setSending(false);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [conversationId, userId, peerId, isCoach, peerName, canSend]
+    [conversationId, userId, peerId, isCoach, peerName]
   );
 
   // Retour vidéo type Loom (coach uniquement) — voir components/coach/CoachVideoRecorder.tsx.
@@ -940,15 +936,6 @@ export default function ConversationView({
       )}
 
       {/* Input zone */}
-      {!canSend ? (
-        <div className="border-t border-(--ep-line)/20 bg-(--ep-s2) px-4 py-4 text-center">
-          <p className="text-[11px] text-(--ep-muted) leading-relaxed">
-            {tr("Ton coach n'a pas encore ouvert cette conversation.")}
-            <br />
-            {tr("Tu pourras lui répondre dès qu'il t'aura écrit.")}
-          </p>
-        </div>
-      ) : (
       <div className="border-t border-(--ep-line)/20 bg-(--ep-s2) px-3 pt-1.5 pb-3 flex flex-col gap-1">
       <p className="text-[11px] text-(--ep-muted) pl-1">{tr("Maintiens l'icône micro pour enregistrer un message vocal.")}</p>
       <div className="flex items-center gap-2">
@@ -1012,7 +999,6 @@ export default function ConversationView({
         </button>
       </div>
       </div>
-      )}
     </div>
   );
 }

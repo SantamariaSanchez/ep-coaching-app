@@ -111,13 +111,13 @@ export function buildMessage(step: number, ctx: ReengagementContext): Reengageme
       return {
         subject: "Une question, franchement",
         pushTitle: "Une question rapide",
-        pushBody: "Qu'est-ce qui t'a bloqué ? Ça m'aide vraiment.",
-        pushUrl: "/dashboard/client/messages",
+        pushBody: "Qu'est-ce qui t'a bloqué ? Réponds à mon mail en un mot.",
+        pushUrl: "/dashboard/client",
         html: wrapBrandedEmail(`
           <h2 style="color:#29141E;margin:0 0 14px;font-size:20px;">${hi}</h2>
           <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3B2530;">Tu as créé ton compte, et depuis, plus de nouvelles. Je le prends pas mal, mais j'aimerais comprendre, parce que si quelque chose ne va pas dans l'appli je préfère le corriger.</p>
           <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3B2530;">Réponds juste à cet email en un mot si tu veux : trop compliqué, pas le temps, pas ce que j'attendais, autre chose. Ça prend 10 secondes et ça m'aide énormément.</p>
-          ${ctaBlock(appUrl, "M'écrire dans l'appli", "/dashboard/client/messages")}
+          ${ctaBlock(appUrl, "Ouvrir mon espace", "/dashboard/client")}
         `),
       };
 
