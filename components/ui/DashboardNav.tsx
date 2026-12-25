@@ -3,7 +3,7 @@
 import GlassTabBar from "@/components/ui/GlassTabBar";
 import MyAvatar, { MeProvider } from "@/components/ui/MyAvatar";
 import Link from "next/link";
-import { hiddenSegments, isOn, type AppSetup, type Modules } from "@/lib/app-setup";
+import { hiddenSegments, showsCycle, type AppSetup, type Modules } from "@/lib/app-setup";
 import { cleanPositioning, isPositioningDone } from "@/lib/positioning";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -463,7 +463,7 @@ export default function DashboardNav({
 }) {
   const t = useT();
   const [isFreeTier, setIsFreeTier] = useState(initialIsFreeTier);
-  const [showCycleTab, setShowCycleTab] = useState(false);
+  const [gender, setGender] = useState<string | null>(null);
   const [isPlatformOwner, setIsPlatformOwner] = useState(false);
   const [appSetup, setAppSetup] = useState<AppSetup | null>(null);
   const [positioningDone, setPositioningDone] = useState(false);
@@ -477,7 +477,7 @@ export default function DashboardNav({
     return h;
   }, [appSetup, pathForSetup, positioningDone]);
   const { isCoach, base, tabs, sidebar, isTabActive, isSidebarActive, mobileSubItems } =
-    useNavState(isFreeTier, showCycleTab || (!!appSetup?.completed && isOn(appSetup, "cycle")), isPlatformOwner, hidden);
+    useNavState(isFreeTier, showsCycle(appSetup, gender), isPlatformOwner, hidden);
   const router = useRouter();
 
   // Aplati tabs + sidebar en une seule liste {label, href} pour la palette
@@ -667,7 +667,7 @@ export default function DashboardNav({
                   .eq("client_id", user.id)
                   .maybeSingle()
                   .then(({ data: intake }) => {
-                    setShowCycleTab((intake as { gender: string | null } | null)?.gender === "Femme");
+                    setGender((intake as { gender: string | null } | null)?.gender ?? null);
                   });
               }
             }

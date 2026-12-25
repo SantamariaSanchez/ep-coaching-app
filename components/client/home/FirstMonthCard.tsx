@@ -33,7 +33,7 @@ export default async function FirstMonthCard({ data }: { data: FirstMonth | null
           </ul>
         )}
         {/* Moment fort du parcours : c'est là qu'on demande une recommandation (transcripts Hormozi). */}
-        <Link href="/dashboard/client/profile#parrainage" className="ep-tile-link">{t("Inviter une amie")}</Link>
+        <Link href="/dashboard/client/profile#parrainage" className="ep-tile-link">{t("Inviter quelqu'un")}</Link>
       </div>
     </section>
   );

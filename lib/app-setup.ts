@@ -93,9 +93,16 @@ export function isOn(setup: AppSetup | null | undefined, key: ModuleKey): boolea
   return !OFF_BY_DEFAULT.includes(key);
 }
 
+/** Le cycle : pour une femme tant qu'elle ne l'a pas coupé, pour les autres seulement s'ils l'ont demandé. */
+export function showsCycle(setup: AppSetup | null | undefined, gender: string | null | undefined): boolean {
+  return gender === "Femme" ? isOn(setup, "cycle") : setup?.modules?.cycle === true;
+}
+
 // ── Questionnaire ───────────────────────────────────────────────────────
 
 export interface ChoiceOption {
+  /** Le même choix en un mot ou 2, pour la liste. */
+  short?: string;
   value: string;
   label: string;
   hint?: string;
@@ -227,9 +234,9 @@ export const MEMBER_QUESTIONS: SetupQuestion[] = [
     title: "Comment tu t'entraînes ?",
     multi: false,
     options: [
-      { value: "salle", label: "En salle, avec un programme" },
-      { value: "maison", label: "À la maison ou dehors, avec un programme" },
-      { value: "sans", label: "Pas d'entraînement suivi pour l'instant" },
+      { value: "salle", label: "En salle, avec un programme", short: "En salle" },
+      { value: "maison", label: "À la maison ou dehors, avec un programme", short: "À la maison" },
+      { value: "sans", label: "Pas d'entraînement suivi pour l'instant", short: "Aucun" },
     ],
     toModules: (a) => ({ entrainement: !has(a, "sans") }),
   },
@@ -238,9 +245,9 @@ export const MEMBER_QUESTIONS: SetupQuestion[] = [
     title: "Et ta nutrition ?",
     multi: false,
     options: [
-      { value: "tracker", label: "Je veux suivre ce que je mange", hint: "Calories et macros" },
-      { value: "plan", label: "Je suis un plan alimentaire" },
-      { value: "sans", label: "Pas de suivi nutrition pour l'instant" },
+      { value: "tracker", label: "Je veux suivre ce que je mange", short: "Suivi", hint: "Calories et macros" },
+      { value: "plan", label: "Je suis un plan alimentaire", short: "Plan" },
+      { value: "sans", label: "Pas de suivi nutrition pour l'instant", short: "Aucun" },
     ],
     toModules: (a) => ({ nutrition: !has(a, "sans") }),
   },

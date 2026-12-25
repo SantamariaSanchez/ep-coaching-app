@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
-import { useSyncExternalStore, useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Pic from "@/components/ui/Pic";
@@ -12,27 +12,30 @@ import { X } from "lucide-react";
 // du 2026-08-05). Cette ligne pousse sans forcer : sur l'accueil seulement,
 // et fermée, elle revient au bout de trente jours.
 const KEY = "ep-2fa-nudge-closed-at";
-const REST_MS = 30 * 24 * 3600 * 1000;
+const REST_S = 30 * 24 * 3600;
 
-function resting(): boolean {
-  try {
-    return Date.now() - Number(window.localStorage.getItem(KEY) ?? 0) < REST_MS;
-  } catch {
-    return false;
-  }
-}
+const rest = () => { document.cookie = `ep-2fa-rest=1; path=/; max-age=${REST_S}; samesite=lax`; };
 
-export default function TwoFactorNudgeBanner() {
+/** `asleep` vient du serveur (cookie) : la ligne est là dès le premier affichage, elle ne pousse plus la page. */
+export default function TwoFactorNudgeBanner({ asleep }: { asleep: boolean }) {
   const t = useT();
   const pathname = usePathname();
-  const [closed, setClosed] = useState(false);
-  // Côté serveur : cachée, pour ne jamais apparaître puis disparaître.
-  const asleep = useSyncExternalStore(() => () => {}, resting, () => true);
-  if (closed || asleep || pathname !== "/dashboard/coach") return null;
+  const [closed, setClosed] = useState(asleep);
+  // Fermée avant le cookie (localStorage) : elle reste fermée.
+  useEffect(() => {
+    try {
+      if (Date.now() - Number(localStorage.getItem(KEY) ?? 0) > REST_S * 1000) return;
+      localStorage.removeItem(KEY);
+      rest();
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setClosed(true);
+    } catch { /* stockage bloqué */ }
+  }, []);
+  if (closed || pathname !== "/dashboard/coach") return null;
 
   function close() {
     setClosed(true);
-    try { window.localStorage.setItem(KEY, String(Date.now())); } catch { /* stockage bloqué : fermée pour cette visite */ }
+    rest();
   }
 
   return (

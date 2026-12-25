@@ -18,8 +18,9 @@ export interface RankDef {
 // durée, pas un raccourci. À un rythme engagé (bilan + nutrition loggés
 // quasi tous les jours, 3-4 séances/semaine, quelques posts), compter very
 // grossièrement plusieurs mois entre chaque palier à partir de "Confirmé".
+// Des mots qui se disent pareil pour un homme et pour une femme.
 export const RANKS: RankDef[] = [
-  { key: "debutant", label: "Débutante", minPoints: 0, emoji: "🌱" },
+  { key: "debutant", label: "Novice", minPoints: 0, emoji: "🌱" },
   {
     key: "espoir",
     label: "Espoir",
@@ -29,20 +30,20 @@ export const RANKS: RankDef[] = [
   },
   {
     key: "confirme",
-    label: "Confirmée",
+    label: "Solide",
     minPoints: 800,
     emoji: "🔥",
     unlocks: ["Vidéos de démonstration des exercices"],
   },
   {
     key: "veteran",
-    label: "Vétérane",
+    label: "Pilier",
     minPoints: 2000,
     emoji: "⚡",
     unlocks: ["Participer à \"Nos études\""],
   },
   { key: "elite", label: "Élite", minPoints: 4500, emoji: "🏆" },
-  { key: "champion", label: "Championne", minPoints: 9000, emoji: "👑" },
+  { key: "champion", label: "Icône", minPoints: 9000, emoji: "👑" },
   {
     key: "legende",
     label: "Légende",

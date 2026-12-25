@@ -93,7 +93,7 @@ export default function PhotosView({ sets, videos = [], info, send, remove, comp
         <div className="ep-empty">
           <Pic name="photo" size={104} bare />
           <strong>{t("Ta première photo")}</strong>
-          <p style={{ margin: 0, maxWidth: "32ch", color: "var(--ep-muted)" }}>{t("Dans 2 mois tu seras contente de l'avoir.")}</p>
+          <p style={{ margin: 0, maxWidth: "32ch", color: "var(--ep-muted)" }}>{t("Dans 2 mois, t'auras de quoi comparer.")}</p>
           <button type="button" className="ep-btn-primary" onClick={() => setAdding(true)}><Camera size={19} aria-hidden /> {t("Ajouter")}</button>
         </div>
       ) : (

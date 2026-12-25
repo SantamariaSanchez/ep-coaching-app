@@ -124,7 +124,7 @@ export default function ConnectedApps({ phone, oura, base }: { phone: Source; ou
         )}
         {oura && <Row pic="lune" title="Oura" sub={oura.linked ? ago(oura.last, t) ?? t("Première synchro en cours") : t("Sommeil, cœur")} on={oura.linked} action={t("Relier")} href={`${base}/tracking`} />}
         <Row pic="haltere" title={t("Ma salle")} sub={gym ? t("Ta séance t'attend sur place") : t("À toucher une fois sur place")} on={gym} action={t("J'y suis")} onClick={gymTap} />
-        <Row pic="personnes" title={t("Inviter une amie")} sub={t("Contacts")} onClick={invite} />
+        <Row pic="personnes" title={t("Inviter quelqu'un")} sub={t("Contacts")} onClick={invite} />
       </div>
       {key && (
         <Sheet label={t("Relier ce téléphone")} onClose={() => setKey(null)} footer={<button type="button" disabled={busy} onClick={link} className="ep-btn-primary w-full">{busy ? t("Un instant…") : t("Relier")}</button>}>

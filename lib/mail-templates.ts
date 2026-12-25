@@ -699,7 +699,7 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
     category: "competition",
     name: "Félicitations après compétition",
     subject: "Félicitations pour ta compétition, {{contact.PRENOM}}",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Bravo, tu es montée sur scène. Peu importe le classement final, avoir mené une prep complète jusqu'au bout est déjà un vrai accomplissement.</p><p>On regarde la suite (repos, reverse diet, prochain objectif) dès que tu veux.</p>",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>Bravo pour ta montée sur scène. Peu importe le classement final, avoir mené une prep complète jusqu'au bout est déjà un vrai accomplissement.</p><p>On regarde la suite (repos, reverse diet, prochain objectif) dès que tu veux.</p>",
   },
   {
     key: "competition-05",

@@ -16,7 +16,7 @@ export default async function CoachPerformancesPage() {
   return (
     <div className="page-transition" style={{ maxWidth: 720, margin: "0 auto", padding: "20px 16px 96px" }}>
       <h1 className="sr-only">{t("Performances")}</h1>
-      <PerformanceHub disciplines={perf.disciplines} entries={perf.entries} bodyweightKg={perf.bodyweightKg} isWoman={perf.isWoman} currentPractices={perf.practices} logbook={perf.logbook} />
+      <PerformanceHub disciplines={perf.disciplines} entries={perf.entries} bodyweightKg={perf.bodyweightKg} isWoman={perf.isWoman} isMan={perf.isMan} currentPractices={perf.practices} logbook={perf.logbook} />
     </div>
   );
 }

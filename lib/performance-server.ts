@@ -11,6 +11,7 @@ export async function loadPerformance(userId: string): Promise<{
   entries: PerformanceEntry[];
   bodyweightKg: number | null;
   isWoman: boolean;
+  isMan: boolean;
   practices: string[];
   logbook: LogbookRecords;
 }> {
@@ -30,6 +31,7 @@ export async function loadPerformance(userId: string): Promise<{
     entries: (entriesRes.data ?? []) as PerformanceEntry[],
     bodyweightKg: weightRes.data?.weight_morning ? Number(weightRes.data.weight_morning) : null,
     isWoman: intakeRes.data?.gender === "Femme",
+    isMan: intakeRes.data?.gender === "Homme",
     practices,
     logbook,
   };

@@ -28,6 +28,7 @@ export default function PerformanceHub({
   entries,
   bodyweightKg,
   isWoman,
+  isMan = false,
   readOnly = false,
   currentPractices = [],
   logbook,
@@ -36,6 +37,7 @@ export default function PerformanceHub({
   entries: PerformanceEntry[];
   bodyweightKg: number | null;
   isWoman: boolean;
+  isMan?: boolean;
   readOnly?: boolean;
   currentPractices?: string[];
   logbook?: LogbookRecords;
@@ -54,6 +56,7 @@ export default function PerformanceHub({
     return (
       <PracticePicker
         current={currentPractices}
+        isMan={isMan}
         onSave={(list) =>
           startTransition(async () => {
             const res = await safeAction(() => updatePracticeAction(list));
@@ -206,14 +209,14 @@ export default function PerformanceHub({
 const PRACTICE_OF: Partial<Record<DisciplineKey, string>> = { prepa: "bodybuilding_compet" };
 const practiceOf = (k: DisciplineKey) => PRACTICE_OF[k] ?? k;
 
-function PracticePicker({ current, onSave, pending, error }: { current: string[]; onSave: (l: string[]) => void; pending: boolean; error: string | null }) {
+function PracticePicker({ current, isMan, onSave, pending, error }: { current: string[]; isMan: boolean; onSave: (l: string[]) => void; pending: boolean; error: string | null }) {
   const t = useT();
   const practices = new Set(DISCIPLINES.map((d) => practiceOf(d.key)));
   const [sel, setSel] = useState<string[]>(current.filter((c) => practices.has(c)));
   return (
     <div className="ep-stack">
       <div className="ep-group">
-        {DISCIPLINES.map((d) => {
+        {DISCIPLINES.filter((d) => !isMan || d.key !== "maternite").map((d) => {
           const value = practiceOf(d.key);
           const on = sel.includes(value);
           return (

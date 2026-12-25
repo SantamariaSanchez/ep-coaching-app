@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 
 import { createAdminClient } from "@/lib/supabase-admin";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { after } from "next/server";
 import { Suspense } from "react";
 import { resolveAvatarUrl } from "@/utils/avatar";
@@ -171,7 +172,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         {showEmailBanner && <EmailVerificationBanner email={profile.email} />}
         {/* Item 47 : pousse sans forcer, voir requireStrongSessionIfNeeded
             ci-dessus pour pourquoi le blocage dur reste désactivé. */}
-        {!!profile?.is_platform_owner && !profile.mfa_enabled && <TwoFactorNudgeBanner />}
+        {!!profile?.is_platform_owner && !profile.mfa_enabled && <TwoFactorNudgeBanner asleep={(await cookies()).has("ep-2fa-rest")} />}
         {brand && (brand.logoUrl || brand.name) && (
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px 0" }}>
             {brand.logoUrl && (

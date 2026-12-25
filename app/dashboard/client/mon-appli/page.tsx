@@ -25,14 +25,14 @@ export default async function ClientAppSetupPage() {
     getTrackingProfile(user.id),
   ]);
   const coachNiches = Array.isArray(coachSetup?.answers?.niches) ? (coachSetup.answers.niches as string[]) : [];
-  const initial = defaultAnswers(setup, { role: "client", isWoman: intake?.gender === "Femme", coachNiches });
+  const initial = defaultAnswers(setup, { role: "client", gender: intake?.gender, trainingAccess: intake?.training_access, coachNiches });
   return (
     <div className="page-transition ep-page-medium ep-stack px-4 py-4">
       <h1 className="sr-only">{t("Mon appli")}</h1>
       <div style={{ marginBottom: 14 }}>
         <TrackingLevelPicker level={tracking.level} source={tracking.source} suggestion={tracking.suggestion} onPick={setTrackingLevelAction} />
       </div>
-      <AppSetupList role="client" initialAnswers={initial} />
+      <AppSetupList role="client" initialAnswers={initial} isMan={intake?.gender === "Homme"} />
     </div>
   );
 }

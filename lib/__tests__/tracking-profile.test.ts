@@ -244,3 +244,13 @@ test("repas peu notés : jamais contre un choix du coach", () => {
   assert.equal(p.nutrition.detail, "macros");
   assert.equal(p.nutrition.lowAdherence, null);
 });
+
+test("rappels : coucher après minuit et travail de nuit", () => {
+  const at = (bedTime: string, wakeTime?: string) => deriveTrackingProfile({ experience: "confirme", years: "plus_3", history: ["peak_week"], bedTime, wakeTime }).reminders;
+  assert.equal(at("00:00").evening, "22:30");
+  assert.equal(at("01:00").evening, "22:30");
+  // Couchée à 8 h : réveil vers 16 h, rien ne sonne pendant qu'elle dort.
+  assert.equal(at("08:00").morning, "17:00");
+  assert.equal(at("08:00").evening, "20:00");
+  assert.equal(at("08:00", "14:00").morning, "15:00");
+});

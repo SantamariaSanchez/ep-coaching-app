@@ -6,21 +6,22 @@ import { MessageCircleQuestion, Search, X } from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
 import { useT } from "@/components/i18n/I18nProvider";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
-import { MEMBER_QUESTIONS, QUESTION_THEMES, questionText, type MemberQuestion } from "@/lib/member-questions";
+import { QUESTION_THEMES, questionsFor, questionText, type MemberQuestion } from "@/lib/member-questions";
 
 /** « ? » ne passe jamais seul à la ligne. */
 const ask = (q: string) => q.replace(/ \?$/, "\u00a0?");
 
 // « Réponses » : elle tape sa question ou la reconnaît dans la liste, la réponse
 // courte est déjà sous la question. Un tap ouvre la suite.
-export default function AnswersView({ query = "" }: { query?: string }) {
+export default function AnswersView({ query = "", gender = null }: { query?: string; gender?: string | null }) {
   const t = useT();
   const [q, setQ] = useState(query);
   const [open, setOpen] = useState<MemberQuestion | null>(null);
   const found = useMemo(() => {
     const s = q.trim();
-    return s ? MEMBER_QUESTIONS.filter((x) => fuzzyMatchAny(questionText(x), s)) : MEMBER_QUESTIONS;
-  }, [q]);
+    const mine = questionsFor(gender);
+    return s ? mine.filter((x) => fuzzyMatchAny(questionText(x), s)) : mine;
+  }, [q, gender]);
 
   const row = (x: MemberQuestion) => (
     <button key={x.id} type="button" className="ep-group-row" onClick={() => setOpen(x)}>

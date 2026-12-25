@@ -23,6 +23,10 @@ export interface MemberQuestion {
   a: string;
   /** Écran de l'appli où elle peut le faire, sous /dashboard/client/. */
   link?: { path: string; label: string };
+  /** Question de femme : un homme ne la voit pas. */
+  her?: true;
+  /** Ce qui change pour un homme. */
+  him?: { q?: string; a?: string };
 }
 
 export const QUESTION_THEMES: { id: QuestionTheme; label: string }[] = [
@@ -39,6 +43,12 @@ export function questionText(x: MemberQuestion): string[] {
   return [x.q, x.short, x.a];
 }
 
+/** Les questions de cette personne. */
+export function questionsFor(gender: string | null | undefined): MemberQuestion[] {
+  if (gender !== "Homme") return MEMBER_QUESTIONS;
+  return MEMBER_QUESTIONS.filter((x) => !x.her).map((x) => ({ ...x, ...x.him }));
+}
+
 const fr = (n: number) => frNumber(n);
 const minutes = (s: number) => Math.round(s / 60);
 const prot = NUTRITION_RULES.proteinGPerKg;
@@ -49,7 +59,7 @@ const EXAMPLE_KG = 60;
 export const MEMBER_QUESTIONS: MemberQuestion[] = [
   // ── À la salle ──
   {
-    id: "trop-musclee", theme: "salle", q: "Je vais devenir trop musclée ?", short: "Non.",
+    id: "trop-musclee", her: true, theme: "salle", q: "Je vais devenir trop musclée ?", short: "Non.",
     a: "Prendre du muscle est lent, même pour celles qui s'entraînent très dur et qui mangent pour ça. Tu le verras venir des mois à l'avance. Et le jour où une partie de toi te plaît comme elle est, tu fais moins de séries dessus.",
   },
   {
@@ -59,7 +69,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "quand-ca-se-voit", theme: "salle", q: "En combien de temps ça se voit ?", short: "Compte 3 à 4 mois.",
-    a: "Tu mets plus lourd dès les premières semaines, et tu te sens mieux dans la salle. Sur ton physique, laisse-toi 3 à 4 mois de séances régulières. Ça change beaucoup d'une fille à l'autre, alors compare-toi à ta photo du mois dernier.",
+    a: "Tu mets plus lourd dès les premières semaines, et tu te sens mieux dans la salle. Sur ton physique, laisse-toi 3 à 4 mois de séances régulières. Ça change beaucoup d'une personne à l'autre, alors compare-toi à ta photo du mois dernier.",
     link: { path: "photos", label: "Mes photos" },
   },
   {
@@ -83,7 +93,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "Un muscle raide qui se détend en bougeant : tu peux y aller, en commençant plus léger. Une douleur vive, dans une articulation, ou qui revient à chaque séance : tu arrêtes cet exercice et tu montres ça à un médecin ou à un kiné.",
   },
   {
-    id: "regles", theme: "salle", q: "Je peux m'entraîner pendant mes règles ?", short: "Oui, si t'en as envie.",
+    id: "regles", her: true, theme: "salle", q: "Je peux m'entraîner pendant mes règles ?", short: "Oui, si t'en as envie.",
     a: "En moyenne la force change très peu pendant le cycle, et ça varie beaucoup d'une femme à l'autre. Les jours où ça va pas, tu mets moins lourd ou tu décales. Si tu as très mal tous les mois, ou si tes règles ont disparu depuis 3 mois, parles-en à ton médecin.",
   },
   {
@@ -111,7 +121,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "compter", theme: "manger", q: "Je dois compter mes calories ?", short: "Non, c'est pas obligé.",
-    a: "Tu peux déjà beaucoup avancer avec une source de protéines, des légumes et une portion de riz, de pâtes ou de pain à chaque repas. Compter aide celles qui aiment être précises. Si ça te stresse, laisse tomber.",
+    a: "Tu peux déjà beaucoup avancer avec une source de protéines, des légumes et une portion de riz, de pâtes ou de pain à chaque repas. Compter aide quand t'aimes que ce soit précis. Si ça te stresse, laisse tomber.",
   },
   {
     id: "trop-mange", theme: "manger", q: "J'ai trop mangé hier, je fais quoi ?", short: "Rien de spécial.",
@@ -119,7 +129,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "sauter-repas", theme: "manger", q: "Sauter un repas, ça aide à maigrir ?", short: "Rarement.",
-    a: "Certaines s'en sortent très bien. Beaucoup d'autres arrivent au soir affamées et mangent tout ce qu'elles trouvent. Si c'est ton cas, remets un vrai repas à midi et regarde comment se passent tes soirées.",
+    a: "Y'a des gens à qui ça va très bien. Beaucoup d'autres ont trop faim le soir et mangent tout ce qui traîne. Si c'est ton cas, remets un vrai repas à midi et regarde comment se passent tes soirées.",
   },
   {
     id: "petit-dejeuner", theme: "manger", q: "Le petit-déjeuner, c'est obligatoire ?", short: "Non.",
@@ -141,6 +151,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   {
     id: "kilo-pris", theme: "poids", q: "J'ai pris un kilo depuis hier, c'est du gras ?", short: "Presque sûrement pas.",
     a: "C'est de l'eau, du sel, tes règles qui arrivent ou le repas d'hier encore dans ton ventre. Regarde la moyenne de ta semaine, jamais un seul matin.",
+    him: { a: "C'est de l'eau, du sel ou le repas d'hier encore dans ton ventre. Regarde la moyenne de ta semaine, jamais un seul matin." },
     link: { path: "progress", label: "Ma courbe" },
   },
   {
@@ -173,7 +184,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     link: { path: "photos", label: "Mes photos" },
   },
   {
-    id: "comparer", theme: "tete", q: "Je me compare aux filles sur Instagram ?", short: "Coupe celles qui te font du mal.",
+    id: "comparer", her: true, theme: "tete", q: "Je me compare aux filles sur Instagram ?", short: "Coupe celles qui te font du mal.",
     a: "Tu vois leur meilleure photo, avec la bonne lumière et la bonne pose. Arrête de suivre les comptes après lesquels tu te sens moins bien, ça prend 2 minutes. Si ton physique t'occupe la tête toute la journée, parles-en à ton médecin ou à quelqu'un en qui tu as confiance.",
   },
   {
@@ -187,7 +198,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   // ── Compléments ──
   {
-    id: "creatine", theme: "complements", q: "La créatine, c'est aussi pour les filles ?", short: "Oui.",
+    id: "creatine", theme: "complements", q: "La créatine, c'est aussi pour les filles ?", short: "Oui.", him: { q: "Je prends de la créatine ?" },
     a: `${SUPPLEMENT_RULES.creatineGPerDay.min} à ${SUPPLEMENT_RULES.creatineGPerDay.max} g par jour, à n'importe quelle heure, même les jours sans séance. Ça aide à faire 1 ou 2 répétitions de plus. Ton poids peut monter un peu au début, c'est de l'eau dans le muscle. Enceinte, malade des reins ou sous traitement : demande d'abord à ton médecin.`,
   },
   {

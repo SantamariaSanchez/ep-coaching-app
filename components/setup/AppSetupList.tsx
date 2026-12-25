@@ -7,6 +7,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import Sheet from "@/components/ui/Sheet";
 import { COACH_QUESTIONS, MEMBER_QUESTIONS, type SetupQuestion } from "@/lib/app-setup";
+import { HER_OPTIONS } from "@/lib/app-setup-defaults";
 import { saveAppSetupAction } from "@/app/actions/app-setup";
 import { safeAction } from "@/lib/safe-action";
 
@@ -30,7 +31,7 @@ const ROW: Record<string, { label: string; icon: LucideIcon }> = {
   extras: { label: "En plus", icon: Brain },
 };
 
-export default function AppSetupList({ role, initialAnswers }: { role: "coach" | "client"; initialAnswers: Record<string, unknown> }) {
+export default function AppSetupList({ role, initialAnswers, isMan = false }: { role: "coach" | "client"; initialAnswers: Record<string, unknown>; isMan?: boolean }) {
   const t = useT();
   const router = useRouter();
   const toast = useToast();
@@ -51,7 +52,7 @@ export default function AppSetupList({ role, initialAnswers }: { role: "coach" |
   };
   const summary = (q: SetupQuestion) => {
     const on = q.options.filter((o) => picked(q).includes(o.value));
-    return on.length === 0 ? "" : on.length === 1 ? t(on[0].label) : String(on.length);
+    return on.length === 0 ? "" : on.length === 1 ? t(on[0].short ?? on[0].label) : String(on.length);
   };
 
   async function save(next: Record<string, unknown>) {
@@ -106,7 +107,7 @@ export default function AppSetupList({ role, initialAnswers }: { role: "coach" |
         <Sheet label={t(open.title)} onClose={close}>
           <h2 className="ep-sheet-title" style={{ marginBottom: 14, paddingRight: 52 }}>{t(ROW[open.key]?.label ?? open.title)}</h2>
           <div className="ep-picks" role={open.multi ? "group" : "radiogroup"}>
-            {open.options.map((o) => {
+            {open.options.filter((o) => !isMan || !HER_OPTIONS.includes(o.value) || picked(open).includes(o.value)).map((o) => {
               const on = picked(open).includes(o.value);
               return (
                 <button key={o.value} type="button" role={open.multi ? "checkbox" : "radio"} aria-checked={on} onClick={() => pick(open, o.value)}>

@@ -189,7 +189,7 @@ export const PRIORITY_QUESTIONS: Question[] = [
   { id: "assiette", title: "Dans ton assiette", optional: true, fields: [DIET, ALLERGIES] },
   {
     id: "quotidien", title: "Tes journées", optional: true,
-    fields: [STEPS, { id: "coucher", type: "chips", label: "Tu te couches vers", options: [{ value: "22:00", label: "22 h" }, { value: "23:00", label: "23 h" }, { value: "00:00", label: "Minuit" }, { value: "01:00", label: "Plus tard" }] }],
+    fields: [STEPS, { id: "coucher", type: "chips", label: "Tu te couches vers", options: [{ value: "22:00", label: "22 h" }, { value: "23:00", label: "23 h" }, { value: "00:00", label: "Minuit" }, { value: "01:00", label: "Plus tard" }, { value: "08:00", label: "Le matin" }] }],
   },
 ];
 

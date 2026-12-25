@@ -4,7 +4,7 @@ import { getT, getLocale } from "@/lib/i18n-server";
 import { todayInParis } from "@/lib/dates";
 import { getClientPreviewAccess } from "@/lib/client-preview";
 import { getAppSetup } from "@/lib/app-setup-server";
-import { hiddenSegments, isOn } from "@/lib/app-setup";
+import { hiddenSegments, isOn, showsCycle } from "@/lib/app-setup";
 import { getAccessType, isSubscribed } from "@/utils/auth-client";
 import { getClientIntake } from "@/utils/client-intake";
 import { getThisWeekCheckin, getWeekStart } from "@/utils/checkins";
@@ -83,7 +83,7 @@ export default async function ClientPreviewPage({
   const accessType = getAccessType(client);
   const isFree = accessType === "membre_gratuit";
   const hidden = [...hiddenSegments(appSetup, "client")];
-  const showCycle = intake?.gender === "Femme" || (appSetup.completed && isOn(appSetup, "cycle"));
+  const showCycle = showsCycle(appSetup, intake?.gender);
   const rawFirst = client.full_name?.split(" ")[0] ?? "";
   const firstName = rawFirst ? rawFirst.charAt(0).toUpperCase() + rawFirst.slice(1).toLowerCase() : t("ton client");
   const statusLabel = isFree ? t("Accès gratuit") : t("Coaching actif");

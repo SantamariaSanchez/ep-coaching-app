@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { MEMBER_QUESTIONS, QUESTION_THEMES, questionText } from "../member-questions";
+import { MEMBER_QUESTIONS, QUESTION_THEMES, questionsFor, questionText } from "../member-questions";
 import { SUPPLEMENT_RULES, TRAINING_RULES } from "../coaching-knowledge";
 import { fuzzyMatchAny } from "../fuzzy-search";
 import { toDigits } from "../digits";
@@ -57,4 +57,13 @@ test("on trouve une réponse avec ses mots à elle, même mal écrits", () => {
   assert.ok(ids("règles").includes("regles"));
   assert.ok(ids("pates").includes("glucides"));
   assert.ok(ids("courbature").includes("pas-de-courbatures"));
+});
+
+test("un homme ne lit ni règles, ni filles", () => {
+  assert.equal(questionsFor("Femme").length, MEMBER_QUESTIONS.length);
+  assert.equal(questionsFor(null).length, MEMBER_QUESTIONS.length);
+  const his = questionsFor("Homme");
+  assert.ok(his.length >= MEMBER_QUESTIONS.length - 3);
+  assert.ok(his.some((x) => x.id === "creatine"));
+  for (const x of his) assert.doesNotMatch(questionText(x).join(" "), /\b(celles|filles?|règles|musclée|certaines|précises)\b/i, x.id);
 });

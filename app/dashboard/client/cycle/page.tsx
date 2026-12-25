@@ -4,6 +4,8 @@ export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { getClientIntake } from "@/utils/client-intake";
+import { getAppSetup } from "@/lib/app-setup-server";
+import { showsCycle } from "@/lib/app-setup";
 import { getPeriodLogs, computeCycleStats } from "@/utils/period-tracking";
 import ClientPeriodTracking from "@/components/ui/ClientPeriodTracking";
 import { addPeriodLog, deletePeriodLog } from "./actions";
@@ -14,10 +16,9 @@ export default async function ClientCyclePage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/auth/client");
 
-  const intake = await getClientIntake(user.id);
-  // Onglet réservé au suivi du cycle menstruel — pas de sens pour un client
-  // dont la fiche indique un autre genre, ou pas encore de fiche du tout.
-  if (intake?.gender !== "Femme") redirect("/dashboard/client");
+  const [intake, setup] = await Promise.all([getClientIntake(user.id), getAppSetup(user.id)]);
+  // La même règle que l'onglet : jamais un onglet qui renvoie à l'accueil.
+  if (!showsCycle(setup, intake?.gender)) redirect("/dashboard/client");
 
   const logs = await getPeriodLogs(user.id);
   const stats = computeCycleStats(logs);

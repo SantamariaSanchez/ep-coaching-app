@@ -35,7 +35,7 @@ export function verificationEmailHtml(firstName: string, link: string): string {
 <p style="margin:0 0 4px;">Confirme juste que c'est bien ton adresse, pour ne jamais perdre l'accès à ton suivi.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0 22px;"><tr><td style="border-radius:999px;background:#C43D6E;"><a href="${link}" style="display:inline-block;padding:13px 30px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">Confirmer mon email</a></td></tr></table>
 <p style="margin:0 0 20px;">Après, une seule chose à faire aujourd'hui : ton premier bilan, il prend 2 minutes. C'est lui qui nous sert de point de départ.</p>
-<p style="margin:0;font-size:12px;color:#7A5F6B;">Ce n'est pas toi qui t'es inscrite ? Ignore ce message.</p>`;
+<p style="margin:0;font-size:12px;color:#7A5F6B;">Tu n'as pas créé de compte ? Ignore ce message.</p>`;
   return wrapBrandedEmail(body);
 }
 

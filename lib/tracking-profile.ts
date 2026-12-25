@@ -338,10 +338,14 @@ export function deriveTrackingProfile(input: TrackingInput): TrackingProfile {
   if (minimumViable.length < 3) for (const f of fields) if (minimumViable.length < 3 && !minimumViable.includes(f)) minimumViable.push(f);
 
   // ── Rappels : à l'heure de la personne, jamais intrusifs ─────────────
-  const wake = clampMinutes(input.wakeTime, 7 * 60);
-  const bed = clampMinutes(input.bedTime, 22 * 60 + 30);
-  const morning = fmt(Math.min(11 * 60, Math.max(6 * 60 + 30, wake + 60)));
-  const evening = fmt(Math.min(22 * 60 + 30, Math.max(19 * 60 + 30, bed - 75)));
+  const bedAt = clampMinutes(input.bedTime, 22 * 60 + 30);
+  // Coucher à minuit ou 1 h : c'est la fin de la soirée, pas le début du jour.
+  const bed = bedAt < 4 * 60 ? bedAt + 1440 : bedAt;
+  // Travail de nuit : elle dort le matin, son « matin » commence au réveil.
+  const nights = bedAt >= 4 * 60 && bedAt < 14 * 60;
+  const wake = clampMinutes(input.wakeTime, nights ? bedAt + 8 * 60 : 7 * 60);
+  const morning = fmt(nights ? wake + 60 : Math.min(11 * 60, Math.max(6 * 60 + 30, wake + 60)));
+  const evening = fmt(nights ? 20 * 60 : Math.min(22 * 60 + 30, Math.max(19 * 60 + 30, bed - 75)));
   const reminders: TrackingProfile["reminders"] =
     level === "simple"
       ? { morning: weighMode === "off" ? null : morning, evening: null, maxPerDay: 1, weighDaysOnly: true }
