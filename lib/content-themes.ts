@@ -21,8 +21,6 @@ export function themeOf(pillar: string | null | undefined): ContentThemeId | nul
   return CONTENT_THEMES.find((th) => th.words.some((w) => text.split(/\s+/).some((x) => x.startsWith(w)) || (w.includes(" ") && text.includes(w))))?.id ?? null;
 }
 
-export const themeLabel = (id: ContentThemeId | null): string | null => CONTENT_THEMES.find((th) => th.id === id)?.label ?? null;
-
 /** Rangement affiché dans le Studio : les formats du compte pour les reels, le thème pour le reste. */
 export const STUDIO_GROUPS: { id: string; label: string }[] = [
   ...REEL_SERIES.map(({ id, label }) => ({ id, label })),

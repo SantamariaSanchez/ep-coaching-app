@@ -92,8 +92,6 @@ export const WRITTEN_PLATFORMS: WrittenPlatform[] = [
 
 const BY_ID = new Map(WRITTEN_PLATFORMS.map((p) => [p.id as string, p]));
 
-export const WRITTEN_PLATFORM_IDS = WRITTEN_PLATFORMS.map((p) => p.id);
-
 export function isWrittenPlatform(platform: string | null | undefined): platform is WrittenPlatformId {
   return !!platform && BY_ID.has(platform);
 }

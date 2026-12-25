@@ -313,13 +313,6 @@ export async function getLeadMagnetByKeyword(raw: string): Promise<LeadMagnet | 
   return (await getLeadMagnetByKeywordCached(keyword)) ?? undefined;
 }
 
-// Accepte aussi les keywords non numériques (UUID des quiz/checklists créés
-// hors du catalogue numéroté 001-999).
-export async function getLeadMagnetByAnyKeyword(raw: string): Promise<LeadMagnet | undefined> {
-  const normalized = normalizeKeyword(raw);
-  return (await getLeadMagnetByKeywordCached(normalized ?? raw)) ?? undefined;
-}
-
 // Numéro → slug, depuis la liste légère déjà en cache (aucune requête en
 // plus) : c'est tout ce dont ont besoin les liens suivis et les stats.
 export async function getLeadMagnetSlugByAnyKeyword(raw: string): Promise<string | null> {
@@ -343,16 +336,6 @@ export async function getLeadMagnetTitleByAnyKeyword(raw: string): Promise<strin
 export function extractLeadMagnetKeywords(sourceReference: string | null | undefined): string[] {
   if (!sourceReference) return [];
   return [...sourceReference.matchAll(/lead_magnets:(\S+)/g)].map((m) => m[1]);
-}
-
-export async function getLeadMagnetsByCategory(): Promise<Record<ResourceCategory, LeadMagnetSummary[]>> {
-  const all = await getAllLeadMagnetSummariesCached();
-  const map = {} as Record<ResourceCategory, LeadMagnetSummary[]>;
-  for (const m of all) {
-    if (!map[m.category]) map[m.category] = [];
-    map[m.category].push(m);
-  }
-  return map;
 }
 
 // Juste les slugs — utilisé par generateStaticParams, pas besoin du cache

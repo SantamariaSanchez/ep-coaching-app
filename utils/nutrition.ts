@@ -389,22 +389,6 @@ export async function getActiveDietPlan(
   }
 }
 
-export async function getAllDietPlans(
-  clientId: string
-): Promise<DietPlan[]> {
-  try {
-    const supabase = await createServerSupabase();
-    const { data } = await supabase
-      .from("diet_plans")
-      .select("*")
-      .eq("client_id", clientId)
-      .order("created_at", { ascending: false });
-    return (data as DietPlan[]) ?? [];
-  } catch {
-    return [];
-  }
-}
-
 export async function getAllDietPlansWithMeals(
   clientId: string, db?: Db
 ): Promise<DietPlanWithMeals[]> {
@@ -422,40 +406,3 @@ export async function getAllDietPlansWithMeals(
 }
 
 // ── Adherence ─────────────────────────────────────────────────────────────────
-
-export async function calculateWeeklyAdherence(
-  clientId: string,
-  caloriesTarget: number
-): Promise<number> {
-  try {
-    const supabase = await createServerSupabase();
-    const today = new Date();
-    const sevenDaysAgo = new Date(today);
-    sevenDaysAgo.setDate(today.getDate() - 6);
-
-    const { data } = await supabase
-      .from("food_logs")
-      .select("logged_at, calories")
-      .eq("client_id", clientId)
-      .gte("logged_at", sevenDaysAgo.toISOString().split("T")[0])
-      .order("logged_at");
-
-    if (!data || data.length === 0) return 0;
-
-    const byDay: Record<string, number> = {};
-    for (const l of data) {
-      byDay[l.logged_at] = (byDay[l.logged_at] ?? 0) + (l.calories ?? 0);
-    }
-
-    const days = Object.values(byDay);
-    if (days.length === 0) return 0;
-
-    const adherentDays = days.filter(
-      (cal) => caloriesTarget > 0 && cal / caloriesTarget >= 0.85
-    ).length;
-
-    return Math.round((adherentDays / 7) * 100);
-  } catch {
-    return 0;
-  }
-}

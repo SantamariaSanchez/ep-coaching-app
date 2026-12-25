@@ -3,7 +3,7 @@
 import Glyph from "@/components/ui/Glyph";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useState, useTransition } from "react";
-import { CheckCircle2, PenLine } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { saveWeeklyReflection } from "@/app/dashboard/client/semaine/actions";
 import {
   parseReflectionContent,

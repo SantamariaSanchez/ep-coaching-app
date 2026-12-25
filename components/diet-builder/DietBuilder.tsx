@@ -35,7 +35,9 @@ import { buildFoodWatchContext, hasFoodWatchContext, checkFoodWatch } from "@/li
 import { findFoodSwapCandidate } from "@/lib/food-swap";
 import { CATEGORY_ORDER } from "@/lib/shopping-list";
 import { ALLERGEN_LABELS, DIET_LABELS } from "@/lib/recipes-data";
-import { MEAL_SLOTS, DAY_TABS, MODE_LABELS, MacroCoverage, autoAdjustQuantities, type MacroTargets } from "@/components/ui/DietPlanManager";
+import { MEAL_SLOTS, DAY_TABS, MODE_LABELS } from "@/lib/diet-labels";
+import { autoAdjustQuantities, type MacroTargets } from "@/lib/diet-adjust";
+import MacroCoverage from "./MacroCoverage";
 import MicroBarList from "@/components/ui/MicroBarList";
 import { Section, KV } from "@/components/program-builder/ClientContextPanel";
 import FoodCell from "./FoodCell";

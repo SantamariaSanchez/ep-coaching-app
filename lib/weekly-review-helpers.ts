@@ -234,66 +234,6 @@ export function trainingSummary(d: WeeklyReviewData): string {
   return `${base}${done}${missed}.`;
 }
 
-/**
- * 4 à 6 phrases factuelles tirées des chiffres. Volontairement descriptives :
- * aucune conclusion médicale ni jugement, juste ce que disent les données.
- */
-export function buildInsights(d: WeeklyReviewData): string[] {
-  const out: string[] = [];
-  const days = d.daysElapsed;
-
-  out.push(trainingSummary(d));
-
-  if (d.bilanDays > 0) {
-    out.push(`Bilan quotidien rempli ${d.bilanDays} jour${d.bilanDays > 1 ? "s" : ""} sur ${days}.`);
-  } else {
-    out.push("Aucun bilan quotidien rempli cette semaine : c'est lui qui alimente le sommeil et le poids ici.");
-  }
-
-  if (d.avgWeight != null) {
-    const trend =
-      d.weightDelta == null
-        ? ""
-        : Math.abs(d.weightDelta) < 0.1
-          ? ", stable par rapport à la semaine d'avant"
-          : `, ${d.weightDelta < 0 ? "en baisse" : "en hausse"} de ${fr(Math.abs(d.weightDelta), 1)} kg par rapport à la semaine d'avant`;
-    out.push(`Poids moyen ${fr(d.avgWeight, 1)} kg${trend}.`);
-  }
-
-  if (d.avgSleep != null) {
-    let s = `Tu as dormi ${formatSleepHours(d.avgSleep)} en moyenne`;
-    if (d.bedtime) {
-      s += `, coucher moyen vers ${d.bedtime.avg}`;
-      if (d.bedtime.spreadMinutes >= 60) s += `, avec des couchers très variables (${d.bedtime.spreadMinutes} min d'écart typique)`;
-      else if (d.bedtime.spreadMinutes > 0) s += ` (${d.bedtime.spreadMinutes} min d'écart typique)`;
-    }
-    out.push(`${s}.`);
-  }
-
-  if (d.nutritionDays > 0) {
-    let s = `Repas notés ${d.nutritionDays} jour${d.nutritionDays > 1 ? "s" : ""} sur ${days}`;
-    if (d.avgKcal != null) {
-      s += `, ${fr(d.avgKcal)} kcal en moyenne ces jours-là`;
-      if (d.kcalTarget) s += ` pour un objectif de ${fr(d.kcalTarget)}`;
-    }
-    out.push(`${s}.`);
-  }
-
-  if (d.records.length > 0) {
-    const first = d.records[0];
-    const detail = first.weightKg != null ? ` dont ${first.exercise} à ${fr(first.weightKg, first.weightKg % 1 === 0 ? 0 : 1)} kg${first.reps ? ` x ${first.reps}` : ""}` : "";
-    out.push(`${d.records.length} record${d.records.length > 1 ? "s" : ""} battu${d.records.length > 1 ? "s" : ""}${detail}.`);
-  }
-
-  if (d.bestDay && d.worstDay && d.bestDay.date !== d.worstDay.date) {
-    out.push(`Meilleur jour : ${dayName(d.bestDay.date)} (${d.bestDay.score} %). Jour le plus faible : ${dayName(d.worstDay.date)} (${d.worstDay.score} %).`);
-  }
-
-  // Records avant meilleur/pire jour : si la liste déborde, c'est la
-  // comparaison de jours qui saute, pas la bonne nouvelle.
-  return out.slice(0, 6);
-}
-
 // ── Réflexion écrite ───────────────────────────────────────────────────────
 
 // La revue est enregistrée dans le journal Mindset existant

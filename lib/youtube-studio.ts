@@ -870,14 +870,6 @@ export interface ChecklistItem {
   label: string;
 }
 
-export const CHECKLIST_GROUPS: { id: ChecklistItem["group"]; label: string }[] = [
-  { id: "avant", label: "Avant de tourner" },
-  { id: "tournage", label: "Tournage et montage" },
-  { id: "publication", label: "Publication" },
-  { id: "apres", label: "48 heures après" },
-  { id: "recyclage", label: "Recyclage" },
-];
-
 export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "filtre_offre", group: "avant", label: "Filtre avant tout : ce sujet la rapproche d'un pas de ce que le coaching lui apporte (perdre du gras, se muscler, être à l'aise à la salle). Sinon on ne tourne pas, même si l'idée est tendance" },
   { id: "rates_regardes", group: "avant", label: "Les vidéos ratées du même format regardées aussi, pas seulement celles qui ont percé : ce qui change entre les 2 est noté" },

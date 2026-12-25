@@ -18,7 +18,7 @@ import WearableToggle from "@/components/tracking/WearableToggle";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
-import { bilanLayout, describeTracking, isWeighDay, nextWeighDayLabel } from "@/lib/tracking-profile";
+import { bilanLayout, isWeighDay, nextWeighDayLabel } from "@/lib/tracking-profile";
 import { setTrackingLevelAction, setWearableAction } from "@/app/actions/tracking";
 import { nowInParis } from "@/lib/dates";
 import BilanProgressView from "@/components/ui/BilanProgressLazy";

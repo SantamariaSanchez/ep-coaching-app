@@ -116,17 +116,6 @@ export async function deleteNoteAction(id: string): Promise<Result> {
   return {};
 }
 
-export async function setTagColorAction(name: string, color: string): Promise<Result> {
-  const guard = await requireAuth();
-  if (!guard.ok) return { error: guard.error };
-  const tag = normalizeTag(name);
-  if (!tag || !/^#[0-9a-fA-F]{6}$/.test(color)) return { error: "Tag ou couleur invalide." };
-  const { error } = await createAdminClient().from("note_tags").upsert({ owner_id: guard.userId, name: tag, color }, { onConflict: "owner_id,name" });
-  if (error) return { error: "Impossible." };
-  refresh();
-  return {};
-}
-
 // ── Connecteur Claude (MCP) ────────────────────────────────────────────
 
 export async function createApiTokenAction(name: string): Promise<{ error?: string; url?: string }> {

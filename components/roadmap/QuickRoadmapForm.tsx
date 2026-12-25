@@ -10,6 +10,7 @@ import { PHASE_COLORS } from "@/lib/roadmap-colors";
 import type { RoadmapPhase, RoadmapObjective } from "@/utils/roadmap";
 import { addDaysIso, diffDaysIso, isValidIsoDate } from "@/lib/roadmap-weeks";
 import { formatIsoFr } from "@/lib/roadmap-weeks";
+import { dateToWeek, weekToDate } from "@/lib/roadmap-template-weeks";
 
 // Road map en 1 minute (2026-10-13, « la conception c'est trop compliqué,
 // des questions à remplir à chaque fois ») : plus de date de début / date de
@@ -68,17 +69,34 @@ function termFor(start: string, target: string): "short" | "medium" | "long" {
   return d <= 42 ? "short" : d <= 183 ? "medium" : "long";
 }
 
+function Weeks({ label, value, text, onChange }: { label: string; value: number; text: string; onChange: (weeks: number) => void }) {
+  const t = useT();
+  return (
+    <div className="ep-row-line" role="group" aria-label={label}>
+      {label}
+      <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <button type="button" onClick={() => onChange(Math.max(1, value - 1))} aria-label={t("Une semaine de moins")} className="ep-round-btn" style={{ background: "var(--ep-field)" }}><Minus size={18} /></button>
+        <strong style={{ minWidth: 64, textAlign: "center", color: "var(--ep-strong)" }}>{text}</strong>
+        <button type="button" onClick={() => onChange(Math.min(104, value + 1))} aria-label={t("Une semaine de plus")} className="ep-round-btn" style={{ background: "var(--ep-field)" }}><Plus size={18} /></button>
+      </span>
+    </div>
+  );
+}
+
 export default function QuickRoadmapForm({
   startDate,
   phases,
   objectives,
   today,
+  relative = false,
   onChange,
 }: {
   startDate: string;
   phases: PhaseRow[];
   objectives: ObjectiveRow[];
   today: string;
+  /** Un modèle n'a pas de date : on lit « Semaines 1 à 8 », et rien ne se coche « Atteint ». */
+  relative?: boolean;
   onChange: (next: { startDate: string; endDate: string; phases: PhaseRow[]; objectives: ObjectiveRow[] }) => void;
 }) {
   const t = useT();
@@ -159,6 +177,12 @@ export default function QuickRoadmapForm({
   }
 
   const day = (iso: string) => formatIsoFr(iso, { day: "numeric", month: "short" });
+  const week = (iso: string) => dateToWeek(start, iso);
+  const span = (r: PhaseRow) => {
+    if (!relative) return `${day(r.start_date)} ${t("au")} ${day(r.end_date)}`;
+    const [a, b] = [week(r.start_date), week(r.end_date)];
+    return a === b ? `${t("Semaine")} ${a}` : `${t("Semaines")} ${a} ${t("à")} ${b}`;
+  };
   const setObjective = (id: string, patch: Partial<ObjectiveRow>) => setObjectives(objectives.map((x) => (x.localId === id ? { ...x, ...patch } : x)));
 
   // Rien de construit : une seule question, cinq réponses. Le départ, les
@@ -192,7 +216,7 @@ export default function QuickRoadmapForm({
     <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
       <section>
         <div className="ep-sec-head">
-          <h2>{t("Mes phases")}</h2>
+          <h2>{relative ? t("Phases") : t("Mes phases")}</h2>
           <span style={{ fontSize: 15, color: "var(--ep-muted)" }}>{totalWeeks} {t("semaines")}</span>
         </div>
         {rows.length > 1 && (
@@ -200,13 +224,15 @@ export default function QuickRoadmapForm({
             {rows.map((r) => <span key={r.localId} style={{ flex: r.weeks, background: (PHASE_COLORS[r.type as keyof typeof PHASE_COLORS] ?? PHASE_COLORS.custom).solid }} />)}
           </div>
         )}
-        <div className="ep-group">
-          <div className="ep-group-row">
-            <span className="ep-group-text"><strong>{t("Départ")}</strong></span>
-            <DateField value={start} onChange={(v) => commit(rows, v)} label={t("Date de départ")} />
+        {!relative && (
+          <div className="ep-group" style={{ marginBottom: 10 }}>
+            <div className="ep-group-row">
+              <span className="ep-group-text"><strong>{t("Départ")}</strong></span>
+              <DateField value={start} onChange={(v) => commit(rows, v)} label={t("Date de départ")} />
+            </div>
           </div>
-        </div>
-        <div className="ep-group" style={{ marginTop: 10 }}>
+        )}
+        <div className="ep-group">
           {rows.map((r, i) => {
             const c = PHASE_COLORS[r.type as keyof typeof PHASE_COLORS] ?? PHASE_COLORS.custom;
             return (
@@ -215,7 +241,7 @@ export default function QuickRoadmapForm({
                   <span className="ep-dot" style={{ background: c.solid }} aria-hidden />
                   <span className="ep-group-text">
                     <strong>{r.label || c.label}</strong>
-                    <small>{day(r.start_date)} {t("au")} {day(r.end_date)}</small>
+                    <small>{span(r)}</small>
                   </span>
                   <span className="ep-group-side">{r.weeks} {t("sem.")}</span>
                   <ChevronDown size={18} className="ep-tile-chev" aria-hidden />
@@ -236,14 +262,7 @@ export default function QuickRoadmapForm({
                       {PHASE_KEYS.map((k) => <option key={k} value={k}>{t(PHASE_COLORS[k].label)}</option>)}
                     </Select>
                   </div>
-                  <div className="ep-row-line" role="group" aria-label={t("Durée en semaines")}>
-                    {t("Durée")}
-                    <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      <button type="button" onClick={() => setRow(i, { weeks: Math.max(1, r.weeks - 1) })} aria-label={t("Une semaine de moins")} className="ep-round-btn" style={{ background: "var(--ep-field)" }}><Minus size={18} /></button>
-                      <strong style={{ minWidth: 64, textAlign: "center", color: "var(--ep-strong)" }}>{r.weeks} {t("sem.")}</strong>
-                      <button type="button" onClick={() => setRow(i, { weeks: Math.min(52, r.weeks + 1) })} aria-label={t("Une semaine de plus")} className="ep-round-btn" style={{ background: "var(--ep-field)" }}><Plus size={18} /></button>
-                    </span>
-                  </div>
+                  <Weeks label={t("Durée")} value={r.weeks} text={`${r.weeks} ${t("sem.")}`} onChange={(w) => setRow(i, { weeks: w })} />
                   <input value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} aria-label={t("Nom de la phase")} className="ep-build-input" />
                   <input value={r.notes ?? ""} onChange={(e) => setRow(i, { notes: e.target.value || null })} placeholder={t("Note pour cette phase (facultatif)")} aria-label={t("Note de phase")} className="ep-build-input" />
                   <div style={{ display: "flex", gap: 8 }}>
@@ -263,7 +282,7 @@ export default function QuickRoadmapForm({
       </section>
 
       <section>
-        <div className="ep-sec-head"><h2>{t("Mes objectifs")}</h2></div>
+        <div className="ep-sec-head"><h2>{relative ? t("Objectifs") : t("Mes objectifs")}</h2></div>
         {objectives.length > 0 && (
           <div className="ep-group" style={{ marginBottom: 12 }}>
             {objectives.map((o) => {
@@ -274,7 +293,7 @@ export default function QuickRoadmapForm({
                     <Target size={18} className="ep-group-icon" aria-hidden />
                     <span className="ep-group-text">
                       <strong>{o.label || t(kind.label)}</strong>
-                      <small>{o.is_achieved ? t("Atteint") : `${t("Pour le")} ${formatIsoFr(o.target_date, { day: "numeric", month: "long" })}`}</small>
+                      <small>{relative ? `${t("Semaine")} ${week(o.target_date)}` : o.is_achieved ? t("Atteint") : `${t("Pour le")} ${formatIsoFr(o.target_date, { day: "numeric", month: "long" })}`}</small>
                     </span>
                     {o.target_value != null && <span className="ep-group-side">{o.target_value} {o.target_unit || kind.unit}</span>}
                     <ChevronDown size={18} className="ep-tile-chev" aria-hidden />
@@ -298,14 +317,18 @@ export default function QuickRoadmapForm({
                         </span>
                       </label>
                     )}
-                    <div className="ep-row-line">
-                      {t("Pour le")}
-                      <DateField value={o.target_date} onChange={(v) => setObjective(o.localId, { target_date: v })} label={t("Date cible")} />
-                    </div>
+                    {relative ? (
+                      <Weeks label={t("Semaine")} value={week(o.target_date)} text={String(week(o.target_date))} onChange={(w) => setObjective(o.localId, { target_date: weekToDate(start, w) })} />
+                    ) : (
+                      <div className="ep-row-line">
+                        {t("Pour le")}
+                        <DateField value={o.target_date} onChange={(v) => setObjective(o.localId, { target_date: v })} label={t("Date cible")} />
+                      </div>
+                    )}
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <button type="button" aria-pressed={o.is_achieved} onClick={() => setObjective(o.localId, { is_achieved: !o.is_achieved, achieved_at: o.is_achieved ? null : today })} className="ep-chip ep-chip-field">
+                      {!relative && <button type="button" aria-pressed={o.is_achieved} onClick={() => setObjective(o.localId, { is_achieved: !o.is_achieved, achieved_at: o.is_achieved ? null : today })} className="ep-chip ep-chip-field">
                         {o.is_achieved && <Check size={16} aria-hidden />} {t("Atteint")}
-                      </button>
+                      </button>}
                       <button type="button" onClick={() => remove(() => setObjectives(objectives.filter((x) => x.localId !== o.localId)), t("Objectif supprimé."))} aria-label={t("Supprimer l'objectif")} className="ep-round-btn" style={{ background: "var(--ep-field)", marginLeft: "auto" }}><Trash2 size={18} /></button>
                     </div>
                   </div>

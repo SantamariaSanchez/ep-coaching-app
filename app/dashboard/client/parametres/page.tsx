@@ -1,4 +1,3 @@
-import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
 import { createServerSupabase } from "@/lib/supabase-server";
@@ -26,7 +25,6 @@ import { getMemberPreferences } from "@/utils/member-preferences";
 import { appVersion } from "@/lib/app-version";
 
 export default async function ClientParametresPage() {
-  const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
 
@@ -36,7 +34,7 @@ export default async function ClientParametresPage() {
 
   const supabase = await createServerSupabase();
   const admin = createAdminClient();
-  const [{ data: pushSub }, { data: notifRow }, newsletterSubscribed, memberPreferences, settings, { data: tokens }] = await Promise.all([
+  const [{ data: pushSub }, { data: notifRow }, newsletterSubscribed, memberPreferences,, { data: tokens }] = await Promise.all([
     supabase
       .from("push_subscriptions")
       .select("id, quiet_hours_start, quiet_hours_end")

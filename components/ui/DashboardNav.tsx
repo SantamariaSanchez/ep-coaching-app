@@ -8,15 +8,15 @@ import { cleanPositioning, isPositioningDone } from "@/lib/positioning";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Home, Users, ClipboardCheck, LogOut, Dumbbell, Apple,
+  Home, Users, ClipboardCheck, Dumbbell, Apple,
   ClipboardList, TrendingUp, User, BookOpen,
   MessageCircle, GraduationCap, Activity, Watch,
-  ListChecks, Heart, Trophy, HelpCircle, Crown, Lock, UtensilsCrossed, Video, SlidersHorizontal, UsersRound, LayoutGrid, NotebookPen, LifeBuoy,
+  ListChecks, Heart, Trophy, HelpCircle, Crown, UtensilsCrossed, Video, SlidersHorizontal, UsersRound, LayoutGrid, NotebookPen, LifeBuoy,
   MessageSquareText, LibraryBig,
   Search, FlaskConical, CalendarDays, Droplet, MessageCircleQuestion,
   ArrowLeftRight, Settings, Shield, Mail, Sparkles,
   Wallet, Network, HeartPulse, Rocket, FileText, PhoneCall, Megaphone,
-  BookOpenCheck, Award, Crosshair, BrainCircuit, PanelLeftClose, PanelLeftOpen,
+  BookOpenCheck, Award, Crosshair, BrainCircuit, 
   MessageSquareHeart,
 } from "lucide-react";
 import { createClientSupabase } from "@/lib/supabase-client";
@@ -559,7 +559,7 @@ export default function DashboardNav({
   const [unreadMessages,  setUnreadMessages]  = useState(0);
   const [openQuestions,   setOpenQuestions]   = useState(0);
   const [userName,        setUserName]        = useState<string | null>(null);
-  const [userRole,        setUserRole]        = useState<string | null>(null);
+  const [,        setUserRole]        = useState<string | null>(null);
   const [hasPersonalCoach, setHasPersonalCoach] = useState(false);
 
   useEffect(() => {

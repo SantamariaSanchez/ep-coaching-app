@@ -7,7 +7,6 @@ import { getClientIntake } from "@/utils/client-intake";
 import AppSetupList from "@/components/setup/AppSetupList";
 import TrackingLevelPicker from "@/components/tracking/TrackingLevelPicker";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
-import { describeTracking } from "@/lib/tracking-profile";
 import { setTrackingLevelAction } from "@/app/actions/tracking";
 
 export const dynamic = "force-dynamic";

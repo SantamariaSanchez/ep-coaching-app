@@ -240,7 +240,6 @@ export default function DietToday({
   const sheetMeal = sheetSlot ? meals.find((m) => m.slot === sheetSlot) ?? null : null;
   const locked = busy || !!readOnly;
   const hasTarget = target.calories > 0;
-  const remaining = Math.max(0, target.calories - eaten.calories);
   const over = eaten.calories > target.calories * 1.05;
 
   function openSheet(slot: string, replace = false) {

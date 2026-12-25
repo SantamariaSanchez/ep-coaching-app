@@ -1,4 +1,3 @@
-import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
 import { createServerSupabase } from "@/lib/supabase-server";
@@ -34,7 +33,6 @@ import { getUserSettingsAction } from "@/app/actions/user-settings";
 import { appVersion } from "@/lib/app-version";
 
 export default async function CoachParametresPage() {
-  const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
 
@@ -81,7 +79,7 @@ export default async function CoachParametresPage() {
     // pas seulement sur Moi > Sommeil.
     getNewsletterSubscriptionStatus(),
   ]);
-  const [settings, { data: tokens }] = await Promise.all([
+  const [, { data: tokens }] = await Promise.all([
     getUserSettingsAction(),
     createAdminClient().from("api_tokens").select("id, name, created_at, last_used_at").eq("owner_id", user.id).order("created_at", { ascending: false }),
   ]);

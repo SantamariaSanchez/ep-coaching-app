@@ -415,11 +415,3 @@ export const PLAYBOOKS: Record<string, Playbook> = {
 export function getPlaybook(roleKey: string): Playbook | null {
   return PLAYBOOKS[roleKey] ?? null;
 }
-
-/** Bloc en cours (ou le prochain de la journée) selon l'heure de Paris. */
-export function routineNow(pb: Playbook, hhmm: string, isoDow: number): { current: RoutineBlock | null; next: RoutineBlock | null; dayOff: boolean } {
-  if (isoDow > 5) return { current: null, next: null, dayOff: true };
-  const current = pb.routine.find((b) => b.start <= hhmm && hhmm < b.end) ?? null;
-  const next = pb.routine.find((b) => b.start > hhmm) ?? null;
-  return { current, next, dayOff: false };
-}

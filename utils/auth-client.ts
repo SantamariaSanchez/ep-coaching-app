@@ -102,12 +102,6 @@ export function getAccessType(
   return profile.subscription_status === "active" ? "client_accompagne" : "membre_gratuit";
 }
 
-export const ACCESS_TYPE_LABELS: Record<AccessType, string> = {
-  coach: "Coach",
-  client_accompagne: "Client accompagné",
-  membre_gratuit: "Membre gratuit",
-};
-
 export type RoleBadge = "Fondateur" | "Coach" | "Premium" | "Membre gratuit";
 
 // Single source of truth for how a member's status is displayed app-wide:

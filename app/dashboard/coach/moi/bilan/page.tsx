@@ -19,11 +19,10 @@ import WearableToggle from "@/components/tracking/WearableToggle";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
-import { bilanLayout, describeTracking, isWeighDay, nextWeighDayLabel } from "@/lib/tracking-profile";
+import { bilanLayout, isWeighDay, nextWeighDayLabel } from "@/lib/tracking-profile";
 import { setTrackingLevelAction, setWearableAction } from "@/app/actions/tracking";
 import { nowInParis } from "@/lib/dates";
 import BilanProgressView from "@/components/ui/BilanProgressLazy";
-import { computeLogStreak } from "@/lib/daily-logs-helpers";
 import { upsertCoachDailyLog } from "./actions";
 import { todayInParis } from "@/lib/dates";
 
@@ -87,7 +86,6 @@ export default async function CoachMonBilanPage({ searchParams }: { searchParams
   const lastWeight = allLogs.find((l) => l.log_date < date && l.weight_morning != null)?.weight_morning ?? null;
   const lastSleep = allLogs.find((l) => l.log_date < date && l.sleep_hours != null)?.sleep_hours ?? null;
 
-  const streakDays = computeLogStreak(allLogs, today);
   // Fait = infos essentielles présentes (pas une simple ligne avec le poids).
   const doneToday = date === today && isBilanDone(todayLog, layout.minimum, isWeighDay(tracking, isoDow));
 

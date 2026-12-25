@@ -6,7 +6,7 @@ import { Check, ChevronRight, Pencil, Plus, Send, Trash2 } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useConfirm, useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
-import { MODE_LABELS } from "@/components/ui/DietPlanManager";
+import { MODE_LABELS } from "@/lib/diet-labels";
 import DateField from "@/components/ui/DateField";
 import Fab from "@/components/ui/Fab";
 import Sheet from "@/components/ui/Sheet";
@@ -73,8 +73,8 @@ export default function ProgrammationHub({
       kind: "roadmap", id: r.id, name: r.name, edit: `${HOME}/roadmap/${r.id}/edit`,
       hint: [r.duration_weeks ? many(r.duration_weeks, t("semaine")) : "", r.objective].filter(Boolean).join(", "),
       parts: [
-        { title: t("Phases"), lines: r.phases.map((p) => ({ label: p.label, side: `S${p.start_week_offset} à S${p.end_week_offset}` })) },
-        { title: t("Étapes"), lines: r.milestones.map((m) => ({ label: m.label, side: `S${m.week_offset}` })) },
+        { title: t("Phases"), lines: r.phases.map((p) => ({ label: p.label, side: p.end_week_offset - p.start_week_offset > 1 ? `${t("Semaines")} ${p.start_week_offset + 1} ${t("à")} ${p.end_week_offset}` : `${t("Semaine")} ${p.start_week_offset + 1}` })) },
+        { title: t("Objectifs"), lines: r.milestones.map((m) => ({ label: m.label, side: `${t("Semaine")} ${Math.max(1, m.week_offset)}` })) },
       ].filter((p) => p.lines.length > 0),
     })),
   };
@@ -102,7 +102,7 @@ export default function ProgrammationHub({
   return (
     <div className="ep-stack">
       <div className="ep-seg" role="tablist" aria-label={t("Modèles")}>
-        {([["programme", t("Programmes")], ["diet", t("Diètes")], ["roadmap", t("Parcours")]] as [Tab, string][]).map(([key, label]) => (
+        {([["programme", t("Programmes")], ["diet", t("Diètes")], ["roadmap", t("Road maps")]] as [Tab, string][]).map(([key, label]) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>{label}{items[key].length > 0 && <small>{items[key].length}</small>}</button>
         ))}
       </div>

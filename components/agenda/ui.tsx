@@ -134,19 +134,6 @@ export function PrimaryButton({ children, onClick, disabled, danger, type = "but
   );
 }
 
-export function GhostButton({ children, onClick, disabled }: { children: React.ReactNode; onClick?: () => void; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="w-full flex items-center justify-center gap-2 rounded-xl border border-(--ep-line)/40 text-(--ep-ink)/80 text-xs font-semibold uppercase tracking-widest py-3 disabled:opacity-45"
-    >
-      {children}
-    </button>
-  );
-}
-
 export function ErrorText({ children }: { children: React.ReactNode }) {
   if (!children) return null;
   return <p role="alert" className="text-xs mt-2" style={{ color: "var(--ep-bad)" }}>{children}</p>;

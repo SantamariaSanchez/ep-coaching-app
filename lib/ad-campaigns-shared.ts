@@ -28,13 +28,6 @@ export const PLATFORM_LABELS: Record<string, string> = {
   autre: "Autre",
 };
 
-export const OBJECTIVE_LABELS: Record<string, string> = {
-  leads: "Leads",
-  ventes: "Ventes",
-  notoriete: "Notoriété",
-  autre: "Autre",
-};
-
 export const STATUS_LABELS: Record<AdStatus, string> = {
   active: "Active",
   pausee: "Pausée",
@@ -147,14 +140,6 @@ export function isStagnant(campaign: AdCampaign, today = todayInParis()): boolea
 
 export type MetricSeverity = "good" | "neutral" | "bad" | "unknown";
 
-/** CTR jugé sur un échantillon trop petit (<100 impressions) reste "unknown" — pas assez de signal pour juger. */
-export function ctrSeverity(ctr: number | null, impressions: number): MetricSeverity {
-  if (ctr === null || impressions < 100) return "unknown";
-  if (ctr >= 1.5) return "good";
-  if (ctr >= 0.5) return "neutral";
-  return "bad";
-}
-
 /**
  * Le coût par lead n'a pas de seuil absolu universel : ce qui est "bon"
  * dépend entièrement de l'économie du coach (panier moyen, LTV), qu'on ne
@@ -168,14 +153,6 @@ export function costPerLeadSeverity(costPerLead: number | null, avgCostPerLead: 
   const ratio = costPerLead / avgCostPerLead;
   if (ratio <= 0.8) return "good";
   if (ratio <= 1.5) return "neutral";
-  return "bad";
-}
-
-/** ROAS : 3x et plus est une référence courante de campagne saine, sous 1x elle perd de l'argent. */
-export function roasSeverity(roas: number | null): MetricSeverity {
-  if (roas === null) return "unknown";
-  if (roas >= 3) return "good";
-  if (roas >= 1) return "neutral";
   return "bad";
 }
 

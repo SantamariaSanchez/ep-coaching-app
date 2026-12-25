@@ -10563,10 +10563,6 @@ export const RECIPES: Recipe[] = [
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 
-export function macroBadge(r: Recipe): string {
-  return `${r.kcal} kcal · P ${r.protein}g · G ${r.carbs}g · L ${r.fat}g`;
-}
-
 // Déduit une phase nutritionnelle probable à partir de profiles.goal (texte
 // libellé fixé par le quiz de personnalisation post inscription, voir
 // app/onboarding/actions.ts GOAL_LABELS). Sert uniquement à mettre en avant

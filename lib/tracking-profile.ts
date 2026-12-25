@@ -458,11 +458,6 @@ export function isWeighDay(profile: Pick<TrackingProfile, "weighIn">, isoDow: nu
   return profile.weighIn.mode !== "off" && profile.weighIn.days.includes(isoDow);
 }
 
-/** Champs du bilan visibles : ceux du niveau, moins les modules que la personne a coupés. */
-export function visibleBilanFields(profile: Pick<TrackingProfile, "bilan">, enabled: (f: BilanField) => boolean): BilanField[] {
-  return profile.bilan.fields.filter(enabled);
-}
-
 /** Module « Mon appli » qui porte chaque champ du bilan. */
 export const FIELD_MODULE: Record<BilanField, keyof Modules> = {
   poids: "poids",

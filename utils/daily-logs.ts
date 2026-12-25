@@ -1,26 +1,9 @@
 import { createServerSupabase } from "@/lib/supabase-server";
 import type { DailyLog } from "@/lib/daily-logs-helpers";
-import { todayInParis } from "@/lib/dates";
 import type { Db } from "@/lib/db-types";
 
 export type { DailyLog, WeeklyAverages } from "@/lib/daily-logs-helpers";
 export { computeWeeklyAverages, groupLogsByWeek } from "@/lib/daily-logs-helpers";
-
-export async function getTodayLog(clientId: string): Promise<DailyLog | null> {
-  try {
-    const supabase = await createServerSupabase();
-    const today = todayInParis();
-    const { data } = await supabase
-      .from("daily_logs")
-      .select("*")
-      .eq("client_id", clientId)
-      .eq("log_date", today)
-      .maybeSingle();
-    return (data as DailyLog) ?? null;
-  } catch {
-    return null;
-  }
-}
 
 export async function getClientDailyLogs(
   clientId: string,

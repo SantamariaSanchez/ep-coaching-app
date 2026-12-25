@@ -387,12 +387,6 @@ export function pillarList(p: Positioning): string[] {
   return p.pillars.split(/[,\n;]/).map((s) => s.trim()).filter(Boolean).slice(0, 8);
 }
 
-/** Taux de remplissage, pour montrer ce qui manque. */
-export function completion(p: Positioning): number {
-  const keys: (keyof Positioning)[] = ["niche", "result", "timeframe", "mechanism", "avatarSituation", "pains", "desires", "objections", "words", "offerName", "offerPrice", "difference", "pillars"];
-  return Math.round((keys.filter((k) => p[k].trim()).length / keys.length) * 100);
-}
-
 /** Fiche complète en texte (export Notion, copie, ou lecture par Claude). */
 export function positioningMarkdown(p: Positioning): string {
   const sec = (title: string, rows: [string, string][]) => {

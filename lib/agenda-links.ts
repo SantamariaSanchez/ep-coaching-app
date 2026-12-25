@@ -4,7 +4,7 @@
 // changent (autre jour, autres aliments), le bloc pointe toujours vers ce
 // qui est prévu maintenant. Fichier sans import serveur.
 
-import { DAY_KEYS, blockKind, mealSlotOf, type BlockLike } from "@/lib/agenda-engine";
+import { DAY_KEYS, mealSlotOf, type BlockLike } from "@/lib/agenda-engine";
 
 export interface AgendaExercise {
   name: string;
@@ -89,11 +89,6 @@ export function resolveSession(ctx: AgendaContext, block: BlockLike, day = block
   if (byDay) return { session: byDay, moved: false };
   if (byName) return { session: byName, moved: byName.weekday != null && byName.weekday !== day };
   return { session: null, moved: false };
-}
-
-export function linkedKind(block: BlockLike): "seance" | "repas" | "trajet" | null {
-  const k = blockKind(block);
-  return k === "seance" || k === "repas" || k === "trajet" ? k : null;
 }
 
 export { mealSlotOf };

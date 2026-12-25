@@ -129,32 +129,6 @@ export const DICTIONARY_HOOKS = [
   "Ces méthodes fonctionnent à partir du moment où tu es en déficit calorique.",
 ];
 
-export const DICTIONARY_TRANSITIONS = [
-  "Premier point... Deuxième point... Et le dernier point, c'est...",
-  "Bon, on passe au deuxième point.",
-  "Ça, c'est la première chose à retenir. Mais c'est pas tout.",
-  "Dernier point, et pas des moindres.",
-  "Jusqu'ici on a parlé de [A]. Maintenant on attaque le nerf de la guerre : [B].",
-  "On change de problème.",
-  "Je m'explique.",
-  "Regarde bien ce calcul.",
-  "Ce passage est important parce que...",
-  "Je prends un exemple simple.",
-  "Pour te donner un ordre d'idée...",
-  "Ça dépend de ta situation. C'est du cas par cas.",
-  "Ce que je te donne là, c'est ma vision et c'est pas la vision. Rien n'est imposé, tout est proposé.",
-  "Ce conseil n'est pas pour toi si [situation].",
-];
-
-export const DICTIONARY_ENDINGS = [
-  "Donc si je devais récapituler cette vidéo, il y a [N] choses à retenir.",
-  "Ce que tu dois retenir, c'est que [idée].",
-  "Le lien est dans la description si ça t'intéresse.",
-  "Abonne-toi pour retrouver de nouvelles vidéos sur le training, la nutrition et le bodybuilding.",
-  "Le plus important, c'est de passer à l'action.",
-  "Merci d'avoir regardé, et je te dis à très vite.",
-];
-
 /**
  * Ce qu'on a vraiment observé dans les transcripts lus (ThePrepDad, Marvin
  * Ndiaye, Yomi Denzel, 0RIR, script validé par Emmanuel). Court et utile :

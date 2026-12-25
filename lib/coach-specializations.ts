@@ -33,7 +33,3 @@ export const COACH_SPECIALIZATIONS = [
 ] as const;
 
 export type CoachSpecialization = (typeof COACH_SPECIALIZATIONS)[number];
-
-export function isCoachSpecialization(value: string): value is CoachSpecialization {
-  return (COACH_SPECIALIZATIONS as readonly string[]).includes(value);
-}

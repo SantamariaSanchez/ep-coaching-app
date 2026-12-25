@@ -127,22 +127,3 @@ export async function deleteGymPhoto(photoId: string): Promise<{ error?: string 
   refresh();
   return {};
 }
-
-/** Rattache une séance du programme à une salle (null : aucune). Action explicite du coach ou du client. */
-export async function setDayGym(dayId: string, gymId: string | null): Promise<{ error?: string }> {
-  const admin = createAdminClient();
-  const { data: day } = await admin.from("program_days").select("program_id").eq("id", dayId).maybeSingle();
-  if (!day) return { error: "Séance introuvable." };
-  const { data: prog } = await admin.from("programs").select("client_id").eq("id", (day as { program_id: string }).program_id).maybeSingle();
-  if (!prog) return { error: "Programme introuvable." };
-  const g = await guardOwner((prog as { client_id: string }).client_id);
-  if (!g.ok) return { error: g.error };
-  if (gymId) {
-    const { data: gym } = await admin.from("training_gyms").select("owner_id").eq("id", gymId).maybeSingle();
-    if (!gym || (gym as { owner_id: string }).owner_id !== (prog as { client_id: string }).client_id) return { error: "Salle invalide." };
-  }
-  const { error } = await admin.from("program_days").update({ gym_id: gymId }).eq("id", dayId);
-  if (error) return { error: "Enregistrement impossible." };
-  refresh();
-  return {};
-}

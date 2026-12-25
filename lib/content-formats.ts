@@ -440,11 +440,6 @@ export function getContentFormat(id: string | null | undefined): ContentFormat {
 /** Formats vidéo (sans plateforme réservée), pour les reels et YouTube. */
 export const VIDEO_CONTENT_FORMATS = CONTENT_FORMATS.filter((f) => !f.onlyFor);
 
-/** Résumé « id (libellé) : forme » pour la description des outils du connecteur. */
-export function contentFormatsToolHint(): string {
-  return CONTENT_FORMATS.map((f) => `${f.id} (${f.label}) : ${f.shapeHint}`).join(" ; ");
-}
-
 // ── Lecture du texte selon la forme ─────────────────────────────────────
 
 function norm(s: string): string {
@@ -807,23 +802,6 @@ export function parseScript(formatId: string | null | undefined, content: string
     }
   }
   return parsed ?? { shape: "texte", text };
-}
-
-/**
- * Texte à faire défiler au prompteur : pour le B-roll, seulement la voix off
- * (les plans se filment à part) ; pour le clone, les répliques d'un seul rôle
- * si on le demande ; sinon le script tel quel.
- */
-export function prompterText(formatId: string | null | undefined, content: string | null | undefined, role?: "A" | "B"): string {
-  const parsed = parseScript(formatId, content);
-  if (parsed.shape === "broll") {
-    const voice = parsed.rows.map((r) => r.voix).filter(Boolean);
-    if (voice.length) return [parsed.intro, ...voice, parsed.outro].filter(Boolean).join("\n\n");
-  }
-  if (parsed.shape === "dialogue" && role) {
-    return parsed.lines.filter((l) => l.who === role).map((l) => l.text).join("\n\n");
-  }
-  return (content ?? "").trim();
 }
 
 // ── Prompts (générateur du Studio, prompts copiés dans Claude) ──────────

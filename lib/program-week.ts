@@ -10,7 +10,6 @@ import type { ScheduleBlock } from "@/utils/agenda";
 
 export const WEEKDAY_SHORT = ["", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 export const WEEKDAY_LONG = ["", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
-export const WEEKDAY_LETTER = ["", "L", "M", "M", "J", "V", "S", "D"];
 
 // Même repère que le constructeur de programme (ClientContextPanel.SPORT_BLOCK) :
 // un créneau d'agenda qui ressemble à de l'entraînement.

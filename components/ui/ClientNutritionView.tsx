@@ -5,14 +5,13 @@ import Select from "@/components/ui/Select";
 import FoodFlame from "@/components/nutrition/FoodFlame";
 import type { FoodFlame as Flame } from "@/lib/food-streak";
 import { useT } from "@/components/i18n/I18nProvider";
-import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { SlidersHorizontal, Plus, Trash2, X, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Check, Clock, Zap, BookOpen, Camera, Bookmark, Flame as FlameIcon, AlertTriangle, UtensilsCrossed, Search, ScanBarcode, CalendarDays, ShoppingCart } from "lucide-react";
+import { SlidersHorizontal, Plus, Trash2, X, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Clock, Zap, BookOpen, Camera, Bookmark, Flame as FlameIcon, AlertTriangle, UtensilsCrossed, Search, ScanBarcode, CalendarDays, ShoppingCart } from "lucide-react";
 import BarcodeScannerModal from "@/components/ui/BarcodeScannerModal";
 import { onKeyActivate } from "@/lib/a11y";
 import ShoppingList from "@/components/nutrition/ShoppingList";
-import MicroBarList from "@/components/ui/MicroBarList";
 import NutritionTracker from "@/components/nutrition/NutritionTracker";
 import type { MealChecks } from "@/app/dashboard/client/nutrition/meal-check-actions";
 import type { TrackerRecipe } from "@/components/nutrition/AddFoodSheet";
@@ -24,7 +23,6 @@ import type {
   FoodLogWithFood,
   DietMode,
   DietPlanWithMeals,
-  DietPlanMeal,
 } from "@/utils/nutrition";
 import type { CommunityRecipe } from "@/utils/community-recipes";
 // Base de recettes de l'appli (lib/recipes-data.ts, ~2000+ recettes triées
@@ -73,13 +71,6 @@ const MEAL_SLOTS = [
 
 // Navigation jour par jour du plan fixe (DietPlanCard) — voir sa
 // définition/usage plus bas.
-const DOW_ORDER = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"] as const;
-const DOW_LABELS: Record<string, string> = {
-  lun: "Lun", mar: "Mar", mer: "Mer", jeu: "Jeu", ven: "Ven", sam: "Sam", dim: "Dim",
-};
-const DOW_FULL_LABELS: Record<string, string> = {
-  lun: "lundi", mar: "mardi", mer: "mercredi", jeu: "jeudi", ven: "vendredi", sam: "samedi", dim: "dimanche",
-};
 
 const FOOD_CATEGORIES = [
   "Viande blanche",
@@ -178,63 +169,6 @@ function fmt(n: number) {
 
 // ── MacroRing ─────────────────────────────────────────────────────────────────
 
-function MacroRing({
-  label,
-  current,
-  target,
-  color,
-  isCalorie,
-}: {
-  label: string;
-  current: number;
-  target: number;
-  color: string;
-  isCalorie?: boolean;
-}) {
-  const r = 30;
-  const circ = 2 * Math.PI * r;
-  const pct = target > 0 ? Math.min(current / target, 1.05) : 0;
-  const offset = circ * (1 - Math.min(pct, 1));
-
-  return (
-    <div className="flex flex-col items-center gap-1.5">
-      <div className="relative w-[76px] h-[76px]">
-        <svg width="76" height="76" className="block">
-          <circle
-            cx="38"
-            cy="38"
-            r={r}
-            fill="none"
-            stroke="rgba(var(--ep-ink-rgb),0.07)"
-            strokeWidth="7"
-          />
-          <circle
-            cx="38"
-            cy="38"
-            r={r}
-            fill="none"
-            stroke={color}
-            strokeWidth="7"
-            strokeDasharray={circ}
-            strokeDashoffset={offset}
-            strokeLinecap="round"
-            transform="rotate(-90 38 38)"
-            style={{ transition: "stroke-dashoffset 0.4s ease" }}
-          />
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-          <span className="text-sm font-semibold text-(--ep-strong)">{fmt(current)}</span>
-          <span className="text-[11px] text-(--ep-muted)">
-            /{target}{isCalorie ? "" : "g"}
-          </span>
-        </div>
-      </div>
-      <span className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
-        {label}
-      </span>
-    </div>
-  );
-}
 
 function FoodResultButton({
   food,
@@ -398,7 +332,6 @@ export default function ClientNutritionView({
   // (food_id+meal_slot pour une case, meal_slot seul pour "Valider tout le
   // créneau") ce qui est déjà en vol et on ignore tout nouveau tap tant que
   // la requête précédente n'est pas résolue.
-  const pendingToggleKeysRef = useRef<Set<string>>(new Set());
 
   // Mode du plan actif (flexible/fixe/fixe-flexible), éditable directement
   // ici (2026-08-17) via updatePlanMode — même piège prop→state que
@@ -407,17 +340,7 @@ export default function ClientNutritionView({
   useEffect(() => {
     setPlanMode(activePlan?.mode ?? dietMode);
   }, [activePlan?.mode, dietMode]);
-  const [changingPlanMode, setChangingPlanMode] = useState(false);
 
-  async function handleChangePlanMode(mode: DietMode) {
-    if (!activePlan || !updatePlanMode) return;
-    const backup = planMode;
-    setPlanMode(mode);
-    setChangingPlanMode(true);
-    const result = await updatePlanMode(activePlan.id, mode);
-    setChangingPlanMode(false);
-    if (result.error) setPlanMode(backup);
-  }
 
   // Bug remonté deux fois : cocher un aliment fonctionne, mais revient
   // décoché après être revenu sur la page (navigation, changement d'appli
@@ -754,7 +677,6 @@ export default function ClientNutritionView({
   }, [addingToSlot, savingMealSlot, showCreateModal, showQuickAddModal]);
 
   // Copy yesterday
-  const [copyingYesterday, setCopyingYesterday] = useState(false);
 
   // History — vue agenda (2026-08-18, demande explicite : "je veux une vue
   // comme un agenda... au jour à la semaine et sur le mois"). historyView
@@ -770,8 +692,7 @@ export default function ClientNutritionView({
   // absorbé en glucides (protéines/lipides stables). Persisté par date
   // plutôt que par session, pour ne pas avoir à re-sélectionner à chaque
   // ouverture de l'appli le même jour.
-  const hasDayOffsets = nutritionProfile?.calories_offset_rest != null || nutritionProfile?.calories_offset_high != null;
-  const [dayType, setDayType] = useState<"training" | "repos" | "high">(() => {
+  const [dayType] = useState<"training" | "repos" | "high">(() => {
     if (typeof window === "undefined") return "training";
     try {
       const saved = localStorage.getItem(`ep-daytype-${today}`);
@@ -779,10 +700,6 @@ export default function ClientNutritionView({
     } catch {}
     return "training";
   });
-  function selectDayType(v: "training" | "repos" | "high") {
-    setDayType(v);
-    try { localStorage.setItem(`ep-daytype-${today}`, v); } catch {}
-  }
   const dayOffset =
     dayType === "repos" ? nutritionProfile?.calories_offset_rest ?? 0
     : dayType === "high" ? nutritionProfile?.calories_offset_high ?? 0
@@ -837,19 +754,6 @@ export default function ClientNutritionView({
     fats: nutritionProfile?.fats_target ?? 0,
   };
 
-  const totals = useMemo(
-    () =>
-      todayLogs.reduce(
-        (acc, l) => ({
-          calories: acc.calories + (l.calories ?? 0),
-          proteins: acc.proteins + (l.proteins ?? 0),
-          carbs: acc.carbs + (l.carbs ?? 0),
-          fats: acc.fats + (l.fats ?? 0),
-        }),
-        { calories: 0, proteins: 0, carbs: 0, fats: 0 }
-      ),
-    [todayLogs]
-  );
 
   const filteredFoods = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
@@ -909,21 +813,8 @@ export default function ClientNutritionView({
     return map;
   }, [historyLogsState]);
 
-  const yesterday = useMemo(() => {
-    const d = new Date(today + "T12:00:00");
-    d.setDate(d.getDate() - 1);
-    return d.toISOString().split("T")[0];
-  }, [today]);
 
-  const yesterdayLogs = useMemo(
-    () => historyLogsState.filter((l) => l.logged_at === yesterday),
-    [historyLogsState, yesterday]
-  );
 
-  const yesterdayCals = useMemo(
-    () => yesterdayLogs.reduce((s, l) => s + (l.calories ?? 0), 0),
-    [yesterdayLogs]
-  );
 
   const calsByDate = useMemo(() => {
     const map: Record<string, number> = {};
@@ -1132,74 +1023,7 @@ export default function ClientNutritionView({
   // direct : "je veux un vrai seul bouton pour valider tout le repas").
   // Même logique optimiste + lot que handleLogSavedMeal, appliquée aux
   // aliments du PLAN pour ce créneau plutôt qu'à un repas enregistré.
-  async function handleValidateSlot(meals: DietPlanMeal[]) {
-    if (!logMealItems || meals.length === 0) return;
-    const slot = meals[0].meal_slot;
-    const pendingKey = `slot:${slot}`;
-    if (pendingToggleKeysRef.current.has(pendingKey)) return;
-    pendingToggleKeysRef.current.add(pendingKey);
-    const items = meals.filter((m) => m.foods);
 
-    const optimisticLogs: FoodLogWithFood[] = items.map((m) => {
-      const macros = calcMacros(m.foods!, m.quantity_g);
-      return {
-        id: `optimistic-${Date.now()}-${m.food_id}`,
-        client_id: "",
-        food_id: m.food_id,
-        meal_slot: slot,
-        quantity_g: m.quantity_g,
-        logged_at: today,
-        calories: macros.calories,
-        proteins: macros.proteins,
-        carbs: macros.carbs,
-        fats: macros.fats,
-        // Même raison que handleTogglePlanItem ci-dessus (Axe BR).
-        diet_plan_meal_id: m.id,
-        foods: m.foods!,
-      };
-    });
-
-    setTodayLogs((prev) => [...prev, ...optimisticLogs]);
-
-    const result = await logMealItems(
-      items.map((m) => ({ foodId: m.food_id, quantityG: m.quantity_g, dietPlanMealId: m.id })),
-      slot,
-      today
-    );
-    if (result.error) {
-      const ids = new Set(optimisticLogs.map((l) => l.id));
-      setTodayLogs((prev) => prev.filter((l) => !ids.has(l.id)));
-      setAddingError(result.error);
-    } else {
-      // Retour direct 2026-09-10 : sans réconciliation, ces entrées
-      // optimistes restaient à vie avec un id "optimistic-..." (le resync
-      // depuis le serveur les préserve exprès, voir plus haut) — un
-      // prochain "Valider" sur le même créneau les revoyait donc comme
-      // "en vol", jamais comme déjà loguées, et pouvait recréer un vrai
-      // doublon en base. Remplace chaque entrée optimiste par sa ligne
-      // réelle (insertedLogs couvre aussi bien les items tout juste
-      // insérés que ceux déjà présents, dédupliqués côté serveur), même
-      // principe que handleTogglePlanItem pour un item seul.
-      setTodayLogs((prev) => {
-        const byKey = new Map(
-          (result.insertedLogs ?? []).map((r) => [`${r.foodId}:${r.quantityG}`, r.id])
-        );
-        return prev.map((l) => {
-          if (!l.id.startsWith(`optimistic-`) || l.meal_slot !== slot) return l;
-          const realId = byKey.get(`${l.food_id}:${l.quantity_g}`);
-          return realId ? { ...l, id: realId } : l;
-        });
-      });
-      notifyGateRefresh();
-      router.refresh();
-    }
-    pendingToggleKeysRef.current.delete(pendingKey);
-  }
-
-  function openSaveMealPrompt(slotKey: string) {
-    setSavingMealSlot(slotKey);
-    setSavingMealName("");
-  }
 
   async function handleSaveSlotAsMeal() {
     if (!savingMealSlot || !createSavedMeal || !savingMealName.trim()) return;
@@ -1250,93 +1074,7 @@ export default function ClientNutritionView({
     }
   }
 
-  async function handleTogglePlanItem(meal: DietPlanMeal, matchedLogId: string | undefined) {
-    // Clé stable par aliment+créneau (pas par matchedLogId, qui n'existe pas
-    // encore côté client tant que l'ajout optimiste n'est pas résolu) : un
-    // retap pendant que la requête précédente est encore en vol pour ce
-    // même aliment/créneau est ignoré, qu'il s'agisse d'un ajout ou d'une
-    // suppression.
-    const pendingKey = `item:${meal.meal_slot}:${meal.food_id}`;
-    if (pendingToggleKeysRef.current.has(pendingKey)) return;
-    pendingToggleKeysRef.current.add(pendingKey);
 
-    if (matchedLogId) {
-      // Même filet de sécurité que handleDelete : sans vérifier le
-      // résultat, une coche décochée optimistiquement restait décochée en
-      // apparence même si la suppression serveur échouait, jusqu'au
-      // prochain chargement complet.
-      const idx = todayLogs.findIndex((l) => l.id === matchedLogId);
-      const backup = todayLogs[idx];
-      setTodayLogs((prev) => prev.filter((l) => l.id !== matchedLogId));
-      const result = await removeFoodLog(matchedLogId);
-      if (result.error && backup) {
-        setTodayLogs((prev) => {
-          const next = [...prev];
-          next.splice(Math.min(idx, next.length), 0, backup);
-          return next;
-        });
-      } else if (!result.error) {
-        notifyGateRefresh();
-        router.refresh();
-      }
-      pendingToggleKeysRef.current.delete(pendingKey);
-      return;
-    }
-    if (!meal.foods) {
-      pendingToggleKeysRef.current.delete(pendingKey);
-      return;
-    }
-    const macros = calcMacros(meal.foods, meal.quantity_g);
-    const optimisticId = `optimistic-${Date.now()}`;
-    const optimisticLog: FoodLogWithFood = {
-      id: optimisticId,
-      client_id: "",
-      food_id: meal.food_id,
-      meal_slot: meal.meal_slot,
-      quantity_g: meal.quantity_g,
-      logged_at: today,
-      calories: macros.calories,
-      proteins: macros.proteins,
-      carbs: macros.carbs,
-      fats: macros.fats,
-      // Retour direct 2026-09-10 ("JE COCHE VALIDE JE CHANGE D'ONGLET JE
-      // REVIENS ET Y'A PLUS RIEN DE COCHE") : id exact de la ligne du plan
-      // cochée, connu dès la mise à jour optimiste — checkedMap n'a plus
-      // besoin d'attendre la réconciliation serveur pour matcher sans
-      // ambiguïté. Voir MASTERCLASS.md Axe BR.
-      diet_plan_meal_id: meal.id,
-      foods: meal.foods,
-    };
-    setTodayLogs((prev) => [...prev, optimisticLog]);
-
-    const result = await addFoodLog({
-      foodId: meal.food_id,
-      mealSlot: meal.meal_slot,
-      quantityG: meal.quantity_g,
-      calories: macros.calories,
-      proteins: macros.proteins,
-      carbs: macros.carbs,
-      fats: macros.fats,
-      loggedAt: today,
-      dedupeIfPlanItem: true,
-      dietPlanMealId: meal.id,
-    });
-
-    if (result.error) {
-      setTodayLogs((prev) => prev.filter((l) => l.id !== optimisticId));
-    } else if (result.id) {
-      setTodayLogs((prev) =>
-        prev.map((l) => (l.id === optimisticId ? { ...l, id: result.id! } : l))
-      );
-      notifyGateRefresh();
-      router.refresh();
-    }
-    pendingToggleKeysRef.current.delete(pendingKey);
-  }
-
-  async function handleDelete(logId: string) {
-    return handleDeleteForDate(logId, today);
-  }
 
   // Généralisée (2026-08-18) pour retirer un aliment logué sur n'importe
   // quel jour des 30 derniers (onglet Historique), pas seulement
@@ -1420,70 +1158,6 @@ export default function ClientNutritionView({
     }
   }
 
-  async function handleCopyYesterday() {
-    if (yesterdayLogs.length === 0) return;
-    setCopyingYesterday(true);
-
-    const entries = yesterdayLogs.map((log) => ({
-      optimisticId: `optimistic-copy-${log.id}`,
-      log,
-    }));
-    setTodayLogs((prev) => [
-      ...prev,
-      ...entries.map(({ optimisticId, log }) => ({
-        ...log,
-        id: optimisticId,
-        logged_at: today,
-      })),
-    ]);
-
-    const results = await Promise.all(
-      entries.map(({ log }) =>
-        addFoodLog({
-          foodId: log.food_id!,
-          mealSlot: log.meal_slot ?? "lunch",
-          quantityG: log.quantity_g,
-          calories: log.calories ?? 0,
-          proteins: log.proteins ?? 0,
-          carbs: log.carbs ?? 0,
-          fats: log.fats ?? 0,
-          loggedAt: today,
-        })
-      )
-    );
-
-    let failedCount = 0;
-    setTodayLogs((prev) => {
-      let next = [...prev];
-      results.forEach((result, i) => {
-        const { optimisticId } = entries[i];
-        if (result.error) {
-          failedCount++;
-          next = next.filter((l) => l.id !== optimisticId);
-        } else if (result.id) {
-          next = next.map((l) => (l.id === optimisticId ? { ...l, id: result.id! } : l));
-        }
-      });
-      return next;
-    });
-
-    // Sans ça, un aliment qui échoue (ex. supprimé depuis hier) disparaissait
-    // silencieusement de l'optimistic update — rien n'indiquait que la copie
-    // n'avait pas tout récupéré.
-    if (failedCount > 0) {
-      setAddingError(
-        failedCount === entries.length
-          ? "Impossible de copier les repas d'hier."
-          : `${failedCount} repas sur ${entries.length} n'${failedCount !== 1 ? "ont" : "a"} pas pu être copié${failedCount !== 1 ? "s" : ""}.`
-      );
-    }
-    if (failedCount < entries.length) {
-      notifyGateRefresh();
-      router.refresh();
-    }
-
-    setCopyingYesterday(false);
-  }
 
   function openQuickAdd(slot: string, prefillName = "") {
     setQuickAddSlot(slot);
@@ -1657,7 +1331,6 @@ export default function ClientNutritionView({
   // continuait de voir le tracker libre même après qu'un plan "fixed" lui
   // soit assigné — retour direct 2026-09-09 : "je suis en diete fixe donc
   // c'est pas possible qu'il y ait en bas le truc pour tracker des aliments".
-  const isFreeTracking = planMode === "flexible";
 
   return (
     <div className="ep-nutri px-4 pt-5 pb-8 ep-page-medium" data-tab={activeTab}>
@@ -2570,559 +2243,6 @@ export default function ClientNutritionView({
 
 // ── DietPlanCard ──────────────────────────────────────────────────────────────
 
-function DietPlanCard({
-  plan,
-  todayLogs,
-  today,
-  onToggle,
-  onValidateSlot,
-  isOwnPlan = false,
-  highlightSlot = null,
-}: {
-  plan: DietPlanWithMeals;
-  todayLogs: FoodLogWithFood[];
-  /** Date du jour ("YYYY-MM-DD"), calculée côté serveur en heure de Paris
-   * (voir todayInParis()) — jamais l'horloge du navigateur, voir todayDow. */
-  today: string;
-  onToggle: (meal: DietPlanMeal, matchedLogId: string | undefined) => void;
-  onValidateSlot?: (meals: DietPlanMeal[]) => void | Promise<void>;
-  isOwnPlan?: boolean;
-  highlightSlot?: string | null;
-}) {
-  const tr = useT();
-  const [validatingSlot, setValidatingSlot] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(true);
-  const isWeekly = plan.structure === "weekly";
-  const hasHighDay = useMemo(() => plan.diet_plan_meals.some((m) => m.day_of_week === "high"), [plan.diet_plan_meals]);
-  const [useHighDay, setUseHighDay] = useState(false);
-
-  // Bug trouvé le 2026-09-10 ("je suis en diète fixe, j'ai juste à cocher,
-  // ça ne marche pas") : todayDow venait de `new Date().getDay()`, l'heure
-  // LOCALE DU NAVIGATEUR — pas celle de Paris, contrairement à `today` (prop
-  // calculée serveur, voir todayInParis()) déjà utilisé plus haut dans ce
-  // même fichier pour weeklyBank (même pattern `new Date(today + "T00:00:00")`
-  // ligne ~726). Avec un appareil dont le fuseau/l'horloge diverge de Paris
-  // (fréquent en pratique : détection auto de fuseau ratée, app PWA restée
-  // ouverte depuis la veille sans recharger — cette valeur était de toute
-  // façon figée au montage via useMemo([]), jamais recalculée), todayDow ne
-  // correspondait plus au jour réel : isViewingToday devenait faux, donc
-  // `checkable` aussi — la case à cocher n'était alors même plus RENDUE
-  // (voir plus bas, `{checkable && (...)}`), pas juste désactivée. Dérivé
-  // maintenant de la même source que tout le reste du tracker.
-  const todayDow = useMemo(() => {
-    const map = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"] as const;
-    return map[new Date(today + "T00:00:00").getDay()];
-  }, [today]);
-
-  // Naviguer vers un autre jour de la semaine ("voir demain/hier"), pas
-  // seulement le jour courant — retour direct 2026-09-09 : "il n'y a
-  // toujours que la diète du jour, je veux les diètes de demain, de hier".
-  // Un plan hebdomadaire est un gabarit récurrent (pas un vrai calendrier
-  // multi-semaine, voir la même limite déjà documentée pour WeeklyAgenda) :
-  // "demain" veut dire "le prochain jour de la semaine dans le gabarit",
-  // cochable seulement quand on regarde effectivement AUJOURD'HUI — cocher
-  // un repas "de demain" avant qu'il n'arrive n'aurait aucun sens.
-  const [viewDow, setViewDow] = useState(todayDow);
-  // Si l'app reste ouverte à cheval sur minuit (PWA jamais rechargée), le
-  // prop `today` finit par changer sans que ce composant ne remonte —
-  // sans ce resync, viewDow resterait bloqué sur l'ancien jour et
-  // isViewingToday resterait vrai à tort (ou faux à tort) pour toujours.
-  useEffect(() => {
-    setViewDow(todayDow);
-  }, [todayDow]);
-  const isViewingToday = viewDow === todayDow;
-  const checkable = (plan.mode === "fixed" || plan.mode === "fixed_flexible") && isViewingToday;
-
-  // "Jour high" ne s'applique qu'à aujourd'hui (c'est une déclaration sur
-  // ce qu'on mange réellement aujourd'hui, pas un attribut d'un autre jour
-  // du gabarit qu'on ne fait que consulter) — sans isViewingToday ici, le
-  // toggle resterait actif même après avoir changé de jour via les chips.
-  const activeDay = isWeekly ? (isViewingToday && useHighDay ? "high" : viewDow) : null;
-
-  const dayMeals = useMemo(
-    () => (isWeekly ? plan.diet_plan_meals.filter((m) => m.day_of_week === activeDay) : plan.diet_plan_meals),
-    [plan.diet_plan_meals, isWeekly, activeDay]
-  );
-
-  // Quelle variante est affichée pour chaque créneau ayant plusieurs choix
-  // (pain OU flocons d'avoine...) — un switch, jamais les deux affichées
-  // en même temps (retour direct 2026-09-09 : "je veux pas que y'a les 2
-  // repas d'un coup qui apparaissent mais un petit bouton pour les
-  // switch"). Indexé par jour+créneau : changer de jour ne doit jamais
-  // garder le choix d'un autre jour affiché par erreur.
-  //
-  // Retour direct 2026-09-09 : "je viens de valider mon repas du midi et
-  // cette fois tous se coche donc parfait, mais là je reviens voir et c'est
-  // plus coché". Les lignes food_logs étaient pourtant bien en base : ce
-  // choix de variante vivait uniquement en state React, donc REMIS À ZÉRO
-  // à chaque rechargement. On repartait toujours sur l'Option 1 alors que
-  // le repas validé était celui de l'Option 2 — et comme les deux options
-  // n'ont pas les mêmes quantités (105 g vs 110 g, 25 g vs 12,5 g...), les
-  // coches semblaient avoir disparu alors que la donnée était intacte.
-  // Persisté par plan (localStorage) pour survivre au rechargement.
-  const [variantChoice, setVariantChoice] = useState<Record<string, number>>({});
-  const variantStorageKey = `ep-diet-variant:${plan.id}`;
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(variantStorageKey);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydratation depuis localStorage, impossible dans un initialiseur useState (rendu serveur : localStorage n'existe pas), même schéma que la liste de courses plus haut.
-      if (saved) setVariantChoice(JSON.parse(saved));
-    } catch {
-      // localStorage indisponible (navigation privée stricte) : on repart
-      // simplement sur la détection automatique ci-dessous.
-    }
-  }, [variantStorageKey]);
-
-  function chooseVariant(stateKey: string, variant: number) {
-    setVariantChoice((prev) => {
-      const next = { ...prev, [stateKey]: variant };
-      try {
-        localStorage.setItem(variantStorageKey, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  }
-
-  // Regroupé par créneau PUIS par variante (variant_group, "pain OU flocons
-  // d'avoine" pour le même créneau, voir sa définition dans utils/nutrition.ts)
-  // — jusqu'ici les variantes étaient mélangées comme si elles étaient toutes
-  // à manger le même jour, jamais présentées comme des choix alternatifs.
-  // Retour direct 2026-09-09 : "pour les repas où y'a 2 possibilités, dans
-  // le code tu modifie pour que ya 2 truc [distincts]".
-  const bySlot = useMemo(() => {
-    const map: Record<string, Record<number, typeof plan.diet_plan_meals>> = {};
-    for (const m of dayMeals) {
-      const slotKey = m.meal_slot;
-      const variant = m.variant_group ?? 1;
-      if (!map[slotKey]) map[slotKey] = {};
-      if (!map[slotKey][variant]) map[slotKey][variant] = [];
-      map[slotKey][variant].push(m);
-    }
-    for (const slotKey of Object.keys(map)) {
-      for (const variant of Object.keys(map[slotKey])) {
-        map[slotKey][Number(variant)].sort((a, b) => a.position - b.position);
-      }
-    }
-    return map;
-  }, [dayMeals, plan]);
-
-  // Match each plan item to an unclaimed log of the same food/slot/quantity logged today.
-  // quantity_g est une colonne `numeric` côté DB des deux côtés (diet_plan_meals
-  // ET food_logs) : selon le chemin de sérialisation, l'une peut revenir en
-  // JS `number` et l'autre en `string` ("150" !== 150), et une comparaison
-  // stricte fait alors échouer TOUS les matchs — la coche ne s'affiche
-  // jamais, et retaper dessus rajoute un nouveau log au lieu de retirer
-  // l'existant (retour direct 2026-09-09 : "le truc pour cocher ne
-  // fonctionne toujours pas"). Number(...) des deux côtés + tolérance
-  // (au lieu d'une égalité stricte) : robuste au type ET à un éventuel
-  // écart d'arrondi flottant, sans risque (personne ne distingue 0.01g).
-  const QUANTITY_MATCH_EPSILON = 0.01;
-
-  // Bug réel confirmé en base (retour direct 2026-09-09, "je peux toujours
-  // pas cocher mes aliments" — présent depuis 2+ mois) : le matching
-  // ci-dessous tournait sur TOUT dayMeals, c'est-à-dire les deux options
-  // d'un créneau mélangées (variant_group). Quand un coach réutilise le
-  // même aliment à la même quantité dans l'Option 1 ET l'Option 2 d'un
-  // repas (ex. "riz 100g" présent dans les deux), les deux lignes
-  // diet_plan_meals (deux id différents) se disputaient le même food_log —
-  // le matching greedy n'en attribuait qu'UNE, l'autre restait "jamais
-  // cochée" quel que soit le nombre de taps, chaque tap rajoutant un
-  // nouveau doublon en base au lieu de décocher. Confirmé sur son propre
-  // compte : le même aliment loggué 3 à 5 fois d'affilée sur 30 secondes.
-  // Fix : ne faire matcher que les items de la variante RÉELLEMENT affichée
-  // par créneau (même logique que le calcul de activeVariant plus bas),
-  // jamais toutes les options mélangées.
-  // Deuxième filet, plus fort que le choix mémorisé : la variante RÉELLEMENT
-  // mangée se déduit de ce qui est déjà loggué aujourd'hui. Si les logs du
-  // jour correspondent aux quantités de l'Option 2, c'est l'Option 2 qu'il
-  // faut rouvrir — même sur un autre appareil, ou après un vidage du cache
-  // du navigateur, là où le localStorage ci-dessus ne dit plus rien.
-  // Retour direct 2026-09-10 ("JE COCHE VALIDE JE CHANGE D'ONGLET JE
-  // REVIENS ET Y'A PLUS RIEN DE COCHE") : deux correctifs précédents sur ce
-  // même symptôme (le pin explicite chooseVariant, puis une priorité aux
-  // aliments "distinctifs" par food_id+quantité) n'ont chacun fermé qu'UN
-  // cas particulier avant qu'un autre ne le reproduise différemment — le
-  // vrai problème est de DEVINER quelle option est mangée à partir
-  // d'aliments qui peuvent se ressembler entre les 2 options. Fix
-  // définitif (migration 20260910c) : food_logs porte maintenant
-  // `diet_plan_meal_id`, l'id exact de la ligne du plan cochée/validée
-  // (posé par handleTogglePlanItem/handleValidateSlot dès l'écriture,
-  // avant même la réponse serveur). Quelle option est réellement mangée
-  // n'est alors plus une déduction, c'est un fait : compter, PAR OPTION,
-  // combien de ses items ont un log avec CET id exact — sans ambiguïté
-  // possible, contrairement à une comparaison food_id+quantité.
-  const loggedVariantBySlot = useMemo(() => {
-    const out: Record<string, number> = {};
-    if (!isViewingToday) return out;
-    for (const slotKey of Object.keys(bySlot)) {
-      const variantKeys = Object.keys(bySlot[slotKey]).map(Number).sort((a, b) => a - b);
-
-      let bestVariant: number | null = null;
-      let bestDirect = 0;
-      for (const variant of variantKeys) {
-        const direct = bySlot[slotKey][variant].filter((m) =>
-          todayLogs.some((l) => l.diet_plan_meal_id === m.id)
-        ).length;
-        if (direct > bestDirect) {
-          bestDirect = direct;
-          bestVariant = variant;
-        }
-      }
-      if (bestVariant !== null) {
-        out[slotKey] = bestVariant;
-        continue;
-      }
-
-      // Filet : aucune preuve directe (logs d'avant la migration, jamais
-      // rattachés à une ligne de plan) — ancien heuristique par aliment
-      // distinctif (propre à une seule option), toujours plus fiable
-      // qu'un simple total puisqu'il ignore les aliments communs aux 2
-      // options qui ne prouvent rien sur laquelle a été choisie.
-      const signatureCounts = new Map<string, number>();
-      for (const variant of variantKeys) {
-        for (const m of bySlot[slotKey][variant]) {
-          const sig = `${m.food_id}:${Number(m.quantity_g)}`;
-          signatureCounts.set(sig, (signatureCounts.get(sig) ?? 0) + 1);
-        }
-      }
-      let bestDistinctive = 0;
-      let bestTotal = 0;
-      for (const variant of variantKeys) {
-        const used = new Set<string>();
-        let total = 0;
-        let distinctive = 0;
-        for (const m of bySlot[slotKey][variant]) {
-          const match = todayLogs.find(
-            (l) =>
-              !used.has(l.id) &&
-              l.food_id === m.food_id &&
-              l.meal_slot === m.meal_slot &&
-              Math.abs(Number(l.quantity_g) - Number(m.quantity_g)) < QUANTITY_MATCH_EPSILON
-          );
-          if (match) {
-            used.add(match.id);
-            total++;
-            const sig = `${m.food_id}:${Number(m.quantity_g)}`;
-            if ((signatureCounts.get(sig) ?? 0) === 1) distinctive++;
-          }
-        }
-        if (
-          distinctive > bestDistinctive ||
-          (distinctive === bestDistinctive && distinctive === 0 && total > bestTotal)
-        ) {
-          bestDistinctive = distinctive;
-          bestTotal = total;
-          bestVariant = variant;
-        }
-      }
-      if (bestVariant !== null && (bestDistinctive > 0 || bestTotal > 0)) out[slotKey] = bestVariant;
-    }
-    return out;
-  }, [bySlot, todayLogs, isViewingToday]);
-
-  // Résolution unique, partagée par le calcul des coches ET par l'affichage,
-  // pour qu'ils ne puissent jamais diverger : choix explicite mémorisé, puis
-  // variante déduite des logs du jour, puis première variante par défaut.
-  const resolveVariant = useCallback(
-    (slotKey: string): number => {
-      const variantKeys = Object.keys(bySlot[slotKey] ?? {}).map(Number).sort((a, b) => a - b);
-      const chosen = variantChoice[`${viewDow}:${slotKey}`];
-      if (chosen !== undefined && variantKeys.includes(chosen)) return chosen;
-      const logged = loggedVariantBySlot[slotKey];
-      if (logged !== undefined && variantKeys.includes(logged)) return logged;
-      return variantKeys[0];
-    },
-    [bySlot, variantChoice, viewDow, loggedVariantBySlot]
-  );
-
-  const visibleMeals = useMemo(() => {
-    const out: DietPlanMeal[] = [];
-    for (const slotKey of Object.keys(bySlot)) {
-      out.push(...bySlot[slotKey][resolveVariant(slotKey)]);
-    }
-    return out;
-  }, [bySlot, resolveVariant]);
-
-  const checkedMap = useMemo(() => {
-    const map: Record<string, string | undefined> = {};
-    // En dehors d'aujourd'hui, aucun repas n'est jamais "coché" : todayLogs
-    // reste toujours le journal du jour réel, un match fortuit sur un autre
-    // jour du gabarit n'aurait aucun sens à afficher (et checkable est déjà
-    // false dans ce cas, donc rien n'est cliquable de toute façon).
-    if (!isViewingToday) return map;
-    const used = new Set<string>();
-    // Priorité 1 (Axe BR) : match direct par diet_plan_meal_id, sans
-    // ambiguïté possible — c'est CET item précis qui a été coché.
-    for (const m of visibleMeals) {
-      const direct = todayLogs.find((l) => !used.has(l.id) && l.diet_plan_meal_id === m.id);
-      if (direct) {
-        map[m.id] = direct.id;
-        used.add(direct.id);
-      }
-    }
-    // Priorité 2 (filet) : food_id+quantité pour ce qui n'a pas encore de
-    // match direct — logs d'avant la migration, ou aliment identique déjà
-    // loggué depuis l'AUTRE option du créneau (cas légitime, ne doit
-    // jamais redemander de le cocher deux fois).
-    for (const m of visibleMeals) {
-      if (map[m.id]) continue;
-      const match = todayLogs.find(
-        (l) =>
-          !used.has(l.id) &&
-          l.food_id === m.food_id &&
-          l.meal_slot === m.meal_slot &&
-          Math.abs(Number(l.quantity_g) - Number(m.quantity_g)) < QUANTITY_MATCH_EPSILON
-      );
-      if (match) {
-        map[m.id] = match.id;
-        used.add(match.id);
-      }
-    }
-    return map;
-  }, [visibleMeals, todayLogs, isViewingToday]);
-
-  const doneCount = Object.values(checkedMap).filter(Boolean).length;
-
-  return (
-    <div className="bg-(--ep-s1) border border-(--ep-accent)/30 rounded-xl overflow-hidden mb-6">
-      <div
-        className="flex items-center justify-between px-4 py-3 cursor-pointer"
-        onClick={() => setExpanded((e) => !e)}
-        onKeyDown={onKeyActivate(() => setExpanded((e) => !e))}
-        role="button"
-        tabIndex={0}
-        aria-expanded={expanded}
-      >
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)/70 mb-0.5">
-            {isOwnPlan ? tr("Mon plan") : tr("Plan de ton coach")}
-            {/* Sur le total des items VISIBLES (variante affichée par créneau),
-                pas dayMeals.length qui compte aussi les items des options
-                masquées — sinon "6/12 cochés" alors que les 6 items affichés
-                sont tous cochés, cf. le fix checkedMap ci-dessus. */}
-            {checkable && visibleMeals.length > 0 && (
-              <span className="ml-2 text-(--ep-muted) font-normal">
-                {doneCount}/{visibleMeals.length}{" "}{tr("cochés")}
-              </span>
-            )}
-          </p>
-          <p className="text-sm font-semibold text-(--ep-strong)">{plan.name}</p>
-        </div>
-        {expanded ? (
-          <ChevronUp size={14} className="text-(--ep-muted)" />
-        ) : (
-          <ChevronDown size={14} className="text-(--ep-muted)" />
-        )}
-      </div>
-
-      {expanded && isWeekly && (
-        <div className="px-4 pt-3 flex items-center gap-1.5 overflow-x-auto">
-          {DOW_ORDER.map((d) => {
-            const active = d === viewDow;
-            return (
-              <button
-                key={d}
-                onClick={(e) => { e.stopPropagation(); setViewDow(d); }}
-                className={`flex-shrink-0 text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1.5 rounded-lg border transition-colors ${
-                  active
-                    ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)"
-                    : "border-(--ep-line)/25 text-(--ep-muted)"
-                }`}
-              >
-                {DOW_LABELS[d]}
-                {d === todayDow && <span className="ml-1 text-(--ep-accent)">•</span>}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {expanded && !isViewingToday && (
-        <p className="px-4 pt-2 text-[11px] text-(--ep-muted) italic">
-          {tr("Aperçu de")}{" "}{DOW_FULL_LABELS[viewDow]}{tr(", lecture seule, reviens sur")}{" "}{DOW_FULL_LABELS[todayDow]}{" "}{tr("pour cocher.")}
-        </p>
-      )}
-
-      {expanded && hasHighDay && isViewingToday && (
-        <div className="px-4 pt-3 flex items-center gap-2">
-          <button
-            onClick={(e) => { e.stopPropagation(); setUseHighDay((v) => !v); }}
-            className={`inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full border transition-colors ${
-              useHighDay
-                ? "bg-amber-500/15 border-amber-500/40 text-amber-400"
-                : "border-(--ep-line)/25 text-(--ep-muted)"
-            }`}
-          >
-            {tr("Aujourd'hui, c'est jour high")}
-          </button>
-        </div>
-      )}
-
-      {expanded && dayMeals.length === 0 && isWeekly && (
-        <p className="px-4 pt-3 text-[11px] text-(--ep-muted) italic">
-          {tr("Aucun repas prévu pour aujourd'hui dans ce plan, jour libre ou off.")}
-        </p>
-      )}
-
-      {expanded && (
-        <div className="px-4 pb-4 space-y-3 border-t border-(--ep-line)/15 pt-3">
-          {MEAL_SLOTS.filter((slot) => bySlot[slot.key] && Object.keys(bySlot[slot.key]).length > 0).map((slot) => {
-            // Variantes triées par numéro croissant, mais étiquetées par leur
-            // POSITION (1, 2, 3...) plutôt que par leur variant_group brut —
-            // robuste même si un coach a sauté des numéros en construisant le plan.
-            const variantKeys = Object.keys(bySlot[slot.key]).map(Number).sort((a, b) => a - b);
-            const hasVariants = variantKeys.length > 1;
-            // Un switch, jamais les deux affichées en même temps (retour
-            // direct 2026-09-09) — état gardé par jour+créneau pour ne
-            // jamais laisser le choix d'un autre jour affiché par erreur.
-            // resolveVariant (et pas un calcul local dupliqué) : l'affichage
-            // et le calcul des coches doivent TOUJOURS parler de la même
-            // variante, sinon on recoche des aliments déjà loggués.
-            const variantStateKey = `${viewDow}:${slot.key}`;
-            const activeVariant = resolveVariant(slot.key);
-            const activeVariantIndex = variantKeys.indexOf(activeVariant);
-            const items = bySlot[slot.key][activeVariant];
-            const uncheckedMeals = checkable ? items.filter((m) => !checkedMap[m.id]) : [];
-            const validatingKey = `${slot.key}:${activeVariant}`;
-            const isValidating = validatingSlot === validatingKey;
-            return (
-            <div
-              key={slot.key}
-              id={`diet-plan-slot-${slot.key}`}
-              className={
-                highlightSlot === slot.key
-                  ? "-mx-2 px-2 py-1.5 rounded-xl border border-(--ep-accent)/40 animate-pulse-glow"
-                  : undefined
-              }
-            >
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
-                  {slot.label}
-                </p>
-                {/* Bouton unique pour valider tout le repas (ou l'option
-                    affichée) d'un coup (demande explicite 2026-08-16) plutôt
-                    que de forcer à cocher chaque aliment un par un —
-                    n'apparaît que s'il reste au moins un aliment non loggué. */}
-                {onValidateSlot && uncheckedMeals.length > 0 && (
-                  <button
-                    onClick={async (e) => {
-                      e.stopPropagation();
-                      // Bug trouvé le 2026-09-10 ("5s après avoir coché ça se
-                      // décoche") : quand deux variantes d'un créneau
-                      // partagent une partie de leurs aliments (même
-                      // food_id/quantité pour certains, quantités légèrement
-                      // différentes pour d'autres — cas réel confirmé en
-                      // base), loggedVariantBySlot (comptage de correspondances)
-                      // peut se tromper de variante gagnante une fois le repas
-                      // validé, ce qui fait retomber visibleMeals sur l'AUTRE
-                      // variante — ses aliments ne correspondent plus à
-                      // todayLogs, donc tout redevient "non coché" à l'écran
-                      // alors que les données restent intactes en base (vérifié).
-                      // Fixe explicitement la variante tout juste validée
-                      // AVANT l'appel serveur : chooseVariant (préférence
-                      // explicite) passe toujours avant loggedVariantBySlot
-                      // dans resolveVariant, donc plus jamais d'ambiguïté ici.
-                      chooseVariant(variantStateKey, activeVariant);
-                      setValidatingSlot(validatingKey);
-                      await onValidateSlot(uncheckedMeals);
-                      setValidatingSlot(null);
-                    }}
-                    disabled={isValidating}
-                    className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-(--ep-ok) hover:text-(--ep-ok) disabled:opacity-50 transition-colors"
-                  >
-                    <Check size={11} strokeWidth={3} />
-                    {isValidating ? tr("Validation…") : tr("Valider")}
-                  </button>
-                )}
-              </div>
-
-              {hasVariants && (
-                <div className="flex gap-1.5 mb-2">
-                  {variantKeys.map((v, i) => (
-                    <button
-                      key={v}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        chooseVariant(variantStateKey, v);
-                      }}
-                      className={`text-[11px] font-semibold uppercase tracking-wider px-2 py-1 rounded-full border transition-colors ${
-                        i === activeVariantIndex
-                          ? "bg-(--ep-accent)/15 border-(--ep-accent)/50 text-(--ep-strong)"
-                          : "border-(--ep-line)/25 text-(--ep-muted)"
-                      }`}
-                    >
-                      {i === 0 ? tr("Choix habituel") : `Option ${i + 1}`}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              <div className="space-y-1">
-                {items.map((m) => {
-                  const matchedLogId = checkedMap[m.id];
-                  const isChecked = !!matchedLogId;
-                  return (
-                    <div
-                      key={m.id}
-                      className={`flex items-center gap-3 py-1.5 ${
-                        checkable ? "cursor-pointer" : ""
-                      }`}
-                      onClick={
-                        checkable
-                          ? () => {
-                              // Même correctif que pour "Valider le repas"
-                              // juste au-dessus (retour direct 2026-09-10) :
-                              // fixe la variante affichée AVANT de cocher, pour
-                              // que la résolution de variante ne parte jamais
-                              // sur l'autre variante une fois le todayLogs mis
-                              // à jour, même si les deux partagent des
-                              // aliments identiques.
-                              chooseVariant(variantStateKey, activeVariant);
-                              onToggle(m, matchedLogId);
-                            }
-                          : undefined
-                      }
-                    >
-                      {checkable && (
-                        <span
-                          className={`flex-shrink-0 w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${
-                            isChecked
-                              ? "bg-(--ep-accent) border-(--ep-accent)"
-                              : "border-(--ep-line)/40 bg-transparent"
-                          }`}
-                        >
-                          {isChecked && <Check size={12} className="text-(--ep-on-accent)" strokeWidth={3} />}
-                        </span>
-                      )}
-                      <div className="flex-1 flex items-center justify-between min-w-0">
-                        <p
-                          className={`text-xs font-medium truncate ${
-                            isChecked ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"
-                          }`}
-                        >
-                          {m.foods?.name ?? tr("Aliment")}
-                        </p>
-                        <p className="text-[11px] text-(--ep-muted) flex-shrink-0 ml-2">
-                          {m.quantity_g}g
-                          {m.foods
-                            ? ` · ${fmt(calcMacros(m.foods, m.quantity_g).calories)} kcal`
-                            : ""}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
 
 // ── MealSlotCard ──────────────────────────────────────────────────────────────
 

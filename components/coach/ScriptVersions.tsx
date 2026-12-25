@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { FileText, ListChecks, NotebookPen, Plus, StickyNote } from "lucide-react";
+import { Plus, StickyNote } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { fetchWritingInspiration, updateScript, type WritingInspiration } from "@/app/dashboard/coach/studio/actions";
 import { bulletsToText, pointsFromText, screensFromText, type ScriptBullets } from "@/lib/script-bullets";
@@ -44,21 +44,6 @@ const label: React.CSSProperties = {
   marginBottom: 4,
 };
 
-function pill(active: boolean): React.CSSProperties {
-  return {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 5,
-    padding: "6px 12px",
-    borderRadius: 999,
-    fontSize: 11.5,
-    fontWeight: 600,
-    cursor: "pointer",
-    border: active ? "1px solid var(--ep-accent)" : "1px solid rgba(var(--ep-ink-rgb),0.15)",
-    background: active ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent",
-    color: active ? "var(--ep-ink)" : "rgba(var(--ep-ink-rgb),0.6)",
-  };
-}
 
 const primaryBtn: React.CSSProperties = {
   background: "var(--ep-accent)",
@@ -81,42 +66,6 @@ const ghostBtn: React.CSSProperties = {
   border: "1px solid rgba(var(--ep-ink-rgb),0.15)",
   cursor: "pointer",
 };
-
-/** Bascule Script / Points clés, plus le bouton du brouillon. */
-export function ScriptVersionToggle({
-  mode,
-  onMode,
-  draftOpen,
-  onDraft,
-  hasBullets,
-  hasDraft,
-}: {
-  mode: ScriptVersionMode;
-  onMode: (m: ScriptVersionMode) => void;
-  draftOpen: boolean;
-  onDraft: () => void;
-  hasBullets: boolean;
-  hasDraft: boolean;
-}) {
-  const tr = useT();
-  return (
-    <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-      <div role="radiogroup" aria-label={tr("Version du script")} style={{ display: "inline-flex", gap: 4 }}>
-        <button type="button" role="radio" aria-checked={mode === "script"} onClick={() => onMode("script")} style={pill(mode === "script")}>
-          <FileText size={12} /> {tr("Script")}
-        </button>
-        <button type="button" role="radio" aria-checked={mode === "points"} onClick={() => onMode("points")} style={pill(mode === "points")}>
-          <ListChecks size={12} /> {tr("Points clés")}
-          {!hasBullets && <span style={{ fontSize: 11, opacity: 0.6 }}>({tr("vide")})</span>}
-        </button>
-      </div>
-      <button type="button" onClick={onDraft} aria-expanded={draftOpen} style={{ ...pill(draftOpen), marginLeft: "auto" }}>
-        <NotebookPen size={12} /> {tr("Brouillon")}
-        {hasDraft && !draftOpen && <span aria-hidden style={{ width: 6, height: 6, borderRadius: 999, background: "var(--ep-accent)" }} />}
-      </button>
-    </div>
-  );
-}
 
 /** Version « Points clés » : lecture, puis édition au clic. */
 export function BulletsPanel({

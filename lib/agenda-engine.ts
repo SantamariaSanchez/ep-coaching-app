@@ -74,11 +74,6 @@ export function windowSpan(w: DayWindow): { s: number; e: number } {
   return { s: w.start, e: isOvernight(w) ? w.end + 1440 : w.end };
 }
 
-export function windowLabel(w: DayWindow): string {
-  const { s, e } = windowSpan(w);
-  return `${clockLabel(s)} à ${clockLabel(e)}${isOvernight(w) ? " (nuit)" : ""}`;
-}
-
 export function sanitizeWindow(start: unknown, end: unknown): DayWindow {
   const s = Number(start);
   const e = Number(end);
@@ -123,10 +118,6 @@ export function placeBlock<B extends BlockLike>(b: B, w: DayWindow): Placed<B> {
 
 export function placeAll<B extends BlockLike>(blocks: B[], w: DayWindow): Placed<B>[] {
   return blocks.map((b) => placeBlock(b, w));
-}
-
-export function columnBlocks<B extends BlockLike>(placed: Placed<B>[], col: number): Placed<B>[] {
-  return placed.filter((p) => p.col === col).sort((a, b) => a.s - b.s || a.e - b.e);
 }
 
 /** Créneau calendaire (jour + heures) d'un intervalle absolu d'une colonne. Coupé en deux s'il passe minuit. */

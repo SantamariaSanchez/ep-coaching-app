@@ -182,22 +182,6 @@ export type Family =
   | "plat"
   | "autre";
 
-export const FAMILY_LABELS: Record<Family, string> = {
-  proteine: "Viandes, poissons, œufs",
-  poudre: "Protéines en poudre",
-  laitier: "Laitiers",
-  feculent: "Glucides",
-  legumineuse: "Légumineuses",
-  legume: "Légumes",
-  fruit: "Fruits",
-  gras: "Matières grasses",
-  sucre: "Sucré",
-  sauce: "Sauces, épices",
-  boisson: "Boissons",
-  plat: "Plats, fast food",
-  autre: "Autres",
-};
-
 export function normalize(s: string): string {
   return s
     .normalize("NFD")

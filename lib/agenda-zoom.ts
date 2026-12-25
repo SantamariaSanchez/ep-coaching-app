@@ -18,13 +18,6 @@ export function clampRow(view: ZoomView, row: number): number {
   return Math.min(levels[levels.length - 1], Math.max(levels[0], row));
 }
 
-/** Niveau suivant (dir = 1) ou précédent (dir = -1) depuis un zoom quelconque (pincement compris). */
-export function stepRow(view: ZoomView, row: number, dir: 1 | -1): number {
-  const levels = ZOOM_LEVELS[view];
-  if (dir > 0) return levels.find((l) => l > row + 0.5) ?? levels[levels.length - 1];
-  return [...levels].reverse().find((l) => l < row - 0.5) ?? levels[0];
-}
-
 /** Écart entre deux repères d'heure écrits (minutes) : toutes les heures, puis demi-heures, puis quarts d'heure. */
 export function labelStep(row: number): number {
   if (row >= 200) return 15;

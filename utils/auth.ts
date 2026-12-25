@@ -368,28 +368,3 @@ export async function getAllCoaches(): Promise<Profile[]> {
     return [];
   }
 }
-
-// Le fondateur (Santamaria) gère le support pour tout le monde, quel que soit
-// le coach réellement assigné — utilisé pour épingler sa conversation en
-// tête de liste dans la messagerie, côté client comme côté coach.
-export async function getPlatformOwner(): Promise<Profile | null> {
-  try {
-    const admin = createAdminClient();
-    const { data } = await admin
-      .from("profiles")
-      .select(PROFILE_FIELDS)
-      .eq("role", "coach")
-      .eq("is_platform_owner", true)
-      .maybeSingle();
-    return (data as Profile) ?? null;
-  } catch {
-    return null;
-  }
-}
-
-export async function getUserRole(
-  userId: string
-): Promise<"coach" | "client" | "staff" | null> {
-  const profile = await getProfile(userId);
-  return profile?.role ?? null;
-}

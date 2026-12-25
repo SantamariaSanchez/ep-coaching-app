@@ -1,10 +1,9 @@
 import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { getUser, getProfile } from "@/utils/auth";
 import { saveRoadmapTemplate } from "../actions";
-import RoadmapTemplateEditor from "@/components/ui/RoadmapTemplateEditor";
-import { ChevronLeft } from "lucide-react";
+import RoadmapTemplateEditor from "@/components/roadmap/RoadmapTemplateEditor";
+import BackLink from "@/components/ui/BackLink";
 
 export default async function NewRoadmapTemplatePage() {
   const t = await getT();
@@ -15,18 +14,9 @@ export default async function NewRoadmapTemplatePage() {
   if (profile?.role === "client") redirect("/dashboard/client");
 
   return (
-    <div className="px-6 py-8 max-w-6xl mx-auto page-transition">
-      <Link
-        href="/dashboard/coach/programmation"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6"
-      >
-        <ChevronLeft size={14} />
-        {t("Bibliothèque de modèles")}
-      </Link>
-
-      <div className="mb-8">
-        <h1 className="ep-page-title">{t("Modèle de road map")}</h1>
-      </div>
+    <div className="page-transition ep-page-medium ep-stack" style={{ padding: "16px 16px 96px" }}>
+      <BackLink fallback="/dashboard/coach/programmation" label={t("Modèles")} />
+      <h1 className="ep-page-title">{t("Modèle de road map")}</h1>
 
       <RoadmapTemplateEditor templateId={null} template={null} saveRoadmapTemplate={saveRoadmapTemplate} />
     </div>

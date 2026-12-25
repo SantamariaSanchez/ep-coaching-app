@@ -29,27 +29,6 @@ const microLabel: React.CSSProperties = { fontSize: 11, fontWeight: 600, textTra
 
 // ── Badge ────────────────────────────────────────────────────────────────
 
-export function ContentFormatBadge({ formatId, title }: { formatId: string | null | undefined; title?: string }) {
-  const tr = useT();
-  const f = getContentFormat(formatId);
-  const Icon = f.icon;
-  return (
-    <span
-      title={title ?? tr(f.description)}
-      style={{
-        ...microLabel,
-        display: "inline-flex", alignItems: "center", gap: 4,
-        padding: "3px 8px", borderRadius: 999,
-        background: withAlpha(f.color, "1f"), color: f.color, border: `1px solid ${withAlpha(f.color, "44")}`,
-        whiteSpace: "nowrap",
-      }}
-    >
-      <Icon size={10} strokeWidth={2.5} />
-      {tr(f.short ?? f.label)}
-    </span>
-  );
-}
-
 // ── Choix du format ──────────────────────────────────────────────────────
 
 export function ContentFormatPicker({ value, onChange, formats }: { value: string; onChange: (id: string) => void; formats?: ContentFormat[] }) {

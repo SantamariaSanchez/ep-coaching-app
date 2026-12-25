@@ -11,7 +11,6 @@
 // que si on SAIT qu'il manque quelque chose. Une salle dont le matériel n'a pas
 // encore été renseigné ne filtre rien (sinon la liste serait vide à tort).
 
-import { getEquipmentType } from "@/lib/exercise-library-content";
 import { MOVEMENTS } from "@/lib/exercise-catalogue";
 
 export type GymKind = "commerciale" | "crossfit" | "home_gym" | "poids_du_corps" | "custom";
@@ -370,16 +369,6 @@ export function missingEquipment(ex: { name: string; equipment: string | null },
 export function filterFeasible<T extends { name: string; equipment: string | null }>(list: T[], equipment: readonly string[] | null | undefined): T[] {
   if (!equipment) return list;
   return list.filter((ex) => exerciseFeasible(ex, equipment));
-}
-
-/** Famille grossière (compat avec le filtre existant) déduite des équipements d'une salle. */
-export function coarseTypesFor(equipment: readonly string[]): ReturnType<typeof getEquipmentType>[] {
-  const have = new Set(equipment);
-  const types = new Set<ReturnType<typeof getEquipmentType>>(["poids_du_corps", "autre"]);
-  if (MACHINE_KEYS.some((k) => have.has(k))) types.add("machine");
-  if (have.has("cable_station") || have.has("lat_pulldown") || have.has("low_row")) types.add("poulie");
-  if (have.has("barbell") || have.has("dumbbells") || have.has("kettlebells")) types.add("poids_libre");
-  return [...types];
 }
 
 /** Matériel non précisé, ou une vraie salle (machines ou poulies). Faux pour la maison et le CrossFit. */

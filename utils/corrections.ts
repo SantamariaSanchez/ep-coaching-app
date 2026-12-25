@@ -111,23 +111,6 @@ export async function getPendingCorrectionsWithClient(): Promise<ExerciseCorrect
   }
 }
 
-export async function getDoneCorrectionsWithClient(): Promise<ExerciseCorrectionWithClient[]> {
-  try {
-    const supabase = await createServerSupabase();
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    const { data } = await supabase
-      .from("exercise_corrections")
-      .select("*, profiles:client_id(full_name, email)")
-      .eq("status", "answered")
-      .gte("answered_at", thirtyDaysAgo.toISOString())
-      .order("answered_at", { ascending: false });
-    return (data as ExerciseCorrectionWithClient[]) ?? [];
-  } catch {
-    return [];
-  }
-}
-
 export async function getPendingCorrectionsCount(): Promise<number> {
   try {
     const supabase = await createServerSupabase();

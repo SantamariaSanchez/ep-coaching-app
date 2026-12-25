@@ -33,12 +33,6 @@ export interface MasterclassStep {
 
 export type MasterclassCategory = "outils" | "contenu" | "business";
 
-export const MASTERCLASS_CATEGORY_LABELS: Record<MasterclassCategory, string> = {
-  outils: "Outils",
-  contenu: "Contenu",
-  business: "Business",
-};
-
 export interface MasterclassGuide {
   slug: string;
   title: string;

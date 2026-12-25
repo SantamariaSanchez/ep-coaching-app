@@ -49,10 +49,6 @@ async function accessToken(sa: ServiceAccount): Promise<string | null> {
   return json.access_token;
 }
 
-export function nativePushConfigured(): boolean {
-  return !!serviceAccount();
-}
-
 /** Envoie à tous les appareils natifs de la personne. Renvoie le nombre d'envois réussis. */
 export async function sendNativePush(userId: string, msg: { title: string; body: string; url?: string; type?: string; blockId?: string }): Promise<number> {
   const sa = serviceAccount();

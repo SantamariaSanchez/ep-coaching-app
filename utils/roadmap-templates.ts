@@ -1,6 +1,7 @@
 import { createServerSupabase } from "@/lib/supabase-server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { RoadmapPhase, RoadmapObjective, RoadmapApplyInput } from "@/utils/roadmap";
+import { phaseToDates, weekToDate } from "@/lib/roadmap-template-weeks";
 
 // ── Modèles de road map réutilisables ────────────────────────────────────────
 // Même forme que roadmaps/roadmap_phases/roadmap_objectives (utils/roadmap.ts),
@@ -235,12 +236,6 @@ export async function deleteRoadmapTemplate(
   return {};
 }
 
-function addWeeksToISODate(startDateISO: string, weeks: number): string {
-  const d = new Date(`${startDateISO}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + Math.round(weeks * 7));
-  return d.toISOString().slice(0, 10);
-}
-
 // Convertit un modèle (décalages en semaines) en RoadmapApplyInput (dates
 // réelles) prêt pour applyRoadmapForClient — l'application d'un modèle à un
 // client passe par exactement le même chemin de code que la sauvegarde
@@ -256,8 +251,7 @@ export function roadmapTemplateToApplyInput(
   const phases: Omit<RoadmapPhase, "id" | "roadmap_id">[] = template.phases.map((p) => ({
     type: p.type,
     label: p.label,
-    start_date: addWeeksToISODate(startDate, p.start_week_offset),
-    end_date: addWeeksToISODate(startDate, p.end_week_offset),
+    ...phaseToDates(startDate, p),
     notes: p.notes,
     position: p.position,
   }));
@@ -265,7 +259,7 @@ export function roadmapTemplateToApplyInput(
   const objectives: Omit<RoadmapObjective, "id" | "roadmap_id">[] = template.milestones.map((m) => ({
     type: m.type,
     label: m.label,
-    target_date: addWeeksToISODate(startDate, m.week_offset),
+    target_date: weekToDate(startDate, m.week_offset),
     target_value: m.target_value,
     target_unit: m.target_unit,
     description: m.description,
@@ -276,7 +270,7 @@ export function roadmapTemplateToApplyInput(
 
   return {
     start_date: startDate,
-    end_date: addWeeksToISODate(startDate, totalWeeks),
+    end_date: weekToDate(startDate, totalWeeks),
     phases,
     objectives,
   };

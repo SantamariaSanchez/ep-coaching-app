@@ -678,18 +678,6 @@ export function generateProgramPlan(
   return { days: outDays, level, recovery, weeklySetsByGroup, timeLimited, notes };
 }
 
-export function generateProgramDraft(
-  sessionsPerWeek: number,
-  library: LibraryExercise[],
-  dislikedEquipment: string | null,
-  exercisesProblematic: string | null,
-  trainingAccess: ClientIntake["training_access"] = null,
-  injuries: string | null = null,
-  options: ProgramPlanOptions = {}
-): GeneratedDay[] {
-  return generateProgramPlan(sessionsPerWeek, library, dislikedEquipment, exercisesProblematic, trainingAccess, injuries, options).days;
-}
-
 /** Récupération estimée à partir de la fiche client (sommeil, stress). */
 export function recoveryFromIntake(intake: Pick<ClientIntake, "sleep_hours" | "sleep_quality" | "stress_level"> | null): RecoveryStatus {
   if (!intake) return "normal";

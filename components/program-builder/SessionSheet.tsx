@@ -27,7 +27,6 @@ import { checkExerciseConflicts, conflictSourceLabel } from "@/lib/plan-generato
 import { TECHNIQUES, REPS_UNITS, defaultUnitForExercise, supersetLabels, type RepsUnit } from "@/lib/program-sheet";
 import { looksUnilateral, techniqueFromScheme } from "@/lib/set-scheme";
 import { restSecondsFor } from "@/lib/coaching-knowledge";
-import { movementOf } from "@/lib/exercise-catalogue";
 import ExerciseCell from "./ExerciseCell";
 import MobileSession from "./MobileSession";
 import {

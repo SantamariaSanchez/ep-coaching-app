@@ -28,12 +28,6 @@ export interface TeamMessage {
 
 type Admin = ReturnType<typeof createAdminClient>;
 
-export async function getOwnerId(): Promise<string | null> {
-  const admin = createAdminClient();
-  const { data } = await admin.from("profiles").select("id").eq("is_platform_owner", true).limit(1).maybeSingle();
-  return (data?.id as string) ?? null;
-}
-
 // Fondateur en tête, puis chaque membre actif de l'équipe.
 export async function getTeamDirectory(ownerId: string): Promise<TeamPerson[]> {
   const admin = createAdminClient();

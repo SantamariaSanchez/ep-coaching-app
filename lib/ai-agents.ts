@@ -585,7 +585,3 @@ Zéro tiret em/en dans toute réponse écrite.`,
 export function getAgentByKey(key: string): AIAgent | undefined {
   return AI_AGENTS.find((a) => a.key === key);
 }
-
-export function getAgentsByPole(poleKey: string): AIAgent[] {
-  return AI_AGENTS.filter((a) => a.poleKey === poleKey);
-}

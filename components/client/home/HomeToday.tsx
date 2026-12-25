@@ -32,7 +32,6 @@ function blockIcon(b: Pick<HomeBlock, "icon" | "kind" | "label">): LucideIcon {
   return (b.icon && AGENDA_ICON_MAP[b.icon]) || KIND_ICON[b.kind] || Clock;
 }
 
-
 // ── En-tête ──────────────────────────────────────────────────────────────
 
 export function HomeHeader({ date, meta, tools }: {
@@ -280,23 +279,3 @@ export async function TodoList({ todos }: { todos: HomeTodo[] }) {
 // ── Listes de liens ──────────────────────────────────────────────────────
 
 export type LinkRow = { href: string; label: string; icon: LucideIcon; note?: string };
-
-export async function LinkGroup({ title, items }: { title: string; items: LinkRow[] }) {
-  const t = await getT();
-  if (items.length === 0) return null;
-  return (
-    <section className="ep-sec animate-fade-up stagger-4">
-      <div className="ep-sec-head"><h2>{t(title)}</h2></div>
-      <div className="ep-group">
-        {items.map(({ href, label, icon: Icon, note }) => (
-          <Link key={href} href={href} className="ep-group-row">
-            <Icon size={20} strokeWidth={1.9} className="ep-group-icon" aria-hidden />
-            <span className="ep-group-text"><strong>{t(label)}</strong></span>
-            {note && <span className="ep-group-side">{t(note)}</span>}
-            <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
-}

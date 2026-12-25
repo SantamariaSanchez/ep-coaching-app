@@ -112,16 +112,6 @@ export async function getGrantedFormationOwners(userId: string): Promise<string[
   return [...new Set(owners)];
 }
 
-export async function getFormation(id: string): Promise<Formation | null> {
-  const supabase = await createServerSupabase();
-  const { data } = await supabase
-    .from("formations")
-    .select("*")
-    .eq("id", id)
-    .single();
-  return (data ?? null) as Formation | null;
-}
-
 export async function getFormationWithModules(
   formationId: string,
   opts: { withVideoIds?: boolean } = {}

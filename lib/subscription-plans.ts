@@ -26,6 +26,3 @@ export const SUBSCRIPTION_PLANS = [
     retired: true,
   },
 ] as const;
-
-/** Offres encore vendables (sans les offres arrêtées). */
-export const ACTIVE_SUBSCRIPTION_PLANS = SUBSCRIPTION_PLANS.filter((p) => !p.retired);

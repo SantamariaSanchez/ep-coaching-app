@@ -63,29 +63,3 @@ export const INTENTS: Intent[] = [
 ];
 
 export const INTENT_BY_ID = Object.fromEntries(INTENTS.map((i) => [i.id, i])) as Record<string, Intent>;
-
-/** Intentions accessibles à cette personne (rubriques coupées exclues). */
-export function availableIntents(space: IntentSpace, hidden: Set<string>): Intent[] {
-  return INTENTS.filter((i) => {
-    if (!i.href[space]) return false;
-    const seg = i.segment?.[space];
-    if (seg && (hidden.has(seg) || (hidden.has("moi/*") && seg.startsWith("moi/")))) return false;
-    return true;
-  });
-}
-
-/**
- * Ordre d'affichage : les priorités du profil d'abord, puis l'usage réel
- * (un geste fréquent finit par passer devant), le reste ensuite.
- */
-export function rankIntents(intents: Intent[], focus: string[], usage: Record<string, { n: number; last: number }>, now: number): Intent[] {
-  const score = (i: Intent) => {
-    const f = focus.indexOf(i.id);
-    const base = f === -1 ? 0 : (focus.length - f) * 3;
-    const u = usage[i.id];
-    // L'usage compte avec une demi-vie de deux semaines.
-    const used = u ? Math.min(u.n, 30) * Math.pow(0.5, (now - u.last) / (14 * 86400000)) : 0;
-    return base + used * 2;
-  };
-  return [...intents].sort((a, b) => score(b) - score(a));
-}
