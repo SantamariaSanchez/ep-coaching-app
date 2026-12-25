@@ -6,7 +6,9 @@
 // Les pages « Réponses » s'ajoutent toutes seules, avec leur propre date.
 //
 // Aucun guide : ils s'ouvrent par le lien envoyé en DM (règle du 25/12/2026).
-// Aucune page légale (noindex depuis le 13/10/2026).
+// Aucune page légale (noindex depuis le 13/10/2026). Ni /bio (les mêmes liens que
+// partout) ni /reussites tant qu'elle est vide : une page sans rien à lire tire les
+// autres vers le bas.
 import { ANSWER_PAGES } from "@/lib/answer-pages";
 
 export interface PublicPageEntry {
@@ -25,7 +27,5 @@ export const PUBLIC_PAGES: PublicPageEntry[] = [
   { path: "/coachs", updated: "2026-12-26", changeFrequency: "monthly", priority: 0.8 },
   { path: "/outils", updated: "2026-12-26", changeFrequency: "monthly", priority: 0.7 },
   { path: "/diagnostic", updated: "2026-12-26", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/reussites", updated: "2026-12-26", changeFrequency: "weekly", priority: 0.5 },
-  { path: "/bio", updated: "2026-12-26", changeFrequency: "monthly", priority: 0.4 },
   { path: "/support", updated: "2026-12-26", changeFrequency: "yearly", priority: 0.3 },
 ];

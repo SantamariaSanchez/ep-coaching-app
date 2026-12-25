@@ -29,7 +29,7 @@ export default function PublicPage({
       <aside className="gd-next">
         <Satin night />
         <h2>L&apos;appli est à toi pendant 60 jours</h2>
-        <p>Sans carte bancaire.</p>
+        <p>Sans carte bancaire. Après, tu continues avec un coach ou tu t&apos;arrêtes.</p>
         <Link href="/auth/client" className="gd-btn">Créer mon compte</Link>
       </aside>
       <nav aria-label="Plus sur EP Coaching" className="gd-more">
@@ -40,6 +40,7 @@ export default function PublicPage({
         <Link href="/diagnostic">Diagnostic</Link>
         <Link href="/coachs">Les coachs</Link>
         <Link href="/outils">Calculateurs</Link>
+        <Link href="/support">Nous écrire</Link>
         <a href={SHOWCASE_URL} target="_blank" rel="noopener">Le site</a>
       </nav>
       <p className="gd-under">© EP Coaching, {FOUNDER.legalName} EI, Annecy</p>

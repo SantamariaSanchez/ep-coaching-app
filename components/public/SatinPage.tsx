@@ -18,7 +18,8 @@ export default function SatinPage({ title, line, back = false, children }: { tit
             {back && <BackButton fallbackHref={typeof back === "string" ? back : "/"} label="" iconSize={26} className="gd-back" />}
             <Link href="/" className="gd-logo" aria-label="Accueil"><EPLogo size="sm" showCoaching={false} /></Link>
           </div>
-          <h1 data-long={title.length > 46 || undefined}>{title}{line && <span>{line}</span>}</h1>
+          <h1 data-long={title.length > 46 || undefined}>{title}</h1>
+          {line && <p className="gd-line">{line}</p>}
         </div>
       </header>
       <main className="gd-sheet">{children}</main>

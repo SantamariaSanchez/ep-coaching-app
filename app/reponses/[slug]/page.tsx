@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import PublicPage from "@/components/public/PublicPage";
 import { AnswerBody, AnswerLinks, nb, WrittenBy } from "@/components/public/AnswerBlocks";
@@ -49,7 +50,7 @@ export default async function AnswerRoute({ params }: Props) {
           mainEntityOfPage: url,
           image: `${SITE_URL}${SHARE_IMAGE.url}`,
           inLanguage: "fr-FR",
-          datePublished: page.updated,
+          datePublished: page.published,
           dateModified: page.updated,
           author: FOUNDER_REF,
           publisher: { "@id": `${SITE_URL}/#entreprise` },
@@ -62,7 +63,14 @@ export default async function AnswerRoute({ params }: Props) {
       ])}
     >
       <AnswerBody sections={page.sections} />
-      <WrittenBy updated={page.updated} />
+      {page.audit && (
+        <section>
+          <h2>Si tu veux qu&apos;on regarde ensemble</h2>
+          <p>On prend 30 minutes en visio, sans frais. Tu me racontes où t&apos;en es, et si je ne peux pas t&apos;aider, je te le dis.</p>
+          <Link href="/s/app/audit" className="ep-btn-primary gd-go">Réserver l&apos;audit</Link>
+        </section>
+      )}
+      <WrittenBy />
       <section>
         <h2>À lire ensuite</h2>
         <AnswerLinks pages={next} />

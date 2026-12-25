@@ -21,6 +21,8 @@ export interface AnswerSection {
   list?: string[];
   table?: { head: string[]; rows: string[][] };
   after?: string[];
+  /** Une autre page qui explique la suite : on met le lien, on ne recopie pas. */
+  link?: string;
 }
 
 export interface AnswerPage {
@@ -34,8 +36,13 @@ export interface AnswerPage {
   /** La réponse, tout de suite. */
   short: string;
   sections: AnswerSection[];
+  /** La page de celle qui hésite à prendre un coach : on lui propose d'en parler. */
+  audit?: boolean;
   /** Les 3 pages à lire ensuite. */
   next: string[];
+  /** Mise en ligne, ne change plus. */
+  published: string;
+  /** Dernière correction. */
   updated: string;
 }
 
@@ -76,8 +83,17 @@ export const ANSWER_PAGES: AnswerPage[] = [
           ],
         },
         after: [
-          `Tu t'échauffes 5 minutes, et tu fais chaque exercice une première fois très léger. Entre 2 séries, tu te reposes ${rest} minutes. Ça paraît long au début, et c'est ce qui te permet de refaire une vraie série derrière.`,
+          `Tu t'échauffes 5 minutes, et tu fais chaque exercice une première fois très léger. Entre 2 séries, tu te reposes ${rest} minutes, un peu plus sur la presse si t'es encore essoufflée. Ça paraît long au début, et c'est ce qui te permet de refaire une vraie série derrière.`,
           "Si c'est ton dos que tu veux développer, mets le tirage en premier avec 4 séries et décale le reste. L'exercice que tu fais en premier, tu le fais quand t'es fraîche.",
+        ],
+      },
+      {
+        h: "Comment faire chaque exercice",
+        list: [
+          "Hip thrust : le haut du dos calé, le menton rentré, tu montes les fesses jusqu'à avoir le corps droit. Si ta salle a pas la machine, commence par la presse avec 4 séries.",
+          "Presse à cuisses : les pieds au milieu de la plaque, tu descends tant que le bas de ton dos reste collé au dossier.",
+          "Tirage vertical : tu tires les coudes vers tes hanches, et tu laisses tes bras s'allonger en haut, sans te balancer.",
+          "Développé épaules : le dos collé au dossier, tu pousses au-dessus de la tête et tu redescends doucement.",
         ],
       },
       {
@@ -95,7 +111,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
         h: "La première semaine, pose-toi 2 questions",
         list: [
           "Est-ce que ça me fait mal ? Un muscle qui brûle en fin de série, c'est normal. Une douleur dans le genou, l'épaule ou le bas du dos, non : tu changes d'exercice, et si la douleur reste tu vas voir un médecin ou un kiné.",
-          "Est-ce que j'aime cet exercice ? S'il te plaît pas, prends une autre machine qui fait le même mouvement. Un exercice que tu détestes, au bout d'un mois tu trouves une raison de plus y aller.",
+          "Est-ce que j'aime cet exercice ? S'il ne te plaît pas, prends une autre machine qui fait le même mouvement. Un exercice que tu détestes, au bout d'un mois tu trouves une raison de ne plus y aller.",
         ],
       },
       {
@@ -104,9 +120,11 @@ export const ANSWER_PAGES: AnswerPage[] = [
           `Avec ${rest} minutes de repos, une heure te laisse une douzaine de séries. Les programmes de 9 exercices qu'on enregistre sur son téléphone demandent 2 heures, ou alors on bâcle tout.`,
           "Et surtout, un programme moyen que tu fais pendant 6 mois te donnera plus qu'un programme parfait que tu lâches au bout de 3 semaines. Quand tes 2 séances tiennent toutes seules depuis 2 mois, tu peux en ajouter une 3e.",
         ],
+        link: "musculation-2-fois-par-semaine",
       },
     ],
     next: ["musculation-2-fois-par-semaine", "premiere-fois-a-la-salle-de-sport", "musculation-maison-femme"],
+    published: "2026-12-26",
     updated: "2026-12-26",
   },
   {
@@ -121,7 +139,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
         h: "Ce qui compte, c'est le total de ta semaine",
         p: [
           "Quand on compare des gens qui font le même nombre de séries dans la semaine, ils prennent à peu près autant de muscle en venant 1, 2 ou 3 fois. Ce qui fait la différence, c'est combien de séries tu fais, et que les dernières répétitions soient vraiment dures.",
-          "Plus de séries, ça donne un peu plus de muscle. Mais chaque série ajoutée te rapporte moins que la précédente, et elle te fatigue autant.",
+          "Plus de séries, ça donne un peu plus de muscle. Mais chaque série ajoutée te rapporte moins que la précédente, et elle te fatigue quand même.",
         ],
       },
       {
@@ -136,6 +154,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
           "Garde un 3e jour de secours, par exemple dimanche. Tu rates mardi, tu fais vendredi et dimanche.",
           "Si toute ta semaine est fichue, tu reprends la semaine d'après là où t'en étais. Jamais 2 séances en une.",
         ],
+        link: "programme-musculation-femme-debutante",
       },
       {
         h: "Et 4, 5 ou 6 fois par semaine ?",
@@ -146,13 +165,14 @@ export const ANSWER_PAGES: AnswerPage[] = [
       },
     ],
     next: ["programme-musculation-femme-debutante", "musculation-combien-de-temps-resultats", "musculation-maison-femme"],
+    published: "2026-12-26",
     updated: "2026-12-26",
   },
   {
     slug: "premiere-fois-a-la-salle-de-sport",
     theme: "salle",
     h1: "Ta première fois à la salle de sport",
-    title: "Première fois à la salle de sport : quoi faire, femme débutante",
+    title: "Première fois à la salle de sport : quoi faire en arrivant",
     description: "Quoi mettre dans ton sac, comment régler une machine, quoi répondre à un homme qui te conseille, et comment choisir ta salle.",
     short: "Vas-y à une heure calme, avec 3 machines choisies d'avance. Un vieux T-shirt, un jogging et une serviette, ça suffit.",
     sections: [
@@ -165,7 +185,20 @@ export const ANSWER_PAGES: AnswerPage[] = [
         ],
       },
       {
-        h: "Tu sais pas régler la machine",
+        h: "Dans ton sac",
+        p: ["Une serviette, une bouteille d'eau, un cadenas pour le casier et des baskets propres. Mets tes écouteurs aussi, ça aide beaucoup la première fois."],
+      },
+      {
+        h: "Ta première séance",
+        steps: [
+          "5 minutes de vélo ou de tapis, tranquille.",
+          `Tes 3 machines l'une après l'autre : 2 ou 3 séries de 10 assez légères sur chacune, avec ${rest} minutes de repos.`,
+          "Tu notes tes poids et tes réglages dans ton téléphone, et tu repars. T'en as pour 45 minutes.",
+        ],
+        link: "programme-musculation-femme-debutante",
+      },
+      {
+        h: "Tu ne sais pas régler la machine",
         p: [
           "Y'a un dessin collé dessus. Regarde où sont les genoux et les coudes, et mets-toi pareil. Prends le poids le plus léger et fais 2 ou 3 répétitions pour voir.",
           "Si tu comprends toujours pas, demande à quelqu'un entre 2 séries : « Tu peux me montrer ? C'est ma première fois. » La plupart des gens sont contents qu'on leur demande.",
@@ -173,7 +206,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
       },
       {
         h: "Est-ce que tout le monde te regarde ?",
-        p: ["Beaucoup moins que tu crois. On a fait porter un T-shirt bien gênant à des étudiants avant de les envoyer dans une pièce avec d'autres gens. Ils pensaient que la moitié l'avait remarqué. En vrai, c'était une personne sur 4, et le T-shirt était fait exprès pour qu'on le voie."],
+        p: ["Beaucoup moins que tu crois. Des chercheurs ont fait porter un T-shirt bien gênant à des étudiants avant de les envoyer dans une pièce avec d'autres gens. Ils pensaient que la moitié l'avait remarqué. En vrai, c'était une personne sur 4, et le T-shirt était fait exprès pour qu'on le voie."],
       },
       {
         h: "Les moments gênants",
@@ -185,7 +218,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
       },
       {
         h: "Il faut maigrir avant de t'inscrire ?",
-        p: ["Non, personne t'attend plus mince. Si tu perds du poids sans muscu, tu perds aussi du muscle, alors autant commencer par la salle."],
+        p: ["Non, viens comme t'es. Si tu perds du poids sans muscu, tu perds aussi du muscle, alors autant commencer par la salle."],
       },
       {
         h: "Comment choisir ta salle",
@@ -195,13 +228,14 @@ export const ANSWER_PAGES: AnswerPage[] = [
         ],
       },
     ],
-    next: ["programme-musculation-femme-debutante", "musculation-2-fois-par-semaine", "devenir-trop-musclee"],
+    next: ["programme-musculation-femme-debutante", "coach-sportif-en-ligne-femme", "devenir-trop-musclee"],
+    published: "2026-12-26",
     updated: "2026-12-26",
   },
   {
     slug: "musculation-maison-femme",
     theme: "salle",
-    h1: "Prendre du muscle à la maison quand t'es une femme",
+    h1: "La musculation à la maison quand t'es une femme",
     title: "Musculation à la maison pour femme : la séance avec haltères",
     description: "Une séance de 4 exercices avec 2 haltères, le matériel qu'il te faut vraiment, et comment savoir si ta série sert à quelque chose.",
     short: "Oui, ça marche. Il te faut des haltères dont tu peux changer le poids, une chaise solide, et des séries qui finissent dures.",
@@ -211,54 +245,118 @@ export const ANSWER_PAGES: AnswerPage[] = [
         table: {
           head: ["Exercice", "Séries", "Répétitions"],
           rows: [
-            ["Fente, le pied arrière sur la chaise", "4 par jambe", "8 à 15"],
-            ["Jambes presque tendues, fesses en arrière", "4", "8 à 15"],
-            ["Tirage d'un haltère vers la hanche", "4 par bras", "8 à 15"],
-            ["Haltères au-dessus de la tête, assise", "4", "8 à 15"],
+            ["Fente bulgare, le pied arrière sur la chaise", "3 par jambe", "8 à 15"],
+            ["Soulevé de terre roumain, les fesses en arrière", "3", "8 à 15"],
+            ["Rowing haltère, un bras à la fois", "3 par bras", "8 à 15"],
+            ["Développé épaules, assise", "3", "8 à 15"],
           ],
         },
-        after: [`Bouge tes épaules, tes hanches et tes genoux pendant 5 minutes avant de commencer. ${rest} minutes de repos entre les séries. Quand t'arrives à 15 répétitions sur toutes tes séries, tu mets un peu plus lourd.`],
+        after: [`Bouge tes épaules, tes hanches et tes genoux pendant 5 minutes avant de commencer. Fais les 2 côtés, puis repose-toi ${rest} minutes. Quand t'arrives à 15 répétitions sur toutes tes séries, tu mets un peu plus lourd.`],
       },
       {
         h: "Comment faire chaque exercice",
         list: [
-          "La fente : la première fois sans haltère, une main sur le mur. Ton pied de devant est assez loin pour que ton talon reste au sol quand tu descends. Si tu tiens pas, garde les 2 pieds par terre, un devant et un derrière.",
-          "Les fesses en arrière : debout, les genoux à peine pliés, tu recules les fesses comme pour fermer une porte. Les haltères glissent le long de tes jambes et ton dos reste plat. S'il s'arrondit, arrête-toi plus haut.",
-          "Le tirage : une main sur la chaise, le dos plat, tu tires l'haltère vers ta hanche.",
-          "Au-dessus de la tête : assise, le dos contre le dossier, tu pousses les 2 haltères vers le haut.",
+          "La fente bulgare : la chaise contre un mur, et la première fois sans haltère, une main en appui. Ton pied de devant est assez loin pour que ton talon reste au sol quand tu descends. Si tu tiens pas, garde les 2 pieds par terre, un devant et un derrière.",
+          "Le soulevé de terre roumain : debout, les genoux à peine pliés, tu recules les fesses comme pour fermer une porte. Les haltères glissent le long de tes jambes et ton dos reste plat. S'il s'arrondit, arrête-toi plus haut.",
+          "Le rowing : une main sur la chaise, le dos plat, tu tires l'haltère vers ta hanche.",
+          "Le développé épaules : assise, le dos contre le dossier, tu pousses les 2 haltères vers le haut.",
         ],
       },
       {
         h: "Est-ce que ta série sert à quelque chose ?",
         p: [
-          "Filme ta dernière série et regarde la vitesse. Si toutes tes répétitions vont à la même vitesse, t'es encore loin et ton muscle a aucune raison de changer. Quand les dernières ralentissent toutes seules, ta série devient utile.",
-          "Transpirer et être essoufflée, c'est autre chose. Une vidéo de 20 minutes avec des haltères de 2 kilos te fait transpirer, et elle te fera pas prendre beaucoup de muscle.",
+          "Filme ta dernière série et regarde la vitesse. Si toutes tes répétitions vont à la même vitesse, t'es encore loin de ton maximum et ta série te donne moins de muscle. Quand les dernières ralentissent toutes seules, ta série devient utile.",
+          "Transpirer et être essoufflée, c'est autre chose. Une vidéo de 20 minutes avec des haltères de 2 kilos te fait transpirer, et elle ne te fera pas prendre beaucoup de muscle.",
         ],
       },
       {
         h: "Le matériel",
-        p: ["Prends une paire d'haltères réglables qui montent haut, 20 kilos par main si tu peux, et regarde d'abord d'occasion. Ça paraît énorme, mais c'est pour tes jambes, qui sont beaucoup plus fortes que tes bras. Un banc avec un dossier qui se règle, c'est un plus pour après."],
+        p: [
+          "Pas encore d'haltères ? Un sac à dos rempli de bouteilles d'eau te dépanne les premières semaines.",
+          "Ensuite, prends une paire d'haltères réglables, et regarde d'abord d'occasion. Tu commences léger, mais choisis un modèle qui monte jusqu'à 20 kilos par main si tu peux : tes jambes sont beaucoup plus fortes que tes bras, elles en auront besoin.",
+        ],
       },
       {
         h: "La maison ou la salle ?",
         p: ["Quand tu débutes, la maison te suffit largement. Au bout d'un moment tes jambes auront besoin de plus lourd, et là tu peux faire une de tes séances en salle. Et si la salle te fait peur aujourd'hui, commence dans ton salon : le jour où tu pousses la porte, tu connais déjà les mouvements."],
+        link: "premiere-fois-a-la-salle-de-sport",
       },
     ],
-    next: ["programme-musculation-femme-debutante", "musculation-2-fois-par-semaine", "musculation-combien-de-temps-resultats"],
+    next: ["programme-musculation-femme-debutante", "coach-sportif-en-ligne-femme", "musculation-combien-de-temps-resultats"],
+    published: "2026-12-26",
+    updated: "2026-12-26",
+  },
+  {
+    slug: "coach-sportif-en-ligne-femme",
+    theme: "salle",
+    h1: "Un coach en ligne, ça vaut le coup ?",
+    title: "Coach sportif en ligne pour femme : ça vaut le coup ?",
+    description: "Ce qu'un coach fait pour toi, ce qu'il ne fera jamais à ta place, en ligne ou à la salle, et quoi lui demander avant de payer.",
+    short: "Oui, si tu ne sais pas quoi faire à la salle ou si tu t'arrêtes toujours au bout de quelques semaines. Si t'as un programme et que tu le suis, garde ton argent.",
+    sections: [
+      {
+        h: "Ce qu'il fait pour toi",
+        list: [
+          "Il te construit ton programme avec tes jours, ta salle et ce que t'aimes faire.",
+          "Il t'explique comment manger, sans te donner un régime tout fait.",
+          "Il regarde tes mouvements en vidéo et il te dit quoi changer.",
+          "Il est là chaque semaine : tu lui racontes ce qui s'est passé, et il adapte la suite.",
+        ],
+      },
+      {
+        h: "Ce qu'il ne fait pas à ta place",
+        p: [
+          "C'est toi qui te lèves et qui viens t'entraîner. Un coach ne t'enlève pas l'effort, il t'évite de le faire au hasard.",
+          "S'il te promet un résultat pour une date précise, méfie-toi. Personne ne peut le savoir d'avance.",
+          "Et une douleur, un traitement ou un rapport difficile à la nourriture, ça se voit avec un médecin.",
+        ],
+      },
+      {
+        h: "En ligne ou à la salle ?",
+        table: {
+          head: ["Ce qui change", "En ligne", "À la salle"],
+          rows: [
+            ["Pendant ta séance", "Ta séance est dans ton téléphone, tu la fais seule", "Il est à côté de toi"],
+            ["Tes mouvements", "Tu te filmes, il te corrige après", "Il te corrige tout de suite"],
+            ["Entre 2 séances", "Tu lui écris, et vous parlez aussi de tes repas", "Ça dépend de lui, demande-lui"],
+            ["Tes horaires", "Tu t'entraînes quand tu veux", "Vous prenez rendez-vous"],
+          ],
+        },
+        after: ["Si c'est toucher une machine toute seule qui te fait peur, prends quelques séances avec un coach à la salle. Si c'est un plan et quelqu'un qui te suit toute la semaine qui te manquent, prends plutôt en ligne."],
+      },
+      {
+        h: "Quoi lui demander avant de payer",
+        list: [
+          "Où il a appris, et qui il suit d'habitude.",
+          "Qui te répond, lui ou quelqu'un d'autre, et en combien de temps.",
+          "Ce qui se passe quand tu rates une semaine.",
+          "Comment tu t'arrêtes si ça ne te va pas.",
+        ],
+        after: ["Regarde aussi ce qu'il publie. Si sa façon de voir les choses ne te parle pas, son coaching ne te parlera pas non plus."],
+      },
+      {
+        h: "Quand garder ton argent",
+        p: ["T'as un programme, t'y vas chaque semaine, et tu soulèves plus lourd qu'il y a 2 mois. Continue comme ça, t'as pas besoin de payer quelqu'un. Et si c'est ton budget qui bloque, un programme simple te fait déjà avancer."],
+        link: "programme-musculation-femme-debutante",
+      },
+    ],
+    audit: true,
+    next: ["premiere-fois-a-la-salle-de-sport", "musculation-2-fois-par-semaine", "musculation-combien-de-temps-resultats"],
+    published: "2026-12-26",
     updated: "2026-12-26",
   },
   {
     slug: "musculation-combien-de-temps-resultats",
     theme: "resultats",
     h1: "En combien de temps la musculation se voit ?",
-    title: "Musculation femme : en combien de temps voit-on un résultat ?",
-    description: "Compte 3 à 4 mois avant que ça se voie. Ce qui change en premier, ce qui change après, et quoi corriger si rien ne bouge.",
-    short: "Compte 3 à 4 mois avant que ça se voie sur ton physique. Avant ça, ce sont les poids que tu soulèves qui montent, dès les premières semaines.",
+    title: "Musculation femme : en combien de temps ça se voit ?",
+    description: "Compte en général 3 à 4 mois avant que ça se voie. Ce qui change en premier, ce qui change après, et quoi corriger si rien ne bouge.",
+    short: "Compte en général 3 à 4 mois avant que ça se voie sur ton physique. Les poids que tu soulèves montent bien avant, dès les premières semaines.",
     sections: [
       {
         h: "Les 3 premières semaines",
         p: [
-          "Si tes cuisses te paraissent plus grosses, c'est surtout du gonflement. Ton muscle a pas l'habitude et il se répare. Ça s'en va, et le vrai muscle vient après.",
+          "Si tes cuisses te paraissent plus grosses, c'est sûrement en grande partie du gonflement. Ton muscle a pas l'habitude et il se répare. Ça s'en va, et le vrai muscle vient après.",
           "Une seule jambe qui gonfle et qui fait mal, c'est autre chose : appelle un médecin le jour même, et le 15 si t'es essoufflée en plus.",
         ],
       },
@@ -268,14 +366,14 @@ export const ANSWER_PAGES: AnswerPage[] = [
       },
       {
         h: "Vers 3 à 4 mois",
-        p: ["Là, ça commence à se voir, et le plus souvent quelqu'un d'autre le remarque avant toi. Toi tu te regardes tous les jours, et d'un jour à l'autre y'a rien qui change."],
+        p: ["Là, ça commence à se voir, et souvent quelqu'un d'autre le remarque avant toi. Toi tu te regardes tous les jours, et d'un jour à l'autre y'a rien qui change."],
       },
       {
         h: "Pour le voir, prends une photo aujourd'hui",
         steps: [
           "Prends-toi de face, de côté et de dos, le matin.",
-          "Envoie-toi la photo par mail, programmée dans 12 semaines, et efface-la de ton téléphone.",
-          "Dans 12 semaines, refais la même photo, au même endroit et avec la même lumière, et compare.",
+          "Envoie-toi la photo par mail, programmée dans 3 mois, et efface-la de ton téléphone.",
+          "Dans 3 mois, refais la même photo, au même endroit et avec la même lumière, et compare.",
         ],
         after: ["Si te prendre en photo te fait du mal, fais pareil avec un jean que tu ranges au fond du placard."],
       },
@@ -286,9 +384,11 @@ export const ANSWER_PAGES: AnswerPage[] = [
           `Est-ce que tu finis tes séries en pouvant en faire encore 8 ? Monte le poids jusqu'à ce qu'il t'en reste ${rir.min} ou ${rir.max}.`,
           "Est-ce que tu dors et est-ce que tu manges assez ? Avec de mauvaises nuits et peu de protéines, t'auras des résultats, mais moins.",
         ],
+        link: "combien-de-proteines-femme",
       },
     ],
     next: ["poids-qui-ne-bouge-pas", "perdre-du-gras-et-prendre-du-muscle", "programme-musculation-femme-debutante"],
+    published: "2026-12-26",
     updated: "2026-12-26",
   },
   {
@@ -296,8 +396,8 @@ export const ANSWER_PAGES: AnswerPage[] = [
     theme: "resultats",
     h1: "Perdre du gras et prendre du muscle en même temps",
     title: "Perdre du gras et prendre du muscle en même temps (femme)",
-    description: "C'est possible quand tu débutes. Comment manger, comment t'entraîner, et comment savoir que ça marche quand ton poids bouge pas.",
-    short: "Oui, c'est possible, surtout si tu débutes et que t'as du gras à perdre. Ton poids va peut-être presque pas bouger, et ton physique va changer quand même.",
+    description: "C'est possible quand tu débutes. Comment manger, comment t'entraîner, et comment savoir que ça marche quand ton poids ne bouge pas.",
+    short: "Oui, c'est possible, surtout si tu débutes et que t'as du gras à perdre. Ton poids bougera peut-être très peu, mais ton physique va changer.",
     sections: [
       {
         h: "Pour qui ça marche",
@@ -309,25 +409,27 @@ export const ANSWER_PAGES: AnswerPage[] = [
       {
         h: "Dans ton assiette",
         p: [
-          "Mange un petit peu moins que ce que tu dépenses, un écart que tu sens à peine dans ta journée. Si tu coupes trop, t'as plus d'énergie à la salle, tu récupères mal, et ton muscle part avec le gras.",
+          "Mange un petit peu moins que ce que tu dépenses, un écart que tu sens à peine. Le plus simple : garde tes 3 repas et enlève une seule chose qui ne te manquera pas, ce que tu grignotes devant la télé ou la 2e cuillère d'huile. Si tu coupes trop, tu manques d'énergie à la salle, tu récupères mal, et ton muscle part avec le gras.",
           `Mets une source de protéines à chaque repas. Si tu pèses ${KG} kilos, ça fait entre ${protLow} et ${protHigh} g dans la journée. Garde du riz, des pâtes ou du pain, surtout autour de ta séance. Et garde tes restos.`,
         ],
+        link: "combien-de-proteines-femme",
       },
       {
         h: "À la salle",
-        p: ["L'erreur, c'est de passer à des poids très légers et des séries très longues pour « sécher ». Ton muscle reste parce qu'il en a besoin. Si tu lui enlèves les séries dures au moment où tu manges un peu moins, il a plus de raison de rester. Entraîne-toi exactement comme quelqu'un qui veut prendre du muscle."],
+        p: ["L'erreur, c'est de passer à des poids très légers et des séries très longues pour « sécher ». Ton muscle reste parce qu'il en a besoin. Si tu lui enlèves les séries dures au moment où tu manges un peu moins, il n'a plus aucune raison de rester. Entraîne-toi exactement comme quelqu'un qui veut prendre du muscle."],
       },
       {
         h: "Le reste de la journée",
-        p: [`3 heures de salle par semaine, ça compense pas des journées entières assise. Marche un peu plus : regarde combien de pas tu fais aujourd'hui et ajoute ${fr(HABIT_RULES.stepsRampPer2Weeks)} pas toutes les 2 semaines, jusqu'à ${fr(HABIT_RULES.stepsTarget)} environ. Compte sur la semaine, pas sur la journée.`],
+        p: [`2 heures de salle par semaine, ça ne compense pas des journées entières assise. Marche un peu plus : regarde combien de pas tu fais aujourd'hui et ajoute ${fr(HABIT_RULES.stepsRampPer2Weeks)} pas toutes les 2 semaines, jusqu'à ${fr(HABIT_RULES.stepsTarget)} environ. Compte sur la semaine, pas sur la journée.`],
       },
       {
         h: "Comment savoir que ça marche",
         list: [
-          "Tes photos, toutes les 2 semaines ou une fois par mois, au même endroit et avec la même lumière.",
+          "Tes photos, une fois par mois, au même endroit et avec la même lumière.",
           "Ton tour de taille et ton tour de hanches.",
           "Tes poids à la salle : plus de répétitions qu'il y a un mois, avec la même charge et le même geste.",
         ],
+        link: "poids-qui-ne-bouge-pas",
       },
       {
         h: "Est-ce que la graisse se transforme en muscle ?",
@@ -335,6 +437,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
       },
     ],
     next: ["poids-qui-ne-bouge-pas", "programme-musculation-femme-debutante", "perdre-du-ventre-femme"],
+    published: "2026-12-26",
     updated: "2026-12-26",
   },
   {
@@ -343,12 +446,12 @@ export const ANSWER_PAGES: AnswerPage[] = [
     h1: "Mon poids ne bouge pas : c'est du muscle ou du gras ?",
     title: "Mon poids ne bouge pas : comment savoir si c'est du muscle",
     description: "Prends ton tour de taille avant de changer quoi que ce soit. Les 3 choses à regarder, et ce qui peut bloquer quand tu manges sain.",
-    short: "Regarde ton tour de taille. S'il descend alors que ton poids reste pareil, tu perds du gras et tu prends du muscle : ne change rien.",
+    short: "Regarde ton tour de taille. S'il descend pendant plusieurs semaines alors que ton poids reste pareil, tu perds sûrement du gras en prenant du muscle : ne change rien.",
     sections: [
       {
         h: "Les 3 choses à regarder",
         list: [
-          "Ton tour de taille, toutes les 2 semaines, le matin.",
+          "Ton tour de taille, toutes les 2 semaines, le matin avant de manger : debout, le mètre au niveau du nombril, sans serrer, après avoir soufflé. Compare sur un mois, jamais sur 3 jours.",
           "Une photo par mois, au même endroit et avec la même lumière.",
           "Tes poids à la salle. S'ils montent, ton muscle travaille.",
         ],
@@ -360,17 +463,18 @@ export const ANSWER_PAGES: AnswerPage[] = [
       {
         h: "Ton tour de taille ne bouge pas non plus",
         p: [
-          "Si tu veux perdre du gras et que rien ne change depuis plusieurs semaines, regarde d'abord les aliments sains dont on se méfie pas. Une petite poignée de graines de tournesol sans la coque, c'est déjà plus de calories qu'une canette de soda.",
+          "Si tu veux perdre du gras et que rien ne change depuis plusieurs semaines, regarde d'abord les aliments sains dont on ne se méfie pas. Une bonne poignée d'amandes, c'est déjà plus d'énergie qu'une canette de soda, et ça se mange sans y penser.",
           "Les 4 qui passent inaperçus : l'huile versée à la bouteille, les amandes et les graines, l'avocat, le beurre de cacahuète. Ils sont très bons pour toi, garde-les. Mets juste ta portion dans un bol et range le paquet.",
         ],
-        after: ["Si ta liste d'aliments interdits s'allonge tous les mois, si une part de gâteau te gâche ton week-end, ou si t'arrives plus à t'arrêter quand tu manges, ne pèse rien du tout. Parles-en à ton médecin, ça n'a rien à voir avec ta volonté."],
+        after: ["Si ta liste d'aliments interdits s'allonge tous les mois, si une part de gâteau te gâche ton week-end, ou si tu n'arrives plus à t'arrêter quand tu manges, ne pèse rien du tout. Parles-en à ton médecin, ça n'a rien à voir avec ta volonté."],
       },
       {
         h: "Est-ce que tu dois continuer à te peser ?",
-        p: ["Seulement si ça te fait rien. Si le chiffre du matin décide de ta journée, range le pèse-personne un moment. Un mètre de couture, une photo et tes vêtements suffisent pour savoir si tu avances."],
+        p: ["Seulement si ça ne te fait rien. Si le chiffre du matin décide de ta journée, range le pèse-personne un moment. Un mètre de couture, une photo et tes vêtements suffisent pour savoir si tu avances."],
       },
     ],
     next: ["perdre-du-gras-et-prendre-du-muscle", "musculation-combien-de-temps-resultats", "combien-de-proteines-femme"],
+    published: "2026-12-26",
     updated: "2026-12-26",
   },
   {
@@ -379,11 +483,11 @@ export const ANSWER_PAGES: AnswerPage[] = [
     h1: "Perdre du ventre : ce qui marche vraiment",
     title: "Perdre du ventre quand on est une femme : ce qui marche",
     description: "On ne choisit pas où le gras part, et les abdos n'y changent rien. Ce que tu peux faire à table et à la salle pour que ton ventre suive.",
-    short: "Tu peux pas choisir où ton gras part. Les abdos musclent ton ventre, ils n'enlèvent pas le gras qui est devant. Il part de partout, et ton ventre finit par suivre.",
+    short: "Tu ne peux pas choisir où ton gras part. Les abdos musclent ton ventre, ils n'enlèvent pas le gras qui est devant. Il part de partout, et ton ventre finit par suivre.",
     sections: [
       {
         h: "Pourquoi les abdos n'enlèvent pas le ventre",
-        p: ["Quand tu fais des abdos, le muscle travaille, mais l'énergie vient de tout ton corps, pas du gras posé dessus. L'ordre dans lequel le gras s'en va dépend de toi. Chez beaucoup de femmes le ventre est pas le premier à changer, et ça veut pas dire que tu fais mal les choses."],
+        p: ["Quand tu fais des abdos, le muscle travaille, mais l'énergie vient de tout ton corps, pas du gras posé dessus. L'ordre dans lequel le gras s'en va dépend de toi. Chez beaucoup de femmes le ventre n'est pas le premier à changer, et ça ne veut pas dire que tu fais mal les choses.", "Si t'as accouché il y a peu, vois d'abord ta sage-femme ou un kiné avant de faire des abdos."],
       },
       {
         h: "Ce qui fait partir le gras",
@@ -392,8 +496,13 @@ export const ANSWER_PAGES: AnswerPage[] = [
           "Une source de protéines et des légumes à chaque repas, pour avoir moins faim.",
           `La muscu ${start} ou ${TRAINING_RULES.frequencyPerMuscle.max} fois par semaine, pour garder ton muscle pendant que le gras part.`,
           "Marcher un peu plus tous les jours.",
-          "Dormir. Quand tu dors peu, t'as plus faim et tu gardes moins bien ton muscle.",
+          "Dormir. Quand tu dors peu, tu as faim plus souvent, et tu risques de garder moins bien ton muscle.",
         ],
+      },
+      {
+        h: "Au bout de combien de temps",
+        p: ["Compte en mois, pas en semaines. Prends ton tour de taille toutes les 2 semaines : il bouge souvent avant que tu le voies dans le miroir."],
+        link: "poids-qui-ne-bouge-pas",
       },
       {
         h: "Muscu ou cardio ?",
@@ -401,14 +510,15 @@ export const ANSWER_PAGES: AnswerPage[] = [
       },
       {
         h: "Ton ventre est plat le matin et gonflé le soir",
-        p: ["C'est pas du gras, il apparaît pas en une journée. Tu as mangé et bu, et tu digères. Si ça te fait mal, ou si ton ventre reste gonflé tout le temps, va voir ton médecin."],
+        p: ["C'est pas du gras, le gras n'apparaît pas en une journée. Tu as mangé et bu, et tu digères. Si ça te fait mal, ou si ton ventre reste gonflé tout le temps, va voir ton médecin."],
       },
       {
         h: "Les ceintures, les thés et les brûleurs de graisse",
-        p: ["Garde tes sous. Une ceinture te fait transpirer : tu perds de l'eau, et elle revient dès que tu bois. Dans les brûleurs, y'a surtout de la caféine, et tu risques surtout de mal dormir."],
+        p: ["Garde tes sous. Une ceinture te fait transpirer : tu perds de l'eau, et elle revient dès que tu bois. Dans les brûleurs, y'a souvent de la caféine, et parfois des plantes qui peuvent abîmer ton foie, comme le garcinia. N'en prends pas."],
       },
     ],
     next: ["perdre-du-gras-et-prendre-du-muscle", "poids-qui-ne-bouge-pas", "programme-musculation-femme-debutante"],
+    published: "2026-12-26",
     updated: "2026-12-26",
   },
   {
@@ -416,34 +526,36 @@ export const ANSWER_PAGES: AnswerPage[] = [
     theme: "resultats",
     h1: "Est-ce que je vais devenir trop musclée ?",
     title: "Musculation femme : est-ce que je vais être trop musclée ?",
-    description: "Non, et voilà pourquoi. Combien de muscle prend une débutante en 3 mois, et quoi faire le jour où ton physique te plaît.",
+    description: "Non, et voilà pourquoi. Ce qui change en 3 mois de muscu, pourquoi tes cuisses gonflent au début, et quoi faire quand ton physique te plaît.",
     short: "Non. Prendre du muscle est très lent, même pour celles qui s'entraînent très dur. Tu le verrais venir des mois à l'avance.",
     sections: [
       {
-        h: "Combien de muscle tu prends en 3 mois",
+        h: "Ce qui change en 3 mois",
         p: [
-          "On a suivi 49 étudiantes qui faisaient de la muscu 2 fois par semaine pendant 12 semaines. En moyenne, elles ont pris à peu près 500 grammes de muscle. Elles étaient plus fortes, et la plupart se trouvaient mieux dans leur physique qu'au début.",
+          "Des chercheurs ont suivi 49 étudiantes qui faisaient de la muscu 2 fois par semaine pendant 12 semaines. En moyenne, leur poids a monté de 500 grammes à peine. Elles étaient plus fortes, et la plupart se trouvaient mieux dans leur physique qu'au début.",
           "Les femmes très musclées que t'as en tête s'entraînent très dur depuis des années, et elles mangent pour ça.",
         ],
       },
       {
         h: "Mes cuisses ont gonflé",
-        p: ["Les premières semaines, c'est surtout du gonflement : ton muscle a pas l'habitude et il se répare. Ça s'en va tout seul."],
+        p: ["C'est du gonflement pour une grande partie, et ça s'en va tout seul en quelques semaines."],
+        link: "musculation-combien-de-temps-resultats",
       },
       {
         h: "Faire des séries longues pour s'affiner",
-        p: ["Ça existe pas. Un muscle prend du volume ou il en perd, il s'affine pas. Ce qui t'affine, c'est de perdre du gras. Garde des séries où les dernières répétitions sont dures, qu'il y en ait 8 ou 20."],
+        p: ["Ça n'existe pas. Un muscle prend du volume ou il en perd, il ne s'affine pas. Ce qui t'affine, c'est de perdre du gras. Garde des séries où les dernières répétitions sont dures, qu'il y en ait 8 ou 20."],
       },
       {
         h: "Le jour où ton physique te plaît",
-        p: ["Tu arrêtes de monter tes poids et tu continues avec les mêmes. Tu gardes ce que t'as construit, et tu prends plus de volume. Et si une partie te plaît déjà comme elle est, tu fais moins de séries dessus."],
+        p: ["Tu arrêtes de monter tes poids et tu continues avec les mêmes. Tu gardes ce que t'as construit, sans prendre plus de volume. Et si une partie te plaît déjà comme elle est, tu fais moins de séries dessus."],
       },
       {
         h: "« Tu vas finir comme un mec »",
-        p: ["Tu réponds : « En 2 séances par semaine, ça risque pas », et tu passes à autre chose. T'as rien à justifier."],
+        p: ["Tu réponds : « En 2 séances par semaine, ça risque pas d'arriver », et tu passes à autre chose. T'as rien à justifier."],
       },
     ],
     next: ["musculation-combien-de-temps-resultats", "programme-musculation-femme-debutante", "premiere-fois-a-la-salle-de-sport"],
+    published: "2026-12-26",
     updated: "2026-12-26",
   },
   {
@@ -455,36 +567,46 @@ export const ANSWER_PAGES: AnswerPage[] = [
     short: `Entre ${fr(prot.min)} et ${fr(prot.max)} g par kilo de ton poids. Si tu pèses ${KG} kilos, ça fait entre ${protLow} et ${protHigh} g dans la journée.`,
     sections: [
       {
+        h: "Selon ton poids",
+        table: {
+          head: ["Ton poids", "Protéines par jour"],
+          rows: [50, 60, 70, 80].map((kg) => [`${kg} kilos`, `${Math.round(prot.min * kg)} à ${Math.round(prot.max * kg)} g`]),
+        },
+        after: ["Si t'as beaucoup de poids à perdre, ne multiplie pas par ton poids entier, tu tomberais sur un chiffre que personne ne mange. L'appli le calcule avec ta taille."],
+      },
+      {
         h: "À quoi ça ressemble dans une journée",
         table: {
           head: ["Repas", "Ce que tu manges", "Protéines"],
           rows: [
             ["Matin", "250 g de skyr et un fruit", "25 g"],
-            ["Midi", "Une boîte de thon, du riz, des légumes", "30 g"],
+            ["Midi", "Une boîte de thon, du riz, des légumes", "25 g"],
             ["Goûter", "2 œufs durs", "12 g"],
-            ["Soir", "120 g de poulet cuit, des pâtes, des légumes", "40 g"],
+            ["Soir", "130 g de poulet cuit, des pâtes, des légumes", "40 g"],
           ],
         },
         after: ["T'es déjà à plus de 100 g, sans compter ce qu'il y a dans ton pain, ton riz et tes pâtes."],
       },
       {
         h: "Le plus simple, sans compter",
-        p: ["Mets une source de protéines à chaque repas : viande, poisson, œufs, skyr, fromage blanc, tofu, lentilles ou pois chiches. Si tu fais ça matin, midi et soir, t'es presque toujours dans la bonne zone. Sans viande ni poisson, mets du tofu, du skyr ou des œufs, et des lentilles en plus."],
+        p: ["Mets une source de protéines à chaque repas : viande, poisson, œufs, skyr, fromage blanc, tofu, lentilles ou pois chiches. Si tu fais ça matin, midi, goûter et soir, t'es tout près de la bonne zone. Sans viande ni poisson, mets du tofu, du skyr ou des œufs, et des lentilles en plus."],
       },
       {
         h: "Pourquoi autant",
-        p: ["C'est avec elles que ton muscle se construit après la séance, et c'est ce qui le garde quand tu perds du gras. En plus, elles calent bien. Avec beaucoup de poids à perdre, il en faut moins par kilo."],
+        p: ["C'est avec elles que ton muscle se construit après la séance, et c'est ce qui le garde quand tu perds du gras. En plus, elles calent bien."],
       },
       {
         h: "Est-ce qu'il te faut de la whey ?",
-        p: ["Non. C'est de la protéine de lait en poudre, et une dose t'en donne à peu près autant que 80 g de poulet cuit. C'est pratique les jours où t'as pas le temps de manger. Si t'aimes pas le goût, te force pas."],
+        p: ["Non. C'est de la protéine de lait en poudre, et une dose t'en donne à peu près autant que 80 g de poulet cuit. C'est pratique les jours où t'as pas le temps de manger. Si t'aimes pas le goût, laisse tomber."],
+        link: "creatine-femme",
       },
       {
         h: "Dans quel cas demander à ton médecin",
-        p: ["Si t'as une maladie des reins, si t'es enceinte, ou si compter ce que tu manges te stresse déjà. Dans ces cas-là, ces chiffres sont pas pour toi."],
+        p: ["Si t'as une maladie des reins, si t'es enceinte, ou si compter ce que tu manges te stresse déjà. Dans ces cas-là, ces chiffres ne sont pas pour toi."],
       },
     ],
     next: ["creatine-femme", "perdre-du-gras-et-prendre-du-muscle", "poids-qui-ne-bouge-pas"],
+    published: "2026-12-26",
     updated: "2026-12-26",
   },
   {
@@ -492,19 +614,23 @@ export const ANSWER_PAGES: AnswerPage[] = [
     theme: "manger",
     h1: "La créatine quand t'es une femme",
     title: "Créatine pour une femme : est-ce que ça sert vraiment ?",
-    description: `Ce que la créatine change et ce qu'elle change pas, combien en prendre, et pourquoi ton poids peut monter la première semaine.`,
-    short: `Elle aide un peu, surtout pour la force, et t'en as pas besoin pour débuter. Si tu veux essayer : ${creatine.min} à ${creatine.max} g par jour, à n'importe quelle heure.`,
+    description: `Ce que la créatine change vraiment, combien en prendre, et pourquoi ton poids peut monter la première semaine.`,
+    short: `Elle aide un peu, surtout pour la force, et tu n'en as pas besoin pour débuter. Si tu veux essayer : ${creatine.min} à ${creatine.max} g par jour, à n'importe quelle heure.`,
     sections: [
       {
         h: "Ce qu'elle fait vraiment",
         p: [
-          "C'est le complément qui a le plus de preuves. Elle t'aide à faire une ou 2 répétitions de plus, et avec les mois ça compte. Mais on la surestime beaucoup.",
-          "Sur 63 personnes, avec un peu plus de femmes que d'hommes, la moitié a pris de la créatine et l'autre non, avec le même programme pendant 12 semaines. À la fin, les 2 groupes avaient pris à peu près autant de muscle.",
+          "C'est un des compléments les plus étudiés. Elle t'aide à faire un peu plus de répétitions, et avec les mois ça compte. Mais on la surestime beaucoup.",
+          "Dans une étude, 63 personnes ont suivi le même programme pendant 12 semaines, et la moitié prenait de la créatine. Une fois la première semaine passée, les 2 groupes ont pris à peu près autant de muscle. D'autres études trouvent un petit plus.",
         ],
       },
       {
         h: "Est-ce qu'elle fait grossir ?",
-        p: ["Elle fait pas prendre de gras. Ton poids peut monter un peu la première semaine parce que ton muscle garde plus d'eau. Dans cette même comparaison, les femmes qui en prenaient avaient un demi-kilo de plus au bout d'une semaine, avant même de s'entraîner."],
+        p: ["Elle ne fait pas prendre de gras. Ton poids peut monter un peu la première semaine, parce que ton muscle garde plus d'eau. Dans cette même étude, les femmes qui en prenaient avaient un demi-kilo de plus au bout d'une semaine, avant même de s'entraîner, et c'était pas du gras."],
+      },
+      {
+        h: "Est-ce qu'elle fait tomber les cheveux ?",
+        p: ["Rien de solide ne le montre. Des chercheurs ont compté les cheveux de 38 hommes pendant 12 semaines, avec et sans créatine : aucune différence. Cette étude-là n'a regardé que des hommes."],
       },
       {
         h: "Comment la prendre",
@@ -519,16 +645,18 @@ export const ANSWER_PAGES: AnswerPage[] = [
         h: "Et les autres compléments ?",
         list: [
           "La poudre à boire avant la séance : c'est surtout de la caféine. Un café fait l'affaire, et le soir tu vas mal dormir.",
-          "Les brûleurs de graisse : garde ton argent.",
+          "Les brûleurs de graisse : n'en prends pas, certains peuvent abîmer ton foie.",
           "Le collagène : quelques essais encourageants sur les tendons, pas assez pour en acheter quand t'as mal nulle part.",
         ],
       },
       {
         h: "Par quoi commencer",
         p: [`N'achète rien pendant 3 mois. Va à la salle ${start} fois par semaine, note tes poids, mets des protéines à chaque repas et couche-toi un peu plus tôt quand tu peux. Au début, presque tout ce que tu vas gagner vient de là.`],
+        link: "programme-musculation-femme-debutante",
       },
     ],
     next: ["combien-de-proteines-femme", "programme-musculation-femme-debutante", "musculation-combien-de-temps-resultats"],
+    published: "2026-12-26",
     updated: "2026-12-26",
   },
 ];

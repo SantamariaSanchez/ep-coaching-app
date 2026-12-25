@@ -23,7 +23,7 @@ export const SHOWCASE_URL = "https://santamariasanchez.github.io/EPCoaching/";
 export const FOUNDER = {
   name: "Emmanuel Santamaria Sanchéz",
   legalName: "Emmanuel Peccoux",
-  alternateName: ["Emmanuel Santamaria Sanchez", "Emmanuel Santamaria", "Santamaria Sanchéz", "Santamaria Sanchez", "Emmanuel Peccoux", "Peccoux Emmanuel", "Manu Peccoux"],
+  alternateName: ["Emmanuel Santamaria Sanchez", "Emmanuel Santamaria", "Emmanuel Peccoux"],
   jobTitle: "Coach sportif en musculation et nutrition, fondateur d'EP Coaching",
   birthPlace: { city: "Girardota", region: "Antioquia", country: "Colombie", countryCode: "CO" },
   nextCity: "Paris",
@@ -93,7 +93,6 @@ export function entityGraph(extra: object[] = []) {
         "@id": `${SITE_URL}/#entreprise`,
         name: "EP Coaching",
         legalName: FOUNDER.legalName,
-        alternateName: ["EP Coaching Annecy", "EP Coaching Emmanuel Peccoux", "EP Coaching Santamaria Sanchéz"],
         slogan: "Construis un corps qui te ressemble.",
         url: SITE_URL,
         logo: `${SITE_URL}/icon-512.png`,

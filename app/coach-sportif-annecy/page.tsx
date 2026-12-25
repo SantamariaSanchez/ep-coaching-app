@@ -8,9 +8,9 @@ import { entityGraph, faqNode, breadcrumbNode, PLACE, SITE_URL } from "@/lib/seo
 // musculation Annecy », « coach nutrition Annecy ». Uniquement des faits :
 // l'accompagnement se fait en ligne, EP Coaching est basé à Annecy.
 
-const TITLE = "Coach sportif à Annecy : musculation et nutrition | EP Coaching";
+const TITLE = "Coach sportif à Annecy : musculation et nutrition";
 const DESCRIPTION =
-  "Coach sportif basé à Annecy : programme de musculation sur mesure, plan nutrition, bilans chaque semaine et messages avec ton coach dans l'appli EP Coaching. Annecy, Seynod, Annecy-le-Vieux et partout en France.";
+  "Un programme de musculation, une alimentation qui te va et un coach qui te répond chaque semaine. Basé à Annecy, en ligne partout en France.";
 
 export const metadata: Metadata = {
   title: TITLE,

@@ -23,9 +23,9 @@ import { entityGraph, faqNode, FOUNDER, SHOWCASE_URL } from "@/lib/seo-entity";
 import { FREE_TIER_DAYS } from "@/lib/free-tier";
 import "./landing.css";
 
-const TITLE = "EP Coaching : l'appli de muscu et nutrition pour les femmes qui débutent";
+const TITLE = "EP Coaching : l'appli de muscu pour les femmes qui débutent";
 const DESCRIPTION =
-  "Ta séance, tes repas et tes progrès dans une seule appli, pour les femmes qui débutent la muscu. 60 jours gratuits, sans carte bancaire. Créée par Emmanuel Santamaria Sanchéz, coach à Annecy.";
+  "Ta séance, tes repas et tes progrès dans une seule appli, pour les femmes qui débutent la muscu. 60 jours gratuits, sans carte bancaire.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -223,6 +223,7 @@ export default async function HomePage() {
               <Link href="/legal/cgu">CGU</Link>
               <Link href="/legal/cgv">CGV</Link>
               <Link href="/legal/confidentialite">Confidentialité</Link>
+              <Link href="/support">Nous écrire</Link>
             </nav>
             <p className="lp-legal">© EP Coaching, {FOUNDER.legalName} EI, Annecy</p>
           </div>

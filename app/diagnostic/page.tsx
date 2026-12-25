@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { shareCard } from "@/lib/share-card";
 import DiagnosticQuiz from "./DiagnosticQuiz";
 import { submitDiagnostic } from "./actions";
+import { breadcrumbNode, entityGraph } from "@/lib/seo-entity";
 
 const TITLE = "Pourquoi tu perds pas ton gras ? | EP Coaching";
 const DESCRIPTION =
@@ -15,5 +16,10 @@ export const metadata: Metadata = {
 };
 
 export default function DiagnosticPage() {
-  return <DiagnosticQuiz submitDiagnostic={submitDiagnostic} />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(entityGraph([breadcrumbNode([{ name: "Accueil", path: "/" }, { name: "Diagnostic", path: "/diagnostic" }])])).replace(/</g, "\\u003c") }} />
+      <DiagnosticQuiz submitDiagnostic={submitDiagnostic} />
+    </>
+  );
 }

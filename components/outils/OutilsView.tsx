@@ -21,16 +21,17 @@ const ACTIVITY = [
 
 const pct = (n: number) => Math.round(n * 100);
 
-export default function OutilsView() {
+export default function OutilsView({ children }: { children?: React.ReactNode }) {
   const t = useT();
   const [tab, setTab] = useState<"calories" | "1rm">("calories");
   return (
-    <SatinPage back title={t("Tes calories et ta charge max")} line={t("Le calcul est tout de suite sous tes yeux, sans compte.")}>
+    <SatinPage back title={t("Calcule tes calories et tes macros")} line={t("Le calcul est tout de suite sous tes yeux, sans compte.")}>
       <div className="ep-seg" role="tablist" aria-label={t("Calculateur")}>
         <button type="button" role="tab" aria-selected={tab === "calories"} onClick={() => setTab("calories")}>{t("Mes calories")}</button>
         <button type="button" role="tab" aria-selected={tab === "1rm"} onClick={() => setTab("1rm")}>{t("Ma charge max")}</button>
       </div>
       {tab === "calories" ? <Calories /> : <OneRepMax />}
+      {children}
     </SatinPage>
   );
 }

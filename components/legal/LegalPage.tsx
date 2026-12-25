@@ -29,7 +29,7 @@ export function LegalPage({ title, lastUpdated, intro, sections }: {
   sections: LegalSection[];
 }) {
   return (
-    <SatinPage back title={title} line={`Mis à jour le ${lastUpdated}`}>
+    <SatinPage back title={title} >
       <div className="gd-text" data-legal>
         {intro}
         <div className="gd-asks">
@@ -45,8 +45,9 @@ export function LegalPage({ title, lastUpdated, intro, sections }: {
           </section>
         ))}
       </div>
-      {/* Obligatoire sur les documents contractuels. */}
-      <p className="gd-under">EP Coaching · Emmanuel Peccoux · SIRET 10483817200013</p>
+      {/* L'éditeur est obligatoire sur les documents contractuels. La version ne sert
+          qu'en cas de désaccord : tout en bas, jamais sous le titre (25/12/2026). */}
+      <p className="gd-under">EP Coaching · Emmanuel Peccoux · SIRET 10483817200013<br />Version du {lastUpdated}</p>
     </SatinPage>
   );
 }

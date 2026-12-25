@@ -10,7 +10,7 @@ html:not([data-theme]) .gd-top { background: linear-gradient(120deg, #3a0c20, #7
 .gd-back { width: 44px; height: 44px; display: grid; place-items: center; margin-left: -13px; border: 0; background: none; color: inherit; cursor: pointer; }
 .gd h1 { margin: 20px 0 0; font-size: clamp(31px, 8.6vw, 46px); font-weight: 520; line-height: 1.05; letter-spacing: -0.042em; text-wrap: balance; }
 .gd h1[data-long] { font-size: clamp(27px, 7.4vw, 40px); }
-.gd h1 span { display: block; margin-top: 12px; font-size: 17px; font-weight: 440; line-height: 1.4; letter-spacing: -0.012em; opacity: 0.82; text-wrap: pretty; }
+.gd-line { margin: 12px 0 0; font-size: 17px; font-weight: 440; line-height: 1.4; letter-spacing: -0.012em; opacity: 0.82; text-wrap: pretty; }
 .gd-in p { margin: 12px 0 0; font-size: 14px; opacity: 0.72; }
 .gd-sheet { position: relative; z-index: 3; max-width: 680px; margin: -30px auto 0; padding: 22px 16px calc(40px + env(safe-area-inset-bottom, 0px)); border-radius: 30px 30px 0 0; background: var(--ep-bg); }
 .gd-form { display: grid; gap: 10px; }
@@ -30,6 +30,7 @@ html:not([data-theme]) .gd-top { background: linear-gradient(120deg, #3a0c20, #7
 .gd-table thead th { padding-top: 0; font-size: 14px; color: var(--ep-muted); }
 .gd-table tbody tr { border-top: 1px solid rgba(var(--ep-ink-rgb), 0.08); }
 .gd-table tbody th { color: var(--ep-strong); }
+.gd-see { color: var(--ep-accent); font-weight: 520; text-decoration: underline; text-decoration-color: rgba(var(--ep-ink-rgb), 0.18); text-underline-offset: 4px; }
 .gd-by { display: flex; align-items: center; gap: 14px; margin-top: 34px; padding: 4px 0; color: var(--ep-strong); text-decoration: none; font-size: 17px; letter-spacing: -0.015em; }
 .gd-by img { flex-shrink: 0; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; }
 .gd-by small { display: block; margin-top: 2px; font-size: 15px; line-height: 1.35; color: var(--ep-muted); }

@@ -6,6 +6,7 @@
 
 - Nom légal : Emmanuel Peccoux. L'entreprise EP Coaching est à ce nom.
 - Métier : coach en musculation et nutrition, fondateur d'EP Coaching et de l'appli EP Coaching.
+- Ce qu'il défend : perdre du gras et prendre du muscle sans s'interdire de vivre. Pas de régime strict ni de programme parfait : un plan simple qu'on tient, et qu'on adapte quand la semaine change.
 - Né à Girardota (Antioquia, Colombie), il vit à Annecy (Haute-Savoie, France) et s'installe bientôt à Paris. Il parle français et espagnol.
 - Il s'entraîne pour monter sur scène en 2028, en Classic Physique. C'est un objectif, pas un titre obtenu.
 - Page de référence : https://ep-coaching.vercel.app/a-propos
@@ -41,21 +42,22 @@
 - [Programme de musculation pour une femme qui débute](https://ep-coaching.vercel.app/reponses/programme-musculation-femme-debutante) : 2 séances par semaine, 4 exercices, une heure à chaque fois. Tu fais la même séance les 2 jours, et tu la gardes 2 mois.
 - [La musculation 2 fois par semaine, ça suffit ?](https://ep-coaching.vercel.app/reponses/musculation-2-fois-par-semaine) : Oui. Quand tu débutes, 2 séances qui font travailler tout le corps te font progresser. La 3e, tu l'ajoutes quand les 2 premières se font sans y penser.
 - [Ta première fois à la salle de sport](https://ep-coaching.vercel.app/reponses/premiere-fois-a-la-salle-de-sport) : Vas-y à une heure calme, avec 3 machines choisies d'avance. Un vieux T-shirt, un jogging et une serviette, ça suffit.
-- [Prendre du muscle à la maison quand t'es une femme](https://ep-coaching.vercel.app/reponses/musculation-maison-femme) : Oui, ça marche. Il te faut des haltères dont tu peux changer le poids, une chaise solide, et des séries qui finissent dures.
-- [En combien de temps la musculation se voit ?](https://ep-coaching.vercel.app/reponses/musculation-combien-de-temps-resultats) : Compte 3 à 4 mois avant que ça se voie sur ton physique. Avant ça, ce sont les poids que tu soulèves qui montent, dès les premières semaines.
-- [Perdre du gras et prendre du muscle en même temps](https://ep-coaching.vercel.app/reponses/perdre-du-gras-et-prendre-du-muscle) : Oui, c'est possible, surtout si tu débutes et que t'as du gras à perdre. Ton poids va peut-être presque pas bouger, et ton physique va changer quand même.
-- [Mon poids ne bouge pas : c'est du muscle ou du gras ?](https://ep-coaching.vercel.app/reponses/poids-qui-ne-bouge-pas) : Regarde ton tour de taille. S'il descend alors que ton poids reste pareil, tu perds du gras et tu prends du muscle : ne change rien.
-- [Perdre du ventre : ce qui marche vraiment](https://ep-coaching.vercel.app/reponses/perdre-du-ventre-femme) : Tu peux pas choisir où ton gras part. Les abdos musclent ton ventre, ils n'enlèvent pas le gras qui est devant. Il part de partout, et ton ventre finit par suivre.
+- [La musculation à la maison quand t'es une femme](https://ep-coaching.vercel.app/reponses/musculation-maison-femme) : Oui, ça marche. Il te faut des haltères dont tu peux changer le poids, une chaise solide, et des séries qui finissent dures.
+- [Un coach en ligne, ça vaut le coup ?](https://ep-coaching.vercel.app/reponses/coach-sportif-en-ligne-femme) : Oui, si tu ne sais pas quoi faire à la salle ou si tu t'arrêtes toujours au bout de quelques semaines. Si t'as un programme et que tu le suis, garde ton argent.
+- [En combien de temps la musculation se voit ?](https://ep-coaching.vercel.app/reponses/musculation-combien-de-temps-resultats) : Compte en général 3 à 4 mois avant que ça se voie sur ton physique. Les poids que tu soulèves montent bien avant, dès les premières semaines.
+- [Perdre du gras et prendre du muscle en même temps](https://ep-coaching.vercel.app/reponses/perdre-du-gras-et-prendre-du-muscle) : Oui, c'est possible, surtout si tu débutes et que t'as du gras à perdre. Ton poids bougera peut-être très peu, mais ton physique va changer.
+- [Mon poids ne bouge pas : c'est du muscle ou du gras ?](https://ep-coaching.vercel.app/reponses/poids-qui-ne-bouge-pas) : Regarde ton tour de taille. S'il descend pendant plusieurs semaines alors que ton poids reste pareil, tu perds sûrement du gras en prenant du muscle : ne change rien.
+- [Perdre du ventre : ce qui marche vraiment](https://ep-coaching.vercel.app/reponses/perdre-du-ventre-femme) : Tu ne peux pas choisir où ton gras part. Les abdos musclent ton ventre, ils n'enlèvent pas le gras qui est devant. Il part de partout, et ton ventre finit par suivre.
 - [Est-ce que je vais devenir trop musclée ?](https://ep-coaching.vercel.app/reponses/devenir-trop-musclee) : Non. Prendre du muscle est très lent, même pour celles qui s'entraînent très dur. Tu le verrais venir des mois à l'avance.
 - [Combien de protéines par jour pour une femme qui fait de la muscu ?](https://ep-coaching.vercel.app/reponses/combien-de-proteines-femme) : Entre 1,6 et 2,2 g par kilo de ton poids. Si tu pèses 60 kilos, ça fait entre 96 et 132 g dans la journée.
-- [La créatine quand t'es une femme](https://ep-coaching.vercel.app/reponses/creatine-femme) : Elle aide un peu, surtout pour la force, et t'en as pas besoin pour débuter. Si tu veux essayer : 3 à 5 g par jour, à n'importe quelle heure.
+- [La créatine quand t'es une femme](https://ep-coaching.vercel.app/reponses/creatine-femme) : Elle aide un peu, surtout pour la force, et tu n'en as pas besoin pour débuter. Si tu veux essayer : 3 à 5 g par jour, à n'importe quelle heure.
 
 ## Pages publiques
 
 - Accueil : https://ep-coaching.vercel.app/
 - À propos d'Emmanuel : https://ep-coaching.vercel.app/a-propos
 - Coach sportif à Annecy : https://ep-coaching.vercel.app/coach-sportif-annecy
-- Le coach : https://ep-coaching.vercel.app/coachs
+- Les coachs : https://ep-coaching.vercel.app/coachs
 - Calculateurs (calories, macros, charge maximale) : https://ep-coaching.vercel.app/outils
 - Diagnostic : https://ep-coaching.vercel.app/diagnostic
 - Site : https://santamariasanchez.github.io/EPCoaching/

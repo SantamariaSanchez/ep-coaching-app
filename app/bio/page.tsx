@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/bio" },
+  robots: { index: false, follow: true },
   ...shareCard({ url: "/bio", title: TITLE, description: DESCRIPTION }),
 };
 

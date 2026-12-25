@@ -3,19 +3,15 @@ import { shareCard } from "@/lib/share-card";
 import SatinPage from "@/components/public/SatinPage";
 import { getCoachDirectory } from "@/lib/coach-directory";
 import CoachDirectoryExplorer from "@/components/coachs/CoachDirectoryExplorer";
-import { entityGraph, FOUNDER, FOUNDER_REF, SITE_URL } from "@/lib/seo-entity";
+import { breadcrumbNode, entityGraph, FOUNDER } from "@/lib/seo-entity";
 
 export const dynamic = "force-dynamic";
 
-// Titre/description enrichis du nom (audit SEO 2026-09-17, retour direct :
-// "quand on cherche mon nom [...] il faut qu'on ressorte en haut") : cette
-// page affiche déjà Emmanuel Santamaria Sanchéz visiblement (CoachDirectoryExplorer,
-// seul coach humain à ce jour), mais son nom n'apparaissait dans aucune
-// balise title/description alors que c'est la page la plus directement
-// pertinente pour une recherche sur son nom propre.
-const TITLE = "Emmanuel Santamaria Sanchéz, coach EP Coaching";
-const DESCRIPTION =
-  "Emmanuel Santamaria Sanchéz, coach en musculation et nutrition à Annecy : qui il accompagne et comment commencer avec lui.";
+// Cette page présente les coachs. Le nom d'Emmanuel a sa propre page (/a-propos) :
+// 2 pages qui visent la même recherche se gênent, Google montrait celle-ci à la
+// place de la bonne (relevé du 25/12/2026).
+const TITLE = "Les coachs EP Coaching, en musculation et nutrition";
+const DESCRIPTION = "Qui te suit dans l'appli, ce que chaque coach sait faire, et comment commencer avec l'un d'eux.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -36,10 +32,9 @@ export const metadata: Metadata = {
 export default async function CoachsDirectoryPage() {
   const coaches = await getCoachDirectory();
   const isDirectory = coaches.length > 1;
-  // Un seul coach humain aujourd'hui : la page reprend la fiche de
-  // /a-propos (lib/seo-entity.ts). Sa bio en base est celle d'Instagram, en
-  // anglais et en lettres décorées que ni Google ni un lecteur d'écran ne lisent.
-  const solo = !isDirectory && coaches.length === 1;
+  // La bio d'Emmanuel vient de lib/seo-entity.ts : celle en base est la bio
+  // d'Instagram, en anglais et en lettres décorées que ni Google ni un lecteur
+  // d'écran ne lisent.
   const shown = coaches.map((c) => (c.full_name === FOUNDER.name ? { ...c, bio: FOUNDER.bio } : c));
 
   return (
@@ -48,9 +43,7 @@ export default async function CoachsDirectoryPage() {
       title={isDirectory ? "Trouve ton coach" : "Ton coach"}
       line={isDirectory ? "Chacun a ses points forts, choisis selon ce qui compte pour toi." : "Celui qui lit tes bilans et qui te répond."}
     >
-      {solo && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(entityGraph([{ "@type": "ProfilePage", name: TITLE, url: `${SITE_URL}/coachs`, mainEntity: FOUNDER_REF }])).replace(/</g, "\\u003c") }} />
-      )}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(entityGraph([breadcrumbNode([{ name: "Accueil", path: "/" }, { name: "Les coachs", path: "/coachs" }])])).replace(/</g, "\\u003c") }} />
       {coaches.length === 0 ? <p className="gd-note">Aucun coach disponible pour l&apos;instant.</p> : <CoachDirectoryExplorer coaches={shown} />}
     </SatinPage>
   );

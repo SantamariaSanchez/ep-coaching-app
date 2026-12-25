@@ -11,12 +11,17 @@ export const dynamic = "force-dynamic";
 const TITLE = "Réussites des membres | EP Coaching";
 const DESCRIPTION = "De vraies transformations partagées par des membres EP Coaching, publiées avec leur accord explicite.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/reussites" },
-  ...shareCard({ url: "/reussites", title: TITLE, description: DESCRIPTION }),
-};
+// Tant qu'aucune membre n'a rien partagé, la page n'a rien à montrer à Google.
+export async function generateMetadata(): Promise<Metadata> {
+  const empty = (await getPublicVictories()).length === 0;
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    alternates: { canonical: "/reussites" },
+    ...(empty ? { robots: { index: false, follow: true } } : {}),
+    ...shareCard({ url: "/reussites", title: TITLE, description: DESCRIPTION }),
+  };
+}
 
 function fmtDate(d: string): string {
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(d));

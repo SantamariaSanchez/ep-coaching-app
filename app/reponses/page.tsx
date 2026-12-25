@@ -9,8 +9,8 @@ import { shareCard } from "@/lib/share-card";
 // Toutes les questions au même endroit : les grandes ont leur page, les petites
 // s'ouvrent ici. Les petites sont celles de l'appli (lib/member-questions.ts).
 
-const TITLE = "Débuter la musculation quand on est une femme : tes questions";
-const DESCRIPTION = "Programme, protéines, peur de la salle, poids qui bouge pas : la réponse courte, puis quoi faire. Pour les femmes qui débutent la muscu.";
+const TITLE = "Débuter la musculation quand on est une femme";
+const DESCRIPTION = "Programme, première séance, poids, protéines, ventre : les questions des femmes qui débutent la muscu, et quoi faire pour chacune.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -25,7 +25,7 @@ export default function AnswersPage() {
   return (
     <PublicPage
       title="Débuter la musculation quand on est une femme"
-      intro="La réponse courte, puis quoi faire."
+      intro="Programme, première séance, poids, protéines. Pour les femmes de 18 ans et plus."
       jsonLd={entityGraph([
         {
           "@type": "CollectionPage",

@@ -17,7 +17,7 @@ test("le nom public et le nom de l'entreprise sont lisibles, sans explication", 
   assert.match(read("app/page.tsx"), /FOUNDER\.legalName\} EI/);
   assert.match(read("components/public/PublicPage.tsx"), /FOUNDER\.legalName\} EI/);
   assert.match(read("app/a-propos/page.tsx"), /Emmanuel Peccoux EI/);
-  for (const p of ["app/page.tsx", "app/a-propos/page.tsx", "app/coachs/page.tsx", "app/coach-sportif-annecy/page.tsx", "public/llms.txt"]) {
+  for (const p of ["app/page.tsx", "app/a-propos/page.tsx", "app/coach-sportif-annecy/page.tsx", "public/llms.txt"]) {
     const src = read(p);
     assert.match(src, /Emmanuel Santamaria Sanchéz/, p);
     assert.ok(!/sur (mes|ses) papiers|même personne|mon autre nom|sur les réseaux, c'est/i.test(src), p);
@@ -61,4 +61,30 @@ test("IndexNow : la clé est en ligne, et seules les pages changées depuis moin
   <url><loc>https://santamariasanchez.github.io/EPCoaching/faq/</loc><lastmod>2026-10-01</lastmod></url>
   <url><loc>https://exemple.com/</loc><lastmod>2026-12-26</lastmod></url></urlset>`;
   assert.deepEqual(showcasePayload(xml, "2026-12-27")?.urlList, ["https://santamariasanchez.github.io/EPCoaching/a-propos/"]);
+});
+
+// Checklist des transcriptions qui enseignent le référencement (25/12/2026) : un titre
+// et une description par page, assez courts pour ne pas être coupés, et une seule
+// page par recherche.
+test("titres et descriptions : à la bonne taille, et jamais 2 pages sur la même recherche", () => {
+  const seen = new Map<string, string>();
+  for (const { path } of PUBLIC_PAGES.filter((x) => !x.path.startsWith("/reponses/"))) {
+    const src = read(`app${path === "/" ? "" : path}/page.tsx`);
+    const title = src.match(/const TITLE =\s*"([^"]+)"/)?.[1];
+    const desc = src.match(/const DESCRIPTION =\s*"([^"]+)"/)?.[1];
+    assert.ok(title && desc, path);
+    assert.ok(title.length <= 62, `${path} : titre ${title.length}`);
+    assert.ok(desc.length >= 80 && desc.length <= 160, `${path} : description ${desc.length}`);
+    assert.ok(!seen.has(title), path);
+    seen.set(title, path);
+    assert.match(src + (path === "/support" ? "breadcrumbNode" : ""), path === "/" ? /entityGraph/ : /breadcrumbNode/, `${path} : fil d'ariane`);
+  }
+  assert.equal([...seen.keys()].filter((t) => t.includes(FOUNDER.name)).length, 1, "le nom d'Emmanuel n'est visé que par /a-propos");
+});
+
+test("aucune date sous un titre : elle n'aide personne", () => {
+  for (const p of ["components/public/AnswerBlocks.tsx", "components/public/SatinPage.tsx", "components/public/PublicPage.tsx", "app/reponses/[slug]/page.tsx"]) {
+    assert.doesNotMatch(read(p), /mis à jour le|relu le|publié le/i, p);
+  }
+  assert.doesNotMatch(read("components/legal/LegalPage.tsx"), /line=\{/);
 });

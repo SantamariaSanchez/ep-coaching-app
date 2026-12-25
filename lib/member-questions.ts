@@ -219,7 +219,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "bruleurs", theme: "complements", q: "Les brûleurs de graisse, ça marche ?", short: "Garde tes sous.",
-    a: "Ce qu'il y a dedans, c'est surtout de la caféine. Ça ne fait pas fondre le gras, et ça peut abîmer ton sommeil. Mets plutôt cet argent dans des courses que tu aimes manger.",
+    a: "Ça ne fait pas fondre le gras. Dedans y'a souvent de la caféine, et parfois des plantes qui peuvent abîmer ton foie, comme le garcinia. N'en prends pas.",
   },
   // ── Pas et sommeil ──
   {

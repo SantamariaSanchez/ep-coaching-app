@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { shareCard } from "@/lib/share-card";
 import { ChevronRight } from "lucide-react";
 import PublicPage, { Section, FaqList } from "@/components/public/PublicPage";
@@ -11,7 +12,7 @@ import { SANTAMARIA_SOCIALS } from "@/lib/brand-links";
 
 const TITLE = "Emmanuel Santamaria Sanchéz, EP Coaching (Emmanuel Peccoux EI)";
 const DESCRIPTION =
-  "Coach en musculation et nutrition né en Colombie, installé à Annecy. Fondateur d'EP Coaching (Emmanuel Peccoux EI), l'appli et le coaching pour les femmes qui débutent la muscu.";
+  "Coach en musculation et nutrition né en Colombie, installé à Annecy. Fondateur d'EP Coaching, l'appli et le coaching pour les femmes qui débutent la muscu.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -23,11 +24,7 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "Qu'est-ce qu'EP Coaching ?",
-    a: "Un coaching en ligne et une appli : ta séance, ta diète, ton point de la semaine et tes messages au même endroit.",
-  },
-  {
-    q: "Comment commencer ?",
-    a: "Réserve l'audit : 30 minutes en visio avec moi, sans frais, et tu repars avec ton plan. Le coaching dure 6 mois et se fait en ligne.",
+    a: "Un coaching en ligne et une appli : ta séance, ta diète, ton point de la semaine et tes messages au même endroit. Le coaching dure 6 mois.",
   },
 ] as const;
 
@@ -55,12 +52,16 @@ export default function AProposPage() {
       </dl>
       <Section title="Pourquoi EP Coaching">
         <p>
-          J&apos;aide les femmes qui débutent la muscu à construire un corps qui leur ressemble. J&apos;ai créé EP Coaching, puis l&apos;appli qui va avec, pour que
-          chaque cliente ait son plan et ses réponses au même endroit.
+          J&apos;aide les femmes qui débutent la muscu à construire un corps qui leur ressemble, sans s&apos;interdire de vivre.
         </p>
         <p>
+          Le régime où tu supprimes tout, le programme parfait que tu tiens 3 semaines : j&apos;en veux pas. Je préfère un plan plus simple,
+          que tu fais vraiment, et on l&apos;adapte quand ta semaine change.
+        </p>
+        <p>T&apos;as pas besoin d&apos;attendre que tout soit parfait pour commencer.</p>
+        <p>
           De mon côté je m&apos;entraîne pour monter sur scène en 2028, en Classic Physique. C&apos;est long, et ça m&apos;apprend tous
-          les jours ce que je demande à mes clientes : avancer sans se punir.
+          les jours ce que je te demande : avancer sans te punir.
         </p>
       </Section>
       <Section title="Où j'en suis">
@@ -68,6 +69,8 @@ export default function AProposPage() {
           Je démarre, tu serais une de mes premières. C&apos;est moi qui lis ton point chaque semaine et c&apos;est moi qui te réponds, personne
           d&apos;autre.
         </p>
+        <p>Pour commencer, on prend 30 minutes en visio, sans frais. Tu me racontes où t&apos;en es, et si je ne peux pas t&apos;aider, je te le dis.</p>
+        <Link href="/s/app/audit" className="ep-btn-primary gd-go">Réserver l&apos;audit</Link>
       </Section>
       <Section title="Ce que je te dois">
         <p>
