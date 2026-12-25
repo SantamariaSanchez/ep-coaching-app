@@ -37,7 +37,7 @@ export function trainingAdherence(input: { plannedPerWeek: number; done14d: numb
       level: "fragile",
       rate,
       suggestedPerWeek: null,
-      reminder: `${label[0].toUpperCase()}${label.slice(1)} n'est pas encore validée. Pas le temps ? Ouvre-la quand même, menu « Peu de temps ? Adapter la séance » : une séance courte vaut mieux qu'une séance sautée.`,
+      reminder: `${label[0].toUpperCase()}${label.slice(1)} n'est pas encore validée. Pas le temps ? Ouvre-la quand même, menu « J'ai peu de temps » : une séance courte vaut mieux qu'une séance sautée.`,
     };
   }
   const perWeek = Math.max(2, Math.min(input.plannedPerWeek - 1, Math.ceil(input.done14d / 2) + 1));

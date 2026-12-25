@@ -83,7 +83,7 @@ export function useTargets(profile: NutritionProfile | null, weight: number | nu
 
 export type Targets = ReturnType<typeof useTargets>;
 
-export default function TargetsForm({ s, onAnswer }: { s: Targets; onAnswer?: (v: EatingRelation) => void }) {
+export default function TargetsForm({ s, onAnswer, bare = false }: { s: Targets; onAnswer?: (v: EatingRelation) => void; /** Un modèle : juste les chiffres, sans la fiche de quelqu'un. */ bare?: boolean }) {
   const t = useT();
   const field = (label: string, unit: string, value: string, change: (v: string) => void) => (
     <label className="ep-tf-cell">
@@ -107,6 +107,7 @@ export default function TargetsForm({ s, onAnswer }: { s: Targets; onAnswer?: (v
           <label key={key} data-hue={hue}><span><input inputMode="numeric" value={v ? String(v) : ""} onChange={(e) => s.setMacro(key, e.target.value)} onFocus={(e) => e.currentTarget.select()} placeholder="0" aria-label={t(label)} />g</span><small>{t(label)}</small></label>
         ))}
       </div>
+      {!bare && <>
       {seg("Objectif", s.blocked ? GOALS.filter((g) => g.key !== "deficit") : GOALS, s.f.phase === "deficit" && s.blocked ? "maintenance" : s.f.phase, (phase) => s.set({ phase }))}
       {s.needsAnswer && onAnswer && (
         <div className="ep-tf-ask">
@@ -124,6 +125,7 @@ export default function TargetsForm({ s, onAnswer }: { s: Targets; onAnswer?: (v
         <button type="button" className="ep-tf-cell" onClick={() => s.set({ gender: s.f.gender === "Femme" ? "Homme" : "Femme" })}><small>{t("Sexe")}</small><span>{t(s.f.gender)}</span></button>
       </div>
       {seg("Travail", DAYS_AT_WORK, DAYS_AT_WORK.reduce((a, b) => (Math.abs(b.key - s.f.work) < Math.abs(a.key - s.f.work) ? b : a)).key, (work) => s.set({ work }))}
+      </>}
     </div>
   );
 }

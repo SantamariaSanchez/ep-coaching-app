@@ -11,7 +11,7 @@ test("séances tenues : le rappel reste le rappel simple", () => {
 test("séances fragiles : on propose la version courte, sans culpabiliser", () => {
   const a = trainingAdherence({ plannedPerWeek: 4, done14d: 4, weeksSinceStart: 5, label: "Haut du corps" });
   assert.equal(a.level, "fragile");
-  assert.match(a.reminder, /Peu de temps \? Adapter la séance/);
+  assert.match(a.reminder, /J'ai peu de temps/);
 });
 
 test("décroché : moins de séances par semaine, au moins 2, jamais plus que prévu", () => {

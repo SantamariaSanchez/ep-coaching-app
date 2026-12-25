@@ -12,17 +12,6 @@ export const MEAL_SLOTS = [
   { key: "dinner", label: "Dîner" },
 ];
 
-export const DAY_TABS: { key: DayOfWeek; label: string }[] = [
-  { key: "lun", label: "Lun" },
-  { key: "mar", label: "Mar" },
-  { key: "mer", label: "Mer" },
-  { key: "jeu", label: "Jeu" },
-  { key: "ven", label: "Ven" },
-  { key: "sam", label: "Sam" },
-  { key: "dim", label: "Dim" },
-  { key: "high", label: "High" },
-];
-
 export const MODE_LABELS: Record<DietMode, string> = {
   flexible: "Flexible",
   fixed: "Fixe",

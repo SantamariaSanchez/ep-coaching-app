@@ -435,7 +435,7 @@ function SetEditor({
         <span>{[
           form.amrap ? t("AMRAP : max de reps propres") : targetShown ? (range ? `${targetText(range, unit, false, null)}${schemeSuffix(parseSetScheme(ex.exercise.reps))}` : null) : null,
           unilateral && unitKey !== "m" ? t("par côté") : null,
-          ex.exercise.intensity ?? (ex.exercise.rir != null ? `RIR ${ex.exercise.rir}` : null),
+          ex.exercise.intensity ?? (ex.exercise.rir == null ? null : ex.exercise.rir === 0 ? t("va au bout") : `${t("garde-en")} ${ex.exercise.rir}`),
         ].filter(Boolean).join(" · ")}</span>
         {showPR ? <em><Glyph value="🏆" /> {t("PR")}</em> : lastLine && <button type="button" onClick={onHistory}>{t("Avant")} {lastLine}</button>}
       </div>
@@ -727,7 +727,7 @@ function SetEditor({
             })}
           </div>
         ) : (
-          <div className="grid grid-cols-6 gap-1" role="group" aria-label={t("RIR réel")}>
+          <div className="grid grid-cols-6 gap-1" role="group" aria-label={t("Répétitions en réserve")}>
           {RIR_CHOICES.map((v) => {
             const selected = set.rirActual === String(v);
             return (
@@ -735,7 +735,7 @@ function SetEditor({
                 key={v}
                 type="button"
                 aria-pressed={selected}
-                aria-label={`RIR ${v}`}
+                aria-label={`${v} ${t("en réserve")}`}
                 onClick={() => onChange({ rirActual: selected ? "" : String(v) })}
                 className={`h-11 rounded-lg border text-sm font-semibold tabular-nums ${
                   selected
@@ -1078,7 +1078,7 @@ export default function ExerciseBlock({
                           unit: unitKey,
                           details: parseDetails(s.details),
                         })}
-                        {s.rir != null ? ` · RIR ${s.rir}` : ""}
+                        {s.rir != null ? ` · ${t("reste")} ${s.rir}` : ""}
                       </span>
                     </li>
                   ))}
@@ -1204,7 +1204,7 @@ export default function ExerciseBlock({
                         })}
                       </span>
                       {s.rirActual !== "" && !s.rpe && (
-                        <span className="shrink-0 text-[11px] font-semibold text-(--ep-muted)">RIR {s.rirActual}</span>
+                        <span className="shrink-0 text-[11px] font-semibold text-(--ep-muted)">{t("reste")} {s.rirActual}</span>
                       )}
                       {isRecord && <Glyph value="🏆" size={14} className="text-(--ep-accent)" />}
                       <Pencil size={11} className="shrink-0 text-(--ep-muted) ml-auto" />

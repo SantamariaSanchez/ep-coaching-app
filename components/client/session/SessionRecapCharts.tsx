@@ -57,14 +57,14 @@ export default function SessionRecapCharts({ volumeData, rirData, scoreData }: S
       {rirData.length > 0 && (
         <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-4">
           <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-4">
-            {tr("RIR moyen par exercice")}
+            {tr("Répétitions en réserve par exercice")}
           </p>
           <div className="h-32">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={rirData} layout="vertical">
                 <XAxis type="number" domain={[0, 5]} tick={TICK_STYLE} axisLine={false} tickLine={false} />
                 <YAxis dataKey="name" type="category" tick={TICK_STYLE} axisLine={false} tickLine={false} width={55} />
-                <Tooltip {...TOOLTIP_STYLE} formatter={(v) => [`RIR ${v}`, ""]} />
+                <Tooltip {...TOOLTIP_STYLE} formatter={(v) => [`${v} ${tr("en réserve")}`, ""]} />
                 <Bar dataKey="rir" fill="var(--ep-ok)" radius={[0, 3, 3, 0]}>
                   {rirData.map((entry, i) => (
                     <Cell key={i} fill={entry.rir <= 1 ? "var(--ep-bad)" : entry.rir <= 3 ? "var(--ep-ok)" : "var(--ep-info)"} />

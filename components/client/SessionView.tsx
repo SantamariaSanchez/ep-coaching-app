@@ -1689,7 +1689,7 @@ export default function SessionView({
         <div className="grid grid-cols-3 gap-2 mb-6">
           {[
             { label: tr("Sets"), value: String(totalSetsCompleted), icon: Dumbbell, color: "var(--ep-accent)" },
-            { label: tr("RIR moy."), value: avgRIR != null ? String(Math.round(avgRIR * 10) / 10) : "···", icon: Activity, color: "var(--ep-ok)" },
+            { label: tr("En réserve"), value: avgRIR != null ? String(Math.round(avgRIR * 10) / 10) : "···", icon: Activity, color: "var(--ep-ok)" },
             { label: tr("Score tech."), value: avgScore > 0 ? `${Math.round(avgScore * 10) / 10}/5` : "···", icon: Star, color: "var(--ep-warn)" },
           ].map(({ label, value, icon: Icon, color }) => (
             <div
@@ -1957,7 +1957,6 @@ export default function SessionView({
               <p className="text-sm font-semibold uppercase tracking-tight text-(--ep-strong) truncate leading-5">{session.day_label}</p>
               <p className="text-[11px] text-(--ep-muted) tabular-nums leading-4 truncate">
                 {doneSetsAll}/{totalSetsAll} {tr("séries")}
-                {avgRIR != null ? ` · ${tr("RIR moy.")} ${Math.round(avgRIR * 10) / 10}` : ""}
               </p>
             </div>
             <SessionClock sessionStart={sessionStart} rest={rest} showRest={typing} />
@@ -1989,7 +1988,7 @@ export default function SessionView({
                       className="w-full min-h-11 px-3 flex items-center gap-2 rounded-lg text-left text-[13px] font-semibold text-(--ep-strong) active:bg-(--ep-line)/15"
                     >
                       <Scissors size={15} className="text-(--ep-accent)" />
-                      {tr("Peu de temps ? Adapter la séance")}
+                      {tr("J'ai peu de temps")}
                     </button>
                     <button
                       type="button"

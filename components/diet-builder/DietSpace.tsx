@@ -21,9 +21,9 @@ import { autoAdjustQuantities } from "@/lib/diet-adjust";
 import { buildMenu, MENU_SLOTS } from "@/lib/diet-menu";
 import { missingNeeds, type NeedKey } from "@/lib/diet-needs";
 import type { DietType } from "@/lib/diet-models";
-import { simpleEquivalent } from "@/lib/diet-day";
 import type { EatingRelation } from "@/lib/eating-safety";
-import NewFoodSheet, { FAMILIES, type NewFood } from "@/components/diet-builder/NewFoodSheet";
+import { FoodPicker, RowSheet } from "@/components/diet-builder/FoodSheets";
+import type { NewFood } from "@/components/diet-builder/NewFoodSheet";
 import { buildFoodWatchContext, checkFoodWatch } from "@/lib/food-watch-keywords";
 import { equivalentGrams, macrosFor, searchFoods, similarFoods } from "@/lib/nutrition-engine";
 import type { MealTime } from "@/lib/meal-agenda";
@@ -66,8 +66,10 @@ const toRows = (m: DietModel, known: Set<string>): Row[] =>
   m.meals.filter((x) => known.has(x.food_id)).map((x) => ({ id: uid(), slot: x.meal_slot, day: m.structure === "weekly" ? x.day_of_week : null, foodId: x.food_id, grams: Number(x.quantity_g), notes: x.notes ?? "", variant: x.variant_group && x.variant_group > 1 ? x.variant_group : 1 }));
 
 
-export default function DietSpace({ self, clientName, foods: catalogue, intake, plan, models, profile, weight, relation, askRelation = false, back, saveTargets, saveRelation, createPlan, stopPlan, removePlan, saveModel, createFood, mealTimes, saveMealTimes, panel }: {
+export default function DietSpace({ self, template = false, clientName, foods: catalogue, intake, plan, models, profile, weight, relation, askRelation = false, back, saveTargets, saveRelation, createPlan, stopPlan, removePlan, saveModel, createFood, mealTimes, saveMealTimes, panel }: {
   self: boolean;
+  /** Un modèle du coach : des repas et des calories, sans personne derrière. */
+  template?: boolean;
   clientName: string;
   foods: Food[];
   intake: ClientIntake | null;
@@ -80,11 +82,11 @@ export default function DietSpace({ self, clientName, foods: catalogue, intake, 
   relation: EatingRelation | null;
   askRelation?: boolean;
   back: string;
-  saveTargets: (data: NutritionProfileInput) => Promise<{ error?: string }>;
+  saveTargets?: (data: NutritionProfileInput) => Promise<{ error?: string }>;
   saveRelation?: (value: string) => Promise<{ error?: string }>;
   createPlan: (name: string, mode: DietMode, meals: DietPlanMealInput[], structure: DietStructure) => Promise<{ error?: string }>;
-  stopPlan: (id: string) => Promise<{ error?: string }>;
-  removePlan: (id: string) => Promise<{ error?: string }>;
+  stopPlan?: (id: string) => Promise<{ error?: string }>;
+  removePlan?: (id: string) => Promise<{ error?: string }>;
   saveModel?: (name: string, mode: DietMode, meals: DietPlanMealInput[], structure: DietStructure) => Promise<{ error?: string }>;
   createFood?: (food: NewFood) => Promise<{ food?: Food; error?: string }>;
   /** Pour soi : l'heure de chaque repas dans l'agenda, et de quoi la changer. */
@@ -103,7 +105,7 @@ export default function DietSpace({ self, clientName, foods: catalogue, intake, 
   const watch = useMemo(() => buildFoodWatchContext(intake), [intake]);
   const targets = useTargets(profile, weight, relation, askRelation);
 
-  const [way, setWay] = useState<Way>(plan ? (plan.mode === "flexible" ? "souple" : "fixe") : self ? "libre" : "fixe");
+  const [way, setWay] = useState<Way>(plan ? (plan.mode === "flexible" ? "souple" : "fixe") : self && !template ? "libre" : "fixe");
   const [name, setName] = useState(plan?.name ?? "");
   const [structure, setStructure] = useState<DietStructure>(plan?.structure ?? "daily");
   const [day, setDay] = useState<DayOfWeek>("lun");
@@ -256,6 +258,7 @@ export default function DietSpace({ self, clientName, foods: catalogue, intake, 
   }
 
   async function keepTargets(): Promise<boolean> {
+    if (!saveTargets) return true;
     const data = targets.input();
     if (!data) { setError(t("Il manque le poids, la taille ou l'âge.")); return false; }
     const res = await saveTargets(data);
@@ -268,7 +271,7 @@ export default function DietSpace({ self, clientName, foods: catalogue, intake, 
     setError(null);
     if (way === "libre") {
       const ok = await keepTargets();
-      const res = ok && plan ? await stopPlan(plan.id) : {};
+      const res = ok && plan && stopPlan ? await stopPlan(plan.id) : {};
       setSaving(false);
       if (res.error) setError(res.error);
       if (!ok || res.error) return;
@@ -278,7 +281,7 @@ export default function DietSpace({ self, clientName, foods: catalogue, intake, 
       // Juste une heure changée : la diète reste la même, seul l'agenda bouge.
       const same = plan && !dirty && way === (plan.mode === "flexible" ? "souple" : "fixe");
       const mode: DietMode = way === "souple" ? "flexible" : plan?.mode === "fixed_flexible" ? "fixed_flexible" : "fixed";
-      const res = same ? {} : await createPlan(name.trim() || t(way === "souple" ? "Plan souple" : "Ma diète"), mode, meals, structure);
+      const res = same ? {} : await createPlan(name.trim() || t(way === "souple" ? "Plan souple" : template ? "Modèle de diète" : "Ma diète"), mode, meals, structure);
       const agenda = !res.error && saveMealTimes && (timed || !same)
         ? await saveMealTimes(WEEK.flatMap((d, i) => [...new Set(meals.filter((m) => !m.day_of_week || m.day_of_week === d).map((m) => m.meal_slot))].map((k) => ({ day: i + 1, slot: k, time: timeOf(k) }))))
         : {};
@@ -294,7 +297,7 @@ export default function DietSpace({ self, clientName, foods: catalogue, intake, 
     router.push(back);
   }
   async function drop() {
-    if (!plan) return;
+    if (!plan || !removePlan) return;
     setSheet(null);
     const res = await removePlan(plan.id);
     if (res.error) { setError(res.error); return; }
@@ -325,14 +328,14 @@ export default function DietSpace({ self, clientName, foods: catalogue, intake, 
     <div className="ep-space" role="dialog" aria-modal="true" aria-label={t("Ma diète")}>
       <header className="ep-space-bar">
         <button type="button" className="ep-round-btn" onClick={leave} aria-label={t("Fermer")}><X size={21} aria-hidden /></button>
-        {way === "libre" ? <span className="flex-1" /> : <input value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} placeholder={t("Nom de la diète")} aria-label={t("Nom de la diète")} />}
+        {way === "libre" ? <span className="flex-1" /> : <input value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} placeholder={t(template ? "Nom du modèle" : "Nom de la diète")} aria-label={t(template ? "Nom du modèle" : "Nom de la diète")} />}
         {way !== "libre" && !empty && <button type="button" className="ep-round-btn" onClick={() => setSheet("menu")} aria-label={t("Plus")}><Ellipsis size={21} aria-hidden /></button>}
         {!empty && <button type="button" className="ep-space-save" onClick={save} disabled={saving || (way === "libre" ? !goal : !rows.length)}>{saving ? <Loader2 size={18} className="animate-spin" aria-label={t("Un instant…")} /> : t(self ? "Enregistrer" : "Envoyer")}</button>}
       </header>
 
       <div className="ep-diet-ways">
         <div className="ep-seg" role="radiogroup" aria-label={t("Ma façon de manger")}>
-          {WAYS.map((w) => <button key={w.key} type="button" role="radio" aria-checked={way === w.key} onClick={() => { setWay(w.key); setError(null); }}>{t(w.label)}</button>)}
+          {WAYS.filter((w) => !template || w.key !== "libre").map((w) => <button key={w.key} type="button" role="radio" aria-checked={way === w.key} onClick={() => { setWay(w.key); setError(null); }}>{t(w.label)}</button>)}
         </div>
       </div>
 
@@ -423,8 +426,8 @@ export default function DietSpace({ self, clientName, foods: catalogue, intake, 
 
       {holdMenu}
       {sheet === "besoins" && (
-        <Sheet label={t("Mes besoins")} onClose={() => { setSheet(null); setThen(null); }} footer={<button type="button" className="ep-btn-primary w-full" disabled={!goal || targets.needsAnswer} onClick={async () => { if (await keepTargets()) { setSheet(then); setThen(null); } }}>{t("Enregistrer")}</button>}>
-          <div style={{ paddingTop: 22 }}>{error && <p role="alert" className="ep-space-error">{t(error)}</p>}<TargetsForm s={targets} onAnswer={saveRelation ? answer : undefined} /></div>
+        <Sheet label={t("Mes besoins")} onClose={() => { setSheet(null); setThen(null); }} footer={<button type="button" className="ep-btn-primary w-full" disabled={!goal || targets.needsAnswer} onClick={async () => { if (await keepTargets()) { setSheet(then); setThen(null); } }}>{t(template ? "Continuer" : "Enregistrer")}</button>}>
+          <div style={{ paddingTop: 22 }}>{error && <p role="alert" className="ep-space-error">{t(error)}</p>}<TargetsForm s={targets} bare={template} onAnswer={saveRelation ? answer : undefined} /></div>
         </Sheet>
       )}
       {sheet === "auto" && (
@@ -460,7 +463,7 @@ export default function DietSpace({ self, clientName, foods: catalogue, intake, 
             {structure === "weekly" && option("Copier ce jour sur la semaine", Copy, () => { const before = rows; edit(WEEK.flatMap((d) => today.map((r) => ({ ...r, id: d === day ? r.id : uid(), day: d })))); setSheet(null); toast(t("Copié sur la semaine."), { onAction: () => setRows(before) }); })}
             {saveModel && option("Garder comme modèle", BookmarkPlus, () => { setModelName(name); setSheet("garder"); })}
             {option("Vider les repas", Trash2, () => { const before = { rows, slots }; edit([]); setSlots([]); setSheet(null); toast(t("Repas vidés."), { onAction: () => { setRows(before.rows); setSlots(before.slots); } }); })}
-            {plan && option("Supprimer la diète", Trash2, drop, true)}
+            {plan && removePlan && option("Supprimer la diète", Trash2, drop, true)}
           </div>
         </Sheet>
       )}
@@ -477,116 +480,5 @@ export default function DietSpace({ self, clientName, foods: catalogue, intake, 
       )}
     </div>,
     document.body
-  );
-}
-
-function RowSheet({ row, food, foods, allowed, onGrams, onNotes, onSwap, onVariant, onRemove, onClose }: {
-  row: Row; food: Food; foods: Food[]; allowed: (f: Food) => boolean;
-  onGrams: (g: number) => void; onNotes: (v: string) => void; onSwap: (f: Food) => void; onVariant: () => void; onRemove: () => void; onClose: () => void;
-}) {
-  const t = useT();
-  const [swapping, setSwapping] = useState(false);
-  const m = macrosFor(food, row.grams);
-  const step = row.grams >= 60 ? 10 : 5;
-  const others = useMemo(() => (swapping ? similarFoods(food, row.grams, foods.filter((f) => f.id === food.id || allowed(f)), 12) : []), [swapping, food, row.grams, foods, allowed]);
-  return (
-    <Sheet label={food.name} onClose={onClose} footer={<button type="button" onClick={onClose} className="ep-btn-primary w-full">{t("Terminé")}</button>}>
-      <div className="ep-form">
-        <div className="ep-edit-head"><Pic name={foodPic(food.name, food.category)} size={52} /><h2>{food.name}</h2></div>
-        <div className="ep-diet-qty">
-          <button type="button" className="ep-round-btn" aria-label={t("Moins")} onClick={() => onGrams(Math.max(5, row.grams - step))}><Minus size={20} aria-hidden /></button>
-          <label><input data-big inputMode="numeric" value={row.grams || ""} onFocus={(e) => e.currentTarget.select()} onChange={(e) => onGrams(Math.min(2000, parseInt(e.target.value, 10) || 0))} aria-label={t("Quantité en grammes")} /><span>g</span></label>
-          <button type="button" className="ep-round-btn" aria-label={t("Plus")} onClick={() => onGrams(row.grams + step)}><Plus size={20} aria-hidden /></button>
-        </div>
-        <p className="ep-diet-facts">{[simpleEquivalent(food, row.grams), `${Math.round(m.calories)} kcal`, `${Math.round(m.proteins)} g ${t("de protéines")}`].filter(Boolean).join(" · ")}</p>
-        {swapping && (
-          <ul className="ep-lines" data-pick style={{ margin: 0 }}>
-            {others.map(({ food: f, grams }) => <li key={f.id} className="ep-line"><button type="button" onClick={() => { onSwap(f); setSwapping(false); }} style={{ paddingLeft: 0 }}><Pic name={foodPic(f.name, f.category)} size={44} /><span><strong>{f.name}</strong><small>{Math.round(grams)} g</small></span></button></li>)}
-          </ul>
-        )}
-        {!swapping && <input value={row.notes} onChange={(e) => onNotes(e.target.value)} placeholder={t("Cuisson, marque…")} aria-label={t("Note")} className="ep-build-input" />}
-        <div className="ep-edit-acts">
-          <button type="button" aria-pressed={swapping} onClick={() => setSwapping(!swapping)}><Repeat2 size={20} aria-hidden />{t("Changer")}</button>
-          <button type="button" aria-pressed={row.variant > 1} onClick={onVariant}><Shuffle size={20} aria-hidden />{t("Autre choix")}</button>
-          <button type="button" data-bad onClick={onRemove}><Trash2 size={20} aria-hidden />{t("Retirer")}</button>
-        </div>
-      </div>
-    </Sheet>
-  );
-}
-
-function FoodPicker({ foods, chosen, start, create, warn, onPick, onUnpick, onClose }: { foods: Food[]; chosen: Row[]; start: NeedKey | null; create?: (f: NewFood) => Promise<{ food?: Food; error?: string }>; warn: (f: Food) => string[]; onPick: (f: Food) => void; onUnpick: (rowId: string) => void; onClose: () => void }) {
-  const t = useT();
-  const [q, setQ] = useState("");
-  const [family, setFamily] = useState<(typeof FAMILIES)[number][0] | null>(start);
-  const [drafting, setDrafting] = useState(false);
-  const [brands, setBrands] = useState<{ q: string; foods: NewFood[]; state: "loading" | "ok" | "error" } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const list = useMemo(() => searchFoods(foods, q, { planIds: new Set(), recentIds: [], counts: new Map() }, family ?? "tout", 50), [foods, q, family]);
-  const have = new Map(chosen.map((c) => [c.foodId, c.id]));
-  const text = q.trim();
-
-  async function keep(f: NewFood) {
-    if (!create || busy) return;
-    setBusy(true);
-    setError(null);
-    const res = await create(f).catch(() => ({ error: "Connexion perdue, réessaie." as string, food: undefined }));
-    setBusy(false);
-    if (!res.food) { setError(res.error ?? "Erreur."); return; }
-    setDrafting(false);
-    setBrands(null);
-    setQ("");
-  }
-  async function searchBrands() {
-    setBrands({ q: text, foods: [], state: "loading" });
-    try {
-      const res = await fetch(`/api/food-search?q=${encodeURIComponent(text)}`);
-      const data = await res.json();
-      setBrands({ q: text, foods: data.foods ?? [], state: !res.ok || data.error ? "error" : "ok" });
-    } catch {
-      setBrands({ q: text, foods: [], state: "error" });
-    }
-  }
-
-  if (drafting) return <NewFoodSheet name={text} family={family} busy={busy} error={error} onCreate={keep} onClose={() => setDrafting(false)} />;
-  return (
-    <Sheet label={t("Ajouter un aliment")} onClose={onClose} footer={<button type="button" onClick={onClose} className="ep-btn-primary w-full">{chosen.length ? `${t("Terminé")} · ${chosen.length}` : t("Fermer")}</button>} top={<>
-        <label className="ep-pick-search"><Search size={19} aria-hidden /><input type="search" value={q} onChange={(e) => { setQ(e.target.value); setBrands(null); setError(null); }} placeholder={t("Riz, poulet, skyr…")} aria-label={t("Chercher un aliment")} autoComplete="off" /></label>
-        <div className="ep-chips">{FAMILIES.map(([k, l]) => <button key={k} type="button" aria-pressed={family === k} onClick={() => setFamily(family === k ? null : k)} className="ep-chip">{t(l)}</button>)}</div>
-      </>}>
-      <ul className="ep-lines" data-pick>
-        {list.map((f) => {
-          const on = have.get(f.id), bad = warn(f);
-          return (
-            <li key={f.id} className="ep-line">
-              <button type="button" aria-pressed={!!on} onClick={() => (on ? onUnpick(on) : onPick(f))}>
-                <Pic name={foodPic(f.name, f.category)} size={48} />
-                <span><strong>{f.name}</strong><small data-warn={bad.length > 0 || undefined}>{bad.length ? bad.join(", ") : `${Math.round(f.calories_per_100)} kcal · ${Math.round(f.proteins_per_100)} g ${t("de protéines")}`}</small></span>
-                <i data-on={!!on || undefined}>{on ? <Check size={17} strokeWidth={3} aria-hidden /> : <Plus size={18} aria-hidden />}</i>
-              </button>
-            </li>
-          );
-        })}
-        {brands?.foods.map((f) => (
-          <li key={f.name} className="ep-line">
-            <button type="button" disabled={busy} onClick={() => keep(f)}>
-              <Pic name={foodPic(f.name, f.category)} size={48} />
-              <span><strong>{f.name}</strong><small>{Math.round(f.calories_per_100)} kcal · {Math.round(f.proteins_per_100)} g {t("de protéines")}</small></span>
-              <i><Plus size={18} aria-hidden /></i>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {error && <p role="alert" className="ep-space-error">{t(error)}</p>}
-      {create && (
-        <div className="ep-group ep-settings" data-inset>
-          {text.length >= 3 && brands?.q !== text && <button type="button" className="ep-group-row" onClick={searchBrands}><Search size={21} aria-hidden /><span className="ep-group-text"><strong>{t("Chercher une marque")}</strong></span></button>}
-          {brands && brands.state !== "ok" && <p className="ep-diet-none">{t(brands.state === "loading" ? "Recherche…" : "La recherche n'a pas répondu.")}</p>}
-          {brands?.state === "ok" && brands.foods.length === 0 && <p className="ep-diet-none">{t("Aucune marque trouvée.")}</p>}
-          <button type="button" className="ep-group-row" onClick={() => { setError(null); setDrafting(true); }}><Plus size={21} aria-hidden /><span className="ep-group-text"><strong>{text ? t("Créer « {name} »", { name: text }) : t("Créer un aliment")}</strong></span></button>
-        </div>
-      )}
-    </Sheet>
   );
 }

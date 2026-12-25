@@ -32,14 +32,15 @@ import { scaleIngredient, clampPortions, PORTIONS_MAX } from "@/lib/recipe-porti
 import type { CommunityRecipeInput } from "@/app/dashboard/client/recettes/actions";
 import type { Food } from "@/utils/nutrition";
 import { calculateNutrients } from "@/utils/nutrition-utils";
-import AddRecipeForm from "@/components/recipes/AddRecipeForm";
-import MealCreatorWizard from "@/components/recipes/MealCreatorWizard";
-import { MACRO_PROFILE_LABELS, type MacroProfile } from "@/lib/meal-creator";
+import MealComposer from "@/components/recipes/MealComposer";
+import RecipeForm from "@/components/recipes/RecipeForm";
 import { todayInParis } from "@/lib/dates";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import { nutritionSource, NUTRITION_SOURCE_LABEL, applySwaps, totalsOf, type FoodUse } from "@/lib/recipe-nutrition";
 import { FAVORITES, collectionNames, collectionsOf, toggleInCollection, type RecipeCollections } from "@/lib/recipe-collections";
 import { similarFoods } from "@/lib/nutrition-engine";
+import type { MenuTargets } from "@/lib/diet-menu";
+import type { ClientIntake } from "@/utils/client-intake";
 
 // Le créateur de repas connaît le créneau food_logs (breakfast/lunch/...)
 // alors que les recettes utilisent leur propre typage MealType
@@ -59,9 +60,16 @@ const MEAL_TO_SLOT: Record<MealType, string> = {
 // Retour direct 2026-09-10 ("ameliore encore plus l'onglet [recettes]") :
 // prepMinutes/price étaient déjà affichés sur chaque carte mais jamais
 // filtrables, alors que "j'ai 10 minutes" ou "petit budget" sont des
-// contraintes réelles aussi fréquentes que le régime ou la saison. Même
-// principe de bucket que PrepTime dans le générateur (lib/meal-creator.ts),
-// pour rester cohérent entre les deux écrans.
+// contraintes réelles aussi fréquentes que le régime ou la saison.
+type MacroProfile = "equilibre" | "riche_proteine" | "riche_glucide" | "faible_glucide" | "riche_lipide";
+const MACRO_PROFILE_LABELS: Record<MacroProfile, string> = {
+  equilibre: "Équilibré",
+  riche_proteine: "Riche en protéines",
+  riche_glucide: "Riche en glucides",
+  faible_glucide: "Faible en glucides",
+  riche_lipide: "Riche en lipides",
+};
+
 type PrepBucket = "rapide" | "moyen" | "long";
 const PREP_BUCKET_LABELS: Record<PrepBucket, string> = {
   rapide: "Rapide (≤ 15 min)",
@@ -457,9 +465,10 @@ export default function RecipesClient({
   createCustomFood,
   addFoodLog,
   presetDiet,
-  presetAllergens,
+  intake,
+  aim = null,
+  keepMeal,
   recommendedPhase,
-  checkGenerationQuota,
   initialSearch,
   initialCollections = null,
   saveCollections,
@@ -473,7 +482,6 @@ export default function RecipesClient({
   createRecipe: (input: CommunityRecipeInput) => Promise<{ error?: string; id?: string; kcal?: number }>;
   updateRecipe?: (id: string, input: CommunityRecipeInput) => Promise<{ error?: string; id?: string; kcal?: number; foodsKept?: boolean }>;
   deleteRecipe: (id: string) => Promise<{ error?: string }>;
-  checkGenerationQuota?: () => Promise<{ allowed: boolean; message?: string }>;
   createCustomFood: (params: {
     name: string;
     category: string;
@@ -496,10 +504,13 @@ export default function RecipesClient({
     fats: number;
     loggedAt: string;
   }) => Promise<{ id?: string; error?: string }>;
-  // Régime/allergies déjà connus via la fiche client — évite de reposer ces
-  // questions dans le créateur de recette quand le coach les a déjà remplies.
+  /** Régime connu par sa fiche. */
   presetDiet?: Diet | null;
-  presetAllergens?: Allergen[] | null;
+  /** Sa fiche : allergies et aliments détestés signalés en composant un repas. */
+  intake: ClientIntake | null;
+  /** Sa journée visée, pour composer un repas à sa taille. */
+  aim?: MenuTargets | null;
+  keepMeal: (name: string, items: { foodId: string; quantityG: number }[]) => Promise<{ error?: string }>;
   // Phase nutritionnelle déduite de profiles.goal (voir goalToPhase) — sert
   // à faire remonter les recettes pertinentes pour le client, jamais utilisé
   // côté coach qui parcourt le catalogue pour plusieurs clients différents.
@@ -655,7 +666,6 @@ export default function RecipesClient({
     }
   }
 
-  // Ajoute chaque aliment réel de la recette (foodsUsed, voir lib/meal-creator)
   // au journal alimentaire d'aujourd'hui — en parallèle, un seul log par
   // ingrédient plutôt qu'une entrée "recette" agrégée : cohérent avec le
   // reste du suivi, qui logue toujours au niveau aliment.
@@ -665,22 +675,18 @@ export default function RecipesClient({
       title: r.name,
       actions: [
         { label: fav ? "Retirer des favoris" : "Ajouter aux favoris", icon: Heart, run: () => toggleCollection(FAVORITES, r.id) },
-        !!r.isCommunity && r.authorId === currentUserId && !!updateRecipe && { label: "Modifier", icon: Pencil, run: () => { setShowAddForm(false); setEditingId(r.id); window.scrollTo({ top: 0, behavior: "smooth" }); } },
+        !!r.isCommunity && r.authorId === currentUserId && !!updateRecipe && { label: "Modifier", icon: Pencil, run: () => { setShowAddForm(false); setEditingId(r.id); } },
         !!r.isCommunity && (r.authorId === currentUserId || !!isCoach) && { label: "Supprimer", icon: Trash2, danger: true, run: async () => { if (await confirm(tr("Supprimer cette recette ?"))) void handleDelete(r.id); } },
       ],
     };
   });
 
-  async function handleLogRecipeToday(recipe: DisplayRecipe, override?: FoodUse[]): Promise<{ error?: string }> {
-    const uses = override ?? recipe.foodsUsed;
-    if (!addFoodLog || !uses || uses.length === 0) return {};
-    // MASTERCLASS.md Axe L : UTC, pas Paris — entre minuit et 1h/2h du
-    // matin, ça loguait la recette sous la date d'HIER (loggedAt), donc
-    // invisible dans le suivi du jour (ClientNutritionView reçoit son
-    // "today" correctement calculé côté serveur via todayInParis()) — même
-    // classe de bug que les doublons déjà corrigés dans le tracker.
+  function handleLogRecipeToday(recipe: DisplayRecipe, override?: FoodUse[]): Promise<{ error?: string }> {
+    return logFoods(MEAL_TO_SLOT[recipe.meal], override ?? recipe.foodsUsed ?? []);
+  }
+  async function logFoods(slot: string, uses: FoodUse[]): Promise<{ error?: string }> {
+    if (!addFoodLog || uses.length === 0) return {};
     const today = todayInParis();
-    const slot = MEAL_TO_SLOT[recipe.meal];
     const results = await Promise.all(
       uses.map(({ food_id, grams }): Promise<{ id?: string; error?: string }> => {
         const food = foods.find((f) => f.id === food_id);
@@ -709,7 +715,7 @@ export default function RecipesClient({
     <div>
       <header className="ep-page-head">
         <h1 className="ep-title-xl">{tr("Recettes")}</h1>
-        {tab === "bibliotheque" && !showAddForm && (
+        {tab === "bibliotheque" && (
           <button type="button" className="ep-round-btn" aria-label={tr("Ajouter ma recette")} onClick={() => { setAddSeed(null); setEditingId(null); setShowAddForm(true); }}>
             <Plus size={21} aria-hidden />
           </button>
@@ -721,115 +727,55 @@ export default function RecipesClient({
       </div>
 
       {tab === "creer" ? (
-        <MealCreatorWizard
+        <MealComposer
           foods={foods}
-          createCustomFood={createCustomFood}
-          onFoodCreated={(food) => setFoods((prev) => [food, ...prev])}
-          presetDiet={presetDiet}
-          presetAllergens={presetAllergens}
-          checkGenerationQuota={checkGenerationQuota}
-          onSaveRecipe={async (input) => {
-            const res = await createRecipe(input);
-            if (!res.error && res.id) {
-              setRecipes((prev) => [
-                communityToDisplay({
-                  id: res.id!,
-                  author_id: currentUserId,
-                  author_name: "Toi",
-                  author_avatar_url: null,
-                  name: input.name,
-                  meal: input.meal,
-                  diet: input.diet,
-                  phases: input.phases,
-                  season: input.season,
-                  temp: input.temp,
-                  texture: input.texture,
-                  price: input.price,
-                  region: input.region,
-                  prep_minutes: input.prep_minutes,
-                  protein: input.protein,
-                  carbs: input.carbs,
-                  fat: input.fat,
-                  allergens: input.allergens,
-                  ingredients: input.ingredients,
-                  steps: input.steps,
-                  tip: input.tip,
-                  kcal: res.kcal ?? input.kcal,
-                  foods_used: input.foods_used ?? null,
-                  created_at: new Date().toISOString(),
-                }),
-                ...prev,
-              ]);
-              // Switch to the library tab so the user sees their new recipe
-              setTimeout(() => setTab("bibliotheque"), 1800);
-            }
-            return res;
-          }}
+          intake={intake}
+          diet={presetDiet ?? null}
+          aim={aim}
+          home={isCoach ? "/dashboard/coach/moi/nutrition" : "/dashboard/client/nutrition"}
+          createFood={async (f) => { const res = await createCustomFood(f); if (res.food) { const food = res.food; setFoods((prev) => [food, ...prev]); } return res; }}
+          keep={keepMeal}
+          log={addFoodLog ? logFoods : undefined}
         />
       ) : (
         <>
           {editingRecipe && updateRecipe && (
-            <div className="mb-4">
-              <AddRecipeForm
-                foods={foods}
-                key={editingRecipe.id}
-                initial={recipeToInput(editingRecipe)}
-                onCreate={async (input) => {
-                  const res = await updateRecipe(editingRecipe.id, input);
-                  if (!res.error) {
-                    setRecipes((prev) =>
-                      prev.map((r) =>
-                        r.id === editingRecipe.id
-                          ? {
-                              ...r,
-                              ...input,
-                              prepMinutes: input.prep_minutes,
-                              region: input.region || "France entière",
-                              kcal: res.kcal ?? input.kcal,
-                              foodsUsed: input.foods_used ?? (res.foodsKept ? r.foodsUsed : null),
-                            }
-                          : r
-                      )
-                    );
-                  }
-                  return res;
-                }}
-                onDone={() => setEditingId(null)}
-              />
-            </div>
+            <RecipeForm
+              key={editingRecipe.id}
+              edit
+              foods={foods}
+              initial={recipeToInput(editingRecipe)}
+              onClose={() => setEditingId(null)}
+              onSave={async (input) => {
+                const res = await updateRecipe(editingRecipe.id, input);
+                if (!res.error) {
+                  setRecipes((prev) => prev.map((r) => (r.id === editingRecipe.id
+                    ? { ...r, ...input, prepMinutes: input.prep_minutes, region: input.region || "France entière", kcal: res.kcal ?? input.kcal, foodsUsed: input.foods_used ?? (res.foodsKept ? r.foodsUsed : null) }
+                    : r)));
+                }
+                return res;
+              }}
+            />
           )}
 
           {showAddForm && (
-            <div className="mb-4">
-              <AddRecipeForm
-                foods={foods}
-                key={addSeed ? `copie-${addSeed.name}` : "nouvelle"}
-                initial={addSeed ?? undefined}
-                mode="create"
-                onCreate={async (input) => {
-                  const res = await createRecipe(input);
-                  if (!res.error && res.id) {
-                    setRecipes((prev) => [
-                      communityToDisplay({
-                        id: res.id!,
-                        author_id: currentUserId,
-                        author_name: "Toi",
-                        author_avatar_url: null,
-                        ...input,
-                        kcal: res.kcal ?? input.kcal,
-                        created_at: new Date().toISOString(),
-                      }),
-                      ...prev,
-                    ]);
-                  }
-                  return res;
-                }}
-                onDone={() => {
-                  setShowAddForm(false);
-                  setAddSeed(null);
-                }}
-              />
-            </div>
+            <RecipeForm
+              key={addSeed?.name ?? "nouvelle"}
+              foods={foods}
+              initial={addSeed ?? undefined}
+              onClose={() => { setShowAddForm(false); setAddSeed(null); }}
+              onSave={async (input) => {
+                const res = await createRecipe(input);
+                if (!res.error && res.id) {
+                  const id = res.id;
+                  setRecipes((prev) => [
+                    communityToDisplay({ id, author_id: currentUserId, author_name: "Toi", author_avatar_url: null, ...input, kcal: res.kcal ?? input.kcal, created_at: new Date().toISOString() }),
+                    ...prev,
+                  ]);
+                }
+                return res;
+              }}
+            />
           )}
 
           <div className="ep-search-line">
@@ -929,7 +875,7 @@ export default function RecipesClient({
                       setExpandedId(null);
                       setShowAddForm(false);
                       setEditingId(openRecipe.id);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
+                     
                     }
                   : undefined
               }
@@ -940,7 +886,7 @@ export default function RecipesClient({
                       setEditingId(null);
                       setAddSeed({ ...recipeToInput(openRecipe), name: `${openRecipe.name} (ma version)`.slice(0, 120) });
                       setShowAddForm(true);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
+                     
                     }
                   : undefined
               }

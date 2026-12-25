@@ -2159,6 +2159,9 @@ button.ep-app-cell { border: 0; font: inherit; cursor: pointer; }
     inset 0 -1px 0.5px -0.5px rgba(255, 255, 255, 0.24),
     0 10px 34px rgba(0, 0, 0, 0.34); }
 html[data-theme="claire"] :is(.ep-glass, .ep-round-btn, .ep-sheet-close), html[data-theme="douce"] :is(.ep-glass, .ep-round-btn, .ep-sheet-close) { background: rgba(255, 255, 255, 0.55); }
+/* En clair, le voile noir derrière la fiche la rendait grise : elle est presque pleine. */
+html[data-theme="claire"] .ep-sheet-panel, html[data-theme="douce"] .ep-sheet-panel { background: color-mix(in srgb, var(--ep-bg) 96%, transparent); }
+html[data-theme="claire"] .ep-sheet-foot, html[data-theme="douce"] .ep-sheet-foot { background: linear-gradient(transparent, var(--ep-bg) 38%); }
 html[data-theme="claire"] .ep-glass, html[data-theme="douce"] .ep-glass { box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.9), inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 10px 30px rgba(var(--ep-ink-rgb), 0.16); }
 html .ep-round-btn.ep-round-btn[data-on] { background: var(--ep-strong); }
 @media (prefers-reduced-transparency: reduce) { .ep-glass, .ep-round-btn, .ep-sheet-close, .ep-sheet-panel { background: var(--ep-s1); -webkit-backdrop-filter: none; backdrop-filter: none; } }
@@ -2509,6 +2512,22 @@ html[data-theme="claire"], html[data-theme="douce"] { --hue-kcal: #d9573f; --hue
 .ep-session > .ep-needs { margin-top: 14px; }
 .ep-needs button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px 0 9px; border: 1px dashed rgba(var(--ep-accent-rgb), 0.55); border-radius: 99px; background: none; color: var(--ep-ink); font: inherit; font-size: 14.5px; letter-spacing: -0.01em; cursor: pointer; }
 .ep-needs svg { color: var(--ep-accent); }
+/* Composer un repas, et la recette qu'on écrit */
+.ep-compose-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 26px 0 10px; }
+.ep-compose-head + .ep-lines + .ep-needs { margin: 14px 0 30px; }
+.ep-compose-head h2 { margin: 0; font-size: 21px; font-weight: 540; line-height: 1.25; letter-spacing: -0.03em; color: var(--ep-strong); text-wrap: balance; }
+.ep-compose-head p { margin: 4px 0 0; font-size: 15px; color: var(--ep-muted); font-variant-numeric: tabular-nums; }
+.ep-compose-head .ep-round-btn { flex-shrink: 0; }
+.ep-recipe-sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: -10px; font-size: 14.5px; letter-spacing: -0.01em; color: var(--ep-muted); font-variant-numeric: tabular-nums; }
+.ep-recipe-sum p { margin: 0; }
+.ep-recipe-sum strong { margin-right: 6px; font-weight: 540; color: var(--ep-strong); }
+.ep-recipe-sum small { flex-basis: 100%; font-size: 14px; line-height: 1.4; }
+.ep-recipe-sum .ep-round-btn { width: 36px; height: 36px; }
+.ep-recipe-sum [role="group"] { margin-left: auto; white-space: nowrap; }
+.ep-more > summary { justify-content: space-between; font-size: 16px; color: var(--ep-ink); }
+.ep-more > summary svg { transition: transform 0.2s ease; }
+.ep-more[open] > summary svg { transform: rotate(180deg); }
+.ep-more[open] { padding-bottom: 18px; }
 .ep-space-tab { flex-shrink: 0; }
 .ep-machine { display: flex; gap: 6px; overflow-x: auto; margin: 0 -12px; padding: 0 12px 8px; scrollbar-width: none; }
 textarea + .ep-machine { padding: 8px 12px 0; }

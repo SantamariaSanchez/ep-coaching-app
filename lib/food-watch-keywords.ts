@@ -60,20 +60,6 @@ export function buildFoodWatchContext(intake: ClientIntake | null | undefined): 
   };
 }
 
-export function hasFoodWatchContext(ctx: FoodWatchContext): boolean {
-  return ctx.allergens.length > 0 || ctx.dislikedKeywords.length > 0 || ctx.excludedCategoryKeywords.length > 0;
-}
-
-// Résumé pour le bandeau affiché avant même de chercher un aliment — liste
-// ce qui est surveillé, sans attendre qu'un aliment matche pour prévenir.
-export function summarizeFoodWatchContext(ctx: FoodWatchContext): string {
-  const parts: string[] = [];
-  if (ctx.allergens.length > 0) parts.push(`allergènes : ${ctx.allergens.map((a) => ALLERGEN_LABELS[a]).join(", ")}`);
-  if (ctx.dietLabel) parts.push(`régime ${ctx.dietLabel.toLowerCase()}`);
-  if (ctx.dislikedKeywords.length > 0) parts.push(`aliments détestés : ${ctx.dislikedKeywords.join(", ")}`);
-  return parts.join(" · ");
-}
-
 // Un seul aliment peut matcher plusieurs raisons (ex. "Yaourt" = lactose +
 // détesté) — toutes remontées plutôt que la première trouvée, pour que le
 // coach voie tout d'un coup au lieu de re-matcher au fil de la saisie.

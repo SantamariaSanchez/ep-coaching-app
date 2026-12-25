@@ -238,12 +238,12 @@ export default function ExerciseProgressionChart({
           <table className="w-full text-xs">
             <thead>
               <tr>
-                {["Date", "Charge", "Reps", "RIR réel", "Score tech."].map((h) => (
+                {["Date", "Poids", "Reps", "En réserve", "Technique"].map((h) => (
                   <th
                     key={h}
                     className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) pb-2 text-left pr-3"
                   >
-                    {h}
+                    {t(h)}
                   </th>
                 ))}
               </tr>

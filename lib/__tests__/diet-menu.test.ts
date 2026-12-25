@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildMenu } from "../diet-menu";
+import { buildMeal, buildMenu } from "../diet-menu";
 import { estimateEnergy } from "../energy-needs";
 import { computeMacroTargets } from "../coaching-knowledge";
 import type { Food } from "../../utils/nutrition";
@@ -52,4 +52,16 @@ test("dépense : null sans fiche complète, plus haute avec des pas", () => {
   const still = estimateEnergy({ gender: "Femme", weight: 60, height: 165, age: 25 })!;
   assert.equal(Math.round(still.bmr), 1345);
   assert.ok(estimateEnergy({ gender: "Femme", weight: 60, height: 165, age: 25, stepsPerDay: 8000 })!.tdee > still.tdee);
+});
+
+test("un seul repas : à la taille de la journée, et une autre idée change le plat", () => {
+  const targets = { calories: 2000, proteins: 120, carbs: 230, fats: 65 };
+  for (const [slot, share] of [["breakfast", 0.25], ["lunch", 0.3], ["dinner", 0.3], ["afternoon", 0.15]] as const) {
+    const meal = buildMeal({ foods, slot, targets, diet: "omnivore", allowed: () => true });
+    assert.ok(meal.length >= 3 && meal.every((i) => i.slot === slot), slot);
+    assert.ok(Math.abs(sum(meal).k - 2000 * share) / (2000 * share) < 0.3, `${slot} ${Math.round(sum(meal).k)} kcal`);
+  }
+  const plat = (seed: number) => buildMeal({ foods, slot: "lunch", targets: null, diet: "omnivore", seed, allowed: (f) => f.name !== "Poulet blanc cuit" })[0].food.name;
+  assert.notEqual(plat(0), plat(1));
+  assert.notEqual(plat(0), "Poulet blanc cuit");
 });

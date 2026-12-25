@@ -7,10 +7,11 @@ import { getCoachRoadmapTemplates } from "@/utils/roadmap-templates";
 import { getAllFoods } from "@/utils/nutrition";
 import ProgrammationHub from "@/components/ui/ProgrammationHub";
 import { deleteProgramTemplate, applyProgramTemplate } from "./programmes/actions";
-import { createDietTemplateAction, deleteDietTemplate, applyDietTemplate, bulkAdjustCalories } from "./diet/actions";
+import { deleteDietTemplate, applyDietTemplate, bulkAdjustCalories } from "./diet/actions";
 import { deleteRoadmapTemplate, applyRoadmapTemplate } from "./roadmap/actions";
 
-export default async function ProgrammationPage() {
+export default async function ProgrammationPage({ searchParams }: { searchParams: Promise<{ onglet?: string }> }) {
+  const { onglet } = await searchParams;
   const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
@@ -30,6 +31,7 @@ export default async function ProgrammationPage() {
     <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 120px" }}>
       <h1 className="sr-only">{t("Mes modèles")}</h1>
       <ProgrammationHub
+        start={onglet === "diet" || onglet === "roadmap" ? onglet : "programme"}
         programTemplates={programTemplates}
         dietTemplates={dietTemplates}
         roadmapTemplates={roadmapTemplates}
@@ -37,7 +39,6 @@ export default async function ProgrammationPage() {
         clients={clients.map((c) => ({ id: c.id, full_name: c.full_name }))}
         deleteProgramTemplate={deleteProgramTemplate}
         applyProgramTemplate={applyProgramTemplate}
-        createDietTemplate={createDietTemplateAction}
         deleteDietTemplate={deleteDietTemplate}
         applyDietTemplate={applyDietTemplate}
         deleteRoadmapTemplate={deleteRoadmapTemplate}

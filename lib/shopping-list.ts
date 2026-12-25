@@ -7,15 +7,6 @@ export interface ShoppingListItem {
   totalGrams: number;
 }
 
-// Ordre d'affichage façon rayons de supermarché plutôt qu'alphabétique brut.
-export const CATEGORY_ORDER = [
-  "Viandes", "Poissons", "Oeufs", "Laitiers",
-  "Feculents", "Cereales", "Legumineuses",
-  "Legumes", "Fruits",
-  "Oleagineux", "Sauces",
-  "Boissons", "Sucreries", "Complements", "Divers",
-];
-
 // Sans plan : ce qui a vraiment été mangé sur la période, au moins 2 fois,
 // pour ne pas remplir la liste d'aliments mangés une fois par hasard.
 export function habitsList(logs: FoodLogWithFood[], today: string, days = 7): ShoppingListItem[] {

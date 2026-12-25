@@ -62,7 +62,7 @@ export default function RoadmapTemplateEditor({
     setSaving(false);
     if (r.error) return toast(t(r.error), { error: true });
     toast(t("Modèle enregistré."));
-    router.push("/dashboard/coach/programmation");
+    router.push("/dashboard/coach/programmation?onglet=roadmap");
     router.refresh();
   }
 

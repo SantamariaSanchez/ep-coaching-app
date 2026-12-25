@@ -6,7 +6,7 @@ import { getClientIntake } from "@/utils/client-intake";
 import RecipesClient from "@/components/recipes/RecipesClient";
 import { getRecipeCollections } from "@/utils/recipe-collections";
 import { createCommunityRecipe, updateCommunityRecipe, deleteCommunityRecipe, saveRecipeCollections } from "@/app/dashboard/client/recettes/actions";
-import { createCustomFood } from "@/app/dashboard/client/nutrition/actions";
+import { createCustomFood, createSavedMeal } from "@/app/dashboard/client/nutrition/actions";
 
 export default async function CoachRecettesPage({
   searchParams,
@@ -42,7 +42,8 @@ export default async function CoachRecettesPage({
         deleteRecipe={deleteCommunityRecipe}
         createCustomFood={createCustomFood}
         presetDiet={intake?.diet_type ?? null}
-        presetAllergens={intake ? intake.allergens : null}
+        intake={intake}
+        keepMeal={createSavedMeal}
         initialSearch={q}
         initialCollections={collections}
         saveCollections={saveRecipeCollections}

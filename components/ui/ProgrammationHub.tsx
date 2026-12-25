@@ -10,14 +10,12 @@ import { MODE_LABELS } from "@/lib/diet-labels";
 import DateField from "@/components/ui/DateField";
 import Fab from "@/components/ui/Fab";
 import Sheet from "@/components/ui/Sheet";
-import DietBuilder from "@/components/diet-builder/DietBuilder";
 import { safeAction } from "@/lib/safe-action";
 import { todayInParis } from "@/lib/dates";
 import type { ProgramTemplateWithDays } from "@/utils/program-templates";
 import type { DietPlanTemplateWithMeals } from "@/utils/diet-templates";
 import type { RoadmapTemplateWithDetails } from "@/utils/roadmap-templates";
-import type { Food, DietMode, DietStructure } from "@/utils/nutrition";
-import type { DietPlanMealInput } from "@/app/dashboard/coach/clients/[id]/nutrition/diet-plan-actions";
+import type { Food } from "@/utils/nutrition";
 
 // Les modèles du coach : une liste par sujet. On touche pour voir ce qu'il y a
 // dedans et le donner à des clients, appui long pour modifier ou supprimer.
@@ -31,9 +29,12 @@ const HOME = "/dashboard/coach/programmation";
 const many = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
 export default function ProgrammationHub({
+  start = "programme",
   programTemplates, dietTemplates, roadmapTemplates, foods, clients,
-  deleteProgramTemplate, applyProgramTemplate, createDietTemplate, deleteDietTemplate, applyDietTemplate, deleteRoadmapTemplate, applyRoadmapTemplate, bulkAdjustCalories,
+  deleteProgramTemplate, applyProgramTemplate, deleteDietTemplate, applyDietTemplate, deleteRoadmapTemplate, applyRoadmapTemplate, bulkAdjustCalories,
 }: {
+  /** L'onglet ouvert en arrivant (retour d'un modèle). */
+  start?: Tab;
   programTemplates: ProgramTemplateWithDays[];
   dietTemplates: DietPlanTemplateWithMeals[];
   roadmapTemplates: RoadmapTemplateWithDetails[];
@@ -41,7 +42,6 @@ export default function ProgrammationHub({
   clients: Client[];
   deleteProgramTemplate: (templateId: string) => Promise<{ error?: string }>;
   applyProgramTemplate: (templateId: string, clientIds: string[]) => Applied;
-  createDietTemplate: (name: string, mode: DietMode, meals: DietPlanMealInput[], structure?: DietStructure, objective?: string) => Promise<{ error?: string; id?: string }>;
   deleteDietTemplate: (templateId: string) => Promise<{ error?: string }>;
   applyDietTemplate: (templateId: string, clientIds: string[]) => Applied;
   deleteRoadmapTemplate: (templateId: string) => Promise<{ error?: string }>;
@@ -53,10 +53,9 @@ export default function ProgrammationHub({
   const router = useRouter();
   const confirm = useConfirm();
   const toast = useToast();
-  const [tab, setTab] = useState<Tab>("programme");
+  const [tab, setTab] = useState<Tab>(start);
   const [seen, setSeen] = useState<Item | null>(null);
   const [giving, setGiving] = useState<Item | "kcal" | null>(null);
-  const [building, setBuilding] = useState(false);
 
   const items: Record<Tab, Item[]> = {
     programme: programTemplates.map((p) => ({
@@ -67,7 +66,7 @@ export default function ProgrammationHub({
     diet: dietTemplates.map((d) => {
       const slots = new Map<string, { label: string; side: string }[]>();
       for (const m of d.diet_plan_template_meals) slots.set(m.meal_slot, [...(slots.get(m.meal_slot) ?? []), { label: m.foods?.name ?? foods.find((f) => f.id === m.food_id)?.name ?? t("Aliment"), side: `${m.quantity_g} g` }]);
-      return { kind: "diet" as const, id: d.id, name: d.name, hint: [t(MODE_LABELS[d.mode]), slots.size ? `${slots.size} ${t("repas")}` : ""].filter(Boolean).join(", "), parts: [...slots].map(([title, lines]) => ({ title, lines })) };
+      return { kind: "diet" as const, id: d.id, name: d.name, edit: `${HOME}/diet/${d.id}/edit`, hint: [t(MODE_LABELS[d.mode]), slots.size ? `${slots.size} ${t("repas")}` : ""].filter(Boolean).join(", "), parts: [...slots].map(([title, lines]) => ({ title, lines })) };
     }),
     roadmap: roadmapTemplates.map((r) => ({
       kind: "roadmap", id: r.id, name: r.name, edit: `${HOME}/roadmap/${r.id}/edit`,
@@ -97,7 +96,7 @@ export default function ProgrammationHub({
   }));
 
   const list = items[tab];
-  const create = () => (tab === "diet" ? setBuilding(true) : router.push(`${HOME}/${tab === "programme" ? "programmes" : "roadmap"}/new`));
+  const create = () => router.push(`${HOME}/${{ programme: "programmes", diet: "diet", roadmap: "roadmap" }[tab]}/new`);
 
   return (
     <div className="ep-stack">
@@ -122,19 +121,8 @@ export default function ProgrammationHub({
 
       {tab === "diet" && clients.length > 0 && <button type="button" className="ep-btn-secondary" style={{ alignSelf: "center" }} onClick={() => setGiving("kcal")}>{t("Changer les calories de plusieurs clients")}</button>}
 
-      {!building && <Fab label={t("Nouveau modèle")} onClick={create}><Plus size={24} aria-hidden /></Fab>}
+      <Fab label={t("Nouveau modèle")} onClick={create}><Plus size={24} aria-hidden /></Fab>
       {menu}
-
-      {/* Le même espace que la diète d'un client : un modèle se construit pareil. */}
-      {building && (
-        <DietBuilder
-          template
-          clientName={t("modèle")}
-          foods={foods}
-          onClose={() => setBuilding(false)}
-          onCreate={async (name, mode, meals, structure, objective) => ({ error: (await createDietTemplate(name, mode, meals, structure, objective)).error })}
-        />
-      )}
 
       {seen && (
         <Sheet label={seen.name} onClose={() => setSeen(null)} footer={<button type="button" className="ep-btn-primary" onClick={() => { setGiving(seen); setSeen(null); }}>{t("Donner à des clients")}</button>}>

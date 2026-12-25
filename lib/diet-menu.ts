@@ -60,17 +60,32 @@ const plate = (): Part[] => [
 
 const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
-export function buildMenu({ foods, targets, meals, diet, seed = 0, allowed }: {
+interface Ask {
   foods: Food[];
   /** Null : portions courantes, sans viser de chiffre. */
   targets: MenuTargets | null;
-  meals: number;
   diet: DietType;
   /** Change les aliments (un autre jour, une autre idée). */
   seed?: number;
   /** Allergies et aliments détestés. */
   allowed: (food: Food) => boolean;
-}): MenuItem[] {
+}
+
+/** Une journée entière. */
+export function buildMenu({ meals, ...ask }: Ask & { meals: number }): MenuItem[] {
+  return build(MENU_SLOTS[Math.min(5, Math.max(3, Math.round(meals)))], ask);
+}
+
+/** Ce que pèse un repas dans une journée. */
+const SHARE: Record<string, number> = { breakfast: 0.25, lunch: 0.3, dinner: 0.3 };
+
+/** Un seul repas, à la taille de la journée visée. */
+export function buildMeal({ slot, targets, ...ask }: Ask & { slot: string }): MenuItem[] {
+  const k = SHARE[slot] ?? 0.15;
+  return build([slot], { ...ask, targets: targets && { calories: targets.calories * k, proteins: targets.proteins * k, carbs: targets.carbs * k, fats: targets.fats * k } });
+}
+
+function build(slots: string[], { foods, targets, diet, seed = 0, allowed }: Ask): MenuItem[] {
   const byName = new Map(foods.filter((f) => !f.is_custom).map((f) => [plain(f.name), f]));
   const ok = (name: string) => {
     const f = byName.get(plain(name));
@@ -93,7 +108,6 @@ export function buildMenu({ foods, targets, meals, diet, seed = 0, allowed }: {
   const plant = diet === "vegan" || !ok("Skyr nature") && !ok("Fromage blanc 0%");
   const mains = diet === "omnivore" ? PLATS : diet === "pescetarien" ? [...PLATS, ...VEGE] : VEGE;
   const out: (MenuItem & Part)[] = [];
-  const slots = MENU_SLOTS[Math.min(5, Math.max(3, Math.round(meals)))];
   slots.forEach((slot, at) => {
     const parts = slot === "breakfast" ? breakfast(seed, plant) : slot === "lunch" || slot === "dinner" ? plate() : snack(plant);
     for (const part of parts) {

@@ -1,14 +1,16 @@
 import { redirect } from "next/navigation";
 import { getUser, getProfile, isSubscribed } from "@/utils/auth";
 import { getCommunityRecipes } from "@/utils/community-recipes";
-import { getAllFoods } from "@/utils/nutrition";
+import { getAllFoods, getNutritionProfile } from "@/utils/nutrition";
+import { getEatingRelation } from "@/lib/eating-safety-server";
+import { eatingSafetyLevel } from "@/lib/eating-safety";
 import { getTotalPoints } from "@/lib/gamification";
 import { getClientIntake } from "@/utils/client-intake";
 import { goalToPhase } from "@/lib/recipes-data";
 import RecipesClient from "@/components/recipes/RecipesClient";
 import { getRecipeCollections } from "@/utils/recipe-collections";
-import { createCommunityRecipe, updateCommunityRecipe, deleteCommunityRecipe, checkRecipeGenerationQuota, saveRecipeCollections } from "./actions";
-import { createCustomFood, addFoodLog } from "@/app/dashboard/client/nutrition/actions";
+import { createCommunityRecipe, updateCommunityRecipe, deleteCommunityRecipe, saveRecipeCollections } from "./actions";
+import { createCustomFood, addFoodLog, createSavedMeal } from "@/app/dashboard/client/nutrition/actions";
 
 export default async function ClientRecettesPage({
   searchParams,
@@ -23,13 +25,20 @@ export default async function ClientRecettesPage({
   const profile = await getProfile(user.id);
   if (profile?.role === "coach") redirect("/dashboard/coach/recettes");
 
-  const [communityRecipes, foods, points, intake, collections] = await Promise.all([
+  const [communityRecipes, foods, points, intake, collections, needs, relation] = await Promise.all([
     getCommunityRecipes(),
     getAllFoods(),
     getTotalPoints(user.id),
     getClientIntake(user.id),
     getRecipeCollections(user.id),
+    getNutritionProfile(user.id),
+    getEatingRelation(user.id),
   ]);
+
+  // Relation compliquée à la nourriture : des portions courantes, aucun chiffre visé.
+  const aim = needs?.calories_target && eatingSafetyLevel(relation) !== "stop"
+    ? { calories: needs.calories_target, proteins: needs.proteins_target ?? 0, carbs: needs.carbs_target ?? 0, fats: needs.fats_target ?? 0 }
+    : null;
 
   return (
     <div className="page-transition ep-page-medium" style={{ padding: "20px 16px 110px" }}>
@@ -43,11 +52,12 @@ export default async function ClientRecettesPage({
         createRecipe={createCommunityRecipe}
         updateRecipe={updateCommunityRecipe}
         deleteRecipe={deleteCommunityRecipe}
-        checkGenerationQuota={checkRecipeGenerationQuota}
         createCustomFood={createCustomFood}
         addFoodLog={addFoodLog}
         presetDiet={intake?.diet_type ?? null}
-        presetAllergens={intake ? intake.allergens : null}
+        intake={intake}
+        aim={aim}
+        keepMeal={createSavedMeal}
         recommendedPhase={goalToPhase(profile?.goal)}
         initialSearch={q}
         initialCollections={collections}

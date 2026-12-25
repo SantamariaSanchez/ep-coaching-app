@@ -30,13 +30,6 @@ export const INACTIVITY_WARN_DAYS = [40, 55] as const;
  */
 export const EXPIRY_WARN_DAYS = [FREE_TIER_DAYS - 7, FREE_TIER_DAYS - 1] as const;
 
-/**
- * Générations de recettes autorisées par mois pour un membre gratuit.
- * L'outil reste utilisable pour se faire une idée, sans devenir un générateur
- * illimité qui remplace complètement l'accompagnement.
- */
-export const FREE_RECIPE_GENERATIONS_PER_MONTH = 3;
-
 export interface FreeTierProfile {
   free_tier_started_at?: string | null;
   locked_at?: string | null;
