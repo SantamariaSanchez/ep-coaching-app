@@ -7,6 +7,7 @@
 // fois sur app/outils/page.tsx (2026-08-16). InstallAppHint et
 // NewsletterSignupForm restent "use client" eux-mêmes, un parent serveur
 // peut les rendre sans problème.
+import Film from "@/components/landing/Film";
 import Satin from "@/components/landing/Satin";
 import StandaloneRedirect from "@/components/landing/StandaloneRedirect";
 import type { Metadata } from "next";
@@ -91,18 +92,31 @@ const AUDIT_URL = "/s/app/audit";
 // Écrans réels de l'appli (comptes de démonstration), à reprendre à chaque
 // changement visible. Une carte = une idée = un écran = une lumière.
 const SCREENS = [
-  { img: "v5-seance", scene: "salle", alt: "Écran d'une séance dans l'appli EP Coaching", t: "Ta séance est prête", d: "Tu suis, tu valides, tes charges sont gardées." },
-  { img: "v5-repas", scene: "table", alt: "Écran Nutrition de l'appli EP Coaching", t: "Tu manges normalement", d: "Tu écris ton repas en une phrase, l'appli compte." },
-  { img: "v5-semaine", scene: "nuit", alt: "Écran Ma semaine de l'appli EP Coaching", t: "Tu vois que t'avances", d: "Même la semaine où ton poids bouge pas." },
+  { img: "v6-seance", h: 1688, top: "#fceef2", scene: "salle", alt: "Écran d'une séance : presse à cuisses, 3 séries", t: "Tu sais par quelle machine commencer", d: "Des machines simples, dans l'ordre. Tu valides, et la fois d'après tes charges sont déjà notées." },
+  { img: "v6-repas", h: 1180, top: "#7f7b7b", scene: "table", alt: "Écran d'un dîner écrit en une phrase : pizza et tiramisu", t: "Tu manges ta pizza, l'appli compte", d: "Tu l'écris en une phrase. Et si t'as pas envie de compter, tu coches le repas prévu." },
+  { img: "v6-semaine", h: 1688, top: "#fdf5f7", scene: "nuit", alt: "Écran Ma semaine : séances faites et habitudes tenues", t: "Tu vois que t'avances", d: "Y'a des semaines où ton poids bouge pas. Là, tu regardes tes charges et tes photos côte à côte." },
 ] as const;
 
-function Phone({ img, alt, priority = false }: { img: string; alt: string; priority?: boolean }) {
+const STEPS = [
+  { img: "compte", t: "Tu crées ton compte", d: "Ton prénom, ton email et un mot de passe. C'est tout ce qu'on te demande." },
+  { img: "question", t: "Tu réponds à quelques questions", d: "Ce que tu veux, tes jours, où tu t'entraînes et ce que tu manges." },
+  { img: "haltere", t: "Tu ouvres ta séance", d: "Elle est dans l'appli, avec l'échauffement. T'as plus qu'à y aller." },
+] as const;
+
+function Phone({ img, alt, h = 1688, top, priority = false }: { img: string; alt: string; h?: number; top?: string; priority?: boolean }) {
   return (
     <div className="lp-phone">
-      <Image src={`/landing/${img}.webp`} alt={alt} width={780} height={1688} sizes="(min-width: 900px) 340px, 300px" priority={priority} />
+      <Image src={`/landing/${img}.webp`} alt={alt} width={780} height={h} sizes="(min-width: 900px) 340px, 300px" priority={priority} style={{ background: top }} />
     </div>
   );
 }
+
+const Start = () => (
+  <div className="lp-start">
+    <Link href="/auth/client" className="lp-btn lp-btn--lg">Créer mon programme</Link>
+    <p className="lp-note">{FREE_TIER_DAYS} jours gratuits, sans carte bancaire</p>
+  </div>
+);
 
 export default async function HomePage() {
   return (
@@ -127,13 +141,19 @@ export default async function HomePage() {
           <Satin night={false} />
           <div className="lp-wrap lp-hero-in">
             <div>
-              <h1 id="lp-h1" className="lp-h1">Tu ouvres, <span>tu sais quoi faire.</span></h1>
-              <p className="lp-sub">Ta séance, tes repas et tes progrès dans une seule appli, pensée pour les femmes qui débutent la muscu.</p>
-              <Link href="/auth/client" className="lp-btn lp-btn--lg">Commencer gratuitement</Link>
-              <p className="lp-note">{FREE_TIER_DAYS} jours gratuits, sans carte bancaire</p>
+              <h1 id="lp-h1" className="lp-h1"><span>Repars aujourd&apos;hui</span> <span>avec ta première</span> <span>séance de muscu.</span></h1>
+              <p className="lp-sub">Tu réponds à quelques questions, l&apos;appli te fait ton programme et tes repas. Quand t&apos;arrives à la salle, tu sais par quelle machine commencer.</p>
+              <Start />
             </div>
-            <Phone img="v5-accueil" alt="Écran d'accueil de l'appli EP Coaching" priority />
+            <Phone img="v6-accueil" top="#fdf5f6" alt="Écran d'accueil de l'appli EP Coaching : la séance du jour" priority />
           </div>
+        </section>
+
+        <section id="video" className="lp-wrap lp-film" aria-labelledby="lp-video">
+          <h2 id="lp-video" className="lp-h2">T&apos;es à la salle, et tu sais pas par quelle machine commencer&nbsp;?</h2>
+          <p className="lp-sub">Regarde comment ça se passe avec l&apos;appli.</p>
+          <Film />
+          <Start />
         </section>
 
         <section id="demo" className="lp-wrap lp-tiles" aria-label="L'appli en 3 écrans">
@@ -141,9 +161,25 @@ export default async function HomePage() {
             <article key={s.img} className="lp-tile" data-scene={s.scene}>
               <h2>{s.t}</h2>
               <p>{s.d}</p>
-              <Phone img={s.img} alt={s.alt} />
+              <Phone img={s.img} alt={s.alt} h={s.h} top={s.top} />
             </article>
           ))}
+        </section>
+
+        <section id="etapes" className="lp-wrap lp-steps" aria-labelledby="lp-etapes">
+          <h2 id="lp-etapes" className="lp-h2">Tu commences comme ça</h2>
+          <ol>
+            {STEPS.map((s) => (
+              <li key={s.img}>
+                <Image src={`/landing/${s.img}.webp`} alt="" width={112} height={112} />
+                <div>
+                  <h3>{s.t}</h3>
+                  <p>{s.d}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <Start />
         </section>
 
         <section id="faq" className="lp-wrap lp-section" aria-labelledby="lp-faq">
@@ -162,9 +198,9 @@ export default async function HomePage() {
           <Satin night />
           <div className="lp-wrap">
             <h2 id="lp-coaching" className="lp-h2">Et si tu veux quelqu&apos;un avec toi&nbsp;?</h2>
-            <p className="lp-sub">6 mois de coaching avec Emmanuel. On commence par en parler, 30 minutes en visio, sans frais.</p>
+            <p className="lp-sub">Emmanuel t&apos;accompagne pendant 6 mois. Il fait ton programme lui-même, tu filmes une série et il te dit quoi corriger, et quand t&apos;as une question, c&apos;est lui qui répond.</p>
             <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--lg lp-btn--clair">Réserver mon Audit Stratégique</a>
-            <p className="lp-note"><a href={SHOWCASE_URL} target="_blank" rel="noopener">Voir comment ça se passe</a></p>
+            <p className="lp-note">30 minutes en visio, sans frais. S&apos;il peut pas t&apos;aider, il te le dit.</p>
           </div>
         </section>
       </main>
