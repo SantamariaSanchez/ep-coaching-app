@@ -1,20 +1,21 @@
 "use client";
 
 // Ce qui va avec une vidéo YouTube, dans la fiche du script : ce qu'il reste à
-// corriger, les autres titres, les 2 miniatures, les extraits à sortir en reels
+// corriger, les autres titres, les phrases qui ouvrent la vidéo, les 2 miniatures, les extraits à sortir en reels
 // et la publication. Une liste, sans onglets ni questionnaire (24/12/2026).
 // Toute la logique vit dans lib/youtube-studio.ts (pure, testée).
 
 import { useMemo, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
+import { frenchSpaces } from "@/lib/i18n";
 import CopyButton from "@/components/ui/CopyButton";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { safeAction } from "@/lib/safe-action";
 import { saveVideoPlan, updateScript } from "@/app/dashboard/coach/studio/actions";
 import type { CoachScript } from "@/lib/coach-ideation";
 import {
-  PUBLISH_STEPS, analyzeYoutubeScript, autoChecklist, checkDescription, cleanVideoPlan, deriveClips, fmtTime, scoreTitle,
+  PUBLISH_STEPS, analyzeYoutubeScript, autoChecklist, checkDescription, cleanVideoPlan, deriveClips, fmtTime, openingCuts, scoreTitle,
   type VideoPlan,
 } from "@/lib/youtube-studio";
 
@@ -58,6 +59,7 @@ export default function YoutubeStudio({ script, onPatch }: { script: CoachScript
 
   const titles = (plan.titles ?? []).filter((t) => t !== script.title);
   const thumbs = [plan.thumbA, plan.thumbB].filter((t): t is string => !!t);
+  const cuts = useMemo(() => openingCuts(plan.opening, script.content), [plan.opening, script.content]);
   const clips = useMemo(() => deriveClips(script.content, script.duration_seconds), [script.content, script.duration_seconds]);
   const auto = useMemo(() => autoChecklist({ title: script.title, description: script.instagram_caption, content: script.content, plan }), [script.title, script.instagram_caption, script.content, plan]);
   const done = (id: string) => plan.checklist?.[id] === true || auto[id] === true;
@@ -79,8 +81,22 @@ export default function YoutubeStudio({ script, onPatch }: { script: CoachScript
           <ul className="ep-group" data-plain>
             {titles.map((t) => (
               <li key={t} className="ep-group-row">
-                <span className="ep-group-text"><strong>{t}</strong></span>
+                <span className="ep-group-text"><strong>{frenchSpaces(t)}</strong></span>
                 <button type="button" onClick={() => swapTitle(t)} className="ep-pill-btn">{tr("Utiliser")}</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {cuts.length > 0 && (
+        <section className="ep-sec">
+          <div className="ep-sec-head"><h2>{tr("En tout premier au montage")}</h2></div>
+          <ul className="ep-group" data-plain>
+            {cuts.map((c) => (
+              <li key={c.text} className="ep-group-row">
+                <span className="ep-group-text ep-selectable"><strong style={{ fontWeight: 450 }}>{frenchSpaces(c.text)}</strong></span>
+                <span className="ep-group-side">{fmtTime(c.atSec)}</span>
               </li>
             ))}
           </ul>
@@ -91,7 +107,7 @@ export default function YoutubeStudio({ script, onPatch }: { script: CoachScript
         <section className="ep-sec">
           <div className="ep-sec-head"><h2>{tr("Miniatures")}</h2></div>
           <ul className="ep-group" data-plain>
-            {thumbs.map((t) => <li key={t} className="ep-group-row"><span className="ep-group-text ep-selectable"><strong style={{ fontWeight: 450 }}>{t}</strong></span></li>)}
+            {thumbs.map((t) => <li key={t} className="ep-group-row"><span className="ep-group-text ep-selectable"><strong style={{ fontWeight: 450 }}>{frenchSpaces(t)}</strong></span></li>)}
           </ul>
         </section>
       )}
@@ -106,7 +122,7 @@ export default function YoutubeStudio({ script, onPatch }: { script: CoachScript
             </button>
             {clipsOpen && clips.map((c) => (
               <div key={c.n} className="ep-group-row">
-                <span className="ep-group-text"><strong style={{ fontWeight: 450 }} className="ep-clamp-2">{c.text}</strong><small>{fmtTime(c.atSec)} · {c.seconds} s</small></span>
+                <span className="ep-group-text"><strong style={{ fontWeight: 450 }} className="ep-clamp-2">{frenchSpaces(c.text)}</strong><small>{fmtTime(c.atSec)} · {c.seconds} s</small></span>
                 <CopyButton text={c.text} variant="round" />
               </div>
             ))}

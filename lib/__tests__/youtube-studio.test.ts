@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   YT_LINKS, analyzeYoutubeScript, buildVideoBlueprint, buildYoutubeDescription, checkDescription, cleanVideoPlan, clipHooks,
-  deriveClips, generateTitles, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA, PUBLISH_CHECKLIST,
+  deriveClips, generateTitles, openingCuts, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA, PUBLISH_CHECKLIST,
 } from "../youtube-studio";
 
 const filler = (n: number, seed = "mot") => Array.from({ length: n }, (_, i) => `${seed}${i % 7}`).join(" ");
@@ -234,4 +234,14 @@ test("fin de vidéo : deux demandes au plus, l'intro dit pour qui", () => {
 test("plan : la ressource est donnée au premier tiers", () => {
   const bp = buildVideoBlueprint({ durationMin: 12, parts: 4 });
   assert.equal(bp.beats.find((b) => b.kind === "rappel_ressource")!.atSec, 240);
+});
+
+test("ouverture au montage : des phrases du script, avec le moment où elles sont dites", () => {
+  const content = `${filler(300)}\n\nT’as pas à te cacher\u00a0pour autant.\n\n${filler(100, "suite")}`;
+  const cuts = openingCuts(["t'as pas à te cacher pour autant.", "Une phrase inventée."], content);
+  assert.equal(cuts.length, 1, "une phrase absente du script ne peut pas être coupée");
+  assert.ok(cuts[0].atSec > 60, "le moment suit le nombre de mots dits avant");
+  assert.deepEqual(cleanVideoPlan({ opening: ["  a ", "", 3, "b", "c", "d", "e"] }).opening, ["a", "b", "c", "d"]);
+  assert.equal(cleanVideoPlan({ opening: [] }).opening, undefined);
+  assert.deepEqual(openingCuts(undefined, null), []);
 });

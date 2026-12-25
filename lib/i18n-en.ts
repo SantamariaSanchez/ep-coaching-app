@@ -7991,6 +7991,7 @@ export const EN: Record<string, string> = {
   "Impossible de copier ici.": "Can’t copy here.",
   "Titre changé": "Title changed",
   "Autres titres": "Other titles",
+  "En tout premier au montage": "Very first in the edit",
   "Extraits à sortir en reels": "Clips to post as reels",
   "Il manque dans la description": "Missing in the description",
   "Ligne supprimée": "Line deleted",

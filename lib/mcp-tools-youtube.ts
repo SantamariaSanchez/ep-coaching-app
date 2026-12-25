@@ -7,7 +7,7 @@ import { SCRIPT_VOICE_NOTES } from "@/lib/content-vocabulary";
 import { isMissingColumnError } from "@/lib/coach-ideation";
 import {
   HOOK_TYPES, TITLE_ANGLES, YT_STRUCTURES, analyzeYoutubeScript, blueprintToText, buildVideoBlueprint, checkDescription,
-  cleanVideoPlan, deriveClips, fmtTime, generateTitles, getYtStructure, journalRow, scoreTitle, thumbnailIdeas,
+  cleanVideoPlan, deriveClips, fmtTime, generateTitles, getYtStructure, journalRow, openingCuts, scoreTitle, thumbnailIdeas,
   type TitleInput,
 } from "@/lib/youtube-studio";
 
@@ -84,6 +84,7 @@ export const YOUTUBE_TOOLS: ToolDef[] = [
         titres: { type: "array", items: { type: "string" } },
         miniature_a: { type: "string" },
         miniature_b: { type: "string" },
+        ouverture: { type: "array", items: { type: "string" }, description: "3 ou 4 phrases fortes copiées mot pour mot du script, prises plus loin que l'intro. Au montage elles passent en tout premier, avant la vidéo." },
       },
       required: ["script"],
     },
@@ -189,6 +190,12 @@ export async function callYoutubeTool(ownerId: string, role: Role, name: string,
       if (!script) return text("Script introuvable dans ton Studio. Utilise mes_scripts pour voir les identifiants.");
       if (script.platform !== "youtube") return text("Ce script n'est pas une vidéo YouTube.");
       const current = cleanVideoPlan(script.video_plan);
+      if (Array.isArray(args.ouverture)) {
+        const lines = cleanVideoPlan({ opening: args.ouverture }).opening ?? [];
+        const found = new Set(openingCuts(lines, script.content).map((c) => c.text));
+        const missing = lines.filter((l) => !found.has(l));
+        if (missing.length) return text(`Rien enregistré. Ces phrases ne sont pas mot pour mot dans le script, elles ne peuvent pas être coupées au montage :\n${missing.map((m) => `- ${m}`).join("\n")}`);
+      }
       const next = cleanVideoPlan({
         ...current,
         ...(args.structure !== undefined ? { structure: args.structure } : {}),
@@ -197,6 +204,7 @@ export async function callYoutubeTool(ownerId: string, role: Role, name: string,
         ...(Array.isArray(args.titres) ? { titles: args.titres } : {}),
         ...(args.miniature_a !== undefined ? { thumbA: args.miniature_a } : {}),
         ...(args.miniature_b !== undefined ? { thumbB: args.miniature_b } : {}),
+        ...(Array.isArray(args.ouverture) ? { opening: args.ouverture } : {}),
       });
       const admin = createAdminClient();
       const { error } = await admin.from("coach_scripts").update({ video_plan: next, updated_at: new Date().toISOString() }).eq("id", script.id).eq("coach_id", ownerId);

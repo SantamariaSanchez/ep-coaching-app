@@ -11,6 +11,7 @@ import CopyButton from "@/components/ui/CopyButton";
 import { STUDIO_GROUPS, groupLabel, groupOf } from "@/lib/content-themes";
 import { BulletsPanel, DraftPanel, type ScriptVersionMode } from "@/components/coach/ScriptVersions";
 import { useT } from "@/components/i18n/I18nProvider";
+import { frenchSpaces } from "@/lib/i18n";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { AlignLeft, Check, ChevronDown, Copy, ListChecks, StickyNote, Pencil, Search, Sparkles, Wand2, RotateCcw, Trash2 } from "lucide-react";
@@ -522,7 +523,7 @@ export default function MyScripts({
                 <motion.li key={script.id} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>
                   <button type="button" {...hold(script)} onClick={() => setExpandedId(script.id)}>
                     <small data-kind={script.platform}><b>{script.platform === "youtube" ? "YouTube" : script.platform === "reel" ? "Reel" : PLATFORM_LABELS[script.platform]?.label ?? script.platform}</b>{spokenTime(script.content)}{soon && <i>{tr(soon)}</i>}</small>
-                    <strong>{script.title}</strong>
+                    <strong>{frenchSpaces(script.title)}</strong>
                   </button>
                   {copyText(script) && <CopyButton key={script.status} text={copyText(script)} variant="round" label={script.status === "tourne" ? "Copier la description" : "Copier le script"} onCopied={() => offerDone(script)} />}
                   <button type="button" className="ep-post-done" aria-label={tr(stage === "tourne" ? "Posté" : "Tourné")} title={tr(stage === "tourne" ? "Posté" : "Tourné")} onClick={() => cycleStatus(script.id, script.status)}><Check size={20} strokeWidth={2.4} aria-hidden /></button>
@@ -612,7 +613,7 @@ export default function MyScripts({
             <header className="ep-script-head">
               <Pic name={scriptPic(script)} size={46} />
               <span>
-                <h2>{script.title}</h2>
+                <h2>{frenchSpaces(script.title)}</h2>
                 <small>{[theme ? tr(theme) : PLATFORM_LABELS[script.platform]?.label ?? script.platform, duration, leads ? `${leads} lead${leads > 1 ? "s" : ""}` : null].filter(Boolean).join(", ")}</small>
               </span>
             </header>
@@ -667,7 +668,7 @@ export default function MyScripts({
               <section className="ep-sec">
                 <div className="ep-sec-head"><h2>{tr("Autres débuts")}</h2></div>
                 <ul className="ep-group">
-                  {script.hook_variants.map((h, i) => <li key={i} className="ep-group-row"><span className="ep-group-text"><strong style={{ fontWeight: 450 }}>{h}</strong></span><CopyButton text={h} variant="round" /></li>)}
+                  {script.hook_variants.map((h, i) => <li key={i} className="ep-group-row"><span className="ep-group-text"><strong style={{ fontWeight: 450 }}>{frenchSpaces(h)}</strong></span><CopyButton text={h} variant="round" /></li>)}
                 </ul>
               </section>
             )}

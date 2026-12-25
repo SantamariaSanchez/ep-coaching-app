@@ -467,7 +467,7 @@ export function buildVideoBlueprint(input: { durationMin?: number; parts?: numbe
       note: "Le problème, ce qui se passe vraiment, que faire. Un exemple chiffré vérifiable, une transition qui donne envie de la suite.",
     });
   }
-  segments.push({ id: "fin", label: "Une seule suite", startSec: bodyEnd, endSec: durationSec, words: w(bodyEnd, durationSec), note: "Pas de récap : elle vient de l'entendre. Une seule direction. Si la vidéo qui suit est déjà en ligne : « Aujourd'hui t'as réglé X. Il reste Y, et je te le montre dans cette vidéo juste ici. » Sinon, le guide gratuit. L'abonnement en une phrase au plus. La question va dans le commentaire épinglé, l'audit reste dans la description." });
+  segments.push({ id: "fin", label: "Une seule suite", startSec: bodyEnd, endSec: durationSec, words: w(bodyEnd, durationSec), note: "Pas de récap de la vidéo : au plus 2 choses à faire, dans l'ordre, et la phrase du début redite. Une seule direction. Si la vidéo qui suit est déjà en ligne : « Aujourd'hui t'as réglé X. Il reste Y, et je te le montre dans cette vidéo juste ici. » Sinon, le guide gratuit. L'abonnement en une phrase au plus. La question va dans le commentaire épinglé, l'audit reste dans la description." });
 
   const beats: RetentionBeat[] = [];
   let ri = 0;
@@ -920,6 +920,8 @@ export interface VideoPlan {
   titles?: string[];
   thumbA?: string;
   thumbB?: string;
+  /** Phrases fortes du script, coupées pour passer en tout premier au montage. */
+  opening?: string[];
   checklist?: Record<string, boolean>;
 }
 
@@ -942,6 +944,10 @@ export function cleanVideoPlan(raw: unknown): VideoPlan {
   if (thumbA) plan.thumbA = thumbA;
   const thumbB = str(r.thumbB, 400);
   if (thumbB) plan.thumbB = thumbB;
+  if (Array.isArray(r.opening)) {
+    const opening = r.opening.filter((t): t is string => typeof t === "string").map((t) => t.trim().slice(0, 300)).filter(Boolean).slice(0, OPENING_MAX);
+    if (opening.length) plan.opening = opening;
+  }
   if (r.checklist && typeof r.checklist === "object") {
     const known = new Set(PUBLISH_CHECKLIST.map((c) => c.id));
     const list: Record<string, boolean> = {};
@@ -949,6 +955,25 @@ export function cleanVideoPlan(raw: unknown): VideoPlan {
     plan.checklist = list;
   }
   return plan;
+}
+
+/**
+ * L'ouverture au montage : 3 ou 4 phrases fortes prises plus loin dans la vidéo
+ * et passées avant tout le reste. Elles sont coupées dans la prise, donc elles
+ * doivent exister mot pour mot dans le script (25/12/2026).
+ */
+export const OPENING_MAX = 4;
+
+const flat = (t: string) => t.replace(/[’‘]/g, "'").replace(/[\s\u00a0\u202f]+/g, " ").trim().toLowerCase();
+
+/** Moment où chaque phrase est dite. Une phrase absente du script n'est pas rendue. */
+export function openingCuts(opening: string[] | undefined, content: string | null | undefined): { text: string; atSec: number }[] {
+  const body = flat(content ?? "");
+  return (opening ?? []).flatMap((text) => {
+    const at = body.indexOf(flat(text));
+    if (!flat(text) || at < 0) return [];
+    return [{ text, atSec: Math.round((body.slice(0, at).match(/\S+/g)?.length ?? 0) / WORDS_PER_SECOND) }];
+  });
 }
 
 /** Cases cochées automatiquement à partir de ce que le Studio sait déjà. */
