@@ -12,6 +12,7 @@ import { getCoachForClient } from "@/utils/insert-notification";
 import { notifyUser } from "@/lib/notify";
 import { isFirstEverAction, celebrateFirstAction } from "@/lib/first-action-celebration";
 import { escapeHtml } from "@/lib/sanitize";
+import { beatsRecord } from "@/lib/real-records";
 import { cleanCompleteBody } from "@/lib/session-complete-input";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
@@ -111,6 +112,8 @@ export async function POST(
   }
 
   let prsToInsert: PR[] = [];
+  // Ceux qui battent une charge d'avant : les seuls qu'on annonce au coach.
+  let beaten: PR[] = [];
   if (bestByExercise.size > 0) {
     const { data: existingRecords, error: recordsError } = await supabase
       .from("personal_records")
@@ -129,6 +132,7 @@ export async function POST(
       prsToInsert = [...bestByExercise.entries()]
         .filter(([key, pr]) => !(key in bestExisting) || pr.weightKg > bestExisting[key])
         .map(([, pr]) => pr);
+      beaten = prsToInsert.filter((pr) => beatsRecord(pr.weightKg, bestExisting[pr.exerciseName.toLowerCase()]));
     }
   }
 
@@ -146,6 +150,7 @@ export async function POST(
     if (prError) {
       console.error("POST complete: insertion des PR impossible:", prError);
       prsToInsert = [];
+      beaten = [];
     }
   }
 
@@ -225,15 +230,15 @@ export async function POST(
   // Les PR réellement enregistrés, pas ceux envoyés par l'écran : le coach
   // ne doit pas lire un record qui n'en est pas un.
   const prLine =
-    prsToInsert.length > 0
-      ? `<p>🏆 <strong>${prsToInsert.length} nouveau${prsToInsert.length > 1 ? "x" : ""} record${prsToInsert.length > 1 ? "s" : ""}</strong> : ${prsToInsert.map((p) => `${escapeHtml(p.exerciseName)} ${p.weightKg}kg`).join(", ")}</p>`
+    beaten.length > 0
+      ? `<p>🏆 <strong>${beaten.length} nouveau${beaten.length > 1 ? "x" : ""} record${beaten.length > 1 ? "s" : ""}</strong> : ${beaten.map((p) => `${escapeHtml(p.exerciseName)} ${p.weightKg}kg`).join(", ")}</p>`
       : "";
   const recapLines = [
     body.duration_minutes != null && `Durée : ${body.duration_minutes} min`,
     body.general_feeling != null && `Ressenti : ${wordFor(FEELING_WORDS, body.general_feeling)}`,
     body.energy_level != null && `Énergie : ${wordFor(ENERGY_WORDS, body.energy_level)}`,
   ].filter(Boolean);
-  const prSummary = prsToInsert.length > 0 ? ` 🏆 ${prsToInsert.length} nouveau${prsToInsert.length > 1 ? "x" : ""} record${prsToInsert.length > 1 ? "s" : ""}.` : "";
+  const prSummary = beaten.length > 0 ? ` 🏆 ${beaten.length} nouveau${beaten.length > 1 ? "x" : ""} record${beaten.length > 1 ? "s" : ""}.` : "";
 
   if (coach) {
     after(() => notifyUser(coach.id, {

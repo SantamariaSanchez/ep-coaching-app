@@ -8941,4 +8941,7 @@ export const EN: Record<string, string> = {
   "Variabilité": "Variability",
   "le plus de reps propres": "as many clean reps as you can",
   "max de reps": "max reps",
+  "Première fois : commence léger.": "First time: start light.",
+  "À {n} reps, il doit t'en rester {r}.": "At {n} reps, you should have {r} left.",
+  "Trop facile ? Ajoute un peu.": "Too easy? Add a little.",
 };

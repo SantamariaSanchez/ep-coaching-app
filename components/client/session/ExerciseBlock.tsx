@@ -64,6 +64,7 @@ import {
 } from "@/lib/training-styles";
 import { loadModeOf, setExtra } from "./strength";
 import { safeExternalUrl } from "@/lib/sanitize";
+import { beatsRecord } from "@/lib/real-records";
 import { parseSetScheme, schemeSuffix, looksUnilateral } from "@/lib/set-scheme";
 
 // Un exercice de la séance en cours (retour direct du fondateur 2026-10-14 :
@@ -357,6 +358,8 @@ function SetEditor({
   const rpeNum = num(set.rpe ?? "");
   const e1rm = mainLift || intensity ? estimateE1rm(weightNum, r ? parseInt(r, 10) : null, rpeNum) : null;
   const showPR = showCharge && isPRCandidate(weightNum);
+  const restRir = ex.exercise.rir ?? 2;
+  const firstLoad = showCharge && loadMode !== "lest" && prevSet?.weight == null && !prefill.w && !intensity;
 
   // Sous-séries : lignes proposées d'office (vides) tant que rien n'est saisi.
   const segs: SegmentDraft[] =
@@ -554,6 +557,13 @@ function SetEditor({
       )}
       {(unitKey === "sec" || ex.exercise.technique === "isometric") && (
         <HoldTimer onDone={(s) => onChange({ repsActual: String(s) })} />
+      )}
+
+      {/* La question de toute débutante devant une machine : « je mets combien ? » */}
+      {firstLoad && (
+        <p className="ep-ex-first">
+          {t("Première fois : commence léger.")} {range && restRir > 0 && unitKey !== "sec" && unitKey !== "m" ? t("À {n} reps, il doit t'en rester {r}.", { n: range.max, r: restRir }) : null} {t("Trop facile ? Ajoute un peu.")}
+        </p>
       )}
 
       {(e1rm != null || intensity?.kind === "pct") && (
@@ -1163,7 +1173,7 @@ export default function ExerciseBlock({
                     prevSet={prevSets[idx] ?? null}
                     isPRCandidate={(w) => {
                       const th = getPrThreshold(s.localId);
-                      return w != null && w > 0 && (th == null || w > th);
+                      return beatsRecord(w, th);
                     }}
                     video={videoStates[s.localId]}
                     hasCoach={hasCoach}

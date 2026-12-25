@@ -3210,6 +3210,7 @@ input.ep-title-input.ep-title-input { margin-top: 20px; font-size: 25px !importa
 .ep-ex-now-head > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ep-ex-now-head > button { flex-shrink: 0; min-height: 44px; margin: -6px 0; padding: 0; border: 0; background: none; color: var(--ep-ink); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
 .ep-ex-now-head > em { flex-shrink: 0; font-style: normal; font-weight: 540; color: var(--ep-gold); }
+.ep-ex-first { margin: 0; font-size: 14px; line-height: 1.4; color: var(--ep-muted); }
 .ep-ex-extra { display: flex; justify-content: space-between; gap: 12px; margin: -4px 0; }
 .ep-ex-extra button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ep-muted); font: inherit; font-size: 14px; cursor: pointer; }
 .ep-ex-extra button > span { display: inline-flex; align-items: center; gap: 2px; }

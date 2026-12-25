@@ -45,6 +45,7 @@ import { markScriptPublished, reopenPublishedScript } from "@/lib/script-publish
 import { businessLoopText } from "@/lib/business-loop";
 import { loadBusinessLoop } from "@/utils/business-loop";
 import { frNumber } from "./fr-number";
+import { realRecords } from "./real-records";
 
 type Role = "coach" | "client" | "staff";
 type ToolDef = { name: string; description: string; inputSchema: Record<string, unknown>; roles: Role[] };
@@ -757,7 +758,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const [{ data: logs }, { data: sessions }, { data: prs }, { data: foods }] = await Promise.all([
         admin.from("daily_logs").select("log_date, weight_morning, steps, sleep_hours").eq("client_id", ownerId).gte("log_date", since).order("log_date"),
         admin.from("sessions").select("session_date").eq("client_id", ownerId).eq("is_completed", true).gte("session_date", since),
-        admin.from("personal_records").select("exercise_name, weight_kg, reps, achieved_at").eq("client_id", ownerId).gte("achieved_at", since).order("achieved_at", { ascending: false }).limit(20),
+        admin.from("personal_records").select("exercise_name, weight_kg, reps, achieved_at").eq("client_id", ownerId),
         readFollowedFood([ownerId], since),
       ]);
       const L = (logs ?? []) as { log_date: string; weight_morning: number | null; steps: number | null; sleep_hours: number | null }[];
@@ -781,7 +782,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       if (sleep.length) lines.push(`Sommeil moyen : ${fr(sleep.reduce((s, x) => s + x, 0) / sleep.length, 1)} h.`);
       const foodDays = new Set(((foods ?? []) as { logged_at: string }[]).map((f) => f.logged_at)).size;
       lines.push(`Nutrition notée ${foodDays} jour(s) sur ${weeks * 7}.`);
-      const P = (prs ?? []) as { exercise_name: string; weight_kg: number; reps: number | null; achieved_at: string }[];
+      const P = realRecords((prs ?? []) as { exercise_name: string; weight_kg: number; reps: number | null; achieved_at: string }[]).filter((p) => p.achieved_at >= since).reverse().slice(0, 20);
       lines.push(P.length ? `Records battus : ${P.map((p) => `${p.exercise_name} ${fr(Number(p.weight_kg), 1)} kg${p.reps ? ` × ${p.reps}` : ""} (${p.achieved_at})`).join(", ")}.` : "Pas de nouveau record sur la période.");
       return text(lines.join("\n"));
     }

@@ -51,6 +51,7 @@ import { restSecondsFor } from "@/lib/coaching-knowledge";
 import type { ExerciseState, LibraryTip, PrevWeight, SetState, VideoState } from "@/components/client/session/types";
 import ShortSessionSheet from "@/components/client/session/ShortSessionSheet";
 import type { ShortSessionPlan } from "@/lib/short-session";
+import { beatsRecord } from "@/lib/real-records";
 
 // Texte pré-rempli du post Victoire depuis un PR détecté en fin de séance
 // (voir le bouton "Partager en Victoire") : le client reste libre de le
@@ -414,7 +415,9 @@ function computeThreshold(
   excludeLocalId?: string
 ): number | null {
   const key = exerciseName.toLowerCase();
-  let best: number | null = prMap[key] ?? null;
+  // Jamais fait avant : rien à battre, donc pas de record (lib/real-records.ts).
+  if (prMap[key] == null) return null;
+  let best: number | null = prMap[key];
   for (const ex of exercises) {
     if (ex.exercise.name.toLowerCase() !== key) continue;
     for (const s of ex.sets) {
@@ -816,7 +819,7 @@ export default function SessionView({
       // Poids du corps et assistance : pas de charge ajoutée (jamais de PR au kilo).
       const weight = bodyweight && mode !== "lest" ? null : parseFloat(set.weightKg.replace(",", ".")) || null;
       const threshold = computeThreshold(exercisesRef.current, initData?.prMap ?? {}, ex.name, set.localId);
-      const isPR = markValidated && weight != null && (threshold == null || weight > threshold);
+      const isPR = markValidated && beatsRecord(weight, threshold);
 
       setExercises((prev) => patchSetIn(prev, set.localId, { saving: true }));
 
@@ -1350,7 +1353,10 @@ export default function SessionView({
   }
   // Un seul record par exercice (la série la plus lourde), et seulement s'il
   // bat le record en base. Séance déjà terminée : drapeaux enregistrés.
-  const sessionRecords = computeSessionRecords(exercises, initData?.prMap ?? {});
+  // Les premières charges partent aussi à /complete (point de départ), mais ne se fêtent pas.
+  const sessionRecords = new Map(
+    [...computeSessionRecords(exercises, initData?.prMap ?? {})].filter(([key]) => initData?.prMap[key] != null)
+  );
   const sessionPRs = (
     initData?.session.is_completed ? recordsFromFlags(exercises) : [...sessionRecords.values()]
   ).map((r) => ({ exerciseName: r.exerciseName, weightKg: r.weightKg, reps: r.reps }));

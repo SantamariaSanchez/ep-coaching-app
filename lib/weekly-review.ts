@@ -1,3 +1,4 @@
+import { realRecords } from "@/lib/real-records";
 import { eatenRows } from "@/lib/food-adherence";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getDailyHabitScore } from "@/lib/habit-score";
@@ -124,9 +125,7 @@ export async function getWeeklyReview(
         .from("personal_records")
         .select("exercise_name, weight_kg, reps, achieved_at")
         .eq("client_id", userId)
-        .gte("achieved_at", weekStart)
-        .lte("achieved_at", weekEnd)
-        .order("weight_kg", { ascending: false }),
+        .lte("achieved_at", weekEnd),
       admin
         .from("mindset_journal_entries")
         .select("id, content, mood, entry_date")
@@ -225,11 +224,10 @@ export async function getWeeklyReview(
       if (!worstDay || d.score < worstDay.score) worstDay = d;
     }
 
-    const records = ((recordsRes.data ?? []) as { exercise_name: string; weight_kg: number | null; reps: number | null }[]).map((r) => ({
-      exercise: r.exercise_name,
-      weightKg: r.weight_kg,
-      reps: r.reps,
-    }));
+    const records = realRecords((recordsRes.data ?? []) as { exercise_name: string; weight_kg: number | null; reps: number | null; achieved_at: string }[])
+      .filter((r) => r.achieved_at >= weekStart)
+      .sort((a, b) => Number(b.weight_kg) - Number(a.weight_kg))
+      .map((r) => ({ exercise: r.exercise_name, weightKg: r.weight_kg, reps: r.reps }));
 
     const refl = ((reflectionRes.data ?? []) as { id: string; content: string; mood: number | null; entry_date: string }[])[0];
 
