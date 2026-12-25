@@ -17,6 +17,7 @@ import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase-admin";
 import type { ResourceCategory } from "@/lib/resource-categories";
 import { normalizeKeyword } from "@/lib/lead-magnet-keyword";
+import { readableGuideContent } from "@/lib/guide-text";
 
 export { normalizeKeyword };
 
@@ -174,7 +175,10 @@ function rowToMagnet(row: LeadMagnetRow): LeadMagnet {
   // noms que l'ancien littéral TS : intro/sections/conclusion pour guide,
   // intro/groups/conclusion pour checklist, intro/questions/outcomes pour
   // quiz), voir le script de migration et LEADMAGNETS.md.
-  return { ...base, ...row.content, isOfficial: row.coach_id == null, ...(row.created_at ? { publishedAt: row.created_at } : {}) } as LeadMagnet;
+  // Un guide de l'appli se lit sans aucune référence (lib/guide-text.ts). Le
+  // texte qu'un coach a écrit lui-même n'est pas retouché.
+  const content = row.coach_id == null ? readableGuideContent(row.content) : row.content;
+  return { ...base, ...content, isOfficial: row.coach_id == null, ...(row.created_at ? { publishedAt: row.created_at } : {}) } as LeadMagnet;
 }
 
 const SELECT_FIELDS_LIST =
@@ -255,13 +259,13 @@ async function fetchOneFull(column: "slug" | "keyword", value: string): Promise<
 
 const getLeadMagnetBySlugCached = unstable_cache(
   async (slug: string) => fetchOneFull("slug", slug),
-  ["lead-magnet-one-v2"],
+  ["lead-magnet-one-v3"],
   { tags: ["lead-magnets"], revalidate: 3600 }
 );
 
 const getLeadMagnetByKeywordCached = unstable_cache(
   async (keyword: string) => fetchOneFull("keyword", keyword),
-  ["lead-magnet-kw-v2"],
+  ["lead-magnet-kw-v3"],
   { tags: ["lead-magnets"], revalidate: 3600 }
 );
 
