@@ -30,6 +30,40 @@ export const INACTIVITY_WARN_DAYS = [40, 55] as const;
  */
 export const EXPIRY_WARN_DAYS = [FREE_TIER_DAYS - 7, FREE_TIER_DAYS - 1] as const;
 
+/** Entre le dernier avertissement et la suppression, au moins ce délai. */
+export const INACTIVITY_LAST_CHANCE_DAYS = INACTIVITY_DELETE_DAYS - INACTIVITY_WARN_DAYS[1];
+
+/** Rangés dans app_metadata du compte (écrit par le serveur seul). */
+export interface InactivityWarning {
+  /** 1 : premier avertissement parti, 2 : le dernier aussi. */
+  n: 1 | 2;
+  le: string;
+}
+
+/**
+ * Ce qu'il faut faire d'un compte gratuit qui n'ouvre plus l'appli. Un
+ * avertissement envoyé avant la dernière ouverture ne compte plus : revenir
+ * une fois remet tout à zéro. Jamais de suppression sans les 2 avertissements,
+ * même si un envoi a échoué ou si la tâche n'a pas tourné pendant des semaines.
+ */
+export function inactivityStep(
+  lastOpened: string | null | undefined,
+  warning: InactivityWarning | null | undefined,
+  now: Date = new Date()
+): { step: "premier" | "dernier" | "supprimer" | null; days: number } {
+  const opened = lastOpened ? new Date(lastOpened) : null;
+  if (!opened || Number.isNaN(opened.getTime())) return { step: null, days: 0 };
+  const days = Math.max(0, daysBetween(opened, now));
+  const warnedAt = warning ? new Date(warning.le) : null;
+  const sent = warnedAt && warnedAt > opened ? warning!.n : 0;
+  const waited = sent > 0 && daysBetween(warnedAt!, now) >= INACTIVITY_LAST_CHANCE_DAYS;
+
+  if (sent === 0) return { step: days >= INACTIVITY_WARN_DAYS[0] ? "premier" : null, days };
+  if (!waited) return { step: null, days };
+  if (sent === 1) return { step: days >= INACTIVITY_WARN_DAYS[1] ? "dernier" : null, days };
+  return { step: days >= INACTIVITY_DELETE_DAYS ? "supprimer" : null, days };
+}
+
 export interface FreeTierProfile {
   free_tier_started_at?: string | null;
   locked_at?: string | null;

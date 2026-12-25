@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FREE_TIER_DAYS, freeTierStatus, freeTierUrgencyLabel } from "../free-tier";
+import { FREE_TIER_DAYS, freeTierStatus, freeTierUrgencyLabel, inactivityStep, type InactivityWarning } from "../free-tier";
+import { lastOpenedAt, openingIsStale } from "../last-opened";
 
 const now = new Date("2026-11-14T12:00:00Z");
 const startedDaysAgo = (d: number) => new Date(now.getTime() - d * 86_400_000).toISOString();
@@ -33,4 +34,51 @@ test("freeTierUrgencyLabel", () => {
   assert.equal(at(FREE_TIER_DAYS - 1), "Plus que 1 jour d'accès gratuit");
   assert.equal(at(FREE_TIER_DAYS + 3), "Ton accès gratuit est terminé");
   assert.equal(freeTierUrgencyLabel(freeTierStatus(null, "membre_gratuit", now)), null);
+});
+
+test("inactivityStep : jamais de suppression sans les 2 avertissements", () => {
+  const ago = (d: number) => startedDaysAgo(d);
+  const step = (opened: number, warned?: [1 | 2, number]) =>
+    inactivityStep(ago(opened), warned ? { n: warned[0], le: ago(warned[1]) } : null, now).step;
+  assert.equal(step(39), null);
+  assert.equal(step(40), "premier");
+  // Le premier est parti : silence jusqu'au dernier, à 55 jours.
+  assert.equal(step(50, [1, 10]), null);
+  assert.equal(step(55, [1, 15]), "dernier");
+  assert.equal(step(59, [2, 4]), null);
+  assert.equal(step(60, [2, 5]), "supprimer");
+  // Tâche en panne ou email jamais parti : on reprend au premier, même après un an.
+  assert.equal(step(365), "premier");
+  assert.equal(step(365, [1, 2]), null);
+  assert.equal(step(365, [1, 5]), "dernier");
+  assert.equal(step(365, [2, 4]), null);
+  // Elle est revenue depuis : les anciens avertissements ne comptent plus.
+  assert.equal(step(3, [2, 30]), null);
+  assert.equal(step(41, [2, 80]), "premier");
+  assert.equal(inactivityStep(null, null, now).step, null);
+});
+
+test("chaque compte abandonné reçoit ses 2 avertissements, puis part au 60e jour", () => {
+  let warning: InactivityWarning | null = null;
+  const seen: string[] = [];
+  const opened = new Date("2026-10-01T09:00:00Z");
+  for (let d = 0; d <= 61; d++) {
+    const today = new Date(opened.getTime() + d * 86_400_000);
+    const { step } = inactivityStep(opened.toISOString(), warning, today);
+    if (!step) continue;
+    seen.push(`${d} ${step}`);
+    if (step === "supprimer") break;
+    warning = { n: step === "premier" ? 1 : 2, le: today.toISOString() };
+  }
+  assert.deepEqual(seen, ["40 premier", "55 dernier", "60 supprimer"]);
+});
+
+test("la dernière ouverture compte, pas la dernière connexion", () => {
+  assert.equal(lastOpenedAt({ app_metadata: { vu_le: "2026-12-25T08:00:00Z" }, last_sign_in_at: "2026-10-01T08:00:00Z", created_at: "2026-10-01T08:00:00Z" }), "2026-12-25T08:00:00Z");
+  assert.equal(lastOpenedAt({ app_metadata: {}, last_sign_in_at: "2026-10-02T08:00:00Z", created_at: "2026-10-01T08:00:00Z" }), "2026-10-02T08:00:00Z");
+  assert.equal(lastOpenedAt({ app_metadata: { vu_le: "bof" }, last_sign_in_at: undefined, created_at: "2026-10-01T08:00:00Z" }), "2026-10-01T08:00:00Z");
+  const t = Date.parse("2026-12-25T12:00:00Z");
+  assert.equal(openingIsStale("2026-12-25T01:00:00Z", t), false);
+  assert.equal(openingIsStale("2026-12-24T01:00:00Z", t), true);
+  assert.equal(openingIsStale(undefined, t), true);
 });

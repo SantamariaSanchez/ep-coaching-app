@@ -6896,7 +6896,7 @@ export const EN: Record<string, string> = {
   "Ton prénom": "Your first name",
   "Ton prénom est requis.": "Your first name is required.",
   "Tes séances, tes repas, tes progrès, pendant 60 jours": "Your workouts, meals and progress, for 60 days",
-  "Après 60 jours, ton compte est suspendu si tu ne prends pas d'accompagnement. Sans connexion pendant 60 jours, il est supprimé.": "After 60 days, your account is paused unless you take coaching. With no login for 60 days, it is deleted.",
+  "Après 60 jours, ton accès s'arrête si tu ne prends pas d'accompagnement, et tes données restent. Si tu n'ouvres plus l'appli pendant 60 jours, ton compte est supprimé, après 2 emails pour te prévenir.": "After 60 days, your access stops unless you take coaching, and your data stays. If you don't open the app for 60 days, your account is deleted, after 2 emails to warn you.",
   "Tu recevras aussi la newsletter, désinscription en 1 clic dans chaque email.": "You'll also get the newsletter, unsubscribe in 1 click in every email.",
   "La suite est dans ton appli": "The rest is in your app",
   "Ouvrir mon appli": "Open my app",
