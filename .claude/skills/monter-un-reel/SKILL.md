@@ -66,7 +66,7 @@ et t'y es / *quand même
 
 Sa voix n'est jamais touchée. Dessous : 1 musique et de vrais bruitages (kit Wyzowl, libre de droits) calés sur le geste. Le moteur dose tout seul.
 
-Choisir l'ambiance avec ce qu'elle doit ressentir, pas avec le sujet : `malice` (sourire, on se reconnaît), `tension` (quelque chose cloche, une histoire à révéler), `clarte` (on explique), `tranche` (avis net), `intime` (histoire personnelle), `tendre` (zéro reproche), `espoir` (solution), `elan` (on se lance), `noel`, `nuit` (grave), `salle` (séance). `musique: non` pour rien. Changer d'ambiance d'un reel à l'autre.
+Choisir l'ambiance avec ce qu'elle doit ressentir, pas avec le sujet : `malice` (sourire, on se reconnaît), `tension` (quelque chose cloche, une histoire à révéler), `clarte` (on explique), `tranche` (avis net), `intime` (histoire personnelle), `tendre` (zéro reproche), `espoir` (solution), `elan` (on se lance), `noel`, `salle` (séance). Un sujet grave : `intime`. `musique: non` pour rien. Changer d'ambiance d'un reel à l'autre.
 1 `silence` par reel, juste avant LA phrase qu'on doit retenir (la chute, la révélation). `etouffe` et `ouvre` quand le reel va d'un problème à une solution.
 Refaire le son seul d'un reel déjà monté : `$P $M son a.mp4` (5 secondes).
 
