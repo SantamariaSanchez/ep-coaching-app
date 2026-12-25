@@ -104,3 +104,15 @@ test("tics d'IA : Emmanuel parle au masculin", () => {
   assert.equal(findAiTics("Avec une cliente, on fait le point toutes les semaines.").length, 0);
   assert.equal(findAiTics("Moi le premier, j'aime manger.").length, 0);
 });
+
+// 25/12/2026 : c'est un homme qui parle à une femme qui a peur d'être jugée.
+test("tics d'IA : une taille en chiffres et « écris-moi ce que tu fais » sont refusés", () => {
+  assert.ok(findAiTics("C'est plus cool de rentrer dans un 38, mais bon.").length > 0);
+  assert.ok(findAiTics("Tu vas être triste plein de fois en 38.").length > 0);
+  assert.ok(findAiTics("Écris-moi ce que tu fais cette semaine.").length > 0);
+  assert.equal(findAiTics("Ta séance tient en 45 minutes, avec un 40 kilos à la presse.").length, 0);
+  assert.ok(findAiTics("Tu rentres dans un 36 et tu regardes déjà la suite.").length > 0);
+  assert.equal(findAiTics("Ta séance passe en 45 à 60 minutes.").length, 0);
+  assert.equal(findAiTics("Sur le banc à 45 degrés, tu fais 3 séries.").length, 0);
+  assert.equal(findAiTics("Écris-le en commentaire, je te réponds.").length, 0);
+});

@@ -182,6 +182,18 @@ const PATTERNS: Pattern[] = [
     re: /\breste sous cette vid[ée]o\b/gi,
     why: "« Reste sous cette vidéo » : consigne lourde dans le CTA, garde un seul geste (commente le mot)",
   },
+  // 25/12/2026 : c'est un homme qui parle. Une taille en chiffres devient une échelle à
+  // descendre, et « écris-moi ce que tu fais » sonne comme une avance.
+  {
+    always: true,
+    re: /(?<!\p{L})(?:un|du|en|le|taille) (?:3[2-9]|4[0-9]|5[0-4])(?!\d|[.,]\d|\s*(?:%|€|°)|\s+(?!(?:mais|et|parce|quand|alors|c['’]est|que|à|pour|si)(?!\p{L}|\s*\d))\p{L})/giu,
+    why: "Une taille de vêtement en chiffres, dite par un homme : elle s'y compare. Dis ce qu'elle remarque (« ton jean préféré ferme »)",
+  },
+  {
+    always: true,
+    re: /(?<!\p{L})[ée]cris[- ]moi (?:ce que tu fais|en (?:mp|dm|priv[ée]))/giu,
+    why: "« Écris-moi ce que tu fais » : dit par un homme, ça sonne comme une avance. Demande-le en commentaire (« Dis-moi en commentaire… »)",
+  },
 ];
 
 /**
