@@ -2,7 +2,7 @@
 // chose : on grandit quand on trouve SON format et qu'on le répète, et ce format
 // se trouve en postant. 96 reels prêts sans format commun, c'est un compte que
 // personne ne reconnaît. Cinq formats en test, puis on garde ceux qui amènent
-// des abonnés et des leads. On répète la FORME, jamais une phrase signature.
+// des abonnés et des leads.
 // Le format est rangé dans coach_scripts.pillar (son libellé). Fichier pur, testé.
 
 // 24/12/2026 : sixième format, « Ce que je pense ». Emmanuel : « Marvin, ses vidéos
@@ -32,7 +32,27 @@ export function reelSeriesRefusal(platform: string | null | undefined, value: un
   return `Refusé : range ce reel dans un des formats du compte (champ pilier). ${REEL_SERIES.map((s) => `${s.label} : ${s.shape}`).join(" ")} S'il n'entre dans aucun, le sujet n'est pas pour ce compte. Rien n'a été enregistré.`;
 }
 
+/**
+ * 25/12/2026 : les rendez-vous du compte. Un créateur de la base refait au moins 4 fois
+ * la même vidéo (« Je te traduis ce que dit vraiment… ») en changeant de métier : c'est
+ * à ça qu'on le reconnaît. Le Studio n'en avait aucun. La première phrase revient mot
+ * pour mot, exprès : elle ne compte pas comme une phrase recopiée.
+ */
+export const REEL_RITUALS = [
+  { start: "Je te traduis ce que dit vraiment", topic: "ceux qui lui vendent du rêve : une pub pour maigrir, une salle, un thé minceur, un programme gratuit. Leur phrase, puis ce qu'elle veut dire. Jamais une phrase de débutante." },
+  { start: "Vrai ou faux version", topic: "5 ou 6 choses qu'elle entend partout. Au moins une est vraie, une autre « ça dépend »." },
+  { start: "Pourquoi je te ferai jamais", topic: "ce qu'Emmanuel refuse de faire à une cliente, et pourquoi. 3 raisons, la plus forte à la fin." },
+] as const;
+
+/** La phrase ouvre-t-elle un des rendez-vous du compte ? */
+export function isRitualLine(sentence: string): boolean {
+  const s = norm(sentence);
+  return REEL_RITUALS.some((r) => s.startsWith(norm(r.start)));
+}
+
 export const REEL_SERIES_RULE =
   "Chaque reel appartient à un des 6 formats du compte (champ pilier) : " +
   REEL_SERIES.map((s) => `${s.label} (${s.role.toLowerCase()}) = ${s.shape}`).join(" ") +
-  " On répète la forme, jamais une phrase. Avant d'écrire, choisis où en est celle qui regarde : elle ne sait pas qu'elle a ce problème (montre-le), elle le sait mais pas quoi faire (décris-le mieux qu'elle), elle connaît des solutions (montre pourquoi celle-ci), elle te connaît (montre comment tu travailles), elle est prête (propose l'audit, sans urgence inventée). Un seul niveau par reel. Parle d'elle dès la première phrase, avec « tu » et « quand » plutôt que « si ». L'accroche pose une question dont la réponse arrive après la moitié du reel. Elle se construit en trois temps : le contexte (la première phrase dite est courte et simple, elle nomme pour qui c'est ou de quoi on parle ; le titre à l'écran dit la même chose, jamais une étiquette lue puis un point), la curiosité (un détail précis ou inattendu), puis le contre-pied (elle croit deviner la suite, et ça part ailleurs, avec un fait vrai). Un guide gratuit (lister_guides) quand il répond au problème du reel. Pas de lien naturel, pas de guide : on finit sur une question.";
+  " Trois rendez-vous reviennent avec la même première phrase, 1 par semaine au plus chacun : " +
+  REEL_RITUALS.map((r) => `« ${r.start}… » (${r.topic})`).join(" ; ") +
+  ". Hors de ces 3 là, on répète la forme, jamais une phrase. Avant d'écrire, choisis où en est celle qui regarde : elle ne sait pas qu'elle a ce problème (montre-le), elle le sait mais pas quoi faire (décris-le mieux qu'elle), elle connaît des solutions (montre pourquoi celle-ci), elle te connaît (montre comment tu travailles), elle est prête (propose l'audit, sans urgence inventée). Un seul niveau par reel. Parle d'elle dès la première phrase, avec « tu » et « quand » plutôt que « si ». L'ordre du reel est celui de sa transcription, on ne lui colle pas un autre plan. La première phrase dite est simple et nomme pour qui c'est ou de quoi on parle. Un guide gratuit (lister_guides) quand il répond au problème du reel. Pas de lien naturel, pas de guide : on finit sur une question.";

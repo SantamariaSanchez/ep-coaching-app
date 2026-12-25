@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { findAiTics } from "../ai-tics";
-import { cleanSource, hasRealSource, isNotionPage, isSmallEdit, longestCopy, sharedPhrases, sourceReference, sourceRefusal } from "../script-source";
+import { cleanSource, hasRealSource, isNotionPage, isSmallEdit, longestCopy, ownSentences, sharedPhrases, sourceReference, sourceRefusal } from "../script-source";
 
 // Textes écrits pour le test : le dépôt est public, aucune vraie transcription ici.
 const url = "https://app.notion.com/p/43e7c035d8f0000000000000000000aa";
@@ -93,6 +93,40 @@ test("une source envoyée en texte (connecteur ouvert avant l'ajout du champ) se
 test("le connecteur n'écrit plus « Claude » à la place de la source", () => {
   const code = readFileSync("lib/mcp-tools.ts", "utf8");
   assert.doesNotMatch(code, /source_reference: "Claude"/);
-  assert.match(code, /sourceRefusal\(platform, source, content\)/);
+  assert.match(code, /sourceRefusal\(platform, source, content, /);
   assert.match(readFileSync("lib/mcp-tools-daily.ts", "utf8"), /patch\.source_reference = sourceReference/);
+});
+
+test("un reel écrit surtout par Claude est refusé avec ses phrases, une histoire vraie non", () => {
+  const mine = [
+    "Le matin tu ouvres ton placard et tu restes plantée devant sans savoir quoi mettre.",
+    "Ta copine t'attend en bas depuis un quart d'heure et elle commence à klaxonner.",
+    "Tu finis par garder ton vieux jogging gris avec le trou au genou.",
+    "Dans la voiture personne parle, la radio passe une chanson que t'aimes pas.",
+    "En arrivant vous cherchez une place pendant 10 minutes sous la pluie.",
+    "Le vestiaire sent le chlore et y'a plus un seul casier de libre.",
+    "Du coup tu poses ton sac par terre dans un coin, tant pis.",
+    "Et quand tu lèves la tête, la séance a déjà commencé sans toi.",
+    "Une dame au premier rang se retourne, te sourit et te montre un tapis bleu.",
+    "Tu poses ta bouteille à côté, elle roule jusqu'au miroir du fond.",
+    "Dehors il fait nuit et le parking se vide petit à petit.",
+    "La prof met de la musique trop forte et compte à voix haute dans son micro.",
+    "Tu regardes l'horloge accrochée au-dessus de la porte, il reste encore 40 minutes.",
+    "Quelqu'un ouvre une fenêtre, un courant d'air froid traverse toute la pièce.",
+  ].join(" ");
+  const own = ownSentences(passages, `${real} ${mine}`);
+  assert.equal(own.sentences.length, 14);
+  assert.ok(own.share > 0.75);
+  assert.match(sourceRefusal("reel", source, `${real} ${mine}`) ?? "", /viennent de toi[\s\S]*vieux jogging/);
+  assert.equal(sourceRefusal("reel", source, `${real} ${mine}`, true), null);
+  assert.equal(sourceRefusal("youtube", source, `${real} ${mine}`), null);
+  assert.ok(ownSentences(passages, real).share < 0.35);
+});
+
+test("une 2e fiche du même créateur complète une transcription courte", () => {
+  const two = { lien: url, lien_2: url.replace("aa", "bb"), createur: "@quelquun", passages };
+  assert.equal(cleanSource(two)?.url2, two.lien_2);
+  assert.equal(sourceRefusal("reel", cleanSource(two), real), null);
+  assert.match(sourceReference(cleanSource(two)!, null), /bb/);
+  assert.match(sourceRefusal("reel", cleanSource({ ...two, lien_2: "https://instagram.com/reel/abc" }), real) ?? "", /lien_2/);
 });

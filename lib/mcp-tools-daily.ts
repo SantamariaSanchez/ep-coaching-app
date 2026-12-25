@@ -463,7 +463,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       }
       if (source) {
         if (typeof patch.content !== "string") return text("Donne aussi le contenu : la source se vérifie avec le texte. Rien n'a été enregistré.");
-        const badSource = sourceRefusal(script.platform, source, patch.content);
+        const badSource = sourceRefusal(script.platform, source, patch.content, reelSeriesOf(typeof patch.pillar === "string" ? patch.pillar : script.pillar)?.id === "histoire_vraie");
         if (badSource) return text(badSource);
         patch.source_reference = sourceReference(source, script.source_reference);
       }

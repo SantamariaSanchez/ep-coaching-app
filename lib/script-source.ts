@@ -7,11 +7,12 @@
 // avant, avec scripts/check-reel.mts. Fichier pur, testé.
 
 import { digitsIn } from "./digits";
+import { isRitualLine } from "./reel-series";
 
-export type ScriptSource = { url: string; creator: string; passages: string[] };
+export type ScriptSource = { url: string; url2?: string; creator: string; passages: string[] };
 
 export const SOURCE_MIN_PASSAGES = 2;
-export const SOURCE_MAX_PASSAGES = 8;
+export const SOURCE_MAX_PASSAGES = 12;
 /** Mots cités au total : moins, c'est une idée, pas un passage. */
 export const SOURCE_MIN_WORDS = 40;
 /**
@@ -28,9 +29,17 @@ export const SOURCE_MIN_SHARED = 5;
 export const SOURCE_MIN_KEPT = 0.4;
 /** Au-delà, la situation de la débutante n'est plus dedans : c'est sa vidéo recopiée. */
 export const SOURCE_MAX_RUN = 40;
+/**
+ * Part des mots dits qui ne viennent pas des passages cités. Mesuré le 25/12 sur 68
+ * reels : 54 % au milieu du stock, plus de 75 % dans 7 reels, qui sonnaient presque
+ * tous faux. C'est un repère, pas une preuve (un passage oublié dans la citation le
+ * fait monter), donc le Studio ne refuse que les cas extrêmes. scripts/check-reel.mts
+ * compare à la transcription entière et montre les phrases une par une.
+ */
+export const SOURCE_MAX_OWN = 0.75;
 
 export const SCRIPT_SOURCE_RULE =
-  `Champ source obligatoire (reel, YouTube et LinkedIn) : lien de la fiche Notion lue en entier, créateur, et ${SOURCE_MIN_PASSAGES} à ${SOURCE_MAX_PASSAGES} passages recopiés mot pour mot (${SOURCE_MIN_WORDS} mots au moins en tout). Garde ses mots EXACTS et leur ordre, jamais un synonyme : « complications » reste « complications ». Change seulement ce qui parle de son monde à lui (son métier, son argent) et passe au féminin. Ne cite que ce que tu reprends vraiment, sans recopier plus de ${SOURCE_MAX_RUN} mots d'affilée. Le créateur n'est jamais nommé dans le script.`;
+  `Champ source obligatoire (reel, YouTube et LinkedIn) : lien de la fiche Notion lue en entier, créateur, et ${SOURCE_MIN_PASSAGES} à ${SOURCE_MAX_PASSAGES} passages recopiés mot pour mot (${SOURCE_MIN_WORDS} mots au moins en tout). Garde ses mots EXACTS et leur ordre, jamais un synonyme : « complications » reste « complications ». Change seulement ce qui parle de son monde à lui (son métier, son argent) et passe au féminin. Cite tout ce que tu reprends vraiment, sans recopier plus de ${SOURCE_MAX_RUN} mots d'affilée. La transcription ne fait pas une minute ? Complète avec une 2e fiche du même créateur sur le même sujet (lien_2), jamais avec tes phrases. Le créateur n'est jamais nommé dans le script.`;
 
 const PLATFORMS = ["reel", "youtube", "linkedin"];
 const words = (t: string): string[] => t.toLowerCase().normalize("NFC").replace(/[’']/g, " ").match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -54,7 +63,8 @@ export function cleanSource(input: unknown): ScriptSource | null {
   const r = raw as Record<string, unknown>;
   const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
   const passages = Array.isArray(r.passages) ? r.passages.map((p) => s(p, 1200)).filter(Boolean).slice(0, SOURCE_MAX_PASSAGES) : [];
-  return { url: s(r.lien, 300), creator: s(r.createur, 80), passages };
+  const url2 = s(r.lien_2, 300);
+  return { url: s(r.lien, 300), ...(url2 ? { url2 } : {}), creator: s(r.createur, 80), passages };
 }
 
 export function isNotionPage(url: string): boolean {
@@ -105,12 +115,25 @@ export function longestCopy(passages: string[], content: string): string {
   return best.join(" ");
 }
 
-export function sourceRefusal(platform: string | null | undefined, source: ScriptSource | null, content: string | null | undefined): string | null {
+const pairs = (t: string): string[] => { const w = words(t); return w.slice(0, -1).map((x, i) => `${x} ${w[i + 1]}`); };
+
+/** Les phrases où presque rien ne vient de la source (moins de 3 suites de 2 mots sur 10), et la part des mots dits qu'elles font. */
+export function ownSentences(source: string[], content: string): { sentences: string[]; share: number } {
+  const known = new Set(digitsIn(source).flatMap(pairs));
+  const said = digitsIn(content).split(/(?<=[.!?…»])\s+|\n+/).map((x) => x.trim()).filter((x) => words(x).length >= 4);
+  const sentences = said.filter((x) => { const p = pairs(x); return p.filter((g) => known.has(g)).length / p.length < 0.3; });
+  const count = (list: string[]) => list.reduce((n, x) => n + words(x).length, 0);
+  return { sentences, share: said.length ? count(sentences) / count(said) : 0 };
+}
+
+/** `story` : une histoire racontée à la 3e personne change presque tous les verbes, la part des mots à nous ne veut plus rien dire. Un rendez-vous du compte (« Je te traduis… ») reprend une forme, pas des phrases : pareil. */
+export function sourceRefusal(platform: string | null | undefined, source: ScriptSource | null, content: string | null | undefined, story = false): string | null {
   if (!PLATFORMS.includes(platform ?? "") || !content) return null;
   const no = (why: string) => `Refusé : ${why} Rien n'a été enregistré.`;
   if (!source) return no(`ce script ne dit pas d'où il vient. ${SCRIPT_SOURCE_RULE}`);
   if (!isNotionPage(source.url)) return no("source.lien doit être le lien de la fiche Notion lue en entier (https://app.notion.com/p/…).");
   if (!source.creator || /^(claude|ia|emmanuel)/i.test(source.creator.replace(/^@/, ""))) return no("source.createur doit être la personne qui parle dans la transcription, jamais Claude ni Emmanuel.");
+  if (source.url2 && !isNotionPage(source.url2)) return no("source.lien_2 doit être le lien d'une fiche Notion du même créateur, lue en entier.");
   const total = source.passages.reduce((n, p) => n + words(p).length, 0);
   if (source.passages.length < SOURCE_MIN_PASSAGES || total < SOURCE_MIN_WORDS) return no(`recopie ${SOURCE_MIN_PASSAGES} passages au moins et ${SOURCE_MIN_WORDS} mots en tout (ici ${source.passages.length} passage(s), ${total} mots).`);
   // Le script passe en chiffres tout seul (« deux » devient « 2 ») : la source aussi, le temps de comparer.
@@ -122,13 +145,15 @@ export function sourceRefusal(platform: string | null | undefined, source: Scrip
   if (kept < SOURCE_MIN_KEPT) return no(`seulement ${Math.round(kept * 100)} % des tournures du passage sont restées, ${SOURCE_MIN_KEPT * 100} % au moins. Tu as pris des synonymes : remets ses mots exacts, et change seulement ce qui parle de son monde à lui.`);
   const copy = longestCopy([passages.join(" ")], spoken);
   if (words(copy).length > SOURCE_MAX_RUN) return no(`${words(copy).length} mots recopiés d'affilée (« ${copy.slice(0, 120)}… »). Garde ses mots, sans synonyme, et mets la situation de la débutante au milieu.`);
+  const own = ownSentences(source.passages, content);
+  if (platform === "reel" && !story && !isRitualLine(content) && own.share > SOURCE_MAX_OWN) return no(`${Math.round(own.share * 100)} % des mots viennent de toi, ${SOURCE_MAX_OWN * 100} % au plus. C'est presque toujours là que ça sonne faux. Tes phrases : ${own.sentences.slice(0, 5).map((x) => `« ${x} »`).join(" ")} Coupe-les, remplace-les par celles de la transcription (cite tout ce que tu reprends), ou complète avec une 2e fiche du même créateur (lien_2).`);
   return null;
 }
 
 /** Texte rangé dans source_reference. Les renvois « lead_magnets:… » servent au suivi des leads : ils restent. */
 export function sourceReference(source: ScriptSource, before?: string | null): string {
   const kept = (before ?? "").match(/lead_magnets:\S+/g) ?? [];
-  return [`${source.creator} · ${source.url}`, ...source.passages.map((p) => `« ${p} »`), ...kept].join("\n");
+  return [`${source.creator} · ${source.url}`, ...(source.url2 ? [`${source.creator} · ${source.url2}`] : []), ...source.passages.map((p) => `« ${p} »`), ...kept].join("\n");
 }
 
 /** Un script a une source quand elle mène à une fiche Notion. */
@@ -149,6 +174,7 @@ export const SOURCE_SCHEMA = {
   description: SCRIPT_SOURCE_RULE,
   properties: {
     lien: { type: "string", description: "Lien de la fiche Notion lue en entier" },
+    lien_2: { type: "string", description: "Une 2e fiche du même créateur sur le même sujet, lue en entier, quand la première ne fait pas une minute" },
     createur: { type: "string", description: "La personne qui parle dans la transcription" },
     passages: { type: "array", items: { type: "string" }, description: "Les passages dont le texte part, recopiés mot pour mot, dans l'ordre" },
   },

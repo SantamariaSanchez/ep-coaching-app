@@ -533,7 +533,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       // Ce que Claude peut écrire (25/11) : face caméra, LinkedIn texte, aucun carrousel.
       const policy = claudeFormatRefusal(asked && asked !== platform ? asked : platform, isContentFormatId(args.format_contenu) ? args.format_contenu : null);
       if (policy) return text(policy);
-      const noSource = sourceRefusal(platform, source, content);
+      const noSource = sourceRefusal(platform, source, content, reelSeriesOf(typeof args.pilier === "string" ? args.pilier : null)?.id === "histoire_vraie");
       if (noSource) return text(noSource);
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);

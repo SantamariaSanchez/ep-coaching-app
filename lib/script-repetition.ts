@@ -6,6 +6,8 @@
 // phrases faisaient 9,5 mots en moyenne contre 14 à 16 chez les créateurs.
 // Fichier pur, testé dans lib/__tests__/script-repetition.test.ts.
 
+import { isRitualLine } from "@/lib/reel-series";
+
 const BODY = /(?<!\p{L})(?:ton|le) corps(?!\p{L})/giu;
 
 /** Fois où « ton corps » passe dans un script : une dans un reel ou un post, 2 dans une vidéo longue. */
@@ -121,7 +123,7 @@ export function findStamps(text: string | null | undefined, others: string[], pl
   if (!text) return [];
   const youtube = platform === "youtube";
   const size = youtube ? STAMP_WORDS_YOUTUBE : STAMP_WORDS;
-  const own = text.split(/[.!?…\n]+/).map((s) => s.replace(/’/g, "'")).filter((s) => !ALLOWED.test(s) && !(youtube && ALLOWED_YOUTUBE.test(s)));
+  const own = text.split(/[.!?…\n]+/).map((s) => s.replace(/’/g, "'")).filter((s) => !ALLOWED.test(s) && !isRitualLine(s) && !(youtube && ALLOWED_YOUTUBE.test(s)));
   const sets = others.map((o) => ` ${words(o).join(" ")} `);
   const out: { found: string; count: number }[] = [];
   for (const sentence of own) {
