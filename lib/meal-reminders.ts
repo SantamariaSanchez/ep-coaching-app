@@ -8,9 +8,9 @@
 // Un suivi léger ne reçoit pas 5 rappels par jour (voir lib/tracking-profile.ts).
 // Fichier pur, testé dans lib/__tests__/meal-reminders.test.ts.
 
-import { blockKind } from "@/lib/agenda-engine";
-import { mealTimesForDate } from "@/lib/meal-times";
-import { MEAL_SLOT_TIMES, timeToMinutes } from "@/lib/meal-slots";
+import { blockKind, DEFAULT_WINDOW, type DayWindow } from "@/lib/agenda-engine";
+import { mealTimesForDate, usualTimes } from "@/lib/meal-times";
+import { timeToMinutes } from "@/lib/meal-slots";
 import type { TrackingLevel } from "@/lib/tracking-profile";
 
 export interface ReminderBlock {
@@ -38,10 +38,12 @@ export function mealsToRemind(input: {
   date: string;
   minutes: number;
   level: TrackingLevel;
+  /** Sa journée : personne n'est réveillé pour un petit-déjeuner à 8 h quand il dort jusqu'à 16 h. */
+  window?: DayWindow;
 }): string[] {
   const meals = input.blocks.filter((b) => blockKind(b) === "repas");
   if (meals.some((b) => b.notify)) return [];
-  const times = meals.length ? mealTimesForDate(meals, input.date) : MEAL_SLOT_TIMES;
+  const times = meals.length ? mealTimesForDate(meals, input.date) : usualTimes(input.window ?? DEFAULT_WINDOW);
   const allowed = PER_LEVEL[input.level];
   return [...new Set(input.planned)].filter(
     (slot) => (!allowed || allowed.includes(slot)) && !!times[slot] && isNow(input.minutes, times[slot])

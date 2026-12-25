@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { notifyUser } from "@/lib/notify";
 import { DOW_MAP, MEAL_SLOT_TITLES, timeToMinutes } from "@/lib/meal-slots";
+import { sanitizeWindow } from "@/lib/agenda-engine";
 import { mealsToRemind, type ReminderBlock } from "@/lib/meal-reminders";
 import { localParts } from "@/lib/schedule-time";
 import { getTrackingProfiles } from "@/lib/tracking-profile-server";
@@ -45,7 +46,7 @@ export async function GET(req: Request) {
   const ids = [...new Set(rows.map((p) => p.client_id))];
   const [{ data: blocks }, { data: settings }, { data: setups }, { data: profiles }, tracking] = await Promise.all([
     admin.from("schedule_blocks").select("owner_id, day_of_week, specific_date, skipped_dates, start_time, label, icon, link_ref, notify").in("owner_id", ids),
-    admin.from("user_settings").select("user_id, timezone").in("user_id", ids),
+    admin.from("user_settings").select("user_id, timezone, agenda_day_start, agenda_day_end").in("user_id", ids),
     admin.from("user_app_setup").select("user_id, modules").in("user_id", ids),
     admin.from("profiles").select("id, role").in("id", ids),
     getTrackingProfiles(ids),
@@ -55,6 +56,7 @@ export async function GET(req: Request) {
     blocksOf.set(b.owner_id, [...(blocksOf.get(b.owner_id) ?? []), b]);
   }
   const tzOf = new Map((settings ?? []).map((s) => [s.user_id as string, s.timezone as string | null]));
+  const windowOf = new Map((settings ?? []).map((s) => [s.user_id as string, s.agenda_day_start == null ? undefined : sanitizeWindow(s.agenda_day_start, s.agenda_day_end)]));
   const modulesOf = new Map((setups ?? []).map((s) => [s.user_id as string, (s.modules as Modules) ?? {}]));
   const coaches = new Set((profiles ?? []).filter((p) => p.role === "coach").map((p) => p.id as string));
 
@@ -67,7 +69,7 @@ export async function GET(req: Request) {
     const dow = DOW_MAP[isoDow % 7];
     const planned = plan.diet_plan_meals.filter((m) => plan.structure !== "weekly" || m.day_of_week === dow).map((m) => m.meal_slot);
     const slots = mealsToRemind({
-      planned, blocks: blocksOf.get(id) ?? [], date, minutes: timeToMinutes(time), level: tracking.get(id)?.level ?? "standard",
+      planned, blocks: blocksOf.get(id) ?? [], date, minutes: timeToMinutes(time), level: tracking.get(id)?.level ?? "standard", window: windowOf.get(id),
     });
     if (slots.length) due.push({ clientId: id, date, slots });
   }

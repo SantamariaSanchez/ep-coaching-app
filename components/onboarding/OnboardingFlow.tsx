@@ -6,10 +6,12 @@ import { useT } from "@/components/i18n/I18nProvider";
 import Pic from "@/components/ui/Pic";
 import QuestionSpace from "./QuestionSpace";
 import { completeOnboarding, finishAppOnboarding } from "@/app/onboarding/actions";
+import { deficitAllowed, eatingSafetyLevel } from "@/lib/eating-safety";
+import { FIRST_DIET_MEALS } from "@/lib/first-plans";
 import { APP_QUESTIONS, many, one, PRIORITY_QUESTIONS, saysMaternity, type Answers } from "@/lib/onboarding-questions";
 import { targetsFrom } from "@/lib/onboarding-map";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/onboarding-draft";
-import type { PicName } from "@/lib/pics";
+import { mealPic, type PicName } from "@/lib/pics";
 import { frNumber } from "@/lib/fr-number";
 
 type Phase = "app" | "pret" | "priorite";
@@ -86,8 +88,8 @@ export default function OnboardingFlow({ coached = false }: { coached?: boolean 
     maternity ? { pic: "haltere", title: t("Tes séances adaptées"), line: t("Montre-les à ta sage-femme ou à ton médecin avant de commencer") } :
     { pic: "haltere", title: t("{n} séances par semaine").replace("{n}", seances), line: many(answers, "souci").length ? t("Montre-les à ton médecin avant de commencer") : `${t(place)}, ${minutes}${muscles.length ? ` · ${muscles.map((m) => t(m)).join(", ")}` : ""}` },
     target
-      ? { pic: "bol", title: `${frNumber(target.calories)} kcal ${t("par jour")}`, line: `${target.proteins} g ${t("de protéines")}` }
-      : { pic: "bol", title: t("Tes repas"), line: t("Tu notes, l'appli compte") },
+      ? { pic: mealPic(null, null, one(answers, "regime")), title: `${frNumber(target.calories)} kcal ${t("par jour")}`, line: `${one(answers, "nourriture") === "plan" && deficitAllowed(eatingSafetyLevel(target.relation)) ? `${t("{n} repas prêts").replace("{n}", String(FIRST_DIET_MEALS))}, ` : ""}${target.proteins} g ${t("de protéines")}` }
+      : { pic: mealPic(null, null, one(answers, "regime")), title: t("Tes repas"), line: t("Tu notes, l'appli compte") },
     { pic: "flamme", title: t("Ton rythme"), line: t("Une semaine ratée ? L'appli allège, elle gronde pas") },
   ];
 

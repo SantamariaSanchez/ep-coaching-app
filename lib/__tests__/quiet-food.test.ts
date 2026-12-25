@@ -30,7 +30,7 @@ test("aucun écran repas n'oublie le mode sans chiffres", () => {
 });
 
 test("le réglage est posé autour de toute l'appli, pas page par page", () => {
-  assert.match(readFileSync("app/dashboard/layout.tsx", "utf8"), /<QuietFoodProvider quiet=\{eatingSafetyLevel\(eating\) === "stop"\}>/);
+  assert.match(readFileSync("app/dashboard/layout.tsx", "utf8"), /<QuietFoodProvider quiet=\{eatingSafetyLevel\(eating\) === "stop"\}[ >]/);
 });
 
 test("enceinte ou jeune maman : le cycle seulement si elle le demande", () => {

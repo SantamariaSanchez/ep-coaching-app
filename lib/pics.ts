@@ -152,8 +152,20 @@ export function sessionPic(label: string | null | undefined, groups: (string | n
   return legs * 2 > pics.length ? "kettlebell" : "haltere";
 }
 
-/** Le repas d'après son créneau, son nom ou son heure. */
-export function mealPic(slotOrLabel: string | null | undefined, time?: string | null): PicName {
+/** Sans viande, sans poisson, sans œuf : la photo du repas suit ce qu'elle mange. */
+const BY_DIET: Record<string, Partial<Record<PicName, PicName>>> = {
+  vegan: { petitdej: "collation", dejeuner: "legume", diner: "riz", bol: "legume" },
+  vegetarien: { dejeuner: "bol", diner: "legume" },
+  pescetarien: { dejeuner: "poisson" },
+};
+
+/** Le repas d'après son créneau, son nom ou son heure, et son régime. */
+export function mealPic(slotOrLabel: string | null | undefined, time?: string | null, diet?: string | null): PicName {
+  const pic = mealOf(slotOrLabel, time);
+  return BY_DIET[diet ?? ""]?.[pic] ?? pic;
+}
+
+function mealOf(slotOrLabel: string | null | undefined, time?: string | null): PicName {
   const s = plain(slotOrLabel);
   if (/petit|matin|breakfast/.test(s)) return "petitdej";
   if (/collation|snack|gouter|encas/.test(s)) return "collation";

@@ -1,4 +1,5 @@
-import { mealPic, sessionPic, type PicName } from "@/lib/pics";
+import { sessionPic, type PicName } from "@/lib/pics";
+import MealPic from "@/components/nutrition/MealPic";
 import MyAvatar from "@/components/ui/MyAvatar";
 import Pic from "@/components/ui/Pic";
 import Link from "next/link";
@@ -133,7 +134,7 @@ export async function NutritionTile({ day, coached = false, habits = false, self
   if (!n.target && !(habits && n.hasPlan)) {
     return (
       <Link href={href} className="ep-tile ep-tile-row animate-fade-up stagger-2">
-        <Pic name="bol" size={56} />
+        <MealPic size={56} />
         <span className="ep-tile-text">
           <strong>{coached ? t("Diète en préparation") : t("Calcule tes besoins")}</strong>
           <small>{coached ? t("Ton coach s'en occupe.") : t("Une minute, et tu sais quoi viser.")}</small>
@@ -152,7 +153,7 @@ export async function NutritionTile({ day, coached = false, habits = false, self
   return (
     <>
       <Link href={href} className="ep-tile ep-tile-row animate-fade-up stagger-2">
-        <Pic name={n.next ? mealPic(n.next.label, n.next.time) : "bol"} size={48} />
+        <MealPic label={n.next?.label} time={n.next?.time} size={48} />
         <span className="ep-tile-text">
           <strong>{nextLine ? nextLine.label : n.hasPlan ? t("Tous les repas sont cochés") : t("Noter un repas")}</strong>
           {nextLine && <small>{nextLine.when}</small>}

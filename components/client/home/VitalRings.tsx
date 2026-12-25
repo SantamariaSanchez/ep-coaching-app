@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { Beef, Dumbbell, Flame, Footprints, MoonStar, Utensils, type LucideIcon } from "lucide-react";
+import { Bean, Beef, Dumbbell, Flame, Footprints, MoonStar, Utensils, type LucideIcon } from "lucide-react";
 import { getT } from "@/lib/i18n-server";
+import { getUser } from "@/utils/auth";
+import { getDietType } from "@/utils/client-intake";
 import { homePaths } from "@/lib/home-paths";
 import type { HomeDayData } from "@/lib/client-home";
 import type { HomeQuickData } from "@/lib/tracking-home-server";
@@ -21,7 +23,9 @@ export default async function VitalRings({ day, quick, show, self = false }: {
   show: { nutrition: boolean; training: boolean };
   self?: boolean;
 }) {
-  const t = await getT();
+  const [t, user] = await Promise.all([getT(), getUser()]);
+  // Pas de steak pour dire « protéines » à une vegan.
+  const diet = user ? await getDietType(user.id).catch(() => null) : null;
   const P = homePaths(self);
   const base = self ? "/dashboard/coach/moi" : "/dashboard/client";
   const n = day.nutrition;
@@ -33,7 +37,7 @@ export default async function VitalRings({ day, quick, show, self = false }: {
   const rings: Ring[] = [];
   if (show.nutrition && n.target && !quick?.nutritionHabits) {
     rings.push({ key: "kcal", icon: Flame, hue: "kcal", value: fr(n.eaten.kcal), name: `kcal, ${t("sur")} ${fr(n.target.kcal)}`, pct: n.eaten.kcal / n.target.kcal, href: P.nutrition });
-    if (n.target.prot > 0) rings.push({ key: "prot", icon: Beef, hue: "prot", value: `${fr(n.eaten.prot)}\u00a0g`, name: `${t("Protéines")}, ${t("sur")} ${fr(n.target.prot)} g`, pct: n.eaten.prot / n.target.prot, href: P.nutrition });
+    if (n.target.prot > 0) rings.push({ key: "prot", icon: diet === "vegan" || diet === "vegetarien" ? Bean : Beef, hue: "prot", value: `${fr(n.eaten.prot)}\u00a0g`, name: `${t("Protéines")}, ${t("sur")} ${fr(n.target.prot)} g`, pct: n.eaten.prot / n.target.prot, href: P.nutrition });
   }
   if (rings.length === 0 && show.nutrition && n.mealsTotal > 0) {
     rings.push({ key: "repas", icon: Utensils, hue: "kcal", value: `${n.mealsDone}/${n.mealsTotal}`, name: t("Repas"), pct: n.mealsDone / n.mealsTotal, href: P.nutrition });

@@ -8,8 +8,13 @@ import { createContext, useContext } from "react";
 // Son coach, lui, voit tout. Gardé par lib/__tests__/quiet-food.test.ts.
 const QuietFood = createContext(false);
 
-export function QuietFoodProvider({ quiet, children }: { quiet: boolean; children: React.ReactNode }) {
-  return <QuietFood.Provider value={quiet}>{children}</QuietFood.Provider>;
+// Son régime : les photos de ses repas le suivent (pas de saumon pour une vegan).
+const Diet = createContext<string | null>(null);
+
+export function QuietFoodProvider({ quiet, diet = null, children }: { quiet: boolean; diet?: string | null; children: React.ReactNode }) {
+  return <QuietFood.Provider value={quiet}><Diet.Provider value={diet}>{children}</Diet.Provider></QuietFood.Provider>;
 }
+
+export const useDiet = () => useContext(Diet);
 
 export const useQuietFood = () => useContext(QuietFood);

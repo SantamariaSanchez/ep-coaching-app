@@ -89,6 +89,13 @@ export async function getAgendaSettings(ownerId: string): Promise<AgendaSettings
   }
 }
 
+/** Ses heures de lever et de coucher, seules (repas, accueil). */
+export async function getDayWindow(ownerId: string): Promise<DayWindow> {
+  const { data } = await createAdminClient().from("user_settings").select("agenda_day_start, agenda_day_end").eq("user_id", ownerId).maybeSingle();
+  const row = data as { agenda_day_start?: number | null; agenda_day_end?: number | null } | null;
+  return row?.agenda_day_start == null ? DEFAULT_WINDOW : sanitizeWindow(row.agenda_day_start, row.agenda_day_end);
+}
+
 /** Combien de temps dure sa séance, d'après sa fiche : sinon l'agenda bloquait 1 h 15 à quelqu'un qui a 30 minutes. */
 async function usualSessionMinutes(ownerId: string): Promise<number | undefined> {
   const { data } = await createAdminClient().from("client_intake").select("session_duration").eq("client_id", ownerId).maybeSingle();

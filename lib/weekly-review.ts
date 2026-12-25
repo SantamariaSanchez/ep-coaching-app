@@ -154,15 +154,20 @@ export async function getWeeklyReview(
       program_days: { weekday: number | null; day_label: string | null }[] | null;
     }[])[0];
     const plannedDays = (program?.program_days ?? []).filter((d) => d.weekday != null && d.weekday >= 1 && d.weekday <= 7);
-    const sessionsPlanned = plannedDays.length > 0 ? plannedDays.length : program?.frequency ?? null;
     const doneSet = new Set(completed.map((s) => normLabel(s.day_label)));
     // Manquée = prévue un jour DÉJÀ PASSÉ (aujourd'hui exclu, la journée
     // n'est pas finie) et aucune séance terminée du même nom cette semaine.
     // Un programme créé mercredi n'avait pas de séance lundi.
     const programSince = program?.created_at ? parisDateOf(program.created_at) : weekStart;
-    const notDone = plannedDays
+    const due = plannedDays
       .map((d) => ({ date: addDaysToDate(weekStart, (d.weekday as number) - 1), label: d.day_label?.trim() || "Séance" }))
-      .filter((d) => d.date >= programSince && !doneSet.has(normLabel(d.label)))
+      .filter((d) => d.date >= programSince);
+    // Arrivée vendredi avec 5 séances par semaine : cette semaine, il y en avait 1 de prévue, pas 5.
+    const sessionsPlanned = plannedDays.length > 0
+      ? due.length + completed.filter((s) => (s.session_date ?? "") < programSince).length || null
+      : program?.frequency ?? null;
+    const notDone = due
+      .filter((d) => !doneSet.has(normLabel(d.label)))
       .sort((a, b) => a.date.localeCompare(b.date));
     const missedLabels = notDone.filter((d) => d.date < today).map((d) => d.label);
     const leftLabels = isCurrentWeek ? notDone.map((d) => d.label) : [];

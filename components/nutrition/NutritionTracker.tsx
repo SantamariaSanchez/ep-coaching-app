@@ -5,11 +5,11 @@ import { intlLocale, weekLetters } from "@/lib/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { X, Check } from "lucide-react";
-import DietToday, { slotAt, type DayMeal, type DayMealItem, type WeekDay } from "@/components/nutrition/DietToday";
+import DietToday, { type DayMeal, type DayMealItem, type WeekDay } from "@/components/nutrition/DietToday";
 import dynamic from "next/dynamic";
 import type { CookItem } from "@/components/nutrition/CookMode";
 import { readCookSession, type CookSession } from "@/lib/cook-session";
-import { dayAdherence, dayKindOf, usualPortion, slotTime, type MealStatus, type TrainingDay } from "@/lib/diet-day";
+import { dayAdherence, dayKindOf, usualPortion, slotAt, slotEnd, slotTime, type MealStatus, type TrainingDay } from "@/lib/diet-day";
 import { readData } from "@/lib/read-client";
 import { setMealCheck, type MealChecks } from "@/app/dashboard/client/nutrition/meal-check-actions";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
@@ -26,7 +26,6 @@ import {
   planItemsFor,
   planTotals,
   adaptUpcoming,
-  isSlotUpcoming,
   slotLabel,
   slotRank,
   sumMacros,
@@ -133,6 +132,7 @@ export default function NutritionTracker({
   createCustomFood,
   readOnly,
   agendaMealTimes,
+  usualTimes,
   trainingDays = [],
   lowAdherence = null,
   startDay = null,
@@ -150,6 +150,8 @@ export default function NutritionTracker({
   lowAdherence?: { foodDays14: number } | null;
   /** Heures des blocs repas de l'agenda pour aujourd'hui, lues au rendu serveur. */
   agendaMealTimes?: Record<string, string>;
+  /** Heures habituelles dans sa journée. */
+  usualTimes?: Record<string, string>;
   /** Séances du programme par jour de semaine (jour entraînement ou repos). */
   trainingDays?: TrainingDay[];
   /**
@@ -214,7 +216,7 @@ export default function NutritionTracker({
   const [overrides, setOverrides] = useState<Record<string, Record<string, Override>>>(() => ({ [startDate]: readLS(`ep-flex:${planKey}:${startDate}`, {}) }));
   // ?noter=1 : « Qu'est-ce que t'as mangé ? » touché sur l'accueil.
   const [sheet, setSheet] = useState<SheetState>(() =>
-    typeof window !== "undefined" && !readOnly && searchParams.get("noter") === "1" ? { kind: "add", slot: slotAt(nowHHMM()), free: true } : null
+    typeof window !== "undefined" && !readOnly && searchParams.get("noter") === "1" ? { kind: "add", slot: slotAt(nowHHMM(), { ...usualTimes, ...agendaMealTimes }), free: true } : null
   );
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -328,9 +330,12 @@ export default function NutritionTracker({
   }
 
   // ── Plan du jour ───────────────────────────────────────────────────────
+  const mealClock = useMemo(() => ({ ...usualTimes, ...agendaMealTimes }), [usualTimes, agendaMealTimes]);
   const planItems = useMemo(() => planItemsFor(plan, date, choice), [plan, date, choice]);
   const planTarget = useMemo(() => planTotals(planItems), [planItems]);
   const hasPlanToday = planItems.length > 0;
+  const born = plan ? new Date(plan.created_at) : null;
+  const planSince = born && born.toDateString() === new Date().toDateString() ? `${String(born.getHours()).padStart(2, "0")}:${String(born.getMinutes()).padStart(2, "0")}` : null;
   const target: Macros = hasPlanToday
     ? planTarget
     : {
@@ -388,7 +393,7 @@ export default function NutritionTracker({
     // jour est réel (pas pour une banane en plus), en commençant par le
     // prochain repas (voir adaptUpcoming).
     const hhmm = nowHHMM();
-    const upcomingFree = date === today ? free.filter((i) => isSlotUpcoming(i.slot, hhmm)) : free;
+    const upcomingFree = date === today ? free.filter((i) => hhmm < slotEnd(i.slot, mealClock)) : free;
     const passedFree = free.filter((i) => !upcomingFree.includes(i));
     const lockedAll = addMacros(locked, sumMacros(passedFree.map((i) => macrosFor(i.food, i.grams))));
     const res = adaptUpcoming(groupBySlot(upcomingFree.map((i) => ({ slot: i.slot, key: i.planMealId, food: i.food, grams: i.grams }))), lockedAll, planTarget);
@@ -447,7 +452,7 @@ export default function NutritionTracker({
     // Repas suivants ET pas encore passés à l'heure qu'il est : un repas du
     // matin n'est jamais retouché à 17 h, et le plan de base ne bouge jamais.
     const hhmm = nowHHMM();
-    const later = dayLogs.filter((l) => slotRank(l.meal_slot ?? "") > slotRank(slot) && isSlotUpcoming(l.meal_slot ?? "", hhmm) && l.diet_plan_meal_id && l.food_id && l.foods);
+    const later = dayLogs.filter((l) => slotRank(l.meal_slot ?? "") > slotRank(slot) && hhmm < slotEnd(l.meal_slot ?? "", mealClock) && l.diet_plan_meal_id && l.food_id && l.foods);
     if (later.length === 0) return;
     const laterIds = new Set(later.map((l) => l.id));
     const locked = sumMacros(dayLogs.filter((l) => !laterIds.has(l.id)).map(logMacros));
@@ -745,7 +750,7 @@ export default function NutritionTracker({
         return {
           slot,
           label: tr(slotLabel(slot)),
-          time: agenda ?? slotTime(slot),
+          time: agenda ?? usualTimes?.[slot] ?? slotTime(slot),
           fromAgenda: !!agenda,
           items,
           macros: sumMacros(items.map((i) => macrosFor(i.food, i.grams))),
@@ -1035,7 +1040,9 @@ export default function NutritionTracker({
   // repas ne sont plus suivis, on propose l'autre façon de faire. Plan fixe
   // pas coché : noter librement, en une phrase. Suivi libre pas tenu : cocher
   // des repas déjà prêts. Masqué 14 jours après « Garder comme ça ».
-  const showLight = !readOnly && !!plan && !!lowAdherence && date === today && !(lightDismissedAt && lightDismissedAt > shiftDate(today, -14));
+  // Un plan d'aujourd'hui n'a pas « pas tenu » : 2 semaines d'abord.
+  const settled = !!plan && plan.created_at.slice(0, 10) <= shiftDate(today, -13);
+  const showLight = !readOnly && settled && !!lowAdherence && date === today && !(lightDismissedAt && lightDismissedAt > shiftDate(today, -14));
   const canSwitch = !!plan && !!onChangeMode;
   const toFree = canSwitch && isFixedLike;
   const lightBanner = showLight ? (
@@ -1082,6 +1089,7 @@ export default function NutritionTracker({
 
       <DietToday
         isToday={date === today}
+        since={planSince}
         dayLabel={dayLabel}
         meals={dayMeals}
         status={viewStatus}

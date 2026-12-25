@@ -330,6 +330,27 @@ export function slotTime(slot: string): string {
   return MEAL_SLOT_TIMES[slot] ?? "12:00";
 }
 
+/** L'heure de chaque repas pour cette personne (son agenda, sa journée). */
+export type MealClock = Record<string, string>;
+
+/** Jusqu'à quand un repas est encore à venir : autant de marge qu'à l'heure habituelle. */
+export function slotEnd(slot: string, clock?: MealClock): string {
+  const end = SLOT_END[slot] ?? "23:59", own = clock?.[slot], usual = MEAL_SLOT_TIMES[slot];
+  if (!own || !usual || own === usual) return end;
+  const m = timeToMinutes(own) + timeToMinutes(end) - timeToMinutes(usual);
+  return m >= 1439 ? "23:59" : `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+/** Le repas qu'on est en train de noter, à cette heure. */
+export function slotAt(hhmm: string, clock?: MealClock): string {
+  const usual = hhmm < "10:30" ? "breakfast" : hhmm < "15:00" ? "lunch" : hhmm < "18:30" ? "afternoon" : "dinner";
+  if (!clock || !clock.breakfast || !clock.dinner || clock.breakfast < clock.dinner) return usual;
+  // Sa journée passe minuit : le repas le plus proche sur l'horloge.
+  const now = timeToMinutes(hhmm);
+  const far = (s: string) => { const d = Math.abs(timeToMinutes(clock[s] ?? slotTime(s)) - now); return Math.min(d, 1440 - d); };
+  return ["breakfast", "lunch", "afternoon", "dinner"].sort((a, b) => far(a) - far(b))[0];
+}
+
 export type MealStatus = "mange" | "remplace" | "ecart" | "saute";
 
 export const STATUS_SCORE: Record<MealStatus, number> = { mange: 1, remplace: 1, ecart: 0.5, saute: 0 };
@@ -352,14 +373,15 @@ export interface FocusMeal {
  * cours si son heure approche à 45 min près), sinon le premier repas passé
  * resté sans réponse. null quand toute la journée est cochée.
  */
-export function pickFocusMeal(slots: string[], status: Record<string, MealStatus | undefined>, hhmm: string): FocusMeal | null {
-  const ordered = [...slots].sort((a, b) => slotRank(a) - slotRank(b));
+export function pickFocusMeal(slots: string[], status: Record<string, MealStatus | undefined>, hhmm: string, clock?: MealClock): FocusMeal | null {
+  const at = (s: string) => clock?.[s] ?? slotTime(s);
+  const ordered = [...slots].sort((a, b) => (clock ? at(a).localeCompare(at(b)) : 0) || slotRank(a) - slotRank(b));
   const open = ordered.filter((s) => !status[s]);
   if (open.length === 0) return null;
   const now = timeToMinutes(hhmm);
-  const upcoming = open.find((s) => hhmm < (SLOT_END[s] ?? "23:59"));
+  const upcoming = open.find((s) => hhmm < slotEnd(s, clock));
   if (upcoming) {
-    return { slot: upcoming, when: now >= timeToMinutes(slotTime(upcoming)) - 45 ? "now" : "next" };
+    return { slot: upcoming, when: now >= timeToMinutes(at(upcoming)) - 45 ? "now" : "next" };
   }
   return { slot: open[0], when: "late" };
 }

@@ -69,7 +69,8 @@ export async function loadTrackingInputs(userIds: string[]): Promise<Map<string,
       const practices = arr(answers.pratique);
       const history = arr(answers.historique).filter((h): h is HistoryFlag => (HISTORY_FLAGS as readonly string[]).includes(h));
       const yearsRaw = str(answers.annees);
-      const startDate = str(p?.start_date) ?? str(p?.onboarding_completed_at)?.slice(0, 10) ?? null;
+      // Compte ouvert il y a 1 mois, appli commencée ce matin : elle commence ce matin.
+      const startDate = [str(p?.start_date), str(p?.onboarding_completed_at)?.slice(0, 10)].filter((d): d is string => !!d).sort().at(-1) ?? null;
       const set = days28.get(id);
       const compDate = str(p?.competition_date);
       const weeksToComp = compDate ? Math.floor(diffDaysIso(today, compDate) / 7) : null;

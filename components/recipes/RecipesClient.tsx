@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
-import { useQuietFood } from "@/components/nutrition/QuietFood";
+import { useDiet, useQuietFood } from "@/components/nutrition/QuietFood";
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Copy, Heart, Lock, Minus, Pencil, Plus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
@@ -9,7 +9,7 @@ import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import Pic from "@/components/ui/Pic";
 import Sheet from "@/components/ui/Sheet";
 import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
-import { foodPic, recipePic, recipeTitle, type PicName } from "@/lib/pics";
+import { foodPic, mealPic, recipePic, recipeTitle, type PicName } from "@/lib/pics";
 import { hasUnlocked, FEATURE_UNLOCK_POINTS } from "@/lib/gamification-types";
 import {
   RECIPES,
@@ -92,6 +92,8 @@ const BUDGET_LABELS: Record<string, string> = {
   "3": PRICE_LABELS[3],
 };
 
+/** Ces repas suivent son régime : ni poulet ni saumon pour une vegan. */
+const PIC_BY_LABEL = new Set<MealType>(["petit-dej", "dejeuner", "diner", "collation"]);
 const MEAL_PIC: Record<MealType, PicName> = {
   "petit-dej": "petitdej", dejeuner: "dejeuner", diner: "diner", collation: "collation", "pre-training": "fruit", "post-training": "collation", dessert: "chocolat",
 };
@@ -582,6 +584,7 @@ export default function RecipesClient({
 
   const [search, setSearch] = useState(initialSearch ?? "");
   const [meals, setMeals] = useState<Set<MealType>>(new Set());
+  const myDiet = useDiet();
   const [diets, setDiets] = useState<Set<Diet>>(new Set());
   const [phases, setPhases] = useState<Set<Phase>>(new Set());
   const [seasons, setSeasons] = useState<Set<Season>>(new Set());
@@ -799,7 +802,7 @@ export default function RecipesClient({
           <div className="ep-rounds" role="group" aria-label={tr("Type de repas")} data-no-swipe style={{ marginTop: 18, marginBottom: 28 }}>
             {(Object.keys(MEAL_LABELS) as MealType[]).map((m) => (
               <button key={m} type="button" aria-pressed={meals.has(m)} onClick={() => toggleSet(setMeals, m)}>
-                <Pic name={MEAL_PIC[m]} size={72} round />
+                <Pic name={PIC_BY_LABEL.has(m) ? mealPic(m === "petit-dej" ? "petit" : m, null, myDiet) : MEAL_PIC[m]} size={72} round />
                 <span>{tr(m === "petit-dej" ? "Petit-déj" : MEAL_LABELS[m])}</span>
               </button>
             ))}

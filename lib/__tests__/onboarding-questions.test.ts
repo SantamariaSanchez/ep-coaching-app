@@ -63,6 +63,16 @@ test("une douleur dite à l'arrivée compte dès le premier programme, sans êtr
   assert.equal(basicIntakeFrom({}).health_issues, undefined);
 });
 
+test("un écran facultatif ne coince jamais : une seule réponse suffit", () => {
+  const jours = PRIORITY_QUESTIONS.find((q) => q.id === "quotidien")!;
+  assert.equal(canContinue(jours, {}), false);
+  assert.equal(canContinue(jours, { coucher: "08:00" }), true);
+  const corps = APP_QUESTIONS.find((q) => q.id === "corps")!;
+  assert.equal(canContinue(corps, { sexe: "Femme" }), true);
+  assert.equal(canContinue(corps, { sexe: "Femme", age: "24", taille: "1650" }), false);
+  assert.equal(canContinue(corps, { sexe: "Femme", maternite: ["oui"] }), true);
+});
+
 test("un nombre impossible ne passe pas", () => {
   const taille = APP_QUESTIONS.find((q) => q.id === "corps")!.fields.find((f) => f.id === "taille")!;
   assert.equal(answered(taille, { taille: "1650" }), false);

@@ -29,7 +29,7 @@ import type { SavedMeal } from "@/utils/saved-meals";
 
 type View = "today" | "history" | "courses";
 
-export default function ClientNutritionView({ today, nutritionProfile, initialTodayLogs, historyLogs, recipes = [], dietMode, activePlan, seasonMode, isOwnPlan = false, readOnly, intake = null, savedMeals = [], createCustomFood, updatePlanMode, agendaMealTimes, trainingDays, planHref, lowAdherence = null, flame = null, maternity = false }: {
+export default function ClientNutritionView({ today, nutritionProfile, initialTodayLogs, historyLogs, recipes = [], dietMode, activePlan, seasonMode, isOwnPlan = false, readOnly, intake = null, savedMeals = [], createCustomFood, updatePlanMode, agendaMealTimes, usualTimes, trainingDays, planHref, lowAdherence = null, flame = null, maternity = false }: {
   today: string;
   nutritionProfile: NutritionProfile | null;
   initialTodayLogs: FoodLogWithFood[];
@@ -50,6 +50,7 @@ export default function ClientNutritionView({ today, nutritionProfile, initialTo
   updatePlanMode?: (planId: string, mode: DietMode) => Promise<{ error?: string }>;
   /** Heures des blocs repas de l'agenda aujourd'hui (rendu serveur). */
   agendaMealTimes?: Record<string, string>;
+  usualTimes?: Record<string, string>;
   /** Séances du programme par jour de semaine, pour « jour entraînement / repos ». */
   trainingDays?: TrainingDay[];
   /** Page de réglage de la diète. */
@@ -128,6 +129,7 @@ export default function ClientNutritionView({ today, nutritionProfile, initialTo
           createCustomFood={createCustomFood}
           readOnly={readOnly}
           agendaMealTimes={agendaMealTimes}
+          usualTimes={usualTimes}
           trainingDays={trainingDays}
           lowAdherence={lowAdherence}
         />

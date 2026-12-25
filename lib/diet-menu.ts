@@ -153,6 +153,7 @@ function build(slots: string[], { foods, targets, diet, seed = 0, allowed }: Ask
       out.push({ slot, food: f, ...poudre });
       fit(out, targets);
     }
+    settle(out, targets);
   }
   return slots.flatMap((slot) => out.filter((i) => i.slot === slot).map(({ food, grams }) => ({ slot, food, grams })));
 }
@@ -175,5 +176,33 @@ function fit(items: (MenuItem & Part)[], t: MenuTargets) {
   for (const i of items) {
     const step = i.step ?? 5;
     i.grams = Math.min(i.max, Math.max(i.min, Math.round(i.grams / step) * step));
+  }
+}
+
+/**
+ * Les portions arrondies laissaient la journée 5 à 10 % sous ses calories. On
+ * finit au plus juste : les féculents d'abord, le gras ensuite, les protéines
+ * en dernier, par petites portions et sans sortir des limites. Quand il y en
+ * a trop, on garde ses protéines : 5 % de calories en plus valent mieux.
+ */
+function settle(items: (MenuItem & Part)[], t: MenuTargets) {
+  const kcal = (i: MenuItem) => Number(i.food.calories_per_100) / 100;
+  for (let turn = 0; turn < 80; turn++) {
+    const diff = t.calories - items.reduce((a, i) => a + kcal(i) * i.grams, 0);
+    const sign = diff > 0 ? 1 : -1;
+    const proteins = items.reduce((a, i) => a + (Number(i.food.proteins_per_100) * i.grams) / 100, 0);
+    const spare = -diff > t.calories * 0.05 ? Infinity : proteins - t.proteins * 0.9;
+    const moves = items.filter((i) => {
+      const step = i.step ?? 5, next = i.grams + sign * step;
+      // Un pas n'est utile que s'il rapproche vraiment.
+      return i.role !== "fixe" && next >= i.min && next <= i.max && kcal(i) * step < Math.abs(diff) * 2 - 0.01
+        && (sign > 0 || (Number(i.food.proteins_per_100) * step) / 100 <= spare);
+    });
+    const role = (["c", "f", "p"] as const).find((r) => moves.some((i) => i.role === r));
+    if (!role) return;
+    // Celui qui a le plus de marge bouge d'abord : pas une assiette énorme à côté d'une vide.
+    const room = (i: Part & MenuItem) => (sign > 0 ? i.max - i.grams : i.grams - i.min) / (i.max - i.min || 1);
+    const pick = moves.filter((i) => i.role === role).sort((a, b) => room(b) - room(a))[0];
+    pick.grams += sign * (pick.step ?? 5);
   }
 }

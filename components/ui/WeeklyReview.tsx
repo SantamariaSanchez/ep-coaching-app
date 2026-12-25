@@ -29,7 +29,7 @@ export async function WeekFigures({ data: d, show: shown = SHOW_ALL, noWeight = 
   const show = noWeight ? { ...shown, poids: false } : shown;
   const t = await getT();
   const figures = [
-    show.entrainement && { v: d.sessionsPlanned ? `${d.sessionsDone}/${d.sessionsPlanned}` : `${d.sessionsDone}`, l: t(d.sessionsDone > 1 ? "séances" : "séance") },
+    show.entrainement && { v: d.sessionsPlanned ? `${d.sessionsDone}/${d.sessionsPlanned}` : `${d.sessionsDone}`, l: t((d.sessionsPlanned || d.sessionsDone) > 1 ? "séances" : "séance") },
     d.bilanDays > 0 && { v: `${d.bilanDays}/${d.daysElapsed}`, l: t(d.bilanDays > 1 ? "bilans" : "bilan") },
     show.poids && d.avgWeight != null && { v: `${fr(d.avgWeight, 1)} kg`, l: d.weightDelta != null ? formatWeightDelta(d.weightDelta) : t("en moyenne") },
     show.pas && d.avgSteps != null && { v: fr(d.avgSteps), l: t("pas par jour") },

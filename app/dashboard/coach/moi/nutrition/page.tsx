@@ -1,13 +1,13 @@
 import { redirect } from "next/navigation";
 import { getT } from "@/lib/i18n-server";
 import { todayInParis } from "@/lib/dates";
-import { mealTimesForDate } from "@/lib/meal-times";
+import { mealTimesForDate, usualTimes } from "@/lib/meal-times";
 import { getFoodFlame } from "@/lib/food-streak-server";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
 import ClientNutritionView from "@/components/ui/ClientNutritionView";
 import SupplementsSection from "@/components/ui/SupplementsSection";
 import { getProfile, getUser } from "@/utils/auth";
-import { getScheduleBlocks } from "@/utils/agenda";
+import { getDayWindow, getScheduleBlocks } from "@/utils/agenda";
 import { getActiveDietPlan, getLast30DaysLogs, getNutritionProfile, getTodayLogs } from "@/utils/nutrition";
 import { getSavedMeals } from "@/utils/saved-meals";
 import { getClientSupplements } from "@/utils/supplements";
@@ -27,7 +27,7 @@ export default async function CoachMonNutritionPage() {
   if (profile?.role !== "coach") redirect("/dashboard/client");
 
   const today = todayInParis();
-  const [nutritionProfile, todayLogs, historyLogs, activePlan, supplements, savedMeals, lowAdherence, agendaMealTimes, trainingDays, flame] = await Promise.all([
+  const [nutritionProfile, todayLogs, historyLogs, activePlan, supplements, savedMeals, lowAdherence, agendaMealTimes, trainingDays, flame, usual] = await Promise.all([
     getNutritionProfile(user.id),
     getTodayLogs(user.id, today),
     getLast30DaysLogs(user.id),
@@ -39,6 +39,7 @@ export default async function CoachMonNutritionPage() {
     getScheduleBlocks(user.id).then((blocks) => mealTimesForDate(blocks, today)).catch(() => ({}) as Record<string, string>),
     getTrainingDays(user.id),
     getFoodFlame(user.id),
+    getDayWindow(user.id).then(usualTimes).catch(() => undefined),
   ]);
 
   return (
@@ -57,6 +58,7 @@ export default async function CoachMonNutritionPage() {
         savedMeals={savedMeals}
         updatePlanMode={updateDietPlanMode.bind(null, user.id)}
         agendaMealTimes={agendaMealTimes}
+        usualTimes={usual}
         trainingDays={trainingDays}
         planHref="/dashboard/coach/moi/nutrition/creer"
         lowAdherence={lowAdherence}

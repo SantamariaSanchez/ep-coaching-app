@@ -48,6 +48,13 @@ test("montre le bon repas", () => {
   assert.equal(mealPic("Déjeuner"), "dejeuner");
   assert.equal(mealPic("Collation après-midi"), "collation");
   assert.equal(mealPic("Repas 3", "19:45"), "diner");
+  // Une vegan ne voit ni poulet, ni saumon, ni œuf, ni croissant ; une végétarienne ni viande ni poisson.
+  for (const slot of ["Petit-déjeuner", "Déjeuner", "Collation", "Dîner", null]) {
+    assert.ok(!["petitdej", "dejeuner", "diner", "bol"].includes(mealPic(slot, null, "vegan")), String(slot));
+    assert.ok(!["dejeuner", "diner"].includes(mealPic(slot, null, "vegetarien")), String(slot));
+    assert.notEqual(mealPic(slot, null, "pescetarien"), "dejeuner");
+    assert.equal(mealPic(slot, null, "omnivore"), mealPic(slot));
+  }
 });
 
 test("la carte de séance montre un objet du bon étage", () => {

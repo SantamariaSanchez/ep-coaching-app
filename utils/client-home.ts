@@ -2,9 +2,9 @@ import { createServerSupabase } from "@/lib/supabase-server";
 import type { Db } from "@/lib/db-types";
 import { todayInParis, nowInParis } from "@/lib/dates";
 import { addDaysIso, weekStartOf } from "@/lib/program-week";
-import { mealTimesForDate } from "@/lib/meal-times";
+import { mealTimesForDate, usualTimes } from "@/lib/meal-times";
 import { readMealChecks } from "@/lib/meal-checks";
-import { getScheduleBlocks, getScheduleBlockTaskLog } from "@/utils/agenda";
+import { getDayWindow, getScheduleBlocks, getScheduleBlockTaskLog } from "@/utils/agenda";
 import { getActiveProgram } from "@/utils/programs";
 import { getActiveDietPlan, getNutritionProfile, getTodayLogs } from "@/utils/nutrition";
 import {
@@ -40,7 +40,7 @@ export async function getClientHomeDay(
   const supabase = db ?? (await createServerSupabase());
   const since = [weekStartOf(date), addDaysIso(date, -6)].sort()[0];
 
-  const [blocks, taskKeys, program, sessions, plan, logs, profile, checks, bilan, unread, tasks] = await Promise.all([
+  const [blocks, taskKeys, program, sessions, plan, logs, profile, checks, bilan, unread, tasks, dayWindow] = await Promise.all([
     getScheduleBlocks(userId),
     getScheduleBlockTaskLog(userId, date),
     getActiveProgram(userId, undefined, db),
@@ -78,6 +78,7 @@ export async function getClientHomeDay(
           .limit(6)
           .then(({ data }) => (data as { id: string; label: string }[] | null) ?? [], () => [])
       : Promise.resolve([] as { id: string; label: string }[]),
+    getDayWindow(userId),
   ]);
 
   const homeBlocks = homeBlocksFor(blocks, date, taskKeys);
@@ -86,7 +87,7 @@ export async function getClientHomeDay(
     now,
     blocks: homeBlocks,
     training: buildTraining(program, blocks, sessions, date),
-    nutrition: buildNutrition({ plan, logs, checks, profile, agendaTimes: mealTimesForDate(blocks, date), agendaLabels: mealLabelsOf(homeBlocks), today: date, now }),
+    nutrition: buildNutrition({ plan, logs, checks, profile, agendaTimes: mealTimesForDate(blocks, date), clock: usualTimes(dayWindow), agendaLabels: mealLabelsOf(homeBlocks), today: date, now }),
     todos: buildTodos({
       coached: opts.coached,
       now,

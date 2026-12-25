@@ -8,7 +8,7 @@
 import { isBlockOnDate } from "@/lib/agenda-day";
 import { blockKind, mealSlotOf, toMin, travelModeOf, travelSteps, MEAL_SLOT_NAMES, type AgendaKind } from "@/lib/agenda-engine";
 import { catchUpSession, doneDates, estimateMinutes, plannedDate, sessionOfDay, slotForDay, weekStartOf, addDaysIso, isoWeekday, WEEKDAY_LONG } from "@/lib/program-week";
-import { planItemsFor, planTotals, macrosFor, sumMacros, slotLabel, slotRank, isSlotStarted } from "@/lib/nutrition-engine";
+import { planItemsFor, planTotals, macrosFor, sumMacros, slotLabel, slotRank } from "@/lib/nutrition-engine";
 import { pickFocusMeal, slotTime, type MealStatus } from "@/lib/diet-day";
 import type { ScheduleBlock } from "@/utils/agenda";
 import type { ProgramWithDays } from "@/utils/programs";
@@ -305,6 +305,8 @@ export function buildNutrition(input: {
   checks: Record<string, MealStatus>;
   profile: NutritionProfile | null;
   agendaTimes: Record<string, string>;
+  /** Heures habituelles dans sa journée (quelqu'un de nuit mange la nuit). */
+  clock?: Record<string, string>;
   /** Nom du bloc repas dans l'agenda (« Repas 2 ») : le même mot partout. */
   agendaLabels?: Record<string, string>;
   today: string;
@@ -316,14 +318,13 @@ export function buildNutrition(input: {
   const logSlot = (l: FoodLogWithFood) => l.meal_slot ?? "breakfast";
   const bySlot: HomeNutrition["bySlot"] = {};
   if (items.length === 0) {
-    // Pas de diète : objectif de la fiche nutrition, seuls les repas déjà
-    // commencés comptent (la journée n'est pas pré-remplie d'avance).
-    const eatenLogs = logs.filter((l) => isSlotStarted(logSlot(l), now));
+    // Pas de diète : objectif de la fiche nutrition.
+    // Sans plan, rien n'est pré-rempli : tout ce qui est noté est mangé.
     const tgt = profile?.calories_target ? { kcal: r(profile.calories_target), prot: r(profile.proteins_target ?? 0) } : null;
     return {
       hasPlan: false,
       target: tgt,
-      eaten: { kcal: r(eatenLogs.reduce((s, l) => s + (l.calories ?? 0), 0)), prot: r(eatenLogs.reduce((s, l) => s + (l.proteins ?? 0), 0)) },
+      eaten: { kcal: r(logs.reduce((s, l) => s + (l.calories ?? 0), 0)), prot: r(logs.reduce((s, l) => s + (l.proteins ?? 0), 0)) },
       next: null,
       mealsTotal: 0,
       mealsDone: 0,
@@ -350,7 +351,8 @@ export function buildNutrition(input: {
     bySlot[slot] = { kcal: r(m.kcal), prot: r(m.prot) };
   }
   const totals = planTotals(items);
-  const focus = pickFocusMeal(planSlots, status, now);
+  const clock = { ...input.clock, ...agendaTimes };
+  const focus = pickFocusMeal(planSlots, status, now, clock);
   return {
     hasPlan: true,
     target: { kcal: r(totals.calories), prot: r(totals.proteins) },
@@ -359,7 +361,7 @@ export function buildNutrition(input: {
       ? {
           slot: focus.slot,
           label: agendaLabels[focus.slot] ?? (slotLabel(focus.slot) || MEAL_SLOT_NAMES[focus.slot] || focus.slot),
-          time: agendaTimes[focus.slot] ?? slotTime(focus.slot),
+          time: clock[focus.slot] ?? slotTime(focus.slot),
           kcal: bySlot[focus.slot]?.kcal ?? 0,
           prot: bySlot[focus.slot]?.prot ?? 0,
           when: focus.when,

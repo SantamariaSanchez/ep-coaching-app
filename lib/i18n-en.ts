@@ -7094,6 +7094,7 @@ export const EN: Record<string, string> = {
   "Ménopausée": "Menopausal",
   "Pas encore faite cette semaine": "Not done yet this week",
   "pas encore faite": "not done yet",
+  "{n} repas prêts": "{n} meals ready",
   "Nuque": "Neck",
   "Quelque chose te fait mal ?": "Does something hurt?",
   "Ce qui te fait mal": "What hurts",

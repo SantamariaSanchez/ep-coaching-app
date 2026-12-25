@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase-admin";
 import type { Allergen } from "@/lib/recipes-data";
 
@@ -94,6 +95,12 @@ export async function getClientIntake(clientId: string): Promise<ClientIntake | 
     return null;
   }
 }
+
+/** Son régime seul, pour les photos de ses repas. Lu une fois par page. */
+export const getDietType = cache(async (userId: string): Promise<string | null> => {
+  const { data } = await createAdminClient().from("client_intake").select("diet_type").eq("client_id", userId).maybeSingle();
+  return (data as { diet_type?: string | null } | null)?.diet_type ?? null;
+});
 
 /** Questionnaire de coaching vraiment rempli : une ligne peut exister avec seulement sa taille ou sa salle. */
 export function intakeComplete(intake: Pick<ClientIntake, "goal_3_months"> | null): boolean {

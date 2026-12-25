@@ -107,6 +107,7 @@ const woman = (a: Answers) => one(a, "sexe") === "Femme";
 /** Enceinte ou jeune maman, dit à l'arrivée ou dans la question sur le cycle. */
 export const saysMaternity = (a: Answers) => woman(a) && (many(a, "maternite").includes("oui") || one(a, "cycle") === "enceinte");
 const notMaternity = (a: Answers) => !saysMaternity(a);
+const wantsPlan = (a: Answers) => one(a, "nourriture") === "plan";
 const hasBody = (a: Answers) => ["age", "taille", "poids"].every((k) => Number(one(a, k)) > 0);
 
 export const APP_QUESTIONS: Question[] = [
@@ -158,6 +159,8 @@ export const APP_QUESTIONS: Question[] = [
       ],
     }],
   },
+  // Elle veut un plan : il se fait tout seul à la fin, il lui faut son régime et ses allergies.
+  { id: "assiette", title: "Dans ton assiette", showIf: wantsPlan, fields: [DIET, ALLERGIES] },
   {
     id: "frein", title: "Ce qui t'a déjà fait lâcher ?",
     fields: [{
@@ -199,7 +202,7 @@ export const PRIORITY_QUESTIONS: Question[] = [
     }],
   },
   { id: "jours", title: "Tes jours possibles", optional: true, fields: [{ id: "jours", type: "days", multi: true, options: DAYS }] },
-  { id: "assiette", title: "Dans ton assiette", optional: true, fields: [DIET, ALLERGIES] },
+  { id: "assiette", title: "Dans ton assiette", optional: true, showIf: (a) => !wantsPlan(a), fields: [DIET, ALLERGIES] },
   {
     id: "quotidien", title: "Tes journées", optional: true,
     fields: [STEPS, { id: "coucher", type: "chips", label: "Tu te couches vers", options: [{ value: "22:00", label: "22 h" }, { value: "23:00", label: "23 h" }, { value: "00:00", label: "Minuit" }, { value: "01:00", label: "Plus tard" }, { value: "08:00", label: "Le matin" }] }],
@@ -428,6 +431,8 @@ export function canContinue(q: Question, a: Answers): boolean {
   const fields = visibleFields(q, a);
   // « Dans trois mois » : des choix ou des mots, au moins l'un des deux.
   if (q.id === "obj3") return fields.some((f) => answered(f, a));
+  // Écran qu'on peut passer : une seule réponse suffit, elle ne reste pas coincée. Un nombre impossible, lui, se corrige.
+  if (q.optional && fields.some((f) => answered(f, a))) return fields.every((f) => answered(f, a) || !many(a, f.id).some((v) => v.trim()));
   return fields.every((f) => f.optional || answered(f, a));
 }
 

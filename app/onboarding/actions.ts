@@ -13,16 +13,19 @@ import type { MemberPreferences } from "@/lib/personalization";
 import { getAccessType } from "@/utils/auth-client";
 import { getExerciseLibrary } from "@/utils/exercise-library";
 import { saveOwnProgram } from "@/app/dashboard/client/program/actions";
-import { saveOwnNutritionProfile } from "@/app/dashboard/client/nutrition/actions";
+import { createOwnDietPlan, saveOwnNutritionProfile } from "@/app/dashboard/client/nutrition/actions";
 import { generateProgramPlan, type TrainingAccess } from "@/lib/plan-generator";
 import { nowInParis } from "@/lib/dates";
 import { firstWeekdays } from "@/lib/program-week";
+import { firstDietMeals, FIRST_DIET_MEALS, priorityFirst } from "@/lib/first-plans";
+import { getAllFoods } from "@/utils/nutrition";
 import { isOn, MEMBER_QUESTIONS, modulesFromAnswers } from "@/lib/app-setup";
 import { getAppSetup } from "@/lib/app-setup-server";
 import { isMaternity } from "@/lib/maternity";
 import { getTrackingProfiles } from "@/lib/tracking-profile-server";
 import { welcomeSteps } from "@/lib/welcome-mail";
-import { parseEatingRelation } from "@/lib/eating-safety";
+import type { DietType } from "@/lib/diet-models";
+import { deficitAllowed, eatingSafetyLevel, parseEatingRelation } from "@/lib/eating-safety";
 import { recordEatingRelation } from "@/lib/eating-safety-server";
 import { APP_QUESTIONS, cleanAnswers, DEFAULT_STEPS, many, one, PRIORITY_QUESTIONS, saysMaternity, type Answers } from "@/lib/onboarding-questions";
 import { appAnswersFrom, basicIntakeFrom, dayWindowFrom, num, painText, preferencesFrom, programLevel, targetsFrom } from "@/lib/onboarding-map";
@@ -165,6 +168,10 @@ export async function finishAppOnboarding(raw: Answers): Promise<{ error?: strin
           gender: one(a, "sexe") || "Femme", height: num(a, "taille")!, age: num(a, "age")!, training_type: "Musculation",
           sessions_per_week: num(a, "seances") ?? 3, session_duration: num(a, "duree") ?? 60, steps_per_day: num(a, "pas") ?? DEFAULT_STEPS, activity_level: 0,
         });
+        // « Je veux un plan à suivre » : ses repas sont prêts en arrivant. Un raté ne bloque pas l'arrivée.
+        if (one(a, "nourriture") === "plan" && one(a, "regime") && deficitAllowed(eatingSafetyLevel(relation))) {
+          await createFirstDiet(id, a, target).catch((e) => console.error("createFirstDiet:", e));
+        }
       }
       // Enceinte ou jeune maman : pas de programme automatique avant l'accord de sa sage-femme.
       if (!saysMaternity(a)) await createFirstProgram(id, a);
@@ -174,6 +181,15 @@ export async function finishAppOnboarding(raw: Answers): Promise<{ error?: strin
     console.error("finishAppOnboarding error:", e);
     return { error: "Erreur inattendue." };
   }
+}
+
+/** Ses premiers repas, sur ses calories, sans ce qu'elle ne mange pas. Jamais à la place d'un plan déjà actif. */
+async function createFirstDiet(id: string, a: Answers, targets: { calories: number; proteins: number; carbs: number; fats: number }): Promise<void> {
+  const { data: active, error } = await createAdminClient().from("diet_plans").select("id").eq("client_id", id).eq("is_active", true).limit(1);
+  if (error || active?.length) return;
+  const meals = firstDietMeals({ foods: await getAllFoods(), targets, diet: one(a, "regime") as DietType, allergens: many(a, "allergies"), meals: FIRST_DIET_MEALS });
+  // Plan souple : un repas se change ou se saute sans rien casser.
+  if (meals.length) await createOwnDietPlan("Mon plan", "flexible", meals);
 }
 
 /** Le premier programme, fait avec ses réponses. Jamais à la place d'un programme déjà actif. */
@@ -186,7 +202,7 @@ async function createFirstProgram(id: string, a: Answers): Promise<void> {
   const plan = generateProgramPlan(n, await getExerciseLibrary(), null, null, access, painText(a), {
     level: programLevel(a), sessionMinutes: num(a, "duree") ?? 60, priorityGroups: many(a, "muscles"),
   });
-  const days = plan.days.filter((d) => d.exercises.length > 0);
+  const days = priorityFirst(plan.days.filter((d) => d.exercises.length > 0), many(a, "muscles"));
   if (!days.length) return;
   const own = many(a, "jours").map(Number);
   // Prête aujourd'hui : elle peut commencer aujourd'hui. Inscrite le soir, c'est demain.

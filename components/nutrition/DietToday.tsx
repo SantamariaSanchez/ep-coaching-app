@@ -1,7 +1,7 @@
 "use client";
 
 import KcalRing from "@/components/nutrition/KcalRing";
-import { useQuietFood } from "@/components/nutrition/QuietFood";
+import { useDiet, useQuietFood } from "@/components/nutrition/QuietFood";
 import Pic from "@/components/ui/Pic";
 import { mealPic } from "@/lib/pics";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -9,8 +9,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeftRight, Bookmark, Check, ChefHat, ChevronLeft, ChevronRight, MoreHorizontal, Plus, RotateCcw, Shuffle, SkipForward, Trash2, UtensilsCrossed, PencilLine, Pencil, type LucideIcon } from "lucide-react";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import Sheet from "@/components/nutrition/Sheet";
-import { DAY_KIND_LABEL, STATUS_LABEL, fmtGrams, pickFocusMeal, simpleEquivalent, type DayAdherence, type DayKind, type DayKindInfo, type MealStatus } from "@/lib/diet-day";
-import { SLOT_END, type Macros } from "@/lib/nutrition-engine";
+import { DAY_KIND_LABEL, STATUS_LABEL, fmtGrams, pickFocusMeal, slotAt, slotEnd, simpleEquivalent, type DayAdherence, type DayKind, type DayKindInfo, type MealStatus } from "@/lib/diet-day";
+import { type Macros } from "@/lib/nutrition-engine";
 import type { Food } from "@/utils/nutrition";
 import { frNumber } from "@/lib/fr-number";
 
@@ -81,11 +81,6 @@ function fmtInt(n: number): string {
   return frNumber(Math.round(n));
 }
 
-/** Repas probable selon l'heure, pour l'ajout libre (modifiable dans le panneau). */
-export function slotAt(hhmm: string): string {
-  return hhmm < "10:30" ? "breakfast" : hhmm < "15:00" ? "lunch" : hhmm < "18:30" ? "afternoon" : "dinner";
-}
-
 function StatusDot({ status, size = 26 }: { status: MealStatus | undefined; size?: number }) {
   const icon = size >= 26 ? 15 : 12;
   if (!status) return <span className="rounded-full border-2 border-(--ep-ink)/25 flex-shrink-0" style={{ width: size, height: size }} />;
@@ -147,6 +142,7 @@ export default function DietToday({
   onAteOther,
   onSkip,
   onSaveMeal,
+  since = null,
   onSelectDay,
   onMarkPast,
   onEditItem,
@@ -193,6 +189,8 @@ export default function DietToday({
   onReplace: (slot: string, itemKey: string) => void;
   onAteOther: (slot: string) => void;
   onSkip: (slot: string) => void;
+  /** Heure où le plan est né, s'il est né aujourd'hui. */
+  since?: string | null;
   /** Garder ce repas pour le remettre d'un tap un autre jour. */
   onSaveMeal?: (slot: string, items: DayMealItem[]) => void;
   onSelectDay: (date: string) => void;
@@ -213,6 +211,7 @@ export default function DietToday({
 }) {
   const t = useT();
   const quiet = useQuietFood();
+  const diet = useDiet();
   const [hhmm, setHhmm] = useState(nowHHMM);
   useEffect(() => {
     const id = setInterval(() => setHhmm(nowHHMM()), 60000);
@@ -238,10 +237,12 @@ export default function DietToday({
   }, [linked]);
 
   const plannedMeals = meals.filter((m) => m.planned);
-  const focus = isToday ? pickFocusMeal(plannedMeals.map((m) => m.slot), status, hhmm) : null;
+  const clock = Object.fromEntries(meals.map((m) => [m.slot, m.time]));
+  // Plan fait à 19 h : le petit-déjeuner de ce matin n'a rien de « pas coché ».
+  const before = (slot: string) => !!since && slotEnd(slot, clock) <= since;
+  const focus = isToday ? pickFocusMeal(plannedMeals.map((m) => m.slot), status, hhmm, clock) : null;
   const focusMeal = focus ? meals.find((m) => m.slot === focus.slot) ?? null : null;
-  const focusIdx = focus ? meals.findIndex((m) => m.slot === focus.slot) : meals.length;
-  const pastOpen = isToday ? meals.filter((m, i) => m.planned && i < focusIdx && !status[m.slot] && hhmm >= m.time).map((m) => m.slot) : [];
+  const pastOpen = isToday ? meals.filter((m) => m.planned && m.slot !== focus?.slot && !status[m.slot] && !before(m.slot) && hhmm >= slotEnd(m.slot, clock)).map((m) => m.slot) : [];
   const sheetMeal = sheetSlot ? meals.find((m) => m.slot === sheetSlot) ?? null : null;
   const locked = busy || !!readOnly;
   const hasTarget = target.calories > 0;
@@ -327,7 +328,7 @@ export default function DietToday({
       {/* 2. Le repas du moment, en grand */}
       {isToday && focusMeal && focus && (
         <section aria-label={t("Repas du moment")} data-compact className="ep-hero order-2 lg:order-none lg:col-start-1 lg:row-start-4">
-          <Pic name={mealPic(focusMeal.slot === "snack" ? "collation" : focusMeal.label, focusMeal.time)} size={84} bare className="ep-hero-pic" />
+          <Pic name={mealPic(focusMeal.slot === "snack" ? "collation" : focusMeal.label, focusMeal.time, diet)} size={84} bare className="ep-hero-pic" />
           <div className="ep-hero-text">
             <span className="ep-hero-kicker">{focusMeal.time}</span>
             <h2 className="ep-hero-title ep-hero-meal">{focusMeal.label}</h2>
@@ -390,7 +391,7 @@ export default function DietToday({
 
       {/* Noter en un geste : le champ ouvre l'ajout pour le repas de l'heure. */}
       {onQuickAdd && !readOnly && (
-        <button type="button" onClick={() => onQuickAdd(isToday ? slotAt(hhmm) : "lunch")} className="ep-searchbar order-1 lg:order-none lg:col-span-2 lg:row-start-2">
+        <button type="button" onClick={() => onQuickAdd(isToday ? slotAt(hhmm, clock) : "lunch")} className="ep-searchbar order-1 lg:order-none lg:col-span-2 lg:row-start-2">
           <PencilLine size={20} aria-hidden /> <span>{isToday ? t("Qu'est-ce que t'as mangé ?") : t("Ajouter ce que t'as mangé")}</span>
         </button>
       )}
@@ -418,7 +419,7 @@ export default function DietToday({
             const st = status[m.slot];
             const isFocus = focus?.slot === m.slot;
             const isOpen = open.has(m.slot);
-            const late = isToday && !st && m.planned && !isFocus && hhmm >= (SLOT_END[m.slot] ?? "23:59");
+            const late = isToday && !st && m.planned && !isFocus && !before(m.slot) && hhmm >= slotEnd(m.slot, clock);
             const tag = st
               ? st === "mange"
                 ? null
@@ -438,7 +439,7 @@ export default function DietToday({
               >
                 <div className="flex items-stretch">
                   <button type="button" aria-expanded={isOpen} onClick={() => toggleOpen(m.slot)} className="flex-1 min-w-0 flex items-center gap-2 py-3 pl-3.5 text-left min-h-[84px]" style={{ gap: 14 }}>
-                    <Pic name={mealPic(m.label, m.time)} size={56} />
+                    <Pic name={mealPic(m.label, m.time, diet)} size={56} />
                     <span className="flex-1 min-w-0">
                       <span className="flex items-baseline gap-2 min-w-0">
                         <span className={`text-[16px] font-semibold tracking-tight truncate ${st === "saute" ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>{m.label}</span>

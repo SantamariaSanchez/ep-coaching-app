@@ -8,7 +8,8 @@ import { getProfile, getUser, isSubscribed } from "@/utils/auth";
 import { getClientIntake } from "@/utils/client-intake";
 import { getLatestWeight } from "@/utils/daily-logs";
 import { usualMealTimes } from "@/lib/meal-agenda";
-import { getScheduleBlocks } from "@/utils/agenda";
+import { usualTimes } from "@/lib/meal-times";
+import { getDayWindow, getScheduleBlocks } from "@/utils/agenda";
 import { getActiveDietPlan, getAllDietPlansWithMeals, getAllFoods, getNutritionProfile } from "@/utils/nutrition";
 import { createCustomFood, createOwnDietPlan, deactivateOwnDietPlan, deleteOwnDietPlan, saveOwnNutritionProfile, setOwnEatingRelation } from "../actions";
 
@@ -21,8 +22,8 @@ export default async function CreerMaDietePage() {
   const me = await getProfile(user.id);
   if (me?.role === "coach") redirect("/dashboard/coach/moi/nutrition/creer");
   if (isSubscribed(me)) redirect("/dashboard/client/nutrition");
-  const [foods, plan, plans, profile, weight, intake, relation, blocks, maternity] = await Promise.all([
-    getAllFoods(), getActiveDietPlan(user.id), getAllDietPlansWithMeals(user.id), getNutritionProfile(user.id), getLatestWeight(user.id), getClientIntake(user.id), getEatingRelation(user.id), getScheduleBlocks(user.id), getMaternity(user.id),
+  const [foods, plan, plans, profile, weight, intake, relation, blocks, maternity, dayWindow] = await Promise.all([
+    getAllFoods(), getActiveDietPlan(user.id), getAllDietPlansWithMeals(user.id), getNutritionProfile(user.id), getLatestWeight(user.id), getClientIntake(user.id), getEatingRelation(user.id), getScheduleBlocks(user.id), getMaternity(user.id), getDayWindow(user.id),
   ]);
   return (
     <DietSpace
@@ -44,7 +45,7 @@ export default async function CreerMaDietePage() {
       stopPlan={deactivateOwnDietPlan}
       removePlan={deleteOwnDietPlan}
       createFood={createCustomFood}
-      mealTimes={usualMealTimes(blocks)}
+      mealTimes={{ ...usualTimes(dayWindow), ...usualMealTimes(blocks) }}
       saveMealTimes={saveMealTimes}
     />
   );

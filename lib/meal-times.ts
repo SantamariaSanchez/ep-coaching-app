@@ -1,5 +1,6 @@
 import { isBlockOnDate } from "@/lib/agenda-day";
-import { blockKind, mealSlotOf } from "@/lib/agenda-engine";
+import { blockKind, defaultMealAbs, mealSlotOf, type DayWindow } from "@/lib/agenda-engine";
+import { MEAL_SLOT_TIMES } from "@/lib/meal-slots";
 
 // Heures des repas posées dans l'agenda pour une date (calcul pur, mêmes
 // règles que getAgendaMealTimes) : lues côté serveur au rendu de la page
@@ -30,4 +31,17 @@ export function mealTimesForDate(blocks: MealBlock[], date: string): Record<stri
     if (!out[slot]) out[slot] = b.start_time.slice(0, 5);
   }
   return out;
+}
+
+/**
+ * L'heure habituelle de chaque repas dans SA journée : quelqu'un qui travaille
+ * de nuit et se lève à 16 h déjeune à 22 h 30, pas à 12 h 30. Les mêmes
+ * heures que l'agenda (defaultMealAbs), pour la page repas, l'accueil et les
+ * rappels.
+ */
+export function usualTimes(w: DayWindow): Record<string, string> {
+  return Object.fromEntries(Object.keys(MEAL_SLOT_TIMES).map((slot) => {
+    const m = defaultMealAbs(slot, w) % 1440;
+    return [slot, `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`];
+  }));
 }
