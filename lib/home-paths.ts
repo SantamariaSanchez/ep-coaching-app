@@ -25,19 +25,21 @@ export function homePaths(self = false): HomePaths {
   };
 }
 
-/** Les liens de la journée, vers les pages « Moi » du coach. */
-export function selfHomeDay(day: HomeDayData): HomeDayData {
+/** La même page, dans l'espace « Moi » du coach. */
+export function selfPath(href: string): string {
   const from = homePaths();
   const to = homePaths(true);
-  const move = (href: string) => {
-    for (const k of Object.keys(from) as (keyof HomePaths)[]) {
-      if (href === from[k] || href.startsWith(`${from[k]}?`)) return to[k] + href.slice(from[k].length);
-    }
-    return href;
-  };
+  for (const k of Object.keys(from) as (keyof HomePaths)[]) {
+    if (href === from[k] || href.startsWith(`${from[k]}?`)) return to[k] + href.slice(from[k].length);
+  }
+  return href;
+}
+
+/** Les liens de la journée, vers les pages « Moi » du coach. */
+export function selfHomeDay(day: HomeDayData): HomeDayData {
   return {
     ...day,
-    blocks: day.blocks.map((b) => ({ ...b, href: move(b.href) })),
-    todos: day.todos.map((x) => ({ ...x, href: move(x.href) })),
+    blocks: day.blocks.map((b) => ({ ...b, href: selfPath(b.href) })),
+    todos: day.todos.map((x) => ({ ...x, href: selfPath(x.href) })),
   };
 }

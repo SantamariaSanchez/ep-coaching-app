@@ -51,6 +51,15 @@ function endMin(b: { start: string; end: string }): number {
   return e <= s ? 24 * 60 : e;
 }
 
+/** Ce qu'un bloc ouvre : la séance, ce repas, le bilan, sinon l'agenda. */
+export function blockTarget(b: { icon: string | null; label: string; start_time: string; link_ref?: string | null }): { action: HomeBlockAction; href: string } {
+  const kind = blockKind(b);
+  if (kind === "seance") return { action: "seance", href: `${HOME_BASE}/program` };
+  if (kind === "repas") return { action: "repas", href: `${HOME_BASE}/nutrition?repas=${mealSlotOf(b)}` };
+  if (isBilan(b)) return { action: "bilan", href: `${HOME_BASE}/bilan` };
+  return { action: "agenda", href: `${HOME_BASE}/agenda` };
+}
+
 export function homeBlocksFor(blocks: ScheduleBlock[], date: string, completedKeys: string[] = []): HomeBlock[] {
   const dow = isoWeekday(date);
   const done = new Set(completedKeys);
@@ -62,18 +71,7 @@ export function homeBlocksFor(blocks: ScheduleBlock[], date: string, completedKe
       const start = b.start_time.slice(0, 5);
       const end = (b.end_time ?? b.start_time).slice(0, 5);
       const mealSlot = kind === "repas" ? mealSlotOf(b) : null;
-      let action: HomeBlockAction = "agenda";
-      let href = `${HOME_BASE}/agenda`;
-      if (kind === "seance") {
-        action = "seance";
-        href = `${HOME_BASE}/program`;
-      } else if (mealSlot) {
-        action = "repas";
-        href = `${HOME_BASE}/nutrition?repas=${mealSlot}`;
-      } else if (isBilan(b)) {
-        action = "bilan";
-        href = `${HOME_BASE}/bilan`;
-      }
+      const { action, href } = blockTarget(b);
       const minutes = Math.max(0, endMin({ start, end }) - minutesOf(start));
       const mode = kind === "trajet" ? travelModeOf(b) : null;
       const steps = mode ? travelSteps(mode, minutes) : 0;

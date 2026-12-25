@@ -5,6 +5,8 @@ import { sendPushToUser } from "@/lib/push";
 import { insertNotification } from "@/utils/insert-notification";
 import { parisDateStr, localParts, minutesBetween, safeTimeZone } from "@/lib/schedule-time";
 import { cronBearer } from "@/lib/cron-auth";
+import { blockTarget } from "@/lib/client-home";
+import { selfPath } from "@/lib/home-paths";
 
 // Notifie chaque propriétaire de bloc d'agenda (schedule_blocks) quand
 // l'heure du jour atteint le début d'un bloc marqué notify=true — même
@@ -19,6 +21,8 @@ interface ScheduleBlockRow {
   day_of_week: number; // 1 = lundi ... 7 = dimanche
   start_time: string; // "HH:MM:SS"
   label: string;
+  icon: string | null;
+  link_ref: string | null;
   notify: boolean;
   last_notified_at: string | null;
   alarm_ack_date: string | null;
@@ -67,7 +71,7 @@ export async function GET(req: Request) {
   // propriétaire (user_settings.timezone, Paris par défaut).
   const { data: blocks } = await supabase
     .from("schedule_blocks")
-    .select("id, owner_id, day_of_week, start_time, label, notify, last_notified_at, alarm_ack_date, specific_date, skipped_dates")
+    .select("id, owner_id, day_of_week, start_time, label, icon, link_ref, notify, last_notified_at, alarm_ack_date, specific_date, skipped_dates")
     .eq("notify", true);
   const rows = (blocks as ScheduleBlockRow[] | null) ?? [];
   const owners = [...new Set(rows.map((b) => b.owner_id))];
@@ -102,7 +106,9 @@ export async function GET(req: Request) {
       .select("role")
       .eq("id", block.owner_id)
       .maybeSingle();
-    const url = profile?.role === "coach" ? "/dashboard/coach/moi/agenda" : "/dashboard/client/agenda";
+    // Un rappel de repas ouvre ce repas, un rappel de séance ouvre la séance.
+    const target = blockTarget(block).href;
+    const url = profile?.role === "coach" ? selfPath(target) : target;
 
     // Un bloc "Réveil" doit vraiment sonner (voir components/ui/AlarmPlayer.tsx),
     // pas juste afficher une notif silencieuse qu'on peut rater en dormant.

@@ -5,6 +5,7 @@ import { notifyUser } from "@/lib/notify";
 import { nowInParis, addMinutesToHhmm } from "@/lib/dates";
 import { cronBearer } from "@/lib/cron-auth";
 import { trainingAdherence } from "@/lib/training-adherence";
+import { homePaths } from "@/lib/home-paths";
 
 // Relance en douceur si une séance était prévue dans l'agenda aujourd'hui
 // (bloc icon="salle", voir lib/agenda-presets.ts) et qu'elle n'a jamais été
@@ -99,7 +100,7 @@ export async function GET(req: Request) {
 
     const { data: profile } = await supabase.from("profiles").select("role, start_date").eq("id", ownerId).maybeSingle();
     const p = profile as { role: string; start_date: string | null } | null;
-    const url = p?.role === "coach" ? "/dashboard/coach/moi/logbook" : "/dashboard/client/logbook";
+    const paths = homePaths(p?.role === "coach");
 
     // Le rappel s'adapte à ce qui a vraiment été fait sur 14 jours (26/11) :
     // séances prévues par semaine = jours avec un bloc « salle » dans l'agenda.
@@ -112,11 +113,25 @@ export async function GET(req: Request) {
     const weeksSinceStart = p?.start_date ? Math.floor((now.getTime() - new Date(`${p.start_date}T12:00:00Z`).getTime()) / (7 * 86_400_000)) : null;
     const adherence = trainingAdherence({ plannedPerWeek, done14d: done14 ?? 0, weeksSinceStart, label: block.label });
 
+    // Elle ne tient plus le rythme : une proposition par semaine, qui ouvre
+    // « Mon programme » où la version plus courte se choisit. Le redire chaque
+    // soir (9 fois en 14 jours) ne ramène personne à la salle.
+    const lighter = adherence.level === "decroche";
+    if (lighter) {
+      const { count: recent } = await supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", ownerId)
+        .eq("type", "missed_session_reminder")
+        .gte("created_at", new Date(now.getTime() - 6.5 * 86_400_000).toISOString());
+      if ((recent ?? 0) > 0) continue;
+    }
+
     await notifyUser(ownerId, {
       type: "missed_session_reminder",
-      title: adherence.level === "decroche" ? "🏋️ On repart doucement" : "🏋️ Séance pas encore loggée",
+      title: lighter ? "🏋️ On repart doucement" : "🏋️ Séance pas encore loggée",
       body: adherence.reminder,
-      url,
+      url: lighter ? paths.program : paths.logbook,
     });
     sent++;
   }

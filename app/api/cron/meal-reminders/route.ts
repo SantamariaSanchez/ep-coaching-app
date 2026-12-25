@@ -1,30 +1,21 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { sendPushToUser } from "@/lib/push";
-import { insertNotification } from "@/utils/insert-notification";
-import { MEAL_SLOT_TIMES as DEFAULT_SLOT_TIMES, MEAL_SLOT_LABELS as SLOT_LABELS, timeToMinutes, parisNow as parisNowBase } from "@/lib/meal-slots";
-import { todayInParis } from "@/lib/dates";
+import { notifyUser } from "@/lib/notify";
+import { DOW_MAP, MEAL_SLOT_TITLES, timeToMinutes } from "@/lib/meal-slots";
+import { mealsToRemind, type ReminderBlock } from "@/lib/meal-reminders";
+import { localParts } from "@/lib/schedule-time";
+import { getTrackingProfiles } from "@/lib/tracking-profile-server";
+import { homePaths } from "@/lib/home-paths";
+import { isOn, type Modules } from "@/lib/app-setup";
 import { runAdherenceReminders } from "@/lib/adherence-reminders";
 import { cronBearer } from "@/lib/cron-auth";
 
-// Rappel automatique à l'heure habituelle de chaque repas — zéro
-// configuration : des horaires usuels par créneau (pas par client), voir
-// lib/meal-slots.ts (partagé avec le verrou de repas obligatoire, voir
-// lib/daily-gate.ts — les deux doivent utiliser exactement les mêmes
-// horaires/labels). Le but explicite est de réduire la friction au
-// minimum : le client tape sur la notif et atterrit directement sur le
-// repas déjà prévu par son coach (aliments + quantités), prêt à valider en
-// un tap — voir handleTogglePlanItem/DietPlanCard dans ClientNutritionView.
-// Décalage Paris géré dynamiquement via Intl (fuseau IANA), pas un offset
-// UTC figé dans le cron comme les autres jobs horaires de l'appli : celui-ci
-// tourne en continu toute la journée (*/15, remis à ce pas le 2026-09-17
-// après passage de Supabase en plan Pro qui lève la crise de quota egress,
-// voir MASTERCLASS.md — le */20 temporaire n'a plus de raison d'être), un
-// simple décalage fixe dériverait au changement d'heure d'été/hiver.
-function parisNow(): { minutes: number; today: string; dow: string } {
-  const { minutes, dow } = parisNowBase();
-  return { minutes, today: todayInParis(), dow };
-}
+// Rappel d'un repas prévu par le plan, à l'heure de la personne : celle de son
+// agenda et de son fuseau. Quels repas, et quand : lib/meal-reminders.ts. La
+// notification ouvre ce repas, prêt à valider en un tap. Passage toutes les
+// 15 min : chaque repas tombe dans un seul passage.
+
+const BODY = "Ton repas est déjà prêt dans ton plan, un tap pour le valider.";
 
 interface PlanRow {
   client_id: string;
@@ -38,85 +29,74 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { minutes: nowMinutes, today, dow } = parisNow();
-
   // Rappels d'adhérence (bilan du matin, bilan du soir, check-in), même pas
   // de 15 min et à l'heure de chaque personne : voir lib/adherence-reminders.ts.
   // Jamais bloquant pour les rappels de repas.
   const adherence = await runAdherenceReminders().catch(() => null);
-
-  // Créneaux dus dans les 15 prochaines minutes — bornes alignées sur le pas
-  // du cron (*/15, et toutes les heures par défaut ci-dessus tombent aussi
-  // sur des multiples de 15) : chaque créneau n'est donc touché que par un
-  // seul passage du cron par jour, jamais deux.
-  const dueSlots = Object.entries(DEFAULT_SLOT_TIMES)
-    .filter(([, t]) => {
-      const target = timeToMinutes(t);
-      return nowMinutes >= target && nowMinutes < target + 15;
-    })
-    .map(([slot]) => slot);
-
-  if (dueSlots.length === 0) {
-    return NextResponse.json({ ok: true, notified: 0, dueSlots: [], adherence });
-  }
 
   const admin = createAdminClient();
   const { data: plans } = await admin
     .from("diet_plans")
     .select("client_id, structure, diet_plan_meals(meal_slot, day_of_week)")
     .eq("is_active", true);
+  const rows = (plans ?? []) as unknown as PlanRow[];
+  if (rows.length === 0) return NextResponse.json({ ok: true, notified: 0, adherence });
 
-  if (!plans || plans.length === 0) {
-    return NextResponse.json({ ok: true, notified: 0, dueSlots });
+  const ids = [...new Set(rows.map((p) => p.client_id))];
+  const [{ data: blocks }, { data: settings }, { data: setups }, { data: profiles }, tracking] = await Promise.all([
+    admin.from("schedule_blocks").select("owner_id, day_of_week, specific_date, skipped_dates, start_time, label, icon, link_ref, notify").in("owner_id", ids),
+    admin.from("user_settings").select("user_id, timezone").in("user_id", ids),
+    admin.from("user_app_setup").select("user_id, modules").in("user_id", ids),
+    admin.from("profiles").select("id, role").in("id", ids),
+    getTrackingProfiles(ids),
+  ]);
+  const blocksOf = new Map<string, ReminderBlock[]>();
+  for (const b of (blocks ?? []) as unknown as (ReminderBlock & { owner_id: string })[]) {
+    blocksOf.set(b.owner_id, [...(blocksOf.get(b.owner_id) ?? []), b]);
   }
+  const tzOf = new Map((settings ?? []).map((s) => [s.user_id as string, s.timezone as string | null]));
+  const modulesOf = new Map((setups ?? []).map((s) => [s.user_id as string, (s.modules as Modules) ?? {}]));
+  const coaches = new Set((profiles ?? []).filter((p) => p.role === "coach").map((p) => p.id as string));
 
-  // Pour chaque plan actif, quels créneaux dus ont vraiment un repas prévu
-  // aujourd'hui — respecte la structure hebdomadaire du plan, inutile de
-  // rappeler un déjeuner qui n'existe pas ce jour-là.
-  const targets: { clientId: string; slot: string }[] = [];
-  for (const plan of plans as unknown as PlanRow[]) {
-    const todaysMeals =
-      plan.structure === "weekly"
-        ? plan.diet_plan_meals.filter((m) => m.day_of_week === dow)
-        : plan.diet_plan_meals;
-    const todaysSlots = new Set(todaysMeals.map((m) => m.meal_slot));
-    for (const slot of dueSlots) {
-      if (todaysSlots.has(slot)) targets.push({ clientId: plan.client_id, slot });
+  const now = new Date();
+  const due: { clientId: string; date: string; slots: string[] }[] = [];
+  for (const plan of rows) {
+    const id = plan.client_id;
+    if (!isOn({ answers: {}, modules: modulesOf.get(id) ?? {}, completed: true }, "nutrition")) continue;
+    const { date, time, isoDow } = localParts(now, tzOf.get(id) ?? "Europe/Paris");
+    const dow = DOW_MAP[isoDow % 7];
+    const planned = plan.diet_plan_meals.filter((m) => plan.structure !== "weekly" || m.day_of_week === dow).map((m) => m.meal_slot);
+    const slots = mealsToRemind({
+      planned, blocks: blocksOf.get(id) ?? [], date, minutes: timeToMinutes(time), level: tracking.get(id)?.level ?? "standard",
+    });
+    if (slots.length) due.push({ clientId: id, date, slots });
+  }
+  if (due.length === 0) return NextResponse.json({ ok: true, notified: 0, adherence });
+
+  // Jamais un repas déjà coché ou noté aujourd'hui. Une journée remplie toute
+  // seule par le plan ne prouve rien (lib/food-adherence.ts).
+  const dueIds = due.map((d) => d.clientId);
+  const dates = [...new Set(due.map((d) => d.date))];
+  const [{ data: logs }, { data: checks }] = await Promise.all([
+    admin.from("food_logs").select("client_id, meal_slot, logged_at").in("logged_at", dates).in("client_id", dueIds).is("diet_plan_meal_id", null),
+    admin.from("meal_checks").select("client_id, meal_slot, log_date").in("log_date", dates).in("client_id", dueIds),
+  ]);
+  const done = new Set([
+    ...(logs ?? []).map((l) => `${l.client_id}:${l.logged_at}:${l.meal_slot}`),
+    ...(checks ?? []).map((c) => `${c.client_id}:${c.log_date}:${c.meal_slot}`),
+  ]);
+
+  let notified = 0;
+  for (const { clientId, date, slots } of due) {
+    for (const slot of slots) {
+      if (done.has(`${clientId}:${date}:${slot}`)) continue;
+      const title = MEAL_SLOT_TITLES[slot] ?? "C'est l'heure de manger";
+      const url = `${homePaths(coaches.has(clientId)).nutrition}?repas=${slot}`;
+      // Par notifyUser : couper « Mon coaching » dans les réglages coupe aussi ce rappel.
+      await notifyUser(clientId, { type: "meal_reminder", title, body: BODY, url }).catch(() => {});
+      notified++;
     }
   }
 
-  if (targets.length === 0) {
-    return NextResponse.json({ ok: true, notified: 0, dueSlots });
-  }
-
-  // Ne rappelle jamais un repas déjà loggué aujourd'hui — le but est de
-  // réduire l'oubli, pas de relancer quelqu'un qui a déjà mangé/logué.
-  const clientIds = [...new Set(targets.map((t) => t.clientId))];
-  const { data: logs } = await admin
-    .from("food_logs")
-    .select("client_id, meal_slot")
-    .eq("logged_at", today)
-    .in("client_id", clientIds);
-
-  const alreadyLogged = new Set((logs ?? []).map((l) => `${l.client_id}:${l.meal_slot}`));
-
-  let notified = 0;
-  for (const { clientId, slot } of targets) {
-    if (alreadyLogged.has(`${clientId}:${slot}`)) continue;
-    const label = SLOT_LABELS[slot] ?? slot;
-    const title = `🍽️ C'est l'heure du ${label}`;
-    const body = "Ton repas est déjà prêt dans ton plan, un tap pour le valider.";
-    const url = `/dashboard/client/nutrition?meal=${slot}`;
-
-    // Cloche in-app en plus du push (même défaut que schedule-block-notify/
-    // nutrition-reminder) : chaque créneau n'est dû qu'une fois par jour ici
-    // (fenêtre alignée sur le pas du cron, plus haut), donc aucun risque de
-    // dupliquer la ligne.
-    await insertNotification({ userId: clientId, type: "meal_reminder", title, body, url }).catch(() => {});
-
-    const result = await sendPushToUser(clientId, title, body, url);
-    if (result.ok) notified++;
-  }
-
-  return NextResponse.json({ ok: true, notified, targeted: targets.length, dueSlots });
+  return NextResponse.json({ ok: true, notified, targeted: due.length, adherence });
 }

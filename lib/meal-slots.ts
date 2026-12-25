@@ -25,6 +25,18 @@ export const MEAL_SLOT_LABELS: Record<string, string> = {
   dinner: "dîner",
 };
 
+/** « C'est l'heure de ta collation » : l'article suit le repas (« du collation » partait en notification). */
+export const MEAL_SLOT_TITLES: Record<string, string> = {
+  breakfast: "C'est l'heure du petit-déjeuner",
+  morning: "C'est l'heure de ta collation du matin",
+  lunch: "C'est l'heure du déjeuner",
+  afternoon: "C'est l'heure de ta collation de l'après-midi",
+  preworkout: "C'est l'heure de ton repas avant la séance",
+  intraworkout: "C'est l'heure de ta boisson de séance",
+  postworkout: "C'est l'heure de ton repas après la séance",
+  dinner: "C'est l'heure du dîner",
+};
+
 export const DOW_MAP = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"] as const;
 
 export function timeToMinutes(hhmm: string): number {
