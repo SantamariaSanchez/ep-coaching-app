@@ -26,6 +26,7 @@ Un élément apparaît quand un de ses mots est dit. Sinon ils se répartissent 
 Tous les textes sont ses mots à lui, raccourcis au besoin, jamais inventés.
 """
 import math
+import re
 
 import skia
 
@@ -365,6 +366,8 @@ def craie(s, acc, g):
     if v.strip() not in CRAIES:
         raise SystemExit(f"Dessin inconnu : {v.strip()}. Au choix : {', '.join(CRAIES)}")
     d = CRAIES[v.strip()]
+    if v.strip() == "horloge" and re.search(r"\b(midi|minuit)\b", x):
+        d = [q.replace("l75 40", "l5 -66") for q in d]
     a1 = instants(s, [x])[0] if x.strip() else 0
 
     def dessus(c, t):

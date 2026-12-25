@@ -70,11 +70,16 @@ Un élément apparaît quand un de ses mots est dit : reprendre le mot exact de 
 | un tour de taille, une mesure qui ne bouge pas | `@ruban bougé` (1 mètre ruban autour de lui, bloqué au mot dit) |
 | ce que veut dire tonique, muscle et gras | `@couches un peu de muscle \| un peu moins de gras` |
 | à quel point c'est lourd | `@ralenti ralentissent` (les 3 dernières répétitions ralentissent au mot dit) |
+| une phrase qu'elle se répète | `@repete ce soir je vais encore craquer` (elle envahit tout le mur) |
+| compter ce qu'on mange (jamais de calories) | `@amuses compter` |
+| Noël, le débat de fin | `@buches bûche glacée \| bûche pâtissière` |
 | une étude, une phrase à surligner | `@document la phrase avec *mots *surlignés` |
 | 1 mot qui explose | `@halo mercredi` |
 | une phrase choc de 4 à 8 mots | `@blanc c'est pas ton corps` (1 fois par reel au plus) |
 
 Dans la fiche, écrire `|` seul, sans barre oblique devant. Images : les noms de `scripts/montage-reel/objets/`.
+
+La planche détoure chaque image seule : un trou dans son maillot à cet endroit n'existe pas dans la vidéo rendue. Un haut clair est assombri tout seul sous le menton.
 
 ## Ce qui fait un bon reel
 

@@ -12,6 +12,9 @@
     @ruban bougé                             un mètre ruban passe autour de lui, puis se bloque au mot dit (jamais de chiffre dessus)
     @couches muscle | gras                   le muscle gonfle au 1er mot dit, le gras au-dessus s'affine au 2e
     @ralenti ralentissent                    un haltère monte et descend, les 3 dernières répétitions ralentissent au mot dit
+    @repete la phrase                        la phrase se répète et envahit tout le mur derrière lui
+    @amuses compter                          un plateau de petits-fours, chacun reçoit son numéro au mot dit
+    @buches bûche glacée | bûche pâtissière  2 moitiés de mur, 2 bûches dessinées (Noël), chacune à son mot
     @halo mot                                1 mot énorme, une explosion de couleur floue derrière
     @blanc c'est pas ton corps               écran blanc, un mot à la fois, le dernier change d'écriture
 """
@@ -425,8 +428,151 @@ def ralenti(s, acc, g):
     return {"zone": "haut", "derriere": dessous, "devant": dessus, "sons": [(s["a"], "clic", .6)] + [(r + i * d2, "pose", .8) for i in range(3)]}
 
 
+def repete(s, acc, g):
+    x, px, n = s["arg"] + "   ", 92, 17
+    L = large(x, "gras", px)
+    d = max(.8, min(s["z"] - s["a"] - .4, 2.6))
+
+    def dessous(c, t):
+        u, f = t - s["a"], fuite(s, t)
+        c.drawRect(skia.Rect.MakeWH(W, H), pinceau("#0E0C13", .62 * borne(u * 3) * (1 - f)))
+        for i in range(n):
+            # Au milieu d'abord, puis partout, de plus en plus vite.
+            j = abs(i - 4) * 2 + (i > 4)
+            v = u - d * (j / n) ** .6
+            if v <= 0:
+                continue
+            y = 170 + i * 112
+            pas = (t * (90 + 50 * hasard(i)) * (1 if i % 2 else -1) + hasard(i + 9) * L) % L
+            for k in range(-1, int(W / L) + 2):
+                ecrire(c, x, k * L + pas, y, px, "gras", acc if i % 4 == 0 else BLANC, borne(v * 6) * (1 - f) * (.95 if i % 4 == 0 else .62), "g", ombre=0)
+    return {"zone": "ecran", "derriere": dessous, "sons": [(s["a"] + d * (abs(i - 4) * 2 / n) ** .6, "touche", .5) for i in (4, 5, 7, 9)]}
+
+
+def amuses(s, acc, g):
+    a = instants(s, [s["arg"]])[0]
+    N, T = 10, 150
+
+    def dessous(c, t):
+        u, f = t - s["a"], fuite(s, t)
+        y0 = max(HAUT_LIBRE + 90, g(t)[0] - 270)
+        o = ressort(u / .5)
+        c.save()
+        c.translate(540, y0 + 85 - (1 - o) * 500 - f * 700)
+        boite(c, -455, -165, 910, 345, 60, "#F4F1EA", 1, .45, 6, "#D9B65A")
+        for i in range(N):
+            x, y = (i % 5 - 2) * 172, (i // 5) * 160 - 74
+            k = ressort((u - .1 - i * .03) / .4)
+            c.save()
+            c.translate(x, y)
+            c.scale(k, k)
+            c.drawCircle(0, 6, 62, pinceau("#000000", .16))
+            c.drawCircle(0, 0, 60, pinceau("#D99A4E"))
+            c.drawCircle(0, -4, 52, pinceau(("#F7EBCB", "#F2A48C", "#A9CF83")[i % 3]))
+            if i % 3 == 0:
+                c.drawCircle(-14, -8, 18, pinceau("#E4475B"))
+                c.drawCircle(16, 4, 15, pinceau("#E4475B"))
+            elif i % 3 == 1:
+                c.drawOval(skia.Rect.MakeXYWH(-34, -20, 68, 28), pinceau("#FF7F5C"))
+                c.drawCircle(8, -14, 9, pinceau("#4E8B3A"))
+            else:
+                c.drawCircle(0, -6, 24, pinceau("#FFF7E0"))
+                c.drawCircle(0, -6, 12, pinceau("#F5B731"))
+            c.restore()
+            v = t - a - i * .13
+            if v > 0:
+                z = ressort(v / .35)
+                c.drawCircle(x + 44, y - 42, 34 * z, pinceau(NOIR))
+                ecrire(c, str(i + 1), x + 44, y - 27, 42 * z + .1, "gras", BLANC, ombre=0)
+        c.restore()
+    return {"zone": "ecran", "derriere": dessous, "sons": [(s["a"], "volet", .6)] + [(a + i * .13, "clic", .45) for i in range(0, N, 2)]}
+
+
+def buche(c, x, y, l, glacee):
+    """Une bûche de Noël vue de trois quarts, avec le même contour blanc que les autres images."""
+    corps, bord, coupe, creme = ("#BFE6F5", "#8CC7E0", "#FFF6F9", "#F58FB4") if glacee else ("#6B3E26", "#4A2817", "#E9C391", "#6B3E26")
+    c.save()
+    c.translate(x, y)
+    c.scale(l / 400, l / 400)
+    r = skia.Rect.MakeXYWH(-190, -75, 330, 150)
+    bout = skia.Rect.MakeXYWH(78, -75, 112, 150)
+    b = pinceau(BLANC, 1, 30)
+    for coul, q in (("#000000", None), (BLANC, b)):
+        if q is None:
+            q = pinceau(coul, .4, 34)
+            q.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 14))
+        c.drawRoundRect(r, 60, 74, q)
+        c.drawOval(bout, q)
+        c.drawCircle(-60, -92, 24, q)
+    c.drawRoundRect(r, 60, 74, pinceau(corps))
+    c.save()
+    c.clipRRect(skia.RRect.MakeRectXY(r, 60, 74), True)
+    for i in range(6):
+        yy = -58 + i * 25
+        c.drawPath(skia.PathBuilder().moveTo(-190, yy).cubicTo(-90, yy - 12, -10, yy + 14, 140, yy).detach(), pinceau(bord, .9, 7))
+    # La neige : du sucre glace, ou de la chantilly.
+    p = skia.PathBuilder().moveTo(-200, -90)
+    for i in range(7):
+        X = -200 + i * 52
+        p.quadTo(X + 13, -20 - 16 * (i % 2), X + 52, -44)
+    p.lineTo(170, -90)
+    c.drawPath(p.close().detach(), pinceau("#FFFFFF"))
+    c.restore()
+    c.drawOval(bout, pinceau(bord))
+    c.drawOval(bout.makeInset(9, 11), pinceau(coupe))
+    sp = skia.PathBuilder().moveTo(134, 0)
+    for i in range(1, 90):
+        w, q = i * .17, i / 90
+        sp.lineTo(134 + 42 * q * math.cos(w), 56 * q * math.sin(w))
+    c.drawPath(sp.detach(), pinceau(creme, 1, 11))
+    # Le houx.
+    for sens in (-1, 1):
+        c.save()
+        c.translate(-60, -78)
+        c.rotate(24 * sens)
+        c.drawOval(skia.Rect.MakeXYWH(0 if sens > 0 else -78, -17, 78, 34), pinceau("#2F8F4E"))
+        c.drawLine(0, 0, 66 * sens, 0, pinceau("#1F6B38", 1, 4))
+        c.restore()
+    for dx, dy in ((-12, -84), (10, -88), (-1, -70)):
+        c.drawCircle(-60 + dx, dy, 13, pinceau("#E0263C"))
+        c.drawCircle(-64 + dx, dy - 4, 4, pinceau(BLANC, .8))
+    c.restore()
+
+
+def buches(s, acc, g):
+    A, B = items(s["arg"])
+    a, b = instants(s, [A, B])
+    a = min(a, b - .35)
+
+    def dessous(c, t):
+        f = fuite(s, t)
+        for i, (x, q, coul) in enumerate(((A, a, "#2FA8D8"), (B, b, "#B4703A"))):
+            u = t - q
+            if u <= 0:
+                continue
+            o, sens = vite(u / .4) * (1 - f), -1 if i == 0 else 1
+            c.save()
+            c.translate(sens * 560 * (1 - o), 0)
+            c.drawRect(skia.Rect.MakeXYWH(i * 540, 0, 540, H), pinceau(coul))
+            c.drawRect(skia.Rect.MakeXYWH(i * 540, 0, 540, H), skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, H)], [skia.Color(255, 255, 255, 40), skia.Color(0, 0, 0, 90)])))
+            X, y, k = 270 + i * 540, max(HAUT_LIBRE + 100, g(t)[0] - 270), ressort((u - .1) / .55)
+            c.save()
+            c.translate(X, y)
+            c.rotate(3 * math.sin(t * 2.2 + i * 2) + (1 - k) * 30 * sens)
+            if k > 0:
+                buche(c, 0, 0, 400 * k, i == 0)
+            c.restore()
+            sortir_du_flou(c, x, X, y + 172, tenir(x, "noir", 84, 480), "noir", u - .1, f, pos="c")
+            c.restore()
+        if t > b:
+            c.drawRect(skia.Rect.MakeXYWH(536, 0, 8, H * vite((t - b) / .4)), pinceau(BLANC, 1 - f))
+    return {"zone": "ecran", "derriere": dessous, "sons": [(a, "volet", .9), (b, "volet", .9)]}
+
+
 def blanc(s, acc, g):
     l = mots(s, s["arg"])
+    q = pinceau(acc).getColor()
+    clair = sum(((q >> k) & 255) * p for k, p in ((16, .3), (8, .59), (0, .11))) > 165  # du jaune sur blanc ne se lit pas
     tours = ("noir", "chicit", "main", "gras", "serif", "noir")
 
     def dessus(c, t):
@@ -439,8 +585,8 @@ def blanc(s, acc, g):
         v = t - a
         nom = "noir" if j < len(l) - 1 or v > .6 else tours[min(5, int(v / .1))]
         px = tenir(m, nom, 330, 900) * (1 + .04 * v + .16 * (1 - vite(v / .25)))
-        ecrire(c, m, 540, 900 + px * .34, px, nom, NOIR if j < len(l) - 1 else acc, 1 - f, ombre=0)
+        ecrire(c, m, 540, 900 + px * .34, px, nom, NOIR if j < len(l) - 1 or clair else acc, 1 - f, ombre=0)
     return {"zone": "bloc", "devant": dessus, "sans": True, "sons": [(s["a"], "souffle", .8), (l[-1][1], "choc", .8)]}
 
 
-FORMATS = {**AUTRES, **{f.__name__: f for f in (arc, citation, semaine, colonnes, egal, separe, carte, moitie, document, halo, ruban, couches, ralenti, blanc)}}
+FORMATS = {**AUTRES, **{f.__name__: f for f in (arc, citation, semaine, colonnes, egal, separe, carte, moitie, document, halo, ruban, couches, ralenti, repete, amuses, buches, blanc)}}

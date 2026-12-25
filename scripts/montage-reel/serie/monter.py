@@ -101,6 +101,10 @@ class Reel:
         regl, self.blocs, scenes, self.oublis, self.corriges = F.lire(c["fiche"].read_text(), self.mots)
         self.acc, self.titre, self.mur, self.d = regl["accent"], regl["titre"], regl["mur"], duree(self.v)
         self.vis, self.chic = visage(v), regl["style"] == "chic"
+        # Un haut clair (maillot rose et blanc) mange le texte blanc : on assombrit sous le menton, comme en chic.
+        im = next(iter(lire_images(v, self.d / 2, 1, FPS, 540, 960, 4)))
+        m = int(np.median(self.vis["menton"])) // 2
+        self.haut_clair = float(np.median(cv2.cvtColor(im[m + 60: m + 260, 150:390], cv2.COLOR_BGR2GRAY))) > 105
         for s in scenes:
             if s["nom"] not in FORMATS:
                 raise SystemExit(f"Ligne {s['ligne']} : format inconnu @{s['nom']}. Au choix : {', '.join(FORMATS)}")
@@ -286,13 +290,11 @@ class Reel:
         f = cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         a = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LINEAR)
         if dy > 1:
-            # Le mur continue au-dessus : le haut de l'image en miroir, étiré et flouté pour qu'aucun cheveu ne s'y voie.
-            n = int(dy) + 1
-            src = max(8, min(n, int(self.p[0]["y"] * .5)))
-            b = cv2.resize(cv2.GaussianBlur(im[: src][::-1], (0, 0), 6), (W, n + 24), interpolation=cv2.INTER_CUBIC).astype(np.float32)
-            k = np.clip((np.arange(n + 24) - n + 2) / 24, 0, 1)[:, None, None]
-            f[: n + 24] = (b * (1 - k) + f[: n + 24] * k).astype(np.uint8)
-            f[: n] = np.clip(f[: n].astype(np.int16) + GRAIN[: n], 0, 255).astype(np.uint8)
+            # Le mur continue au-dessus : ses lignes en miroir, prises assez loin des cheveux pour qu'aucun ne s'y voie. Ni flou ni étirement, un mur peint le montrerait.
+            n = min(int(dy) + 1, H // 2)
+            src = max(8, int(self.p[0]["y"] * .5))
+            p = np.arange(n) % (2 * src)
+            f[: n] = f[n + np.minimum(p, 2 * src - 1 - p)][::-1]
         a = cv2.min(cv2.max(cv2.addWeighted(a, 1 / .88, a, 0, -.06 / .88), 0), 1)
         if self.mur:
             q = teinte(self.mur)
@@ -323,11 +325,11 @@ class Reel:
         surf.notifyContentWillChange(skia.Surface.ContentChangeMode.kRetain_ContentChangeMode)
         with surf as c:
             c.drawRect(skia.Rect.MakeXYWH(0, 1050, W, H - 1050), OMBRE)
-            if self.chic:
+            if self.chic or self.haut_clair:
                 # Seul ce qui est sous le menton s'assombrit, jamais le visage.
                 c.save()
                 c.translate(0, self.geo(t)[1] - 30)
-                c.drawRect(skia.Rect.MakeWH(W, H), NUIT)
+                c.drawRect(skia.Rect.MakeWH(W, H), NUIT if self.chic else SOIR)
                 c.restore()
             if not (s and s["nom"] == "plein"):
                 self.titre_haut(c, t)
@@ -339,10 +341,10 @@ class Reel:
         return k4
 
 
-GRAIN = cv2.merge([np.random.default_rng(3).normal(0, 2.4, (H, W)).astype(np.int16)] * 3)
 OMBRE = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 1050), skia.Point(0, 1750)], [skia.Color(10, 4, 8, 0), skia.Color(10, 4, 8, 107)]))
 
 NUIT = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, 330)], [skia.Color(8, 8, 12, 0), skia.Color(8, 8, 12, 150)]))
+SOIR = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, 330)], [skia.Color(8, 8, 12, 0), skia.Color(8, 8, 12, 96)]))
 
 
 def morceau(arg):
