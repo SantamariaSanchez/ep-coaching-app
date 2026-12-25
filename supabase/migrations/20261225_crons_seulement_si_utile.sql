@@ -68,3 +68,10 @@ join (values
   ('live-reminders', 'cron_lives_due')
 ) as c(jobname, fn) on c.jobname = j.jobname
 where position('where public.cron_' in j.command) = 0;
+
+-- Réservations d'audit et préqualifications : toutes les 15 minutes au lieu de
+-- 5. Calendly envoie déjà son mail à la seconde, et le premier rappel d'un audit
+-- laisse largement le temps.
+select cron.alter_job(job_id := jobid, schedule := '*/15 * * * *')
+from cron.job
+where jobname = 'staff-sync' and schedule = '*/5 * * * *';
