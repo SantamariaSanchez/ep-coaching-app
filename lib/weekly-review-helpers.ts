@@ -94,6 +94,14 @@ export function formatWeekRange(weekStart: string, lang = "fr-FR"): string {
 // ── Séances ────────────────────────────────────────────────────────────────
 
 /**
+ * Les jours d'une semaine qui comptent vraiment pour cette personne : écoulés,
+ * et pas avant son inscription (une inscrite du jeudi lisait « 0/5 bilans »).
+ */
+export function countedDays(weekStart: string, today: string, joined: string | null): string[] {
+  return Array.from({ length: 7 }, (_, i) => addDaysToDate(weekStart, i)).filter((d) => d <= today && (!joined || d >= joined));
+}
+
+/**
  * Nombre de VRAIES séances sur une période.
  *
  * Bug corrigé (audit 2026-09-29) : le récap comptait les lignes
@@ -190,6 +198,8 @@ export interface WeeklyReviewData {
   doneLabels: string[];
   /** Séances prévues à un jour déjà passé et non faites. */
   missedLabels: string[];
+  /** Semaine en cours : ce qui reste à faire, jours à venir compris. Semaine finie : vide. */
+  leftLabels: string[];
   bilanDays: number;
   nutritionDays: number;
   avgKcal: number | null;
@@ -234,7 +244,7 @@ export function trainingSummary(d: WeeklyReviewData): string {
     ? `${d.sessionsDone} séance${d.sessionsDone > 1 ? "s" : ""} sur ${d.sessionsPlanned} prévue${d.sessionsPlanned > 1 ? "s" : ""}`
     : `${d.sessionsDone} séance${d.sessionsDone > 1 ? "s" : ""} terminée${d.sessionsDone > 1 ? "s" : ""}`;
   const done = d.doneLabels.length > 0 ? ` : ${d.doneLabels.join(", ")}` : "";
-  const missed = d.missedLabels.length > 0 ? `. Manquée${d.missedLabels.length > 1 ? "s" : ""} : ${d.missedLabels.join(", ")}` : "";
+  const missed = d.missedLabels.length > 0 ? `. Pas faite${d.missedLabels.length > 1 ? "s" : ""} : ${d.missedLabels.join(", ")}` : "";
   return `${base}${done}${missed}.`;
 }
 

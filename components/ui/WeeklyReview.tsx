@@ -29,12 +29,13 @@ export async function WeekFigures({ data: d, show = SHOW_ALL }: { data: WeeklyRe
   const t = await getT();
   const figures = [
     show.entrainement && { v: d.sessionsPlanned ? `${d.sessionsDone}/${d.sessionsPlanned}` : `${d.sessionsDone}`, l: t(d.sessionsDone > 1 ? "séances" : "séance") },
-    { v: `${d.bilanDays}/${d.daysElapsed}`, l: t(d.bilanDays > 1 ? "bilans" : "bilan") },
+    d.bilanDays > 0 && { v: `${d.bilanDays}/${d.daysElapsed}`, l: t(d.bilanDays > 1 ? "bilans" : "bilan") },
     show.poids && d.avgWeight != null && { v: `${fr(d.avgWeight, 1)} kg`, l: d.weightDelta != null ? formatWeightDelta(d.weightDelta) : t("en moyenne") },
     show.pas && d.avgSteps != null && { v: fr(d.avgSteps), l: t("pas par jour") },
     show.sommeil && d.avgSleep != null && { v: formatSleepHours(d.avgSleep), l: t("par nuit") },
     show.nutrition && d.nutritionDays > 0 && { v: `${d.nutritionDays}/${d.daysElapsed}`, l: t("jours de repas notés") },
   ].filter((f): f is { v: string; l: string } => !!f);
+  if (d.sessionsDone === 0 && !d.sessionsPlanned && figures.length <= 1) return null;
   return (
     <div className="ep-tile">
       <div className="ep-figures ep-figures-grid">
@@ -73,7 +74,8 @@ export default async function WeeklyReview({
 
       <WeekFigures data={d} show={show} />
 
-      {d.avgHabit != null && (
+      {/* À 0, on ne dit rien : un chiffre qui ne sert qu'à reprocher n'aide personne. */}
+      {!!d.avgHabit && (
         <div className="ep-tile">
           <div className="ep-big"><strong>{d.avgHabit}<small> %</small></strong><span>{t("de tes habitudes tenues")}</span></div>
           <div className="ep-bars">
@@ -87,11 +89,11 @@ export default async function WeeklyReview({
         </div>
       )}
 
-      {d.missedLabels.length > 0 && (
+      {d.leftLabels.length > 0 && (
         <div className="ep-tile ep-tile-row">
           <span className="ep-tile-text">
-            <small>{t(d.missedLabels.length > 1 ? "Séances manquées" : "Séance manquée")}</small>
-            <strong>{d.missedLabels.join(", ")}</strong>
+            <small>{t("Il te reste cette semaine")}</small>
+            <strong>{d.leftLabels.join(", ")}</strong>
           </span>
         </div>
       )}

@@ -365,16 +365,12 @@ export default function LogbookClient({
           })}
 
           {(!program || program.days.length === 0) && (
-            <div className="px-1 pb-2">
-              <p className="text-sm leading-relaxed text-(--ep-muted)">
-                {isFree
-                  ? t("Aucun programme actif. Crée ton programme ou démarre une séance libre.")
-                  : t("Aucun programme actif. Démarre une séance libre ou contacte ton coach.")}
-              </p>
-            </div>
+            isFree
+              ? <Link href="/dashboard/client/program" className="ep-btn-primary w-full mb-3">{t("Créer mon programme")}</Link>
+              : <p className="px-1 pb-2 text-sm leading-relaxed text-(--ep-muted)">{t("Ton programme arrive. En attendant, tu peux faire une séance libre.")}</p>
           )}
 
-          <FreeSessionButton sessionBasePath={sessionBasePath} primary={!program || program.days.length === 0} />
+          <FreeSessionButton sessionBasePath={sessionBasePath} primary={!isFree && (!program || program.days.length === 0)} />
         </div>
       </section>
 

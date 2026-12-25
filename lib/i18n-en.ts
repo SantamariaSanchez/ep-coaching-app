@@ -8944,4 +8944,6 @@ export const EN: Record<string, string> = {
   "Première fois : commence léger.": "First time: start light.",
   "À {n} reps, il doit t'en rester {r}.": "At {n} reps, you should have {r} left.",
   "Trop facile ? Ajoute un peu.": "Too easy? Add a little.",
+  "Il te reste cette semaine": "Still to do this week",
+  "Ton programme arrive. En attendant, tu peux faire une séance libre.": "Your program is on its way. In the meantime, you can do a free workout.",
 };
