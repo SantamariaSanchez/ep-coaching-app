@@ -133,7 +133,7 @@ export default function PhotosView({ sets, videos = [], info, send, remove, comp
         </div>
       )}
 
-      {adding && <AddPhotosSheet send={send} last={list.at(-1)?.urls} posing={send.kind === "coach" && !!posing} onClose={() => setAdding(false)} onDone={() => { setAdding(false); router.refresh(); }} />}
+      {adding && <AddPhotosSheet send={send} last={list.at(-1)?.urls} posing={send.kind === "coach" && !!posing} onCompare={compare && list.length > 0 ? () => setComparing("last") : undefined} onClose={() => setAdding(false)} onDone={() => { setAdding(false); router.refresh(); }} />}
 
       {shown && (
         <Sheet label={formatSetDate(shown.date, true, lang)} onClose={() => setShown(null)}>
@@ -153,7 +153,7 @@ export default function PhotosView({ sets, videos = [], info, send, remove, comp
           </div>
         </Sheet>
       )}
-      {comparing && <PhotoComparator sets={list} audience="self" initialAfterId={comparing} onClose={() => setComparing(null)} />}
+      {comparing && list.length > 1 && <PhotoComparator sets={list} audience="self" initialAfterId={comparing} onClose={() => setComparing(null)} />}
 
       {posingOpen && posing && (
         <Sheet label={posingCategory!} onClose={() => setPosingOpen(false)}>

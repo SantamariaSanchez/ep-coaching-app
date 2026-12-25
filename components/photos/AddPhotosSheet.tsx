@@ -32,12 +32,14 @@ async function store(file: File): Promise<string | null> {
 }
 
 /** Face, profil, dos : 3 cases, dans l'ordre que lit le comparateur. */
-export default function AddPhotosSheet({ send, last = [], posing, onDone, onClose }: {
+export default function AddPhotosSheet({ send, last = [], posing, onCompare, onDone, onClose }: {
   send: PhotoSend;
   /** Ses dernières photos (face, profil, dos) : en transparence dans la case, pour reprendre la même pose au même endroit. */
   last?: string[];
   /** Prépare une compétition : elle peut aussi envoyer sa routine filmée. */
   posing: boolean;
+  /** Elle a déjà des photos : elle peut comparer tout de suite. */
+  onCompare?: () => void;
   onDone: () => void;
   onClose: () => void;
 }) {
@@ -73,7 +75,7 @@ export default function AddPhotosSheet({ send, last = [], posing, onDone, onClos
     const error = await run();
     setBusy(false);
     if (error) { toast(t(error), { error: true }); return; }
-    toast(t(send.kind === "coach" ? "Envoyé à ton coach" : "Photos ajoutées"));
+    toast(t(send.kind === "coach" ? "Envoyé à ton coach" : "Photos ajoutées"), onCompare && !routine ? { actionLabel: t("Comparer"), onAction: onCompare } : undefined);
     onDone();
   }
   async function run(): Promise<string | undefined> {
