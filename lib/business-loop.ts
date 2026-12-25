@@ -23,7 +23,7 @@ export interface LoopMetrics {
   guideClicks7d: number;
   /** Leads captés sur 7 jours. */
   leads7d: number;
-  /** Clics vers la réservation d'audit (liens suivis), sur 7 jours. */
+  /** Clics vers la réservation d'audit, sur 7 jours. */
   auditClicks7d: number;
   /** Appels de vente notés sur 30 jours. */
   calls30d: number;
@@ -140,7 +140,7 @@ export function computeBusinessLoop(m: LoopMetrics): LoopReport {
     action:
       m.calls30d >= 4
         ? null
-        : "Mets le lien suivi de l'audit (/s/instagram/audit) dans ta bio et note chaque appel dans Business (appels de vente), même ceux qui ne signent pas.",
+        : "Note chaque appel dans Business (appels de vente), même ceux qui ne signent pas.",
     owner: "emmanuel",
   });
 

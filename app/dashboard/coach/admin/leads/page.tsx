@@ -1,6 +1,5 @@
 import { getT } from "@/lib/i18n-server";
 import { NON_GUIDE_LEAD_LABELS } from "@/lib/lead-followup";
-import CopyLine from "@/components/ui/CopyLine";
 import IconTabs from "@/components/ui/IconTabs";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -98,7 +97,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
     email: a.email,
     phone: a.prequal?.phone ?? null,
     // Proposer d'avancer l'audit, ou le reprogrammer sans reproche.
-    message: auditFollowUp(a.prequal?.first_name ?? a.name?.split(" ")[0], a.starts_at, Date.now(), coachFirstName).message,
+    message: auditFollowUp(a.prequal?.first_name ?? a.name?.split(" ")[0], a.starts_at, new Date().getTime(), coachFirstName).message,
     lines: [...prepLines(a.prep_answers), ...(a.prequal ? prequalAnswerLines(a.prequal.answers) : [])],
   }));
 
@@ -157,12 +156,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
                   </div>
                 </section>
               )}
-              <section className="ep-sec">
-                <div className="ep-sec-head"><h2>{t("Tes liens")}</h2><LeadsExportButton leads={leads} originLabelById={origin.labelById} /></div>
-                <div className="ep-copylines">
-                  {(["instagram", "tiktok", "linkedin", "youtube", "mail"] as const).map((x) => <CopyLine key={x} text={`https://ep-coaching.vercel.app/s/${x}`} />)}
-                </div>
-              </section>
+              {leads.length > 0 && <div className="ep-sec flex justify-end"><LeadsExportButton leads={leads} originLabelById={origin.labelById} /></div>}
             </>
           ),
         },

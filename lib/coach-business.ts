@@ -124,7 +124,7 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     key: "conversion-profile-content-conversation",
     category: "Vente",
     label: "Profil, contenu et conversation avancent ensemble",
-    detail: "Un beau profil sans contenu n'a aucun trafic. Du contenu sans profil ni conversation fait des vues sans clientes. Chaque semaine, vérifie les 3 : bio à jour avec le lien, posts LinkedIn publiés avec le lien suivi, conversations ouvertes en message.",
+    detail: "Un beau profil sans contenu n'a aucun trafic. Du contenu sans profil ni conversation fait des vues sans clientes. Chaque semaine, vérifie les 3 : bio à jour avec le lien, posts LinkedIn publiés avec le lien de l'appli, conversations ouvertes en message.",
   },
   {
     key: "ops-problem-before-tool",

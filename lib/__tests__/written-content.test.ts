@@ -142,7 +142,7 @@ test("LinkedIn : un post court et propre passe", () => {
   assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nhttps://ep-coaching.vercel.app/s/linkedin/ressources/mon-guide" }).some((m) => m.message.includes("Lien vers un guide")));
   assert.match(writtenPromptRules("linkedin") ?? "", /s\/linkedin\/auth\/client/);
   assert.doesNotMatch(writtenPromptRules("linkedin") ?? "", /\/ressources\//);
-  assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nTu commences par quoi ?" }).some((m) => m.message.includes("Pas de lien suivi")));
+  assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nTu commences par quoi ?" }).some((m) => m.message.includes("Pas de lien vers l'appli")));
 });
 
 test("post Insta : légende manquante et slide trop chargée signalées", () => {

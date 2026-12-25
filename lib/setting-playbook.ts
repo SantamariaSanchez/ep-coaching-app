@@ -2,10 +2,12 @@
 // appel » du Notion). On filtre, on ne vend pas par message, on ne force
 // jamais ; un message = une question. Fichier pur.
 
+import { AUDIT_BOOKING_URL } from "./source-links";
+
 export interface SettingStep { id: string; label: string; messages: string[] }
 
-/** Lien suivi vers la réservation (lib/source-links.ts). */
-export const SETTING_BOOKING_LINK = "https://ep-coaching.vercel.app/s/instagram/audit";
+/** L'agenda d'Emmanuel, tout simple : plus de lien avec « /s/instagram » au bout (Emmanuel, 25/12/2026). */
+export const SETTING_BOOKING_LINK = AUDIT_BOOKING_URL;
 
 export const SETTING_STEPS: SettingStep[] = [
   {

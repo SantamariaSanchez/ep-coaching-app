@@ -213,7 +213,7 @@ export function checkWrittenPost(post: WrittenPostInput): WrittenCheck[] {
     if (urls.some((u) => /\/ressources\/|\/g\/\d/.test(u))) {
       out.push({ level: "conseil", message: `Lien vers un guide : un guide s'ouvre seulement avec le lien envoyé en DM. Mets l'appli à la place : ${LINKEDIN_APP_URL}` });
     } else if (w.id === "linkedin" && !urls.some((u) => /ep-coaching\.vercel\.app\/s\/(linkedin|li)\//.test(u))) {
-      out.push({ level: "conseil", message: `Pas de lien suivi vers l'appli : LinkedIn est le canal qui amène sur l'appli. Termine par ${LINKEDIN_APP_URL}` });
+      out.push({ level: "conseil", message: `Pas de lien vers l'appli : LinkedIn est le canal qui amène sur l'appli. Termine par ${LINKEDIN_APP_URL}` });
     }
   }
 
