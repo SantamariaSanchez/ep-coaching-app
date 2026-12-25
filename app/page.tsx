@@ -11,6 +11,7 @@ import Film from "@/components/landing/Film";
 import Satin from "@/components/landing/Satin";
 import StandaloneRedirect from "@/components/landing/StandaloneRedirect";
 import type { Metadata } from "next";
+import { shareCard } from "@/lib/share-card";
 import Link from "next/link";
 import Image from "next/image";
 import { EPLogo } from "@/components/ui/EPLogo";
@@ -25,17 +26,11 @@ const TITLE = "EP Coaching : l'appli de muscu et nutrition pour les femmes qui d
 const DESCRIPTION =
   "Ta séance, tes repas et tes progrès dans une seule appli, pensée pour les femmes qui débutent la muscu. 60 jours gratuits, sans carte bancaire. Coaching en ligne avec Emmanuel, Audit Stratégique de 30 minutes sans frais.";
 
-// Sans openGraph/twitter dédiés ici, un partage de la page d'accueil (lien
-// en bio Instagram, la destination la plus partagée du site) retombait sur
-// l'aperçu générique du layout racine plutôt que ce titre/description
-// spécifiques, faute de fusion champ par champ par Next (voir le même
-// correctif sur app/ressources/[slug]/page.tsx, 2026-09-16).
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/" },
-  openGraph: { url: "/", title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  ...shareCard({ url: "/", title: TITLE, description: DESCRIPTION }),
 };
 
 // JSON-LD (retour direct 2026-09-17 : "je veux que quand on cherche mon

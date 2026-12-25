@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareCard } from "@/lib/share-card";
 import Link from "next/link";
 import SatinPage from "@/components/public/SatinPage";
 import { getPublicVictories } from "@/utils/community";
@@ -14,8 +15,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/reussites" },
-  openGraph: { url: "/reussites", title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  ...shareCard({ url: "/reussites", title: TITLE, description: DESCRIPTION }),
 };
 
 function fmtDate(d: string): string {

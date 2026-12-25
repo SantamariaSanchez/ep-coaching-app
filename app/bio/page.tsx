@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareCard } from "@/lib/share-card";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import SatinPage from "@/components/public/SatinPage";
@@ -15,8 +16,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/bio" },
-  openGraph: { url: "/bio", title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  ...shareCard({ url: "/bio", title: TITLE, description: DESCRIPTION }),
 };
 
 // Page "lien en bio" (demande explicite du 2026-08-16) : le goulot

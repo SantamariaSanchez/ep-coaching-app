@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareCard } from "@/lib/share-card";
 import { ChevronRight } from "lucide-react";
 import PublicPage, { Section, FaqList } from "@/components/public/PublicPage";
 import { entityGraph, faqNode, breadcrumbNode, FOUNDER, SITE_URL } from "@/lib/seo-entity";
@@ -15,8 +16,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/a-propos" },
-  openGraph: { url: "/a-propos", title: TITLE, description: DESCRIPTION, type: "profile" },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  ...shareCard({ url: "/a-propos", title: TITLE, description: DESCRIPTION, type: "profile" }),
 };
 
 const FAQS = [

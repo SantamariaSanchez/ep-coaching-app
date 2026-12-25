@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareCard } from "@/lib/share-card";
 import SatinPage from "@/components/public/SatinPage";
 import { getCoachDirectory } from "@/lib/coach-directory";
 import CoachDirectoryExplorer from "@/components/coachs/CoachDirectoryExplorer";
@@ -21,8 +22,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/coachs" },
-  openGraph: { url: "/coachs", title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  ...shareCard({ url: "/coachs", title: TITLE, description: DESCRIPTION }),
 };
 
 // Axe 5 (VISION.md) : annuaire public, accessible sans compte, pour qu'un

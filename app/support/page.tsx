@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareCard } from "@/lib/share-card";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import SatinPage, { Asks } from "@/components/public/SatinPage";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/support" },
-  openGraph: { url: "/support", title: TITLE, description: DESCRIPTION },
+  ...shareCard({ url: "/support", title: TITLE, description: DESCRIPTION }),
 };
 
 // Pas un document contractuel : on tutoie, et on n'affiche pas les mentions

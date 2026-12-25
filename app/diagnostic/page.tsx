@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareCard } from "@/lib/share-card";
 import DiagnosticQuiz from "./DiagnosticQuiz";
 import { submitLead } from "@/app/ressources/actions";
 
@@ -10,8 +11,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/diagnostic" },
-  openGraph: { url: "/diagnostic", title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  ...shareCard({ url: "/diagnostic", title: TITLE, description: DESCRIPTION }),
 };
 
 export default function DiagnosticPage() {

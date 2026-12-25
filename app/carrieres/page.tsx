@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareCard } from "@/lib/share-card";
 import Link from "next/link";
 import BackButton from "@/components/ui/BackButton";
 import { Check, Users, MessageCircle, ShieldCheck, ArrowRight } from "lucide-react";
@@ -27,8 +28,7 @@ export const metadata: Metadata = {
   // Hors du parcours public B2C (décision Notion 15/12/2026) : la page reste
   // accessible par lien direct, mais n'est plus indexée ni dans le sitemap.
   robots: { index: false, follow: true },
-  openGraph: { url: "/carrieres", title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  ...shareCard({ url: "/carrieres", title: TITLE, description: DESCRIPTION }),
 };
 
 // Page publique de candidature (demande explicite 2026-08-16 : "recrutement

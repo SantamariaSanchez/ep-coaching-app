@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareCard } from "@/lib/share-card";
 import Link from "next/link";
 import PublicPage, { Section, FaqList } from "@/components/public/PublicPage";
 import { entityGraph, faqNode, breadcrumbNode, PLACE, SITE_URL } from "@/lib/seo-entity";
@@ -15,8 +16,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/coach-sportif-annecy" },
-  openGraph: { url: "/coach-sportif-annecy", title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  ...shareCard({ url: "/coach-sportif-annecy", title: TITLE, description: DESCRIPTION }),
 };
 
 const FAQS = [

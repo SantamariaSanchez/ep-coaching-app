@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { guideShareImage, shareCard } from "@/lib/share-card";
 import { getLeadMagnet, getLeadMagnetSlugs } from "@/lib/lead-magnets";
 import LeadMagnetLanding from "@/components/ressources/LeadMagnetLanding";
 import { openGuide, submitLead } from "../actions";
@@ -32,27 +33,12 @@ export async function generateMetadata({
   const magnet = await getLeadMagnet(slug);
   if (!magnet) return {};
   const url = `${APP_URL}/ressources/${slug}`;
-  const title = `${magnet.title} : EP Coaching`;
-  // Sans ce bloc, chaque partage (WhatsApp, réseaux, SMS) d'un des ~700+
-  // lead magnets affichait l'aperçu générique "EP Coaching" du layout
-  // racine au lieu du titre/accroche réel du guide : openGraph/twitter ne
-  // sont jamais fusionnés champ par champ avec le parent par Next, un enfant
-  // qui ne les redéclare pas hérite tel quel de l'objet générique.
+  const title = `${magnet.title} | EP Coaching`;
   return {
     title,
     description: magnet.hook,
     alternates: { canonical: url },
-    openGraph: {
-      type: "article",
-      url,
-      title,
-      description: magnet.hook,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description: magnet.hook,
-    },
+    ...shareCard({ url, title: magnet.title, description: magnet.hook, type: "article", image: guideShareImage(slug, magnet.title) }),
   };
 }
 

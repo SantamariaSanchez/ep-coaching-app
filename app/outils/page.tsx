@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareCard } from "@/lib/share-card";
 import OutilsView from "@/components/outils/OutilsView";
 import { entityGraph, breadcrumbNode, SITE_URL } from "@/lib/seo-entity";
 
@@ -10,8 +11,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/outils" },
-  openGraph: { url: "/outils", title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  ...shareCard({ url: "/outils", title: TITLE, description: DESCRIPTION }),
 };
 
 const JSON_LD = entityGraph([

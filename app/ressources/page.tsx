@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareCard } from "@/lib/share-card";
 import Link from "next/link";
 import { Calculator, ChevronRight, Trophy, Users, type LucideIcon } from "lucide-react";
 import { getT } from "@/lib/i18n-server";
@@ -17,8 +18,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/ressources" },
-  openGraph: { url: "/ressources", title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  ...shareCard({ url: "/ressources", title: TITLE, description: DESCRIPTION }),
 };
 
 export default async function PublicRessourcesPage() {
