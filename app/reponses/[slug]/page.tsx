@@ -5,7 +5,7 @@ import PublicPage from "@/components/public/PublicPage";
 import { AnswerBody, AnswerLinks, nb, WrittenBy } from "@/components/public/AnswerBlocks";
 import { ANSWER_PAGES, answerPage } from "@/lib/answer-pages";
 import { breadcrumbNode, entityGraph, FOUNDER_REF, SITE_URL } from "@/lib/seo-entity";
-import { SHARE_IMAGE, shareCard } from "@/lib/share-card";
+import { answerShareImage, shareCard } from "@/lib/share-card";
 
 // Une question de débutante, une page (lib/answer-pages.ts).
 type Props = { params: Promise<{ slug: string }> };
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: page.title,
     description: page.description,
     alternates: { canonical: url },
-    ...shareCard({ url, title: page.title, description: page.description, type: "article" }),
+    ...shareCard({ url, title: page.title, description: page.description, type: "article", image: answerShareImage(page.slug, page.h1) }),
   };
 }
 
@@ -48,7 +48,7 @@ export default async function AnswerRoute({ params }: Props) {
           abstract: page.short,
           url,
           mainEntityOfPage: url,
-          image: `${SITE_URL}${SHARE_IMAGE.url}`,
+          image: `${SITE_URL}${answerShareImage(page.slug, page.h1).url}`,
           inLanguage: "fr-FR",
           datePublished: page.published,
           dateModified: page.updated,

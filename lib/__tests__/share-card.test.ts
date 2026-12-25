@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
-import { SHARE_IMAGE, guideShareImage, shareCard } from "../share-card";
+import { SHARE_IMAGE, answerShareImage, guideShareImage, shareCard } from "../share-card";
 
 test("un lien envoyé en message a toujours son image", () => {
   const card = shareCard({ url: "/x", title: "Titre", description: "Texte" });
@@ -15,6 +15,12 @@ test("aucune page ne réécrit son aperçu à la main, sinon elle perd l'image",
   for (const file of readdirSync("app", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith("page.tsx"))) {
     assert.doesNotMatch(readFileSync(`app/${file}`, "utf8"), /\bopenGraph:/, file);
   }
+});
+
+test("chaque question a son image, avec la question écrite dessus", () => {
+  assert.equal(answerShareImage("creatine-femme", "La créatine").url, "/reponses/creatine-femme/partage");
+  assert.match(readFileSync("app/reponses/[slug]/page.tsx", "utf8"), /image: answerShareImage\(/);
+  assert.match(readFileSync("app/reponses/[slug]/partage/route.tsx", "utf8"), /shareImage\(page\.h1/);
 });
 
 test("l'image d'un guide trouve sa police et son fond", () => {

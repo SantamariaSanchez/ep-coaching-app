@@ -16,5 +16,8 @@ export function shareCard({ url, title, description, type = "website", image = S
   };
 }
 
+/** L'image d'une réponse porte sa question (app/reponses/[slug]/partage/route.tsx). */
+export const answerShareImage = (slug: string, title: string) => ({ ...SHARE_IMAGE, url: `/reponses/${slug}/partage`, alt: title });
+
 /** L'image d'un guide porte son titre (app/ressources/[slug]/partage/route.tsx). */
 export const guideShareImage = (slug: string, title: string, lien: string) => ({ ...SHARE_IMAGE, url: `/ressources/${slug}/partage?lien=${lien}`, alt: title });
