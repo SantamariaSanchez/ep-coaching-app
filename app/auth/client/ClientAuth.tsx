@@ -75,7 +75,7 @@ export default function ClientAuth({ login }: { login: boolean }) {
   }, []);
 
   const title = created ? t("Ton espace est prêt.") : tab === "connexion" ? t("Te revoilà.") : t("Crée ton compte.");
-  const sub = created ? t("Tu commences seule, ou avec quelqu'un ?") : tab === "connexion" ? null : t("60 jours gratuits, sans carte bancaire.");
+  const sub = created ? t("Tu commences seule, ou avec quelqu'un ?") : tab === "connexion" ? null : t("L'appli te fait ton programme et tes repas. 60 jours gratuits, sans carte bancaire.");
 
   return (
     <div className="ep-auth">

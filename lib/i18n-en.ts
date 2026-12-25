@@ -6891,7 +6891,7 @@ export const EN: Record<string, string> = {
   "Crée ton compte.": "Create your account.",
   "Ton espace est prêt.": "Your space is ready.",
   "Tu commences seule, ou avec quelqu'un ?": "Starting on your own, or with someone?",
-  "60 jours gratuits, sans carte bancaire.": "60 days free, no card needed.",
+  "L'appli te fait ton programme et tes repas. 60 jours gratuits, sans carte bancaire.": "The app builds your program and your meals. 60 days free, no card needed.",
   "Retour à la connexion": "Back to login",
   "Ton prénom": "Your first name",
   "Ton prénom est requis.": "Your first name is required.",

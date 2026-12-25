@@ -10,6 +10,13 @@ test("lien de bio : page publique + source", () => {
   assert.equal(sourceRedirect("yt", ["ressources", "guide-macros"]), "/ressources/guide-macros?src=youtube");
 });
 
+test("celle qui découvre voit l'appli avant le formulaire, le clic reste compté au même endroit", () => {
+  for (const net of ["linkedin", "youtube", "instagram", "tiktok", "threads"]) assert.equal(sourceRedirect(net, ["auth", "client"]), `/?src=${net}`);
+  assert.equal(sourceRedirect("mail", ["auth", "client"]), "/auth/client?src=brevo");
+  assert.equal(sourceRedirect("ami", ["auth", "client"]), "/auth/client?src=ami");
+  assert.equal(trackedClickPath(["auth", "client"]), "/s/auth/client");
+});
+
 test("jamais vers un autre site ni l'espace connecté", () => {
   assert.equal(sourceRedirect("instagram", ["%2F%2Fevil.com"]), "/?src=instagram");
   assert.equal(sourceRedirect("instagram", ["dashboard", "coach"]), "/?src=instagram");

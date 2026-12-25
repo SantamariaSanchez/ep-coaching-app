@@ -29,6 +29,14 @@ export const SOURCES: Record<string, string> = {
   ami: "ami",
 };
 
+// Celles qui arrivent d'un réseau ne connaissent pas l'appli. Le lien
+// « inscription » leur ouvrait un formulaire avec mot de passe, sans un mot sur
+// ce que fait l'appli : environ 290 posts LinkedIn, 0 inscrite (25/12/2026).
+// Elles passent d'abord par l'accueil, qui la montre, puis « Créer mon
+// programme ». Les liens déjà postés changent tout seuls. Un mail part à
+// quelqu'un qui connaît : il ouvre toujours l'inscription.
+const DISCOVERING = new Set(["instagram", "tiktok", "linkedin", "youtube", "threads"]);
+
 /** Cible interne sûre (jamais un autre site), avec la source ajoutée ; null si la source est inconnue. */
 export function sourceRedirect(source: string, segments: string[] = []): string | null {
   const src = SOURCES[source.toLowerCase()];
@@ -39,6 +47,7 @@ export function sourceRedirect(source: string, segments: string[] = []): string 
   if (clean.length !== segments.length) return `/?src=${src}`;
   const path = clean.length ? `/${clean.join("/")}` : "/";
   if (path.startsWith("/dashboard") || path.startsWith("/api") || path.startsWith("/equipe")) return `/?src=${src}`;
+  if (path === "/auth/client" && DISCOVERING.has(src)) return `/?src=${src}`;
   return `${path}?src=${src}`;
 }
 
