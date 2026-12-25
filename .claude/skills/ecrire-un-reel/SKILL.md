@@ -24,10 +24,11 @@ Où la trouver : la « Banque de passages (mot pour mot) » dans Notion, lignes 
 ## 2. Quatre lignes avant le texte
 
 - L'avis, en une phrase avec laquelle quelqu'un peut ne pas être d'accord.
-- À qui elle l'enverrait, et pourquoi.
+- « À la fin, elle sait, elle sent ou elle peut faire… » : si la phrase ne se finit pas, change de passage. Et à qui elle l'enverrait.
 - Ce qui change au milieu, pris dans la source (un fait, un cas où il donne raison à l'autre). Elle n'en a pas ? N'en invente pas.
 - Le titre : ce qu'elle veut ou ce qu'elle vit, avec les mots qu'elle taperait (`REEL_TITLE_RULE`).
 
+Une phrase qui n'apporte ni info, ni émotion, ni question, ni preuve se coupe. Un rendez-vous du compte finit en ouvrant le suivant (`REEL_SERIES_RULE`).
 Pour une histoire : qui veut quoi, ce que la personne perd si ça rate, les 2 choses qui changent la situation, ce qu'on garde pour la fin. S'il en manque une, change de sujet.
 Les meilleures histoires sont celles qu'un créateur ou une créatrice raconte sur sa propre vie (ses débuts, son poids, ce qui lui faisait honte). Raconte-les à la 3e personne, sans nom et sans rien ajouter à sa vie, en gardant pour la fin ce qu'elle est devenue. Ce qui était dangereux dans son parcours (perte très rapide, privation) se dit comme une erreur ou se laisse.
 
