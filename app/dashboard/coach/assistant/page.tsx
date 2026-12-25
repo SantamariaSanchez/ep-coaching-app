@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
 import { getAgentTasks } from "@/utils/ai-agents";
 import AssistantTaskList from "@/components/coach/AssistantTaskList";
-import { Bot, ShieldCheck, MessageCircle } from "lucide-react";
+import BackLink from "@/components/ui/BackLink";
 
 // "Mon assistant" (Axe 10, VISION.md — demande directe 2026-08-19 : "je
 // veux que agent IA pour les coach humain soit des assistant mais qui
@@ -27,31 +27,11 @@ export default async function CoachAssistantPage() {
   const tasks = await getAgentTasks(user.id, "head-coach");
 
   return (
-    <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <div className="mb-2">
-        <h1 className="ep-page-title flex items-center gap-3">
-          <Bot size={26} className="text-(--ep-accent)" strokeWidth={1.8} />
-          {t("Mon assistant")}
-        </h1>
-      </div>
-
-      <div className="grid sm:grid-cols-2 gap-3 my-6">
-        <div className="ep-card flex items-start gap-3" style={{ padding: "16px 18px" }}>
-          <MessageCircle size={16} className="text-(--ep-accent) flex-shrink-0 mt-0.5" />
-          <p className="text-[11.5px] text-(--ep-muted) leading-relaxed">
-            {t("Relance automatique dès qu'un client n'a pas fait son bilan depuis 3 jours, jamais plus d'une fois tous les 3 jours pour le même client.")}
-          </p>
-        </div>
-        <div className="ep-card flex items-start gap-3" style={{ padding: "16px 18px" }}>
-          <ShieldCheck size={16} className="text-(--ep-accent) flex-shrink-0 mt-0.5" />
-          <p className="text-[11.5px] text-(--ep-muted) leading-relaxed">
-            {t("Chaque jour : programmes inachevés et vrais décrochages, rien d'autre.")}
-          </p>
-        </div>
-      </div>
-
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
-        {t("À vérifier")}
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
+      <BackLink fallback="/dashboard/coach/clients" />
+      <h1 className="ep-page-title" style={{ margin: "6px 0 6px" }}>{t("Mon assistant")}</h1>
+      <p style={{ margin: "0 0 20px", fontSize: 15, lineHeight: 1.45, color: "var(--ep-muted)" }}>
+        {t("Il écrit à une cliente qui n'a pas fait son bilan depuis 3 jours, et te dit ici ce qui coince.")}
       </p>
       <AssistantTaskList initialTasks={tasks} />
     </div>

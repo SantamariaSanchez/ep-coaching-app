@@ -120,10 +120,10 @@ export default async function CoachMessagesPage() {
       <PushPermission userId={user.id} />
       <h1 className="ep-page-title" style={{ margin: "4px 0 14px" }}>{t("Messages")}</h1>
 
-      {loadError && <p role="alert" className="ep-group-empty">{t("Les derniers messages n'ont pas chargé. Recharge la page.")}</p>}
+      {loadError && <p role="alert" className="ep-group-empty" style={{ paddingInline: 0 }}>{t("Les derniers messages n'ont pas chargé. Recharge la page.")}</p>}
 
       {clients.length === 0 ? (
-        <p className="ep-group-empty">{t("Personne pour l'instant. Invite ta première cliente depuis Clients.")}</p>
+        <p className="ep-group-empty" style={{ paddingInline: 0 }}>{t("Personne pour l'instant. Invite ta première cliente depuis Clients.")}</p>
       ) : (
         <CoachConversationsList rows={rows} />
       )}

@@ -43,7 +43,7 @@ export default async function SemainePage({ userId, basePath, week, invite }: {
 
   return (
     <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
-      <h1 className="ep-title-xl" style={{ marginBottom: 20 }}>{t("Ma semaine")}</h1>
+      <h1 className="ep-page-title" style={{ margin: "4px 0 16px" }}>{t("Ma semaine")}</h1>
       {data ? (
         <div className="flex flex-col gap-3">
           {rows.length > 0 && (

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getT } from "@/lib/i18n-server";
-import BackButton from "@/components/ui/BackButton";
+import { frNumber } from "@/lib/fr-number";
 import { getUser, getProfile } from "@/utils/auth";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { summarizeFeedback, MOST_USEFUL_CHOICES, type FeedbackRow } from "@/lib/app-feedback";
@@ -28,54 +28,49 @@ export default async function FeedbackPage() {
   const fmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
 
   return (
-    <div className="px-6 py-8 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/admin" label={t("Retour")} />
-      <h1 className="sr-only">{t("Avis des membres")}</h1>
-      <p className="text-[12.5px] text-(--ep-muted) mb-5 leading-relaxed">
-        {t("Avis volontaires laissés depuis l'accueil (3 questions, au plus tous les 60 jours). Peu de réponses = tendance, pas une preuve.")}
-      </p>
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
+      <h1 className="ep-page-title" style={{ margin: "4px 0 16px" }}>{t("Avis")}</h1>
 
-      <div className="grid grid-cols-3 gap-2 mb-5">
-        {[
-          { k: t("Réponses"), v: String(summary.count) },
-          { k: t("Utilité moyenne"), v: summary.average != null ? `${String(summary.average).replace(".", ",")} / 5` : "·" },
-          { k: t("Notes 1 ou 2"), v: summary.count ? `${summary.lowShare} %` : "·" },
-        ].map((x) => (
-          <div key={x.k} className="ep-card" style={{ padding: "12px 10px", textAlign: "center" }}>
-            <p className="text-xl font-semibold">{x.v}</p>
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{x.k}</p>
-          </div>
-        ))}
-      </div>
+      {summary.count === 0 ? (
+        <p className="ep-group-empty" style={{ paddingInline: 0 }}>{t("Pas encore d'avis. Il est demandé dans l'appli, au plus tous les 60 jours.")}</p>
+      ) : (
+        <>
+          <dl className="ep-facts">
+            {[
+              { k: t("avis"), v: frNumber(summary.count) },
+              { k: t("en moyenne"), v: summary.average != null ? `${frNumber(summary.average)} / 5` : "-" },
+              { k: t("notent 1 ou 2"), v: `${frNumber(summary.lowShare)} %` },
+            ].map((x) => <div key={x.k}><dt>{x.k}</dt><dd>{x.v}</dd></div>)}
+          </dl>
 
-      {summary.mostUseful.length > 0 && (
-        <section className="ep-card mb-5" style={{ padding: "14px 16px" }}>
-          <p className="text-[13px] font-semibold mb-2">{t("Ce qui sert le plus")}</p>
-          <ul className="flex flex-col gap-1.5">
-            {summary.mostUseful.map((m) => (
-              <li key={m.id} className="flex items-center gap-2 text-[12.5px]">
-                <span className="flex-1">{t(m.label)}</span>
-                <span className="font-semibold">{m.count}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+          {comments.length > 0 && (
+            <section style={{ marginTop: 26 }}>
+              <div className="ep-sec-head"><h2>{t("Ce qui manque")}</h2></div>
+              <div className="ep-group">
+                {comments.map((r, i) => (
+                  <div key={i} className="ep-group-row">
+                    <span className="ep-group-text">
+                      <strong className="ep-selectable" style={{ whiteSpace: "pre-wrap" }}>{r.missing}</strong>
+                      <small>{[fmt.format(new Date(r.created_at)), `${r.usefulness}/5`, r.most_useful && t(label.get(r.most_useful) ?? r.most_useful)].filter(Boolean).join(", ")}</small>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {summary.mostUseful.length > 0 && (
+            <section style={{ marginTop: 26 }}>
+              <div className="ep-sec-head"><h2>{t("Ce qui sert le plus")}</h2></div>
+              <div className="ep-group">
+                {summary.mostUseful.map((m) => (
+                  <div key={m.id} className="ep-group-row"><span className="ep-group-text"><strong>{t(m.label)}</strong></span><span className="ep-group-side">{frNumber(m.count)}</span></div>
+                ))}
+              </div>
+            </section>
+          )}
+        </>
       )}
-
-      <section>
-        <p className="text-[13px] font-semibold mb-2">{t("Ce qui manque ou bloque")} ({comments.length})</p>
-        {comments.length === 0 && <p className="text-[12.5px] text-(--ep-muted)">{t("Aucun commentaire pour l'instant.")}</p>}
-        <ul className="flex flex-col gap-2">
-          {comments.map((r, i) => (
-            <li key={i} className="ep-card" style={{ padding: "10px 12px" }}>
-              <p className="text-[13px] leading-relaxed whitespace-pre-wrap">{r.missing}</p>
-              <p className="text-[11px] text-(--ep-muted) mt-1">
-                {fmt.format(new Date(r.created_at))} · {r.usefulness}/5{r.most_useful ? ` · ${t(label.get(r.most_useful) ?? r.most_useful)}` : ""}{r.access_type ? ` · ${r.access_type}` : ""}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

@@ -177,10 +177,7 @@ export default async function OrganisationAdminPage() {
       <BackButton fallbackHref="/dashboard/coach/plus" label={t("Retour")} />
 
       <div className="mb-6">
-        <h1 className="sr-only">{t("Organisation")}</h1>
-        <p className="text-sm text-(--ep-muted) mt-2 leading-relaxed">
-          {t("Qui fait quoi, qui rapporte à qui, et ce qu'il faut régler avant d'embaucher.")}
-        </p>
+        <h1 className="ep-page-title">{t("Organisation")}</h1>
         <Link
           href="/carrieres"
           target="_blank"

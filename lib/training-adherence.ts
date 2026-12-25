@@ -47,7 +47,7 @@ export function trainingAdherence(input: { plannedPerWeek: number; done14d: numb
     suggestedPerWeek: perWeek < input.plannedPerWeek ? perWeek : null,
     reminder:
       perWeek < input.plannedPerWeek
-        ? `${input.done14d} séance${input.done14d > 1 ? "s" : ""} sur ${planned14} prévues ces deux dernières semaines. On vise ${perWeek} par semaine pour l'instant, en version courte s'il faut : c'est ce que tu tiens qui te fait progresser.`
-        : `${input.done14d} séance${input.done14d > 1 ? "s" : ""} sur ${planned14} prévues ces deux dernières semaines. Demain, juste la version courte : 25 minutes, et la semaine repart.`,
+        ? `${input.done14d} séance${input.done14d > 1 ? "s" : ""} sur ${planned14} prévues ces 2 dernières semaines. On vise ${perWeek} par semaine pour l'instant, en version courte s'il faut : c'est ce que tu tiens qui te fait progresser.`
+        : `${input.done14d} séance${input.done14d > 1 ? "s" : ""} sur ${planned14} prévues ces 2 dernières semaines. Demain, juste la version courte : 25 minutes, et la semaine repart.`,
   };
 }

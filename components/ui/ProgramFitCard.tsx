@@ -67,7 +67,7 @@ export default function ProgramFitCard({ program, fit, own, messagesHref }: {
     return (
       <section className="ep-tile">
         <p className="ep-fit-title">{ready ? t("Tu tiens le rythme") : t("Tu es en version allégée")}</p>
-        <p className="ep-tile-sub">{ready ? t("{a} séances faites en deux semaines. Tu peux remonter quand tu veux.", { a: fit.done14 }) : t("Ton programme complet t'attend.")}</p>
+        <p className="ep-tile-sub">{ready ? t("{a} séances faites en 2 semaines. Tu peux remonter quand tu veux.", { a: fit.done14 }) : t("Ton programme complet t'attend.")}</p>
         <button type="button" disabled={busy} onClick={() => restore(fit.fullId!)} className={`${ready ? "ep-btn-primary" : "ep-btn-secondary"} mt-4 self-start`}>{t("Reprendre le programme complet")}</button>
       </section>
     );
@@ -81,7 +81,7 @@ export default function ProgramFitCard({ program, fit, own, messagesHref }: {
         <section className="ep-tile">
           <p className="ep-fit-title">{t("On passe à {n} séances ?", { n: fit!.suggested ?? choices[0] })}</p>
           <p className="ep-tile-sub">
-            {t("{a} sur {b} faites ces deux dernières semaines. Mêmes exercices, regroupés pour travailler tout le corps à chaque fois.", { a: fit!.done14, b: fit!.planned14 })}
+            {t("{a} sur {b} faites ces 2 dernières semaines. Mêmes exercices, regroupés pour travailler tout le corps à chaque fois.", { a: fit!.done14, b: fit!.planned14 })}
           </p>
           <button type="button" onClick={() => setOpen(true)} className="ep-btn-primary mt-4 self-start">{t("Voir les séances")}</button>
         </section>
