@@ -96,3 +96,11 @@ test("tics d'IA : « Oui mais… » seul sur sa ligne est refusé, dans une phra
   assert.equal(findAiTics("Là tu vas me dire oui mais j'aime pas trop y aller, et je comprends.").length, 0);
   assert.equal(findAiTics("« T'as changé depuis que tu vas à la salle », on te l'a déjà dit.").length, 0);
 });
+
+// 25/12/2026 : des passages de créatrices repris tels quels le faisaient parler au féminin.
+test("tics d'IA : Emmanuel parle au masculin", () => {
+  assert.ok(findAiTics("Tu vas te tromper, au début on se trompe toutes.").length > 0);
+  assert.ok(findAiTics("C'est difficile, parce que moi la première j'y vais pour mon physique.").length > 0);
+  assert.equal(findAiTics("Avec une cliente, on fait le point toutes les semaines.").length, 0);
+  assert.equal(findAiTics("Moi le premier, j'aime manger.").length, 0);
+});

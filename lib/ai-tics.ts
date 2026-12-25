@@ -56,6 +56,13 @@ const PATTERNS: Pattern[] = [
     why: "« X a pas changé. Y, si. » : contraste elliptique d'IA, dis seulement ce qui a changé",
   },
   {
+    // 25/12/2026 : 2 reels sur 7 faisaient parler Emmanuel au féminin, comme la
+    // créatrice dont venait le passage. « Toutes les semaines » reste permis.
+    always: true,
+    re: /\bon (?:[\p{L}'’]+ ){1,4}toutes\b(?! (?:les|ses|nos|leurs|vos|tes|mes)\b)|\bmoi la premi[eè]re\b|\bnous,? les (?:filles|femmes)\b/giu,
+    why: "c'est Emmanuel qui parle, un homme : « moi le premier », « tout le monde se trompe »",
+  },
+  {
     // 24/12/2026 : dans 30 posts LinkedIn sur 40, à cause d'un plan imposé.
     always: true,
     re: /(?:^|\n)\s*Le (?:vrai |seul )?probl[eè]me\s*:/gi,

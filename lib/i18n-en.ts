@@ -8436,4 +8436,11 @@ export const EN: Record<string, string> = {
   "1 fois par jour": "Once a day",
   "Toutes les 2 h": "Every 2 h",
   "Combien de fois": "How often",
+  "ton client": "your client",
+  "Accès gratuit": "Free access",
+  "Coaching actif": "Active coaching",
+  "Questionnaire de départ : objectifs, santé, disponibilités, photos.": "Starting questionnaire: goals, health, availability, photos.",
+  "Les programmes prêts à l'emploi s'affichent ici, avec un bouton pour en créer un.": "Ready-made programs appear here, with a button to create one.",
+  "Accès gratuit : calories et plans se règlent sans toi. Voilà la journée affichée.": "Free access: calories and plans are set without you. Here is the day shown.",
+  "Aperçu client": "Client preview",
 };

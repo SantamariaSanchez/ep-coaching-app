@@ -210,7 +210,7 @@ export default async function ClientPreviewPage({
             <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-muted)" }}>{t("Aucun programme disponible")}</p>
             <p style={{ margin: 0, fontSize: 11.5, maxWidth: 320, lineHeight: 1.5, color: "var(--ep-muted)" }}>
               {isFree
-                ? t("Il voit la liste des programmes prêts à l'emploi et peut en créer un lui-même.")
+                ? t("Les programmes prêts à l'emploi s'affichent ici, avec un bouton pour en créer un.")
                 : t("Ton coach prépare ton programme. En attendant, note une séance libre : tes charges sont gardées.")}
             </p>
           </div>
@@ -261,7 +261,7 @@ export default async function ClientPreviewPage({
           <div className="px-6 pt-8">
             <h1 className="ep-page-title">{t("Calculateur calorique")}</h1>
             <p className="text-sm text-(--ep-muted) mt-2 mb-4 leading-relaxed">
-              {t("En accès gratuit, il calcule lui-même ses besoins et gère ses propres plans. Ci-dessous, sa journée telle qu'il la voit.")}
+              {t("Accès gratuit : calories et plans se règlent sans toi. Voilà la journée affichée.")}
             </p>
           </div>
         )}
