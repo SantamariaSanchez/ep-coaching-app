@@ -7301,7 +7301,7 @@ export const EN: Record<string, string> = {
   "Ton prénom, ta photo et tes points": "Your first name, photo and points",
   "Emails de conseils": "Advice emails",
   "Pour tes séances, tes repas et tes messages": "For your workouts, meals and messages",
-  "Silence la nuit": "Quiet at night",
+  "Silence quand tu dors": "Quiet while you sleep",
   "Recevoir un essai": "Send me a test",
   "Envoyé": "Sent",
   "Elles arrivent en retard": "They arrive late",

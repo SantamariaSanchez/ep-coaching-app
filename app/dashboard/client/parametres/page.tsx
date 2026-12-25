@@ -1,3 +1,4 @@
+import { getDefaultQuietHours } from "@/utils/quiet-hours";
 import { redirect } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
 import { createServerSupabase } from "@/lib/supabase-server";
@@ -34,7 +35,7 @@ export default async function ClientParametresPage() {
 
   const supabase = await createServerSupabase();
   const admin = createAdminClient();
-  const [{ data: pushSub }, { data: notifRow }, newsletterSubscribed, memberPreferences,, { data: tokens }] = await Promise.all([
+  const [{ data: pushSub }, { data: notifRow }, newsletterSubscribed, memberPreferences,, { data: tokens }, quiet] = await Promise.all([
     supabase
       .from("push_subscriptions")
       .select("id, quiet_hours_start, quiet_hours_end")
@@ -50,6 +51,7 @@ export default async function ClientParametresPage() {
     getMemberPreferences(user.id),
     getUserSettingsAction(),
     admin.from("api_tokens").select("id, name, created_at, last_used_at").eq("owner_id", user.id).order("created_at", { ascending: false }),
+    getDefaultQuietHours(user.id),
   ]);
   const notifPrefs = (notifRow?.notification_preferences as NotificationPreferences | null) ?? {};
   const mutedCategories = MUTABLE_CATEGORIES.filter((c) => notifPrefs[c] === true) as NotificationCategory[];
@@ -90,8 +92,8 @@ export default async function ClientParametresPage() {
               <PermissionsCard
                 pushSubscribed={!!pushSub}
                 stepsHref="/dashboard/client/steps"
-                quietHoursStart={pushSub?.quiet_hours_start ?? null}
-                quietHoursEnd={pushSub?.quiet_hours_end ?? null}
+                quietHoursStart={pushSub?.quiet_hours_start ?? quiet.start}
+                quietHoursEnd={pushSub?.quiet_hours_end ?? quiet.end}
               />
               <NotificationPreferencesCard initialMuted={mutedCategories} />
               <NewsletterPreferenceCard initialSubscribed={newsletterSubscribed} initialMarketingEnabled={await getMarketingEmailsEnabled()} />

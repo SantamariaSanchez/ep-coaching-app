@@ -9,13 +9,10 @@ import { ActionRow, Group, LinkRow, Note, SwitchRow } from "@/components/setting
 import InstallAppHint from "@/components/ui/InstallAppHint";
 import { PEDOMETER_ENABLED_KEY } from "@/lib/pedometer";
 import { setQuietHours } from "@/app/actions/quiet-hours";
+import { DEFAULT_QUIET_START, DEFAULT_QUIET_END } from "@/lib/quiet-hours";
 import { sendTestPush, scheduleLockedTestPush } from "@/app/actions/notifications";
 import PushDeliveryAlert from "@/components/settings/PushDeliveryAlert";
 
-// Item 50 : même défaut que lib/quiet-hours.ts côté serveur — affiché tel
-// quel tant que l'utilisateur n'a rien choisi explicitement.
-const DEFAULT_QUIET_START = 22;
-const DEFAULT_QUIET_END = 7;
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
 // Hub unique pour tout ce que l'appli demande comme autorisations au
@@ -183,7 +180,7 @@ export default function PermissionsCard({
       <Group>
         <SwitchRow icon={Bell} title={tr("Notifications")} hint={pushError ? tr(pushError) : push ? undefined : tr("Pour tes séances, tes repas et tes messages")} on={push} disabled={pushLoading} onChange={(v) => { void (v ? enablePush() : disablePush()); }} />
         {/* Coupe le son et la vibration la nuit, jamais la notification dans l'appli. */}
-        {push && <ActionRow icon={Moon} title={tr("Silence la nuit")} side={`${hh(quietStart)} ${tr("à")} ${hh(quietEnd)}`} onClick={() => setNight(true)} />}
+        {push && <ActionRow icon={Moon} title={tr("Silence quand tu dors")} side={`${hh(quietStart)} ${tr("à")} ${hh(quietEnd)}`} onClick={() => setNight(true)} />}
         {push && <ActionRow icon={Send} title={tr("Recevoir un essai")} side={testPushState === "sent" ? tr("Envoyé") : testPushState === "error" ? tr("Échec") : ""} disabled={testPushState === "sending"} onClick={() => void handleTestPush()} />}
         {push && <ActionRow icon={LifeBuoy} title={tr("Elles arrivent en retard")} onClick={() => setHelp(true)} />}
         <LinkRow icon={Footprints} title={tr("Pas")} href={stepsHref} side={pedometerEnabled ? tr("Compté") : undefined} />
@@ -192,8 +189,8 @@ export default function PermissionsCard({
       <InstallAppHint />
 
       {night && (
-        <Sheet label={tr("Silence la nuit")} onClose={() => setNight(false)}>
-          <h2 className="ep-sheet-title" style={{ marginBottom: 18, paddingRight: 52 }}>{tr("Silence la nuit")}</h2>
+        <Sheet label={tr("Silence quand tu dors")} onClose={() => setNight(false)}>
+          <h2 className="ep-sheet-title" style={{ marginBottom: 18, paddingRight: 52 }}>{tr("Silence quand tu dors")}</h2>
           <div className="ep-form" style={{ gridTemplateColumns: "1fr 1fr" }}>
             {([["Début", quietStart, (h: number) => saveQuietHours(h, quietEnd)], ["Fin", quietEnd, (h: number) => saveQuietHours(quietStart, h)]] as const).map(([label, value, save]) => (
               <Select key={label} className="ep-input" value={value} disabled={quietSaving} aria-label={tr(label)} onChange={(e) => void save(Number(e.target.value))}>
