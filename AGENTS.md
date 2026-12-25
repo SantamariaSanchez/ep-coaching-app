@@ -46,10 +46,7 @@ Créer un programme : sur mesure, de 0 ou un modèle, puis on touche un exercice
 
 # Exercices
 
-Un exercice = un schéma de mouvement (`lib/exercise-catalogue.ts`) : « Tirage vertical », pas 15 tirages. On le renomme comme on veut, l'appli reconnaît le mouvement derrière (`movementOf`). Prise, coudes, 1 bras : des variantes choisies après.
-Machines et poulies présentes dans la plupart des salles. Jamais d'exercice au poids du corps en salle, ni le développé couché haltères. La marque et les réglages s'écrivent en séance (`lib/machine-note.ts`), jamais dans la liste.
-« Dos » contient grand dorsal et trapèzes, rhomboïdes. Repos de 3 à 6 minutes, fourchettes larges (`TRAINING_RULES`). Une séance peut se placer plusieurs jours.
-Pendant qu'on crée, tout reste sous les yeux : mouvements qui manquent, séries par muscle, mes notes (`components/notes/NotesPeek.tsx`).
+Avant de toucher à un exercice ou à un programme : lire `.claude/rules/exercices.md`. Un exercice est un schéma de mouvement (« Tirage vertical »), pas une machine.
 
 # Reels et vidéos YouTube d'Emmanuel
 
@@ -68,25 +65,15 @@ Le texte entier ne quitte jamais le serveur avant l'email (`lib/guide-access.ts`
 
 # Interface
 
-Un nombre s'écrit en chiffres (0, 2, 100), dans l'appli, le site et les scripts. « Un » et « une » devant un nom restent en lettres (`lib/digits.ts`). Jamais de tiret long.
-Jamais de fenêtre du navigateur (`alert`, `confirm`, `prompt`) ni de `<select>` natif : `useConfirm` et `useToast` (`components/ui/ConfirmDialogProvider.tsx`), `components/ui/Select.tsx`.
-Une action réversible se fait tout de suite, avec « Annuler » dans le message du bas, sans question avant.
-Publier un script l'envoie à la corbeille du Studio (`lib/script-trash.ts`), effacée au bout de 5 jours.
-Pas de stats réseaux dans l'appli (Instagram a déjà son tableau de bord) et pas d'onglet Idées : tout se note dans Notes.
-Style (24/12/2026) : bord à bord comme Instagram, icônes sans nom, jamais deux fois la même information, textes fins et petits, tout compris sans défiler. Une couleur par sujet (`data-hue`), la même dans l'agenda, la nutrition et l'accueil. Le détail s'ouvre dans `components/ui/Sheet.tsx`, une image vient de `lib/pics.ts`. Un réglage n'est jamais un questionnaire.
-Créer un programme ou une diète : l'espace plein écran `.ep-space`. Pas de mode tournage ni de prompteur.
-Appui long : toute ligne d'une liste ouvre ses actions (modifier, copier, supprimer) avec `components/ui/useHoldMenu.tsx`. Une nouvelle liste l'a toujours. Au doigt, un appui long ne sélectionne jamais le texte (`@media (pointer: coarse)` dans `globals.css`) ; un texte à copier porte `.ep-selectable`.
-Mental : une seule habitude pendant 14 jours et un journal (`lib/mindset-content.ts`), jamais de profil ni de questionnaire. « Ma semaine » est la même page pour une cliente et pour un coach (`lib/semaine-page.tsx`).
-Une flamme compte les jours suivis, sans reproche quand elle s'arrête.
-Vitesse : `components/ui/InstantNav.tsx` garde les pages en mémoire et la vide à chaque écriture. Une lecture au chargement passe par `lib/read-client.ts` (GET), jamais par une Server Action, qui viderait cette mémoire.
-Logo changé : relancer `scripts/build-logo.py` et changer le `?v=` des icônes (`manifest.json`, `app/layout.tsx`, `sw.js`), sinon le téléphone garde l'ancien.
-Appli Android : `native/twa`, fichier servi `public/ep-coaching.apk`.
-Agenda : au téléphone, la journée est une liste (`components/agenda/DayList.tsx`), la grille sert à la semaine et à l'ordinateur. Un tap ouvre l'unique fiche, où tout se change ; appui long puis glisser pour déplacer. Un changement vaut « Tous les jours » (par défaut), « Chaque jeudi » ou « Ce jour », et le reste de la journée s'ajuste : le travail raccourcit, le reste se décale (`lib/agenda-flow.ts`).
-Barre du bas : ovale en verre, flottante, qui se réduit quand on ne la touche pas. Sur ordinateur, les mêmes onglets dans un rail à gauche, nom au survol.
-Ce qui passe par-dessus la page bloque le défilement avec `lib/scroll-lock.ts`, jamais avec `body.style.overflow`.
-Avant de livrer un écran, le regarder avec Playwright sur mobile (390 px) et sur ordinateur (1440 px, à la souris et à la molette).
+Avant de toucher à un écran : lire `.claude/rules/interface.md` en entier.
+Un nombre s'écrit en chiffres (0, 2, 100), partout. « Un » et « une » devant un nom restent en lettres (`lib/digits.ts`). Jamais de tiret long.
+Une action réversible se fait tout de suite, avec « Annuler » après. Jamais deux fois la même information, jamais de questionnaire pour un réglage.
+Avant de livrer un écran, le regarder avec Playwright sur mobile (390 px) et sur ordinateur (1440 px).
 
-<!-- BEGIN:nextjs-agent-upgrade -->
+# Fini, et accord
+
+Fini veut dire : les tests passent, l'envoi est en ligne (READY), l'écran a été regardé. Un gros changement de l'appli : faire relire le plan une fois par un sous-agent qui n'a pas vu la discussion.
+Attendent toujours l'accord d'Emmanuel : un message ou un email à une personne, un paiement, une suppression. Les envois déjà prévus par l'appli ou par une routine continuent. Tout le reste se décide et se livre fini.
 
 ## Next.js upgrade reminders
 
