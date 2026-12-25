@@ -17,6 +17,15 @@ Rends, dans cet ordre :
 
 Ce qui trahit une IA dans ce stock, mesuré contre 275 vraies transcriptions : des phrases qui commencent par « Et » ou « Donc », une dernière phrase en « Donc la prochaine fois… » suivie d'une question, trop de « parce que », aucune opinion à la première personne, toutes les phrases de la même longueur, une leçon tirée à la fin alors que l'histoire suffisait, « des chercheurs ont… » en deuxième phrase.
 
+Les pièges trouvés le plus souvent dans nos reels, à chercher un par un (25/12/2026) :
+- C'est un homme qui parle à une femme : une taille en chiffres, une note sur 10, un commentaire sur son physique, « t'as peur et tu te le caches », « écris-moi ce que tu fais » la jugent, l'accusent ou la draguent.
+- Un mot entendu de travers à voix haute : « tu manges plus », « plus de sucre », « elle pète le soir », « ferme la mienne », « t'as gonflé ».
+- Le conseil contredit la première phrase, ou la limite de sécurité arrive après le conseil.
+- La fin exclut celle qui n'ose pas encore (« ta salle », « qui a réussi »), ou demande 2 choses.
+- « Il », « le », « ça » qui ne renvoie à personne de nommé ; « tu » qui change de personne.
+- Une date, un âge ou un « aujourd'hui » qui sera faux le jour où c'est posté.
+- La phrase la plus forte de la source a disparu : la retrouver dans la fiche et la citer.
+
 Un mot ou une phrase qui vient du passage d'origine ne se remplace jamais par un synonyme : demande le passage, et ne propose un changement que si c'est faux, dangereux ou corrigé par Emmanuel.
 
 Un défaut qui revient dans plusieurs scripts compte plus qu'un mot isolé. S'il n'y a rien à redire, dis-le en une ligne.
