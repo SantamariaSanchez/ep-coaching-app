@@ -331,10 +331,10 @@ export default function QuickBilan(props: QuickBilanProps) {
         );
       case "cardio_repos":
         return (
-          <Row key={f} label={t("FC de repos et VFC")}>
+          <Row key={f} label={t("Cœur")}>
             <div className="ep-bl-pair">
-              <NumField label={t("FC repos")} value={log.resting_hr ?? null} min={25} max={220} onChange={(v) => put({ resting_hr: v })} />
-              <NumField label={t("VFC")} value={log.hrv ?? null} min={5} max={300} onChange={(v) => put({ hrv: v })} />
+              <NumField label={t("Au repos")} value={log.resting_hr ?? null} min={25} max={220} onChange={(v) => put({ resting_hr: v })} />
+              <NumField label={t("Variabilité")} value={log.hrv ?? null} min={5} max={300} onChange={(v) => put({ hrv: v })} />
             </div>
           </Row>
         );

@@ -170,7 +170,7 @@ export default function ExerciseProgressionChart({
         <div className="flex items-center gap-3 mb-4 p-3 bg-amber-500/5 border border-amber-500/15 rounded-xl">
           <Trophy size={14} className="text-amber-400" />
           <div>
-            <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider">{t("PR")}</p>
+            <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider">{t("Record")}</p>
             <p className="text-lg font-semibold text-(--ep-strong)">
               {bestRecord.weight_kg}{" "}{t("kg")}
               {bestRecord.reps && (
@@ -212,7 +212,7 @@ export default function ExerciseProgressionChart({
                   y={bestRecord.weight_kg}
                   stroke="var(--ep-warn)"
                   strokeDasharray="4 4"
-                  label={{ value: "PR", fill: "var(--ep-warn)", fontSize: 11 }}
+                  label={{ value: t("Record"), fill: "var(--ep-warn)", fontSize: 11 }}
                 />
               )}
               <Line

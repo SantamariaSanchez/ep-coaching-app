@@ -1634,7 +1634,7 @@ export default function SessionView({
   const nextSetIdx = focusedEx ? focusedEx.sets.findIndex((s) => !s.validated) : -1;
   const nextLabel =
     focusedEx && nextSetIdx !== -1
-      ? `${tr("Ensuite :")} ${focusedEx.exercise.name} · ${tr("série")} ${nextSetIdx + 1}/${focusedEx.sets.length}`
+      ? `${tr("Ensuite :")} ${nextSetIdx === 0 ? focusedEx.exercise.name : `${tr("série")} ${nextSetIdx + 1}/${focusedEx.sets.length}`}`
       : doneSetsAll > 0
         ? tr("Toutes tes séries sont faites, bravo !")
         : null;

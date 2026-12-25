@@ -4,6 +4,8 @@
 // warranted. This is intentionally conservative: it only fires when there's
 // real data to back the suggestion, never just to "say something".
 
+import { frNumber } from "@/lib/fr-number";
+
 export interface BiometricLogInput {
   log_date: string;
   sleep_hours: number | null;
@@ -43,8 +45,8 @@ export function generateInsightsForLatest(logsAsc: BiometricLogInput[]): Generat
     insights.push({
       type: "sleep_debt",
       severity: "warning",
-      message: `Dette de sommeil : ${shortNights} nuits à moins de 6h sur les 4 derniers jours.`,
-      suggestion: "Ta récupération peut en pâtir. Regarde ton énergie et ton ressenti, et parles-en à ton coach avant de changer ton entraînement.",
+      message: `Moins de 6 h de sommeil, ${shortNights} nuits sur les 4 dernières.`,
+      suggestion: "Ce soir, couche-toi plus tôt si tu peux. Et avant ta séance, regarde surtout comment tu te sens.",
     });
   }
 
@@ -57,8 +59,8 @@ export function generateInsightsForLatest(logsAsc: BiometricLogInput[]): Generat
     insights.push({
       type: "low_readiness_streak",
       severity: "warning",
-      message: `Score de récupération bas 2 jours de suite (${yesterday.readiness_score} puis ${today.readiness_score}).`,
-      suggestion: "Le score de ta bague est une estimation, pas un diagnostic. Compare avec ton ressenti du jour et parles-en à ton coach avant de modifier ta séance.",
+      message: `Ta récupération est basse 2 jours de suite (${yesterday.readiness_score} puis ${today.readiness_score}).`,
+      suggestion: "C'est une estimation de ta bague, pas un diagnostic. Regarde surtout comment tu te sens aujourd'hui.",
     });
   }
 
@@ -68,8 +70,8 @@ export function generateInsightsForLatest(logsAsc: BiometricLogInput[]): Generat
     insights.push({
       type: "hrv_drop",
       severity: "warning",
-      message: `HRV à ${today.hrv_ms}ms, soit ${Math.round((1 - today.hrv_ms / avgHrv7) * 100)}% en dessous de ta moyenne 7 jours (${Math.round(avgHrv7)}ms).`,
-      suggestion: "La HRV varie beaucoup d'un jour à l'autre et reste une estimation de ta bague. Croise avec ton ressenti et parles-en à ton coach avant de changer ton entraînement.",
+      message: `La variabilité de ton cœur est à ${frNumber(today.hrv_ms)} ms, ${Math.round((1 - today.hrv_ms / avgHrv7) * 100)} % sous ta moyenne de la semaine (${Math.round(avgHrv7)} ms).`,
+      suggestion: "Ce chiffre bouge beaucoup d'un jour à l'autre, et c'est une estimation de ta bague. Fie-toi d'abord à comment tu te sens.",
     });
   }
 
@@ -79,8 +81,8 @@ export function generateInsightsForLatest(logsAsc: BiometricLogInput[]): Generat
     insights.push({
       type: "resting_hr_elevated",
       severity: "info",
-      message: `FC au repos à ${today.resting_hr}bpm, ${Math.round(today.resting_hr - avgRhr7)}bpm au-dessus de ta moyenne 7 jours.`,
-      suggestion: "Une FC au repos plus haute que d'habitude peut avoir plusieurs causes (sommeil, stress, caféine, chaleur). C'est une estimation de ta bague, pas un diagnostic : croise avec ton ressenti.",
+      message: `Ton cœur au repos bat à ${frNumber(today.resting_hr)} par minute, ${Math.round(today.resting_hr - avgRhr7)} de plus que ta moyenne de la semaine.`,
+      suggestion: "Ça peut venir du sommeil, du stress, du café ou de la chaleur. C'est une estimation de ta bague, pas un diagnostic. Si ça dure ou si ça t'inquiète, parles-en à ton médecin.",
     });
   }
 
@@ -91,8 +93,8 @@ export function generateInsightsForLatest(logsAsc: BiometricLogInput[]): Generat
     insights.push({
       type: "temperature_elevated",
       severity: "warning",
-      message: `Température corporelle à +${today.body_temp_deviation.toFixed(1)}°C au-dessus de ta référence.`,
-      suggestion: "Un écart de température mesuré par ta bague est une estimation, pas un diagnostic. S'il s'accompagne de symptômes ou si tu t'inquiètes, parles-en à un professionnel de santé.",
+      message: `Ta température est ${frNumber(Math.round(today.body_temp_deviation * 10) / 10)} °C au-dessus de d'habitude.`,
+      suggestion: "C'est une estimation de ta bague, pas un diagnostic. Si tu te sens mal ou si ça t'inquiète, parles-en à un professionnel de santé.",
     });
   }
 
@@ -105,8 +107,8 @@ export function generateInsightsForLatest(logsAsc: BiometricLogInput[]): Generat
     insights.push({
       type: "green_light",
       severity: "info",
-      message: `Récupération excellente (score ${today.readiness_score}, ${today.sleep_hours}h de sommeil).`,
-      suggestion: "Ta récupération estimée est bonne aujourd'hui. Ton coach reste décideur de ta séance : écoute aussi ton ressenti.",
+      message: `T'as très bien récupéré (${today.readiness_score} sur 100, ${frNumber(today.sleep_hours)} h de sommeil).`,
+      suggestion: "C'est une estimation de ta bague. Ta séance reste celle de ton programme ou de ton coach.",
     });
   }
 

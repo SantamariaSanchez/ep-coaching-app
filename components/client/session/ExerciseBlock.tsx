@@ -433,11 +433,11 @@ function SetEditor({
       <div className="ep-ex-now-head">
         <strong>{form.mainLabel ? t(form.mainLabel) : `${t("Série")} ${setIdx + 1}`}</strong>
         <span>{[
-          form.amrap ? t("AMRAP : max de reps propres") : targetShown ? (range ? `${targetText(range, unit, false, null)}${schemeSuffix(parseSetScheme(ex.exercise.reps))}` : null) : null,
+          form.amrap ? t("le plus de reps propres") : targetShown ? (range ? `${targetText(range, unit, false, null)}${schemeSuffix(parseSetScheme(ex.exercise.reps))}` : null) : null,
           unilateral && unitKey !== "m" ? t("par côté") : null,
           ex.exercise.intensity ?? (ex.exercise.rir == null ? null : ex.exercise.rir === 0 ? t("va au bout") : `${t("garde-en")} ${ex.exercise.rir}`),
         ].filter(Boolean).join(" · ")}</span>
-        {showPR ? <em><Glyph value="🏆" /> {t("PR")}</em> : lastLine && <button type="button" onClick={onHistory}>{t("Avant")} {lastLine}</button>}
+        {showPR ? <em><Glyph value="🏆" /> {t("Record")}</em> : lastLine && <button type="button" onClick={onHistory}>{t("Avant")} {lastLine}</button>}
       </div>
 
       {(skill || (bodyweight && !mainLift) || set.mode) && (
@@ -1245,7 +1245,7 @@ export default function ExerciseBlock({
                       {idx + 1}
                     </span>
                     <span className="truncate text-xs text-(--ep-muted)">
-                      {form.amrap ? t("AMRAP") : targetText(range, unit, false, exercise.reps)}
+                      {form.amrap ? t("max de reps") : targetText(range, unit, false, exercise.reps)}
                       {form.segments ? ` · ${t(techniqueLabel(exercise.technique) ?? "")}` : ""}
                     </span>
                   </button>

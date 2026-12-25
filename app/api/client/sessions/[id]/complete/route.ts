@@ -226,14 +226,14 @@ export async function POST(
   // ne doit pas lire un record qui n'en est pas un.
   const prLine =
     prsToInsert.length > 0
-      ? `<p>🏆 <strong>${prsToInsert.length} nouveau${prsToInsert.length > 1 ? "x" : ""} PR</strong> : ${prsToInsert.map((p) => `${escapeHtml(p.exerciseName)} ${p.weightKg}kg`).join(", ")}</p>`
+      ? `<p>🏆 <strong>${prsToInsert.length} nouveau${prsToInsert.length > 1 ? "x" : ""} record${prsToInsert.length > 1 ? "s" : ""}</strong> : ${prsToInsert.map((p) => `${escapeHtml(p.exerciseName)} ${p.weightKg}kg`).join(", ")}</p>`
       : "";
   const recapLines = [
     body.duration_minutes != null && `Durée : ${body.duration_minutes} min`,
     body.general_feeling != null && `Ressenti : ${wordFor(FEELING_WORDS, body.general_feeling)}`,
     body.energy_level != null && `Énergie : ${wordFor(ENERGY_WORDS, body.energy_level)}`,
   ].filter(Boolean);
-  const prSummary = prsToInsert.length > 0 ? ` 🏆 ${prsToInsert.length} nouveau${prsToInsert.length > 1 ? "x" : ""} PR.` : "";
+  const prSummary = prsToInsert.length > 0 ? ` 🏆 ${prsToInsert.length} nouveau${prsToInsert.length > 1 ? "x" : ""} record${prsToInsert.length > 1 ? "s" : ""}.` : "";
 
   if (coach) {
     after(() => notifyUser(coach.id, {

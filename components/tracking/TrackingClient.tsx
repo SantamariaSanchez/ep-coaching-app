@@ -359,7 +359,7 @@ export default function TrackingClient({
         <div className="bg-(--ep-s2) border border-green-500/20 rounded-xl px-4 py-3 flex items-center gap-2.5">
           <Watch size={15} className="text-green-400 flex-shrink-0" />
           <p className="text-[11px] text-(--ep-ink)/60 leading-relaxed flex-1">
-            {t("Bague Oura connectée : sommeil, récupération, HRV et FC repos se remplissent automatiquement chaque matin.")}
+            {t("Bague Oura connectée : sommeil, récupération et cœur se remplissent tout seuls chaque matin.")}
           </p>
           {!readOnly && disconnectOura && (
             <button
@@ -412,8 +412,8 @@ export default function TrackingClient({
           <div className="grid grid-cols-2 gap-3 mb-4">
             <NumberField label={t("Sommeil (h)")} value={sleepHours} onChange={setSleepHours} step={0.25} placeholder="7.5" />
             <NumberField label={t("Récupération (0-100)")} value={readiness} onChange={setReadiness} step={1} placeholder="80" />
-            <NumberField label={t("HRV (ms)")} value={hrv} onChange={setHrv} step={1} placeholder="55" />
-            <NumberField label={t("FC repos (bpm)")} value={restingHr} onChange={setRestingHr} step={1} placeholder="58" />
+            <NumberField label={t("Variabilité du cœur (ms)")} value={hrv} onChange={setHrv} step={1} placeholder="55" />
+            <NumberField label={t("Cœur au repos (bpm)")} value={restingHr} onChange={setRestingHr} step={1} placeholder="58" />
           </div>
           <button
             onClick={handleSave}
@@ -501,8 +501,8 @@ export default function TrackingClient({
       <div className="grid md:grid-cols-2 gap-4">
         <MetricChart title={t("Sommeil")} icon={Moon} data={sleepData} unit="h" color="#818cf8" referenceBand={[7, 9]} />
         <MetricChart title={t("Récupération")} icon={Gauge} data={readinessData} unit="" color="var(--ep-ok)" baseline={readinessBaseline} />
-        <MetricChart title={t("HRV")} icon={Activity} data={hrvData} unit="ms" color="var(--ep-accent)" baseline={hrvBaseline} />
-        <MetricChart title={t("FC au repos")} icon={HeartPulse} data={rhrData} unit="bpm" color="var(--ep-warn)" baseline={rhrBaseline} />
+        <MetricChart title={t("Variabilité du cœur")} icon={Activity} data={hrvData} unit="ms" color="var(--ep-accent)" baseline={hrvBaseline} />
+        <MetricChart title={t("Cœur au repos")} icon={HeartPulse} data={rhrData} unit="bpm" color="var(--ep-warn)" baseline={rhrBaseline} />
         {hasTemperatureData && (
           <MetricChart title={t("Écart de température")} icon={Thermometer} data={tempData} unit="°C" color="var(--ep-orange)" />
         )}

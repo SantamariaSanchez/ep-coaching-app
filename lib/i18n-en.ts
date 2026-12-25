@@ -8932,4 +8932,13 @@ export const EN: Record<string, string> = {
   "Force et endurance dans la même semaine": "Strength and endurance in the same week",
   "Faire ma veille scientifique": "Do my science reading",
   "App": "App",
+  "Bague Oura connectée : sommeil, récupération et cœur se remplissent tout seuls chaque matin.": "Oura ring connected: sleep, recovery and heart fill in on their own every morning.",
+  "Variabilité du cœur (ms)": "Heart rate variability (ms)",
+  "Cœur au repos (bpm)": "Resting heart rate (bpm)",
+  "Variabilité du cœur": "Heart rate variability",
+  "Cœur au repos": "Resting heart rate",
+  "Cœur": "Heart",
+  "Variabilité": "Variability",
+  "le plus de reps propres": "as many clean reps as you can",
+  "max de reps": "max reps",
 };
