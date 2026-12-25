@@ -101,6 +101,19 @@ Pas repris non plus : les photos et extraits de films (indibrief, thejohnlundula
 
 Ce que les 8 ont en commun : **la 1re image dit déjà le sujet**, et le sous-titre reste petit, au même endroit, sans effet.
 
+## aashna.talks (25/12/2026) : 1 texture par idée
+
+Vidéo 6387, 24 secondes. Emmanuel : « le style de design est très bien et mixe plusieurs motion design et textures différentes, c'est très bien ». Moteur : `serie/scenes_textures.py`.
+
+- **13 changements de décor en 24 secondes**, et jamais 2 fois la même matière de suite : elle, papier clair, elle, points lumineux sur noir, elle, page de site, elle, anneau sur blanc, tirage photo sur papier, couleur pleine, elle.
+- **Pourquoi ça ne part pas dans tous les sens** : 1 seul vert vif partout (mot, feutre, case, part de l'anneau), 2 écritures, et la même arrivée pour tous les mots, qui sortent d'un flou.
+- **Le feutre vert est le fil rouge** : il passe sur le mot au moment où elle le dit, sur le papier, sur le site, sur la page verte.
+- **Les numéros** : chiffre italique géant sur la poitrine, puis une étiquette blanche se colle dessus. Le même geste revient à chaque point de la liste.
+- **Les points** : fusée puis courbe, le nuage se défait et se refait, des chevrons passent, le mot change.
+- **Entre 2 matières, elle parle sans rien** : petits sous-titres blancs, bas de l'image noir.
+
+Pas repris : les logos et les photos de vraies personnes.
+
 ## Les sous-titres du style normal
 
 (Depuis le 25/12/2026, le style épuré est celui par défaut : petite ligne blanche sur la poitrine. Ce qui suit sert quand il demande de l'énergie.)

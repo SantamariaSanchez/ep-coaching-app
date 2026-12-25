@@ -149,6 +149,22 @@ Un élément apparaît quand un de ses mots est dit : reprendre le mot exact de 
 | l'appli, le guide | `@vitrine Ton appli \| ecran-seance:séance \| ecran-repas:repas` (2 à 4 cartes, le titre avec ses mots) | en bas |
 | un avis posé, 2 ou 3 phrases | `@carre` (rien à régler, `*mot` choisit le mot géant) | dans un carré arrondi, le reste sombre |
 
+**Formats textures** (référence aashna.talks du 25/12/2026, qu'Emmanuel aime beaucoup : « mixe plusieurs motion design et textures différentes ») :
+
+| ce qu'il dit | format | matière |
+|---|---|---|
+| « 10 exercices », le sujet en nombre | `@numero 10 : exercices \| haltere \| machine \| chrono` (étiquettes floues derrière lui) | lui |
+| chaque point d'une liste | `@numero 1 \| haltere:le squat` (l'étiquette se colle sur le numéro) | lui |
+| ce qu'elle gagne, ce qu'elle a le droit de faire | `@bon ta séance : 45 minutes` | papier gravé, devant lui |
+| la phrase à retenir | `@clair même si t'as / juste / *20 minutes` | papier clair, feutre |
+| passer d'un état à un autre | `@points fusee:envie > progres:résultats` | points lumineux sur noir |
+| des choses dans un ensemble | `@cases Ta semaine \| haltere:séance \| lune:repos \| bol:repas` (2 à 6 ; une case jamais nommée reste blanche) | page blanche |
+| un pourcentage dit | `@anneau 70 : des débutantes : personnes` | papier clair |
+| 1 exercice, 1 aliment, 1 idée présentée | `@portrait fessiers : hip thrust : fessiers` (la photo d'une vraie personne : seulement s'il l'envoie) | tirage photo |
+| une question, un titre | `@article Pourquoi ton *corps change \| petite ligne` (jamais un faux journal) | couleur pleine |
+
+**Le reel « textures »** : quand il demande du riche, ou pour une liste. 1 matière par idée, un plein écran de 1 à 4 secondes, puis lui, puis une autre matière : clair, lui, noir, lui, couleur pleine. Ce qui tient l'ensemble : 1 seul `accent` vif (`#A6F75B` ou la couleur du reel), 2 écritures (grande italique à empattements, grasse droite), tout sort du flou. Ici, le plein écran peut prendre la moitié du reel ; ailleurs, garder 1 à 3 formats forts.
+
 `legende: boite` dans les réglages : sous-titres noirs sur petites étiquettes blanches, 1 à 3 mots. Pour une histoire vécue, quand le fond est chargé. Sinon garder les petits sous-titres blancs.
 
 Décors : `montagne`, `nuit`, `mer`, `horloge`, `salle`, `rayons:objet`. Caché : 3 secondes au plus, son visage revient juste après. Jamais 2 plein écran de suite.

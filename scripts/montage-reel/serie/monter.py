@@ -28,8 +28,9 @@ from outils import *  # noqa: E402,F403
 from scenes_epure import FORMATS as EPURES  # noqa: E402
 from scenes_cartes import FORMATS as CARTES  # noqa: E402
 from scenes_studio import CARTE, FORMATS as STUDIO  # noqa: E402
+from scenes_textures import FORMATS as TEXTURES  # noqa: E402
 
-FORMATS = {**EPURES, **STUDIO, **CARTES}
+FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES}
 CADRES = {"coupe", "fenetre", "carte"}  # l'écran change : coupe franche, pas d'étiquette, il descend plus bas
 
 MODELES = pathlib.Path.home() / ".cache/ep-montage/modeles"
