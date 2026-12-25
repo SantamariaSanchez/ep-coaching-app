@@ -4,9 +4,10 @@ import { sendPushToUser } from "@/lib/push";
 import { insertNotification } from "@/utils/insert-notification";
 import type { ClientTask } from "@/utils/tasks";
 import { cronBearer } from "@/lib/cron-auth";
+import { nagDue } from "@/lib/task-nag";
 
-// Re-notifies clients about pending tasks every `nag_minutes`, until checked
-// off as done. Triggered every 10 min by Supabase pg_cron (see
+// Relance les rappels du coach selon lib/task-nag.ts : 1 fois par défaut,
+// jamais la nuit. Triggered every 10 min by Supabase pg_cron (see
 // supabase/migrations/20260622_nag_tasks_cron.sql) — Vercel Hobby plan only
 // allows daily cron jobs, which is too coarse for this. Protected by a
 // shared secret so it can't be hit by randoms to spam push notifications.
@@ -25,11 +26,8 @@ export async function GET(req: Request) {
   // "Mes tâches" est verrouillé côté client tant qu'il n'est pas abonné
   // (CoachOnlyGate) — nager un membre gratuit l'envoie taper une notif qui
   // débouche sur un mur "réservé aux membres coaching" au lieu de sa tâche.
-  const dueCandidates = (tasks as ClientTask[] | null)?.filter((t) => {
-    if (!t.last_notified_at) return true;
-    const elapsedMin = (Date.now() - new Date(t.last_notified_at).getTime()) / 60000;
-    return elapsedMin >= t.nag_minutes;
-  }) ?? [];
+  const now = new Date();
+  const dueCandidates = ((tasks as ClientTask[] | null) ?? []).filter((t) => nagDue(t, now));
 
   let due = dueCandidates;
   if (dueCandidates.length > 0) {

@@ -88,12 +88,12 @@ export default async function ClientPreviewPage({
   const showCycle = intake?.gender === "Femme" || (appSetup.completed && isOn(appSetup, "cycle"));
   const rawFirst = client.full_name?.split(" ")[0] ?? "";
   const firstName = rawFirst ? rawFirst.charAt(0).toUpperCase() + rawFirst.slice(1).toLowerCase() : t("ton client");
-  const statusLabel = isFree ? t("Accès gratuit, coaching pas encore activé") : t("Coaching actif");
+  const statusLabel = isFree ? t("Accès gratuit") : t("Coaching actif");
   const today = todayInParis();
 
   let notice: string | null = null;
   if (!client.onboarding_completed_at) {
-    notice = t("Il n'a pas encore fait la visite de bienvenue : à sa prochaine ouverture, l'appli la lui montre avant cet écran.");
+    notice = t("Visite de bienvenue pas encore faite : elle s'affiche à la prochaine ouverture.");
   }
 
   let content: React.ReactNode = null;
@@ -122,7 +122,7 @@ export default async function ClientPreviewPage({
         />
       );
     } else if (!intake) {
-      notice = t("Fiche de départ pas encore remplie : il verra d'abord le questionnaire.");
+      notice = t("Fiche de départ pas encore remplie : le questionnaire s'affiche d'abord.");
       content = (
         <div style={{ padding: "40px 20px", textAlign: "center", fontSize: 13, color: "var(--ep-muted)" }}>
           {t("Questionnaire de départ : objectifs, santé, disponibilités, photos.")}

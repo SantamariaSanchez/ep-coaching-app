@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { ChevronRight, Eye, Lock } from "lucide-react";
+import { ChevronRight, Lock } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { computeNav } from "@/components/ui/DashboardNav";
-import BackButton from "@/components/ui/BackButton";
+import BackLink from "@/components/ui/BackLink";
 
 // Cadre de l'aperçu « Voir comme mon client » : bandeau, barre d'onglets
 // RÉELLE du client (calculée par la même fonction que sa vraie navigation,
@@ -75,98 +75,34 @@ export default function ClientPreviewFrame({
 
   return (
     <div className="page-transition" style={{ padding: "20px 12px 48px", maxWidth: 1100, margin: "0 auto" }}>
-      <BackButton
-        fallbackHref={`/dashboard/coach/clients/${clientId}`}
-        expect={`/dashboard/coach/clients/${clientId}`}
-        label={t("Retour à sa fiche")}
-      />
-
-      {/* Bandeau : on sait toujours qu'on regarde un aperçu, pas son compte. */}
-      <div
-        role="note"
-        style={{
-          display: "flex", alignItems: "flex-start", gap: 12, padding: "14px 16px", borderRadius: 14, marginBottom: 16,
-          background: "rgba(var(--ep-accent-rgb),0.1)", border: "1px solid rgba(var(--ep-accent-rgb),0.35)",
-        }}
-      >
-        <Eye size={18} style={{ color: "var(--ep-accent)", flexShrink: 0, marginTop: 2 }} strokeWidth={1.8} />
-        <div style={{ minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "var(--ep-ink)" }}>
-            {t("Aperçu de ce que voit")} {firstName}
-          </p>
-          <p style={{ margin: "3px 0 0", fontSize: 12, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.6)" }}>
-            {t("Lecture seule : rien n'est cliquable et rien n'est modifié. Ce sont ses vrais onglets, selon sa personnalisation et son statut.")}
-          </p>
-          <span
-            style={{
-              display: "inline-block", marginTop: 8, fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase",
-              padding: "3px 9px", borderRadius: 999, border: "1px solid rgba(var(--ep-ink-rgb),0.2)", color: "rgba(var(--ep-ink-rgb),0.6)",
-            }}
-          >
-            {statusLabel}
-          </span>
-        </div>
+      <BackLink fallback={`/dashboard/coach/clients/${clientId}`} label={firstName} />
+      <div className="ep-sec-head" style={{ marginBottom: 14 }}>
+        <h1 className="ep-h1" style={{ margin: 0 }}>{t("Ce qu'elle voit")}</h1>
+        <span>{statusLabel}</span>
       </div>
 
-      {/* Ses onglets (sur son téléphone : la barre du bas). */}
-      <p style={{ margin: "0 0 6px", fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
-        {t("Ses onglets")}
-      </p>
-      <nav
-        aria-label={t("Onglets du client")}
-        style={{
-          display: "grid", gridTemplateColumns: `repeat(${nav.tabs.length}, minmax(0, 1fr))`, gap: 4, padding: 4, borderRadius: 16,
-          background: "var(--ep-s1)", border: "1px solid rgba(var(--ep-line-rgb),0.25)", marginBottom: 10,
-        }}
-      >
+      {/* Ses vrais onglets, dans son ordre et avec ses réglages. */}
+      <nav aria-label={t("Onglets du client")} className="ep-seg" style={{ marginBottom: 12 }}>
         {nav.tabs.map((tab) => {
           const Icon = tab.icon;
           const active = nav.isTabActive(tab);
           return (
-            <Link
-              key={tab.href}
-              href={`${base}?vue=${tabVue(tab.href)}`}
-              replace
-              scroll={false}
-              aria-current={active ? "page" : undefined}
-              style={{
-                display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "8px 2px", borderRadius: 12,
-                textDecoration: "none", minWidth: 0,
-                background: active ? "rgba(var(--ep-accent-rgb),0.14)" : "transparent",
-                color: active ? "var(--ep-accent)" : "var(--ep-muted)",
-              }}
-            >
-              <Icon size={18} strokeWidth={active ? 2.2 : 1.7} />
-              <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>
-                {t(tab.label)}
-              </span>
+            <Link key={tab.href} href={`${base}?vue=${tabVue(tab.href)}`} replace scroll={false} aria-label={t(tab.label)} aria-current={active ? "page" : undefined}>
+              <Icon size={19} strokeWidth={active ? 2.1 : 1.7} aria-hidden />
             </Link>
           );
         })}
       </nav>
 
       {/* Sous-rubriques de l'onglet ouvert, comme la bande de son téléphone. */}
-      {vue !== "coach" && vue !== "plus" && subItems.length > 0 && (
-        <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 6, marginBottom: 12 }}>
-          {subItems.map((item) => {
+      {vue !== "coach" && vue !== "plus" && subItems.some((i) => SEGMENT_VUE[i.segment]) && (
+        <div className="ep-chips" style={{ marginBottom: 12 }}>
+          {subItems.filter((i) => SEGMENT_VUE[i.segment]).map((item) => {
             const target = SEGMENT_VUE[item.segment];
-            const active = target === vue;
-            const pill: React.CSSProperties = {
-              display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0, padding: "6px 11px", borderRadius: 999,
-              fontSize: 11, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap",
-              border: active ? "1px solid rgba(var(--ep-accent-rgb),0.4)" : "1px solid rgba(var(--ep-line-rgb),0.25)",
-              background: active ? "rgba(var(--ep-accent-rgb),0.12)" : "transparent",
-              color: active ? "var(--ep-accent)" : target ? "var(--ep-ink)" : "var(--ep-muted)",
-            };
-            const Icon = item.icon;
-            return target ? (
-              <Link key={item.segment} href={`${base}?vue=${target}`} replace scroll={false} style={pill} aria-current={active ? "page" : undefined}>
-                <Icon size={12} /> {t(item.label)}
+            return (
+              <Link key={item.segment} href={`${base}?vue=${target}`} replace scroll={false} className="ep-chip" aria-current={target === vue ? "page" : undefined}>
+                {t(item.label)}
               </Link>
-            ) : (
-              <span key={item.segment} style={pill} title={t("Visible chez lui, pas encore dans l'aperçu")}>
-                <Icon size={12} /> {t(item.label)}
-              </span>
             );
           })}
         </div>
@@ -187,21 +123,17 @@ export default function ClientPreviewFrame({
       >
         <div inert aria-label={t("Écran du client, lecture seule")} style={{ userSelect: "none" }}>
           {vue === "coach" ? (
-            <div style={{ padding: "24px 16px" }}>
-              <p className="ep-section-title">{t("Coach")}</p>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {subItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div key={item.segment} className="ep-card" style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 16px" }}>
-                      <Icon size={17} style={{ color: "var(--ep-accent)", flexShrink: 0 }} strokeWidth={1.8} />
-                      <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: "var(--ep-ink)" }}>{t(item.label)}</span>
-                      {item.locked && <Lock size={13} style={{ color: "var(--ep-muted)" }} />}
-                      <ChevronRight size={14} style={{ color: "var(--ep-muted)" }} />
-                    </div>
-                  );
-                })}
-              </div>
+            <div className="ep-group">
+              {subItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.segment} className="ep-group-row">
+                    <Icon size={20} className="ep-group-icon" strokeWidth={1.7} aria-hidden />
+                    <span className="ep-group-text"><strong>{t(item.label)}</strong></span>
+                    {item.locked ? <Lock size={16} className="ep-tile-chev" aria-hidden /> : <ChevronRight size={18} className="ep-tile-chev" aria-hidden />}
+                  </div>
+                );
+              })}
             </div>
           ) : (
             children

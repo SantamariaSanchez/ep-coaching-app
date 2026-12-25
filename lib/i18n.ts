@@ -21,11 +21,19 @@ export function isLocale(v: unknown): v is Locale {
 
 export type Translator = (fr: string, vars?: Record<string, string | number>) => string;
 
+/**
+ * Espace insécable devant « : ; ! ? » % » et après « « » : sans lui, une ligne
+ * peut commencer par deux points tout seuls sur un téléphone.
+ */
+export function frenchSpaces(text: string): string {
+  return text.replace(/ ([:;!?»%])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+}
+
 export function makeT(locale: Locale): Translator {
   return (fr, vars) => {
     let out = locale === "en" ? (EN[fr] ?? fr) : fr;
     if (vars) for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(String(v));
-    return out;
+    return locale === "fr" ? frenchSpaces(out) : out;
   };
 }
 

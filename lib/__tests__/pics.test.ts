@@ -25,6 +25,7 @@ test("reconnaît un aliment à son nom, puis à sa catégorie", () => {
   assert.equal(foodPic("Skyr nature", "Laitiers"), "laitage");
   assert.equal(foodPic("Courgette", "Legumes"), "legume");
   assert.equal(foodPic("Lentilles", "Légumineuse"), "bol");
+  assert.equal(foodPic("Arepa de maïs sucrée au miel", null), "pain");
   assert.equal(foodPic("Machin", null), "bol");
 });
 

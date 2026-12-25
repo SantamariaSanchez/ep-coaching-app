@@ -48,18 +48,19 @@ const FOOD_WORDS: [RegExp, PicName][] = [
   [/steak|boeuf|veau|porc|jambon|viande|bacon|agneau/, "boeuf"],
   [/pates?\b|spaghetti|penne|nouille|lasagne|coquillette/, "pates"],
   [/\briz\b|semoule|quinoa|boulgour|\bble\b/, "riz"],
-  [/pain|brioche|biscotte|wrap|tortilla|toast|avoine|cereale|muesli|granola|galette/, "pain"],
+  [/avoine|cereale|muesli|granola|porridge/, "collation"],
+  [/pain|brioche|biscotte|wrap|tortilla|toast|galette|arepa|bagel|\bpita|naan|focaccia|sandwich|burger|croque/, "pain"],
   [/pommes? de terre|patates?|frites?|puree|gnocchi/, "patate"],
   [/skyr|yaourt|yogourt|fromage blanc|petit[- ]suisse|\blait\b|creme/, "laitage"],
   [/fromage|mozzarella|parmesan|emmental|comte|feta|chevre|cheddar|camembert/, "fromage"],
   [/huile|beurre|margarine|mayonnaise/, "huile"],
   [/banane|pasteque|melon|fraise|framboise|myrtille|mangue|ananas|\bpommes?\b|poire|\bpeche|orange|kiwi|fruit|smoothie|citron|compote/, "fruit"],
   [/salade|courgette|tomate|carotte|brocoli|epinard|haricots? verts?|legume|soupe|veloute|gaspacho|crudites?|chou|champignon|poivron|oignon|\bail\b|concombre/, "legume"],
-  [/crepe|pancake|gaufre|cookie|gateau|cake|muffin/, "chocolat"],
+  [/crepe|pancake|gaufre|cookie|gateau|cake|muffin|brownie/, "chocolat"],
   [/cafe|\bthe\b|cappuccino|croissant/, "petitdej"],
 ];
 const FOOD_CATEGORIES: [RegExp, PicName][] = [
-  [/oleagineux/, "noix"], [/legumineuse/, "bol"], [/legume/, "legume"], [/fruit/, "fruit"], [/feculent/, "riz"], [/cereale/, "pain"],
+  [/oleagineux/, "noix"], [/legumineuse/, "bol"], [/legume/, "legume"], [/fruit/, "fruit"], [/feculent/, "riz"], [/cereale/, "collation"],
   [/volaille|blanche/, "poulet"], [/viande|charcuterie/, "boeuf"], [/poisson/, "poisson"], [/oeuf/, "oeuf"],
   [/laitier/, "laitage"], [/grasse|sauce/, "huile"], [/sucr/, "chocolat"], [/boisson|complement|poudre/, "gourde"],
 ];

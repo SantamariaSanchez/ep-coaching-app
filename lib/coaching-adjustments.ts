@@ -238,7 +238,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
       severity: "warning",
       audience: "coach",
       coachText:
-        "Relation à l'alimentation signalée : aucun ajustement de calories à proposer, oriente vers un professionnel de santé et parle du factuel et de la santé, jamais de l'apparence.",
+        "Relation à l'alimentation signalée : ne touche pas aux calories, oriente vers un professionnel de santé, et ne parle jamais de son apparence.",
       confidence: "decision",
       action: null,
     });
@@ -281,7 +281,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
       severity: "warning",
       audience: "both",
       coachText:
-        "Peu de jours renseignés ces 2 dernières semaines : demande ce qui bloque et simplifie le plan de la semaine suivante avant de toucher aux chiffres.",
+        "Peu de jours notés en 2 semaines : demande ce qui bloque et simplifie son plan avant de toucher aux chiffres.",
       confidence: "enseignement",
       action: { type: "link", tab: "nutrition", label: "Ouvrir la nutrition" },
     });
@@ -298,7 +298,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
       kind: "recovery",
       severity: "warning",
       audience: "both",
-      coachText: "Sommeil court ou stress élevé cette semaine : ne monte pas le volume et ne baisse pas les calories maintenant, la récupération passe d'abord.",
+      coachText: "Nuits courtes ou stress élevé : n'ajoute pas de séries et ne baisse pas les calories cette semaine.",
       confidence: "enseignement",
       action: { type: "link", tab: "bilans", label: "Voir le sommeil" },
     });
@@ -322,7 +322,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
         kind: "data",
         severity: "info",
         audience: "coach",
-        coachText: "Tendance de poids encore fragile (pesées espacées ou irrégulières) : ne change rien aux calories, demande des pesées plus régulières.",
+        coachText: "Pesées trop espacées : ne change rien aux calories, demande-lui de se peser plus souvent.",
         confidence: "enseignement",
         action: null,
       });
@@ -335,7 +335,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
             kind: "plateau",
             severity: "info",
             audience: "both",
-            coachText: "Perte au ralenti, mais faim élevée ou récupération courte : on ne baisse pas les calories, on améliore d'abord le sommeil et la faim.",
+            coachText: "Son poids descend lentement, mais elle a faim ou dort peu : règle ça avant de baisser les calories.",
             confidence: "enseignement",
             action: null,
           });
@@ -345,7 +345,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
             kind: "steps",
             severity: "info",
             audience: "both",
-            coachText: `Perte au ralenti avec ${Math.round(stepsAvg)} pas par jour en moyenne : ajoute ${HABIT_RULES.stepsRampPer2Weeks} pas par jour avant de baisser les calories.`,
+            coachText: `Son poids descend lentement, avec ${Math.round(stepsAvg)} pas par jour : ajoute ${HABIT_RULES.stepsRampPer2Weeks} pas par jour avant de baisser les calories.`,
             confidence: "enseignement",
             action: { type: "link", tab: "bilans", label: "Voir les pas" },
           });
@@ -355,7 +355,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
             kind: "adherence",
             severity: "info",
             audience: "both",
-            coachText: "L'apport réel dépasse nettement la cible : vérifie pesées d'aliments et sauces avant de baisser la cible.",
+            coachText: "Elle mange nettement plus que prévu : regarde les quantités et les sauces avant de baisser les calories.",
             confidence: "enseignement",
             action: null,
           });
@@ -366,7 +366,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
             kind: "calories",
             severity: "info",
             audience: "coach",
-            coachText: `Perte au ralenti depuis plus de deux semaines avec un suivi propre : baisse de ${-delta} kcal, protéines inchangées.`,
+            coachText: `Son poids descend lentement depuis 2 semaines, et tout est bien noté : baisse de ${-delta} kcal, garde les protéines.`,
             confidence: "enseignement",
             action: { type: "adjust_calories", deltaKcal: delta, label: `Baisser de ${-delta} kcal` },
           });
@@ -378,7 +378,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
           kind: "calories",
           severity: "warning",
           audience: "coach",
-          coachText: `Perte plus rapide que ${-corridor.min} % du poids par semaine : remonte de ${delta} kcal pour protéger le muscle et l'énergie.`,
+          coachText: `Elle perd plus de ${String(-corridor.min).replace(".", ",")} % de son poids par semaine, c'est trop vite : remonte de ${delta} kcal pour garder le muscle.`,
           confidence: "enseignement",
           action: { type: "adjust_calories", deltaKcal: delta, label: `Remonter de ${delta} kcal` },
         });
@@ -389,7 +389,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
           kind: "phase",
           severity: "warning",
           audience: "both",
-          coachText: `Déficit depuis ${input.deficitWeeks} semaines : prévois ${ADJUSTMENT_RULES.maintenanceBreakWeeks.min} à ${ADJUSTMENT_RULES.maintenanceBreakWeeks.max} semaines à la maintenance, puis un retour progressif.`,
+          coachText: `Déficit depuis ${input.deficitWeeks} semaines : prévois ${ADJUSTMENT_RULES.maintenanceBreakWeeks.min} à ${ADJUSTMENT_RULES.maintenanceBreakWeeks.max} semaines de pause à la maintenance.`,
           confidence: "enseignement",
           action: { type: "link", tab: "profil", label: "Voir la phase" },
         });
@@ -399,7 +399,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
           kind: "phase",
           severity: "warning",
           audience: "both",
-          coachText: `Faim élevée et énergie basse après plusieurs semaines de déficit : envisage ${ADJUSTMENT_RULES.maintenanceBreakWeeks.min} à ${ADJUSTMENT_RULES.maintenanceBreakWeeks.max} semaines à la maintenance.`,
+          coachText: `Elle a faim et peu d'énergie après plusieurs semaines de déficit : prévois ${ADJUSTMENT_RULES.maintenanceBreakWeeks.min} à ${ADJUSTMENT_RULES.maintenanceBreakWeeks.max} semaines de pause à la maintenance.`,
           confidence: "enseignement",
           action: { type: "link", tab: "profil", label: "Voir la phase" },
         });
@@ -412,7 +412,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
             kind: "calories",
             severity: "info",
             audience: "both",
-            coachText: "Le poids bouge peu mais les charges montent : ne monte pas les calories, elle progresse déjà.",
+            coachText: "Son poids bouge peu mais ses charges montent : garde les calories, elle progresse.",
             confidence: "enseignement",
             action: null,
           });
@@ -423,7 +423,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
             kind: "calories",
             severity: "info",
             audience: "coach",
-            coachText: `Poids stable en prise de muscle depuis plus de deux semaines et peu de progrès : monte de ${delta} kcal, par les glucides.`,
+            coachText: `Poids stable depuis 2 semaines et peu de progrès : monte de ${delta} kcal, en glucides.`,
             confidence: "enseignement",
             action: { type: "adjust_calories", deltaKcal: delta, label: `Monter de ${delta} kcal` },
           });
@@ -435,7 +435,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
           kind: "calories",
           severity: "info",
           audience: "coach",
-          coachText: "Prise plus rapide que prévu : une partie sera du gras, redescends un peu les calories.",
+          coachText: "Elle prend plus vite que prévu : baisse un peu les calories.",
           confidence: "enseignement",
           action: { type: "adjust_calories", deltaKcal: delta, label: `Baisser de ${-delta} kcal` },
         });
@@ -451,7 +451,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
           kind: "phase",
           severity: "info",
           audience: "coach",
-          coachText: "Appétit en baisse et fréquence cardiaque au repos en hausse : signes possibles de fin de prise de muscle, parle de la suite avec elle.",
+          coachText: "Moins d'appétit et un cœur plus rapide au repos : sa prise de muscle touche peut-être à sa fin, parles-en avec elle.",
           confidence: "hypothese",
           action: { type: "link", tab: "profil", label: "Voir la phase" },
         });
@@ -462,7 +462,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
         kind: "plateau",
         severity: "info",
         audience: "coach",
-        coachText: `Le poids dérive de ${Math.abs(Math.round(weeklyPct * 100) / 100)} % par semaine en maintenance : la maintenance réelle est probablement ${weeklyPct > 0 ? "plus basse" : "plus haute"} que prévu.`,
+        coachText: `Son poids ${weeklyPct > 0 ? "monte" : "descend"} un peu chaque semaine : sa maintenance est sûrement ${weeklyPct > 0 ? "plus basse" : "plus haute"} que prévu.`,
         confidence: "enseignement",
         action: null,
       });
@@ -477,7 +477,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
       kind: "deload",
       severity: "warning",
       audience: "both",
-      coachText: `Les performances baissent sur plusieurs exercices : une semaine de décharge (volume ou charges réduits d'environ ${Math.round((1 - TRAINING_RULES.deloadVolumeFactor) * 100)} %) avant de reprendre.`,
+      coachText: `Ses charges baissent sur plusieurs exercices : allège une semaine, environ ${Math.round((1 - TRAINING_RULES.deloadVolumeFactor) * 100)} % de séries ou de poids en moins.`,
       confidence: "enseignement",
       action: { type: "link", tab: "programme", label: "Voir le programme" },
     });
@@ -497,7 +497,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
         kind: "volume",
         severity: "info",
         audience: "coach",
-        coachText: `Récupération correcte et charges qui tiennent : tu peux ajouter ${ADJUSTMENT_RULES.volumeAddSets.min} à ${ADJUSTMENT_RULES.volumeAddSets.max} séries sur ${room.map((g) => g.toLowerCase()).join(", ")}.`,
+        coachText: `Elle récupère bien et ses charges tiennent : tu peux ajouter ${ADJUSTMENT_RULES.volumeAddSets.min} à ${ADJUSTMENT_RULES.volumeAddSets.max} séries sur ${room.map((g) => g.toLowerCase()).join(", ")}.`,
         confidence: "enseignement",
         action: { type: "link", tab: "programme", label: "Voir le programme" },
       });
@@ -515,8 +515,8 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
       severity: "info",
       audience: "both",
       coachText: fragile
-        ? `Pas de progrès sur ${names}, mais la comparaison est fragile : l'exécution est peu notée ou a changé. Vérifie ça d'abord, et ne change pas l'exercice.`
-        : `Pas de progrès sur ${names} depuis ${PROGRESSION_RULES.stagnationSessions} séances. Avant d'en changer, vérifie l'exécution, l'effort réel (RIR) et la récupération. Un exercice qu'elle aime se garde : joue d'abord sur les répétitions ou le repos.`,
+        ? `Pas de progrès sur ${names}, mais son exécution est peu notée ou a changé. Regarde ça d'abord, garde l'exercice.`
+        : `Pas de progrès sur ${names} depuis ${PROGRESSION_RULES.stagnationSessions} séances : regarde son exécution, son RIR et son repos avant d'en changer.`,
       confidence: "decision",
       action: { type: "link", tab: "programme", label: "Voir le programme" },
     });
@@ -530,7 +530,7 @@ export function computeAdjustments(input: AdjustmentInput): AdjustmentSuggestion
       kind: "adherence",
       severity: "info",
       audience: "both",
-      coachText: "Les protéines restent sous la cible : propose une source de protéines simple à ajouter à chaque repas.",
+      coachText: "Pas assez de protéines : propose-lui une source simple à ajouter à chaque repas.",
       confidence: "enseignement",
       action: { type: "link", tab: "nutrition", label: "Voir la nutrition" },
     });

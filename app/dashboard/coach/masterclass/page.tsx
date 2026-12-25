@@ -19,7 +19,8 @@ export default async function MasterclassPage() {
   const progress = await getCoachMasterclassProgress(user.id);
 
   return (
-    <div className="px-4 py-4 max-w-3xl mx-auto pb-24 md:pb-8 page-transition">
+    <div className="page-transition ep-page-medium ep-stack" style={{ padding: "16px 16px 96px" }}>
+      <h1 className="sr-only">Masterclass</h1>
       <MasterclassList guides={MASTERCLASS_GUIDES} progress={progress} />
     </div>
   );

@@ -60,7 +60,7 @@ export default function CoachClientPhotosView({ client, photos, saveCompetitionS
                 <strong>{formatSetDate(p.submitted_at, true)}</strong>
                 {(answerOf(p) || p.notes) && <small className="ep-clamp-2">{answerOf(p) || p.notes}</small>}
               </span>
-              {waiting(p) && <span className="ep-group-side" data-tone="good">{t("À regarder")}</span>}
+              {waiting(p) && <span className="ep-group-side" data-tone="accent">{t("À regarder")}</span>}
             </button>
           ))}
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
-import { useState, useTransition, useEffect } from "react";
+import { useState, useTransition } from "react";
 import { setCoachPlatformStatus } from "@/app/dashboard/coach/admin/actions";
 import { safeAction } from "@/lib/safe-action";
 
@@ -20,9 +20,8 @@ export default function CoachStatusToggle({
   // MASTERCLASS.md Axe E : rendu dans une liste de coachs — sans ça, une
   // ligne resterait affichée au statut périmé si la liste se rafraîchit
   // pour une autre raison (un autre coach modifié, etc.).
-  useEffect(() => {
-    setCurrent(status);
-  }, [status]);
+  const [synced, setSynced] = useState(status);
+  if (synced !== status) { setSynced(status); setCurrent(status); }
 
   function apply(next: "inactive" | "active" | "canceled") {
     startTransition(async () => {

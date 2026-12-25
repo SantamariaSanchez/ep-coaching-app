@@ -143,7 +143,7 @@ export async function getClientAlerts(
     alerts.push({
       type: "checkin_missing",
       severity: "high",
-      label: "Check-in manquant",
+      label: "Pas de check-in",
       suggestion: "Envoie un message de rappel au client",
       icon: "AlertTriangle",
     });
@@ -165,7 +165,7 @@ export async function getClientAlerts(
       alerts.push({
         type: "weight_stagnation",
         severity: "medium",
-        label: "Poids stagné depuis 3 semaines (variation < 300g)",
+        label: "Poids stable depuis 3 semaines",
         suggestion: "Ajuste les calories ou vérifie l'adhésion nutrition",
         icon: "Minus",
       });
@@ -192,7 +192,7 @@ export async function getClientAlerts(
     alerts.push({
       type: "nutrition_adherence",
       severity: "high",
-      label: "Nutrition non loggée depuis 2+ jours",
+      label: "Repas pas notés depuis 2 jours",
       suggestion: "Vérifie si le client a des difficultés avec son plan",
       icon: "Apple",
     });
@@ -221,9 +221,9 @@ export async function getClientAlerts(
       alerts.push({
         type: "calories_low",
         severity: "medium",
-        label: `Calories moyennes trop basses (${Math.round(ratio * 100)}% de l'objectif)`,
+        label: `Mange ${Math.round(ratio * 100)} % de ses calories prévues`,
         suggestion:
-          "Vérifier si le déficit est trop agressif ou si le client sous-logue",
+          "Regarde si le déficit est trop dur, ou si des repas ne sont pas notés",
         icon: "Flame",
       });
     }
@@ -252,7 +252,7 @@ export async function getClientAlerts(
       alerts.push({
         type: "training_missed",
         severity: "medium",
-        label: `Séances insuffisantes (${completed}/${expected} cette semaine)`,
+        label: `${completed} séance${completed > 1 ? "s" : ""} sur ${expected} cette semaine`,
         suggestion: "Identifier les obstacles à l'entraînement",
         icon: "Dumbbell",
       });
@@ -284,7 +284,7 @@ export async function getClientAlerts(
         alerts.push({
           type: "technique_low",
           severity: "medium",
-          label: `Score technique moyen faible (${avgScore.toFixed(1)}/5)`,
+          label: `Technique à revoir, ${avgScore.toFixed(1).replace(".", ",")} sur 5`,
           suggestion: "Revoir les cues d'exécution avec le client",
           icon: "AlertCircle",
         });
@@ -313,7 +313,7 @@ export async function getClientAlerts(
       alerts.push({
         type: "recovery_poor",
         severity: "high",
-        label: `Récupération insuffisante (sommeil: ${avgSleep.toFixed(1)}h${avgHrv != null ? `, HRV: ${Math.round(avgHrv)}ms` : ""})`,
+        label: `Dort ${avgSleep.toFixed(1).replace(".", ",")} h par nuit`,
         suggestion: "Réduire le volume ou ajouter un jour de repos",
         icon: "Moon",
       });
@@ -337,7 +337,7 @@ export async function getClientAlerts(
     alerts.push({
       type: "bilan_missing",
       severity: "low",
-      label: "Aucun bilan coach envoyé cette semaine",
+      label: "Tu ne lui as rien renvoyé cette semaine",
       suggestion: "Envoie un retour hebdomadaire au client",
       icon: "FileText",
     });
@@ -372,8 +372,8 @@ export async function getClientAlerts(
       alerts.push({
         type: "stagnation_unaddressed",
         severity: "high",
-        label: `Relance anti-stagnation envoyée il y a ${daysSince}j, toujours aucun appel réservé`,
-        suggestion: "Contacte-le directement, une notification de plus ne suffira pas",
+        label: `Relance il y a ${daysSince} jour${daysSince > 1 ? "s" : ""}, toujours pas d'appel`,
+        suggestion: "Écris-lui directement, une notification de plus ne suffira pas",
         icon: "PhoneOff",
       });
     }

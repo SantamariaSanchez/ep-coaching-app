@@ -2,9 +2,8 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import BackLink from "@/components/ui/BackLink";
 import RoadmapEditor from "@/components/roadmap/RoadmapEditor";
 import PhasePilotCard from "@/components/roadmap/PhasePilotCard";
 import RoadmapLoadError from "@/components/roadmap/RoadmapLoadError";
@@ -40,20 +39,9 @@ export default function CoachClientRoadmapView({
   }, [clientId]);
 
   return (
-    <div className="page-transition" style={{ padding: "24px 20px 64px", maxWidth: 900, margin: "0 auto" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 20, flexWrap: "wrap" }}>
-        <Link
-          href={`/dashboard/coach/clients/${clientId}`}
-          style={{ display: "flex", alignItems: "center", gap: 4, color: "var(--ep-muted)", textDecoration: "none", fontSize: 12, fontWeight: 600 }}
-        >
-          <ChevronLeft size={14} />
-          {clientName || t("Client")}
-        </Link>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <p className="ep-section-title" style={{ margin: 0 }}>{t("Road Map")}</p>
-          <h1 className="ep-h1" style={{ margin: "2px 0 0", overflowWrap: "anywhere" }}>{clientName || t("Client")}</h1>
-        </div>
-      </div>
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
+      <BackLink fallback={`/dashboard/coach/clients/${clientId}`} label={clientName || t("Client")} />
+      <h1 className="ep-h1" style={{ margin: "2px 0 18px" }}>{t("Road Map")}</h1>
 
       {roadmap && (
         <div style={{ marginBottom: 16 }}>

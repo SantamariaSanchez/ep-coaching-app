@@ -82,7 +82,7 @@ const BUDGET_LABELS: Record<string, string> = {
 };
 
 const MEAL_PIC: Record<MealType, PicName> = {
-  "petit-dej": "petitdej", dejeuner: "dejeuner", diner: "diner", collation: "collation", "pre-training": "haltere", "post-training": "gourde", dessert: "chocolat",
+  "petit-dej": "petitdej", dejeuner: "dejeuner", diner: "diner", collation: "collation", "pre-training": "fruit", "post-training": "collation", dessert: "chocolat",
 };
 /** L'aliment qu'on lit dans le nom, sinon l'image du moment de la journée. */
 function recipePic(name: string, meal: MealType): PicName {

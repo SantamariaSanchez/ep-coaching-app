@@ -7,7 +7,7 @@ import Glyph from "@/components/ui/Glyph";
 import Select from "@/components/ui/Select";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
-import { durationLabel } from "@/lib/agenda-engine";
+import { NAG_CHOICES, NAG_ONCE } from "@/lib/task-nag";
 import { safeAction } from "@/lib/safe-action";
 import type { ClientTask } from "@/utils/tasks";
 
@@ -18,12 +18,12 @@ const IDEAS = [
   { icon: "📸", label: "Envoie tes photos" },
   { icon: "🍽️", label: "Note ton repas" },
 ];
-const EVERY = [15, 30, 60, 120];
 const WORDS = ["Juste ta séance aujourd'hui, le reste attendra.", "Même courte, ta séance compte.", "Ta semaine est bonne, garde le rythme."];
 
+const nagLabel = (m: number) => (m === NAG_ONCE ? "1 fois" : m >= 1440 ? "1 fois par jour" : "Toutes les 2 h");
 const day = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 
-/** Un petit mot ou un rappel qui insiste jusqu'à ce que ce soit fait. */
+/** Un petit mot ou un rappel, envoyé 1 fois ou relancé en journée. */
 export default function CoachClientTasksView({ clientId, initialTasks, createClientTask, deleteClientTask, sendMotivationMessage }: {
   clientId: string;
   initialTasks: ClientTask[];
@@ -37,7 +37,7 @@ export default function CoachClientTasksView({ clientId, initialTasks, createCli
   const [synced, setSynced] = useState(initialTasks);
   if (synced !== initialTasks) { setSynced(initialTasks); setTasks(initialTasks); }
   const [label, setLabel] = useState("");
-  const [every, setEvery] = useState(30);
+  const [every, setEvery] = useState(NAG_ONCE);
   const [word, setWord] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -79,8 +79,8 @@ export default function CoachClientTasksView({ clientId, initialTasks, createCli
           <input className="ep-input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t("Prends ta créatine")} aria-label={t("Rappel")} />
           <div className="ep-chips">{IDEAS.map((i) => <button key={i.label} type="button" className="ep-chip" onClick={() => setLabel(t(i.label))}>{t(i.label)}</button>)}</div>
           <div style={{ display: "flex", gap: 10 }}>
-            <Select value={every} onChange={(e) => setEvery(Number(e.target.value))} aria-label={t("Relance toutes les")}>
-              {EVERY.map((m) => <option key={m} value={m}>{t("Toutes les")} {durationLabel(m)}</option>)}
+            <Select value={every} onChange={(e) => setEvery(Number(e.target.value))} aria-label={t("Combien de fois")}>
+              {NAG_CHOICES.map((m) => <option key={m} value={m}>{t(nagLabel(m))}</option>)}
             </Select>
             <button type="button" className="ep-btn-primary" style={{ flex: 1 }} disabled={busy || !label.trim()} onClick={() => void send()}>{t("Envoyer")}</button>
           </div>
@@ -91,7 +91,7 @@ export default function CoachClientTasksView({ clientId, initialTasks, createCli
               <li key={x.id} className="ep-group-row" {...hold(x)}>
                 {x.status === "done" ? <Check size={20} className="ep-group-icon" style={{ color: "var(--ep-ok)" }} aria-label={t("Fait")} /> : <Glyph value={x.icon} size={20} />}
                 <span className="ep-group-text"><strong>{x.label}</strong></span>
-                <span className="ep-group-side">{x.status === "done" ? (x.completed_at ? day(x.completed_at) : t("Fait")) : x.nag_minutes ? durationLabel(x.nag_minutes) : ""}</span>
+                <span className="ep-group-side">{x.status === "done" ? (x.completed_at ? day(x.completed_at) : t("Fait")) : x.nag_minutes ? t(nagLabel(x.nag_minutes)) : ""}</span>
               </li>
             ))}
           </ul>

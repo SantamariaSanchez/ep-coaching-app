@@ -15,6 +15,8 @@ import {
   deleteSupplement,
 } from "./actions";
 import CoachClientNutritionTabs from "@/components/ui/CoachClientNutritionTabs";
+import BackLink from "@/components/ui/BackLink";
+import { getT } from "@/lib/i18n-server";
 import SeasonModeBadge from "@/components/ui/SeasonModeBadge";
 
 export default async function CoachClientNutritionPage({
@@ -22,7 +24,7 @@ export default async function CoachClientNutritionPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
+  const [{ id }, t] = await Promise.all([params, getT()]);
 
   const user = await getUser();
   if (!user) redirect("/");
@@ -47,8 +49,9 @@ export default async function CoachClientNutritionPage({
   ]);
 
   return (
-    <div className="px-4 py-5 ep-page-medium page-transition">
-      <h1 className="ep-h1 mb-4" style={{ fontSize: 24 }}>{client.full_name}{client.competition_category && <SeasonModeBadge mode={client.season_mode} />}</h1>
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
+      <BackLink fallback={`/dashboard/coach/clients/${id}`} label={client.full_name ?? undefined} />
+      <h1 className="ep-h1" style={{ margin: "2px 0 14px" }}>{t("Nutrition")}{client.competition_category && <SeasonModeBadge mode={client.season_mode} />}</h1>
       <CoachClientNutritionTabs
         clientId={id}
         nutritionProfile={nutritionProfile}

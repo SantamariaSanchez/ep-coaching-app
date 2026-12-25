@@ -1646,6 +1646,8 @@ button.ep-bilan-head { cursor: pointer; }
 .ep-group-text strong { font-size: 16px; font-weight: 500; letter-spacing: -0.015em; line-height: 1.3; color: var(--ep-strong); overflow-wrap: anywhere; }
 .ep-group-text small { font-size: 14px; line-height: 1.35; color: var(--ep-muted); }
 .ep-avatar { flex-shrink: 0; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; background: var(--ep-field); color: var(--ep-strong); font-size: 15px; font-weight: 540; }
+.ep-avatar { position: relative; }
+.ep-avatar-dot { position: absolute; right: 0; bottom: 0; width: 13px; height: 13px; border-radius: 99px; border: 2px solid var(--ep-s1); }
 .ep-me { overflow: hidden; width: 38px; height: 38px; font-size: 14px; text-decoration: none; }
 .ep-me img { width: 100%; height: 100%; object-fit: cover; }
 /* Ordinateur : rail d'onglets, nom au survol. */
@@ -1909,6 +1911,8 @@ h2.ep-hero-title { margin-bottom: 0; color: inherit; }
 
 /* Contrôle segmenté d'iOS. */
 .ep-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 999px; background: var(--ep-field); }
+.ep-seg a { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 999px; color: var(--ep-muted); text-decoration: none; }
+.ep-seg a[aria-current="page"] { background: var(--ep-strong); color: var(--ep-page); }
 .ep-seg button { min-height: 38px; border: 0; border-radius: 999px; background: none; color: var(--ep-muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
 .ep-seg button[aria-selected="true"], .ep-seg button[aria-pressed="true"], .ep-seg button[aria-checked="true"] { background: var(--ep-strong); color: var(--ep-page); }
 
@@ -2311,7 +2315,7 @@ html[data-theme="claire"], html[data-theme="douce"] { --hue-kcal: #d9573f; --hue
 .ep-figures > div { display: flex; flex-direction: column; min-width: 0; }
 .ep-figures dd { margin: 0; font-size: 22px; font-weight: 520; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ep-strong); }
 .ep-figures dt { font-size: 13px; color: var(--ep-muted); }
-[data-tone="good"] { color: var(--ep-ok) !important; } [data-tone="bad"] { color: var(--ep-bad) !important; }
+[data-tone="accent"] { color: var(--ep-accent) !important; } [data-tone="good"] { color: var(--ep-ok) !important; } [data-tone="bad"] { color: var(--ep-bad) !important; }
 .ep-initial { flex-shrink: 0; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 999px; background: rgba(var(--ep-ink-rgb), 0.08); color: var(--ep-strong); font-size: 17px; font-weight: 520; }
 .ep-initial[data-due] { background: var(--ep-accent); color: var(--ep-on-accent); }
 .ep-copylines { display: flex; flex-direction: column; gap: 10px; }
@@ -3480,3 +3484,16 @@ input.ep-title-input.ep-title-input { margin-top: 20px; font-size: 25px !importa
 .ep-tour-dots i[data-on] { width: 20px; background: var(--ep-accent); }
 .ep-tour-foot { display: flex; gap: 10px; }
 .ep-tour-foot > * { flex: 1; }
+
+/* 4 semaines en cases : une couleur, plus ou moins pleine. */
+.ep-heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.ep-heat button { aspect-ratio: 1; max-height: 52px; width: 100%; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ep-accent) var(--fill), var(--ep-field)); color: var(--ep-strong); font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ep-heat button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ep-page), 0 0 0 4px var(--ep-strong); }
+.ep-micros { display: grid; gap: 12px; padding: 0 4px; }
+.ep-micros > div { display: grid; grid-template-columns: 112px 1fr 48px; align-items: center; gap: 2px 12px; font-size: 14px; }
+.ep-micros > div > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ep-micros i { height: 6px; border-radius: 99px; background: var(--ep-field); overflow: hidden; }
+.ep-micros b { display: block; height: 100%; border-radius: 99px; background: var(--ep-accent); }
+.ep-micros em { font-style: normal; text-align: right; color: var(--ep-muted); font-variant-numeric: tabular-nums; }
+.ep-micros small { grid-column: 2 / -1; font-size: 13px; color: var(--ep-muted); }
+.ep-micros > button { min-height: 44px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--ep-muted); cursor: pointer; }
