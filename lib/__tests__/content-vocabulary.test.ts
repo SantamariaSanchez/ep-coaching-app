@@ -63,7 +63,7 @@ test("règles du prompt : une seule transcription, son plan, et les règles des 
   for (const rule of [policy.REAL_SOURCE_RULE, policy.REEL_OPENING_RULE, policy.REEL_VOICE_RULE, policy.REEL_LENGTH_RULE, policy.REEL_STAKES_RULE, policy.REEL_VALUES_RULE]) {
     assert.ok(VOCABULARY_PROMPT_BLOCK.includes(rule), rule.slice(0, 40));
   }
-  for (const re of [/Une seule transcription, suivie du début à la fin/, /Le plan est celui de la source/, /ont déjà marché, ne cherche pas leurs vues/, /une seule demande, différente du texte d'avant/]) assert.match(VOCABULARY_PROMPT_BLOCK, re);
+  for (const re of [/Une seule transcription, suivie du début à la fin/, /Le plan est celui de la source/, /ont déjà marché, ne cherche pas leurs vues/, /7 vrais reels sur 10 finissent sur leur dernière phrase/]) assert.match(VOCABULARY_PROMPT_BLOCK, re);
   // Les anciens moules qui donnaient toujours le même reel.
   for (const re of [/Moule qui marche/, /plus de vues que le compte/, /23 h/, /récapituler/, /Fille de 12 ans/i]) assert.doesNotMatch(VOCABULARY_PROMPT_BLOCK, re);
 });

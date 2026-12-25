@@ -33,8 +33,8 @@ Page Notion « Les mots qu'ils disent » et `lib/creator-words.ts` : comptés su
 
 Un bon créateur se répète : c'est à ça qu'on le reconnaît. On ne change pas de sujet, d'angle ou de mots pour changer.
 
-- La phrase qui porte l'avis est dite au début et redite à la fin, avec les mêmes mots.
-- La demande est toujours la même phrase : « Commente 054, je t'envoie » et ce qu'il y a vraiment dans le guide. Sans guide qui colle, une question facile.
+- La phrase qui porte l'avis est dite au début. Elle peut être redite à la fin avec les mêmes mots quand la source le fait (1 vrai reel sur 5), jamais par obligation.
+- La fin est celle de la source, et le reel s'arrête là : 7 vrais reels sur 10 finissent sur leur dernière phrase, sans rien demander (mesuré sur 308 reels). Reel d'aide avec un guide : la demande est toujours la même phrase, dite à voix haute, « Commente 054 et je t'envoie » et ce qu'il y a vraiment dans le guide. Sans guide qui colle, la question pour faire commenter va dans le champ `cta` : elle ouvre la légende, le Studio ne la colle pas au texte dit.
 - Les rendez-vous du compte gardent leur première phrase, et finissent en ouvrant le suivant (`REEL_RITUALS`, `lib/reel-series.ts`).
 - Un sujet, un début ou une formule qui a marché revient tel quel quelques semaines après.
 - La légende garde le même ordre : la demande, de quoi parle la vidéo, puis la phrase d'abonnement (`lib/reel-caption.ts`).

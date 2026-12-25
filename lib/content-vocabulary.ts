@@ -195,7 +195,7 @@ export const VOCABULARY_PROMPT_BLOCK = [
   "- Mots à utiliser : en fait, tout simplement, en gros, du coup, je m'explique, c'est du cas par cas. Métier : diète, déficit, surplus, maintenance, macros, glucides, adhésion, séance, monter en charge, proche de l'échec, check-in, suivi, logbook. Dis « prise de muscle » et « perte de gras » ; « prise de masse » et « sèche » seulement quand le sujet reprend le mot que les gens tapent.",
   `- ${CREATOR_WORDS_PROMPT_LINE}`,
   "- Honnêteté et forme : aucun chiffre, témoignage ou cliente inventé, jamais l'âge d'Emmanuel, pas de tiret cadratin, ni chapitre ni timecode. Emmanuel dit adhésion (pas adhérence) et Road map.",
-  "- La fin : celle de la source, puis une seule demande, différente du texte d'avant. Reel à guide : « Commente [numéro], je t'envoie » et ce que le guide contient vraiment. Sinon une question facile. Rien après. YouTube : « le lien est dans la description ». LinkedIn : un lien ou une question, jamais les deux.",
+  "- La fin : celle de la source, et le reel s'arrête là : 7 vrais reels sur 10 finissent sur leur dernière phrase, sans rien demander. Reel d'aide avec un guide : « Commente [numéro] et je t'envoie » et ce que le guide contient vraiment, dit à voix haute, rien après. Sinon la question pour faire commenter va dans le champ cta : elle ouvre la légende, elle n'est pas dite. YouTube : « le lien est dans la description ». LinkedIn : un lien ou une question, jamais les deux.",
   "- Avant de rendre le texte, relis chaque phrase et demande-toi de quelle vraie vidéo elle vient. Pas de réponse : enlève-la.",
   ICP_PROMPT_BLOCK,
 ].join("\n");

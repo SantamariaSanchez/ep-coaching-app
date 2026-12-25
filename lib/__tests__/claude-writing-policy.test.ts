@@ -75,6 +75,11 @@ test("on écrit pour un résultat, avec des mécanismes, et ce qui revient est v
   assert.doesNotMatch(REEL_SERIES_RULE, /jamais une phrase/);
   const { VOCABULARY_PROMPT_BLOCK } = await import("../content-vocabulary");
   assert.ok(VOCABULARY_PROMPT_BLOCK.includes(REEL_RESULTS_RULE));
+  // Mesuré sur 308 vrais reels (25/12) : la fin est celle de la source, la question va dans la légende.
+  assert.match(REEL_RESULTS_RULE, /Commente 054 et je t'envoie/);
+  assert.match(REEL_RESULTS_RULE, /7 vrais reels sur 10 s'arrêtent sur leur dernière phrase/);
+  assert.match(VOCABULARY_PROMPT_BLOCK, /elle ouvre la légende, elle n'est pas dite/);
+  assert.doesNotMatch(VOCABULARY_PROMPT_BLOCK, /Sinon une question facile/);
   assert.match(VOCABULARY_PROMPT_BLOCK, /« maigrir » \(3 fois\) se dit « perdre du gras »/);
   assert.doesNotMatch(VOCABULARY_PROMPT_BLOCK, /INTERDITS|trahissent une IA|Jamais le même moule/);
 });

@@ -15,7 +15,7 @@ import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "
 import { cleanTitleOrigin, TITLE_ORIGIN_SCHEMA, titleOriginRefusal, withTitleOrigin } from "@/lib/title-origin";
 import { cleanSource, isSmallEdit, SCRIPT_SOURCE_RULE, SOURCE_SCHEMA, sourceReference, sourceRefusal } from "@/lib/script-source";
 import { REEL_RESULTS_RULE, claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
-import { withSpokenEnding } from "@/lib/reel-ending";
+import { isSpokenAsk, withSpokenEnding } from "@/lib/reel-ending";
 import { bulletsDriftRefusal, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
 import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal } from "@/lib/script-repetition";
@@ -529,9 +529,10 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         const ending = patch.cta !== undefined ? (patch.cta as string | null) : row?.cta;
         const full = withSpokenEnding(body, ending, row?.cta);
         if (full) patch.content = full;
-        // Nouvelle fin sans nouveaux points clés : leur dernière ligne suit.
-        const kept = patch.bullets === undefined && typeof patch.cta === "string" ? sanitizeBullets(row?.bullets) : null;
-        if (kept) patch.bullets = { ...kept, cta: patch.cta as string };
+        // Nouvelle fin sans nouveaux points clés : leur dernière ligne suit. Elle ne
+        // garde que ce qui se dit : une question reste dans la légende.
+        const kept = patch.bullets === undefined && patch.cta !== undefined ? sanitizeBullets(row?.bullets) : null;
+        if (kept) patch.bullets = { ...kept, cta: isSpokenAsk(patch.cta as string | null) ? (patch.cta as string) : "" };
       }
       // Sauvegarde l'ancien texte avant de le remplacer (colonne previous_version),
       // pour pouvoir revenir en arrière. Le plus ancien état reste dans `earlier_version`.
