@@ -31,8 +31,11 @@ export const REAL_SOURCE_RULE =
 // stock était encore hors sujet : plus aucun reel hors de la vie de la débutante.
 // 24/12 au soir (« y'a toujours des reels méprisables », « Marvin parle de ce qu'il
 // pense, de ses valeurs, je veux ça ») : les avis passent de deux à quatre.
+// 25/12 au soir (« je veux aussi partager du contenu exactement comme son créateur préféré sur
+// comment gagner de l'argent ») : deux reels sur dix parlent d'argent et de travail.
+// Son audience vient pour la muscu : on regarde les captures avant d'en mettre plus.
 export const REEL_MIX_RULE =
-  "Un reel sert à faire connaître Emmanuel, coach de femmes qui débutent la muscu. Tout se passe dans sa vie à elle : perdre du gras, prendre des formes, la salle, manger sans se priver, le regard des autres, le sommeil, la motivation. Sur dix reels : quatre où il dit ce qu'il pense (une valeur, un avis avec lequel on peut être en désaccord), quatre où il aide pour de vrai (un problème précis de débutante, son avis, des étapes qu'elle peut faire ce soir, puis un guide ou COACHING), deux histoires racontées du début à la fin, avec quelqu'un qui vit la même chose qu'elle. Un sujet qui pourrait être posté par n'importe quel compte de culture générale (un jeu, un objet, une anecdote d'encyclopédie) n'est pas un reel, même bien raconté.";
+  "Un reel sert à faire connaître Emmanuel, coach de femmes qui débutent la muscu. Huit reels sur dix se passent dans sa vie à elle : perdre du gras, prendre des formes, la salle, manger sans se priver, le regard des autres, le sommeil, la motivation. Sur dix reels : trois où il dit ce qu'il pense (une valeur, un avis avec lequel on peut être en désaccord), trois où il aide pour de vrai (un problème précis de débutante, son avis, des étapes qu'elle peut faire ce soir, puis un guide ou COACHING), deux histoires racontées du début à la fin, avec quelqu'un qui vit la même chose qu'elle, deux où il parle d'argent et de travail à n'importe qui (format « Argent et travail »). Un sujet qui pourrait être posté par n'importe quel compte de culture générale (un jeu, un objet, une anecdote d'encyclopédie) n'est pas un reel, même bien raconté.";
 
 // Ses valeurs, celles qui reviennent dans les transcriptions qu'il dépose (page
 // Notion « 8 valeurs »). Un reel en défend une, sans jamais la nommer.

@@ -19,6 +19,8 @@ const FOLLOW_BY_SERIES: Partial<Record<ReelSeriesId, string>> = {
   on_te_le_vend: "Abonne-toi si tu veux savoir ce qu'il y a derrière ce qu'on te vend",
   histoire_vraie: "Abonne-toi si t'aimes les histoires vraies, il y en a d'autres sur le compte",
   ca_t_est_arrive: "Abonne-toi si tu t'es reconnue, on parle de tout ça ici",
+  // La même phrase que les avis : c'en est un, et elle se reconnaît d'un reel à l'autre.
+  argent_et_travail: "Abonne-toi si t'es d'accord, et si t'es pas d'accord dis-le en commentaire",
 };
 
 /**
@@ -43,6 +45,8 @@ export function reelFollowLine(reel: { cta?: string | null; title?: string | nul
   const series = reelSeriesOf(reel.pillar);
   const line = series ? FOLLOW_BY_SERIES[series.id] : undefined;
   const text = [reel.title, reel.content, reel.cta].filter(Boolean).join("\n");
+  // Un reel sur l'argent qui compare avec la salle ne promet pas de perdre du gras.
+  if (series?.id === "argent_et_travail" && line) return line;
   // Une demande de guide ou d'audit reste une promesse de coaching.
   if (!line || !text || commentAsks(text).length || COACHING_WORDS.test(text)) return REEL_CAPTION_FOLLOW;
   return line;

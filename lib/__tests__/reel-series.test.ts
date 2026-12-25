@@ -1,9 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { isRitualLine, REEL_RITUALS, REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "../reel-series";
+import { isRitualLine, MONEY_RULE, REEL_RITUALS, REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "../reel-series";
 import { stampRefusal } from "../script-repetition";
 import { groupLabel, groupOf } from "../content-themes";
+import { reelFollowLine } from "../reel-caption";
+import { reelTitleSubjectRefusal } from "../reel-title";
 
 test("un format se reconnaît par son identifiant ou son libellé", () => {
   for (const s of REEL_SERIES) {
@@ -41,4 +43,14 @@ test("la première phrase d'un rendez-vous peut revenir d'un reel à l'autre, le
   const others = [1, 2, 3, 4].map((n) => `${line} ${glued} Numéro ${n}.`);
   assert.equal(stampRefusal(line, others), null);
   assert.match(stampRefusal(`${line} ${glued}`, others) ?? "", /poisson rouge/);
+});
+
+test("un reel sur l'argent et le travail a sa place, sans promettre un gain", () => {
+  assert.equal(reelSeriesRefusal("reel", "Argent et travail"), null);
+  for (const t of ["Gagner de l'argent c'est une question de choix", "Les 2 moyens d'avoir de l'argent", "La peur de vendre", "Le problème des entrepreneurs"]) assert.equal(reelTitleSubjectRefusal(t), null, t);
+  assert.ok(REEL_SERIES_RULE.includes(MONEY_RULE));
+  assert.match(MONEY_RULE, /aucune promesse de gain/);
+  assert.match(MONEY_RULE, /aucun conseil de placement/);
+  // La salle sert de comparaison : la légende ne promet pas pour autant de perdre du gras.
+  assert.match(reelFollowLine({ pillar: "Argent et travail", content: "C'est comme à la salle, une séance change rien." }), /si t'es d'accord/);
 });

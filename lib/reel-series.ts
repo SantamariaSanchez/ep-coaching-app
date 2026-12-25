@@ -7,6 +7,8 @@
 
 // 24/12/2026 : sixième format, « Ce que je pense ». Emmanuel : « Marvin, ses vidéos
 // où il parle de ce qu'il pense, de ses valeurs, ba je veux ça aussi ».
+// 25/12/2026 : septième format, « Argent et travail ». Emmanuel : « je veux aussi
+// partager du contenu exactement comme son créateur préféré sur comment gagner de l'argent ».
 
 export const REEL_SERIES = [
   { id: "ce_que_je_pense", label: "Ce que je pense", role: "Se faire connaître", shape: "ton avis sur un sujet de sa vie, dit cash dès la première phrase, avec lequel on peut être en désaccord. Tu dis pourquoi, avec un exemple ordinaire, tu reconnais ce qui est vrai en face, et tu restes sur ta position. Tu t'en prends à une idée ou à ceux qui la vendent, jamais à celle qui regarde." },
@@ -15,6 +17,7 @@ export const REEL_SERIES = [
   { id: "histoire_vraie", label: "Histoire vraie", role: "Donner envie de rester", shape: "une personne qui vit la même chose qu'elle (la salle, son poids, son corps, le regard des autres). Tu gardes ce qui s'est passé pour la fin." },
   { id: "ca_t_est_arrive", label: "Ça t'est arrivé", role: "Donner envie de rester", shape: "un moment gênant ou une habitude que tout le monde connaît, pourquoi on le fait, et quoi dire ou quoi faire la prochaine fois." },
   { id: "on_fait_le_point", label: "On fait le point", role: "Aider et vendre", shape: "une débutante avec une situation précise. Tu fais le point avec elle comme en audit : ce qui coince, pourquoi, et la première chose à faire. Jamais présentée comme une vraie cliente." },
+  { id: "argent_et_travail", label: "Argent et travail", role: "Se faire connaître", shape: "ce que tu penses de l'argent, du travail, de se lancer ou de vendre, dit cash dès la première phrase, contre ce que tout le monde répète. Tu l'expliques avec un métier que tout le monde connaît (un boulanger, un coiffeur, une vendeuse), et tu finis sur ce qu'il y a à faire. Là tu parles à n'importe qui, pas à une débutante de la salle." },
 ] as const;
 
 export type ReelSeriesId = (typeof REEL_SERIES)[number]["id"];
@@ -53,9 +56,17 @@ export function isRitualLine(sentence: string): boolean {
   return REEL_RITUALS.some((r) => s.startsWith(norm(r.start)));
 }
 
+/**
+ * Ce qu'un contenu sur l'argent ne fait jamais. Le créateur suivi le dit lui-même : on
+ * n'enseigne pas ce qu'on n'a pas vécu. Emmanuel donne donc son avis et ses valeurs,
+ * jamais une méthode qui promet un montant.
+ */
+export const MONEY_RULE =
+  "Dans « Argent et travail », tu donnes ton avis et tes valeurs : aucune promesse de gain, aucun montant que tu gagnes, aucun résultat de client, aucun conseil de placement, de crypto ou de trading. Tu ne racontes pas une boîte que tu n'as pas eue : les chiffres et les clients du créateur restent chez lui, ses idées et ses mots sont à toi. « Tu » pour tout le monde, sans féminin ni masculin quand la phrase le permet.";
+
 export const REEL_SERIES_RULE =
-  "Chaque reel appartient à un des 6 formats du compte (champ pilier) : " +
+  "Chaque reel appartient à un des 7 formats du compte (champ pilier) : " +
   REEL_SERIES.map((s) => `${s.label} (${s.role.toLowerCase()}) = ${s.shape}`).join(" ") +
-  " Quatre rendez-vous reviennent avec la même première phrase, 1 par semaine au plus chacun : " +
+  " " + MONEY_RULE + " Quatre rendez-vous reviennent avec la même première phrase, 1 par semaine au plus chacun : " +
   REEL_RITUALS.map((r) => `« ${r.start}… » (${r.topic})`).join(" ; ") +
   ". Un rendez-vous finit en ouvrant le suivant (« écris la phrase en commentaire, je la traduis dans le prochain ») : on s'abonne quand on sait qu'il y en aura un autre. Hors de ces 4 là aussi, une phrase ou un début qui a marché revient : c'est voulu. Avant d'écrire, choisis où en est celle qui regarde : elle ne sait pas qu'elle a ce problème (montre-le), elle le sait mais pas quoi faire (décris-le mieux qu'elle), elle connaît des solutions (montre pourquoi celle-ci), elle te connaît (montre comment tu travailles), elle est prête (propose l'audit, sans urgence inventée). Un seul niveau par reel. Parle d'elle dès la première phrase, avec « tu » et « quand » plutôt que « si ». L'ordre du reel est celui de sa transcription, on ne lui colle pas un autre plan. La première phrase dite est simple et nomme pour qui c'est ou de quoi on parle. Un guide (lister_guides, jamais dit « gratuit » : on commente son numéro et le lien part en DM) quand il répond au problème du reel. Pas de lien naturel, pas de guide : on finit sur une question.";

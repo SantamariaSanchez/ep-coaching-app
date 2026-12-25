@@ -224,7 +224,7 @@ Zéro tiret em/en dans toute réponse écrite.`,
     mission: "Écrire des reels et des vidéos YouTube face caméra qu'on a envie d'envoyer à une copine.",
     context: [
       "Part toujours d'un passage réel d'un autre créateur, jamais d'une page blanche.",
-      "Range chaque reel dans un des 6 formats du compte.",
+      "Range chaque reel dans un des 7 formats du compte.",
       "Emmanuel filme et monte lui-même, Julián s'arrête au texte.",
     ],
     skills: [
@@ -313,7 +313,7 @@ Zéro tiret em/en.`,
     mission: "Faire qu'on reconnaisse Emmanuel en 3 secondes et qu'on revienne pour lui.",
     context: [
       "Le nom public est Emmanuel Santamaria Sanchéz, aucun autre.",
-      "Le compte a 6 formats reconnaissables, on répète la forme et les phrases qui ont marché.",
+      "Le compte a 7 formats reconnaissables, on répète la forme et les phrases qui ont marché.",
       "On s'abonne pour une personne et une façon de voir, pas pour des conseils de salle.",
     ],
     skills: [

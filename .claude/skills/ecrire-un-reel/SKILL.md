@@ -27,6 +27,16 @@ Où la trouver : la « Banque de passages (mot pour mot) », le Dépôt rapide (
 
 Pour une histoire : qui veut quoi, ce que la personne perd si ça rate, 2 choses qui changent la situation, ce qu'on garde pour la fin. Les meilleures sont celles qu'un créateur raconte sur sa propre vie : à la 3e personne, sans nom, sans rien ajouter. Son contexte se dit aussi (elle préparait une compétition), et ce qu'elle fait aujourd'hui ne se colle pas sur l'époque de l'histoire.
 
+## 2 bis. Argent et travail : 2 reels sur 10
+
+Emmanuel, 25/12/2026 : il veut aussi parler d'argent, de travail et de vente, avec la franchise du créateur qu'il suit sur ces sujets. Format « Argent et travail » (`lib/reel-series.ts`). Sa matière est dans la Banque, thème « Argent et business », et dans la fiche « ADN de création » de ce créateur, partie « Argent et travail ».
+
+Le sujet reste celui de la fiche : l'argent, le travail, se lancer, vendre, la discipline. On ne le ramène pas de force à la salle. Une comparaison avec la salle est la bienvenue quand elle est vraie : c'est là qu'on reconnaît Emmanuel.
+
+On parle à n'importe qui (« tu », « les gens »), sans féminin quand la phrase le permet. Ce qu'il pense est à Emmanuel, ce qu'il a vécu non : ses montants, ses boîtes, ses clients, son père restent chez lui. Une anecdote d'une autre personne se raconte à la 3e personne, sans nom. Jamais une promesse de gain ni un placement (`MONEY_RULE`).
+
+Ces reels ne demandent pas de guide de muscu. Ils finissent sur leur dernière phrase, et la question pour faire réagir va dans `cta`.
+
 ## 3. Leurs mots
 
 Page Notion « Les mots qu'ils disent » et `lib/creator-words.ts` : comptés sur 704 transcriptions. Un mot qu'ils ne disent presque jamais se remplace par celui qu'ils disent (« perdre du gras », « diète », « quand tu commences », « ton physique »), sauf si la transcription suivie l'emploie. Ça parle : « en fait », « du coup », « tu vois », « les gens », « est-ce que ».
