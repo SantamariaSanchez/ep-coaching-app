@@ -12,6 +12,7 @@ import RecipesClient from "@/components/recipes/RecipesClient";
 import { getRecipeCollections } from "@/utils/recipe-collections";
 import { createCommunityRecipe, updateCommunityRecipe, deleteCommunityRecipe, saveRecipeCollections } from "./actions";
 import { createCustomFood, addFoodLog, createSavedMeal } from "@/app/dashboard/client/nutrition/actions";
+import { logPortion } from "@/app/dashboard/client/nutrition/tracker-actions";
 
 export default async function ClientRecettesPage({
   searchParams,
@@ -53,6 +54,7 @@ export default async function ClientRecettesPage({
         deleteRecipe={deleteCommunityRecipe}
         createCustomFood={createCustomFood}
         addFoodLog={addFoodLog}
+        logPortion={logPortion}
         presetDiet={intake?.diet_type ?? null}
         intake={intake}
         aim={aim}

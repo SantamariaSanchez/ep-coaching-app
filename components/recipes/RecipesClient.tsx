@@ -235,7 +235,7 @@ function RecipeSheet({
   onEdit?: () => void;
   /** Crée sa propre version à partir de cette recette (formulaire pré-rempli, nouvelle recette). */
   onCopy?: () => void;
-  /** Fourni + recipe.foodsUsed non vide = bouton « Noter ce repas » affiché. */
+  /** Fourni = bouton « Noter ce repas » affiché. */
   onLogToday?: (uses?: FoodUse[]) => Promise<{ error?: string }>;
   /** Base d'aliments : active les remplacements sur les recettes aux aliments réels. */
   foods?: Food[];
@@ -258,7 +258,7 @@ function RecipeSheet({
   const [portions, setPortions] = useState(1);
   const [logged, setLogged] = useState(false);
   const [logError, setLogError] = useState<string | null>(null);
-  const canLog = !!onLogToday && baseUses.length > 0;
+  const canLog = !!onLogToday;
   const favorite = !!inCollections?.includes(FAVORITES);
   const total = swappedTotals ?? recipe;
 
@@ -286,7 +286,7 @@ function RecipeSheet({
           <div className="flex gap-2">
             {canLog && (
               <button type="button" onClick={handleLogToday} disabled={logging || logged} className="ep-btn-primary flex-1">
-                {logged ? tr("Ajouté à ta journée") : logging ? tr("Ajout…") : tr("Noter ce repas")}
+                {logged ? tr("Ajouté à ta journée") : logging ? tr("Ajout…") : tr(portions > 1 ? "Noter une portion" : "Noter ce repas")}
               </button>
             )}
             {onToggleCollection && (
@@ -318,11 +318,12 @@ function RecipeSheet({
       )}
 
       {!quiet && <dl className="ep-facts">
-        <div><dd>{total.kcal * portions}</dd><dt>kcal</dt></div>
-        <div><dd>{total.protein * portions} g</dd><dt>{tr("Protéines")}</dt></div>
-        <div><dd>{total.carbs * portions} g</dd><dt>{tr("Glucides")}</dt></div>
-        <div><dd>{total.fat * portions} g</dd><dt>{tr("Lipides")}</dt></div>
+        <div><dd>{total.kcal}</dd><dt>kcal</dt></div>
+        <div><dd>{total.protein} g</dd><dt>{tr("Protéines")}</dt></div>
+        <div><dd>{total.carbs} g</dd><dt>{tr("Glucides")}</dt></div>
+        <div><dd>{total.fat} g</dd><dt>{tr("Lipides")}</dt></div>
       </dl>}
+      {!quiet && portions > 1 && <p className="text-[14px] text-(--ep-muted) mt-2">{tr("Pour une portion.")}</p>}
       {!quiet && recipe.isCommunity && nutritionSource(recipe) === "auteur" && (
         <p className="text-[14px] text-(--ep-muted) mt-2">{tr(NUTRITION_SOURCE_LABEL[nutritionSource(recipe)])}, {tr("à vérifier")}.</p>
       )}
@@ -464,6 +465,7 @@ export default function RecipesClient({
   deleteRecipe,
   createCustomFood,
   addFoodLog,
+  logPortion,
   presetDiet,
   intake,
   aim = null,
@@ -504,6 +506,8 @@ export default function RecipesClient({
     fats: number;
     loggedAt: string;
   }) => Promise<{ id?: string; error?: string }>;
+  /** Note 1 portion d'une recette dont on ne connaît pas les aliments un par un. */
+  logPortion?: (input: { name: string; kind: "recette"; kcal: number; protein: number; carbs: number; fat: number; servings: number }, slot: string, date: string) => Promise<{ error?: string }>;
   /** Régime connu par sa fiche. */
   presetDiet?: Diet | null;
   /** Sa fiche : allergies et aliments détestés signalés en composant un repas. */
@@ -687,7 +691,12 @@ export default function RecipesClient({
   });
 
   function handleLogRecipeToday(recipe: DisplayRecipe, override?: FoodUse[]): Promise<{ error?: string }> {
-    return logFoods(MEAL_TO_SLOT[recipe.meal], override ?? recipe.foodsUsed ?? []);
+    const uses = override ?? recipe.foodsUsed ?? [];
+    // Sans la liste de ses aliments, la recette se note en 1 ligne, avec ses valeurs par portion.
+    if (uses.length === 0 && logPortion) {
+      return logPortion({ name: recipe.name, kind: "recette", kcal: recipe.kcal, protein: recipe.protein, carbs: recipe.carbs, fat: recipe.fat, servings: 1 }, MEAL_TO_SLOT[recipe.meal], todayInParis());
+    }
+    return logFoods(MEAL_TO_SLOT[recipe.meal], uses);
   }
   async function logFoods(slot: string, uses: FoodUse[]): Promise<{ error?: string }> {
     if (!addFoodLog || uses.length === 0) return {};
@@ -903,7 +912,7 @@ export default function RecipesClient({
                     }
                   : undefined
               }
-              onLogToday={!isCoach && addFoodLog ? (uses) => handleLogRecipeToday(openRecipe, uses) : undefined}
+              onLogToday={!isCoach && addFoodLog && (openRecipe.foodsUsed?.length || logPortion) ? (uses) => handleLogRecipeToday(openRecipe, uses) : undefined}
               foods={foods}
               inCollections={canCollect && collections ? collectionsOf(collections, openRecipe.id) : undefined}
               allCollections={canCollect && collections ? collectionNames(collections) : undefined}

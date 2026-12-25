@@ -14,6 +14,8 @@ import { readData } from "@/lib/read-client";
 import { setMealCheck, type MealChecks } from "@/app/dashboard/client/nutrition/meal-check-actions";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import type { PastMeal, PlanMealOption, TrackerRecipe } from "@/components/nutrition/AddFoodSheet";
+import { addDaysToDateStr as shiftDate } from "@/lib/live-time";
+import { leftoverLabel, pastMeals } from "@/lib/past-meals";
 import ItemSheet from "@/components/nutrition/ItemSheet";
 import { notifyGateRefresh } from "@/lib/gate-events";
 import { draftLog, isTempLogId, swapDrafts, withQuantity } from "@/lib/optimistic-logs";
@@ -90,12 +92,6 @@ function weekOf(today: string): string[] {
   const out: string[] = [];
   for (let i = 1; i <= 7; i++) out.push(shiftDate(today, i - dow));
   return out;
-}
-
-function shiftDate(date: string, delta: number): string {
-  const d = new Date(`${date}T12:00:00`);
-  d.setDate(d.getDate() + delta);
-  return d.toISOString().slice(0, 10);
 }
 
 const logMacros = (l: FoodLogWithFood): Macros => ({ calories: l.calories ?? 0, proteins: l.proteins ?? 0, carbs: l.carbs ?? 0, fats: l.fats ?? 0 });
@@ -987,22 +983,17 @@ export default function NutritionTracker({
     [planItems, ctxBase]
   );
 
-  /** Ses 3 derniers repas différents à ce moment de la journée (jamais la journée pré-remplie non cochée). */
+  /** Ses derniers repas à remettre en un tap (jamais la journée pré-remplie non cochée). */
   function pastMealsFor(slot: string): PastMeal[] {
-    const out: PastMeal[] = [];
-    const seen = new Set<string>();
-    for (const d of Object.keys(logsByDate).filter((x) => x < date).sort().reverse()) {
-      const items = logsByDate[d]
-        .filter((l) => (l.meal_slot ?? "breakfast") === slot && l.food_id && foodById.has(l.food_id) && (!l.diet_plan_meal_id || checks[d]?.[slot]))
-        .map((l) => ({ food: foodById.get(l.food_id!)!, grams: Number(l.quantity_g) }));
-      const sig = items.map((i) => i.food.id).sort().join("|");
-      if (!items.length || seen.has(sig)) continue;
-      seen.add(sig);
-      const label = d === shiftDate(date, -1) ? tr("Hier") : new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${d}T12:00:00`));
-      out.push({ key: d, label, items });
-      if (out.length === 3) break;
-    }
-    return out;
+    const eaten = (d: string, s: string) =>
+      (logsByDate[d] ?? [])
+        .filter((l) => (l.meal_slot ?? "breakfast") === s && l.food_id && foodById.has(l.food_id) && (!l.diet_plan_meal_id || checks[d]?.[s]))
+        .map((l) => ({ foodId: l.food_id!, grams: Number(l.quantity_g), dish: foodById.get(l.food_id!)?.category === "Recette" }));
+    return pastMeals(Object.keys(logsByDate), date, slot, eaten).map((m) => {
+      const moment = leftoverLabel(m, slot);
+      const day = m.daysBefore === 1 ? tr("Hier") : new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${m.date}T12:00:00`));
+      return { key: `${m.date}-${m.slot}`, label: moment ? tr(moment) : day, items: m.items.map((i) => ({ food: foodById.get(i.foodId)!, grams: i.grams })) };
+    });
   }
 
   const sheetLog = sheet?.kind === "log" ? logs.find((l) => l.id === sheet.logId) : undefined;
