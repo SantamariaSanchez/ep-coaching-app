@@ -73,9 +73,25 @@ export const getExerciseArchive = unstable_cache(
   { tags: ["exercise-library"], revalidate: 3600 }
 );
 
+/**
+ * Un mouvement ajouté au catalogue sert tout de suite, sans attendre sa ligne
+ * en base. Base illisible (liste vide) : rien, comme avant.
+ */
+export function withCatalogue(rows: LibraryExercise[], known: ReadonlySet<string>): LibraryExercise[] {
+  if (known.size === 0) return rows;
+  const missing = MOVEMENTS.filter((m) => !known.has(m.name)).map((m): LibraryExercise => ({
+    id: `mouvement:${m.name}`, name: m.name, muscle_group: m.group, muscle_subgroup: m.zone, equipment: m.equipment, brand: null,
+    category: m.category, difficulty: "debutant", instructions: m.how, video_url: null, image_url: null, created_by: null, is_official: true,
+    created_at: "", position: null, freedom_of_movement: null, is_unilateral: null, microloadable: null, easy_to_replicate: null,
+    learning_difficulty: null, stability_demand: null, accessibility: null, setup_notes: null, accessories: [], archived_at: null,
+  }));
+  return [...rows, ...missing];
+}
+
 /** Ce qui est proposé : le catalogue, dans son ordre, puis les exercices créés à la main. */
 export async function getExerciseLibrary(): Promise<LibraryExercise[]> {
-  const rows = (await getExerciseArchive()).filter((r) => !r.archived_at);
+  const all = await getExerciseArchive();
+  const rows = withCatalogue(all.filter((r) => !r.archived_at), new Set(all.map((r) => r.name)));
   return rows.sort((a, b) => (ORDER.get(a.name) ?? 999) - (ORDER.get(b.name) ?? 999));
 }
 

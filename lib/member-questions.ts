@@ -211,6 +211,6 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "matin-soir", theme: "forme", q: "M'entraîner le matin ou le soir ?", short: "Quand t'y vas vraiment.",
-    a: "Pour tes résultats, ça change presque rien. Choisis le moment où tu annules le moins. Si tu passes au matin, tu seras un peu moins forte les premières fois, et ça revient en quelques semaines.",
+    a: "Pour tes résultats, ça change presque rien. Choisis le moment où tu annules le moins. Si tu passes au matin, tu auras un peu moins de force les premières fois, et ça revient en quelques semaines.",
   },
 ];

@@ -52,7 +52,7 @@ export default async function ClassementPage() {
         </ol>
       )}
       {top.length > 0 && !me && <p className="ep-foot-note">{t("Une séance, un repas noté ou ton bilan : ton premier point te met dedans.")}</p>}
-      {meHidden && <p className="ep-foot-note">{t("Toi seule te vois ici.")} <Link href="/dashboard/client/parametres">{t("Changer")}</Link></p>}
+      {meHidden && <p className="ep-foot-note">{t("Personne d'autre ne te voit ici.")} <Link href="/dashboard/client/parametres">{t("Changer")}</Link></p>}
     </div>
   );
 }

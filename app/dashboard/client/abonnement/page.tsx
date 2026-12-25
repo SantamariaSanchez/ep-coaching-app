@@ -25,7 +25,7 @@ const WITH: { pic: PicName; title: string; sub: string }[] = [
 const STEPS = [
   "On s'appelle 30 minutes. Tu racontes, on te dit franchement si on peut t'aider.",
   "Ton coach fait ton plan à partir de ta vraie semaine.",
-  "Vous avancez ensemble, et à la fin tu sais faire seule.",
+  "Vous avancez ensemble, et à la fin tu sais faire sans nous.",
 ];
 const ASK: [string, string][] = [
   ["Combien ça coûte ?", "On en parle pendant l'appel, une fois qu'on a compris où t'en es. L'appel est sans frais et tu décides après, tranquillement."],

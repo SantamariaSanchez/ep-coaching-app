@@ -327,12 +327,13 @@ function clampInt(v: unknown, min: number, max: number, fallback: number): numbe
 }
 
 
-export function sanitizePrefs(raw: unknown): AgendaPrefs {
+/** sessionMinutes : la durée qu'elle a donnée en arrivant, tant qu'elle n'a rien réglé dans l'agenda. */
+export function sanitizePrefs(raw: unknown, sessionMinutes: number = DEFAULT_PREFS.sessionMinutes): AgendaPrefs {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const time = typeof r.sessionTime === "string" && /^\d{2}:\d{2}$/.test(r.sessionTime) ? r.sessionTime : DEFAULT_PREFS.sessionTime;
   return {
     sessionTime: time,
-    sessionMinutes: clampInt(r.sessionMinutes, 20, 240, DEFAULT_PREFS.sessionMinutes),
+    sessionMinutes: clampInt(r.sessionMinutes ?? sessionMinutes, 20, 240, DEFAULT_PREFS.sessionMinutes),
     mealMinutes: clampInt(r.mealMinutes, 10, 90, DEFAULT_PREFS.mealMinutes),
     hidden: Array.isArray(r.hidden) ? [...new Set(r.hidden.filter((k): k is string => typeof k === "string" && /^[^@]{1,90}(:[1-7]|@\d{4}-\d{2}-\d{2})$/.test(k)))].slice(-400) : [],
   };

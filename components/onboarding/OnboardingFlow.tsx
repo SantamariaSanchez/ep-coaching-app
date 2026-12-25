@@ -80,7 +80,7 @@ export default function OnboardingFlow({ coached = false }: { coached?: boolean 
   const refined = PRIORITY_QUESTIONS.every((q) => many(answers, q.fields[0].id).length > 0);
   const seances = one(answers, "seances") || "3";
   const place = { salle: "En salle", domicile_equipe: "Chez toi, avec ton matériel", domicile_minimal: "Chez toi, sans matériel" }[one(answers, "lieu")] ?? "En salle";
-  const minutes = { "45": "45 min", "60": "1 h", "75": "1 h 15", "90": "1 h 30" }[one(answers, "duree")] ?? "1 h";
+  const minutes = { "30": "30 min", "45": "45 min", "60": "1 h", "75": "1 h 15", "90": "1 h 30" }[one(answers, "duree")] ?? "1 h";
   const rows: { pic: PicName; title: string; line: string }[] = [
     { pic: "haltere", title: t("{n} séances par semaine").replace("{n}", seances), line: `${t(place)}, ${minutes}${muscles.length ? ` · ${muscles.map((m) => t(m)).join(", ")}` : ""}` },
     target

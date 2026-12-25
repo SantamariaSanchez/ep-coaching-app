@@ -102,6 +102,8 @@ export const MOVEMENTS: Movement[] = [
   { name: "Pompes", group: "Pectoraux", zone: null, equipment: "Poids du corps", category: "compose", how: "Mains sur un meuble ou genoux au sol si besoin, corps bien droit.", alias: /pompe|push-?up/, needs: [], home: true },
   { name: "Tirage haltère", group: "Dos", zone: LAT, equipment: "Haltères", category: "compose", how: "Main libre en appui, tire le coude vers la hanche.", needs: [["dumbbells"]], home: true },
   { name: "Tirage élastique", group: "Dos", zone: LAT, equipment: "Élastique", category: "compose", how: "Élastique accroché devant toi, tire les coudes vers l'arrière.", needs: [["resistance_bands"]], home: true },
+  // Sans rien chez soi, rien ne se tire : un sac à dos rempli de livres remplace l'haltère (25/12/2026).
+  { name: "Tirage sac à dos", group: "Dos", zone: LAT, equipment: "Poids du corps", category: "compose", how: "Sac à dos rempli de livres, une main en appui sur une chaise, tire le coude vers la hanche.", needs: [], home: true },
   { name: "Développé épaules haltères", group: "Épaules", zone: null, equipment: "Haltères", category: "compose", how: "Dos droit, pousse au-dessus de la tête sans cambrer.", needs: [["dumbbells"]], home: true },
   { name: "Élévation latérale haltères", group: "Épaules", zone: null, equipment: "Haltères", category: "isolation", how: "Bras presque tendus, monte jusqu'à hauteur d'épaule.", needs: [["dumbbells"]], home: true },
   { name: "Curl haltères", group: "Biceps", zone: null, equipment: "Haltères", category: "isolation", how: "Coudes fixes, descends jusqu'aux bras tendus.", needs: [["dumbbells"]], home: true },

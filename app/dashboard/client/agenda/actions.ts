@@ -307,8 +307,9 @@ export async function applyAgendaOps(ops: AgendaOps): Promise<{ error?: string; 
 async function saveHidden(userId: string, hide: AgendaOps["hide"]): Promise<{ error?: string }> {
   const { data, error } = await createAdminClient().from("user_settings").select("agenda_prefs").eq("user_id", userId).maybeSingle();
   if (error) return { error: "Enregistrement impossible, réessaie." };
-  const prefs = sanitizePrefs((data as { agenda_prefs?: unknown } | null)?.agenda_prefs);
-  return upsertSettings(userId, { agenda_prefs: sanitizePrefs({ ...prefs, hidden: applyHidden(prefs.hidden, { hide }, todayInParis()) }) });
+  // Seulement ce qui est retiré : écrire aussi la durée par défaut l'aurait figée à 1 h 15.
+  const kept = (data as { agenda_prefs?: Record<string, unknown> | null } | null)?.agenda_prefs ?? {};
+  return upsertSettings(userId, { agenda_prefs: { ...kept, hidden: applyHidden(sanitizePrefs(kept).hidden, { hide }, todayInParis()) } });
 }
 
 // ── Imprévus du jour (2026-10-21) ──────────────────────────────────────────

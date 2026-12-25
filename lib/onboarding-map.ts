@@ -165,7 +165,7 @@ export function knownAnswers(input: {
   put("taille", i.height_cm);
   put("pas", i.avg_daily_steps);
   put("seances", i.sessions_desired);
-  put("duree", String(i.session_duration ?? "").match(/^(45|60|75|90) min$/)?.[1]);
+  put("duree", String(i.session_duration ?? "").match(/^(30|45|60|75|90) min$/)?.[1]);
   put("lieu", i.training_access);
   put("regime", i.diet_type);
   return out;

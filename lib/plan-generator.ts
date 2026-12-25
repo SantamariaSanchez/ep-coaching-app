@@ -3,7 +3,7 @@ import type { LibraryExercise } from "@/utils/exercise-library";
 import type { RoadmapPhase, RoadmapObjective } from "@/utils/roadmap";
 import { isHomeMovement, movementOf } from "@/lib/exercise-catalogue";
 import { getEquipmentType, type EquipmentType } from "@/lib/exercise-library-content";
-import { exerciseFeasible, hasGymStations } from "@/lib/gym-equipment";
+import { exerciseFeasible, hasGymStations, templateFor as gymTemplateFor } from "@/lib/gym-equipment";
 import {
   computeMacroTargets,
   restSecondsFor,
@@ -25,6 +25,7 @@ import {
   mentionedInText,
   rankCandidates,
   type SlotCategory,
+  normalizeFr,
 } from "@/lib/exercise-selection";
 
 // ── Accès matériel réel du client ───────────────────────────────────────────
@@ -51,6 +52,17 @@ export function allowedEquipmentTypes(access: ClientIntake["training_access"]): 
   // Fiche pas encore renseignée : ne rien filtrer plutôt que de bloquer à
   // tort (comportement identique à avant l'ajout du champ).
   return ALL_EQUIPMENT_TYPES;
+}
+
+/**
+ * Rien d'enregistré, mais on sait où : « sans rien » est un matériel vide, « chez
+ * moi avec du matériel » est haltères, banc et élastiques. Sinon un élastique ou
+ * une barre que la personne n'a pas revient dans ses séances.
+ */
+function equipmentAt(access: ClientIntake["training_access"], gymEquipment: readonly string[] | null | undefined): readonly string[] | null {
+  if (gymEquipment) return gymEquipment;
+  if (access === "domicile_minimal") return [];
+  return access === "domicile_equipe" ? (gymTemplateFor("home_gym")?.equipment ?? null) : null;
 }
 
 // ── Phase inference ──────────────────────────────────────────────────────────
@@ -164,6 +176,7 @@ const QUA = "Quadriceps";
 const HAM = "Ischio-jambiers";
 const GLU = "Fessiers";
 const CAL = "Mollets";
+const ABD = "Abdominaux";
 
 // Un split par nombre de séances. Règles : composés d'abord puis isolation,
 // groupes prioritaires en premier, chaque grand muscle revient deux fois par
@@ -172,8 +185,8 @@ const CAL = "Mollets";
 // À 2 séances, tout le corps est travaillé à chaque fois.
 const SPLIT_TEMPLATES: Record<number, DayTemplate[]> = {
   2: [
-    { label: "Full Body A", slots: [c(QUA, 1), c(PEC, 1), c(BACK, 1), i(HAM, 1), i(SHO, 2), i(TRI, 3)] },
-    { label: "Full Body B", slots: [c(HAM, 1), c(BACK, 1), c(PEC, 1), c(GLU, 2), i(QUA, 2), i(BIC, 3)] },
+    { label: "Corps entier A", slots: [c(QUA, 1), c(PEC, 1), c(BACK, 1), i(HAM, 1), i(SHO, 2), i(TRI, 3)] },
+    { label: "Corps entier B", slots: [c(HAM, 1), c(BACK, 1), c(PEC, 1), c(GLU, 2), i(QUA, 2), i(BIC, 3)] },
   ],
   3: [
     { label: "Haut du corps", slots: [c(PEC, 1), c(BACK, 1), c(SHO, 2), i(SHO, 2), i(BIC, 2), i(TRI, 2)] },
@@ -203,9 +216,78 @@ const SPLIT_TEMPLATES: Record<number, DayTemplate[]> = {
   ],
 };
 
+// Chez soi sans matériel : une dizaine de mouvements existent, jamais pour les
+// bras ni les épaules. Les modèles de salle donnaient des séances de 2
+// exercices, 8 à 15 minutes au lieu des 45 demandées (25/12/2026).
+const HOME_LOWER_A: Slot[] = [c(QUA, 1), c(GLU, 1), i(HAM, 1), i(CAL, 2)];
+const HOME_LOWER_B: Slot[] = [c(GLU, 1), c(QUA, 1), i(HAM, 1), i(CAL, 2)];
+const HOME_UPPER: Slot[] = [c(PEC, 1), c(BACK, 1), i(ABD, 1)];
+const HOME_FULL_A: Slot[] = [c(QUA, 1), c(PEC, 1), c(BACK, 1), i(HAM, 1), i(ABD, 2)];
+const HOME_FULL_B: Slot[] = [c(GLU, 1), c(BACK, 1), c(PEC, 1), c(QUA, 2), i(CAL, 3)];
+const HOME_TEMPLATES: Record<number, DayTemplate[]> = {
+  2: [{ label: "Corps entier A", slots: HOME_FULL_A }, { label: "Corps entier B", slots: HOME_FULL_B }],
+  3: [{ label: "Corps entier A", slots: HOME_FULL_A }, { label: "Corps entier B", slots: HOME_FULL_B }, { label: "Corps entier C", slots: [c(GLU, 1), c(PEC, 1), c(BACK, 1), i(HAM, 1), i(ABD, 2)] }],
+  4: [{ label: "Bas du corps A", slots: HOME_LOWER_A }, { label: "Haut du corps A", slots: HOME_UPPER }, { label: "Bas du corps B", slots: HOME_LOWER_B }, { label: "Haut du corps B", slots: HOME_UPPER }],
+  5: [{ label: "Bas du corps A", slots: HOME_LOWER_A }, { label: "Haut du corps A", slots: HOME_UPPER }, { label: "Corps entier", slots: HOME_FULL_A }, { label: "Bas du corps B", slots: HOME_LOWER_B }, { label: "Haut du corps B", slots: HOME_UPPER }],
+  6: [{ label: "Bas du corps A", slots: HOME_LOWER_A }, { label: "Haut du corps A", slots: HOME_UPPER }, { label: "Bas du corps B", slots: HOME_LOWER_B }, { label: "Haut du corps B", slots: HOME_UPPER }, { label: "Bas du corps C", slots: HOME_LOWER_A }, { label: "Haut du corps C", slots: HOME_UPPER }],
+};
+
 function clampSessions(n: number): number {
   return Math.min(6, Math.max(2, Math.round(n)));
 }
+
+/** Le modèle de semaine, copié : on y ajoute et on en retire des créneaux. */
+function templateFor(sessionsPerWeek: number, access: ClientIntake["training_access"]): { label: string; slots: Slot[] }[] {
+  const from = access === "domicile_minimal" ? HOME_TEMPLATES : SPLIT_TEMPLATES;
+  return from[clampSessions(sessionsPerWeek)].map((d) => ({ label: d.label, slots: d.slots.map((sl) => ({ ...sl })) }));
+}
+
+/** « Push » ne dit rien à quelqu'un qui commence. */
+const PLAIN_LABELS: Record<string, string> = { Push: "Pecs, épaules, triceps", Pull: "Dos, biceps", Legs: "Jambes" };
+function dayLabelFor(label: string, level: TrainingLevel): string {
+  return level === "debutant" ? label.replace(/^(Push|Pull|Legs)\b/, (w) => PLAIN_LABELS[w]) : label;
+}
+
+const LOWER_GROUPS: readonly string[] = [QUA, HAM, GLU, CAL, "Adducteurs"];
+const half = (g: string) => (LOWER_GROUPS.includes(g) ? "bas" : "haut");
+
+/**
+ * Muscles choisis en priorité : 2 séances par semaine au moins (3 créneaux dès
+ * 3 séances), sur des jours qui travaillent déjà cette moitié du corps. Avant,
+ * « Fessiers en priorité » changeait l'ordre et pas une seule série.
+ */
+function addPrioritySlots(days: { label: string; slots: Slot[] }[], groups: readonly string[]) {
+  for (const g of groups) {
+    const has = (d: { slots: Slot[] }) => d.slots.filter((sl) => sl.group === g).length;
+    const fits = days.filter((d) => has(d) > 0 || d.slots.some((sl) => half(sl.group) === half(g)));
+    const isolationOnly = SMALL_MUSCLE_GROUPS.includes(g);
+    const slot = (d: { slots: Slot[] }): Slot => ({ group: g, category: isolationOnly || d.slots.some((sl) => sl.group === g && sl.category === "compose") ? "isolation" : "compose", priority: 1 });
+    for (const d of days) for (const sl of d.slots) if (sl.group === g) sl.priority = 1;
+    const leastFirst = () => [...fits].sort((a, b) => has(a) - has(b) || a.slots.length - b.slots.length);
+    while (fits.filter((d) => has(d) > 0).length < Math.min(2, fits.length)) {
+      const d = leastFirst()[0];
+      d.slots.push(slot(d));
+    }
+    if (days.length >= 3 && fits.length > 0 && fits.reduce((sum, d) => sum + has(d), 0) < 3) {
+      const d = leastFirst()[0];
+      d.slots.push(slot(d));
+    }
+  }
+}
+
+/** Rien de faisable pour ce muscle (matériel, douleur) : ce qui prend sa place, dans l'ordre. */
+const STAND_IN: Record<string, string[]> = {
+  [PEC]: [SHO, TRI, BACK, ABD],
+  [BACK]: [BIC, SHO, ABD],
+  [SHO]: [BACK, PEC, ABD],
+  [BIC]: [BACK, ABD],
+  [TRI]: [PEC, ABD],
+  [QUA]: [GLU, HAM, ABD],
+  [HAM]: [GLU, QUA, ABD],
+  [GLU]: [HAM, QUA, ABD],
+  [CAL]: [ABD, GLU],
+  [ABD]: [CAL],
+};
 
 // Filtre les mots-clés (équipement détesté, exercices problématiques) contre
 // le nom et l'équipement de chaque exercice — approximation volontairement
@@ -392,7 +474,10 @@ function filteredCandidates(
       allowed.includes(getEquipmentType(ex.equipment)) &&
       exerciseFeasible(ex, gymEquipment)
   );
-  return rankCandidates(eligible, group, category, level, keepText);
+  const ranked = rankCandidates(eligible, group, category, level, keepText);
+  // Ni barre ni machine : la version haltères (« Soulevé de terre roumain haltères »), pas celle de la salle.
+  const light = gymEquipment != null && !gymEquipment.includes("barbell") && !hasGymStations(gymEquipment);
+  return light ? ranked.filter((e) => isHomeMovement(e.name) || !["barre", "machine", "poulie", "smith machine"].includes(normalizeFr(e.equipment ?? ""))) : ranked;
 }
 
 // Renvoie plusieurs candidats par catégorie (pas un choix figé) — le but est
@@ -439,14 +524,14 @@ export function buildProgramSuggestions(
   gymEquipment: readonly string[] | null = null,
   keepText: string | null = null
 ): ProgramSuggestion[] {
-  const template = SPLIT_TEMPLATES[clampSessions(sessionsPerWeek)];
+  const template = templateFor(sessionsPerWeek, trainingAccess);
   const excludeText = buildExcludeText(dislikedEquipment, exercisesProblematic, injuries);
 
   return template.map((day) => {
     const groups = [...new Set(day.slots.map((sl) => sl.group))];
     return {
       dayLabel: day.label,
-      groups: groups.map((group) => suggestForGroup(library, group, excludeText, trainingAccess, level, 3, gymEquipment, keepText)),
+      groups: groups.map((group) => suggestForGroup(library, group, excludeText, trainingAccess, level, 3, equipmentAt(trainingAccess, gymEquipment), keepText)),
     };
   });
 }
@@ -522,11 +607,16 @@ function allocateSets(slots: { slot: Slot }[], target: number): number[] {
 
 function prescription(
   category: SlotCategory,
-  name: string,
+  { name, equipment }: Pick<LibraryExercise, "name" | "equipment">,
   level: TrainingLevel,
   timeLimited: boolean
 ): Pick<GeneratedExercise, "reps" | "rir" | "rest_seconds"> {
   const beginner = level === "debutant";
+  // Sans charge à ajouter, on monte en répétitions : fourchette haute. Les
+  // pompes restent dures dès la première.
+  if (equipment === "Poids du corps" && name !== "Pompes") {
+    return { reps: "12-20", rir: beginner ? "2" : "1", rest_seconds: String(restSecondsFor(category === "compose" ? "compound" : "isolation", { timeLimited })) };
+  }
   if (category === "isolation") {
     return {
       reps: beginner ? "12-20" : "10-15",
@@ -558,18 +648,19 @@ export function generateProgramPlan(
 ): GeneratedProgramPlan {
   const level = options.level ?? "intermediaire";
   const recovery = options.recovery ?? "normal";
-  const template = SPLIT_TEMPLATES[clampSessions(sessionsPerWeek)];
   const excludeText = buildExcludeText(dislikedEquipment, exercisesProblematic, injuries);
   const allowed = allowedEquipmentTypes(trainingAccess);
   const budget = sessionSetBudget(options.sessionMinutes);
   const notes: string[] = [];
 
   // Créneaux retenus par jour (copie : on peut en retirer quand le temps manque).
-  const days = template.map((d) => ({ label: d.label, slots: [...d.slots] }));
+  const days = templateFor(sessionsPerWeek, trainingAccess);
+  const priorities = (options.priorityGroups ?? []).slice(0, PRIORITY_MUSCLE_RULES.max);
+  addPrioritySlots(days, priorities);
 
   // Volume hebdomadaire visé par groupe (départ selon niveau et récupération).
   const groups = [...new Set(days.flatMap((d) => d.slots.map((sl) => sl.group)))];
-  const first = (g: string) => !!options.priorityGroups?.slice(0, PRIORITY_MUSCLE_RULES.max).includes(g);
+  const first = (g: string) => priorities.includes(g);
   const targetOf = (g: string) =>
     Math.min(weeklySetsCeilingFor(level), weeklySetsForMuscle(g, level, recovery) + (first(g) ? PRIORITY_MUSCLE_RULES.extraWeeklySets : 0));
 
@@ -609,11 +700,24 @@ export function generateProgramPlan(
       if (!reducible) break;
       sets.set(reducible, (sets.get(reducible) ?? 0) - 1);
     }
-    // Puis le reste, un peu partout, sans descendre sous le minimum par exercice.
+    // Puis le reste, un peu partout, sans descendre sous le minimum par
+    // exercice. Le muscle choisi en priorité perd ses séries en dernier.
     for (let guard = 0; guard < 80 && dayTotal(d) > budget; guard++) {
-      const reducible = d.slots.filter((sl) => (sets.get(sl) ?? 0) > MIN_SETS_PER_SLOT).sort((a, b) => (sets.get(b) ?? 0) - (sets.get(a) ?? 0))[0];
+      const reducible = d.slots.filter((sl) => (sets.get(sl) ?? 0) > MIN_SETS_PER_SLOT).sort((a, b) => Number(first(a.group)) - Number(first(b.group)) || (sets.get(b) ?? 0) - (sets.get(a) ?? 0))[0];
       if (!reducible) break;
       sets.set(reducible, (sets.get(reducible) ?? 0) - 1);
+    }
+  }
+
+  // Toujours trop long à 2 séries partout (30 minutes, 5 exercices) : on retire
+  // un exercice, d'abord un petit muscle, puis celui qui revient un autre jour.
+  // Jamais moins de 3 exercices.
+  for (const d of days) {
+    while (dayTotal(d) > budget + 1 && d.slots.length > 3) {
+      const elsewhere = (sl: Slot) => days.some((o) => o.slots.some((x) => x !== sl && x.group === sl.group));
+      const cost = (sl: Slot) => (SMALL_MUSCLE_GROUPS.includes(sl.group) ? 0 : elsewhere(sl) ? 1 : 2) + (first(sl.group) ? 3 : 0);
+      const out = [...d.slots].reverse().sort((a, b) => cost(a) - cost(b) || b.priority - a.priority || Number(a.category === "compose") - Number(b.category === "compose"))[0];
+      d.slots.splice(d.slots.indexOf(out), 1);
     }
   }
 
@@ -622,7 +726,7 @@ export function generateProgramPlan(
   const missing = new Set<string>();
 
   function pick(group: string, category: SlotCategory, dayIdx: number, avoidPosition?: string | null): LibraryExercise | null {
-    const candidates = filteredCandidates(library, group, category, excludeText, allowed, level, options.gymEquipment ?? null, options.keepText ?? null).filter((ex) => !used[dayIdx].has(ex.name));
+    const candidates = filteredCandidates(library, group, category, excludeText, allowed, level, equipmentAt(trainingAccess, options.gymEquipment), options.keepText ?? null).filter((ex) => !used[dayIdx].has(ex.name));
     if (candidates.length === 0) return null;
     const pool = avoidPosition ? candidates.filter((x) => x.position !== avoidPosition) : candidates;
     const usable = pool.length > 0 ? pool : candidates;
@@ -632,37 +736,51 @@ export function generateProgramPlan(
     return usable[idx];
   }
 
+  /** L'exercice du créneau ; sinon l'autre catégorie du même muscle, sinon le muscle qui prend sa place. */
+  function fill(sl: Slot, dayIdx: number): { ex: LibraryExercise; category: SlotCategory } | null {
+    const other: SlotCategory = sl.category === "compose" ? "isolation" : "compose";
+    for (const group of [sl.group, ...(STAND_IN[sl.group] ?? [])]) {
+      for (const category of [sl.category, other]) {
+        const ex = pick(group, category, dayIdx);
+        if (ex) return { ex, category };
+      }
+    }
+    return null;
+  }
+
   const weeklySetsByGroup: Record<string, number> = {};
   const outDays: GeneratedDay[] = days.map((d, dayIdx) => {
-    const exercises: GeneratedExercise[] = [];
+    const exercises: (GeneratedExercise & { category: SlotCategory })[] = [];
     // Composés d'abord (muscles prioritaires en tête), isolation ensuite.
     const ordered = [...d.slots].sort((a, b) => (a.category === b.category ? Number(first(b.group)) - Number(first(a.group)) || a.priority - b.priority : a.category === "compose" ? -1 : 1));
     for (const sl of ordered) {
-      const ex = pick(sl.group, sl.category, dayIdx);
-      if (!ex) {
-        missing.add(sl.group);
-        continue;
-      }
+      const got = fill(sl, dayIdx);
+      if (got?.ex.muscle_group !== sl.group) missing.add(sl.group);
+      if (!got) continue;
+      const { ex, category } = got;
       used[dayIdx].add(ex.name);
       const n = sets.get(sl) ?? MIN_SETS_PER_SLOT;
-      weeklySetsByGroup[sl.group] = (weeklySetsByGroup[sl.group] ?? 0) + n;
+      weeklySetsByGroup[ex.muscle_group] = (weeklySetsByGroup[ex.muscle_group] ?? 0) + n;
       exercises.push({
         name: ex.name,
         muscle_group: ex.muscle_group,
         muscle_subgroup: ex.muscle_subgroup,
         sets: String(n),
         is_direct: true,
-        ...prescription(sl.category, ex.name, level, timeLimited),
+        category,
+        ...prescription(category, ex, level, timeLimited),
       });
     }
-    return { dayLabel: d.label, exercises };
+    // Un créneau composé rempli par une isolation passe à la fin.
+    const inOrder = [...exercises.filter((e) => e.category === "compose"), ...exercises.filter((e) => e.category === "isolation")];
+    return { dayLabel: dayLabelFor(d.label, level), exercises: inOrder.map((e) => ({ name: e.name, muscle_group: e.muscle_group, muscle_subgroup: e.muscle_subgroup, sets: e.sets, reps: e.reps, rir: e.rir, rest_seconds: e.rest_seconds, is_direct: e.is_direct })) };
   });
 
   if (timeLimited) {
     notes.push("Le temps de séance disponible limite le volume : les repos sont au bas de la fourchette et les séries sont réduites. Plus de temps ou une séance de plus permet de monter.");
   }
   if (missing.size > 0) {
-    notes.push(`Aucun exercice compatible trouvé pour : ${[...missing].join(", ")} (matériel ou précautions). À compléter à la main.`);
+    notes.push(`Rien de compatible pour : ${[...missing].join(", ")} (matériel ou précautions). Un autre muscle a pris la place.`);
   }
   if (options.gymEquipment == null && trainingAccess !== "domicile_minimal") {
     notes.push("Salle non confirmée : le matériel est supposé disponible. Choisis la salle du client (ou confirme son matériel) pour écarter ce qu'il n'a pas.");
@@ -742,7 +860,7 @@ export function findSwapCandidate(
   if (!current.category) return null;
   const excludeText = buildExcludeText(dislikedEquipment, exercisesProblematic, injuries);
   const allowed = allowedEquipmentTypes(trainingAccess);
-  const candidates = filteredCandidates(library, current.muscle_group, current.category, excludeText, allowed, level, gymEquipment, keepText).filter(
+  const candidates = filteredCandidates(library, current.muscle_group, current.category, excludeText, allowed, level, equipmentAt(trainingAccess, gymEquipment), keepText).filter(
     (ex) => !excludeNames.includes(ex.name)
   );
   return candidates[0] ?? null;

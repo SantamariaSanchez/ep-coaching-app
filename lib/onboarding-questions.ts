@@ -104,7 +104,7 @@ export const APP_QUESTIONS: Question[] = [
       id: "objectif", type: "tiles",
       options: [
         { value: "perte_poids", label: "Perdre du gras", pic: "metre" }, { value: "prise_muscle", label: "Prendre du muscle", pic: "biceps" },
-        { value: "performance", label: "Être plus forte", pic: "kettlebell" }, { value: "sante_bien_etre", label: "Me sentir mieux", pic: "coeur" },
+        { value: "performance", label: "Prendre de la force", pic: "kettlebell" }, { value: "sante_bien_etre", label: "Me sentir mieux", pic: "coeur" },
         { value: "remise_en_forme", label: "Reprendre doucement", pic: "pousse" },
       ],
     }],
@@ -123,7 +123,7 @@ export const APP_QUESTIONS: Question[] = [
     id: "rythme", title: "Combien de séances par semaine ?", note: "Une semaine normale, pas ta meilleure.",
     fields: [
       { id: "seances", type: "chips", options: ["2", "3", "4", "5", "6"].map((v) => ({ value: v, label: v })) },
-      { id: "duree", type: "chips", label: "Le temps d'une séance", options: [{ value: "45", label: "45 min" }, { value: "60", label: "1 h" }, { value: "75", label: "1 h 15" }, { value: "90", label: "1 h 30" }] },
+      { id: "duree", type: "chips", label: "Le temps d'une séance", options: [{ value: "30", label: "30 min" }, { value: "45", label: "45 min" }, { value: "60", label: "1 h" }, { value: "75", label: "1 h 15" }, { value: "90", label: "1 h 30" }] },
     ],
   },
   {
@@ -174,7 +174,7 @@ export const APP_QUESTIONS: Question[] = [
 
 export const PRIORITY_QUESTIONS: Question[] = [
   {
-    id: "muscles", title: "Tes muscles en priorité", note: "2 au plus. Ils passent en premier dans tes séances.",
+    id: "muscles", title: "Tes muscles en priorité", note: "2 au plus. Ils passent en premier, avec plus de séries.", optional: true,
     fields: [{
       id: "muscles", type: "tiles", multi: true, max: 2,
       options: [
@@ -184,11 +184,11 @@ export const PRIORITY_QUESTIONS: Question[] = [
       ],
     }],
   },
-  { id: "jours", title: "Tes jours possibles", fields: [{ id: "jours", type: "days", multi: true, options: DAYS }] },
+  { id: "jours", title: "Tes jours possibles", optional: true, fields: [{ id: "jours", type: "days", multi: true, options: DAYS }] },
   { id: "douleurs", title: "Quelque chose fait mal ?", note: "Je retire les exercices qui appuient dessus.", fields: [PAIN] },
-  { id: "assiette", title: "Dans ton assiette", fields: [DIET, ALLERGIES] },
+  { id: "assiette", title: "Dans ton assiette", optional: true, fields: [DIET, ALLERGIES] },
   {
-    id: "quotidien", title: "Tes journées",
+    id: "quotidien", title: "Tes journées", optional: true,
     fields: [STEPS, { id: "coucher", type: "chips", label: "Tu te couches vers", options: [{ value: "22:00", label: "22 h" }, { value: "23:00", label: "23 h" }, { value: "00:00", label: "Minuit" }, { value: "01:00", label: "Plus tard" }] }],
   },
 ];
@@ -216,7 +216,7 @@ export const COACHING_QUESTIONS: Question[] = [
     id: "journees", chapter: "Toi", title: "Tes journées",
     fields: [
       { id: "metier", type: "text", label: "Travail ou études", placeholder: "Infirmière, étudiante…" },
-      { id: "posture", type: "chips", label: "Tu es surtout", options: [{ value: "Assise", label: "Assise" }, { value: "Debout", label: "Debout" }, { value: "En mouvement", label: "En mouvement" }] },
+      { id: "posture", type: "chips", label: "Tu es surtout", options: [{ value: "Assise", label: "Sur une chaise" }, { value: "Debout", label: "Debout" }, { value: "En mouvement", label: "En mouvement" }] },
       { id: "horaires", type: "chips", label: "Tes horaires", options: [{ value: "fixe", label: "Toujours les mêmes" }, { value: "variable", label: "Ça change" }, { value: "decale", label: "Nuit ou décalés" }] },
       STEPS,
     ],
@@ -247,7 +247,7 @@ export const COACHING_QUESTIONS: Question[] = [
       },
       {
         id: "arret", type: "chips", multi: true, optional: true, label: "Ce qui t'a fait arrêter", showIf: (a) => many(a, "essais").some((v) => v !== "Rien encore"),
-        options: ["J'avais faim", "J'étais fatiguée", "Je voyais rien", "Plus le temps", "Je me suis fait mal", "Je m'ennuyais", "Personne me suivait"].map((v) => ({ value: v, label: v })),
+        options: ["J'avais faim", "J'avais plus d'énergie", "Je voyais rien", "Plus le temps", "Je me suis fait mal", "Je m'ennuyais", "Personne me suivait"].map((v) => ({ value: v, label: v })),
       },
     ],
   },
@@ -336,7 +336,7 @@ export const COACHING_QUESTIONS: Question[] = [
     fields: [
       { id: "seances_actuel", type: "stepper", label: "En ce moment", min: 0, maxValue: 7, start: 1 },
       { id: "seances", type: "stepper", label: "Ce que tu peux tenir", min: 2, maxValue: 6, start: 3 },
-      { id: "duree", type: "chips", label: "Le temps d'une séance", options: [{ value: "45", label: "45 min" }, { value: "60", label: "1 h" }, { value: "75", label: "1 h 15" }, { value: "90", label: "1 h 30" }] },
+      { id: "duree", type: "chips", label: "Le temps d'une séance", options: [{ value: "30", label: "30 min" }, { value: "45", label: "45 min" }, { value: "60", label: "1 h" }, { value: "75", label: "1 h 15" }, { value: "90", label: "1 h 30" }] },
     ],
   },
   {
@@ -351,7 +351,7 @@ export const COACHING_QUESTIONS: Question[] = [
     fields: [
       { id: "lieu", type: "list", options: [{ value: "salle", label: "En salle", pic: "machine" }, { value: "domicile_equipe", label: "Chez moi, avec du matériel", pic: "haltere" }, { value: "domicile_minimal", label: "Chez moi, sans rien", pic: "basket" }] },
       { id: "nom_salle", type: "text", label: "Ta salle et sa ville", placeholder: "Basic-Fit Lyon Part-Dieu", showIf: (a) => one(a, "lieu") === "salle" },
-      { id: "aise", type: "chips", label: "Là-bas, tu te sens", showIf: (a) => one(a, "lieu") === "salle", options: ["À l'aise", "Un peu perdue", "Regardée", "J'y vais pas encore"].map((v) => ({ value: v, label: v })) },
+      { id: "aise", type: "chips", label: "Là-bas", showIf: (a) => one(a, "lieu") === "salle", options: ["À l'aise", "Je sais pas où aller", "On me regarde", "J'y vais pas encore"].map((v) => ({ value: v, label: v })) },
     ],
   },
   {
@@ -369,7 +369,7 @@ export const COACHING_QUESTIONS: Question[] = [
   },
   // Nous deux
   {
-    id: "photos", chapter: "Nous deux", title: "Tes photos de départ", note: "Ton coach est le seul à les voir. Tu seras contente de les avoir dans 3 mois.", optional: true,
+    id: "photos", chapter: "Nous deux", title: "Tes photos de départ", note: "Ton coach est le seul à les voir. Ça fait plaisir de les avoir dans 3 mois.", optional: true,
     fields: [{ id: "face", type: "photo", label: "Face" }, { id: "profil", type: "photo", label: "Profil" }, { id: "dos", type: "photo", label: "Dos" }],
   },
   {

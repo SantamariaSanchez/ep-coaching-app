@@ -17,7 +17,7 @@ const GOALS: { key: NutritionPhase; label: string }[] = [
   { key: "surplus", label: "Prendre" },
 ];
 const DAYS_AT_WORK = [
-  { key: 0, label: "Assise" },
+  { key: 0, label: "Sur une chaise" },
   { key: 150, label: "Debout" },
   { key: 350, label: "Physique" },
 ];

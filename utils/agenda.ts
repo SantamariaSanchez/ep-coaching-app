@@ -1,3 +1,4 @@
+import { parseSessionDuration } from "@/lib/plan-generator";
 import { createAdminClient } from "@/lib/supabase-admin";
 import {
   DEFAULT_WINDOW,
@@ -75,16 +76,24 @@ export async function getAgendaSettings(ownerId: string): Promise<AgendaSettings
     if (error) return fallback;
     const row = (data ?? {}) as Record<string, unknown>;
     const ready = !data || "agenda_day_start" in row;
-    if (!data) return { ...fallback, ready: await agendaColumnsExist() };
+    const own = (row.agenda_prefs as { sessionMinutes?: unknown } | null | undefined)?.sessionMinutes != null ? undefined : await usualSessionMinutes(ownerId);
+    if (!data) return { ...fallback, prefs: sanitizePrefs({}, own), ready: await agendaColumnsExist() };
     return {
       window: "agenda_day_start" in row ? sanitizeWindow(row.agenda_day_start, row.agenda_day_end) : DEFAULT_WINDOW,
-      prefs: sanitizePrefs(row.agenda_prefs),
+      prefs: sanitizePrefs(row.agenda_prefs, own),
       ready,
       readAt,
     };
   } catch {
     return fallback;
   }
+}
+
+/** Combien de temps dure sa séance, d'après sa fiche : sinon l'agenda bloquait 1 h 15 à quelqu'un qui a 30 minutes. */
+async function usualSessionMinutes(ownerId: string): Promise<number | undefined> {
+  const { data } = await createAdminClient().from("client_intake").select("session_duration").eq("client_id", ownerId).maybeSingle();
+  const text = (data as { session_duration?: string | null } | null)?.session_duration;
+  return text && /\d/.test(text) ? parseSessionDuration(text) : undefined;
 }
 
 // Personne sans ligne user_settings : on ne sait pas encore si les colonnes
