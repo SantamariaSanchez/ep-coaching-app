@@ -191,11 +191,14 @@ export default function PermissionsCard({
       {night && (
         <Sheet label={tr("Silence quand tu dors")} onClose={() => setNight(false)}>
           <h2 className="ep-sheet-title" style={{ marginBottom: 18, paddingRight: 52 }}>{tr("Silence quand tu dors")}</h2>
-          <div className="ep-form" style={{ gridTemplateColumns: "1fr 1fr" }}>
+          <div className="ep-field-pair">
             {([["Début", quietStart, (h: number) => saveQuietHours(h, quietEnd)], ["Fin", quietEnd, (h: number) => saveQuietHours(quietStart, h)]] as const).map(([label, value, save]) => (
-              <Select key={label} className="ep-input" value={value} disabled={quietSaving} aria-label={tr(label)} onChange={(e) => void save(Number(e.target.value))}>
-                {HOURS.map((h) => <option key={h} value={h}>{hh(h)}</option>)}
-              </Select>
+              <div key={label} className="ep-field">
+                <span>{tr(label)}</span>
+                <Select className="ep-input" value={value} disabled={quietSaving} aria-label={tr(label)} onChange={(e) => void save(Number(e.target.value))}>
+                  {HOURS.map((h) => <option key={h} value={h}>{hh(h)}</option>)}
+                </Select>
+              </div>
             ))}
           </div>
         </Sheet>
