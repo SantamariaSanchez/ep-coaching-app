@@ -18,7 +18,9 @@ import { claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks
 import { withSpokenEnding } from "@/lib/reel-ending";
 import { bulletsDriftRefusal, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
-import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, stampRefusal } from "@/lib/script-repetition";
+import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal } from "@/lib/script-repetition";
+import { notesBlock } from "@/lib/script-notes";
+import { creatorWordNotes } from "@/lib/creator-words";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { todayInParis, nowInParis } from "@/lib/dates";
 import { fuzzyScore } from "@/lib/fuzzy-search";
@@ -397,6 +399,8 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const source = cleanSource(args.source);
       args = digitsIn(args);
       const patch: Record<string, string | null | string[] | ScriptBullets> = { updated_at: new Date().toISOString() };
+      // Remarques de style : elles informent, elles ne bloquent plus (lib/script-notes.ts).
+      const notes: (string | null)[] = [];
       if (args.points_cles && typeof args.points_cles === "object") {
         const pc = args.points_cles as Record<string, unknown>;
         patch.bullets = sanitizeBullets({ main: pc.idee, points: pc.points, cta: pc.cta, opening: pc.ouverture, screens: pc.ecrans });
@@ -405,19 +409,15 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         const t = str(args.titre, 200);
         if (!t) return text("Le titre ne peut pas être vide.");
         if (script.platform === "reel") {
-          const badTitle = reelTitleRefusal(t) ?? reelTitleSubjectRefusal(t);
-          if (badTitle) return text(badTitle);
-          const badTopic = reelTopicRefusal(script.platform, t);
-          if (badTopic) return text(badTopic);
+          notes.push(reelTitleRefusal(t) ?? reelTitleSubjectRefusal(t), reelTopicRefusal(script.platform, t));
           const { data: titles } = await admin.from("coach_scripts").select("title").eq("coach_id", ownerId).eq("platform", "reel").neq("id", script.id).limit(1000);
           const twin = duplicateTitleRefusal(t, ((titles ?? []) as { title: string | null }[]).map((r) => r.title));
           if (twin) return text(twin);
         }
-        // Un nouveau titre dit de quel vrai titre il part (25/12) : 66 sur 72 étaient inventés.
+        // Un nouveau titre dit de quel vrai titre il part (25/12) : on le note, on ne bloque pas.
         if (t !== script.title) {
           const origin = cleanTitleOrigin(args.titre_origine);
-          const invented = titleOriginRefusal(script.platform, t, origin);
-          if (invented) return text(invented);
+          notes.push(titleOriginRefusal(script.platform, t, origin));
           if (origin) patch.source_reference = withTitleOrigin(script.source_reference, origin);
         }
         patch.title = t;
@@ -509,24 +509,18 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         const mismatch = captionAskRefusal(merged.instagram_caption, [merged.cta, merged.content]);
         if (mismatch) return text(mismatch);
       }
-      // Tournures d'IA absentes des transcripts : refusées, rien n'est modifié.
+      // Tournures, accroches, rythme : des remarques. Une phrase qui revient d'un
+      // reel à l'autre n'est plus signalée : une marque se reconnaît à ce qu'elle répète.
       const tics = findAiTics([patch.title, patch.hook, patch.content, patch.cta, patch.instagram_caption, ...trialHooks].filter((x): x is string => typeof x === "string").join("\n"), source?.passages.join("\n"));
-      if (tics.length) return text(aiTicsRefusal(tics));
-      // Accroches interdites (Bible J2), sur l'accroche ou le contenu modifiés.
+      if (tics.length) notes.push(aiTicsRefusal(tics));
       const weak = findWeakHooks(typeof patch.hook === "string" ? patch.hook : null, typeof patch.content === "string" ? patch.content : null);
-      if (weak.length) return text(weakHooksRefusal(weak));
-      // Répétitions entre scripts, « ton corps » et phrases hachées (23/12).
+      if (weak.length) notes.push(weakHooksRefusal(weak));
       if (typeof patch.content === "string") {
-        const repeated = bodyRefusal(script.platform, patch.content) ?? reportedSourceRefusal(script.platform, patch.content) ?? rhythmRefusal(script.platform, patch.content) ?? connectorRefusal(script.platform, patch.content, source?.passages.join("\n"));
-        if (repeated) return text(repeated);
+        notes.push(bodyRefusal(script.platform, patch.content), reportedSourceRefusal(script.platform, patch.content), rhythmRefusal(script.platform, patch.content), connectorRefusal(script.platform, patch.content, source?.passages.join("\n")));
       }
-      const official = officialToneRefusal(script.platform, [patch.content, patch.cta].filter((x) => typeof x === "string").join("\n"));
-      if (official) return text(official);
-      if ((script.platform === "reel" || script.platform === "youtube") && (typeof patch.content === "string" || typeof patch.cta === "string")) {
-        const { data: ready } = await admin.from("coach_scripts").select("content, cta").eq("coach_id", ownerId).eq("platform", script.platform).eq("status", "a_tourner").neq("id", script.id).limit(300);
-        const stamp = stampRefusal([patch.content, patch.cta].filter((x) => typeof x === "string").join("\n"), ((ready ?? []) as { content: string | null; cta: string | null }[]).map((r) => `${r.content ?? ""}\n${r.cta ?? ""}`), script.platform);
-        if (stamp) return text(stamp);
-      }
+      notes.push(officialToneRefusal(script.platform, [patch.content, patch.cta].filter((x) => typeof x === "string").join("\n")));
+      // Les mots que disent les créateurs (mesurés) : celui qu'on a écrit, et le leur.
+      if (typeof patch.content === "string") notes.push(...creatorWordNotes(patch.content, source?.passages.join("\n")));
       // La fin d'un reel est dite : elle reste dans le texte lu (lib/reel-ending.ts).
       if (script.platform === "reel" && (typeof patch.content === "string" || typeof patch.cta === "string")) {
         const { data: cur } = await admin.from("coach_scripts").select("content, cta, bullets").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
@@ -556,8 +550,8 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const ctaWarning = patch.cta !== undefined || patch.content !== undefined
         ? await ctaGuideRecap([patch.cta, patch.content].filter(Boolean).join("\n"), getLeadMagnetTitleByAnyKeyword).catch(() => "")
         : "";
-      if (patch.content_format) return text(`Script « ${patch.title ?? script.title} » mis à jour (${Object.keys(patch).length - 1} champ(s)), format ${getContentFormat(String(patch.content_format)).label}.${ctaWarning}`);
-      return text(`Script « ${patch.title ?? script.title} » mis à jour (${Object.keys(patch).length - 1} champ(s)).${ctaWarning}`);
+      if (patch.content_format) return text(`Script « ${patch.title ?? script.title} » mis à jour (${Object.keys(patch).length - 1} champ(s)), format ${getContentFormat(String(patch.content_format)).label}.${ctaWarning}${notesBlock(notes)}`);
+      return text(`Script « ${patch.title ?? script.title} » mis à jour (${Object.keys(patch).length - 1} champ(s)).${ctaWarning}${notesBlock(notes)}`);
     }
 
     case "publier_script": {

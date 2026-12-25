@@ -1,4 +1,6 @@
 // Preuve avant d'enregistrer un reel ou une vidéo YouTube (platform: "youtube") : les mêmes contrôles que le Studio, en local.
+// Ce qui bloque : la transcription d'origine, les citations, la durée, les points clés, un titre déjà pris.
+// Le reste (mots, tournures, titre) est une remarque : on la lit, on décide.
 // Usage : npx tsx scripts/check-reel.mts nouveaux.json [stock.json]
 // Chaque fichier : [{ id, platform?, title, content, cta, titre_origine: { texte, lien }, source: { lien, createur, passages, fichier } }].
 // source.fichier : la transcription entière, copiée de Notion dans un fichier texte (les 2 à la suite quand il y a un lien_2). Chaque
@@ -11,7 +13,9 @@ import { bulletsDriftRefusal, sanitizeBullets } from "../lib/script-bullets";
 import { cleanSource, flatWords, ownSentences, sourceRefusal } from "../lib/script-source";
 import { reelSeriesOf } from "../lib/reel-series";
 import { cleanTitleOrigin, titleOriginRefusal } from "../lib/title-origin";
-import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, stampRefusal } from "../lib/script-repetition";
+import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal, reportedSourceRefusal, rhythmRefusal } from "../lib/script-repetition";
+import { asNote } from "../lib/script-notes";
+import { creatorWordNotes } from "../lib/creator-words";
 
 type Reel = { id: string; platform?: string; title: string; content: string; cta?: string | null; bullets?: unknown; pillar?: string | null; titre_origine?: unknown; source?: { fichier?: string } & Record<string, unknown> };
 const read = (path: string): Reel[] => JSON.parse(fs.readFileSync(path, "utf8"));
@@ -34,27 +38,28 @@ function quoteRefusal(r: Reel): string | null {
 let refused = 0;
 for (const r of reels) {
   const platform = r.platform ?? "reel";
-  const others = [...stock.values()].filter((o) => o.id !== r.id).map(spoken);
   const said = cleanSource(r.source)?.passages.join("\n") ?? "";
   const tics = findAiTics([r.title, spoken(r)].join("\n"), said);
   const weak = findWeakHooks(null, r.content);
   const problems = [
     sourceRefusal(platform, cleanSource(r.source), r.content, reelSeriesOf(stock.get(r.id)?.pillar)?.id === "histoire_vraie"),
     quoteRefusal(r),
-    platform === "reel" ? reelTitleRefusal(r.title) ?? reelTitleSubjectRefusal(r.title) : null,
-    titleOriginRefusal(platform, r.title, cleanTitleOrigin(r.titre_origine)),
     duplicateTitleRefusal(r.title, [...stock.values()].filter((o) => o.id !== r.id).map((o) => o.title)),
     reelLengthRefusal(platform, r.content),
+    platform === "reel" ? bulletsDriftRefusal(sanitizeBullets(stock.get(r.id)?.bullets), r.content) : null,
+  ].filter(Boolean);
+  const remarks = [
+    platform === "reel" ? reelTitleRefusal(r.title) ?? reelTitleSubjectRefusal(r.title) : null,
+    titleOriginRefusal(platform, r.title, cleanTitleOrigin(r.titre_origine)),
     bodyRefusal(platform, r.content),
     reportedSourceRefusal(platform, r.content),
     rhythmRefusal(platform, r.content),
     connectorRefusal(platform, r.content, said),
     officialToneRefusal(platform, spoken(r)),
-    stampRefusal(spoken(r), others, platform),
-    platform === "reel" ? bulletsDriftRefusal(sanitizeBullets(stock.get(r.id)?.bullets), r.content) : null,
     tics.length ? aiTicsRefusal(tics) : null,
     weak.length ? weakHooksRefusal(weak) : null,
-  ].filter(Boolean);
+    ...creatorWordNotes(spoken(r), said),
+  ].map(asNote).filter(Boolean);
   if (problems.length) refused++;
   console.log(`${problems.length ? "NON" : "OK "} ${r.id.slice(0, 8)} ${r.title} (${r.content.trim().split(/\s+/).length} mots, ${Math.round(connectorStartShare(r.content) * 100)} % Et/Donc)`);
   // Comparé à la transcription entière, pas aux seuls passages cités : ce qui reste est vraiment à nous.
@@ -66,7 +71,8 @@ for (const r of reels) {
     console.log(`     ${Math.round(own.share * 100)} % des mots ne sont pas dans ${long ? "les passages cités" : "la transcription"}${own.share > 0.35 ? ", relis ces phrases d'abord" : ""} :`);
     for (const line of own.sentences) console.log(`       · ${line}`);
   }
-  for (const p of problems) console.log("    ", String(p).replace(/\n/g, "\n     "));
+  for (const p of problems) console.log("     BLOQUE :", String(p).replace(/\n/g, "\n     "));
+  for (const p of remarks) console.log("     remarque :", String(p).replace(/\n/g, "\n     "));
 }
 console.log(`${reels.length - refused}/${reels.length} passent`);
 process.exitCode = refused ? 1 : 0;

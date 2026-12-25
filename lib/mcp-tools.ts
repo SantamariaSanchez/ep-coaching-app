@@ -10,7 +10,9 @@ import { claudeFormatRefusal, currentHook, MISSING_POINTS_REFUSAL, REAL_SOURCE_R
 import { bulletsDriftRefusal, sanitizeBullets } from "@/lib/script-bullets";
 import { withSpokenEnding } from "@/lib/reel-ending";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
-import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, stampRefusal } from "@/lib/script-repetition";
+import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal } from "@/lib/script-repetition";
+import { notesBlock } from "@/lib/script-notes";
+import { creatorWordNotes } from "@/lib/creator-words";
 import { findRepeatedForms, findSaturatedThemes, repeatedFormsRefusal, saturatedRefusal, subjectText } from "@/lib/saturated-themes";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { startOfTodayInParis, todayInParis } from "@/lib/dates";
@@ -519,12 +521,12 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const title = String(args.titre ?? "").trim().slice(0, 200);
       const content = String(args.contenu ?? "").trim().slice(0, SCRIPT_CONTENT_MAX);
       if (!title || !content) return text("Titre et contenu obligatoires.");
-      // Tournures d'IA absentes des transcripts : refusées, rien n'est enregistré.
+      // Remarques de style : elles informent, elles ne bloquent plus (lib/script-notes.ts).
+      const notes: (string | null)[] = [];
       const tics = findAiTics([title, content, args.accroche, args.cta, args.description].filter((x) => typeof x === "string").join("\n"), source?.passages.join("\n"));
-      if (tics.length) return text(aiTicsRefusal(tics));
-      // Accroches interdites (Bible J2) : refusées, rien n'est enregistré.
+      if (tics.length) notes.push(aiTicsRefusal(tics));
       const weak = findWeakHooks(typeof args.accroche === "string" ? args.accroche : null, content);
-      if (weak.length) return text(weakHooksRefusal(weak));
+      if (weak.length) notes.push(weakHooksRefusal(weak));
       // Mêmes plateformes que le Studio (IdeationScripts) : un seul « reel »
       // pour tout le format court, quel que soit le réseau.
       const asked = String(args.plateforme ?? "");
@@ -538,24 +540,16 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const noSource = sourceRefusal(platform, source, content, reelSeriesOf(typeof args.pilier === "string" ? args.pilier : null)?.id === "histoire_vraie");
       if (noSource) return text(noSource);
       const origin = cleanTitleOrigin(args.titre_origine);
-      const invented = titleOriginRefusal(platform, title, origin);
-      if (invented) return text(invented);
+      notes.push(titleOriginRefusal(platform, title, origin));
+      // Les mots que disent les créateurs (mesurés) : celui qu'on a écrit, et le leur.
+      notes.push(...creatorWordNotes(content, source?.passages.join("\n")));
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
-      const repeated = bodyRefusal(platform, content) ?? reportedSourceRefusal(platform, content) ?? rhythmRefusal(platform, content) ?? connectorRefusal(platform, content, source?.passages.join("\n")) ?? officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n"));
-      if (repeated) return text(repeated);
+      notes.push(bodyRefusal(platform, content), reportedSourceRefusal(platform, content), rhythmRefusal(platform, content), connectorRefusal(platform, content, source?.passages.join("\n")), officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n")));
       const noSeries = reelSeriesRefusal(platform, args.pilier);
       if (noSeries) return text(noSeries);
-      if (platform === "reel" || platform === "youtube") {
-        const { data: ready } = await admin.from("coach_scripts").select("content, cta").eq("coach_id", ownerId).eq("platform", platform).eq("status", "a_tourner").limit(300);
-        const stamp = stampRefusal([content, args.cta].filter((x) => typeof x === "string").join("\n"), ((ready ?? []) as { content: string | null; cta: string | null }[]).map((r) => `${r.content ?? ""}\n${r.cta ?? ""}`), platform);
-        if (stamp) return text(stamp);
-      }
       if (platform === "reel") {
-        const badTitle = reelTitleRefusal(title) ?? reelTitleSubjectRefusal(title);
-        if (badTitle) return text(badTitle);
-        const badTopic = reelTopicRefusal(platform, title);
-        if (badTopic) return text(badTopic);
+        notes.push(reelTitleRefusal(title) ?? reelTitleSubjectRefusal(title), reelTopicRefusal(platform, title));
         const { data: titles } = await admin.from("coach_scripts").select("title").eq("coach_id", ownerId).eq("platform", "reel").limit(1000);
         const twin = duplicateTitleRefusal(title, ((titles ?? []) as { title: string | null }[]).map((r) => r.title));
         if (twin) return text(twin);
@@ -588,9 +582,9 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
         const { data: recentRows } = await admin.from("coach_scripts").select("title, hook, content").eq("coach_id", ownerId).eq("platform", "reel").order("created_at", { ascending: false }).limit(20);
         const recent = ((recentRows ?? []) as { title: string | null; hook: string | null; content: string | null }[]).map((r) => subjectText(r.title, r.hook, r.content));
         const saturated = findSaturatedThemes(subjectText(title, typeof args.accroche === "string" ? args.accroche : null, content), recent);
-        if (saturated.length) return text(saturatedRefusal(saturated));
+        if (saturated.length) notes.push(saturatedRefusal(saturated));
         const forms = findRepeatedForms({ title, content }, ((recentRows ?? []) as { title: string | null; content: string | null }[]));
-        if (forms.length) return text(repeatedFormsRefusal(forms));
+        if (forms.length) notes.push(repeatedFormsRefusal(forms));
       }
       const contentFormat = written
         ? defaultFormatFor(platform, isContentFormatId(args.format_contenu) ? args.format_contenu : null)
@@ -630,9 +624,9 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (written) {
         const checks = checkWrittenPost({ platform, content_format: contentFormat, content, instagram_caption: caption });
         const warn = checks.length ? `\nÀ revoir avant de publier :\n${checks.map((c) => `- ${c.message}`).join("\n")}` : "";
-        return text(`${written.label} « ${title} » (${getContentFormat(contentFormat).label}) ajouté dans Posts à publier.${warn}${ctaWarning}`);
+        return text(`${written.label} « ${title} » (${getContentFormat(contentFormat).label}) ajouté dans Posts à publier.${warn}${ctaWarning}${notesBlock(notes)}`);
       }
-      return text(`Script « ${title} » (${getContentFormat(contentFormat).label}) ajouté dans ton Studio, à tourner.${ctaWarning}`);
+      return text(`Script « ${title} » (${getContentFormat(contentFormat).label}) ajouté dans ton Studio, à tourner.${ctaWarning}${notesBlock(notes)}`);
     }
 
     case "notes_vecues": {
