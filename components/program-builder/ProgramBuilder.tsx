@@ -93,6 +93,7 @@ export default function ProgramBuilder({
   program,
   intake = null,
   recovery: recoveryProp = null,
+  priorityMuscles = [],
   experienceLevel = "intermediaire",
   templates = [],
   scheduleBlocks = [],
@@ -114,6 +115,8 @@ export default function ProgramBuilder({
   intake?: ClientIntake | null;
   /** Récupération calculée sur les bilans récents ; absente : on retombe sur la fiche d'onboarding. */
   recovery?: RecoveryStatus | null;
+  /** Muscles choisis en priorité à l'arrivée. */
+  priorityMuscles?: string[];
   /** Niveau d'entraînement du client (quiz d'onboarding), pour le volume de départ et le choix des exercices. */
   experienceLevel?: TrainingLevel;
   templates?: ProgramTemplateWithDays[];
@@ -339,11 +342,12 @@ export default function ProgramBuilder({
     sessions: sessionCount || suggestedCount || 3,
     level: experienceLevel,
     access: intake?.training_access ?? "salle",
-    minutes: [45, 60, 75, 90].reduce((a, b) => (Math.abs(b - (parseMinutes(intake?.session_duration) ?? 60)) < Math.abs(a - (parseMinutes(intake?.session_duration) ?? 60)) ? b : a)),
+    muscles: priorityMuscles,
+    minutes: [30, 45, 60, 75, 90].reduce((a, b) => (Math.abs(b - (parseMinutes(intake?.session_duration) ?? 60)) < Math.abs(a - (parseMinutes(intake?.session_duration) ?? 60)) ? b : a)),
   };
   // Salle par défaut pour la base automatique : celle de la première séance qui en a une, sinon la première salle.
   const defaultGym = gyms.find((g) => g.id === state.days.find((d) => d.gym_id)?.gym_id) ?? gyms[0] ?? null;
-  function generateBase({ sessions: n, level, access, minutes }: QuickAnswers) {
+  function generateBase({ sessions: n, level, access, minutes, muscles }: QuickAnswers) {
     setTemplateMenu(false);
     if (library.length === 0) {
       setError(tr("La bibliothèque d'exercices charge encore, réessaie dans une seconde."));
@@ -356,7 +360,7 @@ export default function ProgramBuilder({
       intake?.exercises_problematic ?? null,
       access,
       intake?.injuries ?? null,
-      { level, recovery: recoveryProp ?? recoveryFromIntake(intake), sessionMinutes: minutes, gymEquipment: access === "salle" ? equipmentFilterFor(defaultGym) : null, keepText: intake?.exercises_that_work ?? null }
+      { level, recovery: recoveryProp ?? recoveryFromIntake(intake), sessionMinutes: minutes, priorityGroups: muscles, gymEquipment: access === "salle" ? equipmentFilterFor(defaultGym) : null, keepText: intake?.exercises_that_work ?? null }
     );
     const draft = plan.days;
     setPlanNotes(plan.notes);

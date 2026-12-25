@@ -12,6 +12,8 @@ import { getCoachProgramTemplates } from "@/utils/program-templates";
 import { getScheduleBlocks } from "@/utils/agenda";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { removeClientProgram, saveProgram, saveCurrentProgramAsTemplate } from "../actions";
+import { getAppSetup } from "@/lib/app-setup-server";
+import { priorityMusclesFrom } from "@/lib/onboarding-map";
 import ProgramBuilder from "@/components/program-builder/ProgramBuilder";
 import type { ContextPhotos } from "@/components/program-builder/ClientContextPanel";
 
@@ -50,7 +52,7 @@ export default async function EditProgramPage({ params }: { params: Promise<{ id
   const user = await getUser();
   if (!user) redirect("/");
 
-  const [profile, client, program, intake, templates, scheduleBlocks, preferences] = await Promise.all([
+  const [profile, client, program, intake, templates, scheduleBlocks, preferences, setup] = await Promise.all([
     getProfile(user.id),
     getClientById(id, user.id),
     // includeCoachNotes : page réservée au coach, la note privée de conception
@@ -60,6 +62,7 @@ export default async function EditProgramPage({ params }: { params: Promise<{ id
     getCoachProgramTemplates(user.id),
     getScheduleBlocks(id),
     getMemberPreferences(id),
+    getAppSetup(id),
   ]);
 
   if (profile?.role === "client") redirect("/dashboard/client");
@@ -94,6 +97,7 @@ export default async function EditProgramPage({ params }: { params: Promise<{ id
         program={program}
         intake={intake}
         recovery={recovery}
+        priorityMuscles={priorityMusclesFrom(setup.answers)}
         experienceLevel={levelFromExperience(preferences?.experience_level)}
         templates={templates}
         scheduleBlocks={scheduleBlocks}

@@ -61,13 +61,14 @@ export default function MobileSession({ day, minutes, gyms, library, gymEquipmen
 
   // En salle, les exercices de maison ne se montrent jamais.
   const pool = useMemo(() => (hasGymStations(gymEquipment) ? library.filter((l) => !isHomeMovement(l.name)) : library), [library, gymEquipment]);
+  const possible = useMemo(() => new Set(pool.map((l) => l.name)), [pool]);
   const muscleOf = useMemo(() => new Map(library.map((l) => [l.name.toLowerCase(), l.muscle_group])), [library]);
   const filled = day.rows.filter(isRowFilled);
   const editIdx = filled.findIndex((r) => r.id === editId);
   const row = editIdx >= 0 ? filled[editIdx] : null;
   const picOf = (r: SheetRow) => musclePic(muscleOf.get(r.name.toLowerCase()) ?? (r.muscle_group || movementOf(r.name)?.group));
 
-  const missing = missingMovements(day.label, filled.map((r) => r.name)).filter((n) => pool.some((l) => l.name === n));
+  const missing = missingMovements(day.label, filled.map((r) => r.name), possible);
   const addNamed = (name: string) => { const l = pool.find((x) => x.name === name); if (l) onAdd(l); };
   const move = row ? movementOf(row.name) : null;
   const picked = row && move ? variantsIn(row.name, move) : null;

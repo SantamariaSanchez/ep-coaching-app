@@ -170,3 +170,9 @@ export function knownAnswers(input: {
   put("regime", i.diet_type);
   return out;
 }
+
+/** Les muscles choisis en priorité, gardés dans « Mon appli ». */
+export function priorityMusclesFrom(answers: Record<string, unknown> | null | undefined): string[] {
+  const v = answers?.muscles_prioritaires;
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 2) : [];
+}

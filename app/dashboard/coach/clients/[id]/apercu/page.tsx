@@ -221,7 +221,7 @@ export default async function ClientPreviewPage({
                 clientId={id}
                 currentProgramName={program?.name ?? null}
                 saveProgram={previewReadOnlyAction}
-                recommendation={recommendPreset(preferences, trainingStyleFromPractices(Array.isArray(appSetup.answers?.pratique) ? (appSetup.answers.pratique as string[]) : []))}
+                recommendation={recommendPreset(preferences, trainingStyleFromPractices(Array.isArray(appSetup.answers?.pratique) ? (appSetup.answers.pratique as string[]) : []), intake?.training_access)}
               />
             </CollapsibleSection>
           </div>

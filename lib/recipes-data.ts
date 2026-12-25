@@ -58,22 +58,22 @@ export const MEAL_LABELS: Record<MealType, string> = {
   dejeuner: "Déjeuner",
   diner: "Dîner",
   collation: "Collation",
-  "pre-training": "Pré-training",
-  "post-training": "Post-training",
+  "pre-training": "Avant la séance",
+  "post-training": "Après la séance",
   dessert: "Dessert",
 };
 
 export const DIET_LABELS: Record<Diet, string> = {
-  omnivore: "Omnivore",
+  omnivore: "De tout",
   vegetarien: "Végétarien",
   vegan: "Vegan",
   pescetarien: "Pescétarien",
 };
 
 export const PHASE_LABELS: Record<Phase, string> = {
-  surplus: "Surplus (prise de muscle)",
-  maintenance: "Maintenance",
-  deficit: "Déficit (perte de gras)",
+  surplus: "Prendre du muscle",
+  maintenance: "Rester stable",
+  deficit: "Perdre du gras",
 };
 
 export const SEASON_LABELS: Record<Season, string> = {

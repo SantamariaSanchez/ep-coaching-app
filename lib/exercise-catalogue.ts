@@ -200,8 +200,24 @@ export function sessionMovements(label: string): string[] {
   return [...new Set(PARTS.filter(([re]) => re.test(n)).flatMap(([, list]) => list))];
 }
 
-/** Ce qu'il manque encore. */
-export function missingMovements(label: string, names: string[]): string[] {
+/** Le même rappel chez soi : ce qui remplace chaque mouvement de salle, haltères d'abord, puis sans rien. */
+const AT_HOME: Record<string, string[]> = {
+  "Développé horizontal": ["Développé haltères au sol", "Pompes"], "Développé incliné": ["Pompes"], "Écarté": [],
+  "Développé épaules": ["Développé épaules haltères"], "Élévation latérale": ["Élévation latérale haltères"],
+  "Extension triceps": ["Extension triceps haltère"], "Extension triceps au-dessus de la tête": ["Extension triceps haltère"],
+  "Tirage vertical": ["Tirage haltère", "Tirage sac à dos"], "Tirage horizontal": ["Tirage élastique"], Curl: ["Curl haltères"], "Curl marteau": ["Curl haltères"],
+  "Presse à cuisses": ["Squat gobelet", "Squat sans charge"], "Hack squat": ["Squat sans charge"], "Leg extension": ["Squat sans charge"],
+  "Hip thrust": ["Pont fessier"], "Presse à cuisses pieds hauts": ["Fente arrière"], Abduction: ["Abduction élastique"],
+  "Soulevé de terre roumain": ["Soulevé de terre roumain haltères"], "Leg curl assis": ["Leg curl au sol"], "Mollets assis": ["Mollets sur une marche"], "Mollets debout": ["Mollets sur une marche"], Crunch: ["Crunch au sol"],
+};
+
+/** Ce qu'il manque encore, parmi ce qui se fait là où elle s'entraîne. */
+export function missingMovements(label: string, names: string[], possible?: ReadonlySet<string>): string[] {
   const have = new Set(names.map((n) => movementOf(n)?.name).filter(Boolean));
-  return sessionMovements(label).filter((m) => !have.has(m));
+  const list = sessionMovements(label).flatMap((m) => {
+    if (!possible || possible.has(m)) return [m];
+    const home = (AT_HOME[m] ?? []).find((n) => possible.has(n));
+    return home ? [home] : [];
+  });
+  return [...new Set(list)].filter((m) => !have.has(m));
 }

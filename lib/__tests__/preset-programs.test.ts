@@ -110,3 +110,9 @@ test("recommandation : suit la fréquence et le niveau, jamais un programme lour
     }
   }
 });
+
+test("programme conseillé : chez soi, un programme de chez soi", () => {
+  assert.equal(recommendPreset({ experience_level: "confirme", training_frequency: "5+" }, null, "domicile_minimal").preset.id, "maison");
+  assert.equal(recommendPreset({ experience_level: "debutant" }, null, "domicile_equipe").preset.id, "maison_equipe");
+  assert.equal(recommendPreset({ experience_level: "debutant" }, null, "salle").preset.id, "debutant2");
+});

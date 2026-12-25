@@ -21,6 +21,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import type { LibraryExercise } from "@/utils/exercise-library";
 import type { TrainingGym } from "@/utils/training-gyms";
 import { equipmentFilterFor, filterFeasible } from "@/lib/gym-equipment";
+import { placeFrom } from "@/lib/exercise-view";
 import type { ClientIntake } from "@/utils/client-intake";
 import { MUSCLE_GROUPS, type MuscleGroup } from "@/lib/volume-data";
 import { checkExerciseConflicts, conflictSourceLabel } from "@/lib/plan-generator";
@@ -112,7 +113,7 @@ export default function SessionSheet({
   onPicking?: (open: boolean) => void;
 }) {
   const tr = useT();
-  const gymEquipment = useMemo(() => equipmentFilterFor(gyms.find((g) => g.id === day.gym_id)), [gyms, day.gym_id]);
+  const gymEquipment = useMemo(() => equipmentFilterFor(gyms.find((g) => g.id === day.gym_id) ?? placeFrom(intake?.training_access)), [gyms, day.gym_id, intake?.training_access]);
   // Seuls les exercices faisables avec le matériel de la salle de la séance sont proposés.
   const pickable = useMemo(() => filterFeasible(library, gymEquipment), [library, gymEquipment]);
   const libByName = useMemo(() => new Map(library.map((l) => [l.name.toLowerCase(), l])), [library]);

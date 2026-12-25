@@ -6,7 +6,8 @@ import { getEatingRelation } from "@/lib/eating-safety-server";
 import { eatingSafetyLevel } from "@/lib/eating-safety";
 import { getTotalPoints } from "@/lib/gamification";
 import { getClientIntake } from "@/utils/client-intake";
-import { goalToPhase } from "@/lib/recipes-data";
+import { goalToPhase, type Phase } from "@/lib/recipes-data";
+import { nowInParis, todayInParis } from "@/lib/dates";
 import RecipesClient from "@/components/recipes/RecipesClient";
 import { getRecipeCollections } from "@/utils/recipe-collections";
 import { createCommunityRecipe, updateCommunityRecipe, deleteCommunityRecipe, saveRecipeCollections } from "./actions";
@@ -58,7 +59,8 @@ export default async function ClientRecettesPage({
         intake={intake}
         aim={aim}
         keepMeal={createSavedMeal}
-        recommendedPhase={goalToPhase(profile?.goal)}
+        recommendedPhase={(needs?.phase as Phase | null | undefined) ?? goalToPhase(profile?.goal)}
+        now={{ day: todayInParis(), hour: Number(nowInParis().hhmm.slice(0, 2)) }}
         initialSearch={q}
         initialCollections={collections}
         saveCollections={saveRecipeCollections}

@@ -36,6 +36,7 @@ import MealComposer from "@/components/recipes/MealComposer";
 import RecipeForm from "@/components/recipes/RecipeForm";
 import { todayInParis } from "@/lib/dates";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
+import { canEat, recipeProblem, recipeScore, tasteFrom, type RecipeMoment } from "@/lib/recipe-fit";
 import { nutritionSource, NUTRITION_SOURCE_LABEL, applySwaps, totalsOf, type FoodUse } from "@/lib/recipe-nutrition";
 import { FAVORITES, collectionNames, collectionsOf, toggleInCollection, type RecipeCollections } from "@/lib/recipe-collections";
 import { similarFoods } from "@/lib/nutrition-engine";
@@ -190,7 +191,7 @@ function FilterGroup<T extends string>({
 
 // ── Une recette dans la liste ─────────────────────────────────────────────
 
-function RecipeRow({ recipe, locked, recommended, onOpen, hold }: { hold: object; recipe: DisplayRecipe; locked: boolean; recommended: boolean; onOpen: () => void }) {
+function RecipeRow({ recipe, locked, problem, onOpen, hold }: { hold: object; recipe: DisplayRecipe; locked: boolean; /** Ce qui cloche pour elle : allergie, régime, dégoût. */ problem: string | null; onOpen: () => void }) {
   const tr = useT();
   const sub = locked
     ? `${tr("Débloquée à")} ${FEATURE_UNLOCK_POINTS.exclusive_recipes} ${tr("points")}`
@@ -200,7 +201,7 @@ function RecipeRow({ recipe, locked, recommended, onOpen, hold }: { hold: object
       <button type="button" {...hold} onClick={onOpen} disabled={locked} className="ep-group-row" style={{ width: "100%", textAlign: "left" }}>
         <Pic name={recipePic(recipe.name, recipe.meal)} size={64} />
         <span className="ep-group-text">
-          {recommended && <em>{tr("Pour toi")}</em>}
+          {problem && !locked && <em>{tr(problem)}</em>}
           <strong>{recipe.name}</strong>
           <small>{sub}</small>
         </span>
@@ -469,6 +470,7 @@ export default function RecipesClient({
   aim = null,
   keepMeal,
   recommendedPhase,
+  now,
   initialSearch,
   initialCollections = null,
   saveCollections,
@@ -515,6 +517,8 @@ export default function RecipesClient({
   // à faire remonter les recettes pertinentes pour le client, jamais utilisé
   // côté coach qui parcourt le catalogue pour plusieurs clients différents.
   recommendedPhase?: Phase | null;
+  /** Jour et heure de Paris, lus sur le serveur : le prochain repas passe en premier. */
+  now?: RecipeMoment;
   // Arrivée depuis la palette de commande (?q=, voir CommandPalette.tsx
   // libraryHref) : pré-remplit la recherche interne pour sauter directement
   // à la recette visée plutôt que d'atterrir sur le catalogue complet non
@@ -556,16 +560,14 @@ export default function RecipesClient({
   // puisse la lister honnêtement dans ses dépendances sans recalculer à
   // chaque rendu (une fonction déclarée dans le corps du composant change
   // d'identité à chaque rendu, ce que le useMemo ignorait silencieusement).
+  const taste = useMemo(() => tasteFrom(intake), [intake]);
   const isRecommended = useCallback(
     (r: DisplayRecipe): boolean => {
       if (isCoach) return false;
       if (r.exclusive && !recipesUnlocked) return false;
-      if (!presetDiet && !recommendedPhase) return false;
-      const dietMatch = !presetDiet || r.diet.includes(presetDiet);
-      const phaseMatch = !recommendedPhase || r.phases.includes(recommendedPhase);
-      return dietMatch && phaseMatch;
+      return !recipeProblem(r, taste);
     },
-    [isCoach, recipesUnlocked, presetDiet, recommendedPhase]
+    [isCoach, recipesUnlocked, taste]
   );
   const [foods, setFoods] = useState<Food[]>(initialFoods);
   const [tab, setTab] = useState<"bibliotheque" | "creer">("bibliotheque");
@@ -621,7 +623,7 @@ export default function RecipesClient({
       if (inActive && !inActive.has(r.id)) return false;
       if (q && !fuzzyMatchAny([r.name, ...r.ingredients], q)) return false;
       if (meals.size && !meals.has(r.meal)) return false;
-      if (diets.size && !r.diet.some((d) => diets.has(d))) return false;
+      if (diets.size && ![...diets].some((d) => canEat(d, r))) return false;
       if (phases.size && !r.phases.some((p) => phases.has(p))) return false;
       if (seasons.size && !r.season.some((s) => seasons.has(s) || s === "toute-saison")) return false;
       if (temps.size && !temps.has(r.temp)) return false;
@@ -634,15 +636,16 @@ export default function RecipesClient({
       const ra = isRecommended(a) ? 0 : 1;
       const rb = isRecommended(b) ? 0 : 1;
       if (ra !== rb) return ra - rb;
+      if (now && !q) return recipeScore(b, recommendedPhase ?? null, now) - recipeScore(a, recommendedPhase ?? null, now);
       return a.name.localeCompare(b.name, "fr");
     });
-  }, [recipes, search, meals, diets, phases, seasons, temps, macroProfiles, excludedAllergens, prepBuckets, budgets, isRecommended, activeCollection, collections]);
+  }, [recipes, search, meals, diets, phases, seasons, temps, macroProfiles, excludedAllergens, prepBuckets, budgets, isRecommended, activeCollection, collections, now, recommendedPhase]);
 
   const editingRecipe = editingId ? recipes.find((r) => r.id === editingId) ?? null : null;
 
   const openRecipe = expandedId ? recipes.find((r) => r.id === expandedId && (!r.exclusive || recipesUnlocked)) ?? null : null;
 
-  const recommendedCount = isCoach ? 0 : filtered.filter(isRecommended).length;
+  const forYou = isCoach || search ? 0 : filtered.filter(isRecommended).length;
 
   const activeFilterCount =
     meals.size + diets.size + phases.size + seasons.size + temps.size + macroProfiles.size + excludedAllergens.size + prepBuckets.size + budgets.size;
@@ -710,6 +713,10 @@ export default function RecipesClient({
     const failed = results.find((r) => r.error);
     return failed ? { error: failed.error } : {};
   }
+
+  const row = (r: DisplayRecipe) => (
+    <RecipeRow key={r.id} recipe={r} locked={!!r.exclusive && !recipesUnlocked} problem={isCoach ? null : recipeProblem(r, taste)} hold={hold(r)} onOpen={() => setExpandedId(r.id)} />
+  );
 
   return (
     <div>
@@ -835,7 +842,7 @@ export default function RecipesClient({
           {collectionError && <p role="alert" className="text-[14px] text-(--ep-bad) mt-2">{collectionError}</p>}
 
           <section className="ep-sec">
-            <div className="ep-sec-head"><h2>{recommendedCount > 0 && !search ? tr("Pour toi d'abord") : tr("Les recettes")}</h2><span>{filtered.length}</span></div>
+            <div className="ep-sec-head"><h2>{forYou ? tr("Pour toi") : tr("Les recettes")}</h2><span>{forYou || filtered.length}</span></div>
             {filtered.length === 0 ? (
               <div className="ep-empty">
                 <Pic name="bol" size={104} />
@@ -844,11 +851,13 @@ export default function RecipesClient({
               </div>
             ) : (
               <>
-                <ul className="ep-group ep-recipes" data-pics>
-                  {filtered.slice(0, shown).map((r) => (
-                    <RecipeRow key={r.id} recipe={r} locked={!!r.exclusive && !recipesUnlocked} recommended={isRecommended(r)} hold={hold(r)} onOpen={() => setExpandedId(r.id)} />
-                  ))}
-                </ul>
+                <ul className="ep-group ep-recipes" data-pics>{filtered.slice(0, forYou ? Math.min(shown, forYou) : shown).map(row)}</ul>
+                {forYou > 0 && shown > forYou && filtered.length > forYou && (
+                  <>
+                    <div className="ep-sec-head" style={{ marginTop: 34 }}><h2>{tr("Les autres")}</h2><span>{filtered.length - forYou}</span></div>
+                    <ul className="ep-group ep-recipes" data-pics>{filtered.slice(forYou, shown).map(row)}</ul>
+                  </>
+                )}
                 {filtered.length > shown && (
                   <button type="button" className="ep-btn-secondary w-full" style={{ marginTop: 14 }} onClick={() => setShown((n) => n + 40)}>{tr("Voir la suite")}</button>
                 )}
