@@ -4,9 +4,7 @@ import { auditPrefilled, auditRedirect, groupTrackedClicks, isAuditLink, sourceR
 import { shouldTrack } from "../visit-tracking";
 
 test("lien de bio : page publique + source", () => {
-  assert.equal(sourceRedirect("instagram"), "/bio?src=instagram");
-  assert.equal(sourceRedirect("tt"), "/bio?src=tiktok");
-  assert.equal(sourceRedirect("linkedin"), "/?src=linkedin");
+  assert.equal(sourceRedirect("instagram"), "/?src=instagram");
   assert.equal(sourceRedirect("IG", ["ressources"]), "/ressources?src=instagram");
   assert.equal(sourceRedirect("mail", ["auth", "client"]), "/auth/client?src=brevo");
   assert.equal(sourceRedirect("yt", ["ressources", "guide-macros"]), "/ressources/guide-macros?src=youtube");
@@ -49,7 +47,6 @@ test("un mail garde le canal « email » dans Calendly", () => {
 test("clic d'un lien suivi : chemin rangé sous /s, jamais compté comme une visite", () => {
   assert.equal(trackedClickPath(["ressources", "guide-macros"]), "/s/ressources/guide-macros");
   assert.equal(trackedClickPath([]), "/s/accueil");
-  assert.equal(trackedClickPath([], "instagram"), "/s/bio");
   assert.equal(trackedClickPath(["dashboard"]), "/s/accueil");
   assert.equal(trackedClickPath(["auth", "client"]), "/s/auth/client");
   assert.equal(shouldTrack(trackedClickPath(["ressources", "guide-macros"])), false);

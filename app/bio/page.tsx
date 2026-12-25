@@ -3,7 +3,6 @@ import { shareCard } from "@/lib/share-card";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import SatinPage from "@/components/public/SatinPage";
-import GuideNumber from "@/components/public/GuideNumber";
 import { SOURCES, trackedAuditUrl } from "@/lib/source-links";
 import { BRAND_SOCIALS } from "@/lib/brand-links";
 import { getPublicVictories } from "@/utils/community";
@@ -57,7 +56,6 @@ export default async function BioPage({ searchParams }: { searchParams: Promise<
 
   return (
     <SatinPage title="Construis un corps qui te ressemble" line="Je suis Emmanuel, j'aide les femmes qui débutent la muscu.">
-      <GuideNumber src={tag.slice(5) || undefined} />
       <Link href={`/auth/client${tag}`} className="ep-btn-primary">Commencer dans l&apos;appli</Link>
       <p className="gd-under">60 jours sans payer, sans carte bancaire</p>
       <nav className="gd-links" aria-label="Mes liens">
