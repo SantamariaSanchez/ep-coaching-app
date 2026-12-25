@@ -4,6 +4,7 @@
     $P monter.py entendre video.mp4 [script.txt] [...]    transcrit et écrit une fiche de départ à côté : video.fiche.txt
     $P monter.py planche video.mp4                        24 images du reel fini sur une seule planche : video.planche.jpg
     $P monter.py rendre video.mp4 [video2.mp4 ...]        le ou les reels finis : video.monte.mp4
+    $P monter.py son video.mp4 [...]                      refait seulement la bande son d'un reel monté (5 secondes)
 
 La voix, la durée et les coupes ne changent pas. Détourage, dessin et encodage se font d'un seul passage, sur tous les cœurs.
 """
@@ -23,13 +24,14 @@ import skia  # noqa: E402
 
 import fiche as F  # noqa: E402
 from outils import *  # noqa: E402,F403
-from scenes_chic import FORMATS  # noqa: E402
+from scenes_epure import FORMATS  # noqa: E402
 
 MODELES = pathlib.Path.home() / ".cache/ep-montage/modeles"
 FPS, CHAUFFE = 30, 10
 CIBLE = {"bloc": 500, "haut": 560, "torse": 330, "ecran": 620}  # où tombe le sommet du crâne, en pixels
 STYLE = {"n": ("fin", 92, 800, .82), "_": ("italique", 88, 800, .82), "#": ("gras", 300, 940, .8), "*": ("serif", 300, 900, .8)}
 CHIC = {"n": ("leger", 64, 820, 1.16), "_": ("chicit", 104, 860, 1.), "#": ("chic", 230, 900, .86), "*": ("chicit", 230, 900, .86)}
+EPURE = {"n": ("leger", 60, 800, 1.18), "_": ("chicit", 84, 820, 1.), "#": ("chic", 136, 860, .9), "*": ("chicit", 136, 860, .9)}
 
 
 def chemins(v):
@@ -100,7 +102,9 @@ class Reel:
         self.v, self.mots = str(v), json.loads(c["mots"].read_text())
         regl, self.blocs, scenes, self.oublis, self.corriges = F.lire(c["fiche"].read_text(), self.mots)
         self.acc, self.titre, self.mur, self.d = regl["accent"], regl["titre"], regl["mur"], duree(self.v)
-        self.vis, self.chic = visage(v), regl["style"] == "chic"
+        self.vis, self.epure = visage(v), regl["style"] == "epure"
+        self.chic = self.epure or regl["style"] == "chic"
+        self.regl = regl
         # Un haut clair (maillot rose et blanc) mange le texte blanc : on assombrit sous le menton, comme en chic.
         im = next(iter(lire_images(v, self.d / 2, 1, FPS, 540, 960, 4)))
         m = int(np.median(self.vis["menton"])) // 2
@@ -122,9 +126,9 @@ class Reel:
             franc = i == 0 or b["coupe"]
             if franc and i:
                 fort = not fort
-            z = 1.09 if fort and zone in ("bloc", "torse") else 1.
+            z = (1.06 if self.epure else 1.09) if fort and zone in ("bloc", "torse") else 1.
             if i == 0 or franc or zone != self.p[-1]["zone"]:
-                self.p.append({"a": 0. if i == 0 else b["a"] - .04, "zone": zone, "z": z, "franc": franc, "eclat": b["coupe"] and i > 0})
+                self.p.append({"a": 0. if i == 0 else b["a"] - .04, "zone": zone, "z": z, "franc": franc, "eclat": b["coupe"] and i > 0 and not self.epure})
         for i, p in enumerate(self.p):
             fin = self.p[i + 1]["a"] if i + 1 < len(self.p) else self.d
             k = range(int(p["a"] * 2), max(int(p["a"] * 2) + 1, int(fin * 2) + 1))
@@ -149,7 +153,9 @@ class Reel:
         i = max(j for j, p in enumerate(self.p) if t >= p["a"] or j == 0)
         q = min(max(0, t * 2), len(self.vis["menton"]) - 1)
         m = np.interp(q, range(len(self.vis["menton"])), self.vis["menton"])
-        return self.p[i]["y"] * z + dy, float(m) * z + dy
+        # Une main devant le visage trompe la mesure : le menton ne s'éloigne jamais beaucoup de sa place.
+        q = float(np.median(self.vis["menton"]))
+        return self.p[i]["y"] * z + dy, borne(float(m), q - 80, q + 100) * z + dy
 
     def poser(self):
         """Les sous-titres : le bloc empilé derrière la tête, ou une petite ligne sur la poitrine quand un format parle."""
@@ -163,6 +169,18 @@ class Reel:
                     continue
                 w = [(m, *v, st) for p in b["parts"] for g in p for m, v, st in zip(g["mots"], g["t"], g["marques"])]
                 b["petits"], q = [], []
+                if self.epure:
+                    # Des lignes de même longueur : jamais un mot seul à la fin.
+                    tout = " ".join(x[0] for x in w)
+                    n = -(-len(tout) // 23)
+                    for m in w:
+                        fait = len(" ".join(x[0] for x in sum(b["petits"], []) + q))
+                        if q and len(b["petits"]) < n - 1 and fait + len(m[0]) / 2 > len(tout) * (len(b["petits"]) + 1) / n:
+                            b["petits"].append(q)
+                            q = []
+                        q.append(m)
+                    b["petits"].append(q)
+                    continue
                 for m in w:
                     if q and (len(q) == (5 if self.chic else 3) or len(" ".join(x[0] for x in q)) + len(m[0]) > (22 if self.chic else 17)):
                         b["petits"].append(q)
@@ -172,7 +190,7 @@ class Reel:
                 continue
             if self.chic:
                 self.composer(b)
-                if b["coupe"] and i:
+                if b["coupe"] and i and not self.epure:
                     self.sons.append((b["a"], "souffle", .45))
                 continue
             for j, p in enumerate(b["parts"][:2]):
@@ -192,10 +210,10 @@ class Reel:
         for s in self.scenes:
             self.sons += s["sons"]
         # Peu de bruitages : les plus marquants d'abord, 1 toutes les 1,6 s au plus.
-        rang = {"choc": 0, "tinte": 0, "bouton": 1, "papier": 1, "punaise": 1, "casse": 0, "souffle": 2, "volet": 3, "touche": 2, "clic": 4, "pose": 5}
+        rang = {"choc": 0, "tinte": 0, "bouton": 1, "papier": 1, "punaise": 1, "casse": 0, "souffle": 2, "volet": 3, "touche": 2, "clic": 4, "pose": 5, "bascule": 0, "imprime": 1, "remplit": 1, "glisse": 1, "clavier": 1, "envoi": 1, "verre": 3, "mine": 3}
         g = []
         for q in sorted(self.sons, key=lambda q: (rang[q[1]], q[0])):
-            if 0 <= q[0] < self.d - .1 and all(abs(q[0] - x[0]) > 1.6 for x in g):
+            if 0 <= q[0] < self.d - .1 and all(abs(q[0] - x[0]) > (.8 if self.epure else 1.6) for x in g):
                 g.append((round(float(q[0]), 3), q[1], q[2]))
         self.sons = sorted(g)
 
@@ -203,7 +221,7 @@ class Reel:
         """Style chic : petites et grandes lignes empilées sur la poitrine, chaque mot à sa place et à son instant."""
         b["places"], y = [], 0.
         for g in (g for p in b["parts"] for g in p):
-            nom, px, maxi, h = CHIC[g["st"]]
+            nom, px, maxi, h = (EPURE if self.epure else CHIC)[g["st"]]
             x = [m.strip(".,;:") for m in g["mots"]]
             px = tenir(" ".join(x), nom, px, maxi)
             y += px * h
@@ -263,7 +281,7 @@ class Reel:
             u = t - q[0][1] + .04
             y = b["scene"].get("texte") or min(self.geo(t)[1] + 100, 1500)
             l = [(m.strip(".,;:"), st) for m, _, _, st in q]
-            px, nom = (70, "leger") if self.chic else (66, "gras")
+            px, nom = (60 if self.epure else 70, "leger") if self.chic else (66, "gras")
             esp = px * .24
             x = 540 - (sum(large(m, nom, px) for m, _ in l) + esp * (len(l) - 1)) / 2
             for (m, st), (_, a, _, _) in zip(l, q):
@@ -282,6 +300,15 @@ class Reel:
             boite(c, 540 - w / 2, y - 58 + f * 60, w, 84, 14, BLANC, 1 - f)
             ecrire(c, x, 540, y + f * 60, 58, "gras", NOIR, 1 - f, ombre=0)
 
+    def recul(self, f, a):
+        """Le mur passe au second plan : flou, sombre, presque sans couleur. La personne est ôtée avant le flou, sinon elle laisse un halo."""
+        p, v = cv2.resize(f, (270, 480), interpolation=cv2.INTER_AREA).astype(np.float32), 1 - cv2.dilate(cv2.resize(a, (270, 480), interpolation=cv2.INTER_AREA), np.ones((9, 9), np.uint8))
+        v = np.clip(v, 0, 1) + 1e-3
+        q = cv2.GaussianBlur(p * v[..., None], (0, 0), 9) / cv2.GaussianBlur(v, (0, 0), 9)[..., None]
+        gris = q @ np.float32([.114, .587, .299])
+        q = (q * .62 + gris[..., None] * .38) * VOILE
+        return cv2.resize(np.clip(q, 0, 255).astype(np.uint8), (W, H), interpolation=cv2.INTER_CUBIC)
+
     def image(self, im, al, t):
         z, dy, ecl = self.cadre(t)
         s = next((s for s in self.scenes if s["a"] - .02 <= t < s["z"]), None)
@@ -296,7 +323,13 @@ class Reel:
             p = np.arange(n) % (2 * src)
             f[: n] = f[n + np.minimum(p, 2 * src - 1 - p)][::-1]
         a = cv2.min(cv2.max(cv2.addWeighted(a, 1 / .88, a, 0, -.06 / .88), 0), 1)
-        if self.mur:
+        if self.epure:
+            fond = self.recul(f, a)
+            # Une main rapide devant le torse troue le détourage : au milieu du buste, c'est toujours lui.
+            y = int(self.geo(t)[1]) + 130
+            if y < H:
+                a[y:, 330:750] = np.maximum(a[y:, 330:750], np.clip(np.arange(H - y) / 60, 0, 1)[:, None].astype(np.float32))
+        elif self.mur:
             q = teinte(self.mur)
             fond = cv2.multiply(cv2.convertScaleAbs(f, alpha=1.35), (q & 255, q >> 8 & 255, q >> 16 & 255, 0), scale=1 / 255)
         else:
@@ -341,9 +374,11 @@ class Reel:
         return k4
 
 
+# La lumière tombe derrière la tête, les bords s'éteignent.
+VOILE = np.float32(.24 + .34 * np.exp(-(((np.mgrid[:480, :270][1] - 135) / 150) ** 2 + ((np.mgrid[:480, :270][0] - 150) / 190) ** 2)))[..., None]
 OMBRE = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 1050), skia.Point(0, 1750)], [skia.Color(10, 4, 8, 0), skia.Color(10, 4, 8, 107)]))
 
-NUIT = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, 330)], [skia.Color(8, 8, 12, 0), skia.Color(8, 8, 12, 150)]))
+NUIT = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, 330)], [skia.Color(8, 8, 12, 0), skia.Color(8, 8, 12, 136)]))
 SOIR = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, 330)], [skia.Color(8, 8, 12, 0), skia.Color(8, 8, 12, 96)]))
 
 
@@ -392,11 +427,10 @@ def rendre(v):
     with ProcessPoolExecutor(k) as e:
         l = list(e.map(morceau, [(v, i, pas[i], pas[i + 1] - pas[i]) for i in range(k)]))
     (c["tmp"] / "l.txt").write_text("".join(f"file '{pathlib.Path(x).resolve()}'\n" for x in l))
-    (c["tmp"] / "s.json").write_text(json.dumps(r.sons))
     img = c["tmp"] / "image.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(c["tmp"] / "l.txt"), "-i", str(v), "-map", "0:v", "-map", "1:a", "-c", "copy", str(img)], check=True)
-    import bruitages
-    bruitages.main(str(img), str(c["tmp"] / "s.json"), str(c["monte"]))
+    import bande_son
+    bande_son.poser(str(v), r.sons, r.mots, r.regl, str(c["monte"]), str(img))
     # Contrôle : autant d'images que prévu, son de la même durée que le rush.
     q = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,nb_frames,duration", "-of", "json", str(c["monte"])], capture_output=True, text=True).stdout)["streams"]
     im = next(x for x in q if x["codec_type"] == "video")
@@ -405,6 +439,15 @@ def rendre(v):
         x.unlink()
     c["tmp"].rmdir()
     print(f"{c['monte']}  {r.d:.1f} s de vidéo, {len(r.sons)} bruitages, monté en {time.time() - t0:.0f} s")
+
+
+def son(v):
+    """Refait seulement la bande son d'un reel déjà monté."""
+    import bande_son
+    c, r = chemins(v), Reel(v)
+    c["monte"].rename(av := c["monte"].with_suffix(".avant.mp4"))
+    bande_son.poser(str(v), r.sons, r.mots, r.regl, str(c["monte"]), str(av))
+    av.unlink()
 
 
 def une(arg):
@@ -466,6 +509,9 @@ if __name__ == "__main__":
         entendre(l)
     elif quoi == "planche" and l:
         planche(l[0], [float(x) for x in l[1:]])
+    elif quoi == "son" and l:
+        for v in l:
+            son(v)
     elif quoi == "rendre" and l:
         rates = 0
         for v in l:

@@ -12,7 +12,8 @@ rebelytics/one-skill-to-rule-them-all Jakeschincariol/instagram-agent-skill emil
 leonxlnx/taste-skill Jakeschincariol/day-trader-skill alexyc9381/hiring-panel-skill
 Vibha-Ramprakash/claude-video-effects mimurchison/claude-chief-of-staff wheresryan22/anatomy
 HaydenLundin/marketing-psychology mvanhorn/last30days-skill Panniantong/agent-reach
-lemomo-ai/lemo-opuscar dietrichgebert/ponytail NVIDIA/SkillSpector""".split()
+lemomo-ai/lemo-opuscar dietrichgebert/ponytail NVIDIA/SkillSpector
+atomcut/soundexpert Leonxlnx/earshot""".split()
 
 # Catalogues trop gros : on ne garde que ce qui sert au business (contenu, vidéo, design, vente).
 ALLOW = {

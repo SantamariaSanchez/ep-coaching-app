@@ -1,0 +1,199 @@
+"""La bande son d'un reel : sa voix telle quelle, une musique dessous, de vrais bruitages sur les gestes de l'image.
+
+Appelée par serie/monter.py (`rendre`, ou `son` pour refaire le son seul).
+
+Ce que la musique fait (détail et sources dans STYLE.md) :
+- elle reste 16 dB sous la voix, remonte dans les silences, et s'écarte dans la zone où l'on comprend les mots (2 à 4 kHz) ;
+- `silence` : elle se coupe juste avant la phrase forte, puis repart sur un 1er temps à la phrase suivante ;
+- `etouffe` / `ouvre` : derrière une porte pendant le problème, grande ouverte à la solution.
+La voix n'est jamais touchée : si ça sature, c'est la musique qui baisse.
+"""
+import json
+import pathlib
+import subprocess
+import sys
+
+import numpy as np
+
+ICI = pathlib.Path(__file__).resolve().parent
+KIT = pathlib.Path.home() / ".cache/ep-montage/sons"
+SR = 48000
+# nom : (fichiers du kit Wyzowl CC0, écart en dB). Plusieurs fichiers : on change à chaque fois, 2 fois le même son s'entend.
+SONS = {
+    "clic": (["click-tap-medium", "click-rocker-soft", "click-tap-soft"], 0),
+    "volet": (["swish-soft", "foley-card-slide", "swish-medium"], -2),
+    "touche": (["click-snap-soft", "click-latch-medium", "click-snap-medium"], 1),
+    "pose": (["foley-card-touch", "impact-light-soft", "foley-paper-touch"], 0),
+    "choc": (["impact-medium-soft", "impact-deep-soft"], -2),
+    "punaise": (["impact-light-firm", "impact-light-soft"], 2),
+    "souffle": (["whoosh-medium-soft", "whoosh-fast-soft", "swish-soft"], -1),
+    "papier": (["foley-paper-slide", "props-page-turn"], 1),
+    "casse": (["notification-failure-thud", "impact-heavy-soft"], -1),
+    "tinte": (["tone-ding-low", "tone-ding-mid"], -4),
+    "bouton": (["mechanical-switch-light", "click-toggle-on-medium"], 2),
+    "bascule": (["mechanical-switch-heavy", "mechanical-switch-light"], 2),
+    "imprime": (["foley-paper-slide", "foley-card-slide", "foley-paper-touch"], 2),
+    "mine": (["writing-pencil-draw", "writing-pen-draw", "writing-pencil-write"], 1),
+    "remplit": (["data-countup-medium", "data-countup-short"], -2),
+    "glisse": (["foley-plastic-slide", "foley-glass-slide"], 2),
+    "verre": (["foley-glass-touch", "foley-plastic-slide"], -3),
+    "clavier": (["keyboard-typing-quick-short"], 0),
+    "envoi": (["whoosh-fast-soft", "swish-soft"], 0),
+    "photo": (["mechanical-shutter-light", "mechanical-shutter-heavy"], 1),
+    "vibre": (["phone-vibrate-table"], 0),
+    "monte": (["riser-1s-soft", "riser-2s-soft"], -3),
+    "inverse": (["reverse-whoosh-medium-soft", "reverse-whoosh-short-soft"], -2),
+    "craie": (["writing-chalk-draw", "writing-chalk-write"], 1),
+}
+
+
+def lire(p, filtre=None):
+    r = ["ffmpeg", "-v", "error", "-i", str(p), "-vn"] + (["-af", filtre] if filtre else []) + ["-f", "f32le", "-ac", "2", "-ar", str(SR), "-"]
+    return np.frombuffer(subprocess.run(r, capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(np.float64)
+
+
+def db(x):
+    return 10 ** (x / 20)
+
+
+def lisser(x, monte, descend):
+    """Suit une courbe de volume : baisse en `descend` secondes, remonte en `monte` secondes, au pas de 5 ms."""
+    y, v = np.empty_like(x), x[0]
+    for i, q in enumerate(x):
+        v += (q - v) * (1 - np.exp(-.005 / (monte if q > v else descend)))
+        y[i] = v
+    return y
+
+
+def trouver(mots, phrase):
+    """L'instant où ces mots sont dits."""
+    from fiche import nu
+    c = [q for q in map(nu, phrase.split()) if q]
+    d = [nu(m["texte"]) for m in mots]
+    i = next((i for i in range(len(d)) if d[i: i + len(c)] == c), None)
+    if i is None:
+        raise SystemExit(f"Musique : « {phrase} » n'est pas dans ce qu'il dit.")
+    return i
+
+
+def musique(regl, mots, d):
+    """La musique du reel, déjà calée et dosée, au niveau de référence 0 dB = la voix."""
+    nom = regl.get("musique") or "clarte"
+    if nom == "non":
+        return None, ""
+    B = json.loads((ICI / "musiques/musiques.json").read_text())
+    if nom not in B:
+        raise SystemExit(f"Musique inconnue : {nom}. Au choix : {', '.join(B)}, non")
+    m, p = B[nom], ICI / f"musiques/{nom}.opus"
+    mes, E = 240 / m["bpm"], list(m["mesures"])
+    while E[-1] < np.median(E) - 5:  # la fin qui s'éteint ne sert jamais
+        E.pop()
+    # La place de la voix : pas de grave inutile, un creux là où l'on comprend les mots.
+    clair = lire(p, "highpass=f=70,equalizer=f=2600:t=q:w=.8:g=-5")
+    sourd = lire(p, "highpass=f=70,lowpass=f=520:p=2,lowpass=f=900:p=1,volume=3dB")
+    n = int(d * SR)
+    coupe, reprise = None, None
+    if regl.get("silence"):
+        i = trouver(mots, regl["silence"])
+        coupe = max(mots[i - 1]["fin"] if i else 0, mots[i]["debut"] - .55)
+        # Elle revient au 1er mot de la phrase d'après.
+        j = next((k for k in range(i, len(mots) - 1) if mots[k]["texte"][-1:] in ".?!" or mots[k + 1]["debut"] - mots[k]["fin"] > .4), None)
+        reprise = mots[j + 1]["debut"] if j is not None else None
+    ouvre = mots[trouver(mots, regl["ouvre"])]["debut"] if regl.get("ouvre") else None
+    etouffe = mots[trouver(mots, regl["etouffe"])]["debut"] if regl.get("etouffe") else None
+
+    def bande(x, a, z, pivot):
+        """Remplit de a à z, un 1er temps tombe sur pivot. On part de l'endroit le plus vivant, et on boucle de mesure en mesure."""
+        avant = int(np.ceil((pivot - a) / mes))
+        faut = int(np.ceil((z - a) / mes)) + 1
+        k = max(range(avant, max(avant + 1, len(E) - max(0, faut - avant))), key=lambda k: np.mean(E[k - avant: k - avant + 2]) - .02 * k) if len(E) > avant else avant
+        t = np.arange(int(a * SR), int(z * SR)) / SR - pivot + k * mes  # temps depuis le 1er temps du morceau
+        tour = len(E) * mes
+        deb = m["t0"] + np.mod(t, tour)
+        i = np.minimum((deb * SR).astype(int), len(x) - 1)
+        y = x[i]
+        # Raccord de boucle : 30 ms fondues.
+        bord = np.minimum(np.mod(t, tour), tour - np.mod(t, tour))
+        return y * np.clip(bord / .015, 0, 1)[:, None]
+    out = np.zeros((n, 2))
+    mor = [(0, coupe or d, ouvre if ouvre and (not coupe or ouvre < coupe) else 0)]
+    if reprise:
+        mor.append((reprise, d, reprise))
+    porte = np.ones(n // 240 + 2)
+    tt = np.arange(len(porte)) * .005
+    if etouffe is not None:
+        porte[(tt >= etouffe) & (tt < (ouvre if ouvre and ouvre > etouffe else d))] = 0
+    porte = np.interp(np.arange(n) / SR, tt, lisser(porte, .05, .18))[:, None]
+    for a, z, piv in mor:
+        i, j = int(a * SR), min(n, int(z * SR))
+        c, s = bande(clair, a, z, piv)[: j - i], bande(sourd, a, z, piv)[: j - i]
+        y = c * porte[i:j] + s * (1 - porte[i:j])
+        k = min(len(y), int(.012 * SR))
+        y[:k] *= np.linspace(0, 1, k)[:, None]
+        k = min(len(y), int(.09 * SR if z != d else .35 * SR))
+        y[-k:] *= np.linspace(1, 0, k)[:, None] ** 1.5
+        out[i:j] = y
+    # Sous les mots, elle s'efface ; dans les silences d'au moins 0,35 s elle respire.
+    v = np.full(int(d / .005) + 2, -12.)
+    tt = np.arange(len(v)) * .005
+    parts = []
+    for w in mots:
+        if parts and w["debut"] - parts[-1][1] < .35:
+            parts[-1][1] = w["fin"]
+        else:
+            parts.append([w["debut"], w["fin"]])
+    for a, z in parts:
+        v[(tt >= a - .12) & (tt <= z + .05)] = -16.5
+    if ouvre:
+        v[tt >= ouvre] += 1.5
+    v = np.interp(np.arange(n) / SR, tt, lisser(v, .32, .1))
+    return out * db(v - m["lufs"])[:, None], f"musique {nom}, {m['bpm']} bpm" + (f", silence {coupe:.1f} à {reprise or d:.1f} s" if coupe else "")
+
+
+def bruitages(l, n):
+    J = {pathlib.Path(s["file"]).stem: s for s in json.loads((KIT / "sounds.json").read_text())["sounds"]}
+    out, vus = np.zeros((n, 2)), {}
+    for t, nom, vol in l:
+        choix, ecart = SONS[nom]
+        choix = [c for c in choix if c in J]
+        k = vus[nom] = vus.get(nom, -1) + 1
+        s = J[choix[k % len(choix)]]
+        x = lire(KIT / s["file"])
+        # Le point de synchro du son tombe sur le geste ; un tracé dure ce que dure le trait.
+        p = int((t - (s["sync"].get("at") or 0)) * SR)
+        if nom in ("mine", "craie"):
+            x = x[: int(.8 * SR)].copy()
+            x[-9600:] *= np.linspace(1, 0, 9600)[:, None]
+        if p < 0:
+            x, p = x[-p:], 0
+        x = x[: max(0, n - p)]
+        # Dans le kit, chaque son est déjà à sa juste force pour une voix à -16.
+        out[p:p + len(x)] += x * db(16 + ecart - 3) * vol
+    return out
+
+
+def poser(video, sons, mots, regl, sortie, image=None):
+    """La voix vient de video, l'image de image (ou de video)."""
+    sys.path.insert(0, str(ICI / "serie"))
+    voix = lire(video)
+    n = len(voix)
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", video, "-vn", "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    force = float(r.split("Integrated loudness:")[1].split("I:")[1].split("LUFS")[0])
+    mus, dit = musique(regl, mots, n / SR)
+    sfx = bruitages(sons, n) * db(force)
+    fond = sfx + (mus[:n] * db(force) if mus is not None else 0)
+    # Place restante au-dessus de la voix, image par image de 1 ms : c'est le fond qui cède, jamais elle.
+    haut = max(.985, np.abs(voix).max())
+    P = 48
+    q = n // P
+    libre = haut - np.abs(voix[: q * P]).reshape(q, -1).max(1)
+    veut = np.abs(fond[: q * P]).reshape(q, -1).max(1) + 1e-9
+    g = np.minimum(1, np.maximum(libre, 0) / veut)
+    g = np.minimum.reduce([np.roll(g, i) for i in range(-6, 7)])
+    g = np.convolve(np.pad(g, 6, "edge"), np.hanning(15)[1:-1] / np.hanning(15).sum(), "valid")
+    fond *= np.interp(np.arange(n), np.arange(q) * P + P / 2, g)[:, None]
+    mix = np.clip(voix + fond, -haut, haut)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-i", "-", "-i", image or video, "-map", "1:v", "-map", "0:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", sortie], input=mix.astype(np.float32).tobytes(), check=True)
+    e = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
+    print(f"voix {force:.1f} LUFS, {dit or 'sans musique'}" + (f" ({e(mus[:n]) + force:.1f} dB en moyenne)" if mus is not None else "") + f", {len(sons)} bruitages, fond baissé au plus de {-20 * np.log10(g.min() + 1e-9):.1f} dB")
+

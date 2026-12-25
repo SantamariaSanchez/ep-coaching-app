@@ -4,3 +4,4 @@ node_modules
 skills_extracted
 *.log
 .env.local
+scripts/montage-reel/musiques

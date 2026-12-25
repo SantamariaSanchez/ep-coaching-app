@@ -63,8 +63,8 @@ Posts et stories : uniquement les textes, jamais de design.
 Il filme face caméra et envoie son reel ou sa vidéo YouTube déjà coupés ; on pose uniquement motion design et sous-titres, dans le style des vidéos YouTube de Marvin Ndiaye : suivre `.claude/skills/monter-un-reel/SKILL.md`.
 Même une démo ou un essai reprend un passage réel d'un créateur, mot pour mot : jamais une phrase écrite par Claude (24/12/2026).
 Il vise 20 à 50 reels par jour (25/12/2026) : le montage passe par le moteur de série (`scripts/montage-reel/serie/`), 1 fiche courte par reel, des formats répétés. Pas de montage à la main sauf demande.
-Sous-titres : toujours le bloc empilé derrière la tête ; petite ligne sur la poitrine quand un format parle.
-Sa voix n'est jamais retraitée ; on ajoute dessous de petits bruitages, peu (`scripts/montage-reel/bruitages.py`). Jamais de b-roll. Ne rien couper sans demande, ne monter un reel que quand il en envoie un.
+Style par défaut depuis le 25/12/2026 : `style: epure`, minimaliste comme Leila Hormozi (mur flou et sombre, 1 dessin au trait fin, petits sous-titres blancs). Peu de choses, mais belles. Le bloc empilé derrière la tête sert quand il demande de l'énergie.
+Le plus important : l'accroche, le son, les sous-titres. Sa voix n'est jamais retraitée ; dessous, une musique d'ambiance et de vrais bruitages, peu (`scripts/montage-reel/bande_son.py`). Jamais de b-roll. Ne rien couper sans demande, ne monter un reel que quand il en envoie un.
 
 # Guides (lead magnets)
 

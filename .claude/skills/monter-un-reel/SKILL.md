@@ -5,6 +5,8 @@ description: Monter un ou plusieurs reels face caméra qu'Emmanuel vient d'envoy
 
 Emmanuel veut poster de 20 à 50 reels par jour (25/12/2026) : du motion design partout, sans passer longtemps sur chacun. Le moteur fait le travail, on n'écrit que la fiche.
 
+Le plus important, dans l'ordre : l'accroche, le son, les sous-titres. Et peu de choses, mais belles (25/12/2026 : « pas plein de trucs, vraiment des belles choses, Leila Hormozi c'est minimaliste et parfait »).
+
 La voix, la durée et les coupes sont les siennes. Tous les mots à l'écran sont les siens, raccourcis au besoin, jamais inventés. Nombres en chiffres.
 
 ## Déroulé, pour 1 reel ou pour 30
@@ -22,7 +24,53 @@ $P $M rendre a.mp4 b.mp4 …       # les vidéos finies (a.monte.mp4), à la sui
 3. `planche`, 1 seule fois, la regarder. Corriger ce qui est faux ou illisible. Lire « À relire » et « Pas écrit » : ils signalent un mot différent de la voix.
 4. `rendre` tout le lot pendant qu'on écrit les fiches suivantes. Envoyer chaque reel dès qu'il est prêt, 1 phrase. Pas d'autre vérification : le moteur contrôle déjà la durée et le nombre d'images.
 
-## La fiche
+## Style épuré : celui par défaut depuis le 25/12/2026
+
+`style: epure`. Le mur devient flou et sombre, sa personne ressort, 1 seul objet au trait fin joue ce qu'il dit au-dessus de sa tête, petits sous-titres blancs, 1 mot en italique de temps en temps. Pas de carte, pas de gros mot, pas d'étiquette de titre.
+
+```
+style: epure
+accent: #F5C37B                      1 couleur douce, seulement dans les dessins
+musique: malice                      l'ambiance de la scène, voir « La bande son »
+silence: au gratin                   la musique se coupe juste avant ces mots
+etouffe: ce matin-là                 le problème : la musique passe derrière une porte
+ouvre: avant de mettre               la solution : elle se rouvre
+
+@heure 26 décembre | 8:59 > 9:00
+! Le 26 décembre sur le tapis à 9h
+
+et t'y es / *quand même
+```
+
+| ce qu'il dit | format épuré |
+|---|---|
+| une date, une heure, un lieu | `@heure 26 décembre \| 8:59 > 9:00` (l'écran verrouillé, sa tête passe devant) |
+| payer, compenser, une addition | `@ticket gratin = ×2 \| à payer = tapis` |
+| un plat, un objet nommé | `@dessin gratin \| salade` (`gratin=irais` : arrive à ce mot-là) |
+| si oui, sinon ; une question à commenter | `@choix oui : ta séance normale \| sinon : pyjama` · `@choix arrêté \| pas du tout` |
+| un emballage, une étiquette | `@pot riche en protéines > derrière` (tourne au mot dit) · `@pot riche en protéines *` (souligné) |
+| un pourcentage | `@part 20 : 20%` · `@part 20 > 46 : largement : fromage blanc nature` (dépasse le repère, sans chiffre) |
+| comparer 2 produits | `@deux protéiné \| normal : compares \| vraie \| 2 g` |
+| « commente 770 » | `@commente 770` |
+| une œuvre, un prix qui change | `@toile 60 $` · `@toile 60 $ > 200 000 $ : 200000` · `@toile 60 $ + Banksy : signés` |
+| un nom qu'on révèle | `@signature Banksy` |
+| des gens qui passent, qui s'arrêtent | `@stand passent \| 2>2 \| 4>4` |
+
+- **La 1re image est déjà composée** : l'objet du sujet est là à 0 s, puis il bouge dans les 2 premières secondes (l'heure bascule, le pot tourne). C'est l'accroche.
+- **La fin répond au début** : même objet, changé. La vidéo tourne en boucle sans qu'on le voie.
+- 1 objet toutes les 4 à 6 secondes, et des passages sans rien entre 2.
+- Une idée n'a pas son dessin : l'ajouter dans `serie/scenes_epure.py`, au trait, 20 lignes.
+- `200~000~$` : le « ~ » empêche de couper un nombre en 2 sous-titres.
+
+## La bande son
+
+Sa voix n'est jamais touchée. Dessous : 1 musique et de vrais bruitages (kit Wyzowl, libre de droits) calés sur le geste. Le moteur dose tout seul.
+
+Choisir l'ambiance avec ce qu'elle doit ressentir, pas avec le sujet : `malice` (sourire, on se reconnaît), `tension` (quelque chose cloche, une histoire à révéler), `clarte` (on explique), `tranche` (avis net), `intime` (histoire personnelle), `tendre` (zéro reproche), `espoir` (solution), `elan` (on se lance), `noel`, `nuit` (grave), `salle` (séance). `musique: non` pour rien. Changer d'ambiance d'un reel à l'autre.
+1 `silence` par reel, juste avant LA phrase qu'on doit retenir (la chute, la révélation). `etouffe` et `ouvre` quand le reel va d'un problème à une solution.
+Refaire le son seul d'un reel déjà monté : `$P $M son a.mp4` (5 secondes).
+
+## La fiche des autres styles
 
 ```
 titre: Machines ou haltères ?
@@ -83,7 +131,7 @@ La planche détoure chaque image seule : un trou dans son maillot à cet endroit
 
 ## Ce qui fait un bon reel
 
-- **Les 3 premières secondes** : bloc énorme derrière la tête et étiquette `titre`, puis un format avant la 4e seconde.
+- **Les 3 premières secondes** (styles normal et chic) : bloc énorme derrière la tête et étiquette `titre`, puis un format avant la 4e seconde.
 - Pas de `titre` quand le 1er bloc a une suite sur la poitrine (`>`) : les 2 se marchent dessus.
 - **L'idée centrale du reel a son dessin à elle** (la pile de plaques pour « où mettre la goupille », le froid, la batterie) : s'il manque, l'ajouter dans `scenes.py` et le garder pour la suite. 1 à 3 par reel.
 - Il annonce 4 points et en donne 3 : ne pas écrire le nombre, et le lui dire.
@@ -91,7 +139,7 @@ La planche détoure chaque image seule : un trou dans son maillot à cet endroit
 - **1 formule par reel**, reprise d'un reel à l'autre comme Marvin Ndiaye : « vrai ou faux » (question, verdict), « les étapes » (etape, plein), « je garde, je jette » (tri), « 2 personnes » (versus, papier), « avis tranché » (blocs, 1 papier). C'est ce qui rend 30 reels rapides et reconnaissables.
 - Dans un même lot, changer `accent` et la formule d'un reel à l'autre.
 - Le dessin joue le sens de la phrase. Rien qui serve de décoration, aucun cliché de muscu.
-- Jamais de b-roll, de photo de banque, de musique (sauf demande), ni de retouche de son visage.
+- Jamais de b-roll, de photo de banque, ni de retouche de son visage.
 
 ## Aller plus loin
 

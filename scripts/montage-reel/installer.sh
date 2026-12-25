@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tout ce qu'il faut pour monter un reel, une seule fois par machine (environ 2 minutes).
-# Relancer ne refait que ce qui manque. Tout va dans ~/.cache/ep-montage, rien dans le dépôt.
+# Relancer ne refait que ce qui manque. « installer.sh musique » ajoute de quoi fabriquer des musiques.
+# Tout va dans ~/.cache/ep-montage, rien dans le dépôt.
 set -euo pipefail
 C="$HOME/.cache/ep-montage"; ICI="$(cd "$(dirname "$0")" && pwd)"; mkdir -p "$C/modeles"
 command -v ffmpeg >/dev/null || { echo "ffmpeg manque : apt-get install -y ffmpeg"; exit 1; }
@@ -35,7 +36,22 @@ web() {
     p5@2.4.0 motion@15.0.3 ogl@1.0.11 @babylonjs/core@9.40.0 @fontsource/instrument-sans@5.3.1 @fontsource/schibsted-grotesk@5.3.1 @fontsource/funnel-display@5.3.1 @fontsource/libre-caslon-condensed@5.3.2 @fontsource/valley-sans@5.3.2 @fontsource/scoutie-sans@5.3.3 @fontsource/isometra@5.3.2 \
     troika-three-text@0.54.0 three-bvh-csg@0.0.19 three-mesh-bvh@0.10.1 postprocessing@6.39.6 gl-transitions@3.9.0 @paper-design/shaders@0.0.84 pixi.js@8.24.0 canvas-confetti@1.9.4 roughjs@4.6.6 d3@7.9.2 @chenglou/pretext@1.0.0 @theatre/core@0.7.2 @rive-app/canvas@2.61.0 @lottiefiles/dotlottie-web@0.85.0 @phosphor-icons/core@2.1.1 @tabler/icons@3.61.0 simple-icons@16.41.0 @twemoji/svg@15.0.0 @fontsource/instrument-serif@5.3.1 @fontsource/bricolage-grotesque@5.3.2 @fontsource/dm-serif-display@5.3.1 @fontsource/playfair-display@5.3.1 @fontsource/anton@5.3.1 @fontsource/archivo-black@5.3.1 @fontsource/bebas-neue@5.3.1 @fontsource/space-grotesk@5.3.1 >/dev/null
 }
-venv & a=$!; voix & b=$!; images & c=$!; web & d=$!; francais & e=$!
-wait $a; wait $b; wait $c; wait $d; wait $e
+son() {
+  # Bruitages : kit Wyzowl, CC0 (aucun crédit à donner). Les musiques, elles, sont dans le dépôt (musiques/).
+  [ -s "$C/sons/sounds.json" ] && return
+  rm -rf "$C/sfx-kit" && git clone -q --depth 1 https://github.com/wyzowl/sfx-kit "$C/sfx-kit"
+  mkdir -p "$C/sons" && cp -r "$C/sfx-kit/sounds" "$C/sfx-kit/LICENSE" "$C/sons/" && cp "$C/sfx-kit/sounds.json" "$C/sons/" && rm -rf "$C/sfx-kit"
+}
+musique() {
+  # Seulement pour fabriquer une nouvelle ambiance : ACE-Step (MIT), 5,5 Go, 2 minutes.
+  local m="$C/musique" f; mkdir -p "$m/modeles"
+  [ -x "$m/acestep.cpp/build/ace-synth" ] || { [ -d "$m/acestep.cpp" ] || git clone -q --depth 1 --recurse-submodules https://github.com/ServeurpersoCom/acestep.cpp "$m/acestep.cpp"; cmake -S "$m/acestep.cpp" -B "$m/acestep.cpp/build" -DCMAKE_BUILD_TYPE=Release >/dev/null && cmake --build "$m/acestep.cpp/build" --target ace-synth ace-lm -j4 >/dev/null; }
+  for f in acestep-v15-turbo-Q8_0 Qwen3-Embedding-0.6B-Q8_0 vae-BF16 acestep-5Hz-lm-1.7B-Q8_0; do
+    [ -s "$m/modeles/$f.gguf" ] || curl -fsSL --retry 4 -o "$m/modeles/$f.gguf" "https://huggingface.co/Serveurperso/ACE-Step-1.5-GGUF/resolve/main/$f.gguf"
+  done
+}
+[ "${1:-}" = musique ] && { musique; echo "PRET"; exit; }
+venv & a=$!; voix & b=$!; images & c=$!; web & d=$!; francais & e=$!; son & f=$!
+wait $a; wait $b; wait $c; wait $d; wait $e; wait $f
 [ -d "$ICI/../../node_modules/playwright" ] || (cd "$ICI/../.." && npm ci --ignore-scripts --no-audit --no-fund >/dev/null)
 echo "PRET"

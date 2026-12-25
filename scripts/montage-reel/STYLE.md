@@ -2,7 +2,7 @@
 
 À lire seulement pour un reel fait à la main (moteurs `piece/`, `film/`, `render.ts`) ou pour créer un nouveau format de série. Pour un reel de tous les jours, `.claude/skills/monter-un-reel/SKILL.md` suffit.
 
-Résultat attendu : une vidéo dans le style ci-dessous, où chaque dessin fait comprendre plus vite ce qu'il dit, avec des sous-titres vivants. La voix, la durée et les coupes sont les siennes : on n'y touche pas, on ajoute seulement des bruitages discrets dessous.
+Résultat attendu : une vidéo dans le style ci-dessous, où chaque dessin fait comprendre plus vite ce qu'il dit, avec des sous-titres vivants. La voix, la durée et les coupes sont les siennes : on n'y touche pas, on ajoute seulement une musique et des bruitages discrets dessous.
 
 Commandes et champs : `scripts/montage-reel/README.md`. Une vidéo par dossier hors du dépôt, jamais commitée.
 
@@ -71,7 +71,9 @@ Pas repris : ses plans de banque d'images (règle d'Emmanuel).
 
 Pas repris : ses photos d'illustration, et la caméra qui glisse sur le côté (le cadre d'Emmanuel est trop serré, sa manche serait coupée).
 
-## Les sous-titres : toujours ceux-ci
+## Les sous-titres du style normal
+
+(Depuis le 25/12/2026, le style épuré est celui par défaut : petite ligne blanche sur la poitrine. Ce qui suit sert quand il demande de l'énergie.)
 
 Vidéo de k.elsie envoyée le 24/12/2026 : « c'est exactement le style de sous-titres que je veux ». Remplace tout autre style de sous-titres dans les prochains reels. Moteur : `scripts/montage-reel/piece/soustitres.js`.
 
@@ -115,7 +117,22 @@ Pour les passages en plein écran : `scripts/montage-reel/film/` (`film.js` pour
 
 Validé par Emmanuel (« c'est parfait, bravo ») : ce niveau de motion design est le minimum pour la suite. Il enverra des visuels pour changer de style. Ne pas multiplier les vérifications d'images : 2 ou 3 planches, puis le rendu.
 
-**Bande son** : de petits bruitages en fond, peu nombreux, sur les vrais gestes de l'image (un objet se pose, casse, une touche s'enfonce). `bruitages.py`, environ 15 dB sous la voix. Pas de musique sauf s'il la demande. Sa voix n'est jamais retraitée.
+## La bande son (25/12/2026)
+
+« Une bonne musique, une ambiance, c'est hyper important. » Remplace l'ancienne règle « pas de musique ». Moteur : `bande_son.py`, musiques : `musiques/`.
+
+Ce que disent ses transcriptions (Notion, Dépôt de contenu) :
+- La musique n'est pas un accessoire, elle vaut autant que les rushs ; en prendre une qu'on n'entend pas partout (nolwenn_prod). La même vidéo passe de 116 à 6 000 vues avec une musique plus juste et une accroche plus courte (clarissegalerie).
+- Des bruitages fabriqués par IA s'entendent tout de suite : prendre de vrais sons, posés à l'image près (melvynxdev, 0xloucash). Peu, sur les bons moments : montée avant un temps fort, vibreur pour interpeller, déclencheur pour une photo, clavier pour un message (videobyjo).
+
+Ce que fait le moteur :
+- **Émotion** : le tempo donne l'énergie, majeur ou mineur donne l'humeur. 11 ambiances, choisies dans la fiche.
+- **Voix d'abord** : musique 16 dB dessous quand il parle, elle remonte de 4 dB dans les pauses, avec un creux vers 2,6 kHz, là où l'on comprend les mots. Si ça sature, c'est elle qui baisse, jamais lui.
+- **Silence** : coupée juste avant la phrase forte, elle revient sur un 1er temps. 1 fois par reel : c'est le silence qui fait écouter.
+- **Derrière une porte** pendant le problème, ouverte à la solution.
+- **Bruitages** : le point fort du son tombe sur le geste, 2 fois le même geste ne donne pas 2 fois le même son. 6 à 10 par reel.
+
+Fabriquer ou refaire une ambiance : `installer.sh musique` puis `musiques/fabriquer.py` (ACE-Step, licence MIT, musique à nous). Pour un reel précis, Emmanuel peut préférer un son du moment choisi dans Instagram : `musique: non`.
 
 ## Le goût d'Emmanuel
 
