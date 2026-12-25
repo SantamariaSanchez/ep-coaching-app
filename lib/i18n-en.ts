@@ -6550,6 +6550,7 @@ export const EN: Record<string, string> = {
   "points": "points",
   "Ajouté à ta journée": "Added to your day",
   "Noter ce repas": "Log this meal",
+  "Aliments courants": "Common foods",
   "Noter une portion": "Log one serving",
   "Pour une portion.": "For one serving.",
   "Hier soir": "Last night",

@@ -427,6 +427,7 @@ export default function NutritionTracker({
       recentIds: ctxBase.recentIds,
       counts: ctxBase.counts,
       slotCounts: slot ? new Map([...ctxBase.habits.bySlot].map(([id, m]) => [id, m.get(slot)?.length ?? 0])) : undefined,
+      slot: slot ?? undefined,
     }),
     [ctxBase, planItems]
   );

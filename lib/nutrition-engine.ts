@@ -12,6 +12,7 @@
 //   reste à manger se recalculent pour retomber sur les macros du jour ;
 // - la recherche d'aliments classée (plan, récents, plus mangés).
 
+import { commonFoodScore } from "@/lib/common-foods";
 import type { DietPlanMeal, DietPlanWithMeals, Food } from "@/utils/nutrition";
 import { fuzzyScore } from "@/lib/fuzzy-search";
 
@@ -448,6 +449,8 @@ export interface SearchContext {
   counts: Map<string, number>;
   /** Nombre de fois où chaque aliment a été logué à CE repas (habitudes du créneau). */
   slotCounts?: Map<string, number>;
+  /** Le repas en cours : sans recherche ni habitude, les aliments courants de ce moment d'abord. */
+  slot?: string;
 }
 
 export type SearchFilter = "tout" | "plan" | "recents" | Family;
@@ -486,6 +489,7 @@ export function searchFoods(foods: Food[], query: string, ctx: SearchContext, fi
       // Les noms courts et génériques ("Banane") avant les variantes longues.
       score -= Math.min(15, name.length / 4);
     }
+    else if (ctx.slot) score += commonFoodScore(f.name, ctx.slot);
     if (ctx.slotPlanIds?.has(f.id)) score += 45;
     if (ctx.planIds.has(f.id)) score += 30;
     const r = recentRank.get(f.id);

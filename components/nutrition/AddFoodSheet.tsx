@@ -170,7 +170,10 @@ export default function AddFoodSheet({
     return why.length > 0 ? <small data-warn>{why.join(", ")}</small> : quiet ? null : <small>{Math.round(f.calories_per_100)} {tr("kcal/100 g")}</small>;
   };
 
-  const results = useMemo(() => searchFoods(foods, query, ctx, "tout", query.trim() ? 30 : 15), [foods, query, ctx]);
+  // Sans recherche, on ne propose pas ce qu'elle ne mange pas (régime, allergie, pas aimé).
+  const known = (f: Food) => ctx.recentIds.includes(f.id) || ctx.planIds.has(f.id);
+  const found = useMemo(() => searchFoods(foods, query, ctx, "tout", query.trim() ? 30 : 45), [foods, query, ctx]);
+  const results = query.trim() ? found : found.filter((f) => known(f) || !warn?.(f).length).slice(0, 15);
 
   const sentence = isMealSentence(query);
   const parsed: (ParsedItem & { qty: string; off: boolean })[] = useMemo(
@@ -420,7 +423,7 @@ export default function AddFoodSheet({
               </ul>
             </section>
           )}
-          {!query && <h3 className="ep-food-h">{tr("Tes aliments")}</h3>}
+          {!query && <h3 className="ep-food-h">{tr(results.some(known) ? "Tes aliments" : "Aliments courants")}</h3>}
           {foods.length === 0 && <div className="ep-skeleton" style={{ height: 240, borderRadius: 24 }} />}
           {results.length > 0 && (
             <ul className="ep-group">
