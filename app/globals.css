@@ -3116,6 +3116,8 @@ button.ep-who-face:active { scale: 0.96; }
 .ep-thumb { flex-shrink: 0; width: 56px; height: 72px; border-radius: 14px; object-fit: cover; background: var(--ep-field); display: grid; place-items: center; color: var(--ep-muted); }
 .ep-photo-grid[data-three] { grid-template-columns: repeat(3, 1fr); }
 .ep-photo-add > span { display: grid; justify-items: center; gap: 8px; font-size: 14px; }
+.ep-photo-add > img { position: absolute; inset: 0; opacity: 0.32; }
+.ep-photo-add > img + span { position: relative; color: var(--ep-ink); }
 .ep-reel-row { display: flex; gap: 6px; margin: 16px -20px 0; padding: 0 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .ep-reel-row img { flex: 0 0 78%; aspect-ratio: 3 / 4; border-radius: 20px; object-fit: cover; scroll-snap-align: center; background: var(--ep-s1); }
 .ep-said { margin: 18px 0 0; padding: 14px 16px; border-radius: 20px; background: rgba(var(--ep-accent-rgb), 0.1); font-size: 16px; line-height: 1.5; color: var(--ep-ink); white-space: pre-wrap; }

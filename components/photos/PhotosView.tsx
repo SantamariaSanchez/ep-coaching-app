@@ -133,7 +133,7 @@ export default function PhotosView({ sets, videos = [], info, send, remove, comp
         </div>
       )}
 
-      {adding && <AddPhotosSheet send={send} posing={send.kind === "coach" && !!posing} onClose={() => setAdding(false)} onDone={() => { setAdding(false); router.refresh(); }} />}
+      {adding && <AddPhotosSheet send={send} last={list.at(-1)?.urls} posing={send.kind === "coach" && !!posing} onClose={() => setAdding(false)} onDone={() => { setAdding(false); router.refresh(); }} />}
 
       {shown && (
         <Sheet label={formatSetDate(shown.date, true, lang)} onClose={() => setShown(null)}>

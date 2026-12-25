@@ -192,7 +192,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "miroir", theme: "tete", q: "Je me vois toujours pareille dans le miroir ?", short: "C'est normal, tu te vois tous les jours.",
-    a: "Tu remarques pas un changement qui se fait un peu chaque jour. Prends une photo par mois, même endroit, même lumière, et compare avec celle d'il y a 3 mois. Regarde aussi tes poids à la salle, eux ils bougent avant.",
+    a: "Tu remarques pas un changement qui se fait un peu chaque jour. Prends une photo par mois, même endroit, même lumière, et pas juste après ta séance : tes muscles sont gonflés, ça fausse tout. Compare avec celle d'il y a 3 mois. Regarde aussi tes poids à la salle, eux ils bougent avant.",
     link: { path: "photos", label: "Mes photos" },
   },
   {

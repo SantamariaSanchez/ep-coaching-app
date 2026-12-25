@@ -32,8 +32,10 @@ async function store(file: File): Promise<string | null> {
 }
 
 /** Face, profil, dos : 3 cases, dans l'ordre que lit le comparateur. */
-export default function AddPhotosSheet({ send, posing, onDone, onClose }: {
+export default function AddPhotosSheet({ send, last = [], posing, onDone, onClose }: {
   send: PhotoSend;
+  /** Ses dernières photos (face, profil, dos) : en transparence dans la case, pour reprendre la même pose au même endroit. */
+  last?: string[];
   /** Prépare une compétition : elle peut aussi envoyer sa routine filmée. */
   posing: boolean;
   onDone: () => void;
@@ -113,7 +115,7 @@ export default function AddPhotosSheet({ send, posing, onDone, onClose }: {
       }
     >
       <h2 className="ep-sheet-title" style={{ paddingRight: 52 }}>{t("Tes photos du jour")}</h2>
-      <p className="ep-sheet-sub">{t("Même endroit, même lumière, bras le long du corps.")}</p>
+      <p className="ep-sheet-sub">{t(last.length > 0 ? "Reprends la même pose, au même endroit, et pas juste après ta séance." : "Devant un mur vide, à la lumière du jour, et pas juste après ta séance.")}</p>
       {posing && (
         <div className="ep-seg" role="group" aria-label={t("Photos ou routine")} style={{ marginTop: 16 }}>
           <button type="button" aria-pressed={!routine} onClick={() => setRoutine(false)}>{t("Photos")}</button>
@@ -138,6 +140,8 @@ export default function AddPhotosSheet({ send, posing, onDone, onClose }: {
             </div>
           ) : (
             <button key={a} type="button" className="ep-photo ep-photo-add" onClick={() => { slot.current = i; input.current?.click(); }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {last[i] && <img src={last[i]} alt="" />}
               <span><Camera size={24} strokeWidth={1.7} aria-hidden />{t(a)}</span>
             </button>
           ))}
