@@ -1,3 +1,5 @@
+import { todayInParis } from "@/lib/dates";
+import { awayUntil } from "@/lib/away";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getPrioritizedCoachView } from "@/lib/coach-analytics";
 import { notifyUser } from "@/lib/notify";
@@ -34,10 +36,12 @@ export async function relanceQuietClients(coachId: string): Promise<QuietRelance
   for (const c of quiet) {
     const { data: profile } = await admin
       .from("profiles")
-      .select("last_quiet_relance_at")
+      .select("last_quiet_relance_at, notification_preferences")
       .eq("id", c.clientId)
       .maybeSingle();
 
+    // « Je pars » : on ne propose pas un appel à quelqu'un en vacances.
+    if (awayUntil(profile?.notification_preferences, todayInParis())) continue;
     if (profile?.last_quiet_relance_at) {
       const daysSince = Math.floor(
         (Date.now() - new Date(profile.last_quiet_relance_at as string).getTime()) / 86400000

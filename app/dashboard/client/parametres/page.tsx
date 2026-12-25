@@ -1,3 +1,7 @@
+import AwayRow from "@/components/settings/AwayRow";
+import { awayUntil } from "@/lib/away";
+import { todayInParis } from "@/lib/dates";
+import { Group } from "@/components/settings/SettingsRows";
 import { getDefaultQuietHours } from "@/utils/quiet-hours";
 import { redirect } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
@@ -86,7 +90,7 @@ export default async function ClientParametresPage() {
         {
           id: "notifications",
           title: "Notifications",
-          keywords: "notifications rappels push autorisations heures calmes silence newsletter email pas podomètre caméra micro",
+          keywords: "je pars vacances absence voyage déplacement notifications rappels push autorisations heures calmes silence newsletter email pas podomètre caméra micro",
           node: (
             <>
               <PermissionsCard
@@ -95,6 +99,7 @@ export default async function ClientParametresPage() {
                 quietHoursStart={pushSub?.quiet_hours_start ?? quiet.start}
                 quietHoursEnd={pushSub?.quiet_hours_end ?? quiet.end}
               />
+              <Group><AwayRow initial={awayUntil(notifPrefs, todayInParis())} today={todayInParis()} /></Group>
               <NotificationPreferencesCard initialMuted={mutedCategories} />
               <NewsletterPreferenceCard initialSubscribed={newsletterSubscribed} initialMarketingEnabled={await getMarketingEmailsEnabled()} />
             </>

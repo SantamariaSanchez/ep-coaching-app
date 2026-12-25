@@ -115,6 +115,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "2 semaines sans salle, tu perds très peu. Même après une longue pause, ça revient beaucoup plus vite que la première fois. Reprends un peu plus léger, et laisse-toi 2 ou 3 séances pour retrouver tes marques. Après 3 semaines sans un exercice, ta séance baisse la charge pour toi.",
     link: { path: "program", label: "Reprendre ma séance" },
   },
+  {
+    id: "vacances", theme: "salle", q: "Je pars en vacances, je fais quoi ?", short: "Tu profites.",
+    a: "2 semaines sans salle, tu perds très peu. Marche si t'en as envie, et garde une séance si tu trouves une salle. Dans les réglages, touche « Je pars » : aucun rappel jusqu'à ton retour. Tu reprends un peu plus léger, et c'est tout.",
+    link: { path: "parametres#notifications", label: "Dire que je pars" },
+  },
   // ── Manger ──
   {
     id: "glucides", theme: "manger", q: "Le pain et les pâtes font grossir ?", short: "Pas tout seuls.",

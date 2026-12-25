@@ -1,3 +1,4 @@
+import { PROGRAM_BLOCK_ICONS, awayUntil } from "@/lib/away";
 import { NextResponse } from "next/server";
 import { isBlockOnDate } from "@/lib/agenda-day";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -74,15 +75,21 @@ export async function GET(req: Request) {
     .eq("notify", true);
   const rows = (blocks as ScheduleBlockRow[] | null) ?? [];
   const owners = [...new Set(rows.map((b) => b.owner_id))];
-  const { data: settings } = owners.length
-    ? await supabase.from("user_settings").select("user_id, timezone").in("user_id", owners)
-    : { data: [] };
+  const [{ data: settings }, { data: people }] = owners.length
+    ? await Promise.all([
+        supabase.from("user_settings").select("user_id, timezone").in("user_id", owners),
+        supabase.from("profiles").select("id, notification_preferences").in("id", owners),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const prefsOf = new Map(((people ?? []) as { id: string; notification_preferences: unknown }[]).map((p) => [p.id, p.notification_preferences]));
   const tzOf = new Map(((settings ?? []) as { user_id: string; timezone: string | null }[]).map((r) => [r.user_id, safeTimeZone(r.timezone)]));
   const localByOwner = new Map(owners.map((id) => [id, localParts(now, tzOf.get(id) ?? "Europe/Paris")]));
 
   const due = rows.filter((b) => {
     const local = localByOwner.get(b.owner_id)!;
     if (!isBlockOnDate(b, local.date, local.isoDow)) return false; // autre jour, ponctuel d'une autre date, ou sauté
+    // « Je pars » : séance, repas, pas et bilan se taisent. Un réveil ou un rendez-vous sonne toujours.
+    if (b.icon && PROGRAM_BLOCK_ICONS.has(b.icon) && awayUntil(prefsOf.get(b.owner_id), local.date)) return false;
     const late = minutesBetween(b.start_time, local.time);
     if (late < 0) return false; // pas encore l'heure
     const isAlarm = /r[ée]veil/i.test(b.label);

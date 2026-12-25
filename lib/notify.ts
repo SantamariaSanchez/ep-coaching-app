@@ -2,6 +2,8 @@ import { insertNotification } from "@/utils/insert-notification";
 import { sendPushToUser } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { shouldSendPush, type NotificationPreferences } from "@/lib/notification-preferences";
+import { staysSilent } from "@/lib/away";
+import { todayInParis } from "@/lib/dates";
 
 export interface NotifyParams {
   type: string;
@@ -33,6 +35,9 @@ export async function notifyUser(userId: string, params: NotifyParams): Promise<
     // push part comme si aucune catégorie n'était coupée (comportement
     // d'avant l'existence des préférences).
   }
+
+  // « Je pars » : ni push ni trace, sinon elle retrouve 14 rappels ratés au retour.
+  if (staysSilent(prefs, params.type, todayInParis())) return;
 
   await Promise.allSettled([
     insertNotification({ userId, ...params }),

@@ -86,7 +86,10 @@ export function categoryForType(type: string): NotificationCategory {
   return "coaching";
 }
 
-export type NotificationPreferences = Partial<Record<NotificationCategory, boolean>>;
+export type NotificationPreferences = Partial<Record<NotificationCategory, boolean>> & {
+  /** « Je pars » : date de retour, voir lib/away.ts. */
+  away_until?: string;
+};
 
 /** true = catégorie coupée (le push n'est pas envoyé, la notif in-app reste). */
 export function isCategoryMuted(prefs: NotificationPreferences | null | undefined, category: NotificationCategory): boolean {

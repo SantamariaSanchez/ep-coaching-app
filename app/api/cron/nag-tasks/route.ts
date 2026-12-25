@@ -1,3 +1,5 @@
+import { todayInParis } from "@/lib/dates";
+import { awayUntil } from "@/lib/away";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { sendPushToUser } from "@/lib/push";
@@ -34,10 +36,10 @@ export async function GET(req: Request) {
     const clientIds = [...new Set(dueCandidates.map((t) => t.client_id))];
     const { data: subscribed } = await supabase
       .from("profiles")
-      .select("id")
+      .select("id, notification_preferences")
       .in("id", clientIds)
       .eq("subscription_status", "active");
-    const subscribedIds = new Set((subscribed ?? []).map((p) => p.id as string));
+    const subscribedIds = new Set((subscribed ?? []).filter((p) => !awayUntil(p.notification_preferences, todayInParis())).map((p) => p.id as string));
     due = dueCandidates.filter((t) => subscribedIds.has(t.client_id));
   }
 

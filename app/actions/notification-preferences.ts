@@ -8,6 +8,8 @@ import {
   type NotificationCategory,
   type NotificationPreferences,
 } from "@/lib/notification-preferences";
+import { isAwayChoice, returnDate } from "@/lib/away";
+import { todayInParis } from "@/lib/dates";
 
 // Même pattern que app/actions/quiet-hours.ts : une action, un update ciblé,
 // pas de flot d'écriture séparé par catégorie.
@@ -42,4 +44,31 @@ export async function setNotificationCategoryMuted(
   revalidatePath("/dashboard/client/parametres");
   revalidatePath("/dashboard/coach/parametres");
   return { success: true };
+}
+
+/** « Je pars » : `days` jours d'absence, ou null pour reprendre tout de suite. */
+export async function setAway(days: number | null): Promise<{ error?: string; until?: string | null }> {
+  const guard = await requireAuth();
+  if (!guard.ok) return { error: guard.error };
+  if (days !== null && !isAwayChoice(days)) return { error: "Choisis une durée." };
+
+  const supabase = await createServerSupabase();
+  const { data: profile, error: readError } = await supabase
+    .from("profiles")
+    .select("notification_preferences")
+    .eq("id", guard.userId)
+    .maybeSingle();
+  if (readError) return { error: "Erreur lors de l'enregistrement." };
+
+  const prefs: NotificationPreferences = { ...(profile?.notification_preferences ?? {}) };
+  const until = days === null ? null : returnDate(todayInParis(), days);
+  if (until) prefs.away_until = until;
+  else delete prefs.away_until;
+
+  const { error } = await supabase.from("profiles").update({ notification_preferences: prefs }).eq("id", guard.userId);
+  if (error) return { error: "Erreur lors de l'enregistrement." };
+
+  revalidatePath("/dashboard/client");
+  revalidatePath("/dashboard/client/parametres");
+  return { until };
 }

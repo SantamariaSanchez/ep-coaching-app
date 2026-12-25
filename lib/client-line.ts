@@ -1,3 +1,5 @@
+import { dayMonth } from "@/lib/away";
+
 // La phrase sous le nom d'un client dans la liste du coach : une seule
 // information, la plus utile maintenant. Une liste où chaque ligne porte
 // trois badges de couleur ne dit plus par qui commencer.
@@ -13,6 +15,8 @@ export interface ClientLineInput {
   daysSinceActivity?: number | null;
   intakeIncomplete?: boolean;
   phaseLabel?: string | null;
+  /** Elle a dit « Je pars » : date de retour (lib/away.ts). */
+  awayUntil?: string | null;
 }
 
 export interface ClientLine {
@@ -24,6 +28,7 @@ export interface ClientLine {
 export function clientLine(c: ClientLineInput): ClientLine {
   if (c.status === "paused") return { text: "En pause", urgent: false };
   if (c.status === "ended") return { text: "Suivi terminé", urgent: false };
+  if (c.awayUntil) return { text: `Pas là, retour le ${dayMonth(c.awayUntil)}`, urgent: false };
   const alerts = c.alerts ?? 0;
   if (alerts > 0) return { text: alerts > 1 ? `${alerts} points à regarder` : "Un point à regarder", urgent: true };
   // Première semaine : ne rien voir est normal, la fiche passe avant.

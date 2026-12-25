@@ -17,6 +17,8 @@ import { reorderByPriority, type derivePersonalization } from "@/lib/personaliza
 import type { OnboardingChecklistItem } from "@/lib/onboarding-checklist";
 import { visibleTodos, type HomeDayData } from "@/lib/client-home";
 import StagnationBanner from "@/components/client/StagnationBanner";
+import { AwayCard } from "@/components/settings/AwayRow";
+import { awayUntil } from "@/lib/away";
 import FirstMonthCard from "@/components/client/home/FirstMonthCard";
 import type { FirstMonth } from "@/lib/first-month";
 import HomeQuickBilan from "@/components/tracking/HomeQuickBilan";
@@ -176,6 +178,7 @@ async function PremiumCta({ pitch }: { pitch: { title: string; subtitle: string 
 
 export async function WelcomeGuide({
   hasCoach,
+  away = null,
   personalization,
   checklist,
   activityStreak,
@@ -191,6 +194,8 @@ export async function WelcomeGuide({
   askFeedback = false,
   firstMonth = null,
 }: {
+  /** « Je pars » : date de retour, voir lib/away.ts. */
+  away?: string | null;
   /** Avis volontaire sur l'appli (C78), voir lib/app-feedback.ts. */
   askFeedback?: boolean;
   /** « Ton premier mois » (jour 21 à 45), voir lib/first-month.ts. */
@@ -230,7 +235,8 @@ export async function WelcomeGuide({
         date={dateLabel(day.date, locale)}
         tools={<HomeHeaderTools>{flame}</HomeHeaderTools>}
       />
-      {hasCoach && !preview && <StagnationBanner />}
+      {away && !preview && <AwayCard until={away} />}
+      {hasCoach && !preview && !away && <StagnationBanner />}
 
       {hasStarted ? (
         <div className="ep-cols-main">
@@ -397,6 +403,7 @@ export async function CoachedHome({
   const todos = visibleTodos(day).filter((x) => !(quick && !preview && x.kind === "bilan"));
   const showTraining = isOn(appSetup, "entrainement");
   const showNutrition = isOn(appSetup, "nutrition");
+  const away = awayUntil(profile?.notification_preferences, day.date);
 
   return (
     <div className="page-transition ep-page-wide" style={{ padding: "20px 16px 100px", position: "relative" }}>
@@ -410,6 +417,7 @@ export async function CoachedHome({
         }
         tools={<HomeHeaderTools>{flame}</HomeHeaderTools>}
       />
+      {away && !preview && <AwayCard until={away} />}
 
       <div className="ep-cols-main">
         <div className="ep-stack">

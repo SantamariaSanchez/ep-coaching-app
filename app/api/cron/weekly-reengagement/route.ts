@@ -1,3 +1,5 @@
+import { todayInParis } from "@/lib/dates";
+import { awayUntil } from "@/lib/away";
 import { readFollowedFood } from "@/lib/followed-food-server";
 import { NextResponse } from "next/server";
 import { getMarketingOptedOutIds } from "@/lib/email-opt-out-server";
@@ -58,6 +60,7 @@ interface ClientRow {
   full_name: string | null;
   email: string | null;
   reengagement_step: number | null;
+  notification_preferences: unknown;
 }
 
 export async function GET(req: Request) {
@@ -85,7 +88,7 @@ export async function GET(req: Request) {
   // relance (même défaut que celui corrigé sur coach_mailings le même jour).
   const { data: clients } = await supabase
     .from("profiles")
-    .select("id, full_name, email, reengagement_step")
+    .select("id, full_name, email, reengagement_step, notification_preferences")
     .eq("role", "client")
     // Ces messages parlent des règles du compte gratuit (60 jours, suppression) :
     // une cliente accompagnée ne les reçoit jamais.
@@ -94,7 +97,9 @@ export async function GET(req: Request) {
     .or(`free_tier_started_at.is.null,free_tier_started_at.lt.${minAccountAge}`)
     .or(`last_reengagement_notified_at.is.null,last_reengagement_notified_at.lt.${cooldown}`);
 
-  const rows = (clients as ClientRow[] | null) ?? [];
+  // « Je pars » : pas de relance pendant ses vacances. L'avis de suppression du
+  // compte, lui, part d'une autre route (free-tier-inactivity).
+  const rows = ((clients as ClientRow[] | null) ?? []).filter((c) => !awayUntil(c.notification_preferences, todayInParis()));
   let pushed = 0;
   let emailed = 0;
   let skippedActive = 0;

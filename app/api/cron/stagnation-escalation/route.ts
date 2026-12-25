@@ -1,3 +1,5 @@
+import { todayInParis } from "@/lib/dates";
+import { awayUntil } from "@/lib/away";
 import { readFollowedFood } from "@/lib/followed-food-server";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -57,6 +59,7 @@ interface ClientRow {
   checkin_day: number | null;
   last_stagnation_escalation_at: string | null;
   onboarding_completed_at: string;
+  notification_preferences: unknown;
 }
 
 export async function GET(req: Request) {
@@ -77,7 +80,7 @@ export async function GET(req: Request) {
 
   const { data: clients } = await supabase
     .from("profiles")
-    .select("id, full_name, coach_id, checkin_day, last_stagnation_escalation_at, onboarding_completed_at")
+    .select("id, full_name, coach_id, checkin_day, last_stagnation_escalation_at, onboarding_completed_at, notification_preferences")
     .eq("role", "client")
     // Seulement les clientes accompagnées : une membre gratuite n'a pas de coach
     // à appeler, et sa séquence à elle s'arrête (weekly-reengagement).
@@ -86,7 +89,8 @@ export async function GET(req: Request) {
     .or(`last_stagnation_escalation_at.is.null,last_stagnation_escalation_at.lt.${cooldownCutoff}`);
 
   let escalated = 0;
-  const checked = (clients as ClientRow[] | null) ?? [];
+  // « Je pars » : elle a prévenu, ni elle ni son coach ne sont alertés.
+  const checked = ((clients as ClientRow[] | null) ?? []).filter((c) => !awayUntil(c.notification_preferences, todayInParis()));
 
   for (const client of checked) {
     const reasons: string[] = [];

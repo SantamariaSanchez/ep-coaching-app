@@ -12,7 +12,7 @@ test("chaque question a un thème connu, un identifiant unique et une page qui e
   assert.equal(new Set(MEMBER_QUESTIONS.map((x) => x.id)).size, MEMBER_QUESTIONS.length);
   for (const x of MEMBER_QUESTIONS) {
     assert.ok(QUESTION_THEMES.some((th) => th.id === x.theme), x.id);
-    if (x.link) assert.ok(existsSync(`app/dashboard/client/${x.link.path}/page.tsx`), x.link.path);
+    if (x.link) assert.ok(existsSync(`app/dashboard/client/${x.link.path.split("#")[0]}/page.tsx`), x.link.path);
   }
 });
 

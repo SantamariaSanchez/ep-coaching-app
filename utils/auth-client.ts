@@ -1,3 +1,5 @@
+import type { NotificationPreferences } from "@/lib/notification-preferences";
+
 // Helpers purs et synchrones, sans aucune dépendance à "next/headers" ou
 // supabase-server — sûrs à importer depuis un Client Component ("use client").
 // utils/auth.ts réexporte tout ce fichier pour que les appelants côté serveur
@@ -59,6 +61,8 @@ export interface Profile {
   // cron une fois ce délai écoulé. Voir lib/free-tier.ts pour les règles.
   free_tier_started_at: string | null;
   locked_at: string | null;
+  // Catégories coupées et date de retour de « Je pars » (lib/away.ts).
+  notification_preferences?: NotificationPreferences | null;
   // target_bedtime/target_wake_time existent en base (voir lib/daily-gate.ts)
   // mais SONT VOLONTAIREMENT ABSENTS d'ici — ce type reflète PROFILE_FIELDS
   // dans utils/auth.ts, qui les exclut exprès. Voir le commentaire là-bas.

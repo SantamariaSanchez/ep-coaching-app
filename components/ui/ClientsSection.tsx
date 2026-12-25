@@ -1,5 +1,7 @@
 "use client";
 
+import { awayUntil } from "@/lib/away";
+import { todayInParis } from "@/lib/dates";
 import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState } from "react";
@@ -104,9 +106,11 @@ export default function ClientsSection({
   };
 
   const alertCount = (id: string) => phaseOverview[id]?.suggestionCount ?? 0;
+  const away = (c: Profile) => awayUntil(c.notification_preferences, todayInParis());
   const lineOf = (c: Profile) =>
     clientLine({
       status: c.status,
+      awayUntil: away(c),
       weekNum: weekNumber(c.start_date),
       alerts: alertCount(c.id),
       daysSinceActivity: activity[c.id]?.daysSinceActivity ?? null,
@@ -134,7 +138,7 @@ export default function ClientsSection({
     const filtered = clients.filter((c) => {
       if (q && !fuzzyMatchAny([c.full_name], q)) return false;
       if (filter === "alerts") return alertCount(c.id) > 0;
-      if (filter === "silent") return isSilent(activity[c.id]?.daysSinceActivity);
+      if (filter === "silent") return !away(c) && isSilent(activity[c.id]?.daysSinceActivity);
       if (filter === "recent_activity") return isRecentlyActive(c);
       if (filter === "incomplete") return !intakeComplete[c.id];
       if (filter === "paused") return c.status === "paused" || c.status === "ended";
@@ -170,7 +174,7 @@ export default function ClientsSection({
   const countOf = (key: FilterKey) =>
     key === "all" ? clients.length
     : key === "alerts" ? clients.filter((c) => alertCount(c.id) > 0).length
-    : key === "silent" ? clients.filter((c) => isSilent(activity[c.id]?.daysSinceActivity)).length
+    : key === "silent" ? clients.filter((c) => !away(c) && isSilent(activity[c.id]?.daysSinceActivity)).length
     : key === "recent_activity" ? clients.filter(isRecentlyActive).length
     : key === "incomplete" ? clients.filter((c) => !intakeComplete[c.id]).length
     : key === "paused" ? clients.filter((c) => c.status === "paused" || c.status === "ended").length

@@ -1,3 +1,5 @@
+import { awayUntil } from "@/lib/away";
+import { clientLine } from "@/lib/client-line";
 import { getT } from "@/lib/i18n-server";
 import { todayInParis } from "@/lib/dates";
 import { getAccessoriesByExerciseName } from "@/utils/exercise-library";
@@ -191,6 +193,7 @@ export default async function ClientDetailPage({
         <h1 className="ep-page-title">
           {client.full_name ?? t("Cliente")}
           {(client.status === "paused" || client.status === "ended" || client.goal) && <small className="ep-clamp-2">{client.status === "paused" ? t("En pause") : client.status === "ended" ? t("Terminé") : client.goal}</small>}
+          {awayUntil(client.notification_preferences, todayInParis()) && <small>{clientLine({ awayUntil: awayUntil(client.notification_preferences, todayInParis()) }).text}</small>}
         </h1>
         <Link href={`/dashboard/coach/messages/${id}`} className="ep-round-btn" aria-label={t("Lui écrire")} title={t("Lui écrire")}><MessageCircle size={20} strokeWidth={1.8} aria-hidden /></Link>
         <Link href={`/dashboard/coach/clients/${id}/notes`} className="ep-round-btn" aria-label={t("Mes notes")} title={t("Mes notes")}><NotebookPen size={20} strokeWidth={1.8} aria-hidden /></Link>

@@ -1,3 +1,4 @@
+import { awayUntil } from "@/lib/away";
 import { getLocale } from "@/lib/i18n-server";
 import { getAppSetup } from "@/lib/app-setup-server";
 import { isOn, showsCycle } from "@/lib/app-setup";
@@ -89,6 +90,7 @@ export default async function ClientDashboard({
           quickAction={upsertDailyLog}
           firstName={profile?.full_name?.split(" ")[0] ?? ""}
           hasCoach={!!profile?.coach_id}
+          away={awayUntil(profile?.notification_preferences, day.date)}
           personalization={derivePersonalization(preferences)}
           checklist={checklist}
           activityStreak={activityStreak}
