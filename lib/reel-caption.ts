@@ -21,6 +21,22 @@ const FOLLOW_BY_SERIES: Partial<Record<ReelSeriesId, string>> = {
   ca_t_est_arrive: "Abonne-toi si tu t'es reconnue, on parle de tout ça ici",
 };
 
+/**
+ * Qui parle, toujours les mêmes mots en bas de chaque description (25/12/2026) :
+ * 89 % des vues des reels viennent de gens qui ne le suivent pas, et aucune
+ * description ne disait qui il est. C'est la phrase qu'il dit au début de ses
+ * vidéos YouTube. Posée à l'affichage et à la copie, jamais enregistrée : elle
+ * se change ici pour tous les reels d'un coup. Seulement sur le compte du
+ * propriétaire, un autre coach n'est pas Emmanuel.
+ */
+export const REEL_CAPTION_INTRO = "Si on s'est jamais parlé : moi c'est Emmanuel, je suis coach en ligne et j'accompagne des femmes qui débutent la muscu.";
+
+export function postedReelCaption(script: { platform?: string | null; instagram_caption?: string | null }, intro: string | null | undefined): string {
+  const caption = (script.instagram_caption ?? "").trim();
+  if (!caption || !intro || script.platform !== "reel" || caption.includes(intro)) return caption;
+  return `${caption}\n\n${intro}`;
+}
+
 const COACHING_WORDS = /muscu|à la salle(?! de)|ta salle(?! de)|séance|calorie|protéin|régime|perdre du (?:gras|ventre|poids)|maigrir|déficit|glucide|fessier|abdos|coaching|ton sport/i;
 
 export function reelFollowLine(reel: { cta?: string | null; title?: string | null; content?: string | null; pillar?: string | null }): string {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { REEL_CAPTION_FOLLOW, buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject, captionSubjectRefusal, commentAsks, withCaptionSubject } from "../reel-caption";
+import { REEL_CAPTION_FOLLOW, REEL_CAPTION_INTRO, buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject, captionSubjectRefusal, commentAsks, postedReelCaption, withCaptionSubject } from "../reel-caption";
 
 test("la description reprend la demande dite, puis l'abonnement", () => {
   assert.equal(buildReelCaption("T'es laquelle des deux ?"), `T'es laquelle des deux ?\n\n${REEL_CAPTION_FOLLOW}`);
@@ -69,4 +69,15 @@ test("une description écrite à l'envers ne répète pas la demande", () => {
   assert.equal(next, "Commente 947, c'est gratuit.\n\nVentre gonflé tout le temps et quoi faire.\n\nFollow si t'es débutante");
   assert.equal(withCaptionSubject(before, "Un autre sujet bien clair."), "Commente 947, je t'envoie le guide.\n\nUn autre sujet bien clair.\n\nFollow si t'es débutante");
   assert.equal(captionSubject("Commente 714, je t'envoie le guide.\n\nCommente 714, je t'envoie le guide."), null);
+});
+
+test("la description copiée dit qui parle, une seule fois, et seulement pour un reel", () => {
+  const caption = "Commente 947 et je t'envoie le guide.\n\nFollow si t'es débutante";
+  const posted = postedReelCaption({ platform: "reel", instagram_caption: caption }, REEL_CAPTION_INTRO);
+  assert.equal(posted, `${caption}\n\n${REEL_CAPTION_INTRO}`);
+  assert.equal(postedReelCaption({ platform: "reel", instagram_caption: posted }, REEL_CAPTION_INTRO), posted);
+  assert.equal(postedReelCaption({ platform: "youtube", instagram_caption: caption }, REEL_CAPTION_INTRO), caption);
+  // Un autre coach n'est pas Emmanuel.
+  assert.equal(postedReelCaption({ platform: "reel", instagram_caption: caption }, null), caption);
+  assert.equal(postedReelCaption({ platform: "reel", instagram_caption: null }, REEL_CAPTION_INTRO), "");
 });

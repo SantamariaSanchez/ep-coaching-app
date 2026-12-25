@@ -12,6 +12,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { startOfTodayInParis } from "@/lib/dates";
 import { countByPlatform } from "@/lib/written-content";
 import { cleanProductionTime, targetsFromAnswers } from "@/lib/content-targets";
+import { REEL_CAPTION_INTRO } from "@/lib/reel-caption";
 
 // Studio de contenu du coach : scripts, posts écrits, notes et générateur.
 // Voir components/coach/IdeationHub.tsx.
@@ -78,6 +79,7 @@ export default async function CoachStudioPage({
         canvas={canvas}
         realLeadsByScriptId={realLeadsByScriptId}
         leadTracking={{ slugByScriptId: leadSlugByScriptId, trackedByScriptId: trackedLeadsByScriptId, dmLinkByScriptId }}
+        captionIntro={profile.is_platform_owner ? REEL_CAPTION_INTRO : null}
         platforms={appSetup.completed ? coachPlatforms(appSetup) : undefined}
         montageProcesses={(appSetup.answers.montage_processes as Record<string, string> | undefined) ?? {}}
         initialTab={onglet}

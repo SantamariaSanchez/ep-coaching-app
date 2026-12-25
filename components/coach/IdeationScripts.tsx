@@ -32,6 +32,7 @@ import { CONTENT_FORMATS, DEFAULT_CONTENT_FORMAT, buildFormatScriptPrompt, getCo
 import { ContentFormatPicker, FormatGuide, ScriptBody } from "@/components/coach/ScriptFormatView";
 import { daysLeftToFilm, daysLeftToPost, seasonLabel } from "@/lib/reel-season";
 import { studioOrder } from "@/lib/shooting-session";
+import { postedReelCaption } from "@/lib/reel-caption";
 import { defaultFormatFor, formatsForPlatform, isWrittenPlatform, writtenPromptRules } from "@/lib/written-content";
 
 // Cycle : à tourner, tourné, posté. Posté, le script part à la corbeille.
@@ -171,6 +172,7 @@ export default function MyScripts({
   focusScriptId,
   realLeadsByScriptId,
   leadTracking,
+  captionIntro,
   platforms,
 }: {
   stage: "a_tourner" | "tourne";
@@ -184,6 +186,8 @@ export default function MyScripts({
   focusScriptId?: string;
   realLeadsByScriptId: Record<string, SlugLeadCounts>;
   leadTracking?: LeadTracking;
+  /** Qui parle, ajouté en bas de la description d'un reel (lib/reel-caption.ts). */
+  captionIntro?: string | null;
   platforms?: string[];
 }) {
   const tr = useT();
@@ -425,7 +429,7 @@ export default function MyScripts({
   // Ce qu'on copie dépend de l'étape : le script pour filmer, la description
   // pour poster (un post écrit se poste avec son texte).
   function copyText(script: CoachScript): string {
-    return (script.status === "tourne" && !isNotFilmed(script) ? script.instagram_caption : script.content) ?? "";
+    return (script.status === "tourne" && !isNotFilmed(script) ? postedReelCaption(script, captionIntro) : script.content) ?? "";
   }
   /** Copié : l'étape d'après est à un toucher, sans jamais l'imposer. */
   function offerDone(script: CoachScript) {
@@ -648,7 +652,7 @@ export default function MyScripts({
 
             {!WRITTEN_PLATFORMS.has(script.platform) && (
               <section className="ep-sec">
-                <div className="ep-sec-head"><h2>{tr("Description")}</h2>{script.instagram_caption && captionOpenId !== script.id && <CopyButton text={script.instagram_caption} />}</div>
+                <div className="ep-sec-head"><h2>{tr("Description")}</h2>{script.instagram_caption && captionOpenId !== script.id && <CopyButton text={postedReelCaption(script, captionIntro)} />}</div>
                 {captionOpenId === script.id ? (
                   <>
                     <textarea value={captionDraft} onChange={(e) => setCaptionDraft(e.target.value)} rows={8} aria-label={tr("Description")} className="ep-input" style={{ width: "100%", resize: "vertical", fontSize: 16, lineHeight: 1.5 }} autoFocus />
@@ -658,7 +662,7 @@ export default function MyScripts({
                     </div>
                   </>
                 ) : (
-                  <button type="button" onClick={() => { setCaptionOpenId(script.id); setCaptionDraft(script.instagram_caption ?? ""); }} className="ep-clamp">{script.instagram_caption || tr("Touche pour écrire")}</button>
+                  <button type="button" onClick={() => { setCaptionOpenId(script.id); setCaptionDraft(script.instagram_caption ?? ""); }} className="ep-clamp">{postedReelCaption(script, captionIntro) || tr("Touche pour écrire")}</button>
                 )}
               </section>
             )}

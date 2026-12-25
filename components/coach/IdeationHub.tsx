@@ -57,6 +57,7 @@ export default function IdeationHub({
   canvas,
   realLeadsByScriptId,
   leadTracking,
+  captionIntro,
   platforms,
   montageProcesses,
   initialTab,
@@ -73,6 +74,7 @@ export default function IdeationHub({
   canvas: BusinessCanvas | null;
   realLeadsByScriptId: Record<string, SlugLeadCounts>;
   leadTracking?: LeadTracking;
+  captionIntro?: string | null;
   platforms?: string[];
   montageProcesses?: Record<string, string>;
   /** Onglet ouvert à l'arrivée (?onglet=, lien depuis la recherche globale). */
@@ -147,7 +149,7 @@ export default function IdeationHub({
 
       {/* Les espaces restent montés : un brouillon en cours ne se perd pas en changeant d'onglet. */}
       <div hidden={tab !== "tourner" && tab !== "poster"}>
-        <MyScripts stage={tab === "poster" ? "tourne" : "a_tourner"} searching={searching} creating={creating} onCreateClose={() => setCreating(false)} onCounts={setCounts} initialScripts={videoScripts} focusScriptId={focusScriptId} realLeadsByScriptId={realLeadsByScriptId} leadTracking={leadTracking} platforms={platforms} />
+        <MyScripts stage={tab === "poster" ? "tourne" : "a_tourner"} searching={searching} creating={creating} onCreateClose={() => setCreating(false)} onCounts={setCounts} initialScripts={videoScripts} focusScriptId={focusScriptId} realLeadsByScriptId={realLeadsByScriptId} leadTracking={leadTracking} captionIntro={captionIntro} platforms={platforms} />
       </div>
       <div hidden={tab !== "posts"}>
         <WrittenPosts initialPosts={writtenPosts} publishedToday={publishedToday} targets={contentTargets} platforms={platforms} />
