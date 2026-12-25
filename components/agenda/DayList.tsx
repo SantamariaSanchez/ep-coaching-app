@@ -187,10 +187,10 @@ export default function DayList({ blocks, from, to, nowAbs, reveil, canDrag, don
                 style={{ minHeight: heightOf(r.e - r.s), ...(now ? { "--done": `${Math.round(((nowAbs! - r.s) / (r.e - r.s)) * 100)}%` } : {}) } as React.CSSProperties}
                 onPointerDown={(e) => press(e, i)}
                 onClick={() => onOpen(r.p!)}
-                aria-label={`${b.label}, ${clockLabel(r.s)} à ${clockLabel(r.e)}`}
+                aria-label={`${t(b.label)}, ${clockLabel(r.s)} - ${clockLabel(r.e)}`}
               >
                 {Icon && <Icon size={18} aria-hidden />}
-                <span><b>{nameOf(b)}</b>{now && b.notes && <small>{b.notes}</small>}</span>
+                <span><b>{t(nameOf(b))}</b>{now && b.notes && <small>{b.notes}</small>}</span>
                 <em>{done && <><CircleCheck size={13} aria-hidden /> {done} · </>}{durationLabel(r.e - r.s)}</em>
               </button>
             </li>

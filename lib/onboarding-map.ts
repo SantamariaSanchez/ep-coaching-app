@@ -72,6 +72,14 @@ export function painText(a: Answers): string | null {
 
 export const programLevel = levelFrom;
 
+/** Sa journée dans l'agenda : du réveil (8 h après le coucher) au coucher, nuit de travail comprise. */
+export function dayWindowFrom(a: Answers): { agenda_day_start: number; agenda_day_end: number } | null {
+  const m = /^(\d{2}):(\d{2})$/.exec(one(a, "coucher"));
+  if (!m) return null;
+  const bed = Number(m[1]) * 60 + Number(m[2]);
+  return { agenda_day_start: (bed + 8 * 60) % 1440, agenda_day_end: bed === 0 ? 1440 : bed };
+}
+
 /** Colonnes de client_intake connues dès l'arrivée dans l'appli. */
 export function basicIntakeFrom(a: Answers): Record<string, unknown> {
   const out: Record<string, unknown> = {};

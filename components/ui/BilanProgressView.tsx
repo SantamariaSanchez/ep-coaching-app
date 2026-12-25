@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AlertTriangle, ChevronDown } from "lucide-react";
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import type { DailyLog } from "@/utils/daily-logs";
 import { groupLogsByWeek } from "@/lib/daily-logs-helpers";
 import { todayInParis } from "@/lib/dates";
@@ -28,7 +29,6 @@ const RANGES = [
 ] as const;
 
 const num = (n: number, d: number) => frNumber(n, { minimumFractionDigits: d, maximumFractionDigits: d });
-const fmtDay = (d: string) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(d + "T12:00:00"));
 const fmtWeekday = (d: string) => new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric" }).format(new Date(d + "T12:00:00"));
 
 function shift(iso: string, delta: number): string {
@@ -48,6 +48,8 @@ export default function BilanProgressView({ logs, exportHref }: {
   exportHref?: string;
 }) {
   const t = useT();
+  const lang = intlLocale(useLocale());
+  const fmtDay = (d: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(new Date(d + "T12:00:00"));
   const [range, setRange] = useState<(typeof RANGES)[number]["key"]>("30");
   const available = METRICS.filter((m) => logs.some((l) => m.pick(l) != null));
   const [picked, setPicked] = useState<string | null>(null);

@@ -1,6 +1,7 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceArea, ReferenceLine,
@@ -23,10 +24,6 @@ const SEVERITY_STYLES = {
   warning: { icon: AlertTriangle, color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25" },
   critical: { icon: AlertTriangle, color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/25" },
 } as const;
-
-function formatDay(dateStr: string): string {
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(dateStr + "T12:00:00"));
-}
 
 function avgOf(values: (number | null | undefined)[]): number | null {
   const v = values.filter((x): x is number => x != null);
@@ -156,6 +153,8 @@ function MetricChart({ title, icon: Icon, data, unit, color, referenceBand, base
   baseline?: number | null;
 }) {
   const t = useT();
+  const lang = intlLocale(useLocale());
+  const formatDay = (d: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(new Date(d + "T12:00:00"));
   const hasData = data.some((d) => d.value != null);
   const chartData = withRollingAverage(data);
   return (
@@ -227,6 +226,8 @@ export default function TrackingClient({
   compact?: boolean;
 }) {
   const t = useT();
+  const lang = intlLocale(useLocale());
+  const formatDay = (d: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(new Date(d + "T12:00:00"));
   // MASTERCLASS.md Axe L : new Date().toISOString() rend la date en UTC,
   // pas celle de Paris — entre minuit et 1h/2h du matin, todayLog matchait
   // encore la ligne biometric_logs de LA VEILLE (déjà complète), et toute

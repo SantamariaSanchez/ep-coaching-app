@@ -1,6 +1,7 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { submitCorrection } from "@/app/dashboard/client/program/actions";
 import { createClientSupabase } from "@/lib/supabase-client";
@@ -26,7 +27,8 @@ function StatusBadge({ status }: { status: "pending" | "answered" }) {
 
 function CorrectionCard({ c }: { c: ExerciseCorrectionResolved }) {
   const t = useT();
-  const date = new Intl.DateTimeFormat("fr-FR", {
+  const lang = intlLocale(useLocale());
+  const date = new Intl.DateTimeFormat(lang, {
     day: "numeric",
     month: "short",
     year: "numeric",

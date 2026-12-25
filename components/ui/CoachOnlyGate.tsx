@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PhoneCall } from "lucide-react";
 
 import { createAdminClient } from "@/lib/supabase-admin";
+import { getT } from "@/lib/i18n-server";
 import { DEFAULT_BOOKING_URL, resolveBooking, type BookingCoach } from "@/lib/coach-booking";
 
 // Le bouton mène au lien d'appel du coach de la cliente (Paramètres du
@@ -30,7 +31,7 @@ export default async function CoachOnlyGate({
   title: string;
   coachId?: string | null;
 }) {
-  const booking = await bookingFor(coachId);
+  const [booking, t] = await Promise.all([bookingFor(coachId), getT()]);
   return (
     <div style={{ position: "relative", minHeight: "70vh" }}>
       {/* Fond flouté suggérant le contenu, purement décoratif */}
@@ -67,10 +68,10 @@ export default async function CoachOnlyGate({
             <Icon size={24} style={{ color: "var(--ep-accent)" }} strokeWidth={1.8} />
           </div>
           <h2 style={{ fontSize: 18, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--ep-ink)", margin: "0 0 8px" }}>
-            {title}
+            {t(title)}
           </h2>
           <p style={{ fontSize: 13, color: "var(--ep-muted)", lineHeight: 1.6, margin: "0 0 22px" }}>
-            Cette section est réservée aux membres coaching. Tu veux en discuter avec {booking.withWho} ?
+            {t("Cette section est réservée aux membres coaching. Tu veux en discuter avec {who} ?", { who: t(booking.withWho) })}
           </p>
           <a
             href={booking.url}
@@ -80,7 +81,7 @@ export default async function CoachOnlyGate({
             style={{ width: "100%", height: 48, fontSize: 13, textDecoration: "none" }}
           >
             <PhoneCall size={16} />
-            {booking.url === DEFAULT_BOOKING_URL ? "Réserve ton Audit Stratégique" : "Réserve ton appel"}
+            {t(booking.url === DEFAULT_BOOKING_URL ? "Réserve ton Audit Stratégique" : "Réserve ton appel")}
           </a>
           {/* Brainstorm "2 avatars" (2026-09-10) : avant ce lien, cette
               modale ne proposait que l'appel externe, sans jamais montrer
@@ -92,13 +93,13 @@ export default async function CoachOnlyGate({
             href="/dashboard/client/abonnement"
             style={{ display: "block", marginTop: 12, fontSize: 12, color: "var(--ep-muted)", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 2 }}
           >
-            Voir ce que ça change concrètement
+            {t("Voir ce que ça change concrètement")}
           </Link>
           <Link
             href="/dashboard/client"
             style={{ display: "block", marginTop: 14, fontSize: 12, color: "var(--ep-muted)", fontWeight: 600, textDecoration: "none" }}
           >
-            Retour à l&apos;accueil
+            {t("Retour à l'accueil")}
           </Link>
         </div>
       </div>

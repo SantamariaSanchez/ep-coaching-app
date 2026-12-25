@@ -79,8 +79,12 @@ export function dayName(dateStr: string): string {
 }
 
 /** "du lundi 21 au dimanche 27 septembre" (ou "du lundi 29 septembre au dimanche 5 octobre"). */
-export function formatWeekRange(weekStart: string): string {
+export function formatWeekRange(weekStart: string, lang = "fr-FR"): string {
   const weekEnd = addDaysToDate(weekStart, 6);
+  if (lang !== "fr-FR") {
+    const part = (d: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
+    return `${part(weekStart)} to ${part(weekEnd)}`;
+  }
   const [, sm, sd] = weekStart.split("-").map(Number);
   const [, em, ed] = weekEnd.split("-").map(Number);
   const startPart = sm === em ? `${sd}` : `${sd} ${MONTH_NAMES[sm - 1]}`;

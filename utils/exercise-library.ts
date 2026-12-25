@@ -101,5 +101,6 @@ export async function getExerciseLibrary(): Promise<LibraryExercise[]> {
 // Logbook, séance en cours, aperçu du jour côté coach).
 export async function getAccessoriesByExerciseName(): Promise<Record<string, string[]>> {
   const library = await getExerciseArchive();
-  return Object.fromEntries(library.map((ex) => [ex.name, ex.accessories ?? []]));
+  // Sans les vides : 740 anciens noms partaient pour rien vers le téléphone.
+  return Object.fromEntries(library.filter((ex) => ex.accessories?.length).map((ex) => [ex.name, ex.accessories]));
 }

@@ -1,4 +1,5 @@
-import { getT } from "@/lib/i18n-server";
+import { getLocale, getT } from "@/lib/i18n-server";
+import { intlLocale } from "@/lib/i18n";
 export const dynamic = "force-dynamic";
 
 import { redirect } from "next/navigation";
@@ -28,6 +29,7 @@ const replied = (c: CheckIn) => c.coach_replied_at != null || c.bilan_sent_at !=
 
 export default async function CheckinPage() {
   const t = await getT();
+  const lang = intlLocale(await getLocale((await getUser())?.id));
   const user = await getUser();
   if (!user) redirect("/");
 
@@ -93,7 +95,7 @@ export default async function CheckinPage() {
           <section className="ep-sec">
             <div className="ep-sec-head">
               <h2>{t("Tes réponses")}</h2>
-              <span>{new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(existing.created_at))}</span>
+              <span>{new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long" }).format(new Date(existing.created_at))}</span>
             </div>
             <div className="ep-tile" style={{ gap: 20 }}><CheckinAnswers checkin={existing} /></div>
           </section>
@@ -117,7 +119,7 @@ export default async function CheckinPage() {
                 <summary>
                   <span className="ep-group-text">
                     <strong>{t("Semaine")} {c.week_number}</strong>
-                    <small>{new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" }).format(new Date(c.created_at))}{replied(c) ? `, ${t("retour reçu")}` : ""}</small>
+                    <small>{new Intl.DateTimeFormat(lang, { day: "numeric", month: "long" }).format(new Date(c.created_at))}{replied(c) ? `, ${t("retour reçu")}` : ""}</small>
                   </span>
                   <ChevronDown size={18} className="ep-tile-chev" aria-hidden />
                 </summary>

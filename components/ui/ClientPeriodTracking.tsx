@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Droplet, Plus, Trash2 } from "lucide-react";
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import DateField from "@/components/ui/DateField";
 import Figures from "@/components/ui/Figures";
@@ -15,8 +16,6 @@ import type { CycleStats, PeriodLog } from "@/utils/period-tracking";
 type Input = { start_date: string; end_date: string | null; flow: string | null; symptoms: string[]; notes: string | null };
 
 const FLOW: [string, string][] = [["leger", "Léger"], ["moyen", "Moyen"], ["abondant", "Abondant"]];
-const short = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-const long = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 const EMPTY: Input = { start_date: "", end_date: null, flow: null, symptoms: [], notes: null };
 
 /** Le cycle : ce qui se répète, le prochain, et un geste pour noter. Utilisé
@@ -29,6 +28,9 @@ export default function ClientPeriodTracking({ clientId, logs: initial, stats, a
   deletePeriodLog: (clientId: string, logId: string) => Promise<{ error?: string }>;
 }) {
   const t = useT();
+  const lang = intlLocale(useLocale());
+  const short = (iso: string) => new Date(iso).toLocaleDateString(lang, { day: "numeric", month: "short" });
+  const long = (iso: string) => new Date(iso).toLocaleDateString(lang, { day: "numeric", month: "long" });
   const toast = useToast();
   const [logs, setLogs] = useState(initial);
   const [synced, setSynced] = useState(initial);

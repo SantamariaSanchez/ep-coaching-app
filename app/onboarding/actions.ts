@@ -20,7 +20,7 @@ import { MEMBER_QUESTIONS, modulesFromAnswers } from "@/lib/app-setup";
 import { parseEatingRelation } from "@/lib/eating-safety";
 import { recordEatingRelation } from "@/lib/eating-safety-server";
 import { APP_QUESTIONS, cleanAnswers, DEFAULT_STEPS, many, one, PRIORITY_QUESTIONS, type Answers } from "@/lib/onboarding-questions";
-import { appAnswersFrom, basicIntakeFrom, num, painText, preferencesFrom, programLevel, targetsFrom } from "@/lib/onboarding-map";
+import { appAnswersFrom, basicIntakeFrom, dayWindowFrom, num, painText, preferencesFrom, programLevel, targetsFrom } from "@/lib/onboarding-map";
 import { stripProtected } from "@/lib/safe-row";
 
 // Labels historiques utilisés côté fiche client coach (profiles.goal /
@@ -145,6 +145,8 @@ export async function finishAppOnboarding(raw: Answers): Promise<{ error?: strin
     if (num(a, "poids")) own.weight_start = num(a, "poids");
     if (one(a, "coucher")) own.target_bedtime = one(a, "coucher");
     if (Object.keys(own).length) await admin.from("profiles").update(own).eq("id", id);
+    const hours = dayWindowFrom(a);
+    if (hours) await admin.from("user_settings").upsert({ user_id: id, ...hours, updated_at: now }, { onConflict: "user_id" });
 
     const relation = parseEatingRelation(one(a, "relation"));
     if (relation) await recordEatingRelation(id, relation, profile.full_name as string | null);

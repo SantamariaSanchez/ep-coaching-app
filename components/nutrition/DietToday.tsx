@@ -442,9 +442,10 @@ export default function DietToday({
                         <span className={`text-[16px] font-semibold tracking-tight truncate ${st === "saute" ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>{m.label}</span>
                       </span>
                       {(
-                        <span className="block text-[14px] text-(--ep-muted) truncate mt-0.5">
-                          {tag ? <span style={{ color: tag.color }}>{tag.label}</span> : m.time}
-                          {empty ? `, ${t("rien de noté")}` : `, ${fmtInt(m.macros.calories)} ${t("kcal")}`}
+                        <span className="block first-letter:uppercase text-[14px] text-(--ep-muted) truncate mt-0.5">
+                          {/* L'heure seulement si elle l'a choisie (agenda) ou si son plan la donne. */}
+                          {tag ? <span style={{ color: tag.color }}>{tag.label}, </span> : m.fromAgenda || m.planned ? `${m.time}, ` : null}
+                          {empty ? t("rien de noté") : `${fmtInt(m.macros.calories)} ${t("kcal")}`}
                         </span>
                       )}
                     </span>
@@ -648,7 +649,7 @@ export default function DietToday({
 
       {/* Panneau d'un repas : cuisine, remplacement, écart, sauté */}
       {sheetMeal && (
-        <Sheet title={sheetMeal.label} subtitle={sheetMeal.time} onClose={() => setSheetSlot(null)}>
+        <Sheet title={sheetMeal.label} subtitle={sheetMeal.fromAgenda || sheetMeal.planned ? sheetMeal.time : undefined} onClose={() => setSheetSlot(null)}>
           {!replacing ? (
             <div className="ep-group ep-settings" data-inset>
               {([

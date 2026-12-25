@@ -1,7 +1,8 @@
 "use client";
 
 import Glyph from "@/components/ui/Glyph";
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ChevronDown } from "lucide-react";
@@ -207,6 +208,7 @@ export default function SessionHistoryCard({
   recapHref?: string;
 }) {
   const t = useT();
+  const lang = intlLocale(useLocale());
   const [expanded, setExpanded] = useState(false);
 
   const prCount = countSessionPRs(session.sets);
@@ -218,7 +220,7 @@ export default function SessionHistoryCard({
           <strong>{session.day_label}</strong>
           <small>
             {[
-              new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" }).format(new Date(session.session_date + "T12:00:00")),
+              new Intl.DateTimeFormat(lang, { day: "numeric", month: "long" }).format(new Date(session.session_date + "T12:00:00")),
               session.duration_minutes != null && `${session.duration_minutes} min`,
             ].filter(Boolean).join(", ")}
           </small>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import { useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -69,12 +70,13 @@ function StartSessionButton({
   bag: string[];
 }) {
   const t = useT();
+  const lang = intlLocale(useLocale());
   const { start, loading, error: startError } = useStartSession(sessionBasePath);
 
   // Une ligne : la dernière fois, puis ce qu'il faut glisser dans le sac.
   const sub = [
-    lastSession && new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(lastSession.session_date + "T12:00:00")),
-    ...bag.map((a) => t(a).toLowerCase()),
+    lastSession && new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(new Date(lastSession.session_date + "T12:00:00")),
+    bag.length > 0 && `${t("prends")} ${bag.map((a) => t(a).toLowerCase()).join(", ")}`,
   ].filter(Boolean).join(", ");
 
   function handleStart() {
@@ -91,7 +93,7 @@ function StartSessionButton({
       <Pic name={sessionPic(dayLabel, muscleGroups)} size={44} />
       <span className="ep-tile-text">
         <strong>{dayLabel}</strong>
-        {sub && <small>{sub}</small>}
+        {sub && <small className="block first-letter:uppercase">{sub}</small>}
       </span>
       <span className="ep-play-btn" aria-label={t("Démarrer")}>
         {loading

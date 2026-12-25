@@ -867,7 +867,7 @@ export default function WeeklyAgenda({
                 key={b.id}
                 role="button"
                 tabIndex={0}
-                aria-label={`${b.label}, ${clockLabel(s)}, ${durationLabel(e - s)}`}
+                aria-label={`${t(b.label)}, ${clockLabel(s)}, ${durationLabel(e - s)}`}
                 {...common}
                 onKeyDown={(ev) => ev.key === "Enter" && openBlock(p)}
                 className="absolute select-none"
@@ -913,7 +913,7 @@ export default function WeeklyAgenda({
                 <div
                   role="button"
                   tabIndex={0}
-                  aria-label={`${b.label}, ${clockLabel(s)} à ${clockLabel(e)}`}
+                  aria-label={`${t(b.label)}, ${clockLabel(s)} - ${clockLabel(e)}`}
                   {...common}
                   onKeyDown={(ev) => ev.key === "Enter" && openBlock(p)}
                   className="absolute select-none"
@@ -960,7 +960,7 @@ export default function WeeklyAgenda({
                 >
                   <span className="absolute left-0 right-0" style={hitExpand(labelH)} />
                   {Icon && <Icon size={compact ? 9 : 11} style={{ color: color, flexShrink: 0 }} strokeWidth={2.4} />}
-                  <span className="truncate min-w-0">{nameOf(b)}</span>
+                  <span className="truncate min-w-0">{t(nameOf(b))}</span>
                   {(!compact || dragging) && <span className="flex-shrink-0 tabular-nums font-semibold" style={{ color: "var(--ep-muted)" }}>{clockLabel(s)}{dragging && ` à ${clockLabel(e)}`}</span>}
                 </div>
               </div>
@@ -976,7 +976,7 @@ export default function WeeklyAgenda({
               key={b.id}
               role="button"
               tabIndex={0}
-              aria-label={`${b.label}, ${clockLabel(s)} à ${clockLabel(e)}`}
+              aria-label={`${t(b.label)}, ${clockLabel(s)} - ${clockLabel(e)}`}
               {...common}
               onKeyDown={(ev) => ev.key === "Enter" && openBlock(p)}
               className="ep-ag-block absolute overflow-hidden rounded-md text-left select-none"

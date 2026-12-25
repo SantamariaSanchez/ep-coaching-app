@@ -371,6 +371,9 @@ export interface HomeTodo {
   kind: HomeTodoKind;
   label: string;
   sub: string | null;
+  /** Le même texte avec ses valeurs à part, pour l'appli dans une autre langue. */
+  labelVars?: [key: string, vars: Record<string, string | number>];
+  subVars?: [key: string, vars: Record<string, string>];
   href: string;
   urgent?: boolean;
 }
@@ -395,6 +398,7 @@ export function buildTodos(input: {
       kind: "message",
       label: input.unreadMessages > 1 ? `${input.unreadMessages} messages de ton coach` : "Nouveau message de ton coach",
       sub: "Ouvre la conversation",
+      ...(input.unreadMessages > 1 ? { labelVars: ["{n} messages de ton coach", { n: input.unreadMessages }] as [string, Record<string, number>] } : {}),
       href: `${HOME_BASE}/messages`,
       urgent: true,
     });
@@ -404,7 +408,7 @@ export function buildTodos(input: {
       out.push({ key: `tache:${t.id}`, kind: "tache", label: t.label, sub: "Demandé par ton coach", href: `${HOME_BASE}/tasks` });
     }
     if (input.coachTasks.length > 3) {
-      out.push({ key: "taches", kind: "tache", label: `${input.coachTasks.length - 3} autres tâches du coach`, sub: null, href: `${HOME_BASE}/tasks` });
+      out.push({ key: "taches", kind: "tache", label: `${input.coachTasks.length - 3} autres tâches du coach`, labelVars: ["{n} autres tâches du coach", { n: input.coachTasks.length - 3 }], sub: null, href: `${HOME_BASE}/tasks` });
     }
   }
   if (input.coached && !input.checkinDone) {
@@ -416,7 +420,7 @@ export function buildTodos(input: {
         : dow === day
           ? "À envoyer aujourd'hui"
           : `Prévu ${WEEKDAY_LONG[day].toLowerCase()}, ton coach l'attend`;
-      out.push({ key: "checkin", kind: "checkin", label: "Check-in de la semaine", sub, href: `${HOME_BASE}/checkin`, urgent: !!day });
+      out.push({ key: "checkin", kind: "checkin", label: "Check-in de la semaine", sub, ...(day && dow !== day ? { subVars: ["Prévu {jour}, ton coach l'attend", { jour: WEEKDAY_LONG[day] }] as [string, Record<string, string>] } : {}), href: `${HOME_BASE}/checkin`, urgent: !!day });
     }
   }
   if (!input.bilanDone) {
@@ -425,6 +429,7 @@ export function buildTodos(input: {
       kind: "bilan",
       label: "Bilan du jour",
       sub: input.bilanTime ? `Prévu à ${input.bilanTime} · poids, sommeil, ressenti` : "Poids, sommeil, ressenti, 30 secondes",
+      ...(input.bilanTime ? { subVars: ["Prévu à {heure} · poids, sommeil, ressenti", { heure: input.bilanTime }] as [string, Record<string, string>] } : {}),
       href: `${HOME_BASE}/bilan`,
     });
   }

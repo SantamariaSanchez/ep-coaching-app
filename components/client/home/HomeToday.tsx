@@ -224,7 +224,7 @@ export async function DayList({ day, agendaHref = homePaths().agenda }: { day: H
               <Link href={b.href} className="ep-group-row">
                 <Icon size={20} strokeWidth={1.9} className="ep-group-icon" aria-hidden />
                 <span className="ep-group-text">
-                  <strong>{b.label}</strong>
+                  <strong>{t(b.label)}</strong>
                   {live && (
                     <small>
                       {now.minutesLeft != null ? `${t("Encore")} ${minutesLabel(now.minutesLeft)}` : t("En cours")}
@@ -264,8 +264,8 @@ export async function TodoList({ todos }: { todos: HomeTodo[] }) {
             <Link key={todo.key} href={todo.href} className="ep-group-row">
               <Pic name={todo.kind === "tache" && !/film|vid[ée]o/i.test(todo.label) ? "bilan" : TODO_PIC[todo.kind]} size={44} />
               <span className="ep-group-text">
-                <strong>{t(todo.label)}</strong>
-                {todo.sub && <small data-urgent={todo.urgent || undefined}>{t(todo.sub)}</small>}
+                <strong>{todo.labelVars ? t(...todo.labelVars) : t(todo.label)}</strong>
+                {todo.sub && <small data-urgent={todo.urgent || undefined}>{todo.subVars ? t(todo.subVars[0], Object.fromEntries(Object.entries(todo.subVars[1]).map(([k, v]) => [k, k === "jour" ? t(v).toLowerCase() : v]))) : t(todo.sub)}</small>}
               </span>
               <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
             </Link>

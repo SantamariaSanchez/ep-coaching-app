@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useT } from "@/components/i18n/I18nProvider";
-import { weekLetters } from "@/lib/i18n";
+import { intlLocale, weekLetters, type Locale } from "@/lib/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Activity, Bell, Check, Flame, Plus, Smartphone, Trash2, Watch } from "lucide-react";
 import type { StepSettings, StepRoutineItem, StepLog, StepsSyncStatus } from "@/utils/steps";
@@ -29,8 +29,8 @@ function todayStr(): string {
   return todayInParis();
 }
 
-function dayName(dateStr: string): string {
-  const d = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric" }).format(new Date(dateStr + "T12:00:00"));
+function dayName(dateStr: string, locale: Locale): string {
+  const d = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric" }).format(new Date(dateStr + "T12:00:00"));
   return d.charAt(0).toUpperCase() + d.slice(1);
 }
 
@@ -410,7 +410,7 @@ export default function StepsClient({
         <div className="ep-bars" style={{ marginTop: 6 }}>
           {thisWeek.map((c, i) => (
             <div key={c.date} data-today={c.isToday || undefined}>
-              <button type="button" disabled={c.future} aria-pressed={picked === c.date} aria-label={`${dayName(c.date)}, ${nf(c.steps)} ${t("pas")}`} onClick={() => setPicked(picked === c.date ? null : c.date)}>
+              <button type="button" disabled={c.future} aria-pressed={picked === c.date} aria-label={`${dayName(c.date, locale)}, ${nf(c.steps)} ${t("pas")}`} onClick={() => setPicked(picked === c.date ? null : c.date)}>
                 <i><b style={{ height: `${c.future || c.steps <= 0 ? 0 : Math.max(6, Math.min(100, (c.steps / Math.max(1, goal)) * 100))}%` }} data-part={c.steps < goal || undefined} /></i>
               </button>
               <span>{weekLetters(locale)[i]}</span>
@@ -419,7 +419,7 @@ export default function StepsClient({
         </div>
         {(shown || avg7 > 0) && (
           <p className="ep-sleep-note" style={{ marginTop: 14 }}>
-            {shown ? `${dayName(shown.date)}, ${nf(shown.steps)} ${t("pas")}` : `${nf(avg7)} ${t("pas par jour en moyenne")}`}
+            {shown ? `${dayName(shown.date, locale)}, ${nf(shown.steps)} ${t("pas")}` : `${nf(avg7)} ${t("pas par jour en moyenne")}`}
           </p>
         )}
       </section>
@@ -464,7 +464,7 @@ export default function StepsClient({
           <div data-hue="pas">
             <div className="ep-steps-month">
               {weekLetters(locale).map((d, i) => <span key={i}>{d}</span>)}
-              {weeks.flat().map((c) => <i key={c.date} title={c.future ? undefined : `${dayName(c.date)}, ${nf(c.steps)} ${t("pas")}`} data-today={c.isToday || undefined} style={{ background: cellColor(c.steps, goal, c.future) }} />)}
+              {weeks.flat().map((c) => <i key={c.date} title={c.future ? undefined : `${dayName(c.date, locale)}, ${nf(c.steps)} ${t("pas")}`} data-today={c.isToday || undefined} style={{ background: cellColor(c.steps, goal, c.future) }} />)}
             </div>
             <Figures items={[{ value: `${met7}/7`, label: t("jours tenus") }, { value: nf(bestDay), label: t("record") }, { value: String(streaks.best), label: t("jours de suite") }]} />
           </div>

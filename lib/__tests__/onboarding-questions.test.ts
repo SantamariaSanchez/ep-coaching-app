@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   answered, APP_QUESTIONS, autoNext, canContinue, cleanAnswers, COACHING_QUESTIONS, PRIORITY_QUESTIONS, toggleOption, visibleQuestions, withDefaults, type Answers,
 } from "@/lib/onboarding-questions";
-import { basicIntakeFrom, coachingIntakeFrom, knownAnswers, painText, preferencesFrom, targetsFrom } from "@/lib/onboarding-map";
+import { basicIntakeFrom, coachingIntakeFrom, dayWindowFrom, knownAnswers, painText, preferencesFrom, targetsFrom } from "@/lib/onboarding-map";
 import { parseDraft } from "@/lib/onboarding-draft";
 
 const ALL = [...APP_QUESTIONS, ...PRIORITY_QUESTIONS, ...COACHING_QUESTIONS];
@@ -95,4 +95,13 @@ test("un brouillon abîmé est ignoré", () => {
   assert.equal(parseDraft("{oups"), null);
   assert.equal(parseDraft('{"answers":[]}'), null);
   assert.deepEqual(parseDraft('{"answers":{"age":"24"},"at":-3}'), { answers: { age: "24" }, phase: undefined, at: 0 });
+});
+
+test("l'heure du coucher donne sa journée dans l'agenda, travail de nuit compris", () => {
+  const w = (coucher: string) => dayWindowFrom({ coucher });
+  assert.deepEqual(w("22:00"), { agenda_day_start: 360, agenda_day_end: 1320 });
+  assert.deepEqual(w("00:00"), { agenda_day_start: 480, agenda_day_end: 1440 });
+  assert.deepEqual(w("01:00"), { agenda_day_start: 540, agenda_day_end: 60 });
+  assert.deepEqual(w("08:00"), { agenda_day_start: 960, agenda_day_end: 480 });
+  assert.equal(w(""), null);
 });

@@ -45,13 +45,13 @@ export function formatClock(iso: string): string {
  * Libellé du séparateur de jour dans le fil : "Aujourd'hui", "Hier",
  * "Mardi 23 sept." (l'année n'apparaît que si ce n'est pas l'année en cours).
  */
-export function formatDayLabel(iso: string, now: Date = new Date()): string {
+export function formatDayLabel(iso: string, now: Date = new Date(), lang = "fr-FR"): string {
   const key = parisDayKey(iso);
   const todayKey = parisDayKey(now);
   if (key === todayKey) return "Aujourd'hui";
   if (key === previousDayKey(todayKey)) return "Hier";
   const sameYear = key.slice(0, 4) === todayKey.slice(0, 4);
-  const label = new Intl.DateTimeFormat("fr-FR", {
+  const label = new Intl.DateTimeFormat(lang, {
     timeZone: PARIS,
     weekday: "long",
     day: "numeric",

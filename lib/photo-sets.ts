@@ -177,8 +177,8 @@ export function angleLabel(index: number, count: number): string {
   return ANGLE_NAMES[index] ?? `Photo ${index + 1}`;
 }
 
-export function formatSetDate(date: string, withYear = false): string {
-  return new Intl.DateTimeFormat("fr-FR", {
+export function formatSetDate(date: string, withYear = false, lang = "fr-FR"): string {
+  return new Intl.DateTimeFormat(lang, {
     day: "numeric",
     month: "short",
     ...(withYear ? { year: "numeric" } : {}),

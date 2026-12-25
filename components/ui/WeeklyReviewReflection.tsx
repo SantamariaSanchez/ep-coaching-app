@@ -179,13 +179,13 @@ export default function WeeklyReviewReflection({
       <div className="flex flex-col gap-5">
         {REFLECTION_FIELDS.map((f) => (
           <label key={f.key} className="ep-field">
-            <span>{f.label}</span>
+            <span>{t(f.label)}</span>
             <textarea
               className="ep-input ep-autogrow"
               rows={2}
               maxLength={REFLECTION_FIELD_MAX}
               value={answers[f.key]}
-              placeholder={PLACEHOLDERS[f.key]}
+              placeholder={t(PLACEHOLDERS[f.key])}
               onChange={(e) => update(f.key, e.target.value)}
             />
           </label>
@@ -202,8 +202,8 @@ export default function WeeklyReviewReflection({
                   type="button"
                   role="radio"
                   aria-checked={active}
-                  aria-label={m.label}
-                  title={m.label}
+                  aria-label={t(m.label)}
+                  title={t(m.label)}
                   onClick={() => pickMood(m.value)}
                   className="ep-press"
                   style={{

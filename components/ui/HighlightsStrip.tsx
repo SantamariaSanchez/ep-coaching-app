@@ -1,11 +1,12 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import type { PersonalRecord } from "@/utils/sessions";
 import { frNumber } from "@/lib/fr-number";
 
-function fmtDate(dateStr: string) {
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(
+function fmtDate(dateStr: string, lang: string) {
+  return new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(
     new Date(dateStr + "T12:00:00")
   );
 }
@@ -42,6 +43,7 @@ function trueRecords(records: PersonalRecord[]): PersonalRecord[] {
 // pour l'instant consultables dans leur propre onglet Photos.
 export default function HighlightsStrip({ records }: { records: PersonalRecord[] }) {
   const t = useT();
+  const lang = intlLocale(useLocale());
   const recent = trueRecords(records)
     .sort((a, b) => b.achieved_at.localeCompare(a.achieved_at))
     .slice(0, 12);
@@ -56,7 +58,7 @@ export default function HighlightsStrip({ records }: { records: PersonalRecord[]
           <div key={r.id} className="ep-record">
             <strong>{frNumber(r.weight_kg)}<small> kg</small></strong>
             <span>{r.exercise_name}</span>
-            <small>{fmtDate(r.achieved_at)}</small>
+            <small>{fmtDate(r.achieved_at, lang)}</small>
           </div>
         ))}
       </div>

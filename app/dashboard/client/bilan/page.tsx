@@ -1,5 +1,6 @@
 import { ensureOuraNightSynced } from "@/lib/oura-sync";
-import { getT } from "@/lib/i18n-server";
+import { getLocale, getT } from "@/lib/i18n-server";
+import { intlLocale } from "@/lib/i18n";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { getUser } from "@/utils/auth";
@@ -26,9 +27,9 @@ import { todayInParis } from "@/lib/dates";
 function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
-function fmt(dateStr: string) {
+function fmt(dateStr: string, lang: string) {
   return capitalize(
-    new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(dateStr + "T12:00:00"))
+    new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long" }).format(new Date(dateStr + "T12:00:00"))
   );
 }
 
@@ -98,7 +99,7 @@ export default async function ClientBilanPage({ searchParams }: { searchParams: 
 
   return (
     <div className="page-transition mx-auto px-4 pt-2 pb-24 md:pb-10" style={{ maxWidth: 1120 }}>
-      <h1 className="sr-only">{t("Bilan")}, {fmt(date)}</h1>
+      <h1 className="sr-only">{t("Bilan")}, {fmt(date, intlLocale(await getLocale(user.id)))}</h1>
       <div style={{ marginBottom: 14 }}>
         <BilanDayPicker basePath="/dashboard/client/bilan" today={today} selected={date} logs={allLogs} />
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import {
   Fragment,
   useEffect,
@@ -364,6 +365,7 @@ export default function ConversationView({
   isPeerAICoach = false,
 }: Props) {
   const tr = useT();
+  const lang = intlLocale(useLocale());
   // Nom à afficher dans les notifications push envoyées au pair — c'est
   // TOUJOURS mon propre nom (l'expéditeur), jamais celui du destinataire.
   const senderFirstName =
@@ -400,7 +402,7 @@ export default function ConversationView({
   const searchTerm = searchQuery.trim().toLowerCase();
   const [hold, holdMenu] = useHoldMenu<Message>((m) => ({
     title: m.content ?? "",
-    actions: [{ label: "Copier", icon: Copy, run: () => void navigator.clipboard.writeText(m.content ?? "").catch(() => {}) }],
+    actions: [{ label: tr("Copier"), icon: Copy, run: () => void navigator.clipboard.writeText(m.content ?? "").catch(() => {}) }],
   }));
   const visibleMessages = searchTerm
     ? messages.filter((m) => fuzzyMatchAny([m.content], searchTerm))
@@ -912,7 +914,7 @@ export default function ConversationView({
               {showDay && (
                 <div className="flex justify-center py-2">
                   <span className="text-[11px] font-semibold text-(--ep-muted) bg-(--ep-s1) border border-(--ep-line)/25 rounded-full px-2.5 py-0.5">
-                    {formatDayLabel(msg.created_at)}
+                    {tr(formatDayLabel(msg.created_at, undefined, lang))}
                   </span>
                 </div>
               )}
@@ -991,8 +993,8 @@ export default function ConversationView({
               sendText();
             }
           }}
-          placeholder={`Message à ${peerName.split(" ")[0]}…`}
-          aria-label={`Message à ${peerName.split(" ")[0]}`}
+          placeholder={tr("Message à {name}", { name: peerName.split(" ")[0] })}
+          aria-label={tr("Message à {name}", { name: peerName.split(" ")[0] })}
           className="flex-1 min-w-0 bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl px-3.5 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-line)/60"
         />
 
