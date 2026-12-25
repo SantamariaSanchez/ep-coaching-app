@@ -64,8 +64,10 @@ scripts/*
 .claude/*
 !.claude/agents/
 !.claude/skills/
+!.claude/rules/
 .claude/skills/*
 !.claude/skills/ecrire-un-reel/
+!.claude/skills/controle-securite/
 
 # Ruflo local secrets and runtime data
 .env
