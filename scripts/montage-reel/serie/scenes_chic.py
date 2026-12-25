@@ -9,10 +9,12 @@
     @carte haltere:hip thrust:fessiers | ... 1 seule carte en haut, son contenu change à chaque nom dit
     @moitie bol:ton assiette | ...           le bas de l'écran devient une image, elle change au mot dit (ecran-seance marche)
     @document une phrase avec des *mots surlignés            une grande page derrière lui, le feutre passe quand il le dit
+    @ruban bougé                             un mètre ruban passe autour de lui, puis se bloque au mot dit (jamais de chiffre dessus)
     @halo mot                                1 mot énorme, une explosion de couleur floue derrière
     @blanc c'est pas ton corps               écran blanc, un mot à la fois, le dernier change d'écriture
 """
 import math
+import re
 
 import skia
 
@@ -22,7 +24,7 @@ from scenes import HAUT_LIBRE, fuite, instants, items, mix
 
 
 def mots(s, texte):
-    w = texte.split()
+    w = re.sub(r" ([?!:;»])", r"\1", texte).split()  # un « ? » ne part jamais seul à la ligne
     return list(zip([m.lstrip("*") for m in w], instants(s, [m.lstrip("*") for m in w]), [m[0] == "*" for m in w]))
 
 
@@ -66,10 +68,10 @@ def citation(s, acc, g):
     l, n = nappe(mots(s, s["arg"]), nom, px, 860)
 
     def dessus(c, t):
-        f, y = fuite(s, t), min(g(t)[1] + 190, 1530 - n * px)
-        sortir_du_flou(c, "“ ”", 540, y - 20, 150, "chicit", t - s["a"] + .1, f, pos="c")
+        f, y = fuite(s, t), min(g(t)[1] + 215, 1540 - n * px)
+        sortir_du_flou(c, "“ ”", 540, y, 150, "chicit", t - s["a"] + .1, f, pos="c")
         for m, x, k, a, _ in l:
-            sortir_du_flou(c, m, 540 + x, y + 40 + k * px * .98, px, nom, t - a, f)
+            sortir_du_flou(c, m, 540 + x, y + 52 + k * px * .98, px, nom, t - a, f)
     return {"zone": "torse", "devant": dessus, "sans": True, "sons": [(s["a"], "papier", .5)]}
 
 
@@ -303,6 +305,55 @@ def halo(s, acc, g):
     return {"zone": "haut", "derriere": dessous, "sons": [(a0 + .05, "choc", .9)]}
 
 
+def ruban(s, acc, g):
+    a0 = instants(s, [s["arg"]])[0]
+    Y, RX, RY, E = 1330, 590, 120, 54
+
+    def dessus(c, t):
+        u, f, v = t - s["a"], fuite(s, t), t - a0
+        o = vite(u / .7) * (1 - f)
+        if o <= 0:
+            return
+        # Il glisse, puis se bloque net avec un petit tremblement.
+        tour = u * 1.5 if v < 0 else (a0 - s["a"]) * 1.5 + .05 * math.exp(-v * 7) * math.sin(v * 38)
+        fin = -math.pi / 2 + math.pi * o
+
+        def pt(w, k):
+            return 540 + RX * math.sin(w), Y + RY * math.cos(w) + k * E
+        n = 60
+        w = [-math.pi / 2 + (fin + math.pi / 2) * i / n for i in range(n + 1)]
+        b = skia.PathBuilder().moveTo(*pt(w[0], -1))
+        for q in w[1:]:
+            b.lineTo(*pt(q, -1))
+        for q in reversed(w):
+            b.lineTo(*pt(q, 1))
+        b = b.close().detach()
+        o1 = pinceau("#000000", .45)
+        o1.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 22))
+        c.save()
+        c.translate(0, 16)
+        c.drawPath(b, o1)
+        c.restore()
+        c.drawPath(b, skia.Paint(AntiAlias=True, Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(1080, 0)], [skia.Color(196, 156, 34), skia.Color(255, 222, 92), skia.Color(255, 232, 128), skia.Color(255, 222, 92), skia.Color(196, 156, 34)])))
+        pas = math.pi / 42
+        for i in range(-60, 200):
+            q = i * pas - tour
+            if -math.pi / 2 < q < fin:
+                l = 1. if i % 10 == 0 else .62 if i % 5 == 0 else .36
+                x, y = pt(q, -1)
+                c.drawLine(x, y, x, y + 2 * E * l * .8, pinceau(NOIR, .9, (7 if i % 10 == 0 else 5) * max(.35, math.cos(q))))
+        if v > .1:
+            k = ressort((v - .1) / .5) * (1 - f)
+            c.save()
+            c.translate(540, Y + RY)
+            c.scale(k, k)
+            c.drawCircle(0, 0, 74, pinceau(BLANC))
+            c.drawCircle(0, 0, 62, pinceau("#22C55E"))
+            c.drawPath(skia.PathBuilder().moveTo(-27, 2).lineTo(-7, 23).lineTo(29, -20).detach(), pinceau(BLANC, 1, 14))
+            c.restore()
+    return {"zone": "torse", "devant": dessus, "texte": 1190, "sons": [(s["a"], "papier", .7), (a0 + .1, "bouton", 1.)]}
+
+
 def blanc(s, acc, g):
     l = mots(s, s["arg"])
     tours = ("noir", "chicit", "main", "gras", "serif", "noir")
@@ -321,4 +372,4 @@ def blanc(s, acc, g):
     return {"zone": "bloc", "devant": dessus, "sans": True, "sons": [(s["a"], "souffle", .8), (l[-1][1], "choc", .8)]}
 
 
-FORMATS = {**AUTRES, **{f.__name__: f for f in (arc, citation, semaine, colonnes, egal, separe, carte, moitie, document, halo, blanc)}}
+FORMATS = {**AUTRES, **{f.__name__: f for f in (arc, citation, semaine, colonnes, egal, separe, carte, moitie, document, halo, ruban, blanc)}}

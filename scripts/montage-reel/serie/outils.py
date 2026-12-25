@@ -11,7 +11,7 @@ CACHE = pathlib.Path.home() / ".cache/ep-montage/polices"
 W, H = 1080, 1920
 BLANC, NOIR = "#FFFFFF", "#111014"
 COULEURS = {"rose": "#FF2E78", "vert": "#22C55E", "bleu": "#2F6BFF", "orange": "#FF7A1A", "jaune": "#FFC91F", "violet": "#8B5CF6", "rouge": "#F0323C"}
-POLICES = {"fin": ("inter-tight", 620), "italique": ("inter-tight-italic", 520), "gras": ("inter-tight", 800), "noir": ("inter-tight", 900), "serif": ("playfair-italic", 640), "main": ("caveat", 700), "leger": ("inter-tight", 420), "chic": ("instrument-serif", 400), "chicit": ("instrument-serif-italic", 400)}
+POLICES = {"fin": ("inter-tight", 620), "italique": ("inter-tight-italic", 520), "gras": ("inter-tight", 800), "noir": ("inter-tight", 900), "serif": ("playfair-italic", 640), "main": ("caveat", 700), "leger": ("inter-tight", 500), "chic": ("instrument-serif", 400), "chicit": ("instrument-serif-italic", 400)}
 SERRE = {"fin": -.045, "italique": -.045, "gras": -.06, "noir": -.065, "serif": -.04, "main": 0, "leger": -.035, "chic": -.03, "chicit": -.03}
 _f, _i = {}, {}
 
@@ -102,14 +102,17 @@ def tenir(txt, nom, px, maxi):
 
 def couper(txt, nom, px, maxi):
     """Coupe en lignes équilibrées."""
-    mots, l = txt.split(), []
-    n = max(1, math.ceil(large(txt, nom, px) / maxi))
-    cible = large(txt, nom, px) / n * 1.08
-    for m in mots:
-        if l and large(l[-1] + " " + m, nom, px) <= min(maxi, max(cible, large(m, nom, px))):
-            l[-1] += " " + m
-        else:
-            l.append(m)
+    mots, n = txt.split(), max(1, math.ceil(large(txt, nom, px) / maxi))
+    for k in (1.04, 1.14, 1.26, 1.42, 9):
+        # On élargit jusqu'à tenir dans le nombre de lignes prévu : pas de mot seul à la fin.
+        l, cible = [], large(txt, nom, px) / n * k
+        for m in mots:
+            if l and large(l[-1] + " " + m, nom, px) <= min(maxi, max(cible, large(m, nom, px))):
+                l[-1] += " " + m
+            else:
+                l.append(m)
+        if len(l) <= n:
+            break
     return l
 
 

@@ -110,8 +110,8 @@ def papier(s, acc, g):
 def photos(s, acc, g):
     l = [(x.split(":") + [""])[:2] for x in items(s["arg"])]
     q, n = instants(s, [b or a for a, b in l]), len(l)
-    T = {1: 330, 2: 330, 3: 296}.get(n, 250)
-    X = [540 + (i - (n - 1) / 2) * (T + 34) for i in range(n)]
+    T = {1: 310, 2: 290, 3: 280}.get(n, 250)
+    X = [540 + (i - (n - 1) / 2) * (T + (90 if n == 2 else 34)) for i in range(n)]
 
     def dessous(c, t):
         f = fuite(s, t)
@@ -120,7 +120,7 @@ def photos(s, acc, g):
             if u <= 0:
                 continue
             k, h = ressort(u / .55), T * 1.08
-            y = max(HAUT_LIBRE + h / 2 + 24, g(t)[0] - h / 2 - 26) + (i % 2) * 16
+            y = max(HAUT_LIBRE + h / 2 + 4, g(t)[0] - h / 2 - 26) + (i % 2) * 16
             feuille(c, X[i], y - (1 - vite(u / .28)) * 420 - f * 700, T, h, (-3.2, 2.4, -1.8, 3)[i % 4] + (1 - k) * 16, 1, borne(u * 12))
             boite(c, -T / 2 + 14, -h / 2 + 14, T - 28, T - 62, 3, "#F3D9DF")
             coller(c, im.strip(), 0, -h / 2 + 14 + (T - 62) / 2, T - 60, T - 84)

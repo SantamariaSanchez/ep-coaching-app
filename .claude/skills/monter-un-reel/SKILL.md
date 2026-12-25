@@ -55,7 +55,7 @@ Un élément apparaît quand un de ses mots est dit : reprendre le mot exact de 
 | des pensées, un échange | `@messages texte \| texte` |
 | l'appli, le guide | `@ecran seance` (accueil, repas, semaine) |
 
-**Style chic** (`style: chic` dans les réglages, références Leila Hormozi du 25/12/2026) : tout en blanc, grandes lettres à empattements sur la poitrine, chaque mot sort du flou, bas de l'image assombri. Sans `mur`. À prendre pour une histoire, un avis posé, un passage calme. Le style normal (bloc derrière la tête) reste celui des reels d'énergie.
+**Style chic** (`style: chic` dans les réglages, références Leila Hormozi du 25/12/2026) : tout en blanc, grandes lettres à empattements sur la poitrine, chaque mot sort du flou, bas de l'image assombri. Sans `mur`. À prendre pour une histoire, un avis posé, un passage calme. Le style normal (bloc derrière la tête) reste celui des reels d'énergie. En chic, 2 lignes par bloc au plus : à 3, tout rétrécit pour ne pas toucher sa bouche.
 
 | ce qu'il dit | format (va aussi sans `style: chic`) |
 |---|---|
@@ -67,6 +67,7 @@ Un élément apparaît quand un de ses mots est dit : reprendre le mot exact de 
 | 2 choses qu'on confond | `@separe la faim \| l'envie` (1 ou 2 mots) |
 | 3 à 6 exercices ou aliments d'affilée | `@carte haltere:hip thrust:fessiers \| …` |
 | montrer un repas, l'appli | `@moitie bol:ton assiette \| ecran-seance:séance` |
+| un tour de taille, une mesure qui ne bouge pas | `@ruban bougé` (1 mètre ruban autour de lui, bloqué au mot dit) |
 | une étude, une phrase à surligner | `@document la phrase avec *mots *surlignés` |
 | 1 mot qui explose | `@halo mercredi` |
 | une phrase choc de 4 à 8 mots | `@blanc c'est pas ton corps` (1 fois par reel au plus) |

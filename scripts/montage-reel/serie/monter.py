@@ -160,7 +160,7 @@ class Reel:
                 w = [(m, *v, st) for p in b["parts"] for g in p for m, v, st in zip(g["mots"], g["t"], g["marques"])]
                 b["petits"], q = [], []
                 for m in w:
-                    if q and (len(q) == (5 if self.chic else 3) or len(" ".join(x[0] for x in q)) + len(m[0]) > (24 if self.chic else 17)):
+                    if q and (len(q) == (5 if self.chic else 3) or len(" ".join(x[0] for x in q)) + len(m[0]) > (22 if self.chic else 17)):
                         b["petits"].append(q)
                         q = []
                     q.append(m)
@@ -209,9 +209,19 @@ class Reel:
         b["haut"] = y
 
     def pose_chic(self, c, t, b):
-        f, Y = borne((t - b["z"] + .16) / .16), min(self.geo(t)[1] + 105, 1520 - b["haut"])
+        # Jamais sur la bouche ni sous les boutons d'Instagram : un bloc trop haut rétrécit pour tenir entre les 2.
+        if "k" not in b:
+            d = b["places"][0][5]
+            bas = max(self.geo(d + (b["z"] - d) * i / 6)[1] for i in range(7)) + 50
+            b["k"] = max(.62, min(1, (1560 - bas) / b["haut"]))
+        f, Y = borne((t - b["z"] + .16) / .16), min(self.geo(t)[1] + 105, 1560 - b["haut"] * b["k"])
+        c.save()
+        c.translate(540, max(Y, self.geo(t)[1] + 50))
+        c.scale(b["k"], b["k"])
+        c.translate(-540, 0)
         for m, x, y, px, nom, a in b["places"]:
-            sortir_du_flou(c, m, x, Y + y, px, nom, t - a + .06, f)
+            sortir_du_flou(c, m, x, y, px, nom, t - a + .06, f)
+        c.restore()
 
     def bloc(self, c, t, b, j):
         if j >= len(b["parts"]):
@@ -249,7 +259,7 @@ class Reel:
             u = t - q[0][1] + .04
             y = b["scene"].get("texte") or min(self.geo(t)[1] + 100, 1500)
             l = [(m.strip(".,;:"), st) for m, _, _, st in q]
-            px, nom = (60, "leger") if self.chic else (66, "gras")
+            px, nom = (70, "leger") if self.chic else (66, "gras")
             esp = px * .24
             x = 540 - (sum(large(m, nom, px) for m, _ in l) + esp * (len(l) - 1)) / 2
             for (m, st), (_, a, _, _) in zip(l, q):
@@ -288,7 +298,7 @@ class Reel:
             q = teinte(self.mur)
             fond = cv2.multiply(cv2.convertScaleAbs(f, alpha=1.35), (q & 255, q >> 8 & 255, q >> 16 & 255, 0), scale=1 / 255)
         else:
-            fond = cv2.convertScaleAbs(f, alpha=.74)
+            fond = cv2.convertScaleAbs(f, alpha=.8)
         fl = 0.
         if s and s.get("flou"):
             fl = vite((t - s["a"]) / .25) * (1 - borne((t - s["z"] + .2) / .2))
@@ -314,7 +324,11 @@ class Reel:
         with surf as c:
             c.drawRect(skia.Rect.MakeXYWH(0, 1050, W, H - 1050), OMBRE)
             if self.chic:
-                c.drawRect(skia.Rect.MakeXYWH(0, 640, W, H - 640), NUIT)
+                # Seul ce qui est sous le menton s'assombrit, jamais le visage.
+                c.save()
+                c.translate(0, self.geo(t)[1] - 30)
+                c.drawRect(skia.Rect.MakeWH(W, H), NUIT)
+                c.restore()
             if not (s and s["nom"] == "plein"):
                 self.titre_haut(c, t)
             for b in self.blocs:
@@ -328,7 +342,7 @@ class Reel:
 GRAIN = cv2.merge([np.random.default_rng(3).normal(0, 2.4, (H, W)).astype(np.int16)] * 3)
 OMBRE = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 1050), skia.Point(0, 1750)], [skia.Color(10, 4, 8, 0), skia.Color(10, 4, 8, 107)]))
 
-NUIT = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 640), skia.Point(0, 1250)], [skia.Color(8, 8, 12, 0), skia.Color(8, 8, 12, 150)]))
+NUIT = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, 330)], [skia.Color(8, 8, 12, 0), skia.Color(8, 8, 12, 150)]))
 
 
 def morceau(arg):
