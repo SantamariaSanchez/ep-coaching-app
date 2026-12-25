@@ -29,7 +29,7 @@ Où la trouver : la « Banque de passages (mot pour mot) » dans Notion, lignes 
 - Le titre : ce qu'elle veut ou ce qu'elle vit, avec les mots qu'elle taperait (`REEL_TITLE_RULE`).
 
 Une phrase qui n'apporte ni info, ni émotion, ni question, ni preuve se coupe. Un rendez-vous du compte finit en ouvrant le suivant (`REEL_SERIES_RULE`).
-Pour une histoire : qui veut quoi, ce que la personne perd si ça rate, les 2 choses qui changent la situation, ce qu'on garde pour la fin. S'il en manque une, change de sujet.
+Pour une histoire : qui veut quoi, ce que la personne perd si ça rate, les 2 choses qui changent la situation, ce qu'on garde pour la fin. S'il en manque une, ou si la source ne dit pas comment la personne a fini, ce n'est pas une histoire : garde 2 phrases pour un avis, ou change de sujet. Une comparaison avec une dette, une faute ou une maladie en fait une faute à elle : on la jette.
 Les meilleures histoires sont celles qu'un créateur ou une créatrice raconte sur sa propre vie (ses débuts, son poids, ce qui lui faisait honte). Raconte-les à la 3e personne, sans nom et sans rien ajouter à sa vie, en gardant pour la fin ce qu'elle est devenue. Ce qui était dangereux dans son parcours (perte très rapide, privation) se dit comme une erreur ou se laisse.
 
 ## 3. La voix
