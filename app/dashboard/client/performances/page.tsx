@@ -15,7 +15,7 @@ export default async function ClientPerformancesPage() {
   const perf = await loadPerformance(user.id);
   return (
     <div className="page-transition" style={{ maxWidth: 720, margin: "0 auto", padding: "20px 16px 96px" }}>
-      <h1 className="ep-title-xl" style={{ marginBottom: 20 }}>{t("Performances")}</h1>
+      <h1 className="ep-page-title" style={{ marginBottom: 20 }}>{t("Performances")}</h1>
       <PerformanceHub disciplines={perf.disciplines} entries={perf.entries} bodyweightKg={perf.bodyweightKg} isWoman={perf.isWoman} currentPractices={perf.practices} logbook={perf.logbook} />
     </div>
   );

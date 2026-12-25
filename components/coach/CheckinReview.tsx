@@ -218,7 +218,7 @@ export default function CheckinReview({
       </nav>
 
       <header style={{ margin: "18px 0 20px" }}>
-        <h1 className="ep-title-xl">{t(STEPS[step].label)}</h1>
+        <h1 className="ep-page-title">{t(STEPS[step].label)}</h1>
         <p className="ep-home-date">
           {recording && step > 0 && step < SEND ? t("Tu enregistres. Dis-lui ce que tu vois.") : `${t("Semaine du")} ${formatDate(checkin.week_start)}`}
         </p>

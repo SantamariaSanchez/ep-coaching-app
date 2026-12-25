@@ -17,7 +17,7 @@ export default async function AppsPage({ base }: { base: string }) {
   ]);
   return (
     <div className="ep-page-medium ep-stack px-4 py-6">
-      <h1 className="ep-title-xl">{t("Applis connectées")}</h1>
+      <h1 className="ep-page-title">{t("Applis connectées")}</h1>
       <ConnectedApps
         phone={{ linked: phone.hasToken, last: phone.lastUsedAt }}
         oura={isOuraConfigured() ? { linked: !!oura, last: (oura as { last_synced_at: string | null } | null)?.last_synced_at ?? null } : null}

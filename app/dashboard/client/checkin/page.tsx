@@ -67,7 +67,7 @@ export default async function CheckinPage() {
   return (
     <div className="page-transition ep-stack" style={{ padding: "20px 16px 100px", maxWidth: 560, margin: "0 auto" }}>
       <header style={{ marginBottom: 8 }}>
-        <h1 className="ep-title-xl">{t("Check-in")}</h1>
+        <h1 className="ep-page-title">{t("Check-in")}</h1>
         <p className="ep-home-date">
           {existing
             ? `${t("Semaine")} ${weekNum}`

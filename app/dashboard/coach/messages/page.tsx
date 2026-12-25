@@ -2,7 +2,6 @@ import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
 import { getUser, getProfile, getAllMessageableMembers, roleBadge } from "@/utils/auth";
 import { createServerSupabase } from "@/lib/supabase-server";
-import { Mail } from "lucide-react";
 import { PushPermission } from "@/components/messaging/PushPermission";
 import CoachConversationsList, { type ConversationRow } from "@/components/messaging/CoachConversationsList";
 import { formatListTime, messagePreview } from "@/components/messaging/message-format";
@@ -101,8 +100,6 @@ export default async function CoachMessagesPage() {
       return new Date(b.msg.created_at).getTime() - new Date(a.msg.created_at).getTime();
     });
 
-  const totalUnread = Object.values(unreadByConv).reduce((s, v) => s + v, 0);
-
   // Le rendu de la liste (recherche, filtres) vit dans un Client Component :
   // la page reste un Server Component pour la lecture des messages.
   const rows: ConversationRow[] = clientsWithMsg.map((c) => ({
@@ -119,63 +116,14 @@ export default async function CoachMessagesPage() {
   }));
 
   return (
-    <div className="page-transition ep-page-medium" style={{ padding: "32px 20px 48px" }}>
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
       <PushPermission userId={user.id} />
+      <h1 className="ep-page-title" style={{ margin: "4px 0 14px" }}>{t("Messages")}</h1>
 
-      <div className="animate-fade-up" style={{ marginBottom: 28 }}>
-        <p className="ep-section-title" style={{ marginBottom: 4 }}>{t("Messagerie")}</p>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <h1 className="ep-h1">
-            {t("Messages")}
-          </h1>
-          {totalUnread > 0 && (
-            <span className="animate-pulse-glow" style={{
-              background: "var(--ep-accent)",
-              color: "var(--ep-on-accent)",
-              borderRadius: 20,
-              padding: "3px 10px",
-              fontSize: 12,
-              fontWeight: 600,
-            }}>
-              {totalUnread}
-            </span>
-          )}
-        </div>
-        {!profile?.is_platform_owner && (
-          <a
-            href="/dashboard/coach/aide"
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 10, color: "var(--ep-muted)", fontSize: 11, textDecoration: "none" }}
-          >
-            <Mail size={11} />
-            {t("Besoin d'aide ? Aide")}
-          </a>
-        )}
-      </div>
-
-      {loadError && (
-        <div
-          role="alert"
-          className="ep-card"
-          style={{ padding: "12px 16px", marginBottom: 14, borderColor: "rgba(var(--ep-accent-rgb),0.4)" }}
-        >
-          <p style={{ fontSize: 12, color: "var(--ep-ink)", margin: 0, fontWeight: 600 }}>
-            {t("Impossible de charger les derniers messages.")}
-          </p>
-          <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "2px 0 0" }}>
-            {t("Les aperçus et les non lus peuvent être incomplets. Recharge la page dans un instant.")}
-          </p>
-        </div>
-      )}
+      {loadError && <p role="alert" className="ep-group-empty">{t("Les derniers messages n'ont pas chargé. Recharge la page.")}</p>}
 
       {clients.length === 0 ? (
-        <div className="ep-card" style={{ padding: "40px 20px", textAlign: "center" }}>
-          <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-muted)", margin: "0 0 4px" }}>
-            {t("Aucun membre pour l'instant")}
-          </p>
-          <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: 0 }}>
-            {t("Dès qu'un membre rejoint ta communauté, sa conversation apparaît ici.")}
-          </p>
-        </div>
+        <p className="ep-group-empty">{t("Personne pour l'instant. Invite ta première cliente depuis Clients.")}</p>
       ) : (
         <CoachConversationsList rows={rows} />
       )}

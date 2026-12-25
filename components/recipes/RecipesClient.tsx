@@ -714,7 +714,7 @@ export default function RecipesClient({
   return (
     <div>
       <header className="ep-page-head">
-        <h1 className="ep-title-xl">{tr("Recettes")}</h1>
+        <h1 className="ep-page-title">{tr("Recettes")}</h1>
         {tab === "bibliotheque" && (
           <button type="button" className="ep-round-btn" aria-label={tr("Ajouter ma recette")} onClick={() => { setAddSeed(null); setEditingId(null); setShowAddForm(true); }}>
             <Plus size={21} aria-hidden />

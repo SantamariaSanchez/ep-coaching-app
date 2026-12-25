@@ -92,7 +92,7 @@ const CLIENT_TABS: TabItem[] = [
     label: "Plus",
     icon: LayoutGrid,
     href: "/dashboard/client/plus",
-    matchSegments: ["plus", "formations", "ressources", "recettes", "science", "communaute", "abonnement", "profile", "parametres", "mon-appli", "notes", "aide", "claude"],
+    matchSegments: ["plus", "formations", "recettes", "science", "communaute", "abonnement", "profile", "parametres", "mon-appli", "notes", "aide", "claude"],
   },
 ];
 
@@ -181,7 +181,7 @@ export const COACH_SIDEBAR: SidebarGroup[] = [
   {
     group: "Bibliothèque",
     items: [
-      { label: "Ressources", icon: BookOpen, segment: "ressources" },
+      { label: "Guides", icon: BookOpen, segment: "ressources" },
       { label: "Recettes", icon: UtensilsCrossed, segment: "recettes" },
       { label: "Exercices", icon: LibraryBig, segment: "exercises" },
       { label: "Santé", icon: HeartPulse, segment: "contraintes" },
@@ -282,7 +282,6 @@ export const CLIENT_SIDEBAR: SidebarGroup[] = [
     items: [
       { label: "Réponses", icon: MessageCircleQuestion, segment: "science" },
       { label: "Formations", icon: GraduationCap, segment: "formations" },
-      { label: "Ressources", icon: BookOpen, segment: "ressources" },
       { label: "Recettes", icon: UtensilsCrossed, segment: "recettes" },
       { label: "Exercices", icon: LibraryBig, segment: "exercises" },
     ],

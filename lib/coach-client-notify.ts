@@ -5,8 +5,8 @@ import { notifyUser } from "@/lib/notify";
 import { escapeHtml } from "@/lib/sanitize";
 import { wrapBrandedEmail } from "@/lib/email-shell";
 
-// Emails + notifs coach <-> client (correction demandée, photo update,
-// demande de guide et leurs réponses). Module serveur simple (pas
+// Emails + notifs coach <-> client (correction demandée, photo update et
+// leurs réponses). Module serveur simple (pas
 // "use server"), comme lib/live-notify.ts : ces fonctions vivaient dans
 // app/actions/notifications.ts, donc exportées comme server actions et
 // appelables depuis n'importe quel navigateur connecté, avec les arguments
@@ -125,66 +125,6 @@ export async function notifyClientPhotoFeedback(
            style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;
                   text-decoration:none;display:inline-block;margin-top:16px;font-weight:600;">
           Voir le retour
-        </a>
-      `),
-  })
-}
-
-export async function notifyCoachNewResourceRequest(
-  clientName: string,
-  title: string,
-  clientId: string
-) {
-  await notifyCoach(clientId, {
-    type: "coach_resource_request",
-    title: "Demande de guide",
-    body: `${clientName} demande un guide sur « ${title} ».`,
-    url: "/dashboard/coach/ressources",
-  });
-  const coach = await getCoachForClient(clientId);
-  if (!coach?.email) return;
-  await sendBrevoEmail({
-    to: coach.email,
-    subject: `Demande de guide de ${clientName}`,
-    htmlContent: wrapBrandedEmail(`
-        <h2 style="color:#29141E;margin-top:0;">Nouvelle demande de guide</h2>
-        <p>${escapeHtml(clientName)} demande un guide sur&nbsp;: <strong style="color:#29141E;">${escapeHtml(title)}</strong></p>
-        <a href="${APP_URL}/dashboard/coach/ressources"
-           style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;
-                  text-decoration:none;display:inline-block;margin-top:16px;font-weight:600;">
-          Voir la demande
-        </a>
-      `),
-  })
-}
-
-export async function notifyClientRequestAnswered(
-  clientEmail: string,
-  clientName: string,
-  title: string,
-  clientId?: string,
-  coachId?: string
-) {
-  if (clientId) {
-    await notifyUser(clientId, {
-      type: "client_request_answered",
-      title: "Réponse disponible",
-      body: `Ton coach a répondu à ta demande de guide « ${title} ».`,
-      url: "/dashboard/client/ressources",
-      senderId: coachId,
-    }).catch(() => {});
-  }
-  await sendBrevoEmail({
-    to: clientEmail,
-    subject: "Ton coach a répondu à ta demande de guide",
-    htmlContent: wrapBrandedEmail(`
-        <h2 style="color:#29141E;margin-top:0;">Réponse disponible</h2>
-        <p>Bonjour ${escapeHtml(clientName.split(" ")[0])},</p>
-        <p>Ton coach a répondu à ta demande de guide sur&nbsp;: <strong style="color:#29141E;">${escapeHtml(title)}</strong></p>
-        <a href="${APP_URL}/dashboard/client/ressources"
-           style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;
-                  text-decoration:none;display:inline-block;margin-top:16px;font-weight:600;">
-          Voir la réponse
         </a>
       `),
   })

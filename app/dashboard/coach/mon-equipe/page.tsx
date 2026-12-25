@@ -129,13 +129,13 @@ export default async function MyTeamPage() {
         null
       ) : (
         <>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8, marginBottom: 14 }}>
+          {(activeCoaches.length > 0 || !!staff?.members.length) && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8, marginBottom: 14 }}>
             {tile("coachs actifs", activeCoaches.length)}
             {tile("clients suivis par l'équipe", totals.clients)}
             {tile("clients payants", totals.paying)}
             {tile("bilans hebdo à traiter", totals.waiting)}
             {tile("staff actif", staff?.members.filter((m) => m.status === "actif").length ?? 0)}
-          </div>
+          </div>}
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
             <Link href="/dashboard/coach/admin/equipe" style={linkStyle}><LayoutDashboard size={14} />{" "}{t("Cockpit")}</Link>

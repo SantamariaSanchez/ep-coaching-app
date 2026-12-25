@@ -48,7 +48,7 @@ export default async function ClientCheckinsPage({
         label={client.full_name ?? t("Client")}
       />
       <header>
-        <h1 className="ep-title-xl">{t("Check-ins")}</h1>
+        <h1 className="ep-page-title">{t("Check-ins")}</h1>
         {envoye === "1" && <p role="status" className="ep-home-date">{t("Ton retour est parti.")}</p>}
       </header>
 

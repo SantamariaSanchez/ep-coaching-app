@@ -109,7 +109,7 @@ export interface PersonalizationProfile {
 const BEGINNER_PRIORITY = [
   "/dashboard/client/recettes",
   "/dashboard/client/bilan",
-  "/dashboard/client/ressources",
+  "/dashboard/client/science",
   "/dashboard/client/program",
   "/dashboard/client/nutrition",
 ];

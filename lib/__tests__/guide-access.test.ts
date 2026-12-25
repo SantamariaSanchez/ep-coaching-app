@@ -34,6 +34,12 @@ test("aucune liste de guides pour un visiteur ou une inscrite", () => {
   }
 });
 
+test("une membre n'a ni page de guides ni demande de guide dans l'appli", () => {
+  assert.match(read("app/dashboard/client/ressources/page.tsx"), /redirect\("\/dashboard\/client\/communaute\/questions"\)/);
+  assert.equal((read("components/ui/DashboardNav.tsx").match(/segment: "ressources"/g) ?? []).length, 1, "seul le coach a la liste");
+  assert.doesNotMatch(read("lib/coach-client-notify.ts"), /demande de guide/i);
+});
+
 test("un guide s'ouvre avec le lien envoyé en DM, pas avec son numéro", () => {
   const code = inviteCode("guide-a", "secret")!;
   assert.match(code, /^[a-z2-9]{8}$/);
