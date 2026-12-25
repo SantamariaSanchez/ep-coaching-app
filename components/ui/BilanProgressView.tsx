@@ -9,6 +9,7 @@ import { intlLocale } from "@/lib/i18n";
 import type { DailyLog } from "@/utils/daily-logs";
 import { groupLogsByWeek } from "@/lib/daily-logs-helpers";
 import { todayInParis } from "@/lib/dates";
+import { addDaysToDateStr as shift } from "@/lib/live-time";
 import { frNumber } from "@/lib/fr-number";
 
 // Progression du bilan, façon Santé d'Apple : une mesure à la fois, son
@@ -32,11 +33,6 @@ const RANGES = [
 const num = (n: number, d: number) => frNumber(n, { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtWeekday = (d: string) => new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric" }).format(new Date(d + "T12:00:00"));
 
-function shift(iso: string, delta: number): string {
-  const d = new Date(iso + "T12:00:00");
-  d.setDate(d.getDate() + delta);
-  return d.toISOString().slice(0, 10);
-}
 
 function avg(values: (number | null | undefined)[]): number | null {
   const v = values.filter((x): x is number => typeof x === "number");

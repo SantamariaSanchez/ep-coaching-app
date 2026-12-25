@@ -4,20 +4,17 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useMemo, useState } from "react";
 import { Clock3, Loader2, Repeat, Search } from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
+import { todayInParis } from "@/lib/dates";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import { FIXED_SWAP_PLACES, SWAP_PLACE_STORAGE_KEY, parseSwapPlace, type SwapPlace } from "@/lib/swap-place";
 
 // Le lieu choisi ne vaut que pour la journée : demain, on repart de la salle habituelle.
-function todayKey(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 function readSavedPlace(): SwapPlace {
   try {
     const raw = window.localStorage.getItem(SWAP_PLACE_STORAGE_KEY);
     if (!raw) return "habituelle";
     const saved = JSON.parse(raw) as { day?: string; place?: string };
-    return saved.day === todayKey() ? parseSwapPlace(saved.place) : "habituelle";
+    return saved.day === todayInParis() ? parseSwapPlace(saved.place) : "habituelle";
   } catch {
     return "habituelle";
   }
@@ -25,7 +22,7 @@ function readSavedPlace(): SwapPlace {
 
 function savePlace(place: SwapPlace) {
   try {
-    window.localStorage.setItem(SWAP_PLACE_STORAGE_KEY, JSON.stringify({ day: todayKey(), place }));
+    window.localStorage.setItem(SWAP_PLACE_STORAGE_KEY, JSON.stringify({ day: todayInParis(), place }));
   } catch {
     // Stockage bloqué : le choix vaut seulement pour cette fenêtre.
   }

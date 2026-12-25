@@ -12,6 +12,7 @@ import {
 import type { BiometricLog, BiometricInsight } from "@/utils/biometrics";
 import type { LogBiometricsInput } from "@/app/dashboard/client/tracking/actions";
 import { todayInParis } from "@/lib/dates";
+import { addDaysToDateStr } from "@/lib/live-time";
 
 const TOOLTIP_STYLE = {
   contentStyle: { backgroundColor: "var(--ep-s1)", border: "1px solid rgba(var(--ep-line-rgb),0.4)", borderRadius: 8, color: "var(--ep-ink)", fontSize: 11 },
@@ -37,15 +38,11 @@ function computeSleepStreak(logs: BiometricLog[], today: string, threshold = 7):
   if (logs.length === 0) return 0;
   const map = new Map(logs.map((l) => [l.log_date, l.sleep_hours]));
   const earliest = [...logs].map((l) => l.log_date).sort()[0];
-  const cursor = new Date(earliest + "T12:00:00");
-  const end = new Date(today + "T12:00:00");
   let run = 0;
-  while (cursor.getTime() <= end.getTime()) {
-    const iso = cursor.toISOString().split("T")[0];
-    const v = map.get(iso);
+  for (let day = earliest; day <= today; day = addDaysToDateStr(day, 1)) {
+    const v = map.get(day);
     if (v != null && v >= threshold) run++;
     else run = 0;
-    cursor.setDate(cursor.getDate() + 1);
   }
   return run;
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { todayInParis } from "@/lib/dates";
+import { addDaysToDateStr, daysBetweenDateStr, isoWeekdayOfDateStr } from "@/lib/live-time";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useState } from "react";
 import {
@@ -45,27 +47,22 @@ const TICK_STYLE = { fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 11 };
 /** Les 7 derniers jours, puis 2 repères : cette semaine et la dernière. */
 function WeeklyOverview({ sessions }: { sessions: SessionWithSets[] }) {
   const t = useT();
-  const today = new Date();
-  const monday = new Date(today);
-  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-  monday.setHours(0, 0, 0, 0);
-  const at = (iso: string) => new Date(`${iso}T12:00:00`);
+  const today = todayInParis();
+  const monday = addDaysToDateStr(today, 1 - isoWeekdayOfDateStr(today));
   const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(today);
-    d.setDate(today.getDate() - (6 - i));
-    const iso = d.toISOString().split("T")[0];
-    return { d, iso, done: sessions.some((s) => s.session_date === iso) };
+    const iso = addDaysToDateStr(today, i - 6);
+    return { iso, done: sessions.some((s) => s.session_date === iso) };
   });
-  const ago = Math.round((new Date(days[6].iso + "T12:00:00").getTime() - at(sessions[0].session_date).getTime()) / 86400000);
+  const ago = daysBetweenDateStr(sessions[0].session_date, today);
   return (
     <div style={{ marginBottom: 18 }}>
       <div className="ep-log-week">
-        {days.map(({ d, iso, done }) => (
-          <span key={iso} data-done={done || undefined}>{["D", "L", "M", "M", "J", "V", "S"][d.getDay()]}<i>{d.getDate()}</i></span>
+        {days.map(({ iso, done }) => (
+          <span key={iso} data-done={done || undefined}>{["L", "M", "M", "J", "V", "S", "D"][isoWeekdayOfDateStr(iso) - 1]}<i>{Number(iso.slice(8))}</i></span>
         ))}
       </div>
       <Figures items={[
-        { value: String(sessions.filter((s) => at(s.session_date) >= monday).length), label: t("cette semaine") },
+        { value: String(sessions.filter((s) => s.session_date >= monday).length), label: t("cette semaine") },
         { value: ago <= 0 ? t("Aujourd'hui") : ago === 1 ? t("Hier") : `${ago} j`, label: t(ago > 1 ? "depuis la dernière" : "la dernière") },
       ]} />
     </div>
