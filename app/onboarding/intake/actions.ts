@@ -12,6 +12,7 @@ import { escapeHtml } from "@/lib/sanitize";
 import { eatingSafetyLevel, parseEatingRelation, type EatingSafetyLevel } from "@/lib/eating-safety";
 import { recordEatingRelation } from "@/lib/eating-safety-server";
 import { recordMaternity } from "@/lib/maternity-server";
+import { hideModule } from "@/lib/app-setup-server";
 import { cleanAnswers, COACHING_QUESTIONS, one, saysMaternity } from "@/lib/onboarding-questions";
 import { coachingIntakeFrom, num } from "@/lib/onboarding-map";
 import { wrapBrandedEmail } from "@/lib/email-shell";
@@ -107,6 +108,8 @@ export async function submitOnboardingIntake(
   const eating = parseEatingRelation(one(answers, "relation"));
   const safety = eatingSafetyLevel(eating);
   if (saysMaternity(answers)) await recordMaternity(clientId).catch(() => undefined);
+  // Ménopausée : le suivi du cycle disparaît de son appli.
+  if (one(answers, "cycle") === "menopause") await hideModule(clientId, "cycle").catch(() => undefined);
   if (eating) {
     await recordEatingRelation(clientId, eating, clientName).catch(() => undefined);
   }

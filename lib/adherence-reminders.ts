@@ -5,6 +5,7 @@ import { alreadyNotifiedToday } from "@/utils/insert-notification";
 import { isOn, type AppSetup, type Modules } from "@/lib/app-setup";
 import { getTrackingProfiles } from "@/lib/tracking-profile-server";
 import { isWeighDay } from "@/lib/tracking-profile";
+import { morningReminderText } from "@/lib/welcome-mail";
 
 // Rappels d'adhérence (2026-10-13, retour direct du fondateur : « des
 // rappels pour que le client adhère réellement, qu'il fasse ses bilans
@@ -161,15 +162,27 @@ export async function runAdherenceReminders(now = new Date()): Promise<{ morning
     admin.from("check_ins").select("client_id, week_start, created_at").in("client_id", dueIds).gte("week_start", oldestWeek),
   ]);
 
+  // Ce que l'appli lui demande vraiment ce matin : pas de pesée quand elle est
+  // coupée, pas de sommeil quand sa bague le donne.
+  const morningAsk = (id: string) => {
+    const tp = trackingOf.get(id);
+    const setup: AppSetup = { answers: {}, modules: modulesOf.get(id) ?? {}, completed: true };
+    return morningReminderText({
+      weighs: isOn(setup, "poids") && tp?.weighIn.mode !== "off",
+      sleep: isOn(setup, "sommeil") && tp?.level !== "simple" && !tp?.wearable,
+    });
+  };
+
   for (const d of due) {
     const log = (todayLogs ?? []).find((l) => l.client_id === d.id && l.log_date === d.clock.date);
     for (const kind of d.kinds) {
       if (kind === "morning" && !(log && (log.weight_morning != null || log.sleep_hours != null))) {
+        if (!morningAsk(d.id)) continue;
         if (await alreadyNotifiedToday(d.id, "daily_bilan_reminder_morning")) continue;
         await notifyUser(d.id, {
           type: "daily_bilan_reminder_morning",
           title: "☀️ Ton bilan du matin",
-          body: trackingOf.get(d.id)?.level === "simple" || trackingOf.get(d.id)?.wearable ? "Ta pesée du jour, 10 secondes. Ta tendance se construit pas à pas." : "Poids et sommeil, 20 secondes. C'est ce qui permet d'ajuster ta diète au bon moment.",
+          body: morningAsk(d.id) ?? "",
           url: urls(d.id).home,
         }).catch(() => {});
         sent.morning += 1;

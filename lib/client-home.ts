@@ -432,8 +432,8 @@ export function buildTodos(input: {
       key: "bilan",
       kind: "bilan",
       label: "Bilan du jour",
-      sub: input.bilanTime ? `Prévu à ${input.bilanTime} · poids, sommeil, ressenti` : "Poids, sommeil, ressenti, 30 secondes",
-      ...(input.bilanTime ? { subVars: ["Prévu à {heure} · poids, sommeil, ressenti", { heure: input.bilanTime }] as [string, Record<string, string>] } : {}),
+      sub: input.bilanTime ? `Prévu à ${input.bilanTime} · 30 secondes` : "30 secondes",
+      ...(input.bilanTime ? { subVars: ["Prévu à {heure} · 30 secondes", { heure: input.bilanTime }] as [string, Record<string, string>] } : {}),
       href: `${HOME_BASE}/bilan`,
     });
   }

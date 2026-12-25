@@ -16,7 +16,11 @@ import { saveOwnProgram } from "@/app/dashboard/client/program/actions";
 import { saveOwnNutritionProfile } from "@/app/dashboard/client/nutrition/actions";
 import { generateProgramPlan, type TrainingAccess } from "@/lib/plan-generator";
 import { spreadWeekdays } from "@/lib/lighter-program";
-import { MEMBER_QUESTIONS, modulesFromAnswers } from "@/lib/app-setup";
+import { isOn, MEMBER_QUESTIONS, modulesFromAnswers } from "@/lib/app-setup";
+import { getAppSetup } from "@/lib/app-setup-server";
+import { isMaternity } from "@/lib/maternity";
+import { getTrackingProfiles } from "@/lib/tracking-profile-server";
+import { welcomeSteps } from "@/lib/welcome-mail";
 import { parseEatingRelation } from "@/lib/eating-safety";
 import { recordEatingRelation } from "@/lib/eating-safety-server";
 import { APP_QUESTIONS, cleanAnswers, DEFAULT_STEPS, many, one, PRIORITY_QUESTIONS, saysMaternity, type Answers } from "@/lib/onboarding-questions";
@@ -232,6 +236,22 @@ async function announceOnboardingDone(userId: string): Promise<void> {
   const coachFirst = !coach || coach.is_ai_coach ? null : (((coach.full_name as string | null) ?? "").trim().split(/\s+/)[0] || null);
   const signature = coachFirst ?? "L'équipe EP Coaching";
 
+  // Ses 3 choses à elle : pas de pesée si elle est coupée, pas de séance annoncée si elle n'existe pas.
+  const [tracking, setup, programs, diets] = await Promise.all([
+    getTrackingProfiles([userId]).then((m) => m.get(userId) ?? null).catch(() => null),
+    getAppSetup(userId).catch(() => null),
+    admin.from("programs").select("id").eq("client_id", userId).eq("is_active", true).limit(1),
+    admin.from("diet_plans").select("id").eq("client_id", userId).eq("is_active", true).limit(1),
+  ]);
+  const steps = welcomeSteps({
+    weighs: isOn(setup, "poids") && !!tracking && tracking.weighIn.mode !== "off",
+    quiet: tracking?.eatingSafety === "stop",
+    maternity: isMaternity(setup?.answers),
+    hasProgram: !!programs.data?.length,
+    hasDiet: !!diets.data?.length,
+    coached: accompanied,
+  });
+
   const tasks: Promise<unknown>[] = [];
   if (profile.email) {
     tasks.push(sendBrevoEmail({
@@ -240,9 +260,7 @@ async function announceOnboardingDone(userId: string): Promise<void> {
       htmlContent: wrapBrandedEmail(`
         <p style="margin:0 0 14px;">${escapeHtml(first)}, ton espace EP Coaching est prêt${goal ? ` pour ton objectif : <strong>${escapeHtml(goal.toLowerCase())}</strong>` : ""}.</p>
         <p style="margin:0 0 10px;">Pour les 7 prochains jours, garde juste 3 choses en tête :</p>
-        <p style="margin:0 0 8px;"><strong>1. Ton bilan du matin.</strong> Poids et sommeil, 20 secondes. C'est ce qui permet d'ajuster ta diète au bon moment.</p>
-        <p style="margin:0 0 8px;"><strong>2. Ta séance du jour.</strong> Elle est déjà dans l'onglet Training : tu ouvres, tu suis.</p>
-        <p style="margin:0 0 14px;"><strong>3. Tes repas.</strong> Tu valides en un tap ce que tu as mangé.</p>
+        ${steps.map((x, i) => `<p style="margin:0 0 ${i === 2 ? 14 : 8}px;"><strong>${i + 1}. ${escapeHtml(x.title)}</strong> ${escapeHtml(x.text)}</p>`).join("\n        ")}
         ${checkinDay ? `<p style="margin:0 0 14px;">Et chaque ${checkinDay}, ton check-in de la semaine : 5 minutes pour faire le point, ton coach s'en sert pour ajuster la suite.</p>` : ""}
         <p style="margin:0 0 18px;">Le meilleur plan, c'est celui que tu suis. Une séance ratée, ça arrive : tu reprends à la suivante.</p>
         <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px;"><tr><td style="border-radius:999px;background:#C43D6E;"><a href="${appUrl}/dashboard/client" style="display:inline-block;padding:13px 30px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">Ouvrir mon espace</a></td></tr></table>

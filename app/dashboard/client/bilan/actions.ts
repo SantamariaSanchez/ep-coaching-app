@@ -193,7 +193,7 @@ export async function upsertDailyLog(
       after(() => celebrateFirstAction(guard.userId, {
         type: "first_daily_bilan",
         title: "✅ Premier bilan rempli !",
-        body: "Poids, sommeil, ressenti : tu viens de poser ta première base. Reviens demain pour voir l'évolution.",
+        body: "Tu viens de poser ta première base. Reviens demain pour voir l'évolution.",
         url: "/dashboard/client/bilan",
       }).catch(() => {}));
     }

@@ -52,7 +52,7 @@ const NEXT_STEPS: NextStep[] = [
     key: "bilan",
     href: "/dashboard/client/bilan",
     label: "Fais ton bilan du jour",
-    pitch: "Poids, sommeil, ressenti : 2 minutes, et tu commences à voir une vraie tendance.",
+    pitch: "30 secondes par jour, et tu commences à voir une vraie tendance.",
   },
 ];
 

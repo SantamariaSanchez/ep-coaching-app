@@ -148,7 +148,8 @@ export default async function ClientDashboard({
       // Bilan de la semaine déjà envoyé mais rien partagé à la communauté :
       // moment naturel pour relancer, sans être insistant.
       showVictory: !!thisWeekCheckin && !victoryPostedThisWeek,
-      showCycle: intake.gender === "Femme" && periodLogsCount === 0 && showsCycle(appSetup, intake.gender),
+      // Une invitation des premières semaines : si elle n'en veut pas, on n'insiste plus.
+      showCycle: weeks < 4 && intake.gender === "Femme" && periodLogsCount === 0 && showsCycle(appSetup, intake.gender),
     }),
     weeks < 4 ? getOnboardingChecklist(user.id, undefined, isMaternity(appSetup?.answers)) : Promise.resolve([]),
     getHomeQuickData(user.id, appSetup),

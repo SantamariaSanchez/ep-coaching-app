@@ -54,6 +54,7 @@ const minutes = (s: number) => Math.round(s / 60);
 const prot = NUTRITION_RULES.proteinGPerKg;
 const rir = TRAINING_RULES.rirBeginner;
 const rest = TRAINING_RULES.restSeconds;
+const reps = TRAINING_RULES.repRangeViable;
 const EXAMPLE_KG = 60;
 
 export const MEMBER_QUESTIONS: MemberQuestion[] = [
@@ -105,6 +106,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "Les abdos musclent ton ventre, mais ils n'enlèvent pas le gras qui est devant. Il part de partout, dans un ordre qui dépend de toi. Ton ventre finit par suivre, même si c'est pas lui le premier.",
   },
   {
+    id: "series-longues", theme: "salle", q: "Il faut faire des séries longues pour affiner ?", short: "Non, un muscle s'affine pas.",
+    a: `Il prend du volume ou il en perd, c'est tout. Ce qui t'affine, c'est de perdre du gras. De ${reps.min} à ${reps.max} répétitions, tout marche, tant que les dernières sont dures. Garde la fourchette de ton programme.`,
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
     id: "semaine-ratee", theme: "salle", q: "J'ai raté 2 semaines, j'ai tout perdu ?", short: "Non.",
     a: "2 semaines sans salle, tu perds très peu. Même après une longue pause, ça revient beaucoup plus vite que la première fois. Reprends un peu plus léger, et laisse-toi 2 ou 3 séances pour retrouver tes marques.",
     link: { path: "program", label: "Reprendre ma séance" },
@@ -116,7 +122,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "proteines", theme: "manger", q: "Combien de protéines par jour ?", short: `${fr(prot.min)} à ${fr(prot.max)} g par kilo de ton poids.`,
-    a: `Si tu pèses ${EXAMPLE_KG} kilos, ça fait entre ${Math.round(prot.min * EXAMPLE_KG)} et ${Math.round(prot.max * EXAMPLE_KG)} g dans la journée. Le plus simple : une source de protéines à chaque repas, viande, poisson, œufs, skyr, tofu ou lentilles.`,
+    a: `Si tu pèses ${EXAMPLE_KG} kilos, ça fait entre ${Math.round(prot.min * EXAMPLE_KG)} et ${Math.round(prot.max * EXAMPLE_KG)} g dans la journée. Le plus simple : une source de protéines à chaque repas, viande, poisson, œufs, skyr, tofu ou lentilles. Avec beaucoup de poids à perdre, il en faut moins par kilo.`,
     link: { path: "nutrition", label: "Voir ma journée" },
   },
   {
@@ -177,6 +183,12 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     id: "pas-envie", theme: "tete", q: "J'ai pas envie d'y aller, je fais quoi ?", short: "Vas-y 10 minutes.",
     a: "Fais ton premier exercice. Si au bout de 10 minutes t'as toujours pas envie, tu rentres, et t'es quand même venue. L'envie arrive souvent une fois que t'as commencé. Et si t'as plus envie depuis 2 semaines, allège ton programme.",
     link: { path: "program", label: "Voir ma séance" },
+  },
+  {
+    id: "flemme-ou-fatigue", theme: "tete", q: "C'est la flemme ou je suis vraiment fatiguée ?", short: "Regarde tes dernières nuits.",
+    a: "T'as dormi normalement et ça coince juste en sortant du boulot : commence par 10 minutes. T'as mal dormi plusieurs nuits et tes poids habituels te paraissent très lourds : allège. T'es malade : repose-toi, ta séance attend. Et si t'es épuisée depuis des semaines, parles-en à ton médecin.",
+    link: { path: "program", label: "Voir ma séance" },
+    him: { q: "C'est la flemme ou je suis vraiment fatigué ?", a: "T'as dormi normalement et ça coince juste en sortant du boulot : commence par 10 minutes. T'as mal dormi plusieurs nuits et tes poids habituels te paraissent très lourds : allège. T'es malade : repose-toi, ta séance attend. Et si t'es épuisé depuis des semaines, parles-en à ton médecin." },
   },
   {
     id: "miroir", theme: "tete", q: "Je me vois toujours pareille dans le miroir ?", short: "C'est normal, tu te vois tous les jours.",

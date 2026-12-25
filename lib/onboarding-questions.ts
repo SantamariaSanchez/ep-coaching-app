@@ -289,7 +289,7 @@ export const COACHING_QUESTIONS: Question[] = [
   {
     id: "cycle", chapter: "Ta santé", title: "Ton cycle", showIf: woman,
     fields: [
-      { id: "cycle", type: "chips", options: [{ value: "regulier", label: "Régulier" }, { value: "irregulier", label: "Irrégulier" }, { value: "absent", label: "Plus de règles depuis 3 mois" }, { value: "enceinte", label: "Enceinte, ou jeune maman" }, { value: "nsp", label: "Je préfère passer" }] },
+      { id: "cycle", type: "chips", options: [{ value: "regulier", label: "Régulier" }, { value: "irregulier", label: "Irrégulier" }, { value: "absent", label: "Plus de règles depuis 3 mois" }, { value: "menopause", label: "Ménopausée" }, { value: "enceinte", label: "Enceinte, ou jeune maman" }, { value: "nsp", label: "Je préfère passer" }] },
       { id: "contraception", type: "chips", label: "Contraception", options: ["Aucune", "Pilule", "Stérilet hormonal", "Stérilet cuivre", "Implant", "Autre", "Je préfère passer"].map((v) => ({ value: v, label: v })) },
     ],
   },

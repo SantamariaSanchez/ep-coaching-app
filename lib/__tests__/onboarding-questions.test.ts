@@ -91,6 +91,15 @@ test("les réponses remplissent la fiche que lit le coach", () => {
   assert.equal(preferencesFrom(a).primary_goal, "perte_poids");
 });
 
+test("ménopausée : ce n'est pas une absence de règles à faire vérifier", () => {
+  const cycle = COACHING_QUESTIONS.find((q) => q.id === "cycle")!;
+  const a = cleanAnswers({ sexe: "Femme", cycle: "menopause" }, COACHING_QUESTIONS);
+  assert.equal(a.cycle, "menopause", JSON.stringify(cycle.fields[0]));
+  const notes = String(coachingIntakeFrom({ ...body, cycle: "menopause" }).additional_notes);
+  assert.match(notes, /ménopausée/);
+  assert.doesNotMatch(notes, /médecin/);
+});
+
 test("un brouillon abîmé est ignoré", () => {
   assert.equal(parseDraft("{oups"), null);
   assert.equal(parseDraft('{"answers":[]}'), null);

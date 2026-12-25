@@ -58,7 +58,7 @@ export async function getOnboardingChecklist(
         key: "bilan",
         href: "/dashboard/client/bilan",
         title: "Fais ton premier bilan",
-        description: "Poids, sommeil, ressenti : 2 minutes chaque jour.",
+        description: "30 secondes chaque jour.",
         done: (bilanCount ?? 0) > 0,
       },
       {

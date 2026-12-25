@@ -48,6 +48,8 @@ export async function GET(req: Request) {
     const id = target.client_id as string;
     // Un suivi léger a déjà son seul rappel du jour, le matin.
     if (tracking.get(id)?.level === "simple") continue;
+    // Trouble alimentaire signalé : on ne lui demande jamais ce qu'elle a mangé.
+    if (tracking.get(id)?.eatingSafety === "stop") continue;
     // Seulement ce qu'elle a vraiment mangé : une journée remplie toute seule
     // par le plan ne compte pas (lib/food-adherence.ts).
     const eaten = eatenRows((logs ?? []).filter((l) => l.client_id === id), (checks ?? []).filter((c) => c.client_id === id));
