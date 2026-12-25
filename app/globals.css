@@ -2197,6 +2197,7 @@ html .ep-round-btn.ep-round-btn[data-on] { background: var(--ep-strong); }
 /* L'anneau du jour et les macros, d'un seul regard. */
 .ep-day { padding: 6px 4px 10px; }
 .ep-day-row { display: grid; grid-template-columns: clamp(118px, 39.5vw, 148px) minmax(0, 1fr); align-items: center; gap: clamp(16px, 6.6vw, 26px); }
+.ep-day-hold { flex-basis: 100%; grid-column: 1 / -1; margin: 2px 0 0; font-size: 15px; line-height: 1.4; color: var(--ep-muted); }
 .ep-kring { position: relative; width: 100%; max-width: 148px; aspect-ratio: 1; }
 .ep-kring svg { width: 100%; height: 100%; overflow: visible; }
 .ep-kring circle { transition: stroke-dashoffset 1s var(--ep-ease-out); }

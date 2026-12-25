@@ -1,5 +1,6 @@
 "use client";
 
+import { eatenRows, weekHolds } from "@/lib/food-adherence";
 import { useT, useLocale } from "@/components/i18n/I18nProvider";
 import { intlLocale, weekLetters } from "@/lib/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -786,11 +787,6 @@ export default function NutritionTracker({
     return { eaten: sumMacros(eatenLogs.map(logMacros)), toCome: sumMacros(open.map((m) => m.macros)) };
   }, [date, today, hasPlanToday, consumed, logs, dayStatus, planSlots, dayMeals]);
 
-  const adherence = useMemo(
-    () => dayAdherence({ slots: planSlots, status: dayStatus, consumedKcal: date === today ? 0 : consumed.calories, targetKcal: planTarget.calories }),
-    [planSlots, dayStatus, consumed.calories, planTarget.calories, date, today]
-  );
-
   // Jour entraînement / repos, seulement quand la diète change selon le jour.
   const dayKind = useMemo(() => dayKindOf(plan, date, trainingDays, choice), [plan, date, trainingDays, choice]);
   const nextKind = useMemo(() => (date === today ? dayKindOf(plan, shiftDate(today, 1), trainingDays) : null), [plan, date, today, trainingDays]);
@@ -817,10 +813,14 @@ export default function NutritionTracker({
       }),
     [weekDates, today, plan, choices, planKey, logsByDate, statusFor, date, minDate, trainingDays, locale]
   );
-  const weekAvg = useMemo(() => {
-    const vals = week.filter((d) => d.pct != null).map((d) => d.pct!);
-    return vals.length ? Math.round(vals.reduce((x, y) => x + y, 0) / vals.length) : null;
-  }, [week]);
+  // Une journée au-dessus se regarde sur 7 jours, avec ce qui a vraiment été mangé.
+  const weekHold = useMemo(() => {
+    const from = shiftDate(date, -6);
+    const rows = Object.entries(checks).flatMap(([log_date, slots]) => Object.entries(slots).map(([meal_slot, status]) => ({ log_date, meal_slot, status })));
+    const kcal: Record<string, number> = {};
+    for (const l of eatenRows(Object.values(logsByDate).flat(), rows)) if (l.logged_at >= from && l.logged_at <= date) kcal[l.logged_at] = (kcal[l.logged_at] ?? 0) + (l.calories ?? 0);
+    return weekHolds({ ...kcal, [date]: eaten.calories }, date, planTarget.calories);
+  }, [checks, logsByDate, date, eaten.calories, planTarget.calories]);
   const weekTitle = weekDates.includes(today)
     ? tr("Cette semaine")
     : `${tr("Semaine du")} ${new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short" }).format(new Date(`${weekDates[0]}T12:00:00`))}`;
@@ -1085,14 +1085,13 @@ export default function NutritionTracker({
         dayLabel={dayLabel}
         meals={dayMeals}
         status={viewStatus}
-        adherence={adherence}
         eaten={eaten}
         toCome={toCome}
         target={target}
         dayKind={dayKind}
         nextKind={nextKind}
         week={week}
-        weekAvg={weekAvg}
+        weekHold={weekHold}
         weekTitle={weekTitle}
         canPrevWeek={weekDates[0] > minDate}
         canNextWeek={weekDates[6] < today}

@@ -101,10 +101,9 @@ function StatusDot({ status, size = 26 }: { status: MealStatus | undefined; size
 
 /** Barre « mangé » pleine + « encore prévu » pâle, contre l'objectif du jour. */
 function MacroBar({ eaten, toCome, target, strong }: { eaten: number; toCome: number; target: number; strong?: boolean }) {
-  const over = target > 0 && eaten > target * 1.05;
   const a = target > 0 ? Math.min(eaten / target, 1) : 0;
   const b = target > 0 ? Math.max(0, Math.min((eaten + toCome) / target, 1) - a) : 0;
-  const fill = over ? "var(--ep-warn)" : "var(--hue, var(--ep-accent))";
+  const fill = "var(--hue, var(--ep-accent))";
   return (
     <span className="ep-meter" data-strong={strong || undefined} style={{ display: "flex" }} aria-hidden>
       <i style={{ width: `${a * 100}%`, background: fill, borderRadius: 0 }} />
@@ -118,14 +117,13 @@ export default function DietToday({
   dayLabel,
   meals,
   status,
-  adherence,
   eaten,
   toCome,
   target,
   dayKind,
   nextKind,
   week,
-  weekAvg,
+  weekHold,
   weekTitle,
   canPrevWeek,
   canNextWeek,
@@ -161,7 +159,6 @@ export default function DietToday({
   dayLabel: string;
   meals: DayMeal[];
   status: Record<string, MealStatus | undefined>;
-  adherence: DayAdherence;
   /** Ce qui est réellement mangé (repas cochés ou notés). */
   eaten: Macros;
   /** Ce qui reste prévu dans les repas pas encore cochés. */
@@ -171,7 +168,8 @@ export default function DietToday({
   /** Demain, quand la diète y change de type de journée. */
   nextKind?: DayKindInfo | null;
   week: WeekDay[];
-  weekAvg: number | null;
+  /** Journée au-dessus, mais la semaine tient (lib/food-adherence.ts). */
+  weekHold?: { average: number | null } | null;
   weekTitle: string;
   canPrevWeek?: boolean;
   canNextWeek?: boolean;
@@ -302,7 +300,7 @@ export default function DietToday({
                   type="button"
                   disabled={d.future || d.disabled}
                   onClick={() => onSelectDay(d.date)}
-                  aria-label={`${d.letter} ${num}${kindLabel} : ${d.future ? t("à venir") : d.pct == null ? t("pas de données") : quiet ? t("noté") : `${d.pct} %`}`}
+                  aria-label={`${d.letter} ${num}${kindLabel} : ${d.future ? t("à venir") : d.pct == null ? t("pas de données") : t("noté")}`}
                   aria-current={d.isSelected ? "date" : undefined}
                 >
                   <span>{d.letter}</span>
@@ -317,7 +315,7 @@ export default function DietToday({
             <button type="button" aria-label={t("Semaine précédente")} disabled={!canPrevWeek} onClick={() => onShiftWeek(-7)}><ChevronLeft size={18} /></button>
             {onBackToday && !isToday
               ? <button type="button" onClick={onBackToday} data-label="true">{t("Revenir à aujourd'hui")}</button>
-              : <span>{weekTitle}{weekAvg != null && `, ${t("suivi à")} ${weekAvg} %`}</span>}
+              : <span>{weekTitle}</span>}
             <button type="button" aria-label={t("Semaine suivante")} disabled={!canNextWeek} onClick={() => onShiftWeek(7)}><ChevronRight size={18} /></button>
           </div>
         )}
@@ -374,6 +372,11 @@ export default function DietToday({
                 </div>
               ))}
             </div>
+            {weekHold && (
+              <p className="ep-day-hold">
+                {weekHold.average != null ? t("Sur 7 jours, t'es à {n} kcal en moyenne. T'es dedans.").replace("{n}", fmtInt(weekHold.average)) : t("Une seule journée, ça change rien. Saute pas un repas pour compenser.")}
+              </p>
+            )}
           </div>
         ) : (
           <>
@@ -400,7 +403,6 @@ export default function DietToday({
       <section aria-label={t("Mes repas")} className={`order-4 lg:order-none ${sideCol ? "lg:col-start-2 lg:row-start-3 lg:row-span-2" : "lg:col-span-2 lg:row-start-4"} rounded-[24px] bg-(--ep-s1) overflow-hidden`}>
         <div className="ep-sec-head" style={{ padding: "18px 18px 8px" }}>
           <h2>{t("Mes repas")}</h2>
-          {adherence.pct != null && !quiet && <span>{adherence.pct} %</span>}
         </div>
 
         {onMarkPast && !readOnly && pastOpen.length > 0 && (

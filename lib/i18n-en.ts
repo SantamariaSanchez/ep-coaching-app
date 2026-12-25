@@ -6550,6 +6550,8 @@ export const EN: Record<string, string> = {
   "points": "points",
   "Ajouté à ta journée": "Added to your day",
   "Noter ce repas": "Log this meal",
+  "Sur 7 jours, t'es à {n} kcal en moyenne. T'es dedans.": "Over 7 days you average {n} kcal. You're on track.",
+  "Une seule journée, ça change rien. Saute pas un repas pour compenser.": "One day changes nothing. Don't skip a meal to make up for it.",
   "Comment c'était ?": "How was it?",
   "Une chose pour la semaine prochaine": "One thing for next week",
   "Écrire plus": "Write more",
