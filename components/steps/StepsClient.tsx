@@ -1,5 +1,6 @@
 "use client";
 
+import { averageSteps } from "@/lib/step-goal";
 import { useLocale, useT } from "@/components/i18n/I18nProvider";
 import { intlLocale, weekLetters, type Locale } from "@/lib/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -22,7 +23,9 @@ import { frNumber } from "@/lib/fr-number";
 
 const HEATMAP_WEEKS = 4;
 const STEPS_PER_MINUTE = 100;
-const GOALS = [5000, 6000, 7000, 8000, 10000];
+/** Au-delà, compter en minutes de marche décourage : le reste se fait en vivant. */
+const WALK_MAX_MINUTES = 30;
+const GOALS = [3000, 4000, 5000, 6000, 7000, 8000, 10000];
 const isClock = (v: string | null) => !!v && /^\d{1,2}:\d{2}$/.test(v);
 
 function todayStr(): string {
@@ -287,7 +290,9 @@ export default function StepsClient({
   const thisWeek = weeks[weeks.length - 1];
   const pastCells = useMemo(() => weeks.flat().filter((c) => !c.future), [weeks]);
   const last7 = useMemo(() => pastCells.slice(-7), [pastCells]);
-  const avg7 = useMemo(() => (last7.length ? Math.round(last7.reduce((s, c) => s + c.steps, 0) / last7.length) : 0), [last7]);
+  // Un jour non noté n'est pas un jour à 0, et la journée d'aujourd'hui n'est pas finie.
+  const avg7 = useMemo(() => averageSteps(logs, today, 7, 1) ?? 0, [logs, today]);
+  const noted7 = useMemo(() => last7.filter((c) => c.steps > 0).length, [last7]);
   const met7 = useMemo(() => (goal > 0 ? last7.filter((c) => c.steps >= goal).length : 0), [last7, goal]);
   const bestDay = useMemo(() => pastCells.reduce((m, c) => Math.max(m, c.steps), 0), [pastCells]);
   const streaks = useMemo(() => computeStreaks(logs, goal, today, todaySteps), [logs, goal, today, todaySteps]);
@@ -391,7 +396,10 @@ export default function StepsClient({
         <p className="ep-sleep-note">
           {reached
             ? streaks.current > 1 ? <span className="ep-sleep-streak"><Flame size={15} aria-hidden /> {streaks.current} {t("jours de suite")}</span> : t("C'est fait pour aujourd'hui")
-            : `${t("Encore")} ${Math.max(1, Math.round(remaining / STEPS_PER_MINUTE))} ${t("min de marche")}`}
+            : todaySteps === 0 ? null
+              : remaining <= WALK_MAX_MINUTES * STEPS_PER_MINUTE
+                ? `${t("Encore")} ${Math.max(1, Math.round(remaining / STEPS_PER_MINUTE))} ${t("min de marche")}`
+                : `${t("Encore")} ${nf(remaining)} ${t("pas")}`}
         </p>
       </section>
 
@@ -466,7 +474,7 @@ export default function StepsClient({
               {weekLetters(locale).map((d, i) => <span key={i}>{d}</span>)}
               {weeks.flat().map((c) => <i key={c.date} title={c.future ? undefined : `${dayName(c.date, locale)}, ${nf(c.steps)} ${t("pas")}`} data-today={c.isToday || undefined} style={{ background: cellColor(c.steps, goal, c.future) }} />)}
             </div>
-            <Figures items={[{ value: `${met7}/7`, label: t("jours tenus") }, { value: nf(bestDay), label: t("record") }, { value: String(streaks.best), label: t("jours de suite") }]} />
+            <Figures items={[{ value: noted7 > 0 ? `${met7}/${noted7}` : "0", label: t("jours tenus") }, { value: nf(bestDay), label: t("record") }, { value: String(streaks.best), label: t("jours de suite") }]} />
           </div>
         </Sheet>
       )}

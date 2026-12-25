@@ -1,5 +1,6 @@
 "use client";
 
+import { HABIT_RULES } from "@/lib/coaching-knowledge";
 import { useState } from "react";
 import { ChevronRight, Dumbbell, Footprints, HeartPulse, MapPin, NotebookPen, Target, UserRound, Utensils } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -126,8 +127,8 @@ export default function ClientIntakeForm({ clientId, existingIntake, saveClientI
   const [draft, setDraft] = useState<ClientIntakeInput>(form);
   const [open, setOpen] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [steps, setSteps] = useState(stepGoal ?? 8000);
-  const [stepsDraft, setStepsDraft] = useState(String(stepGoal ?? 8000));
+  const [steps, setSteps] = useState(stepGoal ?? HABIT_RULES.stepsTarget);
+  const [stepsDraft, setStepsDraft] = useState(String(stepGoal ?? HABIT_RULES.stepsTarget));
 
   const group = GROUPS.find((g) => g.key === open);
 

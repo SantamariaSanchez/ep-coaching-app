@@ -2,6 +2,7 @@ import { NextResponse, after } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 import { todayInParis } from "@/lib/dates";
+import { ownStepGoal } from "@/utils/steps";
 import {
   hashStepsToken,
   isMissingTable,
@@ -134,7 +135,7 @@ export async function POST(req: Request) {
     .eq("user_id", owner.user_id);
 
   const { data: settings } = await admin.from("step_settings").select("daily_goal").eq("client_id", owner.user_id).maybeSingle();
-  const goal = (settings as { daily_goal: number | null } | null)?.daily_goal ?? 8000;
+  const goal = (settings as { daily_goal: number | null } | null)?.daily_goal ?? (await ownStepGoal(admin, owner.user_id));
   const latestDate = [...byDate.keys()].sort().at(-1)!;
   const latestSteps = byDate.get(latestDate)!;
   const pct = goal > 0 ? Math.round((latestSteps / goal) * 100) : 0;

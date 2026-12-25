@@ -1,3 +1,6 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { HABIT_RULES } from "@/lib/coaching-knowledge";
+import { averageSteps, startingStepGoal } from "@/lib/step-goal";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { todayInParis } from "@/lib/dates";
@@ -67,10 +70,20 @@ export async function getStepSettings(clientId: string): Promise<StepSettings> {
       .select("*")
       .eq("client_id", clientId)
       .maybeSingle();
-    return (data as StepSettings) ?? { client_id: clientId, daily_goal: 8000 };
+    return (data as StepSettings) ?? { client_id: clientId, daily_goal: await ownStepGoal(supabase, clientId) };
   } catch {
-    return { client_id: clientId, daily_goal: 8000 };
+    return { client_id: clientId, daily_goal: HABIT_RULES.stepsTarget };
   }
+}
+
+/** Personne n'a choisi d'objectif : il part de ses 2 dernières semaines, sinon de ce qu'elle a déclaré à l'inscription. */
+export async function ownStepGoal(db: SupabaseClient, clientId: string): Promise<number> {
+  const today = todayInParis();
+  const [{ data: logs }, { data: intake }] = await Promise.all([
+    db.from("step_logs").select("log_date, steps_actual").eq("client_id", clientId).lt("log_date", today).order("log_date", { ascending: false }).limit(14),
+    db.from("client_intake").select("avg_daily_steps").eq("client_id", clientId).maybeSingle(),
+  ]);
+  return startingStepGoal(averageSteps((logs as { log_date: string; steps_actual: number | null }[] | null) ?? [], today) ?? (intake as { avg_daily_steps: number | null } | null)?.avg_daily_steps ?? null);
 }
 
 export async function getStepRoutineItems(clientId: string): Promise<StepRoutineItem[]> {

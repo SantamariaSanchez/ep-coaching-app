@@ -152,7 +152,7 @@ async function notifyCoachIfGoalReached(clientId: string, logDate: string, steps
   const clientName = profile?.full_name ?? "Un client";
   await notifyUser(coach.id, {
     type: "steps_goal_reached",
-    title: "🚶 Objectif pas atteint",
+    title: "🚶 Objectif de pas atteint",
     body: `${clientName} a atteint son objectif de pas le ${logDate} (${frNumber(stepsActual)} pas).`,
     // Pas de vue pas-à-pas dédiée côté coach pour l'instant (le suivi des
     // pas est aujourd'hui self-serve côté client) — on renvoie vers la

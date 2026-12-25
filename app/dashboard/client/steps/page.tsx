@@ -4,7 +4,8 @@ import { getUser, getProfile } from "@/utils/auth";
 import { getStepSettings, getStepRoutineItems, getStepLogs, getStepsSyncStatus } from "@/utils/steps";
 import { createAdminClient } from "@/lib/supabase-admin";
 import StepsClient from "@/components/steps/StepsClient";
-import { addRoutineItem, deleteRoutineItem, logSteps, createReminderFromRoutine, setManualStepsTotal, getTodayStepsLive } from "./actions";
+import { isSubscribed } from "@/utils/auth-client";
+import { updateStepGoal, addRoutineItem, deleteRoutineItem, logSteps, createReminderFromRoutine, setManualStepsTotal, getTodayStepsLive } from "./actions";
 
 export default async function ClientStepsPage() {
   const t = await getT();
@@ -14,6 +15,7 @@ export default async function ClientStepsPage() {
   const profile = await getProfile(user.id);
   if (profile?.role === "coach") redirect("/dashboard/coach/moi/steps");
 
+  const coached = !!profile?.coach_id && isSubscribed(profile);
   const admin = createAdminClient();
   const [settings, routineItems, logs, { data: ouraConnection }, syncStatus] = await Promise.all([
     getStepSettings(user.id),
@@ -38,6 +40,8 @@ export default async function ClientStepsPage() {
         setManualStepsTotal={setManualStepsTotal}
         getTodayStepsLive={getTodayStepsLive}
         createReminderFromRoutine={createReminderFromRoutine}
+        // Avec un coach, c'est lui qui fixe l'objectif. Sans coach, elle le choisit.
+        updateStepGoal={coached ? undefined : updateStepGoal}
         addRoutineItem={addRoutineItem}
         deleteRoutineItem={deleteRoutineItem}
         logSteps={logSteps}

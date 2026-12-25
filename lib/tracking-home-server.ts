@@ -1,3 +1,4 @@
+import { HABIT_RULES } from "@/lib/coaching-knowledge";
 import "server-only";
 import { formatHours, isBilanDone } from "@/lib/bilan-quick";
 import { getClientDailyLogs } from "@/utils/daily-logs";
@@ -61,7 +62,7 @@ export async function getHomeQuickData(userId: string, setup: AppSetup): Promise
       lastWeight: logs.find((l) => l.log_date < today && l.weight_morning != null)?.weight_morning ?? null,
       lastSleep: logs.find((l) => l.log_date < today && l.sleep_hours != null)?.sleep_hours ?? null,
       autoSteps: autoSteps ?? null,
-      stepGoal: stepSettings?.daily_goal ?? 8000,
+      stepGoal: stepSettings?.daily_goal ?? HABIT_RULES.stepsTarget,
       tone: tracking.tone,
       doneAtLoad: done,
       summary: bits.join(", "),

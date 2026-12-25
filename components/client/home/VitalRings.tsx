@@ -1,3 +1,4 @@
+import { HABIT_RULES } from "@/lib/coaching-knowledge";
 import Link from "next/link";
 import { Bean, Beef, Dumbbell, Flame, Footprints, MoonStar, Utensils, type LucideIcon } from "lucide-react";
 import { getT } from "@/lib/i18n-server";
@@ -33,7 +34,7 @@ export default async function VitalRings({ day, quick, show, self = false }: {
   const planned = day.training.week.filter((d) => d.planned || d.done).length;
   const done = day.training.week.filter((d) => d.done).length;
   const steps = quick?.autoSteps ?? log?.steps ?? 0;
-  const goal = quick?.stepGoal || 8000;
+  const goal = quick?.stepGoal || HABIT_RULES.stepsTarget;
   const rings: Ring[] = [];
   if (show.nutrition && n.target && !quick?.nutritionHabits) {
     rings.push({ key: "kcal", icon: Flame, hue: "kcal", value: fr(n.eaten.kcal), name: `kcal, ${t("sur")} ${fr(n.target.kcal)}`, pct: n.eaten.kcal / n.target.kcal, href: P.nutrition });

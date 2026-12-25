@@ -4668,7 +4668,7 @@ export const EN: Record<string, string> = {
   "{name} vient de compléter son quiz mindset.": "{name} just completed their mindset quiz.",
   "🔥 {n} jours d'affilée": "🔥 {n} days in a row",
   "\"{habit}\" tenue {n} jours de suite, continue comme ça.": "\"{habit}\" kept {n} days in a row, keep it up.",
-  "🚶 Objectif pas atteint": "🚶 Step goal reached",
+  "🚶 Objectif de pas atteint": "🚶 Step goal reached",
   "{name} a atteint son objectif de pas le {date} ({n} pas).": "{name} reached their step goal on {date} ({n} steps).",
   "📅 Nouveau 1:1 réservé": "📅 New 1:1 booked",
   "{name} a réservé un créneau : {slot}.": "{name} booked a slot: {slot}.",

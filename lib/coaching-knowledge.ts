@@ -454,6 +454,8 @@ export const HABIT_RULES = {
   stepsTarget: 7000,
   /** Palier d'augmentation toutes les deux semaines. */
   stepsRampPer2Weeks: 1000,
+  /** Celle qui marche déjà beaucoup garde ce qu'elle fait, l'appli ne pousse pas au-delà (décision produit, hypothèse). */
+  stepsKeepMax: 10000,
 } as const;
 
 /** Règles d'ajustement et de phases (enseignement du Mastermind, niveau 4). */
