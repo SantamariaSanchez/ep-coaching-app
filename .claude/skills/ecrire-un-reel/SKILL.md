@@ -21,11 +21,11 @@ Prends-en UNE qui fait déjà ce que tu veux, lis-la en entier, et suis-la : son
 
 La première image compte avant la première phrase (`ouverture` des points clés) : un objet ou un geste de l'histoire, qu'on voit dès la première seconde, jamais « face caméra » tout seul. Test : sans le son, on devine le sujet. Une histoire commence par ce qui arrive et pourquoi ça la touche, le lieu et la date viennent après. Entre 2 idées, « mais » ou « donc » doit tenir (dans le plan, pas écrit partout) : si seul « et puis » tient, l'idée est à couper.
 
-Le titre ne s'invente jamais : c'est le vrai titre de la fiche (texte à l'écran, titre de la vidéo, légende), avec sa forme et ses mots (`titre_origine`, `lib/title-origin.ts`).
+Le titre ne s'invente jamais : c'est le vrai titre de la fiche (texte à l'écran, titre de la vidéo, légende), avec sa forme et ses mots (`titre_origine`, `lib/title-origin.ts`). Un titre en « je » doit être vrai pour Emmanuel, et un chiffre du titre se dit dans la première phrase.
 
 Où la trouver : la « Banque de passages (mot pour mot) », le Dépôt rapide (cherche par mots du sujet dans les titres), ou l'agent `chasseur-de-sujets`. Un bon passage trouvé en route va dans la Banque.
 
-Pour une histoire : qui veut quoi, ce que la personne perd si ça rate, 2 choses qui changent la situation, ce qu'on garde pour la fin. Les meilleures sont celles qu'un créateur raconte sur sa propre vie : à la 3e personne, sans nom, sans rien ajouter.
+Pour une histoire : qui veut quoi, ce que la personne perd si ça rate, 2 choses qui changent la situation, ce qu'on garde pour la fin. Les meilleures sont celles qu'un créateur raconte sur sa propre vie : à la 3e personne, sans nom, sans rien ajouter. Son contexte se dit aussi (elle préparait une compétition), et ce qu'elle fait aujourd'hui ne se colle pas sur l'époque de l'histoire.
 
 ## 3. Leurs mots
 
