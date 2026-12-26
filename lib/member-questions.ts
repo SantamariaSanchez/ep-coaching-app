@@ -90,7 +90,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "geste", theme: "salle", q: "Comment je sais si je fais bien le geste ?", short: "Filme une série, de côté.",
-    a: "Pose ton téléphone et regarde 3 choses : tu redescends en comptant 2 secondes, ton dos garde la même forme du début à la fin, et ta dernière répétition va aussi loin que la première. Si ça change en route, baisse d'un cran. Tu remonteras quand le geste tient.",
+    a: "Pose ton téléphone et regarde 3 choses : tu freines le poids 2 secondes au retour, ton dos garde la même forme du début à la fin, et ta dernière répétition va aussi loin que la première. Si ça change en route, baisse d'un cran. Tu remonteras quand le geste tient.",
     link: { path: "program", label: "Voir ma séance" },
   },
   {
