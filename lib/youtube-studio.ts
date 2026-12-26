@@ -733,6 +733,14 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
   const linkAt = paras.filter((p) => /description/i.test(p.text)).length;
   add("resource", "L'appli est citée 2 fois au plus, au moment où elle sert", linkAt <= 2, linkAt > 2 ? "Le lien en description revient trop souvent : une fois suffit." : "", 8);
 
+  // 4 ter. L'appli est proposée au milieu, juste après un conseil utile (26/12/2026) :
+  // à la toute fin, une bonne partie des gens est déjà partie.
+  if (words >= 600) {
+    const spots = paras.filter((p) => /appli[^\n]*description/i.test(p.text)).map((p) => (p.startWord + p.words / 2) / words);
+    const middle = spots.some((x) => x >= 0.25 && x <= 0.75);
+    add("app_middle", "L'appli est proposée au milieu de la vidéo, après un conseil utile", middle, middle ? "" : spots.length ? "L'appli n'arrive qu'au début ou à la fin : propose-la au milieu, juste après le conseil qu'elle règle, en 2 phrases, puis reprends la vidéo." : "La vidéo ne propose jamais l'appli : ajoute 2 phrases au milieu, juste après le conseil qu'elle règle, puis reprends la vidéo.", 8);
+  }
+
   // 4 bis. La phrase de la vidéo revient mot pour mot : au début, au milieu, avant la fin.
   if (words >= 600) {
     const refrain = centralPhrase(content);

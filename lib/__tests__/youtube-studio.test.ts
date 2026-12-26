@@ -266,6 +266,16 @@ test("la phrase de la vidéo revient mot pour mot au milieu et avant la fin", ()
   assert.equal(check(build("Rien.", "Rien.")), false);
 });
 
+test("l'appli est proposée au milieu de la vidéo, pas seulement à la fin", () => {
+  const invite = "Tu peux le noter dans mon appli, le lien est en description.";
+  const check = (parts: string[]) => analyzeYoutubeScript({ content: parts.join("\n\n") }).checks.find((x) => x.id === "app_middle");
+  assert.equal(check([filler(350, "a"), invite, filler(350, "b")])!.ok, true);
+  assert.equal(check([filler(350, "a"), invite, filler(350, "b"), invite])!.ok, true);
+  assert.match(check([filler(350, "a"), filler(350, "b"), invite])!.detail, /milieu/);
+  assert.match(check([filler(350, "a"), filler(350, "b")])!.detail, /ne propose jamais/);
+  assert.equal(check([filler(200, "a"), invite]), undefined, "une vidéo courte n'est pas concernée");
+});
+
 test("le jour de la mise en ligne ne renvoie jamais à un guide", () => {
   for (const s of [...PUBLISH_CHECKLIST, ...PUBLISH_STEPS]) assert.doesNotMatch(s.label, /lien du guide|avec le guide/, s.id);
 });
