@@ -48,6 +48,7 @@ export const AUDIT_STEPS_TEXT: string[] = [
  * CGV (articles 8 et 9), et « je démarre » se dit tant que c'est vrai. */
 export const AUDIT_FAQ: { q: string; a: string }[] = [
   { q: "Je n'ai jamais fait de muscu, je vais comprendre ?", a: "Oui. On part de ce que tu sais faire aujourd'hui, et si je dis un mot que tu ne connais pas, tu m'arrêtes. Tu n'as rien à réviser avant l'appel." },
+  { q: "Il faut que je sois prête, ou bien installée ?", a: "Non. Ta chambre, ta cuisine en bazar, ta pause au travail, je m'en fiche complètement. Je ne suis pas là pour juger, je suis là pour comprendre ta semaine et trouver ce qui coince." },
   { q: "C'est vraiment fait pour moi ?", a: "Ton plan part de ta semaine et de ce que tu as déjà essayé, et on l'ajuste à chaque point de la semaine. Si je ne peux pas t'aider, je te le dis pendant l'appel." },
   { q: "Je devrais y arriver seule, non ?", a: "Demander de l'aide, on a l'impression d'avouer qu'on n'y arrive pas. Pour moi c'est tout l'inverse. Et ton plan est à toi : tu peux le suivre sans moi." },
   { q: "C'est toi qui me suis ?", a: "Oui. Je lis ton point chaque semaine et c'est moi qui te réponds, personne d'autre." },
