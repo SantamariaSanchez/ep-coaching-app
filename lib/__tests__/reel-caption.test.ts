@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { REEL_CAPTION_FOLLOW, REEL_CAPTION_INTRO, buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject, captionSubjectRefusal, commentAsks, postedReelCaption, withCaptionSubject } from "../reel-caption";
+import { DM_REQUEST_LINE, REEL_CAPTION_FOLLOW, REEL_CAPTION_INTRO, buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject, captionSubjectRefusal, commentAsks, postedReelCaption, withCaptionSubject } from "../reel-caption";
 
 test("la description reprend la demande dite, puis l'abonnement", () => {
   assert.equal(buildReelCaption("T'es laquelle des deux ?"), `T'es laquelle des deux ?\n\n${REEL_CAPTION_FOLLOW}`);
@@ -72,7 +72,7 @@ test("une description écrite à l'envers ne répète pas la demande", () => {
 });
 
 test("la description copiée dit qui parle, une seule fois, et seulement pour un reel", () => {
-  const caption = "Commente 947 et je t'envoie le guide.\n\nFollow si t'es débutante";
+  const caption = "Et toi, t'en penses quoi ?\n\nFollow si t'es débutante";
   const posted = postedReelCaption({ platform: "reel", instagram_caption: caption }, REEL_CAPTION_INTRO);
   assert.equal(posted, `${caption}\n\n${REEL_CAPTION_INTRO}`);
   assert.equal(postedReelCaption({ platform: "reel", instagram_caption: posted }, REEL_CAPTION_INTRO), posted);
@@ -80,4 +80,13 @@ test("la description copiée dit qui parle, une seule fois, et seulement pour un
   // Un autre coach n'est pas Emmanuel.
   assert.equal(postedReelCaption({ platform: "reel", instagram_caption: caption }, null), caption);
   assert.equal(postedReelCaption({ platform: "reel", instagram_caption: null }, REEL_CAPTION_INTRO), "");
+});
+
+test("un reel qui promet un message dit où il arrive, une seule fois", () => {
+  const caption = "Commente 947 et je t'envoie le guide.\n\nLe ventre gonflé le soir.\n\nFollow si t'es débutante";
+  const posted = postedReelCaption({ platform: "reel", instagram_caption: caption }, null);
+  assert.equal(posted, `Commente 947 et je t'envoie le guide.\n\n${DM_REQUEST_LINE}\n\nLe ventre gonflé le soir.\n\nFollow si t'es débutante`);
+  assert.equal(postedReelCaption({ platform: "reel", instagram_caption: posted }, null), posted);
+  assert.ok(postedReelCaption({ platform: "reel", instagram_caption: "Commente APPLI et je t'envoie le lien." }, null).includes(DM_REQUEST_LINE));
+  assert.equal(postedReelCaption({ platform: "youtube", instagram_caption: caption }, null), caption);
 });
