@@ -20,7 +20,12 @@ export interface PrevSetLike {
   weight: number | null;
   reps: string | null;
   rir: number | null;
+  /** Note d'exécution sur 5, quand la personne l'a donnée. */
+  score?: number | null;
 }
+
+/** Note d'exécution (sur 5) à partir de laquelle on ne propose pas plus lourd. */
+const LOW_EXECUTION = 2;
 
 export interface SetSuggestion {
   weightKg: number;
@@ -119,8 +124,25 @@ function loadIncrement(weight: number): number {
 }
 
 /**
+ * Le haut de la fourchette a-t-il été atteint sur toutes les séries de la
+ * dernière fois ? On ne regarde que celles qui avaient la même fourchette :
+ * dans « 1x12-15, 2x10-12 », la première série avance toute seule.
+ */
+export function topReachedEverywhere(ranges: RepRange[] | null, setIdx: number, prevSets: PrevSetLike[]): boolean {
+  const range = rangeForSet(ranges, setIdx);
+  if (!range) return true;
+  return prevSets.every((s, i) => {
+    const r = rangeForSet(ranges, i);
+    if (!r || r.min !== range.min || r.max !== range.max) return true;
+    const reps = parseInt(s.reps ?? "", 10);
+    return !Number.isFinite(reps) || reps >= range.max;
+  });
+}
+
+/**
  * Double progression : on monte d'abord les reps dans la fourchette, puis la
- * charge une fois le haut de la fourchette atteint (sans marge restante).
+ * charge une fois le haut de la fourchette atteint (sans marge restante) sur
+ * toutes les séries (PROGRESSION_RULES, lib/coaching-knowledge.ts).
  * Sans série de référence exploitable, renvoie null.
  */
 export function suggestSet({
@@ -128,7 +150,10 @@ export function suggestSet({
   prev,
   targetRir,
   comeback = null,
+  allSetsReady = true,
 }: {
+  /** Toutes les séries de la dernière fois ont atteint le haut (topReachedEverywhere). */
+  allSetsReady?: boolean;
   range: RepRange;
   prev: PrevSetLike | null;
   targetRir: number | null;
@@ -148,6 +173,13 @@ export function suggestSet({
     if (weightKg > prev.weight && prevReps >= range.min && prev.rir !== 0) {
       return { weightKg, reps: range.min, reason: "On remonte vers ta charge d'avant la pause" };
     }
+  }
+  // Le geste d'abord, la charge ensuite : même poids, mêmes répétitions.
+  if (prev.score != null && prev.score <= LOW_EXECUTION) {
+    return { weightKg: prev.weight, reps: Math.min(Math.max(prevReps, range.min), range.max), reason: "Même charge, on soigne le geste" };
+  }
+  if (prevReps >= range.max && !allSetsReady) {
+    return { weightKg: prev.weight, reps: range.max, reason: "Même charge, le temps que toutes tes séries y arrivent" };
   }
   if (prevReps >= range.max) {
     // Haut de fourchette atteint : on monte la charge, SAUF si ces reps ont

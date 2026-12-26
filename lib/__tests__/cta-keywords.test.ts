@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ctaGuideRecap, ctaKeywordWarning, extractCtaKeywords, findUnknownCtaKeywords, isCoachOrientedGuide } from "../cta-keywords";
+import { asksForApp, ctaGuideRecap, ctaKeywordWarning, extractCtaKeywords, findUnknownCtaKeywords, isCoachOrientedGuide } from "../cta-keywords";
 
 test("extractCtaKeywords reconnaît les numéros de guide et les mots en capitales", () => {
   assert.deepEqual(extractCtaKeywords("Si tu veux la checklist, commente 088 et je te l'envoie."), ["088"]);
@@ -76,4 +76,11 @@ test("un guide qui aide à choisir ou à quitter un coach s'adresse bien à elle
     "Quiz coach : ton client a-t-il vraiment besoin d'un plan repas strict ?",
     "TVA et franchise en base : ce qu'un coach en micro-entreprise doit savoir",
   ]) assert.equal(isCoachOrientedGuide(title), true, title);
+});
+
+test("« commente APPLI » donne le lien de l'appli à envoyer, un guide ou COACHING non", () => {
+  assert.equal(asksForApp("Si tu la veux, commente APPLI et je t'envoie le lien."), true);
+  assert.equal(asksForApp("Ouvre l'appli ce soir, et commente 797."), false);
+  assert.equal(asksForApp("Commente COACHING, on s'écrit."), false);
+  assert.equal(asksForApp(null), false);
 });

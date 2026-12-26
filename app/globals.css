@@ -249,7 +249,7 @@ html[data-theme="douce"] {
    d'origine (aucun attribut). En sombre, les fonds prennent une teinte de
    la couleur choisie ; en clair, seuls l'accent et les traits changent. */
 html:not([data-theme])[data-accent="rose"] {
-  --ep-on-accent: #FFFFFF;
+  --ep-on-accent: #1A0010;
   --ep-accent: #EC4899;
   --ep-accent-rgb: 236, 72, 153;
   --ep-accent-2: #BE2B76;
@@ -279,8 +279,8 @@ html:not([data-theme])[data-accent="rose"] {
 }
 html:not([data-theme])[data-accent="bleu"] {
   --ep-on-accent: #FFFFFF;
-  --ep-accent: #2F7BF6;
-  --ep-accent-rgb: 47, 123, 246;
+  --ep-accent: #1A6EF5;
+  --ep-accent-rgb: 26, 110, 245;
   --ep-accent-2: #1D5FD1;
   --ep-accent-2-rgb: 29, 95, 209;
   --ep-accent-hi: #5B9BFF;
@@ -307,7 +307,7 @@ html:not([data-theme])[data-accent="bleu"] {
   --ep-s5-rgb: 1, 5, 20;
 }
 html:not([data-theme])[data-accent="vert"] {
-  --ep-on-accent: #FFFFFF;
+  --ep-on-accent: #00180B;
   --ep-accent: #19B36B;
   --ep-accent-rgb: 25, 179, 107;
   --ep-accent-2: #0E8A50;
@@ -337,8 +337,8 @@ html:not([data-theme])[data-accent="vert"] {
 }
 html:not([data-theme])[data-accent="violet"] {
   --ep-on-accent: #FFFFFF;
-  --ep-accent: #8B5CF6;
-  --ep-accent-rgb: 139, 92, 246;
+  --ep-accent: #8554F6;
+  --ep-accent-rgb: 133, 84, 246;
   --ep-accent-2: #6D3FD9;
   --ep-accent-2-rgb: 109, 63, 217;
   --ep-accent-hi: #A78BFA;
@@ -365,7 +365,7 @@ html:not([data-theme])[data-accent="violet"] {
   --ep-s5-rgb: 9, 1, 20;
 }
 html:not([data-theme])[data-accent="orange"] {
-  --ep-on-accent: #FFFFFF;
+  --ep-on-accent: #1C0A00;
   --ep-accent: #F97316;
   --ep-accent-rgb: 249, 115, 22;
   --ep-accent-2: #C2560C;
@@ -1627,8 +1627,8 @@ button.ep-bilan-head { cursor: pointer; }
 .ep-avatar { flex-shrink: 0; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; background: var(--ep-field); color: var(--ep-strong); font-size: 15px; font-weight: 540; }
 .ep-avatar { position: relative; }
 .ep-avatar-dot { position: absolute; right: 0; bottom: 0; width: 13px; height: 13px; border-radius: 99px; border: 2px solid var(--ep-s1); }
-.ep-me { overflow: hidden; width: 38px; height: 38px; font-size: 14px; text-decoration: none; }
-.ep-me img { width: 100%; height: 100%; object-fit: cover; }
+.ep-me { width: 38px; height: 38px; font-size: 14px; text-decoration: none; }
+.ep-me img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 /* Ordinateur : rail d'onglets, nom au survol. */
 .ep-rail { display: none; }
 @media (min-width: 768px) {
@@ -2353,6 +2353,7 @@ html[data-theme="claire"], html[data-theme="douce"] { --hue-kcal: #d9573f; --hue
 .ep-chip > svg { vertical-align: -3px; }
 .ep-copyline { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border: 0; border-radius: 20px 20px 20px 6px; background: var(--ep-s2); color: var(--ep-ink); font: inherit; font-size: 16px; line-height: 1.42; text-align: left; cursor: pointer; transition: background-color 0.2s, scale 0.22s var(--ep-ease-out); }
 .ep-copyline span { flex: 1; min-width: 0; }
+.ep-copyline em { display: block; margin-bottom: 3px; font-size: 14px; font-style: normal; color: var(--ep-muted); }
 .ep-copyline svg { flex-shrink: 0; color: var(--ep-muted); }
 .ep-copyline:active { scale: 0.98; }
 .ep-copyline[data-done] { background: color-mix(in srgb, var(--ep-accent) 20%, var(--ep-s2)); }
@@ -2646,6 +2647,7 @@ button.ep-tf-cell { cursor: pointer; }
 .ep-bl-chips button { min-height: 38px; padding: 0 15px; border: 0; border-radius: 99px; background: var(--ep-field); color: var(--ep-ink); font: inherit; font-size: 15px; font-weight: 480; letter-spacing: -0.015em; cursor: pointer; transition: background-color 0.15s, color 0.15s, scale 0.2s var(--ep-ease-out); }
 .ep-bl-chips[data-dots] button { width: 38px; padding: 0; font-variant-numeric: tabular-nums; }
 .ep-bl-chips button[aria-pressed="true"] { background: var(--ep-accent); color: var(--ep-on-accent); font-weight: 530; }
+.ep-bl-note { margin: -6px 0 14px; font-size: 14px; line-height: 1.4; color: var(--ep-muted); }
 .ep-bl-link { min-height: 40px; padding: 0; border: 0; background: none; color: var(--ep-muted); font: inherit; font-size: 15px; cursor: pointer; }
 .ep-bl-pair { display: flex; gap: 6px; }
 .ep-bl-pair .ep-date { min-width: 78px; justify-content: center; border-radius: 12px; font-variant-numeric: tabular-nums; }
@@ -2671,7 +2673,7 @@ button.ep-tf-cell { cursor: pointer; }
 .ep-plus .ep-sec-head { margin-bottom: 9px; }
 .ep-plus .ep-sec-head h2 { font-size: 14px; font-weight: 450; letter-spacing: -0.01em; color: var(--ep-muted); }
 .ep-plus .ep-app-cell { gap: 6px; font-size: 11.5px; font-weight: 440; color: var(--ep-ink); }
-.ep-plus .ep-app-cell > span:last-of-type { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ep-plus .ep-app-cell > span:last-of-type { letter-spacing: -0.03em; max-width: calc(100% + 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ep-plus .ep-group-row { min-height: 48px; }
 .ep-plus .ep-group-text strong { font-weight: 450; }
 
@@ -2818,7 +2820,7 @@ body:has(.ep-ag-bar) .ep-toast { bottom: calc(136px + env(safe-area-inset-bottom
 .ep-dl-card b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 480; letter-spacing: -0.01em; }
 .ep-dl-card small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--ep-muted); }
 .ep-dl-card em { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-size: 13px; color: var(--ep-muted); font-variant-numeric: tabular-nums; }
-.ep-dl li[data-past] .ep-dl-card { opacity: 0.66; }
+.ep-dl li[data-past] .ep-dl-card { opacity: 0.86; }
 .ep-dl li[data-now] .ep-dl-card { background: color-mix(in srgb, var(--hue) 16%, var(--ep-bg)); }
 .ep-dl li[data-now] .ep-dl-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--done, 0%); background: color-mix(in srgb, var(--hue) 22%, transparent); }
 .ep-dl li[data-held] .ep-dl-card { background: color-mix(in srgb, var(--hue) 30%, var(--ep-bg)); box-shadow: 0 10px 30px rgba(var(--ep-shade-rgb), 0.45); opacity: 1; }
@@ -3547,3 +3549,12 @@ input.ep-title-input.ep-title-input { margin-top: 20px; font-size: 25px !importa
 .ep-micros em { font-style: normal; text-align: right; color: var(--ep-muted); font-variant-numeric: tabular-nums; }
 .ep-micros small { grid-column: 2 / -1; font-size: 13px; color: var(--ep-muted); }
 .ep-micros > button { min-height: 44px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--ep-muted); cursor: pointer; }
+
+/* Au doigt, on touche 44 px au moins, même quand le bouton se voit plus petit. */
+@media (pointer: coarse) {
+  :is(.ep-nav-tab, .ep-me, .ep-seg button, .ep-ag-title, .ep-pill-btn, .ep-dl-free button, .ep-habit > button, .ep-alert-line > button, .ep-ag-head .ep-round-btn, .ep-ag-today, .ep-machine button, .ep-year-name, .ep-feed header a, .ep-back) { position: relative; }
+  :is(.ep-nav-tab, .ep-me, .ep-seg button, .ep-ag-title, .ep-pill-btn, .ep-dl-free button, .ep-habit > button, .ep-ag-head .ep-round-btn)::after { content: ""; position: absolute; inset: -3px; border-radius: inherit; }
+  :is(.ep-ag-today, .ep-machine button, .ep-year-name, .ep-feed header > a, .ep-back)::after { content: ""; position: absolute; inset: -4px 0; }
+  .ep-feed header > span a::after { content: ""; position: absolute; inset: -10px 0; }
+  .ep-alert-line > button::after { content: ""; position: absolute; inset: -12px 0; }
+}

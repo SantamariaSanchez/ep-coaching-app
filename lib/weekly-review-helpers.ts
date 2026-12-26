@@ -211,7 +211,6 @@ export interface WeeklyReviewData {
   avgWeight: number | null;
   weightDelta: number | null;
   habitDays: WeeklyHabitDay[];
-  avgHabit: number | null;
   bestDay: { date: string; score: number } | null;
   worstDay: { date: string; score: number } | null;
   records: { exercise: string; weightKg: number | null; reps: number | null }[];

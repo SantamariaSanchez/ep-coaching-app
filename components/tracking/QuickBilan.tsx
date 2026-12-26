@@ -10,6 +10,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import type { BilanField } from "@/lib/tracking-profile";
 import type { DailyLog } from "@/utils/daily-logs";
 import { frNumber } from "@/lib/fr-number";
+import { weighUp, type WeighPoint } from "@/lib/weigh-up";
 
 // Bilan du jour en un seul écran, pensé pour moins de 20 secondes. Seuls les
 // champs que le moteur de tracking juge utiles à cette personne sont affichés
@@ -38,6 +39,8 @@ export interface QuickBilanProps {
   isWeighDay: boolean;
   nextWeighLabel?: string | null;
   lastWeight: number | null;
+  /** Pesées des 8 derniers jours. Vide pendant une grossesse : rien n'est dit sur l'eau. */
+  weighs?: WeighPoint[];
   lastSleep: number | null;
   autoSteps: number | null;
   /** Nom de la séance du jour (programme), pour cocher « séance faite » en un tap. */
@@ -233,6 +236,9 @@ export default function QuickBilan(props: QuickBilanProps) {
     return () => clearTimeout(id);
   }, [changesKey]);
 
+  // Le poids est monté : une phrase, au moment où elle l'écrit.
+  const up = weighUp(today, log.weight_morning, props.weighs ?? []);
+
   const row = (f: BilanField) => {
     switch (f) {
       case "poids":
@@ -244,13 +250,21 @@ export default function QuickBilan(props: QuickBilanProps) {
           );
         }
         return (
-          <Row key={f} label={t("Poids")}>
+          <div key={f}>
+          <Row label={t("Poids")}>
             <NumberInput
               label={t("Poids")} value={log.weight_morning ?? null} suggestion={props.lastWeight} step={0.1} min={30} max={300} unit="kg"
               parse={(raw) => { const n = parseDecimal(raw); return n == null ? null : Math.round(n * 10) / 10; }} format={(n) => n.toFixed(1).replace(".", ",")} editFormat={(n) => String(n).replace(".", ",")}
               onChange={(n) => put({ weight_morning: n })}
             />
           </Row>
+          <p aria-live="polite" className={up ? "ep-bl-note ep-fade-in" : undefined}>
+            {up && t("Le plus souvent, c'est de l'eau.")}
+            {/* Page Bilan : la moyenne est déjà juste en dessous. Accueil : on la donne. */}
+            {up && !props.collapsible && ` ${t("Regarde ta moyenne.")}`}
+            {up?.average != null && props.collapsible && ` ${t("Ta moyenne : {n} kg.", { n: frNumber(up.average) })}`}
+          </p>
+          </div>
         );
       case "seance":
         return (

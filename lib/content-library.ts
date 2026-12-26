@@ -152,7 +152,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Clips pour reels tirés d'une vidéo longue",
     category: "Repurposing",
     prompt:
-      "Voici le script d'une de mes vidéos YouTube : [SCRIPT]. Repère 4 à 6 passages de 30 à 60 secondes qui tiennent seuls, avec chacun une idée complète. Pour chaque clip : le passage exact, 4 titres hook de 3 à 7 mots sans aucune ponctuation faits uniquement avec les mots du passage (une mécanique différente chacun), et la description : ligne 1 « Abonne toi », 2 ou 3 lignes courtes avec les mots du passage, dernière ligne exactement « Commente « VIDEO » pour recevoir la vidéo complète ». Ne cite jamais YouTube dans cet appel à commenter.",
+      "Voici le script d'une de mes vidéos YouTube : [SCRIPT]. Repère 4 à 6 passages de 1 à 2 minutes qui tiennent seuls, avec chacun une idée complète. Pour chaque clip : le passage exact, 4 titres hook de 3 à 7 mots sans aucune ponctuation faits uniquement avec les mots du passage (une mécanique différente chacun), et la description : ligne 1 « Abonne toi », 2 ou 3 lignes courtes avec les mots du passage, dernière ligne exactement « Commente « VIDEO » pour recevoir la vidéo complète ». Ne cite jamais YouTube dans cet appel à commenter.",
   },
   {
     title: "Description YouTube au modèle d'Emmanuel",

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatKg, formatRange, formatRest, parseRepScheme, rangeForSet, suggestSet } from "../set-targets";
+import { formatKg, formatRange, formatRest, parseRepScheme, rangeForSet, suggestSet, topReachedEverywhere } from "../set-targets";
 
 test("parseRepScheme : schémas du programme", () => {
   assert.deepEqual(parseRepScheme("1x12-15, 2x10-12", 3), [{ min: 12, max: 15 }, { min: 10, max: 12 }, { min: 10, max: 12 }]);
@@ -51,4 +51,28 @@ test("suggestSet : double progression", () => {
   );
   // Sous la fourchette : même charge, bas de fourchette.
   assert.equal(suggestSet({ range, prev: { weight: 60, reps: "6", rir: 1 }, targetRir: 2 })!.reps, 8);
+});
+
+test("suggestSet : exécution notée basse, on ne propose ni plus lourd ni plus long", () => {
+  const range = { min: 8, max: 12 };
+  const pick = (reps: string, score: number | null) => {
+    const { weightKg, reps: r } = suggestSet({ range, prev: { weight: 60, reps, rir: 2, score }, targetRir: 2 })!;
+    return { weightKg, reps: r };
+  };
+  assert.deepEqual(pick("12", 2), { weightKg: 60, reps: 12 });
+  assert.deepEqual(pick("10", 1), { weightKg: 60, reps: 10 });
+  // Bonne note, ou pas de note : la progression normale.
+  assert.deepEqual(pick("12", 4), { weightKg: 62.5, reps: 8 });
+  assert.deepEqual(pick("12", null), { weightKg: 62.5, reps: 8 });
+});
+
+test("la charge monte quand toutes les séries sont en haut de la fourchette", () => {
+  const ranges = parseRepScheme("8-12", 3);
+  const sets = (...reps: string[]) => reps.map((r) => ({ weight: 60, reps: r, rir: 2 }));
+  assert.equal(topReachedEverywhere(ranges, 0, sets("12", "12", "12")), true);
+  assert.equal(topReachedEverywhere(ranges, 0, sets("12", "10", "9")), false);
+  // Fourchettes différentes : la première série avance sans attendre les autres.
+  assert.equal(topReachedEverywhere(parseRepScheme("1x12-15, 2x10-12", 3), 0, sets("15", "10", "10")), true);
+  const held = suggestSet({ range: { min: 8, max: 12 }, prev: { weight: 60, reps: "12", rir: 2 }, targetRir: 2, allSetsReady: false })!;
+  assert.deepEqual([held.weightKg, held.reps], [60, 12]);
 });

@@ -74,6 +74,11 @@ export default function VideoSheet({
         preload="metadata"
         className="w-full max-h-[52dvh] rounded-xl bg-(--ep-shade) object-contain"
       />
+      {!hasCoach && (
+        <p className="text-[15px] leading-snug mt-3 text-(--ep-ink)">
+          {t("Regarde si tu freines le poids au retour (2 secondes), ton dos (même forme du début à la fin), et ta dernière répétition (aussi loin que la première).")}
+        </p>
+      )}
       {hasCoach && (
         <label className="block mt-3">
           <span className="text-[11px] font-semibold text-(--ep-muted)">{t("Une question pour ton coach ? (facultatif)")}</span>

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { ACCOUNT_PHRASE } from "../account-phrase";
 import { claudeFormatRefusal, REAL_SOURCE_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_RESULTS_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, parseTrialHooks, staleTrialHooksRefusal } from "../claude-writing-policy";
 import { readFileSync } from "node:fs";
 
@@ -60,6 +61,8 @@ test("la répartition des reels totalise dix et refuse l'anecdote sans enjeu", (
   assert.match(REEL_MIX_RULE, /encyclopédie/);
   assert.match(REEL_OPENING_RULE, /5 à 18 mots/);
   assert.match(REEL_VALUES_RULE, /commencer mal/);
+  // La phrase du compte est donnée mot pour mot, une seule fois.
+  assert.equal(REEL_VALUES_RULE.split(ACCOUNT_PHRASE).length, 2);
   assert.match(REEL_VOICE_RULE, /mesurés sur 704 transcriptions/);
   assert.match(REEL_STAKES_RULE, /peut le perdre/);
   assert.match(REEL_STAKES_RULE, /dernier quart/);

@@ -117,6 +117,7 @@
   .lp-film { padding-top: 104px; padding-bottom: 88px; }
   .lp-steps { padding-top: 112px; }
   .lp-steps .lp-h2 { text-align: center; }
+  .lp-steps .lp-sub { margin-inline: auto; max-width: none; text-align: center; }
   .lp-steps ol { grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 48px; text-align: center; }
   .lp-steps li { grid-template-columns: 1fr; justify-items: center; align-content: start; }
   .lp-steps li img { width: 112px; height: 112px; }

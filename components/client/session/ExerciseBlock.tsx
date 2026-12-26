@@ -44,7 +44,7 @@ import {
   type SegmentDraft,
 } from "@/lib/live-session";
 import { breakLength, comebackLoad, type Comeback } from "@/lib/comeback";
-import { parseRepScheme, rangeForSet, formatRange, suggestSet, formatKg, type RepRange } from "@/lib/set-targets";
+import { parseRepScheme, rangeForSet, formatRange, suggestSet, topReachedEverywhere, formatKg, type RepRange } from "@/lib/set-targets";
 import { techniqueLabel, techniqueHint, unitShort, formatRest } from "@/lib/program-sheet";
 import { MACHINE_BRANDS, TENSION_FOCUS_LABELS } from "@/lib/exercise-library-content";
 import { addSetting, brandIn, hasMachine, MACHINE_SETTINGS, toggleBrand } from "@/lib/machine-note";
@@ -109,7 +109,7 @@ export function prefillFor(
   const done = [...ex.sets.slice(0, setIdx)].reverse().find((s) => s.validated);
   const prev = prevSets[setIdx] ?? prevSets[prevSets.length - 1] ?? prevWeight ?? null;
   const before = comeback ? comeback.before[setIdx] ?? comeback.before[comeback.before.length - 1] ?? null : null;
-  const suggestion = range ? suggestSet({ range, prev, targetRir: ex.exercise.rir ?? null, comeback: comeback && { ...comeback, before } }) : null;
+  const suggestion = range ? suggestSet({ range, prev, targetRir: ex.exercise.rir ?? null, comeback: comeback && { ...comeback, before }, allSetsReady: topReachedEverywhere(ranges, setIdx, prevSets) }) : null;
   const easier = comeback?.daysAway != null ? comeback.pct : null;
 
   let w = "";
@@ -1120,7 +1120,11 @@ export default function ExerciseBlock({
                     </p>
                   )}
                   {libraryInstructions ? (
-                    <p className="whitespace-pre-wrap">{libraryInstructions}</p>
+                    <>
+                      <p className="whitespace-pre-wrap">{libraryInstructions}</p>
+                      {/* Le repère que le coach donne partout ; un tempo réglé pour l'exercice a déjà le sien. */}
+                      {(exercise.reps_unit ?? "reps") === "reps" && !exercise.tempo && <p>{t("Freine le poids au retour, 2 secondes.")}</p>}
+                    </>
                   ) : (
                     <ul className="space-y-1">
                       {getTips(exercise.name).map((tip, i) => (

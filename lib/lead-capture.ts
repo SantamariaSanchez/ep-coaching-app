@@ -60,7 +60,7 @@ export async function captureLead({
   source: "ressources_public";
   /** Case « recevoir la newsletter » cochée. Jamais déduite du téléchargement. */
   newsletterOptIn?: boolean;
-}): Promise<{ error?: string }> {
+}): Promise<{ error?: string; leadId?: string }> {
   const magnet = await getLeadMagnet(slug);
   if (!magnet) return { error: "Contenu introuvable." };
 
@@ -146,7 +146,7 @@ export async function captureLead({
       }
     }
 
-    return {};
+    return { leadId: leadRow.id as string };
   } catch (e) {
     console.error("captureLead error:", e);
     return { error: "Erreur inattendue, réessaie." };

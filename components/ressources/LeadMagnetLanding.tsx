@@ -12,6 +12,7 @@ import type { GuideTeaser } from "@/lib/guide-access";
 import { normalizeLeadPlatform, UUID_RE, type LeadOriginInput } from "@/lib/lead-origin";
 import { readRememberedContact, rememberContact } from "@/lib/lead-contact";
 import { guideBridge } from "@/lib/lead-magnet-bridge";
+import { GUIDE_ANSWERED, GUIDE_ANSWERS, GUIDE_QUESTION, GUIDE_QUESTION_WHY, guideAnswer, type GuideAnswerKey } from "@/lib/guide-answer";
 
 // Origine du visiteur (voir lib/lead-origin.ts), mémorisée pour la session :
 // quelqu'un arrivé par le lien suivi d'une vidéo puis qui ouvre un guide
@@ -56,16 +57,29 @@ function captureLeadOrigin(): LeadOriginInput | null {
 // ── Fin d'un guide ──
 
 // Un membre déjà inscrit n'a aucune raison de se voir proposer un compte.
-function AppCta({ isLoggedIn, isCoach, category }: { isLoggedIn: boolean; isCoach: boolean; category?: string | null }) {
+// Si elle a dit où elle en est, la fin lui répond à elle ; sinon elle nomme le
+// problème suivant selon le sujet du guide.
+function AppCta({ isLoggedIn, isCoach, category, answer }: { isLoggedIn: boolean; isCoach: boolean; category?: string | null; answer?: GuideAnswerKey | null }) {
   const t = useT();
-  const bridge = guideBridge(category);
+  const said = guideAnswer(answer);
+  const end = said ?? guideBridge(category);
   return (
     <aside className="gd-next">
       <Satin night />
-      <h2>{isLoggedIn ? t("La suite est dans ton appli") : t(bridge.title)}</h2>
-      {!isLoggedIn && <p>{t(bridge.text)}</p>}
+      <h2>{isLoggedIn ? t("La suite est dans ton appli") : t(end.title)}</h2>
+      {!isLoggedIn && <p>{t(end.text)}</p>}
       {isLoggedIn ? (
         <Link href={isCoach ? "/dashboard/coach" : "/dashboard/client"} className="gd-btn">{t("Ouvrir mon appli")}</Link>
+      ) : said?.cta === "audit" ? (
+        <>
+          <Link href="/s/app/audit" prefetch={false} className="gd-btn">{t("Réserver l'audit")}</Link>
+          <Link href="/auth/client" className="gd-alt">{t("Ou crée ton compte, 60 jours gratuits")}</Link>
+        </>
+      ) : said ? (
+        <>
+          <Link href="/auth/client" className="gd-btn">{t("Créer mon compte")}</Link>
+          <Link href="/diagnostic" className="gd-alt">{t("Ou fais ton diagnostic")}</Link>
+        </>
       ) : (
         <>
           <Link href="/diagnostic" className="gd-btn">{t("Faire mon diagnostic")}</Link>
@@ -73,6 +87,28 @@ function AppCta({ isLoggedIn, isCoach, category }: { isLoggedIn: boolean; isCoac
         </>
       )}
     </aside>
+  );
+}
+
+// ── Où elle en est (1 tap, après l'email) ──
+
+function WhereAreYou({ answer, onAnswer }: { answer: GuideAnswerKey | null; onAnswer: (key: GuideAnswerKey | null) => void }) {
+  const t = useT();
+  const said = guideAnswer(answer);
+  if (said) {
+    return (
+      <div className="gd-said" role="status">
+        <p><strong>{t(said.label)}</strong>{t(GUIDE_ANSWERED)}</p>
+        <button type="button" onClick={() => onAnswer(null)}>{t("Changer")}</button>
+      </div>
+    );
+  }
+  return (
+    <div className="gd-quiz gd-where">
+      <h2>{t(GUIDE_QUESTION)}</h2>
+      <p>{t(GUIDE_QUESTION_WHY)}</p>
+      {GUIDE_ANSWERS.map((a) => <button key={a.key} type="button" onClick={() => onAnswer(a.key)}>{t(a.label)}<ChevronRight size={20} aria-hidden /></button>)}
+    </div>
   );
 }
 
@@ -297,12 +333,14 @@ export default function LeadMagnetLanding({
   invite,
   submitLead,
   openGuide,
+  answerGuide,
 }: {
   teaser: GuideTeaser;
   /** Code du lien reçu en DM, vérifié par la page. */
   invite: string | null;
-  submitLead: (slug: string, email: string, phone: string, origin?: LeadOriginInput | null, newsletterOptIn?: boolean, invite?: string | null) => Promise<{ error?: string; magnet?: LeadMagnet }>;
+  submitLead: (slug: string, email: string, phone: string, origin?: LeadOriginInput | null, newsletterOptIn?: boolean, invite?: string | null) => Promise<{ error?: string; magnet?: LeadMagnet; leadId?: string }>;
   openGuide: (slug: string, linkKey?: string | null) => Promise<{ magnet: LeadMagnet | null; isCoach: boolean }>;
+  answerGuide: (leadId: string, key: string) => Promise<{ error?: string }>;
 }) {
   const t = useT();
   const { slug } = teaser;
@@ -311,6 +349,10 @@ export default function LeadMagnetLanding({
   const [full, setFull] = useState<LeadMagnet | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isCoach, setIsCoach] = useState(false);
+  // Connu seulement juste après l'email : la question ne se repose pas à
+  // chaque relecture du guide.
+  const [leadId, setLeadId] = useState<string | null>(null);
+  const [answer, setAnswer] = useState<GuideAnswerKey | null>(null);
 
   // Page en cache, partagée entre visiteurs : tout ce qui est personnel se
   // décide ici, après l'affichage de l'aperçu.
@@ -341,8 +383,14 @@ export default function LeadMagnetLanding({
   const submit: Submit = async (email, newsletterOptIn) => {
     const res = await submitLead(slug, email, "", captureLeadOrigin(), newsletterOptIn, invite);
     if (res.magnet) setFull(res.magnet);
+    if (res.leadId) setLeadId(res.leadId);
     return res;
   };
+
+  function say(key: GuideAnswerKey | null) {
+    setAnswer(key);
+    if (key && leadId) answerGuide(leadId, key).catch(() => {});
+  }
 
   return (
     <div className="gd">
@@ -352,9 +400,10 @@ export default function LeadMagnetLanding({
           <QuizFlow teaser={teaser} full={full?.format === "quiz" ? full : null} submit={submit} isLoggedIn={isLoggedIn} isCoach={isCoach} />
         ) : full ? (
           <>
+            {leadId && !isLoggedIn && <WhereAreYou answer={answer} onAnswer={say} />}
             {full.format === "guide" && <GuideContent magnet={full} />}
             {full.format === "checklist" && <ChecklistContent magnet={full} />}
-            <AppCta isLoggedIn={isLoggedIn} isCoach={isCoach} category={teaser.category} />
+            <AppCta isLoggedIn={isLoggedIn} isCoach={isCoach} category={teaser.category} answer={answer} />
           </>
         ) : (
           <>

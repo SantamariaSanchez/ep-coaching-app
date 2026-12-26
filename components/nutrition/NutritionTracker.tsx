@@ -18,7 +18,7 @@ import type { PastMeal, PlanMealOption, TrackerRecipe } from "@/components/nutri
 import { addDaysToDateStr as shiftDate } from "@/lib/live-time";
 import { leftoverLabel, pastMeals } from "@/lib/past-meals";
 import ItemSheet from "@/components/nutrition/ItemSheet";
-import { notifyGateRefresh } from "@/lib/gate-events";
+import { markFirstWin } from "@/lib/push-moment";
 import { draftLog, isTempLogId, swapDrafts, withQuantity } from "@/lib/optimistic-logs";
 import { buildFoodHabits, habitualGrams, usualQuantities } from "@/lib/food-habits";
 import { diffPlans, planSnapshot, type PlanChange, type PlanLine } from "@/lib/plan-changes";
@@ -361,7 +361,7 @@ export default function NutritionTracker({
       if (res.inserted.length > 0) {
         setDayLogs(date, (prev) => [...prev, ...res.inserted]);
         setNotice("Ta journée est remplie avec ton plan.");
-        notifyGateRefresh();
+        markFirstWin();
       }
     });
   }, [readOnly, plan, isFixedLike, date, today, logs.length, logsByDate, planKey, choice, setDayLogs]);
@@ -499,7 +499,7 @@ export default function NutritionTracker({
     }
     rememberFoods(res.logs);
     setDayLogs(d, (prev) => swapDrafts(prev, draftIds, res.logs));
-    notifyGateRefresh();
+    markFirstWin();
     await rebalanceAfter(slot, [...logs, ...res.logs]);
     return true;
   }
@@ -514,7 +514,7 @@ export default function NutritionTracker({
     if (res.error) return setError(res.error);
     rememberFoods(res.logs);
     setDayLogs(d, (prev) => [...prev, ...res.logs]);
-    notifyGateRefresh();
+    markFirstWin();
     await rebalanceAfter(slot, [...logs, ...res.logs]);
   }
 
@@ -557,7 +557,7 @@ export default function NutritionTracker({
       return setError(res.error);
     }
     setDayLogs(d, (prev) => prev.filter((l) => l.id !== id));
-    notifyGateRefresh();
+    markFirstWin();
     await rebalanceAfter(log.meal_slot ?? "", nextLogs);
   }
 
@@ -575,7 +575,7 @@ export default function NutritionTracker({
       return setError(res.error);
     }
     setDayLogs(d, (prev) => swapDrafts(prev, draftIds, res.inserted));
-    notifyGateRefresh();
+    markFirstWin();
     if (res.inserted.length > 0 && !slots) setNotice("Journée remplie avec ton plan.");
   }
 
@@ -851,7 +851,7 @@ export default function NutritionTracker({
       });
       return;
     }
-    notifyGateRefresh();
+    markFirstWin();
   }
 
   /** Coche un repas ; s'il n'est pas encore dans le journal, il y est ajouté tel que prévu. */
@@ -902,7 +902,7 @@ export default function NutritionTracker({
       setError(del.error);
       return false;
     }
-    notifyGateRefresh();
+    markFirstWin();
     return true;
   }
 

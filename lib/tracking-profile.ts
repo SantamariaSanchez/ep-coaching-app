@@ -144,8 +144,6 @@ export interface TrackingProfile {
   bilan: { fields: BilanField[]; minimum: BilanField[]; sleep: SleepDetail; targetSeconds: number };
   /** Les trois infos qui suffisent un jour chargé. */
   minimumViable: BilanField[];
-  /** Ce qui bloque l'appli tant que ce n'est pas fait (volontairement rare). */
-  gate: { morning: boolean; meal: boolean; evening: boolean };
   training: { effort: EffortScale; executionScore: boolean; painCheck: boolean };
   photos: { cadence: Cadence; pose: boolean };
   measurements: { cadence: Cadence };
@@ -355,13 +353,6 @@ export function deriveTrackingProfile(input: TrackingInput): TrackingProfile {
         ? { morning, evening: null, maxPerDay: 2, weighDaysOnly: weighMode !== "daily" }
         : { morning, evening, maxPerDay: 3, weighDaysOnly: false };
 
-  // ── Garde (écran bloquant) : l'exception, pas la règle ────────────────
-  const gate = {
-    morning: level !== "simple" && weighMode === "daily" && fields.includes("poids"),
-    meal: level === "avance" && nutritionDetail === "macros",
-    evening: level === "avance",
-  };
-
   // ── Entraînement ─────────────────────────────────────────────────────
   const rpeWorld = practices.some((p) => ["force", "halterophilie"].includes(p));
   const effort: EffortScale = level === "simple" ? "none" : level === "avance" || rpeWorld ? "rir_rpe" : "rir";
@@ -444,7 +435,6 @@ export function deriveTrackingProfile(input: TrackingInput): TrackingProfile {
     nutrition: { detail: nutritionDetail, showNumbers, lowAdherence },
     bilan: { fields, minimum, sleep, targetSeconds: level === "simple" ? 10 : level === "standard" ? 20 : 45 },
     minimumViable,
-    gate,
     training: { effort, executionScore: level === "avance", painCheck: !!input.hasInjury },
     photos,
     measurements,

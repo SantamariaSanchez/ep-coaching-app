@@ -88,7 +88,7 @@ export async function FormationCatalogue({ who }: { who: FormationWho }) {
                 </span>
               </>
             );
-            if (online === 0) return <div key={f.id} className="ep-group-row" style={{ opacity: 0.6 }}>{text}<span className="ep-group-side">{t("Bientôt")}</span></div>;
+            if (online === 0) return <div key={f.id} className="ep-group-row">{text}<span className="ep-group-side">{t("Bientôt")}</span></div>;
             return (
               <Link key={f.id} href={`${BASE[who]}/${f.id}`} className="ep-group-row">
                 {text}
@@ -184,7 +184,7 @@ export async function FormationDetail({ who, params }: { who: FormationWho; para
           <section key={mod.id} className="ep-sec">
             <div className="ep-sec-head"><h2>{mod.title}</h2></div>
             <div className="ep-group">
-              {parts.length === 0 && <div className="ep-group-row" style={{ opacity: 0.55 }}><span className="ep-group-text"><strong>{t("Bientôt")}</strong></span></div>}
+              {parts.length === 0 && <div className="ep-group-row"><span className="ep-group-text"><strong>{t("Bientôt")}</strong></span></div>}
               {parts.flatMap((sec) => [
                 parts.length > 1 && <p key={sec.id} className="ep-group-label">{sec.title}</p>,
                 ...sec.lessons.map((l) => (

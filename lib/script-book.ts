@@ -54,7 +54,7 @@ const numbered = (list: Omit<ScriptLine, "id">[]): ScriptLine[] => list.map((l, 
 /** Les étapes de messages : celles de l'appli, puis les siennes. */
 export function settingSteps(book: ScriptBook): ScriptStep[] {
   return [
-    ...SETTING_STEPS.map((s) => ({ id: s.id, label: s.label, lines: book.lines[`setting:${s.id}`] ?? numbered(s.messages.map((m) => ({ text: m }))) })),
+    ...SETTING_STEPS.map((s) => ({ id: s.id, label: s.label, lines: book.lines[`setting:${s.id}`] ?? numbered(s.messages.map((m, i) => ({ text: m, ...(s.says?.[i] ? { says: s.says[i] } : {}) }))) })),
     ...book.steps.map((s) => ({ ...s, mine: true, lines: book.lines[`setting:${s.id}`] ?? [] })),
   ];
 }

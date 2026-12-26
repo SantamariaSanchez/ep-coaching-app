@@ -43,10 +43,17 @@ export function questionText(x: MemberQuestion): string[] {
   return [x.q, x.short, x.a];
 }
 
-/** Les questions de cette personne. */
-export function questionsFor(gender: string | null | undefined): MemberQuestion[] {
-  if (gender !== "Homme") return MEMBER_QUESTIONS;
-  return MEMBER_QUESTIONS.filter((x) => !x.her).map((x) => ({ ...x, ...x.him }));
+/** Perdre, compter, sauter un repas, se peser : pas à quelqu'un qui a signalé une
+ * relation difficile à la nourriture, même avec une bonne réponse. */
+const NOT_WHEN_QUIET = new Set(["muscu-ou-cardio", "ventre", "series-longues", "proteines", "manger-plus-muscle", "compter", "sauter-repas", "petit-dejeuner", "jeune"]);
+
+/** Les questions de cette personne. `quiet` : relation à la nourriture signalée
+ * (useQuietFood) ; celle qui oriente vers son médecin passe alors en premier. */
+export function questionsFor(gender: string | null | undefined, quiet = false): MemberQuestion[] {
+  const mine = gender === "Homme" ? MEMBER_QUESTIONS.filter((x) => !x.her).map((x) => ({ ...x, ...x.him })) : MEMBER_QUESTIONS;
+  if (!quiet) return mine;
+  const kept = mine.filter((x) => x.theme !== "poids" && !NOT_WHEN_QUIET.has(x.id));
+  return [...kept.filter((x) => x.id === "culpabilite"), ...kept.filter((x) => x.id !== "culpabilite")];
 }
 
 const fr = (n: number) => frNumber(n);
@@ -82,6 +89,16 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "Si ton programme dit 8 à 12 et que tu fais 12 sur toutes tes séries avec un geste propre, tu prends le cran au-dessus. Tu vas redescendre à 8 ou 9, c'est normal, et tu recommences à monter.",
   },
   {
+    id: "geste", theme: "salle", q: "Comment je sais si je fais bien le geste ?", short: "Filme une série, de côté.",
+    a: "Pose ton téléphone et regarde 3 choses : tu freines le poids 2 secondes au retour, ton dos garde la même forme du début à la fin, et ta dernière répétition va aussi loin que la première. Si ça change en route, baisse d'un cran. Tu remonteras quand le geste tient.",
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
+    id: "regler-machine", theme: "salle", q: "Je sais pas régler la machine, je fais quoi ?", short: "Regarde le dessin, puis essaie léger.",
+    a: "Pour pousser, les poignées arrivent à hauteur de ta poitrine. Pour tendre ou plier la jambe, ton genou est en face de l'axe qui tourne. Fais 5 répétitions très légères : si ça tire à un endroit bizarre, change le siège. Note son numéro pour la prochaine fois. Et demande à l'accueil, ils sont là pour ça.",
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
     id: "repos", theme: "salle", q: "Je me repose combien de temps entre 2 séries ?", short: `${minutes(rest.isolation.min)} à ${minutes(rest.compound.max)} minutes.`,
     a: `Le plus long, c'est pour les gros exercices comme la presse. ${minutes(rest.isolation.min)} minutes te suffisent sur une petite machine. Ça paraît long au début, mais c'est ce qui te permet de refaire une vraie série derrière.`,
   },
@@ -96,6 +113,10 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   {
     id: "regles", her: true, theme: "salle", q: "Je peux m'entraîner pendant mes règles ?", short: "Oui, si t'en as envie.",
     a: "En moyenne la force change très peu pendant le cycle, et ça varie beaucoup d'une femme à l'autre. Les jours où ça va pas, tu mets moins lourd ou tu décales. Si tu as très mal tous les mois, ou si tes règles ont disparu depuis 3 mois, parles-en à ton médecin.",
+  },
+  {
+    id: "programme-cycle", her: true, theme: "salle", q: "Il me faut un programme adapté à mon cycle ?", short: "Non.",
+    a: "Rien ne prouve que ça marche mieux, et chaque femme vit son cycle autrement. Note comment tu te sens après tes séances, pendant 3 mois. Si la même semaine est dure à chaque fois, fais une série de moins cette semaine-là, et garde le reste.",
   },
   {
     id: "muscu-ou-cardio", theme: "salle", q: "Muscu ou cardio pour perdre du gras ?", short: "La muscu, et le cardio que tu aimes.",
@@ -131,12 +152,20 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     link: { path: "nutrition", label: "Voir ma journée" },
   },
   {
+    id: "manger-plus-muscle", theme: "manger", q: "Je dois manger plus pour prendre du muscle ?", short: "Rarement, quand tu débutes.",
+    a: "C'est ta séance qui construit le muscle : les mêmes exercices, et un peu plus lourd avec le temps. À côté, mange à ta faim, avec des protéines à chaque repas. Si tu es très mince ou que tu finis tes journées à plat, là oui, mange un peu plus.",
+  },
+  {
     id: "compter", theme: "manger", q: "Je dois compter mes calories ?", short: "Non, c'est pas obligé.",
     a: "Tu peux déjà beaucoup avancer avec une source de protéines, des légumes et une portion de riz, de pâtes ou de pain à chaque repas. Compter aide quand t'aimes que ce soit précis. Si ça te stresse, laisse tomber.",
   },
   {
     id: "trop-mange", theme: "manger", q: "J'ai trop mangé hier, je fais quoi ?", short: "Rien de spécial.",
     a: "Tu reprends tes repas comme d'habitude, dès le prochain. Ne saute pas de repas et ne va pas à la salle pour te punir. Une soirée ne change rien à ton mois.",
+  },
+  {
+    id: "resto", theme: "manger", q: "J'ai un resto ou un repas de famille, je fais quoi ?", short: "Tu y vas.",
+    a: "Les repas de famille, les restos et les anniversaires, il y en aura toute ta vie, donc ils font partie du plan. Mange normalement avant, choisis ce qui te fait envie, et ressers-toi si t'as encore faim. Au repas suivant, tu reprends comme d'habitude. Si ces repas te font peur, parles-en à ton médecin.",
   },
   {
     id: "sauter-repas", theme: "manger", q: "Sauter un repas, ça aide à maigrir ?", short: "Rarement.",
@@ -155,6 +184,10 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "Si tu y penses du matin au soir, tu manges trop peu : remets-en. Commence par les protéines, les légumes et les patates, qui calent bien. Et regarde ton sommeil, parce que quand tu dors mal, tu as plus faim.",
   },
   {
+    id: "penser-manger", theme: "manger", q: "Je pense à manger toute la journée ?", short: "Regarde d'abord si tu manges assez.",
+    a: "Un midi trop léger, et tu y penses jusqu'au soir : mange plus le midi. Si tu as bien mangé, c'est parfois juste une journée où il ne se passe rien : prévois un truc qui te plaît. Et si ça te prend toute la tête, parles-en à ton médecin.",
+  },
+  {
     id: "culpabilite", theme: "manger", q: "Je culpabilise dès que je mange, que faire ?", short: "En parler, vraiment.",
     a: "Aucun aliment ne mérite que tu te sentes mal après. Si ça t'arrive souvent, si tu perds le contrôle ou si manger te fait peur, parles-en à ton médecin. Ça n'a rien à voir avec la volonté, et ça se soigne.",
   },
@@ -166,6 +199,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     link: { path: "progress", label: "Ma courbe" },
   },
   {
+    id: "mange-peu", theme: "poids", q: "Je mange peu et mon poids bouge pas ?", short: "Note tout 3 jours, sans rien changer.",
+    a: "On oublie tous des trucs : l'huile dans la poêle, le bonbon d'un collègue, la fin d'une assiette. Note-les quand tu les manges, sans compter. Si tu manges vraiment très peu, que tu es épuisée ou que tes règles ont disparu, ne baisse rien et parles-en à ton médecin.",
+    him: { a: "On oublie tous des trucs : l'huile dans la poêle, le bonbon d'un collègue, la fin d'une assiette. Note-les quand tu les manges, sans compter. Si tu manges vraiment très peu ou que tu es épuisé, ne baisse rien et parles-en à ton médecin." },
+  },
+  {
     id: "poids-bouge-pas", theme: "poids", q: "Mon poids bouge pas, mais mes jeans tombent mieux ?", short: "C'est bon signe.",
     a: "Quand tu débutes, tu peux perdre du gras et prendre du muscle en même temps. Ton poids reste pareil et ton physique change. Mesure ton tour de taille et prends une photo par mois, tu le verras là.",
     link: { path: "progress", label: "Mes mesures" },
@@ -175,10 +213,28 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "Si ça descend un peu chaque mois, que t'as de l'énergie à la salle et que tu dors bien, garde ce rythme. Quand ça descend très vite, tu perds aussi du muscle, et tu as beaucoup plus de mal à tenir.",
   },
   {
+    id: "perdre-fessiers", theme: "poids", q: "Je perds du ventre et des fessiers en même temps ?", short: "C'est normal, et ça se reconstruit.",
+    a: "On ne choisit pas où le gras part. Garde tes séances pendant ce temps, avec du hip thrust ou de la presse, et essaie de mettre un peu plus lourd. C'est ce qui protège tes fessiers, et quand on débute, on peut construire du muscle en même temps.",
+  },
+  {
+    id: "apres-perte", theme: "poids", q: "J'ai fini de perdre du gras, et après ?", short: "Tu remanges un peu plus, doucement.",
+    a: "Pas d'un coup : sur quelques semaines, rajoute un peu de riz, de pâtes ou de pain à tes repas. Ton poids monte un peu au début, c'est de l'eau et ce que tu viens de manger, pas du gras. Garde tes séances et tes protéines, c'est ce qui fait tenir ton résultat.",
+    link: { path: "progress", label: "Ma courbe" },
+  },
+  {
     id: "se-peser", theme: "poids", q: "Il faut que je me pèse tous les jours ?", short: "Seulement si ça te fait rien.",
     a: "Se peser souvent donne une moyenne plus juste. Mais si le chiffre décide de ta journée, arrête un moment : un mètre de couture, une photo et tes vêtements suffisent pour voir si tu avances.",
   },
   // ── Dans ta tête ──
+  {
+    id: "jamais-sportive", theme: "tete", q: "J'ai jamais été sportive, je peux m'y mettre ?", short: "Oui, comme tu es là.",
+    a: "T'es juste pas habituée à faire du sport. Les premières séances sont inconfortables, puis ton corps s'y fait. Commence avec des poids légers et une séance assez courte pour avoir envie de la refaire. Si t'as un problème de santé ou des douleurs, demande d'abord à ton médecin.",
+    link: { path: "program", label: "Voir ma séance" },
+    him: {
+      q: "J'ai jamais été sportif, je peux m'y mettre ?",
+      a: "T'es juste pas habitué à faire du sport. Les premières séances sont inconfortables, puis ton corps s'y fait. Commence avec des poids légers et une séance assez courte pour avoir envie de la refaire. Si t'as un problème de santé ou des douleurs, demande d'abord à ton médecin.",
+    },
+  },
   {
     id: "regard", theme: "tete", q: "Tout le monde me regarde à la salle ?", short: "Beaucoup moins que tu crois.",
     a: "On se croit toujours plus regardée qu'on l'est vraiment. Les autres comptent leurs répétitions ou regardent leur téléphone. Pour les premières fois, choisis une heure calme, et décide de tes 3 premières machines avant d'arriver.",
@@ -221,7 +277,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   // ── Compléments ──
   {
     id: "creatine", theme: "complements", q: "La créatine, c'est aussi pour les filles ?", short: "Oui.", him: { q: "Je prends de la créatine ?" },
-    a: `${SUPPLEMENT_RULES.creatineGPerDay.min} à ${SUPPLEMENT_RULES.creatineGPerDay.max} g par jour, à n'importe quelle heure, même les jours sans séance. Ça aide à faire 1 ou 2 répétitions de plus. Ton poids peut monter un peu au début, c'est de l'eau dans le muscle. Enceinte, malade des reins ou sous traitement : demande d'abord à ton médecin.`,
+    a: `${SUPPLEMENT_RULES.creatineGPerDay.min} à ${SUPPLEMENT_RULES.creatineGPerDay.max} g par jour, à n'importe quelle heure, même les jours sans séance. Ça aide à faire 1 ou 2 répétitions de plus. Ton poids peut monter un peu au début, c'est de l'eau, pas du gras. Enceinte, si tu allaites, malade des reins ou sous traitement : demande d'abord à ton médecin.`,
   },
   {
     id: "whey", theme: "complements", q: "Il me faut de la whey ?", short: "Non.",

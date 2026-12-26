@@ -5,6 +5,7 @@
 //      à la diète ou au suivi. Se termine par l'appel d'onboarding, qui garde les
 //      questions ouvertes (lib/call-scripts.ts) : jamais deux fois la même chose.
 // Fichier pur, testé dans lib/__tests__/onboarding-questions.test.ts.
+import { TRAINING_RULES } from "@/lib/coaching-knowledge";
 import { MATERNITY_FOOD_MESSAGE } from "@/lib/maternity";
 import type { PicName } from "@/lib/pics";
 import { EATING_RELATION_OPTIONS, EATING_RELATION_QUESTION } from "@/lib/eating-safety";
@@ -37,8 +38,8 @@ export interface Field {
   ends?: [string, string];
   placeholder?: string;
   optional?: boolean;
-  /** Une phrase affichée dès que la réponse est donnée. */
-  said?: string;
+  /** Une phrase affichée dès que la réponse est donnée, ou selon ce qui a été répondu. */
+  said?: string | ((a: Answers) => string | null);
   showIf?: (a: Answers) => boolean;
 }
 
@@ -103,6 +104,10 @@ const STEPS: Field = {
 /** Compteur de pas moyen tant que la personne n'a pas répondu. */
 export const DEFAULT_STEPS = 6500;
 
+/** 5 ou 6 séances pour commencer, c'est souvent 0 dès la première semaine chargée. On le dit, et on garde son choix. */
+export const BIG_START_MESSAGE = `Quand on commence, ${TRAINING_RULES.frequencyPerMuscle.start} séances suffisent pour progresser. Tu en ajouteras quand celles-là se feront toutes seules.`;
+const startsBig = (a: Answers) => (one(a, "annees") === "jamais" || one(a, "objectif") === "remise_en_forme") && Number(one(a, "seances")) >= 5;
+
 const woman = (a: Answers) => one(a, "sexe") === "Femme";
 /** Enceinte ou jeune maman, dit à l'arrivée ou dans la question sur le cycle. */
 export const saysMaternity = (a: Answers) => woman(a) && (many(a, "maternite").includes("oui") || one(a, "cycle") === "enceinte");
@@ -135,7 +140,7 @@ export const APP_QUESTIONS: Question[] = [
   {
     id: "rythme", title: "Combien de séances par semaine ?", note: "Une semaine normale, pas ta meilleure.",
     fields: [
-      { id: "seances", type: "chips", options: ["2", "3", "4", "5", "6"].map((v) => ({ value: v, label: v })) },
+      { id: "seances", type: "chips", said: (a) => (startsBig(a) ? BIG_START_MESSAGE : null), options: ["2", "3", "4", "5", "6"].map((v) => ({ value: v, label: v })) },
       { id: "duree", type: "chips", label: "Le temps d'une séance", options: [{ value: "30", label: "30 min" }, { value: "45", label: "45 min" }, { value: "60", label: "1 h" }, { value: "75", label: "1 h 15" }, { value: "90", label: "1 h 30" }] },
     ],
   },
@@ -417,6 +422,12 @@ export function visibleFields(q: Question, a: Answers): Field[] {
 }
 
 /** Une réponse donnée, et possible (« 1 650 cm » ne l'est pas). */
+/** La phrase sous une réponse : fixe, ou choisie selon ce qui a été répondu. */
+export function saidFor(f: Field, a: Answers): string | null {
+  if (!f.said || many(a, f.id).length === 0) return null;
+  return typeof f.said === "function" ? f.said(a) : f.said;
+}
+
 export function answered(f: Field, a: Answers): boolean {
   if (f.type === "photo") return true;
   const v = a[f.id];

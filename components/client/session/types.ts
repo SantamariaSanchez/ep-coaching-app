@@ -8,6 +8,8 @@ export interface PrevWeight {
   weight: number | null;
   reps: string | null;
   rir: number | null;
+  /** Note d'exécution sur 5, la dernière fois. */
+  score?: number | null;
   /** Détail d'une série à technique, la dernière fois (jsonb brut). */
   details?: unknown;
 }

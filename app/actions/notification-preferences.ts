@@ -70,5 +70,6 @@ export async function setAway(days: number | null): Promise<{ error?: string; un
 
   revalidatePath("/dashboard/client");
   revalidatePath("/dashboard/client/parametres");
+  revalidatePath("/dashboard/client/agenda");
   return { until };
 }

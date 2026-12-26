@@ -24,9 +24,11 @@ import { isEmailVerified } from "@/lib/email-verification";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { isStrongSession } from "@/lib/mfa";
 import { freeTierStatus, freeTierUrgencyLabel } from "@/lib/free-tier";
+import { trialRecapLines } from "@/lib/trial-recap";
+import { getTrialRecap } from "@/lib/trial-recap-server";
 import { getAccessType } from "@/utils/auth-client";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
-import { getLocale } from "@/lib/i18n-server";
+import { getLocale, getT } from "@/lib/i18n-server";
 import { QuietFoodProvider } from "@/components/nutrition/QuietFood";
 import { eatingSafetyLevel } from "@/lib/eating-safety";
 import { getEatingRelation } from "@/lib/eating-safety-server";
@@ -134,6 +136,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // manuelle ni cron à attendre pour débloquer quelqu'un qui vient de payer.
   const tierStatus = freeTierStatus(profile, getAccessType(profile));
   const urgencyLabel = freeTierUrgencyLabel(tierStatus);
+  const recap = tierStatus.locked && user ? trialRecapLines(await getTrialRecap(user.id), await getT()) : [];
   // Bandeau non bloquant tant que l'email n'a pas été confirmé (voir
   // lib/email-verification.ts). Tous les comptes antérieurs sont considérés
   // vérifiés, seules les nouvelles inscriptions le voient.
@@ -165,7 +168,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <AppearanceSync />
       {/* Verrou dur : rien d'autre ne doit rester utilisable en dessous tant
           que le compte gratuit est verrouillé (voir lib/free-tier.ts). */}
-      {tierStatus.locked && <FreeTierGate />}
+      {tierStatus.locked && <FreeTierGate recap={recap} />}
       {/* Dans les enfants et non au dessus de DashboardNav : la barre latérale
           desktop est en position fixed et recouvrirait les 220 premiers pixels
           du bandeau. Ici, il hérite du décalage du contenu. */}

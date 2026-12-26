@@ -33,9 +33,24 @@ const FOLLOW_BY_SERIES: Partial<Record<ReelSeriesId, string>> = {
  */
 export const REEL_CAPTION_INTRO = "Si on s'est jamais parlé : moi c'est Emmanuel, je suis coach en ligne et j'accompagne des femmes qui débutent la muscu.";
 
+/**
+ * Le message d'un compte qu'elle ne suit pas n'arrive pas dans ses discussions,
+ * il part dans « Demandes de messages » (aide Instagram, lue le 26/12/2026). Or
+ * presque toutes les vues viennent de gens qui ne le suivent pas : sans cette
+ * ligne, le lien promis en commentaire peut ne jamais être vu.
+ */
+export const DM_REQUEST_LINE = "Si tu me suis pas encore, mon message arrive dans tes demandes de messages, regarde là.";
+/** À coller sous le commentaire, juste après avoir envoyé le lien. */
+export const COMMENT_SENT_REPLY = "C'est envoyé ! Si tu le vois pas, regarde dans tes demandes de messages.";
+
 export function postedReelCaption(script: { platform?: string | null; instagram_caption?: string | null }, intro: string | null | undefined): string {
-  const caption = (script.instagram_caption ?? "").trim();
-  if (!caption || !intro || script.platform !== "reel" || caption.includes(intro)) return caption;
+  let caption = (script.instagram_caption ?? "").trim();
+  if (!caption || script.platform !== "reel") return caption;
+  if (commentAsks(caption).length && !caption.includes(DM_REQUEST_LINE)) {
+    const [ask, ...rest] = caption.split(/\n\s*\n/);
+    caption = [ask, DM_REQUEST_LINE, ...rest].join("\n\n");
+  }
+  if (!intro || caption.includes(intro)) return caption;
   return `${caption}\n\n${intro}`;
 }
 

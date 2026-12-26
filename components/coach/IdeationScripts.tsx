@@ -32,7 +32,7 @@ import { CONTENT_FORMATS, DEFAULT_CONTENT_FORMAT, buildFormatScriptPrompt, getCo
 import { ContentFormatPicker, FormatGuide, ScriptBody } from "@/components/coach/ScriptFormatView";
 import { daysLeftToFilm, daysLeftToPost, seasonLabel } from "@/lib/reel-season";
 import { studioOrder } from "@/lib/shooting-session";
-import { postedReelCaption } from "@/lib/reel-caption";
+import { COMMENT_SENT_REPLY, postedReelCaption } from "@/lib/reel-caption";
 import { defaultFormatFor, formatsForPlatform, isWrittenPlatform, writtenPromptRules } from "@/lib/written-content";
 
 // Cycle : à tourner, tourné, posté. Posté, le script part à la corbeille.
@@ -679,7 +679,8 @@ export default function MyScripts({
             {script.platform === "youtube" && <YoutubeStudio script={script} onPatch={(patch) => setScripts((prev) => prev.map((x) => (x.id === script.id ? { ...x, ...patch } : x)))} />}
 
             <div className="ep-group" style={{ marginTop: 28 }}>
-              {link && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr("Lien du guide, à envoyer en DM")}</strong></span><CopyButton text={link} /></div>}
+              {link && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr(link.includes("/g/") ? "Lien du guide, à envoyer en DM" : "Lien de l'appli, à envoyer en DM")}</strong></span><CopyButton text={link} /></div>}
+              {link && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr("Réponse sous son commentaire")}</strong></span><CopyButton text={COMMENT_SENT_REPLY} /></div>}
               <div className="ep-group-row">
                 <span className="ep-group-text"><strong>{tr("Format")}</strong></span>
                 <Select value={getContentFormat(script.content_format).id} onChange={(e) => changeContentFormat(script.id, e.target.value)} aria-label={tr("Format du contenu")} className="ep-pill-btn">

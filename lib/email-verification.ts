@@ -30,11 +30,14 @@ import { APP_URL } from "@/lib/app-url";
 // Instagram sur Notion), en l'absence de tout témoignage client à ce jour
 // (0 client payant, jamais en inventer). Sujet de l'email aussi changé :
 // "Confirme ton adresse email" seul ne donnait aucune raison d'ouvrir.
+// 26/12/2026 : une question à laquelle répondre. On apprend ce qui la bloque, et
+// une réponse aide les mails suivants à arriver dans sa boîte principale.
 export function verificationEmailHtml(firstName: string, link: string): string {
   const body = `<h1 style="margin:0 0 14px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">${escapeHtml(firstName)}, t'es dedans</h1>
 <p style="margin:0 0 4px;">Confirme juste que c'est bien ton adresse, pour ne jamais perdre l'accès à ton suivi.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0 22px;"><tr><td style="border-radius:999px;background:#C43D6E;"><a href="${link}" style="display:inline-block;padding:13px 30px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">Confirmer mon email</a></td></tr></table>
 <p style="margin:0 0 20px;">Après, une seule chose à faire aujourd'hui : ton premier bilan, il prend 2 minutes. C'est lui qui nous sert de point de départ.</p>
+<p style="margin:0 0 20px;">Et réponds à ce mail en une phrase : c'est quoi le plus dur pour toi en ce moment ? C'est moi qui lis.</p>
 <p style="margin:0;font-size:12px;color:#7A5F6B;">Tu n'as pas créé de compte ? Ignore ce message.</p>`;
   return wrapBrandedEmail(body);
 }

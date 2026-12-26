@@ -5,7 +5,7 @@
 // « se décocher » en revenant sur sa page.
 
 /** Écritures qui ne changent aucune page : elles ne vident rien. */
-const SILENT = /^\/(api\/(push|native-push|public|newsletter|track|telemetry|gate-status|ai\/|exercise-library\/alternatives)|_vercel|_next\/)/;
+const SILENT = /^\/(api\/(push|native-push|public|newsletter|track|telemetry|ai\/|exercise-library\/alternatives)|_vercel|_next\/)/;
 
 /** Pages à relire à chaque arrivée : quelqu'un d'autre y écrit. */
 const LIVE = /\/(messages|live|inbox|communaute|notifications)(\/|$)/;

@@ -5,7 +5,7 @@ import { coachPlatforms } from "@/lib/app-setup";
 import { getCoachScripts } from "@/lib/coach-ideation";
 import { getNotes } from "@/lib/notes";
 import { getBusinessCanvas } from "@/lib/coach-business-canvas";
-import { getRealLeadsByScriptId, getLeadMagnetSlugByScriptId, getTrackedLeadsByScriptId, getGuideDmLinkByScriptId } from "@/lib/content-leads-tracking";
+import { getRealLeadsByScriptId, getLeadMagnetSlugByScriptId, getTrackedLeadsByScriptId, getDmLinkByScriptId } from "@/lib/content-leads-tracking";
 import IdeationHub from "@/components/coach/IdeationHub";
 import { getClientVoice } from "@/lib/client-voice-server";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -67,7 +67,7 @@ export default async function CoachStudioPage({
     getRealLeadsByScriptId(scripts),
     getLeadMagnetSlugByScriptId(scripts),
     getTrackedLeadsByScriptId(scripts.map((s) => s.id)),
-    getGuideDmLinkByScriptId(scripts, APP_URL),
+    getDmLinkByScriptId(scripts, APP_URL),
   ]);
 
   return (

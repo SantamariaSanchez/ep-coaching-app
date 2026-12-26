@@ -1,4 +1,4 @@
-# Les 17 mangeurs de transcriptions
+# Les mangeurs de transcriptions
 
 Ce fichier est lu par chaque agent `mangeur-*` avant de commencer, et par la personne qui les lance.
 
@@ -31,6 +31,8 @@ Plus de 16 000 fiches. On le mange par famille : un créateur, un sujet. On comp
 
 ## Qui appeler
 
+D'abord `mangeur-famille`, seul : il lit une famille une fois et relève tout. Un spécialiste du tableau vient après, et seulement s'il manque une chose précise (une fin, un titre, le compte d'un mot).
+
 | Besoin | Agents |
 | --- | --- |
 | Trouver le sujet | `mangeur-douleurs`, `mangeur-objections`, `mangeur-titres` |
@@ -42,4 +44,4 @@ Plus de 16 000 fiches. On le mange par famille : un créateur, un sujet. On comp
 | La voix | `mangeur-mots`, `mangeur-rythme` |
 | Ce qui fait qu'on le reconnaît | `mangeur-signatures`, `mangeur-conseils` |
 
-Donne à chacun le sujet et le format du reel. Pour un seul reel, 4 à 6 agents bien choisis suffisent ; les 17 ensemble servent à digérer le Dépôt. Une seule personne écrit ensuite : 16 trouvailles collées bout à bout ne font pas un script. Chaque phrase du reel doit pouvoir montrer d'où elle vient, et ce qui vient de toi est signalé à Emmanuel.
+Donne à chacun le sujet et le format du reel. Un reel suit une seule transcription : il demande 1 lecteur, 2 au plus, pas une équipe. Une seule personne écrit ensuite : 16 trouvailles collées bout à bout ne font pas un script. Chaque phrase du reel doit pouvoir montrer d'où elle vient, et ce qui vient de toi est signalé à Emmanuel.

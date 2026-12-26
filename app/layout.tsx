@@ -40,7 +40,7 @@ const playfair = localFont({
 
 const SITE_TITLE = "EP Coaching";
 const SITE_DESCRIPTION =
-  "La communauté et tous les outils pour enfin atteindre ton objectif. Gratuit dès aujourd'hui.";
+  "Ta séance, tes repas et tes progrès dans une seule appli, pour les femmes qui débutent la muscu. 60 jours gratuits, sans carte bancaire.";
 
 const LAUNCH_SCREENS = [
   [375, 667, 2], [375, 812, 3], [390, 844, 3], [393, 852, 3], [402, 874, 3], [414, 896, 2], [414, 896, 3],

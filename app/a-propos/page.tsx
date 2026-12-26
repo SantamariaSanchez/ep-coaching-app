@@ -1,3 +1,4 @@
+import { ACCOUNT_PHRASE } from "@/lib/account-phrase";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -58,7 +59,7 @@ export default function AProposPage() {
           Le régime où tu supprimes tout, le programme parfait que tu tiens 3 semaines : j&apos;en veux pas. Je préfère un plan plus simple,
           que tu fais vraiment, et on l&apos;adapte quand ta semaine change.
         </p>
-        <p>T&apos;as pas besoin d&apos;attendre que tout soit parfait pour commencer.</p>
+        <p>{ACCOUNT_PHRASE}</p>
         <p>
           De mon côté je m&apos;entraîne pour monter sur scène en 2028, en Classic Physique. C&apos;est long, et ça m&apos;apprend tous
           les jours ce que je te demande : avancer sans te punir.

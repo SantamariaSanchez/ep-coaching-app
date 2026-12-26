@@ -1,3 +1,4 @@
+import { ACCOUNT_PHRASE } from "./account-phrase";
 import { REEL_TITLE_RULE } from "./reel-title";
 import { TITLE_ORIGIN_RULE } from "./title-origin";
 import { CREATOR_WORDS_MEASURE } from "./creator-words";
@@ -40,6 +41,7 @@ export const REEL_MIX_RULE =
 // Ses valeurs, celles qui reviennent dans les transcriptions qu'il dépose (page
 // Notion « 8 valeurs »). Un reel en défend une, sans jamais la nommer.
 export const REEL_VALUES_RULE =
+  `La phrase du compte, mot pour mot, dès que l'idée du texte est de s'y mettre ou d'arrêter d'attendre (reel, vidéo, post, mail, salle ou argent) : « ${ACCOUNT_PHRASE} » ` +
   "Ce qu'Emmanuel pense, et qu'un reel défend sans le réciter : commencer mal vaut mieux que préparer longtemps ; on y va parce que c'est l'heure, pas parce qu'on en a envie ; on se juge soi-même plus durement que les autres nous jugent ; les gens qui comptent dans ta tête sont cinq ou six, et ils pensent à eux ; regarde ce que tu fais, pas ce que tu dis vouloir ; un but plus petit que tu tiens vaut mieux qu'un grand qui te ronge ; un conseil peut être bon et pas fait pour toi ; on ne se punit pas pour un repas ; dire la vérité, même quand elle vend moins ; le plan s'adapte à ta vie ; ça prend du temps, et personne ne te le dit au moment de payer ; on tient mieux à deux que seule.";
 
 // La voix (24/12/2026, « c'est trop IA comme c'est écrit »). Refaite le 25/12 : plus

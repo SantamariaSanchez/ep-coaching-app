@@ -10,6 +10,9 @@ const HEADS = [
   /^Titre hook refusé, rien n'est enregistré\s*:\s*/i,
   /^(Titre|Sujet) refusé, rien n'est enregistré\s*:\s*/i,
   /^Refusé\s*:\s*/i,
+  // Message en plusieurs lignes (tournures, accroche, thème, forme répétée) : la
+  // 1re ligne annonce un refus qui n'a pas lieu, on garde les lignes utiles.
+  /^Script refusé[^\n]*\n(?:- )?/i,
 ];
 const TAILS = /\s*(Rien n'a été enregistré|Rien n'est enregistré|Rien n'a été modifié|Rien n'est modifié)\.?\s*$/i;
 

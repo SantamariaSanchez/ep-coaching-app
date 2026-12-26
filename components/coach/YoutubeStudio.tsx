@@ -15,7 +15,7 @@ import { safeAction } from "@/lib/safe-action";
 import { saveVideoPlan, updateScript } from "@/app/dashboard/coach/studio/actions";
 import type { CoachScript } from "@/lib/coach-ideation";
 import {
-  PUBLISH_STEPS, analyzeYoutubeScript, autoChecklist, checkDescription, cleanVideoPlan, deriveClips, fmtTime, openingCuts, scoreTitle,
+  PUBLISH_STEPS, analyzeYoutubeScript, autoChecklist, checkDescription, cleanVideoPlan, deriveClips, fmtTime, lastWords, openingCuts, scoreTitle,
   type VideoPlan,
 } from "@/lib/youtube-studio";
 
@@ -122,8 +122,8 @@ export default function YoutubeStudio({ script, onPatch }: { script: CoachScript
             </button>
             {clipsOpen && clips.map((c) => (
               <div key={c.n} className="ep-group-row">
-                <span className="ep-group-text"><strong style={{ fontWeight: 450 }} className="ep-clamp-2">{frenchSpaces(c.text)}</strong><small>{fmtTime(c.atSec)} · {c.seconds} s</small></span>
-                <CopyButton text={c.text} variant="round" />
+                <span className="ep-group-text"><strong style={{ fontWeight: 450 }} className="ep-clamp-2">{frenchSpaces(c.text)}</strong><small>{fmtTime(c.atSec)} · {c.seconds} s · {tr("jusqu'à")} {frenchSpaces(`« ${lastWords(c.text)} »`)}</small></span>
+                <CopyButton text={c.description} variant="round" label="Copier la légende" />
               </div>
             ))}
           </div>

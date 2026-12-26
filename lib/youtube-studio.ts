@@ -15,7 +15,8 @@
 // connecteur Claude. Testé dans lib/__tests__/youtube-studio.test.ts.
 
 import { checkVocabulary, usesVous } from "@/lib/content-vocabulary";
-import { APP_URL } from "@/lib/app-url";
+import { APP_URL, FIRST_APP_URL } from "@/lib/app-url";
+import { REEL_CAPTION_FOLLOW } from "@/lib/reel-caption";
 
 // ── Constantes de la méthode ─────────────────────────────────────────────
 
@@ -506,11 +507,16 @@ export const YT_LINKS = {
   instagram: "https://www.instagram.com/santamariasanchezep_/",
 };
 
+/** L'adresse nue de l'appli dans une description devient le lien d'inscription
+ * YouTube : elle arrive au bon endroit, et on sait qu'elle vient d'une vidéo. */
+export function withYoutubeAppLink(description: string | null): string | null {
+  return description?.replace(/https:\/\/[^\s)]+/g, (url) => ([APP_URL, FIRST_APP_URL].includes(url.replace(/\/$/, "")) ? YT_LINKS.app : url)) ?? null;
+}
+
 export const YT_WHO =
   "Je suis Emmanuel Santamaria Sanchéz, coach en ligne et fondateur d'EP Coaching. J'accompagne des femmes qui débutent la muscu, avec un vrai suivi dans la durée.";
 
 export interface DescriptionInput {
-  /** Slug réel du guide qui prolonge la vidéo (lead_magnets). */
   /** Phrase qui donne envie, avant le lien. */
   firstLine?: string;
   falseProblem: string;
@@ -615,7 +621,7 @@ const AUDIENCE = /(?:filles?|femmes?|celles?|gens|personnes?) qui (?:d[ée]but|c
 const END_ASKS: { label: string; re: RegExp }[] = [
   { label: "abonnement", re: /abonne[- ]toi|t'abonner/i },
   { label: "commentaire", re: /en commentaires?|dans les commentaires|laisse[- ]moi un commentaire/i },
-  { label: "guide", re: /(?:guide|quiz|test|checklist|liste)[^.]*description|description[^.]*(?:guide|quiz|test|checklist|liste)/i },
+  { label: "appli", re: /appli[^\n]*description/i },
   { label: "appel", re: /r[ée]server (?:un|ton|une) |audit (?:gratuit|strat[ée]gique)/i },
   { label: "partage", re: /envoie[- ]lui|partage cette vid[ée]o/i },
   { label: "vidéo suivante", re: /vid[ée]o (?:qui s'affiche|juste ici|juste l[àa])/i },
@@ -653,6 +659,27 @@ export function titleKeywords(title: string): string[] {
 
 /** Un élément concret : un nombre, un exemple, une situation à imaginer. */
 const CONCRETE_RE = /\d|par exemple|imagine|prenons|concr[èe]tement|exemple :|\b(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|vingt|trente|cent|mille)\s+(?:kilos?|grammes?|calories?|s[ée]ries?|s[ée]ances?|minutes?|pas|jours?|semaines?|mois|r[ée]p[ée]titions?|repas)/i;
+
+const plainWords = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, " ").split(/[^a-z0-9]+/).filter(Boolean);
+
+/**
+ * La phrase de la vidéo : 7 mots d'affilée de l'ouverture, redits 2 fois après
+ * elle, dont une dans le dernier cinquième. C'est ce qu'elle retient. Rien si
+ * elle n'est pas redite.
+ */
+export function centralPhrase(content: string, size = 7): string | null {
+  const w = plainWords(content);
+  const opening = Math.round(w.length * 0.15);
+  const end = Math.round(w.length * 0.8);
+  const same = (i: number, j: number) => { for (let k = 0; k < size; k++) if (w[i + k] !== w[j + k]) return false; return true; };
+  for (let i = 0; i + size <= opening; i++) {
+    let again = 0;
+    let last = -1;
+    for (let j = opening; j + size <= w.length; j++) if (same(i, j)) { again++; last = j; }
+    if (again >= 2 && last >= end) return w.slice(i, i + size).join(" ");
+  }
+  return null;
+}
 
 export function analyzeYoutubeScript(input: { content: string | null | undefined; durationSec?: number | null; title?: string | null }): ScriptAnalysis {
   const content = (input.content ?? "").trim();
@@ -703,10 +730,23 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
   const closeLoop = LOOP_CLOSE.test(textBetween(wordsAt(0.45), words));
   add("loop_close", "La boucle est refermée avant la fin", !openLoop || closeLoop, openLoop && !closeLoop ? "Tu as ouvert une boucle : referme-la (« le point que je t'avais annoncé »)." : "", 6);
 
-  // 4. Le guide est cité quand la question se pose, une fois, avant la toute fin
-  const guideAt = paras.filter((p) => /description/i.test(p.text)).map((p) => p.startWord);
-  const guideOk = guideAt.length >= 1 && guideAt.length <= 2 && guideAt[0] < wordsAt(0.95);
-  add("resource", "Le guide est cité au moment où il sert", guideOk, guideAt.length === 0 ? "Aucun guide cité : dis lequel l'aide, au moment où elle se pose la question." : guideAt.length > 2 ? "Le guide revient trop souvent : une fois suffit." : "Le guide arrive tout à la fin : place-le là où elle se pose la question.", 8);
+  // 4. L'appli est citée quand elle sert, une fois, jamais un guide (un guide ne s'ouvre qu'avec le lien envoyé en DM)
+  const linkAt = paras.filter((p) => /description/i.test(p.text)).length;
+  add("resource", "L'appli est citée 2 fois au plus, au moment où elle sert", linkAt <= 2, linkAt > 2 ? "Le lien en description revient trop souvent : une fois suffit." : "", 8);
+
+  // 4 ter. L'appli est proposée au milieu, juste après un conseil utile (26/12/2026) :
+  // à la toute fin, une bonne partie des gens est déjà partie.
+  if (words >= 600) {
+    const spots = paras.filter((p) => /appli[^\n]*description/i.test(p.text)).map((p) => (p.startWord + p.words / 2) / words);
+    const middle = spots.some((x) => x >= 0.25 && x <= 0.75);
+    add("app_middle", "L'appli est proposée au milieu de la vidéo, après un conseil utile", middle, middle ? "" : spots.length ? "L'appli n'arrive qu'au début ou à la fin : propose-la au milieu, juste après le conseil qu'elle règle, en 2 phrases, puis reprends la vidéo." : "La vidéo ne propose jamais l'appli : ajoute 2 phrases au milieu, juste après le conseil qu'elle règle, puis reprends la vidéo.", 8);
+  }
+
+  // 4 bis. La phrase de la vidéo revient mot pour mot : au début, au milieu, avant la fin.
+  if (words >= 600) {
+    const refrain = centralPhrase(content);
+    add("refrain", "La phrase de la vidéo est redite mot pour mot au milieu et avant la fin", !!refrain, refrain ? "" : "Choisis la phrase qu'elle doit garder, celle de ton ouverture, et redis-la telle quelle au milieu et juste avant la fin.", 8);
+  }
 
   // 5. Du neuf : pas plus de 90 secondes sans question, chiffre, exemple ou avis
   const markers: number[] = [0];
@@ -770,6 +810,8 @@ export interface ClipPlan {
   /** 4 titres hook (texte à l'écran), 3 à 7 mots, sans ponctuation. */
   hooks: string[];
   description: string;
+  /** Le début de la vidéo, à publier tel quel : rien à refilmer. */
+  intro?: true;
 }
 
 function sentences(text: string): string[] {
@@ -812,40 +854,49 @@ export function clipHooks(text: string): string[] {
   return out;
 }
 
-function clipDescription(text: string): string {
-  const short = sentences(text).map(stripPunct).filter((s) => { const n = s.split(/\s+/).length; return n >= 4 && n <= 12; });
-  const body = short.slice(0, 2).join("\n");
-  return ["Abonne toi", body, CLIP_CTA].filter(Boolean).join("\n");
+/** Les derniers mots d'un passage : l'endroit exact où couper au montage. */
+export function lastWords(text: string, n = 6): string {
+  return text.trim().replace(/[\s«»".!?…]+$/, "").split(/\s+/).slice(-n).join(" ").replace(/^[«»",;:]\s*/, "");
 }
 
-/** Passages de 30 à 60 secondes à sortir en reels, avec 4 titres hook et la description. */
+/** Une seule demande, puis la ligne d'abonnement de tous les reels. */
+const CLIP_DESCRIPTION = `${CLIP_CTA}\n\n${REEL_CAPTION_FOLLOW}`;
+
+/** Un reel dure entre 1 et 2 minutes (décision d'Emmanuel, 24/12/2026), un extrait aussi. */
+const CLIP_WORDS = { min: Math.round(60 * 2.6), max: Math.round(120 * 2.6) };
+
+/**
+ * Passages de 1 à 2 minutes à sortir en reels, avec 4 titres hook et la légende.
+ * Le premier est le début de la vidéo, coupé pendant qu'elle attend la suite.
+ */
 export function deriveClips(content: string | null | undefined, durationSec?: number | null, max = 6): ClipPlan[] {
   const paras = toParas((content ?? "").trim());
   const total = paras.reduce((n, p) => n + p.words, 0);
   if (total < 400) return [];
   const duration = durationSec && durationSec > 60 ? durationSec : Math.round(total / WORDS_PER_SECOND);
+  let introEnd = 0;
+  for (let words = 0; introEnd < paras.length && words < CLIP_WORDS.min; introEnd++) words += paras[introEnd].words;
   const candidates: { start: number; end: number; score: number }[] = [];
-  for (let i = 0; i < paras.length; i++) {
+  for (let i = introEnd; i < paras.length - 3; i++) { // la fin porte les demandes
     const p = paras[i];
-    if (i === 0 || i >= paras.length - 3) continue; // l'intro et la fin portent les demandes
     if (/description|abonne|r[ée]capitul|je suis coach/i.test(p.text)) continue; // ni les demandes ni la présentation
     let words = 0;
     let end = i;
-    while (end < paras.length && words < 90) {
+    while (end < paras.length && words < CLIP_WORDS.min) {
       if (/description|abonne|r[ée]capitul/i.test(paras[end].text)) break;
       words += paras[end].words;
       end++;
     }
-    if (words < 60 || words > 170) continue;
+    if (words < CLIP_WORDS.min || words > CLIP_WORDS.max) continue;
     const text = paras.slice(i, end).map((q) => q.text).join(" ");
     const sc = sentences(text).reduce((n, s) => n + punch(s), 0) + (MARKER_RE.test(p.text) ? 3 : 0);
     candidates.push({ start: i, end, score: sc });
   }
-  const chosen: { start: number; end: number }[] = [];
+  const chosen: { start: number; end: number }[] = [{ start: 0, end: introEnd }];
   for (const c of candidates.sort((a, b) => b.score - a.score)) {
+    if (chosen.length >= max) break;
     if (chosen.some((x) => c.start < x.end && c.end > x.start)) continue;
     chosen.push(c);
-    if (chosen.length === max) break;
   }
   chosen.sort((a, b) => a.start - b.start);
   return chosen.map((c, idx) => {
@@ -858,7 +909,8 @@ export function deriveClips(content: string | null | undefined, durationSec?: nu
       seconds: Math.round(w / 2.6),
       text,
       hooks: clipHooks(text),
-      description: clipDescription(text),
+      description: CLIP_DESCRIPTION,
+      ...(c.start === 0 ? { intro: true as const } : {}),
     };
   });
 }
@@ -885,7 +937,7 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "relances_filmees", group: "tournage", label: "Du neuf toutes les 90 secondes et la boucle est refermée" },
   { id: "montage_rythme", group: "tournage", label: "Respirations coupées, un changement visuel à chaque nouvelle idée" },
   { id: "dix_secondes", group: "tournage", label: "Les 5 premières secondes tiennent la promesse du titre et de la miniature, dites et montrées" },
-  { id: "description_collee", group: "publication", label: "Description collée : lien du guide en première ligne, liens nus, 3 à 5 hashtags" },
+  { id: "description_collee", group: "publication", label: "Description collée : lien de l'appli en première ligne, liens nus, 3 à 5 hashtags" },
   { id: "miniature_posee", group: "publication", label: "Miniature A posée" },
   { id: "commentaire_epingle", group: "publication", label: "Commentaire épinglé avec la question de la vidéo" },
   { id: "playlist_fin", group: "publication", label: "Playlist, écran de fin et carte vers une seule vidéo, celle qui règle le problème d'après" },
@@ -906,7 +958,7 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
 export const PUBLISH_STEPS: { id: string; label: string }[] = [
   { id: "miniature_posee", label: "Miniature posée" },
   { id: "description_collee", label: "Description collée" },
-  { id: "commentaire_epingle", label: "Commentaire épinglé avec le guide" },
+  { id: "commentaire_epingle", label: "Commentaire épinglé avec la question de la vidéo" },
   { id: "playlist_fin", label: "Écran de fin vers une seule vidéo" },
   { id: "clips_poses", label: "3 extraits sortis en reels" },
 ];
@@ -1003,9 +1055,7 @@ export interface JournalRow {
   "Script id": string;
 }
 
-export function journalRow(input: { id: string; title: string; pillar?: string | null; contentFormat?: string | null; sourceReference?: string | null; plan: VideoPlan }): JournalRow {
-  const ref = input.sourceReference ?? "";
-  const m = ref.match(/lead_magnets:(\d{3,4})/);
+export function journalRow(input: { id: string; title: string; pillar?: string | null; contentFormat?: string | null; plan: VideoPlan }): JournalRow {
   return {
     Sujet: input.title,
     Plateforme: "youtube",
@@ -1015,7 +1065,7 @@ export function journalRow(input: { id: string; title: string; pillar?: string |
     "ID hook": input.plan.hookId ?? "",
     Pilier: input.pillar ?? "",
     "Source d'inspiration": "",
-    Appel: m ? m[1] : "description",
+    Appel: "description",
     "Script id": input.id,
   };
 }

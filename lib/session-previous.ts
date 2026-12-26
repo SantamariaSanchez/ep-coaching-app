@@ -16,6 +16,8 @@ export interface PrevSet {
   weight: number | null;
   reps: string | null;
   rir: number | null;
+  /** Note d'exécution sur 5, si la personne l'a donnée. */
+  score?: number | null;
   /** Détail d'une série à technique (session_sets.details), si la colonne existe. */
   details?: unknown;
 }
@@ -42,13 +44,14 @@ interface Row {
   weight_kg: number | null;
   reps_actual: number | null;
   rir_actual: number | null;
+  standardization_score: number | null;
   created_at: string;
   session_id: string;
   set_number: number;
   details?: unknown;
 }
 
-const BASE_COLUMNS = "exercise_name, weight_kg, reps_actual, rir_actual, created_at, session_id, set_number";
+const BASE_COLUMNS = "exercise_name, weight_kg, reps_actual, rir_actual, standardization_score, created_at, session_id, set_number";
 
 export async function loadPreviousForNames(
   supabase: Supabase,
@@ -107,6 +110,7 @@ export async function loadPreviousForNames(
       weight: set.weight_kg,
       reps: set.reps_actual != null ? String(set.reps_actual) : null,
       rir: set.rir_actual,
+      ...(set.standardization_score != null ? { score: set.standardization_score } : {}),
       ...(set.details != null ? { details: set.details } : {}),
     };
     if (!(key in prevWeights)) prevWeights[key] = entry;

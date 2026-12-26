@@ -10,6 +10,8 @@ test("prénom rempli ou retiré", () => {
 
 test("une seule question par message, et l'étape suit le lead", () => {
   for (const s of SETTING_STEPS) for (const m of s.messages) assert.ok((m.match(/\?/g) ?? []).length <= 1, m);
+  const asks = SETTING_STEPS.find((s) => s.id === "demande")!;
+  assert.equal(asks.says!.length, asks.messages.length);
   const ids = SETTING_STEPS.map((s) => s.id);
   for (const st of [null, "nouveau", "contacte", "interesse", "etape_perso"]) assert.ok(ids.includes(stepForStatus(st)));
 });

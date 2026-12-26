@@ -10,7 +10,7 @@ import { morningReminderText } from "@/lib/welcome-mail";
 // Rappels d'adhérence (2026-10-13, retour direct du fondateur : « des
 // rappels pour que le client adhère réellement, qu'il fasse ses bilans
 // chaque jour, qu'il fasse ses check-in »). Jusqu'ici le bilan du jour
-// n'était demandé qu'à l'ouverture de l'appli (DailyGateOverlay) : quelqu'un
+// n'était demandé qu'à l'ouverture de l'appli : quelqu'un
 // qui ne l'ouvrait pas n'avait jamais de rappel. Trois rappels, un seul
 // passage chacun par jour, à l'heure de la personne (fuseau détecté sur son
 // téléphone, Paris par défaut) :

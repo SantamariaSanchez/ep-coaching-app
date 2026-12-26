@@ -23,6 +23,7 @@ import Pic from "@/components/ui/Pic";
 import { sessionPic } from "@/lib/pics";
 import { accessoriesForSession, ALWAYS_ACCESSORIES } from "@/lib/session-accessories";
 import ClientProgressCharts from "@/components/ui/ClientProgressCharts";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import SessionHistoryCard from "@/components/ui/SessionHistoryCard";
 
 interface Props {
@@ -153,7 +154,7 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
       <button onClick={() => setAsking(true)} className="ep-play-hero">
         <span className="flex-1 min-w-0 text-left">
           <span className="ep-play-hero-title">{t("Séance libre")}</span>
-          <span className="block text-[15px] mt-2 opacity-75">{t("Tu choisis tes exercices au fil de la séance.")}</span>
+          <span className="block text-[15px] mt-2">{t("Tu choisis tes exercices au fil de la séance.")}</span>
         </span>
         <span className="ep-play-btn ep-play-btn--lg" aria-hidden>
           <Play size={20} fill="currentColor" strokeWidth={0} style={{ marginLeft: 3 }} />
@@ -293,6 +294,7 @@ export default function LogbookClient({
   accessoriesByName = {},
 }: Props) {
   const t = useT();
+  const quiet = useQuietFood();
   const router = useRouter();
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
@@ -453,7 +455,7 @@ export default function LogbookClient({
         </div>
       </details>
 
-      {checkins.length > 0 && (
+      {!quiet && checkins.length > 0 && (
         <details className="ep-disclosure">
           <summary>
             <span className="ep-disclosure-icon" aria-hidden><Scale size={20} strokeWidth={1.9} /></span>

@@ -88,7 +88,7 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     key: "proof-testimonials",
     category: "Avis",
     label: "Au moins 3 témoignages clients réels collectés",
-    detail: "Avec l'accord explicite du client : avant/après, ressenti, résultat concret.",
+    detail: "Avec leur accord écrit et leurs mots exacts : ce qui coinçait avant, ce qu'elles font aujourd'hui. Coaching offert en échange ? Dis-le à côté du témoignage.",
   },
   {
     key: "conversion-offer-clarity",

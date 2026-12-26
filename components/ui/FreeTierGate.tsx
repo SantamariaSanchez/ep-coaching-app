@@ -11,10 +11,6 @@ import { useT } from "@/components/i18n/I18nProvider";
 // tant qu'aucun coach n'est pris. `locked` fait disparaître automatiquement
 // cet écran dès que subscription_status repasse à "active" (prochain rendu
 // serveur), sans action manuelle de personne.
-//
-// Volontairement un composant séparé de DailyGateOverlay (bilan quotidien) :
-// celui-ci est fermable, celui-ci ne l'est pas — les deux ne doivent jamais
-// partager d'état ou de logique de fermeture par erreur.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -28,7 +24,8 @@ import { loadSupabase } from "@/lib/supabase-lazy";
 // pages et les deux liens ci-dessous ne mènent nulle part.
 const ALWAYS_REACHABLE = ["/dashboard/client/abonnement", "/dashboard/client/parametres"];
 
-export default function FreeTierGate() {
+/** `recap` : ce qu'elle a fait en 60 jours (lib/trial-recap.ts), déjà traduit. */
+export default function FreeTierGate({ recap = [] }: { recap?: string[] }) {
   const t = useT();
   const pathname = usePathname();
   if (ALWAYS_REACHABLE.some((p) => pathname?.startsWith(p))) return null;
@@ -51,11 +48,18 @@ export default function FreeTierGate() {
         >
           <Lock size={22} className="text-(--ep-accent)" />
         </div>
-        <h1 className="ep-page-title mb-2">
+        <h1 className="ep-page-title mb-4">
           {t("Ton accès gratuit est terminé")}
         </h1>
+        {recap.length > 0 && (
+          <div className="text-[15px] text-(--ep-strong) leading-relaxed mb-3">
+            {recap.map((line) => <p key={line}>{line}</p>)}
+          </div>
+        )}
         <p className="text-[13px] text-(--ep-muted) leading-relaxed mb-6">
-          {t("Tes 60 jours sont finis. Rien n'est perdu : prends un coach et tu retrouves tout.")}
+          {recap.length > 0
+            ? t("Rien n'est perdu. Avec un coach, tu repars de là.")
+            : t("Tes 60 jours sont finis. Rien n'est perdu : prends un coach et tu retrouves tout.")}
         </p>
 
         <Link

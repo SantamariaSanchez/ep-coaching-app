@@ -1,6 +1,7 @@
 import { digitsIn } from "@/lib/digits";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { trashCutoff } from "@/lib/script-trash";
+import { withYoutubeAppLink } from "@/lib/youtube-studio";
 
 // Studio — deux ajouts du 2026-08-15 : prise
 // de notes libre et swipe file de références externes. Tables distinctes
@@ -121,7 +122,7 @@ export async function getCoachScripts(coachId: string): Promise<CoachScript[]> {
     if (isMissingColumnError(error)) ({ data, error } = await query(base));
     const rows = (data as unknown as CoachScript[]) ?? [];
     // Les nombres s'affichent en chiffres, même dans un script enregistré avant la règle.
-    return rows.map((r) => ({ ...r, ...digitsIn({ title: r.title, content: r.content, hook: r.hook, cta: r.cta, instagram_caption: r.instagram_caption, hook_variants: r.hook_variants, bullets: r.bullets }) }));
+    return rows.map((r) => ({ ...r, ...digitsIn({ title: r.title, content: r.content, hook: r.hook, cta: r.cta, instagram_caption: r.platform === "youtube" ? withYoutubeAppLink(r.instagram_caption) : r.instagram_caption, hook_variants: r.hook_variants, bullets: r.bullets }) }));
   } catch {
     return [];
   }
