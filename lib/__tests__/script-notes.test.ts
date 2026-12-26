@@ -8,6 +8,10 @@ test("un ancien refus devient une remarque sans « Refusé » ni « rien n'est e
   assert.equal(asNote("Refusé : 4 « donc », maximum 3. Rien n'a été enregistré."), "4 « donc », maximum 3.");
   assert.equal(asNote("Titre refusé, rien n'est enregistré : « Le riz » ne dit pas de quoi parle le reel."), "« Le riz » ne dit pas de quoi parle le reel.");
   assert.equal(asNote("Titre hook refusé, rien n'est enregistré : « X » a 9 mots."), "« X » a 9 mots.");
+  assert.equal(
+    asNote("Script refusé : il contient des tournures.\n- « lundi » : dis « demain »\nRelis les transcripts. Rien n'a été enregistré."),
+    "« lundi » : dis « demain »\nRelis les transcripts.",
+  );
   assert.equal(asNote(null), null);
   assert.equal(asNote(""), null);
 });
