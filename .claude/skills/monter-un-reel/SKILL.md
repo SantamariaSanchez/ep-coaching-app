@@ -224,6 +224,8 @@ Un reel d'exception (3D, objets animés) : `scripts/montage-reel/STYLE.md` et `R
 
 Emmanuel préfère de loin `tableau` (26/12/2026). `fleche` et `phrase` font « juste une capture de la vidéo » : une miniature est dessinée, avec un geste, un fond créé et des croquis du sujet. Ne livrer que des miniatures de ce niveau.
 
+Tiré de 72 miniatures de 4 chaînes rangées dans Notion, les plus vues contre les moins vues (26/12/2026) : 2 ou 3 mots, un ordre ou une phrase choc qui ne répète pas le titre ; visage grand, regard caméra, expression calme ; fond sobre, 1 seule couleur d'accent ; 3 croquis au plus, chacun raconte le sujet. Jamais de collage, de visage paniqué ni de capture brute. Pour un nouveau sujet, en regarder quelques-unes : `https://i.ytimg.com/vi/ID/hqdefault.jpg`, les ID sont dans les pages « Lot 01 à 07 ». On prend la forme, jamais leur visage ni leur image.
+
 Exemples choisis par Emmanuel le 26/12/2026 : la chaîne d'Alex Hormozi. On prend la forme, jamais son visage ni ses images.
 
 1. Choisir une image de sa vidéo : regard caméra, cheveux entiers dans le cadre, main nette. `$P portrait.py video.mp4 NUMERO personne.png` l'agrandit et la détoure.
