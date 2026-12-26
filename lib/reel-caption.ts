@@ -43,6 +43,24 @@ export const DM_REQUEST_LINE = "Si tu me suis pas encore, mon message arrive dan
 /** À coller sous le commentaire, juste après avoir envoyé le lien. */
 export const COMMENT_SENT_REPLY = "C'est envoyé ! Si tu le vois pas, regarde dans tes demandes de messages.";
 
+/**
+ * Répondre à un commentaire par une question : une réponse seule ferme la
+ * conversation, la question la rouvre. Une question par format, celle à
+ * laquelle on peut répondre en 5 mots sans rien raconter d'intime.
+ */
+const FOLLOW_UP_BY_SERIES: Record<ReelSeriesId, string> = {
+  ce_que_je_pense: "Et toi, qu'est-ce qui t'a fait penser ça ?",
+  sous_tes_yeux: "Tu le savais, toi, ou pas du tout ?",
+  on_te_le_vend: "Et toi, on t'a déjà vendu un truc comme ça ?",
+  histoire_vraie: "Toi, à sa place, t'aurais fait quoi ?",
+  ca_t_est_arrive: "Et toi, t'as fait quoi à ce moment-là ?",
+  on_fait_le_point: "Et toi, c'est quoi qui coince le plus en ce moment ?",
+  argent_et_travail: "Et toi, t'y penses, ou t'as déjà commencé ?",
+};
+export function commentFollowUp(pillar: string | null | undefined): string {
+  return FOLLOW_UP_BY_SERIES[reelSeriesOf(pillar)?.id ?? "on_fait_le_point"];
+}
+
 export function postedReelCaption(script: { platform?: string | null; instagram_caption?: string | null }, intro: string | null | undefined): string {
   let caption = (script.instagram_caption ?? "").trim();
   if (!caption || script.platform !== "reel") return caption;

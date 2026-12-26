@@ -3489,6 +3489,7 @@ export const EN: Record<string, string> = {
   "captés sur ce numéro": "captured on this number",
   "Lien du guide, à envoyer en DM": "Guide link, to send in a DM",
   "Réponse sous son commentaire": "Reply under their comment",
+  "Relancer un commentaire": "Keep a comment going",
   "Lien de l'appli, à envoyer en DM": "App link, to send in a DM",
   "À coller en description ou en bio. La plateforme d'origine de chaque lead est détectée toute seule.": "To paste in the description or bio. Each lead's source platform is detected automatically.",
   "Description du script": "Script description",

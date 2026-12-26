@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DM_REQUEST_LINE, REEL_CAPTION_FOLLOW, REEL_CAPTION_INTRO, buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject, captionSubjectRefusal, commentAsks, postedReelCaption, withCaptionSubject } from "../reel-caption";
+import { DM_REQUEST_LINE, REEL_CAPTION_FOLLOW, REEL_CAPTION_INTRO, buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject, captionSubjectRefusal, commentAsks, commentFollowUp, postedReelCaption, withCaptionSubject } from "../reel-caption";
+import { REEL_SERIES } from "../reel-series";
 
 test("la description reprend la demande dite, puis l'abonnement", () => {
   assert.equal(buildReelCaption("T'es laquelle des deux ?"), `T'es laquelle des deux ?\n\n${REEL_CAPTION_FOLLOW}`);
@@ -89,4 +90,15 @@ test("un reel qui promet un message dit où il arrive, une seule fois", () => {
   assert.equal(postedReelCaption({ platform: "reel", instagram_caption: posted }, null), posted);
   assert.ok(postedReelCaption({ platform: "reel", instagram_caption: "Commente APPLI et je t'envoie le lien." }, null).includes(DM_REQUEST_LINE));
   assert.equal(postedReelCaption({ platform: "youtube", instagram_caption: caption }, null), caption);
+});
+
+test("on répond à un commentaire par une seule question, différente selon le format", () => {
+  const all = REEL_SERIES.map((x) => commentFollowUp(x.label));
+  assert.equal(new Set(all).size, REEL_SERIES.length);
+  for (const q of all) {
+    assert.match(q, /\?$/);
+    assert.equal(q.split("?").length, 2, q);
+    assert.ok(q.length <= 60, q);
+  }
+  assert.equal(commentFollowUp(null), commentFollowUp("On fait le point"));
 });
