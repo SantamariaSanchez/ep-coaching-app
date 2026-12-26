@@ -45,7 +45,7 @@ def photo(f, eclat=1.1, sature=1.03):
     im = np.clip(im + .3 * (im - cv2.GaussianBlur(im, (0, 0), 3)), 0, 1)
     a = np.clip((q[..., 3:].astype(np.float32) / 255 - .22) / .7, 0, 1)
     # Une mèche coupée par le haut du cadre s'efface au lieu de finir net.
-    a[:40] *= (np.linspace(0, 1, 40, dtype=np.float32) ** 1.5)[:, None, None]
+    a[:12] *= np.linspace(0, 1, 12, dtype=np.float32)[:, None, None]
     return skia.Image.fromarray((np.dstack([im * a, a]) * 255).astype(np.uint8).copy(), colorType=skia.kBGRA_8888_ColorType)
 
 
