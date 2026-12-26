@@ -174,6 +174,19 @@ Dans la fiche, écrire `|` seul, sans barre oblique devant. Images : les noms de
 
 La planche détoure chaque image seule : un trou dans son maillot à cet endroit n'existe pas dans la vidéo rendue. Un haut clair est assombri tout seul sous le menton.
 
+## Une vidéo YouTube (couchée)
+
+Il envoie 2 ou 3 morceaux déjà coupés, dans l'ordre : on lui rend **1 seule vidéo**, 1920 × 1080. Moteur : `scripts/montage-reel/serie/youtube.py`, scènes : `serie/scenes_youtube.py` (liste en tête du fichier).
+
+1. `$P youtube.py preparer dossier 1.mp4 2.mp4 3.mp4` : mots calés, 1080p, détourage. Environ 3 minutes pour 12 minutes de vidéo, plus l'écoute.
+2. Relire `mots.json` en entier et corriger les mots mal entendus (« suffixe » pour « se fixe »). Un sous-titre faux se voit plus qu'un effet raté.
+3. Écrire `fiche.txt` : 1 scène toutes les 6 à 10 secondes, l'ouverture la plus travaillée, puis de vrais passages où il parle seul. Chaque partie a son carton, les listes numérotées gardent la même mise en page.
+4. Écrire `son.json` : 1 ambiance par partie, jamais 2 fois la même de suite.
+5. `$P youtube.py planche dossier` et regarder toutes les planches, puis `$P youtube.py rendre dossier`. Pour corriger 1 passage : `rendre dossier 120-135`.
+
+Passage sérieux (santé, moral) : aucune scène, musique très basse (écart de -5).
+L'appli compresse les vidéos envoyées (environ 588 × 332) : la qualité reste celle du fichier reçu. S'il donne les originaux, relancer avec la même fiche.
+
 ## Ce qui fait un bon reel
 
 - **Les 3 premières secondes** (styles normal et chic) : bloc énorme derrière la tête et étiquette `titre`, puis un format avant la 4e seconde.
@@ -190,4 +203,4 @@ La planche détoure chaque image seule : un trou dans son maillot à cet endroit
 ## Aller plus loin
 
 Une correction d'Emmanuel qui vaut pour la suite se met dans le moteur, pas dans une fiche. Un format manque : l'ajouter dans `serie/scenes.py` (1 fonction, 20 lignes), il servira à tous les reels.
-Un reel d'exception (3D, objets animés) ou une vidéo YouTube couchée : `scripts/montage-reel/STYLE.md` et `README.md`. Compter 1 heure, seulement s'il le demande.
+Un reel d'exception (3D, objets animés) : `scripts/montage-reel/STYLE.md` et `README.md`. Compter 1 heure, seulement s'il le demande.

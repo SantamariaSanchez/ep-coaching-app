@@ -172,14 +172,15 @@ def bruitages(l, n):
     return out
 
 
-def poser(video, sons, mots, regl, sortie, image=None):
+def poser(video, sons, mots, regl, sortie, image=None, mus=None):
     """La voix vient de video, l'image de image (ou de video)."""
     sys.path.insert(0, str(ICI / "serie"))
     voix = lire(video)
     n = len(voix)
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", video, "-vn", "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
     force = float(r.split("Integrated loudness:")[1].split("I:")[1].split("LUFS")[0])
-    mus, dit = musique(regl, mots, (n + .01) / SR)  # n / SR * SR peut retomber sur n - 1
+    # Une vidéo longue arrive avec sa musique déjà assemblée, 1 ambiance par partie.
+    mus, dit = (mus, "musique par parties") if mus is not None else musique(regl, mots, (n + .01) / SR)  # n / SR * SR peut retomber sur n - 1
     sfx = bruitages(sons, n) * db(force)
     fond = sfx + (mus[:n] * db(force) if mus is not None else 0)
     # Place restante au-dessus de la voix, image par image de 1 ms : c'est le fond qui cède, jamais elle.

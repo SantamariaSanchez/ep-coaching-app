@@ -23,6 +23,10 @@ $R montage.json                                                      # le reel e
 
 L'écoute se fait 2 fois : Parakeet donne l'instant de chaque mot, Whisper réglé sur le français donne le texte. Sur 46 s, 3 mots à corriger au lieu d'une vingtaine.
 
+## `serie/youtube.py` : les vidéos YouTube
+
+1 vidéo couchée à partir de plusieurs morceaux. `preparer`, `planche`, `rendre`, `son` : mode d'emploi en tête du fichier, scènes dans `serie/scenes_youtube.py`, calage des mots dans `recaler.py` (2 écoutes par petits blocs).
+
 ## montage.json
 
 `rush`, `sortie`, `mots` (liste ou fichier), `titre` et `titreJusqua` (5 s par défaut), `accent` (couleur, rose par défaut), `cles` (mots en gros dans les sous-titres), `forts` (temps forts calés sur la voix), `sommaire`, `scenes`.
