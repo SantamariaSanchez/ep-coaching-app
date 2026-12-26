@@ -64,7 +64,7 @@ test("un homme ne lit ni règles, ni filles", () => {
   assert.equal(questionsFor("Femme").length, MEMBER_QUESTIONS.length);
   assert.equal(questionsFor(null).length, MEMBER_QUESTIONS.length);
   const his = questionsFor("Homme");
-  assert.ok(his.length >= MEMBER_QUESTIONS.length - 3);
+  assert.ok(his.length >= MEMBER_QUESTIONS.length - 4);
   assert.ok(his.some((x) => x.id === "creatine"));
   for (const x of his) assert.doesNotMatch(questionText(x).join(" "), /\b(celles|filles?|règles|musclée|certaines|précises)\b/i, x.id);
 });

@@ -45,7 +45,7 @@ export function questionText(x: MemberQuestion): string[] {
 
 /** Perdre, compter, sauter un repas, se peser : pas à quelqu'un qui a signalé une
  * relation difficile à la nourriture, même avec une bonne réponse. */
-const NOT_WHEN_QUIET = new Set(["muscu-ou-cardio", "ventre", "series-longues", "proteines", "compter", "sauter-repas", "petit-dejeuner", "jeune"]);
+const NOT_WHEN_QUIET = new Set(["muscu-ou-cardio", "ventre", "series-longues", "proteines", "manger-plus-muscle", "compter", "sauter-repas", "petit-dejeuner", "jeune"]);
 
 /** Les questions de cette personne. `quiet` : relation à la nourriture signalée
  * (useQuietFood) ; celle qui oriente vers son médecin passe alors en premier. */
@@ -105,6 +105,10 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "En moyenne la force change très peu pendant le cycle, et ça varie beaucoup d'une femme à l'autre. Les jours où ça va pas, tu mets moins lourd ou tu décales. Si tu as très mal tous les mois, ou si tes règles ont disparu depuis 3 mois, parles-en à ton médecin.",
   },
   {
+    id: "programme-cycle", her: true, theme: "salle", q: "Il me faut un programme adapté à mon cycle ?", short: "Non.",
+    a: "Rien ne prouve que ça marche mieux, et chaque femme vit son cycle autrement. Note comment tu te sens après tes séances, pendant 3 mois. Si la même semaine est dure à chaque fois, fais une série de moins cette semaine-là, et garde le reste.",
+  },
+  {
     id: "muscu-ou-cardio", theme: "salle", q: "Muscu ou cardio pour perdre du gras ?", short: "La muscu, et le cardio que tu aimes.",
     a: "C'est surtout ce que tu manges qui fait baisser le gras. Pendant ce temps, la muscu t'aide à garder ton muscle, et c'est lui qui donne la forme. Le cardio est très bien pour ton cœur : garde celui que tu fais avec plaisir.",
   },
@@ -138,6 +142,10 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     link: { path: "nutrition", label: "Voir ma journée" },
   },
   {
+    id: "manger-plus-muscle", theme: "manger", q: "Je dois manger plus pour prendre du muscle ?", short: "Rarement, quand tu débutes.",
+    a: "C'est ta séance qui construit le muscle : les mêmes exercices, et un peu plus lourd avec le temps. À côté, mange à ta faim, avec des protéines à chaque repas. Si tu es très mince ou que tu finis tes journées à plat, là oui, mange un peu plus.",
+  },
+  {
     id: "compter", theme: "manger", q: "Je dois compter mes calories ?", short: "Non, c'est pas obligé.",
     a: "Tu peux déjà beaucoup avancer avec une source de protéines, des légumes et une portion de riz, de pâtes ou de pain à chaque repas. Compter aide quand t'aimes que ce soit précis. Si ça te stresse, laisse tomber.",
   },
@@ -162,6 +170,10 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "Si tu y penses du matin au soir, tu manges trop peu : remets-en. Commence par les protéines, les légumes et les patates, qui calent bien. Et regarde ton sommeil, parce que quand tu dors mal, tu as plus faim.",
   },
   {
+    id: "penser-manger", theme: "manger", q: "Je pense à manger toute la journée ?", short: "Regarde d'abord si tu manges assez.",
+    a: "Un midi trop léger, et tu y penses jusqu'au soir : mange plus le midi. Si tu as bien mangé, c'est parfois juste une journée où il ne se passe rien : prévois un truc qui te plaît. Et si ça te prend toute la tête, parles-en à ton médecin.",
+  },
+  {
     id: "culpabilite", theme: "manger", q: "Je culpabilise dès que je mange, que faire ?", short: "En parler, vraiment.",
     a: "Aucun aliment ne mérite que tu te sentes mal après. Si ça t'arrive souvent, si tu perds le contrôle ou si manger te fait peur, parles-en à ton médecin. Ça n'a rien à voir avec la volonté, et ça se soigne.",
   },
@@ -180,6 +192,10 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   {
     id: "vitesse", theme: "poids", q: "Je perds trop lentement ?", short: "Lentement, c'est bien.",
     a: "Si ça descend un peu chaque mois, que t'as de l'énergie à la salle et que tu dors bien, garde ce rythme. Quand ça descend très vite, tu perds aussi du muscle, et tu as beaucoup plus de mal à tenir.",
+  },
+  {
+    id: "perdre-fessiers", theme: "poids", q: "Je perds du ventre et des fessiers en même temps ?", short: "C'est normal, et ça se reconstruit.",
+    a: "On ne choisit pas où le gras part. Garde tes séances pendant ce temps, avec du hip thrust ou de la presse, et essaie de mettre un peu plus lourd. C'est ce qui protège tes fessiers, et quand on débute, on peut construire du muscle en même temps.",
   },
   {
     id: "se-peser", theme: "poids", q: "Il faut que je me pèse tous les jours ?", short: "Seulement si ça te fait rien.",
