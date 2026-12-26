@@ -198,6 +198,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "On ne choisit pas où le gras part. Garde tes séances pendant ce temps, avec du hip thrust ou de la presse, et essaie de mettre un peu plus lourd. C'est ce qui protège tes fessiers, et quand on débute, on peut construire du muscle en même temps.",
   },
   {
+    id: "apres-perte", theme: "poids", q: "J'ai fini de perdre du gras, et après ?", short: "Tu remanges un peu plus, doucement.",
+    a: "Pas d'un coup : sur quelques semaines, rajoute un peu de riz, de pâtes ou de pain à tes repas. Ton poids monte un peu au début, c'est de l'eau et ce que tu viens de manger, pas du gras. Garde tes séances et tes protéines, c'est ce qui fait tenir ton résultat.",
+    link: { path: "progress", label: "Ma courbe" },
+  },
+  {
     id: "se-peser", theme: "poids", q: "Il faut que je me pèse tous les jours ?", short: "Seulement si ça te fait rien.",
     a: "Se peser souvent donne une moyenne plus juste. Mais si le chiffre décide de ta journée, arrête un moment : un mètre de couture, une photo et tes vêtements suffisent pour voir si tu avances.",
   },
