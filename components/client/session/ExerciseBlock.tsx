@@ -1120,7 +1120,11 @@ export default function ExerciseBlock({
                     </p>
                   )}
                   {libraryInstructions ? (
-                    <p className="whitespace-pre-wrap">{libraryInstructions}</p>
+                    <>
+                      <p className="whitespace-pre-wrap">{libraryInstructions}</p>
+                      {/* Le repère que le coach donne partout ; un tempo réglé pour l'exercice a déjà le sien. */}
+                      {(exercise.reps_unit ?? "reps") === "reps" && !exercise.tempo && <p>{t("Freine le poids au retour, 2 secondes.")}</p>}
+                    </>
                   ) : (
                     <ul className="space-y-1">
                       {getTips(exercise.name).map((tip, i) => (

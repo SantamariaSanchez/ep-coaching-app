@@ -8667,6 +8667,7 @@ export const EN: Record<string, string> = {
   "min.": "min.",
   "Même réduit au minimum, ça dépasse un peu : fais le premier exercice à fond, c'est déjà une vraie séance.": "Even at the minimum it runs a bit over: do the first exercise properly, that's already a real workout.",
   "Appliquer à la séance d'aujourd'hui": "Apply to today's workout",
+  "Freine le poids au retour, 2 secondes.": "Slow the weight on the way back, 2 seconds.",
   "Regarde si tu freines le poids au retour (2 secondes), ton dos (même forme du début à la fin), et ta dernière répétition (aussi loin que la première).": "Check that you slow the weight on the way back (2 seconds), your back (same shape from start to finish), and your last rep (as far as the first).",
   "Vidéo de ta série": "Video of your set",
   "Envoyer au coach": "Send to coach",
