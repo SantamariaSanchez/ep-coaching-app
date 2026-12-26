@@ -5534,6 +5534,7 @@ export const EN: Record<string, string> = {
   "séances": "sessions",
   "tonne": "tonne",
   "tonnes": "tonnes",
+  "séances notées": "sessions logged",
   "soulevée": "lifted",
   "soulevées": "lifted",
   "soulevés": "lifted",

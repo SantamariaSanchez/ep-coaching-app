@@ -71,7 +71,7 @@ export function yearCard(year: number, all: YearSession[]): YearCard | null {
 
 /** Le gros chiffre, puis le mot en dessous. `t` traduit, `{…}` est rempli après. */
 export function yearCardFacts(card: YearCard, t: (s: string) => string = (s) => s): { big: string; small: string }[] {
-  const facts = [{ big: frNumber(card.sessions), small: t("séances") }];
+  const facts = [{ big: frNumber(card.sessions), small: t("séances notées") }];
   if (card.kilos >= 1000) {
     const tonnes = card.kilos / 1000;
     const shown = tonnes < 10 ? Math.floor(tonnes * 10) / 10 : Math.floor(tonnes);

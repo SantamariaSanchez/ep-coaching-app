@@ -30,7 +30,7 @@ test("ses séances, ses kilos, sa charge qui monte, son exercice le plus fait", 
     favorite: { name: "Presse à cuisses", times: 4 },
   });
   assert.deepEqual(yearCardFacts(card!), [
-    { big: "4", small: "séances" },
+    { big: "4", small: "séances notées" },
     { big: "3,3 tonnes", small: "soulevées" },
     { big: "De 20 à 40 kg", small: "Hip thrust" },
     { big: "4 fois", small: "Presse à cuisses" },
@@ -43,7 +43,7 @@ test("trop peu de séances : pas de carte, donc jamais une petite année à mont
 
 test("au poids du corps, la carte ne parle ni de kilos ni d'un 0", () => {
   const card = yearCard(2026, ["01", "02", "03"].map((m) => S(`2026-${m}-04`, ["Pompes", null, 8])));
-  assert.deepEqual(yearCardFacts(card!), [{ big: "3", small: "séances" }, { big: "3 fois", small: "Pompes" }]);
+  assert.deepEqual(yearCardFacts(card!), [{ big: "3", small: "séances notées" }, { big: "3 fois", small: "Pompes" }]);
   assert.doesNotMatch(JSON.stringify(yearCardFacts(card!)), /"0/);
 });
 

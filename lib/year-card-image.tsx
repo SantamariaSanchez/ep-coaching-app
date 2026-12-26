@@ -14,6 +14,7 @@ export const YEAR_IMAGE = { width: 1080, height: 1920 };
 
 export async function yearCardImage(card: YearCard, t: Translator) {
   const facts = yearCardFacts(card, t);
+  const size = facts.length > 3 ? 112 : 132;
   return new ImageResponse(
     (
       <div style={{ display: "flex", ...YEAR_IMAGE, position: "relative", fontFamily: "Inter", color: "#2c0e1a" }}>
@@ -21,10 +22,10 @@ export async function yearCardImage(card: YearCard, t: Translator) {
         <img src={`data:image/jpeg;base64,${await satin}`} alt="" {...YEAR_IMAGE} style={{ position: "absolute", top: 0, left: 0 }} />
         <div style={{ display: "flex", flexDirection: "column", width: "100%", padding: "430px 80px 340px" }}>
           <div style={{ display: "flex", fontSize: 54, letterSpacing: "-0.02em" }}>{t("Mon année {y} à la salle").replace("{y}", String(card.year))}</div>
-          <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flexGrow: 1, gap: 54 }}>
+          <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flexGrow: 1, gap: facts.length > 3 ? 44 : 54 }}>
             {facts.map((f) => (
               <div key={f.small} style={{ display: "flex", flexDirection: "column" }}>
-                <div style={{ display: "flex", fontSize: f.big.length > 13 ? 104 : 132, lineHeight: 1, letterSpacing: "-0.045em" }}>{f.big}</div>
+                <div style={{ display: "flex", fontSize: f.big.length > 13 ? 100 : size, lineHeight: 1, letterSpacing: "-0.045em" }}>{f.big}</div>
                 <div style={{ display: "flex", marginTop: 12, fontSize: 46, lineHeight: 1.15, color: "#5d2f42" }}>{f.small}</div>
               </div>
             ))}
