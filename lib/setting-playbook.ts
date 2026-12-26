@@ -55,7 +55,7 @@ export const SETTING_STEPS: SettingStep[] = [
     // rien : si c'est non, c'est non.
     id: "demande",
     label: "Elle demande",
-    says: ["C'est combien ?", "C'est quoi, ton appel ?", "J'ai pas le temps", "J'ai déjà tout essayé", "J'ose pas aller à la salle", "C'est encore une arnaque ?"],
+    says: ["C'est combien ?", "C'est quoi, ton appel ?", "J'ai pas le temps", "J'ai déjà tout essayé", "J'ose pas aller à la salle", "C'est encore une arnaque ?", "T'auras le temps pour moi ?", "On m'a dit que ça servait à rien"],
     messages: [
       `Je te le dis à l'appel, une fois que je sais si je peux t'aider. L'appel est sans frais. Et si tu préfères commencer de ton côté, l'appli est à toi ${FREE_TIER_DAYS} jours, sans mettre ta carte.`,
       "30 minutes en visio avec moi. Tu me racontes où t'en es, je te dis ce que je ferais à ta place, et tu repars avec, même si tu continues de ton côté.",
@@ -63,6 +63,8 @@ export const SETTING_STEPS: SettingStep[] = [
       "C'était quoi, le dernier truc que t'as essayé, et ça a lâché à quel moment ?",
       "C'est plutôt les gens, ou pas savoir quelle machine prendre ?",
       `Je comprends que tu te méfies. Regarde mes vidéos, essaie l'appli ${FREE_TIER_DAYS} jours sans mettre ta carte, et on s'appelle seulement si t'en as envie.`,
+      "Oui. Je démarre, tu serais une de mes premières, et c'est moi qui te réponds, personne d'autre.",
+      "Qui t'a dit ça, quelqu'un qui s'entraîne ? Raconte-moi, et je te dis franchement ce que j'en pense.",
     ],
   },
   {
