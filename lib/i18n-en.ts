@@ -8776,6 +8776,8 @@ export const EN: Record<string, string> = {
   "{a} séances faites et un jour de repas noté cette semaine.": "{a} sessions done and one day of meals logged this week.",
   "Une séance faite et un jour de repas noté cette semaine.": "One session done and one day of meals logged this week.",
   "{a} séances faites cette semaine.": "{a} sessions done this week.",
+  "Une séance par semaine, ça fait {b} séances par an.": "One session a week makes {b} sessions a year.",
+  "{a} séances par semaine, ça fait {b} séances par an.": "{a} sessions a week make {b} sessions a year.",
   "Une séance faite cette semaine.": "One session done this week.",
   "{b} jours de repas notés cette semaine.": "{b} days of meals logged this week.",
   "Un jour de repas noté cette semaine.": "One day of meals logged this week.",

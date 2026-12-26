@@ -234,6 +234,17 @@ export function formatWeightDelta(delta: number): string {
 }
 
 /**
+ * Semaine finie avec moins de séances que prévu : ce que ça donne sur un an.
+ * Elle regarde celle qui manque et se dit qu'elle n'a rien fait. Une simple
+ * multiplication, jamais une promesse de résultat. Null : rien à ajouter.
+ */
+export function yearPace(d: Pick<WeeklyReviewData, "sessionsDone" | "sessionsPlanned" | "isCurrentWeek">): { perWeek: number; perYear: number } | null {
+  if (d.isCurrentWeek || d.sessionsDone < 1) return null;
+  if (d.sessionsPlanned == null || d.sessionsDone >= d.sessionsPlanned) return null;
+  return { perWeek: d.sessionsDone, perYear: d.sessionsDone * 52 };
+}
+
+/**
  * Résumé entraînement en une phrase, réutilisé tel quel comme point de
  * départ du check-in pour les membres coachés.
  */

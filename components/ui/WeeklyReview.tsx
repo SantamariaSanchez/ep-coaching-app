@@ -5,6 +5,7 @@ import {
   formatSleepHours,
   formatWeekRange,
   formatWeightDelta,
+  yearPace,
   type WeeklyReviewData,
 } from "@/lib/weekly-review-helpers";
 import { frNumber } from "@/lib/fr-number";
@@ -66,6 +67,7 @@ export default async function WeeklyReview({
 }) {
   const [t, locale] = await Promise.all([getT(), getUser().then((u) => getLocale(u?.id))]);
   const letters = weekLetters(locale);
+  const pace = show.entrainement ? yearPace(d) : null;
   const habitDays = d.habitDays.filter((p) => (p.score ?? 0) > 0).length;
   return (
     <div className="ep-stack">
@@ -76,6 +78,11 @@ export default async function WeeklyReview({
       </nav>
 
       <WeekFigures data={d} show={show} />
+      {pace && (
+        <p className="ep-tile-sub" style={{ textAlign: "center" }}>
+          {pace.perWeek === 1 ? t("Une séance par semaine, ça fait {b} séances par an.", { b: pace.perYear }) : t("{a} séances par semaine, ça fait {b} séances par an.", { a: pace.perWeek, b: pace.perYear })}
+        </p>
+      )}
 
       {/* À 0, on ne dit rien : un chiffre qui ne sert qu'à reprocher n'aide personne. */}
       {habitDays > 0 && (
