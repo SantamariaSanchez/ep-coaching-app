@@ -312,6 +312,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     link: { path: "steps", label: "Mes pas" },
   },
   {
+    id: "marche-course", theme: "forme", q: "Marcher ou courir ?", short: "Marcher, si tu débutes la muscu.",
+    a: "Courir dépense plus sur une heure, mais ça fatigue plus, et ta séance de jambes s'en ressent. Marcher, tu peux le faire en plusieurs fois dans ta journée. Si t'adores courir, continue. Si tu détestes ça, t'as pas à te forcer.",
+    link: { path: "steps", label: "Mes pas" },
+  },
+  {
     id: "sommeil", theme: "forme", q: "Mal dormir, ça change quelque chose ?", short: "Oui, beaucoup.",
     a: `Quand tu dors peu, t'as plus faim, et si tu perds du gras tu gardes moins bien ton muscle. Vise au moins ${HABIT_RULES.sleepHoursMin} heures. Et après une mauvaise nuit, fais ta séance un peu plus léger au lieu de l'annuler.`,
     link: { path: "tracking", label: "Mon sommeil" },
