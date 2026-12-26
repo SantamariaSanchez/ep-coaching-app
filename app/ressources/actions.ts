@@ -6,7 +6,9 @@ import { cookies, headers } from "next/headers";
 import { getLeadMagnet, type LeadMagnet } from "@/lib/lead-magnets";
 import { GUIDE_COOKIE, guideCookiePath, guideKey, verifyGuideKey, verifyInvite } from "@/lib/guide-access";
 import { getProfile, getUser } from "@/utils/auth";
-import type { LeadOriginInput } from "@/lib/lead-origin";
+import { UUID_RE, type LeadOriginInput } from "@/lib/lead-origin";
+import { canWriteAnswer, guideAnswer } from "@/lib/guide-answer";
+import { createAdminClient } from "@/lib/supabase-admin";
 
 // La logique de capture (base, setter, mail de livraison, newsletter) vit
 // dans lib/lead-capture.ts, partagée avec la route publique du site vitrine.
@@ -42,7 +44,7 @@ export async function submitLead(
   origin?: LeadOriginInput | null,
   newsletterOptIn?: boolean,
   invite?: string | null
-): Promise<{ error?: string; magnet?: LeadMagnet }> {
+): Promise<{ error?: string; magnet?: LeadMagnet; leadId?: string }> {
   // Le code du lien reçu en DM, donné par la page une fois l'accès vérifié :
   // sans lui, personne n'ouvre un guide en appelant cette action à la main.
   if (!verifyInvite(slug, invite)) {
@@ -75,7 +77,28 @@ export async function submitLead(
   const res = await captureLead({ slug, email: trimmedEmail, phone: normalizedPhone, origin, source: "ressources_public", newsletterOptIn: newsletterOptIn === true });
   if (res.error) return res;
   await rememberGuide(slug);
-  return { magnet: await getLeadMagnet(slug) };
+  return { magnet: await getLeadMagnet(slug), leadId: res.leadId };
+}
+
+/**
+ * Sa réponse à « T'en es où avec la muscu ? » (lib/guide-answer.ts), rangée dans
+ * la note du lead qu'elle vient de créer. L'identifiant n'est connu que d'elle,
+ * la réponse vient d'une liste fermée, et une note du coach n'est jamais écrasée.
+ */
+export async function answerGuide(leadId: string, key: string): Promise<{ error?: string }> {
+  const answer = guideAnswer(key);
+  if (!answer || !UUID_RE.test(leadId)) return { error: "Réponse inconnue." };
+  const limited = await checkRateLimit(`guide-answer:${await callerIp()}`, PRESETS.publish.limit, PRESETS.publish.windowSeconds);
+  if (!limited.allowed) return { error: "Trop de tentatives, réessaie dans un instant." };
+  try {
+    const supabase = createAdminClient();
+    const { data: lead } = await supabase.from("leads").select("id, coach_note").eq("id", leadId).gte("created_at", new Date(Date.now() - 86_400_000).toISOString()).maybeSingle();
+    if (!lead || !canWriteAnswer(lead.coach_note as string | null)) return {};
+    const { error } = await supabase.from("leads").update({ coach_note: answer.note }).eq("id", leadId);
+    return error ? { error: "Erreur inattendue, réessaie." } : {};
+  } catch {
+    return { error: "Erreur inattendue, réessaie." };
+  }
 }
 
 async function rememberGuide(slug: string) {

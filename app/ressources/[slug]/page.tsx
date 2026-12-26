@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { guideShareImage, shareCard } from "@/lib/share-card";
 import { getLeadMagnet } from "@/lib/lead-magnets";
 import LeadMagnetLanding from "@/components/ressources/LeadMagnetLanding";
-import { openGuide, submitLead } from "../actions";
+import { answerGuide, openGuide, submitLead } from "../actions";
 import { GUIDE_COOKIE, inviteCode, openedFromInstagram, toTeaser, verifyGuideKey, verifyInvite } from "@/lib/guide-access";
 import { getProfile, getUser } from "@/utils/auth";
 import { APP_URL } from "@/lib/app-url";
@@ -52,5 +52,5 @@ export default async function LeadMagnetPage({ params, searchParams }: Props) {
 
   // Seul l'aperçu part dans la page : le texte entier est renvoyé par
   // submitLead, une fois l'email laissé pour CE guide.
-  return <LeadMagnetLanding teaser={toTeaser(magnet)} invite={inviteCode(slug)} submitLead={submitLead} openGuide={openGuide} />;
+  return <LeadMagnetLanding teaser={toTeaser(magnet)} invite={inviteCode(slug)} submitLead={submitLead} openGuide={openGuide} answerGuide={answerGuide} />;
 }

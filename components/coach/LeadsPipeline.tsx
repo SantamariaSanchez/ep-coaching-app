@@ -18,6 +18,7 @@ import type { Lead, LeadStatus } from "@/utils/leads";
 import { leadTimeline, type LeadEvent } from "@/lib/lead-timeline";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import { firstMessage, followUpMessage, isDueForFollowUp, isNonGuideLead, mailtoLink } from "@/lib/lead-followup";
+import { answerFromNote } from "@/lib/guide-answer";
 import { trackedAuditUrl } from "@/lib/source-links";
 import { safeAction } from "@/lib/safe-action";
 
@@ -45,7 +46,7 @@ function LeadSheet({ lead, events, from, guide, coachName, pipeline, onChange, o
   const log = (kind: LeadEvent["kind"], detail: string | null) => setLocal((l) => [...l, { lead_id: lead.id, kind, detail, created_at: new Date().toISOString() }]);
   const message = isDueForFollowUp(lead, new Date())
     ? followUpMessage({ coachName, guideTitle: guide, bookingUrl: trackedAuditUrl("mail") })
-    : firstMessage({ coachName, guideTitle: guide });
+    : firstMessage({ coachName, guideTitle: guide, note: lead.coach_note });
 
   async function run(p: Partial<Lead>, call: () => Promise<{ error?: string }>): Promise<boolean> {
     const before = Object.fromEntries(Object.keys(p).map((k) => [k, lead[k as keyof Lead]])) as Partial<Lead>;
@@ -161,7 +162,7 @@ export default function LeadsPipeline({ leads, eventsByLead, magnetTitleBySlug, 
           return (
             <button key={l.id} type="button" className="ep-group-row" {...hold(l)} onClick={() => setOpenId(l.id)}>
               <span className="ep-initial" data-due={isDue || undefined}>{nameOf(l).charAt(0).toUpperCase()}</span>
-              <span className="ep-group-text"><strong>{nameOf(l)}</strong><small>{l.next_action ? `${l.next_action}${l.next_action_on ? ` · ${short(l.next_action_on)}` : ""}` : `${t(stageLabel(pipeline, l.status))} · ${short(l.created_at)}`}</small></span>
+              <span className="ep-group-text"><strong>{nameOf(l)}</strong><small>{l.next_action ? `${l.next_action}${l.next_action_on ? ` · ${short(l.next_action_on)}` : ""}` : `${t(answerFromNote(l.coach_note)?.note ?? stageLabel(pipeline, l.status))} · ${short(l.created_at)}`}</small></span>
               <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
             </button>
           );

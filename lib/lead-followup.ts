@@ -1,3 +1,5 @@
+import { answerFromNote } from "./guide-answer";
+
 // CRM (chantier « Suite intégrée », 16/12/2026) : un lead contacté ou
 // intéressé qui n'a plus bougé depuis quelques jours se perd. On le remonte
 // « à relancer », sans nouvelle colonne : la date du dernier changement de
@@ -95,12 +97,12 @@ export function isDueForFirstMessage(l: FollowUpLead & { lead_magnet_slug: strin
 }
 
 /** Message de premier contact : une seule question, aucune offre. Le coach le relit et l'envoie. */
-export function firstMessage(opts: { coachName?: string | null; guideTitle?: string | null }): { subject: string; body: string } {
+export function firstMessage(opts: { coachName?: string | null; guideTitle?: string | null; note?: string | null }): { subject: string; body: string } {
   const who = (opts.coachName ?? "").trim().split(" ")[0];
   const guide = (opts.guideTitle ?? "").trim();
   return {
     subject: guide ? `Ton guide « ${guide} »` : "Bienvenue",
-    body: `Salut, c'est ${who || "l'équipe"} d'EP Coaching.\n\n${guide ? `J'ai vu que tu avais pris le guide « ${guide} ».` : "J'ai vu que tu venais de t'inscrire."} Qu'est-ce qui te bloque le plus en ce moment ?\n\nRéponds directement à ce mail, c'est moi qui lis.`,
+    body: `Salut, c'est ${who || "l'équipe"} d'EP Coaching.\n\n${guide ? `J'ai vu que tu avais pris le guide « ${guide} ».` : "J'ai vu que tu venais de t'inscrire."} ${answerFromNote(opts.note)?.opener ?? "Qu'est-ce qui te bloque le plus en ce moment ?"}\n\nRéponds directement à ce mail, c'est moi qui lis.`,
   };
 }
 
