@@ -8,7 +8,7 @@ import Pic from "@/components/ui/Pic";
 import { useT } from "@/components/i18n/I18nProvider";
 import { compressImage } from "@/lib/image-compress";
 import {
-  answered, autoNext, canContinue, many, one, toggleOption, visibleFields, visibleQuestions, withDefaults,
+  answered, autoNext, canContinue, many, one, saidFor, toggleOption, visibleFields, visibleQuestions, withDefaults,
   type Answers, type Field, type Question,
 } from "@/lib/onboarding-questions";
 
@@ -180,7 +180,7 @@ export default function QuestionSpace({ questions, answers, onChange, known, pho
                   <div key={f.id} className="ep-q-field" data-row={["stepper", "number", "date", "text"].includes(f.type) || undefined}>
                     {f.label && <p>{t(f.label)}</p>}
                     <FieldInput field={f} answers={answers} set={set} photos={photos} setPhotos={() => {}} />
-                    {f.said && many(answers, f.id).length > 0 && <p className="ep-q-note" role="status">{t(f.said)}</p>}
+                    {saidFor(f, answers) && <p className="ep-q-note" role="status">{t(saidFor(f, answers)!)}</p>}
                   </div>
                 )
             ))}

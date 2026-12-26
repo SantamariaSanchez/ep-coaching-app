@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  answered, APP_QUESTIONS, autoNext, canContinue, cleanAnswers, COACHING_QUESTIONS, PRIORITY_QUESTIONS, toggleOption, visibleQuestions, withDefaults, type Answers,
+  answered, APP_QUESTIONS, autoNext, BIG_START_MESSAGE, canContinue, cleanAnswers, COACHING_QUESTIONS, PRIORITY_QUESTIONS, saidFor, toggleOption, visibleQuestions, withDefaults, type Answers,
 } from "@/lib/onboarding-questions";
 import { basicIntakeFrom, coachingIntakeFrom, dayWindowFrom, knownAnswers, painText, preferencesFrom, targetsFrom } from "@/lib/onboarding-map";
 import { parseDraft } from "@/lib/onboarding-draft";
@@ -132,4 +132,15 @@ test("l'heure du coucher donne sa journée dans l'agenda, travail de nuit compri
   assert.deepEqual(w("01:00"), { agenda_day_start: 540, agenda_day_end: 60 });
   assert.deepEqual(w("08:00"), { agenda_day_start: 960, agenda_day_end: 480 });
   assert.equal(w(""), null);
+});
+
+test("5 séances pour commencer : on dit que 2 suffisent, et on garde son choix", () => {
+  const rythme = APP_QUESTIONS.find((q) => q.id === "rythme")!;
+  const seances = rythme.fields.find((f) => f.id === "seances")!;
+  assert.equal(saidFor(seances, { annees: "jamais", seances: "5" }), BIG_START_MESSAGE);
+  assert.equal(saidFor(seances, { annees: "1_3", objectif: "remise_en_forme", seances: "6" }), BIG_START_MESSAGE);
+  assert.equal(saidFor(seances, { annees: "jamais", seances: "3" }), null);
+  assert.equal(saidFor(seances, { annees: "plus_3", seances: "5" }), null);
+  assert.equal(saidFor(seances, { annees: "jamais" }), null);
+  assert.equal(canContinue(rythme, { annees: "jamais", seances: "5", duree: "60" }), true);
 });
