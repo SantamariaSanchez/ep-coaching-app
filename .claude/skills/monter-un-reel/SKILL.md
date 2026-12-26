@@ -219,3 +219,12 @@ L'appli compresse les vidéos envoyées (environ 588 × 332) : la qualité reste
 
 Une correction d'Emmanuel qui vaut pour la suite se met dans le moteur, pas dans une fiche. Un format manque : l'ajouter dans `serie/scenes.py` (1 fonction, 20 lignes), il servira à tous les reels.
 Un reel d'exception (3D, objets animés) : `scripts/montage-reel/STYLE.md` et `README.md`. Compter 1 heure, seulement s'il le demande.
+
+## La miniature YouTube
+
+Exemples choisis par Emmanuel le 26/12/2026 : la chaîne d'Alex Hormozi. On prend la forme, jamais son visage ni ses images.
+
+1. Choisir une image de sa vidéo : regard caméra, cheveux entiers dans le cadre, main nette. `$P portrait.py video.mp4 NUMERO personne.png` l'agrandit et la détoure.
+2. `$P miniature.py personne.png dossier` : modèles `tableau` (fond blanc, croquis au feutre), `fleche` (1 objet, 1 flèche, 1 autre objet), `phrase` (la phrase qu'elle se répète, mot barré). Changer les mots et les croquis dans le modèle selon la vidéo.
+3. 2 à 4 mots, tirés de sa vidéo, que le titre ne répète pas. 1 accent rose. Coin en bas à droite vide : YouTube y met la durée.
+4. La regarder en grand et à 320 px de large. Jamais de faux chiffre, son visage reste le sien.
