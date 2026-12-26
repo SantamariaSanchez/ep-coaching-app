@@ -199,6 +199,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     link: { path: "progress", label: "Ma courbe" },
   },
   {
+    id: "mange-peu", theme: "poids", q: "Je mange peu et mon poids bouge pas ?", short: "Note tout 3 jours, sans rien changer.",
+    a: "On oublie tous des trucs : l'huile dans la poêle, le bonbon d'un collègue, la fin d'une assiette. Note-les quand tu les manges, sans compter. Si tu manges vraiment très peu, que tu es épuisée ou que tes règles ont disparu, ne baisse rien et parles-en à ton médecin.",
+    him: { a: "On oublie tous des trucs : l'huile dans la poêle, le bonbon d'un collègue, la fin d'une assiette. Note-les quand tu les manges, sans compter. Si tu manges vraiment très peu ou que tu es épuisé, ne baisse rien et parles-en à ton médecin." },
+  },
+  {
     id: "poids-bouge-pas", theme: "poids", q: "Mon poids bouge pas, mais mes jeans tombent mieux ?", short: "C'est bon signe.",
     a: "Quand tu débutes, tu peux perdre du gras et prendre du muscle en même temps. Ton poids reste pareil et ton physique change. Mesure ton tour de taille et prends une photo par mois, tu le verras là.",
     link: { path: "progress", label: "Mes mesures" },
@@ -272,7 +277,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   // ── Compléments ──
   {
     id: "creatine", theme: "complements", q: "La créatine, c'est aussi pour les filles ?", short: "Oui.", him: { q: "Je prends de la créatine ?" },
-    a: `${SUPPLEMENT_RULES.creatineGPerDay.min} à ${SUPPLEMENT_RULES.creatineGPerDay.max} g par jour, à n'importe quelle heure, même les jours sans séance. Ça aide à faire 1 ou 2 répétitions de plus. Ton poids peut monter un peu au début, c'est de l'eau, pas du gras. Enceinte, malade des reins ou sous traitement : demande d'abord à ton médecin.`,
+    a: `${SUPPLEMENT_RULES.creatineGPerDay.min} à ${SUPPLEMENT_RULES.creatineGPerDay.max} g par jour, à n'importe quelle heure, même les jours sans séance. Ça aide à faire 1 ou 2 répétitions de plus. Ton poids peut monter un peu au début, c'est de l'eau, pas du gras. Enceinte, si tu allaites, malade des reins ou sous traitement : demande d'abord à ton médecin.`,
   },
   {
     id: "whey", theme: "complements", q: "Il me faut de la whey ?", short: "Non.",

@@ -627,7 +627,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
       },
       {
         h: "Est-ce qu'elle fait grossir ?",
-        p: ["Elle ne fait pas prendre de gras. Ton poids peut monter un peu la première semaine, parce que ton muscle garde plus d'eau. Dans cette même étude, les femmes qui en prenaient avaient un demi-kilo de plus au bout d'une semaine, avant même de s'entraîner, et c'était pas du gras."],
+        p: ["Elle ne fait pas prendre de gras. Ton poids peut monter un peu la première semaine, parce que ton corps garde plus d'eau. Dans cette même étude, les femmes qui en prenaient avaient un demi-kilo de plus au bout d'une semaine, avant même de s'entraîner, et c'était pas du gras."],
       },
       {
         h: "Est-ce qu'elle fait tomber les cheveux ?",
