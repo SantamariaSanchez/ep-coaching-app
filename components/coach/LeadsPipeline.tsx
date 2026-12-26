@@ -149,7 +149,7 @@ export default function LeadsPipeline({ leads, eventsByLead, magnetTitleBySlug, 
   return (
     <div className="ep-stack">
       {list.length > 8 && (
-        <label className="ep-search-line"><Search size={19} aria-hidden /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Rechercher")} aria-label={t("Chercher un lead")} /></label>
+        <label className="ep-searchbar"><Search size={19} aria-hidden /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Rechercher")} aria-label={t("Chercher un lead")} /></label>
       )}
       <div className="ep-chips">
         {used.length > 1 && list.length > 8 && [{ key: "all", label: "Tous" }, ...used].map((p) => <button key={p.key} type="button" className="ep-chip" aria-pressed={p.key === stage} onClick={() => setStage(p.key)}>{t(p.label)}</button>)}

@@ -154,7 +154,7 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
       <button onClick={() => setAsking(true)} className="ep-play-hero">
         <span className="flex-1 min-w-0 text-left">
           <span className="ep-play-hero-title">{t("Séance libre")}</span>
-          <span className="block text-[15px] mt-2 opacity-75">{t("Tu choisis tes exercices au fil de la séance.")}</span>
+          <span className="block text-[15px] mt-2">{t("Tu choisis tes exercices au fil de la séance.")}</span>
         </span>
         <span className="ep-play-btn ep-play-btn--lg" aria-hidden>
           <Play size={20} fill="currentColor" strokeWidth={0} style={{ marginLeft: 3 }} />

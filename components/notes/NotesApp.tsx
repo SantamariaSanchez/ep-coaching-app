@@ -147,7 +147,7 @@ export default function NotesApp({ initialNotes, canScript = false, embedded = f
     <div className={embedded ? "ep-stack" : "ep-page-medium ep-stack px-4 py-4"}>
       <h1 className="sr-only">{t("Notes")}</h1>
       <div className="ep-next">
-        <label className="ep-search-line" style={{ flex: 1, minWidth: 0 }}>
+        <label className="ep-searchbar" style={{ flex: 1, minWidth: 0 }}>
           <Search size={19} aria-hidden />
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Rechercher")} aria-label={t("Chercher dans mes notes")} />
           {query && <button type="button" onClick={() => setQuery("")} aria-label={t("Effacer")}><X size={18} aria-hidden /></button>}
