@@ -89,6 +89,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "Si ton programme dit 8 à 12 et que tu fais 12 sur toutes tes séries avec un geste propre, tu prends le cran au-dessus. Tu vas redescendre à 8 ou 9, c'est normal, et tu recommences à monter.",
   },
   {
+    id: "changer-programme", theme: "salle", q: "Je change de programme tous les combien ?", short: "Tant que tu avances, tu le gardes.",
+    a: "Au début d'un nouvel exercice, tu progresses vite parce que tu apprends le geste. Le muscle vient surtout après, alors reste assez longtemps pour en profiter. Change un exercice s'il te fait mal, s'il bloque alors que tu manges et que tu dors bien, ou si tu t'ennuies dessus. Un seul à la fois, et tu gardes les autres.",
+    link: { path: "program", label: "Voir mon programme" },
+  },
+  {
     id: "geste", theme: "salle", q: "Comment je sais si je fais bien le geste ?", short: "Filme une série, de côté.",
     a: "Pose ton téléphone et regarde 3 choses : tu freines le poids 2 secondes au retour, ton dos garde la même forme du début à la fin, et ta dernière répétition va aussi loin que la première. Si ça change en route, baisse d'un cran. Tu remonteras quand le geste tient.",
     link: { path: "program", label: "Voir ma séance" },
