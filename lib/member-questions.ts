@@ -99,6 +99,15 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     link: { path: "program", label: "Voir ma séance" },
   },
   {
+    id: "mains-lachent", theme: "salle", q: "Mes mains lâchent avant mon dos ?", short: "Prends des sangles de tirage.",
+    a: "C'est 2 bandes en tissu, on dit aussi straps. Tu en enroules une par main autour de la barre, et elles aident tes mains à tenir. Comme ça, ta série s'arrête quand ton dos ou tes fessiers ont fini, plus quand tes doigts s'ouvrent. Tant que ta prise tient jusqu'au bout, tu n'en as pas besoin.",
+  },
+  {
+    id: "materiel", theme: "salle", q: "Il me faut quoi comme matériel pour débuter ?", short: "Des baskets, et c'est tout.",
+    a: "Une serviette et de l'eau en plus, et tu es prête. La ceinture et les gants, ça peut attendre, tu peux très bien progresser sans. Le premier truc utile, ce sera des sangles, le jour où tes mains lâchent avant ton dos.",
+    him: { a: "Une serviette et de l'eau en plus, et tu es prêt. La ceinture et les gants, ça peut attendre, tu peux très bien progresser sans. Le premier truc utile, ce sera des sangles, le jour où tes mains lâchent avant ton dos." },
+  },
+  {
     id: "repos", theme: "salle", q: "Je me repose combien de temps entre 2 séries ?", short: `${minutes(rest.isolation.min)} à ${minutes(rest.compound.max)} minutes.`,
     a: `Le plus long, c'est pour les gros exercices comme la presse. ${minutes(rest.isolation.min)} minutes te suffisent sur une petite machine. Ça paraît long au début, mais c'est ce qui te permet de refaire une vraie série derrière.`,
   },
