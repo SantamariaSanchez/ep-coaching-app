@@ -6404,6 +6404,8 @@ export const EN: Record<string, string> = {
   "Je manque de temps en ce moment, on peut passer à moins de séances par semaine ?": "I'm short on time right now, can we go down to fewer sessions a week?",
   "Il y a un exercice de mon programme qui me gêne, tu peux le remplacer ? C'est celui-là : ": "One exercise in my program bothers me, can you replace it? It's this one: ",
   "Je suis à plat en ce moment, on peut alléger mes prochaines séances ?": "I'm drained right now, can we lighten my next sessions?",
+  "{m} en priorité": "{m} first",
+  "{a} séries par semaine. {o} : {b}.": "{a} sets a week. {o}: {b}.",
   "Passer à {n} séances par semaine": "Switch to {n} sessions per week",
   "{n} séances par semaine": "{n} sessions per week",
   "Tes exercices, tes répétitions": "Your exercises, your reps",

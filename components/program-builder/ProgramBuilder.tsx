@@ -598,6 +598,7 @@ export default function ProgramBuilder({
         onClose={() => router.push(programHref)}
         error={error}
         volume={liveVolume}
+        priority={priorityMuscles}
         volumeBefore={program ? previousVolume : {}}
         quick={{ initial: quickInitial, busy: library.length === 0, self: mode === "self" }}
         onCreate={generateBase}
