@@ -95,7 +95,7 @@ test("description : appli, question, réponse, puis seulement les réseaux", () 
   assert.equal(d.split("\n")[0], YT_LINKS.app);
   const fails = (extra: string) => checkDescription(`${d}\n${extra}`).filter((c) => !c.ok).map((c) => c.id);
   assert.deepEqual(fails("https://ep-coaching.vercel.app/ressources/guide-motivation"), ["only_links"]);
-  assert.deepEqual(fails("https://ep-coaching.vercel.app/s/youtube/audit"), ["only_links"]);
+  assert.deepEqual(fails("https://ep-coaching.vercel.app/s/youtube/auth/client"), ["only_links"]);
   assert.deepEqual(fails("00:00 Intro"), ["forbidden"]);
   assert.deepEqual(fails("Commente 131 pour recevoir la checklist"), []);
 });

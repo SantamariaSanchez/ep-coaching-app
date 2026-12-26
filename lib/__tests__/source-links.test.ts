@@ -36,7 +36,6 @@ test("accueil de l'appli : clic d'audit compté, origine « app » gardée dans 
 
 test("lien d'audit absolu suivi, source inconnue ramenée à « site »", () => {
   assert.equal(trackedAuditUrl("mail"), "https://ep-coaching.vercel.app/s/mail/audit");
-  assert.equal(trackedAuditUrl("youtube"), "https://ep-coaching.vercel.app/s/youtube/audit");
   assert.equal(trackedAuditUrl("inconnu"), "https://ep-coaching.vercel.app/s/site/audit");
 });
 

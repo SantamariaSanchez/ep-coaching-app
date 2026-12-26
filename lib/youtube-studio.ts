@@ -514,7 +514,7 @@ function wordCount(s: string): number {
 // réseaux du coach, jamais un guide ni un appel (Emmanuel, 26/12/2026).
 
 export const YT_LINKS = {
-  app: "https://ep-coaching.vercel.app/s/youtube/auth/client",
+  app: "https://ep-coaching.vercel.app",
   instagram: "https://www.instagram.com/santamariasanchezep_/",
   tiktok: "https://www.tiktok.com/@santamariasanchez_",
   threads: "https://www.threads.com/@santamariasanchezep_",
@@ -551,10 +551,10 @@ export function checkDescription(desc: string | null | undefined): DescriptionIs
   const d = (desc ?? "").trim();
   const lines = d.split("\n").map((l) => l.trim()).filter(Boolean);
   const links = d.match(/https?:\/\/\S+/g) ?? [];
-  const allowed = /^https:\/\/(?:ep-coaching\.vercel\.app\/(?:s\/youtube\/)?auth\/client|(?:www\.)?(?:instagram|tiktok|threads)\.com\/\S+)$/;
+  const allowed = /^https:\/\/(?:ep-coaching\.vercel\.app\/?|(?:www\.)?(?:instagram|tiktok|threads)\.com\/\S+)$/;
   const checks: DescriptionIssue[] = [
     { id: "empty", ok: d.length > 0, text: "La description est écrite." },
-    { id: "app_first", ok: /^https:\/\/ep-coaching\.vercel\.app\/(?:s\/youtube\/)?auth\/client$/.test(lines[0] ?? ""), text: "La première ligne est le lien de l'appli." },
+    { id: "app_first", ok: /^https:\/\/ep-coaching\.vercel\.app\/?$/.test(lines[0] ?? ""), text: "La première ligne est le lien de l'appli." },
     { id: "question", ok: /\?$/.test(lines[1] ?? ""), text: "La deuxième ligne est la question de la débutante." },
     { id: "answer", ok: !!lines[2] && !/https?:\/\//.test(lines[2]), text: "La troisième ligne est ta réponse, comme dans la vidéo." },
     { id: "only_links", ok: links.every((l) => allowed.test(l)), text: "Les seuls liens sont l'appli et tes réseaux." },

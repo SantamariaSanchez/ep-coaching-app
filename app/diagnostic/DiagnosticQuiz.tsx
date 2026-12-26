@@ -31,7 +31,7 @@ function readOrigin(): LeadOriginInput {
 function auditHref(): string {
   try {
     const platform = normalizeLeadPlatform(new URLSearchParams(window.location.search).get("src"));
-    const map: Record<string, string> = { instagram: "instagram", youtube: "youtube", tiktok: "tiktok", linkedin: "linkedin", email: "mail", threads: "threads", whatsapp: "whatsapp" };
+    const map: Record<string, string> = { instagram: "instagram", youtube: "app", tiktok: "tiktok", linkedin: "linkedin", email: "mail", threads: "threads", whatsapp: "whatsapp" };
     return `/s/${platform && map[platform] ? map[platform] : "instagram"}/audit`;
   } catch {
     return "/s/instagram/audit";

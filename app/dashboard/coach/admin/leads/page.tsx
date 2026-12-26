@@ -160,7 +160,7 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
               <section className="ep-sec">
                 <div className="ep-sec-head"><h2>{t("Tes liens")}</h2><LeadsExportButton leads={leads} originLabelById={origin.labelById} /></div>
                 <div className="ep-copylines">
-                  {(["instagram", "tiktok", "linkedin", "youtube", "mail"] as const).map((x) => <CopyLine key={x} text={`https://ep-coaching.vercel.app/s/${x}`} />)}
+                  {(["instagram", "tiktok", "linkedin", "mail"] as const).map((x) => <CopyLine key={x} text={`https://ep-coaching.vercel.app/s/${x}`} />)}
                 </div>
               </section>
             </>
