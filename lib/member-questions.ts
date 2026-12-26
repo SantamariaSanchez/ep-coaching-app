@@ -208,6 +208,15 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   // ── Dans ta tête ──
   {
+    id: "jamais-sportive", theme: "tete", q: "J'ai jamais été sportive, je peux m'y mettre ?", short: "Oui, comme tu es là.",
+    a: "T'es juste pas habituée à faire du sport. Les premières séances sont inconfortables, puis ton corps s'y fait. Commence avec des poids légers et une séance assez courte pour avoir envie de la refaire. Si t'as un problème de santé ou des douleurs, demande d'abord à ton médecin.",
+    link: { path: "program", label: "Voir ma séance" },
+    him: {
+      q: "J'ai jamais été sportif, je peux m'y mettre ?",
+      a: "T'es juste pas habitué à faire du sport. Les premières séances sont inconfortables, puis ton corps s'y fait. Commence avec des poids légers et une séance assez courte pour avoir envie de la refaire. Si t'as un problème de santé ou des douleurs, demande d'abord à ton médecin.",
+    },
+  },
+  {
     id: "regard", theme: "tete", q: "Tout le monde me regarde à la salle ?", short: "Beaucoup moins que tu crois.",
     a: "On se croit toujours plus regardée qu'on l'est vraiment. Les autres comptent leurs répétitions ou regardent leur téléphone. Pour les premières fois, choisis une heure calme, et décide de tes 3 premières machines avant d'arriver.",
     link: { path: "program", label: "Voir ma séance" },
