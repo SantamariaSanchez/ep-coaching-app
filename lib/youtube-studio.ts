@@ -662,19 +662,20 @@ const CONCRETE_RE = /\d|par exemple|imagine|prenons|concr[èe]tement|exemple :|\
 const plainWords = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, " ").split(/[^a-z0-9]+/).filter(Boolean);
 
 /**
- * La phrase de la vidéo : 7 mots d'affilée de l'ouverture qui reviennent au
- * milieu et dans le dernier cinquième. C'est ce qu'elle retient. Rien si elle
- * n'est dite qu'une fois.
+ * La phrase de la vidéo : 7 mots d'affilée de l'ouverture, redits 2 fois après
+ * elle, dont une dans le dernier cinquième. C'est ce qu'elle retient. Rien si
+ * elle n'est pas redite.
  */
 export function centralPhrase(content: string, size = 7): string | null {
   const w = plainWords(content);
-  const a = Math.round(w.length * 0.15);
-  const b = Math.round(w.length * 0.8);
-  const middle = ` ${w.slice(a, b).join(" ")} `;
-  const end = ` ${w.slice(b).join(" ")} `;
-  for (let i = 0; i + size <= a; i++) {
-    const run = ` ${w.slice(i, i + size).join(" ")} `;
-    if (middle.includes(run) && end.includes(run)) return run.trim();
+  const opening = Math.round(w.length * 0.15);
+  const end = Math.round(w.length * 0.8);
+  const same = (i: number, j: number) => { for (let k = 0; k < size; k++) if (w[i + k] !== w[j + k]) return false; return true; };
+  for (let i = 0; i + size <= opening; i++) {
+    let again = 0;
+    let last = -1;
+    for (let j = opening; j + size <= w.length; j++) if (same(i, j)) { again++; last = j; }
+    if (again >= 2 && last >= end) return w.slice(i, i + size).join(" ");
   }
   return null;
 }
