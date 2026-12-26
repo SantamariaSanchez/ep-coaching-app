@@ -230,3 +230,17 @@ Exemples choisis par Emmanuel le 26/12/2026 : la chaîne d'Alex Hormozi. On pren
 2. `$P miniature.py personne.png dossier` : modèles `tableau` (fond blanc, croquis au feutre), `fleche` (1 objet, 1 flèche, 1 autre objet), `phrase` (la phrase qu'elle se répète, mot barré). Changer les mots et les croquis dans le modèle selon la vidéo.
 3. 2 à 4 mots, tirés de sa vidéo, que le titre ne répète pas. 1 accent rose. Coin en bas à droite vide : YouTube y met la durée.
 4. La regarder en grand et à 320 px de large. Jamais de faux chiffre, son visage reste le sien.
+
+## Ce qui part avec la vidéo
+
+Demandé par Emmanuel le 26/12/2026, sans qu'il ait à le redire. Tout se copie d'un bloc.
+
+**Un reel** : la vidéo et sa description.
+- Il annonce un code à l'oral : 1 seule ligne, « Commente [code] pour [ce qu'il promet] ».
+- Pas de code : 1 ou 2 lignes tirées de ce qu'il dit.
+- Ni hashtag, ni émoji, ni point final, ni 2e demande.
+- Vérifier que le code dit ouvre le bon guide (`lead_magnets.keyword`). Sinon le lui dire tout de suite, avec le bon lien `/g/[code]`.
+
+**Une vidéo YouTube** : la vidéo, sa miniature, 1 titre conseillé (2 autres au plus) et sa description.
+- Titre : lire d'abord les titres rangés dans Notion et leurs vues. Forme qui marche dans sa niche : « Tu [ce qu'elle vit] ? [ce que la vidéo montre] ». Fidèle à la vidéo, sans répéter les mots de la miniature.
+- Description : ligne 1, `https://ep-coaching.vercel.app/s/youtube/auth/client` ; ligne 2, la question de la débutante ; ligne 3, la réponse comme il la dit. Puis seulement les liens qu'il annonce dans la vidéo, testés. Ni chapitres ni minutages.
