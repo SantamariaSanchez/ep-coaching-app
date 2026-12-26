@@ -239,8 +239,8 @@ Demandé par Emmanuel le 26/12/2026, sans qu'il ait à le redire. Tout se copie 
 - Il annonce un code à l'oral : 1 seule ligne, « Commente [code] pour [ce qu'il promet] ».
 - Pas de code : 1 ou 2 lignes tirées de ce qu'il dit.
 - Ni hashtag, ni émoji, ni point final, ni 2e demande.
-- Vérifier que le code dit ouvre le bon guide (`lead_magnets.keyword`). Sinon le lui dire tout de suite, avec le bon lien `/g/[code]`.
+- Recopier le numéro dit à l'oral, c'est tout. Ne pas chercher quel guide il ouvre (26/12/2026).
 
 **Une vidéo YouTube** : la vidéo, sa miniature, 1 titre conseillé (2 autres au plus) et sa description.
-- Titre : jamais inventé, jamais cherché dans vidIQ (26/12/2026). Ouvrir dans Notion « Vrais titres et débuts des créatrices », puis les fiches du Dépôt sur le même sujet. Prendre 1 vrai titre, garder sa forme et ses mots, changer seulement le sujet. Donner à Emmanuel le vrai titre d'origine, son créateur et ses vues si elles sont connues. Fidèle à la vidéo, sans répéter les mots de la miniature.
-- Description : ligne 1, `https://ep-coaching.vercel.app/s/youtube/auth/client` ; ligne 2, la question de la débutante ; ligne 3, la réponse comme il la dit. Puis seulement les liens qu'il annonce dans la vidéo, testés. Ni chapitres ni minutages.
+- Titre : jamais inventé, jamais cherché dans vidIQ (26/12/2026). Ouvrir dans Notion « Vrais titres et débuts des créatrices », les 7 pages « Lot 01 à 07, Titres et miniatures YouTube » (1 480 titres avec vues et miniatures), puis les fiches du Dépôt sur le même sujet. Prendre 1 vrai titre, garder sa forme et ses mots, changer seulement le sujet. Donner à Emmanuel le vrai titre d'origine, son créateur et ses vues si elles sont connues. Fidèle à la vidéo, sans répéter les mots de la miniature.
+- Description : ligne 1, `https://ep-coaching.vercel.app/s/youtube/auth/client` ; ligne 2, la question de la débutante ; ligne 3, la réponse comme il la dit. Puis ses réseaux, un par ligne : Instagram `https://www.instagram.com/santamariasanchezep_/`, TikTok `https://www.tiktok.com/@santamariasanchez_`, Threads `https://www.threads.com/@santamariasanchezep_`. Aucun autre lien, même annoncé dans la vidéo : ni guide, ni quiz, ni appel. Ni chapitres ni minutages.

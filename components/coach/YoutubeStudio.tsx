@@ -316,7 +316,7 @@ function DescriptionTab({ script }: { script: CoachScript }) {
       <span style={label}>{tr("Contrôle de la description")}</span>
       {checks.map((c) => <Pill key={c.id} ok={c.ok}>{tr(c.text)}</Pill>)}
       <p style={{ margin: 0, fontSize: 11, color: ink(0.5) }}>
-        {tr("Modèle : lien du guide en première ligne, faux problème et vrai problème, phrase règle, question en commentaire, abonnement, liens, qui je suis, hashtags. Les titres alternatifs et l'idée de miniature ne vont jamais dans la description.")}
+        {tr("Modèle : l'appli en première ligne, la question de la débutante, ta réponse, puis tes réseaux. Les titres alternatifs et l'idée de miniature ne vont jamais dans la description.")}
       </p>
     </div>
   );

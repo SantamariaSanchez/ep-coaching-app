@@ -479,7 +479,7 @@ export function buildVideoBlueprint(input: { durationMin?: number; parts?: numbe
     });
   }
   segments.push({ id: "recap", label: "Récapitulatif", startSec: bodyEnd, endSec: bodyEnd + recapLen, words: w(bodyEnd, bodyEnd + recapLen), note: "« Donc si je devais récapituler » : une phrase par partie, puis la phrase règle." });
-  segments.push({ id: "fin", label: "Une seule suite", startSec: bodyEnd + recapLen, endSec: durationSec, words: w(bodyEnd + recapLen, durationSec), note: "Une seule direction. Si la vidéo qui suit est déjà en ligne : « Aujourd'hui t'as réglé X. Il reste Y, et je te le montre dans cette vidéo juste ici. » Sinon, le guide gratuit. L'abonnement en une phrase au plus. La question va dans le commentaire épinglé, l'audit reste dans la description." });
+  segments.push({ id: "fin", label: "Une seule suite", startSec: bodyEnd + recapLen, endSec: durationSec, words: w(bodyEnd + recapLen, durationSec), note: "Une seule direction. Si la vidéo qui suit est déjà en ligne : « Aujourd'hui t'as réglé X. Il reste Y, et je te le montre dans cette vidéo juste ici. » Sinon, un geste à faire tout de suite. L'abonnement en une phrase au plus. La question va dans le commentaire épinglé." });
 
   const beats: RetentionBeat[] = [];
   let ri = 0;
@@ -509,62 +509,35 @@ function wordCount(s: string): number {
   return (s.match(/[\p{L}\p{N}'’-]+/gu) ?? []).length;
 }
 
-// ── Description YouTube (modèle du Centre de commandes A4) ──────
+// ── Description YouTube ─────────────────────────────────────────
+// YouTube éduque et gagne la confiance : les seuls liens sont l'appli et les
+// réseaux du coach, jamais un guide ni un appel (Emmanuel, 26/12/2026).
 
 export const YT_LINKS = {
-  app: "https://ep-coaching.vercel.app/auth/client",
-  call: "https://ep-coaching-formulaires.vercel.app/prequalification",
-  site: "https://santamariasanchez.github.io/EPCoaching/",
+  app: "https://ep-coaching.vercel.app/s/youtube/auth/client",
   instagram: "https://www.instagram.com/santamariasanchezep_/",
+  tiktok: "https://www.tiktok.com/@santamariasanchez_",
+  threads: "https://www.threads.com/@santamariasanchezep_",
 };
 
-export const YT_WHO =
-  "Je suis Emmanuel Santamaria Sanchéz, coach et fondateur d'EP Coaching. J'accompagne des gens qui veulent transformer leur physique avec un vrai suivi dans la durée. Progresser plus vite, avec quelqu'un qui bosse avec toi.";
-
 export interface DescriptionInput {
-  /** Slug réel du guide qui prolonge la vidéo (lead_magnets). */
-  guideSlug: string;
-  /** Phrase qui donne envie, avant le lien. */
-  firstLine?: string;
-  falseProblem: string;
-  trueProblem: string;
-  /** « Dans cette vidéo, je te montre... » (la fin de la phrase). */
-  promise: string;
-  /** Phrase règle courte qui claque. */
-  rule: string;
-  /** Question simple pour les commentaires. */
+  /** La question de la débutante, avec les mots qu'elle tape. */
   question: string;
-  themes: string;
-  hashtags: string[];
+  /** La réponse en une phrase, comme elle est dite dans la vidéo. */
+  answer: string;
 }
 
-/** Liens et présentation du coach qui publie (l'appli sert à plusieurs
- * coachs) ; sans réglage, ceux du compte fondateur. */
-export interface DescriptionBrand {
-  links?: Partial<typeof YT_LINKS>;
-  who?: string;
-}
+/** Réseaux du coach qui publie. L'appli sert à plusieurs coachs : dès qu'un
+ * réseau est réglé, ceux du compte fondateur ne complètent jamais la liste. */
+export type DescriptionLinks = Partial<Omit<typeof YT_LINKS, "app">>;
 
-export function buildYoutubeDescription(d: DescriptionInput, brand: DescriptionBrand = {}): string {
-  const links = { ...YT_LINKS, ...Object.fromEntries(Object.entries(brand.links ?? {}).filter(([, v]) => typeof v === "string" && v.trim())) };
-  const who = brand.who?.trim() || YT_WHO;
-  const first = d.firstLine?.trim() || "Je t'ai préparé un guide gratuit que tu peux appliquer dès maintenant, clique ici pour y accéder :";
-  const lines: string[] = [
-    `${first}\nhttps://ep-coaching.vercel.app/ressources/${d.guideSlug}`,
-    `Tu penses que ${d.falseProblem.replace(/^tu penses que /i, "")}. En réalité, ${d.trueProblem} Dans cette vidéo, je te montre ${d.promise.replace(/^je te montre /i, "")}`,
-    d.rule,
-    d.question,
-    `Abonne-toi si tu veux plus de vidéos sur ${d.themes}. Bon visionnage !`,
-  ];
-  lines.push(
-    `Mon application, avec essai gratuit :\n${links.app}`,
-    `Réserver ton Audit Stratégique (sans frais) :\n${links.call}`,
-    `Mon site :\n${links.site}`,
-    `Mon Instagram :\n${links.instagram}`,
-    who,
-    d.hashtags.slice(0, 5).map((h) => (h.startsWith("#") ? h : `#${h}`)).join(" "),
-  );
-  return lines.join("\n\n");
+export function buildYoutubeDescription(d: DescriptionInput, own: DescriptionLinks = {}): string {
+  const hasOwn = Object.values(own).some((v) => v?.trim());
+  const nets: DescriptionLinks = hasOwn ? own : YT_LINKS;
+  const socials = ([["Instagram", nets.instagram], ["TikTok", nets.tiktok], ["Threads", nets.threads]] as const)
+    .filter(([, url]) => url?.trim())
+    .map(([name, url]) => `${name} : ${url}`);
+  return [YT_LINKS.app, d.question.trim(), d.answer.trim(), "", ...socials].join("\n");
 }
 
 export interface DescriptionIssue {
@@ -576,18 +549,16 @@ export interface DescriptionIssue {
 /** Contrôle d'une description YouTube contre le modèle de description. */
 export function checkDescription(desc: string | null | undefined): DescriptionIssue[] {
   const d = (desc ?? "").trim();
-  const firstLines = d.split("\n").slice(0, 3).join("\n");
+  const lines = d.split("\n").map((l) => l.trim()).filter(Boolean);
   const links = d.match(/https?:\/\/\S+/g) ?? [];
+  const allowed = /^https:\/\/(?:ep-coaching\.vercel\.app\/(?:s\/youtube\/)?auth\/client|(?:www\.)?(?:instagram|tiktok|threads)\.com\/\S+)$/;
   const checks: DescriptionIssue[] = [
     { id: "empty", ok: d.length > 0, text: "La description est écrite." },
-    { id: "guide_first", ok: /ep-coaching\.vercel\.app\/ressources\//.test(firstLines), text: "La première ligne renvoie vers le guide qui prolonge la vidéo." },
-    { id: "clean_links", ok: links.every((l) => !/[?&](utm_|ref=)/.test(l)), text: "Les liens sont nus, sans paramètre." },
-    { id: "subscribe", ok: /abonne/i.test(d), text: "Une phrase d'abonnement." },
-    { id: "question", ok: /\?/.test(d), text: "Une question pour les commentaires." },
-    { id: "links_block", ok: ["ep-coaching.vercel.app/auth/client", "prequalification", "santamariasanchez.github.io/EPCoaching", "instagram.com/santamariasanchezep_"].every((l) => d.includes(l)), text: "Le bloc de liens est complet (appli, appel, site, Instagram)." },
-    { id: "who", ok: /\bje suis\b/i.test(d), text: "Le « qui je suis » avec ton nom public." },
-    { id: "hashtags", ok: (d.match(/#[\p{L}\p{N}_]+/gu) ?? []).length >= 3 && (d.match(/#[\p{L}\p{N}_]+/gu) ?? []).length <= 5, text: "3 à 5 hashtags." },
-    { id: "forbidden", ok: !/[—–]/.test(d) && !/lien en bio/i.test(d) && !/commente\s+\d{3}/i.test(d) && !/\b\d{1,2}:\d{2}\b/.test(d), text: "Pas de tiret cadratin, de « lien en bio », de « commente un numéro » ni de chapitres horodatés." },
+    { id: "app_first", ok: /^https:\/\/ep-coaching\.vercel\.app\/(?:s\/youtube\/)?auth\/client$/.test(lines[0] ?? ""), text: "La première ligne est le lien de l'appli." },
+    { id: "question", ok: /\?$/.test(lines[1] ?? ""), text: "La deuxième ligne est la question de la débutante." },
+    { id: "answer", ok: !!lines[2] && !/https?:\/\//.test(lines[2]), text: "La troisième ligne est ta réponse, comme dans la vidéo." },
+    { id: "only_links", ok: links.every((l) => allowed.test(l)), text: "Les seuls liens sont l'appli et tes réseaux." },
+    { id: "forbidden", ok: !/[—–]/.test(d) && !/lien en bio/i.test(d) && !/\b\d{1,2}:\d{2}\b/.test(d), text: "Pas de tiret long, de « lien en bio » ni de chapitres horodatés." },
   ];
   return checks;
 }
@@ -713,11 +684,9 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
   const closeLoop = LOOP_CLOSE.test(textBetween(wordsAt(0.45), words));
   add("loop_close", "La boucle est refermée avant la fin", !openLoop || closeLoop, openLoop && !closeLoop ? "Tu as ouvert une boucle : referme-la (« le point que je t'avais annoncé »)." : "", 6);
 
-  // 4. Ressource gratuite annoncée tôt, rappelée au milieu
-  const resourceEarly = /description/i.test(textBetween(0, wordsAt(0.25)));
-  add("resource_early", "La ressource gratuite est annoncée dans le premier quart", resourceEarly, "Annonce le guide gratuit dès la promesse : « le lien est dans la description ».", 5);
+  // 4. L'appli proposée une seule fois, au milieu. Jamais un guide au centre.
   const mid = textBetween(wordsAt(0.3), wordsAt(0.7));
-  add("resource_mid", "La ressource est redonnée entre le premier tiers et le milieu", /description/i.test(mid), "Vise le premier tiers : il reste du monde et elle te fait déjà confiance. Une courte parenthèse juste après un moment de forte valeur, puis « on reprend ».", 8);
+  add("resource_mid", "L'appli est proposée une fois, au milieu", /description/i.test(mid), "Juste après un moment de forte valeur, dis ce que l'appli fait pour elle à ce moment-là : « le lien est en description ».", 8);
 
   // 5. Relances : pas plus de 3 minutes sans relance
   const markers: number[] = [0];
@@ -748,7 +717,7 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
   add("recap", "Récapitulatif (« donc si je devais récapituler »)", /r[ée]capitul|si tu ne retiens qu'une chose|si tu dois retenir|en r[ée]sum[ée]/i.test(textBetween(wordsAt(0.7), words)), "Une phrase par partie, puis la phrase règle.", 6);
   const end = textBetween(wordsAt(0.88), words);
   const asks = END_ASKS.filter((a) => a.re.test(end)).map((a) => a.label);
-  add("end_asks", "Une seule suite en fin de vidéo (2 demandes au plus)", asks.length >= 1 && asks.length <= 2, asks.length > 2 ? `${asks.length} demandes à la suite (${asks.join(", ")}) : garde la vidéo suivante ou le guide, et l'abonnement en une phrase. La question va en commentaire épinglé, l'audit reste dans la description.` : asks.length === 0 ? "Donne une suite : la vidéo qui règle le problème d'après, ou le guide gratuit." : "", 6);
+  add("end_asks", "Une seule suite en fin de vidéo (2 demandes au plus)", asks.length >= 1 && asks.length <= 2, asks.length > 2 ? `${asks.length} demandes à la suite (${asks.join(", ")}) : garde la vidéo suivante, et l'abonnement en une phrase. La question va en commentaire épinglé.` : asks.length === 0 ? "Donne une suite : la vidéo qui règle le problème d'après, ou un geste à faire tout de suite." : "", 6);
 
   // 9. Règles de marque
   const issues = checkVocabulary(content).filter((i) => !i.why.startsWith("Interdit (sauf pour la dénoncer)"));
@@ -900,7 +869,7 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "relances_filmees", group: "tournage", label: "Les relances sont dites (une toutes les 2 à 3 minutes) et la boucle est refermée" },
   { id: "montage_rythme", group: "tournage", label: "Respirations coupées, un changement visuel à chaque relance" },
   { id: "dix_secondes", group: "tournage", label: "Les 5 premières secondes tiennent la promesse du titre et de la miniature, dites et montrées" },
-  { id: "description_collee", group: "publication", label: "Description collée : lien du guide en première ligne, liens nus, 3 à 5 hashtags" },
+  { id: "description_collee", group: "publication", label: "Description collée : appli en première ligne, puis seulement tes réseaux" },
   { id: "miniature_posee", group: "publication", label: "Miniature A posée" },
   { id: "commentaire_epingle", group: "publication", label: "Commentaire épinglé avec la ressource gratuite" },
   { id: "playlist_fin", group: "publication", label: "Playlist, écran de fin et carte vers une seule vidéo, celle qui règle le problème d'après" },

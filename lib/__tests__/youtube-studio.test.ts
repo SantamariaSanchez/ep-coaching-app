@@ -89,29 +89,22 @@ test("analyse : repère ouverture générique, vouvoiement, tiret et chapitre é
   assert.equal(a.checks.find((c) => c.id === "relances")!.ok, false);
 });
 
-test("description : modèle par défaut, conforme au contrôle", () => {
-  const d = buildYoutubeDescription({
-    guideSlug: "guide-motivation", falseProblem: "tu as perdu ta motivation", trueProblem: "le problème est en amont : tu n'as aucun repère.",
-    promise: "le check-in d'une minute par semaine.", rule: "La motivation, c'est ce qui te lance. C'est pas ce qui te fait progresser.",
-    question: "Depuis combien de semaines tu t'entraînes sans te peser ? Écris-moi le chiffre en commentaire !", themes: "la motivation et la progression", hashtags: ["motivation", "#musculation", "bodybuilding"],
-  });
+test("description : appli, question, réponse, puis seulement les réseaux", () => {
+  const d = buildYoutubeDescription({ question: "Pourquoi tu n'as plus envie d'aller à la salle ?", answer: "Tu n'as pas un problème de volonté." });
   assert.ok(checkDescription(d).every((c) => c.ok), JSON.stringify(checkDescription(d).filter((c) => !c.ok)));
-  assert.ok(d.startsWith("Je t'ai préparé"));
-  assert.ok(!/00:00/.test(d));
-  assert.equal(checkDescription(d + "\n\n00:00 Intro\n01:10 Partie 1").find((c) => c.id === "forbidden")!.ok, false);
+  assert.equal(d.split("\n")[0], YT_LINKS.app);
+  const fails = (extra: string) => checkDescription(`${d}\n${extra}`).filter((c) => !c.ok).map((c) => c.id);
+  assert.deepEqual(fails("https://ep-coaching.vercel.app/ressources/guide-motivation"), ["only_links"]);
+  assert.deepEqual(fails("https://ep-coaching.vercel.app/s/youtube/audit"), ["only_links"]);
+  assert.deepEqual(fails("00:00 Intro"), ["forbidden"]);
+  assert.deepEqual(fails("Commente 131 pour recevoir la checklist"), []);
 });
 
-test("description : un autre coach garde ses liens et sa présentation, le contrôle reste vert", () => {
-  const d = buildYoutubeDescription({
-    guideSlug: "guide-motivation", falseProblem: "tu as perdu ta motivation", trueProblem: "le problème est en amont : tu n'as aucun repère.",
-    promise: "le check-in d'une minute par semaine.", rule: "La motivation, c'est ce qui te lance.",
-    question: "Depuis combien de semaines tu t'entraînes sans te peser ? Écris-moi le chiffre en commentaire !", themes: "la motivation", hashtags: ["motivation"],
-  }, { who: "Je suis Léa, coach à Lyon.", links: { instagram: "https://www.instagram.com/lea_coach/", site: "  " } });
-  assert.ok(d.includes("Je suis Léa, coach à Lyon."));
-  assert.ok(!d.includes("Emmanuel"));
+test("description : un autre coach n'a que ses propres réseaux", () => {
+  const d = buildYoutubeDescription({ question: "Par où commencer ?", answer: "Par 2 séances." }, { instagram: "https://www.instagram.com/lea_coach/", tiktok: " " });
   assert.ok(d.includes("https://www.instagram.com/lea_coach/"));
-  assert.ok(d.includes(YT_LINKS.site), "un lien vide garde la valeur par défaut");
-  assert.ok(checkDescription(d).find((c) => c.id === "who")!.ok);
+  assert.ok(!/santamaria/i.test(d));
+  assert.ok(checkDescription(d).every((c) => c.ok));
 });
 
 test("clips : passages courts, 4 titres hook, CTA exact", () => {
