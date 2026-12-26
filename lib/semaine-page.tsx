@@ -5,6 +5,8 @@ import WeeklyReviewReflection from "@/components/ui/WeeklyReviewReflection";
 import { isOn } from "@/lib/app-setup";
 import { getAppSetup } from "@/lib/app-setup-server";
 import { todayInParis } from "@/lib/dates";
+import { eatingSafetyLevel } from "@/lib/eating-safety";
+import { getEatingRelation } from "@/lib/eating-safety-server";
 import { getT } from "@/lib/i18n-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getWeeklyReview } from "@/lib/weekly-review";
@@ -24,12 +26,15 @@ export default async function SemainePage({ userId, basePath, week, invite }: {
   const today = todayInParis();
   const weekStart = resolveWeekStart(typeof week === "string" ? week : null, today);
   const currentMonday = mondayOf(today);
-  const [data, setup, intake, entries] = await Promise.all([
+  const [data, setup, intake, entries, eating] = await Promise.all([
     getWeeklyReview(userId, weekStart, today),
     getAppSetup(userId),
     createAdminClient().from("client_intake").select("goal_3_months, goal_12_months").eq("client_id", userId).maybeSingle().then((r) => r, () => ({ data: null })),
     getJournalEntries(userId, 20),
+    getEatingRelation(userId),
   ]);
+  // Relation à la nourriture signalée : ni poids ni repas comptés, comme au check-in.
+  const quiet = eatingSafetyLevel(eating) === "stop";
   const goals = pickStartGoals((intake?.data as { goal_3_months: string | null; goal_12_months: string | null } | null) ?? null);
   // Ce qu'elle a écrit dimanche dernier, revu pendant la semaine où ça sert.
   const intention = weekStart === currentMonday
@@ -52,7 +57,7 @@ export default async function SemainePage({ userId, basePath, week, invite }: {
             </div>
           )}
           <WeeklyReview
-            show={{ entrainement: isOn(setup, "entrainement"), nutrition: isOn(setup, "nutrition"), pas: isOn(setup, "pas"), sommeil: isOn(setup, "sommeil"), poids: isOn(setup, "poids") }}
+            show={{ entrainement: isOn(setup, "entrainement"), nutrition: !quiet && isOn(setup, "nutrition"), pas: isOn(setup, "pas"), sommeil: isOn(setup, "sommeil"), poids: !quiet && isOn(setup, "poids") }}
             data={data}
             basePath={basePath}
             today={today}

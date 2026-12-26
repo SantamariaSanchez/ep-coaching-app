@@ -412,16 +412,16 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
   {
     key: "avis-02",
     category: "avis",
-    name: "Demande de témoignage après résultat",
+    name: "Demande de témoignage",
     subject: "Ton témoignage pourrait aider d'autres personnes",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Vu les résultats que tu as obtenus, ton témoignage pourrait vraiment parler à d'autres personnes qui hésitent encore à se lancer.</p><p>Si tu es d'accord, réponds-moi avec quelques lignes sur ton expérience (ou même juste un appel rapide), aucune obligation.</p>",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>C'était comment avant de commencer, et qu'est-ce que tu fais aujourd'hui que tu faisais pas ? Quelques lignes suffisent, avec tes mots, y compris ce qui t'a moins plu.</p><p>Si tu es d'accord pour que je le publie, je te le fais relire avant. Tu peux dire non, ça ne change rien à ton suivi.</p>",
   },
   {
     key: "avis-03",
     category: "avis",
     name: "Demande d'avis Google/Instagram",
     subject: "Un avis en ligne, ça m'aiderait beaucoup",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Si ton accompagnement te plaît, un avis rapide en ligne m'aiderait énormément à me faire connaître. Ça prend deux minutes et ça compte vraiment pour moi.</p><p>Le lien est disponible sur simple demande en réponse à cet email.</p>",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>Un avis honnête en ligne aide celles qui hésitent à savoir à quoi s'attendre. Dis ce qui t'a aidée et ce qui t'a manqué. Ça prend 2 minutes.</p><p>Le lien est disponible sur simple demande en réponse à cet email.</p>",
   },
   {
     key: "avis-04",
@@ -440,9 +440,9 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
   {
     key: "avis-06",
     category: "avis",
-    name: "Demande de photo avant/après (consentement)",
-    subject: "Utiliser ta transformation en exemple ?",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Ta transformation est vraiment marquante. Serais-tu d'accord pour que je l'utilise (anonymisée ou avec ton nom, comme tu préfères) comme exemple dans du contenu ?</p><p>Réponds-moi simplement oui ou non, ton accord explicite est indispensable avant quoi que ce soit.</p>",
+    name: "Demander l'accord pour parler de son parcours",
+    subject: "Je peux raconter ton parcours ?",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>J'aimerais raconter ton parcours dans une de mes vidéos, avec ton prénom ou sans, comme tu préfères. Sans photo de toi, et tu relis avant.</p><p>Réponds-moi juste oui ou non. Sans ton accord écrit, je ne publie rien, et si tu changes d'avis après, je l'enlève.</p>",
   },
 
   // ─────────────────────────── PARRAINAGE ───────────────────────────

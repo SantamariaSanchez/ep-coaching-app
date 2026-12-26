@@ -217,10 +217,8 @@ export async function getWeeklyReview(
       return { date, score: scoreByDate.get(date) ?? null };
     });
     // Aujourd'hui n'est pas terminé : il s'affiche dans les barres mais
-    // n'entre ni dans la moyenne ni dans meilleur/pire jour.
+    // n'entre pas dans meilleur/pire jour.
     const closed = habitDays.filter((d): d is { date: string; score: number } => d.score != null && d.date < today);
-    const avgHabitRaw = avg(closed.map((d) => d.score));
-    const avgHabit = avgHabitRaw != null ? Math.round(avgHabitRaw) : null;
     let bestDay: { date: string; score: number } | null = null;
     let worstDay: { date: string; score: number } | null = null;
     for (const d of closed) {
@@ -257,7 +255,6 @@ export async function getWeeklyReview(
       avgWeight,
       weightDelta,
       habitDays,
-      avgHabit,
       bestDay,
       worstDay,
       records,
