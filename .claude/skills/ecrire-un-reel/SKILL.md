@@ -11,7 +11,7 @@ Rien ne sort de nulle part, et on n'écrit plus contre une liste d'interdits. Le
 
 Ouvre la base Notion « Mécanismes qui donnent des résultats ». Choisis le résultat que ce reel doit donner (Reconnaissable, Commentaires, Convertir, Utile, Raconter, Vues), puis 2 ou 3 mécanismes de ce résultat : ceux de force 1 d'abord, puis un « À appliquer » jamais essayé. Écris-les en 1 ligne chacun avant le texte. « Ce qu'il annonce » est le chiffre du créateur, jamais une preuve.
 
-La capture Instagram du jour (« Résultats des reels ») passe avant tout : un reel qui a marché se refait en variantes avant d'ouvrir un nouveau sujet. Compare les 5 plus vus et les 5 moins vus du même âge sur une seule chose : ouverture, sujet, format ou fin.
+La capture Instagram du jour (« Résultats des reels ») passe avant tout : un reel qui a marché se refait en variantes avant d'ouvrir un nouveau sujet. On garde son sujet et son format, et on repart d'une transcription : un reel d'Emmanuel dit quoi refaire, jamais comment l'écrire. Compare les 5 plus vus et les 5 moins vus du même âge sur une seule chose : ouverture, sujet, format ou fin.
 
 ## 2. Une transcription, suivie du début à la fin
 
