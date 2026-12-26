@@ -72,6 +72,8 @@ interface Props {
   /** false = this user can't send yet (free member waiting on the coach to open the conversation) */
   /** true = peerId est un coach IA (lib/ai-coaches.ts) : après un envoi texte, déclenche sa réponse automatique. */
   isPeerAICoach?: boolean;
+  /** Message déjà écrit, venu d'un lien : jamais envoyé tout seul. */
+  initialText?: string;
 }
 
 // ── Voice message player ──────────────────────────────────────────────────────
@@ -361,6 +363,7 @@ export default function ConversationView({
   isCoach,
   pushUrl,
   isPeerAICoach = false,
+  initialText = "",
 }: Props) {
   const tr = useT();
   const lang = intlLocale(useLocale());
@@ -369,7 +372,15 @@ export default function ConversationView({
   const senderFirstName =
     selfName?.split(" ")[0] || (isCoach ? "Ton coach" : "Un membre");
   const [messages, setMessages] = useState<Message[]>([]);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
+  // La case grandit avec le message : on relit ce qu'on envoie.
+  const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [text]);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   // Chargement initial : tant qu'il n'est pas terminé, on n'affiche pas
@@ -970,8 +981,9 @@ export default function ConversationView({
           />
         )}
 
-        <input
-          type="text"
+        <textarea
+          ref={box}
+          rows={1}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
@@ -982,7 +994,7 @@ export default function ConversationView({
           }}
           placeholder={tr("Message à {name}", { name: peerName.split(" ")[0] })}
           aria-label={tr("Message à {name}", { name: peerName.split(" ")[0] })}
-          className="flex-1 min-w-0 bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl px-3.5 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-line)/60"
+          className="flex-1 min-w-0 block resize-none max-h-36 bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl px-3.5 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-line)/60"
         />
 
         <button

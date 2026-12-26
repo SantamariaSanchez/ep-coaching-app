@@ -1,10 +1,14 @@
 "use client";
 
 // « L'appli s'adapte à ce que tu tiens » (24/12) : quand les séances ne se
-// font plus, une carte propose les mêmes exercices en 2 ou 3 séances. On voit
-// les séances avant, on applique en un tap, « Annuler » remet tout.
+// font plus, on demande d'abord ce qui coince (26/12). Le temps : les mêmes
+// exercices en 2 ou 3 séances, vues avant, appliquées en un tap, « Annuler »
+// remet tout. Un exercice : on le remplace. La fatigue : y aller ou alléger.
+// Avec un coach, la réponse devient un message déjà écrit, qu'elle envoie ou non.
 
 import { useState } from "react";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
@@ -15,12 +19,14 @@ import { WEEKDAY_LONG, estimateMinutes } from "@/lib/program-week";
 import type { Exercise, ProgramWithDays } from "@/utils/programs";
 import type { ProgramFit } from "@/utils/program-fit";
 
-export default function ProgramFitCard({ program, fit, own, messagesHref }: {
+export default function ProgramFitCard({ program, fit, own, messagesHref, editHref, answersHref }: {
   program: ProgramWithDays;
   fit: ProgramFit | null;
   /** Elle fait son programme elle-même ; sinon on passe par le coach. */
   own: boolean;
   messagesHref?: string;
+  editHref?: string;
+  answersHref?: string;
 }) {
   const t = useT();
   const toast = useToast();
@@ -52,12 +58,13 @@ export default function ProgramFitCard({ program, fit, own, messagesHref }: {
 
   if (!own) {
     if (!behind || !messagesHref) return null;
+    const write = (text: string) => `${messagesHref}?texte=${encodeURIComponent(t(text))}`;
     return (
-      <section className="ep-tile">
-        <p className="ep-fit-title">{t("Trop de séances en ce moment ?")}</p>
-        <p className="ep-tile-sub">{t("Dis-le à ton coach, il peut t'en faire une version plus courte.")}</p>
-        <a href={messagesHref} className="ep-btn-secondary mt-4 self-start">{t("Lui écrire")}</a>
-      </section>
+      <WhatBlocks rows={[
+        { label: "Le temps", hint: "Demander moins de séances à ton coach", href: write("Je manque de temps en ce moment, on peut passer à moins de séances par semaine ?") },
+        { label: "Un exercice", hint: "Lui demander de le remplacer", href: write("Il y a un exercice de mon programme qui me gêne, tu peux le remplacer ? C'est celui-là : ") },
+        { label: "La fatigue", hint: "Lui dire où t'en es", href: write("Je suis à plat en ce moment, on peut alléger mes prochaines séances ?") },
+      ]} />
     );
   }
 
@@ -78,13 +85,11 @@ export default function ProgramFitCard({ program, fit, own, messagesHref }: {
   return (
     <>
       {behind ? (
-        <section className="ep-tile">
-          <p className="ep-fit-title">{t("On passe à {n} séances ?", { n: fit!.suggested ?? choices[0] })}</p>
-          <p className="ep-tile-sub">
-            {t("{a} sur {b} faites ces 2 dernières semaines. Mêmes exercices, regroupés pour travailler tout le corps à chaque fois.", { a: fit!.done14, b: fit!.planned14 })}
-          </p>
-          <button type="button" onClick={() => setOpen(true)} className="ep-btn-primary mt-4 self-start">{t("Voir les séances")}</button>
-        </section>
+        <WhatBlocks rows={[
+          { label: "Le temps", hint: t("Passer à {n} séances par semaine", { n: fit!.suggested ?? choices[0] }), onClick: () => setOpen(true) },
+          ...(editHref ? [{ label: "Un exercice", hint: "Le remplacer dans mon programme", href: editHref }] : []),
+          ...(answersHref ? [{ label: "La fatigue", hint: "Y aller quand même ou alléger", href: answersHref }] : []),
+        ]} />
       ) : (
         <button type="button" onClick={() => setOpen(true)} className="ep-tile ep-tile-row">
           <span className="ep-tile-text"><small>{t("Moins de temps en ce moment ?")}</small><strong>{t("Passer à {n} séances par semaine", { n: choices.join(` ${t("ou")} `) })}</strong></span>
@@ -118,5 +123,25 @@ export default function ProgramFitCard({ program, fit, own, messagesHref }: {
         </Sheet>
       )}
     </>
+  );
+}
+
+type Row = { label: string; hint: string; href?: string; onClick?: () => void };
+
+/** Une séance sautée a une raison : la bonne solution dépend d'elle. */
+function WhatBlocks({ rows }: { rows: Row[] }) {
+  const t = useT();
+  return (
+    <section className="ep-sec">
+      <div className="ep-sec-head"><h2>{t("Qu'est-ce qui coince en ce moment ?")}</h2></div>
+      <div className="ep-group">
+        {rows.map((r) => {
+          const inside = <><span className="ep-group-text"><strong>{t(r.label)}</strong><small>{t(r.hint)}</small></span><ChevronRight size={18} className="ep-tile-chev" aria-hidden /></>;
+          return r.href
+            ? <Link key={r.label} href={r.href} className="ep-group-row">{inside}</Link>
+            : <button key={r.label} type="button" className="ep-group-row" onClick={r.onClick}>{inside}</button>;
+        })}
+      </div>
+    </section>
   );
 }

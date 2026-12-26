@@ -56,7 +56,7 @@ export default async function ClientProgramPage() {
               canMove
               editHref="/dashboard/client/program/creer"
               eyebrow={t("Training")}
-              topCard={<><ProgramFitCard program={program} fit={fit} own />{pain && <ProgramPainCard program={program} zones={pain.zones} beforeId={pain.beforeId} />}</>}
+              topCard={<><ProgramFitCard program={program} fit={fit} own editHref="/dashboard/client/program/creer" answersHref="/dashboard/client/science?q=flemme-ou-fatigue" />{pain && <ProgramPainCard program={program} zones={pain.zones} beforeId={pain.beforeId} />}</>}
             />
           </>
         ) : (

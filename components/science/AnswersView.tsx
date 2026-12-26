@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MessageCircleQuestion, Search, X } from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -17,8 +17,15 @@ const ask = (q: string) => q.replace(/ \?$/, "\u00a0?");
 export default function AnswersView({ query = "", gender = null }: { query?: string; gender?: string | null }) {
   const t = useT();
   const quiet = useQuietFood();
-  const [q, setQ] = useState(query);
+  // Un lien peut viser une réponse précise (?q=flemme-ou-fatigue) : elle s'ouvre.
+  const [aimed] = useState(() => questionsFor(gender, quiet).find((x) => x.id === query) ?? null);
+  const [q, setQ] = useState(aimed ? "" : query);
   const [open, setOpen] = useState<MemberQuestion | null>(null);
+  // Après le premier affichage : la fiche se pose sur la page, qui n'existe pas côté serveur.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setOpen(aimed));
+    return () => cancelAnimationFrame(id);
+  }, [aimed]);
   const found = useMemo(() => {
     const s = q.trim();
     const mine = questionsFor(gender, quiet);

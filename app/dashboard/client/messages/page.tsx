@@ -9,8 +9,8 @@ import ConversationView from "@/components/messaging/ConversationView";
 import RoleBadge from "@/components/ui/RoleBadge";
 import { Bot } from "lucide-react";
 
-export default async function ClientMessagesPage() {
-  const [t, user] = await Promise.all([getT(), getUser()]);
+export default async function ClientMessagesPage({ searchParams }: { searchParams: Promise<{ texte?: string }> }) {
+  const [t, user, { texte }] = await Promise.all([getT(), getUser(), searchParams]);
   if (!user) redirect("/");
 
   const profile = await getProfile(user.id);
@@ -84,6 +84,7 @@ export default async function ClientMessagesPage() {
         isCoach={false}
         pushUrl="/dashboard/coach/messages"
         isPeerAICoach={coachIsAI}
+        initialText={typeof texte === "string" ? texte.slice(0, 300) : ""}
       />
     </div>
   );
