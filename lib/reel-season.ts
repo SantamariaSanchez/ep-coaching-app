@@ -18,6 +18,8 @@ const SEASONS: { re: RegExp; from: string; to: string; post?: string }[] = [
   { re: /entre noel et/, from: "12-18", to: "12-31" },
   { re: /restes? de noel/, from: "12-20", to: "12-28" },
   { re: /entre les fetes/, from: "12-18", to: "12-31" },
+  // « Tu peux faire la fête le 31 » (26/12/2026) : classé « janvier » par son ouverture, il restait à tourner jusqu'au 15.
+  { re: /\ble 31\b(?! (janvier|mars|mai|juillet|aout|octobre))/, from: "12-18", to: "12-30", post: "12-31" },
   { re: /avant janvier/, from: "12-01", to: "12-29", post: "12-31" },
   { re: /\bjanvier\b|nouvel an|nouvelle annee|bonnes? resolutions?/, from: "12-15", to: "01-15", post: "01-20" },
   { re: /\bnoel\b/, from: "12-01", to: "12-24", post: "12-26" },

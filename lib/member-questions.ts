@@ -182,6 +182,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "Les repas de famille, les restos et les anniversaires, il y en aura toute ta vie, donc ils font partie du plan. Mange normalement avant, choisis ce qui te fait envie, et ressers-toi si t'as encore faim. Au repas suivant, tu reprends comme d'habitude. Si ces repas te font peur, parles-en à ton médecin.",
   },
   {
+    id: "alcool", theme: "manger", q: "Je sors ce soir, je peux boire un verre ?", short: "Un verre ne gâche pas ta semaine.",
+    a: "Et si t'as pas envie de boire, prends un truc sans alcool et profite de la soirée. Mange un vrai repas avant. L'alcool donne plus faim et on dort moins bien après, alors garde ta séance pour un jour où t'es reposée. Si t'as bu, tu conduis pas. Enceinte ou avec un traitement, c'est sans alcool, demande à ton médecin.",
+    him: { a: "Et si t'as pas envie de boire, prends un truc sans alcool et profite de la soirée. Mange un vrai repas avant. L'alcool donne plus faim et on dort moins bien après, alors garde ta séance pour un jour où t'es reposé. Si t'as bu, tu conduis pas. Avec un traitement, demande à ton médecin avant de boire." },
+  },
+  {
     id: "sauter-repas", theme: "manger", q: "Sauter un repas, ça aide à maigrir ?", short: "Rarement.",
     a: "Y'a des gens à qui ça va très bien. Beaucoup d'autres ont trop faim le soir et mangent tout ce qui traîne. Si c'est ton cas, remets un vrai repas à midi et regarde comment se passent tes soirées.",
   },
