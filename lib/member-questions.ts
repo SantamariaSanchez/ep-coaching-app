@@ -89,6 +89,16 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "Si ton programme dit 8 à 12 et que tu fais 12 sur toutes tes séries avec un geste propre, tu prends le cran au-dessus. Tu vas redescendre à 8 ou 9, c'est normal, et tu recommences à monter.",
   },
   {
+    id: "geste", theme: "salle", q: "Comment je sais si je fais bien le geste ?", short: "Filme une série, de côté.",
+    a: "Pose ton téléphone et regarde 3 choses : tu redescends en comptant 2 secondes, ton dos garde la même forme du début à la fin, et ta dernière répétition va aussi loin que la première. Si ça change en route, baisse d'un cran. Tu remonteras quand le geste tient.",
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
+    id: "regler-machine", theme: "salle", q: "Je sais pas régler la machine, je fais quoi ?", short: "Regarde le dessin, puis essaie léger.",
+    a: "Pour pousser, les poignées arrivent à hauteur de ta poitrine. Pour tendre ou plier la jambe, ton genou est en face de l'axe qui tourne. Fais 5 répétitions très légères : si ça tire à un endroit bizarre, change le siège. Note son numéro pour la prochaine fois. Et demande à l'accueil, ils sont là pour ça.",
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
     id: "repos", theme: "salle", q: "Je me repose combien de temps entre 2 séries ?", short: `${minutes(rest.isolation.min)} à ${minutes(rest.compound.max)} minutes.`,
     a: `Le plus long, c'est pour les gros exercices comme la presse. ${minutes(rest.isolation.min)} minutes te suffisent sur une petite machine. Ça paraît long au début, mais c'est ce qui te permet de refaire une vraie série derrière.`,
   },
