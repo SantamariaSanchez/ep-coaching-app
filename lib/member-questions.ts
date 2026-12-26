@@ -154,6 +154,10 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "Tu reprends tes repas comme d'habitude, dès le prochain. Ne saute pas de repas et ne va pas à la salle pour te punir. Une soirée ne change rien à ton mois.",
   },
   {
+    id: "resto", theme: "manger", q: "J'ai un resto ou un repas de famille, je fais quoi ?", short: "Tu y vas.",
+    a: "Les repas de famille, les restos et les anniversaires, il y en aura toute ta vie, donc ils font partie du plan. Mange normalement avant, choisis ce qui te fait envie, et ressers-toi si t'as encore faim. Au repas suivant, tu reprends comme d'habitude. Si ces repas te font peur, parles-en à ton médecin.",
+  },
+  {
     id: "sauter-repas", theme: "manger", q: "Sauter un repas, ça aide à maigrir ?", short: "Rarement.",
     a: "Y'a des gens à qui ça va très bien. Beaucoup d'autres ont trop faim le soir et mangent tout ce qui traîne. Si c'est ton cas, remets un vrai repas à midi et regarde comment se passent tes soirées.",
   },
