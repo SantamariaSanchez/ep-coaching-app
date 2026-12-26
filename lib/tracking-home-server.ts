@@ -1,3 +1,5 @@
+import { recentWeighs, type WeighPoint } from "@/lib/weigh-up";
+import { isMaternity } from "@/lib/maternity";
 import { HABIT_RULES } from "@/lib/coaching-knowledge";
 import "server-only";
 import { formatHours, isBilanDone } from "@/lib/bilan-quick";
@@ -22,6 +24,7 @@ export interface HomeQuickData {
   isWeighDay: boolean;
   nextWeighLabel: string | null;
   lastWeight: number | null;
+  weighs: WeighPoint[];
   lastSleep: number | null;
   autoSteps: number | null;
   stepGoal: number;
@@ -60,6 +63,7 @@ export async function getHomeQuickData(userId: string, setup: AppSetup): Promise
       isWeighDay: weighToday,
       nextWeighLabel: nextWeighDayLabel(tracking, isoDow),
       lastWeight: logs.find((l) => l.log_date < today && l.weight_morning != null)?.weight_morning ?? null,
+      weighs: weighToday && !isMaternity(setup.answers) ? recentWeighs(logs, today) : [],
       lastSleep: logs.find((l) => l.log_date < today && l.sleep_hours != null)?.sleep_hours ?? null,
       autoSteps: autoSteps ?? null,
       stepGoal: stepSettings?.daily_goal ?? HABIT_RULES.stepsTarget,

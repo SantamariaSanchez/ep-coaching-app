@@ -1,3 +1,5 @@
+import { recentWeighs } from "@/lib/weigh-up";
+import { isMaternity } from "@/lib/maternity";
 import { getT } from "@/lib/i18n-server";
 export const dynamic = "force-dynamic";
 
@@ -63,6 +65,7 @@ export default async function CoachMonBilanPage({ searchParams }: { searchParams
   const layout = bilanLayout(tracking, appSetup.modules);
   const { isoDow } = nowInParis();
   const lastWeight = allLogs.find((l) => l.log_date < date && l.weight_morning != null)?.weight_morning ?? null;
+  const weighs = isMaternity(appSetup.answers) ? [] : recentWeighs(allLogs, date);
   const lastSleep = allLogs.find((l) => l.log_date < date && l.sleep_hours != null)?.sleep_hours ?? null;
 
   // Fait = infos essentielles présentes (pas une simple ligne avec le poids).
@@ -74,7 +77,7 @@ export default async function CoachMonBilanPage({ searchParams }: { searchParams
         key={date} today={date} existing={todayLog} action={upsertCoachDailyLog}
         fields={layout.fields} extraFields={layout.extraFields}
         isWeighDay={date !== today || isWeighDay(tracking, isoDow)} nextWeighLabel={nextWeighDayLabel(tracking, isoDow)}
-        lastWeight={lastWeight} lastSleep={lastSleep} autoSteps={autoSteps} hasPlan={!!activePlan}
+        lastWeight={lastWeight} weighs={weighs} lastSleep={lastSleep} autoSteps={autoSteps} hasPlan={!!activePlan}
         trackerHref={date === today ? "/dashboard/coach/moi/nutrition" : `/dashboard/coach/moi/nutrition?jour=${date}`}
         tone={tracking.tone}
       />

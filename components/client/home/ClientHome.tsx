@@ -351,6 +351,7 @@ export function HomeQuick({ quick, action, bilanHref, trackerHref }: { quick: Ho
       isWeighDay={quick.isWeighDay}
       nextWeighLabel={quick.nextWeighLabel}
       lastWeight={quick.lastWeight}
+      weighs={quick.weighs}
       lastSleep={quick.lastSleep}
       autoSteps={quick.autoSteps}
       tone={quick.tone}

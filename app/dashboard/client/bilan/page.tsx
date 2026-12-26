@@ -1,3 +1,5 @@
+import { recentWeighs } from "@/lib/weigh-up";
+import { isMaternity } from "@/lib/maternity";
 import { ensureOuraNightSynced } from "@/lib/oura-sync";
 import { getLocale, getT } from "@/lib/i18n-server";
 import { intlLocale } from "@/lib/i18n";
@@ -71,6 +73,7 @@ export default async function ClientBilanPage({ searchParams }: { searchParams: 
   const layout = bilanLayout(tracking, appSetup.modules);
   const { isoDow } = nowInParis();
   const lastWeight = allLogs.find((l) => l.log_date < date && l.weight_morning != null)?.weight_morning ?? null;
+  const weighs = isMaternity(appSetup.answers) ? [] : recentWeighs(allLogs, date);
   const lastSleep = allLogs.find((l) => l.log_date < date && l.sleep_hours != null)?.sleep_hours ?? null;
 
     // Fait = infos essentielles présentes (pas une simple ligne avec le poids).
@@ -87,7 +90,7 @@ export default async function ClientBilanPage({ searchParams }: { searchParams: 
         extraFields={layout.extraFields}
         isWeighDay={date !== today || isWeighDay(tracking, isoDow)}
         nextWeighLabel={t(nextWeighDayLabel(tracking, isoDow) ?? "") || null}
-        lastWeight={lastWeight}
+        lastWeight={lastWeight} weighs={weighs}
         lastSleep={lastSleep}
         autoSteps={autoSteps}
         hasPlan={!!activePlan}
