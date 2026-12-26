@@ -16,6 +16,7 @@
 
 import { checkVocabulary, usesVous } from "@/lib/content-vocabulary";
 import { APP_URL, FIRST_APP_URL } from "@/lib/app-url";
+import { REEL_CAPTION_FOLLOW } from "@/lib/reel-caption";
 
 // ── Constantes de la méthode ─────────────────────────────────────────────
 
@@ -809,6 +810,8 @@ export interface ClipPlan {
   /** 4 titres hook (texte à l'écran), 3 à 7 mots, sans ponctuation. */
   hooks: string[];
   description: string;
+  /** Le début de la vidéo, à publier tel quel : rien à refilmer. */
+  intro?: true;
 }
 
 function sentences(text: string): string[] {
@@ -851,40 +854,49 @@ export function clipHooks(text: string): string[] {
   return out;
 }
 
-function clipDescription(text: string): string {
-  const short = sentences(text).map(stripPunct).filter((s) => { const n = s.split(/\s+/).length; return n >= 4 && n <= 12; });
-  const body = short.slice(0, 2).join("\n");
-  return ["Abonne toi", body, CLIP_CTA].filter(Boolean).join("\n");
+/** Les derniers mots d'un passage : l'endroit exact où couper au montage. */
+export function lastWords(text: string, n = 6): string {
+  return text.trim().replace(/[\s«»".!?…]+$/, "").split(/\s+/).slice(-n).join(" ").replace(/^[«»",;:]\s*/, "");
 }
 
-/** Passages de 30 à 60 secondes à sortir en reels, avec 4 titres hook et la description. */
+/** Une seule demande, puis la ligne d'abonnement de tous les reels. */
+const CLIP_DESCRIPTION = `${CLIP_CTA}\n\n${REEL_CAPTION_FOLLOW}`;
+
+/** Un reel dure entre 1 et 2 minutes (décision d'Emmanuel, 24/12/2026), un extrait aussi. */
+const CLIP_WORDS = { min: Math.round(60 * 2.6), max: Math.round(120 * 2.6) };
+
+/**
+ * Passages de 1 à 2 minutes à sortir en reels, avec 4 titres hook et la légende.
+ * Le premier est le début de la vidéo, coupé pendant qu'elle attend la suite.
+ */
 export function deriveClips(content: string | null | undefined, durationSec?: number | null, max = 6): ClipPlan[] {
   const paras = toParas((content ?? "").trim());
   const total = paras.reduce((n, p) => n + p.words, 0);
   if (total < 400) return [];
   const duration = durationSec && durationSec > 60 ? durationSec : Math.round(total / WORDS_PER_SECOND);
+  let introEnd = 0;
+  for (let words = 0; introEnd < paras.length && words < CLIP_WORDS.min; introEnd++) words += paras[introEnd].words;
   const candidates: { start: number; end: number; score: number }[] = [];
-  for (let i = 0; i < paras.length; i++) {
+  for (let i = introEnd; i < paras.length - 3; i++) { // la fin porte les demandes
     const p = paras[i];
-    if (i === 0 || i >= paras.length - 3) continue; // l'intro et la fin portent les demandes
     if (/description|abonne|r[ée]capitul|je suis coach/i.test(p.text)) continue; // ni les demandes ni la présentation
     let words = 0;
     let end = i;
-    while (end < paras.length && words < 90) {
+    while (end < paras.length && words < CLIP_WORDS.min) {
       if (/description|abonne|r[ée]capitul/i.test(paras[end].text)) break;
       words += paras[end].words;
       end++;
     }
-    if (words < 60 || words > 170) continue;
+    if (words < CLIP_WORDS.min || words > CLIP_WORDS.max) continue;
     const text = paras.slice(i, end).map((q) => q.text).join(" ");
     const sc = sentences(text).reduce((n, s) => n + punch(s), 0) + (MARKER_RE.test(p.text) ? 3 : 0);
     candidates.push({ start: i, end, score: sc });
   }
-  const chosen: { start: number; end: number }[] = [];
+  const chosen: { start: number; end: number }[] = [{ start: 0, end: introEnd }];
   for (const c of candidates.sort((a, b) => b.score - a.score)) {
+    if (chosen.length >= max) break;
     if (chosen.some((x) => c.start < x.end && c.end > x.start)) continue;
     chosen.push(c);
-    if (chosen.length === max) break;
   }
   chosen.sort((a, b) => a.start - b.start);
   return chosen.map((c, idx) => {
@@ -897,7 +909,8 @@ export function deriveClips(content: string | null | undefined, durationSec?: nu
       seconds: Math.round(w / 2.6),
       text,
       hooks: clipHooks(text),
-      description: clipDescription(text),
+      description: CLIP_DESCRIPTION,
+      ...(c.start === 0 ? { intro: true as const } : {}),
     };
   });
 }

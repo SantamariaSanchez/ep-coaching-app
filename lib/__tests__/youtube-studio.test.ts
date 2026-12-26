@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   YT_LINKS, analyzeYoutubeScript, centralPhrase, buildVideoBlueprint, buildYoutubeDescription, checkDescription, cleanVideoPlan, clipHooks,
-  deriveClips, generateTitles, openingCuts, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA, PUBLISH_CHECKLIST, PUBLISH_STEPS, withYoutubeAppLink,
+  deriveClips, generateTitles, lastWords, openingCuts, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA, PUBLISH_CHECKLIST, PUBLISH_STEPS, withYoutubeAppLink,
 } from "../youtube-studio";
 
 const filler = (n: number, seed = "mot") => Array.from({ length: n }, (_, i) => `${seed}${i % 7}`).join(" ");
@@ -115,15 +115,34 @@ test("description : un autre coach garde ses liens et sa présentation, le contr
   assert.ok(checkDescription(d).find((c) => c.id === "who")!.ok);
 });
 
-test("clips : passages courts, 4 titres hook, CTA exact", () => {
+test("clips : passages de 1 à 2 minutes, 4 titres hook, une seule demande", () => {
   const clips = deriveClips(script(), 720);
   assert.ok(clips.length >= 1);
   for (const c of clips) {
-    assert.ok(c.words >= 60);
-    assert.ok(c.description.endsWith(CLIP_CTA));
+    assert.ok(c.seconds >= 60, `${c.seconds} s`);
+    assert.ok(c.description.startsWith(CLIP_CTA));
+    assert.equal(c.description.match(/commente/gi)!.length, 1);
     for (const h of c.hooks) assert.ok(h.split(/\s+/).length <= 7 && !/[.,:;!?]/.test(h));
   }
   assert.deepEqual(clipHooks("Ton corps ne compte pas en jours. Ce n'est pas la volonté, mais le total de la semaine.").length > 0, true);
+});
+
+test("clips : le premier est le début de la vidéo, sans le reste", () => {
+  const content = script();
+  const [first, ...others] = deriveClips(content, 720);
+  assert.equal(first.intro, true);
+  assert.equal(first.atSec, 0);
+  assert.ok(content.startsWith(first.text.split("\n\n")[0]));
+  assert.ok(first.words < content.split(/\s+/).length / 2, "la réponse reste dans la vidéo");
+  for (const c of others) {
+    assert.equal(c.intro, undefined);
+    assert.ok(!first.text.includes(c.text.split("\n\n")[0]), "aucun passage donné 2 fois");
+  }
+});
+
+test("clips : l'endroit où couper se lit dans les derniers mots", () => {
+  assert.equal(lastWords("Je cherche. Et si après ça ton physique bouge toujours pas, je te dirai où chercher."), "pas, je te dirai où chercher");
+  assert.equal(lastWords("Ils appellent ça « la théorie de la pilule magique »."), "la théorie de la pilule magique");
 });
 
 test("plan enregistré : valeurs inconnues écartées", () => {

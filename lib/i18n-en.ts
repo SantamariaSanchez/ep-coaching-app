@@ -8105,6 +8105,7 @@ export const EN: Record<string, string> = {
   "Autres titres": "Other titles",
   "En tout premier au montage": "Very first in the edit",
   "Extraits à sortir en reels": "Clips to post as reels",
+  "Copier la légende": "Copy the caption",
   "Il manque dans la description": "Missing in the description",
   "Ligne supprimée": "Line deleted",
   "Il te manque": "You still need",
