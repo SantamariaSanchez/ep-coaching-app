@@ -6,6 +6,8 @@ import { expiryStep, freeTierStatus, FREE_TIER_DAYS } from "@/lib/free-tier";
 import { cronBearer } from "@/lib/cron-auth";
 import { escapeHtml } from "@/lib/sanitize";
 import { APP_URL } from "@/lib/app-url";
+import { trialRecapLines } from "@/lib/trial-recap";
+import { getTrialRecap } from "@/lib/trial-recap-server";
 
 // Prévient un membre gratuit ACTIF avant que son accès se verrouille — voir
 // lib/free-tier.ts. Distinct de app/api/cron/free-tier-inactivity, qui cible
@@ -64,6 +66,9 @@ export async function GET(req: Request) {
     const step = expiryStep(status, row.free_tier_warned_at, new Date(now));
     if (!step || !row.email) continue;
 
+    const recap = trialRecapLines(await getTrialRecap(row.id));
+    const recapHtml = recap.length ? `<p style="margin:0 0 12px;font-weight:600;">${recap.map(escapeHtml).join("<br>")}</p>` : "";
+
     if (step === "dernier") {
       // 1 jour restant : dernière ligne droite avant le verrou.
       const subject = "Demain, ton accès gratuit se verrouille";
@@ -73,12 +78,10 @@ export async function GET(req: Request) {
         htmlContent: wrapBrandedEmail(`
           <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">${subject}</h2>
           <p style="margin:0 0 12px;">Salut ${escapeHtml(row.full_name?.split(" ")[0] ?? "")},</p>
-          <p style="margin:0 0 12px;">
-            Tes ${FREE_TIER_DAYS} jours d'accès gratuit se terminent demain. Rien n'est perdu : tes
-            données restent, mais l'appli se verrouille jusqu'à ce que tu prennes un coach.
-          </p>
+          ${recapHtml}
           <p style="margin:0 0 16px;">
-            Si l'appli t'a été utile jusqu'ici, c'est le moment de passer à la suite.
+            Tes ${FREE_TIER_DAYS} jours se terminent demain, et l'appli se met en pause. Tes séances et tes
+            charges restent là. Avec un coach, tu repars exactement de là.
           </p>
           <a href="${appUrl}/dashboard/client/abonnement"
              style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;">
@@ -99,10 +102,13 @@ export async function GET(req: Request) {
         htmlContent: wrapBrandedEmail(`
           <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">${subject}</h2>
           <p style="margin:0 0 12px;">Salut ${escapeHtml(row.full_name?.split(" ")[0] ?? "")},</p>
+          ${recapHtml}
+          <p style="margin:0 0 12px;">
+            Dans ${status.daysLeft} jours, l'appli se met en pause. Tes séances et tes charges restent là, tu perds rien.
+          </p>
           <p style="margin:0 0 16px;">
-            Ton compte gratuit a été ouvert il y a ${status.daysUsed} jours. Dans ${status.daysLeft} jours, l'accès se
-            verrouille tant qu'aucun coach n'est pris (tes données restent, tu ne perds rien).
-            Si l'appli t'aide, c'est le bon moment pour voir ce qu'un vrai accompagnement change.
+            Si tu veux continuer avec un coach, on s'appelle 30 minutes, sans frais. Tu racontes où t'en es,
+            et on te dit franchement si on peut t'aider.
           </p>
           <a href="${appUrl}/dashboard/client/abonnement"
              style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;">
