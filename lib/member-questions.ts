@@ -272,7 +272,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   // ── Compléments ──
   {
     id: "creatine", theme: "complements", q: "La créatine, c'est aussi pour les filles ?", short: "Oui.", him: { q: "Je prends de la créatine ?" },
-    a: `${SUPPLEMENT_RULES.creatineGPerDay.min} à ${SUPPLEMENT_RULES.creatineGPerDay.max} g par jour, à n'importe quelle heure, même les jours sans séance. Ça aide à faire 1 ou 2 répétitions de plus. Ton poids peut monter un peu au début, c'est de l'eau dans le muscle. Enceinte, malade des reins ou sous traitement : demande d'abord à ton médecin.`,
+    a: `${SUPPLEMENT_RULES.creatineGPerDay.min} à ${SUPPLEMENT_RULES.creatineGPerDay.max} g par jour, à n'importe quelle heure, même les jours sans séance. Ça aide à faire 1 ou 2 répétitions de plus. Ton poids peut monter un peu au début, c'est de l'eau, pas du gras. Enceinte, malade des reins ou sous traitement : demande d'abord à ton médecin.`,
   },
   {
     id: "whey", theme: "complements", q: "Il me faut de la whey ?", short: "Non.",

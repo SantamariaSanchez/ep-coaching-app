@@ -126,6 +126,35 @@ export function ownSentences(source: string[], content: string): { sentences: st
   return { sentences, share: said.length ? count(sentences) / count(said) : 0 };
 }
 
+/** Où une citation tombe dans la transcription : son mot le plus rare, avec au moins un de ses voisins. */
+function quoteSpots(whole: string[], quote: string): number[] {
+  const q = words(quote);
+  let best: number[] = [];
+  q.forEach((w, i) => {
+    if (!isReal(w)) return;
+    const spots = whole.flatMap((x, at) => (x === w && ((i > 0 && whole[at - 1] === q[i - 1]) || (i + 1 < q.length && whole[at + 1] === q[i + 1])) ? [at] : []));
+    if (spots.length && (!best.length || spots.length < best.length)) best = spots;
+  });
+  return best;
+}
+
+/** Au-delà, les 2 phrases ne font pas partie du même échange. */
+const EXCHANGE_WORDS = 40;
+
+/** 2 citations qui se suivent dans le script alors que la deuxième vient juste avant la première dans la transcription : une réponse que personne n'a faite (vu 2 fois le 26/12). */
+export function swappedQuotes(transcript: string, content: string): [string, string][] {
+  const whole = words(transcript);
+  // La phrase forte mise en ouverture n'est pas une réplique : on regarde après la première ligne.
+  const quotes = [...content.trim().replace(/^.*\n?/, "").matchAll(/«\s*([^»]+?)\s*»/g)].map((m) => ({ text: m[1], spots: quoteSpots(whole, m[1]) }));
+  return quotes.slice(1).flatMap((b, i): [string, string][] => {
+    const a = quotes[i];
+    const gaps = a.spots.flatMap((x) => b.spots.map((y) => y - x));
+    const nearest = (list: number[]) => Math.min(Infinity, ...list.map(Math.abs));
+    const before = nearest(gaps.filter((g) => g < 0));
+    return before <= EXCHANGE_WORDS && before < nearest(gaps.filter((g) => g > 0)) ? [[a.text, b.text]] : [];
+  });
+}
+
 /** `story` : une histoire racontée à la 3e personne change presque tous les verbes, la part des mots à nous ne veut plus rien dire. Un rendez-vous du compte (« Je te traduis… ») reprend une forme, pas des phrases : pareil. */
 export function sourceRefusal(platform: string | null | undefined, source: ScriptSource | null, content: string | null | undefined, story = false): string | null {
   if (!PLATFORMS.includes(platform ?? "") || !content) return null;

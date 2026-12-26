@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { findAiTics } from "../ai-tics";
-import { cleanSource, hasRealSource, isNotionPage, isSmallEdit, longestCopy, ownSentences, sharedPhrases, sourceReference, sourceRefusal } from "../script-source";
+import { cleanSource, hasRealSource, isNotionPage, isSmallEdit, longestCopy, ownSentences, sharedPhrases, sourceReference, sourceRefusal, swappedQuotes } from "../script-source";
 
 // Textes écrits pour le test : le dépôt est public, aucune vraie transcription ici.
 const url = "https://app.notion.com/p/43e7c035d8f0000000000000000000aa";
@@ -130,4 +130,13 @@ test("une 2e fiche du même créateur complète une transcription courte", () =>
   assert.equal(sourceRefusal("reel", cleanSource(two), real), null);
   assert.match(sourceReference(cleanSource(two)!, null), /bb/);
   assert.match(sourceRefusal("reel", cleanSource({ ...two, lien_2: "https://instagram.com/reel/abc" }), real) ?? "", /lien_2/);
+});
+
+test("un échange remonté dans l'autre ordre est signalé", () => {
+  // La transcription donne souvent une version coupée puis la version entière.
+  const heard = "Je tenais la caisse toute seule. Il me dit débrouille-toi avec les cartons, alors tu portes, tu portes. Tu rigoles, t'es sérieuse là ? Et voilà, le lendemain j'y étais encore.";
+  assert.deepEqual(swappedQuotes(heard, "Y'a une fille, elle tient la caisse.\nOn lui dit : « Tu rigoles, t'es sérieuse ? » Et elle : « Alors tu portes, tu portes. »"), [["Tu rigoles, t'es sérieuse ?", "Alors tu portes, tu portes."]]);
+  assert.deepEqual(swappedQuotes(heard, "Le soir.\nElle dit : « Alors tu portes, tu portes. » Et l'autre : « Tu rigoles, t'es sérieuse ? »"), []);
+  assert.deepEqual(swappedQuotes(heard, "« Tu rigoles, t'es sérieuse ? »\nElle répond : « Alors tu portes, tu portes. »"), []);
+  assert.deepEqual(swappedQuotes(heard, "Le soir.\n« J'ai jamais le temps. » « Tu rigoles, t'es sérieuse ? »"), []);
 });

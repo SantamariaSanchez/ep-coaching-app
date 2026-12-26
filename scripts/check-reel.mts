@@ -10,7 +10,7 @@ import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "../l
 import { reelLengthRefusal } from "../lib/claude-writing-policy";
 import { duplicateTitleRefusal, reelTitleRefusal, reelTitleSubjectRefusal } from "../lib/reel-title";
 import { bulletsDriftRefusal, openingNote, sanitizeBullets } from "../lib/script-bullets";
-import { cleanSource, flatWords, ownSentences, sourceRefusal } from "../lib/script-source";
+import { cleanSource, flatWords, ownSentences, sourceRefusal, swappedQuotes } from "../lib/script-source";
 import { reelSeriesOf } from "../lib/reel-series";
 import { cleanTitleOrigin, titleOriginRefusal } from "../lib/title-origin";
 import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal, reportedSourceRefusal, rhythmRefusal } from "../lib/script-repetition";
@@ -71,6 +71,7 @@ for (const r of reels) {
     const own = ownSentences(long ? (r.source.passages as string[]) : [whole], r.content);
     console.log(`     ${Math.round(own.share * 100)} % des mots ne sont pas dans ${long ? "les passages cités" : "la transcription"}${own.share > 0.35 ? ", relis ces phrases d'abord" : ""} :`);
     for (const line of own.sentences) console.log(`       · ${line}`);
+    for (const [first, second] of swappedQuotes(whole, r.content)) remarks.push(`Dans la transcription, « ${second} » vient avant « ${first} ». Remets l'ordre, ou relis qui parle à qui.`);
   }
   for (const p of problems) console.log("     BLOQUE :", String(p).replace(/\n/g, "\n     "));
   for (const p of remarks) console.log("     remarque :", String(p).replace(/\n/g, "\n     "));
