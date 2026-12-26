@@ -19,6 +19,7 @@ import type { CheckIn } from "@/utils/checkins";
 import { Play, TrendingUp, Scale, ChevronDown } from "lucide-react";
 import ExerciseProgressionChart from "@/components/ui/ExerciseProgressionChart";
 import HighlightsStrip from "@/components/ui/HighlightsStrip";
+import YearCardRow from "@/components/client/YearCardRow";
 import Pic from "@/components/ui/Pic";
 import { sessionPic } from "@/lib/pics";
 import { accessoriesForSession, ALWAYS_ACCESSORIES } from "@/lib/session-accessories";
@@ -375,6 +376,8 @@ export default function LogbookClient({
           <FreeSessionButton sessionBasePath={sessionBasePath} primary={!isFree && (!program || program.days.length === 0)} />
         </div>
       </section>
+
+      <YearCardRow sessions={sessions} />
 
       <HighlightsStrip records={records} />
 

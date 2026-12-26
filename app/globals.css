@@ -1736,6 +1736,9 @@ button.ep-bilan-head { cursor: pointer; }
 .ep-play-row:active, .ep-now-playing:active { scale: 0.985; }
 @media (hover: hover) { .ep-play-row:hover { background: var(--ep-s3); } }
 .ep-now-playing { background: var(--ep-accent); color: var(--ep-on-accent); }
+/* « Mon année » : la story en entier, sans faire défiler la fiche. */
+.ep-year-card { height: min(60dvh, 620px); aspect-ratio: 9 / 16; margin: 6px auto 0; border-radius: 22px; overflow: hidden; background: var(--ep-field); }
+.ep-year-card img { display: block; width: 100%; height: 100%; object-fit: cover; animation: epSheetIn 0.4s var(--ep-ease-out) both; }
 .ep-play-cover { width: 44px; height: 44px; border-radius: 99px; flex-shrink: 0; display: grid; place-items: center; background: var(--ep-field); color: var(--ep-ink); }
 .ep-play-btn {
   width: 44px; height: 44px; border-radius: 999px; flex-shrink: 0; display: grid; place-items: center;
