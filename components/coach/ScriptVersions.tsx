@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { Plus, StickyNote } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { fetchWritingInspiration, updateScript, type WritingInspiration } from "@/app/dashboard/coach/studio/actions";
-import { bulletsToText, pointsFromText, screensFromText, type ScriptBullets } from "@/lib/script-bullets";
+import { bulletsToText, pinnedAsk, pointsFromText, screensFromText, type ScriptBullets } from "@/lib/script-bullets";
 
 // Studio (25/11, demande d'Emmanuel) : un script a deux versions.
 // « Script » = le texte mot pour mot (affiché par IdeationScripts).
@@ -206,6 +206,11 @@ export function BulletsPanel({
         )}
         {bullets.cta && (
           <p style={{ margin: "10px 0 0", fontSize: 12.5, fontWeight: 600, color: "var(--ep-accent)" }}>→ {bullets.cta}</p>
+        )}
+        {pinnedAsk(bullets.cta) && (
+          <p style={{ margin: "4px 0 0", fontSize: 11.5, fontWeight: 600, color: "var(--ep-muted)" }}>
+            {tr("À l'écran après 3 secondes, jusqu'à la fin")} : {pinnedAsk(bullets.cta)}
+          </p>
         )}
       </div>
     </div>

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BULLETS_MIN_OVERLAP, bulletsDriftRefusal, bulletsOverlap, bulletsToText, openingNote, pointsFromText, sanitizeBullets, screensFromText, stripBullet } from "../script-bullets";
+import { BULLETS_MIN_OVERLAP, bulletsDriftRefusal, bulletsOverlap, bulletsToText, openingNote, pinnedAsk, pointsFromText, sanitizeBullets, screensFromText, stripBullet } from "../script-bullets";
 
 test("sanitizeBullets nettoie et retire les puces tapées", () => {
   assert.deepEqual(sanitizeBullets({ main: "  Tu sautes ta séance ?  ", points: ["- Nuit courte", "• ", "2. Flemme"], cta: "Commente 588" }), {
@@ -94,4 +94,11 @@ test("première seconde : « face caméra » seul ne montre rien, un objet ou un
   ]) assert.equal(note(seen), null, seen);
   assert.equal(note("Face caméra, direct", "youtube"), null);
   assert.equal(note(""), null);
+});
+
+test("le numéro à commenter reste à l'écran, seulement quand le reel en donne un", () => {
+  assert.equal(pinnedAsk("Commente 947 et je t'envoie tout."), "Commente 947");
+  assert.equal(pinnedAsk("Commente APPLI et je t'envoie le lien."), "Commente APPLI");
+  assert.equal(pinnedAsk("Et toi, tu fais quoi ? Dis-le en commentaire."), null);
+  assert.match(bulletsToText({ main: "Idée", points: [], cta: "Commente 947 et je t'envoie tout." }), /jusqu'à la fin : Commente 947$/);
 });

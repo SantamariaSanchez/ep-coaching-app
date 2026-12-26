@@ -8106,6 +8106,7 @@ export const EN: Record<string, string> = {
   "En tout premier au montage": "Very first in the edit",
   "Extraits à sortir en reels": "Clips to post as reels",
   "Copier la légende": "Copy the caption",
+  "À l'écran après 3 secondes, jusqu'à la fin": "On screen after 3 seconds, until the end",
   "Il manque dans la description": "Missing in the description",
   "Ligne supprimée": "Line deleted",
   "Il te manque": "You still need",

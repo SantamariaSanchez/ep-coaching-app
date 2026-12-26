@@ -3,6 +3,8 @@
 // question, ou un cas à résoudre), de quelques points à développer à l'oral,
 // et d'un appel à l'action. Fichier pur, client et serveur, testé.
 
+import { commentAsks } from "@/lib/reel-caption";
+
 export interface ScriptBullets {
   /** Idée principale, question à laquelle répondre, ou cas pratique. */
   main: string;
@@ -94,6 +96,15 @@ export function pointsFromText(text: string): string[] {
     .slice(0, MAX_BULLET_POINTS);
 }
 
+/**
+ * Le numéro à commenter, à poser au montage après l'accroche et à laisser
+ * jusqu'à la fin : celle qui part avant la fin l'a quand même vu.
+ */
+export function pinnedAsk(cta: string | null | undefined): string | null {
+  const word = commentAsks(cta)[0];
+  return word ? `Commente ${word}` : null;
+}
+
 /** Texte à copier ou à lire au prompteur. */
 export function bulletsToText(b: ScriptBullets): string {
   return [
@@ -101,6 +112,7 @@ export function bulletsToText(b: ScriptBullets): string {
     b.main,
     ...b.points.map((p, i) => (b.screens?.[i] ? `- ${p} (à l'écran : ${b.screens[i]})` : `- ${p}`)),
     b.cta ? `→ ${b.cta}` : "",
+    pinnedAsk(b.cta) ? `À l'écran après 3 secondes, jusqu'à la fin : ${pinnedAsk(b.cta)}` : "",
   ]
     .filter(Boolean)
     .join("\n");
